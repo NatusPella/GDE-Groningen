@@ -8,6 +8,8 @@ namespace Gde.Game.Progress;
 public sealed class AchievementPages(ProgressSystem progress, ProgressCatalog catalog, Func<TextKey, string> texts) : Pages(texts)
 {
     private string? _category;
+    // all, only what is still open, or only what is done (menumodels.js)
+    private int _filter;
 
     public override string Icon => "check";
     public override string Title => T("progressui.title");
@@ -38,8 +40,9 @@ public sealed class AchievementPages(ProgressSystem progress, ProgressCatalog ca
         }
 
         sheet.Line(T(catalog.Categories.First(c => c.Id == open).Name), new Choice(T("progressui.back"), Local: () => _category = null));
+        sheet.Line(T($"progressui.filter.{_filter}"), new Choice(T("progressui.filter.next"), Local: () => _filter = (_filter + 1) % 3));
         // new ones first, then what is closest to done
-        foreach (var a in all.Where(a => a.Definition.Category == open)
+        foreach (var a in all.Where(a => a.Definition.Category == open && (_filter == 0 || a.Unlocked == (_filter == 2)))
                      .OrderByDescending(a => a.Fresh).ThenBy(a => a.Unlocked)
                      .ThenByDescending(a => a.Goal > 0 ? a.Current / a.Goal : 0))
         {

@@ -15,12 +15,17 @@ public sealed class TransportPages(EconomyCatalog catalog, GarageSystem garage, 
 
     public override IReadOnlyList<string> Tabs => [];
 
+    // by name or with the worst off first (menumodels.js)
+    private bool _byState;
+
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
         sheet.Heading(T("menu.transport.mine"));
+        sheet.Line(T(_byState ? "menu.transport.sorted.state" : "menu.transport.sorted.name"),
+            new Choice(T("menu.transport.sort"), Local: () => _byState = !_byState));
         var any = false;
-        foreach (var def in catalog.Vehicles.Values)
+        foreach (var def in catalog.Vehicles.Values.OrderBy(d => _byState ? garage.Find(Me, d.Id)?.Health ?? 0 : 0).ThenBy(d => T(d.Name), StringComparer.CurrentCultureIgnoreCase))
         {
             if (garage.Find(Me, def.Id) is not { } owned) continue;
             any = true;

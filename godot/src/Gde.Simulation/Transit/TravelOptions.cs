@@ -47,6 +47,37 @@ public static class TravelOptions
         return options;
     }
 
+    /// <summary>
+    /// What the train and the bus of <see cref="Find"/> would run, for the preview on the map (ovkaart.js): the walk
+    /// there, the ride and the walk on. A taxi has the ordinary route.
+    /// </summary>
+    public static List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)> Lines(
+        WorldPos from, WorldPos to, IReadOnlyList<(double X, double Y)> stations, IReadOnlyList<ServiceLine> buses)
+    {
+        var lines = new List<(RideMode, (double, double)[], (double, double)[], (double, double)[])>();
+        if (from.DistanceTo(to) < PublicMin) return lines;
+        if (Nearest(stations, from) is { } a && Nearest(stations, to) is { } b && a.Index != b.Index)
+            lines.Add((RideMode.Train, [(from.X, from.Y), stations[a.Index]], [stations[a.Index], stations[b.Index]], [stations[b.Index], (to.X, to.Y)]));
+        (ServiceLine Line, double On, double Off, double Walking)? best = null;
+        foreach (var line in buses)
+        {
+            if (Stop(line, from) is not { } on || Stop(line, to) is not { } off || Math.Abs(on.S - off.S) < 500) continue;
+            if (best is null || on.Off + off.Off < best.Value.Walking) best = (line, on.S, off.S, on.Off + off.Off);
+        }
+        if (best is { } bus)
+        {
+            var steps = (int)Math.Ceiling(Math.Abs(bus.Off - bus.On) / 60);
+            var ride = new (double, double)[steps + 1];
+            for (var i = 0; i <= steps; i++)
+            {
+                var at = bus.Line.Route.At(bus.On + (bus.Off - bus.On) * i / steps).Position;
+                ride[i] = (at.X, at.Y);
+            }
+            lines.Add((RideMode.Bus, [(from.X, from.Y), ride[0]], ride, [ride[^1], (to.X, to.Y)]));
+        }
+        return lines;
+    }
+
     private static (int Index, double Off)? Nearest(IReadOnlyList<(double X, double Y)> stations, WorldPos at)
     {
         (int, double)? best = null;

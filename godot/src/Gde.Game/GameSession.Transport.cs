@@ -72,6 +72,8 @@ public sealed partial class GameSession
             _stations ??= [.. (Transit?.Stations ?? []).Select(s => (s.X, s.Y))], Transit?.Buses ?? []);
         // free-play messages wait until the action is over (freeplayphone.js)
         Phone.Busy = player => Police.Status(player).Stars > 0 || Story.MissionOf(player) is not null || Activities.RunOf(player) is { Done: false };
+        Map.RideLines = (from, to) => TravelOptions.Lines(from, to,
+            _stations ??= [.. (Transit?.Stations ?? []).Select(s => (s.X, s.Y))], Transit?.Buses ?? []);
         Phone.Lead = player => Story.CurrentStep(player) is { Lead: { } lead, LeadSpeaker: { } speaker }
             ? (new TextKey(speaker), new TextKey(lead)) : null;
     }

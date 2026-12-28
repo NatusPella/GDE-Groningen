@@ -75,7 +75,7 @@ public readonly record struct CharacterLook(
         var index = Hash(seed, 1) < 0.5 ? 1 : 0;
         var rig = rigs[index];
         var old = age == AgeGroup.Elderly;
-        var pick = (int k) => Pick(rig.Slots[k], Hash(seed, 10 + k));
+        var pick = (int k) => Pick(rig.Slots[k], Hash(seed, 10 + k), age);
         var hair = old ? 9 + (int)(Hash(seed, 20) * 4) : Hash(seed, 24) < 0.02 ? 13 + (int)(Hash(seed, 20) * 3) : (int)(Hash(seed, 20) * 9);
         var tall = (2 * Hash(seed, 22) - 1 + 0.5 * (2 * Hash(seed, 43) - 1)) / 1.5;
         var scale = (float)(rig.Scale * (1 + rig.Variation * 2.3 * tall) * (old ? 0.985 : 1));
@@ -117,13 +117,26 @@ public readonly record struct CharacterLook(
 
     public int Part(PartSlot slot) => slot switch { PartSlot.Head => Head, PartSlot.Body => Body, PartSlot.Legs => Legs, _ => Feet };
 
-    private static int Pick(Part[] parts, double u)
+    private static int Pick(Part[] parts, double u, AgeGroup age)
     {
-        var total = parts.Sum(p => Weights.GetValueOrDefault(p.Id, 1));
+        var total = parts.Sum(p => Weight(p.Id, age));
         var x = u * total;
         for (var i = 0; i < parts.Length; i++)
-            if ((x -= Weights.GetValueOrDefault(parts[i].Id, 1)) < 0) return i;
+            if ((x -= Weight(parts[i].Id, age)) < 0) return i;
         return parts.Length - 1;
+    }
+
+    // advice per age, never a filter (leeftijdkleding.js): an old man seldom wears beach or punk clothes, a student seldom a suit
+    private static double Weight(string part, AgeGroup age)
+    {
+        var weight = Weights.GetValueOrDefault(part, 1);
+        var family = part[..Math.Max(0, part.IndexOf('_'))];
+        return weight * age switch
+        {
+            AgeGroup.Elderly when family is "Punk" or "Beach" or "Adventurer" => 0.2,
+            AgeGroup.Student when family is "Suit" or "Formal" => 0.4,
+            _ => 1,
+        };
     }
 
     private static double Hash(int seed, int k)

@@ -47,6 +47,11 @@ public sealed class ClientSession
     }
 
     public SnapshotView View { get; }
+
+    private bool _resync;
+
+    /// <summary>How often the guest's copy was found to differ from the host's and was asked anew.</summary>
+    public int Resyncs { get; private set; }
     /// <summary>The room code as it is now; it changes when somebody is voted out.</summary>
     public string Password { get; private set; }
     public ClientStatus Status { get; private set; }
@@ -196,7 +201,8 @@ public sealed class ClientSession
     private void SendInput()
     {
         Protocol.Begin(_out, PacketType.Input);
-        _out.U32(View.Newest);
+        // nothing confirmed asks for a full state again
+        _out.U32(_resync ? 0 : View.Newest);
         _out.U32(++_inputSeq);
         _out.Byte((byte)_latest.Count);
         foreach (var (id, command) in _latest)
@@ -268,7 +274,17 @@ public sealed class ClientSession
         switch (type)
         {
             case PacketType.Snapshot:
-                if (Status != ClientStatus.AwaitingHost && SnapshotCodec.Read(ref r, View.Ring, View.Newest, out var state)) View.Add(state);
+                if (Status == ClientStatus.AwaitingHost) break;
+                if (SnapshotCodec.Read(ref r, View.Ring, View.Newest, out var state, out var drifted))
+                {
+                    View.Add(state);
+                    _resync = false;
+                }
+                else if (drifted)
+                {
+                    _resync = true;
+                    Resyncs++;
+                }
                 break;
             case PacketType.Ack: _channel.Acknowledge(ref r); break;
             case PacketType.Data:

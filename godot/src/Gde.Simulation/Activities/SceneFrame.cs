@@ -136,7 +136,9 @@ public sealed class SceneFrame
             var b = race.Boats[i];
             var flags = b.Skipper == seat ? SceneFlags.Mine : SceneFlags.None;
             if (b.Capsized > 0) flags |= SceneFlags.Down;
-            if (b.Skipper == seat) (next, ScoreA, Time) = (b.Next, b.Lap + 1, (float)(b.Time ?? 0));
+            if (b.Skipper == seat) (next, ScoreA, Time) = (b.Next, race.Sprint ? b.Next + 1 : b.Lap + 1, (float)(b.Time ?? 0));
+            // a bridge that is not open yet: metres to it and the seconds it still needs
+            if (b.Skipper == seat && b.Bridge is { Open: false } shut) (ScoreB, BallZ) = ((int)Math.Round(shut.Metres) + 1, (float)shut.Seconds);
             // tilt is the heel; Z carries the sheet
             Actors.Add(Actor(b.X, b.Y, b.Trim, b.Heading, b.Heel, i, flags));
         }

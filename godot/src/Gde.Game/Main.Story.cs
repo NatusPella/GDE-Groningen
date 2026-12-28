@@ -150,6 +150,14 @@ public partial class Main
     private void StoryEvent(IEvent happened)
     {
         TalkEvent(happened);
+        // the figures of the mission under the result (missionstats.js): time and wounds
+        if (happened is StepCompleted { Seconds: > 0 } figures && figures.Player == Me)
+        {
+            var clock = TimeSpan.FromSeconds(Math.Round(figures.Seconds));
+            var line = string.Format(T("story.ui.stats.time"), $"{(int)clock.TotalMinutes}:{clock.Seconds:00}");
+            if (figures.Hurt >= 1) line += "   " + string.Format(T("story.ui.stats.hurt"), (int)Math.Min(100, Math.Round(figures.Hurt)));
+            _hud?.SayText(line);
+        }
         if (happened is DrachtenNotice ride && ride.Player == Me) _hud?.Say(ride.Text.Id);
         if ((_hud?.Settings.CareerFilms ?? true) && _careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StepCompleted { Step: "E" } ended && ended.Player == Me) _creditsDue = true;

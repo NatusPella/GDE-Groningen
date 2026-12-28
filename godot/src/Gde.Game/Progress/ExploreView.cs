@@ -48,6 +48,8 @@ public partial class ExploreView : Node3D
         });
     }
 
+    public void Plough(double x, double y) => _birds.Plough(x, y);
+
     public void PigeonStreken(bool giant, bool storm) => (_birds.PigeonScale, _birds.Stormy) = (giant ? 6 : 1, storm);
     public WildlifeView Wildlife => _wildlife;
 

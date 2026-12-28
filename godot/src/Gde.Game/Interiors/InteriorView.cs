@@ -158,14 +158,44 @@ public sealed partial class InteriorView : Node3D
         }
     }
 
+    private MeshInstance3D[] _leaves = [];
+    private Label3D? _floorSign;
+
+    // the doors open for whoever stands before them; every player has his own cabin, nothing is sent
+    private void Lift()
+    {
+        if (_floorSign is null || GetViewport().GetCamera3D() is not { } camera) return;
+        var eye = ToLocal(camera.GlobalPosition);
+        var open = new Vector2(eye.X - (float)Floors.U, eye.Z - (float)Floors.V).Length() < 3 ? 1f : 0f;
+        for (var i = 0; i < _leaves.Length; i++)
+        {
+            var target = (i == 0 ? -1 : 1) * (0.275f + open * 0.48f);
+            _leaves[i].Position = _leaves[i].Position with { X = Mathf.MoveToward(_leaves[i].Position.X, target, (float)GetProcessDeltaTime() * 0.8f) };
+        }
+        var floor = Floors.FloorNumber(_level);
+        _floorSign.Text = floor <= 0 ? "B" : floor.ToString();
+    }
+
     // the foot of the stairs or the doors of the lift, against the wall by the spot
     private MeshInstance3D WayMesh()
     {
         var at = new Vector3((float)Floors.U, 0, (float)Floors.V);
         if (Floors.Way == WayUp.Lift)
         {
-            var door = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(1.1f, 2.1f, 0.08f), new Color("9aa0a6")), Position = at with { Z = (float)Layout.Hall.V1 - 0.06f } };
-            door.AddChild(new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.02f, 2.1f, 0.1f), new Color("2c2f33")) });
+            // the dark shaft, two steel leaves that slide and the floor above them (game/js/liftportaal3d.js)
+            var door = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(1.1f, 2.1f, 0.04f), new Color("2c2f33")), Position = at with { Z = (float)Layout.Hall.V1 - 0.04f } };
+            _leaves = [new MeshInstance3D(), new MeshInstance3D()];
+            for (var i = 0; i < 2; i++)
+            {
+                _leaves[i].Mesh = InteriorMesh.Block(new Vector3(0.54f, 2.1f, 0.05f), new Color("9aa0a6"));
+                _leaves[i].Position = new Vector3((i == 0 ? -1 : 1) * 0.275f, 0, -0.045f);
+                door.AddChild(_leaves[i]);
+            }
+            door.AddChild(_floorSign = new Label3D
+            {
+                Position = new Vector3(0, 2.25f, -0.05f), Rotation = new Vector3(0, Mathf.Pi, 0), PixelSize = 0.003f, FontSize = 48,
+                Modulate = new Color("ff9d2e"), DoubleSided = false,
+            });
             return door;
         }
         var stairs = new MeshInstance3D { Position = at with { X = (float)Layout.Hall.U0 + 0.45f } };
@@ -189,6 +219,7 @@ public sealed partial class InteriorView : Node3D
 
     public void Sync(InteriorSystem system, bool doorOpen, bool showViolence)
     {
+        Lift();
         if (doorOpen != _open)
         {
             _open = doorOpen;

@@ -168,7 +168,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     /// <summary>An own machine, or one of a partner: partners share them.</summary>
     public bool OwnsMachine(PlayerId player, string machine)
     {
-        if (_farms.TryGetValue(player, out var f) && f.Machines.Contains(machine)) return true;
+        if (_farms.TryGetValue(player, out var f) && f.Machines.Contains(machine) || Borrows(player, machine)) return true;
         if (Partners is not null)
             foreach (var partner in Partners.Members(player))
                 if (_farms.TryGetValue(partner, out var theirs) && theirs.Machines.Contains(machine)) return true;
@@ -201,6 +201,9 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         {
             case StartFarmTaskCommand c: Start(c, context); break;
             case BuyMachineCommand c: BuyMachine(c, context); break;
+            case OfferMachineCommand c: OfferMachine(c, context); break;
+            case AnswerMachineCommand c: AnswerMachine(c, context); break;
+            case TakeBackMachineCommand c: _shares.RemoveAll(s => s.Owner == c.Player && s.Machine == c.Machine); break;
             case AcceptContractCommand c: Accept(c, context); break;
             case SellAtFarmShopCommand c: SellAtShop(c, context); break;
             case SupplyWagonCommand c: Supply(c, context); break;
@@ -248,7 +251,10 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         else Get(c.Player).Machines.Add(machine.Id);
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        if (_shares.Count > 0) DropShares(context);
+    }
 
     public void On(IEvent happened, SimContext context)
     {

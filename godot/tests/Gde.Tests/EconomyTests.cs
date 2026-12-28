@@ -18,6 +18,26 @@ public static class EconomyTests
 
     private static EconomyCatalog Catalog() => EconomyCatalog.Load(Path.Combine(Root(), "data-src", "economy"));
 
+    [Test]
+    public static void ALentMachineWorksUntilItIsTakenBack()
+    {
+        var w = new World(One, Two);
+        w.Give(One, 100000);
+        var machine = Catalog().Farm.Machines[0].Id;
+        w.Do(new BuyMachineCommand(One, machine));
+        w.Do(new OfferMachineCommand(One, Two, machine, false));
+        Check.That(!w.Economy.Farm.OwnsMachine(Two, machine), "usable before a yes");
+        w.Do(new AnswerMachineCommand(Two, One, machine, true));
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine) && w.Economy.Farm.OwnsMachine(One, machine), "both can use a loan");
+        w.Do(new TakeBackMachineCommand(Two, machine));   // only the owner takes it back
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine), "the borrower ended the loan");
+        w.Do(new TakeBackMachineCommand(One, machine));
+        Check.That(!w.Economy.Farm.OwnsMachine(Two, machine), "still usable after taking it back");
+        w.Do(new OfferMachineCommand(One, Two, machine, true));
+        w.Do(new AnswerMachineCommand(Two, One, machine, true));
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine) && !w.Economy.Farm.OwnsMachine(One, machine), "a given machine moves over");
+    }
+
     private sealed class World
     {
         public readonly Simulation Sim = new(seed: 3);
@@ -369,6 +389,24 @@ public static class EconomyTests
         Check.Equal(24L, w.Economy.Property.LeasePerDay(One));  // 25 a day, softly capped
         w.Do(new SellParcelCommand(One, "p1"));
         Check.Equal(before + 24 + 3450, w.Money(One));
+    }
+
+    [Test]
+    public static void ARentedFieldGoesBackAfterTwoUnpaidDays()
+    {
+        var w = new World(One);
+        w.Economy.Property.AddParcel(new ParcelDef("p1", "a", 2, "weg", "overig", 0.5, 100, false));
+        w.Give(One, 0);
+        Check.Equal(0L, w.Economy.Property.ParcelPrice(One, "p1"));
+        var before = w.Money(One);
+        w.Do(new RentParcelCommand(One, "p1", true));
+        Check.Equal(before - 100, w.Money(One));
+        Check.That(w.Economy.Property.Field(One, "p1") is not null, "rented land can be worked");
+        w.Do(new SellParcelCommand(One, "p1"));
+        Check.That(w.WasRefused(Texts.NotOwned), "rented land cannot be sold");
+        for (var day = 0; day < 8 && w.Economy.Property.OwnsParcel(One, "p1"); day++)
+            for (var i = 0; i < EconomyMath.DayTicks; i++) w.Sim.Step();
+        Check.That(!w.Economy.Property.OwnsParcel(One, "p1"), "back to the owner once the money is gone");
     }
 
     [Test]

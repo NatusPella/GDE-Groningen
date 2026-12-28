@@ -59,7 +59,9 @@ public sealed record ChoiceMade(PlayerId Player, TextKey Reply) : IEvent;
 public sealed record MissionInvited(PlayerId Player, int Mission, string Step, PlayerId From, bool Spoiler) : IEvent;
 
 /// <summary><see cref="Done"/>: what the story says about the finished step; <see cref="HandBack"/> about the vehicle.</summary>
-public sealed record StepCompleted(PlayerId Player, string Step, long Reward, TextKey? Done = null, TextKey? HandBack = null) : IEvent;
+/// <summary><see cref="Seconds"/> and <see cref="Hurt"/>: the figures of a mission for the result card (0 for other steps).</summary>
+public sealed record StepCompleted(PlayerId Player, string Step, long Reward, TextKey? Done = null, TextKey? HandBack = null,
+    double Seconds = 0, double Hurt = 0) : IEvent;
 
 public sealed record MissionFailed(PlayerId Player, string Step, TextKey? Reason = null) : IEvent;
 

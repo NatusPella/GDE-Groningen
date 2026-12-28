@@ -397,7 +397,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 
     private void Opened(bool ok)
     {
-        if (ok && _wait) Lan.Lobby.Gather();
+        if (ok && _wait) Lan.Gather();
     }
 }
 

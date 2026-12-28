@@ -48,7 +48,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         Judge();
         lan.CopyPlayers(_players);
         var state = lan.RoomCode + string.Concat(_players.Select(p =>
-            $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}{lan.Session.Colours.Of(p.Id)}{lan.Lobby.FigureOf(p.Id)}")) + _check + _refused;
+            $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}{lan.Session.Colours.Of(p.Id)}{lan.Lobby.FigureOf(p.Id)}{lan.Lobby.IsReady(p.Id)}{lan.Lobby.IsLoaded(p.Id)}")) + _check + _refused + lan.Lobby.Starting;
         if (state == _built) return;
         _built = state;
         Build();
@@ -108,7 +108,8 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         foreach (var p in present)
         {
             var name = p.Id == lan.Me ? T("multiplayer.you") : lan.NameOf(p.Id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
-            marks.AddChild(Mark(PlayerMark.Of(p.Id), PlayerShapes.Colour(lan.Session.Colours, p.Id), "check", name));
+            var state = !lan.Lobby.IsLoaded(p.Id) ? "hourglass" : lan.Lobby.IsReady(p.Id) ? "check" : "user";
+            marks.AddChild(Mark(PlayerMark.Of(p.Id), PlayerShapes.Colour(lan.Session.Colours, p.Id), state, name));
         }
         // the seats still missing before anybody can start
         for (var i = present.Count; i < LobbySystem.MinPlayers; i++)
@@ -125,8 +126,12 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         var leave = UiKit.Knob("sign-out", T("multiplayer.leave"), lan.Leave);
         row.AddChild(leave);
+        var mineReady = lan.Lobby.IsReady(lan.Me);
+        row.AddChild(UiKit.Knob(mineReady ? "check" : "user", T(mineReady ? "multiplayer.lobby.not_ready" : "multiplayer.lobby.ready"),
+            () => lan.Submit(new ReadyCommand(lan.Me, !mineReady))));
         var start = UiKit.Knob("play", T("multiplayer.lobby.start"), () => lan.Submit(new StartGameCommand(lan.Me)), true);
-        start.Disabled = !ready;
+        // everybody else has to be ready; the one who presses is ready by doing so
+        start.Disabled = !ready || lan.Lobby.Starting || present.Any(p => p.Id != lan.Me && !lan.Lobby.IsReady(p.Id));
         row.AddChild(start);
 
         // the steps of the waiting room: who you are, whether the line works, start
@@ -153,6 +158,9 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         column.AddChild(link);
         column.AddChild(UiTheme.Label(T("multiplayer.lobby.step_start"), UiTheme.TextSize, true));
         column.AddChild(row);
+        var waiting = present.Where(p => !lan.Lobby.IsLoaded(p.Id)).Select(p => lan.NameOf(p.Id) is { Length: > 0 } known ? known : T("multiplayer.anonymous")).ToList();
+        if (lan.Lobby.Starting && waiting.Count > 0)
+            column.AddChild(UiTheme.Label(string.Format(T("multiplayer.lobby.loading"), string.Join(", ", waiting)), UiTheme.HelpSize));
         // whose game this is and what of it stays with a guest (#317)
         if (lan.Role == LanRole.Guest)
         {

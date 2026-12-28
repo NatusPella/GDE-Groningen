@@ -67,7 +67,42 @@ public sealed class BridgeSystem : ISystem
     /// <summary>Boats report every tick they move (also the boats of a timetable).</summary>
     public void Report(in BoatPose boat) => _boats[boat.Id] = boat;
 
-    public void Remove(long boat) => _boats.Remove(boat);
+    public void Remove(long boat)
+    {
+        _boats.Remove(boat);
+        _brief.Remove(boat);
+    }
+
+    private readonly Dictionary<long, double> _brief = [];
+    private readonly List<long> _gone = [];
+
+    /// <summary>A boat of a race, without a vehicle: it is forgotten a moment after it stops reporting.</summary>
+    public void ReportBriefly(in BoatPose boat)
+    {
+        _boats[boat.Id] = boat;
+        _brief[boat.Id] = 1;
+    }
+
+    /// <summary>The nearest bridge the course of a boat crosses within <paramref name="reach"/> metres.</summary>
+    public (double Metres, bool Open, double Seconds)? Ahead(double x, double y, double heading, double reach)
+    {
+        var pose = new BoatPose(0, x, y, heading, 1, 0, true);
+        Bridge? found = null;
+        var best = reach;
+        foreach (var b in _bridges)
+            if (Course(b, pose, out var edge, out var along) && Math.Abs(along) <= b.Length / 2 + LateralPad && edge < best && edge > -2)
+                (best, found) = (edge, b);
+        if (found is null) return null;
+        var seconds = found.State switch
+        {
+            BridgeState.Open => 0,
+            BridgeState.Warn => WarnSeconds - found.T + BoomSeconds + MoveSeconds,
+            BridgeState.Booms => BoomSeconds - found.T + MoveSeconds,
+            BridgeState.Opening => MoveSeconds - found.T,
+            _ => WarnSeconds + BoomSeconds + MoveSeconds,
+        };
+        return (Math.Max(0, best), found.State == BridgeState.Open, Math.Max(0, seconds));
+    }
 
     public bool OnSpan(int index, double x, double y, double pad = 1) => OnSpan(_bridges[index], x, y, pad);
 
@@ -208,6 +243,11 @@ public sealed class BridgeSystem : ISystem
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
+        foreach (var (id, left) in _brief)
+            if (left <= dt) _gone.Add(id);
+            else _brief[id] = left - dt;
+        foreach (var id in _gone) Remove(id);
+        _gone.Clear();
         foreach (var b in _bridges)
         {
             var waiting = false;

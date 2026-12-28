@@ -217,6 +217,14 @@ public sealed partial class TrafficSystem
 
         me.AtLight = light < 0.5 || (follow < 0.5 && leader >= 0 && _vehicles[leader].AtLight);
         me.Target = Math.Min(limit, Math.Min(light, Math.Min(follow, obstacle)));
+        if (car && Signalling is { } signalling)
+        {
+            Locate(v, out var cx, out var cy, out var hx, out var hy);
+            for (var p = 0; p < context.Players.Count; p++)
+                if (signalling(context.Players[p].Id) is { } turning && Blinkers.LetsIn(turning, cx, cy, Math.Atan2(hy, hx), me.Speed))
+                    me.GiveUntil = time + Blinkers.Seconds;
+        }
+        if (time < me.GiveUntil) me.Target *= Blinkers.Pace;
         if (scared == 0) me.Target = 0;
         if (time < me.PassUntil) me.Target = Math.Min(me.Target, car ? 6 : 3);
         if (leader >= 0) me.Target = Math.Min(me.Target, BoxLimit(v, leader, leaderGap, decel));
@@ -426,6 +434,9 @@ public sealed partial class TrafficSystem
 
     private const double HazardRoom = 5;
 
+    /// <summary>The signalling vehicle of this player, or null.</summary>
+    public Func<PlayerId, Blinking?>? Signalling { get; set; }
+
     /// <summary>Is this player sitting in a vehicle with its hazard lights on?</summary>
     public Func<PlayerId, bool>? HazardsOn { get; set; }
 
@@ -458,6 +469,7 @@ public sealed partial class TrafficSystem
                 {
                     // hazard lights on: more room behind (game/js/signalcheck.js)
                     var room = p < players.Count && (HazardsOn?.Invoke(players[p].Id) ?? false) ? Math.Max(0.5, start + along - HazardRoom) : start + along;
+                    if (p < players.Count && Signalling?.Invoke(players[p].Id) is not null) room /= Blinkers.Room;
                     best = Math.Min(best, room);
                     break;
                 }

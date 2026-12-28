@@ -256,6 +256,9 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The setting "Kaartsprong".</summary>
     public bool ShiftJumps { set => _map.ShiftJumps = value; }
 
+    /// <summary>What a travel proposal on the map costs and where its lines run.</summary>
+    public void Travel(MapSystem map) => (_map.Rides, _map.RideLines) = (map.Rides, map.RideLines);
+
     private void JumpTo(double x, double y)
     {
         _map.Close();
@@ -265,7 +268,7 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The map as a page of the menu, on the same state: a new one each time.</summary>
     public MapScreen EmbeddedMap()
     {
-        var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides, ShiftJumps = _map.ShiftJumps };
+        var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides, RideLines = _map.RideLines, ShiftJumps = _map.ShiftJumps };
         map.JumpAsked += JumpTo;
         map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));

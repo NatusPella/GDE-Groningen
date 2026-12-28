@@ -12,8 +12,32 @@ namespace Gde.Game;
 /// <summary>What the title screen, the loading screen and the small pause sheet need from the game.</summary>
 public partial class Main
 {
-    // the Martinitoren (menuachtergrond.js)
-    private const double TowerX = 213.81, TowerY = 9.9, TowerReach = 600;
+    // behind the title screen: views from the whole province (menuplekken.js), never one seen lately
+    private const int RecentViews = 10;
+    private const double ViewFar = 500;
+    private readonly List<string> _seenViews = [];
+    private MenuSpot? _view;
+
+    // where the world is streamed for the title screen; leaving it loads the player's own surroundings again
+    private (double X, double Y)? TitleView()
+    {
+        if (_hud?.Title is null)
+        {
+            if (_view is { } left)
+            {
+                _view = null;
+                if (Math.Abs(left.X - FocusX) > ViewFar || Math.Abs(left.Y - FocusY) > ViewFar) _ready = false;
+            }
+            return null;
+        }
+        if (_view is null)
+        {
+            _view = MenuSpots.Pick(_seenViews, (int)Time.GetTicksUsec());
+            _seenViews.Add(_view.Id);
+            if (_seenViews.Count > RecentViews) _seenViews.RemoveAt(0);
+        }
+        return (_view.X, _view.Y);
+    }
 
     private bool _booted, _toTitle;
     private double _titleClock;
@@ -73,7 +97,7 @@ public partial class Main
         }
     }
 
-    // behind the menu the camera circles the tower (menuPose); far from it, around where the player stands
+    // behind the menu the camera circles slowly round the view (menuPose)
     private void TitleCamera(double delta)
     {
         // once out of the session, and after the screens are the own player's again
@@ -83,21 +107,21 @@ public partial class Main
             _hud.ShowTitle();
             _audio?.PlayTheme();
         }
-        if (_hud?.Title is not { } title || !_ready) return;
+        if (_hud?.Title is not { } title || !_ready || _view is not { } view) return;
         title.ShowWorld();
         _titleClock += delta;
-        var near = Math.Abs(FocusX - TowerX) < TowerReach && Math.Abs(FocusY - TowerY) < TowerReach;
-        var (cx, cy) = near ? (TowerX, TowerY) : (FocusX, FocusY);
         var t = _titleClock;
         var angle = 0.9 + t * 0.021;
-        var radius = 150 + 18 * Math.Sin(t * 0.031);
-        var ground = (float)_session.World.Terrain!.TerrainHeight(cx, cy);
-        var px = cx + Math.Cos(angle) * radius;
-        var py = cy + Math.Sin(angle) * radius;
-        var (fx, fy) = ((cx - px) / radius, (cy - py) / radius);
+        var radius = view.Radius * (1 + 0.1 * Math.Sin(t * 0.031));
+        var ground = (float)_session.World.Terrain!.TerrainHeight(view.X, view.Y);
+        var px = view.X + Math.Cos(angle) * radius;
+        var py = view.Y + Math.Sin(angle) * radius;
+        var (fx, fy) = ((view.X - px) / radius, (view.Y - py) / radius);
+        // the point sits a little beside the middle, clear of the menu
+        var aside = view.Radius / 4;
         _camera.Fov = 52;
-        _camera.Position = new Vector3((float)(px - _originX), ground + (float)(74 + 6 * Math.Sin(t * 0.047 + 1)), (float)(py - _originY));
-        _camera.LookAt(new Vector3((float)(cx + fy * 38 - _originX), ground + 38, (float)(cy - fx * 38 - _originY)));
+        _camera.Position = new Vector3((float)(px - _originX), ground + (float)view.Height, (float)(py - _originY));
+        _camera.LookAt(new Vector3((float)(view.X + fy * aside - _originX), ground + (float)view.LookHeight, (float)(view.Y - fx * aside - _originY)));
     }
 
     private PauseSession? RunningSession() => Running() is { } running ? running with { Place = PlaceName(FocusX, FocusY) } : null;

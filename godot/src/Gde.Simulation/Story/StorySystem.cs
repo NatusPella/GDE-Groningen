@@ -531,7 +531,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 context.Publish(new BravePaid(id, brave));
             }
             context.Publish(new StepCompleted(id, step.Id, paid, step.Done is { } done ? new TextKey(done) : null,
-                step.HandBack is { } back ? new TextKey(back) : null));
+                step.HandBack is { } back ? new TextKey(back) : null,
+                step.Kind == StepKind.Mission ? run.Age : 0, Math.Max(run.HurtBy.GetValueOrDefault(id), run.Damage)));
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }

@@ -76,7 +76,7 @@ public partial class Main
             : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
             : _lan!.Join(code, name);
         // the waiting room, as with the switch on the screen
-        if (ok && host && args.ContainsKey("--lobby")) _lan.Lobby.Gather();
+        if (ok && host && args.ContainsKey("--lobby")) _lan.Gather();
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
         _hud?.Say("multiplayer.visible");
     }
@@ -151,6 +151,8 @@ public partial class Main
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
     }
 
+    private int _sinceLoaded;
+
     private void SimulateGuest(double delta)
     {
         var guest = _lan!.Guest!;
@@ -167,6 +169,7 @@ public partial class Main
                 RebindScreenToMe();
                 EnterGuestWorld(me.Position);
             }
+            if (_lan.InLobby && !_lan.Lobby.IsLoaded(Me) && _sinceLoaded++ % 30 == 0) _lan.Submit(new LoadedCommand(Me));
             // a train, bus, glider or pigeon: the host moves this player, or keeps them where they whistled
             var carried = (guest.TryGetStatus(out var status) && status.Near.Carried) || (_transport?.Carries ?? false);
             if (carried)

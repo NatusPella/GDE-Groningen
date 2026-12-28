@@ -35,6 +35,8 @@ public partial class Main
     private double _banterLeft, _nearCheck, _fastFor, _hourWas = -1;
     private int _starsWas, _farStage = -1, _shift = -1;
     private bool _crashed, _talked;
+    private int _farHints;
+    private double _farHintNext;
 
     private static string HeardPath => ProjectSettings.GlobalizePath("user://talk-heard.json");
 
@@ -117,8 +119,13 @@ public partial class Main
         var index = mission?.Stage ?? -1;
         if (index == _farStage) return;
         _farStage = index;
+        // never while somebody else is already driving you, at most once in ten minutes, and quiet after four times (ovhint.js)
+        if (Carried || _farHints >= 4 || Time.GetTicksMsec() / 1000.0 < _farHintNext) return;
         if (stage?.At is { } at && Math.Sqrt(Math.Pow(at.X - Focus.X, 2) + Math.Pow(at.Y - Focus.Y, 2)) > FarGoal)
+        {
+            (_farHints, _farHintNext) = (_farHints + 1, Time.GetTicksMsec() / 1000.0 + 600);
             _context.Say("ovhintlines.ov-hint-lines.tekst", _speak);
+        }
     }
 
     // the places passed and what happens outside

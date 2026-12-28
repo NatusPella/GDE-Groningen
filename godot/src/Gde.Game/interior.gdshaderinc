@@ -409,9 +409,56 @@ vec4 room_dressing(vec2 q, float w, float h, float seed, int kind, float detail)
 
 // Whether the lamp of this room is on, 0..1. The one rule for every quality level and distance: it follows from the
 // seed of the window and the shared clock only.
+// the share of lit windows per kind of building over the day (nightrules.js)
+global uniform float gde_hour;
+
+float lit_part(float h, float a, float va, float b, float vb, float so_far) {
+    return h >= a && h < b ? mix(va, vb, (h - a) / (b - a)) : so_far;
+}
+
+float lit_share(int kind, float h) {
+    float share = 0.3;
+    if (kind == ROOM_HOME) {
+        share = lit_part(h, 0.0, 0.32, 1.0, 0.24, share);
+        share = lit_part(h, 1.0, 0.24, 3.0, 0.14, share);
+        share = lit_part(h, 3.0, 0.14, 5.0, 0.14, share);
+        share = lit_part(h, 5.0, 0.14, 6.5, 0.3, share);
+        share = lit_part(h, 6.5, 0.3, 8.0, 0.15, share);
+        share = lit_part(h, 8.0, 0.15, 17.0, 0.25, share);
+        share = lit_part(h, 17.0, 0.25, 18.5, 0.5, share);
+        share = lit_part(h, 18.5, 0.5, 20.0, 0.7, share);
+        share = lit_part(h, 20.0, 0.7, 22.5, 0.62, share);
+        share = lit_part(h, 22.5, 0.62, 24.0, 0.32, share);
+    } else if (kind == ROOM_SHOP) {
+        share = lit_part(h, 0.0, 0.12, 1.0, 0.05, share);
+        share = lit_part(h, 1.0, 0.05, 6.0, 0.05, share);
+        share = lit_part(h, 6.0, 0.05, 8.0, 0.8, share);
+        share = lit_part(h, 8.0, 0.8, 18.0, 0.9, share);
+        share = lit_part(h, 18.0, 0.9, 21.0, 0.7, share);
+        share = lit_part(h, 21.0, 0.7, 22.5, 0.25, share);
+        share = lit_part(h, 22.5, 0.25, 24.0, 0.12, share);
+    } else if (kind == ROOM_CAFE) {
+        share = lit_part(h, 0.0, 0.7, 2.0, 0.5, share);
+        share = lit_part(h, 2.0, 0.5, 4.0, 0.1, share);
+        share = lit_part(h, 4.0, 0.1, 11.0, 0.2, share);
+        share = lit_part(h, 11.0, 0.2, 16.0, 0.6, share);
+        share = lit_part(h, 16.0, 0.6, 19.0, 0.95, share);
+        share = lit_part(h, 19.0, 0.95, 24.0, 0.7, share);
+    } else {
+        share = lit_part(h, 0.0, 0.04, 5.0, 0.03, share);
+        share = lit_part(h, 5.0, 0.03, 7.0, 0.4, share);
+        share = lit_part(h, 7.0, 0.4, 9.0, 0.75, share);
+        share = lit_part(h, 9.0, 0.75, 17.0, 0.7, share);
+        share = lit_part(h, 17.0, 0.7, 19.0, 0.3, share);
+        share = lit_part(h, 19.0, 0.3, 22.0, 0.12, share);
+        share = lit_part(h, 22.0, 0.12, 24.0, 0.04, share);
+    }
+    return share;
+}
+
 float room_lit(float seed, int kind, float night) {
     float roll = room_hash(seed, 20.0);
-    float share = kind == ROOM_HOME ? 0.45 : kind == ROOM_SHOP ? 0.8 : kind == ROOM_CAFE ? 0.9 : 0.3;
+    float share = lit_share(kind, gde_hour);
     // every room has its own moment to switch on
     return step(roll, share) * smoothstep(0.05 + 0.4 * roll / share, 0.2 + 0.4 * roll / share, night);
 }

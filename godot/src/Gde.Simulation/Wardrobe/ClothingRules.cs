@@ -60,6 +60,37 @@ public static class ClothingRules
         && (!saved.TryGetValue(Hair, out var hair) || hair == worn.GetValueOrDefault(Hair))
         && (!saved.TryGetValue(Body, out var body) || body == worn.GetValueOrDefault(Body, NormalBody));
 
+    /// <summary>The set or look that is worn as a whole ("set:boer", "look:agent"), or null (outfitreact.js). Sets go before looks.</summary>
+    public static string? OutfitKey(WardrobeCatalog catalog, Hero hero, IReadOnlyDictionary<string, string> worn)
+    {
+        foreach (var set in catalog.Data.Sets)
+            if (set.Character == hero.Id() && Wears(catalog, worn, set.Pieces)) return "set:" + set.Key;
+        foreach (var look in catalog.Data.Sets)
+            if (look.Character is null && !look.Story && Wears(catalog, worn, look.Pieces)) return "look:" + look.Id;
+        return null;
+    }
+
+    private const double OutfitGreetShare = 0.55;
+    private const int OutfitLines = 3;
+
+    /// <summary>The text key of what a passer-by says about the set or look, or null (roll and pick 0..1).</summary>
+    public static string? OutfitLine(string? outfit, double roll, double pick)
+    {
+        if (outfit is null || roll >= OutfitGreetShare) return null;
+        // the lines of the newer looks are shared per department
+        var name = outfit[(outfit.IndexOf(':') + 1)..];
+        foreach (var group in (string[])["stud_", "bad_", "oud_", "sport_"])
+            if (outfit.StartsWith("look:" + group, StringComparison.Ordinal)) name = group.TrimEnd('_');
+        var line = Math.Min(OutfitLines - 1, (int)(Math.Clamp(pick, 0, 1) * OutfitLines));
+        return $"outfit.{outfit[..outfit.IndexOf(':')]}.{name}.{line}";
+    }
+
+    /// <summary>
+    /// The chance that somebody looks after you instead of greeting: a fake uniform at any hour, all black at night.
+    /// </summary>
+    public static double OutfitStare(string? outfit, double hour) =>
+        outfit == "look:agent" ? 0.5 : outfit == "set:incognito" && (hour >= 21 || hour < 5) ? 0.4 : 0;
+
     /// <summary>Only what exists and sits in the right slot survives.</summary>
     public static Dictionary<string, string> Clean(WardrobeCatalog catalog, IEnumerable<KeyValuePair<string, string>> worn)
     {

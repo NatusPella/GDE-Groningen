@@ -155,7 +155,8 @@ public partial class Main
         _towers.Update(_originX, _originY, _session.World.Terrain!.TerrainHeight);
         if (_dressing is null || (_dressAgain -= delta) > 0) return;
         _dressAgain = 1;
-        var things = _session.CityState.Dressing(Me).ToList();
+        // the street is one for everybody: what anybody in the session changed stands there
+        var things = _session.Simulation.Players.Where(p => p.Connected).SelectMany(p => _session.CityState.Dressing(p.Id)).DistinctBy(c => c.Id).ToList();
         var signature = string.Join(' ', things.Select(c => c.Id)) + $" {_originX:0} {_originY:0}";
         if (signature == _dressed) return;
         _dressed = signature;

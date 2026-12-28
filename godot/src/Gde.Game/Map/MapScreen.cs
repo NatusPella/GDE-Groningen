@@ -80,6 +80,12 @@ public partial class MapScreen : Control
 
     private bool On(string layer) => _state.Layers.On(layer);
 
+    private static readonly (string Key, double X, double Y)[] Regions =
+    [
+        ("map.region.friesland", -36354, 5967), ("map.region.friesland", -30817, 24834), ("map.region.drenthe", 4223, 32153),
+        ("map.region.duitsland", 51508, 14414), ("map.region.waddenzee", -10086, -27728), ("map.region.noordzee", 8202, -44725),
+    ];
+
     private void Offer(in MapView view, double x, double y, string layer, int zoom, PinTone tone = PinTone.Plain, string? label = null)
     {
         var at = view.ToScreen(x, y);
@@ -92,6 +98,14 @@ public partial class MapScreen : Control
     // everything that wants a badge, placed by rank: what the game knows first, then the places of the map
     private void PaintSites(MapCanvas canvas, MapData map, in MapView view)
     {
+        // the borders of the land: yours in yellow, that of the others in blue
+        foreach (var (ring, own) in _state.Parcels)
+        {
+            var points = new Vector2[ring.Length + 1];
+            for (var i = 0; i < points.Length; i++) points[i] = view.ToScreen(ring[i % ring.Length].X, ring[i % ring.Length].Y);
+            canvas.DrawPolyline(points, MapStyle.Ink, 5, true);
+            canvas.DrawPolyline(points, own ? UiTheme.Yellow : new Color("4a8ee0"), 2.5f, true);
+        }
         var zoom = MapIcons.Tier(_scale);
         _badges.Clear();
         _badges.Reserve(view.ToScreen(_state.At.X, _state.At.Y), 48);
@@ -294,6 +308,7 @@ public partial class MapScreen : Control
         _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToSpotTopic(x, y) : "";
         var signs = sign is null ? [] : sign.Panels.SelectMany(p => p.Lines)
             .Select(l => string.Format(T("map.signpost.line"), l.Name, MapText.Distance(_texts, l.Km * 1000))).Distinct().ToList();
+        _rideLines = _travelTopic.Length > 0 ? RideLines?.Invoke(new WorldPos(_state.At.X, _state.At.Y), new WorldPos(x, y)) ?? [] : [];
         ShowCard(title, Router.Distance(_state.At, new Gde.World.Point(x, y)), signs);
     }
 
@@ -303,6 +318,27 @@ public partial class MapScreen : Control
         _picked = (x, y);
         _travelTopic = MapSystem.TravelToSpotTopic(x, y);
         ShowCard(T("map.pick.waypoint"), Router.Distance(_state.At, new Gde.World.Point(x, y)), []);
+    }
+
+    /// <summary>Where the train and the bus to a picked place would run (ovkaart.js).</summary>
+    public Func<WorldPos, WorldPos, List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)>>? RideLines { get; set; }
+    private List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)> _rideLines = [];
+
+    private void DrawRideLines(CanvasItem canvas, in MapView view)
+    {
+        if (_picked is null) return;
+        foreach (var line in _rideLines)
+        {
+            var colour = line.Mode == RideMode.Train ? UiTheme.Yellow : new Color("1f4e9a");
+            foreach (var walk in (ReadOnlySpan<(double X, double Y)[]>)[line.Walk1, line.Walk2])
+                canvas.DrawDashedLine(view.ToScreen(walk[0].X, walk[0].Y), view.ToScreen(walk[1].X, walk[1].Y), MapStyle.Ink, 3, 8);
+            var points = new Vector2[line.Ride.Length];
+            for (var i = 0; i < points.Length; i++) points[i] = view.ToScreen(line.Ride[i].X, line.Ride[i].Y);
+            canvas.DrawPolyline(points, MapStyle.Ink, 10, true);
+            canvas.DrawPolyline(points, colour, 6, true);
+            canvas.DrawCircle(points[0], 8, colour);
+            canvas.DrawCircle(points[^1], 8, colour);
+        }
     }
 
     /// <summary>The ways from here to a place; null leaves the group trip without a price.</summary>
@@ -321,9 +357,17 @@ public partial class MapScreen : Control
     private MapPin? PinAt(Vector2 screen)
     {
         var tier = MapIcons.Tier(_scale);
+        MapPin? best = null;
+        var score = double.MaxValue;
         foreach (var pin in _state.Pins)
-            if (Listed(pin.Layer, pin.Tone, tier) && View.ToScreen(pin.X, pin.Y).DistanceTo(screen) <= SnapPx) return pin;
-        return null;
+        {
+            var distance = View.ToScreen(pin.X, pin.Y).DistanceTo(screen);
+            if (!Listed(pin.Layer, pin.Tone, tier) || distance > SnapPx) continue;
+            // where signs overlap what is yours wins within a few pixels (mapiconhit.js pickIcon)
+            var weighed = distance - (pin.Tone is PinTone.Own or PinTone.Ready ? 7 : pin.Layer is "car" or "companion" ? 4 : 0);
+            if (weighed < score) (best, score) = (pin, weighed);
+        }
+        return best;
     }
 
     private Signpost? SignAt(double x, double y)
@@ -523,6 +567,10 @@ public partial class MapScreen : Control
         var tier = MapIcons.Tier(_scale);
         // far out the names of the places come first: they help finding your way
         if (tier < 2 && On("names")) PaintSettlements(canvas, font, map.Province, view);
+        // the regions around the province (mapedge.js)
+        if (MapIcons.Tier(_scale) < 2 && On("names"))
+            foreach (var (key, x, y) in Regions)
+                if (view.ToScreen(x, y) is var spot && OnScreen(spot)) Label(canvas, font, spot, T(key), 30);
         PaintSites(canvas, map, view);
         // names after the pins, so that no name runs through one; biggest first
         if (tier >= 2 && On("names")) PaintSettlements(canvas, font, map.Province, view);
@@ -535,6 +583,7 @@ public partial class MapScreen : Control
         MapOverlay.MissionLine(canvas, view, _state.MissionPoints, _state.MissionFrom);
         MapOverlay.Mission(canvas, view, _state.Mission, 48);
         MapOverlay.Units(canvas, view, _state.Units, 72);
+        DrawRideLines(canvas, view);
         foreach (var (other, from, at) in _mates)
         {
             MapBadges.Leader(canvas, from, at, MateSize);

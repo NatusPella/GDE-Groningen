@@ -36,6 +36,7 @@ public sealed partial class GameSession
         // nothing parks on the route of a mission or on the ground of a running event (evenementenlive.js)
         Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y);
         Street.Indoors = InHall;
+        Street.Taken = bay => ParkingFill.Taken(bay.Key, Clock.Day, Clock.Hour, Clock.Weekday is 0 or 6);
         Simulation.Add(Street);
         AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);

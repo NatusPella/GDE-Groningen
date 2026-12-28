@@ -90,6 +90,32 @@ public sealed partial class GameSession
         }
     }
 
+    // the real shape of a parcel comes out of its tile, read once; never a made up rectangle (parceloutline.js)
+    private readonly Dictionary<string, Gde.World.Point[]?> _parcelRings = new(StringComparer.Ordinal);
+
+    private Gde.World.Point[]? RingAt(double x, double y)
+    {
+        // tiles are 1000 m with their origin at (330 + 1000 i, 75 + 1000 j)
+        var tile = CountrysideMap?.Read((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
+        return tile?.Parcels.Find(p => p.Contains(x, y))?.Ring;
+    }
+
+    /// <summary>The borders of the land of everyone in the game, for the maps.</summary>
+    public void CopyParcelOutlines(PlayerId me, List<(Gde.World.Point[] Ring, bool Own)> into)
+    {
+        into.Clear();
+        foreach (var player in Simulation.Players)
+        foreach (var id in Economy.Property.ParcelsOf(player.Id))
+        {
+            if (!_parcelRings.TryGetValue(id, out var ring))
+            {
+                if (HoldingSpot(id) is not { } spot) continue;
+                _parcelRings[id] = ring = RingAt(spot.X, spot.Y);
+            }
+            if (ring is not null) into.Add((ring, player.Id == me));
+        }
+    }
+
     public FieldSpot? HoldingSpot(string parcel) => _holdingSpots.TryGetValue(parcel, out var spot) ? spot : null;
 
     private BuildingDef? IndexedBuilding(long osm)

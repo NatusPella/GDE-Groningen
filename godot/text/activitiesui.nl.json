@@ -1,4 +1,5 @@
 {
+  "activitiesui.card.next": "Nog {0} tot {1}",
   "activitiesui.medals": "Brons {0} · zilver {1} · goud {2}",
   "activitiesui.skatebike.hint.jump": "Spring van de schansen voor punten",
   "activitiesui.skatebike.hint.grab": "Grijp je fiets in de lucht voor meer punten",
@@ -263,6 +264,9 @@
   "activitiesui.cue.bail": "Gevallen",
   "activitiesui.points": "Punten {0} - {1}",
   "activitiesui.sailing_lap": "Ronde {0} van {1} · naar de gele boei",
+  "activitiesui.sailing_gate": "Poortje {0} van {1} · vaar door naar de gele boei",
+  "activitiesui.bridge_shut": "Brug dicht: nog {0} m, open over {1} s",
+  "activitiesui.bridge_wait": "Wacht: de brug opent over {0} s",
   "activitiesui.dive": "Diepte {0:0.0} m · adem {1}",
   "activitiesui.place": "Plaats {0} van {1}",
   "activitiesui.stage.bumper": "BOTSAUTO'S",

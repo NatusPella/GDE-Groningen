@@ -65,7 +65,7 @@ public partial class Main
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
-        Beacon(goalAt);
+        Beacon(goalAt, stage is null && job is null && missing is null);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -191,8 +191,33 @@ public partial class Main
         return _camera.IsPositionBehind(spot) ? null : _camera.UnprojectPosition(spot);
     }
 
-    private void Beacon(WorldPos? at)
+    // a diamond where a mission starts, an arrow over where the running one wants you (worldmarker3d.js)
+    private Node3D? _markerShape;
+    private MeshInstance3D _markerTop = null!, _markerBottom = null!;
+
+    private void Shape(WorldPos? at, bool start)
     {
+        if (_markerShape is null)
+        {
+            var yellow = new StandardMaterial3D { AlbedoColor = new Color("f9c80e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+            MeshInstance3D Cone(float top, float bottom) => new() { Mesh = new CylinderMesh { TopRadius = top, BottomRadius = bottom, Height = 0.8f, RadialSegments = 4, Material = yellow } };
+            AddChild(_markerShape = new Node3D());
+            _markerShape.AddChild(_markerTop = Cone(0, 0.5f));
+            _markerShape.AddChild(_markerBottom = Cone(0.5f, 0));
+            _markerTop.Position = Vector3.Up * 0.4f;
+            _markerBottom.Position = Vector3.Down * 0.4f;
+        }
+        _markerShape.Visible = at is not null && !(_director?.Filming ?? false) && !_inRoom;
+        if (at is not { } target) return;
+        _markerTop.Visible = start;
+        var seconds = Time.GetTicksMsec() / 1000.0;
+        _markerShape.Position = Scene(target.X, target.Y, (_session.World.Terrain?.TerrainHeight(target.X, target.Y) ?? 0) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
+        _markerShape.Rotation = new Vector3(0, (float)(seconds % Math.Tau), 0);
+    }
+
+    private void Beacon(WorldPos? at, bool start = false)
+    {
+        Shape(at, start);
         if (_beacon is null)
         {
             _beacon = new MeshInstance3D
@@ -259,7 +284,9 @@ public partial class Main
             _audio.SetAircraft(null);
         }
         _sinceHeight += delta;
-        TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
+        var wanted = Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars;
+        NewsChase(wanted);
+        TellRideAndFlight(wanted);
         RingCrossings(delta);
         var near = 0;
         if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);

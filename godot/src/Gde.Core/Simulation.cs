@@ -184,7 +184,27 @@ public sealed class Simulation
         return new JsonObject { ["version"] = 1, ["tick"] = TickCount, ["random"] = Random.State, ["players"] = players, ["systems"] = systems };
     }
 
+    /// <summary>
+    /// Loads a saved game. A save that breaks half-way leaves the state from before (game/js/loadrollback.js); the
+    /// error still reaches the caller.
+    /// </summary>
     public void Load(JsonObject save)
+    {
+        var before = Save();
+        var connected = _players.Where(p => p.Connected).Select(p => p.Id).ToHashSet();
+        try
+        {
+            Apply(save);
+        }
+        catch
+        {
+            Apply(before);
+            foreach (var p in _players) p.Connected = connected.Contains(p.Id);
+            throw;
+        }
+    }
+
+    private void Apply(JsonObject save)
     {
         TickCount = save["tick"]!.GetValue<long>();
         Random.State = save["random"]!.GetValue<ulong>();

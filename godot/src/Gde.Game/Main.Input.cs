@@ -60,7 +60,7 @@ public partial class Main
     private void Press(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
-        if (PressExtra(happened)) return;
+        if (PadCombo(happened) || PressExtra(happened)) return;
         if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && (GaragePress(happened) || ForumPress(happened) || _interiors!.Press(happened))) return;
@@ -215,7 +215,30 @@ public partial class Main
                 return (prompt, () => Send(new StartLineShift(Me, bus.Id)));
             }
         }
-        return null;
+        return HaltShiftAction(buses, at);
+    }
+
+    // at a stop without a bus one starts a service of one's own: the line and direction whose next stop one faces
+    private (string Prompt, Action Do)? HaltShiftAction(BusSystem buses, WorldPos at)
+    {
+        var facing = ArrowHeading();
+        var (best, pick) = (double.MinValue, (Line: -1, Stop: 0, Direction: 1, Stops: 0));
+        foreach (var stop in buses.Stops)
+        {
+            if (at.DistanceTo(stop.Position) > 4) continue;
+            var line = buses.Lines[stop.Line];
+            foreach (var direction in (ReadOnlySpan<int>)[1, -1])
+            {
+                var next = stop.Stop + direction;
+                if (next < 0 || next >= line.Stops.Count) continue;
+                var to = line.Route.At(line.Stops[next]).Position;
+                var ahead = Math.Cos(Math.Atan2(to.Y - stop.Position.Y, to.X - stop.Position.X) - facing);
+                if (ahead > best) (best, pick) = (ahead, (stop.Line, stop.Stop, direction, direction > 0 ? line.Stops.Count - 1 - stop.Stop : stop.Stop));
+            }
+        }
+        if (pick.Line < 0) return null;
+        var prompt = string.Format(T("ui.bus.start_halt"), pick.Stops, pick.Stops * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus));
+        return (prompt, () => Send(new StartHaltShift(Me, pick.Line, pick.Stop, pick.Direction)));
     }
 
     // a part of the home made car at your feet, or building it at a garage once you have all five

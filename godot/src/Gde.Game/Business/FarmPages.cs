@@ -303,6 +303,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
     {
         if (Parcel is { } here && !economy.Property.OwnsParcel(Me, here) && economy.Property.ParcelPrice(Me, here) is var price and > 0)
             sheet.Line(T("businessui.land.here"), new Choice(F("businessui.buy", price), new BuyParcelCommand(Me, here), Can(price)));
+        if (Parcel is { } open && !economy.Property.OwnsParcel(Me, open) && economy.Property.RentPrice(open) is var rent and > 0)
+            sheet.Line(T("businessui.land.for_rent"), new Choice(F("businessui.land.rent", rent), new RentParcelCommand(Me, open, true), Can(rent)));
         sheet.Line(F("businessui.land.lease_total", economy.Property.LeasePerDay(Me)));
         Staff(sheet);
         var parcels = Parcels();
@@ -310,6 +312,11 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         for (var i = 0; i < parcels.Count; i++)
         {
             var p = parcels[i];
+            if (economy.Property.RentOf(Me, p.Id) is var paying and > 0)
+            {
+                sheet.Line(F("businessui.land.rented", ParcelName(i + 1, p), paying), new Choice(T("businessui.land.stop_rent"), new RentParcelCommand(Me, p.Id, false)));
+                continue;
+            }
             sheet.Line(F(p.Leased ? "businessui.land.leased" : "businessui.land.own_use", ParcelName(i + 1, p)),
                 new Choice(T(p.Leased ? "businessui.land.take_back" : "businessui.land.lease"), new LeaseParcelCommand(Me, p.Id, !p.Leased)),
                 new Choice(T(economy.Staff.Assigned(Me, p.Id) ? "businessui.staff.own" : "businessui.staff.give"),

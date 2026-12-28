@@ -183,10 +183,14 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         if (Deep(X, Y)) { IntoWater(); return; }
         var height = Z + stance.Height;
         var next = ground.GroundHeight(X, Y, height);
+        if (Platforms?.At(X, Y) is { } top && top <= height) next = Math.Max(next, top);
         // off an edge the drop becomes height above the ground, and gravity takes over
         if (next < Z - Ledge) stance.Drop(Z - next);
         Z = next;
     }
+
+    /// <summary>Station platforms, walked on where somebody can reach them.</summary>
+    public PlatformFloors? Platforms { get; set; }
 
     private void IntoWater()
     {

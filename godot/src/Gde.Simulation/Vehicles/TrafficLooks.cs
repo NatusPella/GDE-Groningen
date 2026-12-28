@@ -51,9 +51,23 @@ public static class TrafficLooks
             var bike = Bike(ref random, profile, HourOf(variant));
             return new TrafficLook("bike", bike, 1 + (int)(random.Next() * Standard));
         }
+        // a few of those under way ride a motorbike or a tuned moped (motortraffic.js): they keep to the road like cars
+        if (!parked && Mixed(variant) < MotorShare) return Motor(variant);
         var kind = Kind(ref random, profile, parked ? -1 : HourOf(variant));
         var model = Model(ref random, kind, profile);
         return new TrafficLook(kind, model, Paint(ref random, kind, profile));
+    }
+
+    private const int MotorShare = 10; // of 256
+    private static readonly string[] Motors = ["pruttelaar", "pruttelaar", "klassieker", "knetter", "dwarsligger", "landloper", "stormvogel"];
+
+    private static uint Mixed(int variant) => unchecked((uint)variant * 2654435761u) >> 24;
+
+    private static TrafficLook Motor(int variant)
+    {
+        var random = new Rolls(unchecked((uint)variant * 2246822519u));
+        var model = Motors[random.Index(Motors.Length)];
+        return new TrafficLook("motor", model, Paint(ref random, "hatch", ProfileOf(variant)));
     }
 
     private static string Model(ref Rolls random, string kind, int profile)

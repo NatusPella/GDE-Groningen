@@ -249,7 +249,49 @@ internal sealed partial class TileBaker
         }
         else if (plan.Centre == LineStyle.Dashed) Dashes(path, a, b, divider, 0.05f, 3, 6);
         if (plan.Lanes)
-            foreach (var line in layout.Lines) Dashes(path, a, b, line, 0.06f, 3, plan.LaneGap);
+            foreach (var line in layout.Lines) LaneLine(road, path, layout, line, a, b, plan.LaneGap);
+    }
+
+    private const float TaperMetres = 35;
+
+    // where the next way has a line less, this one bends over to its neighbour instead of stopping dead (game/js/lanetaper.js)
+    private void LaneLine(Road road, Path path, LaneLayout layout, float line, float a, float b, float gap)
+    {
+        float? start = TaperTo(road, true, layout, line), end = TaperTo(road, false, layout, line);
+        var length = Math.Clamp(path.Length * 0.4f, 6, TaperMetres);
+        float Offset(float s)
+        {
+            if (start is { } from && s < length) return float.Lerp(from, line, Math.Clamp(s / length, 0, 1));
+            if (end is { } to && path.Length - s < length) return float.Lerp(to, line, Math.Clamp((path.Length - s) / length, 0, 1));
+            return line;
+        }
+        for (var s = a; s < b; s += 3 + gap) Strip(path, s, Math.Min(s + 3, b), Offset(s + 1.5f), 0.06f, Paint, PaintLift);
+    }
+
+    private float? TaperTo(Road road, bool atStart, LaneLayout mine, float line)
+    {
+        var p = road.Points[atStart ? 0 : ^1];
+        Road? other = null;
+        var otherAtStart = false;
+        foreach (var o in _roads)
+        {
+            if (o == road || o.Category is not ("major" or "normal" or "minor")) continue;
+            bool first = Vector2.DistanceSquared(o.Points[0], p) < 0.09f, last = Vector2.DistanceSquared(o.Points[^1], p) < 0.09f;
+            if (!first && !last) continue;
+            if (other is not null) return null;   // a junction
+            (other, otherAtStart) = (o, first);
+        }
+        if (other is null || other.Bridge != road.Bridge || other.Tunnel != road.Tunnel) return null;
+        static Vector2 Away(Road r, bool from) => Vector2.Normalize(from ? r.Points[1] - r.Points[0] : r.Points[^2] - r.Points[^1]);
+        if (Vector2.Dot(Away(road, atStart), Away(other, otherAtStart)) > -0.8f) return null;
+        var theirs = RoadRules.Layout(other.Traits);
+        if (mine.Lines.Length <= theirs.Lines.Length) return null;
+        var sign = atStart != otherAtStart ? 1 : -1;
+        var candidates = theirs.Lines.Select(x => x * sign).ToList();
+        if (!float.IsNaN(theirs.Divider)) candidates.Add(theirs.Divider * sign);
+        if (candidates.Exists(c => MathF.Abs(c - line) < 0.7f)) return null;
+        return candidates.Count > 0 ? candidates.MinBy(c => MathF.Abs(c - line))
+            : MathF.CopySign(MathF.Max(0.5f, MathF.Min(road.Half, other.Half) - 0.35f), line == 0 ? 1 : line);
     }
 
     // two arrows per lane, 10 and 40 m before the end of the way (forwards) or its start (back)

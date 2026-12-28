@@ -298,6 +298,7 @@
   "ui.logo.mark": "GDE",
   "ui.logo.place": "GRONINGEN",
   "ui.load.to": "Onderweg naar {0}",
+  "ui.bus.start_halt": "{action:foot_interact}: hier een busdienst starten (haltes: {0}, tot €{1}); kijk de kant op die je wilt rijden",
   "ui.bus.take_over": "{action:foot_interact}: deze busdienst overnemen (haltes: {0}, tot €{1}, {2})",
   "ui.bus.busy.spits": "het is nu spits",
   "ui.bus.busy.gewoon": "gewone drukte",

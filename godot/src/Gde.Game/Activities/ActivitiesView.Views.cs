@@ -141,7 +141,15 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.bumper", frame.ScoreA, ActivityFormat.Time(frame.Time));
                 break;
             case SceneKind.Regatta:
-                yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
+                if (frame.Activity == "skutsje" && frame.Marks.Count > RegattaArena.Laps)
+                    yield return F("activitiesui.sailing_gate", Math.Min(frame.ScoreA, frame.Marks.Count), frame.Marks.Count);
+                else yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
+                // the bridge strip of the sprint (game/js/pg_skutsje_brug.js)
+                if (frame.ScoreB > 0)
+                {
+                    var (metres, seconds) = (frame.ScoreB - 1, Math.Max(1, (int)Math.Round(frame.BallZ)));
+                    yield return metres < 24 ? F("activitiesui.bridge_wait", seconds) : F("activitiesui.bridge_shut", metres, seconds);
+                }
                 break;
             case SceneKind.Dive when frame.Actors.Count > 0:
                 yield return F("activitiesui.dive", frame.Actors[0].Z, HudText.BlockText(frame.Value));

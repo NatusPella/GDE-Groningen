@@ -75,6 +75,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public bool Reached, Braking;
         /// <summary>The road the chase of this step takes, kept free of parked cars from the start of the step.</summary>
         public PointDef[]? Route;
+        public readonly Dictionary<PlayerId, BuildingVisit> Visits = [];
     }
 
     private readonly Dictionary<int, State> _states = [];
@@ -219,6 +220,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         switch (state.Task?.Type)
         {
             case TaskKind.Board: Board(state, signal, context); break;
+            case TaskKind.Visit: Visit(state, signal, context); break;
             case TaskKind.Touch: Touch(state, signal, context); break;
             case TaskKind.Follow: Follow(state, signal, context); break;
             case TaskKind.Land or TaskKind.Flight: Fly(state, signal, context); break;
@@ -228,10 +230,32 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
     }
 
+    /// <summary>The kind and variant of the building somebody is in, and whether they stand by an item there.</summary>
+    public Func<PlayerId, (string Kind, string? Variant)?>? Indoors { get; set; }
+    public Func<PlayerId, string, double, bool>? ByItem { get; set; }
+
+    // every member does the visit themself; the first one through reports it
+    private void Visit(State state, string signal, SimContext context)
+    {
+        var task = state.Task!;
+        foreach (var m in state.Run.Members)
+        {
+            if (context.Find(m) is not { Connected: true }) continue;
+            var inside = Indoors?.Invoke(m) is { } at && (task.Building is null || at.Kind == task.Building) && (task.Variant is null || at.Variant == task.Variant);
+            var near = inside && task.Item is { } item && (ByItem?.Invoke(m, item, BuildingVisit.NearRadius) ?? false);
+            if (!state.Visits.TryGetValue(m, out var visit)) state.Visits[m] = visit = new BuildingVisit();
+            if (!visit.Step(task.Aim, task.Seconds, task.Leave, inside, near, context.Delta)) continue;
+            state.Visits.Clear();
+            Report(state.Run, m, signal, context);
+            return;
+        }
+    }
+
     // ---- entering a stage
 
     private void Enter(State state, SimContext context)
     {
+        state.Visits.Clear();
         var run = state.Run;
         var first = state.Stage < 0;
         state.Stage = run.Stage;
@@ -485,7 +509,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private static double Height(TaskDef task, StoryRun run) => task.Height + Math.Sin(run.StageAge * 0.21) * 2.5;
 
-    private const double ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
+    private const double ParkedWait = 6, ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
 
     /// <summary>
     /// A chased vehicle that is really there (missions.js updateChaseStage): it waits until somebody comes close or
@@ -541,7 +565,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
                 return;
             }
         }
-        state.Engaged |= nearest <= task.Parked || hurt > 0;
+        // a parked target does not wait for ever (missionrules.js chaseWaitMax)
+        state.Engaged |= nearest <= task.Parked || hurt > 0 || run.StageAge > run.Limit(ParkedWait + Math.Max(0, nearest - task.Parked) / 10);
         if (state.Engaged)
         {
             state.Blocked = nearest < BlockReach && Blocking(run, v, context) ? state.Blocked + context.Delta : 0;
