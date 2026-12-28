@@ -34,7 +34,9 @@ const INDEX = JSON.parse(fs.readFileSync(path.join(WORLD, 'index.json'), 'utf8')
 // every tile of the world once
 function work() {
   const only = arg('tiles') ? new Set(arg('tiles').split(',')) : null;
-  return Object.keys(INDEX.tiles).filter((k) => !only || only.has(k)).slice(0, Number(arg('limit', 1e9)));
+  return Object.keys(INDEX.tiles)
+    .filter((k) => !only || only.has(k))
+    .slice(0, Number(arg('limit', 1e9)));
 }
 
 async function main() {

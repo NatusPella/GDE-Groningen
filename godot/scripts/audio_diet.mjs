@@ -15,10 +15,27 @@ let after = 0;
 for (const name of fs.readdirSync(dir, { recursive: true })) {
   const file = path.join(dir, name);
   if (!file.endsWith('.mp3')) continue;
-  const rate = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=bit_rate', '-of', 'csv=p=0', file], { encoding: 'utf8' }));
+  const rate = Number(
+    execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=bit_rate', '-of', 'csv=p=0', file], {
+      encoding: 'utf8',
+    }),
+  );
   if (!(rate > 112_000)) continue;
   const small = `${file}.small.mp3`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-map', '0:a:0', '-c:a', 'libmp3lame', '-b:a', '96k', small]);
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    file,
+    '-map',
+    '0:a:0',
+    '-c:a',
+    'libmp3lame',
+    '-b:a',
+    '96k',
+    small,
+  ]);
   const old = fs.statSync(file).size;
   const now = fs.statSync(small).size;
   before += old;

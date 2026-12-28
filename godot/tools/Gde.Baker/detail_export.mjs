@@ -1266,8 +1266,7 @@ fs.closeSync(out);
 if (flatFile) fs.writeFileSync(flatFile, `${JSON.stringify(flats)}\n`);
 const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
 // what the JavaScript game has, so the tests of the port can compare
-const places = (list, xy) =>
-  list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
+const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
 totals.source = {
   businesses: places(businesses, (z) => [z[0], z[1]]),
   platformRows: places(map.perrons || [], (r) => r.p[0]),

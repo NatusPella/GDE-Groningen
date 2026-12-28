@@ -31,7 +31,8 @@ const land = json(source, 'index-provincie.json');
 const landTiles = Object.entries(land.tiles).filter(([, t]) => !t.in);
 const taken = new Set(Object.values(own.tiles).map((t) => `${t.i},${t.j}`));
 for (const [key, t] of landTiles) {
-  if (taken.has(`${t.i},${t.j}`)) throw new Error(`tile ${key} is in both layers: build the world again (desktop/build.mjs)`);
+  if (taken.has(`${t.i},${t.j}`))
+    throw new Error(`tile ${key} is in both layers: build the world again (desktop/build.mjs)`);
 }
 const used = (index, tiles) => {
   const names = new Set(tiles.map((t) => t.pack));
@@ -40,9 +41,16 @@ const used = (index, tiles) => {
 };
 
 fs.mkdirSync(output, { recursive: true });
-const copy = (name) => fs.cpSync(path.join(source, name), path.join(output, name), { recursive: true, dereference: true });
+const copy = (name) =>
+  fs.cpSync(path.join(source, name), path.join(output, name), { recursive: true, dereference: true });
 for (const p of Object.values(used(own, Object.values(own.tiles)))) copy(p.file);
-for (const p of Object.values(used(land, landTiles.map(([, t]) => t)))) copy(p.file);
+for (const p of Object.values(
+  used(
+    land,
+    landTiles.map(([, t]) => t),
+  ),
+))
+  copy(p.file);
 for (const name of fs.readdirSync(source)) {
   // the other indices and their packs are not part of the one world
   if (name.endsWith('.gdp') || name.startsWith('index') || name === 'corridor-land.json') continue;
@@ -74,7 +82,9 @@ if (land.global?.groundColor) {
   // a tile without land is sea
   const without = () => {
     const index = json(output, 'index.json');
-    return Object.keys(index.tiles).filter((k) => index.tiles[k].flags & 1 && !hasColour(readTile(index, index.tiles[k])));
+    return Object.keys(index.tiles).filter(
+      (k) => index.tiles[k].flags & 1 && !hasColour(readTile(index, index.tiles[k])),
+    );
   };
   const missing = without();
   if (missing.length) {
@@ -99,10 +109,17 @@ const { pack, off, len, raw, hash } = merged.global;
 const global = { ...land.global, pack, off, len, raw, hash };
 for (const key of ['city', 'overlays', 'missing', 'empty']) delete global[key];
 const { format, builder, frame, tileM, grid, rdTile0, pois } = merged;
-const packs = { ...used(merged, Object.values(merged.tiles)), ...used(land, landTiles.map(([, t]) => t)) };
+const packs = {
+  ...used(merged, Object.values(merged.tiles)),
+  ...used(
+    land,
+    landTiles.map(([, t]) => t),
+  ),
+};
 // packs that the ground colour step has replaced stay behind on disk otherwise
 const keep = new Set(Object.values(packs).map((p) => p.file));
-for (const name of fs.readdirSync(output)) if (name.endsWith('.gdp') && !keep.has(name)) fs.rmSync(path.join(output, name));
+for (const name of fs.readdirSync(output))
+  if (name.endsWith('.gdp') && !keep.has(name)) fs.rmSync(path.join(output, name));
 fs.writeFileSync(
   path.join(output, 'index.json'),
   JSON.stringify({ format, builder, frame, tileM, grid, rdTile0, pois, packs, tiles, global }),
