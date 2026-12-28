@@ -210,6 +210,7 @@ public sealed partial class GameSession
         Progress.Blocked = Cheating.Blocks;
         Simulation.Add(Cheating);
         (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
+        Vehicles.StartHeld = Activities.StartHeld;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
         Simulation.Add(Playlists);
 

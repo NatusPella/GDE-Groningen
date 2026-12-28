@@ -499,7 +499,7 @@ game/js/pausemenu.js	Pauzemenu met instellingen	csharp	godot/src/Gde.Game/Ui/Set
 game/js/pausesearch.js	Zoeken in het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuSearch.cs		
 game/js/pausesheet.js	Pauzeblad met Stoppen vasthouden	csharp	godot/src/Gde.Game/Ui/PauseSheet.cs		
 game/js/pausestate.js	Pauzetoestand bij meldingen	ontbreekt		Hud.MenuOpen; meldingkaart over menu ontbreekt (omvang S)	
-game/js/pedalfeel.js	Gevoel van gas, rem en stuur	ontbreekt		analoge curven niet gevonden (omvang S)	
+game/js/pedalfeel.js	Gevoel van gas, rem en stuur	csharp	godot/src/Gde.Game/Input/Feel.cs Pedal
 game/js/pedcat.js	Leeftijdscategorie voetgangers	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs AgeGroup		
 game/js/pedconst.js	Constanten voetgangers	niet-overgenomen		waarden staan in C#-code	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/pedestrians.js	Voetgangers	ontbreekt		Gde.Simulation/Pedestrians godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; aanrijden en enkele reacties beperkt (omvang S)	

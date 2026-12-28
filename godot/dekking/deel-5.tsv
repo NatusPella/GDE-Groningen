@@ -1,6 +1,6 @@
 module	feature	status	bewijs	reden	vraag
 game/js/startlock.js	Aftellen van een race	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs:Countdown		
-game/js/startlock.js	Deelnemerswagens stilhouden tijdens aftellen	ontbreekt		Aftellen bestaat, geen blokkade van de wagens van de deelnemers gevonden (S)	
+game/js/startlock.js	Deelnemerswagens stilhouden tijdens aftellen	csharp	godot/src/Gde.Simulation/Activities/ActivitySystem.cs StartHeld
 game/js/startschermen.js	Keuzeschermen bij een nieuw spel	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs:NewGameScreen godot/src/Gde.Game/Ui/Logic/NewGame.cs		
 game/js/startscreen.js	Titelscherm met doorgaan en nieuw spel	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs:TitleScreen godot/src/Gde.Game/Main.Title.cs		
 game/js/startwoning.js	Keuze van de eerste woning	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
@@ -286,7 +286,7 @@ game/js/vehicle/busstopai.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulat
 game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	ontbreekt		Geen aparte slootcontrole bij hoge snelheid (S)	
 game/js/vehicle/enter.js	Instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/VehicleSystem.Leaving.cs		
 game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	csharp	godot/src/Gde.Game/Driving/EnterMarker.cs		
-game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	ontbreekt		Geen lading-factoren voor de vettruck gevonden (S)	
+game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	csharp	godot/src/Gde.Simulation/Vehicles/Physics.cs TankerAccel
 game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs	Richtingaanwijzers per model, knipperend in vehicle_body.gdshaderinc	
 game/js/vehicle/nitro.js	Nitro vullen en gebruiken	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs		
 game/js/vehicle/pursuit.js	Achtervolger in een missie	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs:MoverKind		
@@ -475,7 +475,7 @@ game/js/wasm/simwasm.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simul
 game/js/water3d.js	Waterweergave	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
 game/js/water3d.js	Gebouwen die in het water staan uitsnijden	ontbreekt		Geen masker voor gebouwvoeten (S)	
 game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet aangetoond in de baker, alleen zichtbaar bij overlap	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
-game/js/wateredge.js	Kade houdt een langzame auto tegen	ontbreekt		Niet gevonden (S)	
+game/js/wateredge.js	Kade houdt een langzame auto tegen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Water.cs StayDry
 game/js/waterindex.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterlevels.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterplekken.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/DetailSpots.cs	Gebakken in de tegels (waterspots en sluices)	

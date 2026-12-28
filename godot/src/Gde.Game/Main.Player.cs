@@ -151,7 +151,7 @@ public partial class Main
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
             if (Math.Abs(MyVehicle.Speed) >= 1) steer = Math.Clamp(steer + Gde.Story.DrunkRules.Sway(Drunk, DrunkClock), -1, 1);
-            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(throttle, brake), MyVehicle.Speed), steer, brake, arm, bucket));
+            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(Controls.Feel.Pedal(throttle, MyVehicle.Speed, MyVehicle.Spec.TopSpeed), brake), MyVehicle.Speed), steer, brake, arm, bucket));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));

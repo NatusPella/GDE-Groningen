@@ -18,6 +18,21 @@ public static class Feel
         var c = Math.Clamp(x, -1, 1);
         return c * (1 - curve) + c * c * c * curve;
     }
+
+    /// <summary>
+    /// A partly pressed pedal holds its own cruising speed instead of creeping to the top (pedalfeel.js): half a pedal
+    /// cruises at about 71 percent. A key, a full pedal and braking against the direction go through unchanged.
+    /// </summary>
+    public static double Pedal(double throttle, double speed, double top, double reverseShare = 0.25)
+    {
+        if (!double.IsFinite(throttle) || throttle == 0) return 0;
+        var direction = Math.Sign(throttle);
+        var pressed = Math.Abs(throttle);
+        if (pressed >= 0.98) return direction;
+        if (speed * direction < -0.3 || !(top > 0)) return throttle;
+        var cruise = (direction > 0 ? top : top * reverseShare) * Math.Sqrt(pressed);
+        return throttle * Math.Clamp((cruise - speed * direction) / (cruise * 0.12), 0, 1);
+    }
 }
 
 /// <summary>The last real input wins. A nudged mouse does not take the pad glyphs away while the pad is in use.</summary>

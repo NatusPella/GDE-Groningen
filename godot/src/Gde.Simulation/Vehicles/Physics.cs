@@ -30,13 +30,18 @@ internal static class Physics
         VehicleFamily.Bicycle or VehicleFamily.Scooter or VehicleFamily.Motorcycle => 0.8 + 0.06 * s,
         VehicleFamily.Bus => 1.1 + 0.05 * s,
         VehicleFamily.Trailer => 3.2,
-        _ => v.Disabled ? 0.8 + 0.04 * s : (1.6 + 0.09 * s) * v.Spec.CoastFactor,
+        _ => v.Disabled ? 0.8 + 0.04 * s : (1.6 + 0.09 * s) * v.Spec.CoastFactor * (v.Spec.Id == "tankwagen" ? TankerCoast : 1),
     };
+
+    public const double TankerAccel = 0.55, TankerBrake = 0.45, TankerCoast = 0.6, TankerGrip = 0.42;
 
     /// <param name="load">Factor on accel and brake for a towed trailer.</param>
     public static void Drive(Vehicle v, double dt, double grip, double top, double load, double engine = 1)
     {
         var spec = v.Spec;
+        // a full tanker of frying fat pulls away slowly, brakes late and runs wide (heavyload.js)
+        var tanker = spec.Id == "tankwagen";
+        if (tanker) (load, grip) = (load * TankerAccel, grip * TankerGrip);
         var boat = spec.Family == VehicleFamily.Boat;
         var bus = spec.Family == VehicleFamily.Bus;
         var carLike = spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor;
@@ -45,7 +50,7 @@ internal static class Physics
         var steerInput = v.Fallen ? 0 : input.Steer;
         var sprint = input.Sprint && spec.Family == VehicleFamily.Bicycle && top > spec.TopSpeed * 0.99;
         var accel = spec.Accel * load * (sprint ? 1.8 : 1);
-        var brakeMax = spec.Brake * load * (0.4 + 0.6 * grip);
+        var brakeMax = spec.Brake * load * (0.4 + 0.6 * grip) * (tanker ? TankerBrake / TankerAccel : 1);
         var brake = input.Brake;
         var abs = Math.Abs(v.Speed);
         var handbrake = !boat && !bus && brake > 0 && abs > 9 && Math.Abs(steerInput) > 0.3;

@@ -20,7 +20,8 @@ public sealed partial class AudioDirector
     private int _gear;
     private bool _engineOn;
     private EngineKind _engineKind;
-    private double _shiftUntil, _brake;
+    private double _shiftUntil, _brake, _coughUntil;
+    private readonly EngineSputter _sputter = new();
 
     private Loop MakeLoop(AudioStream? stream, string bus)
     {
@@ -92,8 +93,10 @@ public sealed partial class AudioDirector
             var load = v.Throttle > 0 ? 0.9 : v.Throttle < 0 ? 0.7 : Math.Abs(v.Speed) < 0.4 ? 0.25 : 0.15;
             _engine.TargetRpm = Math.Min(rpm + (v.Throttle > 0 ? v.Slip * red * 0.08 : 0), red * 0.95);
             _engine.TargetLoad = _now < _shiftUntil ? 0.3 : load;
+            if (_sputter.Step(delta, v.Health, v.Speed, v.Throttle, Random.Shared.NextDouble())) _coughUntil = _now + 0.22;
+            if (_now < _coughUntil) _engine.TargetLoad = 0.05;
             var electric = v.Engine is EngineKind.EStep or EngineKind.Electric;
-            _engine.TargetGain = Gearbox.OutputLevel(v.Engine) * (electric ? Math.Clamp(Math.Abs(v.Speed) / 2.5, 0, 1) * (v.Throttle > 0 ? 1 : 0.6) : 1);
+            _engine.TargetGain = Gearbox.OutputLevel(v.Engine) * (_now < _coughUntil ? 0.35 : 1) * (electric ? Math.Clamp(Math.Abs(v.Speed) / 2.5, 0, 1) * (v.Throttle > 0 ? 1 : 0.6) : 1);
             if (v.Engine is EngineKind.Petrol or EngineKind.Hero or EngineKind.Diesel or EngineKind.V8 or EngineKind.Van or EngineKind.Single)
             {
                 var idle = Gearbox.IdleRpm(v.Engine);

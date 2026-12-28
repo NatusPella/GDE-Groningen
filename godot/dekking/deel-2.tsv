@@ -76,7 +76,7 @@ game/js/elevation.js	Weghoogtes van ring en knooppunten	csharp	godot/src/Gde.Sim
 game/js/emergency.js	Ambulances en sirenes	csharp	godot/src/Gde.Simulation/Services/EmergencySystem.cs : ToggleSirenCommand		
 game/js/endcardimpact.js	Eindkaart na missie met impact	csharp	godot/src/Gde.Game/Ui/BigMomentView.cs : BigMomentView		
 game/js/ending.js	Slot van het spel en aftiteling	csharp	godot/src/Gde.Game/Story/CreditsRoll.cs : CreditsRoll		
-game/js/enginesputter.js	Sputterende motor bij beschadigd voertuig	ontbreekt		Alleen vliegtuigen sputteren (AircraftDamage), auto's niet (grootte S)	
+game/js/enginesputter.js	Sputterende motor bij beschadigd voertuig	csharp	godot/src/Gde.Game/Audio/Pure/EngineSputter.cs
 game/js/entrancecheck.js	Controle van ingangen van panden	niet-overgenomen		Ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/erfgebouwen3d.js	Gronings erf: kop-hals-romp en wagens	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/errorlog.js	Lokaal foutrapport	csharp	godot/src/Gde.Game/ErrorLog.cs : ErrorLog		
