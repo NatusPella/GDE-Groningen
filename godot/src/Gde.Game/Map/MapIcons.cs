@@ -109,8 +109,56 @@ public static class MapIcons
     {
         var (fill, icon, square) = Style(layer);
         fill = tone switch { PinTone.Own => MapStyle.Green, PinTone.Taken => MapStyle.PinTaken, PinTone.Ready => MapStyle.PinActivity, _ => fill };
-        Disc(canvas, at, size, fill, square);
-        Sign(canvas, at, icon, size * 0.56f, fill.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink);
+        if (ShapeOf(layer) is { } points) Outlined(canvas, at, size, fill, points);
+        else Disc(canvas, at, size, fill, square);
+        Sign(canvas, at, icon, size * (ShapeOf(layer) is null ? 0.56f : 0.46f), fill.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink);
+    }
+
+    /// <summary>
+    /// One fixed shape per kind of activity (game/js/activitytypes.js), so a kind is told apart without colour:
+    /// a diamond for the story, a hexagon for games, an octagon for garages, a house for home, a shield for
+    /// services, a capsule for travel and a star for places to discover. Null keeps the circle or square.
+    /// </summary>
+    private static Vector2[]? ShapeOf(string layer) => layer switch
+    {
+        _ when layer.StartsWith(MissionPrefix, StringComparison.Ordinal) => Diamond,
+        "padel" or "sport" => Hexagon,
+        "garage" => Octagon,
+        "safehuis" or "home" or "woningen" => House,
+        "zorg" or "politiebureau" or "flitspaal" => Shield,
+        "trein" or "halte" or "water" or "parkeren" => Capsule,
+        "uitkijkpunt" or "landmark" => Star,
+        _ => null,
+    };
+
+    // points around 0,0 in units of half the size of the pin (game/js/activityshapes.js)
+    private static readonly Vector2[] Diamond = [new(0, -1.25f), new(1.05f, 0), new(0, 1.25f), new(-1.05f, 0)];
+    private static readonly Vector2[] Hexagon = Ring(6, 1.05f, 0);
+    private static readonly Vector2[] Octagon = Ring(8, 1.05f, Mathf.Pi / 8);
+    private static readonly Vector2[] House = [new(0, -1.15f), new(1, -0.2f), new(0.9f, 0.95f), new(-0.9f, 0.95f), new(-1, -0.2f)];
+    private static readonly Vector2[] Shield = [new(-0.95f, -1), new(0.95f, -1), new(0.9f, 0.2f), new(0, 1.2f), new(-0.9f, 0.2f)];
+    private static readonly Vector2[] Capsule =
+        [new(-0.65f, -0.8f), new(0.65f, -0.8f), new(1.1f, -0.55f), new(1.25f, 0), new(1.1f, 0.55f), new(0.65f, 0.8f), new(-0.65f, 0.8f), new(-1.1f, 0.55f), new(-1.25f, 0), new(-1.1f, -0.55f)];
+    private static readonly Vector2[] Star = [.. Enumerable.Range(0, 10).Select(i => Vector2.FromAngle(-Mathf.Pi / 2 + i * Mathf.Pi / 5) * (i % 2 == 0 ? 1.25f : 0.6f))];
+
+    private static Vector2[] Ring(int sides, float radius, float turn) =>
+        [.. Enumerable.Range(0, sides).Select(i => Vector2.FromAngle(turn + i * Mathf.Tau / sides) * radius)];
+
+    private static void Outlined(CanvasItem canvas, Vector2 at, float size, Color fill, Vector2[] points)
+    {
+        var shadow = new Vector2(size / 22, size / 22);
+        var rim = Math.Max(2, size / 15);
+        Filled(canvas, at + shadow, size / 2, points, MapStyle.Ink);
+        Filled(canvas, at, size / 2, points, MapStyle.Ink);
+        Filled(canvas, at, size / 2 - rim * 1.3f, points, fill);
+    }
+
+    private static void Filled(CanvasItem canvas, Vector2 at, float radius, Vector2[] points, Color color)
+    {
+        // the points stay as they are and the canvas moves and scales them: nothing is made per frame
+        canvas.DrawSetTransform(at, 0, new Vector2(radius, radius));
+        canvas.DrawColoredPolygon(points, color);
+        canvas.DrawSetTransform(Vector2.Zero);
     }
 
     /// <summary>The sign of a pin: a shape with its rim and hard shadow, without a sign on it.</summary>
