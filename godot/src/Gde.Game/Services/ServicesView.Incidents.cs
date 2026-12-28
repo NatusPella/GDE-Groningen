@@ -69,6 +69,10 @@ public sealed partial class ServicesView
             _burstLight.LightColor = colour;
             _burstGlow = 1;
         }
+        // grit shaken off the roofs while the ground moves
+        var quake = _services.Incidents.Quake;
+        if (quake.Active && quake.Amplitude > 0.08 && GD.Randf() < quake.Amplitude * 0.5)
+            _fireworks.Emit(_focusX + GD.RandRange(-14.0, 14.0), _focusY + GD.RandRange(-14.0, 14.0), GD.RandRange(3.0, 7.0), new Vector3(0, -1.2f, 0), 1.6f, 0.25f, 0.8f, new Color(0.62f, 0.57f, 0.5f, 0.7f), 1, 0, 2, 0.05f);
         _burstGlow = Math.Max(0, _burstGlow - (float)delta * 1.6f);
         _burstLight.Visible = _burstGlow > 0;
         _burstLight.LightEnergy = 5 * _burstGlow;

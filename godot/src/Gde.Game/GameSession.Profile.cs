@@ -37,6 +37,8 @@ public sealed partial class GameSession
         Economy.Farm.Yield = (player, field) => (yield?.Invoke(player, field) ?? 1) * (Story.IsTessa(player) ? TessaYield : 1);
         Vehicles.DriverAssist = player => Profile.Options(player).DriveAssist switch { Choice.On => true, Choice.Off => false, _ => null };
         Combat.DamageTaken = player => Profile.Options(player).DamageTaken;
+        Combat.Poisoned = player => ((Gde.Progress.IProgressSurroundings)this).Swimming(player) && Simulation.Find(player) is { } p
+            && Services.Incidents.AlgaeAt(p.Position) != Gde.Services.AlgaeEffect.None;
         Story.RewardScale = player => Profile.Options(player).Income;
         Business.Daily.IncomeScale = player => Profile.Options(player).Income;
         Exploration.IncomeScale = player => Profile.Options(player).Income;

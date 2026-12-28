@@ -37,7 +37,7 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
         var hungry = f.Difficulty != Difficulty.Ontspannen;
         return new FighterView(f.Health, f.Armor, w.Id, w.Kind == WeaponKind.Melee ? 0 : Rounds(f, w), f.Downed > 0, f.Passive,
             f.ProtectedUntil > _now, BlockActive(f), CombatMath.Hunger(_rules.Hunger, f.Hungry, f.Bonus, hungry),
-            CombatMath.HurtWalk(_rules, f.Health) * CombatMath.HungerWalk(_rules.Hunger, f.Hungry, f.Bonus, hungry), f.ShowGore);
+            CombatMath.HurtWalk(_rules, f.Health) * CombatMath.HungerWalk(_rules.Hunger, f.Hungry, f.Bonus, hungry) * (Poisoned?.Invoke(f.Id) == true ? PoisonSpeed : 1), f.ShowGore);
     }
 
     /// <summary>Down players cannot be arrested, shot again or act.</summary>
@@ -169,6 +169,11 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
 
     /// <summary>The player's own option for damage to themselves; without it the level decides.</summary>
     public Func<PlayerId, double>? DamageTaken { get; set; }
+
+    /// <summary>Whether a player is in bad water (blue-green algae): it slows and wears them down, never below the floor.</summary>
+    public Func<PlayerId, bool>? Poisoned { get; set; }
+
+    private const double PoisonPerSecond = 1.2, PoisonFloor = 40, PoisonSpeed = 0.62;
 
     /// <summary>Harm from the world (not from a player): difficulty, block, armour, then health.</summary>
     private void Hurt(Fighter f, double amount, DamageKind kind, SimContext context, double dirX = 0, double dirY = 0)
@@ -353,6 +358,7 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
                 continue;
             }
             TickHunger(f, context);
+            if (f.Health > PoisonFloor && Poisoned?.Invoke(f.Id) == true) f.Health = Math.Max(PoisonFloor, f.Health - PoisonPerSecond * context.Delta);
             if (f.Exhausted) Hurt(f, _rules.ExhaustionPerSecond * context.Delta, DamageKind.Exhaustion, context);
             if (f.Blocking && !BlockActive(f)) EndBlock(f);
             if (f.Downed <= 0) TickAttack(f, player, context);
