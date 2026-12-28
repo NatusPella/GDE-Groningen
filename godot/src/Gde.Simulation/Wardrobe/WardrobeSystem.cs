@@ -70,6 +70,9 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         context.Publish(new PurchaseSettled(player, open.Pieces, open.Hair));
     }
 
+    /// <summary>The wanted stars a change into the current clothes can shake off more (the incognito sets).</summary>
+    public int Stealth(PlayerId player) => ClothingRules.Stealth(catalog, Get(player).Hero, Get(player).Closet.Worn);
+
     public void Handle(ICommand command, SimContext context)
     {
         var player = command.Player;

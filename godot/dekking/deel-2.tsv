@@ -519,7 +519,7 @@ game/js/kiekdoarregels.js	Kiekdoar-nieuwsmeldingen op de telefoon	csharp	godot/s
 game/js/kielzogveld.js	Kielzog als golfveld dat het water optilt	ontbreekt		Alleen shaderstrepen bij de vier naaste boten (grootte S)	
 game/js/kledingcatalogus.js	Kledingcatalogus als data	csharp	godot/data-src/wardrobe/wardrobe.json; godot/src/Gde.Simulation/Wardrobe/WardrobeCatalog.cs : WardrobeCatalog		
 game/js/kledingdikte.js	Dikte en pasvorm per kledingstuk	csharp	godot/tools/wardrobe-bake/bake.mjs : kleding		
-game/js/kledingkeuze.js	Kast toont wat een outfit aan de politie verandert	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/kledingkeuze.js	Kast toont wat een outfit aan de politie verandert	csharp	godot/src/Gde.Game/Wardrobe/ClosetPages.cs; godot/src/Gde.Simulation/Wardrobe/WardrobeSystem.cs Stealth
 game/js/kledingvolume.js	Kleding met volume	csharp	godot/tools/wardrobe-bake/bake.mjs : kledingvolume; godot/src/Gde.Game/Characters/FigurePack.cs		
 game/js/klimstatus.js	HUD van de klimtoren	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/klimtoren.js	Klimtoren	csharp	godot/src/Gde.Simulation/Activities/Rules/ClimbRun.cs : ClimbRun		
