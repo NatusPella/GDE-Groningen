@@ -362,7 +362,7 @@ public partial class AtmosphereDirector : Node3D
         glow = Math.Min(1, glow * (float)area.Glow);
         // the low sun lights more dust, and a hot afternoon is hazier
         var lowSun = (float)Looks.LowSun(elevation, night);
-        var haze = 0.00035f * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
+        var haze = 0.00035f * HazeShare * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
@@ -507,6 +507,8 @@ public partial class AtmosphereDirector : Node3D
     public Color SkylineFog { get; private set; }
 
     public float SkylineFogDensity { get; private set; }
+    /// <summary>Factor on the haze of a clear day, lower with a wider view distance (ViewRange).</summary>
+    public float HazeShare { get; set; } = 1;
 
     private static Color Grey(Color c)
     {

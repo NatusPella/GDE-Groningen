@@ -117,7 +117,7 @@ public static class SettingsCatalog
             s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
             s => s.WorldColour, (s, v) => s with { WorldColour = v }, words: "kleuren drukwerk raster");
-        Choice("distance", "zoek", [ViewDistance.Near, ViewDistance.Normal, ViewDistance.Far],
+        Choice("distance", "zoek", [ViewDistance.Near, ViewDistance.Normal, ViewDistance.Far, ViewDistance.Max],
             s => s.ViewDistance, (s, v) => s with { ViewDistance = v }, words: "ver kijken zicht");
         Slider("brightness", "zon", GameSettings.MinBrightness, GameSettings.MaxBrightness, s => s.Brightness, (s, v) => s with { Brightness = v }, words: "donker licht");
         Toggle("shadows", "maan", s => s.Shadows, (s, v) => s with { Shadows = v }, Low);

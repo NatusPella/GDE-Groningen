@@ -179,6 +179,7 @@ public partial class Main
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
+            _closeUp.Far = _camera!.Far;
             _closeUp.Position = new Vector3((float)(eye[0] - _originX), (float)eye[2], (float)(eye[1] - _originY));
             _closeUp.LookAt(new Vector3((float)(seen[0] - _originX), (float)seen[2], (float)(seen[1] - _originY)));
             _closeUp.MakeCurrent();

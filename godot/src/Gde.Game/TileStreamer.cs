@@ -17,7 +17,9 @@ namespace Gde.Game;
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
     private const double LoadRadius = 1600, UnloadRadius = 1900, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
-        HorizonRadius = 30000, HorizonUnloadRadius = 34000;
+        HorizonMargin = 4000;
+    // the clumps of the finer rings end at Props.Range(FarTree) + 150 from the camera; the crowns of the horizon take over
+    private const double CrownsFrom = 3100;
     private const float TreeDetail = 260;
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
@@ -157,6 +159,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private bool _skyline = true;
 
+    /// <summary>The setting "Zichtafstand"; together with the graphics level it sets how far the horizon is loaded.</summary>
+    public Gde.Settings.ViewDistance View { get; set; } = Gde.Settings.ViewDistance.Normal;
+
+    /// <summary>Radius in metres of the horizon blocks.</summary>
+    public double HorizonRadius => Gde.Settings.ViewRange.Horizon(Lamps?.Quality ?? Atmosphere.QualityName.Hoog, View);
+
     /// <summary>The setting "Verre horizon": off neither loads nor draws the blocks up to the horizon.</summary>
     public bool Skyline
     {
@@ -165,7 +173,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (value == _skyline) return;
             _skyline = value;
             _covered = -1;
-            if (!value) _distant.SetShaderParameter("inner", 1e9f);
+            if (value) return;
+            _distant.SetShaderParameter("inner", 1e9f);
+            _distant.SetShaderParameter("foliage_inner", 1e9f);
         }
     }
 
@@ -395,6 +405,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (Math.Abs(covered - _covered) < 5) return;
         _covered = covered;
         _distant.SetShaderParameter("inner", (float)covered);
+        _distant.SetShaderParameter("foliage_inner", (float)Math.Min(covered, CrownsFrom));
     }
 
     private static Vector3 Convert(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
@@ -1072,7 +1083,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
             (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
         Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius * Reach);
-        Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonUnloadRadius);
+        Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonRadius + HorizonMargin);
         foreach (var tile in _tiles.Values)
         {
             if (tile.Detail == 0 || Distance(tile, x, y) <= DetailUnloadRadius) continue;

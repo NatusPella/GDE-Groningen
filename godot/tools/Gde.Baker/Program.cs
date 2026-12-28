@@ -50,6 +50,35 @@ if (args is ["models", ..])
     return Gde.Baker.Models.ModelCheck.Run(frozen, flags.GetValueOrDefault("--only"), flags.ContainsKey("--list"));
 }
 
+// the horizon blocks on their own: minutes instead of a whole bake, for work on the skyline
+if (args is ["horizon", var horizonWorld, var horizonOut, .. var horizonArea])
+{
+    var from = new Source(horizonWorld);
+    var rulesGame = FindGame() ?? throw new InvalidOperationException("game directory not found");
+    var (roadHeights, terrainRasters) = from.Heights(from.Tiles);
+    var bridges = Viaducts.Fill(from, roadHeights);
+    var facadeRules = new BuildingRules(rulesGame);
+    var waterFile = Path.Combine(rulesGame, "vaarnet_fixes.json");
+    IReadOnlyList<Gde.World.WaterPatch> waterPatches = File.Exists(waterFile) ? WaterFixes.Read(waterFile) : [];
+    Directory.CreateDirectory(horizonOut);
+    var landmarkModels = LoadLandmarks(null, rulesGame, horizonOut);
+    var only2 = horizonArea.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal);
+    // for the sea, which no table of the tiles holds
+    var parts = LoadDetails(rulesGame, horizonArea.FirstOrDefault(a => a.StartsWith("--js-world="))?["--js-world=".Length..] ?? horizonWorld, horizonOut);
+    var blocks = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
+    Parallel.ForEach(from.Tiles.Where(t => only2 is null || only2.Contains(t.Key)), new ParallelOptions { MaxDegreeOfParallelism = 4 }, tile =>
+    {
+        var tables = from.Read(tile, out var terrain);
+        var photo = from.Section(tile, GroundCover.PhotoBlob);
+        var baker = new TileBaker(330 + 1000.0 * tile.I, 75 + 1000.0 * tile.J, terrain, roadHeights, facadeRules, landmarkModels, null!, parts, terrainRasters)
+        { Photo = photo is null ? null : GroundCover.Colour(photo), Decks = bridges, Patches = waterPatches };
+        baker.ReadForHorizon(tables);
+        blocks[(tile.I, tile.J)] = baker.Horizon(tables);
+    });
+    Console.WriteLine($"horizon {WriteHorizon(Path.Combine(horizonOut, "horizon"), blocks) / 1048576.0:0.0} MB from {blocks.Count} tiles");
+    return 0;
+}
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)

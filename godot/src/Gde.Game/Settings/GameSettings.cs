@@ -15,7 +15,7 @@ public enum Upscaler { Off, Fsr1, Fsr2 }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
-public enum ViewDistance { Near, Normal, Far }
+public enum ViewDistance { Near, Normal, Far, Max }
 public enum WorldColourMode { Off, Subtle, Print }
 public enum GearMode { Automatic, Manual, Clutch }
 /// <summary>The camera of a ride in a taxi or train (game/js/ritpad.js): in the cab, behind, beside or above.</summary>
