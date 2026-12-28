@@ -1108,15 +1108,16 @@ for (const [bi, bj] of blocks.values()) {
 
   // the cobbles of the squares of the monument areas, in rings so that they follow the ground
   await part('squares', () => {
-    const bricks = [0x857b72, 0x817870, 0x89807a, 0x857068, 0x7f6a63]; // close tones: at 2 m a tile a strong contrast reads as patchwork
+    // field stones, grey-brown as in summer pictures of the market square; tiles of 1 m, so that they read as cobbles
+    const cobbles = [0x7d7a73, 0x87837b, 0x716f6a, 0x8d857a, 0x79716a];
     for (const area of HERITAGE_AREAS) {
       const p = area.plein;
       if (!p || !inside(p.at[0], p.at[1])) continue;
-      const rings = Math.ceil(p.radius / 2);
+      const rings = Math.ceil(p.radius);
       for (let r = 0; r < rings; r++) {
         const r0 = (p.radius * r) / rings,
           r1 = (p.radius * (r + 1)) / rings,
-          n = Math.max(8, Math.round((Math.PI * 2 * r1) / 2));
+          n = Math.max(8, Math.round(Math.PI * 2 * r1));
         for (let k = 0; k < n; k++) {
           const at = (rad, i) => [
             p.at[0] + Math.cos((i / n) * Math.PI * 2) * rad,
@@ -1130,7 +1131,7 @@ for (const [bi, bj] of blocks.values()) {
             at(r0, k + 1),
             at(r1, k + 1),
             at(r1, k),
-            bricks[(r * 3 + k * 7) % bricks.length],
+            cobbles[(r * 3 + k * 7) % cobbles.length],
           );
         }
       }

@@ -53,12 +53,26 @@ internal sealed partial class TileBaker
         };
     }
 
-    private static uint SurfaceColour(Road road) => road.Category == "cycle" ? Style.Rgb(0x974335, (byte)(Surface.Asphalt | RoadStyle)) : road.Surface switch
+    // Seen in summer street pictures (docs/GODOT-WERKELIJKHEID.md): the Vismarkt and the streets south of the Grote
+    // Markt are laid in yellow-brown brick, not red. World metres; the Grote Markt itself (north of y 200) stays red.
+    private bool YellowBrick(Road road)
+    {
+        if (road.Points.Length == 0) return false;
+        var middle = road.Points[road.Points.Length / 2];
+        double x = originX + middle.X, y = originY + middle.Y;
+        return x is > -130 and < 360 && y is > 200 and < 520;
+    }
+
+    private static readonly uint YellowPaving = Style.Rgb(0x9b845e, (byte)(Surface.Paving | RoadStyle));
+
+    private uint SurfaceColour(Road road) => road.Category == "cycle" ? Style.Rgb(0x974335, (byte)(Surface.Asphalt | RoadStyle)) : road.Surface switch
     {
         // porous asphalt on the motorways is darker
         Pavement.Asphalt => Style.Rgb(road.Type is "motorway" or "motorway_link" or "trunk" or "trunk_link" ? 0x46484c : road.Category switch { "major" => 0x57595c, "normal" => 0x505256, _ => 0x55575a },
             (byte)(Surface.Asphalt | RoadStyle)),
-        Pavement.KlinkerRed => Style.Rgb(0x7e4c3e, (byte)(Surface.Paving | RoadStyle)),
+        Pavement.KlinkerRed or Pavement.KlinkerGrey when YellowBrick(road) => YellowPaving,
+        // the clinkers of the streets in the pictures are a muted brown-rose, lighter than fresh brick
+        Pavement.KlinkerRed => Style.Rgb(0x8b665a, (byte)(Surface.Paving | RoadStyle)),
         Pavement.KlinkerGrey => Style.Rgb(0x7f7a72, (byte)(Surface.Paving | RoadStyle)),
         Pavement.Tiles => Style.Rgb(0x999388, (byte)(Surface.Paving | TileStyle)),
         Pavement.Concrete => Style.Rgb(0x9c998f, (byte)(Surface.Paving | ConcreteStyle)),

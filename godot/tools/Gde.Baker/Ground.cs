@@ -70,14 +70,15 @@ internal sealed partial class TileBaker
     }
 
     /// <summary>Cuts a triangle to the tile and its cells; with a hole set the holes are left out.</summary>
-    private void Flat(Vector2 a, Vector2 b, Vector2 c, float lift, uint color, bool follow, TriangleSet? holes, MeshKind kind)
+    private void Flat(Vector2 a, Vector2 b, Vector2 c, float lift, uint color, bool follow, TriangleSet? holes, MeshKind kind, bool clip = true)
     {
         const float size = BakedTileFile.CellSize;
         if (Polygons.Cross(b - a, c - a) < 0) (b, c) = (c, b);
-        Vector2 min = Vector2.Max(Vector2.Min(a, Vector2.Min(b, c)), Vector2.Zero), max = Vector2.Min(Vector2.Max(a, Vector2.Max(b, c)), new(1000));
+        Vector2 min = Vector2.Min(a, Vector2.Min(b, c)), max = Vector2.Max(a, Vector2.Max(b, c));
+        if (clip) (min, max) = (Vector2.Max(min, Vector2.Zero), Vector2.Min(max, new(1000)));
         if (min.X >= max.X || min.Y >= max.Y) return;
-        for (var x = (int)(min.X / size); x * size < max.X; x++)
-        for (var y = (int)(min.Y / size); y * size < max.Y; y++)
+        for (var x = (int)MathF.Floor(min.X / size); x * size < max.X; x++)
+        for (var y = (int)MathF.Floor(min.Y / size); y * size < max.Y; y++)
         {
             var piece = Polygons.ClipRect([a, b, c], new(x * size, y * size), new((x + 1) * size, (y + 1) * size));
             if (piece.Count < 3 || Polygons.Area(piece) < 0.05f) continue;
@@ -135,6 +136,14 @@ internal sealed partial class TileBaker
             Geometry.Triangle(mesh, At(part[0]), At(part[i - 1]), At(part[i]), Vector3.UnitY, color, Uv(part[0]), Uv(part[i - 1]), Uv(part[i]));
     }
 
+    /// <summary>
+    /// Inside the old city (within the canal ring) the ground that no map knows is paving of yards, alleys and terraces,
+    /// not rough grass. Mapped parks, lawns and gardens are drawn on top of it.
+    /// </summary>
+    private static bool InOldCity(double x, double y) => x is > -420 and < 560 && y is > -380 and < 520;
+
+    private static readonly uint CityPaving = Style.Rgb(0x8a7a6b, (byte)(Gde.World.Surface.Paving | RoadStyle));
+
     private void Ground()
     {
         const float size = BakedTileFile.CellSize;
@@ -150,8 +159,9 @@ internal sealed partial class TileBaker
             for (var y = 0; y < quads; y++)
             {
                 Vector2 o = corner + new Vector2(x, y) * step;
+                var paved = InOldCity(originX + o.X + step / 2, originY + o.Y + step / 2);
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
-                    Fan(mesh, part, -0.04f, Land, true);
+                    Fan(mesh, part, -0.04f, paved ? CityPaving : Land, true);
             }
         }
     }

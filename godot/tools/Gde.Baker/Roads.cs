@@ -178,7 +178,9 @@ internal sealed partial class TileBaker
             if (road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1])
             {
                 foreach (var (a, b, c) in Polygons.Triangulate(Ring(road.Points)))
-                    Flat(a, b, c, 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground);
+                    // not cut to the tile: a square is stored in the tile of its first point only, so the part over the
+                    // border would be left bare (the Grote Markt crosses y 75)
+                    Flat(a, b, c, 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground, clip: false);
                 continue;
             }
             Road(road);
@@ -204,7 +206,7 @@ internal sealed partial class TileBaker
             Ribbon(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, along + length);
             if (sidewalk && structure is not (Profile.Tunnel or Profile.Cutting))
             {
-                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + SidewalkWidth, Sidewalk, along, along + length);
+                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + SidewalkWidth, YellowBrick(road) ? YellowPaving : Sidewalk, along, along + length);
                 if (road.Category is "major" or "normal") Kerbs(road, cell, a, b, sa, sb, za, zb);
             }
             along += length;
@@ -220,7 +222,7 @@ internal sealed partial class TileBaker
         }
         if (road.Tunnel) return;
         EndCaps(road, color, layer, false);
-        if (sidewalk) EndCaps(road, Sidewalk, 0.015f, true);
+        if (sidewalk) EndCaps(road, YellowBrick(road) ? YellowPaving : Sidewalk, 0.015f, true);
     }
 
     private void Deck(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb)
@@ -309,6 +311,7 @@ internal sealed partial class TileBaker
         if (NearestRoad(p, 1, (r, _) => r.Category is "major" or "normal" or "minor") is not { } near) return;
         // the junction model already painted a crossing here
         if (_zebras.Any(z => Vector2.DistanceSquared(z, near.Closest) < 64)) return;
+        _zebras.Add(near.Closest);
         var side = new Vector2(-near.Direction.Y, near.Direction.X);
         var mesh = Mesh(Cell(near.Closest), MeshKind.Detail);
         for (var s = -near.Road.Half + 0.4f; s < near.Road.Half - 0.3f; s += 1)
