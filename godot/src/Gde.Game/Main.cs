@@ -153,7 +153,7 @@ public partial class Main : Node3D
         // --hud shows the HUD in a screenshot run, to check it on screen
         // a film needs the screen as well
         // in VR there is no flat screen: the wrist panel stands in for the HUD
-        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film"))) SetupScreen(world);
+        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film") || _trailer is not null)) SetupScreen(world);
         SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
