@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bakes the interiors of the JavaScript game (all buildings, floors, flats and halls) into data/wereld/interiors.
 # Needs Node and the vendored three.js of the desktop build (desktop/vendor-cache or GDE_VENDOR_CACHE).
-# Usage: bake_interiors.sh [--dry-run] [built world of the JavaScript game]   (after world_export.mjs, see bake.sh)
+# Usage: bake_interiors.sh [--dry-run] [built world of the JavaScript game]   (after the step "world" of the baker, see bake.sh)
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 

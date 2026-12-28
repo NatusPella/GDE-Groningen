@@ -4,11 +4,18 @@ using System.Text.Json;
 using Gde.Baker;
 using Gde.World;
 
+// the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
+if (args is ["world", var built, var merged])
+{
+    WorldExport.Run(built, merged, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    return 0;
+}
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <world of world_export.mjs> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>] [--details=<file of detail_export.mjs>]");
+    Console.Error.WriteLine("usage: Gde.Baker <world of the step \"world\"> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>] [--details=<file of detail_export.mjs>]");
     return 1;
 }
 
@@ -255,6 +262,6 @@ static Details LoadDetails(string? file, string? game, string input, string outp
 static string? FindGame()
 {
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        if (File.Exists(Path.Combine(dir.FullName, "game", "js", "gdt.js"))) return Path.Combine(dir.FullName, "game");
+        if (File.Exists(Path.Combine(dir.FullName, "game", "facilities.json"))) return Path.Combine(dir.FullName, "game");
     return null;
 }

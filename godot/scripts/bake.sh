@@ -31,7 +31,7 @@ if [ -d "$WORLD_DIR" ] && [ -n "$(ls -A "$WORLD_DIR")" ] && [ ! -f "$WORLD_DIR/i
     die "$WORLD_DIR is geen eerdere bake; ruim hem zelf op."
 fi
 run rm -rf "$WORLD_DIR"
-run node "$GODOT_DIR/tools/Gde.Baker/world_export.mjs" "$world" "$WORLD_DIR"
+run "$DOTNET" run --project tools/Gde.Baker -c Release -- world "$world" "$WORLD_DIR"
 run "$DOTNET" run --project tools/Gde.Baker -c Release -- "$WORLD_DIR" "$WORLD_DIR" "--js-world=$world" ${options[@]+"${options[@]}"}
 run bash "$GODOT_DIR/scripts/bake_interiors.sh" "$world"
 # remembered so play.sh notices when another world is chosen
