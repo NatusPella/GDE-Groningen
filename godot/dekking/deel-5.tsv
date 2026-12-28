@@ -253,11 +253,11 @@ game/js/uiterlijk.js	Karaktermaker	csharp	godot/src/Gde.Game/Ui/Logic/Creator.cs
 game/js/uitjepaneel.js	Paneel voor uitjes (snackketen, veilige huizen)	csharp	godot/src/Gde.Game/Main.FinishCam.cs:RevealOn godot/src/Gde.Game/CityLife/CityLifePages.cs:CityLifePages		
 game/js/uitjescene.js	Korte onthullingsscène bij uitjes	csharp	godot/src/Gde.Game/Main.FinishCam.cs:RevealCamera		
 game/js/uitleg.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		
-game/js/uitleg.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
+game/js/uitleg.js	Stappen met iconen en animatie	csharp	godot/src/Gde.Game/Ui/ExplainCard.cs:ExplainCard		
 game/js/uitlegdata.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		
-game/js/uitlegdata.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
+game/js/uitlegdata.js	Stappen met iconen en animatie	csharp	godot/data-src/ui/explain.json godot/src/Gde.Game/Ui/Logic/Explanations.cs:Explanations		
 game/js/uitlegkaarten.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		
-game/js/uitlegkaarten.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
+game/js/uitlegkaarten.js	Stappen met iconen en animatie	csharp	godot/data-src/ui/explain.json godot/src/Gde.Game/Ui/ExplainCard.cs:ExplainCard		
 game/js/underpasswatch.js	Teller voor haperingen bij viaducten	niet-overgenomen	godot/src/Gde.Game/Ui/Logic/HitchLog.cs	Diagnose van de JS-renderer	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/unlockbase.js	Ontgrendelen van werelden en voertuigen op verhaalvoortgang	csharp	godot/src/Gde.Simulation/Progress/StoryGate.cs		
 game/js/unlockgate.js	Ontgrendelen van werelden en voertuigen op verhaalvoortgang	csharp	godot/data-src/progress/unlock.mjs		

@@ -13,6 +13,14 @@ public partial class Main
     private bool SwimWeather() => _session.Clock.Hour is >= 10 and < 19.5 && _session.Weather.At(FocusX, FocusY).Wet <= 0.02;
 
     private Story.StuntArenaView? _stunt;
+    private Ui.ExplainCard? _explain;
+
+    private string? Situation()
+    {
+        if (!_ready || (_director?.Filming ?? false) || _trailer is not null) return null;
+        if (_session.Story.MissionOf(Me) is { Step.Id: "M02" }) return "m02";
+        return MyVehicle is { } v ? Gde.Ui.Explanations.ForVehicle(v.Spec.Family.ToString(), v.Spec.Id) : "basis-lopen";
+    }
 
     // flying: rings to the goal; on the train: a sign at the station nearest to it
     private Decor.Way? CurrentWay()
@@ -35,6 +43,7 @@ public partial class Main
         AddChild(new Decor.WaymarkersView(Origin, ground, CurrentWay));
         AddChild(new Decor.WorldEndsView(_session.WorldEnds, key => T(key), Origin, ground, Around));
         PlaceWorldEnds();
+        AddChild(_explain = new Ui.ExplainCard(Gde.Ui.Explanations.Parse(File.ReadAllText(GamePaths.DataSource("ui", "explain.json"))), key => _texts[new Gde.Core.TextKey(key)], Situation));
         AddChild(new Decor.DayEventDecorView(Origin, ground, Around, () => (_session.Clock.Day, _session.Clock.Hour, _session.Weather.At(FocusX, FocusY).Wet)));
         AddChild(new Story.TowView(() => _session.Story.MissionOf(Me) is { Step.Id: "M02" } run
             ? _session.Vehicles.Vehicles.FirstOrDefault(v => v.Driver is { } d && run.Members.Contains(d)) : null, Origin));
