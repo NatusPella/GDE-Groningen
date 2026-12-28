@@ -1600,3 +1600,7 @@ De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de ve
 ## Forum Groningen (Godot, 28-12)
 
 Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste plattegrond (`Gde.Forum.ForumPlan`, `ForumCrowd`) en zijn bij host en gast gelijk; de bezoekers lopen op de gedeelde spelklok. Er zijn geen beweegbare deuren. Alleen de eigen positie met hoogte gaat over het netwerk. De lift en de roltrap zijn een eigen keuze per speler, zonder stemming en zonder beloning; wie later aansluit of wegvalt verandert niets aan het gebouw.
+
+## Station, museum, Academiegebouw en Euroborg (Godot, 28-12)
+
+De vier gebouwen en de zalen van station en museum komen uit vaste gegevens (`Gde.Game/Landmarks`) en zijn bij host en gast gelijk. Er zijn geen beweegbare delen en er gaat niets extra over het netwerk; lopen in de zalen gaat als voorheen via de hal-rechthoeken. Geen beloning of voortgang; wie later aansluit of wegvalt verandert niets.
