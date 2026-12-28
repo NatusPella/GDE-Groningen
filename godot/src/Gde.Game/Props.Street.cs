@@ -16,12 +16,9 @@ public static partial class Props
     private static Color Hex(int rgb) => new(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
     private static Color[] Hexes(params int[] values) => Array.ConvertAll(values, Hex);
 
-    private static readonly Color[] BikeColours = Hexes(0x1e1e1e, 0x23324a, 0x2f4a3a, 0x5a2a24, 0x3a3b3f, 0x8fb3a3, 0xd8cfb4, 0x6b2a5a, 0x9c2f27);
-
     /// <summary>The colour variants of a kind in the order of the baker (street_export.mjs), empty for one look.</summary>
     public static Color[] Tints(InstanceKind kind) => kind switch
     {
-        InstanceKind.Bike or InstanceKind.BikeCrate or InstanceKind.BikeBags or InstanceKind.BikeBasket or InstanceKind.BikeDown => BikeColours,
         InstanceKind.Scooter => Hexes(0xe6e1d6, 0x8f2f2a, 0x7fa9b8, 0x2a2a2a),
         InstanceKind.Kliko => Hexes(0x6f7378, 0x3f7a3a, 0x2a4f8a),
         InstanceKind.WasteColumn => Hexes(0x6b6e70, 0x2a5a9a, 0x2f7a3a, 0xd0782a),
@@ -56,7 +53,7 @@ public static partial class Props
         InstanceKind.HouseNumber or InstanceKind.Butts or InstanceKind.Can or InstanceKind.Cup or InstanceKind.Flyer or InstanceKind.Saddle
             or InstanceKind.Sticker => 30,
         InstanceKind.BinBag or InstanceKind.BikeWheel or InstanceKind.FacadePlant or InstanceKind.DoorBench or InstanceKind.MailBox or InstanceKind.TreeBed => 60,
-        InstanceKind.Kliko or InstanceKind.Bike or InstanceKind.BikeCrate or InstanceKind.BikeBags or InstanceKind.BikeBasket or InstanceKind.BikeDown
+        InstanceKind.Kliko
             or InstanceKind.Scooter or InstanceKind.GardenPath or InstanceKind.Planter or InstanceKind.PlanterFlowers or InstanceKind.ParkMeter
             or InstanceKind.SandwichBoard or InstanceKind.CafeChair or InstanceKind.CafeTable or InstanceKind.BikeHoop => 80,
         InstanceKind.AdColumn or InstanceKind.Kiosk or InstanceKind.MarketStall or InstanceKind.Parasol or InstanceKind.PlanterTree => 200,
@@ -119,28 +116,6 @@ public static partial class Props
             case InstanceKind.Kliko:
                 b.Box(0, 0.5f, 0, 0.6f, 0.9f, 0.56f, Tinted).Box(0.02f, 1.0f, 0, 0.72f, 0.06f, 0.64f, Tinted).Box(0.31f, 0.72f, 0, 0.012f, 0.12f, 0.22f, paper);
                 foreach (var z in (ReadOnlySpan<float>)[-0.28f, 0.28f]) b.Drum(-0.24f, 0.1f, z, 0.1f, 0.06f, black, new Basis(Vector3.Right, Mathf.Pi / 2), 7);
-                break;
-            case InstanceKind.Bike:
-                Bicycle(b);
-                break;
-            case InstanceKind.BikeCrate:
-                Bicycle(b);
-                b.Box(0.62f, 0.8f, 0, 0.3f, 0.03f, 0.3f, black).Box(0.62f, 0.95f, 0, 0.34f, 0.26f, 0.42f, Hex(0x2a2a2c));
-                break;
-            case InstanceKind.BikeBags:
-                Bicycle(b);
-                foreach (var z in (ReadOnlySpan<float>)[-0.14f, 0.14f]) b.Box(-0.55f, 0.55f, z, 0.34f, 0.3f, 0.08f, Hex(0x1f3326));
-                break;
-            case InstanceKind.BikeBasket:
-                Bicycle(b);
-                b.Box(0.6f, 0.95f, 0, 0.3f, 0.2f, 0.34f, Hex(0x9a7048));
-                break;
-            case InstanceKind.BikeDown:
-                // fallen over: flat on the pavement
-                foreach (var x in (ReadOnlySpan<float>)[-0.52f, 0.52f]) b.Hoop(x, 0.04f, 0, 0.33f, 0.03f, black, true);
-                b.Bar(new(-0.52f, 0.05f, 0), new(0, 0.07f, 0.3f), 0.025f, Tinted).Bar(new(0, 0.07f, 0.3f), new(0.45f, 0.07f, 0.55f), 0.025f, Tinted)
-                    .Bar(new(0.45f, 0.07f, 0.55f), new(0.52f, 0.05f, 0), 0.02f, Tinted).Bar(new(-0.52f, 0.05f, 0), new(-0.15f, 0.07f, 0.55f), 0.02f, Tinted)
-                    .Bar(new(-0.15f, 0.07f, 0.55f), new(0.45f, 0.07f, 0.55f), 0.02f, Tinted).Box(-0.2f, 0.06f, 0.62f, 0.26f, 0.08f, 0.14f, Hex(0x2a1d14));
                 break;
             case InstanceKind.Scooter:
                 foreach (var x in (ReadOnlySpan<float>)[-0.5f, 0.55f]) b.Drum(x, 0.2f, 0, 0.2f, 0.1f, black, new Basis(Vector3.Right, Mathf.Pi / 2));
@@ -343,17 +318,5 @@ public static partial class Props
                 break;
         }
         return b;
-    }
-
-    // 1.05 m between the axles, the frame takes the colour variant
-    private static void Bicycle(Builder b)
-    {
-        Color black = Hex(0x1a1a1a), chrome = Hex(0x9a9a98);
-        foreach (var x in (ReadOnlySpan<float>)[-0.52f, 0.52f]) b.Hoop(x, 0.33f, 0, 0.33f, 0.03f, black).Box(x, 0.68f, 0, 0.42f, 0.02f, 0.07f, Tinted);
-        Vector3 hub = new(-0.52f, 0.33f, 0), crank = new(0, 0.3f, 0), seat = new(-0.18f, 0.86f, 0), head = new(0.4f, 0.88f, 0), fork = new(0.52f, 0.33f, 0);
-        b.Bar(hub, crank, 0.02f, Tinted).Bar(hub, seat, 0.02f, Tinted).Bar(crank, seat, 0.026f, Tinted).Bar(crank, new(0.22f, 0.42f, 0), 0.028f, Tinted)
-            .Bar(new(0.22f, 0.42f, 0), head, 0.028f, Tinted).Bar(head, fork, 0.022f, Tinted).Bar(head, new(0.34f, 1.05f, 0), 0.02f, chrome)
-            .Bar(new(0.3f, 1.05f, -0.27f), new(0.3f, 1.05f, 0.27f), 0.016f, chrome).Box(-0.2f, 0.92f, 0, 0.26f, 0.06f, 0.14f, Hex(0x2a1d14))
-            .Box(-0.55f, 0.72f, 0, 0.42f, 0.03f, 0.18f, black).Box(-0.18f, 0.34f, 0.06f, 0.46f, 0.1f, 0.02f, Tinted);
     }
 }

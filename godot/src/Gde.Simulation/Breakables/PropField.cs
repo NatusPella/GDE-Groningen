@@ -97,7 +97,8 @@ public sealed class PropField
         foreach (var cell in BakedTileFile.Read(file))
         foreach (var (kind, items) in cell.Instances)
         foreach (var item in items)
-            if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
+            if (!Clearance.Blocks(kind, originX + item.X, originY + item.Z) && Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop)
+                props.Add(prop);
         return props;
     }
 

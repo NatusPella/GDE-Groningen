@@ -95,6 +95,13 @@ public static class Models
         return mesh;
     }
 
+    /// <summary>A shared mesh built once under a key of its own.</summary>
+    internal static ArrayMesh Cached(string key, Func<MeshData> make)
+    {
+        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make());
+        return mesh;
+    }
+
     /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
     public static float WheelRadius(VehicleSpec spec) => Radii.GetValueOrDefault(spec.Id, 0.32f);
 

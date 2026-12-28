@@ -2,6 +2,8 @@ using Gde.Core;
 using Gde.Forum;
 using Gde.Game.Characters;
 using Gde.Game.Ui;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Game.Forum;
@@ -699,26 +701,18 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
             foreach (var (du, dh, dv, size) in new[] { (0.0, 2.6, 0.0, 2.4), (0.6, 3.5, 0.3, 1.7), (-0.5, 3.8, -0.3, 1.5), (0.1, 4.5, 0.1, 1.1) })
                 things.Box(u + du, dh, v + dv, size, size * 0.6, size, C(0x5b8f45), random.NextDouble() * 3);
         }
-        // bike stands with bicycles by the south-east corner
-        for (var u = 0.0; u < 17; u += 0.75)
+        // bike stands with bicycles by the south-east corner; further east the streets have their own
+        var parked = new List<(Transform3D, StandingBike)>();
+        for (var u = 0.0; u < 12.5; u += 0.75)
         {
-            var v = 22.5;
-            var body = C(new uint[] { 0x2a2c30u, 0x8c3b32, 0x2f5d7c, 0x3f6b46, 0xb9bcc0 }[random.Next(5)]);
+            const double v = 22.5;
             things.Box(u + 0.3, 0, v, 0.04, 0.8, 0.04, C(0x9aa0a4));
-            foreach (var end in new[] { -0.55, 0.55 })
-                for (var i = 0; i < 10; i++)
-                {
-                    var a = i * Math.Tau / 10;
-                    Vector3 p = P(u, 0.33 + Math.Sin(a) * 0.3, v + end + Math.Cos(a) * 0.3), q = P(u, 0.33 + Math.Sin(a + Math.Tau / 10) * 0.3, v + end + Math.Cos(a + Math.Tau / 10) * 0.3);
-                    things.Beam(p, q, 0.045f, C(0x1b1c1f));
-                }
-            things.Beam(P(u, 0.35, v - 0.55), P(u, 0.75, v - 0.15), 0.05f, body);
-            things.Beam(P(u, 0.75, v - 0.15), P(u, 0.8, v + 0.42), 0.05f, body);
-            things.Beam(P(u, 0.35, v), P(u, 0.75, v - 0.15), 0.05f, body);
-            things.Beam(P(u, 0.35, v), P(u, 0.8, v + 0.42), 0.05f, body);
-            things.Beam(P(u, 0.35, v + 0.55), P(u, 1.0, v + 0.38), 0.05f, body);
-            things.Box(u, 0.95, v - 0.2, 0.1, 0.05, 0.25, C(0x3a2c22));
+            var (wx, wy) = ForumPlan.ToWorld(u, v);
+            // nose to the wall or away from it, as they were put down
+            var turned = (StandingBikes.Seed(wx, wy) & 0x200) != 0;
+            parked.Add((new Transform3D(new Basis(Vector3.Up, turned ? Mathf.Pi : 0), P(u, 0, v)), StandingBikes.At(wx, wy, true)));
         }
+        BikeModels.Row(into, parked);
         // the café terrace before the west doors
         foreach (var (u, v) in new[] { (-45.0, -9.0), (-45.5, -4.5), (-45.5, 3.5), (-49, -7), (-49, 0), (-45, 8) })
         {

@@ -218,6 +218,7 @@ internal sealed partial class TileBaker
         else if (profile.Kind == "molen") Mill(h);
         else if (site) BuildingSite(h);
         else Facades(h, t, row, neighbours, listed);
+        if (h.DoorWall is { } doorWall) _doorsteps.Add(doorWall.At(h.DoorAt, 0.5f));
     }
 
     private void Collision(House h)

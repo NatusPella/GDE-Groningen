@@ -93,6 +93,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>The grass, flowers and shrubs round the player, grown from the ground of the near tiles.</summary>
     private readonly Nature.GreenField _green = new(world);
+    private readonly VehicleModels.ParkedBikes _bikes = new(world);
 
     /// <summary>Height of the ground under the point the camera looks at, for the crowns that hide it.</summary>
     public float FocusHeight { get; set; }
@@ -190,6 +191,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (--tile.Pending == 0) Completed(tile, x, y);
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
         }
+        _bikes.Update(x, y, _down);
         CutHorizon(x, y);
         if (!loading) _green.Update(x, y, FocusHeight, Atmosphere.QualityLevel.Of(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
         UpdateSolids(x, y, started);
@@ -340,8 +342,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
                 foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
             }
-            foreach (var (kind, items) in cell.Instances)
+            foreach (var (kind, all) in cell.Instances)
             {
+                // nothing stands in a doorway
+                var items = all;
+                if (all.Exists(i => Clearance.Blocks(kind, tile.X + i.X, tile.Y + i.Z)))
+                    items = all.FindAll(i => !Clearance.Blocks(kind, tile.X + i.X, tile.Y + i.Z));
                 // the grass grows at run time now; of the baked tufts only the reed along the ditches stays
                 if (kind is InstanceKind.GrassTuft)
                 {
@@ -467,6 +473,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
 
         var items = part.Items!;
+        if (PropTable.Of(part.Kind) == PropTable.Bike)
+        {
+            if (tile.Level == Level.Near) Park(cell, part.Kind, items);
+            return;
+        }
         if (tile.Level == Level.Near && Props.Glows(part.Kind))
         {
             cell.Lit.Add((part.Kind, items));
@@ -507,7 +518,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Range(added, (float)from, Props.Range(part.Kind) + 150);
     }
 
-    private readonly record struct Standing(Cell Cell, MultiMesh Multi, int Index, Transform3D At, Color Tint, InstanceKind Kind);
+    // a parked bicycle has no multimesh of its own: ParkedBikes draws it, and Mesh is what tumbles away
+    private readonly record struct Standing(Cell Cell, MultiMesh? Multi, int Index, Transform3D At, Color Tint, InstanceKind Kind, Mesh? Mesh = null);
 
     /// <summary>A prop as it stood, for the copy that tumbles away.</summary>
     public readonly record struct Fallen(InstanceKind Kind, double X, double Y, Basis Basis, float Height, Color Tint, Mesh? Mesh = null,
@@ -515,6 +527,22 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private readonly Dictionary<long, List<Standing>> _furniture = [];
     private readonly HashSet<long> _down = [];
+
+    private void Park(Cell cell, InstanceKind kind, Instance[] items)
+    {
+        var parked = new VehicleModels.ParkedBikes.Parked[items.Length];
+        for (var i = 0; i < items.Length; i++)
+        {
+            double x = cell.X + items[i].X, y = cell.Y + items[i].Z;
+            var key = Prop.KeyOf(kind, x, y);
+            var bike = parked[i] = VehicleModels.ParkedBikes.From(kind, key, x, y, items[i]);
+            if (!_furniture.TryGetValue(key, out var list)) _furniture[key] = list = [];
+            list.Add(new Standing(cell, null, i, new Transform3D(bike.Basis, new Vector3(items[i].X, bike.Height, items[i].Z)), bike.State, kind,
+                VehicleModels.BikeModels.Mesh(bike.Model, VehicleModels.BikeDetail.Near)));
+            cell.Furniture.Add(key);
+        }
+        _bikes.Add(cell, parked);
+    }
 
     private void Register(Cell cell, InstanceKind kind, Instance[] items, MultiMesh multi)
     {
@@ -550,8 +578,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Fallen? fallen = null;
         foreach (var s in list)
         {
-            s.Multi.SetInstanceTransform(s.Index, down ? Hidden(s.At) : s.At);
-            fallen = new Fallen(s.Kind, s.Cell.X + s.At.Origin.X, s.Cell.Y + s.At.Origin.Z, s.At.Basis, s.At.Origin.Y, s.Tint);
+            if (s.Multi is null) _bikes.Changed();
+            else s.Multi.SetInstanceTransform(s.Index, down ? Hidden(s.At) : s.At);
+            fallen = new Fallen(s.Kind, s.Cell.X + s.At.Origin.X, s.Cell.Y + s.At.Origin.Z, s.At.Basis, s.At.Origin.Y, s.Tint, s.Mesh);
             if (!Props.Glows(s.Kind)) continue;
             Lamps?.RemoveLamps(s.Cell);
             Signals?.Remove(s.Cell);
@@ -815,6 +844,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
         Benches?.Remove(cell);
+        _bikes.Remove(cell);
         foreach (var key in cell.Furniture)
             if (_furniture.TryGetValue(key, out var list) && list.RemoveAll(s => s.Cell == cell) > 0 && list.Count == 0) _furniture.Remove(key);
         if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
@@ -829,6 +859,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         (_originX, _originY) = (x, y);
         _green.Rebase(x, y);
+        _bikes.Rebase(x, y);
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
         foreach (var cell in tile.Cells)
         {
@@ -842,6 +873,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public void Clear()
     {
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
+        _bikes.Clear();
         _tiles.Clear();
         _far.Clear();
         _horizon.Clear();

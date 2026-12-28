@@ -115,8 +115,14 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         return (min, max);
     }
 
+    // where the front doors of this tile are: no bicycle is left on a doorstep
+    private readonly List<Vector2> _doorsteps = [];
+    private const float Doorstep = 1.6f;
+
     private void Instance(InstanceKind kind, Vector2 v, float height, float scale, float yaw)
     {
+        if (kind is InstanceKind.Bike or InstanceKind.BikeCrate or InstanceKind.BikeBags or InstanceKind.BikeBasket or InstanceKind.BikeDown
+            or InstanceKind.Scooter && _doorsteps.Exists(d => Vector2.DistanceSquared(d, v) < Doorstep * Doorstep)) return;
         var cell = Cell(v);
         if (!cell.Instances.TryGetValue(kind, out var list)) cell.Instances[kind] = list = [];
         list.Add(new Instance(v.X, height, v.Y, scale, yaw));

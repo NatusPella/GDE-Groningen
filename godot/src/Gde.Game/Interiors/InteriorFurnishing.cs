@@ -124,17 +124,8 @@ public static class InteriorFurnishing
                 else
                     for (var x = -a + 0.12; x < a - 0.2; x += 0.3) at.Add(x, x + 0.2, c * 0.5, c * 0.6, y + 0.3, y + 0.58, Pick(random, Flowers));
                 break;
+            // the fleet's own bicycle, which InteriorView hangs in the room
             case "bike":
-                foreach (var z in (ReadOnlySpan<double>)[-c + 0.05, c - 0.55])
-                {
-                    at.Add(-0.03, 0.03, z, z + 0.5, 0.12, 0.2, Dark);
-                    at.Add(-0.03, 0.03, z, z + 0.5, 0.52, 0.6, Dark);
-                    at.Add(-0.03, 0.03, z, z + 0.08, 0.2, 0.52, Dark);
-                    at.Add(-0.03, 0.03, z + 0.42, z + 0.5, 0.2, 0.52, Dark);
-                }
-                at.Add(-0.025, 0.025, -c + 0.3, c - 0.3, 0.55, 0.62, color);
-                at.Add(-0.06, 0.06, -c + 0.25, -c + 0.5, 0.75, 0.82, Dark);
-                at.Add(-a, a, c - 0.35, c - 0.3, 0.95, 1.0, Steel);
                 break;
             case "tyres":
                 for (var i = 0; i < 4; i++) at.Add(-a + i % 2 * 0.04, a - i % 2 * 0.04, -c, c, i * 0.25, i * 0.25 + 0.23, color);

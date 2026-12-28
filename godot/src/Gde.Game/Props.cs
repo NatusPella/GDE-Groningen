@@ -102,6 +102,9 @@ public static partial class Props
     public static Mesh Create(InstanceKind kind)
     {
         if (kind == InstanceKind.Reed) return Nature.GreenMeshes.Reed();
+        // parked bicycles are the fleet's own, and ParkedBikes draws them
+        if (Gde.Breakables.PropTable.Of(kind) == Gde.Breakables.PropTable.Bike)
+            return VehicleModels.BikeModels.Mesh("stadsfiets", VehicleModels.BikeDetail.Mid);
         if (Gde.Breakables.PropTable.Unseen(kind)) return new ArrayMesh();
         var b = new Builder();
         if (kind >= InstanceKind.GardenHedge) return Street(b, kind).Build();
