@@ -40,6 +40,20 @@ public static class InteriorMesh
         }
     }
 
+    public static bool Modelled(Item item) => Models.ContainsKey(item.Type);
+
+    /// <summary>Adds the models of the furniture of a baked floor to its mesh.</summary>
+    public static ArrayMesh WithModels(ArrayMesh mesh, IEnumerable<Item> items)
+    {
+        SurfaceTool? st = null;
+        foreach (var item in items)
+            if (Models.GetValueOrDefault(item.Type) is { } model) Furniture(st ??= Begin(), item, model);
+        if (st is null) return mesh;
+        st.Commit(mesh);
+        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, Material);
+        return mesh;
+    }
+
     public static ArrayMesh Room(Layout layout, PlanTable table, ulong seed, bool dressing = true)
     {
         var st = Begin();
