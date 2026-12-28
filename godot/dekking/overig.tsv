@@ -57,7 +57,7 @@ game/js/settings.js	instelling: masterVolume	csharp	godot/src/Gde.Game/Settings/
 game/js/settings.js	instelling: musicVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: polsstokToets	csharp	godot/src/Gde.Game/Input/RebindScreen.cs	via toetsen herindelen (foot_pole)	
 game/js/settings.js	instelling: zweven	ontbreekt		Keuze zweven na een val niet gevonden.	
-game/js/settings.js	instelling: voetbalIndeling	ontbreekt		Keuze voetbalindeling standaard/klassiek niet gevonden.	
+game/js/settings.js	instelling: voetbalIndeling	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling classicfootball, overgenomen uit de oude keuze (JsSettings).	
 game/js/settings.js	instelling: footballCameraCuts	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: sfxVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: voiceVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
@@ -74,10 +74,10 @@ game/js/settings.js	instelling: mapShiftTeleport	ontbreekt		Instelling shift+kli
 game/js/settings.js	instelling: showHints	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	keyhints	
 game/js/settings.js	instelling: liveBussen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: liveTreinen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: levendeVignetten	ontbreekt		Schakelaar voor levende vignetten niet gevonden.	
+game/js/settings.js	instelling: levendeVignetten	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling livingscenes.	
 game/js/settings.js	instelling: verreSkyline	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: gebakkenLicht	ontbreekt		Geen schakelaar; de grondschaduw wordt altijd gebakken (Gde.Baker).	Akkoord dat gebakken licht altijd aan staat zonder schakelaar?
-game/js/settings.js	instelling: luchtverkeersleiding	ontbreekt		Schakelaar voor luchtverkeersleiding niet gevonden.	
+game/js/settings.js	instelling: luchtverkeersleiding	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling towerradio.	
 game/js/settings.js	instelling: vliegstand	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: webTelling	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs	als apptelling; de webversie zelf vervalt	
 game/js/settings.js	instelling: updateControle	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs		
@@ -94,10 +94,10 @@ game/js/settings.js	instelling: hudMode	csharp	godot/src/Gde.Game/Settings/Setti
 game/js/settings.js	instelling: nieuwsInBeeld	ontbreekt		Schakelaar nieuws als kaart in de HUD niet gevonden (notices dekt alleen meldingsniveau).	
 game/js/settings.js	instelling: minimapZoom	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: minimapNorth	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: parkeerbeleid	ontbreekt		Schakelaar parkeerbeleid niet gevonden in de instellingen.	
+game/js/settings.js	instelling: parkeerbeleid	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling paidparking.	
 game/js/settings.js	instelling: onboardingTips	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: uitlegIconen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: qteStand	ontbreekt		Keuze quicktime-events (normaal, makkelijk, overslaan) niet gevonden in de instellingen.	
+game/js/settings.js	instelling: qteStand	csharp	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs	Optie qte (makkelijk, normaal, overslaan) op de moeilijkheidspagina.	
 game/js/settings.js	instelling: readingTime	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: notifyLevel	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	twee standen in plaats van vier	
 game/js/settings.js	instelling: reduceMotion	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
@@ -108,7 +108,7 @@ game/js/settings.js	instelling: showFog	csharp	godot/src/Gde.Game/Settings/GameS
 game/js/settings.js	instelling: heleKaart	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: cinematicMoments	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	careerfilms	
 game/js/settings.js	instelling: terugkeerScene	ontbreekt		Schakelaar terugkeerscene niet gevonden.	
-game/js/settings.js	instelling: gore	ontbreekt		Uitzetter voor bloed en ragdolls (constitution 6b) niet gevonden in GameSettings.	
+game/js/settings.js	instelling: gore	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling gore, een geweigerde keuze blijft uit.	
 game/js/settings.js	instelling: drawDistance	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: gfxAuto	csharp	godot/src/Gde.Game/Settings/GameSettings.cs	DefaultGraphics volgt de videokaart, zonder meting	
 game/js/settings.js	instelling: gfxGov	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	autoresolution	
@@ -116,7 +116,7 @@ game/js/settings.js	instelling: resolution	csharp	godot/src/Gde.Game/Settings/Se
 game/js/settings.js	instelling: autoResolution	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: bloom	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: worldDensity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: interieurDetail	ontbreekt		Keuze interieurdetail niet gevonden.	
+game/js/settings.js	instelling: interieurDetail	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling interiordetail.	
 game/js/settings.js	instelling: zuinig	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: mouseSensitivity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: steerSensitivity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
@@ -128,13 +128,13 @@ game/js/settings.js	instelling: bukMode	csharp	godot/src/Gde.Game/Settings/Setti
 game/js/settings.js	instelling: invertPadY	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: firstPersoon	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: autoAim	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: drunkFx	ontbreekt		Keuze dronken-effect niet gevonden.	
+game/js/settings.js	instelling: drunkFx	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling drunkfx.	
 game/js/settings.js	instelling: ruzie	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: shiftMode	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	automaat of handbak; koppeling ontbreekt	
 game/js/settings.js	instelling: speedFeel	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: driftAssist	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: bikeAssist	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: truckRealistic	ontbreekt		Keuze realistische rijtijden truck niet gevonden.	
+game/js/settings.js	instelling: truckRealistic	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling truckrealistic.	
 game/js/settings.js	instelling: keyBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
 game/js/settings.js	instelling: muisBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
 game/js/settings.js	instelling: padBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
@@ -190,7 +190,7 @@ game/js/controls.js	toets e: Instappen (ook vanuit het water in een boot), prate
 game/js/controls.js	toets f: Instappen (tweede toets); duif: poepen	csharp	godot/data-src/input/actions.json	foot_use, vehicle_use	
 game/js/controls.js	toets k: Kusje	csharp	godot/data-src/input/actions.json	foot_kiss	
 game/js/controls.js	toets 0: Iemand groeten of aanspreken (de dichtstbijzijnde voorbijganger); bij een bellende getuige: sorry zeggen en het goedmaken met geld	csharp	godot/data-src/input/actions.json	foot_talk	
-game/js/controls.js	toets 6: Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame	ontbreekt		Sneltoets andere outfit niet gevonden; wel via de kast.	
+game/js/controls.js	toets 6: Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame	csharp	godot/src/Gde.Game/Main.Input.cs	Actie outfit_next.	
 game/js/controls.js	toets i: Hengelen: aan de waterkant of in een boot die stilligt	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs	hengelen start op de stek met de gebruiktoets; vrij hengelen vanuit een boot niet gecontroleerd	
 game/js/controls.js	toets y: Samen spelen: het stuur aan je bijrijder geven of terugnemen; als bijrijder om het stuur vragen of het teruggeven	csharp	godot/src/Gde.Game/Main.Actions.cs	stuur wisselen via vehicle_seat	
 game/js/controls.js	toets 7: Samen spelen: roepen "Kom hier" (een baken voor iedereen)	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
@@ -198,15 +198,15 @@ game/js/controls.js	toets 8: Samen spelen: roepen "Help!"	csharp	godot/src/Gde.G
 game/js/controls.js	toets 9: Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
 game/js/controls.js	toets t: Samen spelen: het wiel met snelle zinnen, emotes en doel delen (controller: X); trekker: hef omhoog of omlaag	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs	zinnenwiel; trekkerhef niet gecontroleerd	
 game/js/controls.js	toets q: Achterom kijken; skûtsje: zeil aanhalen; vliegtuig: roer links	csharp	godot/data-src/input/actions.json	vehicle_lookback	
-game/js/controls.js	toets z: Skûtsje: zeil vieren	ontbreekt		Zeil vieren met Z niet als actie gevonden.	
+game/js/controls.js	toets z: Skûtsje: zeil vieren	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs	De schoot (in en uit) zit in de zeilwedstrijd op de vooruit- en achteruitactie van de minigame.	
 game/js/controls.js	toets -: Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden	csharp	godot/data-src/input/actions.json	vehicle_hold	
 game/js/controls.js	toets h: Toeteren; te voet in een sessie bij een inbraak van een medespeler: de bewoner afleiden (met Shift: de inbreker waarschuwen)	csharp	godot/data-src/input/actions.json	vehicle_horn	
 game/js/controls.js	toets l: Zwaailicht en sirene	csharp	godot/data-src/input/actions.json	vehicle_siren	
-game/js/controls.js	toets [: Richtingaanwijzer links (nog eens: uit)	ontbreekt		Richtingaanwijzer links niet gevonden.	
-game/js/controls.js	toets ]: Richtingaanwijzer rechts (nog eens: uit)	ontbreekt		Richtingaanwijzer rechts niet gevonden.	
+game/js/controls.js	toets [: Richtingaanwijzer links (nog eens: uit)	csharp	godot/src/Gde.Game/Main.Moves.cs	Actie vehicle_indicator_left.	
+game/js/controls.js	toets ]: Richtingaanwijzer rechts (nog eens: uit)	csharp	godot/src/Gde.Game/Main.Moves.cs	Actie vehicle_indicator_right.	
 game/js/controls.js	toets p: Alarmlichten aan of uit	csharp	godot/data-src/input/actions.json	vehicle_hazards	
 game/js/controls.js	toets v: Filmcamera	ontbreekt		Filmcamera niet gevonden.	
-game/js/controls.js	toets r: Lak of garagemenu	ontbreekt		Sneltoets voor lak- of garagemenu niet gevonden.	
+game/js/controls.js	toets r: Lak of garagemenu	csharp	godot/src/Gde.Game/Main.Input.cs	Het garage- en lakmenu opent met de gebruikstoets bij de garage of spuiterij.	
 game/js/controls.js	toets c: Eerste persoon aan of uit (in de browser {G}); duif: koeren	csharp	godot/data-src/input/actions.json	foot_camera, vehicle_camera	
 game/js/controls.js	toets x: Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand); trekker of quad buiten het boerenwerk: een aanhanger koppelen of ontkoppelen (stilstaand); te voet: polsstok (vasthouden laadt, loslaten springt; de toets kies je in Instellingen)	csharp	godot/data-src/input/actions.json	foot_pole, vehicle_trailer	
 game/js/controls.js	toets g: Bus: de dienst overnemen; rondvaartboot: kadedienst starten; trein: de dienst beginnen; trekker: aftakas aan of uit	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	bus, boot en trein; aftakas van de trekker ontbreekt	
@@ -216,7 +216,7 @@ game/js/controls.js	toets 1: Slaan	csharp	godot/data-src/input/actions.json	foot
 game/js/controls.js	toets 2: Pistool	csharp	godot/data-src/input/actions.json	foot_weapon_2	
 game/js/controls.js	toets 3: Geweer	csharp	godot/data-src/input/actions.json	foot_weapon_3	
 game/js/controls.js	toets 4: Gooien: carbidbus, vuurwerk	csharp	godot/data-src/input/actions.json	foot_weapon_4	
-game/js/controls.js	toets 5: Routepunt naar je eigen doel (nog eens: weg)	ontbreekt		Sneltoets routepunt naar eigen doel niet gevonden; routepunt zet je op de kaart.	
+game/js/controls.js	toets 5: Routepunt naar je eigen doel (nog eens: weg)	csharp	godot/src/Gde.Game/Main.Input.cs	Actie route_goal.	
 game/js/controls.js	toets m: Kaart	csharp	godot/data-src/input/actions.json	map_toggle	
 game/js/controls.js	toets o: Verhaalstap overslaan	csharp	godot/src/Gde.Game/Main.Story.cs	via menuknop, niet als toets	
 game/js/controls.js	toets n: Volgende zender (ook te voet; staat de radio uit, dan gaat hij aan); vasthouden: het zenderwiel; met Shift ingedrukt: radio aan of uit, met Alt: de vorige zender	csharp	godot/data-src/input/actions.json	vehicle_radio_next, vehicle_radio_prev	
