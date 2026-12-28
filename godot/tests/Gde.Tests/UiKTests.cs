@@ -24,7 +24,7 @@ public static class UiKTests
         var page = File.ReadAllText(Path.Combine(RulesSource.Godot, "src/Gde.Game/Ui/SettingsPage.cs"));
         var catalog = File.ReadAllText(Path.Combine(RulesSource.Godot, "src/Gde.Game/Settings/SettingsCatalog.cs"));
         foreach (var id in SettingsCatalog.Basic)
-            Check.That(Regex.IsMatch(catalog, $@"(Toggle|Choice|Slider|Option)(<\w+>)?\(""{id}"""), $"basic row {id} is no setting");
+            Check.That(Regex.IsMatch(catalog, $@"((Toggle|Choice|Slider|Option)(<\w+>)?\(|Id = )""{id}"""), $"basic row {id} is no setting");
         var store = new SettingsStore(Path.Combine(Path.GetTempPath(), $"gde-uik-{Guid.NewGuid():N}.json"));
         var rows = SettingsCatalog.Build(store, new InputOptions());
         foreach (var (group, _) in SettingsCatalog.Groups)

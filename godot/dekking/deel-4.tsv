@@ -110,7 +110,7 @@ game/js/radiochannels.js	Zenderlijst en programma	csharp	godot/src/Gde.Game/Audi
 game/js/radiocontrol.js	Radio bedienen: N kort volgende, lang uit/wiel	csharp	godot/src/Gde.Game/Main.Extras.cs	Tik op de radiotoets is volgende zender, vasthouden het wiel; uit is voorbij de laatste zender of het vak Uit	
 game/js/radioflow.js	Nieuws en reclame tussen nummers	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: radioflow		
 game/js/radiogroup.js	Zender delen in een gedeeld voertuig	csharp	godot/src/Gde.Game/Multiplayer/Together.cs		
-game/js/radiokeuze.js	Zenderkiezer bij Instellingen > Geluid	niet-overgenomen		De radio klinkt alleen in een voertuig; kiezen gaat daar met de toetsen, het zenderwiel en de zenderkaart, een tweede kiezer bij Instellingen voegt niets toe	Wil je toch een zenderrij bij Instellingen > Geluid?
+game/js/radiokeuze.js	Zenderkiezer bij Instellingen > Geluid	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs; godot/src/Gde.Game/Main.Extras.cs	Zender altijd te kiezen: wiel (ook te voet) en Instellingen > Geluid.	Beslist door de eigenaar op 28-12 (vraag 18), gebouwd
 game/js/radiolevel.js	Gelijk volume per nummer	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: TrimGain		
 game/js/radiomanifest.js	Tracklijst los van audio-elementen	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: ParseTracks		
 game/js/radionewsdata.js	Nieuwsregels per zender	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: NewsDef		

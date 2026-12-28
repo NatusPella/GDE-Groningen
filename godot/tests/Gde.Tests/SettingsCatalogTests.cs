@@ -18,6 +18,26 @@ public static class SettingsCatalogTests
     }
 
     [Test]
+    public static void TheRadioStationIsAChoiceOnTheSoundPage()
+    {
+        string? station = null;
+        var store = Fresh().Store;
+        var rows = SettingsCatalog.Build(store, new InputOptions(), null, new RadioChoice(() => station, v => station = v));
+        var row = rows.Single(r => r.Id == "radiostation");
+        Check.Equal("sound", row.Group, "group");
+        Check.Equal("off", row.Options[(int)row.Get()], "off");
+        row.Set(1);
+        Check.Equal(SettingsCatalog.Stations[1], station, "picked");
+        row.Set(SettingsCatalog.Stations.Length - 1);
+        Check.That(station is null, "off again");
+        var keys = RulesSource.Texts().Select(x => x.Key).ToHashSet();
+        RulesSource.NoFindings(Enumerable.Range(0, row.Options.Length).Select(row.Option).Append(row.Label).Append(row.Help).Where(k => !keys.Contains(k)), "tekst ontbreekt");
+        var data = File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "audio", "radio.json"));
+        var open = Gde.Linked.Audio.RadioData.Parse(data).Channels.Where(c => c.Secret is null).Select(c => c.Id);
+        Check.Equal(string.Join(",", open), string.Join(",", SettingsCatalog.Stations[..^1]), "every open station");
+    }
+
+    [Test]
     public static void EveryRowHasTextAnIconAndAGroup()
     {
         var keys = RulesSource.Texts().Select(t => t.Key).ToHashSet();

@@ -99,6 +99,7 @@ public partial class Main
         _audio.Raced = id => _session.Activities.Data.All.Any(a => a.Id == id && a.Rules == "race");
         _audio.NowPlaying += ShowNowPlaying;
         _audio.Tuned += ShowRadioCard;
+        Ui.SettingsPage.Radio = new(() => _audio is { RadioWanted: true } on ? on.Channel : null, TuneTo);
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;

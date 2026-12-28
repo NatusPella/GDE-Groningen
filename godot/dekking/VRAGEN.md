@@ -168,6 +168,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 - **Gaat over** (2 registerregels): de zenderkiezer bij Instellingen > Geluid en de stand die menu en telefoon opvragen terwijl de kaart "Waar waren we?" openstaat.
 - **Modules:** radiokeuze.js, recapstate.js.
+- **Antwoord eigenaar (28-12):** "Radiozender wil ik altijd kunnen kiezen in de game zelf." Gebouwd: in het wiel (ook te voet) en bij Instellingen > Geluid. De stand van de herinneringskaart blijft zoals hij is.
 - **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
 - **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
 - **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).

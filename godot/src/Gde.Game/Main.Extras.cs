@@ -174,15 +174,25 @@ public partial class Main
         if (_audio is not { } audio) return;
         var channels = audio.Channels.Take(13).ToList();
         var items = channels
-            .Select(c => (T(c.Name), (Action)(() => { if (audio.SelectChannel(c.Id)) audio.RadioWanted = true; })))
+            .Select(c => (T(c.Name), (Action)(() => TuneTo(c.Id))))
             .ToList();
-        items.Add((T("wheel.radio.off"), () => audio.RadioWanted = false));
+        items.Add((T("wheel.radio.off"), () => TuneTo(null)));
         _radioWheel = true;
         if (_hud is { } hud && !hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal))
             hud.Change(s => s with { SeenLessons = s.SeenLessons + WheelLesson });
         // a station has no word of its own here
         _wheel.Show(items, "music-notes");
         _wheel.Emblems([.. channels.Select(c => Emblem(c.Id))]);
+    }
+
+    /// <summary>A station, or off with null. On foot nothing plays yet, so the card says what was chosen.</summary>
+    private void TuneTo(string? channel)
+    {
+        if (_audio is not { } audio) return;
+        if (channel is null) audio.RadioWanted = false;
+        else if (audio.SelectChannel(channel)) audio.RadioWanted = true;
+        else return;
+        if (!_driving) ShowRadioCard();
     }
 
     private static (string Icon, Color Back, Color Ink) Emblem(string channel)
@@ -219,7 +229,7 @@ public partial class Main
             Add("wheel.view", ToggleFirstPerson);
         }
         Add("wheel.eat", EatSomething);
-        if (_driving) Add("wheel.radio", ShowRadioWheel);
+        if (_audio is not null) Add("wheel.radio", ShowRadioWheel);
         Add("wheel.photo", TakePhoto);
         Add("wheel.map", () => _nav?.OpenMap());
         return items;
