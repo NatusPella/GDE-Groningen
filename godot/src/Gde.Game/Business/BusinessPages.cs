@@ -272,7 +272,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         var rules = business.Catalog.Rules.Loan;
         var debt = loans.Debt(Me);
         sheet.Heading(T(loans.Lender));
-        sheet.Line(F("businessui.loan.debt", debt, loans.Room(Me), (rules.RatePerDay * 100).ToString("0.##", CultureInfo.GetCultureInfo("nl-NL"))));
+        sheet.Line(F("businessui.loan.debt", debt, loans.Room(Me), (rules.RatePerDay * 100).ToString("0.##", Gde.Core.DutchCulture.Culture)));
         sheet.Line(T("businessui.loan.borrow"),
             [.. new long[] { rules.Min, rules.Max / 4, rules.Max / 2 }.Distinct().Select(a =>
                 new Choice(F("businessui.amount", a), new BorrowCommand(Me, a), a <= loans.Room(Me)))]);

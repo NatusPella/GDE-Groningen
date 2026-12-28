@@ -317,5 +317,5 @@ public static class MapText
 {
     public static string Distance(Texts texts, double metres) => metres < 950
         ? string.Format(texts[new TextKey("map.metres")], (int)Math.Round(metres / 10) * 10)
-        : string.Format(texts[new TextKey("map.kilometres")], (metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")));
+        : string.Format(texts[new TextKey("map.kilometres")], (metres / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture));
 }

@@ -68,7 +68,7 @@ let parts = new Map();
 const colour = new THREE.Color();
 const point = new THREE.Vector3();
 
-function add(part, mesh) {
+function add(part, mesh, paint) {
   const geometry = mesh.geometry;
   const materials = [].concat(mesh.material);
   const position = geometry.attributes.position;
@@ -85,7 +85,7 @@ function add(part, mesh) {
     for (let k = group.start; k < Math.min(count, group.start + group.count); k++) {
       const v = index ? index.getX(k) : k;
       point.fromBufferAttribute(position, v).applyMatrix4(mesh.matrixWorld);
-      colour.copy(material.color);
+      colour.copy(paint ?? material.color);
       if (typeof ground === 'string') colour.multiply(new THREE.Color(ground));
       if (material.vertexColors && colours) colour.multiply(new THREE.Color().fromBufferAttribute(colours, v));
       const hex = colour.getHex(THREE.SRGBColorSpace);
@@ -110,8 +110,13 @@ function turn(vertices, from, to) {
 function walk(object, part) {
   if (!object.visible) return;
   if (object === flat.userData.facade) part = 'facade';
-  if (object.name === 'voordeur') part = 'door';
-  if (object.isMesh) add(part, object);
+  // the front door sinks with the wall it stands in: a part of its own, per home for the homes of the story
+  if (object.name === 'voordeur') part = part === 'base' ? 'door' : part.endsWith('door') ? part : `${part}:door`;
+  // the game builds its own roof door (it sinks with its wall) and draws the flat roofs of the neighbours darker: from
+  // above a cream slab reads as a missing room
+  if (object.name === 'dakdeur') return;
+  if (object.name === 'deurlamp') part = 'doorlamp';
+  if (object.isMesh) add(part, object, object.name === 'burendak' ? new THREE.Color(0x85827b) : null);
   for (const child of object.children) walk(child, part);
 }
 

@@ -216,10 +216,12 @@ public partial class Main
             case "quit": Quit(); return;
             case "state": PrintState(name); return;
             case "title": ToTitle(); return;
-            // --open=flat@5 walks into the flat, flat:bed@5 beside a thing in it
+            // --open=flat@5 walks into the flat, flat:bed@5 beside a thing in it, flat:bed/90@5 looking that way (degrees)
             case "flat":
-                if (!_room!.Open) _room.Show(Me, spot: name.Length > 0 ? name : null);
-                else _room.Go(name);
+                var at = name.Split('/');
+                if (!_room!.Open) _room.Show(Me, spot: at[0].Length > 0 ? at[0] : null);
+                else _room.Go(at[0]);
+                if (at.Length > 1) _room.Face(double.Parse(at[1], CultureInfo.InvariantCulture));
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;

@@ -143,7 +143,7 @@ public sealed class VaarNet
     private Point[] Part(Snap s, bool toB)
     {
         var line = _edges[s.Edge].Points;
-        return toB ? [s.At, .. line[(s.Segment + 1)..]] : [s.At, .. line[..(s.Segment + 1)].Reverse()];
+        return toB ? [s.At, .. line[(s.Segment + 1)..]] : [s.At, .. line[..(s.Segment + 1)].AsEnumerable().Reverse()];
     }
 
     /// <summary>The quickest way this boat can sail, or null when the net does not join the two.</summary>
@@ -215,8 +215,8 @@ public sealed class VaarNet
             wait += _wait[node];
             points.AddRange(Part(a, node == start.B));
             for (var i = edges.Count - 1; i >= 0; i--)
-                points.AddRange(edges[i].Into == edges[i].Edge.B ? edges[i].Edge.Points : edges[i].Edge.Points.Reverse());
-            points.AddRange(Part(b, end == goal.B).Reverse());
+                points.AddRange(edges[i].Into == edges[i].Edge.B ? edges[i].Edge.Points : edges[i].Edge.Points.AsEnumerable().Reverse());
+            points.AddRange(Part(b, end == goal.B).AsEnumerable().Reverse());
         }
         var length = Length(points);
         return new VaarRoute(points, length, wait, length / speed + wait);
