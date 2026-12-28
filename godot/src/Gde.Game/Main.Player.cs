@@ -257,6 +257,7 @@ public partial class Main
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
+        if (GarageCamera()) return;
         if (ForumCamera()) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {

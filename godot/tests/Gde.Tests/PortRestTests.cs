@@ -320,3 +320,16 @@ public static class PortRestFurnitureTests
         Check.That(back < 0, "the back is at -z");
     }
 }
+
+public static class PortRestHallTests
+{
+    [Test]
+    public static void TheHallCanBeWalkedFromArrivalToExit()
+    {
+        Check.That(Gde.Ui.GaragePlan.Free(Gde.Ui.GaragePlan.Arrive.U, Gde.Ui.GaragePlan.Arrive.V, Gde.Ui.GaragePlan.Bays), "arrival is free in a full garage");
+        for (var u = Gde.Ui.GaragePlan.Arrive.U; u > 1; u -= 0.25) Check.That(Gde.Ui.GaragePlan.Free(u, -8, Gde.Ui.GaragePlan.Bays), "the aisle is open");
+        Check.That(Gde.Ui.GaragePlan.Exit(1, -3), "the exit zone");
+        var (bu, bv) = Gde.Ui.GaragePlan.Bay(0);
+        Check.That(!Gde.Ui.GaragePlan.Free(bu, bv, 1), "a parked car is in the way");
+    }
+}

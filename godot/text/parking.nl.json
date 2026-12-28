@@ -3,6 +3,8 @@
   "parking.paid": "Betaald: €{0}, {1} minuten parkeertijd",
   "parking.paid_reason": "Parkeertijd",
   "parking.no_money": "Daar heb je niet genoeg geld voor",
+  "parking.hall.enter": "Parkeergarage. Loop naar de groene uitrit om weer boven te komen.",
+  "parking.hall.prompt": "{action:foot_use}: de parkeergarage in",
   "parking.store": "Auto in de parkeergarage zetten",
   "parking.fetch": "Auto uit de parkeergarage halen",
   "parking.stored": "Je auto staat in de parkeergarage",

@@ -220,7 +220,7 @@ game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameIn
 game/js/garageguide.js	Pijl naar de garagedeur	csharp	godot/src/Gde.Game/Ui/Logic/GarageGuide.cs; godot/src/Gde.Game/Main.Rest.cs ViaDoor		
 game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/Ui/Shops/ShopBook.cs	Ontdekt ter x van y in de garage, per speler.	Beslist door de eigenaar op 28-12 (vraag 21), gebouwd
 game/js/garagepics.js	Voertuigplaatjes in de garage	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs : VehiclePreviewView		
-game/js/garageplan.js	Parkeergarages met plattegrond	ontbreekt		Alleen kaartmarkering en betaald parkeren; geen begaanbare garage (grootte M)	
+game/js/garageplan.js	Parkeergarages met plattegrond	csharp	godot/src/Gde.Game/Ui/Logic/GaragePlan.cs; godot/src/Gde.Game/Main.Garage.cs		
 game/js/garages.js	Spuit- en tuninggarages	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs : GarageSystem; godot/src/Gde.Simulation/Places/PlaceCatalog.cs : PlaceCatalog		
 game/js/garagetoestand.js	Toestand van eigen voertuig	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs : RepairCost		
 game/js/garageui.js	Garagemenu met voertuigkaarten	csharp	godot/src/Gde.Game/Menu/BagViews.cs : BagHead		
