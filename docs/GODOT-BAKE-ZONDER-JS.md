@@ -11,7 +11,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 |---|---|---|---|---|
 | Wereld samenvoegen | `tools/Gde.Baker/world_export.mjs` | `gdt.js` | `index.json`, pakketten | om: `WorldExport.cs` |
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
-| Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
+| Herkenningspunten | `Heroes.cs`, `Framing.cs` | per sleutel in C# (`Models/`, ADR 0116), de rest bevroren gegevens (`godot/data-src/landmarks/`) | driehoeken per pand | om; verversen met `hero_export.mjs` en `kit_export.mjs` (niet in de bake) |
 | Winkels, winkeltypen, wegwijzers, jachthavens, bordenvlakken | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/`, `facilities.json`, `shopplaces.json`, `marinas.json`, `wegwijzers.json.gz`) | in het scenerybestand | om: `SceneryExport.cs`, `Shops.cs`, `SignBoards.cs`, `Earcut.cs`, `RdNew.cs` |
 | Verkeersborden (plaatsing), plaatsnaamborden, vestingdecor, straatmeubilair | `scenery_export.mjs`, `street_export.mjs` | `roadsigns/placement.js`, `mapillarysigns.js`, `placesigns.js`, `monumentdecor.js`, `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` en het laden van de wereld (`tileworld.js`) | idem, plus een binair straatbestand | open |
 | Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
@@ -39,8 +39,7 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
    wegwijzers, jachthavens en bordenvlakken zijn gedaan; de plaatsing van verkeersborden en het straatmeubilair niet.
    Daarvoor is eerst de kaart van de JavaScript-game in C# nodig (`roadsNear`, `buildingsNear`, `waterNear`, de rasters).
 3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen (gedaan, het script is weg).
-4. `hero_export.mjs` en `kit_export.mjs`: de modelbouwers. Vaste modellen (die niet van de plek afhangen) kunnen als
-   bevroren meshbestand in git als ze klein zijn; de plaatsing wordt C#.
+4. Herkenningspunten (gedaan, ADR 0118): bevroren, met kozijnen en deuren in C#. De modelbouwers gaan daarna per sleutel naar C# (ADR 0116, [GODOT-MODELLEN-CSHARP.md](GODOT-MODELLEN-CSHARP.md)).
 5. Interieurs.
 
 Stap 3, eerste deel (byte-gelijk met `--only=pitches,squares,sea` op de provinciewereld, ook `flats.json`): `DetailPitches.cs`,

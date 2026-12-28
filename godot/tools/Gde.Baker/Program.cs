@@ -37,11 +37,20 @@ if (args is ["interiors", var interiorWorld, var interiorOut, .. var area])
 if (args is ["halls", var hallWorld, var hallOut, .. var hallReference])
     return Gde.Baker.Halls.HallsBake.Run(hallWorld, hallOut, FindGame() ?? throw new InvalidOperationException("game directory not found"), hallReference.FirstOrDefault());
 
+// the model builders against the frozen models (Models/ModelCheck.cs)
+if (args is ["models", ..])
+{
+    var chosen = args.Skip(1).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+    var file = chosen.GetValueOrDefault("--landmarks")
+        ?? Path.Combine(FindGame() ?? throw new InvalidOperationException("game directory not found"), "..", "godot", "data-src", "landmarks", "landmarks.bin");
+    return Gde.Baker.Models.ModelCheck.Run(file, chosen.GetValueOrDefault("--only"), chosen.ContainsKey("--list"));
+}
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <world of the step \"world\"> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>]");
+    Console.Error.WriteLine("usage: Gde.Baker <world of the step \"world\"> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<frozen landmark models>] [--scenery=<file of scenery_export.mjs>]");
     return 1;
 }
 
@@ -63,7 +72,7 @@ var fixes = game is null ? null : Path.Combine(game, "vaarnet_fixes.json");
 var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) : [];
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
-var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, jsWorld, output);
+var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, output);
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
@@ -117,6 +126,11 @@ Parallel.ForEach(tiles, tile =>
     }
 });
 
+// frozen models on footprints that moved would stand beside their building: say so instead of baking that
+var (wanted, found) = heroes.Matched(tiles.Select(t => (t.I, t.J)).ToHashSet());
+if (found < wanted * 0.99)
+    throw new InvalidOperationException($"the landmark models no longer fit this world ({found} of {wanted} buildings found): run tools/Gde.Baker/hero_export.mjs again");
+
 // second pass: a building just over the border shades this tile too
 var ground = Path.Combine(output, "ground");
 Directory.CreateDirectory(ground);
@@ -165,7 +179,9 @@ Console.WriteLine(JsonSerializer.Serialize(new
     streetViewFacades = rules.StreetViews,
     listedBuildings = heroes.ListedCount,
     landmarkModels = heroes.Models.Count,
+    landmarkModelsFromCode = heroes.FromCode,
     landmarkPlaces = heroes.Places,
+    landmarkBuildings = $"{found} of {wanted}",
     scenery = scenery.Summary,
     routePoints = manifest.Route.Count,
     verticesBeforeIndexing = vertices,
@@ -207,30 +223,15 @@ static long WriteHorizon(string directory, IReadOnlyDictionary<(int, int), (Bake
     return bytes;
 }
 
-// the landmark models are built by the JavaScript game itself (hero_export.mjs), so this needs node and the vendored three.js
-static Heroes LoadLandmarks(string? file, string? game, string input, string output)
+// the landmark models are frozen data (ADR 0118); counts.json of that data goes with the bake, for the coverage test
+static Heroes LoadLandmarks(string? file, string? game, string output)
 {
     var counts = Path.GetFullPath(Path.Combine(output, "heroes.counts.json"));
     File.Delete(counts);
-    if (file is not null)
-    {
-        if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
-        return Heroes.Load(file);
-    }
-    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "hero_export.mjs"));
-    if (script is not null && File.Exists(script))
-    {
-        var export = Path.GetTempFileName();
-        try
-        {
-            using var node = Process.Start(new ProcessStartInfo("node", ["--max-old-space-size=8000", script, input, export, "--counts=" + counts]))!;
-            node.WaitForExit();
-            if (node.ExitCode == 0) return Heroes.Load(export);
-        }
-        catch (System.ComponentModel.Win32Exception) { }
-        finally { File.Delete(export); }
-    }
-    throw new InvalidOperationException("no landmark models (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --landmarks=)");
+    file ??= game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "data-src", "landmarks", "landmarks.bin"));
+    if (file is null || !File.Exists(file)) throw new InvalidOperationException("no landmark models (godot/data-src/landmarks; or pass --landmarks=)");
+    if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
+    return Heroes.Load(file);
 }
 
 // signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)

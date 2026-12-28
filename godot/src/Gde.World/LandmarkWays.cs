@@ -3,7 +3,7 @@ namespace Gde.World;
 /// <summary>
 /// Ways through a landmark that the map has no passage for. The footprint of the Groninger Museum covers the open cycle
 /// bridge that runs through its entrance building (game/js/museumplan.js: the rooms with bikes: true), so without this
-/// the bridge ends in a wall. The model is cut open on the same spot by tools/Gde.Baker/hero_export.mjs.
+/// the bridge ends in a wall. The model is cut open on the same spot by tools/Gde.Baker/hero_export.mjs (frozen in data-src/landmarks).
 /// </summary>
 public static class LandmarkWays
 {
