@@ -784,11 +784,11 @@ function longHair(rig) {
       quad(inner[r][c], inner[r][c + 1], inner[r + 1][c + 1], inner[r + 1][c], [-way[0], 0, -way[2]]);
     }
     // the two front edges closed: seen from the side it has thickness
-    for (const c of [0, columns - 1])
-      quad(outer[r][c], outer[r + 1][c], inner[r + 1][c], inner[r][c], [1, 0, 0]);
+    for (const c of [0, columns - 1]) quad(outer[r][c], outer[r + 1][c], inner[r + 1][c], inner[r][c], [1, 0, 0]);
   }
   const end = rows.length - 1;
-  for (let c = 0; c < columns - 1; c++) quad(outer[end][c], outer[end][c + 1], inner[end][c + 1], inner[end][c], [0, -1, 0]);
+  for (let c = 0; c < columns - 1; c++)
+    quad(outer[end][c], outer[end][c + 1], inner[end][c + 1], inner[end][c], [0, -1, 0]);
   return raw;
 }
 const hair = {};
@@ -945,7 +945,9 @@ for (const [key, npc] of Object.entries(Story.NPC)) {
     // nobody is bald under a cap
     hairStyle:
       npc.hairStyle ??
-      (VARIED[sex][i % VARIED[sex].length] === 'bald' && (npc.cap || npc.look?.hat) ? 'short' : VARIED[sex][i % VARIED[sex].length]),
+      (VARIED[sex][i % VARIED[sex].length] === 'bald' && (npc.cap || npc.look?.hat)
+        ? 'short'
+        : VARIED[sex][i % VARIED[sex].length]),
     look: npc.look || {},
     cap: npc.cap,
     seed: npc.seed ?? 1,
