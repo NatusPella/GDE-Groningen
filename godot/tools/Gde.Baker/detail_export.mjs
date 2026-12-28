@@ -1,5 +1,5 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): parking lots, garages,
+// (format: Details.cs): garages,
 // quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), airfields, ticket machines,
 // signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
@@ -8,7 +8,7 @@
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -427,8 +427,6 @@ const { zetHorecazaken } = await js('horecazaken.js');
 const { WATER_Y } = await js('util.js');
 // the terraces of the atmosphere layer stand in front of the horeca businesses
 zetHorecazaken(json('horecazaken.json').zaken);
-const parking = await js('parkinglots.js');
-const { edgeDistance } = await js('countryfield.js');
 const garages = await js('garages.js');
 const padel = await js('padel.js');
 const { padelDefs } = await js('echteplekken.js');
@@ -477,8 +475,7 @@ for (const t of Object.values(T.index.tiles)) {
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
 const waterDone = new Set(),
-  garagesDone = new Set(),
-  lotsDone = new Set();
+  garagesDone = new Set();
 let done = 0;
 for (const [bi, bj] of blocks.values()) {
   const keys = [];
@@ -495,55 +492,6 @@ for (const [bi, bj] of blocks.values()) {
   const size = 1000 * BLOCK,
     cx = 330 + size * bi + size / 2,
     cy = 75 + size * bj + size / 2;
-
-  await part('parking', () => {
-    for (const f of parking.lotsNear(cx, cy, size / 2)) {
-      if (!f.poly || lotsDone.has(f) || !inside((f._box[0] + f._box[2]) / 2, (f._box[1] + f._box[3]) / 2)) continue;
-      lotsDone.add(f);
-      const bays = parking.lotBays(flat, f);
-      if (bays.length < 2) continue;
-      counts.lots = (counts.lots || 0) + 1;
-      counts.bays = (counts.bays || 0) + bays.length;
-      const n = f.poly.length;
-      const mx = f.poly.reduce((a, p) => a + p[0], 0) / n,
-        my = f.poly.reduce((a, p) => a + p[1], 0) / n;
-      if (edgeDistance(mx, my) > 0) {
-        const closed = f.poly[0][0] === f.poly[n - 1][0] && f.poly[0][1] === f.poly[n - 1][1];
-        const pts = f.poly.slice(0, closed ? n - 1 : n).map(([x, y]) => new THREE.Vector2(x, y));
-        for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) {
-          const [a, b, c] = t.map((k) => pts[k]);
-          const up = (b.y - a.y) * (c.x - a.x) - (b.x - a.x) * (c.y - a.y) > 0;
-          triangle(
-            NEAR,
-            FOLLOW,
-            (up ? [a, b, c] : [a, c, b]).flatMap((p) => [p.x, 0.04, p.y]),
-            fromHex(0x4a4c4f),
-          );
-        }
-      }
-      for (const b of bays) {
-        const c = Math.cos(b.angle),
-          s = Math.sin(b.angle),
-          hx = (c * b.len) / 2,
-          hy = (s * b.len) / 2,
-          wx = -s * 0.06,
-          wy = c * 0.06;
-        for (const side of [-1, 1]) {
-          const x = b.x - s * side * (b.wid / 2),
-            y = b.y + c * side * (b.wid / 2);
-          quad(
-            DETAIL,
-            FOLLOW,
-            [x - hx - wx, 0.07, y - hy - wy],
-            [x - hx + wx, 0.07, y - hy + wy],
-            [x + hx + wx, 0.07, y + hy + wy],
-            [x + hx - wx, 0.07, y + hy - wy],
-            0xe8e6de,
-          );
-        }
-      }
-    }
-  });
 
   await part('garages', () => {
     const chains = [

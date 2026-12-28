@@ -271,9 +271,7 @@ internal sealed partial class DetailParts
     private void LandSpot(DetailMap map, List<Perron> perrons, Spot p)
     {
         // the city has its own parks
-        double cx = (map.Bounds[0] + map.Bounds[2]) / 2, cy = (map.Bounds[1] + map.Bounds[3]) / 2;
-        double hx = (map.Bounds[2] - map.Bounds[0]) / 2, hy = (map.Bounds[3] - map.Bounds[1]) / 2;
-        if (p.Type == "park" && Math.Max(Math.Abs(p.X - cx) - hx, Math.Abs(p.Y - cy) - hy) < -30) return;
+        if (p.Type == "park" && map.EdgeDistance(p.X, p.Y) < -30) return;
         var parts = LandKit(p).Select(q => ToWorld(p, q)).ToList();
         if (p.Type == "park") parts = DropOnRoad(parts, (x, y) => map.OnCarRoad(x, y, 1.2));
         // a platform of the kit on a real platform: nothing of it stands

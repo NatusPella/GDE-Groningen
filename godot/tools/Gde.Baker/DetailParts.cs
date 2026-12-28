@@ -95,12 +95,30 @@ internal sealed partial class DetailParts
         var perrons = Stations.Perrons(map, jsWorld);
         _sources["platformRows"] = perrons.Count(r => Present(r.Line[0][0], r.Line[0][1]));
         var platforms = new HashSet<Perron>(ReferenceEqualityComparer.Instance);
+        // facilities.js inBuiltWorld: a tile of either index
+        var built = own.RootElement.GetProperty("tiles").EnumerateObject().Concat(land.RootElement.GetProperty("tiles").EnumerateObject())
+            .Select(t => (t.Value.GetProperty("i").GetInt32(), t.Value.GetProperty("j").GetInt32())).ToHashSet();
+        var facilities = new Facilities(game, map.Bounds,
+            (x, y) => built.Contains(((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM))));
+        var lots = Lots(facilities);
+        var painted = new HashSet<Lot>(ReferenceEqualityComparer.Instance);
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
             bool Inside(double x, double y) =>
                 Math.Floor(Math.Floor((x - GridX0) / TileM) / Block) == bi && Math.Floor(Math.Floor((y - GridY0) / TileM) / Block) == bj;
             map.Block(bi * Block, bj * Block, Block);
+            if (Wanted("parking"))
+            {
+                double size = TileM * Block, cx = GridX0 + size * bi + size / 2, cy = GridY0 + size * bj + size / 2, r = size / 2;
+                foreach (var lot in lots)
+                {
+                    var f = lot.Place;
+                    if (f.X < cx - r - 150 || f.X > cx + r + 150 || f.Y < cy - r - 150 || f.Y > cy + r + 150) continue;
+                    if (lot.MaxX < cx - r || lot.MinX > cx + r || lot.MaxY < cy - r || lot.MinY > cy + r) continue;
+                    if (Inside((lot.MinX + lot.MaxX) / 2, (lot.MinY + lot.MaxY) / 2) && painted.Add(lot)) Parking(map, lot);
+                }
+            }
             if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
             if (Wanted("landspots"))
                 foreach (var spot in landSpots)

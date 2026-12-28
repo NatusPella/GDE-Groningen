@@ -20,7 +20,8 @@ internal sealed class DetailMap
     internal sealed record Shape(Point[] Points, double MinX, double MinY, double MaxX, double MaxY)
     {
         public double Width;
-        public string Kind = "";
+        public string Kind = "", Type = "", Name = "";
+        /// <summary>The bridge of the data or of a dry deck (markDryRoad).</summary>
         public bool Raised, Tunnel, Flat;
         public double[]? Z;
     }
@@ -174,6 +175,8 @@ internal sealed class DetailMap
                     {
                         shape.Width = t.Number("width", r, 0);
                         shape.Kind = t.Text("cat", r);
+                        shape.Type = t.Text("type", r);
+                        shape.Name = t.Text("name", r);
                         shape.Raised = Truthy(t.Get("bridge", r));
                         shape.Tunnel = Truthy(t.Get("tunnel", r));
                         if (heights.TryGetValue(gid, out var z) && !BridgeFixes.Flattens(gid, points)) shape.Z = z;
@@ -402,6 +405,65 @@ internal sealed class DetailMap
         foreach (var b in BuildingShapesNear(x, y, 1))
             if (Inside(x, y, b.Points)) return true;
         return false;
+    }
+
+    /// <summary>A building whose outline holds (x, y), among those within r.</summary>
+    public bool OnBuilding(double x, double y, double r)
+    {
+        foreach (var b in BuildingShapesNear(x, y, r))
+            if (x >= b.MinX && x <= b.MaxX && y >= b.MinY && y <= b.MaxY && Inside(x, y, b.Points)) return true;
+        return false;
+    }
+
+    /// <summary>util.js isInWater: in a water polygon and not on a bridge.</summary>
+    public bool InWater(double x, double y)
+    {
+        Load();
+        var wet = false;
+        foreach (var w in _waterGrid.Near(x - 0.5, y - 0.5, x + 0.5, y + 0.5))
+            if (x >= w.MinX && x <= w.MaxX && y >= w.MinY && y <= w.MaxY && Inside(x, y, w.Points)) { wet = true; break; }
+        return wet && !OnBridge(x, y);
+    }
+
+    private bool OnBridge(double x, double y)
+    {
+        foreach (var road in RoadsNear(x, y, 8))
+        {
+            if (!road.Raised) continue;
+            var reach = road.Width / 2 + 1.5;
+            for (var i = 0; i + 1 < road.Points.Length; i++)
+                if (SegmentDistance2(x, y, road.Points[i], road.Points[i + 1]) <= reach * reach) return true;
+        }
+        return false;
+    }
+
+    /// <summary>mapdata.js nearestRoadPoint for cars: the road, searched in a widening ring.</summary>
+    public Shape? NearestDrivable(double x, double y, double radius)
+    {
+        var r = Math.Min(30, Math.Max(1, radius));
+        Shape? best = null;
+        var nearest = double.PositiveInfinity;
+        while (best is null && r <= radius)
+        {
+            foreach (var road in RoadsNear(x, y, r))
+            {
+                if (road.Kind is "foot" or "cycle") continue;
+                for (var i = 0; i + 1 < road.Points.Length; i++)
+                {
+                    var d = SegmentDistance2(x, y, road.Points[i], road.Points[i + 1]);
+                    if (d < nearest) { nearest = d; best = road; }
+                }
+            }
+            r *= 2;
+        }
+        return best;
+    }
+
+    /// <summary>countryfield.js edgeDistance: the distance past the rectangle of the city (negative inside).</summary>
+    public double EdgeDistance(double x, double y)
+    {
+        double cx = (Bounds[0] + Bounds[2]) / 2, cy = (Bounds[1] + Bounds[3]) / 2, hx = (Bounds[2] - Bounds[0]) / 2, hy = (Bounds[3] - Bounds[1]) / 2;
+        return Math.Max(Math.Abs(x - cx) - hx, Math.Abs(y - cy) - hy);
     }
 
     /// <summary>pedgeom.js isOnRoad.</summary>
