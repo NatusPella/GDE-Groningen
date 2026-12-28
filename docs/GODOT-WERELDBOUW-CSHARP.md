@@ -79,6 +79,19 @@ Gemeten op 28-12 op alle 88 pakken van provincie en Drenthe: 751.632 rijen, 48 w
 `repairRibbonRing` en `waterPolyIn` (`waterlevels.js`) staan voor P5 in `Derive/Geo2.cs`. Voor P11: `features()`
 (`build_corridor.mjs`: relaties, `cutIslands`, `ribbon`, `dropDuplicateBridges`) levert de invoer (`PackFeature`).
 
+Hoogteprofielen (P7) hebben een eigen referentie; die schrijft per pak de invoer en elke stap weg:
+
+```bash
+node godot/tools/Gde.WorldBuilder/reference/profile.mjs .scr/profile.jsonl <c0_0.json.gz> [meer pakken]
+$B verify-profile .scr/profile.jsonl
+```
+
+Vergeleken per stap: dubbele bruggen, provincieprofiel (ook over pakgrenzen), de oplosser van de stad (brugpinnen,
+busbanen, paden), spoorprofiel, ringweg, spoorkuilen en dekterrein. Kruisingen, perrons, busbanen en terrein in die
+referentie zijn verzonnen; de wegen en sporen zijn echt. De auditrapporten (`auditSeams`, `auditBridges`, de
+spooraudit) en de runtime-hoogtevraag van `elevation.js` zijn niet overgezet. `Profile/ProvinceProfile.cs` heeft een
+eigen kopie van vier waterpeilconstanten en het hoofdvaarwegpatroon uit `waterlevels.js` (die van P6 kunnen ze vervangen).
+
 Zonder `--plain` verzint de referentie (en C# precies zo) BAG-gegevens, monumenten, dakkleuren en graslanden uit de
 plattegrond, zodat elke tak van de regels loopt.
 
@@ -103,7 +116,7 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P4 | BAG, monumenten, dakkleur, BRP | `bag3d.mjs`, `brp_gewas.mjs` | P2 | om (`Sources/`) |
 | P5 | afleiden per pak: voetafdrukken van de weg, overkappingen, dakstappen, doorgangen, versmallen, waterwegen en sloten, bomen van de baan | `derive_tiles.mjs`, `derive.js`, `passages.js`, `road_facades.mjs`, `road_streetspace.mjs`, `building_clearance.mjs`, `placement_audit.mjs` (`waterIndex`, `wetFraction`), `tegel_schoon.mjs`, `treeclear.js`, `spatialgrid.js`, `util.js`, `polygon.js` | P3 | om (`Derive/`) |
 | P6 | waterpeilen en soorten: het deel dat de bouw gebruikt (lichamen, soort, peil, diepte, vaarklasse, slootlinten, randindex) | `waterlevels.js`, `waterindex.js` | P3 | om (`Water/`); vragen van het spel (boten, vrije ruimte, vaarpunten) blijven buiten de bouw |
-| P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | open |
+| P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | om (`Profile/`) |
 | P8 | terrein: AHN-rasters en masker | `terrain.mjs`, `relief.mjs`, `reliefmask.mjs`, `terrainraster.js` | P2 | om (`Terrain/`) |
 | P9 | bomen volgens regels; meubilair volgens regels maakt het spel zelf en staat niet in de tegels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `greenery.mjs` (`gameplayClearings`) | P3 | om (`Trees/`); zonder de meetvariant `--bomen-oud` |
 | P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | open |
@@ -111,4 +124,4 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | open |
 | P13 | omschakelen: `bake.sh`, `play.sh`, `godot-pakket.yml` bouwen met C#; Baker gebruikt `Gde.WorldBuilder` voor tegels en `JsMath` | `desktop/build.mjs` (`packWorld`) | alles | open |
 
-P5, P6 en P7 kunnen nu tegelijk. `3dbag_province.json.gz` en de AHN-cache zijn groot: lees ze als stroom.
+P5 en P6 kunnen nu tegelijk. `3dbag_province.json.gz` en de AHN-cache zijn groot: lees ze als stroom.
