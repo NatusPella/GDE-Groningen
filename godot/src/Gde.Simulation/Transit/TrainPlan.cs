@@ -105,6 +105,10 @@ public sealed class TrainPlan
             return path;
         }
         var onPath = new Dictionary<List<Point>, List<(int, double)>>();
+        // the same way over the track is driven all day: its points are kept once
+        var routes = new Dictionary<string, Route>();
+        var pathIds = new Dictionary<List<Point>, int>();
+        var way = new System.Text.StringBuilder();
         var nodeAt = new Dictionary<Point, int>();
         for (var i = 0; i < network.NodeCount; i++) nodeAt.TryAdd(network.At(i), i);
 
@@ -125,6 +129,7 @@ public sealed class TrainPlan
             places.RemoveAll(p => p.Portal is not null && !portalNodes.ContainsKey(p.Portal));
             if (places.Count < 2 || places.All(p => p.Portal is not null)) continue;
 
+            way.Clear();
             var points = new List<Point>();
             var marks = new List<double>(); // distance along the path of every place
             var length = 0.0;
@@ -159,6 +164,8 @@ public sealed class TrainPlan
                 }
                 if (!onPath.TryGetValue(path, out var found)) onPath[path] = found = CrossingsOn(path, rails.Crossings);
                 foreach (var (crossing, along) in found) crossings.Add((crossing, length + along));
+                if (!pathIds.TryGetValue(path, out var pathId)) pathIds[path] = pathId = pathIds.Count;
+                way.Append(pathId).Append(',');
                 foreach (var p in path.Skip(1))
                 {
                     var step = Math.Sqrt((p.X - points[^1].X) * (p.X - points[^1].X) + (p.Y - points[^1].Y) * (p.Y - points[^1].Y));
@@ -174,7 +181,8 @@ public sealed class TrainPlan
 
             var calls = Times(reached, marks);
             if (calls is null) continue;
-            var route = new Route(points.ConvertAll(p => (p.X, p.Y)));
+            var key1 = way.ToString();
+            if (!routes.TryGetValue(key1, out var route)) routes[key1] = route = new Route(points.ConvertAll(p => (p.X, p.Y)));
             plan._legs[(int)type].Add(new TrainLeg
             {
                 Type = type, Number = run.Number, Destination = last.Destination, Line = first.Line,
