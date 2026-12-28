@@ -130,7 +130,7 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
 {
     private const float NearTo = 420, FineTo = 140, InsideTo = 110;
 
-    private readonly Landmark[] _all = [new Station(), new Museum()];
+    private readonly Landmark[] _all = [new Station(), new Museum(), new Academy()];
     private Node3D?[] _far = [], _near = [], _inside = [];
 
     private static ShaderMaterial? _material, _indoor;
