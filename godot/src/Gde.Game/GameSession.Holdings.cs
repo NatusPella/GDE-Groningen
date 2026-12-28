@@ -90,9 +90,15 @@ public sealed partial class GameSession
         }
     }
 
-    // the real shape of a parcel is only known once its tile was loaded; no made up rectangle before that (parceloutline.js)
-    private readonly Dictionary<string, Gde.World.Point[]> _parcelRings = new(StringComparer.Ordinal);
-    private readonly List<Gde.Countryside.Parcel> _ringSearch = [];
+    // the real shape of a parcel comes out of its tile, read once; never a made up rectangle (parceloutline.js)
+    private readonly Dictionary<string, Gde.World.Point[]?> _parcelRings = new(StringComparer.Ordinal);
+
+    private Gde.World.Point[]? RingAt(double x, double y)
+    {
+        // tiles are 1000 m with their origin at (330 + 1000 i, 75 + 1000 j)
+        var tile = CountrysideMap?.Read((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
+        return tile?.Parcels.Find(p => p.Contains(x, y))?.Ring;
+    }
 
     /// <summary>The borders of the land of everyone in the game, for the maps.</summary>
     public void CopyParcelOutlines(PlayerId me, List<(Gde.World.Point[] Ring, bool Own)> into)
@@ -104,11 +110,9 @@ public sealed partial class GameSession
             if (!_parcelRings.TryGetValue(id, out var ring))
             {
                 if (HoldingSpot(id) is not { } spot) continue;
-                Countryside.ParcelsNear(spot.X, spot.Y, 1, _ringSearch);
-                if (_ringSearch.Find(p => p.Contains(spot.X, spot.Y)) is not { } found) continue;
-                _parcelRings[id] = ring = found.Ring;
+                _parcelRings[id] = ring = RingAt(spot.X, spot.Y);
             }
-            into.Add((ring, player.Id == me));
+            if (ring is not null) into.Add((ring, player.Id == me));
         }
     }
 
