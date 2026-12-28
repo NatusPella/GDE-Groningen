@@ -28,6 +28,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     /// <summary>Who walks in: the own look and whether that is Tessa.</summary>
     public Func<PlayerId, (PersonStyle Style, bool Tessa)>? Who { get; set; }
     public Func<double>? Hour { get; set; }
+    /// <summary>The city round the tower, seen from the eleventh floor.</summary>
+    public Func<Node3D>? Backdrop { get; set; }
     public Action<ICommand>? Command { get; set; }
     public Action<string>? Say { get; set; }
     public Action? Closet { get; set; }
@@ -110,6 +112,11 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         else if (Array.Find(FlatModel.Uses, u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
     }
 
+    /// <summary>Turns the camera of the room, for screenshots (degrees, 0 looks towards the back wall).</summary>
+    public void Face(double degrees) => (_yaw, _aim) = (Mathf.DegToRad(degrees), Mathf.DegToRad(degrees));
+
+    private double? _aim;
+
     private void Black()
     {
         if (_black is null)
@@ -145,13 +152,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             (_style, _tessa) = Who!(me);
             _plans ??= FlatModel.Load(GamePaths.DataSource("home", "plans.bin.gz"));
-            viewport.AddChild(_flat = new FlatScene(_plans[_visit.Id], _visit.Walls, wall, _visit.Width, _visit.Depth, Hour!(), _visit.Lights));
+            viewport.AddChild(_flat = new FlatScene(_plans[_visit.Id], _plans.GetValueOrDefault(_visit.Id + ":door"), _visit.Walls, wall, _visit.Width, _visit.Depth, Hour!(), _visit.Lights));
         }
         else if (_tower)
         {
             (_style, _tessa) = Who!(me);
             _companion = Gde.Cutscenes.FilmHeads.Seed(_tessa ? "speaker.tammo" : "speaker.tessa", !_tessa);
             viewport.AddChild(_flat = new FlatScene(plan.Walls, wall, plan.W, plan.D, Hour!()));
+            if (Backdrop is not null) _flat.AddChild(Backdrop());
         }
         else
         {
@@ -205,7 +213,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         if (_tower && _spot is not null && Array.Find(FlatModel.Uses, u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
         (_x, _z) = _walk!.Entrance(start.X, start.Z);
         // out of the lift you look towards the glass
-        (_yaw, _pitch) = _flat is not null ? (Math.PI, 0.65) : (0, -0.15);
+        (_yaw, _pitch) = _flat is not null ? (_aim ?? Math.PI, 0.65) : (0, -0.15);
+        _aim = null;
         _heading = -Math.PI / 2;
         _speed = 0;
         foreach (var who in _visit?.Folk ?? [])

@@ -432,7 +432,7 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   for (const [x0, z0, x1, z1, hh] of [[W + 0.3, 0.3, T.w - 0.3, T.d * 0.48, WALL_H], [W + 0.3, T.d * 0.48 + 0.3, T.w - 0.3, T.d - 0.3, WALL_H], [0.3, D + cor, STAIRWELL.x0, T.d - 0.3, CUT_H], [STAIRWELL.x1, D + cor, W + 0.3, T.d - 0.3, CUT_H]]) {
     // closed blocks in the brick of the tower with a light cap: they read as the neighbours' flats, not as a big dark terrace (#1343)
     box(slab, M.wall, (x0 + x1) / 2, hh / 2, (z0 + z1) / 2, x1 - x0, hh, z1 - z0);
-    box(slab, M.cement, (x0 + x1) / 2, hh + 0.01, (z0 + z1) / 2, x1 - x0, 0.02, z1 - z0);
+    box(slab, M.cement, (x0 + x1) / 2, hh + 0.01, (z0 + z1) / 2, x1 - x0, 0.02, z1 - z0).name = 'burendak';
   }
   box(slab, M.tiles, W / 2, 0.01, D + cor / 2, W, 0.02, cor - 0.1);
   g.add(slab);
@@ -474,7 +474,7 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   plate.rotation.y = Math.PI;
   doorG.add(plate);
   box(doorG, M.brass, fd.x + FD.w / 2 + 0.3, 1.25, dz - 0.1, 0.07, 0.07, 0.04);
-  box(doorG, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1);
+  box(doorG, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1).name = 'deurlamp';
   const doorLamp = adoptSetLight(new THREE.PointLight(0xffdcb0, 3, 4.5, 1.5));
   doorLamp.position.set(fd.x, FD.h + 0.2, dz - 0.5);
   doorG.add(doorLamp);
@@ -485,10 +485,11 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   // the door to the roof stairs on the hall's side wall, with its sign
   const rd = flat.spots.roof;
   if (rd) {
-    box(g, M.frame, rd.x, 1.05, rd.z, 0.14, 2.1, 1.05);
+    box(g, M.frame, rd.x, 1.05, rd.z, 0.14, 2.1, 1.05).name = 'dakdeur';
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: signTexture('DAK', 'helidek') }));
     sign.position.set(rd.x + 0.09, low + 0.3, rd.z);
     sign.rotation.y = Math.PI / 2;
+    sign.name = 'dakdeur';
     g.add(sign);
   }
   // the furniture (23-11, akte 1 op eindniveau): registered props from the Quaternius packs (akte1sets.js FLAT_DRESSING, one LOD
@@ -528,8 +529,8 @@ export function buildHomePlan3D(plan, items = plan.dressing) {
   // de voordeur: een kozijn en een blad in het gat van de achterwand
   const f = plan.front;
   if (f) {
-    box(g, M.doorFrame, (f.x0 + f.x1) / 2, f.h + 0.04, plan.d, f.x1 - f.x0 + 0.1, 0.08, 0.18);
-    box(g, M.doorLeaf, (f.x0 + f.x1) / 2, f.h / 2, plan.d - 0.02, f.x1 - f.x0 - 0.06, f.h, 0.05);
+    box(g, M.doorFrame, (f.x0 + f.x1) / 2, f.h + 0.04, plan.d, f.x1 - f.x0 + 0.1, 0.08, 0.18).name = 'voordeur';
+    box(g, M.doorLeaf, (f.x0 + f.x1) / 2, f.h / 2, plan.d - 0.02, f.x1 - f.x0 - 0.06, f.h, 0.05).name = 'voordeur';
   }
   for (const e of items) {
     if (e.vervangt) continue;
