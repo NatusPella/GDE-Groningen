@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Gde.Linked.Characters;
+using Gde.Pedestrians;
 using Gde.Wardrobe;
 
 namespace Gde.Tests;
@@ -259,6 +260,53 @@ public static class WardrobeFigureTests
                 }
         }
         Check.That(bare.Count == 0, $"skin at the hips ({bare.Count}): {string.Join(", ", bare.Take(150))}");
+    }
+
+    [Test]
+    public static void TheStreetWearsTheWardrobeWithoutGaps()
+    {
+        var catalog = Data.Value;
+        var pack = Pack.Value;
+        // the pool is what bounds the meshes: every seed lands in it
+        var met = new HashSet<StreetOutfits.Pick>();
+        for (var i = 0; i < 40_000; i++)
+        {
+            var seed = StreetDresses.Seed(i * 37 % (1 << StreetDresses.Bits), (StreetDress)(i % 7));
+            var age = (AgeGroup)(i % 3);
+            var pick = StreetOutfits.Choose(seed, age);
+            Check.That(pick == StreetOutfits.Choose(seed, age) && StreetOutfits.Style(pick).Key == StreetOutfits.Style(pick).Key, "the same person twice");
+            Check.That(age == AgeGroup.Elderly == (pick.Kind == StreetOutfits.Kind.Elderly), "the old dress as the old do");
+            met.Add(pick);
+        }
+        Check.Equal(StreetOutfits.All().Count(), met.Count, "every outfit is worn by somebody");
+
+        var bare = new List<string>();
+        string[] winter = ["mutsje", "sjaal", "trui", "visserstrui", "gewatteerde_jas", "teddy_jas", "lange_jas", "werkhandschoen"];
+        foreach (var pick in StreetOutfits.All())
+        {
+            var style = StreetOutfits.Style(pick);
+            foreach (var piece in style.Pieces)
+            {
+                var (item, colour) = (piece[..piece.IndexOf('.')], piece[(piece.IndexOf('.') + 1)..]);
+                Check.That(catalog.Data.Items.Any(i => i.Id == item && i.Colors.Contains(colour)), $"{piece} is in the wardrobe");
+                Check.That(!winter.Contains(item), $"{piece} in summer");
+            }
+            Check.That(style.Pieces.Any(p => catalog.SlotOf(p) == "shoes"), $"{pick} has shoes");
+            for (var level = 0; level < FigurePack.Levels; level++)
+            {
+                var figure = pack.Dressed(style.Female, style.HairStyle, style.Pieces, Head, level, Hand, Hand);
+                Sound(figure, pick.ToString());
+                foreach (var stride in (float[])[0, 0.5f])
+                {
+                    var seen = SkinAtTheHips(figure, style.Female, stride);
+                    if (seen > 0) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
+                }
+            }
+        }
+        foreach (var female in (bool[])[false, true])
+            foreach (var sport in (bool[])[false, true])
+                Check.Equal(sport ? 4 : 3, StreetOutfits.Colours(catalog, female, "short", 0xc02020, 0x202060, sport).Pieces.Count, "colours");
+        Check.That(bare.Count == 0, $"skin at the hips ({bare.Count}): {string.Join("; ", bare.Take(60))}");
     }
 
     [Test]

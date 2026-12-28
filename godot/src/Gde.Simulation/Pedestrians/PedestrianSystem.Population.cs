@@ -146,28 +146,45 @@ public sealed partial class PedestrianSystem
 
         var i = Allocate();
         if (i < 0) return 0;
-        Dress(i, PickAge(px, py, context), Role.Walker, context);
+        Dress(i, PickAge(px, py, context), Role.Walker, px, py, context);
         (_edge[i], _along[i]) = (edge, along);
         PlaceOnEdge(i, out _x[i], out _y[i], out _heading[i]);
         if (room < 2 || random.NextDouble() >= CompanionChance) return 1;
 
         var c = Allocate();
         if (c < 0) return 1;
-        Dress(c, PickAge(px, py, context), Role.Companion, context);
+        Dress(c, PickAge(px, py, context), Role.Companion, px, py, context);
         (_leader[c], _leaderId[c]) = (i, _id[i]);
         _side[c] = random.Below(2) == 0 ? -0.85f : 0.85f;
         (_x[c], _y[c], _heading[c]) = (_x[i] - Math.Sin(_heading[i]) * _side[c], _y[i] + Math.Cos(_heading[i]) * _side[c], _heading[i]);
         return 2;
     }
 
-    private void Dress(int i, AgeGroup age, Role role, SimContext context)
+    private void Dress(int i, AgeGroup age, Role role, double x, double y, SimContext context)
     {
         _age[i] = age;
         _role[i] = role;
-        _look[i] = context.Random.Below(1 << 20);
+        _look[i] = StreetDresses.Seed(context.Random.Below(1 << StreetDresses.Bits), DressAt(x, y, role));
         var pace = age switch { AgeGroup.Student => 1.05, AgeGroup.Elderly => 0.7, _ => 1.0 };
         _pace[i] = (float)(pace * (0.9 + 0.2 * context.Random.NextDouble()));
         _stopAt[i] = context.Tick + Ticks(5 + context.Random.NextDouble() * 120);
+    }
+
+    private StreetDress DressAt(double x, double y, Role role)
+    {
+        var h = Rhythm.Normalise(_environment.Hour);
+        if (role == Role.Nightlife || h is >= 19 or < 5.5) return StreetDress.Evening;
+        var mix = Neighbourhoods?.At(x, y);
+        var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
+        if (!centre && Neighbourhoods is not null && (mix is null || mix.Urbanity >= 4)) return StreetDress.Village;
+        switch (mix?.Name)
+        {
+            case "Professorenbuurt" or "Ebbingekwartier": return StreetDress.Chic;
+            case "Selwerd" or "Stationsgebied" or "Hoendiep": return StreetDress.Industry;
+            case "Zuiderpark" or "Noorderplantsoenbuurt": return StreetDress.Sporty;
+        }
+        var weekday = Gde.Environment.Calendar.WeekdayOf(_environment.Day);
+        return h is >= 7.5 and < 18 && weekday is >= 1 and <= 5 ? StreetDress.Office : StreetDress.Town;
     }
 
     private AgeGroup PickAge(double x, double y, SimContext context)
@@ -205,7 +222,7 @@ public sealed partial class PedestrianSystem
                 if (i < 0) return;
                 var age = PickAge(cx, cy, context);
                 if (role == Role.Nightlife && age == AgeGroup.Elderly) age = AgeGroup.Student;
-                Dress(i, age, role, context);
+                Dress(i, age, role, cx, cy, context);
                 var angle = (double)k / size * Math.PI * 2;
                 (_x[i], _y[i], _heading[i]) = (cx + Math.Cos(angle) * 0.8, cy + Math.Sin(angle) * 0.8, angle + Math.PI);
                 (_anchorX[i], _anchorY[i], _edge[i], _along[i], _expires[i]) = (_x[i], _y[i], edge, along, until);

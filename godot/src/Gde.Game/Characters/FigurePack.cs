@@ -193,6 +193,8 @@ public sealed class FigurePack
             if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id, worn.Any(w => w.Item.Slot == "outer") ? 0.06f : 0);
             // swimwear is worn on bare skin; anything else over the hips leaves none
             if (item.Slot == "bottom" && !Swimwear.Any(id.Contains)) into.HideHips(female);
+            // a dress is a top that covers the hips as far down as its hem
+            if (item.Slot == "top" && id.Contains("jurk")) into.HideHips(female, id);
             if (item.Slot == "top")
                 foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
             if (item.Slot == "outer")
@@ -424,10 +426,13 @@ public sealed class FigurePack
         }
 
         /// <summary>Leaves out the skin round the hips of a figure that is one mesh with its clothes on.</summary>
-        public void HideHips(bool female)
+        public void HideHips(bool female, string? dress = null)
         {
             if (Chunk("body") is not { } body) return;
             var joint = female ? 1f : 0.936f;
+            var floor = joint - 0.36f;
+            if (dress is not null && Chunk(dress) is { } over)
+                floor = MathF.Max(floor, Enumerable.Range(over.FirstVertex, over.Vertices).Min(v => At(v).Y) + 0.02f);
             bool Skinned(int v) => (int)_colors[v * 4 + 3] == Skin && Heaviest(v) is 1 or 2 or 3 or >= 16 and <= 19;
             for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
             {
@@ -435,7 +440,7 @@ public sealed class FigurePack
                 if (!Skinned(a) || !Skinned(b) || !Skinned(c)) continue;
                 float low = MathF.Min(At(a).Y, MathF.Min(At(b).Y, At(c).Y)), high = MathF.Max(At(a).Y, MathF.Max(At(b).Y, At(c).Y));
                 // the faces of a thigh are long: by their highest corner, but never one that reaches down past a skirt
-                if (high > joint - 0.15f && high < joint + 0.09f && low > joint - 0.36f) _indices[i + 1] = _indices[i + 2] = a;
+                if (high > joint - 0.15f && high < joint + 0.09f && low > floor) _indices[i + 1] = _indices[i + 2] = a;
             }
         }
 

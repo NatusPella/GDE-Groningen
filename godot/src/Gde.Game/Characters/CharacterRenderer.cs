@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Gde.Anim;
 using Gde.Combat;
 using Gde.Core;
@@ -21,7 +22,7 @@ public enum CharacterAction : byte
 }
 
 /// <summary>
-/// Draws all people: skinning on the GPU from a pose texture, one multimesh per body part and level of detail.
+/// Draws all people: skinning on the GPU from a pose texture, one multimesh per outfit and level of detail.
 /// Walkers arrive once per simulation tick (<see cref="Feed"/> or <see cref="Begin"/>/<see cref="Set"/>) and are
 /// smoothed between ticks; player characters arrive every frame (<see cref="Show"/>). Then <see cref="Draw"/> once
 /// per frame. Presentation only: nothing here goes over the network, every client derives the same look from the seed.
@@ -45,8 +46,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public long Id;
         public CharacterLook Look;
         public string Style = "";
-        /// <summary>The mesh of the figure pack that replaces the four parts; null for a passer-by.</summary>
-        public Outfit? Outfit;
+        /// <summary>The clothes: one mesh of the figure pack.</summary>
+        public Outfit Outfit = null!;
+        /// <summary>The colours of <see cref="Dress"/> this person wears now.</summary>
+        public (Color Shirt, Color Trousers, bool Sport)? Kit;
         /// <summary>A walker who is a person of the story or the police.</summary>
         public string? Cast;
         /// <summary>The role whose clothes this walker wears, and the seed that was asked about.</summary>
@@ -135,18 +138,19 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         ["Abdomen", "Torso", "Chest", "Neck", "Head", "ShoulderL", "UpperArmL", "LowerArmL", "WristL", "ShoulderR", "UpperArmR", "LowerArmR", "WristR"];
 
     private CharacterRig[] _rigs = [];
-    // rig, slot, part, level
-    private Batch[][][][] _batches = [];
     private readonly Dictionary<long, Person> _walkers = [], _shown = [];
     private Material[] _materials = [];
-    // the rigs and part meshes are baked once and shared by every renderer
+    // the rigs are baked once and shared by every renderer
     private static readonly Dictionary<string, CharacterRig[]> Baked = [];
-    private static readonly Dictionary<PartMesh, ArrayMesh> Meshes = new(ReferenceEqualityComparer.Instance);
     private static Gde.Wardrobe.WardrobeCatalog? _wardrobe;
     private static FigurePack? _figures;
     // an outfit is one mesh, built when first seen and shared by everyone who wears the same
     private sealed record Outfit(string Key, int Rig, string Head, Func<FigureMesh, int, Figure> Build);
-    private const int OutfitCache = 48;
+    // beyond these, outfits that nobody has on are dropped; the whole street pool fits in both
+    private const int OutfitCache = 400, MeshCache = 600;
+    // the street pool, put together off the main thread so that a new face in the street costs no frame
+    private static readonly ConcurrentDictionary<(string Key, int Level), Figure> Prepared = new();
+    private static Task? _prewarm;
     private static readonly Dictionary<(int Rig, string Key, int Level), ArrayMesh> FigureMeshes = [];
     private readonly Dictionary<(string Key, int Level), Batch> _outfits = [];
     private readonly List<long> _gone = [];
@@ -175,9 +179,13 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>The head of the figure with this look, for framing it.</summary>
     public Gde.Cutscenes.ActorBuild Build(int seed, AgeGroup age = AgeGroup.Adult)
     {
-        if (Lead(seed) is not { } lead) return Gde.Cutscenes.FilmHeads.Build(_rigs, seed, age);
-        var look = CharacterLook.From(_rigs, lead);
-        return Gde.Cutscenes.FilmHeads.Measure(_rigs[look.Rig], _figures!.HeadOf(lead.Female, lead.HairStyle), look.Scale);
+        if (Lead(seed) is { } lead)
+        {
+            var theirs = CharacterLook.From(_rigs, lead);
+            return Gde.Cutscenes.FilmHeads.Measure(_rigs[theirs.Rig], _figures!.HeadOf(lead.Female, lead.HairStyle), theirs.Scale);
+        }
+        var look = CharacterLook.From(_rigs, seed, age);
+        return Gde.Cutscenes.FilmHeads.Measure(_rigs[look.Rig], Street(_rigs, StreetOutfits.Choose(seed, age)).Head, look.Scale);
     }
 
     /// <summary>Loads the rigs from game/models/mensen (outside the Godot project; nothing is copied).</summary>
@@ -189,13 +197,41 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _wardrobe ??= Gde.Wardrobe.WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
         var renderer = new CharacterRenderer { _rigs = rigs };
         renderer.Build();
+        _prewarm ??= Prewarm(rigs);
         return renderer;
+    }
+
+    private static Task Prewarm(CharacterRig[] rigs) => Task.Run(() =>
+    {
+        foreach (var pick in StreetOutfits.All())
+        {
+            var outfit = Street(rigs, pick);
+            for (var level = 0; level < CharacterRig.Levels; level++)
+                Prepared.TryAdd((outfit.Key, level), Assemble(rigs, outfit, level));
+        }
+    });
+
+    private static Outfit Street(CharacterRig[] rigs, StreetOutfits.Pick pick) =>
+        Worn(rigs, StreetOutfits.Style(pick), $"street:{pick.Female},{pick.Kind},{pick.Variant}");
+
+    private static Outfit Worn(CharacterRig[] rigs, PersonStyle style, string? key = null)
+    {
+        var rig = style.Female ? 1 : 0;
+        return new Outfit(key ?? style.MeshKey, rig, _figures!.HeadOf(style.Female, style.HairStyle),
+            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rigs[rig], false), Grip(rigs[rig], true), style.Eyes));
+    }
+
+    private static Figure Assemble(CharacterRig[] rigs, Outfit outfit, int level)
+    {
+        var head = rigs[outfit.Rig].Slots[(int)PartSlot.Head];
+        // only the near head of the pack has a real face; up to Middle one would still see its square eyes
+        var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[level == 1 ? 0 : level];
+        return outfit.Build(Flat(data), level);
     }
 
     private void Build()
     {
         var shader = GD.Load<Shader>("res://Characters/character.gdshader");
-        _batches = new Batch[_rigs.Length][][][];
         _materials = new Material[_rigs.Length];
         _ragdolls = new CharacterRagdolls(_rigs);
         _near = new NearBodies(this, _rigs, _ragdolls.Rows, CharacterRagdolls.Slots);
@@ -224,15 +260,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             material.SetShaderParameter("skin_tones", CharacterLook.SkinPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
             material.SetShaderParameter("hair_colors", CharacterLook.HairPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
             _materials[r] = material;
-            // a batch is made when the first person wears that part
-            _batches[r] = rig.Slots.Select(parts => parts.Select(part => new Batch[part.Levels.Length]).ToArray()).ToArray();
         }
-    }
-
-    private static ArrayMesh PartArrayMesh(PartMesh data)
-    {
-        if (Meshes.TryGetValue(data, out var known)) return known;
-        return Meshes[data] = ArrayMeshOf(data.Positions, data.Bones, data.Weights, data.Colors, data.Indices);
     }
 
     private static ArrayMesh ArrayMeshOf(Vector3[] positions, float[] bones, float[] weights, float[] colors, int[] indices)
@@ -279,8 +307,6 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         return normals;
     }
 
-    private Batch NewBatch(PartMesh data, Material material, int level) => NewBatch(PartArrayMesh(data), material, level);
-
     private Batch NewBatch(ArrayMesh mesh, Material material, int level)
     {
         var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh };
@@ -295,10 +321,20 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         return new Batch { Mesh = multi, Node = node };
     }
 
-    private readonly Dictionary<long, (Color Shirt, Color Trousers)> _dressed = [];
+    private readonly Dictionary<long, (Color Shirt, Color Trousers, bool Sport)> _dressed = [];
 
-    /// <summary>Gives a walker fixed clothes (a team kit) instead of those of their look.</summary>
-    public void Dress(long id, Color shirt, Color trousers) => _dressed[id] = (shirt, trousers);
+    /// <summary>Gives a walker fixed colours (a team kit, the shirt of a shop) instead of their own clothes.</summary>
+    public void Dress(long id, Color shirt, Color trousers, bool sport = false) => _dressed[id] = (shirt, trousers, sport);
+
+    // a person of the story, the police and a role keep their own clothes
+    private void Kit(Person person)
+    {
+        if (person.Player || person.Cast is not null || person.Role is not null || !_dressed.TryGetValue(person.Id, out var kit) || person.Kit == kit) return;
+        static int Rgb(Color c) => (int)(c.ToRgba32() >> 8);
+        var female = person.Look.Rig == 1;
+        person.Outfit = Worn(_rigs, StreetOutfits.Colours(_wardrobe!, female, female ? "ponytail" : "short", Rgb(kit.Shirt), Rgb(kit.Trousers), kit.Sport));
+        person.Kit = kit;
+    }
 
     /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
     public void Portray(long id, string figure)
@@ -401,7 +437,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         var person = Shown(player);
         (person.Previous, person.PreviousHeading) = (position, heading);
-        (person.Outfit, person.Style) = (null, "");
+        if (person.Style.Length > 0) (person.Style, person.Seed) = ("", int.MinValue);
         Update(person, position, heading, speed, seed, AgeGroup.Adult, action);
     }
 
@@ -419,15 +455,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (person.Style == style.Key) return;
         (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
         Identify(person, identity);
-        var rig = person.Look.Rig;
-        person.Outfit = new Outfit(style.MeshKey, rig, _figures!.HeadOf(style.Female, style.HairStyle),
-            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rig, false), Grip(rig, true), style.Eyes));
+        person.Outfit = Worn(_rigs, style);
     }
 
     /// <summary>Where a carried thing sits: in the right hand or on the ground before the feet, upright in the idle pose.</summary>
-    private Grip Grip(int rig, bool ground)
+    private static Grip Grip(CharacterRig bones, bool ground)
     {
-        var bones = _rigs[rig];
         var bone = Array.IndexOf(bones.BoneNames, ground ? "Hips" : "WristR");
         var rest = bones.Pose(0, bone);
         var hand = rest * bones.BindPositions[bone];
@@ -592,20 +625,23 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         if (person.Seed != seed || person.Age != age)
         {
-            (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
-            (person.Outfit, person.Cast, person.Style, person.Role) = (null, null, "", null);
+            Ordinary(person, seed, age);
             Identify(person, seed);
         }
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
     }
 
+    // a passer-by in the clothes of the street
+    private void Ordinary(Person person, int seed, AgeGroup age)
+    {
+        (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
+        (person.Cast, person.Style, person.Role, person.Kit) = (null, "", null, null);
+        person.Outfit = Street(_rigs, StreetOutfits.Choose(seed, age));
+    }
+
     /// <summary>Call every frame. <paramref name="camera"/> in scene space, <paramref name="blend"/> between the last two ticks.</summary>
     public void Draw(float blend, double originX, double originY, Camera3D camera, double delta)
     {
-        foreach (var rig in _batches)
-            foreach (var slot in rig)
-                foreach (var part in slot)
-                    foreach (var batch in part) { if (batch is not null) batch.Count = 0; }
         foreach (var batch in _outfits.Values) batch.Count = 0;
         _items.Begin();
         _near.Begin();
@@ -637,15 +673,6 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _ragdolls.Upload();
         _items.End();
 
-        foreach (var rig in _batches)
-            foreach (var slot in rig)
-                foreach (var part in slot)
-                    foreach (var batch in part)
-                    {
-                        if (batch is null) continue;
-                        if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
-                        batch.Mesh.VisibleInstanceCount = batch.Count;
-                    }
         foreach (var batch in _outfits.Values)
         {
             if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
@@ -687,7 +714,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             if (person.Seed != who.Seed || (person.Cast is null) == who.Police)
             {
-                (person.Look, person.Seed, person.Outfit, person.Cast, person.Style) = (CharacterLook.From(_rigs, who.Seed, AgeGroup.Adult), who.Seed, null, null, "");
+                Ordinary(person, who.Seed, AgeGroup.Adult);
                 if (who.Police) Portray(person, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
             }
         }
@@ -928,6 +955,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             person.Previous.Y + (person.Position.Y - person.Previous.Y) * blend,
             person.Previous.Height + (person.Position.Height - person.Previous.Height) * blend);
         var at = new Vector3((float)(world.X - originX), (float)world.Height, (float)(world.Y - originY));
+        if (_dressed.Count > 0) Kit(person);
         var rig = _rigs[person.Look.Rig];
         var step = (float)Math.Min(delta, 0.1);
         person.Time += step;
@@ -1009,29 +1037,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private void Emit(Person person, int level, Vector3 at, float sin, float cos, float wide, float high, float rows0, float rows1, float shares, int extra)
     {
         var look = person.Look;
-        var rig = _rigs[look.Rig];
-        var outfit = person.Outfit;
-        for (var s = 0; s < (outfit is null ? 4 : 1); s++)
-        {
-            var slot = (PartSlot)s;
-            var part = look.Part(slot);
-            var batch = outfit is not null ? Dressed(outfit, level) : _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[Detail(slot, level)], _materials[look.Rig], level);
-            if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
-            var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
-            b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
-            b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
-            b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
-            var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, PartSlot.Feet => look.Shoes, _ => null };
-            if (outfit is not null) color = null;
-            else if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
-                color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
-            b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
-            b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
-        }
+        var batch = Dressed(person.Outfit, level);
+        if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
+        var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
+        b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
+        b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
+        b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
+        // the colours are in the mesh
+        b[12] = 0; b[13] = 0; b[14] = 0; b[15] = 0;
+        b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
     }
-
-    // only the near head of the pack has a real face; up to Middle one would still see its square eyes
-    private static int Detail(PartSlot slot, int level) => slot == PartSlot.Head && level == 1 ? 0 : level;
 
     private Batch Dressed(Outfit outfit, int level)
     {
@@ -1039,10 +1054,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (_outfits.TryGetValue(key, out var batch)) return batch;
         if (!FigureMeshes.TryGetValue((outfit.Rig, outfit.Key, level), out var mesh))
         {
-            if (FigureMeshes.Count > OutfitCache * 4) FigureMeshes.Clear();
-            var head = _rigs[outfit.Rig].Slots[(int)PartSlot.Head];
-            var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[Detail(PartSlot.Head, level)];
-            var figure = outfit.Build(Flat(data), level).Mesh;
+            if (FigureMeshes.Count > MeshCache) FigureMeshes.Clear();
+            if (!Prepared.TryRemove(key, out var ready)) ready = Assemble(_rigs, outfit, level);
+            var figure = ready.Mesh;
             FigureMeshes[(outfit.Rig, outfit.Key, level)] = mesh = ArrayMeshOf(
                 [.. Enumerable.Range(0, figure.Positions.Length / 3).Select(i => new Vector3(figure.Positions[i * 3], figure.Positions[i * 3 + 1], figure.Positions[i * 3 + 2]))],
                 figure.Bones, figure.Weights, figure.Colors, figure.Indices);
