@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <!-- tables a model package took over from the game (ADR 0116) -->
+    <EmbeddedResource Include="Models/**/*.json.gz" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
   </ItemGroup>
 </Project>
