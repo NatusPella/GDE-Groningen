@@ -83,7 +83,7 @@ internal sealed partial class TileBaker
             }
         // a sectional garage door on a side wall of a newer house
         if (house && era >= Era.Seventies && h.Depth >= 2.6f && Has(era == Era.New ? 0.6f : 0.55f)
-            && h.Open.Where(e => e != main && e.Length >= 3.4f).MaxBy(e => e.Length) is { } side_)
+            && h.Open.Where(e => e != main && e != door && e.Length >= 3.4f).MaxBy(e => e.Length) is { } side_)
         {
             var c = side_.Length / 2;
             var tone = ((int[])[0xece8de, 0x8c8a82, 0x4a4e52])[(int)(h.R(150) * 3)];

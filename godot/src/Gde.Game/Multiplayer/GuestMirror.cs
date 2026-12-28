@@ -89,6 +89,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadServices();
         ReadBreakables();
         ReadInteriors();
+        ReadHomeRooms();
         _story.Apply(me);
         _turn.Apply(me);
     }
@@ -115,6 +116,13 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         foreach (var id in _ids)
             if (view.TrySample(InteriorSection.Key_, id, out _, out var to, out _)) InteriorSection.Read(id, to, _openHomes, _indoors);
         session.Interiors?.Mirror(_openHomes, _indoors);
+    }
+
+    private void ReadHomeRooms()
+    {
+        session.HomeRooms.MirrorClear();
+        view.Ids(HomeRoomSection.Key_, _ids);
+        foreach (var id in _ids) session.HomeRooms.Mirror(id);
     }
 
     private void ReadCountryside()

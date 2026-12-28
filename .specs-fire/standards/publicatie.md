@@ -70,7 +70,14 @@ met `workflow_dispatch`, en bouwen in `*-build.yml` met alleen `contents: read`;
 uit de tag met de wereld uit `gde-world.tgz` (`GDE_PREBUILT_WORLD`); de
 provinciekaart komt dus lokaal. Bijlagen: `GDE-Groningen-<v>-windows-setup.exe`, `-windows.zip` en `-windows-portable.exe` (ADR 0061),
 `-mac.dmg`, `-x86_64.AppImage` (met `.zsync`), `-linux.tar.gz`, `-android-debug.apk` en
-`gde-world.tgz` (`scripts/release_builds.mjs:19`). Agents pushen, mergen,
+`gde-world.tgz` (`scripts/release_builds.mjs:19`).
+
+**Launcher en bijwerken (ADR 0115).** Een Godot-release die de launcher kan installeren heeft `GDE-Groningen-<v>-windows.zip`,
+`-mac.tar.gz`, `-linux.tar.gz`, `-data-N.zip` en `SHA256SUMS.txt`, plus `launcher.json` (`godot/scripts/launcher_manifest.mjs`)
+voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
+`GDE-Groningen-Launcher-<v>-<systeem>` mee; `update_manifest.mjs` slaat die namen over.
+
+Agents pushen, mergen,
 taggen en releasen nooit; dat doet de coördinator na de tests. Een agent werkt in
 een eigen worktree en draait alleen zijn eigen checks.
 
@@ -189,7 +196,7 @@ signalering via openbare brokers, alleen na toestemming in het spel. De
 openbare sessielijst is opt-in en toont naam, aantal spelers, versie en een sessie-id,
 nooit een IP-adres, wachtwoord of kamercode (#583: een gast vraagt de kamercode eenmalig
 versleuteld op bij de host). Er is geen tekstchat en geen spraak. De
-desktopversie laadt na de build niets van internet; de webbuild levert three.js
+desktopversie laadt na de build niets van internet (op de melding en telling van ADR 0058 en 0059 na; de launcher van ADR 0115 haalt releases op, en de Android-app na een tik de eigen APK); de webbuild levert three.js
 en de lettertypen zelf mee. De build controleert dat ook: een externe load-time-URL
 in de stage laat hem falen (#593), en de binnengehaalde three.js en fonts moeten
 exact overeenkomen met de sha256-lock in `desktop/vendor-cache.lock.json` (bewust

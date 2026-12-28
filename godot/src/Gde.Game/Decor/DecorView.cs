@@ -174,7 +174,10 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
 
     private void Door(Node3D root, InteriorPlan plan, DoorCue cue)
     {
-        const float W = 1.2f, H = 2.3f, T = 0.07f;
+        const float T = 0.07f;
+        // round the door the bake hung on the wall
+        var W = plan.Baked is { } baked ? (float)baked.DoorWidth : 1.2f;
+        var H = plan.Baked is { } made ? (float)made.DoorHeight + 0.08f : 2.3f;
         var f = plan.Frame;
         var yaw = Math.Atan2(f.Nx, f.Ny);
         var frame = new Node3D { Position = new Vector3(0, Height(plan.Door.X, plan.Door.Y), 0), Rotation = new Vector3(0, (float)yaw, 0) };

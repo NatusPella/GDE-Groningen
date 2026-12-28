@@ -12,6 +12,8 @@ uniform vec3 moon_direction;
 uniform float night;
 uniform float cover;
 uniform float clouds_on;
+// high wisps and light along the cloud edges (Hoog and Ultra)
+uniform float cloud_detail;
 global uniform vec2 gde_sky_offset;
 uniform float rainbow;
 global uniform float gde_sky_flash;
@@ -82,6 +84,22 @@ void sky() {
         vec3 shade = mix(zenith, horizon, 0.6) * mix(0.85, 0.5, cover);
         vec3 cloud = mix(lit, shade, smoothstep(edge + 0.1, edge + 0.5, n));
         cloud += glow * glow_strength * pow(to_sun, 3.0) * 0.5;
+        if (cloud_detail > 0.5) {
+            // the side of a heap that faces the sun is lighter than the side away from it
+            vec2 sunward = p + sun_direction.xz * 0.22;
+            float ahead = noise(sunward) * 0.55 + noise(sunward * 2.3) * 0.27 + noise(sunward * 5.1) * 0.12;
+            float facing = clamp((noise(p) * 0.55 + noise(p * 2.3) * 0.27 + noise(p * 5.1) * 0.12 - ahead) * 3.5, -1.0, 1.0);
+            cloud = mix(cloud, facing > 0.0 ? lit * 1.12 : shade * 0.9, abs(facing) * 0.5);
+            // a silver lining on the thin edges round the sun
+            float thin = 1.0 - smoothstep(edge + 0.04, edge + 0.26, n);
+            cloud += sun_colour * thin * pow(to_sun, 8.0) * 0.9 * (1.0 - night) * (1.0 - cover);
+            // thin streaks far above, drifting at their own pace
+            vec2 h = d.xz / (d.y + 0.3) * 0.9 + gde_sky_offset * 0.45;
+            h = vec2(h.x * 0.8 + h.y * 0.6, h.y * 0.8 - h.x * 0.6);
+            float wisp = noise(h * vec2(0.9, 5.0) + noise(h * 2.0) * 1.3) * 0.65 + noise(h * vec2(2.3, 12.0)) * 0.35;
+            wisp = smoothstep(0.55, 0.9, wisp) * smoothstep(0.35, 0.75, noise(h * 0.6 + 4.0)) * smoothstep(0.03, 0.25, d.y);
+            colour = mix(colour, lit, wisp * 0.45 * (1.0 - cover) * (1.0 - 0.7 * night));
+        }
         colour = mix(colour, cloud, body * 0.92);
     }
     colour = mix(colour, mix(horizon, shade_grey(horizon), 0.6) * 0.85, cover * cover * 0.6);

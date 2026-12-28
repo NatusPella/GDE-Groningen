@@ -20,7 +20,7 @@ export function zipFiles(base, target, files, level) {
   const out = path.resolve(target);
   const run = (program, args) =>
     spawnSync(program, args, { cwd: base, input: `${files.join('\n')}\n`, stdio: ['pipe', 'inherit', 'inherit'] });
-  let result = run('zip', ['-q', `-${level}`, out, '-@']);
+  let result = run('zip', ['-q', `-${level}`, '-X', out, '-@']);
   if (result.error?.code === 'ENOENT' && process.platform === 'win32') {
     result = run(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), [
       '--format',

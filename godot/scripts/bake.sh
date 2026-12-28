@@ -33,6 +33,6 @@ fi
 run rm -rf "$WORLD_DIR"
 run "$DOTNET" run --project tools/Gde.Baker -c Release -- world "$world" "$WORLD_DIR"
 run "$DOTNET" run --project tools/Gde.Baker -c Release -- "$WORLD_DIR" "$WORLD_DIR" "--js-world=$world" ${options[@]+"${options[@]}"}
-run bash "$GODOT_DIR/scripts/bake_interiors.sh" "$world"
+run bash "$GODOT_DIR/scripts/bake_interiors.sh"
 # remembered so play.sh notices when another world is chosen
 [ "$DRY_RUN" = 1 ] || echo "$world" > "$WORLD_DIR/.source"

@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Interiors;
 using Gde.Economy;
 using Gde.Linked;
 using Gde.Linked.Menu;
@@ -103,6 +104,69 @@ public static class GuestActionTests
         public T? Last<T>(Func<T, bool> wanted) where T : class, IEvent => _events.OfType<T>().LastOrDefault(wanted);
 
         public bool Heard<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Any(wanted);
+    }
+
+    [Test]
+    public static void HostAndGuestOnOtherFloorsDoNotShareARoom()
+    {
+        var table = new Table();
+        var (host, guest) = (new PlayerId(1), table.Guest);
+        var near = new List<long>();
+        table.Game.InteriorSurroundings.Buildings.Near(0, 0, near);
+        var building = near.First(id => table.Game.InteriorSurroundings.Plan(id) is not null);
+        var door = table.Game.InteriorSurroundings.Plan(building)!.Door;
+        table.Game.Simulation.Enqueue(new SetDoorAccess(host, true, true));
+        table.Client.Submit(new SetDoorAccess(guest, true, true));
+        table.Game.Simulation.Enqueue(new MoveCommand(host, door, 0));
+        table.Walk(door);
+        table.Game.Simulation.Enqueue(new EnterBuilding(host, building));
+        table.Client.Submit(new EnterBuilding(guest, building));
+        table.Run(0.5);
+        Check.Equal(building, table.Game.Interiors.InsideOf(guest), "the guest is in");
+        Check.That(table.Game.SameSpace(host, guest) && table.Mine.SameSpace(host, guest), "downstairs together");
+
+        table.Client.Submit(new SetFloor(guest, 1));
+        table.Run(0.5);
+        Check.That(!table.Game.SameSpace(host, guest), "the host sees the guest upstairs from below");
+        Check.Equal(1, table.Mine.Interiors.LevelOf(guest), "the guest knows its own floor");
+        Check.That(!table.Mine.SameSpace(guest, host), "the guest sees the host from upstairs");
+
+        table.Game.Simulation.Enqueue(new SetFloor(host, 1));
+        table.Run(0.5);
+        Check.That(table.Game.SameSpace(host, guest) && table.Mine.SameSpace(host, guest), "both upstairs");
+
+        table.Client.Submit(new LeaveBuilding(guest));
+        table.Run(0.5);
+        Check.That(!table.Mine.SameSpace(host, guest), "the guest in the street, the host still upstairs");
+    }
+
+    [Test]
+    public static void GuestVisitsTheHostsHomeOnInvitationOnly()
+    {
+        var table = new Table();
+        var (host, guest) = (new PlayerId(1), table.Guest);
+        var rooms = table.Game.HomeRooms;
+        Check.That(!rooms.MayEnter(guest, host.Value), "not without being asked");
+
+        table.Game.Simulation.Enqueue(new InviteHomeCommand(host, guest));
+        table.Run(0.5);
+        Check.That(table.Heard<HomeInvited>(e => e.Player == guest && e.From == host), "the guest hears nothing");
+        Check.That(table.Mine.HomeRooms.MayEnter(guest, host.Value), "the guest's screen knows it may come");
+
+        var taken = new HomeRoomSystem();
+        taken.Load(System.Text.Json.Nodes.JsonNode.Parse(rooms.Save()!.ToJsonString())!);
+        Check.That(taken.MayEnter(guest, host.Value), "another player takes over: the invitation stands");
+
+        table.Game.Simulation.Enqueue(new HomeStand(host, "home:toren", 4, 5, 0, 0));
+        table.Run(0.5);
+        Check.That(!table.Game.SameSpace(host, guest), "one at home, the other in the street");
+        table.Client.Submit(new HomeStand(guest, "home:toren", 2, 3, 1, 0));
+        table.Run(0.5);
+        Check.That(table.Game.SameSpace(host, guest), "in one room");
+
+        table.Game.Simulation.Leave(guest);
+        table.Game.Simulation.Step();
+        Check.That(!rooms.MayEnter(guest, host.Value), "the invitation goes with the player");
     }
 
     [Test]

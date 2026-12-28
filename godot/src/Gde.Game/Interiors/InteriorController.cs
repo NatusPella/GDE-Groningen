@@ -34,6 +34,7 @@ public sealed partial class InteriorController : Node3D
     private const double AtTheWay = 1.1;
     private CharacterRenderer? _people;
     private (long Building, int Level) _floor;
+    private (long Building, int Level) _toldFloor;
 
     public InteriorController(Simulation simulation, InteriorSystem system, InteriorSurroundings surroundings, InteriorContent content, Texts texts, PlayerId me)
     {
@@ -125,7 +126,10 @@ public sealed partial class InteriorController : Node3D
     {
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         var inside = _system.InsideOf(_me);
-        if (_floor.Building != inside) _floor = (inside, 0);
+        if (_floor.Building != inside) _floor = (inside, inside == 0 ? 0 : _system.LevelOf(_me));
+        // the others have to know which floor this is, to see each other
+        if (_floor != _toldFloor && inside != 0) Post(new SetFloor(_me, (_toldFloor = _floor).Level));
+        if (inside == 0) _toldFloor = default;
         _people.Begin();
         for (var v = 0; v < _views.Count; v++)
         {

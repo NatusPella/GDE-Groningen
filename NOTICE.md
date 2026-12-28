@@ -143,6 +143,12 @@ Andere lettertypen (Arial, Arial Narrow, Georgia, Segoe Print, Menlo,
 Consolas, system-ui) komen van het systeem van de speler en worden niet
 meegeleverd.
 
+## Shaders in de Godot-port
+
+Ongewijzigd in `godot/src/Gde.Game/addons/`, met hun licentietekst erbij en in `licenses/` (ADR 0120):
+Universal Transition Shader van Cashew OldDew (CC0); Wind Driven Falling Particles, © 2026 Profesor Shader (MIT),
+waarvan `Effects/breeze.gdshader` de beweging bewerkt; PYROLUX en BLASTLUX, © 2026 gennai (MIT).
+
 ## Gegenereerde inhoud
 
 - **Muziek**: G-Music, de scenario-loops (ook de eigen loops voor kart, padel, golf, klimtoren, trein en bus) en het titelnummer

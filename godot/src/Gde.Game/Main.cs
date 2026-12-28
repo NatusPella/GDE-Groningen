@@ -7,7 +7,9 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
+/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench),
+/// --stand (stay at --at instead of driving the route), --occlusion=on|off (skip what buildings hide or draw it, to compare), --report=file, --speed=m/s,
+/// --car-debug (handling readout),
 /// --quality=laag|middel|hoog|ultra, --effects=particles,mist,reflections,taa,fsr1,fsr2|none, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text, --trailer=shots.json (Main.Trailer.cs). With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
@@ -24,7 +26,9 @@ public partial class Main : Node3D
     private FrameStats? _stats;
     private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
     private string? _report;
-    private bool _ready, _manual, _benchVsync, _started;
+    private bool _ready, _manual, _benchVsync, _started, _stand;
+    // null: by the graphics level
+    private bool? _occlusion;
 
     public override async void _Ready()
     {
@@ -58,6 +62,7 @@ public partial class Main : Node3D
         ReadTestArguments(args);
         SetupTrailer(args);
         AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
+        AskVr(args);
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -78,12 +83,12 @@ public partial class Main : Node3D
             return;
         }
         _ = Prejit.Start();
-        _manual = _trailer is null && Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
+        _manual = _trailer is null && (_vrAsked || Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title")));
 
         var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
         if (!WorldPresent(data, world)) return;
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
-        if (_manual && DisplayServer.GetName() != "headless")
+        if (_manual && !_vrAsked && DisplayServer.GetName() != "headless")
         {
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -115,28 +120,38 @@ public partial class Main : Node3D
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
+        if (args.TryGetValue("--occlusion", out var occlusion)) _occlusion = occlusion != "off";
+        _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         Stamp(0.1f);
-        _session = new GameSession(world, GamePaths.DataSource(), args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves") : ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
+        // the launcher gives an older version a copy of the saves of its own (ADR 0115)
+        var saves = System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
+        if (args.TryGetValue("--playbot", out var botDirectory)) saves = Path.Combine(Path.GetFullPath(botDirectory), "saves");
+        _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);
         _session.UseProps(data);
+        _streamer.Hollows = [.. _session.InteriorSurroundings.Buildings.Halls.All.SelectMany(h => h.Rooms)
+            .Select(r => new Gde.World.Occluders.Hollow((float)r.X, (float)r.Y, (float)r.Ux, (float)r.Uy, (float)r.HalfLength, (float)r.HalfWidth))];
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
+        _carDebugOn = args.ContainsKey("--car-debug");
         SetupPlayer(x, y, args, atHome);
         SetupModules();
         Stamp(0.4f);
         SetupMoves();
         SetupExtras();
         SetupMovement(data, world);
-        SetupTouch(args);
+        if (!_vrAsked) SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         // a film needs the screen as well
-        if (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film")) SetupScreen(world);
+        // in VR there is no flat screen: the wrist panel stands in for the HUD
+        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film"))) SetupScreen(world);
+        SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
         if (_loading is not null) _loading.From = 0.5f;
@@ -155,6 +170,16 @@ public partial class Main : Node3D
         };
         SetupPlayBot(args);
         _started = true;
+    }
+
+    // What a building hides is not drawn. Not on Ultra, where the test on the processor cost more than the graphics
+    // card saved. Off where the camera may look at a wall from a side that is not drawn, so
+    // that the wall would hide what shows through it: cut away rooms, and the free cameras of films and photos.
+    private void CullHidden()
+    {
+        var cull = (_occlusion ?? _atmosphere.Quality != Atmosphere.QualityName.Ultra) && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_director?.Filming ?? false);
+        var viewport = GetViewport();
+        if (viewport.UseOcclusionCulling != cull) viewport.UseOcclusionCulling = cull;
     }
 
     // one stamp further while setting up; drawn at once, the engine does not get a turn in between
@@ -188,9 +213,13 @@ public partial class Main : Node3D
         if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
             // a trailer stands its player at the shot and lets the world wait for its tiles
-            if (_trailer is not null) { }
+            if (_trailer is not null || _stand) { }
             else if (!_manual) FollowRoute(delta);
-            else Walk(delta);
+            else
+            {
+                if (_vr is not null) VrInput(delta);
+                Walk(delta);
+            }
             if (Guest)
             {
                 SimulateGuest(delta);
@@ -206,7 +235,9 @@ public partial class Main : Node3D
             (_originX, _originY) = (focusX, focusY);
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
+            ShiftCameraBlend(shift);
         }
+        CullHidden();
         PushGrass();
         WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
@@ -229,7 +260,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
             }
             _warm = WarmFrames;
-            if (_manual && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
+            if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
@@ -276,7 +307,7 @@ public partial class Main : Node3D
 
     private bool _saver;
 
-    private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
+    private void CapFrames() => Engine.MaxFps = _vrAsked ? 0 : Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
     private bool TestRun => _bench != 0 || _trailer is not null || _shots is not null || _demo || _presses.Count > 0 || _findings is not null;

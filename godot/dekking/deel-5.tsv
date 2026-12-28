@@ -80,8 +80,8 @@ game/js/streamplanner.js	Streaming van de wereld met budget per beeld	godot	godo
 game/js/streekat.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
 game/js/streekaudit.js	Audit van wat een streek mist	niet-overgenomen		Ontwikkelcontrole, geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/streekfrasen.js	Een zin per nieuwe streek	csharp	godot/src/Gde.Game/Main.Nudges.cs		
-game/js/streekplekken.js	Perrons, schoorstenen, masten, monumenten en parken op het land	csharp	godot/tools/Gde.Baker/detail_export.mjs	Gebakken in de tegels (landspots)	
-game/js/streekplekken3d.js	Perrons, schoorstenen, masten, monumenten en parken op het land	csharp	godot/tools/Gde.Baker/detail_export.mjs	Gebakken in de tegels (landspots)	
+game/js/streekplekken.js	Perrons, schoorstenen, masten, monumenten en parken op het land	csharp	godot/tools/Gde.Baker/DetailSpots.cs	Gebakken in de tegels (landspots)	
+game/js/streekplekken3d.js	Perrons, schoorstenen, masten, monumenten en parken op het land	csharp	godot/tools/Gde.Baker/DetailSpots.cs	Gebakken in de tegels (landspots)	
 game/js/streekuitdaging.js	Hogelandrit van Warffum naar Uithuizen	csharp	godot/data-src/activities/activities.json godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs:CheckpointRun		
 game/js/streekuitdaginglive.js	Hogelandrit van Warffum naar Uithuizen	csharp	godot/data-src/activities/activities.json godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs:CheckpointRun		
 game/js/streekverkeer.js	Verkeerstreken (cheats)	csharp	godot/src/Gde.Game/GameSession.CheatList.cs		
@@ -102,7 +102,7 @@ game/js/streetlife3d.js	Krantenverkoper, muntje vragen, Bernhard met kar en drag
 game/js/streetlifedata.js	Krantenverkoper, muntje vragen, Bernhard met kar en dragers	csharp	godot/src/Gde.Simulation/Folk/StreetFolk.cs		
 game/js/streetpopulation.js	Voetgangers op peil en verkeer uitdunnen	csharp	godot/src/Gde.Simulation/CityLife/SimulationLoad.cs [issues-straat]		
 game/js/streetpopulation.js	Zichtbare foutmelding van het beeld	csharp	godot/src/Gde.Game/ErrorLog.cs		
-game/js/streetsigns.js	Straatnaamborden aan het begin en eind van straten	csharp	godot/tools/Gde.Baker/detail_export.mjs	Naamborden op de hoekgevels gebakken (streetnames)	
+game/js/streetsigns.js	Straatnaamborden aan het begin en eind van straten	csharp	godot/tools/Gde.Baker/DetailStreetNames.cs	Naamborden op de hoekgevels gebakken (streetnames)	
 game/js/streetviewfacade.js	Gevelkleur uit straatbeeld	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
 game/js/studentenfiets.js	Oude studentenfietsen met afwijkingen	ontbreekt		Geen variatie voor barrelfietsen gevonden (S)	
 game/js/stuntavond.js	Stuntavond op de Grote Markt met punten	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs godot/data-src/story		
@@ -159,7 +159,7 @@ game/js/thuiskeuze.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde
 game/js/thuisscherm.js	Thuiskeuzescherm	csharp	godot/src/Gde.Game/Economy/HomeDesignPages.cs:HomeDesignPages		
 game/js/thuisstand.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		
 game/js/tickbudget.js	Interne tijdpoort voor zwaar werk	niet-overgenomen		Geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/ticketmachines3d.js	Kaartautomaten in de wereld	csharp	godot/tools/Gde.Baker/detail_export.mjs	Gebakken in de tegels (onderdeel machines)	
+game/js/ticketmachines3d.js	Kaartautomaten in de wereld	csharp	godot/src/Gde.Game/Folk/FolkView.cs	Het spel tekent ze bij het station waar E werkt	
 game/js/tidewater.js	Getij op Wad en Eems	csharp	godot/src/Gde.Simulation/Environment/Tide.cs:Tide godot/src/Gde.Game/Atmosphere/TideView.cs:TideView		
 game/js/tilecache.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/tilefocus.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
@@ -456,8 +456,8 @@ game/js/vrachtui.js	Schermen Beurs, Wagenpark en Konvooi	csharp	godot/src/Gde.Ga
 game/js/vrijgezellen.js	Vrijgezellenfeestjes	csharp	godot/src/Gde.Simulation/Folk/StagParties.cs		
 game/js/wachtkring.js	Wachtkring met voortgangsring en spullen	ontbreekt		Niet gevonden (S)	
 game/js/wachtprops.js	Wachtkring met voortgangsring en spullen	ontbreekt		Niet gevonden (S)	
-game/js/wadplaten.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/detail_export.mjs	Platen gebakken, het getij in de watershader laat ze droogvallen	
-game/js/wadplaten3d.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/detail_export.mjs	Platen gebakken (sandFlats)	
+game/js/wadplaten.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/DetailSea.cs	Platen gebakken, het getij in de watershader laat ze droogvallen	
+game/js/wadplaten3d.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/DetailSea.cs	Platen gebakken (sandFlats)	
 game/js/waitstep.js	Uitleg bij wachtstappen met overslaan tot donker	ontbreekt		Niet gevonden (S)	
 game/js/wallet.js	Eén poort voor geld	csharp	godot/src/Gde.Simulation/Economy/WalletSystem.cs:WalletSystem		
 game/js/wallpath.js	Eerste muur op een lijn	csharp	godot/src/Gde.Simulation/Vehicles/VehicleWorld.cs godot/src/Gde.Game/GameWorld.cs:GameWorld		
@@ -478,8 +478,8 @@ game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet
 game/js/wateredge.js	Kade houdt een langzame auto tegen	ontbreekt		Niet gevonden (S)	
 game/js/waterindex.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterlevels.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
-game/js/waterplekken.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/detail_export.mjs	Gebakken in de tegels (waterspots en sluices)	
-game/js/waterplekken3d.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/detail_export.mjs	Gebakken in de tegels (waterspots en sluices)	
+game/js/waterplekken.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/DetailSpots.cs	Gebakken in de tegels (waterspots en sluices)	
+game/js/waterplekken3d.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/DetailSluices.cs	Gebakken in de tegels (waterspots en sluices)	
 game/js/waterski.js	Waterskibaan	csharp	godot/src/Gde.Simulation/Activities/Rules/SkiRun.cs:SkiRun		
 game/js/watertones.js	Eén waterkleur	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
 game/js/waymarkers3d.js	Markeringen van de actieve route per vervoerswijze	ontbreekt		Geen luchtringen of stationsbord van de route (S)	

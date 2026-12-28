@@ -50,12 +50,16 @@ public static class GamePaths
         return OS.GetName() == "macOS" && Directory.Exists(beside) ? beside : inside;
     }
 
+    private const string QuestData = "/sdcard/Android/data/nl.natuspella.gde.groningen.quest/files/gde";
+
     private static string Find()
     {
         // a phone has nothing next to the program: Mobile/DataInstall.cs fills the own storage of the app
         if (OS.HasFeature("android"))
         {
             Packaged = true;
+            // the Quest has no 2D screen to pick zips on: the data may be pushed over USB instead (VR.md)
+            if (OS.HasFeature("quest") && Directory.Exists(QuestData)) return QuestData;
             return ProjectSettings.GlobalizePath("user://gde");
         }
         var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";

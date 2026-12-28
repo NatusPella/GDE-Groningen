@@ -215,7 +215,7 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
 
     private bool PvpAllowed(Fighter attacker, Fighter target, SimContext context)
     {
-        if (attacker.Passive || target.Downed > 0) return false;
+        if (attacker.Passive || target.Downed > 0 || !_around.SameRoom(attacker.Id, target.Id)) return false;
         if (target.Passive)
         {
             // one notice per few seconds: a burst is one attempt

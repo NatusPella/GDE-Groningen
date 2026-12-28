@@ -7,7 +7,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private const int Chevrons = 24;
-    private const double FirstChevron = 3, ChevronStep = 2.6;
+    private const double FirstChevron = 3, ChevronStep = 2.6, OffStreet = 25;
 
     private MultiMeshInstance3D? _chevrons;
 
@@ -27,6 +27,12 @@ public partial class Main
             var run = 0.0;
             for (var i = route.From + 1; i < points.Count && shown < Chevrons; i++)
             {
+                // the first leg runs from where you stood to the street: arrows across a meadow look like loose road paint
+                if (!_driving && i == 1 && Gde.World.Router.Distance(points[0], points[1]) > OffStreet)
+                {
+                    (x, y) = (points[i].X, points[i].Y);
+                    continue;
+                }
                 var (dx, dy) = (points[i].X - x, points[i].Y - y);
                 var length = Math.Sqrt(dx * dx + dy * dy);
                 for (; next < run + length && shown < Chevrons; next += step)

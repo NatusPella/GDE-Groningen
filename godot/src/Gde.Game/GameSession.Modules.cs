@@ -59,6 +59,7 @@ public sealed partial class GameSession
     public PlaceCatalog PlaceCatalog { get; private set; } = null!;
     public PlacesSystem Places { get; private set; } = null!;
     public CountrysideData CountrysideData { get; private set; } = null!;
+    public WorldCountrysideMap? CountrysideMap { get; private set; }
     public CountrysideSystem Countryside { get; private set; } = null!;
     public VoteSystem Votes { get; private set; } = null!;
     public VehicleDelivery Delivery { get; private set; } = null!;
@@ -178,7 +179,8 @@ public sealed partial class GameSession
         AddExploration();
 
         CountrysideData = CountrysideData.Load(Data("countryside"));
-        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
+        CountrysideMap = WorldCountrysideMap.Load(WorldDirectory);
+        Countryside = new CountrysideSystem(CountrysideData, CountrysideMap, this, this);
         Simulation.Add(Countryside);
         World.Terrain!.LowWalls.Add(new Gde.Places.ContainerYard(World.Terrain.TerrainHeight));
         // hedges, fences and bales stop cars and walkers as they are drawn
@@ -193,6 +195,8 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Multiplayer.CrewSystem(Economy.Wallet));
+        Simulation.Add(HomeRooms);
+        CombatSurroundings.Apart = (a, b) => !SameSpace(a, b);
         Simulation.Add(new Gde.Anim.PostureSystem());
         Simulation.Add(Colours);
 

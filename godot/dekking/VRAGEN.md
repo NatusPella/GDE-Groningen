@@ -107,7 +107,7 @@ Uit het register: 197 regels "niet-overgenomen", samengevat tot 22 ja/nee-vragen
 ## 11. Mag de baker voorlopig JavaScript uit game/js blijven draaien?
 
 - **Antwoord eigenaar (28-12):** Nee: de bouwstap wordt omgezet, weg van game/js.
-- **Gaat over** (geen "niet-overgenomen"-regels): De bouwstap die de Godot-wereld, voertuigen, kleding, interieurs, verhaal en iconen maakt, laadt modules uit game/js via Node. Dit is geen registerregel maar geldt voor het bouwen (scenery_export, detail_export, hero_export, kit_export, godot/tools/*-bake, story). De speler merkt er niets van.
+- **Gaat over** (geen "niet-overgenomen"-regels): De bouwstap die de Godot-wereld, voertuigen, kleding, interieurs, verhaal en iconen maakt, laadt modules uit game/js via Node. Dit is geen registerregel maar geldt voor het bouwen (scenery_export, hero_export, kit_export, godot/tools/*-bake, story). De speler merkt er niets van.
 - **Aanbeveling:** Ja, voorlopig; game/js niet verwijderen. Later per exporter omzetten of de uitvoer als vaste data bewaren.
 - **Bij ja:** Node en game/js blijven nodig om te bouwen. Een wijziging in game/js kan de Godot-wereld veranderen.
 - **Bij nee:** De bouwers moeten naar C# of naar bevroren databestanden voordat game/js weg kan (omvang L).

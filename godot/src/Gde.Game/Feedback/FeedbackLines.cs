@@ -48,7 +48,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
 
     private readonly HashSet<int> _scenes = [];
 
-    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+    private static readonly CultureInfo Dutch = Gde.Core.DutchCulture.Culture;
 
     private string T(TextKey key) => texts(key);
     private string T(string key) => texts(new TextKey(key));

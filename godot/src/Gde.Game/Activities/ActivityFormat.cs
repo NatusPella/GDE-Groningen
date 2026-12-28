@@ -5,7 +5,7 @@ namespace Gde.Game.Activities;
 
 internal static class Dutch
 {
-    public static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("nl-NL");
+    public static readonly CultureInfo Culture = Gde.Core.DutchCulture.Culture;
 }
 
 internal static class ActivityFormat

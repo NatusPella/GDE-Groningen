@@ -7,6 +7,8 @@ namespace Gde.Game.Atmosphere;
 public static class RenderEffects
 {
     public static bool GpuParticles { get; set; }
+    /// <summary>The graphics level of this device.</summary>
+    public static QualityName Level { get; set; } = QualityName.Hoog;
     /// <summary>Morning mist as volumetric fog; 0 off, else the size of the fog volume grid.</summary>
     public static int MistGrid { get; set; }
     public static bool Reflections { get; set; }

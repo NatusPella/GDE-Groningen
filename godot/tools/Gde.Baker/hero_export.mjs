@@ -1,8 +1,11 @@
-// Runs the JavaScript game's landmark builders over every building of a built world and writes their triangles to one file for
-// the baker (format: Heroes.cs). Which building gets which model follows models3d_buildings.js (buildBuildingMeshRaw) and
-// landmarks/herolayer3d.js, so both games show the same buildings on the same spots.
-//   node hero_export.mjs <built world directory> <output file>
-// Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
+// Freezes the landmark models of the JavaScript game into data for the baker (ADR 0118). NOT part of bake.sh: the maker
+// runs it when the world data or a model changes, and commits godot/data-src/landmarks. Which building gets which model
+// follows models3d_buildings.js (buildBuildingMeshRaw) and landmarks/herolayer3d.js, so both games show the same
+// buildings on the same spots. Window frames, doors and reverse faces are not frozen: Framing.cs makes them in the bake.
+//   node hero_export.mjs <built world directory> [output file] [--inputs=<file>]
+// --inputs writes per model what its builder was given (gzipped JSON, aligned with the model numbers): the reference and the
+// input of the C# builders (Gde.Baker/Models, ADR 0116).
+// Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE). Format: Heroes.cs.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -24,17 +27,18 @@ const { reshapeHomeTowerRow } = await js('homefootprint.js');
 const { landmarkParams } = await js('landmarkkit.js');
 const { sanitizeFootprint, buildBuildingMesh } = await js('models3d_buildings.js');
 const { setTop5000, setTop5000Street, top5000For, top5000Depth } = await js('top5000.js');
+const { lookFor } = await js('landmarks/heroprovincie_looks.js');
 const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
 const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
 const { KUNSTWERKEN } = await js('kunst/artworks.js');
 const { kunstGeometrie } = await js('kunst/kunstmodels.js');
 
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-if (!world || !output) throw new Error('usage: node hero_export.mjs <built world directory> <output file>');
+if (!world) throw new Error('usage: node hero_export.mjs <built world directory> [output file]');
+const target = output ?? new URL('../../data-src/landmarks/landmarks.bin', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 
 // Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
-const GLASS = 15;
-const SURFACE = [0, 12, GLASS, 0, 5, GLASS];
+const SURFACE = [0, 12, 15, 0, 5, 15];
 const srgb = (c) =>
   Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
 const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) | (SURFACE[group] << 24)) >>> 0;
@@ -56,143 +60,17 @@ const counts = {
   failed: 0,
 };
 
-// Below hero level the game draws a window as one dark slab: its glass shader still reads as a window, plain triangles
-// read as black boxes before the wall. Every upright rectangle of glass of window size gets jambs and a head that stand proud
-// of the glass (so the pane reads as set back), their shadow along the top, a mullion and a sill.
-const FRAME = 0x00cfdfe6; // 0xe6dfcf, stored as blue, green, red
-const SILL = 0x009aa3ab;
-const REVEAL = 0x002a2420;
-function frameWindows(model) {
-  const corner = (t, k) => model.pos.slice(9 * t + 3 * k, 9 * t + 3 * k + 3);
-  const extra = { pos: [], col: [] };
-  for (let t = 0; t + 1 < model.col.length; t++) {
-    if (model.col[t] >>> 24 !== GLASS || model.col[t + 1] >>> 24 !== GLASS) continue;
-    const points = new Map();
-    for (const u of [t, t + 1])
-      for (let k = 0; k < 3; k++) {
-        const p = corner(u, k);
-        points.set(p.map((v) => Math.round(v * 200)).join(), p);
-      }
-    if (points.size !== 4) continue;
-    const [a, b, c] = [corner(t, 0), corner(t, 1), corner(t, 2)];
-    const e = b.map((v, i) => v - a[i]),
-      f = c.map((v, i) => v - a[i]);
-    const nx = e[1] * f[2] - e[2] * f[1],
-      ny = e[2] * f[0] - e[0] * f[2],
-      nz = e[0] * f[1] - e[1] * f[0];
-    const length = Math.hypot(nx, ny, nz);
-    if (length < 1e-6 || Math.abs(ny) / length > 0.1) continue;
-    const n = [nx / length, 0, nz / length],
-      side = [n[2], 0, -n[0]];
-    const all = [...points.values()];
-    const along = all.map((p) => p[0] * side[0] + p[2] * side[2]);
-    const heights = all.map((p) => p[1]);
-    const [u0, u1, y0, y1] = [Math.min(...along), Math.max(...along), Math.min(...heights), Math.max(...heights)];
-    if (u1 - u0 < 0.5 || u1 - u0 > 4 || y1 - y0 < 0.6 || y1 - y0 > 3.2) continue;
-    const depth = all[0][0] * n[0] + all[0][2] * n[2];
-    const at = (u, y, out) => [side[0] * u + n[0] * (depth + out), y, side[2] * u + n[2] * (depth + out)];
-    const quad = (p, q, r, s, colour) => {
-      extra.pos.push(...p, ...q, ...r, ...p, ...r, ...s);
-      extra.col.push(colour, colour);
-    };
-    // counter-clockwise seen from outside: side x up = n
-    const rect = (a0, a1, b0, b1, out, colour) =>
-      quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
-    // the sides of the jambs back into the wall, so the slab of the glass does not show beside them
-    const [l, r, lo, hi] = [u0 - 0.08, u1 + 0.08, y0 - 0.02, y1 + 0.08];
-    quad(at(l, lo, -0.1), at(l, lo, 0.045), at(l, hi, 0.045), at(l, hi, -0.1), FRAME);
-    quad(at(r, lo, 0.045), at(r, lo, -0.1), at(r, hi, -0.1), at(r, hi, 0.045), FRAME);
-    rect(u0 - 0.08, u0 + 0.025, y0 - 0.02, y1 + 0.08, 0.045, FRAME);
-    rect(u1 - 0.025, u1 + 0.08, y0 - 0.02, y1 + 0.08, 0.045, FRAME);
-    rect(u0 + 0.025, u1 - 0.025, y1 - 0.025, y1 + 0.08, 0.045, FRAME);
-    rect(u0 + 0.025, u1 - 0.025, y1 - 0.11, y1 - 0.025, 0.004, REVEAL);
-    if (u1 - u0 > 1.1) rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, y0, y1, 0.015, FRAME);
-    rect(u0 - 0.1, u1 + 0.1, y0 - 0.1, y0 - 0.02, 0.05, SILL);
-    t++;
-  }
-  for (const v of extra.pos) model.pos.push(v);
-  for (const v of extra.col) model.col.push(v);
-  return frameDoors(model);
-}
+const GLASS = 15; // Gde.World.Surface
+// What Framing.cs still has to do with a model
+const FRAMED = 1,
+  TWO_SIDED = 2;
 
-// A door of the landmark kits and older models is one near-black box (0x3a2a22): in the shade a black block. Its upright
-// faces of door size get a lighter wood colour, a frame, a lintel, leaves with a pane and a handle, and a stone step.
-const DOOR = [0x3a, 0x2a, 0x22];
-const WOOD = 0x00304c6e; // 0x6e4c30, stored as blue, green, red
-const SPLIT = 0x00182433;
-const PANE = 0x56483a + GLASS * 0x1000000;
-const BRASS = 0x0058a8d0;
-function frameDoors(model) {
-  const corner = (t, k) => model.pos.slice(9 * t + 3 * k, 9 * t + 3 * k + 3);
-  const door = (c) => c >>> 24 === 0 && DOOR.every((v, i) => Math.abs(((c >>> (8 * i)) & 255) - v) <= 3);
-  const extra = { pos: [], col: [] };
-  for (let t = 0; t + 1 < model.col.length; t++) {
-    if (!door(model.col[t]) || !door(model.col[t + 1])) continue;
-    const points = new Map();
-    for (const u of [t, t + 1])
-      for (let k = 0; k < 3; k++) {
-        const p = corner(u, k);
-        points.set(p.map((v) => Math.round(v * 200)).join(), p);
-      }
-    if (points.size !== 4) continue;
-    const [a, b, c] = [corner(t, 0), corner(t, 1), corner(t, 2)];
-    const e = b.map((v, i) => v - a[i]),
-      f = c.map((v, i) => v - a[i]);
-    const nx = e[1] * f[2] - e[2] * f[1],
-      ny = e[2] * f[0] - e[0] * f[2],
-      nz = e[0] * f[1] - e[1] * f[0];
-    const length = Math.hypot(nx, ny, nz);
-    if (length < 1e-6 || Math.abs(ny) / length > 0.1) continue;
-    const n = [nx / length, 0, nz / length],
-      side = [n[2], 0, -n[0]];
-    const all = [...points.values()];
-    const along = all.map((p) => p[0] * side[0] + p[2] * side[2]);
-    const heights = all.map((p) => p[1]);
-    const [u0, u1, y0, y1] = [Math.min(...along), Math.max(...along), Math.min(...heights), Math.max(...heights)];
-    if (u1 - u0 < 0.8 || u1 - u0 > 5.2 || y1 - y0 < 1.6 || y1 - y0 > 4.6) continue;
-    // a hair more: the sill of a window the kit hangs behind its door stays inside
-    const depth = all[0][0] * n[0] + all[0][2] * n[2] + 0.03;
-    const at = (u, y, out) => [side[0] * u + n[0] * (depth + out), y, side[2] * u + n[2] * (depth + out)];
-    const quad = (p, q, r, s, colour) => {
-      extra.pos.push(...p, ...q, ...r, ...p, ...r, ...s);
-      extra.col.push(colour, colour);
-    };
-    const rect = (a0, a1, b0, b1, out, colour) =>
-      quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
-    // a block that stands proud of the door: front, both sides, top and bottom
-    const block = (a0, a1, b0, b1, out, colour) => {
-      rect(a0, a1, b0, b1, out, colour);
-      quad(at(a0, b0, -0.02), at(a0, b0, out), at(a0, b1, out), at(a0, b1, -0.02), colour);
-      quad(at(a1, b0, out), at(a1, b0, -0.02), at(a1, b1, -0.02), at(a1, b1, out), colour);
-      quad(at(a0, b1, out), at(a1, b1, out), at(a1, b1, -0.02), at(a0, b1, -0.02), colour);
-      quad(at(a0, b0, -0.02), at(a1, b0, -0.02), at(a1, b0, out), at(a0, b0, out), colour);
-    };
-    model.col[t] = model.col[t + 1] = WOOD;
-    rect(u0, u1, y0, y1, 0, WOOD);
-    block(u0 - 0.12, u0 + 0.02, y0, y1 + 0.12, 0.06, FRAME);
-    block(u1 - 0.02, u1 + 0.12, y0, y1 + 0.12, 0.06, FRAME);
-    block(u0 + 0.02, u1 - 0.02, y1 - 0.02, y1 + 0.12, 0.06, FRAME);
-    block(u0 - 0.25, u1 + 0.25, y1 + 0.16, y1 + 0.28, 0.35, SILL);
-    const leaves = u1 - u0 > 1.5 ? 2 : 1;
-    const leaf = (u1 - u0) / leaves;
-    const high = y1 - y0;
-    for (let i = 0; i < leaves; i++) {
-      const [l, r] = [u0 + i * leaf, u0 + (i + 1) * leaf];
-      rect(l + 0.16, r - 0.16, y0 + high * 0.48, y1 - 0.18, 0.012, PANE);
-      rect(l + 0.16, r - 0.16, y0 + 0.2, y0 + high * 0.36, 0.008, SPLIT);
-      const grip = i === 0 ? r - 0.15 : l + 0.09;
-      block(grip, grip + 0.06, y0 + 0.95, y0 + 1.15, 0.05, BRASS);
-    }
-    if (leaves === 2) rect(u0 + leaf - 0.025, u0 + leaf + 0.025, y0, y1, 0.016, SPLIT);
-    if (y0 < 0.4) block(u0 - 0.3, u1 + 0.3, y0, y0 + 0.14, 0.45, SILL);
-    t++;
-  }
-  for (const v of extra.pos) model.pos.push(v);
-  for (const v of extra.col) model.col.push(v);
-  return model;
-}
-
-const add = (model) => {
+const inputsFile = process.argv.find((a) => a.startsWith('--inputs='))?.slice('--inputs='.length);
+// written the moment the model is made: the builders may change their records afterwards
+const plain = (v) => (inputsFile ? JSON.stringify(v, (k, x) => (k.startsWith('_') && k !== '_homeTower' && k !== '_kitItem' ? undefined : x)) : null);
+const add = (model, flags = 0, input = null) => {
+  model.flags = flags;
+  model.input = input;
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
   return model.col.length ? models.push(model) - 1 : -1;
 };
@@ -235,7 +113,8 @@ function hero(entry, P) {
       const B = new HeroBuilder(level);
       for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
       const model = fromBuilder(B);
-      return add(framed ? frameWindows(model) : model);
+      const extra = entry.poly || entry.fam ? { fam: entry.fam, poly: entry.poly, round: entry.round, look: lookFor(entry.id, entry.fam) } : {};
+      return add(model, framed ? FRAMED : 0, plain({ family: 'hero', id: entry.id, far: builder === entry.far, level, P, ...extra }));
     };
     hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) };
     cache.set(key, hit);
@@ -327,16 +206,6 @@ function triangles(geometry, x, y, model = { pos: [], col: [] }) {
   return model;
 }
 
-// These models are drawn two-sided in the game (landmarkmaterials.js) and many of their roofs and walls are wound either way;
-// the bake culls back faces, so every triangle gets its reverse
-function twoSided(model) {
-  for (let t = 0, n = model.col.length; t < n; t++) {
-    const p = model.pos.slice(9 * t, 9 * t + 9);
-    model.pos.push(p[0], p[1], p[2], p[6], p[7], p[8], p[3], p[4], p[5]);
-    model.col.push(model.col[t]);
-  }
-}
-
 // The flat kit has windows on its long sides only, and the story starts in front of an end wall of its tower: that wall
 // (and the other end) gets the same windows, from the first floor up (below them are the lobby door and its canopy).
 function endWindows(model, p, x, y) {
@@ -374,9 +243,9 @@ function landmark(b, ring) {
   const model = { pos: [], col: [] };
   for (const geometry of geometries) triangles(geometry, x, y, model);
   if (b._homeTower && b._kitItem) endWindows(model, landmarkParams(b._kitItem), x, y);
-  frameWindows(model);
-  twoSided(model);
-  const near = add(model);
+  // drawn two-sided in the game (landmarkmaterials.js): many of their roofs and walls are wound either way
+  const market = !!marktKind(b);
+  const near = add(model, FRAMED | TWO_SIDED, plain({ family: market ? 'markt' : hasLandmarkModel(b) ? 'landmark3d' : 'other', b, ring }));
   if (near < 0) return false;
   places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
   return true;
@@ -437,7 +306,7 @@ function top5000(b, ring) {
   const group = buildBuildingMesh(b);
   const basis = group.children.find((mesh) => mesh.userData.top5000Basis);
   if (!basis) return;
-  const near = add(frameWindows(triangles(basis.geometry.clone(), x, y)));
+  const near = add(triangles(basis.geometry.clone(), x, y), FRAMED, plain({ family: 'top5000', b, top, x, y }));
   if (near >= 0) places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
 }
 
@@ -540,7 +409,7 @@ for (const s of STATION_SITES) {
 
 // the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
 for (const work of KUNSTWERKEN) {
-  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0));
+  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0), 0, plain({ family: 'art', work }));
   if (near < 0) continue;
   places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
   counts.art++;
@@ -567,7 +436,7 @@ function kitModel(p, far) {
   };
   take(g.geometry, [0, 0, 0]);
   take(g.sails, g.sailsAt ?? [0, 0, 0]); // the sails stand still in the bake
-  return add(far ? model : frameWindows(model));
+  return add(model, far ? 0 : FRAMED, plain({ family: 'kit', p, far }));
 }
 for (const p of kits?.list ?? []) {
   try {
@@ -581,22 +450,42 @@ for (const p of kits?.list ?? []) {
   }
 }
 
-// --- write
-const out = fs.openSync(output, 'w');
+// --- write: "GHF1" and one brotli stream; the arrays of a model are columns, which compresses far better
+const parts = [];
 const record = (size, fill) => {
   const b = Buffer.alloc(size);
   fill(b);
-  fs.writeSync(out, b);
+  parts.push(b);
 };
 const writeInt = (v) => record(4, (b) => b.writeInt32LE(v));
-fs.writeSync(out, 'GHR2');
+const column = (array) => parts.push(Buffer.from(array.buffer, array.byteOffset, array.byteLength));
 writeInt(models.length);
 let total = 0;
 for (const m of models) {
-  writeInt(m.col.length);
+  const found = new Map(),
+    vertices = [],
+    indices = new Int32Array(m.col.length * 3);
+  const pos = new Float32Array(m.pos);
+  for (let v = 0, previous = 0; v < indices.length; v++) {
+    const c = m.col[Math.floor(v / 3)];
+    const key = `${pos[3 * v]},${pos[3 * v + 1]},${pos[3 * v + 2]},${c}`;
+    let at = found.get(key);
+    if (at === undefined) {
+      at = found.size;
+      found.set(key, at);
+      vertices.push([pos[3 * v], pos[3 * v + 1], pos[3 * v + 2], c]);
+    }
+    // deltas
+    indices[v] = at - previous;
+    previous = at;
+  }
   total += m.col.length;
-  fs.writeSync(out, new Uint8Array(new Float32Array(m.pos).buffer));
-  fs.writeSync(out, new Uint8Array(new Uint32Array(m.col).buffer));
+  record(1, (b) => b.writeUInt8(m.flags, 0));
+  writeInt(m.col.length);
+  writeInt(vertices.length);
+  for (let k = 0; k < 3; k++) column(Float32Array.from(vertices, (v) => v[k]));
+  column(Uint32Array.from(vertices, (v) => v[3]));
+  column(indices);
 }
 writeInt(places.length);
 for (const p of places)
@@ -633,7 +522,13 @@ for (const l of listed) {
     });
   });
 }
-fs.closeSync(out);
+const body = Buffer.concat(parts);
+const packed = zlib.brotliCompressSync(body, {
+  params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length },
+});
+fs.writeFileSync(target, Buffer.concat([Buffer.from('GHF1'), packed]));
+if (inputsFile)
+  fs.writeFileSync(inputsFile, zlib.gzipSync(`[${models.map((m) => m.input ?? 'null').join(',\n')}]`, { level: 9 }));
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
 const totals = {
   ...counts,
@@ -644,7 +539,7 @@ const totals = {
   kitsWanted: kits?.list.length ?? 0,
 };
 fs.writeFileSync(
-  process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,
+  `${target}.counts.json`,
   `${JSON.stringify(totals, null, 1)}\n`,
 );
 console.log(JSON.stringify(totals));

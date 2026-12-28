@@ -51,7 +51,7 @@ public sealed partial class CityLifeView : Node3D
     public PassportSets Sets => new(_outings, _eggsFound, _finds, _seen);
 
     private string T(string key) => _screen.Text(new TextKey(key));
-    private string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(key), args);
+    private string F(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, T(key), args);
 
     public override void _Ready()
     {

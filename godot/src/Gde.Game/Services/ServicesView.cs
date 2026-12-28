@@ -63,7 +63,7 @@ public sealed partial class ServicesView : Node3D
     }
 
     private string T(TextKey key) => _texts[key];
-    private string F(string key, params object[] args) => string.Format(CultureInfo.GetCultureInfo("nl-NL"), _texts[new TextKey(key)], args);
+    private string F(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, _texts[new TextKey(key)], args);
 
     private void Notice(string text)
     {
@@ -105,7 +105,7 @@ public sealed partial class ServicesView : Node3D
                 Notice(F("servicesui.quake.voices", T(reaction.First), T(reaction.Second)));
                 break;
             case QuakeNews news:
-                Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", CultureInfo.GetCultureInfo("nl-NL"))));
+                Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", Gde.Core.DutchCulture.Culture)));
                 break;
             case AlgaeNews algae when algae.Player == _me:
                 Notice(T(algae.Text));

@@ -83,8 +83,8 @@ trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen a
 (`CropMeshes.Mass`); graan en mais staan de hele zomer hoog.
 
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
-het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
-(onderdeel van `bake.sh`) schrijft ze naar `data/wereld/interiors`.
+het Forum en de Martinikerk) zijn planner en bouwers in C# (`tools/Gde.Baker`, overgezet uit de JavaScript-game):
+`scripts/bake_interiors.sh` (onderdeel van `bake.sh`) schrijft ze naar `data/wereld/interiors`.
 
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
@@ -127,6 +127,10 @@ Speelt een opnamelijst zonder HUD onder Godots Movie Maker (`--write-movie`, vas
 een eventuele titelkaart; de muziek staat bovenin de lijst. Beelden waarin de wereld nog laadt en de aanloop van
 elke shot (`warmup`) knipt `tools/trailer/trim.mjs` eruit. Lokaal gereedschap: niets wordt geüpload, en bij
 Samen spelen speelt het geen rol.
+
+## VR-proef
+
+Opt-in (`--vr`, preset "Quest"); uitleg, testinstructie en wat er nodig is: [VR.md](VR.md).
 
 ## Testen
 
@@ -225,6 +229,25 @@ zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 
 Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
 Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een toestel gestart.
+
+## Launcher
+
+De launcher (ADR [0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)) haalt een versie van de releases op,
+controleert, installeert en start haar. Logica in `src/Gde.Launcher` (tests: `scripts/test.sh Launcher`), venster in
+`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies (Windows en Linux, vanaf 0.60.2)
+spelen op een eigen profielkopie (`old-profiles/`), met een back-up in `old-backups/` voor elke start.
+
+```bash
+godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
+```
+
+Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Support/...`, Linux
+`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere.
+
+Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
+in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de
+tekstsleutels om aan te klikken, bijvoorbeeld `tab.settings,old.restore`) en `GDE_LAUNCHER_SHOT` (pad van de PNG).
+Kopieer eerst `branding/` en `fonts/` zoals `package_launcher.sh` doet.
 
 ## Saves en samen spelen
 

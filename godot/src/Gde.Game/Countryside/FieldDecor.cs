@@ -23,7 +23,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     private readonly List<Parcel> _parcels = [];
     private readonly List<(double X, double Y, double Angle)> _bales = [];
     private double _x = double.MaxValue, _y = double.MaxValue, _originX, _originY;
-    private int _day, _hour;
+    private int _day, _hour, _revision;
 
     /// <summary>Whether somebody bought this parcel: then it has a clean slate.</summary>
     public Func<Parcel, bool>? Bought { get; set; }
@@ -31,8 +31,10 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     public void Update(CountrysideSystem system, double originX, double originY, double focusX, double focusY, int day, double hour, double wetness)
     {
         if (_meshes[0] is null) Build();
-        if (originX == _originX && originY == _originY && day == _day && (int)hour == _hour && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
+        // the tiles stream in one a tick: what was drawn before the last one came is not what stands here
+        if (system.Revision == _revision && originX == _originX && originY == _originY && day == _day && (int)hour == _hour && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
         (_originX, _originY, _x, _y, _day, _hour) = (originX, originY, focusX, focusY, day, (int)hour);
+        _revision = system.Revision;
         Array.Clear(_counts);
         system.ParcelsNear(focusX, focusY, Reach, _parcels);
         // the closest parcels get their share of the caps first

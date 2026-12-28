@@ -48,7 +48,7 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
     }
 
     private string T(string key) => texts(new TextKey(key));
-    private string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(key), args);
+    private string F(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, T(key), args);
 
     private int Folks(Span<Gde.Folk.Folk> into) => StreetFolk.At(session.Clock.Day, session.Clock.Hour, session.Clock.DaySeconds, into);
 

@@ -63,7 +63,8 @@ public partial class RemotePlayers : Node3D
         _present.Clear();
         foreach (var p in _players)
         {
-            if (p.Id == lan.Me || !p.Connected || p.Position == default || lan.TryGetHome(p.Id, out _)) continue;
+            // at home, or on another floor or in another apartment: the same spot in the street, but not the same room
+            if (p.Id == lan.Me || !p.Connected || p.Position == default || lan.TryGetHome(p.Id, out _) || !lan.Session.SameSpace(lan.Me, p.Id)) continue;
             var now = Time.GetTicksMsec() / 1000.0;
             if (Boarding is { } boarding)
             {

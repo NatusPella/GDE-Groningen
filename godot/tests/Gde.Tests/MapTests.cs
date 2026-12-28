@@ -33,6 +33,10 @@ public static class MapTests
         Check.Equal((-2, 0, -1, 0), MapCells.Around(100, 100, 900));
     }
 
+    // water is outlined ring by ring, so tile cuts, island cuts and overlaps must be painted over by the fills
+    [Test]
+    public static void WaterEdgesLieUnderTheWater() => Check.That(MapLayer.WaterEdge < MapLayer.Water, "outlines show across the water");
+
     [Test]
     public static void FogSurvivesEncoding()
     {

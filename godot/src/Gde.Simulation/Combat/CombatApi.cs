@@ -18,6 +18,8 @@ public interface ICombatSurroundings
     bool MissionActive(PlayerId player) => false;
     /// <summary>Nearest place to come round after going down.</summary>
     WorldPos Hospital(WorldPos from) => from;
+    /// <summary>Are two players in different rooms (another floor, another home): then nothing of one reaches the other.</summary>
+    bool SameRoom(PlayerId a, PlayerId b) => true;
 }
 
 public sealed class OpenCombatSurroundings : ICombatSurroundings;

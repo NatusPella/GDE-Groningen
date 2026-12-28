@@ -6,8 +6,17 @@ Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De co�
 
 ## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
-Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android en de data-zips. De rest
-van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
+Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android, de data-zips en de
+launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
+
+**Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
+`godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-X.Y.Z-windows.zip`,
+`-mac.tar.gz` en `-linux.tar.gz`; de taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
+`SHA256SUMS.txt`. Zonder launcher geen release.
+
+**Vaste namen.** De launcher herkent een versie aan `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`,
+`-data-N.zip` (vanaf 1, zonder gaten) en `SHA256SUMS.txt`. Hernoem die niet: wie de launcher al heeft, ziet de versie
+dan niet meer.
 
 **Eenmalig: godot/main naar main.** Stand 28-12: `godot/main` loopt ruim 1000 commits voor, `main` 7 (Alles exporteren
 en het updatebestand van 0.74.1), en `git merge-tree` meldt geen conflicten. Eén pull request van `godot/main` naar

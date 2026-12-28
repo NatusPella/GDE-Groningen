@@ -8,7 +8,7 @@ public sealed class FrameStats(Rid viewport)
     private readonly float[] _frames = new float[200_000];
     private int _count;
     private ulong _last;
-    private double _cpu, _gpu, _drawCalls, _primitives, _maxVideoMb, _maxRssMb;
+    private double _cpu, _gpu, _drawCalls, _objects, _primitives, _maxVideoMb, _maxRssMb;
     private readonly System.Diagnostics.Process _process = System.Diagnostics.Process.GetCurrentProcess();
     private readonly int _gcAtStart = GC.CollectionCount(0);
 
@@ -21,6 +21,7 @@ public sealed class FrameStats(Rid viewport)
             _cpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport);
             _gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport);
             _drawCalls += Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+            _objects += Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame);
             _primitives += Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
             if (_count % 120 == 0) Memory();
         }
@@ -56,6 +57,7 @@ public sealed class FrameStats(Rid viewport)
             renderCpuMs = Math.Round(_cpu / _count, 2),
             renderGpuMs = Math.Round(_gpu / _count, 2),
             drawCalls = Math.Round(_drawCalls / _count),
+            objects = Math.Round(_objects / _count),
             primitives = Math.Round(_primitives / _count),
             maxVideoMemoryMb = Math.Round(_maxVideoMb),
             maxProcessMemoryMb = Math.Round(_maxRssMb),

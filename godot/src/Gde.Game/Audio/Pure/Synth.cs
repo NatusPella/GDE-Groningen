@@ -39,6 +39,7 @@ public static class Synth
         "synth_whistle_short", "synth_whistle_three", "synth_net", "synth_holster",
         "synth_disc", "synth_chain", "synth_skateland", "synth_grab", "synth_bite", "synth_splashout", "synth_burner",
         "synth_heli", "synth_traffic", "synth_industry", "synth_surf", "synth_reed", "synth_terrace", "synth_bikes", "synth_machine", "synth_jingle",
+        "synth_crackle",
     ];
 
     public static (double Seconds, float[] Samples) Render(string key, int rate = 22050)
@@ -46,7 +47,7 @@ public static class Synth
         var seconds = key switch
         {
             "synth_pistol" => 0.3, "synth_rapid" => 0.16, "synth_shotgun" => 0.6, "synth_explosion" => 1.8, "synth_carbid" => 2.2,
-            "synth_crash" => 0.9, "synth_bell" => 1.2, "synth_howl" => 2.4, "synth_heron" => 0.6, "synth_seal" => 1.4, "synth_purr" => 1.6, "synth_yip" => 0.22, "synth_quake" => 4, "synth_rumble" => 1, "synth_pickup" => 0.5, "synth_lure0" or "synth_lure1" or "synth_lure2" => 0.35,
+            "synth_crash" => 0.9, "synth_crackle" => 7, "synth_bell" => 1.2, "synth_howl" => 2.4, "synth_heron" => 0.6, "synth_seal" => 1.4, "synth_purr" => 1.6, "synth_yip" => 0.22, "synth_quake" => 4, "synth_rumble" => 1, "synth_pickup" => 0.5, "synth_lure0" or "synth_lure1" or "synth_lure2" => 0.35,
             "synth_sting_start" or "synth_sting_medal" => 1.4, "synth_sting_fail" or "synth_ui_rank" => 1, "synth_sting_step" or "synth_ui_discover" => 0.6,
             "synth_jingle" => 8.6,
             "synth_whistle_three" => 1.6, "synth_burner" => 1.5, "synth_splashout" or "synth_chain" => 0.7,
@@ -56,7 +57,7 @@ public static class Synth
         };
         var samples = new float[(int)(seconds * rate)];
         var random = new Random(key.Length * 7919 + key[^1]);
-        double low = 0, lower = 0;
+        double low = 0, lower = 0, pop = 0, popFade = 0;
         for (var i = 0; i < samples.Length; i++)
         {
             var t = i / (double)rate;
@@ -138,8 +139,16 @@ public static class Synth
                 "synth_jingle" => Jingle(t),
                 _ => 0,
             };
+            if (key == "synth_crackle")
+            {
+                // about eight snaps a second of dry wood over the soft breath of the flames; quiet at both ends of the loop
+                if (i < samples.Length - rate / 10 && random.NextDouble() < 8.0 / rate)
+                    (pop, popFade) = (Math.Pow(random.NextDouble(), 2.5) * 0.85 + 0.08, Math.Exp(-1 / (rate * (0.001 + random.NextDouble() * 0.006))));
+                pop *= popFade;
+                value = (noise - low) * pop + lower * 0.9;
+            }
             // no click at the end
-            var fade = key == "synth_rumble" || seconds >= 4 && key != "synth_quake" ? 1 : Math.Min(1, (seconds - t) / 0.02);
+            var fade = key is "synth_rumble" or "synth_crackle" || seconds >= 4 && key != "synth_quake" ? 1 : Math.Min(1, (seconds - t) / 0.02);
             samples[i] = (float)Math.Clamp(value * fade, -1, 1);
         }
         return (seconds, samples);
@@ -174,6 +183,7 @@ public static class Synth
         "synth_burner" => ("omgeving", 0.8, 40, 650, 1.45),
         "synth_heli" => ("omgeving", 0.8, 80, 1400, 3.9),
         "synth_jingle" => ("omgeving", 0.5, 15, 130, 8.5),
+        "synth_crackle" => ("omgeving", 0.5, 4, 26, 0),
         _ => ("wapen", 0.6, 5, 60, 0.05),
     };
 }

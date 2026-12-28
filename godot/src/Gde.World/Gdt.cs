@@ -56,6 +56,23 @@ public static class Gdt
         return null;
     }
 
+    /// <summary>The JSON of the META sections of a blob (the global data that has no table yet).</summary>
+    public static IEnumerable<JsonElement> ReadMeta(byte[] deflated) =>
+        ReadMetaText(deflated).Select(text => JsonSerializer.Deserialize<JsonElement>(text)).ToList();
+
+    /// <summary>The JSON texts of the META sections (the global blob of the world).</summary>
+    public static List<string> ReadMetaText(byte[] deflated)
+    {
+        using var src = new DeflateStream(new MemoryStream(deflated), CompressionMode.Decompress);
+        var dst = _inflated ??= new MemoryStream(1 << 20);
+        dst.SetLength(0);
+        src.CopyTo(dst);
+        var b = dst.GetBuffer();
+        var sections = ReadDirectory(b);
+        var strings = ReadStrings(b, sections);
+        return sections.Where(s => s.Type == Meta).Select(s => strings[new Cursor(b, s.Offset).Uv()]).ToList();
+    }
+
     /// <summary>The raster's bit in the section mask.</summary>
     public static readonly long RasterSection = Section(Raster);
 

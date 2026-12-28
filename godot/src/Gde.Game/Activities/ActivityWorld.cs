@@ -21,9 +21,8 @@ public sealed class ActivityWorld(ClockSystem clock, WeatherSystem weather, Terr
     public bool IsWater(double x, double y) => terrain.IsWater(x, y);
     public string? WaterType(double x, double y) => terrain.FishingWater(x, y);
     // the wind of the weather; discgolf.js blew at most 4.6 m/s on a hole
-    private const double MaxWind = 4.6;
-    public double WindX => Math.Cos(weather.In(Region.Stad).WindAngle) * weather.In(Region.Stad).WindStrength * MaxWind;
-    public double WindY => Math.Sin(weather.In(Region.Stad).WindAngle) * weather.In(Region.Stad).WindStrength * MaxWind;
+    public double WindX => Math.Cos(weather.In(Region.Stad).WindAngle) * weather.In(Region.Stad).WindStrength * WeatherSystem.MaxWind;
+    public double WindY => Math.Sin(weather.In(Region.Stad).WindAngle) * weather.In(Region.Stad).WindStrength * WeatherSystem.MaxWind;
     public bool StoryCompleted(PlayerId player) => storyDone(player);
 
     // the built world has no depths: the three wrecks of wrakduiken.js, else by the sort of water (dive.js KIND_DEPTH)

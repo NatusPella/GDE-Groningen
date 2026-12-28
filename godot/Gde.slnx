@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Gde.Core/Gde.Core.csproj" />
     <Project Path="src/Gde.Game/Gde.Game.csproj" />
+    <Project Path="src/Gde.Launcher.App/Gde.Launcher.App.csproj" />
+    <Project Path="src/Gde.Launcher/Gde.Launcher.csproj" />
     <Project Path="src/Gde.Net/Gde.Net.csproj" />
     <Project Path="src/Gde.Simulation/Gde.Simulation.csproj" />
     <Project Path="src/Gde.World/Gde.World.csproj" />
@@ -11,5 +13,6 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Gde.Baker/Gde.Baker.csproj" />
+    <Project Path="tools/Gde.WorldBuilder/Gde.WorldBuilder.csproj" />
   </Folder>
 </Solution>

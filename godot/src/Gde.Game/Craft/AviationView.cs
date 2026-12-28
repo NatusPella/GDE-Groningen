@@ -31,15 +31,14 @@ public partial class AviationView : Node3D
         public required Node3D Root;
         public readonly MeshInstance3D[] Lamps = new MeshInstance3D[AviationView.Lamps.Length];
         public CpuParticles3D? Smoke;
-        public MeshInstance3D? Flame;
+        public Gde.Game.Effects.FireFx? Flame;
         public Dictionary<AirZone, MeshInstance3D>? Scars;
         public bool Used;
     }
 
     private static readonly SphereMesh Ball = new() { Radius = 0.5f, Height = 1, RadialSegments = 8, Rings = 4 };
     private static readonly StandardMaterial3D[] Glows = [.. Lamps.Select(l => Glow(l.Colour))];
-    private static readonly StandardMaterial3D RingGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.6f)), LineGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.45f)),
-        FlameGlow = Glow(new Color(1f, 0.5f, 0.1f, 0.85f));
+    private static readonly StandardMaterial3D RingGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.6f)), LineGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.45f));
 
     private readonly Dictionary<EntityId, Rigging> _sets = [];
     private readonly MeshInstance3D[] _rings = new MeshInstance3D[Rings];
@@ -130,12 +129,15 @@ public partial class AviationView : Node3D
             if (smoking && set.Smoke is null) AddFire(set);
             if (set.Smoke is null) continue;
             set.Smoke.Emitting = smoking;
-            set.Flame!.Visible = burning;
-            if (!smoking) continue;
+            if (!smoking)
+            {
+                set.Flame!.Visible = false;
+                continue;
+            }
             var anchor = AirZones.Anchor(zones!.Worst, heli);
             var source = World(new Vector3((float)anchor.X, (float)anchor.Height, (float)anchor.Side));
-            set.Smoke.Position = set.Flame.Position = source;
-            set.Flame.Scale = Vector3.One * (float)(1.1 + 0.25 * Math.Sin(_time * 23 + v.Id.Value));
+            set.Smoke.Position = set.Flame!.Position = source;
+            set.Flame.Burn(burning ? 1 : 0, 2.2f, Vector3.Zero, GetProcessDeltaTime());
         }
         foreach (var (id, set) in _sets)
         {
@@ -206,7 +208,8 @@ public partial class AviationView : Node3D
             Amount = 24, Lifetime = 2.2, LocalCoords = false, Direction = Vector3.Up, Spread = 20, InitialVelocityMin = 1,
             InitialVelocityMax = 2.5f, Gravity = new Vector3(0, 1, 0), ScaleAmountMin = 0.6f, ScaleAmountMax = 1.8f,
         };
-        set.Flame = new MeshInstance3D { Mesh = Ball, MaterialOverride = FlameGlow };
+        // the smoke is the trail above; this is only the flame
+        set.Flame = new Gde.Game.Effects.FireFx(false);
         set.Root.AddChild(set.Smoke);
         set.Root.AddChild(set.Flame);
     }

@@ -62,6 +62,7 @@ public partial class Main
         _social.Follow += goal => Send(new Gde.Atlas.SetWaypoint(Me, goal.X, goal.Y));
         AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
+        _lan!.Visit = VisitFriend;
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
         _publishAs = args.GetValueOrDefault("--public");
@@ -231,6 +232,7 @@ public partial class Main
             _people.Casual(w.Id.Value, w.Role);
         }
         _street.FillActors(_people);
+        _baskets?.Actors();
         StoryTick();
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }

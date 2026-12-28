@@ -102,8 +102,8 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
     private string Distance(WorldPos at, double x, double y) => Away(Math.Sqrt((at.X - x) * (at.X - x) + (at.Y - y) * (at.Y - y)));
 
     internal static string Away(double metres) => metres < 950
-        ? string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), "{0:0} m", Math.Round(metres / 10) * 10)
-        : string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), "{0:0.0} km", metres / 1000);
+        ? string.Format(Gde.Core.DutchCulture.Culture, "{0:0} m", Math.Round(metres / 10) * 10)
+        : string.Format(Gde.Core.DutchCulture.Culture, "{0:0.0} km", metres / 1000);
 
     /// <summary>The open tasks closest to a spot, over all areas.</summary>
     private static IEnumerable<AreaTask> Nearest(GameSession session, PlayerId me, WorldPos at, int count)

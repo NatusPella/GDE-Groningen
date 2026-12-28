@@ -35,8 +35,13 @@ public sealed class BakedStore
     private const uint Magic = 0x314e4947; // GIN1
     private const int ShapeBytes = 16; // six centimetre numbers, a colour and a material
     private readonly string _directory;
-    private readonly Dictionary<long, (byte[] Data, int Offset, int Length)> _records = [];
+    // only where each building is; the records themselves would be well over a hundred megabytes around the city
+    private readonly Dictionary<long, (int File, int Offset)> _records = [];
+    private readonly List<string> _files = [];
     private readonly HashSet<string> _read = [];
+    // the tiles of the buildings asked for last, unpacked: the ones round a player
+    private const int Unpacked = 4;
+    private readonly List<(int File, byte[] Data)> _recent = [];
     // hundreds of thousands of shapes: the file is indexed once and a shape is decoded when a room asks for it
     private byte[] _shapeData = [];
     private Dictionary<ulong, int>? _shapeAt;
@@ -62,16 +67,26 @@ public sealed class BakedStore
         if (_read.Contains(name)) return true;
         var file = Path.Combine(_directory, name + ".gin");
         if (!File.Exists(file)) return false;
-        var data = Unpack(file);
-        var r = new Reader(data, 0);
-        if (r.U32() != Magic) throw new InvalidDataException(file);
-        var count = (int)r.U32();
-        var start = 8 + count * 16;
-        for (var i = 0; i < count; i++)
+        // the list of buildings is at the start of the file, the rest is left packed
+        using (var zipped = new GZipStream(File.OpenRead(file), CompressionMode.Decompress))
         {
-            var id = (long)r.U64();
-            int offset = (int)r.U32(), length = (int)r.U32();
-            _records.TryAdd(id, (data, start + offset, length));
+            var head = new byte[8];
+            zipped.ReadExactly(head);
+            var h = new Reader(head, 0);
+            if (h.U32() != Magic) throw new InvalidDataException(file);
+            var count = (int)h.U32();
+            var list = new byte[count * 16];
+            zipped.ReadExactly(list);
+            var r = new Reader(list, 0);
+            var start = 8 + count * 16;
+            for (var i = 0; i < count; i++)
+            {
+                var id = (long)r.U64();
+                var offset = (int)r.U32();
+                r.U32();
+                _records.TryAdd(id, (_files.Count, start + offset));
+            }
+            _files.Add(file);
         }
         _read.Add(name);
         return true;
@@ -80,7 +95,26 @@ public sealed class BakedStore
     public bool Has(long building) => _records.ContainsKey(building);
 
     public BakedInterior? Get(long building) =>
-        _records.TryGetValue(building, out var at) ? Decode(new Reader(at.Data, at.Offset)) : null;
+        _records.TryGetValue(building, out var at) ? Decode(new Reader(Tile(at.File), at.Offset)) : null;
+
+    private byte[] Tile(int file)
+    {
+        for (var i = 0; i < _recent.Count; i++)
+        {
+            if (_recent[i].File != file) continue;
+            var found = _recent[i];
+            if (i > 0)
+            {
+                _recent.RemoveAt(i);
+                _recent.Insert(0, found);
+            }
+            return found.Data;
+        }
+        if (_recent.Count == Unpacked) _recent.RemoveAt(Unpacked - 1);
+        var data = Unpack(_files[file]);
+        _recent.Insert(0, (file, data));
+        return data;
+    }
 
     /// <summary>Reads the furniture file; do it off the game thread, else the first room waits for it.</summary>
     public void LoadShapes()
