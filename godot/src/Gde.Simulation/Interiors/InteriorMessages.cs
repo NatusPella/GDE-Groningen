@@ -2,20 +2,21 @@ using Gde.Core;
 
 namespace Gde.Interiors;
 
-public sealed record EnterBuilding(PlayerId Player, long Building) : ICommand;
+/// <summary>Back: in through the back door of a home.</summary>
+public sealed record EnterBuilding(PlayerId Player, long Building, bool Back = false) : ICommand;
 public sealed record LeaveBuilding(PlayerId Player) : ICommand;
 public sealed record SetSneaking(PlayerId Player, bool Sneaking) : ICommand;
 public sealed record SetDoorAccess(PlayerId Player, bool ShopsAlwaysOpen, bool AllDoorsOpen) : ICommand;
 /// <summary>Flat is the level of an apartment in the building, 0 for the front door on the street.</summary>
-public sealed record StartLockPick(PlayerId Player, long Building, int Flat = 0) : ICommand;
+public sealed record StartLockPick(PlayerId Player, long Building, int Flat = 0, bool Back = false) : ICommand;
 /// <summary>Walking through a front door on a gallery of the building the player is in, and back.</summary>
 public sealed record EnterFlat(PlayerId Player, int Flat) : ICommand;
 public sealed record LeaveFlat(PlayerId Player) : ICommand;
 /// <summary>The floor level somebody stands on: who is on another one is in another room.</summary>
 public sealed record SetFloor(PlayerId Player, int Level) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
-public sealed record KickDoor(PlayerId Player, long Building, int Flat = 0) : ICommand;
-public sealed record ShootLock(PlayerId Player, long Building, int Flat = 0) : ICommand;
+public sealed record KickDoor(PlayerId Player, long Building, int Flat = 0, bool Back = false) : ICommand;
+public sealed record ShootLock(PlayerId Player, long Building, int Flat = 0, bool Back = false) : ICommand;
 /// <summary>A blow or a shot at the resident of the home the player is in.</summary>
 public sealed record StrikeResident(PlayerId Player, bool Shot) : ICommand;
 public sealed record TalkOut(PlayerId Player) : ICommand;

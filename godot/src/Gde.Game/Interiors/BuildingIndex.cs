@@ -146,7 +146,7 @@ public sealed class BuildingIndex
             double x = b.Ring.Average(p => p.X), y = b.Ring.Average(p => p.Y);
             if (Halls.At(x, y) is not null) plan = null;
             // a baked tile says which buildings can be entered; a tile that was not baked is planned here
-            else if (_baked.Contains(building)) plan = Baked!.Get(building) is { } baked ? InteriorPlanner.Of(building, baked) : null;
+            else if (_baked.Contains(building)) plan = Baked!.Get(building) is { } baked ? InteriorPlanner.Of(building, baked).WithBackDoor(b.Ring) : null;
             else plan = _planner.Plan(b with { Street = Street(x, y) });
         }
         return _plans[building] = plan;
