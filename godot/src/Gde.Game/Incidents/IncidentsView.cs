@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Incidents;
+using Gde.Game.Characters;
 using Gde.Game.VehicleModels;
 using Godot;
 
@@ -14,7 +15,6 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
     private const double Near = 2400;
 
     private Node3D[] _ships = [];
-    private Node3D[] _groups = [];
     private Node3D _helicopter = null!, _saucer = null!;
 
     /// <summary>The ground below a spot, metres.</summary>
@@ -41,19 +41,7 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
         var beam = new StandardMaterial3D { AlbedoColor = new Color(0.6f, 1, 0.8f, 0.25f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _saucer.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 2.4f, BottomRadius = 4.4f, Height = 33 }, MaterialOverride = beam, Position = new Vector3(0, -17, 0) });
         _saucer.AddChild(new MeshInstance3D { Name = "Sheep", Mesh = ModelRegister.Sheep });
-        Color[] tops = [new(1, 0.48f, 0.24f), new(0.96f, 0.76f, 0.85f), new(0.79f, 0.6f, 0.9f)];
-        _groups = new Node3D[Ambience.MaxGroups];
-        for (var i = 0; i < _groups.Length; i++)
-        {
-            var group = _groups[i] = Add(new Node3D());
-            for (var j = 0; j < 4; j++)
-            {
-                var person = new Node3D { Position = j == 0 ? Vector3.Zero : new Vector3(-0.9f * ((j + 1) / 2), 0, j == 3 ? 0 : j == 1 ? 0.8f : -0.8f) };
-                group.AddChild(person);
-                person.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.25f, Height = 1.4f }, Position = new Vector3(0, 0.7f, 0), MaterialOverride = Paint(j == 0 ? Colors.White : tops[(i + j) % tops.Length]) });
-                person.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.18f, Height = 0.36f }, Position = new Vector3(0, 1.6f, 0), MaterialOverride = Paint(new Color(0.9f, 0.72f, 0.58f)) });
-            }
-        }
+        AddChild(_people = CharacterRenderer.Create());
     }
 
     /// <summary>Call once per frame with the render origin and where the player is, in world metres.</summary>
@@ -75,13 +63,7 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
             if (Show(_helicopter, heli, heli.Height)) Models.Apply(_helicopter.GetNode<MeshInstance3D>("Body"), new Color(0.95f, 0.8f, 0.1f), spin: (float)(seconds * 24 % Math.Tau));
         }
         else _helicopter.Visible = false;
-        var groups = Ambience.Groups(clock.Day, clock.Hour);
-        for (var i = 0; i < _groups.Length; i++)
-        {
-            var at = Ambience.Group(i, clock.Day, seconds);
-            if (i < groups) Show(_groups[i], at, Ground(at.X, at.Y));
-            else _groups[i].Visible = false;
-        }
+        Party(seconds, originX, originY, focusX, focusY);
         // over a meadow west of the town
         var field = Gde.Trucking.TruckPlaces.ToWorld(53.2420, 6.4550);
         if (Ambience.Abduction(clock.Day, clock.Hour) is { } lift)
@@ -91,6 +73,32 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
                 _saucer.GetNode<Node3D>("Sheep").Position = new Vector3(0, (float)(-33 + 31 * lift), 0);
         }
         else _saucer.Visible = false;
+    }
+
+    private static readonly Color[] Tops = [new(1, 0.48f, 0.24f), new(0.96f, 0.76f, 0.85f), new(0.79f, 0.6f, 0.9f)];
+    private CharacterRenderer _people = null!;
+
+    // a party group (vrijgezellen.js): the bride in white, three friends behind in the colour of the day
+    private void Party(double seconds, double originX, double originY, double focusX, double focusY)
+    {
+        _people.Begin();
+        var groups = Ambience.Groups(clock.Day, clock.Hour);
+        for (var i = 0; i < groups; i++)
+        {
+            var at = Ambience.Group(i, clock.Day, seconds);
+            if (Math.Abs(at.X - focusX) >= Near || Math.Abs(at.Y - focusY) >= Near) continue;
+            var (sin, cos) = Math.SinCos(at.Heading);
+            var height = Ground(at.X, at.Y);
+            for (var j = 0; j < 4; j++)
+            {
+                var back = j == 0 ? 0 : 0.9 * ((j + 1) / 2);
+                var side = j == 0 || j == 3 ? 0 : j == 1 ? 0.8 : -0.8;
+                long id = i * 4 + j + 1;
+                _people.Set(id, new WorldPos(at.X - cos * back - sin * side, at.Y - sin * back + cos * side, height), at.Heading, 1.2, (i * 4 + j) * 977 + 41);
+                _people.Dress(id, j == 0 ? Colors.White : Tops[(i + j + at.Variant) % Tops.Length], j == 0 ? Colors.White : new Color(0.16f, 0.2f, 0.32f));
+            }
+        }
+        if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, originX, originY, camera, GetProcessDeltaTime());
     }
 
     private Node3D Add(Node3D node)

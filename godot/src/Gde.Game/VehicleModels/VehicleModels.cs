@@ -104,12 +104,27 @@ public static class Models
         if (!Meshes.TryGetValue((key, lod, false), out var mesh))
         {
             var entry = Pack3D.Models[key];
-            Meshes[(key, lod, false)] = mesh = Upload(Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel));
+            // carriages are lit inside: their windows are the lit kind, not glass over a black panel
+            Meshes[(key, lod, false)] = mesh = Upload(Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, key.StartsWith("trein-")));
         }
         return mesh;
     }
 
-    private static MeshData Unpack(int index, float wheel)
+    /// <summary>A model of the pack with one of its colours exchanged, for a shot that sees only that part.</summary>
+    public static ArrayMesh Dyed(string key, Color from, Color to)
+    {
+        if (!Meshes.TryGetValue((key + " " + to.ToHtml(), VehicleLod.Near, false), out var mesh))
+        {
+            var entry = Pack3D.Models[key];
+            var data = Unpack(entry.Near, entry.Wheel);
+            for (var i = 0; i < data.Colors.Count; i++)
+                if (data.Colors[i].ToRgba32() == from.ToRgba32()) data.Colors[i] = to;
+            Meshes[(key + " " + to.ToHtml(), VehicleLod.Near, false)] = mesh = Upload(data);
+        }
+        return mesh;
+    }
+
+    private static MeshData Unpack(int index, float wheel, bool lit = false)
     {
         var pack = Pack3D;
         var data = new MeshData { WheelRadius = wheel };
@@ -125,9 +140,12 @@ public static class Models
             if (normal.LengthSquared() < 1e-14f) continue;
             normal = normal.Normalized();
             var (r, g, bl, alpha) = triangle.Color;
-            var color = Color.Color8(r, g, bl, alpha);
+            // lit windows are opaque: what has a see-through colour goes to the glass shader
+            var window = lit && triangle.Surface == 2;
+            var color = Color.Color8(r, g, bl, window ? byte.MaxValue : alpha);
             var (px, py, pz) = triangle.Pivot;
-            var uv = new Vector2(triangle.Surface + 32 * triangle.Motion, px);
+            // surface 2 is glass, 9 a lit window
+            var uv = new Vector2((window ? 9 : triangle.Surface) + 32 * triangle.Motion, px);
             var uv2 = new Vector2(py, pz);
             foreach (var v in (ReadOnlySpan<Vector3>)[a, b, c])
             {

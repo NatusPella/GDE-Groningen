@@ -49,6 +49,40 @@ public static class ModelRegister
         _ => Animals.Still(kind),
     };
 
+    /// <summary>The gull of the flocks at sea, at a size, in the given material.</summary>
+    public static ArrayMesh Gull(Material material, float size) => LowPoly.Gull().Mesh(material, Basis.FromScale(Vector3.One * size));
+
+    /// <summary>
+    /// The dog of the fields for the walkers' dogs: nose to +Z, the lower legs marked for the shader of the fauna,
+    /// and two other coats on the same shape.
+    /// </summary>
+    public static ArrayMesh WalkingDog(int coat, Material material)
+    {
+        var still = (ArrayMesh)Herd(AnimalKind.Dog);
+        var arrays = still.SurfaceGetArrays(0);
+        var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var colors = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
+        var turn = new Basis(Vector3.Up, -Mathf.Pi / 2);
+        for (var i = 0; i < positions.Length; i++)
+        {
+            positions[i] = turn * positions[i];
+            normals[i] = turn * normals[i];
+            var c = colors[i];
+            // eyes and nose stay dark in every coat
+            if (c.Luminance > 0.12f)
+                c = (coat % 3) switch { 1 => c.Darkened(0.62f), 2 => c.Lerp(new Color(0.93f, 0.88f, 0.78f), 0.7f), _ => c };
+            colors[i] = new Color(c.R, c.G, c.B, positions[i].Y < 0.3f ? FaunaMeshes.Leg : FaunaMeshes.Body);
+        }
+        arrays[(int)Mesh.ArrayType.Vertex] = positions;
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Color] = colors;
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(0, material);
+        return mesh;
+    }
+
     public static Mesh Chicken => Once("herd chicken", LowPoly.Chicken, NoseX);
 
     public static Mesh Cat(int coat = 0) => Once("cat " + coat, () => FaunaMeshes.Cat(coat));
@@ -137,6 +171,16 @@ public static class ModelRegister
     }
 
     /// <summary>A model of the vehicle pack that nobody drives: a rail carriage, a balloon, a sea ship.</summary>
+    /// <summary>
+    /// The first balloon for a film: the camera looks up into the mouth, so its black collar is red instead.
+    /// </summary>
+    public static MeshInstance3D FilmBalloon()
+    {
+        var instance = new MeshInstance3D { Mesh = Models.Dyed("luchtballon-0", Color.Color8(29, 31, 36), Color.Color8(206, 58, 44)) };
+        Models.Apply(instance, Colors.White);
+        return instance;
+    }
+
     public static MeshInstance3D Extra(string key, Color paint, VehicleLod lod = VehicleLod.Near)
     {
         var instance = new MeshInstance3D { Mesh = Models.Extra(key, lod) };

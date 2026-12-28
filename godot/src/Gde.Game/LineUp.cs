@@ -43,7 +43,8 @@ public partial class LineUp : Node3D
             ("kievit", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Lapwing).Body), ("grutto", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Godwit).Body),
             ("ooievaar", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Stork).Body), ("voorn", ModelRegister.Fish(0)),
             ("botsauto", ModelRegister.BumperCar(new Color(0.75f, 0.19f, 0.42f))), ("kart", ModelRegister.Kart(new Color(0.12f, 0.37f, 0.75f))),
-            ("frituur", ModelRegister.FryTrailer),
+            ("frituur", ModelRegister.FryTrailer), ("meeuw", ModelRegister.Gull(ModelRegister.Material, 0.7f)),
+            ("uitlaathond", ModelRegister.WalkingDog(1, ModelRegister.Material)), ("uitlaathond 2", ModelRegister.WalkingDog(2, ModelRegister.Material)),
         })
             Place(name, mesh, turn: -0.8f);
 

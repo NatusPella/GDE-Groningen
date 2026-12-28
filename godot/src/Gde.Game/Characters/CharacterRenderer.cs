@@ -629,6 +629,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         foreach (var person in _thrown.Values) Add(person, 1, originX, originY, eye, forward, delta);
         _helmetCount = 0;
         foreach (var ride in _riding) Seat(ride, eye, forward);
+        Crowd(eye, forward);
         if (_helmets is not null) _helmets.Multimesh.VisibleInstanceCount = _helmetCount;
         // whoever got off or rode out of sight is forgotten now and then
         if (_riders.Count > _riding.Count * 2 + 32) _riders.Clear();

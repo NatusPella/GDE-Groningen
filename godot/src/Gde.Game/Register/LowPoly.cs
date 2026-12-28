@@ -90,22 +90,36 @@ internal static class LowPoly
     /// <summary>A town pigeon, wings folded: grey-blue with the green and purple neck.</summary>
     public static B Pigeon()
     {
-        var b = new B()
-            .Lump(new(0, 0.13f, -0.02f), new(0.14f, 0.13f, 0.24f), PigeonBody, Body, -0.18f)
-            .Lump(new(0, 0.14f, 0.06f), new(0.115f, 0.12f, 0.11f), new(0.45f, 0.4f, 0.55f))
-            .Lump(new(0, 0.205f, 0.085f), new(0.07f, 0.11f, 0.07f), new(0.2f, 0.45f, 0.36f), Body, 0.2f)
-            .Lump(new(0, 0.265f, 0.105f), new(0.075f, 0.07f, 0.09f), PigeonDark)
-            .Lump(new(0, 0.255f, 0.165f), new(0.025f, 0.022f, 0.05f), new(0.16f, 0.15f, 0.15f))
-            .Lump(new(0, 0.27f, 0.148f), new(0.028f, 0.018f, 0.025f), White)
-            .Lump(new(0, 0.115f, -0.165f), new(0.09f, 0.03f, 0.17f), PigeonDark, Tail, -0.25f);
+        Color breast = new(0.46f, 0.4f, 0.56f), green = new(0.22f, 0.46f, 0.38f), beak = new(0.18f, 0.16f, 0.17f), red = new(0.82f, 0.3f, 0.26f);
+        // tail stump to crown in one skin, so the neck flows out of the body
+        var b = new B().Loft([
+            (new(0, 0.122f, -0.15f), 0.008f, 0.006f, PigeonDark),
+            (new(0, 0.122f, -0.105f), 0.038f, 0.03f, PigeonBody),
+            (new(0, 0.128f, -0.05f), 0.062f, 0.055f, PigeonBody),
+            (new(0, 0.135f, 0.01f), 0.07f, 0.068f, PigeonBody),
+            (new(0, 0.15f, 0.06f), 0.06f, 0.064f, PigeonBody),
+            (new(0, 0.18f, 0.084f), 0.045f, 0.048f, breast),
+            (new(0, 0.212f, 0.093f), 0.034f, 0.036f, green),
+            (new(0, 0.242f, 0.099f), 0.033f, 0.033f, green),
+            (new(0, 0.266f, 0.112f), 0.037f, 0.035f, PigeonDark),
+            (new(0, 0.27f, 0.135f), 0.033f, 0.032f, PigeonDark),
+            (new(0, 0.265f, 0.155f), 0.019f, 0.019f, PigeonDark),
+            (new(0, 0.261f, 0.162f), 0.008f, 0.008f, PigeonDark),
+        ]);
+        b.Loft([(new(0, 0.262f, 0.155f), 0.009f, 0.008f, beak), (new(0, 0.257f, 0.176f), 0.006f, 0.006f, beak), (new(0, 0.249f, 0.19f), 0.001f, 0.001f, beak)], 6)
+            .Lump(new(0, 0.27f, 0.162f), new(0.022f, 0.014f, 0.024f), White)
+            .Lump(new(0, 0.114f, -0.168f), new(0.085f, 0.022f, 0.16f), PigeonDark, Tail, -0.22f);
         foreach (var x in (ReadOnlySpan<float>)[-1, 1])
         {
-            b.Lump(new(x * 0.064f, 0.14f, -0.045f), new(0.045f, 0.09f, 0.21f), Metal, Body, -0.25f)
-                .Lump(new(x * 0.075f, 0.128f, -0.07f), new(0.022f, 0.02f, 0.14f), PigeonDark, Body, -0.5f)
-                .Lump(new(x * 0.075f, 0.152f, -0.05f), new(0.022f, 0.018f, 0.12f), PigeonDark, Body, -0.5f)
-                .Lump(new(x * 0.029f, 0.273f, 0.128f), new(0.013f, 0.015f, 0.015f), Orange)
-                .Lump(new(x * 0.033f, 0.04f, 0), new(0.022f, 0.09f, 0.022f), new(0.82f, 0.3f, 0.26f), Leg)
-                .Lump(new(x * 0.033f, 0.008f, 0.022f), new(0.04f, 0.016f, 0.06f), new(0.82f, 0.3f, 0.26f), Leg);
+            b.Lump(new(x * 0.056f, 0.142f, -0.035f), new(0.042f, 0.085f, 0.2f), Metal, Body, -0.24f, 10, 5)
+                .Lump(new(x * 0.066f, 0.125f, -0.075f), new(0.026f, 0.017f, 0.12f), PigeonDark, Body, -0.5f)
+                .Lump(new(x * 0.068f, 0.147f, -0.062f), new(0.024f, 0.015f, 0.11f), PigeonDark, Body, -0.5f)
+                .Lump(new(x * 0.033f, 0.275f, 0.132f), new(0.008f, 0.016f, 0.016f), Orange, Body, 0, 8, 4)
+                .Lump(new(x * 0.037f, 0.275f, 0.134f), new(0.004f, 0.007f, 0.007f), Black)
+                .Lump(new(x * 0.03f, 0.042f, 0), new(0.016f, 0.09f, 0.016f), red, Leg)
+                .Lump(new(x * 0.03f, 0.006f, 0.02f), new(0.014f, 0.01f, 0.055f), red, Leg)
+                .Lump(new(x * 0.045f, 0.006f, 0.014f), new(0.012f, 0.009f, 0.042f), red, Leg)
+                .Lump(new(x * 0.016f, 0.006f, 0.014f), new(0.012f, 0.009f, 0.042f), red, Leg);
         }
         return b;
     }
@@ -125,6 +139,29 @@ internal static class LowPoly
             var under = new Vector3(0, -1, 0);
             b.Face(front, elbow, trail, under, Metal, Wing).Face(front, trail, back, under, PigeonBody, Wing).Face(elbow, tip, trail, under, PigeonDark, Wing);
         }
+        return b;
+    }
+
+    /// <summary>A herring gull in the air: white with grey wings and black tips, for the shader of the flocks at sea.</summary>
+    public static B Gull()
+    {
+        Color grey = new(0.62f, 0.66f, 0.72f), white = new(0.96f, 0.96f, 0.93f), yellow = new(0.95f, 0.74f, 0.12f);
+        var b = new B()
+            .Lump(new(0, 0.34f, -0.04f), new(0.2f, 0.19f, 0.56f), white)
+            .Lump(new(0, 0.39f, -0.07f), new(0.17f, 0.11f, 0.42f), grey)
+            .Lump(new(0, 0.42f, 0.25f), new(0.13f, 0.13f, 0.17f), white)
+            .Lump(new(0, 0.405f, 0.37f), new(0.04f, 0.04f, 0.13f), yellow)
+            .Face(new(0, 0.34f, -0.24f), new(-0.13f, 0.34f, -0.48f), new(0.13f, 0.34f, -0.48f), new(0, -1, -0.3f), white, Tail);
+        foreach (var x in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector3 front = new(x * 0.07f, 0.39f, 0.13f), back = new(x * 0.07f, 0.38f, -0.15f), elbow = new(x * 0.48f, 0.42f, 0.09f),
+                trail = new(x * 0.46f, 0.41f, -0.13f), wrist = new(x * 0.74f, 0.41f, 0), rear = new(x * 0.72f, 0.405f, -0.14f), tip = new(x * 1.02f, 0.4f, -0.2f);
+            var under = new Vector3(0, -1, 0);
+            b.Face(front, elbow, trail, under, grey, Wing).Face(front, trail, back, under, grey, Wing)
+                .Face(elbow, wrist, rear, under, grey, Wing).Face(elbow, rear, trail, under, white, Wing)
+                .Face(wrist, tip, rear, under, Black, Wing);
+        }
+        foreach (var x in (ReadOnlySpan<float>)[-0.06f, 0.06f]) b.Lump(new(x * 0.85f, 0.44f, 0.29f), new(0.015f, 0.022f, 0.022f), Black);
         return b;
     }
 

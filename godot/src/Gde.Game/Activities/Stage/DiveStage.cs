@@ -11,11 +11,11 @@ internal sealed partial class DiveStage : ActivityStage
 {
     private const float Below = -300;
     private static readonly Color Sand = new(0.42f, 0.38f, 0.26f), Weed = new(0.12f, 0.4f, 0.22f), Rust = new(0.35f, 0.22f, 0.14f),
-        Suit = new(0.08f, 0.09f, 0.11f), Skin = new(0.85f, 0.65f, 0.5f), Tank = new(0.95f, 0.75f, 0.1f), Glass = new(0.55f, 0.85f, 0.95f),
+        Suit = new(0.08f, 0.09f, 0.11f), Tank = new(0.95f, 0.75f, 0.1f),
         Gold = new(1f, 0.82f, 0.25f), Bubble = new(0.85f, 0.95f, 1f, 0.45f),
         Ceiling = new(0.45f, 0.75f, 0.8f, 0.35f);
 
-    private readonly List<Node3D> _finds = [], _fish = [], _bubbles = [], _legs = [];
+    private readonly List<Node3D> _finds = [], _fish = [], _bubbles = [];
     private readonly Godot.Environment _water = new()
     {
         BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.03f, 0.17f, 0.22f),
@@ -76,23 +76,12 @@ internal sealed partial class DiveStage : ActivityStage
         Diver();
     }
 
-    // lies flat, head towards +Z
+    // a swimmer of the character renderer in a wetsuit; the tank and the mask lie along +Z with them
     private void Diver()
     {
         _diver = Model();
-        Kit.Bar(_diver, new Vector3(0, 0, -0.35f), new Vector3(0, 0, 0.45f), 0.36f, Suit);
-        Kit.Ball(_diver, new Vector3(0, 0.04f, 0.66f), 0.3f, Skin);
-        Kit.Box(_diver, new Vector3(0, 0.04f, 0.82f), new Vector3(0.24f, 0.11f, 0.05f), Glass, true);
-        Kit.Bar(_diver, new Vector3(0, 0.25f, -0.2f), new Vector3(0, 0.25f, 0.35f), 0.19f, Tank);
-        foreach (var x in (ReadOnlySpan<float>)[-0.22f, 0.22f]) Kit.Bar(_diver, new Vector3(x, 0, 0.35f), new Vector3(x * 1.6f, -0.1f, 0.75f), 0.1f, Suit);
-        foreach (var x in (ReadOnlySpan<float>)[-0.13f, 0.13f])
-        {
-            var leg = new Node3D { Position = new Vector3(x, 0, -0.35f) };
-            _diver.AddChild(leg);
-            Kit.Bar(leg, Vector3.Zero, new Vector3(0, 0, -0.75f), 0.14f, Suit);
-            Kit.Box(leg, new Vector3(0, 0, -0.95f), new Vector3(0.2f, 0.04f, 0.42f), Tank);
-            _legs.Add(leg);
-        }
+        Kit.Bar(_diver, new Vector3(0, 0.3f, -0.12f), new Vector3(0, 0.3f, 0.3f), 0.17f, Tank);
+        Kit.Bar(_diver, new Vector3(0, 0.3f, 0.3f), new Vector3(0, 0.3f, 0.36f), 0.07f, Suit);
     }
 
     public override void Update(SceneFrame frame, double delta)
@@ -103,8 +92,8 @@ internal sealed partial class DiveStage : ActivityStage
         var top = Below - Floor;
         var (at, heading, speed) = Smooth(0, new Vector3((float)(actor.X - Field.X), top - actor.Z - 0.2f, (float)(actor.Y - Field.Y)), actor.Heading, delta);
         _diver.Transform = new Transform3D(Turn(heading), at);
-        var kick = (float)Math.Sin(_clock * (speed > 0.2 ? 8 : 3)) * (speed > 0.2 ? 0.35f : 0.12f);
-        for (var i = 0; i < _legs.Count; i++) _legs[i].Rotation = new Vector3(i == 0 ? kick : -kick, 0, 0);
+        People?.Dress(1, Suit, Suit);
+        People?.Extra(1, Position + at, (float)heading, 4177, Gde.Anim.Clip.SwimFwd, (float)_clock * (speed > 0.2 ? 1 : 0.45f));
         for (var i = 0; i < _bubbles.Count; i++)
         {
             var rise = (float)((_clock * 0.9 + i * 0.31) % Math.Max(0.6, actor.Z));
