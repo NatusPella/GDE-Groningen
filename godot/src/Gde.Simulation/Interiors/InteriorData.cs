@@ -54,7 +54,7 @@ public sealed record LookoutRules(double Reach, double Wait, double Valid);
 public sealed record BurglaryData(
     NoiseRules Noise, HomeRules Home, PickRules Pick, ResidentRules Resident, List<LootKind> Loot, int LootMax, int LootPerDay,
     double CleanFactor, int BagSize, double GetAway, double AlertCleanHours, double AlertLoudHours, TalkRules Talk,
-    NeighbourRules Neighbours, LookoutRules Lookout);
+    NeighbourRules Neighbours, LookoutRules Lookout, int WishBonus = 0);
 
 /// <summary>Everything read from data-src/interiors.</summary>
 public sealed record InteriorContent(KindTable Kinds, PlanTable Plans, BurglaryData Burglary)

@@ -10,7 +10,9 @@ namespace Gde.Baker.Halls;
 internal static class Home
 {
     // game/js/homefootprint.js (OSM, way 749915414): the tower and its parking plinth
-    private static readonly (double X, double Y)[] Tower =
+    // a point inside the tower, to know its row in the tiles (homefootprint.js HOME_PROBE)
+    public static readonly (double X, double Y) Probe = (-1289.19, -1082.05);
+    public static readonly (double X, double Y)[] Tower =
         [(-1303.66, -1090.58), (-1291.84, -1097.21), (-1285.79, -1100.63), (-1272.27, -1076.59), (-1290.35, -1066.43)];
 
     private static readonly (double X, double Y)[] Plinth =

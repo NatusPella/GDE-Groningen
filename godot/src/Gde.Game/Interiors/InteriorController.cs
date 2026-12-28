@@ -31,6 +31,10 @@ public sealed partial class InteriorController : Node3D
     private readonly ColorRect _meter = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 10), Visible = false };
     private readonly ColorRect _meterFill = new() { Color = new Color(0.9f, 0.7f, 0.2f) };
     private readonly Label _meterLine = Line(-385);
+    private readonly Label _list = Line(-445);
+
+    /// <summary>The day of the game clock, for what Sjabbe looks for.</summary>
+    public Func<int> Day { get; set; } = () => 1;
     // the floor chosen on the lift panel, or -1 for the next one up
     private int _chosen = -1;
     private double _dingIn;
@@ -88,10 +92,27 @@ public sealed partial class InteriorController : Node3D
         layer.AddChild(_meter);
         _meter.AddChild(_meterFill);
         layer.AddChild(_meterLine);
+        layer.AddChild(_list);
+        _list.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     }
 
     /// <summary>Plays a sound of the lift for this player only.</summary>
     public Action<string>? Sfx { get; set; }
+
+    // the to-do list inside a home that was broken into (#1677)
+    private void JobList()
+    {
+        _list.Visible = false;
+        if (Inside is not { IsHome: true } plan) return;
+        var flat = Current is { } drawn ? Flat(drawn) : 0;
+        if (!_system.BrokenOpen(plan.Building, flat) || Current is { Level: > 0 } && flat == 0) return;
+        var (left, total, quiet) = _system.Job(plan.Building, flat);
+        if (total == 0) return;
+        var wish = _system.Rules.Wish(Day());
+        _list.Visible = true;
+        _list.Text = string.Format(Text("interiors.list"), left, total, Text(quiet ? "interiors.list.quiet" : "interiors.list.noticed"))
+            + "\n" + string.Format(Text("interiors.list.wish"), Text("interiors.item." + wish.Id), _system.Rules.Data.WishBonus);
+    }
 
     // how close the resident of this home is to seeing, calling or waking (#1677)
     private void Meter()
@@ -154,6 +175,7 @@ public sealed partial class InteriorController : Node3D
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
         if (_dingIn > 0 && (_dingIn -= delta) <= 0) Sfx?.Invoke("elevator_ding");
         Meter();
+        JobList();
         Prompt(new WorldPos(x, y), onFoot);
     }
 
@@ -444,7 +466,7 @@ public sealed partial class InteriorController : Node3D
                 }
             }
             if (Is("foot_interact") && ThroughDoor(me.Position)) return true;
-            if (Is("foot_talk")) return Do(new TalkOut(_me));
+            if (Is("foot_talk")) return Do(Coin(inside) ? new TossCoin(_me) : new TalkOut(_me));
             if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
             if (Is("foot_interact") && inside.IsHome && Current is { } here && _system.BrokenOpen(inside.Building, Flat(here))) return Do(new TakeLoot(_me));
             if (Is("foot_interact") && CounterAt(me.Position) is not null) return Do(new BuyAtCounter(_me));
@@ -520,6 +542,7 @@ public sealed partial class InteriorController : Node3D
             var flat = Current is { } drawn ? Flat(drawn) : 0;
             if (_system.TryGetResident(inside.Building, out var resident, out _, flat) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
             else if (_system.LootSpots(inside.Building, flat).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
+            else if (Coin(inside)) key = "interiors.prompt.coin";
         }
         else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
         // inside without anything to do: say where you are
@@ -543,6 +566,13 @@ public sealed partial class InteriorController : Node3D
         _prompt.Text = key.Length == 0 ? "" : Text(key);
         // the door tells what one can know of who is in
         if (key == "interiors.prompt.burgle" && LockedDoor(at) is { } door) _prompt.Text += "\n" + Text(_system.DoorSignal(door).Id);
+    }
+
+    // a resident who is up and has not seen anybody yet can be sent the other way
+    private bool Coin(InteriorPlan plan)
+    {
+        var flat = Current is { } drawn ? Flat(drawn) : 0;
+        return _system.TryGetResident(plan.Building, out var resident, out _, flat) && resident.State == ResidentState.Awake && resident.Seeing <= 0;
     }
 
     private CounterGood? CounterAt(WorldPos at)

@@ -33,6 +33,23 @@ public sealed partial class InteriorSystem
         foreach (var value in v.Bag) total += value;
         var pieces = v.Bag.Count;
         v.Bag.Clear();
+        if (v.Wished && v.WishDay != _surroundings.Day)
+        {
+            (v.WishDay, total) = (_surroundings.Day, total + _rules.Data.WishBonus);
+            Notice(context, v.Id, InteriorText.WishPaid, _rules.Data.WishBonus);
+        }
+        v.Wished = false;
+        // equal parts for the burglar and everyone who helped; what does not divide stays with the one who carried it
+        var helpers = v.Partners.Where(id => context.Find(new PlayerId(id)) is { Connected: true }).Order().ToList();
+        v.Partners.Clear();
+        var share = total / (helpers.Count + 1);
+        foreach (var id in helpers)
+        {
+            _wallet.Earn(new PlayerId(id), share, InteriorText.Secured, context);
+            Notice(context, id, InteriorText.Share, share);
+            context.Publish(new LootSecured(new PlayerId(id), 0, share));
+        }
+        total -= share * helpers.Count;
         _wallet.Earn(player.Id, total, InteriorText.Secured, context);
         Notice(context, v.Id, InteriorText.Secured, total);
         context.Publish(new LootSecured(player.Id, pieces, total));
@@ -109,6 +126,7 @@ public sealed partial class InteriorSystem
                 Leave(v, context);
                 v.Pick = null;
                 v.Bag.Clear();
+                v.Partners.Clear();
                 break;
             case PlayerArrested arrested: Caught(arrested.Player, context); break;
             case PlayerDowned downed: Caught(downed.Player, context); break;
@@ -123,6 +141,8 @@ public sealed partial class InteriorSystem
         if (v.Bag.Count == 0) return;
         long lost = v.Bag.Sum();
         v.Bag.Clear();
+        v.Partners.Clear();
+        v.Wished = false;
         Notice(context, v.Id, InteriorText.Lost, lost);
         context.Publish(new LootLost(player, lost));
     }

@@ -147,6 +147,33 @@ public static class InteriorFlatTests
     }
 
     [Test]
+    public static void TwoInTheSameHomeSplitTheBagInHalves()
+    {
+        var (rig, block) = Inside();
+        var mate = new PlayerId(2);
+        rig.Sim.Join(mate, "b");
+        rig.Put(mate, block.Door);
+        rig.System.SetAccess(mate, false, true);
+        rig.Do(new EnterBuilding(mate, block.Building));
+        rig.System.SetAccess(mate, false, false);
+        Pick(rig, block);
+        rig.Do(new EnterFlat(rig.Me, Flat));
+        rig.Do(new EnterFlat(mate, Flat));
+        var spot = rig.System.LootSpots(block.Building, Flat).First();
+        rig.Put(rig.Me, spot.Position);
+        rig.Do(new TakeLoot(rig.Me));
+        var value = rig.System.BagValue(rig.Me);
+        Check.That(value > 0, "in the bag");
+        rig.Do(new LeaveBuilding(rig.Me));
+        rig.Put(rig.Me, new WorldPos(block.Door.X + 100, block.Door.Y));
+        rig.Step(2);
+        var got = rig.Seen<LootSecured>().ToList();
+        Check.Equal(2, got.Count);
+        Check.Equal(value / 2, rig.Money.Balance(mate));
+        Check.That(rig.Money.Balance(rig.Me) >= value - value / 2, "the other half, plus a wish if it was one");
+    }
+
+    [Test]
     public static void SeatsFollowTheFurniture()
     {
         var layout = Block(5).Layout;
