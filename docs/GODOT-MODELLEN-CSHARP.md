@@ -1,8 +1,8 @@
 # Modelbouwers van JavaScript naar C#
 
 Besluit: [ADR 0116](../.specs-fire/standards/adr/0116-modelbouwers-in-csharp.md). De bouwers van herkenningspunten en
-regio-kits gaan per sleutel naar `godot/tools/Gde.Baker/Models`. Wat nog niet om is, komt uit het bevroren
-`landmarks.bin`; `game/js` blijft staan.
+regio-kits gaan per sleutel naar `godot/tools/Gde.Baker/Models`. Alle modellen worden in C# gebouwd; wat verder
+nog uit `landmarks.bin` en `game/js` komt staat onderaan. `game/js` blijft staan.
 
 ## Fundament
 
@@ -61,11 +61,52 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 | Steden buiten de stad (211 sleutels) | `Models/Towns` | `landmarks/herosteden_*.js` | 428 |
 
 Stad 2, stad 3 en de lijst van vijfduizend hebben eigen gegevens als ingebouwd `*.json.gz`; het `export.mjs` in dezelfde map
-maakt ze opnieuw. Bij de lijst van vijfduizend staat alleen de bouwer van het silhouet in C#: wat `buildDetailGeometry` over
-elk pand beslist (hoofdgevel, deur, dak, lagen, hoogte, kleuren) legt `Models/Top5000/export.mjs <wereld>` uit het spel vast.
-Dat nog in C# uitrekenen is open; `models` bewijst het dus niet.
+maakt ze opnieuw uit `game/js`.
 
 De gegevenstabellen van erfgoed en steden schrijft `model_data_export.mjs` als C# (`HeritageData.cs`, `TownData.cs`).
 
 Niet meegenomen, omdat de bake ze niet vraagt: het skylineniveau van de kits, de lagere niveaus van de kunst, de
 draaiende delen van kinetische kunst en de soort `opvang` (vraagt een capsulevorm).
+
+`models` op 28-12: 8359 van 8359 gelijk (3855546 driehoeken, 809 sleutels, `loadedFromCode` 8359).
+
+## Wat nog JavaScript of het bevroren bestand vraagt
+
+De driehoeken van elk model komen uit C#. De bouw van de wereld is daarmee nog niet vrij van JavaScript.
+
+### `landmarks.bin` en `inputs.json.gz` (uit `hero_export.mjs`)
+
+`Heroes.Load` leest uit `landmarks.bin` nog: het aantal modellen, per model de vlaggen (kozijnen en deuren, tweezijdig),
+de plaatsingen (plek, hoogte, hoek, model dichtbij en ver), de vervangen panden (`skipped`) en wat de lijst van
+vijfduizend aan een pand verandert (`listed`: kleuren, lagen, hoogte, nok, dak, ritme). De driehoeken erin worden
+overschreven en dienen alleen als referentie voor `models`. `inputs.json.gz` geeft elke C#-bouwer zijn invoer (maten `P`,
+kitparameters, pand en omtrek).
+
+Overzetten betekent `hero_export.mjs` en `kit_export.mjs` in C#: de registers van de hero-modellen, `footprintOf`,
+`sanitizeFootprint`, `capBuilding`, `reshapeHomeTowerRow`, de kitlijst van het land (`ommelandlandmarks.js`,
+`countryfield.js`, `provincekits.js`), de kunstroute en de koppeling van de top-5000-lijst aan panden.
+
+### Het besluit van de pandgenerator (`top5000.json.gz`, uit `Models/Top5000/export.mjs`)
+
+Per pand legt de export vast: diepte, nok, hoogste punt, plat of niet, midden en maten, muur- en dakkleur,
+verdiepingshoogte en -aantal, hoofdgevel, deurplek en dakframe. Dat beslist `buildDetailGeometry` in
+`models3d_buildings.js`, en het hangt af van de hele kaart: buurpanden (gemene muren), straten (voorgevel), winkel- en
+poiplekken, dakvormen, monumentgebieden en verhaalgevels. De importketen van dat bestand is 308 modules en ongeveer
+59.500 regels (met gegevens, inclusief takken die het silhouet niet raken). Niet overgezet: een deelport die niet op
+4004 panden gelijk uitkomt, is niet te bewijzen. `BuildingRules.cs` en `RoofPlan.cs` van de bake doen iets vergelijkbaars,
+maar geven niet dezelfde uitkomst als eis. Wie dit oppakt: eerst `top5000For` en `top5000Depth`, dan `outwardEdges` en
+`markPartyWalls`, `facadefront.js`, en als laatste het dakframe (`roofwings.js`, `addPitchedRoof`); vergelijk per veld
+met de vastgelegde plannen.
+
+### De rest van de bake (`bake.sh`)
+
+| Stap | JavaScript |
+|---|---|
+| `--js-world` | de gebouwde wereld van het JavaScript-spel (`desktop/build.mjs`) |
+| `Program.cs` → `scenery_export.mjs` (met `street_export.mjs`, `sign_faces.mjs`) | straatmeubilair, borden, winkelnamen, jachthavens |
+| `Program.cs` → `detail_export.mjs` | perrons, horeca, parkeren, zee en de overige wereld |
+| `BuildingRules` (`--game`) | gegevens uit de map `game` |
+| `scripts/bake_interiors.sh` → `tools/interior-bake/bake.mjs` | interieurs |
+
+Alle stappen vragen Node; de modelbouwers zelf niet. De gegevensexports (`model_data_export.mjs` en de `export.mjs` onder
+`Models/`) draai je alleen opnieuw als de tabellen in `game/js` wijzigen.
