@@ -14,7 +14,10 @@ internal static class FacadeCheck
         var capped = FacadeDoor.Cap(b with { H = before.GetProperty("h").GetDouble(), Hm = before.GetProperty("hm").GetDouble() });
         add("facade cap", capped.H == b.H && capped.Hm == b.Hm, () => $"{where()}: {b.H} {b.Hm} / {capped.H} {capped.Hm}");
         // whether a model of its own stands there is not decided here (the landmark registries): taken from the trace
-        var (drawn, got) = FacadeDoor.Of(capped, spots, want.ValueKind == JsonValueKind.False && string.IsNullOrEmpty(b.Landmark));
+        var (drawn, got) = FacadeDoor.Of(capped, spots, want.ValueKind == JsonValueKind.False && string.IsNullOrEmpty(b.Landmark), out var front);
+        // the row of the trace is from after the builder, so what it keeps from the row cannot be seen here
+        var shown = row.TryGetProperty("shopFront", out var sf) && sf.ValueKind == JsonValueKind.String ? sf.GetString() : null;
+        add("facade shop front", front == shown, () => $"{where()}: {shown} / {front}");
         var there = want.ValueKind == JsonValueKind.Object;
         add("facade door there", there == (got is not null) && (want.ValueKind == JsonValueKind.False) == !drawn, () => $"{where()}: {want.ValueKind} / {drawn} {got is not null}");
         if (!there || got is null) return;

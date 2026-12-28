@@ -21,6 +21,10 @@ if (args is ["detail-parts", var world, var file])
 
 // the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
 if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+// the interiors of the one world: every building, shapes.bin and halls.bin
+if (args is ["interiors", var interiorWorld, var interiorOut, .. var area])
+    return Gde.Baker.Interiors.InteriorBake.Run(interiorWorld, interiorOut, FindGame() ?? throw new InvalidOperationException("game directory not found"),
+        area.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal));
 // the hand made halls, the flat of Tammo and Tessa and the house of Beppe: halls.bin
 if (args is ["halls", var hallWorld, var hallOut, .. var hallReference])
     return Gde.Baker.Halls.HallsBake.Run(hallWorld, hallOut, FindGame() ?? throw new InvalidOperationException("game directory not found"), hallReference.FirstOrDefault());

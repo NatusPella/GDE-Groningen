@@ -93,7 +93,7 @@ internal static class FacadeDoor
         return dx * dx + dy * dy;
     }
 
-    private static List<Pt> Sanitize(IReadOnlyList<Pt> pts)
+    internal static List<Pt> Sanitize(IReadOnlyList<Pt> pts)
     {
         const double eps = 0.02 * 0.02;
         var open = pts.ToList();
@@ -322,8 +322,11 @@ internal static class FacadeDoor
     /// The front door and the windows of the facade. Drawn is false when the builder never comes to it (a landmark, or a building with a
     /// model of its own: <paramref name="ownModel"/>); Entrance is null when it drew no door. <paramref name="b"/> is the capped row.
     /// </summary>
-    public static (bool Drawn, Entrance? Entrance) Of(Building b, Spots spots, bool ownModel)
+    /// <param name="shopFront">b.shopFront.type as the builder leaves it, which the planner reads: what the row had when the
+    /// builder does not come that far.</param>
+    public static (bool Drawn, Entrance? Entrance) Of(Building b, Spots spots, bool ownModel, out string? shopFront)
     {
+        shopFront = b.ShopFrontType;
         if (ownModel || !string.IsNullOrEmpty(b.Landmark)) return (false, null);
         double minX = b.Pts.Min(p => p.X), maxX = b.Pts.Max(p => p.X), minY = b.Pts.Min(p => p.Y), maxY = b.Pts.Max(p => p.Y);
         double boxW = maxX - minX, boxD = maxY - minY, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
@@ -490,6 +493,13 @@ internal static class FacadeDoor
             }
         }
 
+        shopFront = null;
+        if (shopEdge is not null)
+        {
+            var type = poiType is null ? -1 : Array.IndexOf(ShopKinds, poiType);
+            shopFront = ShopKinds[Level(type, seed) % ShopKinds.Length];
+        }
+
         var panes = new List<FacadeWindow>();
         if (shopEdge is not null && ShopFront(panes, 0.15, shopEdge.Len - 0.15, shopTop, seed, poiType, placeC) is { } door)
             entrance = (shopEdge, door.C, 1.1, door.H, true);
@@ -555,19 +565,21 @@ internal static class FacadeDoor
     }
 
     // the shop type of the sign (winkelkit.js): 32 levels walk the 13 types, of which the fair stall is the last
-    private static bool IsFairStall(string? poiType, double seed)
+    private static int Level(int type, double seed)
     {
-        const int levels = 32, stall = 12, kinds = 13;
+        const int levels = 32;
         double rank;
-        var type = poiType is null ? -1 : Array.IndexOf(ShopKinds, poiType);
         if (type >= 0)
         {
-            var own = Enumerable.Range(0, levels).Where(l => l % kinds == type).ToList();
+            var own = Enumerable.Range(0, levels).Where(l => l % ShopKinds.Length == type).ToList();
             rank = (own[(int)Math.Floor(Js.Hash2(seed, 8.8) * own.Count) % own.Count] + 0.5) / levels;
         }
         else rank = Js.Hash2(seed, 5.5);
-        return (int)Math.Floor(Math.Min(0.999, Math.Max(0, rank)) * levels) % kinds == stall;
+        return (int)Math.Floor(Math.Min(0.999, Math.Max(0, rank)) * levels);
     }
+
+    private static bool IsFairStall(string? poiType, double seed) =>
+        Level(poiType is null ? -1 : Array.IndexOf(ShopKinds, poiType), seed) % ShopKinds.Length == ShopKinds.Length - 1;
 
     private static readonly string[] ShopKinds =
         ["supermarkt", "bakker", "slager", "snackbar", "kleding", "fietsen", "bloemist", "kapper", "elektronica", "tweedehands", "souvenir", "kiosk", "kermiskraam"];
