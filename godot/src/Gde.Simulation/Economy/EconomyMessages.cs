@@ -72,6 +72,10 @@ public sealed record VehicleAcquired(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleRemoved(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleDeliveryPaid(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleRepaired(PlayerId Player, string Vehicle) : IEvent;
+public sealed record UndoWorkCommand(PlayerId Player) : ICommand;
+
+public sealed record WorkUndone(PlayerId Player, bool Paint, long Amount) : IEvent;
+
 public sealed record VehicleResprayed(PlayerId Player, string Paint = "") : IEvent;
 public sealed record CareerLevelUp(PlayerId Player, string Trade, int Level, TextKey Title) : IEvent;
 /// <summary>Work counted in a trade that did not bring a new level; the player may remark on it.</summary>
@@ -86,7 +90,7 @@ public sealed record JobEnded(int Shift, IReadOnlyList<PlayerId> Members, TextKe
 public static class Texts
 {
     public static readonly TextKey ShopClosed = new("economy.no.shop");
-    public static readonly TextKey Purchase = new("economy.reason.purchase"), Sale = new("economy.reason.sale"),
+    public static readonly TextKey Undo = new("economy.reason.undo"), Purchase = new("economy.reason.purchase"), Sale = new("economy.reason.sale"),
         Fine = new("economy.reason.fine"), Hospital = new("economy.reason.hospital"), Job = new("economy.reason.job"),
         Career = new("economy.reason.career"), Premium = new("economy.reason.premium"), Lease = new("economy.reason.lease"),
         Farm = new("economy.reason.farm"), Freight = new("economy.reason.freight"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),

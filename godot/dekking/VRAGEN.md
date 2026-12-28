@@ -193,3 +193,11 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja; de Godot-garage toont alleen eigen voertuigen, dus er lekt niets vooraf.
 - **Bij ja:** Er is geen verzameldoel voor voertuigen.
 - **Bij nee:** Een ontdektlijst per speler met teller wordt gebouwd (S).
+
+## 22. Mag de vervallen rondvaartachtervolging van missie 8 achterblijven? (deel 4)
+
+- **Gaat over** (1 registerregel): de oude missie "Alles klopt, behalve de papieren", die in de JavaScript-versie zelf al uit het verhaal is gehaald.
+- **Modules:** rondvaartchase.js.
+- **Aanbeveling:** Ja; de missie is niet meer te spelen en de rondvaartklus bestaat als bijbaan.
+- **Bij ja:** Geen verlies voor spelers.
+- **Bij nee:** De achtervolging wordt als losse activiteit gebouwd (M).

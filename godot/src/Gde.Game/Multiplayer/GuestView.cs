@@ -194,6 +194,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return count;
     }
 
+    /// <summary>The cars of the traffic as this guest sees them.</summary>
+    public void CopyCars(List<(long Id, WorldPos Position, double Heading)> into)
+    {
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+            if (TryPose(SectionKeys.Traffic, id, out var pose, out var rest) && (Gde.Traffic.VehicleKind)rest.Byte() != Gde.Traffic.VehicleKind.Bike)
+                into.Add((id, pose.Position, pose.Heading));
+    }
+
     /// <summary>The police units that are after <paramref name="target"/>, for the map.</summary>
     public void CopyPursuit(PlayerId target, List<Gde.Game.Map.MapUnit> into)
     {

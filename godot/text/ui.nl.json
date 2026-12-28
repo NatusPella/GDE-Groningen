@@ -8,6 +8,7 @@
   "ui.loaded": "Geladen",
   "ui.no_save": "Er is nog geen opgeslagen spel",
   "ui.enter": "{action:foot_interact}: instappen",
+  "ui.bike.borrow": "{action:foot_interact}: fiets uit het rek pakken",
   "ui.exit": "{action:vehicle_interact}: uitstappen",
   "ui.help_foot": "{WASD} lopen · {action:foot_run} rennen · {action:foot_talk} groeten · {action:map_toggle} kaart · {action:phone_toggle} telefoon · {action:dialogue_skip} overslaan · {action:pause} menu",
   "ui.help_ride": "Je rijdt mee · {action:map_toggle} kaart · {action:phone_toggle} telefoon · {action:pause} menu",

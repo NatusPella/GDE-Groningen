@@ -133,9 +133,22 @@ public sealed partial class ProgressSystem
 
     private void Set(PlayerId player, State state, string stat, double value, SimContext context)
     {
+        var before = state.Stats.GetValueOrDefault(stat);
         state.Stats[stat] = value;
+        // a round number is worth a word (game/js/spontaantellers.js)
+        if (Counted.Contains(stat) && RoundPassed(before, value) is > 0 and var round) context.Publish(new TallyReached(player, stat, round));
         foreach (var a in catalog.ForStat(stat))
             if (value >= a.Goal) Unlock(player, a.Id, context);
+    }
+
+    private static readonly HashSet<string> Counted = ["kisses", "nearMiss", "slept", "purchases", "wrecks", "stolen", "visVangsten"];
+
+    /// <summary>10, 25, 50 and every hundred, when this step passed it; else 0.</summary>
+    public static int RoundPassed(double before, double after)
+    {
+        for (var n = (long)after; n > (long)before && n >= 10; n--)
+            if (n is 10 or 25 or 50 || n % 100 == 0) return (int)n;
+        return 0;
     }
 
     private bool Find(PlayerId player, string set, string value, SimContext context)

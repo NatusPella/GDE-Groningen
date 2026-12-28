@@ -19,6 +19,9 @@ public sealed record SellSnackBarCommand(PlayerId Player, string Bar) : ICommand
 
 /// <summary>Wagon 0 is the own wagon, 1 and up the fleet.</summary>
 public sealed record BuyWagonCommand(PlayerId Player) : ICommand;
+
+/// <summary>How well the baking round went, 0 to 100 (game/js/snackbakronde.js).</summary>
+public sealed record BakeRoundCommand(PlayerId Player, int Score) : ICommand;
 public sealed record BuyPermitCommand(PlayerId Player, string Spot) : ICommand;
 /// <summary>Take a pitch over from Us Mem Snacks.</summary>
 public sealed record BidForSpotCommand(PlayerId Player, string Spot) : ICommand;

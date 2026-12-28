@@ -46,7 +46,7 @@ public partial class Main
         }));
         var parts = new List<Control>
         {
-            UiKit.Picture(ItemIcon(chosen.Id, chosen.Kind, chosen.Melee), 144, UiTheme.Ink),
+            ResourceLoader.Exists($"{ShopArt.Folder}{chosen.Id}.webp") ? ShopArt.Product("item:" + chosen.Id, new Vector2(0, 200)) : UiKit.Picture(ItemIcon(chosen.Id, chosen.Kind, chosen.Melee), 144, UiTheme.Ink),
             Menu.Kit.Words(Word(chosen.Name), UiTheme.ButtonSize, true),
         };
         parts.Add(chosen.Kind == "food"

@@ -90,7 +90,11 @@ public partial class Hud : CanvasLayer
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
-        _view = new HudView(_model, _texts);
+        _view = new HudView(_model, _texts)
+        {
+            Seen = () => _settings.Current.SeenLessons,
+            KeyUsed = key => _settings.Set(s => s with { SeenLessons = KeyLearning.Used(s.SeenLessons, key) }),
+        };
         _root.AddChild(_view);
         _root.AddChild(_moment = new BigMomentView(_moments, _texts));
         // under the menu: subtitles of films and talk
@@ -471,6 +475,10 @@ public partial class Hud : CanvasLayer
             AchievementUnlocked e when e.Player == me && _systems?.AchievementName?.Invoke(e.Id) is { } name => BigMoment.Of(MomentKind.Milestone, name),
             AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } e when e.Player == me && _moments.FirstVisit(area)
                 && _systems?.AreaName?.Invoke(area) is { } place => BigMoment.Of(MomentKind.NewArea, place),
+            // a sight or viewpoint arrives in the same spot as a new district (game/js/sightingnotice.js)
+            Gde.Activities.ItemDiscovered { Set: "herkenningspunten" or "uitkijkpunten" } e when e.Player == me
+                && _texts[new TextKey($"activities.item.{e.Set}.{e.Item}")] is var sight && !sight.StartsWith("activities.", StringComparison.Ordinal)
+                => BigMoment.Of(MomentKind.NewArea, sight),
             _ => null,
         };
     }

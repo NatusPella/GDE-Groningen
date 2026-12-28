@@ -1,4 +1,5 @@
 using Gde.Vehicles;
+using Gde.Game.Craft;
 using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Places;
@@ -42,6 +43,9 @@ public sealed partial class GameSession
                 if (Math.Abs(_targets[i].X - x) < 2 && Math.Abs(_targets[i].Y - y) < 2) return true;
             return false;
         };
+        Craft.Pigeons.Blocked = (x, y) => World.Terrain?.InBuilding(x, y) ?? false;
+        Craft.Pigeons.Targets = PigeonTargets;
+        Vehicles.RunBlocked = (x, y) => World.Terrain is { } ground && (ground.InBuilding(x, y) || ground.IsWater(x, y));
         Craft.Pigeons.Rides = (x, y) =>
         {
             var all = Vehicles.Vehicles;
@@ -68,5 +72,23 @@ public sealed partial class GameSession
             _stations ??= [.. (Transit?.Stations ?? []).Select(s => (s.X, s.Y))], Transit?.Buses ?? []);
         Phone.Lead = player => Story.CurrentStep(player) is { Lead: { } lead, LeadSpeaker: { } speaker }
             ? (new TextKey(speaker), new TextKey(lead)) : null;
+    }
+}
+
+public sealed partial class GameSession
+{
+    private readonly Gde.Story.StoryGuide _pigeonGuide = new();
+    private readonly List<PigeonTarget> _pigeonTargets = [];
+
+    /// <summary>The knots of Jelle's flag (M24): the spots of the running stage, reached on foot or from the air.</summary>
+    public (string Signal, IReadOnlyList<PigeonTarget> Targets)? PigeonTargets(Gde.Core.PlayerId player)
+    {
+        if (Story.MissionOf(player) is not { } run || run.Current.Signal is not { } signal || !signal.StartsWith("pigeon:", StringComparison.Ordinal)) return null;
+        if (!StoryWorld.Describe(player, Simulation.TickCount, _pigeonGuide)) return null;
+        _pigeonTargets.Clear();
+        foreach (var spot in _pigeonGuide.Spots)
+            if (spot.Id is { } id)
+                _pigeonTargets.Add(new PigeonTarget(id, spot.X, spot.Y, spot.Radius, spot.High > 0 ? spot.Low : 0, spot.High > 0 ? spot.High : 120));
+        return (signal, _pigeonTargets);
     }
 }

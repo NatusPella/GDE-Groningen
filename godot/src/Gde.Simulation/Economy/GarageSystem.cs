@@ -83,19 +83,43 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         return true;
     }
 
+    /// <summary>A minute to take back the last upgrade or colour, for the full price (game/js/purchaseundo.js).</summary>
+    private const int UndoTicks = 30 * 60;
+    private readonly Dictionary<PlayerId, (long Deadline, string? Vehicle, string? Upgrade, long Paid)> _undo = [];
+
+    public bool CanUndo(PlayerId player, long tick) => _undo.TryGetValue(player, out var u) && tick < u.Deadline;
+
+    private void Undo(PlayerId player, SimContext context)
+    {
+        if (!CanUndo(player, context.Tick) || !_undo.Remove(player, out var last)) return;
+        if (last.Upgrade is { } upgrade && (Find(player, last.Vehicle!) is not { } owned || !owned.Installed.Remove(upgrade))) return;
+        wallet.Earn(player, last.Paid, Texts.Undo, context);
+        context.Publish(new WorkUndone(player, last.Upgrade is null, last.Paid));
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)
         {
+            case UndoWorkCommand c: Undo(c.Player, context); break;
             case UpgradeVehicleCommand c: Upgrade(c, context); break;
             case SellVehicleCommand c: Sell(c, context); break;
             case DeliverVehicleCommand c: Deliver(c, context); break;
             case RepairVehicleCommand c: Repair(c, context); break;
             case ResprayCommand c:
                 if (PaintRefused?.Invoke(c.Player, c.Paint) is { } why) context.Publish(new Refused(c.Player, why));
-                else if (wallet.TrySpend(c.Player, EconomyMath.PaintCost(catalog.Rules.Fines, wallet.Stars(c.Player)), Texts.Paint, context))
-                    context.Publish(new VehicleResprayed(c.Player, c.Paint));
-                else context.Publish(new Refused(c.Player, Texts.NoMoney));
+                else
+                {
+                    // a colour that shook off the police is not taken back
+                    var (stars, price) = (wallet.Stars(c.Player), EconomyMath.PaintCost(catalog.Rules.Fines, wallet.Stars(c.Player)));
+                    if (!wallet.TrySpend(c.Player, price, Texts.Paint, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
+                    else
+                    {
+                        if (stars == 0) _undo[c.Player] = (context.Tick + UndoTicks, null, null, price);
+                        else _undo.Remove(c.Player);
+                        context.Publish(new VehicleResprayed(c.Player, c.Paint));
+                    }
+                }
                 break;
         }
     }
@@ -121,6 +145,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         else
         {
             vehicle.Installed.Add(upgrade.Id);
+            _undo[c.Player] = (context.Tick + UndoTicks, def.Id, upgrade.Id, upgrade.Price);
             context.Publish(new ItemBought(c.Player, upgrade.Id, upgrade.Price));
         }
     }

@@ -105,7 +105,11 @@ void vertex() {
 		VERTEX = pivot + p;
 		NORMAL = n;
 	}
-	if (part == 5) {
+	if (part == 6) {
+		// the landing gear folds up into the belly
+		VERTEX.y = mix(VERTEX.y, 0.9, open);
+		VERTEX.x = mix(VERTEX.x, VERTEX.x * 0.4, open);
+	} else if (part == 5) {
 		// the leaf slides along the flank, a little outwards
 		VERTEX.z += UV2.y * 0.56 * open;
 		VERTEX.x += sign(VERTEX.x) * 0.07 * min(open * 4.0, 1.0);

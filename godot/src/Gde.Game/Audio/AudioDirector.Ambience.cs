@@ -2,12 +2,13 @@ namespace Gde.Game.Audio;
 
 public sealed partial class AudioDirector
 {
-    private enum Bed { Birds, CityBirds, Insects, RainLight, RainShower, RainPour, RainCabin, RainRoof, City, Wind, Water, Crowd, Frogs, Room, Fair, Count }
+    private enum Bed { Birds, CityBirds, Insects, RainLight, RainShower, RainPour, RainCabin, RainRoof, City, Wind, Water, Crowd, Frogs, Room, Fair, Traffic, Industry, Surf, Reed, Harbour, Terrace, Bikes, Machine, Count }
 
     private static readonly string[] BedKeys =
     [
         "zomer_vogels", "zomer_stadsvogels", "zomer_insecten", "regen_motregen", "regen_bui", "regen_plens", "regen_auto", "regen_dak",
         "stad_nacht_nl", "wind_gras", "golfjes_oever", "menigte_gemurmel", "kikkers_nacht", "ruimte_binnen", "kermis_lawaai",
+        "synth_traffic", "synth_industry", "synth_surf", "synth_reed", "synth_water", "synth_terrace", "synth_bikes", "synth_machine",
     ];
 
     private readonly Loop[] _beds = new Loop[(int)Bed.Count];
@@ -16,7 +17,9 @@ public sealed partial class AudioDirector
 
     private void SetupAmbience()
     {
-        for (var i = 0; i < _beds.Length; i++) _beds[i] = SampleLoop(BedKeys[i], AmbienceBus);
+        for (var i = 0; i < _beds.Length; i++) _beds[i] = BedKeys[i].StartsWith("synth_", StringComparison.Ordinal)
+            ? MakeLoop(_clips.Synthetic(BedKeys[i], loop: true), AmbienceBus)
+            : SampleLoop(BedKeys[i], AmbienceBus);
     }
 
     /// <summary>Time, weather and surroundings; also drives the radio's programme schedule.</summary>
@@ -45,11 +48,24 @@ public sealed partial class AudioDirector
         _targets[(int)Bed.RainCabin] = e.ClosedCabin ? e.Rain * 0.34 : 0;
         _targets[(int)Bed.RainRoof] = !e.ClosedCabin && e.Indoors ? e.Rain * 0.32 : 0;
         _targets[(int)Bed.City] = e.Density * (1 - e.Rural) * (0.18 - 0.07 * night) * cabin * room;
-        _targets[(int)Bed.Wind] = Math.Max(e.Open, e.Rural) * 0.12 * cabin * room;
+        var coast = Math.Clamp(e.Coast, 0, 1);
+        _targets[(int)Bed.Wind] = Soundscape.Breeze(e.Hour, Math.Max(e.Open, e.Rural), e.Green, coast, e.Rain) * cabin * room;
+        var tone = Soundscape.RoomTone(e.Indoors ? e.Room : null);
+        var region = Soundscape.Region(e.Rural, coast, e.WaterDistance);
+        var day = Soundscape.Rhythm(e.Hour, e.Density, e.Green);
+        var here = cabin * room;
+        _targets[(int)Bed.Traffic] = e.Traffic * 0.22 * here;
+        _targets[(int)Bed.Industry] = e.Industry * 0.2 * here;
+        _targets[(int)Bed.Surf] = region.Coast * here;
+        _targets[(int)Bed.Reed] = region.Reed * here * dry;
+        _targets[(int)Bed.Harbour] = Soundscape.Harbour(e.WaterDistance, e.Industry) * 0.16 * here;
+        _targets[(int)Bed.Terrace] = day.Terrace * 0.14 * here * dry;
+        _targets[(int)Bed.Bikes] = day.Bikes * 0.1 * here * dry;
+        _targets[(int)Bed.Machine] = e.Indoors ? tone.Machine * 0.8 : 0;
         _targets[(int)Bed.Water] = Math.Clamp(1 - e.WaterDistance / 40, 0, 1) * 0.2 * cabin * room;
-        _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room;
+        _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room + (e.Indoors ? tone.Crowd : day.Voices * 0.08 * cabin * dry);
         _targets[(int)Bed.Frogs] = night * Math.Clamp(1 - e.WaterDistance / 45, 0, 1) * Math.Max(e.Green, e.Rural * 0.8) * 0.2 * dry * cabin * room;
-        _targets[(int)Bed.Room] = e.Indoors ? 0.12 : 0;
+        _targets[(int)Bed.Room] = e.Indoors ? tone.Room * 0.48 : 0;
         _targets[(int)Bed.Fair] = Math.Clamp(e.Fair, 0, 1) * 0.35 * cabin * room * (1 - 0.4 * e.Rain);
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);

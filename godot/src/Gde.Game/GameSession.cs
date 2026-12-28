@@ -32,6 +32,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly SaveStore Saves;
     public readonly MapSystem Map = new();
     public readonly PhoneSystem Phone = new();
+    public Menu.RecentPlay Recent { get; private set; } = null!;
+    public bool StoryCompleted(PlayerId player) => Story.IsDone(player, "E");
 
     public SideSightings SideSightings { get; private set; } = null!;
     public readonly ClockSystem Clock = new();
@@ -122,6 +124,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         AddWork();
         AddTown(dataDirectory);
         AddStoryExtras();
+        AddPlayerGate();
+        Simulation.Add(Recent = new Menu.RecentPlay());
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));

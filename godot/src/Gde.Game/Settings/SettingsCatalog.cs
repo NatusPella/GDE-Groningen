@@ -229,6 +229,7 @@ public static class SettingsCatalog
         Toggle("maproute", "route", s => s.MinimapRoute, (s, v) => s with { MinimapRoute = v }, NoMinimap, "routelijn");
         Choice("mapnorth", "kompas", [NorthUp.Never, NorthUp.InTheAir, NorthUp.Always], s => s.MinimapNorth, (s, v) => s with { MinimapNorth = v }, NoMinimap, "noord boven");
         Toggle("wholemap", "kaart", s => s.WholeMap, (s, v) => s with { WholeMap = v }, words: "hele kaart ontdekken mist");
+        Toggle("joinstart", "spelers", s => s.JoinAtStart, (s, v) => s with { JoinAtStart = v }, words: "samen spelen meedoen start");
         Toggle("keyhints", "info", s => s.KeyHints, (s, v) => s with { KeyHints = v }, words: "toetshints uitleg onderin");
         Toggle("lessons", "hulp", s => s.Lessons, (s, v) => s with { Lessons = v }, words: "beginnerstips");
         Toggle("lessonicons", "ster", s => s.LessonIcons, (s, v) => s with { LessonIcons = v }, s => s.Lessons ? null : "ui.why.lessons_off", "uitlegplaatjes");

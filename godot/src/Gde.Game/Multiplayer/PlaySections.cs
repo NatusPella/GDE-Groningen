@@ -39,6 +39,10 @@ internal sealed class PlaySection(GameSession session) : ISnapshotSection
                 w.Position(new WorldPos(pigeon.X, pigeon.Y));
                 foreach (var v in (ReadOnlySpan<double>)[pigeon.Altitude, pigeon.Heading, pigeon.Turn]) w.F32((float)v);
                 w.I32(pigeon.Score);
+                w.Bool(pigeon.Grounded);
+                w.I32(pigeon.Fries);
+                w.I32(pigeon.Drops);
+                w.Position(new WorldPos(pigeon.DropX, pigeon.DropY));
             }
             w.Bool(atc is not null);
             if (atc is null) continue;
@@ -64,7 +68,9 @@ internal sealed class PlaySection(GameSession session) : ISnapshotSection
         if (r.Bool())
         {
             var at = r.Position();
-            pigeon = new Pigeon { Player = player, X = at.X, Y = at.Y, Altitude = r.F32(), Heading = r.F32(), Turn = r.F32(), Score = r.I32() };
+            pigeon = new Pigeon { Player = player, X = at.X, Y = at.Y, Altitude = r.F32(), Heading = r.F32(), Turn = r.F32(), Score = r.I32(), Grounded = r.Bool(), Fries = r.I32(), Drops = r.I32() };
+            var drop = r.Position();
+            (pigeon.DropX, pigeon.DropY) = (drop.X, drop.Y);
         }
         if (r.Bool()) atc = new AtcShift { Player = player, Ask = (AtcAsk)r.Byte(), Callsign = r.I32(), Done = r.I32(), Good = r.I32(), Busy = r.F32() };
         return (glider, pigeon, atc);

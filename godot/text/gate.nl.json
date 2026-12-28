@@ -1,0 +1,11 @@
+{
+  "gate.mission": "Niet nu: maak eerst je missie af",
+  "gate.job": "Niet nu: je bent aan het werk",
+  "gate.activity": "Niet nu: eerst je activiteit afmaken",
+  "gate.flight": "Niet nu: eerst je vlucht of les afmaken",
+  "gate.heli": "Niet nu: eerst je helikopterklus afmaken",
+  "gate.balloon": "Niet nu: eerst je ballonvaart afmaken",
+  "gate.glider": "Niet nu: je zweeft nog",
+  "gate.pigeon": "Niet nu: je bent een duif",
+  "gate.tower": "Niet nu: je staat in de verkeerstoren"
+}

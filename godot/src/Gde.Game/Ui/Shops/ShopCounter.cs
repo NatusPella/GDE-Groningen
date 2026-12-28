@@ -60,6 +60,7 @@ public sealed class ShopCounter(PlayerId player)
             case ItemBought b when b.Player == player: message = Line.Of("shops.done.bought"); return true;
             case VehicleRepaired v when v.Player == player: message = Line.Of("shops.done.repaired"); return true;
             case VehicleResprayed v when v.Player == player: message = Line.Of("shops.done.resprayed"); return true;
+            case WorkUndone v when v.Player == player: message = Line.Of("shops.done.undone"); return true;
             case VehicleDeliveryPaid v when v.Player == player: message = Line.Of("shops.done.delivery"); return true;
             case FoodEaten f when f.Player == player: message = Line.Of("shops.done.eaten", f.Health); return true;
             case MoneyChanged m when m.Player == player:

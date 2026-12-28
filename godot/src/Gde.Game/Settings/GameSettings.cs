@@ -178,6 +178,8 @@ public sealed record GameSettings
     public bool MinimapRoute { get; init; } = true;
     public bool WholeMap { get; init; }
     public bool KeyHints { get; init; } = true;
+    /// <summary>At the start of the game: join the busiest public session, or else play a private one that friends can enter.</summary>
+    public bool JoinAtStart { get; init; }
     public bool LessonIcons { get; init; } = true;
     public ReadingTime ReadingTime { get; init; }
     public double ReadingFactor => ReadingTime == ReadingTime.Long ? 1.8 : 1;

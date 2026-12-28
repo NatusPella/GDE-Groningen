@@ -36,6 +36,10 @@ public interface ILawSurroundings
     bool DarkOut { get; }
     /// <summary>The speed on the matrix sign last passed, or 0.</summary>
     double SignLimitKmh(WorldPos where, double heading) => 0;
+    /// <summary>The turn indicator of the car the player drives: -1, 0 or 1.</summary>
+    int Indicator(PlayerId player) => 0;
+    /// <summary>Is a car or bike crossing close by, one that has to brake for you?</summary>
+    bool CrossTraffic(WorldPos where, double heading) => false;
 }
 
 /// <summary>The telephone came out; a fine when an officer sees it while riding or driving.</summary>
@@ -47,12 +51,17 @@ public sealed record PhoneRaised(PlayerId Player) : ICommand;
 /// officer close by is a fine at the window: stop and pay, or drive on and get a star. Fines and cooldowns are
 /// each player's own.
 /// </summary>
+/// <summary>Through a red light. Line picks what the crossing traffic has to say; -1 when nobody was there.</summary>
+public sealed record RedLightRun(PlayerId Player, int Line) : IEvent;
+
 public sealed class TrafficLawSystem(IWallet wallet, PoliceSystem police, ILawSurroundings surroundings) : ISystem
 {
     private sealed class File(PlayerId player)
     {
         public readonly PlayerId Player = player;
         public WorldPos Previous;
+        public double ShoutedAt = double.NegativeInfinity;
+        public double Heading, Turned, SignalledAt = double.NegativeInfinity;
         public bool HasPrevious;
         public double RedAt, WrongAt, SpeedAt, Wrong, Fast, ScanAt, On, Off, Rearm, Watched, LightAt;
         public RoadUnder Road;
@@ -110,15 +119,40 @@ public sealed class TrafficLawSystem(IWallet wallet, PoliceSystem police, ILawSu
         }
     }
 
+    // a sharp turn without a signal gets a word from an officer who sees it, no fine (game/js/signalcheck.js)
+    private void Signals(File file, Player player, Ride ride, double speed, double now, SimContext context)
+    {
+        var turn = Math.IEEERemainder(ride.Heading - file.Heading, Math.Tau);
+        file.Heading = ride.Heading;
+        if (ride.Mode != RideMode.Car || !file.HasPrevious)
+        {
+            file.Turned = 0;
+            return;
+        }
+        if (surroundings.Indicator(player.Id) != 0) file.SignalledAt = now;
+        file.Turned = file.Turned * Math.Exp(-context.Delta / 2.5) + turn;
+        if (Math.Abs(file.Turned) < 0.9 || speed < 2.5) return;
+        file.Turned = 0;
+        if (now - file.SignalledAt > 4 && police.UnitWithin(player.Position, Rules.WatchRange))
+            context.Publish(new PoliceNotice(player.Id, PoliceText.NoSignal));
+    }
+
     private void Watch(File file, Player player, Ride ride, double now, SimContext context)
     {
         var speed = Math.Abs(ride.Speed);
         var driving = ride.Mode is RideMode.Car or RideMode.Bike;
+        Signals(file, player, ride, speed, now, context);
         var kind = ride.Mode == RideMode.Car ? VehicleKind.Car : VehicleKind.Bike;
 
-        if (driving && file.HasPrevious && speed > Rules.OffenceSpeed && file.Previous.DistanceTo(player.Position) < 10
-            && surroundings.RanRed(file.Previous, player.Position, ride.Heading, kind)
-            && now >= file.RedAt && police.UnitWithin(player.Position, Rules.WatchRange))
+        var red = driving && file.HasPrevious && speed > Rules.OffenceSpeed && file.Previous.DistanceTo(player.Position) < 10
+            && surroundings.RanRed(file.Previous, player.Position, ride.Heading, kind);
+        // the street answers whether or not an officer saw it (game/js/roodgevolg.js)
+        if (red && now >= file.ShoutedAt + 5)
+        {
+            file.ShoutedAt = now;
+            context.Publish(new RedLightRun(player.Id, surroundings.CrossTraffic(player.Position, ride.Heading) ? (int)(context.Tick % 4) : -1));
+        }
+        if (red && now >= file.RedAt && police.UnitWithin(player.Position, Rules.WatchRange))
         {
             file.RedAt = now + Rules.RedLightPause;
             Fine(file, player, Rules.RedLightFine, Rules.TicketRedLight, PoliceText.FineRedLight, now, context);

@@ -95,6 +95,9 @@ public sealed partial class InteriorController : Node3D
 
     public bool Indoors => Inside is not null;
 
+    /// <summary>The sort of room this player is in, for its sound.</summary>
+    public string? RoomKind => Inside is { } plan ? (Audio.Soundscape.RoomTone(plan.Variant).MusicHz != Audio.Soundscape.RoomTone(null).MusicHz ? plan.Variant : plan.Kind) : null;
+
     /// <summary>Call every frame with the walking position (world metres) and the floating origin.</summary>
     public void Update(double delta, double x, double y, double originX, double originY, bool onFoot)
     {

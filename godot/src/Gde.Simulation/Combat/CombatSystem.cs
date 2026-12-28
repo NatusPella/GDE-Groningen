@@ -266,6 +266,8 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
         switch (happened)
         {
             case PlayerJoined j: Get(j.Player); break;
+            // the companion does you good: a kiss more than a high five (game/js/romancepace.js)
+            case Gde.Progress.GestureMade g: Heal(Get(g.Player), g.Kiss ? 25 : 10); break;
             case PlayerLeft l: Get(l.Player).Calm(); break;
             case DamagePlayer d: Hurt(Get(d.Player), d.Amount, d.Kind, context); break;
             // in a vehicle the bodywork takes it

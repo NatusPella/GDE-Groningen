@@ -76,9 +76,42 @@ public partial class Main
         _hud?.Say("multiplayer.visible");
     }
 
+    // null until it is clear whether there is anything to do; then the seconds spent looking at the public list
+    private double? _joinLook;
+    private bool _joinTried;
+
+    /// <summary>
+    /// "Meedoen bij het starten" (game/js/sessionboot.js): only with the consent already given. A session made here is
+    /// private; nothing is put on the public list without the player choosing it.
+    /// </summary>
+    private void BootSession(double delta)
+    {
+        if (_joinTried || _hud is null) return;
+        if (_joinLook is null)
+        {
+            if (!_hud.Settings.JoinAtStart || !_lan!.Agreed || _lan.Role != LanRole.Offline) { _joinTried = true; return; }
+            _joinTried = !_lan.SetBrowsing(true);
+            _joinLook = 0;
+            return;
+        }
+        // the player chose something else in the meantime
+        if (_lan!.Role != LanRole.Offline) { _joinTried = true; return; }
+        _joinLook += delta;
+        if (_joinLook < 5) return;
+        _joinTried = true;
+        var best = _lan.Sessions.Where(row => !row.Full && row.Version == _lan.Version).OrderByDescending(row => row.Players).ThenBy(row => row.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (best is not null) _lan.JoinListed(best, T("multiplayer.player"));
+        else
+        {
+            _lan.SetBrowsing(false);
+            _lan.HostOnline(T("multiplayer.player"));
+        }
+    }
+
     private void UpdateMultiplayer(double delta)
     {
         if (_lan is null) return;
+        BootSession(delta);
         _lan.Update(delta);
         // these enqueue into the local simulation, which a guest never steps: send them over the session instead
         if (_interiors is not null) _interiors.Send ??= Send;

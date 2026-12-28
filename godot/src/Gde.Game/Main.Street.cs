@@ -62,6 +62,8 @@ public partial class Main
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,
+            Cars = id => [.. _session.Economy.Catalog.Vehicles.Values.Where(def => _session.Economy.Garage.Find(id, def.Id) is not null && _session.Simulation.Find(id) is not null)
+                .Select(def => (def.Id, def.Name, _session.Economy.Garage.DeliveryFee(_session.Simulation.Find(id)!, def.Id), _session.Economy.Garage.Find(id, def.Id)!.Lost))],
             Inside = own =>
             {
                 _sheet?.Close();

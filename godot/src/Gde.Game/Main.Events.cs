@@ -77,6 +77,9 @@ public partial class Main
                 else if (OtherOwnerOf(entered.Building) is { } owner)
                     _hud?.SayText(string.Format(Translate(new TextKey("businessui.building.theirs")), owner));
                 break;
+            case GateRefused refused when refused.Player == Me:
+                _hud?.Say(refused.Why.Id);
+                break;
             case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
                 _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
                 break;
@@ -102,6 +105,9 @@ public partial class Main
                 if (ended.Player != Me) break;
                 Send(new ClearWaypoint(Me));
                 _hud?.SayText(string.Format(T(ended.Completed ? "transit.shift.done" : "transit.shift.broken"), ended.Done, ended.OnTime));
+                // the same medals as the duty on the water (game/js/simdienst.js)
+                if (ended.Completed && Gde.Kade.KadeSystem.Medal(Gde.Kade.KadeSystem.Points(ended.Done, ended.Done, ended.OnTime, 0, 1)) is > 0 and var medal)
+                    _hud?.SayText(string.Format(T("transit.shift.medal"), T("transit.medal." + medal)));
                 break;
             case GameStarted:
                 PlayOpening();

@@ -18,6 +18,7 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights, Gde.Ped
         Traffic.Conditions = () => (Clock.Hour, Weather.In(Gde.Environment.Region.Stad).Wet);
         Traffic.Sirens = this;
         Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));
+        Traffic.HazardsOn = player => Vehicles.VehicleOf(player) is { Hazards: true };
     }
 
     bool IPoliceSurroundings.OnTwoWheels(PlayerId player) => Vehicles.VehicleOf(player)?.Spec.Family is
@@ -62,4 +63,16 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights, Gde.Ped
         Traffic.Network.Signals.RanRed(from.X, from.Y, to.X, to.Y, heading, Simulation.TickCount * Core.Simulation.TickSeconds, kind);
 
     bool ILawSurroundings.DarkOut => Clock.Night > 0.5;
+    bool ILawSurroundings.CrossTraffic(WorldPos where, double heading)
+    {
+        var (sin, cos) = Math.SinCos(heading);
+        foreach (var v in Traffic.Vehicles)
+        {
+            double dx = v.Position.X - where.X, dy = v.Position.Y - where.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            // beside you rather than in front or behind
+            if (d is >= 1 and <= 28 && Math.Abs(v.Speed) >= 2 && Math.Abs(dx * -sin + dy * cos) / d >= 0.5) return true;
+        }
+        return false;
+    }
+    int ILawSurroundings.Indicator(PlayerId player) => Vehicles.VehicleOf(player)?.Indicator ?? 0;
 }

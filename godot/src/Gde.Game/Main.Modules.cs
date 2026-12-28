@@ -289,6 +289,8 @@ public partial class Main
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
+        _director.RealSet = FilmBuilding;
+        _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.WaitsForKey = () => _hud!.Untimed;
@@ -327,6 +329,36 @@ public partial class Main
     private string? AreaTitle(string id) => _session.PlaceCatalog.Area(id) is { } area
         ? string.Format(T("progressui.areas.title." + area.Level.ToString().ToLowerInvariant()), T(area.Name)) : null;
 
+    private readonly List<long> _filmNear = [];
+    private bool _filmCut;
+
+    // a film with a room of its own plays in a real building near where it happens: the city is cut away inside it
+    private CutsceneSpot? FilmBuilding(CutsceneDef film, CutsceneSpot here)
+    {
+        var buildings = _session.InteriorSurroundings.Buildings;
+        buildings.Near(here.X, here.Y, _filmNear);
+        var near = _filmNear.Select(buildings.Info).OfType<Gde.Interiors.BuildingInfo>();
+        if (Gde.Interiors.RealSets.Pick(here.X, here.Y, near, 6, 5, 2.8) is not { } set) return null;
+        var ground = (float)_session.World.Terrain!.GroundHeight(set.X, set.Y);
+        _streamer.Cut([new Vector4((float)(set.X - _originX), (float)(set.Y - _originY), (float)Math.Cos(set.Facing), (float)Math.Sin(set.Facing))],
+            [new Vector4((float)set.Depth / 2, (float)set.Width / 2, ground + (float)set.Height + 0.3f, ground - 1)], 1);
+        _filmCut = true;
+        return new CutsceneSpot(set.X, set.Y, set.Facing, true);
+    }
+
+    private Business.BakeRound? _bake;
+
+    private void StartBaking()
+    {
+        if (_bake is null)
+        {
+            AddChild(_bake = new Business.BakeRound { Line = (beat, of) => string.Format(T(new TextKey("business.bake.beat")), beat, of) });
+            _bake.Finished += score => Send(new Gde.Business.BakeRoundCommand(Me, score));
+        }
+        _sheet?.Close();
+        _bake.Start();
+    }
+
     private void ShowRecap()
     {
         if (!Online && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
@@ -335,7 +367,8 @@ public partial class Main
 
     private void SetupSheets()
     {
-        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me, OtherOwner = OtherOwnerOf };
+        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me, OtherOwner = OtherOwnerOf, StepDone = _session.Story.IsDone,
+            Rivals = () => _session.Simulation.Players.Where(p => p.Connected).Select(p => (p.Id, p.Name)), Bake = StartBaking };
         _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me, Players = () => _session.Simulation.Players };
         _closetPages = new ClosetPages(_session.Wardrobe, Translate)
         {
@@ -417,7 +450,8 @@ public partial class Main
             _sideStories.CopyMarkers(_nav.Markers, Translate);
         }
         MapPins(delta);
-        _craft!.Refresh(Focus, _originX, _originY);
+        _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
+        _craft.Refresh(Focus, _originX, _originY);
         _kade!.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;

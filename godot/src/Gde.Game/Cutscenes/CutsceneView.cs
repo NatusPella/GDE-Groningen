@@ -7,7 +7,8 @@ using Expression = Gde.Cutscenes.Expression;
 namespace Gde.Cutscenes;
 
 /// <summary>Where a film is played: a point in the world and the direction "forward" looks (radians, from +x towards +y).</summary>
-public sealed record CutsceneSpot(double X, double Y, double Facing);
+/// <param name="Grounded">A film with a set that plays in a real building stands on its floor, not high above the town.</param>
+public sealed record CutsceneSpot(double X, double Y, double Facing, bool Grounded = false);
 
 /// <summary>The figures, props, set and camera of one running film.</summary>
 public partial class CutsceneView : Node3D
@@ -208,7 +209,7 @@ public partial class CutsceneView : Node3D
         // asked at the first picture: by then the world around a far place has been loaded
         if (!_grounded)
         {
-            _base = FilmRules.Base(_def.Set is not null, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
+            _base = FilmRules.Base(_def.Set is not null && !_spot.Grounded, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
             _grounded = true;
         }
         for (var i = 0; i < _props.Length; i++)

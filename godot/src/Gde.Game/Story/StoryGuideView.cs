@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
 
@@ -21,6 +22,9 @@ public partial class StoryGuideView : Node3D
     private bool _active;
     private readonly List<MeshInstance3D> _movers = [];
     private readonly Label _status = new() { HorizontalAlignment = HorizontalAlignment.Center };
+
+    /// <summary>How fast this player goes, in metres per second, for the rule that shows it.</summary>
+    public double Speed { get; set; }
 
     public StoryGuideView() => throw new NotSupportedException();
 
@@ -138,7 +142,19 @@ public partial class StoryGuideView : Node3D
 
         for (var i = _movers.Count; i < _cars.Count; i++) _cars[i].Visible = false;
 
-        var status = _active && _guide.Eggs is { } eggs ? $"{eggs.Whole}/{eggs.Total}" : "";
+        // the rule of the stage as a widget, not a sentence (game/js/regelwidget.js): the load in stock and the speed against its limit
+        var status = "";
+        var rough = false;
+        if (_active && _guide.Eggs is { } eggs)
+        {
+            status = string.Format(_text("story.rule.eggs"), Gde.Ui.HudText.BlockText((double)eggs.Whole / Math.Max(1, eggs.Total)), eggs.Whole, eggs.Total);
+            if (_session.Story.CurrentStep(_me)?.Eggs is { RoughSpeed: > 0 and var limit })
+            {
+                rough = Math.Abs(Speed) > limit;
+                status += "\n" + string.Format(_text("story.rule.speed"), Math.Round(Math.Abs(Speed) * 3.6), Math.Round(limit * 3.6));
+            }
+        }
+        _status.Modulate = rough ? UiTheme.Alert : Colors.White;
         if (_active && _guide.Alert > 0) status += $"  ! {Gde.Ui.HudText.BlockText(_guide.Alert)}";
         if (_active && _guide.TargetHeight > 0) status += $"  ↑ {(int)_guide.TargetHeight} m";
         if (_active && _guide.Help is { } help) status += "\n" + _text(help);

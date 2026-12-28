@@ -28,6 +28,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public VehicleCatalog Catalog => catalog;
     public IReadOnlyList<Vehicle> Vehicles => _vehicles;
 
+    /// <summary>Whether a building or water stands there; an aircraft that is put down turns to a free run-up.</summary>
+    public Func<double, double, bool>? RunBlocked { get; set; }
+
     public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
     {
         var v = Make(new EntityId(_nextId++), catalog[specId]);
@@ -181,6 +184,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
             Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);
         if (happened is Gde.Police.PoliceRam ram) Rammed(ram, context);
         if (happened is NearMiss miss) FillNitro(miss);
+        if (happened is VehicleWrecked wreck) StrewGlass(wreck.Vehicle);
         if (happened is SpikesDropped spikes)
         {
             if (_strips.Count >= MaxStrips) _strips.RemoveAt(0);

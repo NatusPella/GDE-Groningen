@@ -7,7 +7,7 @@ using Gde.Story;
 namespace Gde.Game.Phone;
 
 /// <summary>The apps on the phone (phoneapp.js); the names are text keys phone.app.*.</summary>
-public enum PhoneApp { Message, Feed, Bank }
+public enum PhoneApp { Message, Feed, Bank, Call }
 
 /// <summary>Publish this to put a message on a player's phone. Args are literals or text keys.</summary>
 public sealed record PhoneMessage(PlayerId Player, PhoneApp App, TextKey Sender, TextKey Body, params string[] Args) : IEvent;
@@ -64,6 +64,10 @@ public sealed class PhoneSystem : ISystem
                 break;
             case StepCompleted done when Lead?.Invoke(done.Player) is { } lead:
                 Add(done.Player, new Message(PhoneApp.Message, lead.From, lead.Text, [], context.Tick));
+                break;
+            // after the story Jelle rings: a call rings until it is answered or pushed away
+            case StepCompleted { Step: "E" } end:
+                Add(end.Player, new Message(PhoneApp.Call, new TextKey("phone.from.jelle"), new TextKey("phone.call.invite"), [], context.Tick));
                 break;
             case MoneyChanged { Delta: not 0 } money:
                 Add(money.Player, new Message(PhoneApp.Bank, new TextKey("phone.from.bank"),

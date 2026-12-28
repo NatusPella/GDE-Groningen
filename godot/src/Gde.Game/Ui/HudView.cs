@@ -49,6 +49,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Tween? _counting;
 
     public bool KeyHints { get; set; } = true;
+
+    /// <summary>The lessons seen, to tell which keys are still new, and how a use is kept.</summary>
+    public Func<string> Seen = () => "";
+    public Action<string>? KeyUsed;
+    private readonly List<string> _hintKeys = [];
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key || _hintKeys.Count == 0 || !_promptCard.IsVisibleInTree()) return;
+        var name = OS.GetKeycodeString(key.Keycode);
+        foreach (var hint in _hintKeys)
+            if (string.Equals(hint, name, StringComparison.OrdinalIgnoreCase)) KeyUsed?.Invoke(hint);
+    }
     public bool LessonIcons { get; set; } = true;
     private HudInput _shown;
     private long _shownDelta;
@@ -333,7 +346,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _shownKeys = KeyHints;
             var hints = HudText.Prompts(input.PromptText ?? (input.Prompt is { } p ? texts[p] : ""));
             // "Toetshints" off: the words stay, the keys go
-            HudStyle.Fill(_prompt, KeyHints ? hints : [.. hints.Select(h => new KeyHint("", h.Word))], PromptText);
+            _hintKeys.Clear();
+            _hintKeys.AddRange(hints.Select(h => h.Keys).Where(k => k.Length > 0));
+            // a key that is still new is shown bigger
+            var seen = Seen();
+            HudStyle.Fill(_prompt, KeyHints ? hints : [.. hints.Select(h => new KeyHint("", h.Word))],
+                _hintKeys.Any(k => KeyLearning.Fresh(seen, k)) ? PromptText + 5 : PromptText);
         }
         _shown = input;
 

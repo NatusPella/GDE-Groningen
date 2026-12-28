@@ -270,6 +270,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             sections.Add(new Section(Line.Of("shops.section.onYour", new Line(def.Name)), entries));
         }
         if (!any) sections.Add(new Section(Line.Of("shops.section.workshop"), [], Line.Of("shops.note.nothingToTune")));
+        UndoWork(player, sections);
     }
 
     // --- paint shop ------------------------------------------------------------------------------
@@ -290,6 +291,14 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 stars > 0 ? Line.Of("shops.respray.wanted") : null, Picture: $"paint:{TrafficLooks.Colour(TrafficLooks.ShopPaint(p.Id)):x6}");
         }).ToList();
         Add(sections, "shops.section.paint", entries);
+        UndoWork(player, sections);
+    }
+
+    private void UndoWork(PlayerId player, List<Section> sections)
+    {
+        if (!economy.Garage.CanUndo(player, simulation.TickCount)) return;
+        var undo = new EntryAction("undo", Line.Of("shops.action.undo"), new UndoWorkCommand(player));
+        sections.Add(new Section(Line.Of("shops.section.undo"), [new Entry("undo", Line.Of("shops.item.undo"), Line.Of("shops.undo.desc"), EntryStatus.Available, null, [undo], [], Picture: "wrench")]));
     }
 
     private VehiclePreview? Preview(string vehicle, IEnumerable<string> upgrades)

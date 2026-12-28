@@ -196,7 +196,36 @@ public partial class Main
     private static double Now => Time.GetTicksMsec() / 1000.0;
 
     /// <summary>What just happened to this player, for the picture of the next wait.</summary>
-    private void WatchTrips(IReadOnlyList<IEvent> events) => _trips.Observe(events, Me, Now);
+    private void WatchTrips(IReadOnlyList<IEvent> events)
+    {
+        _trips.Observe(events, Me, Now);
+        // dropped at the hospital or the station: the camera comes down there once the screens are gone
+        foreach (var happened in events)
+            if (happened is PlayerArrested a && a.Player == Me || happened is Gde.Combat.PlayerRevived { Move: true } r && r.Player == Me)
+                _arrivalAt = Now + 3.8;
+    }
+
+    private bool _startedOut;
+
+    /// <summary>Whoever starts at the own front door starts inside, upstairs (game/js/spawnbinnen.js).</summary>
+    private void StartIndoors(double x, double y)
+    {
+        if (_startedOut || _noFilms || _hud is null || _hud.Title is not null || _hud.MenuOpen || (_director?.Playing ?? false) || _room is null) return;
+        _startedOut = true;
+        var flat = Gde.Game.Street.HomePages.Flat;
+        if (!_driving && Math.Abs(x - flat.X) < 6 && Math.Abs(y - flat.Y) < 6 && _session.Police.Status(Me).Stars == 0) _room.Show(Me);
+    }
+
+    private City.ArrivalShot? _arrival;
+    private double _arrivalAt = double.PositiveInfinity;
+
+    private void Arrive(double x, double y)
+    {
+        if (Now < _arrivalAt || _hud is null || _hud.MenuOpen) return;
+        _arrivalAt = double.PositiveInfinity;
+        if (_arrival is null) AddChild(_arrival = new City.ArrivalShot());
+        _arrival.Start(new Vector3((float)(x - _originX), (float)_session.World.Terrain!.GroundHeight(x, y), (float)(y - _originY)), (float)_heading);
+    }
 
     private void UpdateLoading(double x, double y)
     {
@@ -210,6 +239,8 @@ public partial class Main
             _booted = true;
             _loading?.Leave();
             _loading = null;
+            Arrive(x, y);
+            StartIndoors(x, y);
             return;
         }
         // the title screen has its own picture

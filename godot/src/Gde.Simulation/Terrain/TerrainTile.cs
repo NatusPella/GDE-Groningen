@@ -234,7 +234,7 @@ public sealed class TerrainTile
             var half = t.Number("width", r, 4) / 2;
             var kind = Paving(t.Text("surf", r), t.Text("type", r));
             // the same heights as the baked road
-            var line = RoadHeights.Drape(points, profile?.Z, profile?.Structure, tunnel || t.Get("bridge", r) is true,
+            var line = RoadHeights.Drape(points, profile?.Z ?? Rampart.Profile(points, t.Text("cat", r)), profile?.Structure, tunnel || t.Get("bridge", r) is true,
                 RoadHeights.Reach(half, t.Number("kom", r, 0), t.Text("cat", r), t.Number("sw", r, 0)), terrain);
             for (var i = 1; i < line.Points.Length; i++)
             {

@@ -37,6 +37,8 @@ public sealed partial class SnackBusiness
     public int Hours { get; internal set; } = 10;
     public double PriceLevel { get; internal set; } = 1;
     public int StockDays { get; internal set; }
+    /// <summary>The extra share of takings of the coming day from the baking round, at most 0.12.</summary>
+    public double Bake { get; internal set; }
     public double Condition { get; internal set; } = 100;
     internal readonly List<string> Menu = [];
     internal readonly List<Wagon> Fleet = [];
@@ -126,6 +128,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         var player = command.Player;
         switch (command)
         {
+            case BakeRoundCommand c when Of(player) is { } baker: baker.Bake = Math.Max(baker.Bake, Math.Clamp(c.Score, 0, 100) * 0.0012); break;
             case HelpNeighbourhoodCommand c: HelpNeighbourhood(c, context); break;
             case AnswerRivalCommand c: Answer(player, c.Choice, context); break;
             case BuyWagonCommand:
@@ -306,7 +309,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         var sold = Math.Min(want, capacity);
         if (!stocked) sold = Math.Min(sold, capacity * 0.15);
         var customers = (int)EconomyMath.Round(sold);
-        var revenue = EconomyMath.Round(customers * ticket * war.Price);
+        var revenue = EconomyMath.Round(customers * ticket * war.Price * (own ? 1 + b.Bake : 1));
         var goods = EconomyMath.Round(customers * goodsEach * (own ? stocked ? 1 : 1.5 : _rules.Logistics));
         if (own) goods -= UseFarmStock(b, menu, customers, goods);
         long wage = 0;
@@ -375,6 +378,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
             var report = Run(player, b, mine, b.Menu, b.From, b.Hours, b.PriceLevel);
             b.LastDay.Add(report);
             own = report.Net;
+            b.Bake = 0;
             b.Condition = Math.Max(0, b.Condition - _rules.Decay);
             // a closed wagon uses no stock
             if (b.Mods.Any(m => m.Kind == "dicht" && m.Wagon == 0 && m.Until >= b.Day)) { }
@@ -467,7 +471,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
                 ["stockDays"] = b.StockDays, ["condition"] = b.Condition, ["menu"] = new JsonArray(b.Menu.Select(m => (JsonNode)JsonValue.Create(m)!).ToArray()),
                 ["fleet"] = new JsonArray(b.Fleet.Select(w => (JsonNode)Write(w)).ToArray()), ["upgrades"] = SaveJson.Strings(b.Upgrades),
                 ["recipes"] = SaveJson.Strings(b.Recipes), ["permits"] = permits, ["goods"] = stock, ["deliveries"] = SaveJson.Strings(b.Deliveries),
-                ["sold"] = b.Sold, ["rank"] = b.Rank, ["parties"] = WriteOrders(b), ["takenOver"] = SaveJson.Strings(b.TakenOver),
+                ["sold"] = b.Sold, ["bake"] = b.Bake, ["rank"] = b.Rank, ["parties"] = WriteOrders(b), ["takenOver"] = SaveJson.Strings(b.TakenOver),
                 ["goodwill"] = WriteGoodwill(b), ["rival"] = WriteRival(b),
             };
         });
@@ -502,6 +506,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
             foreach (var (good, kg) in o["goods"] as JsonObject ?? [])
                 b.FarmStock[good] = Math.Clamp(SaveJson.Double(kg), 0, _rules.FarmStockMax);
             b.Sold = Math.Max(0, SaveJson.Long(o["sold"]));
+            b.Bake = Math.Clamp(SaveJson.Double(o["bake"]), 0, 0.12);
             b.Rank = Math.Clamp(SaveJson.Int(o["rank"], 1), 1, MaxRank);
             ReadOrders(b, o["parties"]);
             return b;

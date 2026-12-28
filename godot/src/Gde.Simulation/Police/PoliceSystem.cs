@@ -152,6 +152,11 @@ public sealed partial class PoliceSystem : ISystem
                 if (Now(context) - taker.LootAt > Rules.LootSeconds) taker.Loot = 0;
                 (taker.Loot, taker.LootAt) = (taker.Loot + got.Delta, Now(context));
                 break;
+            // a night indoors: the police have lost whoever they were after (safehuizen.js onderduiken)
+            case Gde.Environment.TimeSkipped { Kind: Gde.Environment.SkipKind.Sleep }:
+                for (var i = 0; i < _files.Count; i++)
+                    if (_files[i].Stars > 0) Clear(_files[i], context);
+                break;
             // taken to hospital: the police are done; a fellow player downing you changes nothing
             case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
                 Clear(caught, context);

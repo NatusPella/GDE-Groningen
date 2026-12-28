@@ -142,6 +142,8 @@ public static class SavingSafetyTests
             "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned",
             // the round belongs to the train of the host's world, and the street folk only keep which line comes next
             "transit.crew", "folk.street",
+            // only what was played last, to jump back to it
+            "recent.play",
             "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
             // the duty boats of the world, and the day limit of money bags counted by the host
             "kade", "police.cashvan",
