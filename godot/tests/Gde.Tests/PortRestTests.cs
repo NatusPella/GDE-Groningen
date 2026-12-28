@@ -114,3 +114,14 @@ public static class PortRestFlightTests
         Check.Equal("fast", Gde.Ui.LandingGuide.Advice(2, 5, 9, 2));
     }
 }
+
+public static class PortRestSpotTests
+{
+    [Test]
+    public static void TheMissionHeliStandsClearOfAnother()
+    {
+        Check.Equal((0.0, 0.0), Gde.Aviation.HeliSpot.Find(0, 0, 0, []));
+        var moved = Gde.Aviation.HeliSpot.Find(0, 0, 0, [(1, 0)]);
+        Check.That(Math.Sqrt((moved.X - 1) * (moved.X - 1) + moved.Y * moved.Y) >= Gde.Aviation.HeliSpot.Clear, "clear of the other");
+    }
+}

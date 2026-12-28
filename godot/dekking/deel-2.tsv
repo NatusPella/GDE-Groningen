@@ -326,7 +326,7 @@ game/js/heliplan.js	Vluchtplan van de helimissie en ballonjacht	csharp	godot/src
 game/js/heliringrules.js	Heli-ringtocht tegen elkaar (regels)	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/heliringwedstrijd.js	Heli-ringtocht wedstrijd	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/helirun.js	Helimissie met medailles	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
-game/js/helispawn.js	Vrije plek voor de missieheli	ontbreekt		Hoort bij de ontbrekende helimissie (grootte S)	
+game/js/helispawn.js	Vrije plek voor de missieheli	csharp	godot/src/Gde.Simulation/Aviation/HeliSpot.cs; godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/heliwerk.js	Vijf soorten luchtwerk (ambulance, rondvlucht, foto, spandoek, proef)	csharp	godot/src/Gde.Simulation/Aviation/HeliPlan.cs		
 game/js/helpoverview.js	Hulptabblad	csharp	godot/src/Gde.Game/Menu/HelpPages.cs : HelpPages		
 game/js/hengelanim.js	Hengel, lijn en dobber in beeld	ontbreekt		Alleen 2D-paneel en geluid (grootte S)	
