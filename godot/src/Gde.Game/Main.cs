@@ -225,6 +225,9 @@ public partial class Main : Node3D
         FrameProbe.EndFrame(GetViewport().GetViewportRid());
         _elapsed += delta;
         _stats?.Sample();
+        // the settings of the player turn vsync on again; with a sleeping screen that holds a test run at 4 to 8 fps
+        if (TestRun && !_benchVsync && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled)
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RunTest();
         RunBot();
         if (_bench > 0 && _elapsed >= _bench) Finish();

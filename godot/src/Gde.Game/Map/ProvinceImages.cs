@@ -103,13 +103,50 @@ public sealed class ProvinceImages(ProvinceData province)
         return mesh;
     }
 
+    // the middle of every cell against the outlines, a row at a time: testing each of the 754,000 cells against
+    // every point of the outlines held the game for four seconds at the first look at the map
     private bool[] LandCells()
     {
         var cells = new bool[FogMask.Width * FogMask.Height];
-        for (var i = 0; i < cells.Length; i++)
-            cells[i] = province.Outline.Count == 0 || province.IsProvinceLand(
-                FogMask.X0 + (i % FogMask.Width + 0.5) * FogMask.Res, FogMask.Y0 + (i / FogMask.Width + 0.5) * FogMask.Res);
+        if (province.Outline.Count == 0)
+        {
+            Array.Fill(cells, true);
+            return cells;
+        }
+        var crossings = new List<double>();
+        var row = new bool[FogMask.Width];
+        var wet = new bool[FogMask.Width];
+        for (var j = 0; j < FogMask.Height; j++)
+        {
+            var y = FogMask.Y0 + (j + 0.5) * FogMask.Res;
+            Array.Clear(row);
+            Array.Clear(wet);
+            foreach (var ring in province.Outline) Mark(ring, y, row, crossings);
+            Mark(province.Sea, y, wet, crossings);
+            for (var i = 0; i < row.Length; i++) row[i] &= !wet[i];
+            foreach (var ring in province.Islands) Mark(ring, y, row, crossings);
+            row.CopyTo(cells, j * FogMask.Width);
+        }
         return cells;
+    }
+
+    // sets the cells of this row whose middle lies inside the ring (the same even-odd rule as ProvinceData)
+    private static void Mark(Gde.World.Point[] ring, double y, bool[] row, List<double> crossings)
+    {
+        crossings.Clear();
+        for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+        {
+            var (a, b) = (ring[i], ring[j]);
+            if (a.Y > y != b.Y > y) crossings.Add((b.X - a.X) * (y - a.Y) / (b.Y - a.Y) + a.X);
+        }
+        crossings.Sort();
+        var passed = 0;
+        for (var i = 0; i < row.Length; i++)
+        {
+            var x = FogMask.X0 + (i + 0.5) * FogMask.Res;
+            while (passed < crossings.Count && crossings[passed] <= x) passed++;
+            if ((crossings.Count - passed & 1) != 0) row[i] = true;
+        }
     }
 
     private ImageTexture? Texture(int level, int x, int y, ref int loads)

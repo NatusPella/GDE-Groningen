@@ -225,17 +225,21 @@ public partial class Minimap : Control
 
     private readonly List<Vector2> _taken = [];
 
+    // no lambda here: its closure cost an object for every place around, every frame
+    private bool Free(Vector2 at)
+    {
+        if (!Inside(at)) return false;
+        foreach (var other in _taken)
+            if (other.DistanceSquaredTo(at) < 48 * 48) return false;
+        _taken.Add(at);
+        return true;
+    }
+
     // only the nearest few of each switch that is on, none on top of another or of you
     private void PaintSites(MapCanvas canvas)
     {
         _taken.Clear();
         _taken.Add(_view.Centre);
-        bool Free(Vector2 at)
-        {
-            if (!Inside(at) || _taken.Exists(t => t.DistanceTo(at) < 48)) return false;
-            _taken.Add(at);
-            return true;
-        }
         foreach (var pin in _state.Pins)
             if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;
