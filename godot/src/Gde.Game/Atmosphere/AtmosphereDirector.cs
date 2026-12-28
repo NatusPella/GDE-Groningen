@@ -81,6 +81,7 @@ public partial class AtmosphereDirector : Node3D
         if (_registered) return;
         _registered = true;
         Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_hour", RenderingServer.GlobalShaderParameterType.Float, 12f);
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -408,6 +409,7 @@ public partial class AtmosphereDirector : Node3D
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
+        RenderingServer.GlobalShaderParameterSet("gde_hour", (float)clock.Hour);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
         // light on the bottom of shallow water takes the sun

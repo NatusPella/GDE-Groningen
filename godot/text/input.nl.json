@@ -1,4 +1,13 @@
 {
+  "input.padtest.title": "Controller testen",
+  "input.padtest.none": "Geen controller gevonden. Sluit er een aan en druk op een knop.",
+  "input.padtest.buttons": "Ingedrukt: {0}",
+  "input.padtest.axis.0": "Linkerstick opzij",
+  "input.padtest.axis.1": "Linkerstick op en neer",
+  "input.padtest.axis.2": "Rechterstick opzij",
+  "input.padtest.axis.3": "Rechterstick op en neer",
+  "input.padtest.axis.4": "Linkertrigger",
+  "input.padtest.axis.5": "Rechtertrigger",
   "input.action.pause": "Pauzemenu",
   "input.action.map_toggle": "Kaart",
   "input.action.phone_toggle": "Telefoon",
