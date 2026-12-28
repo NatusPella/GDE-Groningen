@@ -13,6 +13,9 @@ public static class Habits
     private static readonly double[] Phone = [0.5, 0.35, 0.55, 0.4, 0.35, 0.35, 0.5, 0.3, 0.45];
     private static readonly double[] Talk = [0.7, 0.2, 0.15, 0.5, 0.7, 0.6, 0.4, 0.8, 0.85];
 
+    /// <summary>Whether this passer-by has an umbrella with them when it rains (models3d_people.js: two in five).</summary>
+    public static bool HasUmbrella(int seed) => (uint)seed * 2654435761u % 5 < 2;
+
     public static UpperAction Of(int seed, double hour, Company company)
     {
         var h = (hour % 24 + 24) % 24;

@@ -291,6 +291,7 @@ public partial class Main
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
+        _people.Raining = _session.Weather.At(FocusX, FocusY).Rain > 0.1;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 

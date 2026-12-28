@@ -29,7 +29,7 @@ public static class Vignettes
     public static readonly Vignette[] Catalogue =
     [
         new("picnic_guitar", 0, 12, 21, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
-            [new(-0.2, 0.9, -1.4, Pose.Music), new(1.2, 1.2, -2.4, Pose.Sit), new(-1.6, 0.4, -0.2, Pose.Drink), new(-0.4, -1.6, 1.3, Pose.Clap), new(3, 0.6, 3.5, Pose.Gesture)]),
+            [new(-0.2, 0.9, -1.4, Pose.Music), new(1.2, 1.2, -2.4, Pose.SitGround), new(-1.6, 0.4, -0.2, Pose.Drink), new(-0.4, -1.6, 1.3, Pose.Clap), new(3, 0.6, 3.5, Pose.Gesture)]),
         new("frisbee", 0, 8, 20, VignetteWeather.Dry, VignetteDays.Any, 0.6, 2.5,
             [new(0, 0, 0, Pose.Frisbee), new(-2.4, 1.6, 0.2, Pose.Clap), new(-2.6, -1.2, -0.1, Pose.Talk)]),
         new("pond_feeding", 1, 10, 18.5, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,

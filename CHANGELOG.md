@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - Godot-versie (in aanbouw, nog niet uitgegeven): voor de kraak in het Groninger Museum heb je nu eerst zwart incognito of een huurboot nodig; de missie zegt waarom je nog niet kunt beginnen en de kledingwinkel wijst je de set. Samen spelen: wie met je meedoet, doet mee op jouw uitrusting.
+- Godot-versie (in aanbouw, nog niet uitgegeven): je ziet jezelf en anderen eten en drinken, picknickers zitten echt op de grond en bij regen lopen er mensen met een paraplu. Samen spelen: eten is per speler en iedereen ziet het; de rest volgt uit wereld en weer.
 - Op de Grote Markt ligt geen water meer (de ondiepe spiegelvijver op het plein werd als vijver gebouwd), en water dat in de zomer droogstaat is er niet meer. Op de kaarten van de Godot-versie lopen geen donkere oeverlijnen meer dwars door het water. Samen spelen: de wereld en de kaart zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Stoppen in het menu vraagt nu eerst of je het zeker weet; op de controller staat Terug klaar. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen valt op het tabblad Samen niets meer buiten beeld, en de knop voor je eigen verhaal staat er nog één keer. Samen spelen: alleen beeld, per speler.
