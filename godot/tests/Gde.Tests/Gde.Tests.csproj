@@ -28,6 +28,7 @@
     <GameSource Include="../../src/Gde.Game/Settings/SettingsCatalog.cs;../../src/Gde.Game/Settings/Handling.cs" />
     <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs" />
     <GameSource Include="../../src/Gde.Game/Feedback/*.cs;../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/Notices.cs" />
+    <GameSource Include="../../src/Gde.Game/Vr/VrRig.cs" />
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>

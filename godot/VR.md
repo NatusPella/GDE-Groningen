@@ -1,0 +1,108 @@
+# VR-proef (Meta Quest 3, later Quest 2)
+
+Een technische proef: rondlopen door de stad in VR. Geen VR-versie van het spel. **Nog niet in een headset getest.**
+
+## Wat er wel en niet in zit
+
+Aan met `--vr` (pc, samen met `--xr-mode on`) of de exportpreset "Quest". Zonder een van beide verandert er niets.
+
+Wel: hoofd volgen, soepel lopen met comfortrand, teleporteren, draaien in stappen van 30 graden, controllers als blokjes
+(blote handen als bolletjes, alleen kijken), een paneeltje op de linkerpols (tijd, afstand tot het doel, beeldsnelheid),
+laagste grafische niveau, een logbestand met frametijden.
+
+Niet: HUD, menu's, films, titelscherm, praten, kopen, missies starten, instappen, gebouwen in, gesproken tekst, opslaan.
+Fysiek rondstappen in de kamer verplaatst alleen je kijkpunt: je lichaam (en de botsing met muren) blijft staan.
+
+Samen spelen: VR is iets van het eigen scherm; de anderen zien je lopen, een teleport als een sprong. Niet getest.
+
+## Besturing
+
+| Knop | Actie |
+| --- | --- |
+| Linkerstick | lopen in de kijkrichting; indrukken: rennen |
+| Rechterstick links/rechts | draaien |
+| Rechterstick vooruit, dan loslaten | teleporteren naar de gele ring |
+| A | zicht opnieuw uitrichten |
+
+## Route 1: via de pc (eerst doen, geen Android nodig)
+
+De pc (RTX 3060) rekent, de Quest toont. Zo test je besturing, schaal en misselijkheid meteen. De beeldsnelheid zegt
+**niets** over hoe het op de Quest zelf draait.
+
+1. Verbind de headset. SteamVR staat al op de pc en is de actieve OpenXR-runtime: installeer op de Quest de gratis app
+   "Steam Link" uit de winkel van Meta, zet pc en Quest op hetzelfde netwerk (pc met kabel, Quest op 5 GHz) en start
+   Steam Link op de Quest. Alternatief: de app "Meta Horizon Link" op de pc (Air Link of een USB 3-kabel); zet die dan
+   in haar instellingen als OpenXR-runtime.
+2. Dubbelklik `godot\scripts\vr_pc.cmd`, of in PowerShell, met de wereld van een andere map:
+   `pwsh godot\scripts\vr_pc.ps1 -Wereld C:\Users\abuis\GIT\Godot-spelen\godot\data\wereld`
+
+Zonder headset kijken of de scene start: voeg `-Proef` toe (opent een gewoon venster).
+
+## Route 2: op de Quest zelf (APK)
+
+Er is **nog geen APK**: op de pc ontbreekt de Android SDK, en de speldata komt op Android via het werk van de branch
+`godot/android` (uitpakken op het toestel), dat nog niet is gecommit.
+
+### Downloads die nodig zijn (groottes zijn schattingen, behalve de plugin)
+
+| Wat | Grootte | Bron |
+| --- | --- | --- |
+| Android command-line tools | ca. 150 MB | developer.android.com/studio (onderaan de pagina) |
+| `platform-tools` (adb), `build-tools;36.1.0`, `platforms;android-36` | samen ca. 150 MB | `sdkmanager` |
+| `ndk;29.0.14206865`, `cmake;3.22.1` | ca. 700 MB (uitgepakt ca. 2,5 GB) | `sdkmanager` |
+| Gradle 8.14.5 en de bibliotheken die hij haalt | ca. 0,5 GB | services.gradle.org, Google Maven, Maven Central |
+| `microsoft.netcore.app.runtime.mono.android-arm64` (.NET 10) | enkele tientallen MB | nuget.org |
+| Godot OpenXR Vendors 5.2.1 (aanbevolen, niet verplicht) | 27 MB | github.com/GodotVR/godot_openxr_vendors/releases |
+
+Al aanwezig: Godot 4.8 .NET met exportsjablonen, JDK 21 (Godot raadt 17 aan, nieuwer werkt ook), SteamVR.
+C# op Android noemt Godot zelf **experimenteel**.
+
+### Bouwen (ontwikkelaar)
+
+Na de downloads: SDK- en Java-pad in Godot (Editor Settings, Export > Android), Project > Install Android Build
+Template, plugin in `src/Gde.Game/addons/` en in de preset "Quest" de Meta-plugin aanzetten, `nuget.org` tijdelijk als
+pakketbron, dan `godot --headless --path godot/src/Gde.Game --export-debug Quest <map>/gde-vr.apk`. De preset moet nog
+in `scripts/package.sh` samenkomen met de data-zips van `godot/android`.
+
+### Installeren (eigenaar)
+
+1. Maak op developers.meta.com een ontwikkelaarsaccount/organisatie (eenmalig) en zet in de Meta Horizon-app op je
+   telefoon bij de headset "Ontwikkelaarsmodus" aan. Herstart de Quest.
+2. Sluit de Quest met USB aan op de pc en kies in de headset "USB-foutopsporing toestaan".
+3. Installeer: `adb install -r gde-vr.apk`, of sleep de APK in SideQuest (sidequestvr.com, ca. 100 MB).
+4. Zet de data-zips op de Quest (`adb push <zip> /sdcard/Download/`) en kies ze bij de eerste start. **Nog niet
+   uitgezocht** hoe die bestandskiezer in VR werkt: het scherm van `godot/android` is gewoon 2D.
+5. Starten: Bibliotheek > Onbekende bronnen > "GDE Groningen VR".
+
+## Wat de eigenaar nakijkt
+
+Stop bij misselijkheid. Speel 10 minuten: thuis starten, een straat uit lopen, teleporteren, draaien.
+
+- **Beeldsnelheid:** hapert het beeld, of zwemt de wereld bij snel draaien? Kijk op het polspaneel (op de Quest is het
+  doel 72 beelden/s).
+- **Misselijkheid:** bij soepel lopen, bij draaien, bij teleporteren? Helpt de donkere rand of stoort hij?
+- **Besturing:** lopen volgt de kijkrichting, rechts draait rechtsom, de ring landt waar je richt, A richt uit.
+- **Schaal:** zijn deuren, mensen, fietsen en stoepranden levensgroot? Klopt je ooghoogte staand en zittend?
+- **Beeld:** iets dat maar in een oog te zien is, flikkert, of aan de beeldrand verdwijnt? Gras, water, lucht, regen.
+
+## Frametijden na de test
+
+Elke VR-run schrijft `vr/frametijden-<datum-tijd>.csv`, een regel per seconde (beelden, gemiddelde, p95, maximum, te
+late beelden, CPU- en GPU-tijd, draw calls, driehoeken, plek). Stuur het laatste bestand mee met je bevindingen.
+
+- Via de pc: `%APPDATA%\Godot\app_userdata\GDE Groningen\vr\`
+- Op de Quest (debug-APK): `adb exec-out run-as nl.natuspella.gde.groningen.quest ls files/vr`, dan
+  `adb exec-out run-as nl.natuspella.gde.groningen.quest cat files/vr/<bestand> > test.csv`. Meekijken kan met
+  `adb logcat -s godot` (om de 5 seconden een regel).
+
+## Budget
+
+Richtlijnen van Meta per beeld
+([unity-perf](https://developers.meta.com/horizon/documentation/unity/unity-perf/)):
+
+| | Draw calls (drukke simulatie) | Driehoeken |
+| --- | --- | --- |
+| Quest 3 (doel) | 200-300 | 1,3-1,8 miljoen |
+| Quest 2 (ondergrens later) | 80-200 | 0,75-1 miljoen |
+
+Meten op de pc: `vr_pc.ps1 -Proef -Extra '--vr-meet=30'` draait een rondje en drukt gemiddelde en hoogste waarde af.

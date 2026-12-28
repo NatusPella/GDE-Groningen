@@ -47,6 +47,7 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        AskVr(args);
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -67,12 +68,12 @@ public partial class Main : Node3D
             return;
         }
         _ = Prejit.Start();
-        _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
+        _manual = _vrAsked || Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
         var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
         if (!WorldPresent(data, world)) return;
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
-        if (_manual && DisplayServer.GetName() != "headless")
+        if (_manual && !_vrAsked && DisplayServer.GetName() != "headless")
         {
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -125,7 +126,9 @@ public partial class Main : Node3D
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         // a film needs the screen as well
-        if (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film")) SetupScreen(world);
+        // in VR there is no flat screen: the wrist panel stands in for the HUD
+        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film"))) SetupScreen(world);
+        SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
         if (_loading is not null) _loading.From = 0.5f;
@@ -173,7 +176,11 @@ public partial class Main : Node3D
         if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
             if (!_manual) FollowRoute(delta);
-            else Walk(delta);
+            else
+            {
+                if (_vr is not null) VrInput(delta);
+                Walk(delta);
+            }
             if (Guest)
             {
                 SimulateGuest(delta);

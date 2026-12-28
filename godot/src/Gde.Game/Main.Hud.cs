@@ -174,7 +174,7 @@ public partial class Main
         }
         if (_audio is null) return;
         _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
-        _audio.SetMuffled(_hud!.MenuOpen);
+        _audio.SetMuffled(_hud?.MenuOpen ?? false);
         _audio.InVehicle = _driving;
         var craft = _craft?.Craft;
         _audio.SetVehicle(DrivingSound());

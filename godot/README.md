@@ -115,6 +115,10 @@ Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eig
 
 Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 
+## VR-proef
+
+Opt-in (`--vr`, preset "Quest"); uitleg, testinstructie en wat er nodig is: [VR.md](VR.md).
+
 ## Testen
 
 ```bash

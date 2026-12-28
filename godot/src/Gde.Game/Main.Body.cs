@@ -46,7 +46,7 @@ public partial class Main
             return;
         }
         var frozen = Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false);
-        var (side, forward) = _manual && !frozen ? _input.Move() : default;
+        var (side, forward) = _manual && !frozen ? _vr is null ? _input.Move() : _vrWalk : default;
         if (_demo && !frozen) forward = 1;
         // sitting stays put; the stick or a jump is getting up
         if (_sitting)
@@ -59,7 +59,7 @@ public partial class Main
         if (length < 0.05) length = 0;
         var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
         var crouch = !Capturing && Held("foot_sneak");
-        var sprint = Held("foot_run");
+        var sprint = Held("foot_run") || _vrRun;
         var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * _session.CollectionRewards.Pace(Me) * length;
 
         // indoors the rooms decide where somebody can go

@@ -203,6 +203,11 @@ public partial class Main
     {
         _car.Position = Scene(_x, _y, _z);
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
+        if (_vr is not null)
+        {
+            PlaceVr(delta);
+            return;
+        }
         if (_director?.Filming ?? false) return;
         if (TestCamera()) return;
         if (!_driving && _storyRoom.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
