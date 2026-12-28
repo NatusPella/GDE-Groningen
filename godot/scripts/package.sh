@@ -48,7 +48,7 @@ else
     cp "$GAME_DIR/project.godot" "$GAME_DIR/export_presets.cfg" "$stamped/"
     trap restore EXIT
     for file in project.godot export_presets.cfg; do
-        sed -E "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
+        sed -E -e "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
             -e "s#^version/name=\".*\"#version/name=\"$version\"#" -e "s#^version/code=.*#version/code=$code#" \
             "$stamped/$file" > "$GAME_DIR/$file"
     done
@@ -153,6 +153,9 @@ if [ "$preset" = Android ]; then
     run "$GODOT" --headless --path "$GAME_DIR" --import
     run "$GODOT" --headless --path "$GAME_DIR" "--export-$kind" Android "$apk"
     [ "$DRY_RUN" = 1 ] || [ -s "$apk" ] || die "export mislukt; staan de Android-SDK en export templates er (godot/README.md)?"
+    # as on the desktop: Godot writes the APK even when the C# part failed (the names in a zip are readable)
+    [ "$DRY_RUN" = 1 ] || grep -q -a -F Gde.Game.dll "$apk" \
+        || die "export zonder C#-code; staat het .NET-runtimepakket voor Android er (godot/README.md)?"
     run rm -rf "${out:?}/stage"
 fi
 # files added to the .app break the signature of the export; sign it again, locally (ad hoc, not notarised)
