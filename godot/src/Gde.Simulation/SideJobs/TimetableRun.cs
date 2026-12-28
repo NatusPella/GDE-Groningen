@@ -199,7 +199,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         view.Goal = _hold > 0 ? Texts.BusHold : !_atStop ? Texts.BusNext : _dwell <= 0 ? Texts.BusClose : _doors ? Texts.BusBoarding : Texts.BusOpen;
         view.Prompt = new TextKey($"sidejobs.stop.{stop.Id}");
         view.Marker = new WorldPos(stop.X, stop.Y);
-        // the controls of the bus and who is aboard (busbestuurhud.js, coopbus.js), the same for every member
+        // the controls of the bus and who is aboard (the old bus driver panel), the same for every member
         view.Facts.Add(_doors ? Texts.BusDoorsOpen : Texts.BusDoorsShut);
         if (_kneel) view.Facts.Add(Texts.BusKneeling);
         if (_asked) view.Facts.Add(Texts.BusStopSign);
