@@ -97,9 +97,6 @@ public sealed partial class FireBasketView(GameSession session, CharacterRendere
     private void Plan(double fx, double fy)
     {
         if (session.World.Terrain is null) return;
-        // a guest runs no simulation: it reads the tiles of the terraces itself
-        session.Breakables.Field.Want(fx, fy);
-        session.Breakables.Field.Collect();
         session.Fires.Around(fx, fy);
         session.Fires.Near(fx, fy, Reach, _near);
         var day = session.Clock.Day;
@@ -129,7 +126,6 @@ public sealed partial class FireBasketView(GameSession session, CharacterRendere
         };
         root.AddChild(light);
         var guests = FirePlan.Guests(spot.Key, day);
-        if (Low && guests.Length > 3) guests = guests[..3];
         foreach (var guest in guests)
         {
             if (!guest.Sits) continue;

@@ -1,4 +1,7 @@
+using Gde.Combat;
+using Gde.Core;
 using Gde.Gathering;
+using Gde.Linked;
 using Gde.World;
 
 namespace Gde.Tests;
@@ -45,5 +48,50 @@ public static class FireBasketTests
         Check.That(tonight.All(g => g.Distance is > 1 and < 2), "round the fire, not in it");
         for (var i = 0; i < tonight.Length; i++)
             Check.That(tonight[i].Sits == (FirePlan.Doing(tonight[i], key, i, 40) is Deed.Sit or Deed.SitTalk), "who sits, stays sitting");
+    }
+
+    // as the picture does it, until the background reading is done
+    private static List<FireSpot> SpotsNear(GameSession session, WorldPos at)
+    {
+        var found = new List<FireSpot>();
+        for (var i = 0; i < 600; i++)
+        {
+            session.World.Terrain!.TakeRequested();
+            session.Fires.Around(at.X, at.Y);
+            if (i > 200 && i % 20 == 0)
+            {
+                session.Fires.Near(at.X, at.Y, 250, found);
+                if (found.Count > 0) break;
+            }
+            Thread.Sleep(10);
+        }
+        session.Fires.Near(at.X, at.Y, 250, found);
+        return [.. found.OrderBy(f => f.Key)];
+    }
+
+    [Test]
+    public static void AGuestWhoJoinsLaterFindsTheSameFiresAndHearsTheBangs()
+    {
+        var table = new GuestActionTests.Table();
+        table.Game.UseProps(Check.World());
+        table.Mine.UseProps(Check.World());
+        var total = 0;
+        // the city centre and two villages
+        foreach (var at in (WorldPos[])[new(213, 10), new(8500, -6100), new(-9000, 4000)])
+        {
+            table.Walk(at);
+            // the host has been there for a while before the guest looks
+            var hosts = SpotsNear(table.Game, at);
+            table.Run(2);
+            var guests = SpotsNear(table.Mine, at);
+            Check.That(hosts.SequenceEqual(guests), $"at {at.X},{at.Y}: {string.Join(" ", hosts)} on the host, {string.Join(" ", guests)} on the guest");
+            total += hosts.Count;
+        }
+        Check.That(total > 0, "no fire basket anywhere");
+        Check.Equal(table.Game.Clock.Day, table.Mine.Clock.Day);
+        Check.That(Math.Abs(table.Game.Clock.Hour - table.Mine.Clock.Hour) < 0.1, "clock");
+        table.Game.Simulation.Publish(new Explosion(table.Guest, new WorldPos(220, 12), true));
+        table.Run(1);
+        Check.That(table.Heard<Explosion>(e => e.Carbid && Math.Abs(e.Where.X - 220) < 0.1), "the guest did not hear the bang");
     }
 }

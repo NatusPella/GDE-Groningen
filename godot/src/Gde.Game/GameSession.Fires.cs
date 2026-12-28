@@ -34,6 +34,9 @@ public sealed partial class GameSession
         public void Around(double x, double y)
         {
             if (session.World.Terrain is null) return;
+            // the tables of the terraces come from the tiles; a guest runs no simulation that would read them
+            session.Breakables.Field.Want(x, y);
+            session.Breakables.Field.Collect();
             var i0 = (int)Math.Floor((x - ResolveReach - OriginX) / TileSize);
             var i1 = (int)Math.Floor((x + ResolveReach - OriginX) / TileSize);
             var j0 = (int)Math.Floor((y - ResolveReach - OriginY) / TileSize);
@@ -75,7 +78,8 @@ public sealed partial class GameSession
             {
                 var (at, key, kind) = tile.Open[n];
                 if (Math.Abs(at.X - x) > ResolveReach || Math.Abs(at.Y - y) > ResolveReach) continue;
-                if (!session.TerrainReady(at.X, at.Y)) continue;
+                // only with everything round it read: then every computer finds the same place, however late it joined
+                if (!session.World.Terrain!.Ready(at.X, at.Y) || !session.Breakables.Field.Loaded(at.X, at.Y, 30)) continue;
                 tile.Open.RemoveAt(n);
                 foreach (var spot in FirePlan.Tries(at, key, kind))
                 {
@@ -99,7 +103,7 @@ public sealed partial class GameSession
                 if (terrain.InBuilding(x, y) || terrain.IsWater(x, y) || terrain.KindAt(x, y) == Gde.Terrain.GroundKind.Asphalt) return false;
             }
             _near.Clear();
-            session.Breakables.Field.Near(spot.X, spot.Y, 2.2, _near);
+            session.Breakables.Field.BakedNear(spot.X, spot.Y, 2.2, _near);
             foreach (var p in _near)
                 if ((p.X - spot.X) * (p.X - spot.X) + (p.Y - spot.Y) * (p.Y - spot.Y) < 2.2 * 2.2) return false;
             return true;

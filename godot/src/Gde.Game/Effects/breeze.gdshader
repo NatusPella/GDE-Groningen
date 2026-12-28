@@ -53,21 +53,22 @@ void process() {
 	float age = clamp(CUSTOM.x / LIFETIME, 0.0, 1.0);
 	COLOR.a = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.85, 1.0, age));
 	if (TRANSFORM[3].y <= ground_y + 0.04) {
+		// lies where it landed
 		TRANSFORM[3].y = ground_y + 0.04;
 		VELOCITY = vec3(0.0);
-		return;
+	} else {
+		vec2 dir = length(gde_wind.xy) > 0.01 ? normalize(gde_wind.xy) : vec2(0.76, 0.64);
+		// gusts roll over the land, like in the trees
+		float gust = 0.55 + 0.45 * sin(dot(TRANSFORM[3].xz, dir) * 0.09 - TIME * 1.3);
+		float blow = (0.6 + gde_wind.w * 6.0) * gust * (0.6 + 0.8 * CUSTOM.y);
+		float flutter = sin(TIME * (1.6 + CUSTOM.z * 2.0) + CUSTOM.w * TAU);
+		vec3 wanted = vec3(dir.x, 0.0, dir.y) * blow + vec3(-dir.y, 0.0, dir.x) * flutter * 0.5;
+		wanted.y = -0.45 - 0.35 * CUSTOM.w + flutter * 0.35;
+		VELOCITY = mix(VELOCITY, wanted, min(DELTA * 1.5, 1.0));
+		vec3 axis = normalize(vec3(CUSTOM.y - 0.5, 0.3, CUSTOM.z - 0.5));
+		mat3 spin = turn(axis, DELTA * (1.0 + 2.5 * CUSTOM.w) * (0.6 + 0.4 * gust));
+		TRANSFORM[0].xyz = spin * TRANSFORM[0].xyz;
+		TRANSFORM[1].xyz = spin * TRANSFORM[1].xyz;
+		TRANSFORM[2].xyz = spin * TRANSFORM[2].xyz;
 	}
-	vec2 dir = length(gde_wind.xy) > 0.01 ? normalize(gde_wind.xy) : vec2(0.76, 0.64);
-	// gusts roll over the land, like in the trees
-	float gust = 0.55 + 0.45 * sin(dot(TRANSFORM[3].xz, dir) * 0.09 - TIME * 1.3);
-	float blow = (0.6 + gde_wind.w * 6.0) * gust * (0.6 + 0.8 * CUSTOM.y);
-	float flutter = sin(TIME * (1.6 + CUSTOM.z * 2.0) + CUSTOM.w * TAU);
-	vec3 wanted = vec3(dir.x, 0.0, dir.y) * blow + vec3(-dir.y, 0.0, dir.x) * flutter * 0.5;
-	wanted.y = -0.45 - 0.35 * CUSTOM.w + flutter * 0.35;
-	VELOCITY = mix(VELOCITY, wanted, min(DELTA * 1.5, 1.0));
-	vec3 axis = normalize(vec3(CUSTOM.y - 0.5, 0.3, CUSTOM.z - 0.5));
-	mat3 spin = turn(axis, DELTA * (1.0 + 2.5 * CUSTOM.w) * (0.6 + 0.4 * gust));
-	TRANSFORM[0].xyz = spin * TRANSFORM[0].xyz;
-	TRANSFORM[1].xyz = spin * TRANSFORM[1].xyz;
-	TRANSFORM[2].xyz = spin * TRANSFORM[2].xyz;
 }
