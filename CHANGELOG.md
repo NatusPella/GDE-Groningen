@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+### Kaarticonen (Godot)
+
+- De kaart en de minikaart laten zien wat het belangrijkst is: je doel en je eigen bestemming zijn groot en geel met een eigen vorm, daarna komen medespelers, thuis en missies, dan werk en voertuigen, en winkels en kleine punten pas als je inzoomt. Vorm en teken zeggen de soort, niet alleen de kleur, en er is een legenda op de kaart. In Samen spelen zie je elke medespeler in de eigen kleur en vorm, met de eerste letter van de naam.
+
 ### Controller (Godot)
 
 - Het hele spel is met een controller te bedienen: eigen toetsenbord op het scherm, knophints die het apparaat volgen, B gaat overal terug, actiewiel door View vast te houden, bladeren in de telefoon met LB en RB. Ook in Samen spelen: een kamercode intikken en meedoen kan zonder toetsenbord.

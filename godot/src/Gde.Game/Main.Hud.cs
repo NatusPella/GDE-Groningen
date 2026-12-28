@@ -164,7 +164,7 @@ public partial class Main
             _beacon = new MeshInstance3D
             {
                 Mesh = new CylinderMesh { TopRadius = 2, BottomRadius = 2, Height = 60, RadialSegments = 12 },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.75f, 0.1f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             };
             AddChild(_beacon);
         }

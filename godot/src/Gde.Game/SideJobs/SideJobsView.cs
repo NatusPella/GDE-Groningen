@@ -82,7 +82,7 @@ public sealed partial class SideJobsView : Node3D
     private static Node3D SpotMarker(string title)
     {
         var node = new Node3D { Visible = false };
-        var material = Unshaded(new Color(0.95f, 0.7f, 0.1f, 0.85f));
+        var material = Unshaded(new Color(Map.MapStyle.Job, 0.85f));
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.8f, OuterRadius = 2.2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 3 }, Position = new Vector3(0, 1.5f, 0), MaterialOverride = material });
         node.AddChild(new Label3D
@@ -304,6 +304,9 @@ public sealed partial class SideJobsView : Node3D
     }
 
     /// <summary>The marker labels for a map: the goal of the running shift, or the start points.</summary>
+    /// <summary>A job is running.</summary>
+    public bool Working => _controller.Working;
+
     public void CopyMapMarkers(List<(WorldPos Where, string Label)> into)
     {
         into.Clear();

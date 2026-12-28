@@ -128,7 +128,7 @@ public sealed partial class ActivitiesView : Node3D
     private static Node3D Marker(string title)
     {
         var node = new Node3D { Visible = false };
-        var colour = new Color(0.1f, 0.85f, 0.75f, 0.8f);
+        var colour = new Color(Map.MapStyle.Activity, 0.85f);
         var material = new StandardMaterial3D { AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 4 }, Position = new Vector3(0, 2, 0), MaterialOverride = material });

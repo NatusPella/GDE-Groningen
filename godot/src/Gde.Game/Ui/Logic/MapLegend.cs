@@ -38,11 +38,8 @@ public static class MapLegend
         new("landmark", LegendGroup.Travel), new("sport", LegendGroup.Travel),
     ];
 
-    /// <summary>The layers that stay when "Alleen belangrijk" is on and the map is zoomed far out.</summary>
-    private static readonly string[] Important = ["home", "bijbaan", "trein", "uitkijkpunt", "car", "safehuis"];
-
     public static bool Shown(string layer, int tier, bool onlyImportant) =>
-        !onlyImportant || tier >= 3 || Array.IndexOf(Important, layer) >= 0;
+        !onlyImportant || tier >= 3 || MapRanks.Of(layer) <= MapRank.Work;
 
     /// <summary>The layer of a place, or null when it is only scenery in the world.</summary>
     public static string? LayerOf(Site site) => site.Kind switch

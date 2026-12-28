@@ -16,6 +16,7 @@ public partial class Main
 
     private double _pinTimer, _liveTimer;
     private List<ActivitySpot>? _spots;
+    private Godot.Color ColourOfPlayer(PlayerId id) => Gde.Game.Multiplayer.PlayerShapes.Colour(_session.Colours, id);
     private StageDef? _mapStage;
     private PointDef[]? _garages;
 

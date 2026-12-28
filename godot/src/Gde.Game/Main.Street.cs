@@ -31,7 +31,7 @@ public partial class Main
     private Node3D HomeMark()
     {
         var node = new Node3D { Visible = false };
-        var colour = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.9f, 0.3f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var colour = new StandardMaterial3D { AlbedoColor = Map.MapStyle.Green, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.1f, OuterRadius = 1.35f }, Position = new Vector3(0, 0.2f, 0), MaterialOverride = colour });
         node.AddChild(new Label3D
         {
