@@ -21,7 +21,7 @@ public sealed partial class TrafficSystem
         for (var v = 0; v < _vehicles.Length; v++)
         {
             if (!_vehicles[v].Alive) continue;
-            Locate(v, out var x, out var y, out _, out _);
+            Rough(v, out var x, out var y);
             var nearest = NearestPlayer(players, x, y);
             if (nearest > _settings.Despawn || (_vehicles[v].Wait > 90 && nearest > 60)) _vehicles[v].Alive = false;
         }
@@ -83,7 +83,7 @@ public sealed partial class TrafficSystem
         {
             if (!_vehicles[v].Alive || _vehicles[v].Kind != kind) continue;
             total++;
-            Locate(v, out var x, out var y, out _, out _);
+            Rough(v, out var x, out var y);
             var (dx, dy) = (x - centre.X, y - centre.Y);
             if (dx * dx + dy * dy <= _settings.Despawn * _settings.Despawn) near++;
         }
@@ -133,7 +133,7 @@ public sealed partial class TrafficSystem
         for (var v = 0; v < _vehicles.Length; v++)
         {
             if (!_vehicles[v].Alive) continue;
-            Locate(v, out var ox, out var oy, out _, out _);
+            Rough(v, out var ox, out var oy);
             if ((ox - x) * (ox - x) + (oy - y) * (oy - y) < 12 * 12) return false;
         }
         return Place(edge, s, kind, context.Random) != 0;

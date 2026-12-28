@@ -86,7 +86,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         }
         (_moment, _script, _time, _line, _lineAt, _lineFor) = (moment, script, 0, 0, 0, 0.8);
         var (x, y, heading) = player();
-        var (ax, ay) = (x + Math.Sin(heading) * Ahead, y - Math.Cos(heading) * Ahead);
+        var (ax, ay) = (x + Math.Sin(heading) * Ahead, y + Math.Cos(heading) * Ahead);
         _anchor = (ax, ay, session.World.Terrain!.TerrainHeight(ax, ay));
         AddChild(_stage = new Node3D());
         if (_people is null) AddChild(_people = CharacterRenderer.Create());

@@ -110,7 +110,7 @@ public partial class Main
             var reach = c.Size.Length() / 2;
             var whole = state.Images?.Base(c, at, reach) ?? true;
             if (at.Scale >= MapPainter.TileScale) whole &= MapPainter.Land(c, map, at, reach, false, false);
-            MapPainter.Arrow(c, at.ToScreen(Focus.X, Focus.Y), _heading, 0, MapStyle.Player, 1.5f);
+            MapPainter.Arrow(c, at.ToScreen(Focus.X, Focus.Y), Gde.Game.Map.MapHeading.OfModel(_driving ? _heading : _walker.Rotation.Y), 0, MapStyle.Player, 1.5f);
             complete = whole;
         });
         view.AddChild(canvas);

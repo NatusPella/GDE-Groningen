@@ -465,7 +465,14 @@ public sealed partial class PoliceSystem
         if (aim == goal) reach = Math.Max(0, reach - stop);
         step = Math.Min(step, reach);
         if (step <= 1e-6) return;
-        u.Heading = Math.Atan2(aim.Y - u.Position.Y, aim.X - u.Position.X);
+        var course = Math.Atan2(aim.Y - u.Position.Y, aim.X - u.Position.X);
+        if (onFoot) u.Heading = course;
+        else
+        {
+            // a car drives round a corner, it does not jump to a new direction
+            (u.Heading, var forward) = Gde.World.Bends.Turn(u.Heading, course, u.Speed, TurnCircle, delta);
+            step *= forward;
+        }
         u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, player.Position.Height);
     }
 
@@ -591,6 +598,8 @@ public sealed partial class PoliceSystem
         return new WorldPos(file.SearchCenter.X + Math.Cos(angle) * r, file.SearchCenter.Y + Math.Sin(angle) * r, file.SearchCenter.Height);
     }
 
+    private const double TurnCircle = 4.5;
+
     private WorldPos Waypoint(Unit u, WorldPos goal, Access mode, SimContext context)
     {
         u.RouteTimer -= context.Delta;
@@ -614,7 +623,8 @@ public sealed partial class PoliceSystem
         {
             var p = _router!.Node(u.Route[u.RouteAt]);
             var at = new WorldPos(p.X, p.Y, u.Position.Height);
-            if (u.Position.DistanceTo(at) > 1) return at;
+            // a car turns in before the corner
+            if (u.Position.DistanceTo(at) > (mode == Access.Car ? TurnCircle : 1)) return at;
             u.RouteAt++;
         }
         return goal;

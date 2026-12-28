@@ -255,6 +255,8 @@ public sealed class EmergencySystem : ISystem
         return true;
     }
 
+    private const double TurnCircle = 4.5;
+
     private bool Plan(int i)
     {
         ref var unit = ref _units[i];
@@ -272,21 +274,30 @@ public sealed class EmergencySystem : ISystem
         {
             var to = _route[i * RoutePoints + unit.Next];
             var d = unit.Position.DistanceTo(to);
-            if (d > 1e-6) unit.Heading = Math.Atan2(to.Y - unit.Position.Y, to.X - unit.Position.X);
-            if (d <= left)
+            var last = unit.Next == unit.Count - 1 && unit.Count < RoutePoints;
+            if (d <= (last ? left : TurnCircle))
             {
-                unit.Position = to;
+                // near enough to turn in: on to the next point
+                if (last)
+                {
+                    unit.Position = to;
+                    left -= d;
+                    moved += d;
+                }
                 unit.Next++;
                 // a long way comes in pieces: plan the next one
                 if (unit.Next == unit.Count && unit.Count == RoutePoints) Plan(i);
-                left -= d;
-                moved += d;
                 continue;
             }
-            var t = left / d;
-            unit.Position = new WorldPos(unit.Position.X + (to.X - unit.Position.X) * t, unit.Position.Y + (to.Y - unit.Position.Y) * t,
+            var course = Math.Atan2(to.Y - unit.Position.Y, to.X - unit.Position.X);
+            // the last metres go straight at the spot, so nobody circles round it
+            var (heading, ahead) = last && d < 2 * TurnCircle ? (course, 1) : Gde.World.Bends.Turn(unit.Heading, course, EmergencyRules.Cruise, TurnCircle, delta);
+            unit.Heading = heading;
+            var step = Math.Min(left * ahead, d);
+            var t = step / d;
+            unit.Position = new WorldPos(unit.Position.X + Math.Cos(heading) * step, unit.Position.Y + Math.Sin(heading) * step,
                 unit.Position.Height + (to.Height - unit.Position.Height) * t);
-            moved += left;
+            moved += step;
             left = 0;
         }
         unit.Speed = moved / delta;

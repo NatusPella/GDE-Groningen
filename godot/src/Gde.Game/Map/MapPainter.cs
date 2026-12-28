@@ -107,10 +107,10 @@ public static class MapPainter
         foreach (var point in line) canvas.DrawCircle(point, width / 2, color);
     }
 
-    /// <summary>Player arrow; heading as in the game (0 is south, the angle of (sin, cos)). Size in design units.</summary>
+    /// <summary>Player arrow; heading of the simulation (<see cref="MapHeading"/>). Size in design units.</summary>
     public static void Arrow(CanvasItem canvas, Vector2 at, double heading, float mapRotation, Color fill, float size = 51)
     {
-        var angle = new Vector2((float)Math.Sin(heading), (float)Math.Cos(heading)).Angle() + mapRotation;
+        var angle = MapHeading.Screen(heading, mapRotation);
         for (var i = 0; i < _arrow.Length; i++)
         {
             _body[i] = at + (_arrow[i] * (size / 16)).Rotated(angle);
