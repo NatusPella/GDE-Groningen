@@ -130,7 +130,7 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
 {
     private const float NearTo = 420, FineTo = 140, InsideTo = 110;
 
-    private readonly Landmark[] _all = [new Station()];
+    private readonly Landmark[] _all = [new Station(), new Museum()];
     private Node3D?[] _far = [], _near = [], _inside = [];
 
     private static ShaderMaterial? _material, _indoor;
@@ -149,7 +149,7 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
         }
     }
 
-    public static IReadOnlySet<string> Halls { get; } = new HashSet<string> { "hoofdstation" };
+    public static IReadOnlySet<string> Halls { get; } = new HashSet<string> { "hoofdstation", "groningermuseum" };
 
     public override void _Ready()
     {
