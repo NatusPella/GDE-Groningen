@@ -27,7 +27,11 @@ public partial class Main
         private Func<bool>? _until;
         private double _patience;
 
-        public override void _Ready() => ProcessMode = ProcessModeEnum.Always;
+        public override void _Ready()
+        {
+            ProcessMode = ProcessModeEnum.Always;
+            if (shots is not null) GetViewport().GuiFocusChanged += control => GD.Print($"pad focus {Describe(control)}");
+        }
 
         public override void _Process(double delta)
         {

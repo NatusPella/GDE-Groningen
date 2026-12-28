@@ -18,7 +18,7 @@ public partial class GameInput : Node
     private readonly Vibration _vibration;
     private readonly HashSet<string> _latched = [];
     private readonly bool[] _triggerDown = new bool[2];
-    private InputEvent? _triggerEdge;
+    private ulong _triggerEdge, _triggerSeen;
     private Action<InputCode?>? _capture;
     private InputDevice _captureDevice;
     private int _pad;
@@ -130,8 +130,8 @@ public partial class GameInput : Node
 
     /// <summary>For _UnhandledInput: this event is the start of a press.</summary>
     public bool Pressed(InputEvent happened, string action) =>
-        happened is InputEventJoypadMotion
-            ? happened == _triggerEdge && happened.IsAction(ActionName(action))
+        happened is InputEventJoypadMotion motion
+            ? Edge(motion) && happened.IsAction(ActionName(action))
             : happened.IsActionPressed(ActionName(action));
 
     public bool Released(InputEvent happened, string action) => happened.IsActionReleased(ActionName(action));
@@ -213,14 +213,7 @@ public partial class GameInput : Node
     public override void _Input(InputEvent happened)
     {
         Track(happened);
-        _triggerEdge = null;
-        if (happened is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } trigger)
-        {
-            var side = trigger.Axis == JoyAxis.TriggerLeft ? 0 : 1;
-            var down = trigger.AxisValue > TriggerEdge;
-            if (down && !_triggerDown[side]) _triggerEdge = happened;
-            _triggerDown[side] = down;
-        }
+        if (happened is InputEventJoypadMotion moved) Edge(moved);
         if (_capture is not null)
         {
             Capture(happened);
@@ -230,6 +223,23 @@ public partial class GameInput : Node
         foreach (var action in Profile.Bindings.Catalog.Actions)
             if (action.Latch != Latch.None && Profile.Options.Latched(action.Latch) && Pressed(happened, action.Id) && !_latched.Remove(action.Id))
                 _latched.Add(action.Id);
+    }
+
+    // whether this event is where a trigger goes down. The screens hear an event before this node does, so
+    // whoever asks first works it out.
+    private bool Edge(InputEventJoypadMotion motion)
+    {
+        if (motion.Axis is not (JoyAxis.TriggerLeft or JoyAxis.TriggerRight)) return false;
+        var id = motion.GetInstanceId();
+        if (id != _triggerSeen)
+        {
+            _triggerSeen = id;
+            var side = motion.Axis == JoyAxis.TriggerLeft ? 0 : 1;
+            var down = motion.AxisValue > TriggerEdge;
+            if (down && !_triggerDown[side]) _triggerEdge = id;
+            _triggerDown[side] = down;
+        }
+        return id == _triggerEdge;
     }
 
     public override void _Notification(int what)
@@ -319,7 +329,7 @@ public partial class GameInput : Node
             var b => InputCode.Parse($"mouse:{b}"),
         },
         InputEventJoypadButton { Pressed: true } pad => PadName(pad.ButtonIndex) is { } n ? Logical(n) : null,
-        InputEventJoypadMotion when happened == _triggerEdge => Logical(((InputEventJoypadMotion)happened).Axis == JoyAxis.TriggerLeft ? "lt" : "rt"),
+        InputEventJoypadMotion moved when Edge(moved) => Logical(moved.Axis == JoyAxis.TriggerLeft ? "lt" : "rt"),
         _ => null,
     };
 

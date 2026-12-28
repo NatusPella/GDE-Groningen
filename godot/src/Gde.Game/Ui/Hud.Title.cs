@@ -48,10 +48,13 @@ public partial class Hud
         if (DisplayServer.GetName() == "headless" || _title is not null || Unfit?.Invoke() == true || PictureOf(slot) is not { } path) return;
         // every layer and loose control: map, combat, arrest and loading are not part of this one
         var hidden = new List<Node>();
+        // hiding a screen drops its focus: a pad would be left with nothing to steer
+        var focus = GetViewport().GuiGetFocusOwner();
         HideInterface(GetTree().Root, hidden);
         RenderingServer.ForceDraw(false);
         var image = GetViewport().GetTexture().GetImage();
         foreach (var node in hidden) Show(node, true);
+        focus?.GrabFocus();
         if (image is null || image.GetWidth() == 0) return;
         image.Resize(PictureWidth, Math.Max(1, image.GetHeight() * PictureWidth / image.GetWidth()));
         image.SaveJpg(path, 0.85f);

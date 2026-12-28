@@ -187,6 +187,16 @@ public partial class MapScreen : Control
         else Close();
     }
 
+    // before the menu hears B: first what lies open on the map
+    public override void _Input(InputEvent happened)
+    {
+        if (!IsVisibleInTree() || happened is not InputEventJoypadButton || !(_near.Visible || _card.Visible || _open is not null)) return;
+        if (!GameInput.Shared.Pressed(happened, "map_back")) return;
+        Back();
+        GrabFocus();
+        GetViewport().SetInputAsHandled();
+    }
+
     private void ToSelf()
     {
         (_x, _y, _province) = (_state.At.X, _state.At.Y, false);
@@ -340,6 +350,8 @@ public partial class MapScreen : Control
         if (!Visible || _search.HasFocus() && happened is InputEventKey) return;
         var input = GameInput.Shared;
         if (happened is InputEventJoypadButton { Pressed: true }) _controller = true;
+        // A on a button of the map presses that button, it does not pick the spot under the crosshair
+        if (input.Pressed(happened, "map_pick") && GetViewport().GuiGetFocusOwner() is Button) return;
         if (input.Pressed(happened, "map_pick")) Pick(Size / 2);
         else if (input.Pressed(happened, "map_back")) Back();
         else if (input.Pressed(happened, "map_clear"))
