@@ -18,6 +18,8 @@ public sealed partial class ActivityScene : Node3D
     /// <summary>Whether the dressing of a race may stand on a map point.</summary>
     public Func<double, double, bool>? FreeSpot { get; set; }
     public bool HidesPlayer => _stage?.HidesPlayer ?? false;
+
+    public void Hit(double quality, bool smash) => (_stage as PadelStage)?.Hit(quality, smash);
     /// <summary>The television direction of the match on screen.</summary>
     public Gde.Football.Director? Director => (_stage as FootballStage)?.Director;
 

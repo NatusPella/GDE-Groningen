@@ -28,6 +28,7 @@ public partial class CutsceneView : Node3D
     private double _last = -1;
     // the face a speaker pulls for their line, and until when
     private readonly Dictionary<string, (Expression Face, double Until)> _faces = [];
+    private readonly Dictionary<string, (CharacterAction Action, double From)> _gestures = [];
     private readonly List<(double X, double Y)> _targets = [];
     private double _base;
     private Node3D? _room;
@@ -85,6 +86,15 @@ public partial class CutsceneView : Node3D
     public void Say(string? actor, string text, double until)
     {
         if (actor is not null && LineMood.Of(text) is { } face) _faces[actor] = (face, until + LineMood.Tail);
+        // a line long enough for it gets a gesture that fits how it ends (cuegestures.js), unless the scene has its own
+        if (actor is not null && text.Length >= 24)
+        {
+            var end = text.TrimEnd()[^1];
+            CharacterAction? gesture = text.Contains('…') || end == '?' ? CharacterAction.LookAround
+                : text.Contains('!') ? CharacterAction.Wave : text.Length >= 60 ? CharacterAction.Interact : null;
+            if (gesture is { } chosen) _gestures[actor] = (chosen, -1);
+            else _gestures.Remove(actor);
+        }
     }
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
@@ -119,6 +129,11 @@ public partial class CutsceneView : Node3D
                 "talk" or "shrug" or "point" or "laugh" or "nod" or "shake" => CharacterAction.Talk,
                 _ => pose.Speaking ? CharacterAction.Talk : CharacterAction.Move,
             };
+            if (pose.Speaking && pose.Anim is not ("walk" or "run" or "wave" or "phone" or "clap" or "cheer" or "klim" or "look") && _gestures.TryGetValue(_def.Actors[i].Id, out var made))
+            {
+                if (made.From < 0) _gestures[_def.Actors[i].Id] = made = (made.Action, t);
+                if (t - made.From is > 0.35 and < 1.9) action = made.Action;
+            }
             var seated = pose.Sit > 0 || pose.Anim == "ride";
             if (seated)
             {

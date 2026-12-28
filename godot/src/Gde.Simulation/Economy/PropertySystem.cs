@@ -54,6 +54,28 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
     public bool OwnsHouse(PlayerId player, string area) => _estates.TryGetValue(player, out var e) && e.Houses.Contains(area);
     public bool OwnsParcel(PlayerId player, string parcel) => _estates.TryGetValue(player, out var e) && e.Parcels.ContainsKey(parcel);
 
+    /// <summary>How much land the players own together; changes when somebody buys or sells.</summary>
+    public int OwnedCount(IReadOnlyList<Player> players)
+    {
+        var count = 0;
+        for (var i = 0; i < players.Count; i++)
+            if (_estates.TryGetValue(players[i].Id, out var e)) count += e.Parcels.Count;
+        return count;
+    }
+
+    /// <summary>What a player paid for the land they own.</summary>
+    public long PaidFor(PlayerId player)
+    {
+        if (!_estates.TryGetValue(player, out var e)) return 0;
+        long sum = 0;
+        foreach (var p in e.Parcels.Values) sum += p.Paid;
+        return sum;
+    }
+
+    /// <summary>The level of a player on what land and buildings cost and bring (bezitdifficulty.js); 1 is neutral.</summary>
+    public Func<PlayerId, double>? PriceScale { get; set; }
+    public Func<PlayerId, double>? IncomeScale { get; set; }
+
     public IEnumerable<string> ParcelsOf(PlayerId player) => _estates.TryGetValue(player, out var e) ? e.Parcels.Keys : [];
 
     /// <summary>Field data of an owned parcel, for the farm.</summary>
@@ -82,7 +104,8 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         var raw = p.Ha * perHa * r.District[district] * (0.7 + 0.6 * p.Soil) * access * size;
         var basis = Math.Max(r.MinPrice, EconomyMath.Round(raw / 50) * 50);
         var owned = _estates.TryGetValue(player, out var e) ? e.Parcels.Count : 0;
-        return EconomyMath.Round(basis * (1 + Math.Min(owned, r.ScaleCap) / 100.0) * (DistrictScale?.Invoke(district) ?? 1) / 50) * 50;
+        var level = Math.Clamp(PriceScale?.Invoke(player) ?? 1, 0.75, 1.25);
+        return EconomyMath.Round(basis * (1 + Math.Min(owned, r.ScaleCap) / 100.0) * (DistrictScale?.Invoke(district) ?? 1) * level / 50) * 50;
     }
 
     /// <summary>What all leased land of a player brings per game day, softly capped.</summary>
@@ -93,7 +116,8 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         long sum = 0;
         foreach (var p in e.Parcels.Values)
             if (p.Leased) sum += EconomyMath.Round5(p.Paid * r.LeaseRate);
-        return sum <= 0 ? 0 : EconomyMath.Round(r.PassiveCapPerDay * (1 - Math.Exp(-(double)sum / r.PassiveCapPerDay)));
+        var level = Math.Clamp(IncomeScale?.Invoke(player) ?? 1, 0.75, 1.25);
+        return sum <= 0 ? 0 : EconomyMath.Round(r.PassiveCapPerDay * (1 - Math.Exp(-(double)sum / r.PassiveCapPerDay)) * level);
     }
 
     public void Handle(ICommand command, SimContext context)

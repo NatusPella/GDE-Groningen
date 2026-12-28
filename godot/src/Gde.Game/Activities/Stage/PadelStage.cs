@@ -61,6 +61,16 @@ internal sealed partial class PadelStage : ActivityStage
         }
     }
 
+    private double _still, _jolt, _strength;
+
+    /// <summary>A very good hit or a smash holds the ball for a few frames and nudges the camera.</summary>
+    public void Hit(double quality, bool smash)
+    {
+        if (!smash && quality <= 0.85) return;
+        _still = smash ? 0.06 : 0.04 + 0.02 * (quality - 0.85) / 0.15;
+        (_jolt, _strength) = (0.07, smash ? 1 : quality);
+    }
+
     public override void Update(SceneFrame frame, double delta)
     {
         for (var i = 0; i < frame.Actors.Count && i < 4; i++)
@@ -79,7 +89,12 @@ internal sealed partial class PadelStage : ActivityStage
             _target = Field.Offset(0, -side * 1.5, 0.4);
         }
         var (ball, _, _) = Smooth(-1, Field.Offset(frame.BallX, frame.BallY, frame.BallZ + 0.08), 0, delta);
-        _ball.Position = ball;
+        if ((_still -= delta) <= 0) _ball.Position = ball;
+        if (_jolt > 0 && !Ui.UiTheme.Calm)
+        {
+            _jolt -= delta;
+            _eye.Y += (float)((0.05 + 0.09 * _strength) * Math.Max(0, _jolt / 0.07));
+        }
         _shadow.Position = ball with { Y = 0.1f };
     }
 }

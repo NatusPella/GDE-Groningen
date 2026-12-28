@@ -94,6 +94,9 @@ public sealed class WorldEdge(IReadOnlyList<EdgeLine> coast, IReadOnlyList<EdgeL
         return (-dy / l, dx / l);
     }
 
+    /// <summary>Metres past the land border, 0 on this side of it: where the land goes on but the world does not.</summary>
+    public double PastLandBorder(double x, double y) => Outside(x, y, border) is { Distance: > 0 } b ? b.Distance : 0;
+
     /// <param name="onBridge">The turn-back waits until after a bridge.</param>
     public EdgeRule? At(double x, double y, EdgeTravel travel, bool onBridge = false)
     {

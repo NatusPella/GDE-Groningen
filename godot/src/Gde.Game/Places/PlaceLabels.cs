@@ -27,5 +27,15 @@ public static class PlaceLabels
         for (var i = 0; i < catalog.Sites.Count; i++)
             if (catalog.Sites[i] is { Kind: SiteKind.Landmark, Name: { } name } site) Add(PlaceKind.Landmark, texts[name], site.X, site.Y);
         map.Places.AddRange(added);
+
+        // the label of a town belongs on its shopping street, not in the middle of its boundary (ankerpunten.js)
+        for (var i = 0; i < map.Places.Count; i++)
+            if (map.Places[i] is { Kind: not PlaceKind.Landmark } place && Anchors.TryGetValue(place.Name, out var at))
+                map.Places[i] = place with { X = at.X, Y = at.Y };
     }
+
+    private static readonly Dictionary<string, (double X, double Y)> Anchors = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Delfzijl"] = (23852, -13004),
+    };
 }

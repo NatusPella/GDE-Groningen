@@ -169,3 +169,19 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
 - **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
 - **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).
+
+## 19. Mag op bezoek in het safehuis van een medespeler vervallen?
+
+- **Gaat over** (1 registerregel): Samen spelen, langsgaan in het veilige huis van een ander.
+- **Modules:** coophuizen.js.
+- **Aanbeveling:** Ja; safehuizen hebben in de Godot-versie geen binnenkant.
+- **Bij ja:** Spelers zien elkaar buiten en in de gedeelde plekken; er is geen huisbezoek.
+- **Bij nee:** Safehuizen krijgen eerst een eigen kamer, daarna bezoek (M).
+
+## 20. Komt de vrachtketen over water later?
+
+- **Gaat over** (1 registerregel): een lading van een medespeler zelf over water varen.
+- **Modules:** binnenvaartketen.js.
+- **Aanbeveling:** Ja, later, als de vrachtketen tussen spelers er is.
+- **Bij ja:** Eerst de keten over de weg en het water (M).
+- **Bij nee:** Handel tussen spelers blijft beperkt tot oogst en snacks.

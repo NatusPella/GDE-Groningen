@@ -213,21 +213,30 @@ public partial class Main
         WhereYouStand();
         _farmPages.Me = Me;
         var farm = _session.Economy.Farm;
-        return PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
+        var menu = Framed(p => { _farmPart = p; redraw(); }, PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
         [
             ("verder", "play", Word("ui.i.carry_on"), false), ("velden", "plant", Word("businessui.farm.tab.fields"), false),
             ("machines", "tractor", Word("businessui.farm.tab.machines"), false), ("vee", "cow", Word("businessui.farm.tab.herds"), false),
             ("land", "map-trifold", Word("businessui.farm.tab.land"), false), ("beheer", "handshake", Word("businessui.care.tab"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
         ], () => _farmPart switch
         {
-            "velden" => Rows(_farmPages, 0),
+            "velden" => WithMap(Rows(_farmPages, 0)),
             "machines" => Rows(_farmPages, 1),
             "vee" => Rows(_farmPages, 2),
-            "land" => Rows(_farmPages, 3),
+            "land" => WithMap(Rows(_farmPages, 3)),
             "beheer" => Rows(_farmPages, 4),
             "kas" => LedgerView(redraw),
             _ => Verder(),
-        });
+        }));
+        // the farm has a face of its own: a straw yellow band with its stamp (ctxidentiteit.js)
+        var stamped = UiTheme.Column(8);
+        var band = new PanelContainer();
+        band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Yellow, ContentMarginLeft = 14, ContentMarginTop = 4, ContentMarginBottom = 4 });
+        band.AddChild(UiTheme.Label(Word("businessui.farm.stamp"), UiTheme.ButtonSize, true));
+        stamped.AddChild(band);
+        menu.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        stamped.AddChild(menu);
+        return stamped;
 
         Control Verder()
         {
@@ -239,6 +248,32 @@ public partial class Main
             return Carry("luchtfoto", "tractor", Word($"businessui.farm.phase.{phase}"), Word("ui.i.farm.line"), [.. facts],
                 Menu.Kit.Main("plant", Word("businessui.farm.tab.fields"), () => { _farmPart = "velden"; redraw(); }));
         }
+    }
+
+    // the four figures and what to do now above a land or business screen; a chore opens the part where it is done
+    private Control Framed(Action<string> pick, Control body)
+    {
+        var page = UiTheme.Column(12);
+        page.AddChild(Business.EstateFrame.Of(_session.Economy, _session.Business, Me, _session.Simulation.TickCount,
+            (key, args) => args.Length == 0 ? Word(key) : Said(key, args), part =>
+            {
+                if (part is "velden" or "vee") { _farmPart = part; pick(part); }
+                else { _businessPart = part; pick(part); }
+            }));
+        body.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        page.AddChild(body);
+        return page;
+    }
+
+    private Control WithMap(Control rows)
+    {
+        var fields = Business.FieldMap.Of(_session.Economy, Me, _session.Simulation.TickCount, _session.HoldingSpot, _farmPages.Parcel);
+        if (fields.Count == 0) return rows;
+        rows.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        var side = UiTheme.Row(16);
+        side.AddChild(rows);
+        side.AddChild(new Business.FieldMap(fields, Word) { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin });
+        return side;
     }
 
     private Control BusinessView(int[]? only, Action redraw)
@@ -254,13 +289,15 @@ public partial class Main
         if (overview) parts.AddRange([("3", "bank", Word("businessui.tab.loan"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
             ("keten", "factory", Word("ui.i.chains"), false)]);
         var chosen = parts.Any(p => p.Item1 == _businessPart) ? _businessPart : "verder";
-        return PartMenu(chosen, p => { _businessPart = p; redraw(); }, parts, () => chosen switch
+        var menu = PartMenu(chosen, p => { _businessPart = p; redraw(); }, parts, () => chosen switch
         {
             "kas" => LedgerView(redraw),
             "keten" => SupplyView(redraw),
             "verder" => Verder(),
             _ => Rows(_businessPages, int.Parse(chosen)),
         });
+        // the same four figures as above the farm screens; the food trade has its own facts
+        return horeca ? menu : Framed(p => { _businessPart = p; redraw(); }, menu);
 
         Control Verder()
         {

@@ -38,7 +38,7 @@ public interface IAudioPlaces
 }
 
 /// <summary>A one-shot to play: a key of sfx.json or a synth_ key, flat (null) or somewhere in the world.</summary>
-public readonly record struct Cue(string Key, WorldPos? At = null, double Gain = 1, double Delay = 0);
+public readonly record struct Cue(string Key, WorldPos? At = null, double Gain = 1, double Delay = 0, double Pitch = 1);
 
 /// <summary>
 /// Which sounds an event makes for one listening player. Things in the world are heard by everyone near them; messages,

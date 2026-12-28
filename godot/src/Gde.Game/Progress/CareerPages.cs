@@ -10,7 +10,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
     public override string Icon => "soccer-ball";
     public override string Title => T("football.ui.title");
 
-    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad")];
+    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad"), T("football.ui.tab.club")];
 
     private string Club(string id) => T("football.club." + id);
 
@@ -29,10 +29,35 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         {
             case 0: Overview(sheet, career); break;
             case 1: Table(sheet, career); break;
-            default: Squad(sheet, career); break;
+            case 2: Squad(sheet, career); break;
+            default: ClubCard(sheet, career); break;
         }
         return sheet;
     }
+
+    // the card of your club (clubui.js): what you wear at this level, where you play and whose it is
+    private void ClubCard(Sheet sheet, FootballCareer career)
+    {
+        if (football.Data.Find(career.Owned ?? career.Club) is not { } club) return;
+        sheet.Heading(Club(club.Id));
+        sheet.Line(F("football.ui.kit", T("football.kit.level." + club.Division), Colour(club.Shirt), Colour(club.Shorts), Colour(club.Keeper)));
+        if (club.Park is { } park) sheet.Line(F("football.ui.stadium", park.Place));
+        sheet.Line(T(career.Owned is null ? "football.ui.club.playing" : "football.ui.club.owned"));
+    }
+
+    // the nearest everyday word for a colour of the club
+    private string Colour(int rgb)
+    {
+        var best = Palette.MinBy(c => Square((c.Rgb >> 16) - (rgb >> 16)) + Square(((c.Rgb >> 8) & 255) - ((rgb >> 8) & 255)) + Square((c.Rgb & 255) - (rgb & 255)));
+        return T("football.colour." + best.Name);
+        static int Square(int v) => v * v;
+    }
+
+    private static readonly (string Name, int Rgb)[] Palette =
+    [
+        ("white", 0xf0f0f0), ("black", 0x202020), ("red", 0xc13a2e), ("orange", 0xe0701e), ("yellow", 0xe0c030),
+        ("green", 0x2e8e4b), ("blue", 0x2f5fb5), ("sky", 0x60b0e0), ("purple", 0x6a4a8a), ("grey", 0x808080),
+    ];
 
     private void Overview(Sheet sheet, FootballCareer career)
     {

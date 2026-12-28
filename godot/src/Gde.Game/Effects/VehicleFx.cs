@@ -16,14 +16,15 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     private sealed class Track
     {
         public double X, Y, Up, VelX, VelY, SkidX, SkidY, SkidUp;
-        public bool Skidding, Seen;
+        public bool Skidding, Seen, Wake;
+        public double WakeX, WakeY;
         public float Puff, Exhaust, Wreck, Crash;
     }
 
     private readonly Dictionary<long, Track> _tracks = [];
     private readonly List<long> _gone = [];
     private ParticlePool _smoke = null!, _sparks = null!;
-    private SkidMarks _skids = null!;
+    private SkidMarks _skids = null!, _foam = null!;
     private double _delta, _cameraX, _cameraY;
     private float _wet;
 
@@ -35,6 +36,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         AddChild(_smoke = new ParticlePool(700, false));
         AddChild(_sparks = new ParticlePool(180, true));
         AddChild(_skids = new SkidMarks());
+        AddChild(_foam = new SkidMarks(new Color(0.86f, 0.93f, 0.96f), 2.5f, 0.45f));
     }
 
     /// <summary>Before the fleet shows its vehicles. originX and originY: world position of the scene origin.</summary>
@@ -47,6 +49,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         _smoke.Advance(delta, originX, originY);
         _sparks.Advance(delta, originX, originY);
         _skids.Advance(delta, originX, originY);
+        _foam.Advance(delta, originX, originY);
         foreach (var track in _tracks.Values) track.Seen = false;
     }
 
@@ -110,6 +113,17 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         }
         t.Skidding = slide;
 
+        // the foam trail of a boat starts behind the stern, outside the hull, and widens
+        if (spec.Family == VehicleFamily.Boat && speed > 1.2)
+        {
+            double sternX = x - fx * length * 0.56, sternY = y - fy * length * 0.56;
+            double dx = sternX - t.WakeX, dy = sternY - t.WakeY, d = dx * dx + dy * dy;
+            if (t.Wake && d is > 0.8 and < 60)
+                _foam.Segment(t.WakeX, t.WakeY, up + 0.05, sternX, sternY, up + 0.05, (float)spec.Width * 0.55f, (float)Math.Min(0.6, 0.12 + speed / 25));
+            if (!t.Wake || d > 0.8) (t.WakeX, t.WakeY, t.Wake) = (sternX, sternY, true);
+        }
+        else t.Wake = false;
+
         t.Puff -= delta;
         if (t.Puff <= 0 && speed > 3)
         {
@@ -118,6 +132,13 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             {
                 t.Puff = 0.06f;
                 _smoke.Emit(rearX, rearY, up + 0.2, back + Spread(1.2f, 0.6f, 1.8f), Rnd(0.4f, 0.8f), 0.3f, 1.2f, new Color(0.82f, 0.9f, 0.95f, 0.55f), 1.5f, 0, 6);
+                // the bow wave, thrown out beside the stem
+                for (var side = -1; side <= 1; side += 2)
+                {
+                    double bowX = x + fx * length * 0.42 - fy * spec.Width * 0.55 * side, bowY = y + fy * length * 0.42 + fx * spec.Width * 0.55 * side;
+                    _smoke.Emit(bowX, bowY, up + 0.1, back + new Vector3((float)(-fy * side * 1.6), Rnd(0.5f, 1.4f), (float)(fx * side * 1.6)), Rnd(0.3f, 0.6f), 0.2f, 0.8f,
+                        new Color(0.88f, 0.94f, 0.97f, 0.6f), 1.2f, 0, 6);
+                }
             }
             else if (motor && slide)
             {

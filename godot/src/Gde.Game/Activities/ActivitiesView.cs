@@ -273,6 +273,12 @@ public sealed partial class ActivitiesView : Node3D
         var at = cue.Cue.IndexOf(':');
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);
+        // the feel of your own hit: a short rumble, and for a very good one a moment of stillness and a nudge
+        if (name is "pala" or "smash")
+        {
+            _input.Shake("racket", name == "smash" ? 1 : Math.Max(0.15, cue.Value));
+            _scene.Hit(cue.Value, name == "smash");
+        }
         var key = "activitiesui.cue." + name;
         if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
         if (name == "say") Commentary(detail);

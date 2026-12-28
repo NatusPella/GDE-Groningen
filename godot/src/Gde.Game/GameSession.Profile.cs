@@ -36,6 +36,14 @@ public sealed partial class GameSession
         Business.Daily.IncomeScale = player => Profile.Options(player).Income;
         Exploration.IncomeScale = player => Profile.Options(player).Income;
         Story.Options = Profile.Options;
+        // land and buildings: the level sets what they cost and what leased land brings (bezitdifficulty.js)
+        double Price(Gde.Core.PlayerId player) => Profile.LevelFor(player) switch
+        {
+            Gde.Combat.Difficulty.Ontspannen => 0.9, Gde.Combat.Difficulty.Uitdagend => 1.1, _ => 1,
+        };
+        Economy.Property.PriceScale = Price;
+        Business.Premises.PriceScale = Price;
+        Economy.Property.IncomeScale = player => Profile.Options(player).Income;
         SideJobs.TimeFactor = player => Profile.Options(player).Time;
         Activities.Tuning = player => ((Gde.Activities.Difficulty)(int)Profile.LevelFor(player), Profile.Options(player));
         Story.DifficultyOf = player => Profile.LevelFor(player);

@@ -74,6 +74,7 @@ public partial class Main
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
         AddChild(_countrysideView);
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
     }
 
@@ -95,6 +96,7 @@ public partial class Main
         foreach (var v in _session.Traffic.Vehicles)
             if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
                 _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+        _audio?.BikeSpeakers(_session.Traffic.Vehicles);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -152,6 +154,8 @@ public partial class Main
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);
         _street.FillActors(_people);
+        if (_sideJobs?.Controller is { Working: true } harvest)
+            Gde.Game.SideJobs.HarvestCrowd.Fill(_people, harvest.View, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _decor?.Actors();
         _servicesView?.OnTick();
         StoryTick();

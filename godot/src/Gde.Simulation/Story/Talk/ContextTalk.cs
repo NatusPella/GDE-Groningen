@@ -19,6 +19,17 @@ public sealed class ContextTalk(TalkContent talk, PlayerId me, Func<bool> tessa,
 
     public void Tick(double delta) => _time += delta;
 
+    private const double CardGap = 6;
+    private double _carded = double.NegativeInfinity;
+
+    /// <summary>The protagonist answers a message on screen (cardlines.js): the line of that card, not too close after another.</summary>
+    public void Card(int card, Action<SpokenLine> say)
+    {
+        if (_time - _carded < CardGap || !talk.Banks.TryGetValue("cardlines.card-lines", out var lines) || card >= lines.Length) return;
+        _carded = _time;
+        Speak(lines[card], say);
+    }
+
     /// <summary>A line of the bank; false when there is no such bank.</summary>
     public bool Say(string bank, Action<SpokenLine> say)
     {
@@ -28,10 +39,14 @@ public sealed class ContextTalk(TalkContent talk, PlayerId me, Func<bool> tessa,
         var at = free.Length > 0 ? free[random.Next(free.Length)] : random.Next(lines.Length);
         recent.Add(at);
         if (recent.Count > Math.Min(Memory, lines.Length - 1)) recent.RemoveAt(0);
-        var line = lines[at];
+        Speak(lines[at], say);
+        return true;
+    }
+
+    private void Speak(TalkLine line, Action<SpokenLine> say)
+    {
         var clip = tessa() && line.Speaker is null ? line.ClipTessa : line.Clip;
         say(new SpokenLine(Player, line.Speaker is null ? null : new TextKey(line.Speaker), new TextKey(line.Text), clip, line.Seconds, SpokenKind.Context));
-        return true;
     }
 
     /// <summary>After a piece of work in a trade, at the level the player has.</summary>

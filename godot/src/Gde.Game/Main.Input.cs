@@ -168,7 +168,14 @@ public partial class Main
             var bus = _busesNear[i];
             var front = new WorldPos(bus.Position.X + Math.Cos(bus.Heading) * 5, bus.Position.Y + Math.Sin(bus.Heading) * 5);
             if (bus.AtStop && at.DistanceTo(front) < 3.5)
-                return (T("ui.bus.take_over"), () => Send(new StartLineShift(Me, bus.Id)));
+            {
+                // what the run is worth and how busy it is now (busdienstplan.js)
+                var stops = bus.Id.Direction < 0 ? bus.Stop : bus.Line.Stops.Count - 1 - bus.Stop;
+                var hour = _session.Clock.Hour;
+                var busy = hour is >= 6.5 and < 9 or >= 15 and < 18.5 ? "spits" : hour < 6.5 ? "nacht" : hour >= 19 ? "rustig" : "gewoon";
+                var prompt = string.Format(T("ui.bus.take_over"), stops, stops * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), T("ui.bus.busy." + busy));
+                return (prompt, () => Send(new StartLineShift(Me, bus.Id)));
+            }
         }
         return null;
     }

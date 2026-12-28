@@ -131,6 +131,8 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
         }
         var (a, b) = (from.Middle, to.Middle);
         var factor = Options?.Invoke(player).TimeFactor ?? 1;
+        // an easier level flies through wider gates (assist.js)
+        var wide = Math.Max(1, Options?.Invoke(player).TargetFactor ?? 1);
         ExamHalt[]? exam = null;
         if (Aviation?.CountDuty(player, from.Id == ExamFlight.Home) == true)
             exam = ExamFlight.Route([.. _fields.Select(f => new ExamField(f.Id, f.Middle.X, f.Middle.Y))]);
@@ -149,7 +151,7 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
                 (x, y) = gate ? (a.X + (b.X - a.X) * GateShare[i], a.Y + (b.Y - a.Y) * GateShare[i]) : (b.X, b.Y);
             }
             if (i > 0) time += Math.Max(6, Distance(px, py, x, y) / Cruise);
-            halts[i] = gate ? new Halt(x, y, GateRadius, GateSpeed, false, time + Margin * factor * (i + 1))
+            halts[i] = gate ? new Halt(x, y, GateRadius * wide, GateSpeed, false, time + Margin * factor * (i + 1))
                 : new Halt(x, y, FieldRadius, double.MaxValue, true, time + Margin * factor * (i + 1));
             (px, py) = (x, y);
             // a landing and a take-off on the way cost time too

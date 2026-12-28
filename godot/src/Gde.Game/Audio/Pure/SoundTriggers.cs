@@ -165,6 +165,9 @@ public static partial class AudioCues
                     if (cue == "goal") Add("crowd_goal_roar", delay: 0.4);
                     if (cue is "wide" or "over") Add("ball_bounce", delay: 0.7);
                 }
+                // a clean hit sounds higher and brighter, a smash low and heavy
+                else if (e.Activity == "padel" && cue is "pala" or "smash")
+                    cues.Add(new Cue("ball_bounce", Gain: cue == "smash" ? 1.3 : 0.7 + 0.4 * e.Value, Pitch: cue == "smash" ? 0.8 + 0.08 * e.Value : 0.86 + 0.34 * e.Value));
                 else if (e.Activity == "padel") Add("ball_bounce");
                 if (e.Activity.StartsWith("hengelen", StringComparison.Ordinal) && cue == "cast") Add("haspel_draai", delay: 0.4);
                 if (cue is "checkpoint" or "gate" or "length") Add("klok_tik");

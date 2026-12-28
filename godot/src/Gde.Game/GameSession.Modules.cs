@@ -107,6 +107,11 @@ public sealed partial class GameSession
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,
             player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips]));
+        // nobody walks across the kart track
+        var clear = new Gde.Places.ClearZones();
+        var kart = Activities.Data.Courses.Routes["kartbaan"];
+        clear.Add([.. kart.Points.Select(p => (p.X, p.Y))], kart.Radius);
+        Pedestrians.Cleared = clear;
         Football = new FootballCareerSystem(FootballData.Load(Data("football")), Economy.Wallet);
         Activities.Fixtures = Football;
         Simulation.Add(Activities);
@@ -171,6 +176,13 @@ public sealed partial class GameSession
         CountrysideData = CountrysideData.Load(Data("countryside"));
         Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
         Simulation.Add(Countryside);
+        World.Terrain!.LowWalls.Add(new Gde.Places.ContainerYard(World.Terrain.TerrainHeight));
+        // hedges, fences and bales stop cars and walkers as they are drawn
+        World.Terrain!.LowWalls.Add(new FieldWalls(Countryside.ParcelsNear, () => Clock.Day, World.Terrain.TerrainHeight)
+        {
+            Bought = ParcelBought,
+            Stamp = () => Economy.Property.OwnedCount(Simulation.Players),
+        });
 
         AddWildlife();
 

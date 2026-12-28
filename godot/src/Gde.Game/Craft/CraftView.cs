@@ -65,6 +65,7 @@ public partial class CraftView : Node3D
             if (b.OnGround && Grounded(b.X, b.Y)) b.GroundHeight = craft.World.GroundHeight(b.X, b.Y);
             _balloons[i].Position = At(b.X, b.Y, b.GroundHeight + b.Altitude);
             _flames[i].Visible = b.Burning;
+            (_riders[i].Pilot.Visible, _riders[i].Passenger.Visible) = (b.Pilot is not null, b.Passenger is not null);
         }
 
         var gliders = craft.Gliders.All;
@@ -120,6 +121,20 @@ public partial class CraftView : Node3D
         AddChild(balloon);
         _balloons.Add(balloon);
         _flames.Add(flame);
+        // who is aboard stands in the basket, one on each side (game/js/basketrider.js)
+        _riders.Add((Aboard(balloon, new Vector3(-0.12f, 0, 0.28f), new Color(0.75f, 0.28f, 0.2f)),
+            Aboard(balloon, new Vector3(0.12f, 0, -0.28f), new Color(0.2f, 0.4f, 0.65f))));
+    }
+
+    private readonly List<(Node3D Pilot, Node3D Passenger)> _riders = [];
+
+    private static Node3D Aboard(Node3D balloon, Vector3 spot, Color coat)
+    {
+        var rider = new Node3D { Position = spot, Visible = false };
+        Part(rider, new BoxMesh { Size = new Vector3(0.42f, 1.15f, 0.26f) }, new StandardMaterial3D { AlbedoColor = coat }, new Vector3(0, 0.7f, 0));
+        Part(rider, new SphereMesh { Radius = 0.16f, Height = 0.32f, RadialSegments = 8, Rings = 4 }, new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.66f, 0.52f) }, new Vector3(0, 1.45f, 0));
+        balloon.AddChild(rider);
+        return rider;
     }
 
     private void Rebuild(Lesson? lesson, CraftModule craft)

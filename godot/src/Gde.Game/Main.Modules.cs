@@ -331,7 +331,7 @@ public partial class Main
 
     private void SetupSheets()
     {
-        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
+        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me, OtherOwner = OtherOwnerOf };
         _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me, Players = () => _session.Simulation.Players };
         _closetPages = new ClosetPages(_session.Wardrobe, Translate)
         {

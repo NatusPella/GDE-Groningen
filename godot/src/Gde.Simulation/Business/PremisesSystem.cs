@@ -68,6 +68,8 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
 
     /// <summary>What the outside world does to a shop's takings: a festival, a strike, how happy its customers are.</summary>
     public Func<PlayerId, Premises, double>? RevenueScale { get; set; }
+    /// <summary>The level of a player on what a building costs.</summary>
+    public Func<PlayerId, double>? PriceScale { get; set; }
 
     /// <summary>What the customers of a shop see, each from 0 (bad) to 1: the queue, the shelves, the price and the upkeep.</summary>
     public (double Queue, double Shelves, double Price, double Upkeep) Mood(Premises p) =>
@@ -176,7 +178,7 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
 
     /// <summary>Price for this player now: the more you own, the dearer the next. 0 when unknown or not for sale.</summary>
     public long PriceFor(PlayerId player, long building) => Building(building) is { } b && Excluded(player, building) is null
-        ? Round50(BasePrice(b) * (1 + Math.Min(Owned(player).Count, _rules.ScaleCap) / 100.0))
+        ? Round50(BasePrice(b) * (1 + Math.Min(Owned(player).Count, _rules.ScaleCap) / 100.0) * Math.Clamp(PriceScale?.Invoke(player) ?? 1, 0.75, 1.25))
         : 0;
 
     public long SellValue(Premises p) => EconomyMath.Round5(p.Paid * _rules.SellShare);

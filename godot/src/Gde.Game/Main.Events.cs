@@ -72,6 +72,11 @@ public partial class Main
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case Gde.Interiors.BuildingEntered entered when entered.Player == Me:
+                if (_session.Business.Premises.Find(Me, entered.Building) is not null) _hud?.Say("businessui.building.yours");
+                else if (OtherOwnerOf(entered.Building) is { } owner)
+                    _hud?.SayText(string.Format(Translate(new TextKey("businessui.building.theirs")), owner));
+                break;
             case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
                 _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
                 break;
@@ -156,6 +161,14 @@ public partial class Main
     private bool _asking;
 
     // what takes the screen: the big moments wait for it
+    // whose building it is, when it is not yours: everybody in the game sees the same
+    private string? OtherOwnerOf(long building)
+    {
+        foreach (var player in _session.Simulation.Players)
+            if (player.Id != Me && _session.Business.Premises.Find(player.Id, building) is not null) return player.Name;
+        return null;
+    }
+
     private void Interruption(IEvent happened)
     {
         switch (happened)

@@ -13,6 +13,9 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     public long? Building { get; set; }
     public string? Bar { get; set; }
 
+    /// <summary>The name of another player who owns a building, or null.</summary>
+    public Func<long, string?>? OtherOwner { get; set; }
+
     public override string Icon => "briefcase";
     public override string Title => T("businessui.title");
 
@@ -56,15 +59,17 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         State(sheet);
         sheet.Heading(T("businessui.tab.buildings"));
         var premises = business.Premises;
-        if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
+        if (Building is { } there && OtherOwner?.Invoke(there) is { } owner) sheet.Line(F("businessui.building.theirs", owner));
+        else if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
             sheet.Line(T("businessui.building.here"), Pay("businessui.buy", price, new BuyBuildingCommand(Me, here)));
         var owned = premises.Owned(Me);
         if (owned.Count == 0) sheet.Line(T("businessui.building.none"));
-        foreach (var p in owned)
+        // the one you stand in comes first, to manage it from inside
+        foreach (var p in owned.OrderBy(o => o.Id == Building ? 0 : 1))
         {
             var type = business.Catalog.Premises.Types.FirstOrDefault(t => t.Id == p.Type);
             var name = type is null ? T($"business.kind.{p.Type}") : T(type.Name);
-            sheet.Heading(F("businessui.building.name", name, p.Town));
+            sheet.Heading(F(p.Id == Building ? "businessui.building.inside" : "businessui.building.name", name, p.Town));
             sheet.Meter(p.Condition / 100, F("businessui.building.state", Math.Round(p.M2)));
             foreach (var day in premises.LastDay(Me))
                 if (day.Building == p.Id) sheet.Line(F("businessui.building.day", day.Net, T(day.Reason)));

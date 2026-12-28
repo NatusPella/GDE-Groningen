@@ -110,6 +110,14 @@ public static class Cabins
         foreach (var x in (ReadOnlySpan<float>)[-0.8f, 0.95f]) Part(on, Wood, 0.35f, 0.08f, 1.4f, x, -0.85f, 0.6f);
         Wheel(on, Pole, 0.2f, -0.9f, -0.5f, 0.2f);
         if (length < 7) return;
+        // a tour or passenger boat: rows of benches down both sides of an aisle
+        if (length >= 9)
+            for (var z = 2.2f; z < length - 2.5f; z += 0.95f)
+                foreach (var x in (ReadOnlySpan<float>)[-0.6f, 0.75f])
+                {
+                    Part(on, Wood, 0.8f, 0.07f, 0.4f, x, -0.92f, z);
+                    Part(on, Wood, 0.8f, 0.45f, 0.05f, x, -0.68f, z + 0.22f);
+                }
         // a wheelhouse: corner posts and a roof
         foreach (var x in (ReadOnlySpan<float>)[-1.0f, 1.15f])
             foreach (var z in (ReadOnlySpan<float>)[-0.95f, 0.9f]) Part(on, Trim, 0.07f, 1.5f, 0.07f, x, -0.25f, z);

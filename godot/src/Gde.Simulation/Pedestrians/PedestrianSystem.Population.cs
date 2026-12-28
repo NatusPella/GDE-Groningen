@@ -135,6 +135,9 @@ public sealed partial class PedestrianSystem
         return false;
     }
 
+    /// <summary>Where no walker appears.</summary>
+    public Gde.Places.ClearZones? Cleared { get; set; }
+
     private int SpawnWalker(double x, double y, bool free, int room, SimContext context)
     {
         var random = context.Random;
@@ -142,7 +145,7 @@ public sealed partial class PedestrianSystem
         var (from, to) = (_net.From(edge), _net.To(edge));
         var f = along / _net.Length(edge);
         double px = _net.X(from) + (_net.X(to) - _net.X(from)) * f, py = _net.Y(from) + (_net.Y(to) - _net.Y(from)) * f;
-        if (!Hidden(px, py, free) || Crowded(px, py)) return 0;
+        if (!Hidden(px, py, free) || Crowded(px, py) || Cleared?.Contains(px, py) == true) return 0;
 
         var i = Allocate();
         if (i < 0) return 0;

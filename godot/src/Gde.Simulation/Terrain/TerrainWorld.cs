@@ -147,6 +147,9 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     private readonly List<(double X0, double Y0, double X1, double Y1, Obstacle[] Walls)> _solids = [];
 
+    /// <summary>Fences, bales and the like: low walls that are not part of a tile.</summary>
+    public List<IWallSource> LowWalls { get; } = [];
+
     /// <summary>A solid box of the game itself (not of a tile): walls for cars and walkers, and nothing is seen through it.</summary>
     public void AddSolid(double x0, double y0, double x1, double y1) => _solids.Add((x0, y0, x1, y1,
         [new Obstacle(x0, y0, x1, y0), new Obstacle(x1, y0, x1, y1), new Obstacle(x1, y1, x0, y1), new Obstacle(x0, y1, x0, y0)]));
@@ -173,6 +176,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
         foreach (var solid in _solids)
             foreach (var w in solid.Walls)
                 if (count < found.Length && Distance2(w.Ax, w.Ay, w.Bx, w.By, x, y) <= radius * radius) found[count++] = w;
+        foreach (var source in LowWalls) count += source.Walls(x, y, radius, found[count..]);
         return count;
     }
 
@@ -234,6 +238,32 @@ public sealed partial class TerrainWorld : IVehicleWorld
             foreach (var w in solid.Walls)
                 if (Side(ax, ay, bx, by, w.Ax, w.Ay) * Side(ax, ay, bx, by, w.Bx, w.By) < 0
                     && Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
+        return true;
+    }
+
+    /// <summary>For a step: the low walls count too, unless who steps is over them. Sight passes over them.</summary>
+    public bool Clear(double ax, double ay, double bx, double by, double over) =>
+        (LowWalls.Count == 0 || ClearOfLow(ax, ay, bx, by, over)) && Clear(ax, ay, bx, by);
+
+    private bool ClearOfLow(double ax, double ay, double bx, double by, double over)
+    {
+        Span<Obstacle> near = stackalloc Obstacle[24];
+        foreach (var source in LowWalls)
+        {
+            var count = source.Walls((ax + bx) / 2, (ay + by) / 2, 1.5, near);
+            foreach (ref readonly var w in near[..count])
+            {
+                if (over >= w.Top - 0.15) continue;
+                if (w.Radius > 0)
+                {
+                    // only a step towards the middle of a bale is stopped, so one can always walk away from it
+                    var (dx, dy) = (bx - w.Ax, by - w.Ay);
+                    if (dx * dx + dy * dy < w.Radius * w.Radius && dx * dx + dy * dy < (ax - w.Ax) * (ax - w.Ax) + (ay - w.Ay) * (ay - w.Ay)) return false;
+                }
+                else if (Side(ax, ay, bx, by, w.Ax, w.Ay) * Side(ax, ay, bx, by, w.Bx, w.By) < 0
+                    && Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
+            }
+        }
         return true;
     }
 
