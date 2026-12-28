@@ -41,6 +41,7 @@ public partial class Main : Node3D
             AddChild(new Server.ServerNode(args));
             return;
         }
+        MouseGrab.Install(this);
         // the one world folder of the bake (ADR 0111): the world itself and its baked tiles
         var data = args.GetValueOrDefault("--data") ?? GamePaths.Data("wereld");
         _bench = Number(args, "--bench", 0);
@@ -212,7 +213,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
             }
             _warm = WarmFrames;
-            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
