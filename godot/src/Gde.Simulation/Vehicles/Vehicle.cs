@@ -46,8 +46,10 @@ public sealed class Vehicle
         X = Y = Z = Heading = Speed = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
         PedalTime = HoldStill = HoldSign = HitCooldown = 0;
-        (Health, Fuel, Gear, Paint) = (100, spec.TankLitres, 1, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = false;
+        (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = Preached = false;
+        AlarmLeft = CleanMetres = CleanHealth = 0;
+        CleanDriver = default;
         Manual = HighBeam = Hazards = Boosting = Sliding = false;
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);

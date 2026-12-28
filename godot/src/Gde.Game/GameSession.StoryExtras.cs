@@ -14,7 +14,7 @@ public sealed partial class GameSession
     {
         StoryWorld.Ground = World.Terrain!.TerrainHeight;
         Drachten = new DrachtenRide(Vehicles, Economy.Wallet, player => Police.Status(player).Stars);
-        var index = Path.Combine(WorldDirectory, "index-provincie.json");
+        var index = Path.Combine(WorldDirectory, "index.json");
         Edge = new EdgeSystem(File.Exists(index) ? WorldEdge.Parse(File.ReadAllText(index)) : new WorldEdge([], []), Vehicles);
         Simulation.Add(Drachten);
         Simulation.Add(Edge);

@@ -21,7 +21,7 @@ public sealed class WorldEdge(IReadOnlyList<EdgeLine> coast, IReadOnlyList<EdgeL
 
     public bool Empty => coast.Count == 0 && border.Count == 0;
 
-    /// <summary>The <c>global.edge</c> of index-provincie.json.</summary>
+    /// <summary>The <c>global.edge</c> of the world's index.json.</summary>
     public static WorldEdge Parse(string index)
     {
         using var document = JsonDocument.Parse(index);
