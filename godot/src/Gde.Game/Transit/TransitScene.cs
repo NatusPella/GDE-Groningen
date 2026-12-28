@@ -39,6 +39,7 @@ public sealed class TransitScene
     private SignalMeshes? _signals;
     private LockMeshes? _lockMeshes;
 
+    public string Dries { get; init; } = "";
     /// <summary>The locks of the world, when it has them.</summary>
     public LockSystem? Locks { get; init; }
     private TrainSystem? _trains;
@@ -241,7 +242,20 @@ public sealed class TransitScene
         var place = "";
         foreach (var stop in buses.Stops)
             if (stop.Line == v.Id.Line && stop.Stop == end) place = stop.Place;
-        return _signTexts[key] = $"{v.Line.Ref}  {place}".Trim();
+        var label = $"{v.Line.Ref}  {place}".Trim();
+        if (PassesWinsum(v.Line.Route)) label += "  " + Dries;
+        return _signTexts[key] = label;
+    }
+
+    // the line past Winsum carries the name of its old driver (game/js/vervoer.js)
+    private static bool PassesWinsum(Gde.Transit.Route route)
+    {
+        for (var s = 0.0; s <= route.Length; s += 100)
+        {
+            var (at, _) = route.At(s, 9);
+            if (Math.Abs(at.X + 3473) < 800 && Math.Abs(at.Y + 12580) < 800) return true;
+        }
+        return false;
     }
 
     private void Sign(int index, WorldPos at, string text)

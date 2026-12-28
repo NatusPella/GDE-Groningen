@@ -347,7 +347,7 @@ game/js/verhaalui.js	Personages met draaiend model	ontbreekt		Geen personagealbu
 game/js/verkenpunten.js	Uitkijkpunten	csharp	godot/src/Gde.Game/City/CollectiblesView.cs:CollectiblesView godot/src/Gde.Simulation/Activities/Discovery.cs		
 game/js/veroverdpanel.js	Veroverde gebieden	csharp	godot/src/Gde.Simulation/Progress/ExplorationSystem.cs:ExplorationSystem godot/src/Gde.Game/Progress/CollectionPages.cs:CollectionPages		
 game/js/version.js	Versienummer	godot	godot/src/Gde.Game/project.godot		
-game/js/vervoer.js	Loopbaan bus, taxi en trein bij Noorderspoor	ontbreekt	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs	Losse bijbanen wel, geen doorlopende loopbaan vervoer (S)	
+game/js/vervoer.js	Loopbaan bus, taxi en trein bij Noorderspoor	csharp	godot/src/Gde.Game/Business/ServiceCardPages.cs:ServiceCardPages godot/src/Gde.Game/Transit/TransitScene.cs:PassesWinsum		
 game/js/viewanchor.js	Kaart volgt wat je bestuurt (duif, trein, boot)	csharp	godot/src/Gde.Game/Main.Player.cs:Focus		
 game/js/viewdist.js	Instelling zichtafstand	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:ViewDistance		
 game/js/vignetprops3d.js	Levende vignetten	csharp	godot/src/Gde.Simulation/Pedestrians/Vignettes.cs:Vignettes godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Vignettes.cs		

@@ -23,6 +23,9 @@ public partial class Main
     private readonly Queue<string> _careerCards = new();
     private readonly Queue<CareerLevelUp> _rankMoments = new();
     private DiscoLights? _disco;
+    private readonly Queue<string> _rankTalk = new();
+    private double _rankTalkWait;
+    private Business.ServiceCardPages _serviceCard = null!;
     private CanvasLayer? _mirror;
     private bool _slowed;
 
@@ -37,6 +40,9 @@ public partial class Main
         _overview = new OverviewPages(session, Translate) { Me = me };
         hud.AddMenu("overview.title", () => Open(_overview));
         hud.AddMenu("help.title", () => Open(_helpPages));
+        _serviceCard = new Business.ServiceCardPages(session.Economy.Career, Translate) { Me = me };
+        _rankTalk.Clear();
+        hud.AddMenu("vervoer.open", () => Open(_serviceCard));
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
         _careerCards.Clear();
@@ -86,7 +92,17 @@ public partial class Main
         if (_rankMoments.Count > 0 && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false) && !(_hud?.MenuOpen ?? true) && Math.Abs(_speed) < 2)
         {
             var up = _rankMoments.Dequeue();
+            if (Business.ServiceCardPages.Trades.Contains(up.Trade))
+                foreach (var line in Business.ServiceCardPages.Talk(up.Trade, up.Level, _session.Story.IsDone(Me, "D2"), Translate))
+                    _rankTalk.Enqueue(line);
             _hud.SayText(string.Format(T(new TextKey("klein.rank.moment")), T(up.Title), up.Level));
+        }
+        // the conversation of a rank, one line after the other
+        if (_rankTalk.Count > 0 && (_rankTalkWait -= GetProcessDeltaTime()) <= 0 && !(_director?.Playing ?? false))
+        {
+            var line = _rankTalk.Dequeue();
+            _rankTalkWait = 2.5 + line.Length * 0.05;
+            _hud?.SayText(line);
         }
         // the card waits for films, other screens and the menu
         if (_careerCards.Count == 0 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_hud?.MenuOpen ?? true)) return;
