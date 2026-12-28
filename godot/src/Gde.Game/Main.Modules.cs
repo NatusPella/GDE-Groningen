@@ -153,7 +153,7 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
 

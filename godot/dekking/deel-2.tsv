@@ -247,7 +247,7 @@ game/js/geomerge.js	Geometrie samenvoegen	godot	godot/src/Gde.Game/TileStreamer.
 game/js/geoplain.js	Arrays in een mesh zetten	godot	godot/src/Gde.Game/TileStreamer.cs	Godot ArrayMesh	
 game/js/geoworker.js	Geometrieworker	godot	godot/src/Gde.Game/TileStreamer.cs	Workerthread in Game/TileStreamer.cs	
 game/js/gepaktinzet.js	Buit kwijt en bekend bij de politie na arrestatie	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs		
-game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs		
 game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
 game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Mag dit als animatiedetail vervallen tot het in beeld opvalt?
 game/js/getij.js	Getij op de Waddenkust	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/src/Gde.Game/Atmosphere/TideView.cs : TideView		
@@ -337,7 +337,7 @@ game/js/hengelrules.js	Regels van het hengelen	csharp	godot/src/Gde.Simulation/A
 game/js/hengelstatus.js	HUD van het hengelen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : FishingRun		
 game/js/hengeltuig.js	Hengels, aas en lijn	csharp	godot/src/Gde.Simulation/Activities/FishingTackle.cs		
 game/js/hengeltuiglive.js	Eigen hengeltuig bewaren	csharp	godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem		
-game/js/herdchores.js	Dagelijkse verzorging van de hoevekudde	ontbreekt		Geen klusjes per dag (grootte S)	
+game/js/herdchores.js	Dagelijkse verzorging van de hoevekudde	csharp	godot/src/Gde.Simulation/Business/HerdSystem.cs		
 game/js/herdview.js	Vee van bezit in de wereld (regels)	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.Herds.cs : CountrysideSystem; godot/src/Gde.Simulation/Business/HerdSystem.cs : HerdSystem		
 game/js/herdview3d.js	Eigen vee zichtbaar op gekochte weides	csharp	godot/src/Gde.Game/Countryside/HerdView.cs		
 game/js/heritagearea.js	Monumentgebieden	csharp	godot/tools/Gde.Baker/BuildingRules.cs : Monument		
