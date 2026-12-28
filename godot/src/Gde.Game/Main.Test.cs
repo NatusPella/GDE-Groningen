@@ -40,9 +40,12 @@ public partial class Main
 
     // --cam=x,y,height,yaw,pitch holds the camera there (degrees, yaw 0 looks towards +y), for pictures of the world
     private double[]? _cam;
+    // several cameras separated by ';' give one picture each, in order, at the times of --shot-at
+    private double[][] _cams = [];
 
     private bool TestCamera()
     {
+        if (_cams.Length > 0) _cam = _cams[Math.Min(_shot, _cams.Length - 1)];
         if (_cam is not [var x, var y, var up, var yaw, var pitch]) return false;
         var at = Scene(x, y, _session.World.GroundHeight(x, y) + up);
         var (a, p) = (yaw * Math.PI / 180, pitch * Math.PI / 180);
@@ -63,7 +66,7 @@ public partial class Main
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         if (args.TryGetValue("--cam", out var cam))
-            _cam = [.. cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture))];
+            _cams = [.. cam.Split(';').Select(one => one.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray())];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");
