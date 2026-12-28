@@ -38,6 +38,20 @@ internal class GeoBuilder(int groupCount = 1)
         }
     }
 
+    /// <summary>How many triangles each group holds now, for MoveSince.</summary>
+    public int[] Marks() => _groups.Select(g => g.Count).ToArray();
+
+    /// <summary>Moves every corner added after <paramref name="marks"/> (a leaning tower shears its own triangles).</summary>
+    public void MoveSince(int[] marks, Func<V3, V3> move)
+    {
+        for (var g = 0; g < _groups.Length; g++)
+            for (var i = marks[g]; i < _groups[g].Count; i++)
+            {
+                var t = _groups[g][i];
+                _groups[g][i] = t with { A = move(t.A), B = move(t.B), C = move(t.C) };
+            }
+    }
+
     public void Tri(V3 a, V3 b, V3 c, int colour, int group = 0) => Push(group, a, b, c, Colour.Linear(colour));
 
     /// <summary>a, b, c, d counter-clockwise seen from the visible side.</summary>

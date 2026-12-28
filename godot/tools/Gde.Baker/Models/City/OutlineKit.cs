@@ -11,7 +11,7 @@ internal sealed record Roofing
 }
 
 /// <summary>Options of WindowsOn (windowsOn in herooutline.js).</summary>
-internal sealed record Windows
+internal sealed record OutlineWindows
 {
     public double W = 1.3, H = 2.2, Pitch = 3.2, SillH = 0.9, D = 0.16, MinEdge = 2.6, LitShare = 0.3;
     public int Floors = 3, Surround = Sandstone;
@@ -266,7 +266,7 @@ internal static class OutlineKit
     }
 
     /// <summary>windowsOn: windows on every edge of the ring, floors from y0 to y1.</summary>
-    public static void WindowsOn(HeroBuilder b, IReadOnlyList<V2> ring, double y0, double y1, Windows o)
+    public static void WindowsOn(HeroBuilder b, IReadOnlyList<V2> ring, double y0, double y1, OutlineWindows o)
     {
         double w = o.W, h = o.H, d = o.D;
         var surround = o.Surround;

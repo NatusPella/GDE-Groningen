@@ -41,7 +41,7 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 
 8359 bevroren modellen. Regels zijn JavaScript-regels onder `game/js`, inclusief gegevenstabellen.
 
-### In C#, gelijk bewezen (7423 modellen)
+### In C#, gelijk bewezen (8359 modellen)
 
 | Onderdeel | Map | Bron | Modellen |
 |---|---|---|---|
@@ -57,20 +57,15 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 | Stadshart (P1) | `Models/City` | Martinitoren, stadhuis, station, Forum en de rest, met `herooutline.js` | 38 |
 | Kerken en kapellen op kaartpanden (P6) | `Models/Kits` (`ChurchPlan`, `LandmarkParams.Church`) | `churchplan.js`, `churchParams` | 25 |
 | Losse grote modellen (P7): Paddepoel en Bouwpakhuis | `Models/City` (`CityShops`) | `paddepoel3d.js`, `landmarks3d.js` | 18 |
+| Erfgoed (254 sleutels) | `Models/Heritage` | `landmarks/heroerfgoed_*.js` | 508 |
+| Steden buiten de stad (211 sleutels) | `Models/Towns` | `landmarks/herosteden_*.js` | 428 |
 
 Stad 2, stad 3 en de lijst van vijfduizend hebben eigen gegevens als ingebouwd `*.json.gz`; het `export.mjs` in dezelfde map
 maakt ze opnieuw. Bij de lijst van vijfduizend staat alleen de bouwer van het silhouet in C#: wat `buildDetailGeometry` over
 elk pand beslist (hoofdgevel, deur, dak, lagen, hoogte, kleuren) legt `Models/Top5000/export.mjs <wereld>` uit het spel vast.
 Dat nog in C# uitrekenen is open; `models` bewijst het dus niet.
 
+De gegevenstabellen van erfgoed en steden schrijft `model_data_export.mjs` als C# (`HeritageData.cs`, `TownData.cs`).
+
 Niet meegenomen, omdat de bake ze niet vraagt: het skylineniveau van de kits, de lagere niveaus van de kunst, de
 draaiende delen van kinetische kunst en de soort `opvang` (vraagt een capsulevorm).
-
-### Nog uit het bevroren bestand (936 modellen)
-
-Onafhankelijke pakketten die naast elkaar kunnen (elk een eigen map onder `Models/`):
-
-| Nr | Pakket | Bron | Regels | Sleutels | Modellen | Let op |
-|---|---|---|---|---|---|---|
-| P2 | Erfgoed | `landmarks/heroerfgoed_*.js` | ~1400 | `hero:<254 id's>` | 508 | eerst `heroerfgoed_lib` en de gegevenstabel |
-| P3 | Steden buiten de stad | `landmarks/herosteden_*.js` | ~1260 | `hero:steden-*` | 428 | gegevensgedreven |
