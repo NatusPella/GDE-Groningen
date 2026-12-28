@@ -45,9 +45,10 @@ public sealed class Vehicle
         (Id, Spec, Boost, StolenBy) = (id, spec, DriveBoost.None, null);
         X = Y = Z = Heading = Speed = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
-        PedalTime = HoldStill = HoldSign = HitCooldown = 0;
+        PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
+        CleanDriver = default;
         (Health, Fuel, Gear, Paint) = (100, spec.TankLitres, 1, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = false;
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
         Manual = HighBeam = Hazards = Boosting = Sliding = false;
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
