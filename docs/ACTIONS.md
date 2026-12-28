@@ -109,12 +109,24 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 
 Elke push naar zo'n branch start ook `test.yml` en `klein.yml`.
 
-**Release.** Zelfde poorten als `release.yml`: versie uit `desktop/package.json` (en gelijk in `android/`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`, `release/gate-bewijs.json` en de eigenaar-review, de volledige suite en de Godot-tests. Daarna: wereld, drie pakketten, Nederlandse notities (`release_notes.mjs --godot`), `SHA256SUMS.txt`, pre-release met `gde-world.tgz` erbij, comment op #116. Publiceren kan alleen op een tag `godot-vX.Y.Z` (environment `release`); `release.yml` start daar niet op.
+**Release (ADR 0112).** Een tag `vX.Y.Z` start `godot-release.yml`; `release.yml` start niet meer op een tag. Poorten:
+versie uit `desktop/package.json` (gelijk in `android/` en `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
+een Android-preset, `release/gate-bewijs.json` van `scripts/release/godot_gate.mjs` en de eigenaar-review, de suite en de
+Godot-tests. Daarna: wereld, pakketten, Windows-installer, APK, Nederlandse notities (`release_notes.mjs --godot`),
+`SHA256SUMS.txt`, pre-release met `gde-world.tgz`, `update/latest.json`, comment op #116. Draaiboek:
+[RELEASEN.md](RELEASEN.md).
 
-- **`update/latest.json`** leest ook het JavaScript-spel. De run werkt het alleen bij als de repovariabele `GDE_GODOT_UPDATE` op `true` staat (besluit eigenaar); tot dan krijgt niemand een melding over een Godot-release. `update_manifest.mjs` op `main` moet dan de Godot-bestandsnamen kennen.
-- **Bestanden:** `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz` en de gegevens in `-data-1.zip` en `-data-2.zip` (voor elk systeem gelijk; de speler pakt ze uit in de map van het spel, op macOS naast de `.app`). Geen installer, niet ondertekend (macOS ad hoc), geen Pages, **geen Android** (de port heeft geen Android-preset).
-- **Grootte:** met de gegevens erin is een pakket ca. 3,1 GB (27-12) en GitHub weigert een bijlage vanaf 2 GiB. De gebakken tegels zijn alleen al ca. 2,2 GB en al gecomprimeerd: harder inpakken of alleen de wereld afsplitsen helpt niet. Daarom zet `godot/scripts/data_parts.mjs` de gegevens in zips van hooguit 1,8 GB (artifact `build-godot-data`); de programmapakketten zijn dan ca. 0,65 GB en de gegevens 1,76 + 0,69 GB (gemeten 27-12). Afgewezen: het hele archief in stukken knippen (samenvoegen kan alleen op de opdrachtregel) en de gegevens bij de eerste start ophalen (het spel haalt niets op, constitutie 4).
-- **Releasegate:** de fasen `perf` en `visual` meten het JavaScript-spel; er is nog geen Godot-meting in de gate.
+- **Bestanden:** `GDE-Groningen-X.Y.Z-windows-setup.exe` en `-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`,
+  `-android-release.apk` (of `-debug`), de serverzips en de gegevens in `-data-1.zip` en `-data-2.zip`. Geen portable,
+  geen Pages, niet ondertekend (macOS ad hoc).
+- **Installer:** Inno Setup op de Windows-runner (`godot/installer/gde.iss`; ontbreekt Inno, dan via Chocolatey), met een
+  stille installatie en verwijdering als rookproef.
+- **Android:** de job doet niets zonder preset "Android" in `export_presets.cfg`. Met `godot/scripts/package_android.sh`
+  (als de preset dat meebrengt) maakt dat script de APK. De ondertekensleutel komt uit dezelfde geheimen als bij de
+  JavaScript-APK; zonder sleutel een debug-APK.
+- **Grootte:** met de gegevens erin is een pakket ca. 3,1 GB (27-12) en GitHub weigert een bijlage vanaf 2 GiB. Daarom
+  zet `godot/scripts/data_parts.mjs` de gegevens in zips van hooguit 1,8 GB; de programmapakketten zijn dan ca. 0,65 GB.
+  Afgewezen: het archief in stukken knippen en de gegevens door het spel zelf laten ophalen (constitutie 4).
 
 ## Zware audits (`zware-audits.yml`)
 

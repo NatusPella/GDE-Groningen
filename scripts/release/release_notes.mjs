@@ -140,25 +140,38 @@ export function godotServerRegels(version, names) {
     `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. De server is privé tenzij je zelf kiest voor internet of de openbare lijst, logt geen adressen en heeft geen rechten in het spel. Uitleg: \`LEESMIJ-SERVER.md\` in de zip.`, ''];
 }
 
-// De Godot-port (godot-release.yml): drie archieven, geen installer en geen Android.
+// The Godot game (godot-release.yml, ADR 0112): installer and zip for Windows, archives for macOS and Linux, an APK.
 export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
-  return `Download het bestand voor jouw systeem **en alle data-bestanden** (${list.map((n) => `\`${n}\``).join(', ')}). Pak eerst het spel uit
-en dan elk data-bestand in dezelfde map (de map waarin het spel staat; op macOS de map naast \`GDE Groningen.app\`), zodat
-daar één map \`gde\` ontstaat. Start daarna het spel. Er is geen installer.
-- **Windows** (64-bit): \`GDE-Groningen-${version}-windows.zip\`; start \`GDE Groningen.exe\`. Zegt Windows "Windows heeft uw pc
-  beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
+  const apk = names.find((n) => /-android-(debug|release)\.apk$/.test(n));
+  return `**Windows** (64-bit), kies er één:
+- **Installer (aanbevolen):** \`GDE-Groningen-${version}-windows-setup.exe\`. Alleen voor jou, zonder beheerdersrechten; hij haalt
+  de wereld zelf op (ongeveer 2,5 GB). Zet je de data-bestanden ernaast, dan gebruikt hij die.
+- **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\` **en alle data-bestanden**. Pak alles uit in dezelfde map
+  en start \`GDE Groningen.exe\`.
+
+Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
+
+**macOS en Linux:** download het bestand voor jouw systeem **en alle data-bestanden** (${list.map((n) => `\`${n}\``).join(', ')}).
+Pak eerst het spel uit en dan elk data-bestand in dezelfde map (op macOS de map naast \`GDE Groningen.app\`), zodat daar één
+map \`gde\` ontstaat.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
 - **Linux** (64-bit): \`GDE-Groningen-${version}-linux.tar.gz\`; start \`./gde-groningen\`.
 
-Er is geen Android-versie. Samen spelen kan alleen met dezelfde versie van de Godot-versie, niet met het JavaScript-spel.`;
+${apk ? `**Android:** \`${apk}\`; sta installeren uit onbekende bronnen toe.` : 'Er is bij deze versie geen Android-bestand.'}
+
+Samen spelen kan alleen met dezelfde versie, niet met 0.74 of ouder en niet met de webversie.`;
 }
 
+// The saves of the JavaScript game do not come along by themselves.
+export const GODOT_SAVES = `**Speelde je al 0.74 of ouder?** Dit is een nieuw gebouwd spel; je saves komen **niet vanzelf** mee. Start de oude
+versie, kies bij Opgeslagen spellen voor **Spel exporteren** en lees dat bestand in het nieuwe spel in. Niet alles wordt
+overgenomen. Verwijder de oude versie pas daarna.`;
+
 export const GODOT_NIET_GETEST = [
-  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket is daar zonder venster gestart. **Niet op echte hardware gespeeld.**',
-  'De releasegate meet het JavaScript-spel: snelheid en beeld van de Godot-versie zijn er niet mee gekeurd.',
-  'De wereld-, duur- en budgettests van de Godot-versie draaien niet in Actions.',
+  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer (stil installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**.',
+  'De snelheid is gemeten op de pc van de ontwikkelaar, niet op een gemiddelde pc.',
   'Alle pakketten zijn **niet ondertekend** met een betaald certificaat.',
 ];
 
@@ -178,7 +191,7 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     '## Installeren', '',
     '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
     ...(godot ? [godotRegels(version, names), '', ...godotServerRegels(version, names)] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
-    'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
+    godot ? GODOT_SAVES : 'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
     ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',
     '**Niet getest of niet bewezen:**', ...(godot ? GODOT_NIET_GETEST : NIET_GETEST).map((x) => `- ${x}`), '',

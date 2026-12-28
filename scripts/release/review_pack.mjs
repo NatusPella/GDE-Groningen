@@ -20,7 +20,7 @@ const DEFAULT_MAX_LINES = 4000;
 const PER_FILE_MAX = 400;
 
 // Vaste volgorde van de systemen in het pakket en van de aspecten in review-required.json.
-const SYSTEMS = ['game/js', 'game/css', 'game/html', 'scripts', 'desktop', 'web', 'android', 'docs', 'data', 'onbekend'];
+const SYSTEMS = ['godot', 'game/js', 'game/css', 'game/html', 'scripts', 'desktop', 'web', 'android', 'docs', 'data', 'onbekend'];
 const ASPECT_ORDER = ['correctness', 'rules', 'design', 'perf', 'gameplay', 'ux', 'multiplayer', 'privacy', 'vision', 'cutscenes'];
 
 const STATUS_LABELS = { A: 'nieuw', M: 'gewijzigd', D: 'verwijderd', R: 'hernoemd', C: 'gekopieerd' };
@@ -42,6 +42,8 @@ function systemFor(file) {
   if (/^game\/[^/]+\.html?$/i.test(p)) return 'game/html';
   if (/^game\//.test(p)) return 'data';
   if (/^scripts\//.test(p)) return 'scripts';
+  if (/^godot\/.*\.md$/.test(p)) return 'docs';
+  if (/^godot\//.test(p)) return 'godot';
   if (/^desktop\//.test(p)) return 'desktop';
   if (/^web\//.test(p)) return 'web';
   if (/^android\//.test(p)) return 'android';

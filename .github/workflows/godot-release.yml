@@ -1,17 +1,18 @@
-# Release van de Godot-port, met dezelfde poorten als release.yml. Alleen op een tag godot-vX.Y.Z (of met de hand);
-# een gewone push publiceert niets. De tag heet anders dan die van het JavaScript-spel, zodat release.yml niet meestart.
+# De releaselijn vanaf 0.75.0 (ADR 0112): de Godot-game, op een tag vX.Y.Z. release.yml (JavaScript) start niet meer op een
+# tag. Een gewone push publiceert niets.
 #
-#   echte release   tag godot-vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json
-#   proef           tag godot-vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
+#   echte release   tag vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json
+#   proef           tag vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): alles tot en met de notities
 #
-# Versie: desktop/package.json, zoals het JavaScript-spel. Geen Pages en geen Android. Uitleg: docs/ACTIONS.md, "Godot-port".
+# Versie: desktop/package.json (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android; geen Pages.
+# Uitleg: docs/RELEASEN.md.
 # Geheimen: alleen de standaard GITHUB_TOKEN. Geen code signing (macOS alleen ad hoc).
 name: Godot-release
 
 on:
   push:
-    tags: ['godot-v*.*.*']
+    tags: ['v*.*.*']
     # droogloop: bouwt en test alles, publiceert niets
     branches: ['ci/godot-release-proef']
   workflow_dispatch:
@@ -76,9 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           PKG="$(node -p "require('./desktop/package.json').version")"
-          if [ "$REF_TYPE" = "tag" ]; then FULL="$REF_NAME"; else FULL="godot-v$PKG-droog"; fi
-          case "$FULL" in godot-v*) ;; *) echo "de tag moet godot-vX.Y.Z zijn: $FULL"; exit 1 ;; esac
-          node scripts/release/ci_checks.mjs --tag="${FULL#godot-}" | tee plan.json
+          if [ "$REF_TYPE" = "tag" ]; then FULL="$REF_NAME"; else FULL="v$PKG-droog"; fi
+          node scripts/release/ci_checks.mjs --tag="$FULL" --godot | tee plan.json
           SOORT="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).soort")"
           VERSIE="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).version")"
           # publiceren: alleen op een tag, en niet bij een droogloop; een dispatch op een tag publiceert alleen met dry_run uit
@@ -87,18 +87,18 @@ jobs:
             if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then PUBLICEREN=true; fi
           fi
           [ "$PUBLICEREN" = "false" ] && SOORT_RUN=droog || SOORT_RUN="$SOORT"
-          # de nieuwste lagere versie: van de wereld een release van het spel (vX.Y.Z), van de regelscontrole liefst een Godot-release
-          lager() {
-            for t in $(git tag --list "$1[0-9]*.[0-9]*.[0-9]*" --sort=-v:refname | grep -v -- '-proef\|-droog' || true); do
-              v="${t#godot-}"
-              [ "$v" = "v$VERSIE" ] && continue
-              if [ "$( (echo "$v"; echo "v$VERSIE") | sort -V | head -1)" = "$v" ]; then echo "$t"; return; fi
-            done
-          }
-          VORIGE_SPEL="$(lager v)"
-          VORIGE="$(lager godot-v)"
-          VORIGE="${VORIGE:-$VORIGE_SPEL}"
-          echo "vorige release: ${VORIGE:-geen}; wereld van: ${VORIGE_SPEL:-geen}"
+          # een lagere versie dan 0.75.0 is het JavaScript-spel: dat brengt release.yml uit (met de hand)
+          if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" != "0.75.0" ]; then
+            echo "versie $VERSIE is van voor de Godot-releaselijn (ADR 0112)"; exit 1
+          fi
+          # de vorige echte release: de nieuwste vX.Y.Z-tag met een lagere versie (wereld en regelscontrole)
+          VORIGE=""
+          for t in $(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -v -- '-' || true); do
+            [ "$t" = "v$VERSIE" ] && continue
+            if [ "$( (echo "$t"; echo "v$VERSIE") | sort -V | head -1)" = "$t" ]; then VORIGE="$t"; break; fi
+          done
+          VORIGE_SPEL="$VORIGE"
+          echo "vorige release: ${VORIGE:-geen}"
           # de wereld: opnieuw bouwen alleen als de wereldbouw is aangeraakt sinds de vorige release (dezelfde paden als world-build.yml)
           BRON="${WERELD_BRON:-auto}"
           if [ "$BRON" = "auto" ]; then
@@ -132,7 +132,7 @@ jobs:
             echo "- vorige release: ${VORIGE:-geen}; wereld uit: **$BRON**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # zelfde bewijs als het JavaScript-spel; de gate heeft nog geen fasen die de Godot-port zelf meten
+  # het bewijs van de Godot-gate (scripts/release/godot_gate.mjs): tests, snelheid, beeld en AI-review lokaal
   bewijs:
     name: Gate-bewijs en statische poorten
     needs: plan
@@ -165,7 +165,7 @@ jobs:
       - name: Releasegate-bewijs keuren
         id: gate
         continue-on-error: ${{ needs.plan.outputs.soort != 'echt' }}
-        run: node scripts/release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit
+        run: node scripts/release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit --doel=godot
 
       - name: Gate-stand in de samenvatting
         if: always()
@@ -194,8 +194,9 @@ jobs:
           node scripts/release_builds_test.mjs
           node scripts/release_workflow_test.mjs
           node scripts/godot_workflow_test.mjs
+          node scripts/godot_gate_test.mjs
 
-  # de volledige suite van het JavaScript-spel (de port leest zijn gegevens) en de bouw en tests van de port
+  # de suite van het JavaScript-spel (de port leest zijn gegevens) en de bouw en tests van de port
   tests:
     name: Tests
     needs: plan
@@ -269,7 +270,7 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  # Windows, Linux en macOS; er is geen Android-versie van de port
+  # Windows (zip en installer), Linux, macOS en Android
   pakket:
     name: Pakketten
     needs: [plan, wereld]
@@ -279,6 +280,9 @@ jobs:
     with:
       wereld_artifact: release-wereld
       bewaardagen: 14
+      tag: ${{ needs.plan.outputs.volledige_tag }}
+      release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+    secrets: inherit
     permissions:
       contents: read
 
@@ -393,7 +397,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l pakket
-          TITEL="GDE Groningen $VERSIE (Godot)"
+          TITEL="GDE Groningen $VERSIE"
           [ "$SOORT" = "echt" ] || TITEL="PROEF $TITEL ($TAG)"
           FILES=$(ls pakket/* | grep -v 'releasenotities.md$')
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -406,24 +410,24 @@ jobs:
           fi
           echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
 
-      # update/latest.json (ADR 0058). Ook het JavaScript-spel leest dat bestand: pas met de repovariabele GDE_GODOT_UPDATE=true
-      # (besluit eigenaar) verwijst het naar een Godot-release.
+      # update/latest.json (ADR 0058): hieraan zien ook spelers van 0.74 dat er een nieuwe versie is. Uit met de
+      # repovariabele GDE_UPDATE_UIT=true.
       - uses: actions/checkout@v7
-        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_GODOT_UPDATE == 'true' }}
+        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_UPDATE_UIT != 'true' }}
         with:
           persist-credentials: false
           ref: main
           path: main-kopie
 
       - uses: actions/setup-node@v7
-        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_GODOT_UPDATE == 'true' }}
+        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_UPDATE_UIT != 'true' }}
         with:
           node-version: lts/*
 
       # De checkout bewaart geen referenties; git krijgt het token alleen in deze stap, uit de omgeving (niets op schijf).
       # De regelset op main laat alleen de eigenaar schrijven: wordt de push geweigerd, dan zegt de stap wat er nog moet.
       - name: Updatebestand bijwerken
-        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_GODOT_UPDATE == 'true' }}
+        if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_UPDATE_UIT != 'true' }}
         working-directory: main-kopie
         env:
           GIT_TERMINAL_PROMPT: '0'
@@ -445,7 +449,7 @@ jobs:
         run: |
           MENTIONS="$(gh api "repos/$GITHUB_REPOSITORY/collaborators" --jq '[.[] | "@" + .login] | join(" ")' 2>/dev/null || true)"
           if [ -n "$MENTIONS" ]; then
-            gh issue comment 116 --repo "$GITHUB_REPOSITORY" --body "Nieuwe Godot-versie $VERSIE is beschikbaar om te proberen: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG
+            gh issue comment 116 --repo "$GITHUB_REPOSITORY" --body "Nieuwe versie $VERSIE is beschikbaar om te proberen: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG
           $MENTIONS" || echo "melden op #116 mislukt"
           else
             echo "geen collaborators te lezen met dit token; melden op #116 overgeslagen"

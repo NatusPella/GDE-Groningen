@@ -151,6 +151,7 @@ export async function main({ argv = process.argv.slice(2), exec = null, log = co
   // stil door de versie uit package.json vervangen. Nu is dat een fout.
   const tagArg = argv.find((a) => !a.startsWith('--') && !valueArgs.has(a));
   if (tagArg && !/^v\d+\.\d+\.\d+$/.test(tagArg)) throw new Error(`ongeldige tag "${tagArg}": gebruik vX.Y.Z (de release van 0.55.0 staat zonder v en hoort niet zo te blijven)`);
+  if (tagArg && !/^v0\.([0-9]|[1-6][0-9]|7[0-4])\./.test(tagArg)) throw new Error(`${tagArg}: vanaf 0.75.0 maakt godot-release.yml alle builds (ADR 0112)`);
   const tag = tagArg
     || 'v' + JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop', 'package.json'), 'utf8')).version;
   const version = tag.slice(1);

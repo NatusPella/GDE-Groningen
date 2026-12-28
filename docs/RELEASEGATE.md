@@ -6,6 +6,11 @@
 > [`.specs-fire/standards/publicatie.md`](../.specs-fire/standards/publicatie.md). Bij verschil wint
 > `AGENTS.md`.
 
+## De Godot-release (vanaf 0.75.0)
+
+Voor de Godot-game is de gate `scripts/release/godot_gate.mjs` (ADR 0112); het draaiboek staat in
+[RELEASEN.md](RELEASEN.md). De rest van dit document gaat over de gate van het JavaScript-spel.
+
 ## Waarom
 
 Een release ging tot nu toe door als de tests groen waren. Maar de bestaande keten keek niet

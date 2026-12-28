@@ -167,11 +167,12 @@ Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftitel
 
 In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS, met een rookproef zonder venster
 op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op een pc waar iemand werkt) en
-`godot-release.yml` brengt een pre-release uit op een tag `godot-vX.Y.Z`. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
+`godot-release.yml` brengt een pre-release uit op een tag `vX.Y.Z` (ADR 0112), met voor Windows een installer
+(`installer/gde.iss`) en een zip. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
 "Godot-port".
 
 Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
-Er is geen ondertekening of notarisatie, geen installer, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
+Er is geen ondertekening of notarisatie, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
 de coördinator en de eigenaar.
 
 ## Saves en samen spelen

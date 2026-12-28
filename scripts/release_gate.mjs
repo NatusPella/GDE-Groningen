@@ -846,6 +846,8 @@ async function main() {
       // Een fase of beeldeenheid uit eerder bewijs (ADR 0072): reken na dat het verschil met de basis hem niet raakt.
       deltaCheck: (g) => controleerDeltaBewijzen(g, { afh: afhankelijkheid(), isVoorouder, bestandenTussen: changedBetween }),
     });
+    // --doel=godot (ADR 0112): a report of the gate of the JavaScript game does not count for the Godot release
+    if (arg('doel', '') === 'godot' && gate.doel !== 'godot') { v.ok = false; v.code = v.code || 1; v.problemen = [...(v.problemen || []), 'het bewijs is niet van de Godot-gate (scripts/release/godot_gate.mjs)']; }
     // Laatste stap vóór release.sh: de eigenaar-review met 20 screenshots (scripts/release/ownerreview.mjs, docs/RELEASEGATE.md).
     let bewijs = null;
     try { bewijs = JSON.parse(fs.readFileSync(path.join(ROOT, OWNER_REVIEW_FILE), 'utf8')); } catch { /* geen bewijs */ }
