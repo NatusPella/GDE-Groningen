@@ -111,6 +111,7 @@ public partial class Main
         }
         _extras.End();
         CrowdReacts(delta);
+        _interiors?.Grow(step => _session.Story.IsDone(Me, step), _originX, _originY);
         // indoors, several floors above the street
         if (_flatSound is null) AddChild(_flatSound = new FlatSound());
         _flatSound.Update(_inRoom && !_driving && FocusZ - _session.World.Terrain!.TerrainHeight(FocusX, FocusY) > 8, delta);

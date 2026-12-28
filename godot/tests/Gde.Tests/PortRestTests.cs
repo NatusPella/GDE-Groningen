@@ -204,3 +204,13 @@ public static class PortRestHaulTests
         Check.Equal((2, 3), Gde.Ui.FreightTrip.Leg(5400, 2000));
     }
 }
+
+public static class PortRestHomeTests
+{
+    [Test]
+    public static void TheHomeGrowsWithTheStory()
+    {
+        Check.Equal("", string.Join(' ', Gde.Ui.HomeGrowth.Shown(_ => false)));
+        Check.Equal("cabinet beppe", string.Join(' ', Gde.Ui.HomeGrowth.Shown(s => s is "M03" or "N3")));
+    }
+}

@@ -360,8 +360,8 @@ game/js/home.js	Thuis in Paddepoel met garage	csharp	godot/src/Gde.Game/HomeStar
 game/js/home3d.js	Buitenkant en inrichting van thuis	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs : HomeRoomView		
 game/js/homebase.js	Thuisplek per verhaalstap	csharp	godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs : homebase		
 game/js/homefootprint.js	Toren en plint van House of Groningen	csharp	godot/tools/Gde.Baker/Buildings.cs : Plinth		
-game/js/homegrowth.js	Thuis groeit mee met het verhaal	ontbreekt		Niet aangetroffen (grootte M)	
-game/js/homegrowthlive.js	Groeistand tijdens het spel	ontbreekt		Ontbreekt (grootte M)	
+game/js/homegrowth.js	Thuis groeit mee met het verhaal	csharp	godot/src/Gde.Game/Ui/Logic/HomeGrowth.cs; godot/src/Gde.Game/Interiors/InteriorController.Home.cs; godot/src/Gde.Game/Main.Rest.cs		
+game/js/homegrowthlive.js	Groeistand tijdens het spel	csharp	godot/src/Gde.Game/Ui/Logic/HomeGrowth.cs; godot/src/Gde.Game/Interiors/InteriorController.Home.cs; godot/src/Gde.Game/Main.Rest.cs		
 game/js/homeplanfolk.js	Bewoners die in een thuisplan rondlopen	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs		
 game/js/homeplanfolk3d.js	Bewoners van een thuisplan in beeld	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs		
 game/js/homeplanlive.js	Hoeve en museum van binnen betreden	csharp	godot/src/Gde.Game/Main.Street.cs		
