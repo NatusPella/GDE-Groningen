@@ -103,9 +103,31 @@ public partial class Main
         goal += PanelText();
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
         if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
+        goal += FarmStrip();
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
+    }
+
+    // the strip while working a field (farmhud.js): the task, how far, the speed against the band, the implements and the diesel
+    private string FarmStrip()
+    {
+        if (_session.FarmDrive?.Of(Me) is not { } work) return "";
+        var task = work.Task switch
+        {
+            Gde.Economy.FarmTask.Plough => "Ploegen", Gde.Economy.FarmTask.Sow => "Zaaien", Gde.Economy.FarmTask.Fertilise => "Bemesten",
+            Gde.Economy.FarmTask.Harvest => "Oogsten", Gde.Economy.FarmTask.Cultivate => "Eggen", _ => "Spuiten",
+        };
+        var line = $"\n{task}: {work.Share * 100:0}%";
+        if (MyVehicle is not { } v || v.Spec.Family != VehicleFamily.Tractor) return line;
+        var speed = Math.Abs(v.Speed);
+        var pace = speed > Gde.Economy.FarmDriveSystem.MaxSpeed ? "te snel" : speed > Gde.Economy.FarmDriveSystem.GoodSpeed ? "telt half" : speed < Gde.Economy.FarmDriveSystem.MinSpeed ? "rij" : "goed tempo";
+        line += $" · {speed * 3.6:0} km/u ({pace}, tot {Gde.Economy.FarmDriveSystem.GoodSpeed * 3.6:0})";
+        var (lift, pto) = Gde.Economy.FarmDriveSystem.Needs(work.Task);
+        if (lift && !v.Lowered) line += " · hef omlaag";
+        if (pto && !v.Pto) line += " · aftakas aan";
+        if (v.Spec.TankLitres > 0) line += $" · diesel {v.Fuel:0} l";
+        return line;
     }
 
     // the panel of the night at the museum: what it asks and how the dial feels
