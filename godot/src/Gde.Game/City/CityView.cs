@@ -65,7 +65,7 @@ public partial class CityView : Node3D
     };
 
     private string T(string key) => _texts(new TextKey(key));
-    private string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(key), args);
+    private string F(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, T(key), args);
 
     /// <summary>Per tick, between Begin and Draw of the renderer: the thief as a person in the street.</summary>
     public void AddActors(CharacterRenderer people, Func<WorldPos, WorldPos> grounded)

@@ -163,7 +163,7 @@ public partial class VotePanel : CanvasLayer
     private string TripQuestion(string proposer, Atlas.TripOffer trip)
     {
         var name = trip.Name ?? T("multiplayer.vote.spot");
-        var km = (trip.Metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"));
+        var km = (trip.Metres / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture);
         if (trip.Option is not { } option) return string.Format(T("multiplayer.vote.trip_free"), proposer, name, km);
         if (option.Blocked is { } why) return string.Format(T("multiplayer.vote.trip_blocked"), proposer, name, km, _texts[why]);
         return string.Format(T("multiplayer.vote.trip"), proposer, name, km, option.Price, Math.Max(1, (int)Math.Round(option.Seconds / 60)));

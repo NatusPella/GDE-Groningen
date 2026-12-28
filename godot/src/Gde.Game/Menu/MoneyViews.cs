@@ -17,7 +17,7 @@ public partial class Main
     private int _ledgerTab;
     private SupplyDef _chain = SupplyChain.All[0];
 
-    private string Said(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), Word(key), args);
+    private string Said(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, Word(key), args);
 
     private Control LedgerView(Action redraw)
     {

@@ -22,7 +22,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     public const double MessageSeconds = 3.5, SummarySeconds = 8, ConfirmSeconds = 3;
     private const double BinReach = PaperRun.ContainerRadius, FruitReach = 2.6, CallReach = 4, PostReach = 45;
 
-    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+    private static readonly CultureInfo Dutch = Gde.Core.DutchCulture.Culture;
 
     private (int Shift, PlayerId Starter, string Job, double Left)? _invite;
     private readonly List<SideJobDef> _here = [];
