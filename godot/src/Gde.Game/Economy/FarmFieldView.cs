@@ -71,6 +71,7 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
             {
                 if (lift && !own.Lowered) _hint.Text += "\n" + Text("eco.farm.need_lift");
                 if (pto && !own.Pto) _hint.Text += "\n" + Text("eco.farm.need_pto");
+                if (own.ImplementBroken) _hint.Text += "\n" + Text("eco.farm.broken");
             }
         }
         _node.Position = new Vector3((float)(_anchor.X - origin().X), 0, (float)(_anchor.Y - origin().Y));

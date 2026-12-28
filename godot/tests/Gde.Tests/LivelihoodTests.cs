@@ -143,6 +143,38 @@ public static class LivelihoodTests
     }
 
     [Test]
+    public static void ImplementBreaksWhenDrivenFlatOutAndIsRepairedStandingStill()
+    {
+        var game = new Game();
+        game.Give(One, 1000);
+        var catalog = VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src", "vehicles", "vehicles.json")));
+        var vehicles = new VehicleSystem(catalog, new EmptyVehicleWorld(), game.Economy.Wallet);
+        var field = game.Economy.Catalog.Farm.StartField;
+        var drive = new FarmDriveSystem(game.Economy.Farm, vehicles, id => id == field.Id ? new FieldSpot(0, 0, field.Ha) : null);
+        game.Sim.Add(vehicles);
+        game.Sim.Add(drive);
+        game.Do(new StartFarmTaskCommand(One, field.Id, FarmTask.Plough));
+        var tractor = vehicles.Vehicles.Single(v => v.Spec.Id == FarmDriveSystem.Tractor);
+        game.Do(new MoveCommand(One, tractor.Position, 0));
+        game.Do(new EnterVehicle(One, tractor.Id));
+        game.Do(new ToggleImplement(One, false));
+        tractor = vehicles.Find(tractor.Id)!;
+        for (var i = 0; i < 30 * (FarmDriveSystem.BreakSeconds + 1); i++)
+        {
+            tractor.Speed = FarmDriveSystem.BreakSpeed + 0.5;
+            drive.Tick(new SimContext(game.Sim));
+        }
+        Check.That(tractor.ImplementBroken && tractor.Work == 1 + (int)FarmTask.Plough, "broke flat out, the plough stays on");
+        tractor.Lowered = false;
+        for (var i = 0; i < 30 * (FarmDriveSystem.RepairSeconds + 1); i++)
+        {
+            tractor.Speed = 0;
+            drive.Tick(new SimContext(game.Sim));
+        }
+        Check.That(!tractor.ImplementBroken, "repaired standing still with the lift up");
+    }
+
+    [Test]
     public static void AFreightRunLoadsDrivesAndPays()
     {
         var game = new Game();

@@ -237,7 +237,8 @@ public partial class Main
         {
             var tractors = _session.Vehicles.Vehicles;
             for (var i = 0; i < tractors.Count; i++)
-                if (tractors[i] is { Spec.HasImplements: true } t) _gear.See(t.Id.Value, t.Spec.Length, t.Position, t.Heading, t.Lowered, t.Pto);
+                if (tractors[i] is { Spec.HasImplements: true } t) _gear.See(t.Id.Value, t.Spec.Length, t.Position, t.Heading, t.Lowered, t.Pto,
+                    Gde.Vehicles.VehicleWear.ImplementCode(t.Work, t.Load, t.ImplementBroken), t.Spec.Id == Gde.Economy.FarmDriveSystem.Combine);
         }
         _gear.Advance(delta, _originX, _originY, Focus.X, Focus.Y);
         if (_hud is null) return;
