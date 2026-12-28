@@ -54,7 +54,7 @@ public sealed class PlatformRoundSystem(CareerSystem career, Func<string, (doubl
 
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not CheckTicket check || check.Index is < 0 or >= Goal) return;
+        if (command is not CheckPlatformTicket check || check.Index is < 0 or >= Goal) return;
         if (context.Find(check.Player) is not { } player || station(check.Station) is not { } at || !Open(check.Player, check.Station, check.Index)) return;
         var spot = Spot(check.Station, check.Index, at.X, at.Y);
         // a little slack: the guest is a moment behind
