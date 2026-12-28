@@ -85,7 +85,7 @@ public partial class Main
                 _hud?.SayText(string.Format(T("folk.conductor.paid"), p.Euro));
                 break;
             case VigilanceAsked v when v.Player == Me:
-                _audio?.PlaySfx("phone_ring");
+                _audio?.PlaySfx("phone_ringtone");
                 _hud?.SayText(T("folk.cab.asked"));
                 break;
             case VigilanceBraked b when b.Player == Me:
