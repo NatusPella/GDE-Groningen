@@ -481,6 +481,7 @@ public partial class Hud : CanvasLayer
     {
         var input = _systems is { } s ? HudReadout.From(s.Player, s.Wallet, s.Police, s.Story, s.Vehicles) : default;
         input.ClockMinutes = _systems?.ClockMinutes?.Invoke();
+        input.Day = _systems?.DayName?.Invoke();
         input.Health = _systems?.Health?.Invoke();
         input.Armor = _systems?.Armor?.Invoke();
         if (_systems?.Weapon?.Invoke() is { } weapon) (input.Weapon, input.Rounds) = (weapon.Name, weapon.Rounds);

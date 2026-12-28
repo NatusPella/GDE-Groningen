@@ -255,7 +255,7 @@ game/js/getij_constanten.js	Getijconstanten per station	csharp	godot/src/Gde.Sim
 game/js/getij_harmonisch.js	Hoeksnelheden van getijcomponenten	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide		
 game/js/gevaarlijst.js	Gevaar van elke speler jaagt voetgangers weg	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs : PedestrianSystem		
 game/js/gevelextras.js	Dakgoot, regenpijp en erker	csharp	godot/tools/Gde.Baker/Roofs.cs : gevelextras		
-game/js/gewasmarkt.js	Dagprijs per gewas	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/gewasmarkt.js	Dagprijs per gewas	csharp	godot/src/Gde.Simulation/Economy/LandEvents.cs		
 game/js/gfxprofile.js	Grafische standen, GPU-herkenning, advieskaart, dynamische resolutie	ontbreekt		QualityLevel en autoschaal zijn er; GPU-herkenning en advies bij eerste start niet (grootte S)	
 game/js/ghostmesh.js	Doorzichtige spookauto	csharp	godot/src/Gde.Game/Activities/GhostCar.cs : GhostCar		
 game/js/ghostreplay.js	Ghost van de beste run	csharp	godot/src/Gde.Simulation/Activities/Ghost.cs		
@@ -307,7 +307,7 @@ game/js/haltefiguren3d.js	Reizigers tekenen	csharp	godot/src/Gde.Game/Transit/Bo
 game/js/haltepos.js	Haltepaal en abri naast de rijbaan	csharp	godot/tools/Gde.Baker/street_export.mjs : P.abri		
 game/js/handprops.js	Voorwerpen in de hand	csharp	godot/src/Gde.Game/Characters/HandItems.cs : HandItems		
 game/js/haptics.js	Trillen van de controller	csharp	godot/src/Gde.Game/Input/Vibration.cs		
-game/js/harvestnotice.js	Melding oogstklaar	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/harvestnotice.js	Melding oogstklaar	csharp	godot/src/Gde.Game/Feedback/HarvestWatch.cs		
 game/js/headphones.js	Koptelefoons op hoofden	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/heatcooldown.js	Cooldown na spuiten voor politie afschudden	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : ResprayCooldown		
 game/js/heist.js	De museumkraak	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs : HeistSystem		
@@ -380,7 +380,7 @@ game/js/htmlescape.js	HTML escapen	niet-overgenomen		Geen HTML-interface	Mag dit
 game/js/hud_panel.js	HUD	csharp	godot/src/Gde.Game/Ui/Hud.cs : Hud; godot/src/Gde.Game/Ui/HudView.cs : HudView		
 game/js/hudbus.js	Een planner voor meldingen en spraak	csharp	godot/src/Gde.Game/Audio/SpeechChannel.cs; godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs		
 game/js/hudcache.js	Cache voor een dure straatnaamopzoeking	niet-overgenomen		Uitvoeringsdetail van de DOM-HUD	Mag dit vervallen?
-game/js/hudcalendar.js	Datum en dagmarkering op de HUD	ontbreekt		Geen datumchip in HudModel aangetroffen (grootte S)	
+game/js/hudcalendar.js	Datum en dagmarkering op de HUD	csharp	godot/src/Gde.Game/Ui/HudView.cs		
 game/js/hudcards.js	Korte meldingskaarten	csharp	godot/src/Gde.Game/Progress/Notices.cs; godot/src/Gde.Game/Ui/Logic/Notices.cs		
 game/js/hudgate.js	Verborgen HUD niet doorrekenen	godot	godot/src/Gde.Game/Ui/Hud.cs	Godot tekent verborgen Controls niet	
 game/js/hudgoal.js	Doelbalk met puntjes en richting	csharp	godot/src/Gde.Game/Ui/GoalBar.cs : GoalBar		
@@ -408,7 +408,7 @@ game/js/inbraakregels.js	Regels van inbreken	csharp	godot/src/Gde.Simulation/Int
 game/js/inbraaktas.js	Buit in de tas tot je weg bent	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.Tick.cs : GetAway		
 game/js/inbraakuitkijk.js	Uitkijk bij inbraak	csharp	godot/src/Gde.Simulation/Interiors/InteriorMessages.cs : LookoutSignal		
 game/js/inbraakuitkijklive.js	Toets van de uitkijk	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : LookoutSignal		
-game/js/indicators.js	Richtingaanwijzers en alarmlichten	ontbreekt		Alleen omgevingsgeluid; geen bediening of knipperlicht (grootte S)	
+game/js/indicators.js	Richtingaanwijzers en alarmlichten	csharp	godot/src/Gde.Game/Main.Moves.cs		
 game/js/input.js	Toetsinvoer	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot InputMap via Game/Input/GameInput.cs	
 game/js/inputdevice.js	Actief invoerapparaat	csharp	godot/src/Gde.Game/Input/Feel.cs		
 game/js/inputglyphs.js	Kenney-toetstekens	csharp	godot/src/Gde.Game/Input/KenneyNames.cs; godot/src/Gde.Game/Input/KenneyFonts.cs		
@@ -508,8 +508,8 @@ game/js/kartrace.js	Karten	csharp	godot/src/Gde.Simulation/Activities/Rules/Rout
 game/js/kartstatus.js	HUD van de kartbaan	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/keiroute.js	KEI-fietsronde	csharp	godot/tools/story/convert.mjs : keiroute		
 game/js/kennissen.js	Kennissen met standen	csharp	godot/src/Gde.Simulation/Pedestrians/Acquaintances.cs : Acquaintances		
-game/js/kenteken.js	Verzonnen kentekens	ontbreekt		Ontbreekt (grootte S)	
-game/js/kenteken3d.js	Kentekenplaten op auto's	ontbreekt		Ontbreekt (grootte S)	
+game/js/kenteken.js	Verzonnen kentekens	csharp	godot/src/Gde.Game/VehicleModels/PlateText.cs		
+game/js/kenteken3d.js	Kentekenplaten op auto's	csharp	godot/src/Gde.Game/VehicleModels/PlateDraw.cs		
 game/js/kermis.js	Kermis met botsauto's en rad	csharp	godot/src/Gde.Simulation/Activities/Rules/BumperArena.cs : BumperArena; godot/src/Gde.Game/Activities/Stage/BumperStage.cs : BumperStage		
 game/js/kermis_uitslag.js	Publiek reageert op de medaille	ontbreekt		Publiek staat er (Crowds), reactie op de uitslag niet aangetroffen (grootte S)	
 game/js/kermisstatus.js	HUD van de botsauto's	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		

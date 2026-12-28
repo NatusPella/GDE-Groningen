@@ -184,6 +184,7 @@ public partial class Main
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
             ClockMinutes = () => _session.Clock.Hour * 60,
+            DayName = DayName,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             HintChoice = () => _session.Profile.Options(Me).Hints,

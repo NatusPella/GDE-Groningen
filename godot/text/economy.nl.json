@@ -677,5 +677,7 @@
   "economy.machine.spuit": "Veldspuit",
   "economy.reason.contract": "Contractbonus",
   "economy.no.machine": "Dit kan alleen met je eigen werktuig",
-  "economy.reason.freight": "Vracht"
+  "economy.reason.freight": "Vracht",
+  "economy.farm.ripe.one": "{0}: oogstklaar. Zoek je akker en oogst.",
+  "economy.farm.ripe.many": "{0} velden zijn oogstklaar."
 }

@@ -1,0 +1,128 @@
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game.VehicleModels;
+
+/// <summary>The plates of all cars near the camera: one multimesh with a front and a back plate per car, one shared atlas.</summary>
+internal sealed class PlateDraw
+{
+    public const float Distance = 45;
+    private const int CellWidth = 256, CellHeight = 56;
+    private const float Width = 0.52f, Height = 0.11f;
+
+    private const string Code = """
+        shader_type spatial;
+        render_mode unshaded;
+        uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
+        void vertex() {
+            float i = mod(INSTANCE_CUSTOM.r + UV2.x, 16.0);
+            vec2 cell = vec2(mod(i, 4.0), floor(i / 4.0));
+            UV = (cell + UV) * 0.25;
+            // where the two plates sit comes from the car: distance to the nose and tail, and their heights
+            VERTEX.z += UV2.x < 0.5 ? INSTANCE_CUSTOM.g : -INSTANCE_CUSTOM.b;
+            VERTEX.y += UV2.x < 0.5 ? INSTANCE_CUSTOM.a : INSTANCE_CUSTOM.a + UV2.y;
+        }
+        void fragment() { ALBEDO = texture(atlas, UV).rgb * 0.85; }
+        """;
+
+    private static readonly HashSet<string> Without = ["klusbus", "klusbus-ladders", "pakezel", "bezorgbus", "wendbus", "poen", "quad", "fjordfrituur", "ambulance", "trekkerlimo"];
+
+    private readonly Dictionary<string, (float Front, float Back, float Low)> _places = [];
+    private readonly MultiMesh _mesh;
+
+    public PlateDraw(Node parent)
+    {
+        var view = new SubViewport
+        {
+            Size = new Vector2I(CellWidth * PlateText.Columns, CellHeight * PlateText.Rows), Disable3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
+        };
+        for (var i = 0; i < PlateText.Count; i++) view.AddChild(Cell(i));
+        parent.AddChild(view);
+        var material = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        material.SetShaderParameter("atlas", view.GetTexture());
+        _mesh = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Pair(material), InstanceCount = 32, VisibleInstanceCount = 0,
+        };
+        parent.AddChild(new MultiMeshInstance3D
+        {
+            Multimesh = _mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000)),
+        });
+    }
+
+    public int Count { get; private set; }
+
+    public static bool Carries(VehicleSpec spec) => spec.Family == VehicleFamily.Car && !Without.Contains(spec.Id);
+
+    public void Begin() => Count = 0;
+
+    public void End() => _mesh.VisibleInstanceCount = Count;
+
+    public void Add(long id, VehicleSpec spec, in Transform3D pose)
+    {
+        // the room is fixed: a full street shows the plates of the nearest few dozen, which is what can be read anyway
+        if (Count == _mesh.InstanceCount) return;
+        if (!_places.TryGetValue(spec.Id, out var place)) _places[spec.Id] = place = Place(spec);
+        _mesh.SetInstanceTransform(Count, pose);
+        _mesh.SetInstanceCustomData(Count, new Color(PlateText.IndexOf(id), place.Front, place.Back, place.Low));
+        Count++;
+    }
+
+    // against the bumper work of this model: the farthest point of it at plate height
+    private static (float Front, float Back, float Low) Place(VehicleSpec spec)
+    {
+        const float low = 0.42f, high = 0.6f;
+        float front = (float)spec.Length / 2, back = front, seenFront = 0, seenBack = 0;
+        foreach (var v in Models.Geometry(spec, VehicleLod.Near).Vertices)
+        {
+            if (Math.Abs(v.X) > 0.4f) continue;
+            if (Math.Abs(v.Y - low) < 0.12f) seenFront = Math.Max(seenFront, v.Z);
+            if (Math.Abs(v.Y - high) < 0.12f) seenBack = Math.Max(seenBack, -v.Z);
+        }
+        return ((seenFront > 0 ? seenFront : front) + 0.012f, (seenBack > 0 ? seenBack : back) + 0.012f, low);
+    }
+
+    // two quads about the origin: the shader moves the first to the nose and the second to the tail
+    private static ArrayMesh Pair(Material material)
+    {
+        const float w = Width / 2, h = Height / 2, up = 0.6f - 0.42f;
+        var vertices = new Vector3[]
+        {
+            new(-w, h, 0), new(w, h, 0), new(w, -h, 0), new(-w, -h, 0),
+            new(w, h, 0), new(-w, h, 0), new(-w, -h, 0), new(w, -h, 0),
+        };
+        var uv = new Vector2[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(0, 0), new(1, 0), new(1, 1), new(0, 1) };
+        var uv2 = new Vector2[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0), new(5, up), new(5, up), new(5, up), new(5, up) };
+        using var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.TexUV] = uv;
+        arrays[(int)Mesh.ArrayType.TexUV2] = uv2;
+        arrays[(int)Mesh.ArrayType.Index] = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 };
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(0, material);
+        return mesh;
+    }
+
+    private static Control Cell(int index)
+    {
+        var cell = new ColorRect
+        {
+            Color = new Color("e3bb1c"), Size = new Vector2(CellWidth, CellHeight),
+            Position = new Vector2(index % PlateText.Columns * CellWidth, index / PlateText.Columns * CellHeight),
+        };
+        cell.AddChild(new ColorRect { Color = new Color("1f3f8f"), Size = new Vector2(36, CellHeight) });
+        var text = new Label
+        {
+            Text = PlateText.Text(index), Position = new Vector2(36, 0), Size = new Vector2(CellWidth - 36, CellHeight),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
+        text.AddThemeFontSizeOverride("font_size", 36);
+        text.AddThemeColorOverride("font_color", new Color("1b1b1c"));
+        cell.AddChild(text);
+        return cell;
+    }
+}

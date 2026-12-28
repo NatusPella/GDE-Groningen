@@ -57,6 +57,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
+    private PlateDraw? _plates;
+
     public VehicleSpec Spec(string model) => catalog[model];
 
     public void Begin()
@@ -114,6 +116,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
         foreach (var batch in _loads.Values) batch.Count = 0;
+        _plates?.Begin();
         _spinNext.Clear();
         _ajarNext.Clear();
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
@@ -159,6 +162,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
+            if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose);
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
@@ -176,6 +180,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             kit.Mesh.SetInstanceCustomData(kit.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
             kit.Count++;
         }
+        _plates?.End();
         (_spin, _spinNext) = (_spinNext, _spin);
         (_ajar, _ajarNext) = (_ajarNext, _ajar);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;

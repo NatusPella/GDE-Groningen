@@ -58,6 +58,8 @@ public sealed class UiSystems
     public Func<int>? Health { get; init; }
     /// <summary>The Dutch name of an area and of an achievement, for the big moments.</summary>
     public Func<string, string?>? AreaName { get; init; }
+    /// <summary>What today is, when it is a special day of the calendar; null on an ordinary one.</summary>
+    public Func<string?>? DayName { get; init; }
     public Func<string, string?>? AchievementName { get; init; }
 
     public Func<int>? Armor { get; init; }

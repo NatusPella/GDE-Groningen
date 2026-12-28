@@ -315,8 +315,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _delta.Text = _shownDelta == 0 ? "" : (_shownDelta > 0 ? "+" : "") + UiFormat.Money(_shownDelta);
             _delta.AddThemeColorOverride("font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
         }
-        if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes)
-            _clock.Text = input.ClockMinutes is { } c ? UiFormat.Clock(c) : "";
+        if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes || input.Day != _shown.Day)
+            _clock.Text = input.ClockMinutes is { } c ? input.Day is { } day ? $"{UiFormat.Clock(c)}  ·  {day}" : UiFormat.Clock(c) : "";
         if (everything) _wanted.QueueRedraw();
         _wanted.Show(input.Stars, input.Phase == PolicePhase.Search);
         if (!everything && input.Stars != _shown.Stars) UiMotion.Bump(_wantedCard);
