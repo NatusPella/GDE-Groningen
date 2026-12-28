@@ -14,8 +14,8 @@ public sealed record LeaveFlat(PlayerId Player) : ICommand;
 /// <summary>The floor level somebody stands on: who is on another one is in another room.</summary>
 public sealed record SetFloor(PlayerId Player, int Level) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
-public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
-public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
+public sealed record KickDoor(PlayerId Player, long Building, int Flat = 0) : ICommand;
+public sealed record ShootLock(PlayerId Player, long Building, int Flat = 0) : ICommand;
 /// <summary>A blow or a shot at the resident of the home the player is in.</summary>
 public sealed record StrikeResident(PlayerId Player, bool Shot) : ICommand;
 public sealed record TalkOut(PlayerId Player) : ICommand;

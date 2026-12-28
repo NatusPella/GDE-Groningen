@@ -86,7 +86,7 @@
   "interiors.bell.refused": "Liever niet, ik ken je niet. Fijne dag nog!",
   "interiors.bell.cleaning": "De schoonmaker heeft de deur open laten staan.",
   "interiors.bell.busy": "Niet storen, staat er op het bordje.",
-  "interiors.prompt.flatpick": "F: slot openmaken.",
+  "interiors.prompt.flatpick": "{action:foot_use}: slot openmaken · {action:foot_strike}: intrappen",
   "interiors.prompt.flatopen": "Nummer {0}: de deur staat open. {action:foot_interact} om naar binnen te gaan.",
   "interiors.counter.prompt": "{action:foot_interact}: {0} kopen (€ {1})",
   "interiors.counter.bought": "Lekker, dat is binnen",

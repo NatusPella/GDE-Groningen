@@ -28,14 +28,6 @@ public sealed partial class InteriorController : Node3D
     private readonly ColorRect _bar = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 18), Visible = false };
     private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
     private readonly ColorRect _ticker = new() { Color = Colors.White, Size = new Vector2(4, 18) };
-    private double _noticeLeft, _scan;
-    private bool _sneaking;
-    private const long Figures = 9_200_000_000;
-    private const double AtTheWay = 1.1;
-    private CharacterRenderer? _people;
-    private (long Building, int Level) _floor;
-    private (long Building, int Level) _toldFloor;
-
     public InteriorController(Simulation simulation, InteriorSystem system, InteriorSurroundings surroundings, InteriorContent content, Texts texts, PlayerId me)
     {
         (_simulation, _system, _surroundings, _table, _texts, _me) = (simulation, system, surroundings, content.Plans, texts, me);
@@ -381,6 +373,12 @@ public sealed partial class InteriorController : Node3D
             if (picking && (Is("foot_interact") || Is("foot_use"))) return Do(new PressLockPick(_me));
             if (Is("foot_use") && Current is { } block && DoorAt(block, me.Position) is var flat and > 0 && _system.CanBurgleFlat(_me, block.Plan, flat))
                 return Do(new StartLockPick(_me, block.Plan.Building, flat));
+            if (Current is { } gallery && DoorAt(gallery, me.Position) is var home and > 0 && _system.CanBurgleFlat(_me, gallery.Plan, home))
+            {
+                if (Is("foot_strike")) return Do(new KickDoor(_me, gallery.Plan.Building, home));
+                // the shot belongs to the weapon, as at a front door
+                if (Is("foot_attack")) Post(new ShootLock(_me, gallery.Plan.Building, home));
+            }
             if (Is("foot_interact") && AtWay(me.Position) is { } way)
             {
                 _floor = (way.Plan.Building, way.Floors.Next(way.Level));
