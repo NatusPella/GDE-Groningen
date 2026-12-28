@@ -571,6 +571,49 @@ public static class StoryTests
         Check.Equal(3, loaded.Story.MissionOf(Two)!.Stage);
     }
 
+    // #1597: the soup at Beppe's moved behind 'Even pinnen', and W1, N2 and J1 became one evening
+    [Test]
+    public static void TheFirstHourPlaysInItsNewOrder()
+    {
+        var ids = Data().Steps.OrderBy(s => s.Order).Take(20).Select(s => s.Id).ToArray();
+        Check.Equal("M00 h1x-flat h1-vismarkt M01 h1x-bakkie h1x-bakkierit N1 h1x-kopieer J1 N2 W1 h2-scooters h2x-slalom h2-bon h2x-stempel h2x-route M02 N3 h1x-verken N4",
+            string.Join(' ', ids));
+    }
+
+    [Test]
+    public static void ASaveFromBeforeTheNewOrderLosesAndRepeatsNothing()
+    {
+        var game = new Game(players: One);
+        // the old order: everything up to the soup, which was under way right after M01
+        game.SkipTo(One, "h1x-bakkie");
+        var save = game.Sim.Save();
+        var player = Player(save) ?? throw new InvalidOperationException("the save has no player of the story");
+        player["activity"] = System.Text.Json.Nodes.JsonNode.Parse("""{"step":"N3","stage":0,"count":0,"held":0,"seen":[]}""");
+        var loaded = new Game();
+        loaded.Sim.Load(save);
+        loaded.Sim.Join(One, "p1");
+        loaded.Step(2);
+        Check.Equal("N1", loaded.Story.CurrentStep(One)!.Id);
+        Check.That(loaded.Story.ActivityOf(One)?.Step.Id != "N3", "the soup still runs before its turn");
+        Check.That(loaded.Story.IsDone(One, "M01"), "a step got lost");
+
+        // a save that had the soup already does not get it again
+        loaded.Story.MarkDone(One, "N3");
+        foreach (var step in loaded.Content.Steps.OrderBy(s => s.Order).TakeWhile(s => s.Id != "M02")) loaded.Story.MarkDone(One, step.Id);
+        loaded.Story.MarkDone(One, "M02");
+        loaded.Step();
+        Check.Equal("N4", loaded.Story.CurrentStep(One)!.Id);
+    }
+
+    // the first object in a save that lists the done steps of a player
+    private static System.Text.Json.Nodes.JsonObject? Player(System.Text.Json.Nodes.JsonNode? node) => node switch
+    {
+        System.Text.Json.Nodes.JsonObject o when o.ContainsKey("done") => o,
+        System.Text.Json.Nodes.JsonObject o => o.Select(p => Player(p.Value)).FirstOrDefault(p => p is not null),
+        System.Text.Json.Nodes.JsonArray a => a.Select(Player).FirstOrDefault(p => p is not null),
+        _ => null,
+    };
+
     [Test]
     public static void TickingDoesNotAllocate()
     {

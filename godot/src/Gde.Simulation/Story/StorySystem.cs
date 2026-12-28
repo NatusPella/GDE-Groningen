@@ -829,6 +829,10 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             var activity = new StoryRun(++_lastRun, content.Steps[index]);
             var stage = a["stage"].Int();
             if (stage >= activity.Step.Stages.Length || p.Done.Contains(activity.Step.Id)) continue;
+            // the story order can change between versions (#1597: Beppe's soup moved behind M02): a saved activity
+            // that is not this player's step any more is left out, and plays from its start when its turn comes
+            p.Next = -1;
+            if (index != Next(p)) continue;
             activity.MemberList.Add(p.Id);
             activity.Stage = stage;
             activity.Count = a["count"].Int();

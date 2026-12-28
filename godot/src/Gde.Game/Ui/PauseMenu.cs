@@ -47,7 +47,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         ["nu"] = "house-simple", ["meldingen"] = "bell", ["kaart"] = "map-trifold", ["alles"] = "flag",
         ["verhaal"] = "book-open", ["vervoer"] = "car", ["werk"] = "briefcase", ["sport"] = "soccer-ball",
         ["album"] = "camera", ["overzicht"] = "house-line", ["boerderij"] = "tractor", ["horeca"] = "hamburger",
-        ["winkels"] = "storefront", ["woningen"] = "buildings", ["club"] = "soccer-ball", ["tekoop"] = "receipt",
+        ["winkels"] = "storefront", ["woningen"] = "buildings", ["club"] = "soccer-ball", ["tekoop"] = "receipt", ["voordelen"] = "ticket",
         ["bij_je"] = "backpack", ["kleding"] = "t-shirt", ["garage"] = "garage", ["samen"] = "users",
         ["spelers"] = "users-three", ["uitnodigen"] = "plus", ["sessie"] = "newspaper", ["opslaan"] = "floppy-disk",
         ["instellingen"] = "sliders-horizontal", ["besturing"] = "keyboard", ["cheats"] = "dice-five", ["moeilijkheid"] = "flag", ["over"] = "info",

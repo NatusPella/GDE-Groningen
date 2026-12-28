@@ -169,7 +169,7 @@ public partial class VotePanel : CanvasLayer
     private Atlas.TripOffer? Trip(string topic)
     {
         var from = _lan.Session.Simulation.Find(_lan.Me)?.Position ?? default;
-        return _lan.Session.Map.Offer(topic, from);
+        return _lan.Session.Map.Offer(topic, from, _lan.Me);
     }
 
     // where to and what it costs this player, before the yes

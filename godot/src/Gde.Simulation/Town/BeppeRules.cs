@@ -1,6 +1,6 @@
 namespace Gde.Town;
 
-/// <summary>Closed until M01, alive until the farewell in Oudwoude, a memory afterwards.</summary>
+/// <summary>Closed until the first soup (N3), alive until the farewell in Oudwoude, a memory afterwards.</summary>
 public enum BeppePhase { Closed, Alive, Memory }
 
 /// <summary>What scene a visit plays.</summary>
@@ -12,7 +12,7 @@ public readonly record struct BeppeMoment(string Act, string Who, double Hour, b
 /// <summary>The pure rules of the Beppe arc (game/js/beppe_boog_rules.js and beppe_visit_rules.js).</summary>
 public static class BeppeRules
 {
-    public const string Unlock = "M01", Death = "h16-oudwoude", Nudge1 = "M03", Nudge2 = "M06";
+    public const string Unlock = "N3", Death = "h16-oudwoude", Nudge1 = "M03", Nudge2 = "M06";
     public const int MostVisits = 4;
     public static readonly IReadOnlyList<string> ActOrder = ["kop", "romp", "staart", "zuid", "ontzet", "nazomer"];
     private static readonly string[] Acts = [.. ActOrder];

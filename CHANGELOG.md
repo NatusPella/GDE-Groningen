@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): het eerste uur loopt anders: de soep bij Beppe komt na het pinnen en de eerste nacht thuis is één avond. Een bestaande opslag verliest of herhaalt geen stappen. Samen spelen: ieder volgt zijn eigen verhaal.
+- Godot-versie (in aanbouw, nog niet uitgegeven): onder Bedrijven, Voordelen koop je per akte een blijvend voordeel (goedkoper repareren en reizen, een extra schuilplaats, korting op land en panden, beter betaalde bijbanen). Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de radiozender kies je altijd, ook te voet (in het wiel en bij Instellingen, Geluid). Samen spelen: iedereen kiest voor zichzelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de garage telt per speler hoeveel voertuigen je hebt ontdekt, en van een oude save gaan nu ook de kleine onderdelen mee (duifrecords, volgorde in de garage, gehoorde dagmomenten, waar je verdergaat). Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op de trekker bedien je zelf de aftakas, de hef en tanken, en je ziet ze bewegen. Voor het land bewerken moeten ze goed staan. Samen spelen: de bestuurder bedient, iedereen ziet het.

@@ -39,6 +39,8 @@ public partial class Main
         Inside(ui, "album", () => album);
         Inside(ui, "club", () => _careerPages);
         Inside(ui, "tekoop", () => sale);
+        var perks = new PerkPages(_session.Perks, Translate);
+        Inside(ui, "voordelen", () => perks);
         Inside(ui, "boerderij", () => _farmPages);
         Inside(ui, "overzicht", () => _businessPages, 0, 3);
         Inside(ui, "horeca", () => _businessPages, 2, 1);
@@ -87,6 +89,7 @@ public partial class Main
         Designs.Add<FarmPages>((_, _, redraw) => FarmView(redraw));
         Designs.Add<BusinessPages>((_, only, redraw) => BusinessView(only, redraw));
         Designs.Add<ForSalePages>((_, _, redraw) => SaleView(redraw));
+        Designs.Add<PerkPages>((_, _, _) => PerkView());
         Designs.Add<Progress.CollectionPages>((_, _, redraw) => AlbumView(redraw));
         Designs.Add<Progress.AchievementPages>((_, _, redraw) => Achievements(redraw));
         Designs.Add<Story.JournalPages>((_, _, redraw) => JournalView(redraw));

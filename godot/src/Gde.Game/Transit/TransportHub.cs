@@ -41,7 +41,7 @@ public sealed partial class TransportHub : Node
         NavigationUi nav, AudioDirector audio, Func<PlayerId> me, Action<ICommand> send, Action<string> say)
     {
         (_session, _texts, _nav, _audio, _me, _send, _say) = (session, texts, nav, audio, me, send, say);
-        nav.Map.Rides = session.Map.Rides;
+        nav.Map.Rides = (from, to) => session.Map.RidesFor(me(), from, to) ?? [];
         nav.Show(session.PlaceCatalog.Sites, new MapLayers(ProjectSettings.GlobalizePath("user://map-layers.json")));
         nav.Phone.Service = new PhoneDesk(session, texts, me).Answer;
         nav.Phone.Known = contact => session.Story.IsDone(me(), "M03");

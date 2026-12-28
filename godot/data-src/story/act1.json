@@ -154,57 +154,8 @@
    ]
   },
   {
-   "id": "N3",
-   "order": 4,
-   "kind": "activity",
-   "title": "story.N3.title",
-   "lead": "story.N3.lead",
-   "leadSpeaker": "speaker.tammo",
-   "stages": [
-    {
-     "kind": "goto",
-     "at": {
-      "x": -4731.73,
-      "y": -2236.48,
-      "radius": 350
-     },
-     "label": "story.N3.goal"
-    },
-    {
-     "kind": "scene",
-     "scenes": [
-      "N3"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h1x-verken",
-   "order": 5,
-   "kind": "activity",
-   "title": "story.h1x-verken.title",
-   "lead": "story.h1x-verken.lead",
-   "leadSpeaker": "speaker.tammo",
-   "done": "story.h1x-verken.done",
-   "optional": true,
-   "stages": [
-    {
-     "kind": "signal",
-     "signal": "landmark",
-     "count": 4,
-     "distinct": true,
-     "at": {
-      "x": -4731.73,
-      "y": -2236.48,
-      "radius": 3000
-     },
-     "label": "story.h1x-verken.goal"
-    }
-   ]
-  },
-  {
    "id": "h1x-bakkie",
-   "order": 6,
+   "order": 4,
    "kind": "activity",
    "title": "story.h1x-bakkie.title",
    "lead": "story.h1x-bakkie.lead",
@@ -230,7 +181,7 @@
   },
   {
    "id": "h1x-bakkierit",
-   "order": 7,
+   "order": 5,
    "kind": "activity",
    "title": "story.h1x-bakkierit.title",
    "lead": "story.h1x-bakkierit.lead",
@@ -248,7 +199,7 @@
   },
   {
    "id": "N1",
-   "order": 8,
+   "order": 6,
    "kind": "activity",
    "title": "story.N1.title",
    "lead": "story.N1.lead",
@@ -273,7 +224,7 @@
   },
   {
    "id": "h1x-kopieer",
-   "order": 9,
+   "order": 7,
    "kind": "activity",
    "title": "story.h1x-kopieer.title",
    "lead": "story.h1x-kopieer.lead",
@@ -286,6 +237,58 @@
      "signal": "sidejob:bezorger",
      "count": 3,
      "label": "story.h1x-kopieer.goal"
+    }
+   ]
+  },
+  {
+   "id": "J1",
+   "order": 8,
+   "kind": "activity",
+   "title": "story.J1.title",
+   "lead": "story.J1.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -1297.97,
+      "y": -1103.96,
+      "radius": 25
+     },
+     "label": "story.J1.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "J1"
+     ],
+     "clock": 17.5
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "order": 9,
+   "kind": "activity",
+   "title": "story.N2.title",
+   "lead": "story.N2.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -1297.97,
+      "y": -1103.96,
+      "radius": 25
+     },
+     "label": "story.N2.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "N2"
+     ],
+     "clock": 18.5
     }
    ]
   },
@@ -310,38 +313,14 @@
      "kind": "scene",
      "scenes": [
       "W1"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "N2",
-   "order": 11,
-   "kind": "activity",
-   "title": "story.N2.title",
-   "lead": "story.N2.lead",
-   "leadSpeaker": "speaker.tammo",
-   "stages": [
-    {
-     "kind": "goto",
-     "at": {
-      "x": -1297.97,
-      "y": -1103.96,
-      "radius": 25
-     },
-     "label": "story.N2.goal"
-    },
-    {
-     "kind": "scene",
-     "scenes": [
-      "N2"
-     ]
+     ],
+     "clock": 2.5
     }
    ]
   },
   {
    "id": "h2-scooters",
-   "order": 12,
+   "order": 11,
    "kind": "activity",
    "title": "story.h2-scooters.title",
    "lead": "story.h2-scooters.lead",
@@ -360,13 +339,14 @@
      "kind": "scene",
      "scenes": [
       "h2-scooters"
-     ]
+     ],
+     "clock": 9.0
     }
    ]
   },
   {
    "id": "h2x-slalom",
-   "order": 13,
+   "order": 12,
    "kind": "activity",
    "title": "story.h2x-slalom.title",
    "lead": "story.h2x-slalom.lead",
@@ -383,33 +363,8 @@
    ]
   },
   {
-   "id": "J1",
-   "order": 14,
-   "kind": "activity",
-   "title": "story.J1.title",
-   "lead": "story.J1.lead",
-   "leadSpeaker": "speaker.tessa",
-   "stages": [
-    {
-     "kind": "goto",
-     "at": {
-      "x": -1297.97,
-      "y": -1103.96,
-      "radius": 25
-     },
-     "label": "story.J1.goal"
-    },
-    {
-     "kind": "scene",
-     "scenes": [
-      "J1"
-     ]
-    }
-   ]
-  },
-  {
    "id": "h2-bon",
-   "order": 15,
+   "order": 13,
    "kind": "activity",
    "title": "story.h2-bon.title",
    "lead": "story.h2-bon.lead",
@@ -434,7 +389,7 @@
   },
   {
    "id": "h2x-stempel",
-   "order": 16,
+   "order": 14,
    "kind": "activity",
    "title": "story.h2x-stempel.title",
    "lead": "story.h2x-stempel.lead",
@@ -460,7 +415,7 @@
   },
   {
    "id": "h2x-route",
-   "order": 17,
+   "order": 15,
    "kind": "activity",
    "title": "story.h2x-route.title",
    "lead": "story.h2x-route.lead",
@@ -484,7 +439,7 @@
   },
   {
    "id": "M02",
-   "order": 18,
+   "order": 16,
    "kind": "mission",
    "title": "story.M02.title",
    "lead": "story.M02.lead",
@@ -562,6 +517,55 @@
      "when": "after",
      "from": "speaker.tessa",
      "text": "story.M02.app0"
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "order": 17,
+   "kind": "activity",
+   "title": "story.N3.title",
+   "lead": "story.N3.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 350
+     },
+     "label": "story.N3.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "N3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h1x-verken",
+   "order": 18,
+   "kind": "activity",
+   "title": "story.h1x-verken.title",
+   "lead": "story.h1x-verken.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.h1x-verken.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "landmark",
+     "count": 4,
+     "distinct": true,
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 3000
+     },
+     "label": "story.h1x-verken.goal"
     }
    ]
   },
