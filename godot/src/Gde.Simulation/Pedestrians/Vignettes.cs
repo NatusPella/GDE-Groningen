@@ -15,6 +15,8 @@ public sealed record Vignette(string Id, int Spot, double From, double Until, Vi
     public VignetteProp[] Props { get; init; } = [];
     /// <summary>Somebody plays here: the screen lets it be heard.</summary>
     public bool Music { get; init; }
+    /// <summary>A bird dives for the bread in front of the first figure.</summary>
+    public bool Bird { get; init; }
 }
 
 /// <summary>
@@ -32,6 +34,9 @@ public static class Vignettes
         Spot("park_grass", 53.22301, 6.55556), Spot("park_pond", 53.22341, 6.55546), Spot("park_path", 53.2268, 6.55858),
         Spot("grote_markt", 53.2185, 6.5672), Spot("vismarkt", 53.2172, 6.5642), Spot("poelestraat", 53.2196, 6.5655),
         Spot("station", 53.21115, 6.5638), Spot("quay", 53.2210, 6.5655), Spot("oosterpoort", 53.21299, 6.57626),
+        // the bustle of the station, the two markets and the Poelestraat
+        Spot("station_bustle", 53.21115, 6.5638), Spot("grote_markt_bustle", 53.2185, 6.5672),
+        Spot("vismarkt_bustle", 53.2172, 6.5642), Spot("poelestraat_bustle", 53.2196, 6.5655),
     ];
 
     public static readonly Vignette[] Catalogue =
@@ -41,7 +46,7 @@ public static class Vignettes
         new("frisbee", 0, 8, 20, VignetteWeather.Dry, VignetteDays.Any, 0.6, 2.5,
             [new(0, 0, 0, Pose.Frisbee), new(-2.4, 1.6, 0.2, Pose.Clap), new(-2.6, -1.2, -0.1, Pose.Talk)]),
         new("pond_feeding", 1, 10, 18.5, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
-            [new(0, -0.8, 0, Pose.Crouch), new(0.6, 0.9, 0.2, Pose.HandsUp), new(-3, 0.2, 0, Pose.Phone), new(-3.4, 1.4, 0.1, Pose.Drink)]),
+            [new(0, -0.8, 0, Pose.Crouch), new(0.6, 0.9, 0.2, Pose.HandsUp), new(-3, 0.2, 0, Pose.Phone), new(-3.4, 1.4, 0.1, Pose.Drink)]) { Bird = true },
         new("path_busker", 2, 11, 20.5, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
             [new(0, 0, 0, Pose.Music), new(3.2, -1.2, 2.8, Pose.Clap), new(3.5, 0.9, 3.4, Pose.Photo)]) { Props = [new("gitaarkoffer", 0.9, 0, 1.57)], Music = true },
         new("terrace", 3, 11, 23.5, VignetteWeather.Dry, VignetteDays.Any, 0.85, 4,
@@ -66,7 +71,7 @@ public static class Vignettes
             [new(0, 0.1, 0, Pose.Phone), new(0.9, 0, 0, Pose.Talk), new(1.8, 0.2, 0, Pose.Gesture), new(2.7, 0, 0, Pose.Drink)]) { Props = [new("paaltje", -0.8, 0), new("paaltje", 3.4, 0)] },
         // the park
         new("reading_blanket", 0, 11, 19, VignetteWeather.Dry, VignetteDays.Any, 0.65, 2,
-            [new(0.2, 0.2, 0.7, Pose.Read), new(-1.3, 1.0, -0.66, Pose.Drink), new(5.5, -3, 2.74, Pose.None)]) { Props = [new("picknickkleed", 0, 0, 0.4)] },
+            [new(0.2, 0.2, 0.7, Pose.ReadProne), new(-1.3, 1.0, -0.66, Pose.Drink), new(5.5, -3, 2.74, Pose.None)]) { Props = [new("picknickkleed", 0, 0, 0.4)] },
         new("barbecue_friends", 0, 15.5, 22, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
             [new(1.47, 0.62, -2.74, Pose.Gesture), new(0.06, 1.6, -1.53, Pose.Drink), new(-1.45, 0.68, -0.44, Pose.Eat), new(-1.0, -1.25, 0.9, Pose.Talk), new(0.75, -1.41, 2.06, Pose.Drink)]) { Props = [new("wegwerpbarbecue", 0, 0)] },
         new("pond_couple", 1, 16, 22, VignetteWeather.Dry, VignetteDays.Any, 0.5, 1.5,
@@ -109,7 +114,61 @@ public static class Vignettes
     }
 
     /// <summary>The scene with this number on a game day.</summary>
-    public static Vignette Scene(int index, int day) => index < Catalogue.Length ? Catalogue[index] : ConcertScene(day);
+    public static Vignette Scene(int index, int day) => index >= BustleBase ? BustleScene(index - BustleBase, day)
+        : index < Catalogue.Length ? Catalogue[index] : ConcertScene(day);
+
+    /// <summary>The first of the spots that only hold the extra people of a busy place (the drukte of vignetten.js).</summary>
+    public const int FirstBustle = 9;
+    public const int MostBustle = 8;
+    private const int BustleBase = 100_000;
+    private static readonly double[] Busy = [1, 1, 0.8, 0.9];
+
+    /// <summary>How many extra people stand about on a busy spot: rush hours, lunch and evenings, fewer in the wet.</summary>
+    public static int Bustle(int spot, double hour, double wetness)
+    {
+        var h = Rhythm.Normalise(hour);
+        var factor = h < 7 || h >= 24 ? 0 : h < 9.5 ? 0.9 : h is >= 11.5 and < 14 ? 0.8 : h is >= 16 and < 18.5 ? 0.95 : h is >= 18.5 and < 23 ? 0.7 : 0.35;
+        return (int)Math.Round(MostBustle * Busy[spot - FirstBustle] * factor * (wetness > 0.25 ? 0.5 : 1));
+    }
+
+    /// <summary>The number of the bustle of a spot now, or -1.</summary>
+    public static int BustleIndex(int spot, double hour, double wetness)
+    {
+        var count = Bustle(spot, hour, wetness);
+        return count == 0 ? -1 : BustleBase + ((spot - FirstBustle) * 64 + count) * 16 + (int)(Rhythm.Normalise(hour) / BlockHours);
+    }
+
+    // pairs that talk or wait, on a ring of 5 to 15 metres around the spot
+    private static Vignette BustleScene(int code, int day)
+    {
+        var (block, count, place) = (code % 16, code / 16 % 64, code / 16 / 64);
+        var spot = FirstBustle + place;
+        Pose[] poses = [Pose.Talk, Pose.Phone, Pose.Gesture, Pose.Wait, Pose.None, Pose.Drink];
+        var roles = new VignetteRole[count];
+        for (var i = 0; i < count; i++)
+        {
+            var angle = Roll(day, spot + i / 2 * 17, block, 31) * Math.Tau;
+            var reach = 5 + Roll(day, spot + i / 2 * 17, block, 32) * 10;
+            var side = i % 2 == 0 ? 0 : Math.PI;
+            roles[i] = new(Math.Cos(angle) * reach + Math.Cos(side) * 0.55, Math.Sin(angle) * reach + Math.Sin(side) * 0.55,
+                side + Math.PI, poses[(int)(Roll(day, spot + i * 17, block, 33) * poses.Length) % poses.Length]);
+        }
+        return new("bustle", spot, 7, 24, VignetteWeather.Any, VignetteDays.Any, 1, 1, roles);
+    }
+
+    /// <summary>
+    /// Where the bird of a scene is, <paramref name="time"/> seconds on: it circles, drops to the water in front of the
+    /// feeders and climbs again. Metres from the dive spot.
+    /// </summary>
+    public static (double X, double Height, double Y) BirdFlight(double time)
+    {
+        const double round = 9, radius = 5, high = 6;
+        var t = (time % round + round) % round / round;
+        var angle = t * Math.Tau;
+        // the last quarter of the round is the dive: down to the water halfway, then up again
+        var dive = t < 0.75 ? 0 : Math.Sin((t - 0.75) / 0.25 * Math.PI);
+        return (Math.Cos(angle) * radius * (1 - dive), high * (1 - dive), Math.Sin(angle) * radius * (1 - dive));
+    }
 
     // the band on its stage and the crowd in rows that widen towards the back (x towards the crowd)
     private static Vignette ConcertScene(int day)

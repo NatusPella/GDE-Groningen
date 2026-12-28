@@ -26,7 +26,8 @@ public sealed partial class PedestrianSystem
         }
     }
 
-    private int SceneAt(int spot) => spot == Vignettes.ConcertSpot && Vignettes.Concert(_environment.Day, _environment.Hour)
+    private int SceneAt(int spot) => spot >= Vignettes.FirstBustle ? Vignettes.BustleIndex(spot, _environment.Hour, _environment.Wetness)
+        : spot == Vignettes.ConcertSpot && Vignettes.Concert(_environment.Day, _environment.Hour)
         ? Vignettes.ConcertIndex
         : Vignettes.At(spot, _environment.Day, _environment.Hour, _environment.Wetness);
 

@@ -89,6 +89,7 @@ public static class PoseBaker
                 s.Swing("Head", -0.2f);
                 Both(s, 0.32f, 1.12f, 0.12f);
             }),
+            Clip.ReadProne => Still(Prone),
             _ => throw new ArgumentOutOfRangeException(nameof(clip), clip, "not a baked pose"),
         };
     }
@@ -198,6 +199,31 @@ public static class PoseBaker
         const float down = -0.2f;
         var ahead = MathF.Sqrt(Math.Max(0.01f, d * d - down * down));
         foreach (var side in (ReadOnlySpan<string>)["L", "R"]) Hand(s, side, s.Position("UpperArm" + side) + P(ahead, down, 0));
+    }
+
+    // on the belly with a book: the body tipped forward to the ground, the chest lifted and the hands out in front
+    private static void Prone(PoseSkeleton s)
+    {
+        var ankles = new Vector3[2];
+        for (var k = 0; k < 2; k++)
+        {
+            var side = k == 0 ? "L" : "R";
+            ankles[k] = s.World(s.Bone("LowerLeg" + side)).AffineInverse() * s.Position("Foot" + side);
+        }
+        var body = s.Bone("Body");
+        s.Swing("Body", -1.55f);
+        s.MoveTo(body, s.Position(body) + P(0, 0.14f, 0) - s.Position("Hips"));
+        s.Swing("Abdomen", 0.35f);
+        s.Swing("Head", 0.8f);
+        for (var k = 0; k < 2; k++)
+        {
+            var side = k == 0 ? "L" : "R";
+            // the feet hang from the root: put each where its shin now ends, the toes down
+            s.MoveTo(s.Bone("Foot" + side), s.World(s.Bone("LowerLeg" + side)) * ankles[k]);
+            s.Swing("Foot" + side, -1.4f);
+        }
+        var chest = s.Position("UpperArmL").Lerp(s.Position("UpperArmR"), 0.5f);
+        foreach (var (side, z) in (ReadOnlySpan<(string, float)>)[("L", -0.13f), ("R", 0.13f)]) Hand(s, side, new Vector3(-z, 0.14f, chest.Z + 0.27f));
     }
 
     private static void Passenger(PoseSkeleton s)

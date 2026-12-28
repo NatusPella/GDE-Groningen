@@ -13,7 +13,7 @@ namespace Gde.Game.Characters;
 /// <summary>What a person is doing; picks the animation.</summary>
 public enum CharacterAction : byte
 {
-    Move, Sit, SitTalk, Talk, Wave, Crouch, Down, Dance, Phone, Drink, Eat, Photo, Clap, HandsUp, Read, LookAround, Interact,
+    Move, Sit, SitTalk, Talk, Wave, Crouch, Down, Dance, Phone, Drink, Eat, Photo, Clap, HandsUp, Read, LookAround, Interact, ReadProne,
     /// <summary>Getting in, and then not drawn: the vehicle shows who is in it.</summary>
     Drive,
     /// <summary>A passenger sitting with the hands on the lap.</summary>
@@ -581,6 +581,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             Pose.Photo => CharacterAction.Photo,
             Pose.HandsUp => CharacterAction.HandsUp,
             Pose.Read => CharacterAction.Read,
+            Pose.ReadProne => CharacterAction.ReadProne,
             Pose.LookAround or Pose.Watch => CharacterAction.LookAround,
             Pose.HandOver => CharacterAction.Interact,
             _ => w.Mood == Mood.Film ? CharacterAction.Photo : w.Mood == Mood.Call ? CharacterAction.Phone
@@ -644,7 +645,19 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         foreach (var person in _shown.Values) Add(person, 1, originX, originY, eye, forward, delta);
         foreach (var person in _thrown.Values) Add(person, 1, originX, originY, eye, forward, delta);
         _helmetCount = 0;
-        foreach (var ride in _riding) Seat(ride, eye, forward);
+        _crateCount = 0;
+        foreach (var ride in _riding)
+        {
+            var seat = RideSeats.For(ride.Model);
+            Seat(ride, seat, eye, forward);
+            // some who ride by take a friend or a crate along (issue 1715)
+            if (ride.Who.Player != 0 || ride.Who.Police || seat > 1) continue;
+            var extra = Gde.Traffic.RiderExtras.Of(ride.Who.Seed);
+            if (extra == Gde.Traffic.RiderExtra.Passenger)
+                Seat(ride with { Id = ride.Id | PassengerIds, Who = new VehicleModels.RiderWho(ride.Who.Seed ^ 0x5a5a) }, RideSeats.Rack, eye, forward);
+            else if (extra == Gde.Traffic.RiderExtra.Crate) Crate(ride, eye);
+        }
+        if (_crates is not null) _crates.Multimesh.VisibleInstanceCount = _crateCount;
         if (_helmets is not null) _helmets.Multimesh.VisibleInstanceCount = _helmetCount;
         // whoever got off or rode out of sight is forgotten now and then
         if (_riders.Count > _riding.Count * 2 + 32) _riders.Clear();
@@ -690,7 +703,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     }
 
     // riders take a ready pose from the texture: no state machine, so a street full of bicycles costs next to nothing
-    private void Seat(in Rider ride, Vector3 eye, Vector3 forward)
+    private void Seat(in Rider ride, int seat, Vector3 eye, Vector3 forward)
     {
         var to = ride.At - eye;
         var distance = to.Length();
@@ -710,7 +723,6 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var rig = _rigs[person.Look.Rig];
         // drawn at the size of the rig, so that hands and feet are where the vehicle has them
         var size = rig.Scale;
-        var seat = RideSeats.For(ride.Model);
         var range = rig.Rides[seat];
         var row = range.First;
         if (range.Frames > 1) row += (int)(Mathf.PosMod(ride.Spin * 0.5f, Mathf.Tau) / Mathf.Tau * range.Frames) % range.Frames;
@@ -719,6 +731,29 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var look = person.Look;
         Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
+    }
+
+    private const long PassengerIds = 1L << 45;
+    private MultiMeshInstance3D? _crates;
+    private int _crateCount;
+
+    // a crate on the luggage rack, seen from up close only
+    private void Crate(in Rider ride, Vector3 eye)
+    {
+        if ((ride.At - eye).LengthSquared() > Middle * Middle) return;
+        if (_crates is null)
+        {
+            var mesh = new BoxMesh { Size = new Vector3(0.36f, 0.24f, 0.42f), Material = new StandardMaterial3D { AlbedoColor = new Color(0.23f, 0.54f, 0.38f), Roughness = 0.8f } };
+            _crates = new MultiMeshInstance3D
+            {
+                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = MostHelmets, VisibleInstanceCount = 0 },
+                CustomAabb = Everywhere,
+            };
+            AddChild(_crates);
+        }
+        if (_crateCount == MostHelmets) return;
+        var turn = new Basis(Vector3.Up, (float)(Math.PI / 2) - ride.Heading);
+        _crates.Multimesh.SetInstanceTransform(_crateCount++, new Transform3D(turn, ride.At + turn * new Vector3(0, 0.88f, -0.62f)));
     }
 
     private void Helmet(CharacterRig rig, int row, Transform3D figure, bool police)
@@ -853,6 +888,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             CharacterAction.Dance => Gde.Anim.Clip.Dance,
             CharacterAction.Passenger => Gde.Anim.Clip.Passenger,
+            CharacterAction.ReadProne => Gde.Anim.Clip.ReadProne,
             _ => (Gde.Anim.Clip?)null,
         };
         if (clip is { } wanted) person.OverrideClip = wanted;

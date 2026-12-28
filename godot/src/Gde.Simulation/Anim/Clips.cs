@@ -11,7 +11,7 @@ public enum Clip
     PistolIdle, PistolShoot,
     // baked poses
     TalkGesture, Phone, PhoneLeft, Drink, DrinkLeft, Eat, EatLeft, Bag, BagLeft, CarryFront, CarryUp, CarryLow, Stick, Rollator, Aim,
-    Wheel, Passenger, Ride, Photo, Clap, HandsUp, Read,
+    Wheel, Passenger, Ride, Photo, Clap, HandsUp, Read, ReadProne,
 }
 
 public static class Clips
