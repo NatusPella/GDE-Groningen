@@ -86,7 +86,7 @@ game/js/eten.js	Eetvoorraad bij je	csharp	godot/src/Gde.Simulation/Economy/ShopS
 game/js/evenementen.js	Zomeragenda met evenementen	csharp	godot/src/Gde.Simulation/Services/AgendaSystem.cs : AgendaSystem		
 game/js/evenementen3d.js	Props en menigte van evenementen	csharp	godot/src/Gde.Game/Services/ServicesView.Events.cs : ServicesView		
 game/js/evenementenact.js	Evenementen als markering op kaart	csharp	godot/src/Gde.Simulation/Services/Agenda.cs		
-game/js/evenementenlive.js	Evenementen in de wereld met afsluitingen en vrijgemaakte straat	ontbreekt		Agenda, melding en kramen zijn er; verkeer weghalen en botsing van het terrein niet aangetroffen (grootte S)	
+game/js/evenementenlive.js	Evenementen in de wereld met afsluitingen en vrijgemaakte straat	csharp	godot/src/Gde.Simulation/Services/AgendaSystem.cs RoadClosureChanged; godot/src/Gde.Game/GameSession.Street.cs EventGround		
 game/js/evenementtaken.js	Gezamenlijke evenementtaken per loopbaan	csharp	godot/src/Gde.Simulation/Activities/EventTasks.cs		
 game/js/eventrules.js	Aardbeving, blauwalg, vuurwerk, toeristen	csharp	godot/src/Gde.Simulation/Services/IncidentRules.cs : IncidentRules		
 game/js/examenvlucht.js	Examenvlucht	csharp	godot/src/Gde.Simulation/Aviation/ExamFlight.cs : ExamFlight		
