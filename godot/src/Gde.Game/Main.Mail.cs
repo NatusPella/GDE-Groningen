@@ -5,7 +5,7 @@ namespace Gde.Game;
 
 public partial class Main
 {
-    private readonly Ui.StoryMail _mail = new();
+    private readonly Gde.Ui.StoryMail _mail = new();
 
     private int StoryStepIndex => _session.Story.CurrentStep(Me) is { } step ? _session.StoryContent.IndexOf(step.Id) : -1;
 

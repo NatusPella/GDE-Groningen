@@ -8,13 +8,31 @@ namespace Gde.Game.Menu;
 
 /// <summary>Spelen, Werk: the careers with their level, and the side jobs with where to sign up (loopbaan.js).</summary>
 public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked,
-    CareerChoiceSystem choices, Gde.Progress.StoryGate gate)
+    CareerChoiceSystem choices, Gde.Progress.StoryGate gate, Gde.Places.PlaceCatalog? places = null, Func<PlayerId, WorldPos>? where = null)
     : Pages(texts)
 {
     public override string Icon => "briefcase";
     public override string Title => T("ui.part.werk");
 
     public override IReadOnlyList<string> Tabs => [];
+
+    private TextKey? District(WorldPos at) => places?.AreaAt(Gde.Places.AreaLevel.District, at.X, at.Y)?.Name;
+
+    /// <summary>
+    /// The board per district (game/js/wijkklussen.js): the district the player stands in first (also when it has
+    /// nothing), then the others by their nearest job, each sorted by distance and at most six long.
+    /// </summary>
+    public static List<(TextKey? District, bool Here, List<SideJobDef> Jobs)> ByDistrict(
+        IEnumerable<SideJobDef> all, Func<SideJobDef, TextKey?> districtOf, WorldPos at, TextKey? mine, int most = 6)
+    {
+        var rows = all.GroupBy(job => districtOf(job)?.Id ?? "")
+            .Select(g => (District: districtOf(g.First()), Jobs: g.OrderBy(j => at.DistanceTo(j.Start)).ThenBy(j => j.Id, StringComparer.Ordinal).ToList()))
+            .ToList();
+        if (mine is { } own && rows.All(r => r.District?.Id != own.Id)) rows.Add((own, []));
+        return [.. rows.OrderByDescending(r => mine is not null && r.District?.Id == mine.Value.Id)
+            .ThenBy(r => r.Jobs.Count == 0 ? double.MaxValue : at.DistanceTo(r.Jobs[0].Start))
+            .Select(r => (r.District, mine is not null && r.District?.Id == mine.Value.Id, r.Jobs.Take(most).ToList()))];
+    }
 
     public override Sheet Build(int tab)
     {
@@ -29,13 +47,19 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
             if (gate.CanStartEarly(Me, offer))
                 sheet.Line(T($"unlock.early.{offer}"), new Choice(T($"unlock.early.{offer}.button"), new Gde.Progress.StartEarlyCommand(Me, offer)));
         sheet.Heading(T("menu.work.side"));
-        foreach (var job in jobs.Data.Jobs.Values)
+        foreach (var (district, here, list) in ByDistrict(jobs.Data.Jobs.Values, job => District(job.Start), where?.Invoke(Me) ?? default, District(where?.Invoke(Me) ?? default)))
         {
-            var known = catalog.Jobs.TryGetValue(job.Id, out var def);
-            var line = known ? F("menu.work.job", T(def!.Name), T(catalog.Career.JobTitles[Math.Clamp(career.JobLevel(Me, job.Id), 1, catalog.Career.JobTitles.Length) - 1]))
-                : T($"economy.job.{job.Id}.name");
-            if (jobs.Closed(Me, job.Id) is { } why) line += " · " + T(why);
-            sheet.Line(line, new Choice(T("menu.mark"), new SetWaypoint(Me, job.Spot[0], job.Spot[1]), Local: marked));
+            if (places is not null)
+                sheet.Line(F(list.Count == 0 ? "menu.work.district.empty" : here ? "menu.work.district.here" : "menu.work.district",
+                    district is { } named ? T(named) : T("menu.work.district.out")));
+            foreach (var job in list)
+            {
+                var known = catalog.Jobs.TryGetValue(job.Id, out var def);
+                var line = known ? F("menu.work.job", T(def!.Name), T(catalog.Career.JobTitles[Math.Clamp(career.JobLevel(Me, job.Id), 1, catalog.Career.JobTitles.Length) - 1]))
+                    : T($"economy.job.{job.Id}.name");
+                if (jobs.Closed(Me, job.Id) is { } why) line += " · " + T(why);
+                sheet.Line(line, new Choice(T("menu.mark"), new SetWaypoint(Me, job.Spot[0], job.Spot[1]), Local: marked));
+            }
         }
         foreach (var group in catalog.Career.Groups)
         {

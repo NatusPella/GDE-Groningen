@@ -53,6 +53,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
     public NavGraph CoreRoads { get; }
+
+    /// <summary>Where the café terraces are: in front of the eating places.</summary>
+    public IReadOnlyList<(double X, double Y, double Angle)> TerracePlaces { get; private set; } = [];
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>

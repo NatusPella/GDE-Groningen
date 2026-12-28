@@ -39,6 +39,13 @@ public sealed partial class CombatSystem
     public int BulletCount => _bulletCount;
     public int ThrownCount => _thrownCount;
 
+    /// <summary>Where a carbide can or firework rocket in the air (or lying fizzing) is, for drawing.</summary>
+    public (double X, double Y, double Height, bool Rocket, double Age) InFlight(int index)
+    {
+        ref var t = ref _thrown[index];
+        return (t.X, t.Y, t.Height, t.Rocket, t.Age);
+    }
+
     private void TickAttack(Fighter f, Player player, SimContext context)
     {
         if (f.SwingAt >= 0 && _now >= f.SwingAt)

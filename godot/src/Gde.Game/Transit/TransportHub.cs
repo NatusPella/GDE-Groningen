@@ -58,6 +58,20 @@ public sealed partial class TransportHub : Node
         if (scene is null) return;
         _scene = scene;
         scene.Players = session.Simulation.Players;
+        // the departure board on the platform itself (game/js/stationbord3d.js), the same timetable for everyone
+        scene.BoardText = station =>
+        {
+            var rows = new Departure[4];
+            var count = scene.Board(station, session.Clock, rows);
+            var lines = station.Name;
+            for (var i = 0; i < count; i++)
+            {
+                var (call, time) = rows[i];
+                lines += "\n" + string.Format(texts[new TextKey("transit.board.train")], $"{time / 3600 % 24:00}:{time / 60 % 60:00}", call.Destination,
+                    string.Format(texts[new TextKey("transit.board.platform")], call.Platform));
+            }
+            return count == 0 ? lines + "\n" + texts[new TextKey("transit.board.none")] : lines;
+        };
         AddChild(_board = new BoardPanel(session, scene, texts, _live));
         AddChild(_boarding = new BoardingView(session, scene));
     }

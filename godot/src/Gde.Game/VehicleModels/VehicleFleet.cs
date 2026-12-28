@@ -68,6 +68,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
     private TrafficInsides? _insides;
     private PlateDraw? _plates;
+    private BikeQuirks? _quirks;
 
     public VehicleSpec Spec(string model) => catalog[model];
 
@@ -131,6 +132,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _loads.Values) batch.Count = 0;
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
+        _quirks?.Begin();
         _spinNext.Clear();
         _ajarNext.Clear();
         _swell = (_swell + delta) % (200 * Math.Tau);
@@ -203,6 +205,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
             if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose);
+            if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)

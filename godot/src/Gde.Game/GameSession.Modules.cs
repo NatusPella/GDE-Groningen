@@ -73,7 +73,7 @@ public sealed partial class GameSession
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
     public TrainSystem? Trains { get; private set; }
-    public PlatformRoundSystem? Tickets { get; private set; }
+    public PlatformRoundSystem? PlatformRounds { get; private set; }
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public LineShiftSystem? LineShifts { get; private set; }
@@ -150,6 +150,9 @@ public sealed partial class GameSession
             player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
+        TerracePlaces = [.. Enumerable.Range(0, PlaceCatalog.Sites.Count).Select(i => PlaceCatalog.Sites[i])
+            .Where(s => s.Kind == SiteKind.Eatery).Select(s => (s.X, s.Y, s.Angle))];
+        Pedestrians.Terraces = new Gde.Pedestrians.TerraceSeats(TerracePlaces);
         foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
         RegisterParcels(index);
         Places = new PlacesSystem(PlaceCatalog);
@@ -216,7 +219,7 @@ public sealed partial class GameSession
         Vehicles.StartHeld = Activities.StartHeld;
         Economy.Farm.WagonRoom = Business.Wagons.FarmRoom;
         // a goal inside a building is reached at its wall
-        Clock.InScene = p => Story.MissionOf(p)?.Current.Kind == StageKind.Scene;
+        Clock.InScene = p => Story.MissionOf(p)?.Current.Kind == Gde.Story.StageKind.Scene;
         Story.Solid = (x, y) => World.Terrain?.InBuilding(x, y) ?? false;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
         Simulation.Add(Playlists);
@@ -259,7 +262,7 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
-        Simulation.Add(Tickets = new PlatformRoundSystem(Economy.Career, name => plan.Stations.FirstOrDefault(s => s.Name == name && s.InWorld) is { InWorld: true } s
+        Simulation.Add(PlatformRounds = new PlatformRoundSystem(Economy.Career, name => plan.Stations.FirstOrDefault(s => s.Name == name && s.InWorld) is { InWorld: true } s
             ? (s.Position.X, s.Position.Y) : null));
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;

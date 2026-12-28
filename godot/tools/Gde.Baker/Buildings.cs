@@ -218,6 +218,8 @@ internal sealed partial class TileBaker
             return;
         }
         Collision(h);
+        // a house standing in the water keeps the water out: a floor just under ground level (game/js/water3d.js)
+        if (own && wet && !houseboat) Geometry.Polygon(h.Near, ring, ground - 0.03f, Stone);
         if (own) OpenPassages(h);
         var horizon = area >= HorizonArea && replaced != Replaced.Everything ? _far : null;
         if (horizon is not null) Coarse(h, horizon, wall: depth);

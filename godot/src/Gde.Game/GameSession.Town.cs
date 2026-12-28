@@ -8,6 +8,11 @@ public sealed partial class GameSession
 {
     public CityStateSystem CityState { get; private set; } = null!;
     public BeppeSystem Beppe { get; private set; } = null!;
+
+    public Gde.Town.WorldEndsSystem WorldEnds { get; private set; } = null!;
+
+    /// <summary>How fast the player drives, 0 on foot.</summary>
+    private double SpeedOfPlayer(Gde.Core.PlayerId player) => Vehicles.VehicleOf(player) is { } car && car.Driver == player ? Math.Abs(car.Speed) : 0;
     public LandSystem Land { get; private set; } = null!;
 
     private void AddTown(string dataDirectory)
@@ -30,6 +35,8 @@ public sealed partial class GameSession
         Simulation.Add(Beppe);
         Simulation.Add(Land);
         Simulation.Add(Evening);
+        WorldEnds = new Gde.Town.WorldEndsSystem(player => Progress.Discovered(player, Gde.Town.WorldEndsSystem.Set), SpeedOfPlayer);
+        Simulation.Add(WorldEnds);
     }
 
     public TownData TownData { get; private set; } = null!;

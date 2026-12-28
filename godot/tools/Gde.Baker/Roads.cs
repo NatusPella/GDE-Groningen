@@ -193,6 +193,9 @@ internal sealed partial class TileBaker
         var sidewalk = road.Sidewalk && road.BuiltUp && road.Category is "major" or "normal" or "minor";
         var sides = Sides(road.Points);
         var along = 0f;
+        var total = 0f;
+        for (var i = 1; i < road.Points.Length; i++) total += Vector2.Distance(road.Points[i - 1], road.Points[i]);
+        var (startMix, endMix) = (BlendAt(road, 0, color), BlendAt(road, road.Points.Length - 1, color));
         for (var i = 0; i < road.Points.Length - 1; i++)
         {
             Vector2 a = road.Points[i], b = road.Points[i + 1], sa = sides[i], sb = sides[i + 1];
@@ -203,7 +206,7 @@ internal sealed partial class TileBaker
             var cell = Cell((a + b) / 2);
             var mesh = Mesh(cell, MeshKind.Ground);
             var half = road.Half;
-            Ribbon(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, along + length);
+            Blended(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, length, total, startMix, endMix);
             if (sidewalk && structure is not (Profile.Tunnel or Profile.Cutting))
             {
                 Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + SidewalkWidth, YellowBrick(road) ? YellowPaving : Sidewalk, along, along + length);
@@ -223,6 +226,49 @@ internal sealed partial class TileBaker
         if (road.Tunnel) return;
         EndCaps(road, color, layer, false);
         if (sidewalk) EndCaps(road, YellowBrick(road) ? YellowPaving : Sidewalk, 0.015f, true);
+    }
+
+    // where two pavements meet each takes half the other over its last metres (game/js/surfaceblend.js)
+    private const float BlendLength = 5;
+    private const int BlendSteps = 4;
+
+    /// <summary>The colour an end of a road runs out in: halfway to the other pavement that meets it there.</summary>
+    private uint BlendAt(Road road, int end, uint own)
+    {
+        if (!_nodes.TryGetValue(Node(road.Points[end]), out var list)) return own;
+        foreach (var (other, j) in list)
+        {
+            if (other == road || other.Tunnel || (other.Category == "foot") != (road.Category == "foot") || MathF.Abs(other.Z[j] - road.Z[end]) > 1) continue;
+            var theirs = SurfaceColour(other);
+            if ((theirs & 0xffffff) != (own & 0xffffff)) return Mix(own, theirs, 0.5f);
+        }
+        return own;
+    }
+
+    private static uint Mix(uint own, uint other, float t)
+    {
+        uint Channel(int shift) => (uint)MathF.Round(((own >> shift) & 255) + ((int)((other >> shift) & 255) - (int)((own >> shift) & 255)) * t) << shift;
+        return Channel(0) | Channel(8) | Channel(16) | (own & 0xff000000);
+    }
+
+    private static void Blended(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb, float half, uint color,
+        float along, float length, float total, uint startMix, uint endMix)
+    {
+        var near = startMix != color && along < BlendLength || endMix != color && total - along - length < BlendLength;
+        if (!near)
+        {
+            Ribbon(mesh, a, b, sa, sb, ya, yb, half, color, along, along + length);
+            return;
+        }
+        var pieces = Math.Max(1, (int)MathF.Ceiling(length / (BlendLength / BlendSteps)));
+        for (var k = 0; k < pieces; k++)
+        {
+            float t0 = (float)k / pieces, t1 = (float)(k + 1) / pieces, middle = along + length * (t0 + t1) / 2;
+            var shade = middle < BlendLength ? Mix(startMix, color, middle / BlendLength) : color;
+            if (total - middle < BlendLength) shade = Mix(endMix, color, (total - middle) / BlendLength);
+            Ribbon(mesh, Vector2.Lerp(a, b, t0), Vector2.Lerp(a, b, t1), Vector2.Lerp(sa, sb, t0), Vector2.Lerp(sa, sb, t1),
+                float.Lerp(ya, yb, t0), float.Lerp(ya, yb, t1), half, shade, along + length * t0, along + length * t1);
+        }
     }
 
     private void Deck(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb)

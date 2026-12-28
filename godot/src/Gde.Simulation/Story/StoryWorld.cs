@@ -44,7 +44,7 @@ public sealed class StoryGuide
 public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
 {
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
-    private const double StuntChunk = 50, DamagePerImpact = 20;
+    private const double DamagePerImpact = 20;
     private const double HelpZone = 0.08, HomeReach = 60;
     private const int ScanEvery = 10;
 
@@ -56,7 +56,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public EntityId? Vehicle;
         public string? VehicleKey;
         public bool Boarded, Reported, Seen;
-        public double Away, Stunt, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
+        public double Away, RailSpeed, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
+        public Evening? Arena;
         /// <summary>Side mission rounds hit, or hold lines told.</summary>
         public int Hits;
         public bool Engaged, Close;
@@ -237,7 +238,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         state.Stage = run.Stage;
         state.Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
         (state.Reported, state.Engaged, state.Close, state.Hits) = (false, false, false, 0);
-        (state.Stunt, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
+        (state.RailSpeed, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
+        state.Arena = null;
         (state.Shot, state.Blocked, state.CloseFor, state.Misses, state.Landed) = (0, 0, 0, 0, 0);
         (state.Engineer, state.Reached, state.Throttle, state.Braking) = (null, false, 0, false);
         (state.Swarming, state.Swarmed, state.Drunk) = (0, false, 0);
@@ -610,10 +612,10 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (state.Engineer is { } gone && context.Find(gone) is not { Connected: true }) state.Engineer = null;
         var (hx, hy) = (state.TargetX, state.TargetY);
         if (state.Engineer is not { } driver) return;
-        var speed = state.Stunt;
+        var speed = state.RailSpeed;
         speed += (Math.Max(0, state.Throttle) * RailAccel - (state.Braking ? RailBrake : 0) - (speed > 0 ? RailDrag : 0)) * context.Delta;
         speed = Math.Clamp(speed, 0, task.Speed);
-        state.Stunt = speed;
+        state.RailSpeed = speed;
         var end = task.Path[^1];
         // past the last platform the line runs on: that is how a driver overshoots
         if (Advance(state, speed * context.Delta))
@@ -746,22 +748,6 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
     }
 
-    // driving fast on the square scores, throwing the wheel around scores double
-    private void Stunt(State state, StageDef stage, string signal, SimContext context)
-    {
-        foreach (var m in state.Run.Members)
-        {
-            if (vehicles.VehicleOf(m) is not { } v || v.Driver != m || state.Vehicle is { } own && v.Id != own) continue;
-            var speed = Math.Abs(v.Speed);
-            if (speed < 3 || stage.At is { } area && !area.Contains(v.Position)) continue;
-            state.Stunt += speed * context.Delta * (Math.Abs(v.Input.Steer) > 0.4 ? 3 : 1.5);
-            if (state.Stunt < Math.Min(StuntChunk, stage.Count - state.Run.Count)) continue;
-            var points = (int)Math.Ceiling(state.Stunt);
-            state.Stunt = 0;
-            Report(state.Run, m, signal, context, points);
-        }
-    }
-
     // ---- what players and other systems do
 
     /// <summary>The meter of a timed action right now, 0 to 1.</summary>
@@ -864,6 +850,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             case ActivityStarted { Activity: "kermis" or "hoogvlieger" } ride: Offer(ride.Player, "kermis:ride", context); break;
             case ActivityFinished { Activity: "penalty" or "voetbal" } match: Offer(match.Player, "telling:wedstrijd", context); break;
             case StepCompleted done: Reward(done, context); break;
+            case Gde.Pedestrians.PedestrianRunOver { By: { } by }: StuntPersonHit(by, context); break;
             case ItemDiscovered { Set: "eierballen" } egg: Offer(egg.Player, "egg", context, egg.Item); break;
             case VehicleImpact impact:
                 foreach (var state in _states.Values)

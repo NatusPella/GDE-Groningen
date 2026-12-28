@@ -215,6 +215,7 @@ public partial class Main
         if (_waitCircle is null) AddChild(_waitCircle = new Story.WaitCircle());
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         _waitCircle.Show(Scene(spot.X, spot.Y, 0.08), spot.Radius, Math.Clamp((run?.Held ?? 0) / stage.Seconds, 0, 1));
+        _waitCircle.Dress(stage.Label is { } says ? T(says) : "");
     }
 
     private void Beacon(WorldPos? at)

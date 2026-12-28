@@ -52,7 +52,26 @@ public sealed class TransitScene
     private readonly Dictionary<int, (Node3D Node, double X, double Y)> _stopSigns = [];
     private readonly List<int> _real = [], _gone = [];
     private readonly HashSet<int> _wanted = [];
-    private readonly StandardMaterial3D _stone = new() { AlbedoColor = new Color(0.66f, 0.64f, 0.6f), CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+    // half metre pavers with joints, the same tile on every platform (game/js/stationperronmateriaal.js)
+    private readonly StandardMaterial3D _stone = new()
+    {
+        AlbedoColor = new Color(0.66f, 0.64f, 0.6f), CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoTexture = PaverTile(),
+        Uv1Triplanar = true, Uv1Scale = new Vector3(2, 2, 2),
+    };
+
+    private static ImageTexture PaverTile()
+    {
+        const int size = 32;
+        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgb8);
+        for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var joint = y % 16 == 0 || (x + (y / 16 % 2) * 8) % 16 == 0;
+                image.SetPixel(x, y, joint ? new Color(0.72f, 0.72f, 0.72f) : new Color(0.97f, 0.96f, 0.94f));
+            }
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    }
     private readonly StandardMaterial3D _blue = new() { AlbedoColor = new Color(0.1f, 0.3f, 0.65f) };
     private double _stopTimer;
 
@@ -145,6 +164,7 @@ public sealed class TransitScene
         for (var i = 0; i < _standing.Length; i++) Stand(i, x, y);
 
         _buses.Begin();
+        ShowStationBoard(clock, x, y);
         DrawJourneys();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
         var signs = 0;
@@ -169,6 +189,41 @@ public sealed class TransitScene
             var v = _vehicles[i];
             _boats.Set(v.Run, "rondvaartboot", v.Position with { Height = Water }, v.Heading, new Color("1d3350"));
         }
+    }
+
+    /// <summary>What the departure board of a station reads.</summary>
+    public Func<RailStation, string>? BoardText { get; set; }
+
+    private const double BoardReach = 60, BoardEvery = 5;
+    private Label3D? _departureBoard;
+    private (double X, double Y, double Height) _boardPosition;
+    private RailStation? _boardOf;
+    private double _boardAt = double.NegativeInfinity;
+
+    private void ShowStationBoard(ClockSystem clock, double x, double y)
+    {
+        var station = BoardText is null ? null : StationAt(x, y, BoardReach);
+        if (station is null)
+        {
+            if (_departureBoard is not null) _departureBoard.Visible = false;
+            _boardOf = null;
+            return;
+        }
+        if (_departureBoard is null)
+            _root.AddChild(_departureBoard = new Label3D
+            {
+                FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
+                Modulate = new Color(1f, 0.82f, 0.25f), OutlineModulate = new Color(0.06f, 0.14f, 0.25f),
+            });
+        var at = clock.Day * 86400.0 + clock.DaySeconds;
+        if (station != _boardOf || Math.Abs(at - _boardAt) >= BoardEvery)
+        {
+            (_boardOf, _boardAt) = (station, at);
+            _departureBoard.Text = BoardText!(station);
+        }
+        _departureBoard.Visible = true;
+        // the root may have been moved with the origin: the board stands in the same frame as the signs
+        _boardPosition = (station.X + 6, station.Y, _data.RailHeight(station.X, station.Y) + 2.6);
     }
 
     // the number and the end stop above a bus near by (game/js/busboard.js)
@@ -322,6 +377,8 @@ public sealed class TransitScene
         if (Locks is not null) (_lockMeshes ??= new LockMeshes(_root, Locks, _ground)).Draw(x, y, originX, originY);
         if (_trains is not null) (_signals ??= new SignalMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
+        if (_departureBoard is { Visible: true })
+            _departureBoard.Position = new Vector3((float)(_boardPosition.X - originX), (float)_boardPosition.Height, (float)(_boardPosition.Y - originY));
         if ((_stopTimer -= delta) <= 0)
         {
             _stopTimer = 1;
@@ -398,6 +455,9 @@ public sealed class TransitScene
     /// <summary>The station within reach of a point, or null.</summary>
     public RailStation? StationAt(double x, double y, double reach = 150) =>
         _data.Stations.FirstOrDefault(s => Math.Abs(s.X - x) < reach && Math.Abs(s.Y - y) < reach);
+
+    public RailStation? NearestStation(double x, double y) =>
+        _data.Stations.MinBy(s => (s.X - x) * (s.X - x) + (s.Y - y) * (s.Y - y));
 
     /// <summary>Fills the departure board of a station; returns the number of rows.</summary>
     public int Board(RailStation station, ClockSystem clock, Span<Departure> rows) =>

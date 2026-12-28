@@ -66,6 +66,34 @@ public partial class CombatView : Node
     /// <summary>Set to false while the number keys mean something else (a story choice).</summary>
     public bool SlotKeys { get; set; } = true;
 
+    // the can and the rocket themselves (game/js/throwables.js); a guest sees the bang, not the flight
+    private readonly List<MeshInstance3D> _thrown = [];
+    private CylinderMesh? _can, _rocket;
+
+    private void ShowThrown()
+    {
+        var count = _combat.ThrownCount;
+        while (_thrown.Count < count)
+        {
+            var node = new MeshInstance3D();
+            _thrown.Add(node);
+            AddChild(node);
+        }
+        for (var i = 0; i < _thrown.Count; i++)
+        {
+            var node = _thrown[i];
+            node.Visible = i < count;
+            if (!node.Visible) continue;
+            var (x, y, height, rocket, age) = _combat.InFlight(i);
+            node.Mesh = rocket
+                ? _rocket ??= new CylinderMesh { TopRadius = 0, BottomRadius = 0.07f, Height = 0.45f, Material = new StandardMaterial3D { AlbedoColor = new Color("d63a2a"), EmissionEnabled = true, Emission = new Color("ff8a30") } }
+                : _can ??= new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.16f, Height = 0.42f, Material = new StandardMaterial3D { AlbedoColor = new Color("8f969c"), Metallic = 0.6f, Roughness = 0.45f } };
+            node.Position = new Vector3((float)(x - _originX), (float)height + 0.16f, (float)(y - _originY));
+            // the can tumbles while it flies
+            node.Rotation = new Vector3(rocket ? 0 : height > 0 ? (float)age * 7 : Mathf.Pi / 2, 0, 0);
+        }
+    }
+
     public override void _Ready()
     {
         AddChild(_effects = new CombatEffects());
@@ -388,5 +416,6 @@ public partial class CombatView : Node
             _drops[i].Model.RotateY((float)delta * 2);
         }
         _effects.Advance(delta, _originX, _originY);
+        ShowThrown();
     }
 }

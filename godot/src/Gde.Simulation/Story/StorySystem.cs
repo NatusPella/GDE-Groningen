@@ -782,7 +782,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (stage.Kind != StageKind.Signal || stage.Signal != signal.Signal) return;
         if (stage.At is { } area && !(signal.Where is { } where && area.Contains(where))) return;
         if (stage.Distinct && (signal.Subject is null || !run.Seen.Add(signal.Subject))) return;
-        run.Count += stage.Distinct ? 1 : Math.Max(0, signal.Amount);
+        // a stunt evening takes points back for a scrape
+        run.Count = stage.Distinct ? run.Count + 1 : Math.Max(0, run.Count + (signal.Signal == "stunt-points" ? signal.Amount : Math.Max(0, signal.Amount)));
         if (run.Count >= stage.Count) NextStage(run, context);
     }
 

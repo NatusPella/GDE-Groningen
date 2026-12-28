@@ -105,6 +105,17 @@ public static class ServiceMeshes
                     .Box(-0.1f, 1.7f, 0, 0.06f, 1.3f, 0.06f, Metal).Cone(-0.1f, 2.45f, 0, 1.1f, 0, 0.45f, Red);
                 break;
             case "gitaarkoffer": b.Box(0, 0.08f, 0, 1.1f, 0.16f, 0.45f, Dark).Box(0, 0.18f, 0, 0.9f, 0.04f, 0.32f, Red); break;
+            case "barbecue": b.Box(0, 0.12f, 0, 0.5f, 0.1f, 0.34f, Metal).Box(0, 0.18f, 0, 0.44f, 0.02f, 0.28f, Dark).Box(-0.2f, 0.035f, 0, 0.05f, 0.07f, 0.3f, Metal).Box(0.2f, 0.035f, 0, 0.05f, 0.07f, 0.3f, Metal); break;
+            case "terrastafel": b.Cone(0, 0.74f, 0, 0.42f, 0.42f, 0.05f, White).Box(0, 0.37f, 0, 0.07f, 0.74f, 0.07f, Metal).Cone(0, 0.02f, 0, 0.24f, 0.24f, 0.04f, Metal); break;
+            case "rolkoffer": b.Box(0, 0.42f, 0, 0.4f, 0.62f, 0.24f, accent).Box(0, 0.88f, 0, 0.22f, 0.3f, 0.03f, Metal).Box(-0.14f, 0.06f, 0, 0.07f, 0.1f, 0.2f, Dark).Box(0.14f, 0.06f, 0, 0.07f, 0.1f, 0.2f, Dark); break;
+            case "plant": b.Cone(0, 0.22f, 0, 0.2f, 0.28f, 0.44f, new Color("a0522d")).Box(0, 0.7f, 0, 0.55f, 0.5f, 0.55f, Green).Box(0, 1.05f, 0, 0.3f, 0.3f, 0.3f, Green); break;
+            case "persoon": b.Box(-0.12f, 0.4f, 0, 0.18f, 0.8f, 0.2f, Dark).Box(0.12f, 0.4f, 0, 0.18f, 0.8f, 0.2f, Dark).Box(0, 1.15f, 0, 0.5f, 0.7f, 0.28f, accent).Box(0, 1.68f, 0, 0.3f, 0.32f, 0.3f, Skin); break;
+            case "koe":
+                b.Box(0, 1, 0, 1.9f, 0.9f, 0.8f, White).Box(0.2f, 1.1f, 0, 0.6f, 0.94f, 0.84f, Dark).Box(1.15f, 1.35f, 0, 0.55f, 0.5f, 0.45f, White);
+                foreach (var x in (ReadOnlySpan<float>)[-0.7f, 0.7f])
+                foreach (var z in (ReadOnlySpan<float>)[-0.28f, 0.28f]) b.Box(x, 0.28f, z, 0.18f, 0.56f, 0.18f, Dark);
+                break;
+            case "brievenbus": b.Box(0, 0.45f, 0, 0.14f, 0.9f, 0.14f, Dark).Box(0, 1.2f, 0, 0.6f, 0.6f, 0.45f, Red).Box(0, 1.3f, 0.23f, 0.4f, 0.05f, 0.02f, Dark); break;
             case "paaltje": b.Box(0, 0.45f, 0, 0.14f, 0.9f, 0.14f, Dark).Box(0, 0.8f, 0, 0.16f, 0.12f, 0.16f, Red); break;
             case "hond":
                 b.Box(0, 0.45f, 0, 0.7f, 0.3f, 0.28f, Wood).Box(0.42f, 0.68f, 0, 0.26f, 0.24f, 0.22f, Wood).Box(-0.42f, 0.62f, 0, 0.22f, 0.07f, 0.07f, Wood)

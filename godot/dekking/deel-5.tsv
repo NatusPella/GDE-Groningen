@@ -7,12 +7,12 @@ game/js/startwoning.js	Keuze van de eerste woning	csharp	godot/src/Gde.Game/Ui/L
 game/js/statemachine.js	Interne hulpcode: tabelgestuurde toestandsmachine	niet-overgenomen		Geen spelersfunctie, C# gebruikt enums en switch	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/staticbatch3d.js	Samenvoegen van gebouwen en wegen per cel	godot	godot/tools/Gde.Baker/; godot/src/Gde.Game/TileStreamer.cs	godot/tools/Gde.Baker (gebakken tegelmeshes) godot/src/Gde.Game/TileStreamer.cs:TileStreamer	
 game/js/stationbord3d.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
-game/js/stationbord3d.js	Fysiek bord in de wereld met tijden	ontbreekt		Alleen een schermpaneel, geen bord bij de abri gevonden (S)	
+game/js/stationbord3d.js	Fysiek bord in de wereld met tijden	csharp	godot/src/Gde.Game/Transit/TransitScene.cs:ShowStationBoard		
 game/js/stationborden.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
 game/js/stationlife.js	Vertrekbord en drukte op het station	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Game/Transit/BoardingView.cs:BoardingView		
 game/js/stationlife.js	Stationsomroep	csharp	godot/src/Gde.Game/Main.Announce.cs:Announce		
 game/js/stationlife3d.js	Reizigers op het perron	csharp	godot/src/Gde.Game/Transit/BoardingView.cs:BoardingView		
-game/js/stationperronmateriaal.js	Perronvloer met materiaal	ontbreekt	godot/src/Gde.Game/Transit/TransitScene.cs:TransitScene	Alleen effen perron in TransitScene, geen perrontextuur (S)	
+game/js/stationperronmateriaal.js	Perronvloer met materiaal	csharp	godot/src/Gde.Game/Transit/TransitScene.cs:PaverTile		
 game/js/stationticketrit.js	Kaartje kopen en rit in beeld	csharp	godot/src/Gde.Game/Transit/RideCard.cs:RideCard godot/src/Gde.Simulation/Transit/JourneySystem.cs:JourneySystem		
 game/js/stationtravel.js	Reizen per trein en als passagier meerijden	csharp	godot/src/Gde.Simulation/Transit/TrainSystem.cs:TrainSystem godot/src/Gde.Simulation/Transit/JourneySystem.cs:JourneySystem		
 game/js/stationtravel.js	Zelf een treindienst rijden	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs:MachinistSystem		
@@ -104,12 +104,12 @@ game/js/streetpopulation.js	Voetgangers op peil en verkeer uitdunnen	csharp	godo
 game/js/streetpopulation.js	Zichtbare foutmelding van het beeld	csharp	godot/src/Gde.Game/ErrorLog.cs		
 game/js/streetsigns.js	Straatnaamborden aan het begin en eind van straten	csharp	godot/tools/Gde.Baker/DetailStreetNames.cs	Naamborden op de hoekgevels gebakken (streetnames)	
 game/js/streetviewfacade.js	Gevelkleur uit straatbeeld	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
-game/js/studentenfiets.js	Oude studentenfietsen met afwijkingen	ontbreekt		Geen variatie voor barrelfietsen gevonden (S)	
+game/js/studentenfiets.js	Oude studentenfietsen met afwijkingen	csharp	godot/src/Gde.Game/VehicleModels/BikeQuirks.cs:BikeQuirks		
 game/js/stuntavond.js	Stuntavond op de Grote Markt met punten	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs godot/data-src/story		
-game/js/stuntavond.js	Puntentelling met combo's en omverrijden van rekwisieten	ontbreekt	godot/src/Gde.Simulation/Story/StoryWorld.cs	Alleen punten uit schade en snelheid, geen stuntrekwisieten (S)	
-game/js/stunthud.js	Scorepaneel en uitleg van de stuntavond	ontbreekt		Geen eigen stuntpaneel, alleen de doelbalk (S)	
+game/js/stuntavond.js	Puntentelling met combo's en omverrijden van rekwisieten	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Stunt.cs:StoryWorld		
+game/js/stunthud.js	Scorepaneel en uitleg van de stuntavond	csharp	godot/src/Gde.Game/Story/StuntArenaView.cs:StuntArenaView		
 game/js/stuntscore.js	Stuntavond op de Grote Markt met punten	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs godot/data-src/story		
-game/js/stuntscore.js	Puntentelling met combo's en omverrijden van rekwisieten	ontbreekt	godot/src/Gde.Simulation/Story/StoryWorld.cs	Alleen punten uit schade en snelheid, geen stuntrekwisieten (S)	
+game/js/stuntscore.js	Puntentelling met combo's en omverrijden van rekwisieten	csharp	godot/src/Gde.Simulation/Story/StuntScore.cs:StuntScore		
 game/js/subtitlegate.js	Eén ondertitel tegelijk	csharp	godot/src/Gde.Game/Audio/SpeechChannel.cs:SpeechChannel godot/src/Gde.Game/Ui/Hud.Aids.cs		
 game/js/subtitles.js	Dialectregel met Nederlandse vertaling	csharp	godot/src/Gde.Game/Ui/Logic/DialectHelp.cs:DialectHelp		
 game/js/subtitleui.js	Ondertitelcomponent	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Cutscenes/FilmPlates.cs		
@@ -117,9 +117,9 @@ game/js/summerday.js	Zomervariatie per kalenderdag	csharp	godot/src/Gde.Simulati
 game/js/summerflies3d.js	Vliegjes in de warme avond	csharp	godot/src/Gde.Game/Effects/WorldEffects.cs:_flies		
 game/js/sunrules.js	Definitie van nacht via de zon	csharp	godot/src/Gde.Simulation/Environment/Sun.cs:Sun		
 game/js/supplychain.js	Productieketens	csharp	godot/src/Gde.Simulation/Business/SupplyChain.cs:SupplyChain godot/src/Gde.Simulation/Business/SupplyChainSystem.cs:SupplyChainSystem		
-game/js/surfaceblend.js	Vloeiende overgang tussen wegdekken	ontbreekt		Geen overgang in de baker gevonden (S)	
+game/js/surfaceblend.js	Vloeiende overgang tussen wegdekken	csharp	godot/tools/Gde.Baker/Roads.cs:BlendAt		
 game/js/swimcam.js	Volgcamera voor wie zwemt	csharp	godot/src/Gde.Game/Main.Player.cs:SwimAnchor		
-game/js/swimmers3d.js	Zwemmers langs de gracht op warme dagen	ontbreekt		Geen zwemmende mensen gevonden (S)	
+game/js/swimmers3d.js	Zwemmers langs de gracht op warme dagen	csharp	godot/src/Gde.Game/Decor/SwimmersView.cs:SwimmersView		
 game/js/swimrules.js	Zwemwedstrijd	csharp	godot/src/Gde.Simulation/Activities/Rules/SwimRun.cs:SwimRun		
 game/js/systemregistry.js	Register van systemen per beeld	csharp	godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/talkhold.js	Gesprek met eigen paneel houdt verhaalpraat vast	csharp	godot/src/Gde.Game/Dialogue.cs:Held		
@@ -133,7 +133,7 @@ game/js/taxirank.js	Taxistandplaatsen met snelreizen	csharp	godot/src/Gde.Game/L
 game/js/taxistatus.js	HUD van de taxirit	csharp	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs:TaxiRun godot/src/Gde.Game/SideJobs/SideJobController.cs:SideJobController		
 game/js/tegelsplit.js	Menulijst als tegelraster (webopmaak)	niet-overgenomen	godot/src/Gde.Game/Ui/UiKit.cs	Godot-UI heeft eigen tegels	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/telefoondienstlive.js	Taxi bellen met de telefoon	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs:PhoneServices		
-game/js/terraceseats.js	Voorbijgangers gaan op terrasstoelen zitten	ontbreekt		Geen terrasstoelen als zitplek voor NPC's (S)	
+game/js/terraceseats.js	Voorbijgangers gaan op terrasstoelen zitten	csharp	godot/src/Gde.Simulation/Pedestrians/TerraceSeats.cs:TerraceSeats godot/src/Gde.Game/Decor/TerraceView.cs:TerraceView		
 game/js/terrain3d.js	Ondergrond en hoogte uit AHN	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs:TerrainTile godot/src/Gde.World/Terrain.cs		
 game/js/terrainaudit.js	Hoogte-audit van wegen	niet-overgenomen	godot/src/Gde.World/BuriedRoads.cs	Ontwikkelcontrole	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/terraincache.js	Gebakken ondergrond per cel	godot	godot/tools/Gde.Baker/Ground.cs		
@@ -153,7 +153,7 @@ game/js/theme.js	Themanummer bij start van het spel	csharp	godot/src/Gde.Game/Au
 game/js/thermiek.js	Thermiekbellen	csharp	godot/src/Gde.Game/Craft/GliderSystem.cs:GliderSystem		
 game/js/thermiek3d.js	Wolkjes boven de thermiek	csharp	godot/src/Gde.Game/Craft/CraftView.cs	Wolkjes boven de thermiek zolang iemand zweeft	
 game/js/throwables.js	Carbidbus en vuurwerk	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs:CarbidRun godot/src/Gde.Game/Services/ServicesView.Incidents.cs		
-game/js/throwables.js	Vrij gooien van carbidbus, waterpistool en vuurpijlen	ontbreekt	godot/src/Gde.Simulation/Combat/CombatCatalog.cs	Alleen als minigame en wapen-catalogus, niet als los te gooien dingen (M)	
+game/js/throwables.js	Vrij gooien van carbidbus, waterpistool en vuurpijlen	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.Attacks.cs:Burst godot/src/Gde.Game/Combat/CombatView.cs:ShowThrown		
 game/js/thuis3d.js	Eigen uiterlijk van de twee woningen van Tammo en Tessa	ontbreekt	godot/src/Gde.Game/Street/HomePages.cs	Geen woninggevels voor de startflats gevonden (S)	
 game/js/thuiskeuze.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		
 game/js/thuisscherm.js	Thuiskeuzescherm	csharp	godot/src/Gde.Game/Economy/HomeDesignPages.cs:HomeDesignPages		
@@ -183,7 +183,7 @@ game/js/todokan.js	Optionele stappen herkenbaar	csharp	godot/src/Gde.Game/Story/
 game/js/todotijd.js	Tijdstreep bij lopende evenementen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs	Resttijd als tekst bij de lopende evenementen, zonder streepje	
 game/js/todoui.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
 game/js/top5000.js	Herkenbare gebouwen met typologieën	csharp	godot/tools/Gde.Baker/Heroes.cs		
-game/js/top5000near.js	Extra detail van de dichtstbijzijnde panden	ontbreekt		Alles is gebakken op één niveau, geen nabije detaillaag (S)	
+game/js/top5000near.js	Extra detail van de dichtstbijzijnde panden	csharp	godot/src/Gde.Game/TileStreamer.cs:BuildingDetail godot/tools/Gde.Baker/Facades.cs		
 game/js/top5000types.js	Herkenbare gebouwen met typologieën	csharp	godot/tools/Gde.Baker/Heroes.cs		
 game/js/torsoshape.js	Rompvorm voor kledingdetail	niet-overgenomen	godot/src/Gde.Game/Characters/FigurePack.cs	Godot gebruikt gebakken figuurmodellen	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/touch.js	Aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs:TouchControls		
@@ -220,11 +220,11 @@ game/js/treeprops.js	Omvergereden bomen (branch rest-decor)	csharp	godot/src/Gde
 game/js/treesync.js	Niveaus van bomen op afstand	godot	godot/src/Gde.Game/Nature/TreeMeshes.cs godot/src/Gde.Game/TileStreamer.cs		
 game/js/treewind.js	Wind in de boomkronen	godot	godot/src/Gde.Game/Nature/tree.gdshader	Kruinen zwaaien met gde_sway	
 game/js/treewind3d.js	Wind in de boomkronen	godot	godot/src/Gde.Game/Nature/tree.gdshader	Kruinen zwaaien met gde_sway	
-game/js/treincabine.js	Machinistencabine met tractiehendel en dodemansknop	ontbreekt		Geen cabinebord voor de machinist (S)	
+game/js/treincabine.js	Machinistencabine met tractiehendel en dodemansknop	csharp	godot/src/Gde.Game/Ui/Logic/CabLever.cs:CabLever godot/src/Gde.Game/Transit/TrainRideView.cs:Desk		
 game/js/treincontrole.js	Conducteursronde en rollen Samen met de trein	csharp	godot/src/Gde.Simulation/Transit/TrainCrewSystem.cs		
 game/js/treincoop.js	Conducteursronde en rollen Samen met de trein	csharp	godot/src/Gde.Simulation/Transit/TrainCrewSystem.cs		
 game/js/treindienststart.js	Treindienst starten, voor elke speler	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs:MachinistSystem		
-game/js/treininterieur.js	Binnenkant van de trein met stoelen en deuren	ontbreekt		Geen treininterieur gevonden (S)	
+game/js/treininterieur.js	Binnenkant van de trein met stoelen en deuren	csharp	godot/src/Gde.Game/Transit/TrainRideView.cs:CarMesh		
 game/js/treinlayout.js	Binnenkant van de trein met stoelen en deuren	csharp	godot/src/Gde.Simulation/Transit/TrainInterior.cs		
 game/js/treinrijders.js	Treindienst starten, voor elke speler	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs:MachinistSystem		
 game/js/truckcareer.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
@@ -310,15 +310,15 @@ game/js/vehicle_foodtruck.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleM
 game/js/vehicle_heli.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
 game/js/vehicle_identity.js	Verhaalvoertuigen gelijk in film en wereld	csharp	godot/src/Gde.Game/Cutscenes/FilmModels.cs:FilmModels godot/src/Gde.Game/VehicleModels/ModelPack.cs		
 game/js/vehicle_kit.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
-game/js/vehicle_lettering.js	Belettering op voertuigen	ontbreekt		Geen blokletters op de flank gevonden (S)	
+game/js/vehicle_lettering.js	Belettering op voertuigen	csharp	godot/tools/vehicle-bake/bake.mjs:letters		
 game/js/vehicle_oplegger.js	Trekker met oplegger	csharp	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs		
 game/js/vehicle_scooter.js	Fiets, step en scooter modellen	csharp	godot/src/Gde.Game/VehicleModels/LightShapes.cs:Bicycle godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack		
 game/js/vehicle_shapes.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
 game/js/vehicle_surface.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
 game/js/vehicle_train.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
-game/js/vehicle_traits.js	Herkenbare onderdelen per catalogusmodel	ontbreekt		Niet aangetoond in de modelbouw, alleen wat in de gebakken modellen zit (S)	
+game/js/vehicle_traits.js	Herkenbare onderdelen per catalogusmodel	csharp	godot/tools/vehicle-bake/bake.mjs:buildVehicleMesh		
 game/js/vehicle_truck.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
-game/js/vehicle_truck_variants.js	Vuilniswagen en andere vrachtwagenvormen	ontbreekt	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs	Geen vuilniswagen op het bakwagenchassis gevonden (S)	
+game/js/vehicle_truck_variants.js	Vuilniswagen en andere vrachtwagenvormen	csharp	godot/tools/vehicle-bake/bake.mjs:truck-vuilnis		
 game/js/vehicle_van.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
 game/js/vehicle_wagon.js	Voertuigmodellen	csharp	godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack godot/src/Gde.Game/VehicleModels/HeavyShapes.cs godot/src/Gde.Game/VehicleModels/CraftShapes.cs godot/src/Gde.Game/VehicleModels/RoadShapes.cs		
 game/js/vehicledamage.js	Zichtbare schade en losse onderdelen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleDents.cs:VehicleDents godot/src/Gde.Game/Driving/LoosePartsView.cs:LoosePartsView		
@@ -348,13 +348,13 @@ game/js/verkenpunten.js	Uitkijkpunten	csharp	godot/src/Gde.Game/City/Collectible
 game/js/veroverdpanel.js	Veroverde gebieden	csharp	godot/src/Gde.Simulation/Progress/ExplorationSystem.cs:ExplorationSystem godot/src/Gde.Game/Progress/CollectionPages.cs:CollectionPages		
 game/js/version.js	Versienummer	godot	godot/src/Gde.Game/project.godot		
 game/js/vervoer.js	Loopbaan bus, taxi en trein bij Noorderspoor	ontbreekt	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs	Losse bijbanen wel, geen doorlopende loopbaan vervoer (S)	
-game/js/viewanchor.js	Kaart volgt wat je bestuurt (duif, trein, boot)	ontbreekt	godot/src/Gde.Game/Map/MapState.cs	Niet aangetoond dat de kaart de duif volgt (S)	
+game/js/viewanchor.js	Kaart volgt wat je bestuurt (duif, trein, boot)	csharp	godot/src/Gde.Game/Main.Player.cs:Focus		
 game/js/viewdist.js	Instelling zichtafstand	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:ViewDistance		
 game/js/vignetprops3d.js	Levende vignetten	csharp	godot/src/Gde.Simulation/Pedestrians/Vignettes.cs:Vignettes godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Vignettes.cs		
-game/js/vignetprops3d.js	Alle vignet-props in beeld	ontbreekt		Props (kleed, barbecue, rolkoffer) niet aangetoond in de view (S)	
+game/js/vignetprops3d.js	Alle vignet-props in beeld	csharp	godot/src/Gde.Game/Decor/VignettePropsView.cs:VignettePropsView		
 game/js/vignetten.js	Levende vignetten	csharp	godot/src/Gde.Simulation/Pedestrians/Vignettes.cs:Vignettes godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Vignettes.cs		
 game/js/vignetten3d.js	Levende vignetten	csharp	godot/src/Gde.Simulation/Pedestrians/Vignettes.cs:Vignettes godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Vignettes.cs		
-game/js/vignetten3d.js	Alle vignet-props in beeld	ontbreekt		Props (kleed, barbecue, rolkoffer) niet aangetoond in de view (S)	
+game/js/vignetten3d.js	Alle vignet-props in beeld	csharp	godot/src/Gde.Game/Decor/VignettePropsView.cs:VignettePropsView		
 game/js/vignettenlive.js	Levende vignetten	csharp	godot/src/Gde.Simulation/Pedestrians/Vignettes.cs:Vignettes godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Vignettes.cs		
 game/js/visboek.js	Visboek en vissoorten	csharp	godot/src/Gde.Simulation/Activities/Discovery.cs godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs:FishingRun godot/src/Gde.Simulation/Terrain/WaterTypes.cs		
 game/js/visboeklive.js	Visboek en vissoorten	csharp	godot/src/Gde.Simulation/Activities/Discovery.cs godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs:FishingRun godot/src/Gde.Simulation/Terrain/WaterTypes.cs		
@@ -428,7 +428,7 @@ game/js/voetbaltrainingrun.js	Ontwikkeling en trainingsoefeningen	csharp	godot/s
 game/js/voetbaltransfers.js	Transfers, AI-clubs en clubkas	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs godot/src/Gde.Simulation/Football/CareerSystem.cs:CareerSystem		
 game/js/voetbaltvlayer.js	Tv-presentatie met opstellingen en veldradar	ontbreekt		Alleen commentaarregels en scorebord (S)	
 game/js/voetbalvingers.js	Spelgevoel van de eigen speler (sprint, schot)	csharp	godot/src/Gde.Simulation/Football/Match.cs:ShotHeight		
-game/js/voetbalwapen.js	Clubwapen	ontbreekt		Geen wapenschild gevonden (S)	
+game/js/voetbalwapen.js	Clubwapen	csharp	godot/src/Gde.Game/Menu/ClubCrest.cs:ClubCrest		
 game/js/voetbalworld.js	Stadiondecor	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
 game/js/voicebank.js	Ingesproken regels per sleutel	csharp	godot/src/Gde.Game/Audio/Pure/VoiceIndex.cs:VoiceIndex		
 game/js/voiceprewarm.js	Stemmen vooraf laden	csharp	godot/src/Gde.Game/Audio/AudioDirector.Prewarm.cs:Prewarm		
@@ -455,7 +455,7 @@ game/js/vrachtstaat.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/
 game/js/vrachtui.js	Schermen Beurs, Wagenpark en Konvooi	csharp	godot/src/Gde.Game/Trucking/TruckPages.cs:TruckPages		
 game/js/vrijgezellen.js	Vrijgezellenfeestjes	csharp	godot/src/Gde.Simulation/Folk/StagParties.cs		
 game/js/wachtkring.js	Wachtkring met voortgangsring en spullen	csharp	godot/src/Gde.Game/Story/WaitCircle.cs:WaitCircle		
-game/js/wachtprops.js	Wachtkring met voortgangsring en spullen	ontbreekt		Niet gevonden (S)	
+game/js/wachtprops.js	Wachtkring met voortgangsring en spullen	csharp	godot/src/Gde.Game/Story/WaitCircle.cs:Dress		
 game/js/wadplaten.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/DetailSea.cs	Platen gebakken, het getij in de watershader laat ze droogvallen	
 game/js/wadplaten3d.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/DetailSea.cs	Platen gebakken (sandFlats)	
 game/js/waitstep.js	Uitleg bij wachtstappen met overslaan tot donker	csharp	godot/src/Gde.Simulation/Story/StoryFacts.cs:HoursUntilDark		
@@ -473,7 +473,7 @@ game/js/wasm/loader.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simula
 game/js/wasm/ref/path.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simulation/Police/RoadRouter.cs:RoadRouter godot/src/Gde.World/Routing.cs		
 game/js/wasm/simwasm.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simulation/Police/RoadRouter.cs:RoadRouter godot/src/Gde.World/Routing.cs		
 game/js/water3d.js	Waterweergave	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
-game/js/water3d.js	Gebouwen die in het water staan uitsnijden	ontbreekt		Geen masker voor gebouwvoeten (S)	
+game/js/water3d.js	Gebouwen die in het water staan uitsnijden	csharp	godot/tools/Gde.Baker/Buildings.cs:wet		
 game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet aangetoond in de baker, alleen zichtbaar bij overlap	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/wateredge.js	Kade houdt een langzame auto tegen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Water.cs StayDry
 game/js/waterindex.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
@@ -482,7 +482,7 @@ game/js/waterplekken.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	
 game/js/waterplekken3d.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/DetailSluices.cs	Gebakken in de tegels (waterspots en sluices)	
 game/js/waterski.js	Waterskibaan	csharp	godot/src/Gde.Simulation/Activities/Rules/SkiRun.cs:SkiRun		
 game/js/watertones.js	Eén waterkleur	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
-game/js/waymarkers3d.js	Markeringen van de actieve route per vervoerswijze	ontbreekt		Geen luchtringen of stationsbord van de route (S)	
+game/js/waymarkers3d.js	Markeringen van de actieve route per vervoerswijze	csharp	godot/src/Gde.Game/Decor/WaymarkersView.cs:WaymarkersView		
 game/js/weapondrops.js	Wapens oppakken	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.Drops.cs:WeaponDrop		
 game/js/weapons.js	Wapentabel	csharp	godot/src/Gde.Simulation/Combat/CombatCatalog.cs:CombatCatalog		
 game/js/weather.js	Weer	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs:WeatherSystem		
@@ -512,7 +512,7 @@ game/js/werktuigen3d.js	Werktuigen achter de machine in 3D	csharp	godot/src/Gde.
 game/js/whatsnew.js	Wat is er nieuw	csharp	godot/src/Gde.Game/Ui/Logic/WhatsNew.cs:WhatsNew godot/src/Gde.Game/Ui/Hud.News.cs		
 game/js/wheelinstances3d.js	Detailniveaus en instanced wielen	godot	godot/src/Gde.Game/VehicleModels/VehicleFleet.cs:VehicleLod godot/src/Gde.Game/VehicleModels/MeshBuilder.cs:SteeredWheel		
 game/js/wijkintocht.js	Intocht na een verovering	csharp	godot/src/Gde.Simulation/Folk/Parades.cs		
-game/js/wijkklussen.js	Klussenbord per wijk	ontbreekt		Niet gevonden (S)	
+game/js/wijkklussen.js	Klussenbord per wijk	csharp	godot/src/Gde.Game/Menu/WorkPages.cs:ByDistrict		
 game/js/wijkstem.js	Wijken met een eigen groet	csharp	godot/src/Gde.Simulation/Pedestrians/DistrictVoices.cs:DistrictVoices		
 game/js/wildlife.js	Dieren van water en straat	csharp	godot/src/Gde.Simulation/Wildlife/WildlifeSystem.cs:WildlifeSystem godot/src/Gde.Game/City/WildlifeView.cs:WildlifeView		
 game/js/windmini.js	Windpijl op de minikaart bij zeilen	csharp	godot/src/Gde.Game/Main.Map.cs:SailWind		
@@ -537,7 +537,7 @@ game/js/worldcolormode.js	Wereldkleur en grading	csharp	godot/src/Gde.Game/Setti
 game/js/worldecho.js	Voorbijgangers herkennen je na een missie	csharp	godot/src/Gde.Simulation/CityLife/RecognitionSystem.cs		
 game/js/worldedge.js	Rand van de wereld en kust	csharp	godot/src/Gde.Game/Map/ProvinceData.cs		
 game/js/worldedge.js	Rand van de speelwereld in 3D (Eemshaven, Eems)	csharp	godot/src/Gde.Simulation/Places/WorldEdge.cs		
-game/js/worldends.js	Einde van de wereld: verrassingen aan twaalf wegeinden	ontbreekt		Niet gevonden (S)	
+game/js/worldends.js	Einde van de wereld: verrassingen aan twaalf wegeinden	csharp	godot/src/Gde.Simulation/Town/WorldEndsSystem.cs:WorldEndsSystem godot/src/Gde.Game/Decor/WorldEndsView.cs:WorldEndsView		
 game/js/worldevents.js	Zomerevenementen in de wereld	csharp	godot/src/Gde.Simulation/Services/AgendaSystem.cs:AgendaSystem godot/src/Gde.Game/Services/ServicesView.Events.cs		
 game/js/worldevents.js	Overige wereldgebeurtenissen van worldevents.js	ontbreekt		Alleen agenda, straatscènes en incidenten aangetoond (S)	
 game/js/worldframe.js	Omrekenen van oude coördinaten	csharp	godot/src/Gde.Simulation/Saving/LegacyFrame.cs:LegacyFrame		

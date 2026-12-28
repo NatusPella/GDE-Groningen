@@ -65,6 +65,12 @@ public partial class Main
             _ => Fixture(career),
         });
 
+        Control Crest(string? id)
+        {
+            var data = football.Data;
+            return id is not null && data.Find(id) is { } club ? new Menu.ClubCrest(club, data.Division(club.Division)) : new Control();
+        }
+
         Control Fixture(FootballCareer c)
         {
             var opponent = football.NextOpponent(Me);
@@ -82,6 +88,8 @@ public partial class Main
                 buttons.Add(UiKit.Knob("envelope-simple", Word("ui.i.football.offers"), () => Open(_careerPages)));
             var facts = new List<Control>(Level(Math.Min(6, FootballCareerSystem.Rank(c)), 6, Word("ui.i.level")))
             {
+                // the crests of the two sides
+                Crest(c.Owned ?? c.Club), Crest(opponent),
                 Menu.Kit.Fact("soccer-ball", Club(c.Owned ?? c.Club)), Menu.Kit.Fact("calendar-blank", Said("ui.i.football.round", c.Season, c.Round + 1)),
             };
             if (venue is not null) facts.Add(Menu.Kit.Fact("map-pin", Said("football.ui.venue", venue.Park.Place)));
