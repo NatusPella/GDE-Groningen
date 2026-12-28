@@ -1,6 +1,6 @@
 {
   "kade.prompt": "Rondvaartboot bij de haven: druk G voor de Kadedienst",
-  "kade.start": "Kadedienst: vaar de drie kades in volgorde langs, leg stil aan en blijf even liggen. Backspace stopt",
+  "kade.start": "Kadedienst: vaar de drie kades in volgorde langs, leg stil aan en blijf even liggen. {action:minigame_quit} stopt",
   "kade.marina": "Meer eerst aan bij een jachthaven",
   "kade.noRoute": "Hier is geen vaarroute in de buurt",
   "kade.slower": "Rustig aan, je vaart te hard",

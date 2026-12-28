@@ -348,6 +348,9 @@ public partial class MapScreen : Control
             HideBar();
         }
         else if (input.Pressed(happened, "map_self")) ToSelf();
+        else if (input.Pressed(happened, "map_zoom_in")) Zoom(1.6f, Size / 2);
+        else if (input.Pressed(happened, "map_zoom_out")) Zoom(1 / 1.6f, Size / 2);
+        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftStick }) OpenNear();
         else return;
         GetViewport().SetInputAsHandled();
     }

@@ -300,6 +300,8 @@ public partial class Hud : CanvasLayer
     {
         var screen = new Wardrobe.CreatorScreen(choices.Creator, _texts);
         var close = _closeSheet;
+        // where the choice was made, to come back to
+        var was = under.GetViewport()?.GuiGetFocusOwner();
         under.Visible = false;
         void Back()
         {
@@ -307,7 +309,8 @@ public partial class Hud : CanvasLayer
             screen.QueueFree();
             under.Visible = true;
             var buttons = under.FindChildren("*", nameof(Button), true, false).OfType<Button>().ToList();
-            (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
+            if (was is not null && IsInstanceValid(was) && under.IsAncestorOf(was)) was.GrabFocus();
+            else (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
         }
         screen.Cancelled += Back;
         screen.Done += () => StartNewGame(choices);
@@ -621,8 +624,9 @@ public partial class Hud : CanvasLayer
             {
                 if (input.Pressed(happened, "menu_prev")) _menuModel.StepTab(-1);
                 else if (input.Pressed(happened, "menu_next")) _menuModel.StepTab(1);
-                else if (input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
-                else if (input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
+                // on the map the triggers zoom
+                else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
+                else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
                 else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) _menuModel.Back();
                 else return;
                 MenuChanged();

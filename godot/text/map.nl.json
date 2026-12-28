@@ -45,7 +45,7 @@
   "map.travel.Taxi": "Met de taxi",
   "map.travel.ride": "Onderweg: {0}",
   "map.travel.together": "(wie wil gaat mee)",
-  "map.travel.skip": "Klik of druk op E om door te gaan",
+  "map.travel.skip": "Druk op {action:foot_interact} om door te gaan",
   "map.legend": "Legenda",
   "map.layer.alleenBelangrijk": "Alleen belangrijk",
   "map.layer.streets": "Straatnamen",

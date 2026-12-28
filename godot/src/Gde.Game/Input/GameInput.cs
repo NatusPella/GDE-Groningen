@@ -112,12 +112,21 @@ public partial class GameInput : Node
     public bool Held(string action)
     {
         if (_suppressed) return false;
+        if (StickStrength(action) > 0.35) return true;
         var def = Profile.Bindings.Catalog.Find(action);
         return def is not null && Profile.Options.Latched(def.Latch) ? _latched.Contains(action) : Input.IsActionPressed(ActionName(action));
     }
 
     /// <summary>0 to 1; analog for triggers.</summary>
-    public double Strength(string action) => _suppressed ? 0 : Input.GetActionStrength(ActionName(action));
+    public double Strength(string action) => _suppressed ? 0 : Math.Max(Input.GetActionStrength(ActionName(action)), StickStrength(action));
+
+    // boats and aircraft steer with the left stick; it has no code of its own in the bindings
+    private double StickStrength(string action) => _suppressed || Device != InputDevice.Pad ? 0 : action switch
+    {
+        "air_left" => Math.Max(0, -LeftStick().X),
+        "air_right" => Math.Max(0, LeftStick().X),
+        _ => 0,
+    };
 
     /// <summary>For _UnhandledInput: this event is the start of a press.</summary>
     public bool Pressed(InputEvent happened, string action) =>

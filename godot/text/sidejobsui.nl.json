@@ -3,7 +3,7 @@
  "sidejobsui.bridge": "Schepen wachten: {0} · auto's wachten: {1}",
  "sidejobsui.can_help": "{action:foot_interact}: help mee",
  "sidejobsui.cargo_left": "lading nog {0}",
- "sidejobsui.confirm_quit": "Nog een keer Backspace om te stoppen",
+ "sidejobsui.confirm_quit": "Nog een keer {action:minigame_quit} om te stoppen",
  "sidejobsui.distance": "Afstand: {0} m",
  "sidejobsui.done_before": "Rondes gedaan: {0}",
  "sidejobsui.due_in": "Volgens de dienstregeling over {0} s",
@@ -47,6 +47,6 @@
  "sidejobsui.train.doors": "Deuren open",
   "sidejobsui.train.ticketless": "Zonder kaartje: {0}. Druk op {action:service_ticket} om te verkopen (de deuren blijven dan langer open)",
  "sidejobsui.train.keys": "{action:service_start} dienst · {action:service_doors} deuren · {action:choose_1}/{action:choose_2} keuze · {action:service_ticket} kaartje · {action:service_stop} stoppen",
- "sidejobsui.train.done": "Dienst klaar: {0} · €{1} · G nieuwe dienst, Backspace sluiten",
+ "sidejobsui.train.done": "Dienst klaar: {0} · €{1} · {action:service_start} nieuwe dienst, {action:service_stop} sluiten",
  "sidejobsui.train.paid": "Dienst betaald: €{0}, {1} reizigers · {2}"
 }

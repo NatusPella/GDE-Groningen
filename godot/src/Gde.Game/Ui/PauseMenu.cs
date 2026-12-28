@@ -448,7 +448,17 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         }
         Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
         Hint("ui.menu.hint.back", UiTheme.KeyCap(GameInput.Cap("menu_cancel", texts[new("title.keys.esc")], k => texts[new(k)])));
-        if (GameInput.Shared?.Device == Controls.InputDevice.Pad) Hint("ui.menu.hint.search", UiTheme.KeyCap(GameInput.Cap("map_self", "/", k => texts[new(k)])));
+        if (GameInput.Shared?.Device != Controls.InputDevice.Pad) return;
+        Control Pad(string action) => UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)]));
+        if (model.Part.Id != "kaart")
+        {
+            Hint("ui.menu.hint.search", Pad("map_self"));
+            return;
+        }
+        Hint("ui.menu.hint.zoom", Pad("map_zoom_out"), Pad("map_zoom_in"));
+        Hint("ui.menu.hint.me", Pad("map_self"));
+        Hint("ui.menu.hint.wipe", Pad("map_clear"));
+        Hint("ui.menu.hint.search", UiTheme.KeyCap("L3"));
     }
 
     private void OpenSearch()
@@ -479,7 +489,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
                 return;
             }
         }
-        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        // on the map Y brings you back to yourself; L3 searches there
+        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y } && model.Part.Id != "kaart")
         {
             OpenSearch();
             GetViewport().SetInputAsHandled();
