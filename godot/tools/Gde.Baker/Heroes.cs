@@ -44,6 +44,8 @@ internal sealed class Heroes
     private readonly Dictionary<(long, long), Replaced> _replaced = [];
     private readonly Dictionary<(long, long), Listed> _listed = [];
     public int Places { get; private set; }
+    /// <summary>Models built by a C# builder; the rest come from the frozen file.</summary>
+    public int FromCode { get; private set; }
     public int ListedCount => _listed.Count;
 
     public Listed? ListedAt(Point first)
@@ -75,7 +77,16 @@ internal sealed class Heroes
         return (wanted.Count, wanted.Count(_seen.ContainsKey));
     }
 
-    public static Heroes Load(string path)
+    /// <summary>The frozen models alone, as exported, before Framing: the reference of the C# builders.</summary>
+    public static List<Framing.Model> FrozenModels(string path)
+    {
+        using var r = Open(path);
+        var models = new List<Framing.Model>();
+        for (var m = r.ReadInt32(); m > 0; m--) models.Add(ReadModel(r).Model);
+        return models;
+    }
+
+    private static BinaryReader Open(string path)
     {
         using var file = File.OpenRead(path);
         var magic = new byte[4];
@@ -84,9 +95,34 @@ internal sealed class Heroes
         var body = new MemoryStream();
         using (var brotli = new BrotliStream(file, CompressionMode.Decompress)) brotli.CopyTo(body);
         body.Position = 0;
-        using var r = new BinaryReader(body);
+        return new BinaryReader(body);
+    }
+
+    public static Heroes Load(string path)
+    {
+        using var r = Open(path);
         var heroes = new Heroes();
-        for (var m = r.ReadInt32(); m > 0; m--) heroes.Models.Add(ReadModel(r));
+        // a model with a C# builder is built (ADR 0116); the frozen triangles stand in for the others
+        var builders = Gde.Baker.Models.ModelRegistry.All;
+        using var inputs = Gde.Baker.Models.ModelRegistry.Inputs(path);
+        var count = r.ReadInt32();
+        if (inputs is not null && inputs.RootElement.GetArrayLength() != count)
+            throw new InvalidDataException($"inputs.json.gz does not belong to {path}: run tools/Gde.Baker/hero_export.mjs again");
+        for (var m = 0; m < count; m++)
+        {
+            var (flags, model) = ReadModel(r);
+            if (inputs is not null)
+            {
+                var input = inputs.RootElement[m];
+                var key = Gde.Baker.Models.ModelRegistry.KeyOf(input);
+                if (builders.Has(key))
+                {
+                    model = builders.Build(key, input);
+                    heroes.FromCode++;
+                }
+            }
+            heroes.Models.Add(Finish(model, flags));
+        }
         for (var n = r.ReadInt32(); n > 0; n--)
         {
             var place = new Placement(r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32());
@@ -112,8 +148,8 @@ internal sealed class Heroes
         return heroes;
     }
 
-    // vertices in columns and index deltas; then what Framing still has to add
-    private static ModelTriangle[] ReadModel(BinaryReader r)
+    // vertices in columns and index deltas
+    private static (byte Flags, Framing.Model Model) ReadModel(BinaryReader r)
     {
         var flags = r.ReadByte();
         var (triangles, vertices) = (r.ReadInt32(), r.ReadInt32());
@@ -135,6 +171,12 @@ internal sealed class Heroes
             model.Pos.Add(z[at]);
             if (i % 3 == 0) model.Col.Add(colour[at]);
         }
+        return (flags, model);
+    }
+
+    // what Framing still has to add, and the triangle list the bake stamps
+    private static ModelTriangle[] Finish(Framing.Model model, byte flags)
+    {
         if ((flags & FlagFramed) != 0)
         {
             Framing.Windows(model);

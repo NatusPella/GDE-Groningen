@@ -2,7 +2,9 @@
 // runs it when the world data or a model changes, and commits godot/data-src/landmarks. Which building gets which model
 // follows models3d_buildings.js (buildBuildingMeshRaw) and landmarks/herolayer3d.js, so both games show the same
 // buildings on the same spots. Window frames, doors and reverse faces are not frozen: Framing.cs makes them in the bake.
-//   node hero_export.mjs <built world directory> [output file]
+//   node hero_export.mjs <built world directory> [output file] [--inputs=<file>]
+// --inputs writes per model what its builder was given (gzipped JSON, aligned with the model numbers): the reference and the
+// input of the C# builders (Gde.Baker/Models, ADR 0116).
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE). Format: Heroes.cs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,7 @@ const { reshapeHomeTowerRow } = await js('homefootprint.js');
 const { landmarkParams } = await js('landmarkkit.js');
 const { sanitizeFootprint, buildBuildingMesh } = await js('models3d_buildings.js');
 const { setTop5000, setTop5000Street, top5000For, top5000Depth } = await js('top5000.js');
+const { lookFor } = await js('landmarks/heroprovincie_looks.js');
 const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
 const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
 const { KUNSTWERKEN } = await js('kunst/artworks.js');
@@ -62,8 +65,12 @@ const GLASS = 15; // Gde.World.Surface
 const FRAMED = 1,
   TWO_SIDED = 2;
 
-const add = (model, flags = 0) => {
+const inputsFile = process.argv.find((a) => a.startsWith('--inputs='))?.slice('--inputs='.length);
+// written the moment the model is made: the builders may change their records afterwards
+const plain = (v) => (inputsFile ? JSON.stringify(v, (k, x) => (k.startsWith('_') && k !== '_homeTower' && k !== '_kitItem' ? undefined : x)) : null);
+const add = (model, flags = 0, input = null) => {
   model.flags = flags;
+  model.input = input;
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
   return model.col.length ? models.push(model) - 1 : -1;
 };
@@ -106,7 +113,8 @@ function hero(entry, P) {
       const B = new HeroBuilder(level);
       for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
       const model = fromBuilder(B);
-      return add(model, framed ? FRAMED : 0);
+      const extra = entry.poly || entry.fam ? { fam: entry.fam, poly: entry.poly, round: entry.round, look: lookFor(entry.id, entry.fam) } : {};
+      return add(model, framed ? FRAMED : 0, plain({ family: 'hero', id: entry.id, far: builder === entry.far, level, P, ...extra }));
     };
     hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) };
     cache.set(key, hit);
@@ -236,7 +244,8 @@ function landmark(b, ring) {
   for (const geometry of geometries) triangles(geometry, x, y, model);
   if (b._homeTower && b._kitItem) endWindows(model, landmarkParams(b._kitItem), x, y);
   // drawn two-sided in the game (landmarkmaterials.js): many of their roofs and walls are wound either way
-  const near = add(model, FRAMED | TWO_SIDED);
+  const market = !!marktKind(b);
+  const near = add(model, FRAMED | TWO_SIDED, plain({ family: market ? 'markt' : hasLandmarkModel(b) ? 'landmark3d' : 'other', b, ring }));
   if (near < 0) return false;
   places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
   return true;
@@ -297,7 +306,7 @@ function top5000(b, ring) {
   const group = buildBuildingMesh(b);
   const basis = group.children.find((mesh) => mesh.userData.top5000Basis);
   if (!basis) return;
-  const near = add(triangles(basis.geometry.clone(), x, y), FRAMED);
+  const near = add(triangles(basis.geometry.clone(), x, y), FRAMED, plain({ family: 'top5000', b, top, x, y }));
   if (near >= 0) places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
 }
 
@@ -400,7 +409,7 @@ for (const s of STATION_SITES) {
 
 // the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
 for (const work of KUNSTWERKEN) {
-  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0));
+  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0), 0, plain({ family: 'art', work }));
   if (near < 0) continue;
   places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
   counts.art++;
@@ -427,7 +436,7 @@ function kitModel(p, far) {
   };
   take(g.geometry, [0, 0, 0]);
   take(g.sails, g.sailsAt ?? [0, 0, 0]); // the sails stand still in the bake
-  return add(model, far ? 0 : FRAMED);
+  return add(model, far ? 0 : FRAMED, plain({ family: 'kit', p, far }));
 }
 for (const p of kits?.list ?? []) {
   try {
@@ -518,6 +527,8 @@ const packed = zlib.brotliCompressSync(body, {
   params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length },
 });
 fs.writeFileSync(target, Buffer.concat([Buffer.from('GHF1'), packed]));
+if (inputsFile)
+  fs.writeFileSync(inputsFile, zlib.gzipSync(`[${models.map((m) => m.input ?? 'null').join(',\n')}]`, { level: 9 }));
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
 const totals = {
   ...counts,

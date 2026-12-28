@@ -11,6 +11,15 @@ if (args is ["world", var built, var merged])
     return 0;
 }
 
+// the model builders against the frozen models (Models/ModelCheck.cs)
+if (args is ["models", ..])
+{
+    var chosen = args.Skip(1).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+    var file = chosen.GetValueOrDefault("--landmarks")
+        ?? Path.Combine(FindGame() ?? throw new InvalidOperationException("game directory not found"), "..", "godot", "data-src", "landmarks", "landmarks.bin");
+    return Gde.Baker.Models.ModelCheck.Run(file, chosen.GetValueOrDefault("--only"), chosen.ContainsKey("--list"));
+}
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
@@ -141,6 +150,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
     streetViewFacades = rules.StreetViews,
     listedBuildings = heroes.ListedCount,
     landmarkModels = heroes.Models.Count,
+    landmarkModelsFromCode = heroes.FromCode,
     landmarkPlaces = heroes.Places,
     landmarkBuildings = $"{found} of {wanted}",
     scenery = scenery.Summary,

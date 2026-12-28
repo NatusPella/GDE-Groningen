@@ -1,6 +1,6 @@
 # 0113 - De herkenningspunten van de Godot-wereld staan bevroren in git
 
-- **Status:** voorgesteld (de eigenaar kan het terugdraaien tot de eerste push)
+- **Status:** vervangen door [0116](0116-modelbouwers-in-csharp.md) (bevroren blijft alleen de terugval per model)
 - **Datum:** 2026-12-28
 - **Spec:** `godot/tools/Gde.Baker/Heroes.cs`, `godot/tools/Gde.Baker/Framing.cs`, `godot/tools/Gde.Baker/hero_export.mjs`
 - **Gerelateerd:** [0112](0112-bake-zonder-javascript.md) (dit is een uitzondering op de regel over wereldafhankelijke uitvoer)
