@@ -54,6 +54,8 @@ internal static class ModelCheck
         var ported = keys.Where(k => registry.Has(k.Key)).ToList();
         foreach (var (key, t) in ported.Where(k => k.Value.Difference is not null))
             Console.WriteLine($"DIFFERS {key}: {t.Models - t.Same} of {t.Models}; {t.Difference}");
+        // the path of the bake: the same models, loaded as Gde.Baker loads them
+        var loadedFromCode = Heroes.Load(landmarks).FromCode;
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             models = keys.Sum(k => k.Value.Models),
@@ -62,6 +64,7 @@ internal static class ModelCheck
             portedModels = ported.Sum(k => k.Value.Models),
             portedTriangles = ported.Sum(k => k.Value.Triangles),
             same = ported.Sum(k => k.Value.Same),
+            loadedFromCode,
         }));
         return ported.All(k => k.Value.Same == k.Value.Models) ? 0 : 1;
     }

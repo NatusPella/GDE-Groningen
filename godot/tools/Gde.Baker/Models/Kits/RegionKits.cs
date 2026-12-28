@@ -16,20 +16,32 @@ internal sealed partial class RegionKits : IModelPackage
     public void Register(ModelRegistry registry)
     {
         foreach (var kind in Kinds) registry.Add("kit:" + kind, Build);
+        RegisterTiles(registry);
     }
+
+    private readonly record struct Parts(KitBuilder Body, KitBuilder Sails, V3 SailsAt, double Lean, (double X0, double X1, double Hz) Box);
 
     private static Framing.Model Build(JsonElement input)
     {
-        var p = new KitParams(input.GetProperty("p"));
-        var full = !(input.TryGetProperty("far", out var far) && far.ValueKind == JsonValueKind.True);
+        var far = input.TryGetProperty("far", out var f) && f.ValueKind == JsonValueKind.True;
+        return Model(Geometry(new KitParams(input.GetProperty("p")), !far));
+    }
+
+    /// <summary>landmarkGeometry: the kit of the parameters, with the province detail on top.</summary>
+    private static Parts Geometry(KitParams p, bool full)
+    {
         var body = new KitBuilder(full);
         var sails = new KitBuilder(full, 1);
         var kit = p.Str("kit");
         var wip = kit == "mill" && p.Str("mstyle") == "wipmolen";
+        var ownKind = kit is "fort" or "sluis" or "pub" or "gemaal" or "sporthal";
         (double X0, double X1, double Hz) lean = default;
         V3 sailsAt = default;
         if (kit == "fort") Fort(body);
         else if (kit == "sluis") Sluis(body, p);
+        else if (kit == "pub") Pub(body, p);
+        else if (kit == "gemaal") PumpingStation(body, p);
+        else if (kit == "sporthal") SportsHall(body, p);
         else if (wip) sailsAt = WipMill(body, sails, p);
         else if (kit == "church") lean = Church(body, p);
         else if (kit == "mill") sailsAt = Mill(body, sails, p);
@@ -40,12 +52,13 @@ internal sealed partial class RegionKits : IModelPackage
         else if (kit == "flat") Flat(body, p);
         else if (kit == "hall") Hall(body, p);
         else throw new InvalidDataException("unknown kit " + kit);
-        if (p.Flag("prov") && kit is not ("fort" or "sluis") && !wip) ProvinceDetail(body, sails, p);
-        return Model(body, sails, sailsAt, kit == "church" ? p.Num("lean") : 0, lean);
+        if (p.Flag("prov") && !ownKind && !wip) ProvinceDetail(body, sails, p);
+        return new(body, sails, sailsAt, kit == "church" ? p.Num("lean") : 0, lean);
     }
 
-    private static Framing.Model Model(KitBuilder body, KitBuilder sails, V3 sailsAt, double lean, (double X0, double X1, double Hz) box)
+    private static Framing.Model Model(Parts parts)
     {
+        var (body, sails, sailsAt, lean, box) = parts;
         var model = new Framing.Model();
         void Add(KitBuilder b, int group, V3 offset, bool leaning)
         {

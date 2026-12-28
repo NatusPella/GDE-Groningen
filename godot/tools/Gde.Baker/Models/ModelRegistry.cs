@@ -68,6 +68,9 @@ internal sealed class ModelRegistry
             "kit" => "kit:" + Of("p", "kind", "type"),
             "art" => "art:" + Of("work", "soort"),
             "top5000" => "top5000:" + Of("top", "type"),
+            // a building of the map tiles one of the kits fits is keyed by the kit kind, not by its name
+            "landmark3d" when input.TryGetProperty("b", out var b) && b.TryGetProperty("_kitItem", out var item) && item.ValueKind == JsonValueKind.Object =>
+                "landmark3d:kit:" + Text(item, "k"),
             _ => family + ":" + Of("b", "landmark", "name", "model", "type"),
         };
     }

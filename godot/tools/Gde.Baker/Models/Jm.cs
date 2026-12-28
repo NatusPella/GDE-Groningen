@@ -15,6 +15,37 @@ internal static class Jm
 
     public static double Atan(double x) => FdLibm.Atan(x);
 
+    /// <summary>Math.asin as V8 computes it (fdlibm __ieee754_asin).</summary>
+    public static double Asin(double x)
+    {
+        const double pio2Hi = 1.57079632679489655800e+00, pio2Lo = 6.12323399573676603587e-17, pio4Hi = 7.85398163397448278999e-01;
+        static double P(double t) => t * (1.66666666666666657415e-01 + t * (-3.25565818622400915405e-01 + t * (2.01212532134862925881e-01
+            + t * (-4.00555345006794114027e-02 + t * (7.91534994289814532176e-04 + t * 3.47933107596021167570e-05)))));
+        static double Q(double t) => 1.0 + t * (-2.40339491173441421878e+00 + t * (2.02094576023350569471e+00
+            + t * (-6.88283971605453293030e-01 + t * 7.70381505559019352791e-02)));
+        var hx = (int)(BitConverter.DoubleToInt64Bits(x) >> 32);
+        var ix = hx & 0x7fffffff;
+        if (ix >= 0x3ff00000) return Math.Abs(x) == 1 ? x * pio2Hi + x * pio2Lo : double.NaN;
+        if (ix < 0x3fe00000)
+        {
+            if (ix < 0x3e400000) return x;
+            var t2 = x * x;
+            return x + x * (P(t2) / Q(t2));
+        }
+        var t = (1.0 - Math.Abs(x)) * 0.5;
+        double p = P(t), q = Q(t), root = Math.Sqrt(t), result;
+        if (ix >= 0x3FEF3333) result = pio2Hi - (2.0 * (root + root * (p / q)) - pio2Lo);
+        else
+        {
+            var w = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(root) & unchecked((long)0xffffffff00000000));
+            var c = (t - w * w) / (root + w);
+            var a = 2.0 * root * (p / q) - (pio2Lo - 2.0 * c);
+            var b = pio4Hi - 2.0 * w;
+            result = pio4Hi - (a - b);
+        }
+        return hx > 0 ? result : -result;
+    }
+
     public static double Atan2(double y, double x) => FdLibm.Atan2(y, x);
 
     /// <summary>Math.round: half goes up (C# rounds half to even).</summary>
