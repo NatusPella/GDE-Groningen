@@ -45,7 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
-| 0100–0119 | Godot-port (`godot/main`); 0100–0111, 0113 en 0114 gebruikt, 0112 op `godot/baker-cs` | port-docs |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0111, 0113, 0114 en 0115 gebruikt, 0112 op `godot/baker-cs` | port-docs |
 
 ## Lijst
 
@@ -153,3 +153,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
 | [0113](0113-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |
 | [0114](0114-releaselijn-is-godot.md) | De releaselijn is vanaf 0.75.0 de Godot-game: tag `v*`, installer en zip, eigen releasegate | voorgesteld |
+| [0115](0115-echte-groningse-zon-godot.md) | Echte Groningse zon in de Godot-game, in zomertijd (constitution 3 nog te bevestigen) | voorgesteld |

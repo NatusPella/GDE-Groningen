@@ -59,22 +59,25 @@ public static class EnvironmentTests
             return (elevation, bearing, Sun.Towards(bearing, elevation));
         }
         // the longest day, outside the game calendar: 60 degrees high in the south
-        var june = At(12, 23.44);
-        Check.That(Math.Abs(june.Elevation - 60.2) < 0.5 && Math.Abs(june.Bearing - 180) < 0.1, $"june noon {june.Elevation} {june.Bearing}");
-        // the first game day, 14 August: 51 degrees at noon, so shadows point north (-z)
+        var june = At(13.62, 23.44);
+        Check.That(Math.Abs(june.Elevation - 60.2) < 0.5 && Math.Abs(june.Bearing - 180) < 0.5, $"june noon {june.Elevation} {june.Bearing}");
+        // the first game day, 14 August, in summer time: highest about 13:37, so shadows point north (-z)
         var declination = Calendar.SunDeclinationDegrees(1);
-        var noon = At(12, declination);
+        var noon = At(13.62, declination);
         Check.That(Math.Abs(noon.Elevation - 51.2) < 1 && noon.Towards.Z > 0, $"noon {noon.Elevation}");
-        // the game keeps its own solar time: up at about 03:10, down at about 20:50 (real: 06:18 and 21:05 summer time)
-        var rise = At(3.2, declination);
-        var set = At(20.8, declination);
+        Check.That(noon.Elevation > At(12, declination).Elevation && noon.Elevation > At(15.2, declination).Elevation, "highest");
+        // up about 06:12 in the north east, down about 21:03 in the north west
+        var rise = At(6.2, declination);
+        var set = At(21.05, declination);
         Check.That(Math.Abs(rise.Elevation) < 1.5 && rise.Bearing is > 45 and < 80, $"sunrise {rise.Elevation} {rise.Bearing}");
         Check.That(Math.Abs(set.Elevation) < 1.5 && set.Bearing is > 280 and < 315, $"sunset {set.Elevation} {set.Bearing}");
         // in the morning the light comes from the east, so shadows point west
-        Check.That(At(8, declination).Towards.X > 0.5 && At(17, declination).Towards.X < -0.5, "east and west swapped");
+        Check.That(At(9, declination).Towards.X > 0.5 && At(18, declination).Towards.X < -0.5, "east and west swapped");
         // street lamps and windows follow the height of the sun
         Check.Equal(0.0, Sun.NightFactor(At(19, declination).Elevation), "lamps before sunset");
         Check.That(Sun.NightFactor(At(22, declination).Elevation) > Sun.NightOn, "no lamps after dusk");
+        Check.That(Sun.NightFactor(At(5, declination).Elevation) > Sun.NightOn, "no lamps before dawn");
+        Check.Equal(0.0, Sun.NightFactor(At(7, declination).Elevation), "lamps after sunrise");
     }
 
     [Test]

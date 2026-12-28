@@ -8,9 +8,12 @@ public enum DayPart { Night, Dawn, Morning, Day, Evening, Dusk }
 public static class Sun
 {
     public const double NightOn = 0.5;
-    // Groningen, 53.22 N; the longitude does not enter: the game keeps its own solar time, with noon at 12:00
+    // Groningen, 53.22 N 6.57 E
     private const double Latitude = 53.22 * Math.PI / 180;
-    private const double SummerStretch = 1.55;
+    private const double Longitude = 6.57;
+    // the clock of the game is Dutch summer time (UTC+2); the 3.5 minutes are a mean equation of time for
+    // mid August to 1 September, the dates the sun of the calendar covers (ADR 0115)
+    private const double ClockAheadOfSun = 2 - Longitude / 15 + 3.5 / 60;
 
     public static double SmoothStep(double a, double b, double x)
     {
@@ -18,12 +21,8 @@ public static class Sun
         return t * t * (3 - 2 * t);
     }
 
-    /// <summary>The sun runs with the clock around midday and is pulled towards the day at the edges.</summary>
-    public static double SolarHour(double hour)
-    {
-        var d = DayClock.WrapHour(hour) - 12;
-        return 12 + Math.Sign(d) * Math.Pow(Math.Abs(d) / 12, SummerStretch) * 12;
-    }
+    /// <summary>The time by the sun at this hour of the clock: highest at 12 sun time, about 13:37 on the clock.</summary>
+    public static double SolarHour(double hour) => DayClock.WrapHour(DayClock.WrapHour(hour) - ClockAheadOfSun);
 
     public static double HourAngle(double solarHour) => (solarHour - 12) * 15 * Math.PI / 180;
 
