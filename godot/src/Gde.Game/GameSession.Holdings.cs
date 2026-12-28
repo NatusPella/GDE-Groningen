@@ -118,6 +118,17 @@ public sealed partial class GameSession
 
     public FieldSpot? HoldingSpot(string parcel) => _holdingSpots.TryGetValue(parcel, out var spot) ? spot : null;
 
+    private long SponsorPremises(PlayerId player, string sort, (double X, double Y) park, IReadOnlyList<long> taken)
+    {
+        foreach (var reach in Gde.Football.SponsorSites.Radii)
+        {
+            var found = Gde.Football.SponsorSites.Pick(sort, park.X, park.Y, Holdings.BuildingsNear(park.X, park.Y, reach, int.MaxValue),
+                osm => !taken.Contains(osm) && (Business.Premises.Find(player, osm) is not null || Business.Premises.PriceFor(player, osm) > 0));
+            if (found != 0) return found;
+        }
+        return 0;
+    }
+
     private BuildingDef? IndexedBuilding(long osm)
     {
         if (Holdings.Building(osm) is not { } b) return null;

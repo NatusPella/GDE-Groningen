@@ -215,6 +215,8 @@ public sealed partial class TrafficSystem
         }
         else if (me.ObstacleWait > 12 + me.Id % 5) TurnRound(v, context.Random);
 
+        obstacle = Math.Min(obstacle, WalkerLimit(v, lookahead, decel, half));
+
         me.AtLight = light < 0.5 || (follow < 0.5 && leader >= 0 && _vehicles[leader].AtLight);
         me.Target = Math.Min(limit, Math.Min(light, Math.Min(follow, obstacle)));
         if (car && Signalling is { } signalling)

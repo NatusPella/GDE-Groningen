@@ -183,6 +183,14 @@ internal static class CraftShapes
                 NavLights(b, length, width, 0.8f);
                 break;
         }
+        // the rudder under the stern follows the wheel
+        if (!b.Far && length < 20)
+        {
+            b.Spin(Motion.Steer, new Vector3(0, 0, -length / 2));
+            b.Box(new Vector3(0.06f, 0.7f, 0.42f), new Vector3(0, 0.05f, -length / 2 - 0.22f), MeshBuilder.Hex(0x3a3f44));
+            b.Box(new Vector3(0.06f, 0.06f, 0.6f), new Vector3(0, 0.55f, -length / 2 + 0.1f), MeshBuilder.Hex(0x8a6a44));
+            b.Still();
+        }
     }
 
     public static void Plane(MeshBuilder b, float length, float span)

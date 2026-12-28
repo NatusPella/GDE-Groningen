@@ -300,6 +300,7 @@ public sealed partial class TrafficSystem : ISystem
         ManagePopulation(context);
         ReadLeft();
         ReadHorses(context.Players);
+        ReadWalkers(context.Players);
         Drive(context);
         BuildViews();
     }

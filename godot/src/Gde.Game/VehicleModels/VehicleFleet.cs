@@ -42,7 +42,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private const float Behind = 20;
 
     private const float FlatRoll = 0.035f, FlatSag = 0.035f;
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null, string? Plate = null);
 
     private sealed class Batch
     {
@@ -64,10 +64,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public double Wind;
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
+    private readonly Dictionary<(string, string), Batch> _looks = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
     private TrafficInsides? _insides;
     private PlateDraw? _plates;
+    private BikeQuirks? _quirks;
 
     public VehicleSpec Spec(string model) => catalog[model];
 
@@ -83,8 +85,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null, string? plate = null) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look, plate);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -128,9 +130,11 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     {
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
+        foreach (var batch in _looks.Values) batch.Count = 0;
         foreach (var batch in _loads.Values) batch.Count = 0;
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
+        _quirks?.Begin();
         _spinNext.Clear();
         _ajarNext.Clear();
         _swell = (_swell + delta) % (200 * Math.Tau);
@@ -197,12 +201,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 pose.Origin += Vector3.Down * FlatSag;
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
-            _insides.Add(spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance);
+            _insides.Add(id, spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
-            if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose);
+            if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
+            if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
@@ -212,6 +217,14 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 load.Mesh.SetInstanceTransform(load.Count, multimesh.GetInstanceTransform(batch.Count - 1));
                 load.Mesh.SetInstanceCustomData(load.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
                 load.Count++;
+            }
+            if (now.Look is { Length: > 0 } dressed && distance <= far)
+            {
+                var extra = LookFor(spec, dressed);
+                if (extra.Count == extra.Mesh.InstanceCount) Grow(extra.Mesh);
+                extra.Mesh.SetInstanceTransform(extra.Count, multimesh.GetInstanceTransform(batch.Count - 1));
+                extra.Mesh.SetInstanceCustomData(extra.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
+                extra.Count++;
             }
             if (now.Kit == TuningParts.None || distance > far) continue;
             var kit = KitFor(spec, now.Kit);
@@ -226,6 +239,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         (_ajar, _ajarNext) = (_ajarNext, _ajar);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _kits.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
+        foreach (var batch in _looks.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _loads.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
     }
 
@@ -245,6 +259,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
     private Batch KitFor(VehicleSpec spec, TuningParts parts) =>
         _kits.TryGetValue((spec.Id, parts), out var batch) ? batch : _kits[(spec.Id, parts)] = Add(Models.Kit(spec, parts), true);
+
+    private Batch LookFor(VehicleSpec spec, string look) =>
+        _looks.TryGetValue((spec.Id, look), out var batch) ? batch : _looks[(spec.Id, look)] = Add(Models.Look(spec, look), false);
 
     private Batch LoadFor(VehicleSpec spec, Cargo cargo) =>
         _loads.TryGetValue((spec.Id, cargo), out var batch) ? batch : _loads[(spec.Id, cargo)] = Add(Models.Load(spec, cargo), false);

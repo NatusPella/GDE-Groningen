@@ -29,6 +29,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
     }
 
     private Label _money = null!, _delta = null!, _clock = null!, _notice = null!, _invite = null!, _lesson = null!;
+    private Control _noticeSign = null!;
+    private TextureRect _noticeWhy = null!;
     private Control _moneyCard = null!, _clockCard = null!, _wantedCard = null!, _healthCard = null!,
         _promptCard = null!, _noticeCard = null!, _inviteCard = null!, _lessonCard = null!, _savedSign = null!,
         _weaponCard = null!, _areaCard = null!;
@@ -129,7 +131,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _invite = UiTheme.Label("", UiTheme.TextSize);
         _inviteCard = Add(bottom, _invite, 14, 8);
         var message = UiTheme.Row(10);
-        message.AddChild(new SignView(HudIcon.Check) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        message.AddChild(_noticeSign = new SignView(HudIcon.Check) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        message.AddChild(_noticeWhy = Icons.Picture("police-car", 24));
+        _noticeWhy.Visible = false;
         _notice = UiTheme.Label("", UiTheme.TextSize, true);
         message.AddChild(_notice);
         var messages = UiTheme.Column(0);
@@ -374,6 +378,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
         _noticeCard.Visible = notice is not null && !saved;
+        var why = notice is { } shown ? Gde.Ui.WantedWhyIcons.For(shown.Text.Id) : null;
+        _noticeSign.Visible = why is null;
+        _noticeWhy.Visible = why is not null;
+        if (why is not null) _noticeWhy.Texture = Icons.Get(why, 24);
         if (notice is { } n && !saved && (everything || n != _shownNotice || model.Notices.More != _shownMore))
         {
             _shownMore = model.Notices.More;

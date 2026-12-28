@@ -106,7 +106,8 @@ public partial class Main
                             unit.Down ? 0 : SightRange(unit.Kind), unit.SeesTarget));
         }
         PoliceCones.Nearest(map.Units, police.Phase, Focus.X, Focus.Y, map.Cones);
-        map.SailWind = _activities?.WindFrom;
+        map.SailWind = _activities?.WindFrom
+            ?? (_driving && MyVehicle?.Spec.Id == Gde.Vehicles.VehicleSystem.Sailboat ? Gde.Activities.Wind.At(_session.Clock.Day, _session.Clock.Hour).From : null);
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         if (run?.Current is { } stage)
         {

@@ -87,6 +87,7 @@ public partial class Main
         if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
         _bodyStale = false;
         body.BreathUse = _session.CollectionRewards.BreathUse(Me);
+        body.InAlgae = _session.Services.Incidents.AlgaeAt(new Gde.Core.WorldPos(_walkX, _walkY)) != Gde.Services.AlgaeEffect.None;
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
         var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole, _options.Glide && !frozen && Held("foot_jump")), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));

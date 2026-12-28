@@ -169,6 +169,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             case EnterVehicle enter: Enter(enter, context); break;
             case ExitVehicle exit: Exit(exit.Player, context); break;
+            case SwapVehicle swap: Swap(swap.Player, context); break;
             case MoveCommand move: Settle(move, context); break;
             case SwitchSeat change: Switch(change, context); break;
             case DriveCommand drive: Steer(drive); break;

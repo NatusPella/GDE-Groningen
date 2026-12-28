@@ -34,11 +34,14 @@ public sealed record TrailerFollow(int Mover, double[] Eye, double[] Look, doubl
 /// <summary>A film of the story from a moment of it: its own camera, figures and voices.</summary>
 public sealed record TrailerFilm(string Id, double From = 0);
 
+/// <summary>A thing set up for one shot: a prop, its place on the map and which way it looks in degrees.</summary>
+public sealed record TrailerProp(string Id, double X, double Y, double Angle = 0);
+
 public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
     TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
     string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
-    TrailerFilm? Film = null, bool Traffic = true);
+    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 

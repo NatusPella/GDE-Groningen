@@ -2,7 +2,7 @@ using Gde.Football;
 
 namespace Gde.Activities;
 
-public enum SceneKind : byte { None, Football, Padel, Skate, SkateBike, Bumper, Regatta, Dive, Race }
+public enum SceneKind : byte { None, Football, Padel, Skate, SkateBike, Bumper, Regatta, Dive, Race, Drill }
 
 [Flags]
 public enum SceneFlags : byte { None = 0, Mine = 1, Action = 2, Down = 4, Hidden = 8, Special = 16 }
@@ -62,6 +62,7 @@ public sealed class SceneFrame
             case ArenaRun { Arena: BumperArena fair } seat: Bumper(fair, seat); break;
             case ArenaRun { Arena: RegattaArena race } seat: Regatta(race, seat); break;
             case SkateRun skate: Skate(skate); break;
+            case DrillRun drill: Drill(drill); break;
             case SkateBikeRun bike: Bike(bike); break;
             case DiveRun dive: Dive(dive, data, x, y, hasFound); break;
             case CheckpointRun race when data.Find(activity)?.Category == "race": Race(race); break;
@@ -73,13 +74,22 @@ public sealed class SceneFrame
 
     private void Ball(double x, double y, double z) => (BallX, BallY, BallZ) = ((float)x, (float)y, (float)z);
 
-    private void Football(FootballRun run)
+    /// <summary>A match nobody here plays in, for the broadcast.</summary>
+    public void Capture(Match match)
+    {
+        Clear();
+        Activity = "voetbal";
+        Football(match, null, null);
+    }
+
+    private void Football(FootballRun run) => Football(run.Match, run, ((FootballArena)run.Arena!).Park);
+
+    private void Football(Match match, FootballRun? run, Park? park)
     {
         Kind = SceneKind.Football;
-        var match = run.Match;
         foreach (var p in match.Players)
         {
-            var flags = ReferenceEquals(p.Human, run) ? SceneFlags.Mine : SceneFlags.None;
+            var flags = run is not null && ReferenceEquals(p.Human, run) ? SceneFlags.Mine : SceneFlags.None;
             if (p.SentOff) flags |= SceneFlags.Hidden;
             if (p.Stun > 0) flags |= SceneFlags.Down;
             if (p.Role == Role.Keeper) flags |= SceneFlags.Special;
@@ -96,7 +106,29 @@ public sealed class SceneFrame
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
         // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium
-        if (((FootballArena)run.Arena!).Park is { } park) Marks.Add(new SceneMark((float)park.X, (float)park.Y, (float)park.Angle, 0));
+        if (park is not null) Marks.Add(new SceneMark((float)park.X, (float)park.Y, (float)park.Angle, 0));
+    }
+
+    // Marks: 1 passed well, 2 missed, plus 4 for the one whose turn it is. The ball goes with the player, except in
+    // passing (there the run moves the ball) and shooting (it lies on its spot).
+    private void Drill(DrillRun run)
+    {
+        Kind = SceneKind.Drill;
+        for (var i = 0; i < run.Marks.Count; i++)
+        {
+            var m = run.Marks[i];
+            var kind = !m.Done ? 0 : m.Hit ? 1 : 2;
+            if (i == Math.Min(run.Taken, run.Marks.Count - 1)) kind += 4;
+            Marks.Add(new SceneMark((float)m.X, (float)m.Z, (float)m.Z, (byte)kind));
+        }
+        var shooting = run.Drill == Gde.Football.Attribute.Shot;
+        // a shot's mark holds where in the goal, not where on the field
+        if (shooting)
+            for (var i = 0; i < Marks.Count; i++) Marks[i] = Marks[i] with { Y = (float)run.Marks[i].Z };
+        Actors.Add(Actor(shooting ? 0 : run.X, shooting ? -1 : run.Z, 0, 0, 0, 0, SceneFlags.Mine));
+        if (run.Drill == Gde.Football.Attribute.Defend) Actors.Add(Actor(run.OtherX, run.OtherZ, 0, 0, 0, 1, SceneFlags.None));
+        Ball(shooting ? 0 : run.X, shooting ? 0 : run.Drill == Gde.Football.Attribute.Pass ? run.Z : run.Z + 0.6, 0);
+        Value = (int)run.Drill;
     }
 
     private void Padel(PadelArena arena, ArenaRun seat)
@@ -228,7 +260,7 @@ public sealed class SceneFrame
         try
         {
             var kind = (SceneKind)r.ReadByte();
-            if (kind > SceneKind.Race) return false;
+            if (kind > SceneKind.Drill) return false;
             Activity = r.ReadString();
             (BallX, BallY, BallZ) = (r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             (ScoreA, ScoreB, Time, Value) = (r.ReadInt32(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle());

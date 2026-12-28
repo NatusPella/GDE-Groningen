@@ -44,6 +44,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         // first: a newcomer has a group before the story asks who may be invited
         simulation.Add(groups);
         simulation.Add(story);
+        simulation.Add(new PaceSystem(economy.Wallet));
         simulation.Add(world);
         world.Wire();
         world.Heist = new HeistSystem(story, vehicles);

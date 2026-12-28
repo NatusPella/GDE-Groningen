@@ -176,7 +176,7 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             case DriveTrainCommand c: Take(c, context); break;
             case ThrottleCommand c:
                 foreach (var r in _rides)
-                    if (r.Driver == c.Player) r.Lever = Math.Clamp(c.Lever, -1, 1);
+                    if (r.Driver == c.Player) r.Lever = Math.Clamp(c.Lever, -3, 4);
                 break;
             case LeaveTrainCommand c:
                 if (!TryFind(c.Player, out var ride, out var passenger)) return;
@@ -326,7 +326,8 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
     private void DriveByHand(Ride ride, SimContext context)
     {
         var dt = context.Delta;
-        var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power : ride.Lever > 0 ? -Drag : ride.Lever < 0 ? -Brake : -Drag;
+        // four notches of power, three of braking
+        var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power * ride.Lever / 4 : ride.Lever < 0 ? Brake * ride.Lever / 3 : -Drag;
         if (EmergencyBrake?.Invoke(ride.Driver!.Value) == true) push = -Brake;
         ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
         Signal(ride, context);

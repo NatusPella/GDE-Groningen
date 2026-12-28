@@ -23,6 +23,7 @@ public interface IFootballFixtures
     /// <summary>The player's next fixture, or null without a career or with an injury.</summary>
     MatchPlan? PlanFor(PlayerId player);
     bool CanCoach(PlayerId player) => false;
+    bool Offside(PlayerId player) => false;
     /// <summary>The park of the next fixture, or null when it is in the stadium.</summary>
     MatchVenue? VenueFor(PlayerId player) => null;
 }

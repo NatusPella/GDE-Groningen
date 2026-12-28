@@ -79,6 +79,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
         {
             sheet.Line("", new Choice(T("story.ui.back"), Local: () => _person = null));
             sheet.Heading(T(who.Name));
+            sheet.Portrait(who.Id);
             foreach (var text in new[] { who.Role, who.Bio, Diary.Relation(who, Done) })
                 if (text is not null) sheet.Line(T(text));
             if (who.Quote is { } quote) sheet.Line(F("story.ui.quote", T(quote)));

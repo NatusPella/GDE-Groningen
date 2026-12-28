@@ -10,7 +10,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
     public override string Icon => "soccer-ball";
     public override string Title => T("football.ui.title");
 
-    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad"), T("football.ui.tab.club")];
+    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad"), T("football.ui.tab.club"), T("football.ui.shares")];
 
     private string Club(string id) => T("football.club." + id);
 
@@ -30,6 +30,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
             case 0: Overview(sheet, career); break;
             case 1: Table(sheet, career); break;
             case 2: Squad(sheet, career); break;
+            case 4: Shares(sheet, career); break;
             default: ClubCard(sheet, career); break;
         }
         return sheet;
@@ -85,8 +86,15 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         for (var i = 0; i < 5; i++)
             sheet.Line(F("football.ui.value", T("football.ui.attribute." + i), career.Attributes[i]),
                 new Choice(T("football.ui.attribute." + i), new TrainFootball(Me, i), !career.TrainedToday && career.InjuredDays == 0));
+        // a bid from a higher class is a talk with two fair answers (game/js/voetbalbod.js)
+        if (career.Offers.Count > 0 && career.Division is "talent" or "terp")
+        {
+            for (var i = 0; i < 3; i++) sheet.Line(T($"football.bod.{career.Division}.{i}"));
+            if (career.Captain) sheet.Line(T("football.bod.captain"));
+        }
         foreach (var offer in career.Offers)
-            sheet.Line(F("football.ui.offer", Club(offer)), new Choice(T("football.ui.accept"), new AcceptClubOffer(Me, offer)));
+            sheet.Line(F("football.ui.offer", Club(offer)), new Choice(T("football.bod.go"), new AcceptClubOffer(Me, offer)),
+                new Choice(T(career.Captain ? "football.bod.stay_captain" : "football.bod.stay"), new DeclineClubOffer(Me, offer)));
         sheet.Line("", new Choice(T("football.ui.quit"), new QuitFootballCareer(Me)));
     }
 
@@ -101,6 +109,29 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
             if (s.Paid) sheet.Line(F("football.ui.sponsor_paid", line));
             else if (s.Accepted) sheet.Line(F("football.ui.sponsor_signed", line));
             else sheet.Line(line, new Choice(T("football.ui.sign"), new AcceptSponsor(Me, i)));
+        }
+    }
+
+    private void Shares(Sheet sheet, FootballCareer career)
+    {
+        sheet.Line("", new Choice(T(career.Offside ? "football.ui.offside_off" : "football.ui.offside_on"), new SetFootballOffside(Me, !career.Offside)));
+        if (!football.SharesOpen(career)) return;
+        sheet.Heading(T("football.ui.shares"));
+        foreach (var (club, share) in career.Shares)
+        {
+            List<Choice> choices = [new(T("football.ui.sell_share"), new SellClubShare(Me, club))];
+            if (share.Percent >= FootballCareerSystem.StandMinPercent)
+                for (var i = 0; i < FootballCareerSystem.Stands.Length; i++)
+                    if ((share.Built & 1 << i) == 0)
+                        choices.Add(new Choice(F("football.ui.stand" + i, FootballCareerSystem.Stands[i].Price), new BuildClubStand(Me, club, i)));
+            sheet.Line(F("football.ui.share_line", Club(club), share.Percent), [.. choices]);
+        }
+        foreach (var row in FootballCareerSystem.Ranking(career))
+        {
+            var have = career.Shares.GetValueOrDefault(row.Club)?.Percent ?? 0;
+            var steps = FootballCareerSystem.ShareSteps.Where(s => have + s <= 100).Select(s =>
+                new Choice(F("football.ui.buy_share", s, football.SharePrice(career, row.Club, s)), new BuyClubShare(Me, row.Club, s))).ToArray();
+            if (steps.Length > 0) sheet.Line(Club(row.Club), steps);
         }
     }
 

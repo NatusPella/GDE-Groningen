@@ -74,7 +74,11 @@ public sealed class FootballArena : ActivityArena
             if (club.Id == _away) (AwayKit, AwayStripes) = ((club.Shirt, club.Shorts, club.Keeper), (club.Pattern, club.Accent));
         }
         Park = plan.Park;
-        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next()) { OffsideRule = setup.FootballOffside == "aan" };
+        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next())
+        {
+            // the option of the difficulty, or the switch of one's own career
+            OffsideRule = setup.FootballOffside == "aan" || setup.Fixtures?.Offside(setup.Starter) == true,
+        };
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
@@ -227,7 +231,7 @@ public sealed class FootballArena : ActivityArena
                 case MatchCall.Save: c.Say("redding"); break;
                 case MatchCall.Post: c.Say("paal"); break;
                 case MatchCall.Shot: c.Say("schot"); break;
-                case MatchCall.Foul: c.Say("overtreding"); break;
+                case MatchCall.Foul or MatchCall.Offside: c.Say("overtreding"); break;
                 case MatchCall.Yellow: c.Say("geel"); break;
                 case MatchCall.Red: c.Say("rood"); break;
                 case MatchCall.Penalty: c.Say("strafschop"); break;
@@ -257,7 +261,7 @@ public sealed class FootballArena : ActivityArena
     private static string Name(MatchCall call) => call switch
     {
         MatchCall.Kickoff => "kickoff", MatchCall.Goal => "goal", MatchCall.Save => "save", MatchCall.Post => "post",
-        MatchCall.Foul => "foul", MatchCall.Yellow => "yellow", MatchCall.Red => "red", MatchCall.Penalty => "penalty",
+        MatchCall.Foul or MatchCall.Offside => "foul", MatchCall.Yellow => "yellow", MatchCall.Red => "red", MatchCall.Penalty => "penalty",
         MatchCall.Corner => "corner", MatchCall.Throw => "throw", MatchCall.GoalKick => "goalkick",
         MatchCall.HalfTime => "halftime", MatchCall.Shot => "shot",
         MatchCall.Injury => "injury", MatchCall.Substitution => "substitution", MatchCall.Offside => "offside", _ => "fulltime",

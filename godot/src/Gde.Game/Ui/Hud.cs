@@ -499,6 +499,7 @@ public partial class Hud : CanvasLayer
         return happened switch
         {
             StepCompleted e when e.Player == me => BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            PaceMilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone, _texts[e.Name], e.Bonus),
             MissionFailed e when e.Player == me => e.Reason is { } why
                 ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
             WantedChanged e when e.Player == me && e.Stars != e.Previous =>

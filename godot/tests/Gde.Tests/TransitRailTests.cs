@@ -428,7 +428,7 @@ public static class TransitRailTests
         Check.That(game.Events.OfType<TrainTaken>().Any() && game.Events.OfType<Gde.Story.StoryWanted>().Any(), "taken and wanted");
         game.Run(20);
         Check.Equal(0.0, game.Trains.Driving(One)!.Value, "stands without power");
-        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Sim.Enqueue(new ThrottleCommand(One, 4));
         game.Run(20);
         Check.That(game.Trains.Driving(One) > 10 && game.Player.Position.X > 100, "moves");
         game.Sim.Enqueue(new LeaveTrainCommand(One));
@@ -437,7 +437,7 @@ public static class TransitRailTests
         var copy = new TrainSystem(game.Plan, game.Clock, game.Wallet);
         copy.Load(game.Trains.Save());
         Check.That(Math.Abs(copy.Driving(One)!.Value - game.Trains.Driving(One)!.Value) < 0.01, "saved");
-        game.Sim.Enqueue(new ThrottleCommand(One, -1));
+        game.Sim.Enqueue(new ThrottleCommand(One, -3));
         game.Run(30);
         game.Sim.Enqueue(new LeaveTrainCommand(One));
         game.Run(Simulation.TickSeconds * 2);
@@ -454,14 +454,14 @@ public static class TransitRailTests
         game.Run(1);
         game.Sim.Enqueue(new DriveTrainCommand(One, new TrainId(DayType.Weekday, 0, 0)));
         game.Run(Simulation.TickSeconds * 2);
-        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Sim.Enqueue(new ThrottleCommand(One, 4));
         game.Run(12);
         game.Sim.Enqueue(new ThrottleCommand(One, 0));
         game.Run(TrainCrewSystem.AskAfter - 4);
         game.Sim.Enqueue(new AcknowledgeCabCommand(One));
         game.Run(8);
         Check.That(!game.Events.OfType<VigilanceAsked>().Any(), "asked too soon");
-        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Sim.Enqueue(new ThrottleCommand(One, 4));
         game.Run(TrainCrewSystem.AskAfter + 2);
         Check.That(game.Events.OfType<VigilanceAsked>().Any(), "not asked");
         game.Run(TrainCrewSystem.Grace);

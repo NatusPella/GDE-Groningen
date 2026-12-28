@@ -16,7 +16,7 @@ public sealed partial class GameSession
     {
         var taking = command switch
         {
-            Gde.Economy.StartJobCommand or Gde.Kade.StartKadeDuty or Gde.Economy.StartFarmTaskCommand or Gde.Transit.StartLineShift or Gde.Transit.StartHaltShift => "job",
+            Gde.Economy.StartJobCommand or Gde.Kade.StartKadeDuty or Gde.Kade.StartSailingJob or Gde.Economy.StartFarmTaskCommand or Gde.Transit.StartLineShift or Gde.Transit.StartHaltShift => "job",
             Gde.Activities.StartActivity => "activity",
             PigeonMode { Start: true } => "pigeon",
             BoardBalloon => "balloon",

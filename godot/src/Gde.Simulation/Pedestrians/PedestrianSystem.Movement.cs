@@ -138,6 +138,7 @@ public sealed partial class PedestrianSystem
         if (context.Tick >= _stopAt[i])
         {
             _stopAt[i] = context.Tick + Ticks(RouteStopEvery * (0.4 + 1.2 * context.Random.NextDouble()));
+            if (TakeSeat(i, context)) return;
             var roll = context.Random.Below(3);
             Stand(i, roll == 0 ? Pose.Phone : roll == 1 ? Pose.LookAround : Pose.Wait, 4 + context.Random.NextDouble() * 6, context);
             return;

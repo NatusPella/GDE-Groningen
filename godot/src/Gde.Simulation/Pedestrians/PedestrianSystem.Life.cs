@@ -28,7 +28,7 @@ public sealed partial class PedestrianSystem
         foreach (var resident in _residents)
             for (var day = 0; day < 7; day++)
                 resident.Schedule(day);
-        foreach (var key in content.TextKeys())
+        foreach (var key in content.TextKeys().Concat(DistrictVoices.All))
             if (_extraIndex.TryAdd(key, PedestrianLines.All.Count + _extra.Count))
                 _extra.Add(key);
         PrepareChatter();

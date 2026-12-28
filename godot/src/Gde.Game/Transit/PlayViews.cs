@@ -21,6 +21,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private Node3D _glider = null!, _bird = null!;
     private PigeonScene _pigeons = null!;
     private int _lever;
+    private readonly Gde.Ui.CabLever _cabLever = new();
     private bool _prompting, _onFoot, _blocked, _driving;
     private string _line = "";
     private double _lineLeft;
@@ -152,13 +153,17 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
 
         if (speed is { } metres)
         {
-            var lever = input.Strength("vehicle_gas") > 0.2 ? 1 : input.Strength("vehicle_brake") > 0.2 ? -1 : 0;
+            var lever = _cabLever.Step(delta, input.Strength("vehicle_gas") > 0.2, input.Strength("vehicle_brake") > 0.2);
             if (lever != _lever) send(new ThrottleCommand(id, _lever = lever));
             Say(_info, T("transit.train.speed", (int)Math.Round(metres * 3.6),
-                T(lever > 0 ? "transit.train.power" : lever < 0 ? "transit.train.braking" : "transit.train.coast"))
+                lever > 0 ? $"{T("transit.train.power")} {lever}" : lever < 0 ? $"{T("transit.train.braking")} {-lever}" : T("transit.train.coast"))
                 + "\n" + Board(service));
         }
-        else _lever = 0;
+        else
+        {
+            _lever = 0;
+            _cabLever.Reset();
+        }
 
         if (glider is not null)
         {

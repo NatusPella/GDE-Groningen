@@ -167,7 +167,11 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         if (!_areas.ContainsKey(c.Area)) context.Publish(new Refused(c.Player, Texts.Unknown));
         else if (OwnsHouse(c.Player, c.Area)) context.Publish(new Refused(c.Player, Texts.Owned));
         else if (!wallet.TrySpend(c.Player, HousePrice(c.Player, c.Area), Texts.House, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
-        else Get(c.Player).Houses.Add(c.Area);
+        else
+        {
+            Get(c.Player).Houses.Add(c.Area);
+            context.Publish(new HouseBought(c.Player, c.Area));
+        }
     }
 
     private void BuyParcel(BuyParcelCommand c, SimContext context)

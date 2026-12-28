@@ -273,6 +273,7 @@ public partial class Main : Node3D
 
         if (_warm > 0) return;
         HoldRide(delta);
+        DeliverMail(delta);
         ShowHud(delta);
         FrameProbe.Mark(FramePart.Hud);
         Sound(delta);

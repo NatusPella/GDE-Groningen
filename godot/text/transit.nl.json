@@ -1,4 +1,7 @@
 {
+  "transit.announce.ready": "Omroep: op station {0} staat de trein klaar. Instappen kan nu.",
+  "transit.announce.leaving": "Omroep: de trein vanaf station {0} vertrekt nu. Deuren sluiten.",
+  "transit.sign.getoff": "Uitstappen: {0}",
   "transit.train.ticket": "Treinkaartje",
   "transit.train.hit": "Aangereden door de trein!",
   "transit.train.check": "Kaartjes controleren",

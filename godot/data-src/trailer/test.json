@@ -24,6 +24,11 @@
     },
     {
       "id": "museum", "seconds": 4, "hour": 19,
+      "props": [
+        { "id": "vitrine", "x": 83, "y": 806 },
+        { "id": "pinautomaat", "x": 86, "y": 806, "angle": 180 },
+        { "id": "vlaggetjes", "x": 79, "y": 806 }
+      ],
       "camera": [
         { "t": 0, "eye": [-10, 890, 14], "look": [83, 802, 8], "fov": 55 },
         { "t": 4, "eye": [70, 910, 22], "look": [83, 802, 8], "fov": 52 }

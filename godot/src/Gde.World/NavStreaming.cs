@@ -9,7 +9,7 @@ public sealed record WorldTile(string Key, int I, int J, string File, long Offse
 public readonly record struct NavRow(NavNode A, NavNode B, double Length, double SpeedMps, Access Access, bool OneWay, bool Bridge, int Road, byte Rank, bool CyclePath);
 
 /// <summary>What the simulation keeps of a tile.</summary>
-public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions, string[]? BuildingTypes = null);
+public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions, string[]? BuildingTypes = null, Point[][]? Water = null);
 
 /// <summary>All tiles of the world, from its one index (ADR 0111). Immutable and thread safe.</summary>
 public sealed class WorldIndex
@@ -70,7 +70,7 @@ public sealed class WorldIndex
             f.Position = tile.Offset;
             f.ReadExactly(blob);
         }
-        var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(JunctionSection));
+        var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Water) | Gdt.Section(JunctionSection));
         var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav) : [];
         Point[][] buildings = [];
         string[] types = [];
@@ -80,7 +80,13 @@ public sealed class WorldIndex
             types = new string[b.Rows];
             for (var r = 0; r < b.Rows; r++) (buildings[r], types[r]) = (b.Points("pts", r), b.Text("type", r));
         }
-        return new TileContent(tile, roads, buildings, tables.GetValueOrDefault(JunctionSection), types);
+        Point[][] water = [];
+        if (tables.TryGetValue(Gdt.Water, out var w))
+        {
+            water = new Point[w.Rows][];
+            for (var r = 0; r < w.Rows; r++) water[r] = w.Points("pts", r);
+        }
+        return new TileContent(tile, roads, buildings, tables.GetValueOrDefault(JunctionSection), types, water);
     }
 
     internal static NavRow[] Rows(Table nav)

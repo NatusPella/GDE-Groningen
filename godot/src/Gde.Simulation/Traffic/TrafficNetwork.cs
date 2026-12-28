@@ -41,6 +41,7 @@ public sealed class TrafficNetwork
 
     private readonly NavGraph _graph;
     private readonly bool[]? _leadsOut;
+    private readonly RoadFit? _fit;
 
     /// <summary>The edge between two spots, or -1. Used to carry vehicles over to a new network.</summary>
     public int Find(NavNode from, NavNode to)
@@ -52,8 +53,9 @@ public sealed class TrafficNetwork
         return -1;
     }
 
-    public TrafficNetwork(NavGraph graph, TrafficMap? map = null, Func<NavNode, bool>? leadsOut = null)
+    public TrafficNetwork(NavGraph graph, TrafficMap? map = null, Func<NavNode, bool>? leadsOut = null, RoadFit? fit = null)
     {
+        _fit = fit;
         _graph = graph;
         Edges = [.. graph.Edges];
         Nodes = [.. graph.Nodes];
@@ -110,7 +112,16 @@ public sealed class TrafficNetwork
     /// </summary>
     private bool[] LargestComponent(Access access)
     {
-        bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay && !(access == Access.Car && InMonument(e));
+        var exits = new int[Nodes.Count()];
+        foreach (var edge in Edges) exits[edge.From]++;
+        bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay && !(access == Access.Car && (InMonument(e) || !FitsCar(e)));
+        bool FitsCar(int e)
+        {
+            var (a, b) = (Nodes[Edges[e].From], Nodes[Edges[e].To]);
+            return _fit is null || Edges[e].Bridge || _fit.Fits(a.X, a.Y, b.X, b.Y, Edges[e].SpeedMps)
+                // one way out of the far node: a dead end, and not one to turn around at next to the water
+                && !(exits[Edges[e].To] == 1 && _fit.WetEnd(b.X, b.Y, Edges[e].SpeedMps));
+        }
         // cars stay out of the monument areas (bikes may come)
         bool InMonument(int e)
         {

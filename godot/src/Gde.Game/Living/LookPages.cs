@@ -58,6 +58,14 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
         var level = workshop?.Level ?? GarageLevels.Most;
         if (level < GarageLevels.Most && workshop is { Metres: > 0 } big)
             sheet.Line(F("living.look.big", level, Math.Round(big.Metres / 10) * 10), new Choice(T("living.look.route"), Local: () => Route?.Invoke(big.X, big.Y)));
+        if (Catalog.Categories[tab - 1].Fields.Contains("plate") && Catalog.Fits(kind, "plate"))
+        {
+            var plate = look.GetValueOrDefault("plate", "");
+            sheet.Entry(F("living.look.now", T("look.field.plate"), plate.Length > 0 ? plate : T("living.look.plate.standard")),
+                typed => new Choice("", new SetLookCommand(Me, def.Id, "plate", Gde.Economy.PlateRules.Clean(typed))));
+            if (plate.Length > 0)
+                sheet.Line("", new Choice(T("living.look.plate.back"), new SetLookCommand(Me, def.Id, "plate", "")));
+        }
         foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
         {
             var now = look.GetValueOrDefault(field, "");

@@ -57,6 +57,7 @@ public sealed record FairChanged(bool Open) : IEvent;
 // Events the businesses publish.
 
 public sealed record ReputationChanged(PlayerId Player, double Score, TextKey Tier, bool NewTier) : IEvent;
+public sealed record SnackBarOpened(PlayerId Player, string Bar) : IEvent;
 public sealed record PropertyTraded(PlayerId Player, string What, long Amount, bool Sold) : IEvent;
 /// <summary>A line of the daily report.</summary>
 public sealed record BusinessNotice(PlayerId Player, TextKey Text) : IEvent;

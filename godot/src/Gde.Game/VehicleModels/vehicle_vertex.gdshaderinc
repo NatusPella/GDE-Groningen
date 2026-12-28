@@ -84,6 +84,15 @@ void vertex() {
 		n.yz = turn(n.yz, -arm);
 		VERTEX = pivot + p;
 		NORMAL = n;
+	} else if (motion == 12) {
+		// handlebars, forks and rudders turn with the steering
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		p.zx = turn(p.zx, steer);
+		n.zx = turn(n.zx, steer);
+		VERTEX = pivot + p;
+		NORMAL = n;
 	} else if (motion != 0) {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;

@@ -54,6 +54,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
     public NavGraph CoreRoads { get; }
+
+    /// <summary>Where the café terraces are: in front of the eating places.</summary>
+    public IReadOnlyList<(double X, double Y, double Angle)> TerracePlaces { get; private set; } = [];
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
@@ -92,6 +95,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
         Vehicles.Wind = Weather.WindVelocity;
+        Vehicles.Breeze = () => Gde.Activities.Wind.At(Clock.Day, Clock.Hour);
         Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic)) { Gate = this, Wallet = Economy.Wallet };
         Simulation.Add(Clock);
         Simulation.Add(Weather);
@@ -101,6 +105,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Polder = new PolderSystem(Vehicles, Clock);
         Simulation.Add(Polder);
         Pedestrians.Walls = World.Terrain!.Clear;
+        Traffic.Walkers = CrossingWalkers;
         Simulation.Add(new RunOverSystem(Pedestrians, Vehicles));
         Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
         Simulation.Add(Police);
@@ -154,7 +159,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt),
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut, new RoadFit(area.Tiles.SelectMany(t => t.Buildings), area.Tiles.SelectMany(t => t.Water ?? []))), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt),
             [.. area.Tiles.Where(t => !WorldIndex.InCore(t.Tile.I, t.Tile.J)).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 

@@ -50,7 +50,7 @@ public static class Replication
     // the types with a codec of their own, here or in Gde.Net
     private static readonly HashSet<Type> HandWritten =
     [
-        typeof(DriveCommand), typeof(EnterVehicle), typeof(ExitVehicle), typeof(SwitchSeat), typeof(StartMission), typeof(ChooseOption),
+        typeof(DriveCommand), typeof(EnterVehicle), typeof(ExitVehicle), typeof(SwapVehicle), typeof(SwitchSeat), typeof(StartMission), typeof(ChooseOption),
         typeof(StoryAct), typeof(PickStoryStep), typeof(SceneFinished),
         typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleNotice), typeof(VehicleAlarm), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
         typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
@@ -91,6 +91,7 @@ public static class Replication
             static (w, c) => { w.I64(c.Vehicle.Value); w.I32(c.Seat); },
             static (ref PacketReader r, PlayerId p) => new EnterVehicle(p, new EntityId(r.I64()), r.I32()));
         registry.Command<ExitVehicle>("game.exit", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new ExitVehicle(p));
+        registry.Command<SwapVehicle>("game.swap", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new SwapVehicle(p));
         registry.Command<SwitchSeat>("game.seat", static (w, c) => w.I32(c.Seat), static (ref PacketReader r, PlayerId p) => new SwitchSeat(p, r.I32()));
         registry.Command<StartMission>("game.mission", static (w, c) => { w.String(c.Step); w.Byte(c.Help ? (byte)1 : (byte)0); },
             static (ref PacketReader r, PlayerId p) => new StartMission(p, r.String(64), r.Byte() != 0));

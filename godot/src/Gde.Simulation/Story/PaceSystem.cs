@@ -1,0 +1,72 @@
+using Gde.Core;
+
+namespace Gde.Story;
+
+/// <summary><see cref="Hour"/>: where it falls in the story of forty hours; <see cref="Chain"/>: only for who deepens a career.</summary>
+public readonly record struct PaceMilestone(string Id, string Step, double Hour, bool Chain = false)
+{
+    public TextKey Name => new("story.pace." + Id);
+}
+
+public sealed record PaceMilestoneReached(PlayerId Player, string Id, TextKey Name, long Bonus) : IEvent;
+
+/// <summary>
+/// A recognisable moment every two to three hours of play (game/js/story_pace.js): the step that carries it pays a small
+/// bonus and shows the milestone card. A step is done once per player, so there is nothing of its own to save; in
+/// multiplayer everybody gets it on their own step.
+/// </summary>
+public sealed class PaceSystem(IWallet wallet) : ISystem
+{
+    public const long Bonus = 100;
+    public const double MaxGapHours = 3.5;
+
+    public static readonly PaceMilestone[] Milestones =
+    [
+        new("eerste-klus", "M01", 0.5),
+        new("werkbewijs", "M03", 2.5),
+        new("bezorgd", "h3x-soepronde", 3.2),
+        new("achter-de-balie", "h3x-studiebalie", 4, true),
+        new("stad-gekend", "N8", 5),
+        new("eerste-noorden", "h4-aaltje", 7.5),
+        new("de-weerboer", "h5-weer", 9),
+        new("het-erf", "h5-oogstfeest", 10),
+        new("het-bord", "h6-bord", 10.6),
+        new("de-kantine", "h6x-kantine", 11.25, true),
+        new("het-veld", "h6-cafe", 12.5),
+        new("de-stoptrein", "D3", 13.75),
+        new("de-dienst", "h7x-dienstrooster", 15, true),
+        new("het-water", "h8x-binnenvaart", 17.5, true),
+        new("de-lucht", "L2", 20),
+        new("de-kust", "h9-vogelhut", 21.25),
+        new("de-opening", "h10-euroborg", 19.5),
+        new("het-erf-draait", "h10x-boerderij", 21.9, true),
+        new("de-stad-reageert", "h10x-feest", 22.5, true),
+        new("de-lijn", "d11x-lijn", 23.75),
+        new("het-recept", "h11y-brief", 25),
+        new("de-bal", "M06", 27.5),
+        new("de-provincie-rond", "M16", 30),
+        new("zuidwaarts", "M21", 32.5),
+        new("de-wagen", "F2", 35),
+        new("de-colonne", "M23", 36.2),
+        new("het-ontzet", "F5", 37.5),
+        new("het-slot", "E", 40),
+    ];
+
+    public string Key => "pace";
+
+    public static PaceMilestone? Of(string step)
+    {
+        foreach (var m in Milestones)
+            if (m.Step == step) return m;
+        return null;
+    }
+
+    public void Tick(SimContext context) { }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not StepCompleted done || Of(done.Step) is not { } m) return;
+        wallet.Earn(done.Player, Bonus, m.Name, context);
+        context.Publish(new PaceMilestoneReached(done.Player, m.Id, m.Name, Bonus));
+    }
+}

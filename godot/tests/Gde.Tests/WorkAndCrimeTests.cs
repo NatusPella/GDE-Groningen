@@ -240,7 +240,9 @@ public static class WorkAndCrimeTests
         // the duty boat lies ready at the marina
         var boat = g.Vehicles.Vehicles.Single(v => v.Spec.Id == KadeSystem.Boat);
         var said = new List<string>();
-        var screen = new KadeController(kade, One, g.Sim.Enqueue, (key, _) => said.Add(key.Id));
+        var sailing = new SailingJobSystem(g.Vehicles, g.Economy.Wallet, () => 1);
+        g.Sim.Add(sailing);
+        var screen = new KadeController(kade, sailing, One, g.Sim.Enqueue, (key, _) => said.Add(key.Id), _ => { }, key => key.Id);
         g.Sim.Find(One)!.Position = boat.Position;
         g.Do(new EnterVehicle(One, boat.Id));
         screen.Update();

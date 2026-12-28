@@ -30,6 +30,8 @@ public sealed class Sponsor
     public required SponsorGoal Goal { get; init; }
     public required long Amount { get; init; }
     public bool Accepted, Paid;
+    /// <summary>The premises that carries its name, 0 while none is found.</summary>
+    public long Building;
 }
 
 /// <summary>Sign a sponsor of this season; it pays once when its goal is met.</summary>
@@ -147,6 +149,7 @@ public sealed partial class FootballCareerSystem
         for (var i = 0; i < c.Sponsors.Count; i++)
         {
             var s = c.Sponsors[i];
+            if (s.Accepted && s.Building == 0) s.Building = PremisesFor(player, c, i);
             var met = s.Goal switch { SponsorGoal.Score => c.SeasonGoals >= 1, SponsorGoal.Unbeaten => c.Unbeaten >= 3, _ => promoted };
             if (!s.Accepted || s.Paid || !met) continue;
             s.Paid = true;
@@ -176,10 +179,29 @@ public sealed partial class FootballCareerSystem
         context.Publish(new FootballScouted(s.Player, p.Id, p.Rating, Ceiling(s.Player, p)));
     }
 
+    /// <summary>Finds the premises of a sponsor near the club: player, sort, park, and the ids the others took.</summary>
+    public Func<PlayerId, string, (double X, double Y), IReadOnlyList<long>, long>? SponsorPremises { get; set; }
+
+    private long PremisesFor(PlayerId player, FootballCareer c, int slot)
+    {
+        if (SponsorPremises is not { } find) return 0;
+        var park = data.Find(c.Club)?.Park is { } p ? (p.X, p.Y) : (StadiumX, StadiumY);
+        return find(player, c.Sponsors[slot].Sort, park, [.. c.Sponsors.Select(o => o.Building).Where(b => b != 0)]);
+    }
+
+    /// <summary>
+    /// What a shop takes while its owner's next match is at home and it is the premises of a sponsor: at most a
+    /// tenth more, and only that shop (game/js/voetbalsponsors.js ownerBonus).
+    /// </summary>
+    public double SponsorTakings(PlayerId player, long building) =>
+        Career(player) is { } c && c.Sponsors.Any(s => s.Accepted && s.Building == building) && AtHome(player, c)
+            ? 1 + Math.Min(0.1, 0.04 + c.Unbeaten * 0.02) : 1;
+
     private void Accept(FootballCareer c, AcceptSponsor s, SimContext context)
     {
         if (s.Slot < 0 || s.Slot >= c.Sponsors.Count || c.Sponsors[s.Slot].Accepted) { Refuse(s.Player, "unknown", context); return; }
         c.Sponsors[s.Slot].Accepted = true;
+        c.Sponsors[s.Slot].Building = PremisesFor(s.Player, c, s.Slot);
         context.Publish(new FootballCareerChanged(s.Player));
     }
 
@@ -197,7 +219,7 @@ public sealed partial class FootballCareerSystem
         foreach (var s in c.Sponsors)
             sponsors.Add(new JsonObject
             {
-                ["sort"] = s.Sort, ["data"] = Array([s.First, s.Second, (int)s.Goal, (int)s.Amount, s.Accepted ? 1 : 0, s.Paid ? 1 : 0]),
+                ["sort"] = s.Sort, ["pand"] = s.Building, ["data"] = Array([s.First, s.Second, (int)s.Goal, (int)s.Amount, s.Accepted ? 1 : 0, s.Paid ? 1 : 0]),
             });
         to["sponsors"] = sponsors;
     }
@@ -225,6 +247,7 @@ public sealed partial class FootballCareerSystem
             {
                 Sort = s["sort"].Text(), First = d.At(0).Int(), Second = d.At(1).Int(), Goal = (SponsorGoal)d.At(2).Int(),
                 Amount = d.At(3).Int(), Accepted = d.At(4).Int() == 1, Paid = d.At(5).Int() == 1,
+                Building = Gde.Economy.SaveJson.Long(s["pand"]),
             });
         }
     }

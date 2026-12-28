@@ -30,6 +30,53 @@ public partial class Main
         (_finishWay, _finishLine) = (new Vector2((float)Math.Cos(_heading), (float)Math.Sin(_heading)), new Vector2((float)FocusX, (float)FocusY));
     }
 
+    private const double RevealSeconds = 3.6;
+    private double _revealLeft;
+    private PanelContainer? _revealCard;
+
+    // a new outing gets a short look around the spot with its card (game/js/uitjescene.js, uitjepaneel.js)
+    private void RevealOn(IEvent happened)
+    {
+        var what = happened switch
+        {
+            Gde.Business.SnackBarOpened e when e.Player == Me => "outing.snackbar",
+            Gde.Economy.HouseBought e when e.Player == Me => "outing.safehouse",
+            ActivityStarted { Activity: "hoogvlieger" } e when e.Player == Me => "outing.wheel",
+            _ => null,
+        };
+        if (what is null || Ui.UiTheme.Calm || _driving) return;
+        _revealLeft = RevealSeconds;
+        _revealCard?.QueueFree();
+        var layer = new CanvasLayer { Layer = 3 };
+        AddChild(layer);
+        _revealCard = new PanelContainer { AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0.1f, AnchorBottom = 0.1f, GrowHorizontal = Control.GrowDirection.Both };
+        var box = new VBoxContainer();
+        box.AddChild(new ColorRect { Color = new Color(what == "outing.snackbar" ? "f9c80e" : what == "outing.safehouse" ? "2f7d46" : "c8102e"), CustomMinimumSize = new Vector2(320, 6) });
+        box.AddChild(new Label { Text = _texts[new TextKey("outing.kicker")], HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "WorldLabel" });
+        var title = new Label { Text = _texts[new TextKey(what)], HorizontalAlignment = HorizontalAlignment.Center };
+        title.AddThemeFontSizeOverride("font_size", 34);
+        box.AddChild(title);
+        _revealCard.AddChild(box);
+        layer.AddChild(_revealCard);
+    }
+
+    private bool RevealCamera(double delta)
+    {
+        if (_revealLeft <= 0) return false;
+        if ((_revealLeft -= delta) <= 0)
+        {
+            _revealCard?.GetParent().QueueFree();
+            _revealCard = null;
+            _snapCamera = true;
+            return false;
+        }
+        var turn = (float)(Math.PI * 0.75 + (1 - _revealLeft / RevealSeconds) * Math.PI * 0.8);
+        var heart = _walker.Position + Vector3.Up * 1.4f;
+        _camera.Position = Unblocked(heart, heart + new Vector3(Mathf.Cos(turn) * 11, 4.5f, Mathf.Sin(turn) * 11));
+        _camera.LookAt(heart);
+        return true;
+    }
+
     /// <summary>Takes the camera while the finish is shown.</summary>
     private bool FinishCamera(double delta)
     {

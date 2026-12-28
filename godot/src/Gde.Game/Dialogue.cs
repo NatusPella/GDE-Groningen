@@ -27,6 +27,10 @@ public partial class Dialogue : Node
 
     public void Cue(SceneDef scene) => _scenes.Enqueue(scene);
 
+    /// <summary>A conversation with its own panel has the screen and the voice (game/js/talkhold.js): story talk waits.</summary>
+    public Func<bool>? Held { get; set; }
+    private bool _rewound;
+
     public void Skip()
     {
         if (_scene is null) return;
@@ -59,6 +63,16 @@ public partial class Dialogue : Node
             if (!_scenes.TryDequeue(out _scene)) return;
             _at = SpokenLines.Start();
         }
+        if (Held?.Invoke() == true)
+        {
+            if (_rewound) return;
+            _rewound = true;
+            _audio.StopSpeech();
+            _hud.Subtitle("");
+            _at.Rewind();
+            return;
+        }
+        _rewound = false;
         var lines = _scene.Lines;
         var up = _at.Step(delta, lines.Length, i => Gde.Story.DialogueForm.UntilNext(lines[i]));
         if (up < 0) return;
@@ -73,5 +87,6 @@ public partial class Dialogue : Node
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio
         if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
         else _audio.SpeakLine(new(line.Speaker), new(line.Text), SpeechClass.Story);
+        if (up + 1 < lines.Length && lines[up + 1].Clip is { } coming) _audio.Prewarm(coming);
     }
 }

@@ -71,6 +71,11 @@ public partial class Main
 
     private void Handle(IEvent happened)
     {
+        if (!HoldMail(happened)) Present(happened);
+    }
+
+    private void Present(IEvent happened)
+    {
         _combat?.Handle(happened);
         _people.Hear(happened);
         _remote?.Hear(happened);
@@ -82,6 +87,9 @@ public partial class Main
         _craft?.Handle(happened);
         _kade?.Handle(happened);
         _transport?.Handle(happened);
+        _stunt?.Handle(happened);
+        RevealOn(happened);
+        if (happened is ActivityStarted started && started.Player == Me) _explain?.Explain("m-" + started.Activity);
         _audio?.Handle(happened);
         if (happened is GameImported taken && taken.Player == Me)
         {
@@ -103,6 +111,7 @@ public partial class Main
         NudgeEvent(happened);
         HandleFolk(happened);
         NewsEvent(happened);
+        Announce(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)

@@ -52,6 +52,7 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private Kade.KadeController? _kade;
+    private Street.ForecourtView? _forecourt;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -115,11 +116,12 @@ public partial class Main
         _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
+        _dialogue.Held = () => _sheetPages is Town.BeppePages && _sheet is not null && Godot.GodotObject.IsInstanceValid(_sheet) && _sheet.IsInsideTree();
         AddChild(_dialogue);
         AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
         SetupCutscenes();
 
-        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
+        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera) { Watching = () => Guest };
         _combat.Command += Send;
         _combat.Relocate += Relocate;
         _combat.Cue += (key, gain) => _audio?.PlaySfx(key, gain: gain);
@@ -177,8 +179,8 @@ public partial class Main
             Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
         };
         AddChild(_craft);
-        _kade = new Kade.KadeController(_session.Kade, Me, Send,
-            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)));
+        _kade = new Kade.KadeController(_session.Kade, _session.Sailing, Me, Send,
+            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)), _hud.SayText, T);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
@@ -186,7 +188,7 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour, StoryNeed = p => Gde.Story.StoryShopNeed.For(_session.Story, p) }, Me, Translate, Send);
         _counter.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_counter);
 
@@ -446,11 +448,14 @@ public partial class Main
         _farmPages.Parcel = _session.ParcelAt(Focus.X, Focus.Y);
     }
 
+    private Pages? _sheetPages;
+
     private void Open(Pages pages)
     {
         _sheet?.QueueFree();
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
+        _sheetPages = pages;
         _sheet.Command += Send;
         _sheet.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_sheet);
@@ -507,7 +512,11 @@ public partial class Main
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
         _craft.Refresh(Focus, _originX, _originY);
-        _kade!.Update();
+        if (_forecourt is null && _session.World.Terrain is { } ground)
+            AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
+        _forecourt?.Place(_originX, _originY);
+        _kade!.Day = _session.Clock.Day;
+        _kade.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);

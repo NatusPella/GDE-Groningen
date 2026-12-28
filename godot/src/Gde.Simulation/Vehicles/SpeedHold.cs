@@ -14,7 +14,22 @@ public sealed class SpeedHold
     {
         if (On) { Target = 0; return true; }
         if (speed < MinSpeed) return false;
-        Target = speed;
+        (Target, _working) = (speed, false);
+        return true;
+    }
+
+    public const double WorkStart = 0.5;
+    private bool _working;
+
+    /// <summary>
+    /// Field work (game/js/werkcruise.js): the tractor keeps the pace of the job, not the one you happen to drive.
+    /// False while it stands still.
+    /// </summary>
+    public bool ToggleWork(double speed, double target)
+    {
+        if (On) { Target = 0; return true; }
+        if (speed < WorkStart) return false;
+        (Target, _working) = (target, true);
         return true;
     }
 
@@ -24,7 +39,7 @@ public sealed class SpeedHold
     public double Throttle(double own, double brake, double speed)
     {
         if (!On) return own;
-        if (brake > 0 || own < 0 || speed < MinSpeed * 0.5)
+        if (brake > 0 || own < 0 || speed < (_working ? WorkStart : MinSpeed * 0.5))
         {
             Release();
             return own;

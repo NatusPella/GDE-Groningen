@@ -26,7 +26,7 @@ public sealed partial class AudioDirector
     {
         if (position is { } far && Distance(far) > SpeechRange) return false;
         if (!_speech.CanSpeak(speech, _now)) return false;
-        if (_clips.Load(clipPath, cache: false) is not { } stream) return false;
+        if (!_warm.TryGetValue(clipPath, out var stream) && (stream = _clips.Load(clipPath, cache: false)) is null) return false;
         var token = _speech.Begin(speech, stream.GetLength(), _now, FinishVoice);
         if (token == 0) return false;
         // a line that ran out without being reported yet

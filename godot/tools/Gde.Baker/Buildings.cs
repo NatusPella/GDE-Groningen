@@ -199,6 +199,9 @@ internal sealed partial class TileBaker
                 Rhythm = listed.Rhythm,
             };
 
+        var home = HomeAt(centre, wx, wy, type, t.Text("name", row));
+        if (home is { } own_) profile = HomeColours(profile, own_);
+
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));
         if (houseboat) (ground, wet) = (WaterLevelAt(centre, ground - 2.3f) - 0.45f, false);
@@ -226,6 +229,8 @@ internal sealed partial class TileBaker
             return;
         }
         Collision(h);
+        // a house standing in the water keeps the water out: a floor just under ground level (game/js/water3d.js)
+        if (own && wet && !houseboat) Geometry.Polygon(h.Near, ring, ground - 0.03f, Stone);
         if (own) OpenPassages(h);
         var horizon = area >= HorizonArea && replaced != Replaced.Everything ? _far : null;
         if (horizon is not null) Coarse(h, horizon, wall: depth);
@@ -253,6 +258,7 @@ internal sealed partial class TileBaker
         else if (site) BuildingSite(h);
         else Facades(h, t, row, neighbours, listed);
         if (h.DoorWall is { } doorWall) _doorsteps.Add(doorWall.At(h.DoorAt, 0.5f));
+        if (own && home is { } look) HomeTrim(h, look);
     }
 
     private const float CanopyHeight = 4.6f, CanopySlab = 0.3f, PostGap = 7, PostInset = 0.5f;

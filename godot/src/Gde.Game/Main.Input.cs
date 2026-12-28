@@ -277,6 +277,13 @@ public partial class Main
     private void Leave()
     {
         if (MyVehicle is not { } mine) return;
+        if (Godot.Input.GetConnectedJoypads().Any(pad => Godot.Input.GetJoyAxis(pad, Godot.JoyAxis.TriggerLeft) > 0.5f)
+            && Math.Abs(mine.Speed) <= Gde.Vehicles.VehicleSystem.SwapStill)
+        {
+            Send(new Gde.Vehicles.SwapVehicle(Me));
+            _audio?.PlayCarDoor(mine.Position);
+            return;
+        }
         Send(new ExitVehicle(Me));
         _audio?.PlayCarDoor(mine.Position);
     }

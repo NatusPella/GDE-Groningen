@@ -59,6 +59,7 @@ public sealed partial class ActivityScene : Node3D
         {
             SceneKind.Football when frame.Marks.Count > 0 => new FootballStage(),
             SceneKind.Padel => new PadelStage(),
+            SceneKind.Drill => new DrillStage(),
             SceneKind.Skate or SceneKind.SkateBike => new SkateStage(),
             SceneKind.Bumper => new BumperStage(),
             SceneKind.Regatta when frame.Actors.Count > 0 => new RegattaStage(),

@@ -24,10 +24,12 @@ public static class GaragePlan
         return (First + (i % PerRow + 0.5) * BayWidth, RowMiddle[row]);
     }
 
+    private static readonly double[] ColumnRows = [-11, -5, 0, 5, 11];
+
     public static IEnumerable<(double U, double V)> Columns()
     {
         for (var k = 0; k <= PerRow; k += 3)
-            foreach (var v in new double[] { -11, -5, 0, 5, 11 })
+            foreach (var v in ColumnRows)
                 yield return (First + k * BayWidth, v);
     }
 

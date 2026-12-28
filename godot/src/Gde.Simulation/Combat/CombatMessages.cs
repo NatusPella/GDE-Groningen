@@ -52,6 +52,8 @@ public sealed record NpcHit(PlayerId Attacker, EntityId Target, double Damage, b
 public sealed record VehicleDoused(PlayerId Player, EntityId Vehicle) : IEvent;
 
 public sealed record VehicleStruck(PlayerId Attacker, EntityId Vehicle, double Damage) : IEvent;
+/// <summary>A carbide can or rocket leaves a hand: who does not run the fight draws its flight from this.</summary>
+public sealed record Lobbed(PlayerId Attacker, double X, double Y, double VelX, double VelY, double VelUp, bool Rocket) : IEvent;
 public sealed record Explosion(PlayerId Attacker, WorldPos Where, bool Carbid) : IEvent;
 public sealed record WeaponDropped(int Drop, string Weapon, WorldPos Where, bool Police) : IEvent;
 public sealed record WeaponPickedUp(PlayerId Player, int Drop, string Weapon) : IEvent;
