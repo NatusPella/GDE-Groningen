@@ -53,9 +53,9 @@ game/js/drunk.js	Aangeschoten na de kroegentocht	csharp	godot/src/Gde.Simulation
 game/js/ds-galerij.js	Ontwikkelgalerij van het designsysteem	niet-overgenomen		Ontwikkelpagina in HTML	Mag de HTML-designgalerij vervallen?
 game/js/dsbutton.js	Toetsteken in de knop	csharp	godot/src/Gde.Game/Input/KeyCap.cs : KeyCap		
 game/js/dsmicro.js	Microanimaties van de interface	csharp	godot/src/Gde.Game/Ui/UiMotion.cs : UiMotion		
-game/js/dsscroll.js	Vervagende rand bij scrollbare lijsten	ontbreekt		Geen scrollaanwijzing (grootte S)	
+game/js/dsscroll.js	Vervagende rand bij scrollbare lijsten	godot	godot/src/Gde.Game/Business/SheetList.cs		
 game/js/dsvisual.js	Puntjes, blokjes en tegels in plaats van percentages	csharp	godot/src/Gde.Game/Ui/Ring.cs : Ring; godot/src/Gde.Game/Ui/UiKit.cs : UiKit		
-game/js/duikstatus.js	Adem- en dieptemeter met waarschuwingen bij duiken	ontbreekt		Geen adem- of dieptemeter met drempels aangetroffen (grootte S)	
+game/js/duikstatus.js	Adem- en dieptemeter met waarschuwingen bij duiken	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
 game/js/duikvondsten.js	Bodemvondsten en wrakken oppakken	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs : DiveSpots; godot/src/Gde.Game/Activities/Stage/DiveStage.cs : DiveStage		
 game/js/eatery3d.js	Horecazaken met uithangbord en terras	csharp	godot/tools/Gde.Baker/Facades.cs : ShopFront; godot/tools/Gde.Baker/detail_export.mjs : eaterymesh		
 game/js/eaterymesh.js	Geometrie van horecazaken	csharp	godot/tools/Gde.Baker/detail_export.mjs : eaterymesh		
@@ -515,7 +515,7 @@ game/js/kermis_uitslag.js	Publiek reageert op de medaille	ontbreekt		Publiek sta
 game/js/kermisstatus.js	HUD van de botsauto's	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/keuzewerk.js	Loket, StudieStaat, Vigilantia	csharp	godot/src/Gde.Simulation/SideJobs/DeskRun.cs : DeskRun; godot/data-src/sidejobs/questions.json		
 game/js/keycap.js	Toets als keycap	csharp	godot/src/Gde.Game/Input/KeyCap.cs : KeyCap		
-game/js/kiekdoarregels.js	Kiekdoar-nieuwsmeldingen op de telefoon	ontbreekt		Alleen radiostem breekt in; telefoonkoppen niet aangetroffen (grootte S)	
+game/js/kiekdoarregels.js	Kiekdoar-nieuwsmeldingen op de telefoon	csharp	godot/src/Gde.Game/Phone/PhoneSystem.cs		
 game/js/kielzogveld.js	Kielzog als golfveld dat het water optilt	ontbreekt		Alleen shaderstrepen bij de vier naaste boten (grootte S)	
 game/js/kledingcatalogus.js	Kledingcatalogus als data	csharp	godot/data-src/wardrobe/wardrobe.json; godot/src/Gde.Simulation/Wardrobe/WardrobeCatalog.cs : WardrobeCatalog		
 game/js/kledingdikte.js	Dikte en pasvorm per kledingstuk	csharp	godot/tools/wardrobe-bake/bake.mjs : kleding		

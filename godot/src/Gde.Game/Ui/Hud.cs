@@ -331,7 +331,7 @@ public partial class Hud : CanvasLayer
     private void ShowTogether()
     {
         var sheet = new TitleSheet(_texts[new("ui.title.together")], () => _closeSheet?.Invoke());
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var page = _systems?.Pages.TryGetValue("samen", out var own) == true ? own() : Text("ui.not_yet");
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(page);

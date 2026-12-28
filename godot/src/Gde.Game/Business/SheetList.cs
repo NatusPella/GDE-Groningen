@@ -31,6 +31,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
     public override void _Ready()
     {
         (SizeFlagsVertical, SizeFlagsHorizontal) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill);
+        ScrollHintMode = ScrollHintModeEnum.All;
         (HorizontalScrollMode, FollowFocus) = (ScrollMode.Disabled, true);
         _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 10);
