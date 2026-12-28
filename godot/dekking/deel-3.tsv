@@ -124,7 +124,7 @@ game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	ontbreekt		godot/src/
 game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
 game/js/linkpoll.js	WebGL-shadercontrole	niet-overgenomen		alleen web	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	godot/src/Gde.Game/Ui/PauseMenu.cs	Godot Control-focus (ui_up/ui_down), PauseMenu	
-game/js/litpanes.js	Patroon van verlichte ramen	ontbreekt		godot/src/Gde.Game/building.gdshader licht ramen met een eenvoudiger patroon (omvang S)	
+game/js/litpanes.js	Patroon van verlichte ramen	csharp	godot/src/Gde.Game/building.gdshader; godot/src/Gde.Game/interior.gdshaderinc	vaste rang per kamer tegen het aandeel van dat uur, ver weg gemiddeld	
 game/js/livebussen.js	Live buslocaties	csharp	godot/src/Gde.Simulation/Transit/Live/LiveBuses.cs		
 game/js/livestock.js	Vee houden en verkopen	csharp	godot/src/Gde.Simulation/Business/BusinessMessages.cs; godot/src/Gde.Game/Business/FarmPages.cs		
 game/js/livetrains.js	Live treinvertraging en uitval	csharp	godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs		
@@ -377,7 +377,7 @@ game/js/nieuwslink.js	Nieuws na beroving, achtervolging, brug	csharp	godot/src/G
 game/js/nieuwsticker.js	Reagerend nieuws op de radio	csharp	godot/src/Gde.Simulation/Services/NewsTicker.cs; godot/src/Gde.Game/Main.News.cs; godot/tests/Gde.Tests/NewsTickerTests.cs	reagerend nieuws met verzonnen lezers	
 game/js/nightjobs.js	Nachtklussen	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs		
 game/js/nightlights3d.js	Nachtverlichting, koplampen, zoeklicht	csharp	godot/src/Gde.Game/Atmosphere/LampField.cs; godot/src/Gde.Game/Effects/VehicleLightField.cs		
-game/js/nightrules.js	Ramen en licht per uur en soort pand, maanfase	ontbreekt		godot/src/Gde.Game/Atmosphere/atmosphere.gdshaderinc met vaste kans; uurcurven per soort pand ontbreken (omvang S)	
+game/js/nightrules.js	Ramen en licht per uur en soort pand, maanfase	csharp	godot/src/Gde.Game/interior.gdshaderinc; godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	uurcurven per soort pand; de maanfase zat er al	
 game/js/noticetiming.js	Duur van meldingen	csharp	godot/src/Gde.Game/Progress/Notices.cs		
 game/js/notifydirector.js	Ritme van meldingen	csharp	godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs		
 game/js/notifyqueue.js	Wachtrij van meldingen	csharp	godot/src/Gde.Game/Progress/Notices.cs		
@@ -451,7 +451,7 @@ game/js/padelstatus.js	Stappen en serveertimer	csharp	godot/src/Gde.Game/Activit
 game/js/padlogic.js	Controllerlogica	csharp	godot/src/Gde.Game/Input/GameInput.cs		
 game/js/padmapnav.js	Kaart met controller	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/padscreens.js	Testgraaf schermen	niet-overgenomen		ontwikkeltest	Bevestigd door de eigenaar op 28-12 (vraag 15)
-game/js/padtest.js	Scherm Controller testen	ontbreekt		ontbreekt (omvang S)	
+game/js/padtest.js	Scherm Controller testen	csharp	godot/src/Gde.Game/Input/PadTestView.cs; godot/src/Gde.Game/Ui/Pages.System.cs	knop bij Besturing	
 game/js/pandopdracht.js	Missiestap binnen in een pand	csharp	godot/src/Gde.Simulation/Story/BuildingVisit.cs; godot/src/Gde.Simulation/Story/StoryWorld.cs; godot/tests/Gde.Tests/BuildingVisitTests.cs		
 game/js/pandwacht.js	Waakhond vast in een pand	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs		
 game/js/paneuv.js	Shaderhulp ramen	niet-overgenomen		three.js-shadercode	Bevestigd door de eigenaar op 28-12 (vraag 13)
