@@ -28,7 +28,7 @@ ok(winTekst(uit).includes('windows-setup.exe') && winTekst(uit).includes('window
 ok(directeKnoppen(pagina, 'geen json') === pagina && directeKnoppen(pagina, '{}') === pagina, 'een kapot of leeg manifest laat de pagina ongemoeid');
 const kwaad = directeKnoppen(pagina, JSON.stringify({ pagina: 'https://evil.example/tag/v1', downloads: { windows: 'https://evil.example/w.exe', mac: U('x" onclick="y'), linux: RELEASES_LATEST } }));
 ok(kwaad === pagina, 'links buiten de eigen releases, met aanhalingstekens of /releases/latest worden genegeerd');
-ok(fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8').includes('directeKnoppen(start'), 'de build past ze toe');
+ok(/downloadKnoppen : directeKnoppen\)\(start, manifest\)/.test(fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8')), 'de build past ze toe');
 
 const echt = directeKnoppen(pagina, fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8'));
 const echteLinks = JSON.parse(fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8')).downloads || {};
