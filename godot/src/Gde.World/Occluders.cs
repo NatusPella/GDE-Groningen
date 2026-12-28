@@ -59,6 +59,45 @@ public static class Occluders
         return indices.Count == 0 ? null : ([.. vertices], [.. indices]);
     }
 
+    /// <summary>
+    /// The engine spreads the vertices of an occluder above 1024 over worker tasks and waits for them, also from inside a
+    /// worker task. With the one worker of Windows that never returns after a jump, so an occluder stays below it.
+    /// </summary>
+    public const int MostVertices = 1024;
+
+    /// <summary>The same walls as occluders of at most <see cref="MostVertices"/> vertices each.</summary>
+    public static IEnumerable<(Vector3[] Vertices, int[] Indices)> Pieces(Vector3[] vertices, int[] indices)
+    {
+        if (vertices.Length <= MostVertices)
+        {
+            yield return (vertices, indices);
+            yield break;
+        }
+        var at = new Dictionary<int, int>();
+        var corners = new List<Vector3>();
+        var faces = new List<int>();
+        for (var t = 0; t + 2 < indices.Length; t += 3)
+        {
+            if (corners.Count + 3 > MostVertices)
+            {
+                yield return ([.. corners], [.. faces]);
+                (corners, faces) = ([], []);
+                at.Clear();
+            }
+            for (var k = 0; k < 3; k++)
+            {
+                var v = indices[t + k];
+                if (!at.TryGetValue(v, out var id))
+                {
+                    at[v] = id = corners.Count;
+                    corners.Add(vertices[v]);
+                }
+                faces.Add(id);
+            }
+        }
+        yield return ([.. corners], [.. faces]);
+    }
+
     private static bool Open(IReadOnlyList<Hollow> hollows, Vector3 a, Vector3 b, Vector3 c)
     {
         for (var i = 0; i < hollows.Count; i++)

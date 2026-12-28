@@ -25,6 +25,8 @@ public static class EstateFrame
             head.AddChild(Menu.Kit.Fact("clock", said("businessui.frame.day", [values.PerDay])));
             head.AddChild(Menu.Kit.Fact("bell", said("businessui.frame.attention", [values.Attention])));
         }
+        // a fact wraps its text, so without a share of the row it is one letter wide
+        foreach (var fact in head.GetChildren().OfType<Control>()) fact.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         frame.AddChild(head);
         if (chores.Count == 0) return frame;
         var strip = UiTheme.Row(10);

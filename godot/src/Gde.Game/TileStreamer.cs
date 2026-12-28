@@ -459,7 +459,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 }
 
                 if (m.Kind == MeshKind.BuildingNear && tile.Level == Level.Near && Occluders.Walls(m, hollows) is var (corners, faces))
-                    parts.Add(new Part(cells.Count, null, default, default, null, close ? detail : 0, ([.. corners.Select(Convert)], faces)));
+                    foreach (var (some, their) in Occluders.Pieces(corners, faces))
+                        parts.Add(new Part(cells.Count, null, default, default, null, close ? detail : 0, ([.. some.Select(Convert)], their)));
             }
             // a tile that only gets its detail has the rest already
             if (wanted == Wanted.Detail)

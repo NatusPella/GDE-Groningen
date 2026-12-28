@@ -10,7 +10,6 @@ using Gde.Game.Controls;
 using Gde.Game.Craft;
 using Gde.Game.Interiors;
 using Gde.Game.Map;
-using Gde.Moves;
 using Gde.Game.Multiplayer;
 using Gde.Game.Places;
 using Gde.Game.Progress;
@@ -322,7 +321,6 @@ public partial class Main
     {
         var data = GamePaths.DataSource("cutscenes");
         Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe, Me, hero);
-        PlatformFloors? floors = null;
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
@@ -330,7 +328,6 @@ public partial class Main
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Ground = _session.World.Terrain!.GroundHeight,
-            Platform = (x, y) => (floors ??= _session.Transit is { } rail ? new PlatformFloors(rail.Platforms.Select(p => p.Points)) : null)?.At(x, y),
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };

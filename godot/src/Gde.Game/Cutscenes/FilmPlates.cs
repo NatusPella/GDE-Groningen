@@ -55,9 +55,10 @@ public sealed partial class FilmPlates : Control
         hint.AddChild(_held);
         var plate = UiTheme.Card(hint);
         plate.MouseFilter = MouseFilterEnum.Ignore;
-        (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (1, 1, 1, 1);
-        (plate.OffsetLeft, plate.OffsetTop, plate.OffsetRight, plate.OffsetBottom) = (-24, -18, -24, -18);
-        (plate.GrowHorizontal, plate.GrowVertical) = (GrowDirection.Begin, GrowDirection.Begin);
+        // top right, in the black bar: at the bottom a long subtitle ran under it on a small screen
+        (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (1, 0, 1, 0);
+        (plate.OffsetLeft, plate.OffsetTop, plate.OffsetRight, plate.OffsetBottom) = (-24, 8, -24, 8);
+        (plate.GrowHorizontal, plate.GrowVertical) = (GrowDirection.Begin, GrowDirection.End);
         AddChild(plate);
     }
 
@@ -85,7 +86,7 @@ public sealed partial class FilmPlates : Control
         UiTheme.SetSize(_name, _name.Text.Length > LongName ? LongNameSize : NameSize);
         // a name stays off the faces
         (_sign.AnchorLeft, _sign.AnchorRight) = (0.5f, 0.5f);
-        (_sign.AnchorTop, _sign.AnchorBottom) = title ? (0.5f, 0.5f) : (0.23f, 0.23f);
+        (_sign.AnchorTop, _sign.AnchorBottom) = title ? (0.5f, 0.5f) : (0.3f, 0.3f);
         (_sign.OffsetLeft, _sign.OffsetTop, _sign.OffsetRight, _sign.OffsetBottom) = (0, 0, 0, 0);
         _sign.ResetSize();
     }
