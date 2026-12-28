@@ -447,8 +447,8 @@ game/js/vrachtnav.js	Routebegeleiding van de vrachtrit	csharp	godot/src/Gde.Game
 game/js/vrachtplaces.js	Plaatsen voor de vracht	csharp	godot/src/Gde.Simulation/Trucking/TruckPlaces.cs:TruckPlaces		
 game/js/vrachtrijden.js	Rij- en rusttijden	csharp	godot/src/Gde.Simulation/Trucking/Tachograph.cs:Tachograph		
 game/js/vrachtrit.js	Koppeling van een rit	csharp	godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
-game/js/vrachtruimte.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	ontbreekt	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs	Alleen lading op aanhangers (S)	
-game/js/vrachtruimte3d.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	ontbreekt	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs	Alleen lading op aanhangers (S)	
+game/js/vrachtruimte.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	csharp	godot/src/Gde.Game/Ui/Logic/CargoHold.cs:CargoHold		
+game/js/vrachtruimte3d.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	csharp	godot/src/Gde.Game/VehicleModels/CargoHoldView.cs:CargoHoldView		
 game/js/vrachtschermen.js	Ritkaartje en tachograaf	csharp	godot/src/Gde.Game/Driving/TiredEdge.cs	Donkere ademende rand vanaf 60% vermoeidheid; ritkaartje staat op de vrachtpagina	
 game/js/vrachtschermen.js	Donkere rand bij vermoeidheid	csharp	godot/src/Gde.Game/Driving/TiredEdge.cs	Donkere ademende rand vanaf 60% vermoeidheid; ritkaartje staat op de vrachtpagina	
 game/js/vrachtstaat.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		

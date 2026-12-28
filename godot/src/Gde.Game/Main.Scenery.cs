@@ -35,6 +35,8 @@ public partial class Main
         AddChild(new Decor.WaymarkersView(Origin, ground, CurrentWay));
         AddChild(new Decor.WorldEndsView(_session.WorldEnds, key => T(key), Origin, ground, Around));
         PlaceWorldEnds();
+        AddChild(new VehicleModels.CargoHoldView(_session.Vehicles.Vehicles,
+            () => _session.Vehicles.VehicleOf(Me) is null ? (FocusX, FocusY) : null, Origin));
         AddChild(_stunt = new Story.StuntArenaView(
             () => _session.Story.MissionOf(Me) is { } run && run.Current.Signal == "stunt-points" ? (run.Current, run.Count) : null,
             _session.Vehicles.Vehicles, Origin, ground, key => _texts[key], Me));
