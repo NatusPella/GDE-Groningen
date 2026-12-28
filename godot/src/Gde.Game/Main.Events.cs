@@ -34,6 +34,17 @@ public partial class Main
         }
     }
 
+    // an old game was taken over: the moments already heard, and back indoors when it was saved there
+    private void WelcomeImported()
+    {
+        if (_session.Imported.Get(Me) is not { } game) return;
+        _audio?.HearDays(game.Unmodelled["dagen"]);
+        // only when the import just put this player at the door
+        if (game.Unmodelled["thuis"]?["binnen"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue(out bool inside) && inside
+            && _session.Simulation.Find(Me) is { } who && who.Position.DistanceTo(new WorldPos(HomeStart.DoorX, HomeStart.DoorY)) < 1)
+            _room?.Show(Me);
+    }
+
     // out of the waiting room everybody sees the opening; a guest whose screens were built after it was cued gets it here
     private void PlayOpening()
     {
@@ -57,6 +68,7 @@ public partial class Main
         _kade?.Handle(happened);
         _transport?.Handle(happened);
         _audio?.Handle(happened);
+        if (happened is GameImported taken && taken.Player == Me) WelcomeImported();
         // an achievement has its big moment: not a message about it as well
         if (_hud is null || happened is not Gde.Progress.AchievementUnlocked) _notices?.Observe(happened);
         Interruption(happened);

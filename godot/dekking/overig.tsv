@@ -1034,7 +1034,7 @@ game/js/savegame.js	saveveld postgame (overnemen uit de JavaScript-save)	ontbree
 game/js/savegame.js	saveveld meubels (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
 game/js/savegame.js	saveveld financien (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Ledger.Import.	
 game/js/savegame.js	saveveld vracht (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Freight.Import.	
-game/js/savegame.js	saveveld thuis (overnemen uit de JavaScript-save)	niet-overgenomen		Volgorde van auto's in de garage en de vlag binnen; Godot bewaart de garage en de positie zelf.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld thuis (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportSmall.cs; godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs	Volgorde in de garage en binnen beginnen.	Beslist door de eigenaar op 28-12 (vraag 24), gebouwd
 game/js/savegame.js	saveveld startwoning (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Profile.Import.	
 game/js/savegame.js	saveveld thuisstand (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Home.ImportActive.	
 game/js/savegame.js	saveveld woningmarkt (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Housing.Import.	
