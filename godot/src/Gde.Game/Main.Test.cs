@@ -98,8 +98,25 @@ public partial class Main
         }
     }
 
+    private readonly List<double[]> _testCuts = [];
+
+    private void CutTest()
+    {
+        var a = new Vector4[32];
+        var b = new Vector4[32];
+        for (var i = 0; i < _testCuts.Count; i++)
+        {
+            var c = _testCuts[i];
+            var floor = (float)_session.World.GroundHeight(c[0], c[1]);
+            a[i] = new Vector4((float)(c[0] - _originX), (float)(c[1] - _originY), (float)Math.Cos(c[2]), (float)Math.Sin(c[2]));
+            b[i] = new Vector4((float)c[3], (float)c[4], floor + 70, floor + 0.12f);
+        }
+        _streamer.Cut(a, b, _testCuts.Count);
+    }
+
     private void RunTest()
     {
+        if (_testCuts.Count > 0) CutTest();
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
@@ -275,6 +292,27 @@ public partial class Main
                 break;
             case "door": GoToDoor(); break;
             case "forum": ForumStand(name); break;
+            // --open=eye:x/y/h/lx/ly/lh@5 moves the camera of its own, for several pictures from one run
+            // --open=old@5 and new@9 picture the world as it was and with the landmarks
+            case "old":
+                _testCuts.Clear();
+                _streamer.Cut(new Vector4[32], new Vector4[32], 0);
+                _landmarks!.Visible = false;
+                return;
+            case "new":
+                _landmarks!.Visible = true;
+                return;
+            // --open=cut:x/y/angle/halfLength/halfWidth@5 hides the baked city above the ground in a box: to picture a new
+            // building on a world that still holds the old one
+            case "cut":
+                _testCuts.Add([.. name.Split('/').Select(t => double.Parse(t, CultureInfo.InvariantCulture))]);
+                return;
+            case "eye":
+                // pictures of buildings without the screen texts over them
+                foreach (var layer in FindChildren("*", "CanvasLayer", true, false)) ((CanvasLayer)layer).Visible = false;
+                var view = name.Split('/').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+                (_eye, _look) = (view[..3], view[3..]);
+                break;
             case "wheel": _wheel.Show(WheelItems()); break;
             case "photo": TakePhoto(); break;
             // a cyclist thrown off a few metres ahead, to see the fall

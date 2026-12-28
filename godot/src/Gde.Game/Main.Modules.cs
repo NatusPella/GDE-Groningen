@@ -133,6 +133,7 @@ public partial class Main
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         SetupForum();
+        SetupLandmarks();
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
@@ -399,6 +400,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         UpdateForum(delta);
+        _landmarks!.Update(FocusX, FocusY, _originX, _originY);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
