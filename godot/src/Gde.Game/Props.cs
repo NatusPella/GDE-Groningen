@@ -33,6 +33,28 @@ public static partial class Props
             return this;
         }
 
+        /// <summary>A flat polygon facing +X, seen from the front only: paint on a wall.</summary>
+        public Builder Flat(float x, float y, float halfWidth, float halfHeight, int sides, Color color)
+        {
+            // four sides make the upright rectangle of that size, more a round one
+            var reach = sides == 4 ? MathF.Sqrt(2) : 1;
+            Vector3 Corner(int i)
+            {
+                var a = (i + 0.5f) * MathF.Tau / sides;
+                return new Vector3(x, y + MathF.Cos(a) * halfHeight * reach, -MathF.Sin(a) * halfWidth * reach);
+            }
+            for (var i = 0; i < sides; i++)
+            {
+                foreach (var corner in (ReadOnlySpan<Vector3>)[new(x, y, 0), Corner(i), Corner(i + 1)])
+                {
+                    _positions.Add(corner);
+                    _normals.Add(Vector3.Right);
+                    _colors.Add(color);
+                }
+            }
+            return this;
+        }
+
         /// <summary>A blade of grass: one triangle, seen from both sides, lit as the ground is.</summary>
         public Builder Blade(float x, float z, float yaw, float height, Color color)
         {
