@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): springen is vergevingsgezinder (net te vroeg of net na de rand telt ook), de kaart schuift niet meer van de provincie af, shift+klik op de kaart verplaatst je als je die streek hebt, en met leestijd "geen timer" wacht een regel zonder stem op een toets. Samen spelen: alles per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): auto's dragen verzonnen kentekenplaten, een rijpe akker meldt zich met "oogstklaar" en op een bijzondere dag staat de naam naast de klok. Samen spelen: elk scherm toont dezelfde kentekens, de meldingen zijn per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het naambordje van de flat van Tammo en Tessa hangt vlak op de gevel naast de voordeur, de voordeur en de ramen van die gevel zijn weer te zien (het flatmodel stond over de garage en de deur heen) en de zwarte deurblokken van scholen en andere modelgebouwen hebben een kozijn, deurbladen met ruit en greep en een stoep. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): veel vlotter beeld met de minikaart in beeld, vooral onderweg, en geen stilstand meer van enkele seconden bij de eerste keer dat de kaart tekent. Samen spelen: per speler, er verandert niets aan de wereld.

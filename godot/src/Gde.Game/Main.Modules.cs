@@ -286,6 +286,7 @@ public partial class Main
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
+        _director.WaitsForKey = () => _hud!.Untimed;
         _director.Finished += scene =>
         {
             if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));

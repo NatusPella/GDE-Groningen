@@ -70,6 +70,9 @@ public partial class Hud : CanvasLayer
 
     public Hud(Texts texts) => _texts = texts;
 
+    /// <summary>The player asked for reading time without a timer.</summary>
+    public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
+
     public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>

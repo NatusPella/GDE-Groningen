@@ -215,7 +215,7 @@ game/js/funlines.js	Teksten bij carbid, botsauto's en radio	csharp	godot/data-sr
 game/js/furniture.js	Meubels	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs : HomeSystem		
 game/js/fx3d.js	Deeltjeseffecten en explosies	csharp	godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects; godot/src/Gde.Game/Effects/ParticlePool.cs : ParticlePool		
 game/js/gait.js	Voetcontacten, leunen in bochten en blik	ontbreekt		CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen (grootte S)	
-game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	ontbreekt		Alleen snelheids-FOV en camlean (grootte S)	
+game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	csharp	godot/src/Gde.Simulation/Player/Stance.cs		
 game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot Input en Game/Input/GameInput.cs	
 game/js/garageguide.js	Pijl naar de garagedeur	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	ontbreekt		Niet aangetroffen (grootte S)	
@@ -248,7 +248,7 @@ game/js/geoplain.js	Arrays in een mesh zetten	godot	godot/src/Gde.Game/TileStrea
 game/js/geoworker.js	Geometrieworker	godot	godot/src/Gde.Game/TileStreamer.cs	Workerthread in Game/TileStreamer.cs	
 game/js/gepaktinzet.js	Buit kwijt en bekend bij de politie na arrestatie	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	ontbreekt		Niet aangetroffen (grootte S)	
-game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	ontbreekt		Leestijd Geen timer bestaat voor meldingen; in gesprekken niet aangetroffen (grootte S)	
+game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
 game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Mag dit als animatiedetail vervallen tot het in beeld opvalt?
 game/js/getij.js	Getij op de Waddenkust	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/src/Gde.Game/Atmosphere/TideView.cs : TideView		
 game/js/getij_constanten.js	Getijconstanten per station	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/tools/Gde.Baker/detail_export.mjs : getij		
@@ -485,12 +485,12 @@ game/js/junctions.js	Kruispuntanalyse	csharp	godot/src/Gde.Simulation/Traffic/Tr
 game/js/kaartactie.js	Actiebalk bij klik op de kaart	csharp	godot/src/Gde.Game/Map/MapScreen.cs : WaypointChosen		
 game/js/kaartactieui.js	Opmaak van de actiebalk en reiskeuze	csharp	godot/src/Gde.Game/Map/MapScreen.cs : TravelTopic		
 game/js/kaartjescontrole.js	Kaartjesknipper op het perron	ontbreekt		Ontbreekt (grootte S)	
-game/js/kaartkader.js	Kaart niet buiten het kader pannen	ontbreekt		Geen klem op de pan aangetroffen (grootte S)	
+game/js/kaartkader.js	Kaart niet buiten het kader pannen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/kaartkleuren.js	Kaartkleuren	csharp	godot/src/Gde.Game/Map/MapStyle.cs : MapStyle		
 game/js/kaartontdekking.js	Onbezochte gebieden grijs	csharp	godot/src/Gde.Game/Map/FogMask.cs : FogMask		
 game/js/kaartonthulling.js	Onthullen van de kaart	csharp	godot/src/Gde.Game/Map/FogMask.cs : IsRevealed; godot/src/Gde.Game/Map/MapSystem.cs : RevealTicks		
 game/js/kaartpad.js	Kaart met een controller	csharp	godot/src/Gde.Game/Map/NavigationUi.cs : OnMenuMap; godot/src/Gde.Game/Map/MapScreen.cs : _controller		
-game/js/kaartteleport.js	Shift-klik op de kaart teleporteert	ontbreekt		Alleen de teleportcheat zelf; shift-klik niet aangetroffen (grootte S)	
+game/js/kaartteleport.js	Shift-klik op de kaart teleporteert	csharp	godot/src/Gde.Game/Map/NavigationUi.cs		
 game/js/kaartverkoop.js	Kaartjes verkopen als solomachinist	csharp	godot/src/Gde.Simulation/SideJobs/Machinist.cs (branch godot/issues-race)		
 game/js/kadebootplan.js	Dienstboot bij elke jachthaven	csharp	godot/src/Gde.Simulation/Kade/KadeSystem.cs : KadeSystem (branch godot/pariteit-politie)		
 game/js/kadedienst.js	Kadedienst	csharp	godot/src/Gde.Simulation/Kade/KadeSystem.cs : KadeSystem (branch godot/pariteit-politie); godot/src/Gde.Game/Kade/KadeController.cs : KadeController (branch godot/pariteit-politie)		
