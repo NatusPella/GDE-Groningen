@@ -1,4 +1,5 @@
-// The edit of the trailer, cut with FilmCraft on the beat of the music (120 BPM, a bar is two seconds).
+// The edit of the trailer, cut with FilmCraft on the beat of Moi Grunn, 90s Trailer Edit (100 BPM: a beat is 0.6 s, a bar 2.4 s).
+// The song is entered where its beat drops (9.58 s), so its chorus lands on the road shots and its return on the end card.
 // Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--no-export]
 // Writes <out>.jsonl (the whole edit, replayable) and <out>.fcproj. A re-recorded shot keeps its name: run this again.
 import { spawnSync } from 'node:child_process';
@@ -21,69 +22,68 @@ const voice = (path) => audio(`voicelines/${path}`);
 // [shot, in point in the clip, seconds, gain of the game sound in dB]
 const picture = [
   // the hook
-  ['chase', 1.0, 4, -5],
+  ['chase', 1.0, 4.8, -5],
   // the setting
-  ['martini', 2.0, 4, -18],
-  ['grotemarkt', 1.0, 2, -16],
-  ['forum', 1.5, 2, -16],
-  ['museum', 1.5, 1, -16],
-  ['vismarkt', 1.5, 1, -16],
+  ['martini', 2.0, 4.8, -18],
+  ['grotemarkt', 1.0, 1.2, -16],
+  ['forum', 1.5, 1.2, -16],
+  ['museum', 1.5, 1.2, -16],
+  ['vismarkt', 1.5, 1.2, -16],
   // the story, with the films' own voices
-  ['bank', 0.0, 8, 2],
-  ['elfhoog', 0.0, 8, 2],
-  // on the road
-  ['auto', 1.0, 2, -7],
-  ['bus', 1.0, 2, -7],
-  ['fietsers', 1.5, 2, -10],
-  ['motor', 1.0, 2, -8],
-  ['trekker', 1.5, 2, -10],
-  ['oogst', 1.5, 1, -10],
-  ['avond', 0.5, 1, -18],
-  ['rondvaart', 1.5, 2, -12],
-  ['speedboot', 1.0, 2, -10],
-  ['heli', 1.0, 4, -12],
+  ['bank', 0.0, 8.4, 2],
+  ['elfhoog', 0.0, 8.4, 2],
+  // the chorus: on the road, on the land, on the water, in the air
+  ['auto', 1.0, 2.4, -7],
+  ['bus', 1.0, 1.2, -7],
+  ['fietsers', 1.5, 1.2, -10],
+  ['motor', 1.0, 1.2, -8],
+  ['trekker', 1.5, 2.4, -10],
+  ['oogst', 1.5, 1.2, -10],
+  ['rondvaart', 1.5, 2.4, -12],
+  ['speedboot', 1.0, 1.2, -10],
+  ['heli', 1.0, 3.6, -12],
   // weather
-  ['nachtrit', 1.5, 2, -7],
-  ['onweer', 1.0, 2, -7],
+  ['nachtrit', 1.5, 2.4, -7],
+  ['onweer', 1.0, 2.4, -7],
   // together
-  ['scooters', 1.0, 3, -9],
-  ['plein', 1.0, 3, -12],
-  // the province
-  ['bourtange', 1.0, 2, -18],
-  ['winsum', 1.0, 2, -18],
-  ['appingedam', 1.0, 1, -18],
-  ['zoutkamp', 1.0, 1, -18],
-  ['lauwersoog', 1.0, 2, -18],
-  // the end, under the end card
-  ['avond', 2.0, 7, -24],
+  ['scooters', 1.0, 2.4, -9],
+  ['plein', 1.0, 2.4, -12],
+  // the province, into the break of the song
+  ['bourtange', 1.0, 2.4, -18],
+  ['winsum', 1.0, 1.2, -18],
+  ['appingedam', 1.0, 1.2, -18],
+  ['zoutkamp', 1.0, 1.2, -18],
+  ['lauwersoog', 1.0, 1.2, -18],
+  // the end card, on the return of the chorus
+  ['avond', 2.0, 7.2, -24],
 ];
 // [card, from shot (its index in the picture), seconds after its start, seconds, moved down by pixels, pops in]
 const titles = [
-  ['hook', 'chase', 2.0, 2.0, 0, true],
-  ['grunn', 'martini', 1.0, 3.0, 0],
-  ['vrienden', 'elfhoog', 0.0, 2.5, -800],
-  ['rijd', 'auto', 0.0, 2.0, 0, true],
-  ['boer', 'trekker', 0.0, 2.0, 0, true],
-  ['vaar', 'rondvaart', 0.0, 2.0, 0, true],
-  ['vlieg', 'heli', 0.0, 2.0, 0, true],
-  ['weer', 'nachtrit', 0.5, 3.0, 0],
-  ['samen', 'scooters', 0.5, 3.5, 0, true],
-  ['provincie', 'bourtange', 0.5, 4.0, 0],
-  ['einde', 'end', 1.0, 6.0, 0],
+  ['hook', 'chase', 2.4, 2.4, 0, true],
+  ['grunn', 'martini', 1.2, 3.6, 0],
+  ['vrienden', 'elfhoog', 0.0, 2.4, -800],
+  ['rijd', 'auto', 0.0, 2.4, 0, true],
+  ['boer', 'trekker', 0.0, 2.4, 0, true],
+  ['vaar', 'rondvaart', 0.0, 2.4, 0, true],
+  ['vlieg', 'heli', 0.0, 2.4, 0, true],
+  ['weer', 'nachtrit', 0.6, 3.6, 0],
+  ['samen', 'scooters', 0.6, 4.2, 0, true],
+  ['provincie', 'bourtange', 0.6, 4.2, 0],
+  ['einde', 'end', 0.0, 7.2, 0],
 ];
 // [file, shot it belongs to, seconds after its start, gain dB]
 const sounds = [
   [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'chase', 0.15, 3],
-  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 2.0, -2],
-  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'martini', 0.4, 3],
+  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 2.4, -2],
+  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'martini', 0.6, 3],
   [voice('banter/si-storm_0_t_2b4a77.mp3'), 'nachtrit', 0.3, 2],
-  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.0, 3],
+  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.2, 3],
   [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 0.0, -4],
-  [audio('sfx/ui_endcard_whoosh_0.ogg'), 'end', 0.8, -4],
-  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 3.0, 4],
+  [audio('sfx/ui_endcard_whoosh_0.ogg'), 'end', -0.2, -4],
+  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 5.0, 4],
 ];
 // where the music steps back for a voice, in seconds of the trailer: filled from the sounds and the films
-const MUSIC = -6, UNDER = -13;
+const MUSIC = -4, UNDER = -11;
 
 let at = 0;
 const shots = picture.map(([shot, from, seconds, gain], i) => {
@@ -105,7 +105,7 @@ const item = (file) => {
   if (!files.includes(file)) files.push(file);
   return 8 + files.indexOf(file); // ids follow the sequence (7) in import order
 };
-const music = audio('scenario/missie_caper.mp3');
+const music = audio('trailer/trailer_gameplay.mp3');
 const cmd = (id, params) => ({ id, params });
 
 const places = [];
@@ -113,7 +113,7 @@ for (const s of shots) places.push(cmd('timeline.place', { item: item(slash(join
 for (const [card, shot, after, seconds] of titles) places.push(cmd('timeline.place', { item: item(slash(join(cards, `${card}.png`))), track: 'V3', seconds: startOf(shot) + after, duration: { seconds } }));
 // a dark green wash behind the end card
 places.push(cmd('timeline.place', { item: item(slash(join(cards, 'wash.png'))), track: 'V2', seconds: startOf('end'), duration: { seconds: picture.at(-1)[2] } }));
-places.push(cmd('timeline.place', { item: item(music), track: 'A2', seconds: 0, sourceIn: { seconds: 0.023 }, duration: { seconds: length } }));
+places.push(cmd('timeline.place', { item: item(music), track: 'A2', seconds: 0, sourceIn: { seconds: 9.58 }, duration: { seconds: length } }));
 const spoken = [];
 for (const [file, shot, after] of sounds) {
   const start = startOf(shot) + after;
@@ -162,7 +162,7 @@ shots.forEach((s, i) => {
 });
 titles.forEach(([, shot, after, seconds, down, pops], i) => {
   const start = startOf(shot) + after;
-  edit.push(cmd('sequence.applyVideoTransition', { clip: titleId[i], effect: 'cross_dissolve', frames: pops ? 4 : 14, edge: 'in', align: 'start' }));
+  edit.push(cmd('sequence.applyVideoTransition', { clip: titleId[i], effect: 'cross_dissolve', frames: pops || shot === 'end' ? 4 : 14, edge: 'in', align: 'start' }));
   if (start + seconds < length) edit.push(cmd('sequence.applyVideoTransition', { clip: titleId[i], effect: 'cross_dissolve', frames: 10, edge: 'out', align: 'end' }));
   if (down) edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'position', value: [960, 540 + down] }));
   if (pops) {
@@ -171,12 +171,13 @@ titles.forEach(([, shot, after, seconds, down, pops], i) => {
     for (const [t, value] of [[0, 126], [0.12, 97], [0.2, 100]]) edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'scale', value, time: Math.round((start + t) * TICKS), keyframe: true }));
   }
 });
-edit.push(cmd('sequence.applyVideoTransition', { clip: washId, effect: 'cross_dissolve', frames: 45, edge: 'in', align: 'start' }));
+edit.push(cmd('sequence.applyVideoTransition', { clip: washId, effect: 'cross_dissolve', frames: 12, edge: 'in', align: 'start' }));
 // from dark to the first picture is no use for a hook; the end does fade out
 edit.push(cmd('sequence.applyVideoTransition', { clip: videoId.at(-1), effect: 'dip_to_black', frames: 36, edge: 'out', align: 'end' }));
 
 // the music: full, a step back under voices, out at the end
-const merged = spoken.sort((a, b) => a[0] - b[0]).reduce((all, s) => {
+// the last line falls in the breakdown, where the song fades out anyway
+const merged = spoken.filter(([from]) => from < length - 2.6).sort((a, b) => a[0] - b[0]).reduce((all, s) => {
   const last = all.at(-1);
   if (last && s[0] - last[1] < 1) last[1] = Math.max(last[1], s[1]);
   else all.push([...s]);
@@ -187,11 +188,11 @@ for (const [from, to] of merged) {
   if (from >= 0.5) keys.push([from - 0.3, MUSIC], [from, UNDER]);
   keys.push([to, UNDER], [to + 0.4, MUSIC]);
 }
-keys.push([length - 3, MUSIC], [length - 0.05, -60]);
+keys.push([length - 2.6, MUSIC], [length - 2.4, UNDER], [length - 0.05, -60]);
 for (const [t, value] of keys) edit.push(cmd('mixer.setKeyframe', { strip: 'A2', lane: 'volume', time: Math.round(t * TICKS), value }));
 edit.push(cmd('mixer.setStrip', { strip: 'A2', mode: 'Read' }));
 
 if (!process.argv.includes('--no-export'))
-  edit.push(cmd('file.exportMedia', { path: out, format: 'h264', width: 1920, height: 1080, fps: 60, bitrateMode: 'crf', crf: 18, loudnessLufs: -14 }));
+  edit.push(cmd('file.exportMedia', { path: out, format: 'h264', width: 1920, height: 1080, fps: 60, bitrateMode: 'crf', crf: 18, loudnessLufs: -14.5 }));
 run([...base, ...edit]);
 console.log(`${length} s -> ${out}`);

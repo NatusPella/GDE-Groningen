@@ -1,6 +1,6 @@
 # Trailer van de Godot-versie (28-12)
 
-Een trailer van 75 seconden, 1920x1080 op 60 fps: de beelden komen uit het spel zelf (Godot), de montage en de
+Een trailer van 72 seconden, 1920x1080 op 60 fps: de beelden komen uit het spel zelf (Godot), de montage en de
 export uit FilmCraft. Video's staan niet in git.
 
 ## Wat beter moest dan de vorige trailers
@@ -14,19 +14,23 @@ De gameplay- en de verhaaltrailer (beide van de JavaScript-versie, `docs/TRAILER
 
 ## Script
 
-Muziek: `game/audio/scenario/missie_caper.mp3` (instrumentaal, 120 BPM, een maat is twee seconden). Stemmen,
-effecten en muziek komen uit de repo; er is geen nieuwe TTS en niets gedownload.
+Muziek: `game/audio/trailer/trailer_gameplay.mp3` (Moi Grunn, 90s Trailer Edit, door de eigenaar voor deze trailer
+gemaakt; zie `docs/MUZIEK-FLOW-30-11.md`), gemeten op 100 BPM: een tel is 0,6 s, een maat 2,4 s; alle sneden vallen op
+een tel. Het nummer start waar de beat inzet (9,58 s). Daardoor valt het refrein (nummer 40,8 s) op RIJD. BOER. VAAR.
+VLIEG. (trailer 31,2 s), de korte stilte op de laatste dorpen en de terugkeer van het refrein op de eindkaart (64,8 s).
+Op 69,6 s zakt het nummer in en dooft het uit. Stemmen en effecten komen uit de repo; er is geen nieuwe TTS en niets
+gedownload.
 
-| Tijd | Beeld | Titel | Geluid |
+| Tijd (s) | Beeld | Titel | Geluid |
 |---|---|---|---|
-| 0-4 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op tel 2) | Tessa: er komt een politieauto aan |
-| 4-14 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
-| 14-30 | Twee stukken uit de openingsfilms | TWEE VRIENDEN. NUL BANEN. | De films zelf |
-| 30-50 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Spelgeluid |
-| 50-54 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder |
-| 54-60 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
-| 60-68 | Bourtange, Winsum, Appingedam, Zoutkamp, Lauwersoog | HEEL GRONINGEN. | Muziek |
-| 68-75 | De stad in de avond, eindkaart | Logo, slogan, 18+, NatusPella | Tammo: kon minder |
+| 0-4,8 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op 2,4) | Tessa: er komt een politieauto aan |
+| 4,8-14,4 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
+| 14,4-31,2 | Twee stukken uit de openingsfilms | TWEE VRIENDEN. NUL BANEN. | De films zelf |
+| 31,2-48 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Refrein, spelgeluid |
+| 48-52,8 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder |
+| 52,8-57,6 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
+| 57,6-64,8 | Bourtange, Winsum, Appingedam, Zoutkamp, Lauwersoog | HEEL GRONINGEN. | Muziek, de stilte voor het slot |
+| 64,8-72 | De stad in de avond, eindkaart | Logo, slogan, 18+, NatusPella | Refrein; op 69,8 Tammo: kon minder |
 
 Bewust niet in de trailer: de frietwagen als doel, de kraak, de kus en de finale (canon 21-11 en 23-11), geen
 menuschermen, geen minderjarigen en geen getoond geweld.

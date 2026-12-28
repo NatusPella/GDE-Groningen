@@ -28,7 +28,7 @@ export const groups = {
     fly('museum', 5, 19.4, [83, 802], line(5, [-20, 885, 12], [83, 802, 9], [65, 915, 24], [83, 802, 8], 52)),
     fly('plantsoen', 5, 16, [-520, -700], line(5, [-470, -640, 9], [-520, -690, 2], [-545, -700, 6], [-600, -760, 2])),
     fly('euroborg', 5, 19, [1797, 1457], orbit(5, [1797, 1457], 210, 60, 115, 60, 8)),
-    fly('avond', 9, 20.6, martini, orbit(9, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
+    fly('avond', 10, 20.6, martini, orbit(10, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
   ],
   province: [
     fly('bourtange', 6, 18.4, [42013, 22576], orbit(6, [42013, 22576], 250, 30, 75, 130, 0, 55, 190, 95)),
@@ -38,9 +38,9 @@ export const groups = {
     fly('zoutkamp', 5, 15, [-18135, -13549], orbit(5, [-18135, -13549], 160, 40, 90, 36, 3)),
   ],
   films: [
-    { id: 'bank', seconds: 8, hour: 9, focus: [-1298, -1104], film: { id: 'opening-2', from: 4.3 } },
+    { id: 'bank', seconds: 9, hour: 9, focus: [-1298, -1104], film: { id: 'opening-2', from: 4.3 } },
     { id: 'nulbanen', seconds: 10, hour: 9, focus: [-1298, -1104], film: { id: 'opening-2', from: 38.8 } },
-    { id: 'elfhoog', seconds: 8, hour: 11, focus: [-1298, -1104], film: { id: 'opening-3', from: 1.9 } },
+    { id: 'elfhoog', seconds: 9, hour: 11, focus: [-1298, -1104], film: { id: 'opening-3', from: 1.9 } },
   ],
   road: [
     ride('chase', 7, 19.6, ringFrom, [
