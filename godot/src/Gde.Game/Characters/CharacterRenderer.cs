@@ -42,6 +42,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     private sealed class Person
     {
+        // for the lean in a bend (gait.js)
+        public double LeanHeading, LeanX, LeanZ, Lean;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -982,6 +984,15 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             var tall = look.Scale * (person.Player ? 1 : WalkerScale);
             var turned = new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(new Vector3(tall * look.Width, tall, tall * look.Width));
+            if (step > 0)
+            {
+                double movedX = at.X - person.LeanX, movedZ = at.Z - person.LeanZ;
+                var pace = Math.Min(8, Math.Sqrt(movedX * movedX + movedZ * movedZ) / step);
+                var bend = Math.Clamp(Math.IEEERemainder(heading - person.LeanHeading, Math.Tau) / step * pace * 0.015, -0.14, 0.14);
+                person.Lean += (bend - person.Lean) * Math.Min(1, step * 6);
+                (person.LeanHeading, person.LeanX, person.LeanZ) = (heading, at.X, at.Z);
+                if (p.Seated || lying) person.Lean = 0;
+            }
             Func<Vector3, float>? lift = null;
             if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
                 lift = foot =>
@@ -1036,9 +1047,11 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             var batch = outfit is not null ? Dressed(outfit, level) : _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[Detail(slot, level)], _materials[look.Rig], level);
             if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
             var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
-            b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
-            b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
-            b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
+            // into the bend: a roll round the way the figure faces
+            var (tip, up) = MathF.SinCos((float)person.Lean);
+            b[0] = cos * up * wide; b[1] = -cos * tip * high; b[2] = sin * wide; b[3] = at.X;
+            b[4] = tip * wide; b[5] = up * high; b[6] = 0; b[7] = at.Y;
+            b[8] = -sin * up * wide; b[9] = sin * tip * high; b[10] = cos * wide; b[11] = at.Z;
             var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, PartSlot.Feet => look.Shoes, _ => null };
             if (outfit is not null) color = null;
             else if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))

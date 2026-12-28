@@ -214,7 +214,7 @@ game/js/freightui.js	Scherm voor goederen tussen loopbanen	csharp	godot/src/Gde.
 game/js/funlines.js	Teksten bij carbid, botsauto's en radio	csharp	godot/data-src/audio/export.mjs : funlines		
 game/js/furniture.js	Meubels	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs : HomeSystem		
 game/js/fx3d.js	Deeltjeseffecten en explosies	csharp	godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects; godot/src/Gde.Game/Effects/ParticlePool.cs : ParticlePool		
-game/js/gait.js	Voetcontacten, leunen in bochten en blik	ontbreekt		CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen (grootte S)	
+game/js/gait.js	Voetcontacten, leunen in bochten en blik	csharp	godot/src/Gde.Game/Characters/CharacterRenderer.cs Lean, Watch, NearBodies; godot/src/Gde.Game/Audio/Pure/Footsteps.cs		
 game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	csharp	godot/src/Gde.Simulation/Player/Stance.cs		
 game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot Input en Game/Input/GameInput.cs	
 game/js/garageguide.js	Pijl naar de garagedeur	csharp	godot/src/Gde.Game/Ui/Logic/GarageGuide.cs; godot/src/Gde.Game/Main.Rest.cs ViaDoor		
