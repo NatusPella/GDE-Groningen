@@ -76,6 +76,7 @@ public partial class Main
             earlier?.Invoke();
             foreach (var e in _session.Simulation.LastEvents)
                 if (e is SideJobRefused refused && refused.Player == Me) _botEvents.Add(T(refused.Why));
+                else if (e is Refused denied && denied.Player == Me) _botEvents.Add(T(denied.Why));
                 else if (e is StoryNotice notice && notice.Player == Me) _botEvents.Add(T(notice.Text));
         };
         _chores = Chores().GetEnumerator();
@@ -490,6 +491,8 @@ public partial class Main
     private IEnumerable<bool> Jobs()
     {
         if (Guest) yield break;
+        // every job, also the ones the story opens later
+        _session.Cheating.AllOpen = true;
         foreach (var (id, job) in _session.SideJobs.Data.Jobs)
         {
             _botActivity = "bijbaan " + id;
@@ -515,6 +518,7 @@ public partial class Main
     private IEnumerable<bool> Games()
     {
         if (Guest) yield break;
+        _session.Cheating.AllOpen = true;
         Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 13));
         foreach (var activity in _session.Activities.Data.All)
         {

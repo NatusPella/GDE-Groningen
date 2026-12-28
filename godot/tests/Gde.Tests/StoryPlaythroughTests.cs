@@ -189,8 +189,12 @@ public static class StoryPlaythroughTests
             var angle = Math.IEEERemainder(Math.Atan2(dy, dx) - v.Heading, Math.PI * 2);
             var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, Column ? 13 : 30);
             if (Math.Abs(angle) > 0.5) wanted = Math.Min(wanted, 4);
+            if (Fragile) wanted = Math.Min(wanted, 10);
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
+
+        // a load of eggs breaks from speed and hard braking: roll slowly and let go instead of braking
+        private bool Fragile => Story.Story.MissionOf(One)?.Step.Eggs is not null;
 
         /// <summary>Follows a path around walls and water; false for the last metres, which are driven straight.</summary>
         private bool Steer(Vehicle v, double x, double y, double arrive)
@@ -206,7 +210,8 @@ public static class StoryPlaythroughTests
                 // with somebody on its tail a player floors it: only that is faster than the chaser
                 if (Guide.Movers.Exists(m => m.Kind == MoverKind.Pursuer))
                     wanted = Math.Abs(angle) > 1 ? 6 : Math.Abs(angle) > 0.5 ? 12 : v.Spec.TopSpeed;
-                Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+                if (Fragile) wanted = Math.Min(wanted, 10);
+                Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + (Fragile ? 4 : 1) ? 1 : 0));
             }
             return true;
         }
@@ -242,7 +247,6 @@ public static class StoryPlaythroughTests
             if (To(_chaseAt) > 40 && Steer(v, _chase[_chaseAt].X, _chase[_chaseAt].Y, 5)) return;
             var (px, py) = _chase[_chaseAt];
             var angle = Math.IEEERemainder(Math.Atan2(py - v.Y, px - v.X) - v.Heading, Math.PI * 2);
-            var near = v.Position.DistanceTo(target) < task.Reach * 0.6 && !task.Race;
             if (_reversing > 0 || v.Speed < 0.5 && ++_stuck > 90)
             {
                 if (_reversing == 0) (_reversing, _stuck) = (45, 0);
@@ -255,6 +259,7 @@ public static class StoryPlaythroughTests
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
 
+        private double _hp = 100;
         private int _stuck, _reversing;
         private readonly Gde.Pedestrians.PedestrianView[] _walkers = new Gde.Pedestrians.PedestrianView[512];
 
@@ -653,7 +658,7 @@ public static class StoryPlaythroughTests
         {
             var failed = Failures.Count;
             _refused = null;
-            for (var i = 0; i < 30 * (_session is null ? 1500 : 600); i++)
+            for (var i = 0; i < 30 * (_session is null ? 1500 : 2400); i++)
             {
                 if (Story.Story.IsDone(One, step.Id))
                 {
