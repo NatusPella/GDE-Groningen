@@ -77,6 +77,7 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             JobRoundCompleted e when e.Aboard?.Contains(Me) == true => F(e.Flawless ? "sidejobs.ritual.happy" : "sidejobs.ritual.done", T(new TextKey($"sidejobs.ritual.customer.{(e.Base + e.Tip) % 4}"))),
             MilestoneReached e when e.Player == Me => T(new TextKey(e.Full ? "progress.milestone.full" : "progress.milestone.half"))
                 .Replace("{category}", T(new TextKey("progress.category." + e.Category))),
+            Told e when e.Player == Me => e.Line,
             AreaCompleted e when e.Player == Me && areaTitle?.Invoke(e.Area) is { } area => F("progressui.areas.done", area, e.Reward),
             ItemDiscovered { Set: "herkenningspunten" } e when e.Player == Me => F("progressui.album.seen", T(new TextKey($"activities.item.{e.Set}.{e.Item}"))),
             Gde.Activities.MovementImproved e when e.Player == Me => F("activities.movement.step", e.Step),

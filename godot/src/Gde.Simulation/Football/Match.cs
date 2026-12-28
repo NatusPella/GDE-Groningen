@@ -92,6 +92,16 @@ public sealed class Match
     public double[] Push { get; } = new double[2];
     public int Owner { get; private set; } = -1;
     public int[] Score { get; } = new int[2];
+
+    /// <summary>Who scored and in which minute of ninety; an empty name is an own goal (footballhud.js).</summary>
+    public List<(int Team, string Name, int Minute)> Scorers { get; } = [];
+
+    public int Minute => Math.Clamp((int)Math.Round(Played / (2 * Pitch.HalfSeconds) * 90), 1, 90);
+
+    /// <summary>One line per name: "Tammo 12', 40' · Hinderk 63'".</summary>
+    public string ScorerLine(int team) => string.Join(" · ", Scorers.Where(g => g.Team == team)
+        .GroupBy(g => g.Name.Length == 0 ? "eigen doelpunt" : g.Name)
+        .Select(g => g.Key + " " + string.Join(", ", g.Select(x => x.Minute + "'"))));
     public int Half { get; private set; } = 1;
     public double TimeLeft => Math.Max(0, Pitch.HalfSeconds - _halfClock);
     public double Played => (Half - 1) * Pitch.HalfSeconds + _halfClock;
@@ -663,6 +673,7 @@ public sealed class Match
             Players[scorer].Goals++;
             if (_lastPasser >= 0 && _lastPasser != scorer && Players[_lastPasser].Team == team) Players[_lastPasser].Assists++;
         }
+        Scorers.Add((team, scorer >= 0 ? Players[scorer].Name : "", Minute));
         Tell(MatchCall.Goal, team, scorer);
         Owner = -1;
         _lastTouch = _lastPasser = -1;

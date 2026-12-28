@@ -143,6 +143,8 @@ public sealed partial class GameSession
             new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
             {
                 Rig = p => Vehicles.VehicleOf(p) is { } v ? (v.Heading, v.Speed) : null,
+                // a tuned car of your own: each visible upgrade is a fifth of the shine
+                Flash = p => Vehicles.VehicleOf(p) is { StolenBy: null } own ? System.Numerics.BitOperations.PopCount((uint)own.Tuning) / 5.0 : 0,
             },
             player => Story.MissionOf(player) is not null);
 

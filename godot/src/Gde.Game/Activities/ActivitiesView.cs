@@ -286,9 +286,19 @@ public sealed partial class ActivitiesView : Node3D
         if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
         if (name == "say") Commentary(detail);
         else if (name == "board") _boardLeft = MatchBoard.Rows(detail, T, (k, a) => F(k, a), _board) ? ResultSeconds : MatchBoard.Seconds;
+        else if (name == "goals") GoalBanner(detail);
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
         if (_system.Data.Find(cue.Activity) is { } def && ActivityBanter.MomentOf(def.Rules, name, cue.Value) is { } moment) Say(cue.Activity, moment);
+    }
+
+    // "goals:team|score|home scorers|away scorers"
+    private void GoalBanner(string detail)
+    {
+        var parts = detail.Split('|');
+        if (parts.Length < 4) return;
+        var lines = string.Join("   ", parts.Skip(2).Where(p => p.Length > 0));
+        Toast($"Doelpunt! {parts[1]}" + (lines.Length > 0 ? "\n" + lines : ""), 3.2);
     }
 
     // "say:moment.voice.index|player|home|away|score", made by the match

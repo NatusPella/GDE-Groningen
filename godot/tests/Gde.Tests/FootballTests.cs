@@ -42,6 +42,15 @@ public static class FootballTests
     }
 
     [Test]
+    public static void EveryGoalIsInTheScorerList()
+    {
+        var match = new Match(Pitch.Big, Data().Formation(11), new MatchSide([], [], 80), new MatchSide([], [], 40), 7);
+        for (var i = 0; i < 60000 && match.Phase != MatchPhase.Full; i++) match.Tick(Simulation.TickSeconds);
+        Check.Equal(match.Score[0] + match.Score[1], match.Scorers.Count);
+        Check.That(match.Scorers.All(g => g.Minute is >= 1 and <= 90), "minutes of a match");
+    }
+
+    [Test]
     public static void TickDoesNotAllocateOnQuietPlay()
     {
         var match = new Match(Pitch.Big, Data().Formation(11), new MatchSide([], [], 60), new MatchSide([], [], 60), 3);

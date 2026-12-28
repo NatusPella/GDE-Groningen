@@ -235,7 +235,7 @@ game/js/tuningdraft.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/
 game/js/tuningmeet.js	Autotreffen	csharp	godot/src/Gde.Simulation/Racing/CarMeetSystem.cs:CarMeetSystem		
 game/js/tuningoffer.js	Wisselend aanbod en korting per garage per dag	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs	Drie dagaanbiedingen met 25% korting; geen garageniveaus of streekvolgorde	
 game/js/tuningplan.js	Onderdelen per voertuig	csharp	godot/src/Gde.Simulation/Vehicles/StreetSystem.cs:TuningParts godot/src/Gde.Game/VehicleModels/TuningKit.cs		
-game/js/tuningpurpose.js	Getunede auto vereist voor races, meer fooi	ontbreekt	godot/src/Gde.Simulation/Racing/RaceLadder.cs	Alleen de eis in de raceladder, geen fooi- of respectbonus (S)	
+game/js/tuningpurpose.js	Getunede auto vereist voor races, meer fooi	csharp	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs ShowroomTip; godot/src/Gde.Simulation/Racing/RaceLadder.cs
 game/js/tuningsfx.js	Geluid in werkplaats en bij de kapper	ontbreekt		Geen eigen werkplaatsgeluiden (S)	
 game/js/tuningshowroom.js	Showroom met draaiend voertuig	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs:VehiclePreviewView		
 game/js/tuningtiles.js	Voorbeeldplaatjes op keuzetegels	csharp	godot/src/Gde.Game/Ui/Shops/ShopArt.cs		
@@ -407,7 +407,7 @@ game/js/voetbalontwikkeling.js	Ontwikkeling en trainingsoefeningen	csharp	godot/
 game/js/voetbalparken.js	Dorpsvoetbalparken met lokale clubs	csharp	godot/src/Gde.Simulation/Province/VillageParks.cs		
 game/js/voetbalparkendata.js	Dorpsvoetbalparken met lokale clubs	csharp	godot/src/Gde.Simulation/Province/VillageParks.cs		
 game/js/voetbalplayers.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
-game/js/voetbalpoort.js	Carrière pas open na verhaalvoortgang	ontbreekt		Geen ontgrendelpoort voor voetbal (S)	
+game/js/voetbalpoort.js	Carrière pas open na verhaalvoortgang	csharp	godot/src/Gde.Game/GameSession.Unlocks.cs Football.Locked
 game/js/voetbalpresentatie.js	Tv-presentatie met opstellingen en veldradar	ontbreekt		Alleen commentaarregels en scorebord (S)	
 game/js/voetbalpubliek.js	Publiek in het stadion	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
 game/js/voetbalpubliek.js	Publiek en trainende ploegen bij dorpsparken	ontbreekt		Geen dorpsparken met mensen (S)	

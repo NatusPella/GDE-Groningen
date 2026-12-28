@@ -172,7 +172,7 @@ game/js/footballball3d.js	Voetbal met patroon en rollen	ontbreekt		Eenvoudige ba
 game/js/footballcam.js	Uitzendcamera	csharp	godot/src/Gde.Simulation/Football/Director.cs : Director		
 game/js/footballfx.js	Stof, gras en confetti	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballfx3d.js	Deeltjes van voetbal in beeld	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
-game/js/footballhud.js	Doelpuntenmakers en banner Doelpunt!	ontbreekt		Alleen commentaar en scorebord; geen lijst met minuten en banner aangetroffen (grootte S)	
+game/js/footballhud.js	Doelpuntenmakers en banner Doelpunt!	csharp	godot/src/Gde.Simulation/Football/Match.cs Scorers; godot/src/Gde.Game/Activities/ActivitiesView.cs GoalBanner
 game/js/footballkickoffflow.js	Stappenflow voor de aftrap met Aanpassen	ontbreekt		Geen wedstrijdkaart en keuzeschermen (grootte M)	
 game/js/footballkickoffui.js	Schermen van de voetbalstart en aftellen	ontbreekt		Ontbreekt (grootte M)	
 game/js/footballkit.js	Clubtenue van Tammo en Tessa	ontbreekt		Geen clubtenue per carriere (grootte S)	
@@ -226,7 +226,7 @@ game/js/garagetoestand.js	Toestand van eigen voertuig	csharp	godot/src/Gde.Game/
 game/js/garageui.js	Garagemenu met voertuigkaarten	csharp	godot/src/Gde.Game/Menu/BagViews.cs : BagHead		
 game/js/gastcabine.js	Cabine-HUD voor een gast als machinist	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/gastinteractie.js	E-routes van een gast	csharp	godot/src/Gde.Game/Main.Input.cs : Guest		
-game/js/gastnaam.js	Sterren door een gast tellen voor de reputatie van de host	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/gastnaam.js	Sterren door een gast tellen voor de reputatie van de host	niet-overgenomen		Reputatie is in de Godot-port van iedere speler zelf (ADR 0069): de sterren van een gast tellen voor zijn eigen naam, niet voor die van wie het spel opende.	Mag het meetellen van sterren van een gast bij de host vervallen?
 game/js/gastreset.js	Gaststand opruimen bij einde sessie	csharp	godot/src/Gde.Game/Main.Lan.cs : Guest		
 game/js/gdt.js	Tegelformaat .gdt	csharp	godot/src/Gde.World/Gdt.cs		
 game/js/gearbox.js	Versnellingsbak	csharp	godot/src/Gde.Simulation/Vehicles/Gearbox.cs : Gearbox		
@@ -290,7 +290,7 @@ game/js/greenwater.js	Water en verharding boven groen	csharp	godot/src/Gde.World
 game/js/grenzen.js	Echte grenzen en punt-in-polygoon	csharp	godot/src/Gde.Simulation/Places/Areas.cs		
 game/js/groepinvoer.js	Invoer van een gast in zijn eigen opdracht	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : StorySystem		
 game/js/groepsbonus.js	Groepsbonus	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : GroupBonusPerPlayer; godot/src/Gde.Simulation/Economy/EconomyMath.cs : GroupBonus		
-game/js/groepwarp.js	Gasten mee als het verhaal de speler verplaatst	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/groepwarp.js	Gasten mee als het verhaal de speler verplaatst	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs StoryCarried
 game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/groundcolor.js	Grondkleur uit de luchtfoto	csharp	godot/src/Gde.World/GroundCover.cs		
 game/js/groupclock.js	Klok bij groepen met verschillende plannen	ontbreekt		Alleen stemming over tijd overslaan; missieklok per groep niet (grootte M)	
@@ -314,7 +314,7 @@ game/js/heist.js	De museumkraak	csharp	godot/src/Gde.Simulation/Story/HeistSyste
 game/js/heistboot.js	Vluchtboot met vrije vaarrichting	ontbreekt		Geen keuze van vrij water voor de vluchtboot aangetroffen; niet nagespeeld (grootte S)	
 game/js/heistrollen.js	Rollen bij de kraak	csharp	godot/src/Gde.Simulation/Story/HeistSystem.Panels.cs : HeistSystem		
 game/js/heistui.js	Panelen van de kraak	csharp	godot/src/Gde.Game/Story/HeistView.cs : HeistView		
-game/js/heistzicht.js	Gezien-meter van bewakers	ontbreekt		Niet aangetroffen dat de meter geleidelijk vult; direct terugsturen (grootte S)	
+game/js/heistzicht.js	Gezien-meter van bewakers	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs Meter (FillSeconds, DrainSeconds)
 game/js/heli3d.js	Model van de helikopter	csharp	godot/src/Gde.Game/VehicleModels/CraftShapes.cs		
 game/js/heliauto.js	Autorotatie bij motorstoring	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/heliaxis.js	Analoge helistick met curve	csharp	godot/src/Gde.Game/Settings/Handling.cs : HeliStick		
@@ -400,7 +400,7 @@ game/js/idledraw3d.js	Lege effectpools niet tekenen	godot	godot/src/Gde.Game/Act
 game/js/impactbalance.js	Drempels voor schade bij botsen	csharp	godot/src/Gde.Simulation/Vehicles/Collision.cs : impactbalance		
 game/js/impactclasses.js	Botsklassen van straatobjecten	csharp	godot/src/Gde.Simulation/Breakables/PropTable.cs : PropTable		
 game/js/inbraak.js	Inbreken in woningen	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs : InteriorSystem; godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
-game/js/inbraakburen.js	Buren herkennen je na herhaald inbreken	ontbreekt		Buren horen wel; geheugen per buurt ontbreekt (grootte S)	
+game/js/inbraakburen.js	Buren herkennen je na herhaald inbreken	csharp	godot/src/Gde.Simulation/Business/NeighbourMemory.cs; godot/src/Gde.Simulation/Business/ReputationSystem.cs
 game/js/inbraakgesprek.js	Je eruit praten	csharp	godot/src/Gde.Simulation/Interiors/BurglaryRules.cs : CanTalk		
 game/js/inbraakmeter.js	Meter van wat de bewoner ziet	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/inbraakmeterui.js	Tekening van de bewonersmeter	ontbreekt		Niet aangetroffen (grootte S)	

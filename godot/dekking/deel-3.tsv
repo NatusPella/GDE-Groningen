@@ -120,7 +120,7 @@ game/js/lightpatch.js	Shaderoptimalisatie three.js	niet-overgenomen		niet van to
 game/js/lightphase.js	Fase verkeerslichten per plek	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs PlaceHash		
 game/js/lijnbussen.js	Speler rijdt mee als echte lijndienst tussen AI-verkeer	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs		
 game/js/lijnloon.js	Loon buschauffeur	csharp	godot/src/Gde.Simulation/SideJobs/TimetableRun.cs		
-game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)	
+game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	csharp	godot/src/Gde.Game/Multiplayer/LanGame.Online.cs BusyWord; godot/src/Gde.Net/Online/PublicList.cs ListedBusy
 game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
 game/js/linkpoll.js	WebGL-shadercontrole	niet-overgenomen		alleen web	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	godot/src/Gde.Game/Ui/PauseMenu.cs	Godot Control-focus (ui_up/ui_down), PauseMenu	
@@ -240,7 +240,7 @@ game/js/missiegroepen.js	Groepen met eigen missie tegelijk	csharp	godot/src/Gde.
 game/js/missielus.js	Missies bijwerken per tik	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs Tick		
 game/js/missiesfeer.js	Muziek en sfeer per missie	csharp	godot/data-src/audio/score.json; godot/src/Gde.Game/Audio/AudioDirector.cs		
 game/js/missiestart.js	Volgorde van HUD bij missiestart	niet-overgenomen		web-HUD	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/missievoertuig.js	Missievoertuig is geen diefstal	ontbreekt		uitzondering niet gevonden (omvang S)	
+game/js/missievoertuig.js	Missievoertuig is geen diefstal	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs Foreign; godot/src/Gde.Simulation/Story/StoryWorld.cs
 game/js/missionbeats.js	Tussenmomenten en nasleep	csharp	godot/data-src/story/beats.json; godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missioncheckpoint.js	Herstarten bij checkpoint	ontbreekt		godot/src/Gde.Simulation/Story/StorySystem.cs Checkpoint; momentopname van voertuig en wereld beperkt (omvang S)	
 game/js/missioncurve.js	Controle moeilijkheidscurve	niet-overgenomen		ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)

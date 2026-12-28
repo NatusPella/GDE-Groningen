@@ -87,6 +87,13 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         if (_regulars.Count > Regulars) _regulars.RemoveAt(0);
     }
 
+    /// <summary>A shiny car of your own: up to 80 percent more tip, and always a few euros (tuningpurpose.js).</summary>
+    public static double ShowroomTip(double tip, double flash)
+    {
+        flash = Math.Clamp(flash, 0, 1);
+        return flash <= 0 ? tip : Math.Round(tip * (1 + 0.8 * flash) + 10 * flash);
+    }
+
     protected override void Tick(RunContext c)
     {
         _hitWait -= c.Delta;
@@ -111,6 +118,7 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         if (!c.Near(_to, DropRadius) || c.Speed >= StopSpeed) return;
         var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 8 : _comfort >= 50 ? 2 + c.Random.NextDouble() * 4 : 0;
         Remember(_fare, _comfort);
+        tip = ShowroomTip(tip, c.World.Showroom(c.Leader));
         var pay = Math.Max(5, 12 + _distance / 35 + (_fare.Rush ? 10 : 0) - (_vomited ? 25 : 0));
         c.Say(new TextKey($"sidejobs.fare.{_fare.Id}.done"));
         Complete(pay, tip + HelpTip, _comfort >= 80 && !_vomited, _comfort >= 80 ? Texts.TaxiHappy : _comfort < 40 ? Texts.TaxiPale : Texts.Done);

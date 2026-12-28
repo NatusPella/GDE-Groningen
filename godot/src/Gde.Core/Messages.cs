@@ -11,6 +11,9 @@ public interface IEvent;
 
 public sealed record PlayerJoined(PlayerId Player) : IEvent;
 
+/// <summary>A line in plain words for one player, shown with the other notices.</summary>
+public sealed record Told(PlayerId Player, string Line) : IEvent;
+
 public sealed record PlayerLeft(PlayerId Player) : IEvent;
 
 public enum CrimeKind { Speeding, Collision, Theft, Assault, Burglary }

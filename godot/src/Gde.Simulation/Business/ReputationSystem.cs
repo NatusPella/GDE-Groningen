@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Interiors;
 
 namespace Gde.Business;
 
@@ -18,6 +19,7 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
     }
 
     private readonly Dictionary<PlayerId, State> _states = [];
+    private readonly NeighbourMemory _neighbours = new();
     private readonly ReputationRules _rules = catalog.Rules.Reputation;
 
     public string Key => "business.reputation";
@@ -109,6 +111,10 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
         switch (happened)
         {
             case ReputationDeed d: Adjust(d.Player, d.Delta, context); break;
+            case BurglaryNoise n when _neighbours.Note(n.Player, n.Where, context.Tick * context.Delta) is { } seen:
+                Adjust(n.Player, seen.Delta, context);
+                context.Publish(new Told(n.Player, seen.Line));
+                break;
             case PlayerArrested a: Adjust(a.Player, _rules.Arrest, context); break;
             case WantedChanged w:
                 var state = Get(w.Player);
