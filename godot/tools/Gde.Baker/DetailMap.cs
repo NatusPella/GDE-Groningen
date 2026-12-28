@@ -12,7 +12,7 @@ namespace Gde.Baker;
 /// </summary>
 internal sealed class DetailMap
 {
-    private const int RailSection = 6, HeightSection = 10;
+    private const int RailSection = 6, HeightSection = 10, PoiSection = 11;
     private const long OverlayGid = 20_000_000;
 
     private sealed record Entry(string File, long Offset, int Length, bool Streamed = false, int Rank = int.MaxValue, string Key = "");
@@ -120,9 +120,32 @@ internal sealed class DetailMap
                 if (meta.TryGetProperty("meta", out var m) && m.TryGetProperty("bounds", out var b))
                     Bounds = [.. b.EnumerateArray().Select(n => n.GetDouble())];
                 if (meta.TryGetProperty("perrons", out var p)) Perrons = p.Clone();
+                if (meta.TryGetProperty("meta", out var own) && own.TryGetProperty("poiRest", out var rest)) _poiRest = rest.Clone();
                 if (meta.TryGetProperty("railRoutes", out var r)) RailRoutes = r.Clone();
             }
         }
+    }
+
+    private JsonElement _poiRest;
+
+    /// <summary>One list of places of the map's meta (poisections.js joinMeta): the rows of the pinned tiles and those that stayed
+    /// in the global layer, in their order.</summary>
+    public List<IReadOnlyDictionary<string, object?>> Places(string list)
+    {
+        var rows = new SortedDictionary<long, IReadOnlyDictionary<string, object?>>();
+        foreach (var entry in _entries.Values.Where(e => e.Rank != int.MaxValue))
+        {
+            if (!Gdt.ReadTile(Read(entry), out _, Gdt.Section(PoiSection)).TryGetValue(PoiSection, out var t)) continue;
+            for (var r = 0; r < t.Rows; r++)
+                if (t.Text("_l", r) == list)
+                    rows[(long)t.Number("_n", r, 0)] = t.Columns.Keys.ToDictionary(k => k, k => t.Get(k, r));
+        }
+        if (_poiRest.ValueKind == JsonValueKind.Array)
+            foreach (var row in _poiRest.EnumerateArray())
+                if (row.GetProperty("_l").GetString() == list)
+                    rows[row.GetProperty("_n").GetInt64()] = row.EnumerateObject().ToDictionary(p => p.Name,
+                        p => p.Value.ValueKind == JsonValueKind.Number ? (object?)p.Value.GetDouble() : p.Value);
+        return [.. rows.Values];
     }
 
     private static byte[] Read(Entry entry)

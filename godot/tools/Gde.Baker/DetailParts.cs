@@ -107,6 +107,7 @@ internal sealed partial class DetailParts
         var painted = new HashSet<Lot>(ReferenceEqualityComparer.Instance);
         var garages = Garages(facilities);
         var sheds = new HashSet<(double, double)>();
+        var padel = PadelDefs(map, game);
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
@@ -148,6 +149,10 @@ internal sealed partial class DetailParts
             if (Wanted("farmyards")) FarmYards(map, Inside);
             if (Wanted("beethall")) BeetHall(map, Inside);
             if (Wanted("carbid")) Carbid(map, Inside);
+            if (Wanted("padel"))
+                foreach (var def in padel)
+                    if (Inside(def.X, def.Y)) Padel(map, def);
+            if (Wanted("discgolf")) DiscGolf(map, Inside);
             if (Wanted("pitches"))
                 foreach (var pitch in pitches)
                     if (Inside(pitch.X, pitch.Y)) Field(pitch);

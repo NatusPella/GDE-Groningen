@@ -2,13 +2,13 @@
 // (format: Details.cs):
 // quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), ticket machines,
-// signals, padel courts, disc golf; billboards, plaque and Peerd (flavour3d.js) and the snack
+// signals; billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
 // fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages,
 // the street name plates, the airfields,
-// the skate park, the Paddepoel roof, the farm yards, the carbide field and the weigh bridge are C# already (DetailParts.cs). The rail decks give no
+// the skate park, the Paddepoel roof, the farm yards, the carbide field, the weigh bridge, the padel courts and disc golf are C# already (DetailParts.cs). The rail decks give no
 // triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
@@ -28,10 +28,8 @@ delete process.env.GDE_PREBUILT_WORLD;
 
 // several builders are private to their module: add an export while loading
 const OPENED = {
-  'padel.js': 'export { placeSite, buildCourt };',
   'railway3d.js': 'export { buildCrossingView };',
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
-  'discgolf.js': 'export { buildCourse };',
   'quaywalls.js': '',
   'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
     return { root, peerd, plaque, boards: boards.map((b) => ({ ...b, text: BILLBOARD_SLOGANS[(b.i * 3) % BILLBOARD_SLOGANS.length], theme: BOARD_THEMES[b.i % BOARD_THEMES.length], anchor: BOARD_ANCHORS[b.i] })) }; };`,
@@ -352,24 +350,12 @@ await part('signals', async () => {
   counts.signalPosts = seen.size;
 });
 
-await part('discgolf', async () => {
-  const { buildCourse } = await js('discgolf.js');
-  const course = buildCourse({ map: flat });
-  for (const h of course.holes) h.group.visible = true;
-  capture(course.root, { layer: DETAIL, colour: () => 0xf2f0e6 });
-});
-
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
 
 const { zetHorecazaken } = await js('horecazaken.js');
 const { WATER_Y } = await js('util.js');
 // the terraces of the atmosphere layer stand in front of the horeca businesses
 zetHorecazaken(json('horecazaken.json').zaken);
-const padel = await js('padel.js');
-const { padelDefs } = await js('echteplekken.js');
-const padelSpots = [...(map.meta?.padel || [])];
-for (const d of padelDefs(json('echteplekken.json')))
-  if (!padelSpots.some((s) => Math.hypot(s.x - d.x, s.y - d.y) < 250)) padelSpots.push(d);
 const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
@@ -424,16 +410,6 @@ for (const [bi, bj] of blocks.values()) {
   const size = 1000 * BLOCK,
     cx = 330 + size * bi + size / 2,
     cy = 75 + size * bj + size / 2;
-
-  await part('padel', () => {
-    for (const d of padelSpots) {
-      if (!inside(d.x, d.y)) continue;
-      const site = padel.placeSite(flat, d, 0);
-      if (!site) continue;
-      for (const c of site.courts) capture(padel.buildCourt(c.f).group, { layer: DETAIL, colour: () => 0x2f6fb8 });
-      counts.padelSites = (counts.padelSites || 0) + 1;
-    }
-  });
 
   await part('quays', () => {
     for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
