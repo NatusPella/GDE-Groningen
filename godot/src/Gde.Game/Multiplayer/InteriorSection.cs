@@ -25,6 +25,11 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             w.I32(h.Flat);
             w.Byte((byte)h.State);
             w.I32(h.Taken);
+            // what the meter of a guest shows
+            w.F32((float)h.Seeing);
+            w.F32((float)h.Sleep);
+            w.F32((float)h.CallLeft);
+            w.F32((float)h.Alert);
         }
         foreach (var p in _indoors)
         {
@@ -48,7 +53,9 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
         {
             var building = r.I64();
             var flat = r.I32();
-            homes.Add(new OpenHome(building, flat, (ResidentState)r.Byte(), r.I32()));
+            var state = (ResidentState)r.Byte();
+            var taken = r.I32();
+            homes.Add(new OpenHome(building, flat, state, taken, r.F32(), r.F32(), r.F32(), r.F32()));
             return;
         }
         var inside = r.I64();

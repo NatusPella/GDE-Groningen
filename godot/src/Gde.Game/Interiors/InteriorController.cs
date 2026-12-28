@@ -28,6 +28,17 @@ public sealed partial class InteriorController : Node3D
     private readonly ColorRect _bar = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 18), Visible = false };
     private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
     private readonly ColorRect _ticker = new() { Color = Colors.White, Size = new Vector2(4, 18) };
+    private readonly ColorRect _meter = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 10), Visible = false };
+    private readonly ColorRect _meterFill = new() { Color = new Color(0.9f, 0.7f, 0.2f) };
+    private readonly Label _meterLine = Line(-385);
+    private double _noticeLeft, _scan;
+    private bool _sneaking;
+    private const long Figures = 9_200_000_000;
+    private const double AtTheWay = 1.1;
+    private CharacterRenderer? _people;
+    private (long Building, int Level) _floor;
+    private (long Building, int Level) _toldFloor;
+
     public InteriorController(Simulation simulation, InteriorSystem system, InteriorSurroundings surroundings, InteriorContent content, Texts texts, PlayerId me)
     {
         (_simulation, _system, _surroundings, _table, _texts, _me) = (simulation, system, surroundings, content.Plans, texts, me);
@@ -71,6 +82,31 @@ public sealed partial class InteriorController : Node3D
         UiZones.Adopt(_prompt, UiZone.Bottom);
         _bar.AddChild(_zone);
         _bar.AddChild(_ticker);
+        layer.AddChild(_meter);
+        _meter.AddChild(_meterFill);
+        layer.AddChild(_meterLine);
+    }
+
+    // how close the resident of this home is to seeing, calling or waking (#1677)
+    private void Meter()
+    {
+        BurglaryMeter? meter = null;
+        if (Inside is { } plan)
+        {
+            var drawn = Current;
+            var flat = drawn is null ? 0 : Flat(drawn);
+            if ((drawn is null || drawn.Level == 0 || flat > 0) && _system.TryGetResident(plan.Building, out var resident, out _, flat)
+                && !_system.Appeased(_me, plan.Building, flat))
+                meter = _system.Rules.Meter(resident);
+        }
+        _meter.Visible = _meterLine.Visible = meter is not null;
+        if (meter is not { } m) return;
+        var screen = GetViewport().GetVisibleRect().Size;
+        _meter.Position = new Vector2((screen.X - _meter.Size.X) / 2, screen.Y - 352);
+        _meterFill.Size = new Vector2((float)m.Fill * _meter.Size.X, _meter.Size.Y);
+        // colour is never the only sign: the line says what happens
+        _meterFill.Color = m.Seconds > 0 || m.Fill >= 0.66 ? new Color(0.85f, 0.25f, 0.2f) : new Color(0.9f, 0.7f, 0.2f);
+        _meterLine.Text = string.Format(Text(m.Line.Id), m.Seconds);
     }
 
     private static Label Line(float fromBottom)
@@ -110,6 +146,7 @@ public sealed partial class InteriorController : Node3D
         var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
         if (sneak != _sneaking) Post(new SetSneaking(_me, _sneaking = sneak));
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
+        Meter();
         Prompt(new WorldPos(x, y), onFoot);
     }
 
@@ -480,6 +517,8 @@ public sealed partial class InteriorController : Node3D
             key = "interiors.kind." + (here.Variant ?? here.Kind);
         }
         _prompt.Text = key.Length == 0 ? "" : Text(key);
+        // the door tells what one can know of who is in
+        if (key == "interiors.prompt.burgle" && LockedDoor(at) is { } door) _prompt.Text += "\n" + Text(_system.DoorSignal(door).Id);
     }
 
     private CounterGood? CounterAt(WorldPos at)

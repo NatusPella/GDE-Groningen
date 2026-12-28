@@ -151,6 +151,13 @@ public sealed partial class InteriorSystem : ISystem
         return true;
     }
 
+    /// <summary>What the locked door of a home gives away (the resident as it is now, or as the hour has it).</summary>
+    public TextKey DoorSignal(InteriorPlan plan) => BurglaryRules.DoorSignal(plan.Seed, _surroundings.Hour,
+        _homes.TryGetValue((plan.Building, 0), out var h) ? h.Resident.State : _rules.NewResident(plan.Seed, _surroundings.Hour).State);
+
+    /// <summary>Somebody talked their way out here: the resident no longer minds this player (not mirrored to a guest).</summary>
+    public bool Appeased(PlayerId player, long building, int flat = 0) => _homes.TryGetValue((building, flat), out var h) && h.Appeased.Contains(player.Value);
+
     /// <summary>Loot spots of a broken-open home that still hold something.</summary>
     public IEnumerable<(int Index, WorldPos Position)> LootSpots(long building, int flat = 0)
     {
