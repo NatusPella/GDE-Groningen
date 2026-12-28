@@ -672,7 +672,7 @@ public partial class Hud : CanvasLayer
                 // on the map the triggers zoom
                 else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
                 else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
-                else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) _menuModel.Back();
+                else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) { if (!_menu.Asking) _menuModel.Back(); }
                 else return;
                 MenuChanged();
             }

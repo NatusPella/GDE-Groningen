@@ -83,6 +83,22 @@ public sealed class OutdoorLife(OutdoorData data)
         }
     }
 
+    private readonly OutdoorFrame _horses = new();
+
+    /// <summary>Adds where the horses round a spot are, so the traffic can wait for them; the same as <see cref="Sample"/> shows.</summary>
+    public void Horses(Func<double, double, Outing> sky, double seconds, double focusX, double focusY, List<(double X, double Y)> into)
+    {
+        _horses.Clear();
+        for (var r = 0; r < data.Routes.Length; r++)
+        {
+            var route = data.Routes[r];
+            if (route.Kind != "horse" || focusX < route.MinX - RouteReach || focusX > route.MaxX + RouteReach
+                || focusY < route.MinY - RouteReach || focusY > route.MaxY + RouteReach) continue;
+            Route(r, route, sky(focusX, focusY), seconds, focusX, focusY, _horses);
+        }
+        foreach (var rider in _horses.Riders) into.Add((rider.X, rider.Y));
+    }
+
     // ------------------------------------------------------------- how inviting it is
 
     /// <summary>Share of the park places taken, 0..1.</summary>

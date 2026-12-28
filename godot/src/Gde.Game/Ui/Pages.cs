@@ -15,6 +15,7 @@ public partial class Hud
         _menu.Stand = StandNow;
         _menu.Resume = () => SetMenu(false);
         _menu.Quit = () => LeaveIfKept(() => QuitChosen?.Invoke());
+        _menu.QuitNote = () => _texts[new(_settings.Current.Autosave ? "ui.e.quit.saved" : "ui.e.quit.lost")];
         _menu.Dot = key => key == "nu/meldingen" && Unread || _systems?.Dots.TryGetValue(key, out var own) == true && own();
     }
 

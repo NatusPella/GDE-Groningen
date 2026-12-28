@@ -1,6 +1,8 @@
 // Statische test van de workflows van de Godot-port: niets publiceert bij een gewone push, de Godot-versie is vastgezet
 // met controlesommen, en update_manifest en release_notes kennen de Godot-release.
 //   node scripts/godot_workflow_test.mjs
+import path from 'node:path';
+import os from 'node:os';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planParts } from '../godot/scripts/data_parts.mjs';
@@ -159,7 +161,7 @@ assert.ok(
 // godot-release.yml geeft de tag vX.Y.Z door (ADR 0114), ook die van een proef of droogloop
 const pkg = JSON.parse(read('desktop/package.json'));
 for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version}-droog`, `godot-v${pkg.version}`])
-  assert.equal(notities(['--godot', `--tag=${tag}`, `--out=${process.platform === 'win32' ? 'NUL' : '/dev/null'}`]), 0, tag);
+  assert.equal(notities(['--godot', `--tag=${tag}`, `--out=${path.join(os.tmpdir(), 'gde-notities-test.md')}`]), 0, tag);
 const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
 assert.ok(
   data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),

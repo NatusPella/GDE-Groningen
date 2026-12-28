@@ -31,6 +31,7 @@ public sealed partial class GameSession
         SkyAt = Sky;
         var leisure = Path.Combine(dataSources, "leisure");
         Outdoor = File.Exists(Path.Combine(leisure, "spots.json")) ? new Gde.Leisure.OutdoorLife(Gde.Leisure.OutdoorData.Load(leisure)) : null;
+        if (Outdoor is not null) Traffic.Herds = (Outdoor, () => Gde.Leisure.OutdoorLife.Seconds(Clock.Day, Clock.DaySeconds));
     }
 
     /// <summary>Today's hours of the business at a door; (0, 0) when it stays shut all day.</summary>

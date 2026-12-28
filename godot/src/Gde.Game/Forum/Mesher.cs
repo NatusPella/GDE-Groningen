@@ -96,7 +96,7 @@ internal sealed class Mesher(bool shade)
         arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
         arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, material);
         return new MeshInstance3D { Mesh = mesh, VisibilityRangeEnd = visibleTo };
     }

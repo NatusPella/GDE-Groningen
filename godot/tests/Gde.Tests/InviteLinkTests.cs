@@ -27,7 +27,7 @@ public static class InviteLinkTests
     [Test]
     public static void ThePlatformsRegisterForThisUserOnly()
     {
-        Check.That(InviteLink.DesktopEntry("/home/x/spel/GDE Groningen")!.Contains("Exec=\"/home/x/spel/GDE Groningen\" ++ %u"), "exec");
+        Check.That(InviteLink.DesktopEntry("/opt/spel/GDE Groningen")!.Contains("Exec=\"/opt/spel/GDE Groningen\" ++ %u"), "exec");
         Check.That(InviteLink.DesktopEntry("/tmp/a\"b") is null, "quote");
         // read as text: no test touches a registry
         var installer = File.ReadAllText(Path.Combine(RulesSource.Godot, "installer", "gde.iss"));

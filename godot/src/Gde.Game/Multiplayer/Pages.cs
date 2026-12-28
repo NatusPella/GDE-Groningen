@@ -435,7 +435,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         if (others.All(p => p.Id != _chosen)) _chosen = others.Count > 0 ? others[0].Id : default;
         if (Lan.Message is { Id: "multiplayer.waiting" } waiting) AddChild(Fine("hourglass", T(waiting.Id)));
 
-        var cards = new GridContainer { Columns = 4 };
+        var cards = new GridContainer { Columns = 3 };
         cards.AddThemeConstantOverride("h_separation", 21);
         cards.AddThemeConstantOverride("v_separation", 21);
         foreach (var p in present) cards.AddChild(Card(p));
@@ -464,7 +464,10 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         left.AddChild(tiles);
         // working together: the others get "Meedoen?", a team bonus on what you earn there
         left.AddChild(UiKit.Caption("users-three", T("multiplayer.crew.title")));
-        var crews = UiTheme.Row(21);
+        // wraps: the buttons of a row would push the column on the right off the page
+        var crews = new HFlowContainer();
+        crews.AddThemeConstantOverride("h_separation", 21);
+        crews.AddThemeConstantOverride("v_separation", 15);
         foreach (var kind in CrewSystem.Kinds)
         {
             var ask = Named(UiTheme.Button(T("multiplayer.crew.kind." + kind), () => Lan.Submit(new StartParticipationCommand(Lan.Me, CrewSystem.Prefix + kind))), "crew" + kind);
@@ -483,9 +486,6 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         right.AddChild(code);
         if (others.Count > 0) Actions(right, others.First(p => p.Id == _chosen));
         right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        // with somebody who is here; one who dropped out keeps their place without a button for it
-        if (others.Any(o => Lan.Session.Groups.Together(Lan.Me, o.Id)))
-            right.AddChild(Named(UiKit.Knob("user", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
@@ -558,7 +558,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         var (id, name) = (p.Id, Lan.NameOf(p.Id));
         into.AddChild(UiTheme.Label(NameOf(id), UiTheme.ButtonSize, true));
-        var row = UiTheme.Row(15);
+        var row = new HFlowContainer();
+        row.AddThemeConstantOverride("h_separation", 15);
+        row.AddThemeConstantOverride("v_separation", 15);
         _says = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
         void Add(string node, string icon, string key, Action pressed)
         {
