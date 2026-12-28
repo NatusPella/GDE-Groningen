@@ -280,7 +280,7 @@ game/js/veerstatus.js	HUD van de pont	csharp	godot/src/Gde.Simulation/SideJobs/J
 game/js/vehicle.js	Rijden, verkeer en instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/Physics.cs		
 game/js/vehicle/boatspots.js	Boten aan kade en steiger	csharp	godot/src/Gde.Game/Craft/BerthSystem.cs:BerthSystem		
 game/js/vehicle/boatwater.js	Varen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Water.cs godot/src/Gde.Simulation/Vehicles/Physics.cs		
-game/js/vehicle/boatwater.js	Computerboten die over het water varen en aanleggen	ontbreekt		Geen bootverkeer behalve rondvaart (S)	
+game/js/vehicle/boatwater.js	Computerboten die over het water varen en aanleggen	csharp	godot/src/Gde.Simulation/Transit/PleasureBoats.cs:PleasureBoats godot/tests/Gde.Tests/PleasureBoatTests.cs		
 game/js/vehicle/buspop.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs:BusSystem		
 game/js/vehicle/busstopai.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs:BusSystem		
 game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Ditch.cs:Ditch		

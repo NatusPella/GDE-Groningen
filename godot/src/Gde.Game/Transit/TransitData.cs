@@ -32,6 +32,7 @@ public sealed class TransitData
     public required List<ServiceLine> Buses { get; init; }
     public required List<BridgeSpan> Bridges { get; init; }
     public required ServiceLine Boat { get; init; }
+    public PleasureBoats? Pleasure { get; init; }
     public required TrainTimetable Timetable { get; init; }
     /// <summary>The real timetable of buses and trains; null without the data file.</summary>
     public RealTimetable? Real { get; init; }
@@ -120,6 +121,7 @@ public sealed class TransitData
             Buses = File.Exists(busPath) ? ServiceLine.LoadBusLines(File.ReadAllText(busPath)) : [],
             Bridges = [.. bridges.Values.OrderBy(b => b.Id)],
             Boat = TourBoat.Load(Path.Combine(gameDirectory, "vaarnet.json")),
+            Pleasure = new PleasureBoats(File.ReadAllText(Path.Combine(gameDirectory, "vaarnet.json"))),
             Timetable = TrainTimetable.Load(Path.Combine(gameDirectory, "trainschedule.json")),
             Real = File.Exists(real) ? RealTimetable.Load(real) : null,
         };
