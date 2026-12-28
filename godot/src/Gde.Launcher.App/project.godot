@@ -21,3 +21,5 @@ project/assembly_name="Gde.Launcher.App"
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
+; the macOS export (universal) needs this
+textures/vram_compression/import_etc2_astc=true

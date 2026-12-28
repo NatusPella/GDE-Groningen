@@ -20,7 +20,7 @@ const REPO = 'NatusPella/GDE-Groningen';
 // Windows (ADR 0061): 'windows' is de installer, want oude versies (tot en met 0.69, allemaal portable) kennen alleen die sleutel
 // en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
-  if (/-Launcher-/.test(naam)) return null; // de launcher (ADR 0112) is geen spelbestand
+  if (/-Launcher-/.test(naam)) return null; // de launcher (ADR 0115) is geen spelbestand
   if (/-windows-setup\.exe$/.test(naam)) return 'windows';
   if (/-windows\.zip$/.test(naam) && !/-server-windows\.zip$/.test(naam)) return 'windows-zip'; // #1614: dedicated server zip is geen spelerdownload
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
@@ -47,7 +47,7 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   // with the data in separate zips (Godot), the archive for macOS or Linux alone is not the game: then the release page
   if (assets.some((a) => /-data-\d+\.zip$/.test(a))) delete downloads.mac;
   // de Godot-port heeft voor Linux alleen een tar.gz; het JavaScript-spel wijst liever naar de AppImage
-  const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a));
+  const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a) && !/-Launcher-/.test(a));
   if (!downloads.linux && tar && !assets.some((a) => /-data-\d+\.zip$/.test(a))) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planParts } from '../godot/scripts/data_parts.mjs';
+import { launcherManifest } from '../godot/scripts/launcher_manifest.mjs';
 import { dataScript } from '../godot/scripts/installer_data.mjs';
 import { checkRelease } from './release/ci_checks.mjs';
 import { bouwManifest } from './update_manifest.mjs';
@@ -34,6 +35,35 @@ for (const n of ['godot', 'godot-beelden', 'godot-pakket']) {
   // the only secrets are the Android signing key
   assert.ok(!/secrets\.(?!ANDROID_)/.test(code(workflow(n))), `${n} gebruikt geen andere geheimen`);
 }
+
+// the launcher (ADR 0115): built per desktop system, part of the release, with launcher.json in the checksums
+assert.ok(release.includes('package_launcher.sh --preset="$PRESET"'), 'de release bouwt de launcher');
+for (const preset of ['Linux', 'Windows', 'macOS']) {
+  assert.ok(new RegExp(`launcher:[^]*?- preset: ${preset}\n[^]*?notities:`).test(release), `launcher voor ${preset}`);
+}
+assert.ok(release.includes('name: build-godot-launcher-${{ matrix.preset }}'), 'de launcher gaat mee met de bijlagen');
+assert.ok(/needs: \[[^\]]*launcher\]/.test(release) && release.includes("needs.launcher.result == 'success'"), 'zonder launcher geen release');
+const manifestAt = release.indexOf('launcher_manifest.mjs bijlagen');
+assert.ok(manifestAt > 0 && manifestAt < release.indexOf('--sums-uit='), 'launcher.json staat in SHA256SUMS.txt');
+assert.ok(release.includes('cp bijlagen/launcher.json uit/'), 'launcher.json is een bijlage van de release');
+assert.match(read('godot/src/Gde.Launcher.App/project.godot'), /import_etc2_astc=true/, 'nodig voor de macOS-export');
+assert.equal(launcherManifest().schema, 1);
+assert.ok(Number.isInteger(launcherManifest().protocol), 'protocolnummer uit Protocol.cs');
+// the names Releases.cs asks for
+const releases = read('godot/src/Gde.Launcher/Releases.cs');
+for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SHA256SUMS.txt', 'launcher.json']) {
+  assert.ok(releases.includes(end), `de launcher vraagt ${end}`);
+}
+const launcherZips = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map((n) => `GDE-Groningen-Launcher-1.2.3-${n}`);
+assert.deepEqual(bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads, {}, 'de launcher is geen spelbestand');
+const metLauncher = buildNotes({
+  godot: true,
+  tag: 'v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: launcherZips.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
+}).notes;
+assert.ok(metLauncher.includes('De launcher') && launcherZips.every((n) => metLauncher.includes(n)), 'launcher in de notities');
 
 const setup = read('.github/actions/godot-setup/action.yml');
 const version = setup.match(/GODOT_VERSION: '([^']+)'/)[1];

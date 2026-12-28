@@ -29,7 +29,7 @@ run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICE
 [ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
 
 ensure_nuget_config
-run "$DOTNET" build "$app/Gde.Launcher.App.csproj"
+run "$DOTNET" build -m:1 "$app/Gde.Launcher.App.csproj"
 run "$GODOT" --headless --path "$app" --import
 case "$preset" in
     macOS) target="$out/GDE Groningen Launcher.app" ;;

@@ -145,7 +145,17 @@ export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
   const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n));
-  return `**Windows** (64-bit), kies er één:
+  const launchers = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz']
+    .map((end) => `GDE-Groningen-Launcher-${version}-${end}`).filter((n) => names.includes(n));
+  const launcher = launchers.length
+    ? `**Liever zonder gedoe? De launcher** haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
+bewaart oudere versies ernaast. Download ${launchers.map((n) => `\`${n}\``).join(', ')}, pak hem uit en start
+\`GDE Groningen Launcher\` (Linux: \`./gde-groningen-launcher\`). macOS houdt hem de eerste keer tegen: sta hem toe via
+Systeeminstellingen > Privacy en beveiliging > **Toch openen**. Hij werkt zichzelf niet bij.
+
+`
+    : '';
+  return `${launcher}**Windows** (64-bit), kies er één:
 - **Installer (aanbevolen):** \`GDE-Groningen-${version}-windows-setup.exe\`. Alleen voor jou, zonder beheerdersrechten; hij haalt
   de wereld zelf op (ongeveer 2,5 GB). Zet je de data-bestanden ernaast, dan gebruikt hij die.
 - **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\` **en alle data-bestanden**. Pak alles uit in dezelfde map
@@ -176,7 +186,7 @@ buiten de app (bijvoorbeeld in Downloads). Weigert Android de nieuwe APK te inst
 als je die bestanden hebt: verwijderen wist de voortgang. Na het installeren lees je ze in bij Opgeslagen spellen.`;
 
 export const GODOT_NIET_GETEST = [
-  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer (stil installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**.',
+  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer (stil installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**, en de launcher voor macOS en Linux ook niet.',
   'De snelheid is gemeten op de pc van de ontwikkelaar, niet op een gemiddelde pc.',
   'Alle pakketten zijn **niet ondertekend** met een betaald certificaat.',
 ];
