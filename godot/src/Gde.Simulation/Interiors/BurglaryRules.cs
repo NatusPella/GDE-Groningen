@@ -1,3 +1,5 @@
+using Gde.Core;
+
 namespace Gde.Interiors;
 
 public enum ResidentState { Away, Asleep, Awake, Calling, Called, Down }
@@ -24,6 +26,9 @@ public sealed class LockPick
 }
 
 public enum PickOutcome { Hit, Miss, Open, Broken }
+
+/// <summary>What the meter shows of a resident: how full (0..1), which line, and the seconds left of a phone call.</summary>
+public readonly record struct BurglaryMeter(double Fill, TextKey Line, int Seconds = 0);
 
 /// <summary>The pure rules of game/js/inbraakregels.js and inbraakgesprek.js.</summary>
 public sealed class BurglaryRules(BurglaryData data)
@@ -122,6 +127,45 @@ public sealed class BurglaryRules(BurglaryData data)
         if (r.Seeing < data.Resident.Reaction) return news;
         (r.State, r.CallLeft) = (ResidentState.Calling, data.Resident.Call);
         return news | ResidentNews.Calling;
+    }
+
+    /// <summary>Seen, the call clock or how close to waking (game/js/inbraakmeter.js); null when there is nothing to measure.</summary>
+    public BurglaryMeter? Meter(in Resident r)
+    {
+        static double Share(double v) => Math.Clamp(v, 0, 1);
+        switch (r.State)
+        {
+            case ResidentState.Asleep:
+                var near = Share(r.Sleep);
+                return new(near, new(near >= 0.66 ? "interiors.meter.almost" : near >= 0.33 ? "interiors.meter.restless" : "interiors.meter.deep"));
+            case ResidentState.Calling:
+                var left = Math.Max(0, r.CallLeft);
+                return new(Share(left / data.Resident.Call), new("interiors.meter.calling"), (int)Math.Ceiling(left));
+            case ResidentState.Called:
+                return new(1, new("interiors.meter.police"));
+            case ResidentState.Awake:
+                double seen = Share(r.Seeing / data.Resident.Reaction), alert = Share(r.Alert / 6);
+                return new(Math.Max(seen, alert), new(seen > 0 ? "interiors.meter.seen" : alert > 0 ? "interiors.meter.heard" : "interiors.meter.awake"));
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// What a locked front door gives away, a hint and no certainty: about one home in six misleads (a television left
+    /// on, a dark house with somebody up).
+    /// </summary>
+    public static TextKey DoorSignal(ulong seed, double hour, ResidentState state)
+    {
+        var shown = state is ResidentState.Away or ResidentState.Asleep ? state : ResidentState.Awake;
+        if (Roll(seed, 930) < 1.0 / 6) shown = shown == ResidentState.Away ? ResidentState.Awake : ResidentState.Away;
+        var night = IsNight(hour);
+        return new(shown switch
+        {
+            ResidentState.Asleep => "interiors.door.snore",
+            ResidentState.Awake => night ? "interiors.door.tv" : hour >= 17.5 ? "interiors.door.dinner" : "interiors.door.rummage",
+            _ => night ? "interiors.door.dark" : "interiors.door.post",
+        });
     }
 
     public static bool CanTalk(in Resident r) => r.State == ResidentState.Calling || (r.State == ResidentState.Awake && r.Seeing > 0);

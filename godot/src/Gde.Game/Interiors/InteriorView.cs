@@ -72,6 +72,17 @@ public sealed partial class InteriorView : Node3D
             Bicycles(mesh);
             // a baked room has its own stairs and lift
             if (Floors.Way != WayUp.None && Plan.Baked is null) mesh.AddChild(WayMesh());
+            // the floor display above the lift (liftportaal3d.js)
+            if (Floors.Way == WayUp.Lift && Floors.Gallery(_level) < 0)
+            {
+                var floor = Floors.FloorNumber(_level);
+                mesh.AddChild(new Label3D
+                {
+                    Text = floor <= 0 ? "B" : floor.ToString(), Position = new Vector3((float)Floors.U, 2.3f, (float)Floors.V),
+                    Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, PixelSize = 0.004f, FontSize = 64, Modulate = new Color("ff6a2a"),
+                    OutlineModulate = new Color("101214"), OutlineSize = 24, VisibilityRangeEnd = 14,
+                });
+            }
         }
         for (var i = 0; i < _rooms.Length; i++)
             if (_rooms[i] is { } mesh) mesh.Visible = i == _level;

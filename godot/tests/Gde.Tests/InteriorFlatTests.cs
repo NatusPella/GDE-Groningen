@@ -103,6 +103,50 @@ public static class InteriorFlatTests
     }
 
     [Test]
+    public static void AnApartmentDoorIsKickedOrShotOpenLikeAFrontDoor()
+    {
+        var (rig, block) = Inside();
+        for (var i = 0; i < 40 && !rig.System.BrokenOpen(block.Building, Flat); i++)
+        {
+            rig.Do(new KickDoor(rig.Me, block.Building, Flat));
+            rig.Step(30);
+        }
+        Check.That(rig.System.BrokenOpen(block.Building, Flat), "kicked open");
+        Check.That(!rig.System.BrokenOpen(block.Building), "not the street door");
+
+        (rig, block) = Inside();
+        rig.Do(new ShootLock(rig.Me, block.Building, Flat));
+        Check.That(!rig.System.BrokenOpen(block.Building, Flat), "no gun");
+        rig.World.Gun = true;
+        rig.Do(new ShootLock(rig.Me, block.Building, Flat));
+        Check.That(rig.System.BrokenOpen(block.Building, Flat), "shot open");
+    }
+
+    [Test]
+    public static void APartnerFollowsIntoABrokenApartment()
+    {
+        var (rig, block) = Inside();
+        var mate = new PlayerId(2);
+        rig.Sim.Join(mate, "b");
+        rig.Put(mate, block.Door);
+        rig.System.SetAccess(mate, false, true);
+        rig.Do(new EnterBuilding(mate, block.Building));
+        rig.System.SetAccess(mate, false, false);
+        rig.World.Hour = 3;
+        rig.Do(new EnterFlat(mate, Flat));
+        Check.Equal(0, rig.System.FlatOf(mate));
+        Pick(rig, block);
+        rig.Do(new EnterFlat(mate, Flat));
+        Check.Equal(Flat, rig.System.FlatOf(mate));
+        var spot = rig.System.LootSpots(block.Building, Flat).First();
+        rig.Put(mate, spot.Position);
+        rig.Do(new TakeLoot(mate));
+        Check.That(rig.Seen<LootTaken>().Any(e => e.Player == mate), "the partner takes it");
+        Check.That(rig.System.LootSpots(block.Building, Flat).All(s => s.Index != spot.Index), "gone for both");
+        Check.Equal(0, rig.System.BagCount(rig.Me));
+    }
+
+    [Test]
     public static void SeatsFollowTheFurniture()
     {
         var layout = Block(5).Layout;

@@ -3,7 +3,8 @@ using Gde.Core;
 namespace Gde.Interiors;
 
 /// <summary>A broken-open home as a guest needs it: who is up, and what was taken.</summary>
-public readonly record struct OpenHome(long Building, int Flat, ResidentState State, int Taken);
+public readonly record struct OpenHome(long Building, int Flat, ResidentState State, int Taken,
+    double Seeing = 0, double Sleep = 0, double CallLeft = 0, double Alert = 0);
 
 /// <summary>Where one player is indoors, and the lock they are picking.</summary>
 public readonly record struct IndoorState(PlayerId Player, long Building, int Flat, bool Picking,
@@ -17,7 +18,7 @@ public sealed partial class InteriorSystem
         homes.Clear();
         indoors.Clear();
         foreach (var h in _homes.Values)
-            if (h.Open) homes.Add(new OpenHome(h.Building, h.Flat, h.Resident.State, h.Taken));
+            if (h.Open) homes.Add(new OpenHome(h.Building, h.Flat, h.Resident.State, h.Taken, h.Resident.Seeing, h.Resident.Sleep, h.Resident.CallLeft, h.Resident.Alert));
         for (var i = 0; i < players.Count; i++)
         {
             if (!players[i].Connected || !_visitors.TryGetValue(players[i].Id.Value, out var v)) continue;
@@ -35,6 +36,7 @@ public sealed partial class InteriorSystem
             var home = HomeOf(plan, seen.Flat);
             home.Open = true;
             home.Resident.State = seen.State;
+            (home.Resident.Seeing, home.Resident.Sleep, home.Resident.CallLeft, home.Resident.Alert) = (seen.Seeing, seen.Sleep, seen.CallLeft, seen.Alert);
             home.Taken = seen.Taken;
         }
         foreach (var v in _visitors.Values) (v.Inside, v.Flat, v.Level, v.Mirrored) = (0, 0, 0, null);

@@ -151,6 +151,13 @@ public sealed partial class InteriorSystem : ISystem
         return true;
     }
 
+    /// <summary>What the locked door of a home gives away (the resident as it is now, or as the hour has it).</summary>
+    public TextKey DoorSignal(InteriorPlan plan) => BurglaryRules.DoorSignal(plan.Seed, _surroundings.Hour,
+        _homes.TryGetValue((plan.Building, 0), out var h) ? h.Resident.State : _rules.NewResident(plan.Seed, _surroundings.Hour).State);
+
+    /// <summary>Somebody talked their way out here: the resident no longer minds this player (not mirrored to a guest).</summary>
+    public bool Appeased(PlayerId player, long building, int flat = 0) => _homes.TryGetValue((building, flat), out var h) && h.Appeased.Contains(player.Value);
+
     /// <summary>Loot spots of a broken-open home that still hold something.</summary>
     public IEnumerable<(int Index, WorldPos Position)> LootSpots(long building, int flat = 0)
     {
@@ -178,8 +185,8 @@ public sealed partial class InteriorSystem : ISystem
             case LeaveFlat: VisitorOf(player).Flat = 0; break;
             case SetFloor c when VisitorOf(player) is { Inside: not 0 } on: on.Level = Math.Clamp(c.Level, 0, 63); break;
             case PressLockPick: PressPick(player, context); break;
-            case KickDoor c: Kick(player, c.Building, context); break;
-            case ShootLock c: Shoot(player, c.Building, context); break;
+            case KickDoor c: Kick(player, c.Building, c.Flat, context); break;
+            case ShootLock c: Shoot(player, c.Building, c.Flat, context); break;
             case StrikeResident c: Strike(player, c.Shot, context); break;
             case TalkOut: Talk(player, context); break;
             case TakeLoot: Take(player, context); break;
@@ -281,17 +288,22 @@ public sealed partial class InteriorSystem : ISystem
         return VisitorOf(player).Inside == 0 && player.Position.DistanceTo(plan.Door) <= reach ? plan : null;
     }
 
+    /// <summary>The home whose lock the player stands at: the street door, or an apartment door on the gallery inside.</summary>
+    private (InteriorPlan Plan, WorldPos Door)? LockAt(Player player, long building, int flat, double reach)
+    {
+        if (flat == 0) return LockedDoor(player, building, reach) is { } street ? (street, street.Door) : null;
+        var v = VisitorOf(player);
+        if (v.Inside != building || v.Flat != 0 || _surroundings.Plan(building) is not { } block || !CanBurgleFlat(player.Id, block, flat)) return null;
+        var door = FlatPlans.Door(block, flat);
+        // an apartment is aimed at and reached as on the street: the reach of a shot is for the street only
+        return player.Position.DistanceTo(door) <= reach ? (block, door) : null;
+    }
+
     private void StartPick(Player player, long building, int flat, SimContext context)
     {
         var v = VisitorOf(player);
-        if (v.Pick is not null) return;
-        InteriorPlan? plan;
-        if (flat == 0) plan = LockedDoor(player, building, DoorReach);
-        // the lock of an apartment is on the gallery, inside the building
-        else plan = v.Inside == building && v.Flat == 0 && _surroundings.Plan(building) is { } block && CanBurgleFlat(player.Id, block, flat)
-            && player.Position.DistanceTo(FlatPlans.Door(block, flat)) <= DoorReach ? block : null;
-        if (plan is null) return;
-        var home = HomeOf(plan, flat);
+        if (v.Pick is not null || LockAt(player, building, flat, DoorReach) is not { } at) return;
+        var home = HomeOf(at.Plan, flat);
         if (v.BrokenPick == home.Id) return;
         v.Pick = _rules.NewPick(home.Plan.Seed + (ulong)home.Kicks);
         (v.PickAt, v.PickFlat) = (building, flat);
@@ -322,28 +334,28 @@ public sealed partial class InteriorSystem : ISystem
             context.Publish(new BurglaryNoise(player.Id, home.Plan.Door));
     }
 
-    private void Kick(Player player, long building, SimContext context)
+    private void Kick(Player player, long building, int flat, SimContext context)
     {
         var v = VisitorOf(player);
         var now = context.Tick * Simulation.TickSeconds;
-        if (now - v.KickAt < 0.9 || LockedDoor(player, building, DoorReach) is not { } plan) return;
+        if (now - v.KickAt < 0.9 || LockAt(player, building, flat, DoorReach) is not { } at) return;
         v.KickAt = now;
         v.Pick = null;
-        var home = HomeOf(plan);
+        var home = HomeOf(at.Plan, flat);
         var attempt = home.Kicks++;
         Bang(home, player, false, context);
-        if (BurglaryRules.Roll(plan.Seed, 300 + attempt) < BurglaryRules.KickChance(attempt)) Open(home, v, InteriorText.OpenedKick, context);
+        if (BurglaryRules.Roll(home.Plan.Seed, 300 + attempt) < BurglaryRules.KickChance(attempt)) Open(home, v, InteriorText.OpenedKick, context);
         else Notice(context, v.Id, InteriorText.KickHeld);
     }
 
-    private void Shoot(Player player, long building, SimContext context)
+    private void Shoot(Player player, long building, int flat, SimContext context)
     {
-        if (!_surroundings.HasLoadedGun(player.Id) || LockedDoor(player, building, ShotReach) is not { } plan) return;
+        if (!_surroundings.HasLoadedGun(player.Id) || LockAt(player, building, flat, ShotReach) is not { } at) return;
         // the muzzle must point at the door; Heading is radians, 0 east
-        var aim = Math.Atan2(plan.Door.Y - player.Position.Y, plan.Door.X - player.Position.X);
-        if (Math.Abs(Math.IEEERemainder(player.Heading - aim, Math.Tau)) >= 0.7) return;
+        var aim = Math.Atan2(at.Door.Y - player.Position.Y, at.Door.X - player.Position.X);
+        if (player.Position.DistanceTo(at.Door) > 0.3 && Math.Abs(Math.IEEERemainder(player.Heading - aim, Math.Tau)) >= 0.7) return;
         var v = VisitorOf(player);
-        var home = HomeOf(plan);
+        var home = HomeOf(at.Plan, flat);
         home.Kicks++;
         Bang(home, player, true, context);
         Open(home, v, InteriorText.OpenedShot, context);
