@@ -45,7 +45,7 @@ internal sealed partial class TileBaker
                 Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
                 if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
                 {
-                    if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 3) is not null)
+                    if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
                     else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);

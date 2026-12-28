@@ -13,6 +13,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): meer levende tafereeltjes met spullen erbij, en een concert bij de Oosterpoort. Samen spelen: van de wereld, iedereen ziet hetzelfde.
 - Godot-versie (in aanbouw, nog niet uitgegeven): vanuit de lucht kijk je weer helder over het platteland. Samen spelen: alleen beeld.
+- Godot-versie (in aanbouw, nog niet uitgegeven): matrixborden tonen 50 of 70 als er verderop langzaam verkeer staat. Samen spelen: een medespeler ziet hetzelfde; speel met dezelfde versie (protocol 18).
+- Godot-versie (in aanbouw, nog niet uitgegeven): einde-fietspadborden, onderborden "uitgezonderd fietsers" en bij een afbuigende voorrangsweg, en matrixborden met een rood kruis en pijlen bij een wrak, knipperlampen en tekstpanelen. Samen spelen: iedereen ziet dezelfde borden en beelden.
+- Godot-versie (in aanbouw, nog niet uitgegeven): geen talud meer dwars over de weg onder een laag spoorviaduct. Samen spelen: van de wereld.
+- Godot-versie (in aanbouw, nog niet uitgegeven): het type en vulniveau van een werktuig blijven bewaard, en ook een medespeler krijgt de meldingen over hef, aftakas en een kapot werktuig. Samen spelen: per speler de eigen trekker.
 - Godot-versie (in aanbouw, nog niet uitgegeven): geen plotselinge sprong meer in het land waar twee kaartdelen elkaar raken, en garageloodsen blijven heel op een helling. Samen spelen: de wereld is voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): parkeerborden bij parkeerterreinen en een bus op het haltebord. Samen spelen: van de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het platteland krijgt erfsingels om boerderijen, boomgroepen op leeg land en gras in plaats van kale grond. Samen spelen: van de wereld, iedereen ziet hetzelfde.

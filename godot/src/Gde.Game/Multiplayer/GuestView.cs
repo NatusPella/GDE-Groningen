@@ -34,6 +34,41 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
     public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
+    /// <summary>The lift, PTO and implement of the tractor this player drives, for the hint on the field.</summary>
+    public (bool Lowered, bool Pto, bool Broken)? Implement(PlayerId player)
+    {
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out _, out var to, out _)) continue;
+            var record = VehicleRecord.Read(to);
+            if (record.SeatOf(player) == 0 && vehicles.Catalog[record.Spec].HasImplements)
+                return ((record.Lamps & 1024) != 0, (record.Lamps & 2048) != 0, Gde.Vehicles.VehicleWear.Implement(record.Arm).Broken);
+        }
+        return null;
+    }
+
+    /// <summary>The wrecks and the crawling cars of the host, for the matrix signs.</summary>
+    public void RoadState(List<(double X, double Y)> wrecks, List<(double X, double Y)> slow)
+    {
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Traffic, id, out _, out var to, out _)) continue;
+            var car = TrafficRecord.Read(to);
+            if ((Gde.Traffic.VehicleKind)car.Kind != Gde.Traffic.VehicleKind.Bike && Gde.Province.MsiNetwork.Crawls(car.Speed))
+                slow.Add((car.Position.X, car.Position.Y));
+        }
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out _, out var to, out _)) continue;
+            var record = VehicleRecord.Read(to);
+            if ((record.Looks & 7) == 7) wrecks.Add((record.Position.X, record.Position.Y));
+            else if (Gde.Province.MsiNetwork.Crawls(record.Speed)) slow.Add((record.Position.X, record.Position.Y));
+        }
+    }
+
     /// <summary>The broken shop windows of the host.</summary>
     public void Windows(List<Gde.Interiors.ShopPane> into)
     {

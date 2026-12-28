@@ -49,11 +49,7 @@ internal sealed class TrafficSection(GameSession session) : ISnapshotSection
     {
         foreach (var v in session.Traffic.Vehicles)
         {
-            var w = records.Begin(v.Id);
-            w.Position(v.Position);
-            w.F32((float)v.Heading);
-            w.Byte((byte)v.Kind);
-            w.I32(v.Variant);
+            TrafficRecord.Write(records.Begin(v.Id), v.Position, v.Heading, (byte)v.Kind, v.Variant, v.Speed);
         }
     }
 }
