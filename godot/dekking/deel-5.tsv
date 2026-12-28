@@ -375,7 +375,7 @@ game/js/voetbalai.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simul
 game/js/voetbalbal.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
 game/js/voetbalbeats.js	Verhaalmomenten van de carrière	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs		
 game/js/voetbalbezit.js	Een club bezitten	csharp	godot/src/Gde.Simulation/Football/CareerSystem.cs:CareerSystem		
-game/js/voetbalbezit.js	Clubbezit als tak van Bezit met opbrengst	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Shares.cs:BuyClubShare	de sponsorpandbonus en gevelnaam van de JS-adapter zitten er niet in	
+game/js/voetbalbezit.js	Clubbezit als tak van Bezit met opbrengst	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Shares.cs:BuyClubShare; godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:SponsorTakings godot/src/Gde.Game/City/SponsorSigns.cs		
 game/js/voetbalbod.js	Bod van hogere club als scène met keuze	csharp	godot/src/Gde.Simulation/Football/CareerModel.cs:DeclineClubOffer godot/src/Gde.Game/Progress/CareerPages.cs:CareerPages		
 game/js/voetbalcarriere.js	Voetbalcarrière met menu	csharp	godot/src/Gde.Simulation/Football/CareerSystem.cs:CareerSystem godot/src/Gde.Game/Progress/CareerPages.cs:CareerPages		
 game/js/voetbalcarrierelive.js	Voetbalcarrière met menu	csharp	godot/src/Gde.Simulation/Football/CareerSystem.cs:CareerSystem godot/src/Gde.Game/Progress/CareerPages.cs:CareerPages		

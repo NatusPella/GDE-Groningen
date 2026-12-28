@@ -31,6 +31,10 @@ public sealed partial class GameSession
             PlayerDistrict = id => Simulation.Find(id) is { } p ? StreekAt(p.Position.X, p.Position.Y) : "overig",
         };
         Land.Wire();
+        // the premises of a sponsor, and what it earns its owner before a home match
+        var takings = Business.Premises.RevenueScale;
+        Business.Premises.RevenueScale = (player, shop) => (takings?.Invoke(player, shop) ?? 1) * Football.SponsorTakings(player, shop.Id);
+        Football.SponsorPremises = SponsorPremises;
         Simulation.Add(CityState);
         Simulation.Add(Beppe);
         Simulation.Add(Land);
