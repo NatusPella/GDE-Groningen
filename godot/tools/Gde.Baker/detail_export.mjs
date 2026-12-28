@@ -1,7 +1,6 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
 // (format: Details.cs): quay furniture and houseboats, the city atmosphere layer (light strings, ships, statue, bike
-// parking, footbridge, bandstand), ticket machines, signals, billboards, plaque and Peerd (flavour3d.js) and the snack
-// machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
+// parking, footbridge, bandstand), ticket machines and signals. Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The other parts are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
@@ -25,10 +24,6 @@ const OPENED = {
   'railway3d.js': 'export { buildCrossingView };',
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
   'quaywalls.js': '',
-  'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
-    return { root, peerd, plaque, boards: boards.map((b) => ({ ...b, text: BILLBOARD_SLOGANS[(b.i * 3) % BILLBOARD_SLOGANS.length], theme: BOARD_THEMES[b.i % BOARD_THEMES.length], anchor: BOARD_ANCHORS[b.i] })) }; };`,
-  'snackautomaat.js': 'export { buildMeshes };',
-  'shops.js': '',
   // some builders hang their result in the page's scene
   'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); return scene; };',
 };
@@ -38,11 +33,6 @@ registerHooks({
     const file = url.includes('/game/js/') ? url.slice(url.lastIndexOf('/') + 1) : '';
     if (!(file in OPENED)) return res;
     let source = res.source.toString();
-    if (file === 'shops.js') {
-      // the shops without their menus: there is no page
-      if (!source.includes('initShopUi(world);')) throw new Error('shops.js: initShops changed');
-      source = source.replace('initShopUi(world);', '');
-    }
     if (file === 'quaywalls.js') {
       // reeds become plants of the baker instead of triangles in the quay mesh
       const head = 'function reedTuft(acc, x, y, z, rnd) {';
@@ -347,31 +337,6 @@ const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
 
-const flavour = await js('flavour3d.js');
-const snacks = await js('snackautomaat.js');
-const shops = await js('shops.js');
-// the snack bars of the city; what the shops do for the page besides placing themselves may fail here
-try {
-  shops.initShops({ map });
-} catch (e) {
-  console.error(`detail export: no snack bars (${e.message})`);
-}
-try {
-  snacks.initSnackMachines({ map });
-} catch (e) {
-  console.error(`detail export: no snack machines (${e.message})`);
-}
-// the machines are put in the page's scene, all at once
-const machineScene = new THREE.Group();
-try {
-  const before = scene3d.children.length;
-  snacks.buildMeshes();
-  for (const c of scene3d.children.slice(before)) machineScene.add(c);
-} catch (e) {
-  console.error(`detail export: snack machines not built (${e.message})`);
-}
-const onTexture = (o, m) => m.userData.bake ?? m.color.getHex();
-
 const BLOCK = 6;
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
@@ -457,74 +422,6 @@ for (const [bi, bj] of blocks.values()) {
         });
       }
       counts.zones = (counts.zones || 0) + 1;
-    }
-  });
-
-  await part('flavour', async () => {
-    const { OOSTERPARK } = await js('flavour.js');
-    const { PEERD_SPOT } = await js('flavour.js');
-    const { OOSTERPARK_PLAQUE } = await js('flavourlines.js');
-    // treesNear gives every tree of the grid cells around: a board would hardly ever find a place
-    const open = Object.create(flat);
-    open.treesNear = (x, y, r) =>
-      map.treesNear(x, y, r).filter((t) => Math.hypot((t.x ?? t[0]) - x, (t.y ?? t[1]) - y) <= r);
-    const built = flavour.__static(open);
-    const hex = (css) => parseInt(css.slice(1), 16);
-    for (const b of built.boards) {
-      if (!inside(b.anchor[0], b.anchor[1])) continue;
-      b.g.visible = true;
-      b.mat.userData.bake = hex(b.theme[0]);
-      capture(b.g, { colour: onTexture });
-      const nx = Math.cos(b.face),
-        ny = Math.sin(b.face),
-        x = b.x + nx * 0.06,
-        y = b.y + ny * 0.06;
-      sign(x, y, 6.7, nx, ny, 0.55, 7.4, hex(b.theme[1]), b.text[0]);
-      sign(x, y, 5.6, nx, ny, 0.3, 7, hex(b.theme[1]), b.text[1]);
-      counts.billboards = (counts.billboards || 0) + 1;
-    }
-    if (built.peerd && inside(PEERD_SPOT.x, PEERD_SPOT.y)) {
-      built.peerd.visible = true;
-      built.peerd.position.set(PEERD_SPOT.x, 0, PEERD_SPOT.y);
-      built.peerd.rotation.y = PEERD_SPOT.angle;
-      capture(built.peerd, { layer: DETAIL });
-      counts.peerd = 1;
-    }
-    const q = built.plaque;
-    if (q && inside(OOSTERPARK.x, OOSTERPARK.y)) {
-      q.visible = true;
-      q.traverse((o) => {
-        if (o.material?.map) o.material.userData.bake = 0x1f4a2e;
-      });
-      capture(q, { layer: DETAIL, colour: onTexture });
-      const nx = Math.sin(q.rotation.y),
-        ny = Math.cos(q.rotation.y);
-      OOSTERPARK_PLAQUE.forEach((line, k) => {
-        sign(
-          q.position.x + nx * 0.2,
-          q.position.z + ny * 0.2,
-          1.0 - k * 0.24,
-          nx,
-          ny,
-          k ? 0.11 : 0.15,
-          1.45,
-          0xf3efe2,
-          line,
-        );
-      });
-      counts.plaque = 1;
-    }
-  });
-
-  await part('snacks', () => {
-    for (const g of machineScene.children) {
-      if (!inside(g.position.x, g.position.z)) continue;
-      g.traverse((o) => {
-        if (o.material?.map) o.material.userData.bake = 0xb3261e;
-      });
-      capture(g, { layer: DETAIL, colour: onTexture });
-      sign(g.position.x, g.position.z + 0.33, 1.66, 0, 1, 0.14, 0.82, 0xf6e7b8, 'MUURKROKET');
-      counts.snackMachines = (counts.snackMachines || 0) + 1;
     }
   });
 

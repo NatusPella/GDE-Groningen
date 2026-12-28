@@ -108,6 +108,7 @@ internal sealed partial class DetailParts
         var garages = Garages(facilities);
         var sheds = new HashSet<(double, double)>();
         var padel = PadelDefs(map, game);
+        var snacks = SnackSpots(map, game);
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
@@ -157,6 +158,13 @@ internal sealed partial class DetailParts
                 foreach (var pitch in pitches)
                     if (Inside(pitch.X, pitch.Y)) Field(pitch);
             if (Wanted("squares")) Squares(Inside);
+            if (Wanted("flavour"))
+            {
+                Billboards(map, Inside);
+                Peerd(Inside);
+                Plaque(map, Inside);
+            }
+            if (Wanted("snacks")) Snacks(map, snacks, Inside);
             if (sea is null || !Wanted("sea")) continue;
             for (var i = bi * Block; i < (bi + 1) * Block; i++)
                 for (var j = bj * Block; j < (bj + 1) * Block; j++)

@@ -72,6 +72,7 @@ internal sealed class DetailMap
     private readonly Dictionary<(int, int), Entry> _entries = [];
     private readonly Dictionary<(int, int), Tile> _tiles = [];
     private Grid _roadGrid = new(80), _waterGrid = new(160), _railGrid = new(160), _buildingGrid = new(80);
+    private List<Point> _trees = [];
     private readonly Dictionary<Shape, Building> _buildings = new(ReferenceEqualityComparer.Instance);
     private (int I, int J, int Size) _block;
     private bool _loaded;
@@ -88,6 +89,8 @@ internal sealed class DetailMap
     public JsonElement Perrons { get; }
     /// <summary>The train routes of the city (meta.railRoutes).</summary>
     public JsonElement RailRoutes { get; }
+    /// <summary>The stations of the city (meta.stations).</summary>
+    public JsonElement Stations { get; private set; }
 
     public DetailMap(string jsWorld)
     {
@@ -122,6 +125,7 @@ internal sealed class DetailMap
                 if (meta.TryGetProperty("perrons", out var p)) Perrons = p.Clone();
                 if (meta.TryGetProperty("meta", out var own) && own.TryGetProperty("poiRest", out var rest)) _poiRest = rest.Clone();
                 if (meta.TryGetProperty("railRoutes", out var r)) RailRoutes = r.Clone();
+                if (meta.TryGetProperty("stations", out var st)) Stations = st.Clone();
             }
         }
     }
@@ -175,6 +179,7 @@ internal sealed class DetailMap
         _railGrid = new(160);
         _buildingGrid = new(80);
         _buildings.Clear();
+        _trees = [];
         var tiles = new List<Tile>();
         for (var i = bi - 1; i <= bi + size; i++)
             for (var j = bj - 1; j <= bj + size; j++)
@@ -183,7 +188,7 @@ internal sealed class DetailMap
                 if (!_tiles.TryGetValue((i, j), out var tile))
                 {
                     var tables = Gdt.ReadTile(Read(entry), out _,
-                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection));
+                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection) | Gdt.Section(Gdt.Trees));
                     // the pinned city keeps the water mapped twice, the streamed province leaves the twin out
                     _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank,
                         _stubs.GetValueOrDefault(entry.Key, _stubs.Count + entry.Rank));
@@ -240,6 +245,10 @@ internal sealed class DetailMap
             }
         }
         foreach (var road in roads) MarkDry(road);
+        foreach (var tile in tiles)
+            if (tile.Tables.TryGetValue(Gdt.Trees, out var trees))
+                for (var r = 0; r < trees.Rows; r++)
+                    if (trees.Points("p", r) is [var at, ..]) _trees.Add(at);
     }
 
     // waterdupes.js: a row another row of the same kind and level covers for the most part, and of about its size
@@ -559,6 +568,115 @@ internal sealed class DetailMap
             r *= 2;
         }
         return best;
+    }
+
+    public bool TreeWithin(double x, double y, double r)
+    {
+        Load();
+        return _trees.Any(t => JsMath.Hypot(t.X - x, t.Y - y) <= r);
+    }
+
+    /// <summary>pedgeom.js isOnRoad for every kind of way, service roads and the like left out.</summary>
+    public bool OnWay(double x, double y, double margin)
+    {
+        foreach (var r in RoadsNear(x, y, 2 + margin))
+        {
+            if (r.Kind is not ("major" or "normal" or "minor" or "cycle" or "foot")) continue;
+            var half = (r.Width != 0 ? r.Width : 5) / 2 + margin;
+            if (x < r.MinX - half || x > r.MaxX + half || y < r.MinY - half || y > r.MaxY + half) continue;
+            for (var i = 0; i + 1 < r.Points.Length; i++)
+                if (SegmentDistance2(x, y, r.Points[i], r.Points[i + 1]) < half * half) return true;
+        }
+        return false;
+    }
+
+    /// <summary>elevation.js offLevelAt: on or beside a road that runs above or under the street.</summary>
+    public bool OffStreetLevel(double x, double y, double pad)
+    {
+        const double raised = 0.3, wall = 0.45, slope = 0.6;
+        foreach (var r in RoadsNear(x, y, 30))
+        {
+            if (r.Z is not { } z || z.Length != r.Points.Length) continue;
+            var half = r.Width / 2 + (r.Kind is "major" or "normal" or "minor" ? 1.8 : 0.3);
+            for (var i = 0; i + 1 < r.Points.Length; i++)
+            {
+                Point a = r.Points[i], b = r.Points[i + 1];
+                double abx = b.X - a.X, aby = b.Y - a.Y, len2 = abx * abx + aby * aby;
+                var t = len2 > 1e-9 ? Math.Clamp(((x - a.X) * abx + (y - a.Y) * aby) / len2, 0, 1) : 0;
+                var up = z[i] + (z[i + 1] - z[i]) * t;
+                if (Math.Abs(up) <= raised) continue;
+                var d = JsMath.Hypot(x - a.X - abx * t, y - a.Y - aby * t);
+                if (up < 0 ? d <= half + wall + pad : d < half + up / slope + pad) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>mapdata.js nearestRoadPoint: the nearest point of a road, searched in a widening ring.</summary>
+    public (double X, double Y, Shape Road)? NearestRoadPoint(double x, double y, double radius, bool drivable = false, bool streetLevel = false)
+    {
+        var r = Math.Min(30, Math.Max(1, radius));
+        (double X, double Y, Shape Road)? best = null;
+        var nearest = double.PositiveInfinity;
+        while (best is null && r <= radius)
+        {
+            foreach (var road in RoadsNear(x, y, r))
+            {
+                if (drivable && road.Kind is "foot" or "cycle") continue;
+                if (streetLevel && road.Z is not null) continue;
+                for (var i = 0; i + 1 < road.Points.Length; i++)
+                {
+                    Point a = road.Points[i], b = road.Points[i + 1];
+                    double abx = b.X - a.X, aby = b.Y - a.Y, len2 = abx * abx + aby * aby;
+                    var t = len2 > 1e-9 ? ((x - a.X) * abx + (y - a.Y) * aby) / len2 : 0;
+                    t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+                    double cx = a.X + abx * t, cy = a.Y + aby * t, d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                    if (d < nearest) { nearest = d; best = (cx, cy, road); }
+                }
+            }
+            r *= 2;
+        }
+        return best;
+    }
+
+    /// <summary>mapdata.js escapeBuilding: out over the nearest wall, or the nearest clear spot.</summary>
+    public (double X, double Y) EscapeBuilding(double x, double y, double margin)
+    {
+        double x0 = x, y0 = y;
+        Shape? Hit(double px, double py) => BuildingShapesNear(px, py, 1)
+            .Find(b => px >= b.MinX && px <= b.MaxX && py >= b.MinY && py <= b.MaxY && Inside(px, py, b.Points));
+        for (var turn = 0; turn < 6; turn++)
+        {
+            if (Hit(x, y) is not { } hit) return (x, y);
+            var nearest = double.PositiveInfinity;
+            double bx = x, by = y;
+            for (var i = 0; i + 1 < hit.Points.Length; i++)
+            {
+                Point a = hit.Points[i], b = hit.Points[i + 1];
+                double abx = b.X - a.X, aby = b.Y - a.Y, len2 = abx * abx + aby * aby;
+                var t = len2 > 1e-9 ? Math.Clamp(((x - a.X) * abx + (y - a.Y) * aby) / len2, 0, 1) : 0;
+                double cx = a.X + abx * t, cy = a.Y + aby * t, d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                if (d2 < nearest) (nearest, bx, by) = (d2, cx, cy);
+            }
+            var d = Math.Sqrt(nearest);
+            if (d == 0) d = 0.01;
+            x += (bx - x) / d * (d + margin);
+            y += (by - y) / d * (d + margin);
+        }
+        if (Hit(x, y) is null) return (x, y);
+        bool Clear(double px, double py) => Hit(px, py) is null && Hit(px + margin, py) is null && Hit(px - margin, py) is null
+            && Hit(px, py + margin) is null && Hit(px, py - margin) is null;
+        for (var r = 0.5; r <= 40; r += 0.5)
+        {
+            var n = (int)Math.Max(8, JsMath.Round(r * 4));
+            for (var k = 0; k < n; k++)
+            {
+                var a = (double)k / n * Math.PI * 2;
+                double px = x0 + Math.Cos(a) * r, py = y0 + Math.Sin(a) * r;
+                if (Clear(px, py)) return (px, py);
+            }
+        }
+        return (x, y);
     }
 
     /// <summary>countryfield.js edgeDistance: the distance past the rectangle of the city (negative inside).</summary>
