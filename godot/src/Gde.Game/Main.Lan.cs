@@ -255,8 +255,10 @@ public partial class Main
         _hud.Show(Startable ? "ui.start_mission" : null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         var job = _sideJobs?.Controller;
-        var goalAt = job?.GoalAt ?? status.Target;
+        // the story and the freight run of a guest are mirrored here, so the ring and the route work as on the host
+        var goalAt = job?.GoalAt ?? status.Target ?? FreightGoal();
         Beacon(goalAt);
+        WaitRing(Stage);
         Guide(true);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;

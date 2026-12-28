@@ -63,11 +63,7 @@ public partial class Main
         var missing = stage is null ? _session.Story.Missing(Me) : null;
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         // a freight run shows its turns too (game/js/vrachtnav.js)
-        if (goalAt is null && _session.Freight.Run(Me) is { } haul)
-        {
-            var (haulX, haulY) = _session.Freight.Target(haul);
-            goalAt = new WorldPos(haulX, haulY);
-        }
+        goalAt ??= FreightGoal();
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
@@ -201,6 +197,13 @@ public partial class Main
     }
 
     private Story.WaitCircle? _waitCircle;
+
+    private WorldPos? FreightGoal()
+    {
+        if (_session.Freight.Run(Me) is not { } haul) return null;
+        var (x, y) = _session.Freight.Target(haul);
+        return new WorldPos(x, y);
+    }
 
     private void WaitRing(Gde.Story.StageDef? stage)
     {
