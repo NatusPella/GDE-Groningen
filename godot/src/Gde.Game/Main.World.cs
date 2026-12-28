@@ -189,6 +189,7 @@ public partial class Main
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
         LeanCamera(delta);
+        ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Film = _director?.Light;
