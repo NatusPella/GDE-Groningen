@@ -55,6 +55,9 @@ internal static class HallsBake
         }
         var home = Home.Bake();
         halls.Add(new("thuis", home.Cx, home.Cy, [], [], home.Boards, home.Mesh));
+        var beppe = Beppe.Bake(world);
+        halls.Add(new("beppe", beppe.Cx, beppe.Cy, [], [], beppe.Boards, beppe.Mesh));
+        Console.WriteLine(FormattableString.Invariant($"Beppe's house at {beppe.Cx:F1}, {beppe.Cy:F1}"));
         var missing = HallPlans.All.Select(p => p.Id).Append("groningermuseum").Where(id => halls.All(h => h.Id != id)).ToList();
         if (missing.Count > 0) throw new InvalidOperationException($"halls without a building: {string.Join(", ", missing)}");
 
