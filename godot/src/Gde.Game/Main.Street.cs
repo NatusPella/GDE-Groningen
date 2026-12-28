@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Economy;
 using Gde.Environment;
 using Gde.Game.Street;
 using Gde.Traffic;
@@ -51,6 +52,7 @@ public partial class Main
             Who = _ => (OwnStyle(), _session.Story.IsTessa(Me)), Hour = () => _session.Clock.Hour, Command = Send,
             Backdrop = FlatSurroundings, Others = OthersInRoom,
             Say = key => _hud?.Say(key), Closet = () => Open(_closetPages),
+            Growth = player => HomeGrowth.Of(step => Reached(player, step)), Sfx = key => _audio?.PlaySfx(key),
             Desk = () =>
             {
                 _homePages!.Current = HomePages.Flat;
@@ -242,5 +244,14 @@ public partial class Main
         if (_homeMark.Visible)
             _homeMark.Position = Scene(HomeStart.DoorX, HomeStart.DoorY, _session.World.Terrain!.TerrainHeight(HomeStart.DoorX, HomeStart.DoorY));
         _signals.UpdateFrame(_session.Traffic.Network, _street.Time() * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);
+    }
+
+    // this step of the story or a later one is behind the player (skipped ones count as done)
+    private bool Reached(PlayerId player, string step)
+    {
+        var steps = _session.StoryContent.Steps;
+        for (var i = _session.StoryContent.IndexOf(step); i >= 0 && i < steps.Length; i++)
+            if (_session.Story.IsDone(player, steps[i].Id) && !steps[i].Side) return true;
+        return _session.Story.IsDone(player, step);
     }
 }
