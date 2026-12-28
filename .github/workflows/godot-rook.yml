@@ -90,7 +90,8 @@ jobs:
   desktop:
     name: Rooktest ${{ matrix.naam }}
     needs: [pakket, launcher]
-    if: github.actor == github.repository_owner
+    # each platform on its own: a runner that never came (macOS) must not skip the others
+    if: ${{ !cancelled() && github.actor == github.repository_owner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
@@ -137,7 +138,9 @@ jobs:
           name: build-godot-data
           path: delen
 
+      # without the launcher of this system the game is still tested (the launcher job is red by itself)
       - uses: actions/download-artifact@v8
+        continue-on-error: true
         with:
           name: rook-launcher-${{ matrix.preset }}
           path: launcher
@@ -152,7 +155,7 @@ jobs:
           [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
           game="$tmp/spel"
           mkdir -p "$game" "$tmp/starter"
-          tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
+          [ ! -f launcher/launcher.tar.gz ] || tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
           if [ "$VORM" = installer ]; then
             mv delen/*.zip in/
             setup="$(ls in/*-windows-setup.exe)"
@@ -178,7 +181,7 @@ jobs:
             macOS)
               echo "SPEL=$game/GDE Groningen.app/Contents/MacOS/GDE Groningen"
               echo "STARTER=$tmp/starter/GDE Groningen Launcher.app/Contents/MacOS/GDE Groningen Launcher" ;;
-          esac >> "$GITHUB_ENV"
+          esac | { if [ -f launcher/launcher.tar.gz ]; then cat; else grep -v '^STARTER='; fi; } >> "$GITHUB_ENV"
 
       - name: Spel starten
         shell: bash
@@ -207,7 +210,7 @@ jobs:
   android:
     name: Rooktest Android (emulator)
     needs: pakket
-    if: github.actor == github.repository_owner
+    if: ${{ !cancelled() && github.actor == github.repository_owner }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -251,7 +254,7 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$sdk/avdmanager" create avd --force --name rook --package "$IMAGE"
           printf '%s\n' 'hw.ramSize=8192' 'vm.heapSize=576' 'disk.dataPartition.size=12G' 'hw.keyboard=yes' \
-            'hw.lcd.width=1280' 'hw.lcd.height=720' 'hw.lcd.density=240' 'hw.initialOrientation=landscape' \
+            'hw.lcd.width=854' 'hw.lcd.height=480' 'hw.lcd.density=160' 'hw.initialOrientation=landscape' \
             >> "$ANDROID_AVD_HOME/rook.avd/config.ini"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
