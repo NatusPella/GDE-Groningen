@@ -41,7 +41,7 @@ public static class AerialHazeTests
 }
 
 /// <summary>Issue 1715: the busy places, the diving bird and what cyclists take along.</summary>
-public static class StreetLifeTests
+public static class BustleTests
 {
     [Test]
     public static void BusyPlacesFillAtRushHourAndEmptyAtNight()
