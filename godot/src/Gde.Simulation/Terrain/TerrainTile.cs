@@ -95,14 +95,18 @@ public sealed class TerrainTile
     private bool CrossesRoad(Point a, Point b)
     {
         double dx = b.X - a.X, dy = b.Y - a.Y;
-        foreach (var s in Segments)
-        {
-            double ex = s.Bx - s.Ax, ey = s.By - s.Ay, cross = dx * ey - dy * ex;
-            if (Math.Abs(cross) < 1e-9) continue;
-            var t = ((s.Ax - a.X) * ey - (s.Ay - a.Y) * ex) / cross;
-            var u = ((s.Ax - a.X) * dy - (s.Ay - a.Y) * dx) / cross;
-            if (t is >= 0 and <= 1 && u is >= 0 and <= 1) return true;
-        }
+        // only the roads in the cells the piece runs over: a tile has thousands of both
+        for (var cx = Grid.CellOf(Math.Min(a.X, b.X)); cx <= Grid.CellOf(Math.Max(a.X, b.X)); cx++)
+        for (var cy = Grid.CellOf(Math.Min(a.Y, b.Y)); cy <= Grid.CellOf(Math.Max(a.Y, b.Y)); cy++)
+            foreach (var n in RoadGrid.InCell(cx, cy))
+            {
+                ref readonly var s = ref Segments[n];
+                double ex = s.Bx - s.Ax, ey = s.By - s.Ay, cross = dx * ey - dy * ex;
+                if (Math.Abs(cross) < 1e-9) continue;
+                var t = ((s.Ax - a.X) * ey - (s.Ay - a.Y) * ex) / cross;
+                var u = ((s.Ax - a.X) * dy - (s.Ay - a.Y) * dx) / cross;
+                if (t is >= 0 and <= 1 && u is >= 0 and <= 1) return true;
+            }
         return false;
     }
 
