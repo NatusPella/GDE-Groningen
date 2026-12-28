@@ -9,6 +9,8 @@ public sealed partial class TrafficSystem
 
     private readonly Dictionary<int, RailStop> _railStops = [];
     private ILevelCrossings? _crossings;
+    // the crossings never move, so they are sorted into cells once and not at every new network
+    private readonly Dictionary<(int, int), List<CrossingRoadArea>> _crossingCells = [];
 
     /// <summary>Cars and bikes stop in front of a closed level crossing.</summary>
     public ILevelCrossings? Crossings
@@ -17,6 +19,13 @@ public sealed partial class TrafficSystem
         set
         {
             _crossings = value;
+            _crossingCells.Clear();
+            foreach (var r in value?.Roads ?? [])
+            {
+                var key = ((int)Math.Floor(r.X / Cell), (int)Math.Floor(r.Y / Cell));
+                if (!_crossingCells.TryGetValue(key, out var list)) _crossingCells[key] = list = [];
+                list.Add(r);
+            }
             PlaceRailStops();
         }
     }
@@ -25,13 +34,6 @@ public sealed partial class TrafficSystem
     {
         _railStops.Clear();
         if (_crossings is null) return;
-        var grid = new Dictionary<(int, int), List<CrossingRoadArea>>();
-        foreach (var r in _crossings.Roads)
-        {
-            var key = ((int)Math.Floor(r.X / Cell), (int)Math.Floor(r.Y / Cell));
-            if (!grid.TryGetValue(key, out var list)) grid[key] = list = [];
-            list.Add(r);
-        }
         for (var e = 0; e < _network.EdgeCount; e++)
         {
             var edge = _network.Edges[e];
@@ -40,7 +42,7 @@ public sealed partial class TrafficSystem
             for (var x = cx - 1; x <= cx + 1; x++)
             for (var y = cy - 1; y <= cy + 1; y++)
             {
-                if (!grid.TryGetValue((x, y), out var list)) continue;
+                if (!_crossingCells.TryGetValue((x, y), out var list)) continue;
                 foreach (var r in list)
                 {
                     var (dy, dx) = Math.SinCos(r.Angle);

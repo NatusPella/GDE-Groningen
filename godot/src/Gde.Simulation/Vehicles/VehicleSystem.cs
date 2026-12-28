@@ -20,6 +20,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
+    // parked cars that left the street, to be parked again as new ones
+    private readonly List<Vehicle> _spare = [];
+    private const int Spares = 128;
 
     public string Key => "vehicles";
     public VehicleCatalog Catalog => catalog;
@@ -27,11 +30,38 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
     {
-        var v = new Vehicle(new EntityId(_nextId++), catalog[specId]) { X = x, Y = y, Heading = heading, Foreign = foreign, Street = foreign };
+        var v = Make(new EntityId(_nextId++), catalog[specId]);
+        (v.X, v.Y, v.Heading, v.Foreign, v.Street) = (x, y, heading, foreign, foreign);
         v.Z = world.GroundHeight(x, y);
         _vehicles.Add(v);
         AddRear(v);
         return v;
+    }
+
+    private Vehicle Make(EntityId id, VehicleSpec spec)
+    {
+        for (var i = _spare.Count - 1; i >= 0; i--)
+        {
+            var spare = _spare[i];
+            if (spare.Occupants.Length != spec.Seats) continue;
+            _spare.RemoveAt(i);
+            spare.Reuse(id, spec);
+            return spare;
+        }
+        return new Vehicle(id, spec);
+    }
+
+    /// <summary>
+    /// <see cref="Remove"/> for a vehicle nobody is near and nobody holds: the object is used again for a later one.
+    /// Whoever keeps a vehicle keeps its id, not the object.
+    /// </summary>
+    internal void Retire(EntityId id)
+    {
+        if (Find(id) is not { } v) return;
+        var rear = v.Towing is { } towed && Find(towed) is { } trailer && trailer.Spec.Id == v.Spec.Rear ? trailer : null;
+        Remove(id);
+        if (_spare.Count < Spares) _spare.Add(v);
+        if (rear is not null && _spare.Count < Spares) _spare.Add(rear);
     }
 
     // the rear of an articulated bus is a trailer that cannot come off (game/js/vehicle/trailer.js)

@@ -28,6 +28,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     private readonly Dictionary<int, (double X, double Y)> _seen = [];
     private readonly List<Bay> _near = [];
     private readonly List<long> _gone = [];
+    private readonly HashSet<EntityId> _retired = [];
     private ParkingBays _bays = ParkingBays.Empty;
     private long _taken;
     private int _paint;
@@ -71,6 +72,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     private void Sweep(SimContext context)
     {
         _gone.Clear();
+        _retired.Clear();
         foreach (var (key, held) in _held)
         {
             if (vehicles.Find(new EntityId(held.Id)) is not { } v) { _gone.Add(key); continue; }
@@ -82,11 +84,18 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             for (var i = 0; i < players.Count && !close; i++)
                 close = players[i].Connected && Square(players[i].Position.X - v.X, players[i].Position.Y - v.Y) < keep * keep;
             // cars from the traffic (negative key) are somebody's loot and stay
-            if (!close || untouched && key > 0 && Reserved?.Invoke(v.X, v.Y) == true) _gone.Add(key);
+            if (!close || untouched && key > 0 && Reserved?.Invoke(v.X, v.Y) == true)
+            {
+                _gone.Add(key);
+                // untouched and out of everybody's sight: the object can be a parked car again
+                if (!close && untouched) _retired.Add(v.Id);
+            }
         }
         foreach (var key in _gone)
         {
-            vehicles.Remove(new EntityId(_held[key].Id));
+            var id = new EntityId(_held[key].Id);
+            if (_retired.Contains(id)) vehicles.Retire(id);
+            else vehicles.Remove(id);
             _held.Remove(key);
         }
     }
