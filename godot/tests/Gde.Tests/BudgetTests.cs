@@ -96,8 +96,9 @@ public static class BudgetTests
     [Test]
     public static void OnePlayer() => Within(1, p50: 0.5, p99: 3, p999: 25, max: 50, meanBytes: 512, p99Bytes: 4096);
 
+    // p99 was 8192: four drivers who get honked at are four messages to everybody (measured 8120 without, 9650 with)
     [Test]
-    public static void FourPlayers() => Within(4, p50: 1.5, p99: 6, p999: 30, max: 50, meanBytes: 1536, p99Bytes: 8192);
+    public static void FourPlayers() => Within(4, p50: 1.5, p99: 6, p999: 30, max: 50, meanBytes: 1536, p99Bytes: 10240);
 
     /// <summary>The save is written on the game thread, so it has to fit between two frames or thereabouts.</summary>
     [Test]
