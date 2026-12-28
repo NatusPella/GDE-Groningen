@@ -1,0 +1,3 @@
+# systemd, launchd and Docker read LF; the Windows script wants CRLF
+* text eol=lf
+*.cmd text eol=crlf
