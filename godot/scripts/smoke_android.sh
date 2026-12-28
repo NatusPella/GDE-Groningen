@@ -11,7 +11,23 @@ pkg=nl.natuspella.gde.groningen
 mkdir -p "$out"
 note() { echo "- $*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 logger=""
-trap '[ -z "$logger" ] || kill "$logger" 2>/dev/null || true' EXIT
+# on failure: why the process ended (crash, exit of its own, low memory), with what threads and how much memory
+finish() {
+    local status=$?
+    if [ "$status" != 0 ]; then
+        echo "== exit-info (waarom het proces stopte)"
+        adb shell dumpsys activity exit-info "$pkg" | tee "$out/exit-info.txt" || true
+        adb shell cat /proc/meminfo > "$out/meminfo-toestel.txt" || true
+        adb pull /data/tombstones "$out/tombstones" > /dev/null 2>&1 || true
+        for stone in "$out"/tombstones/tombstone_??; do
+            [ -f "$stone" ] || continue
+            echo "== $stone"
+            grep -a -E '^(signal|Abort|Cmdline|pid:|name:|backtrace)|^ +#[0-9]+' "$stone" | head -n 120 || true
+        done
+    fi
+    [ -z "$logger" ] || kill "$logger" 2>/dev/null || true
+}
+trap finish EXIT
 
 picture() { adb exec-out screencap -p > "$out/$1.png"; }
 start_log() {
@@ -67,6 +83,7 @@ until grep -q 'ready after' "$log"; do
     sleep 30
     waited=$((waited + 30))
     picture 2-laden
+    { echo "== $waited s"; adb shell dumpsys meminfo "$pkg" | grep -E 'TOTAL|Native Heap|Graphics|Unknown' || true; } >> "$out/meminfo.txt"
     alive laden
 done
 grep 'ready after' "$log"

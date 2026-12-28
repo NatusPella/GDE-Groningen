@@ -160,11 +160,16 @@ jobs:
             MSYS2_ARG_CONV_EXCL='*' "$setup" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -w "$game")"
           else
             case "$PRESET" in
-              Windows) unzip -q "$(ls in/*-windows.zip | grep -v server)" -d "$game" ;;
+              # the Git Bash of the Windows runners has no unzip; 7z is there
+              Windows) 7z x -y "-o$(cygpath -w "$game")" "$(ls in/*-windows.zip | grep -v server)" > /dev/null ;;
               Linux) tar xzf in/*-linux.tar.gz -C "$game" ;;
               macOS) tar xzf in/*-mac.tar.gz -C "$game"; codesign --verify --deep "$game/GDE Groningen.app" ;;
             esac
-            for zip in delen/*.zip; do unzip -q "$zip" -d "$game"; rm "$zip"; done
+            for zip in delen/*.zip; do
+              if [ "$RUNNER_OS" = Windows ]; then 7z x -y "-o$(cygpath -w "$game")" "$zip" > /dev/null
+              else unzip -q "$zip" -d "$game"; fi
+              rm "$zip"
+            done
           fi
           rm -rf in
           case "$PRESET" in
