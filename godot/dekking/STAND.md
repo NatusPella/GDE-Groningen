@@ -4,10 +4,10 @@ Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en o
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 3197 | 82,5% | 2080 | 1117 |
+| csharp | 3226 | 83,2% | 2108 | 1118 |
 | godot | 134 | 3,5% | 123 | 11 |
-| niet-overgenomen | 179 | 4,6% | 150 | 29 |
-| ontbreekt | 367 | 9,5% | 363 | 4 |
+| niet-overgenomen | 180 | 4,6% | 151 | 29 |
+| ontbreekt | 337 | 8,7% | 334 | 3 |
 | totaal | 3877 | 100% | 2716 | 1161 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -18,23 +18,23 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 
 | Gebied | S | M | L | ? | Totaal |
 | --- | --- | --- | --- | --- | --- |
-| Activiteiten, sport en bijbanen | 52 | 6 | 0 | 1 | 59 |
-| Wereld, gebouwen en sfeer | 56 | 5 | 1 | 0 | 62 |
-| Voertuigen, verkeer en vervoer | 49 | 7 | 0 | 0 | 56 |
-| Samen spelen en server | 24 | 10 | 4 | 0 | 38 |
-| Verhaal, missies en films | 26 | 9 | 0 | 0 | 35 |
-| Economie, bedrijven en bezit | 24 | 1 | 0 | 0 | 25 |
-| Kaart, navigatie en ontdekken | 24 | 2 | 0 | 0 | 26 |
-| HUD, menu's, instellingen en bediening | 17 | 1 | 0 | 0 | 18 |
+| Activiteiten, sport en bijbanen | 49 | 6 | 0 | 0 | 55 |
+| Wereld, gebouwen en sfeer | 50 | 5 | 1 | 0 | 56 |
+| Voertuigen, verkeer en vervoer | 46 | 6 | 0 | 0 | 52 |
+| Samen spelen en server | 19 | 10 | 1 | 0 | 30 |
+| Verhaal, missies en films | 24 | 9 | 0 | 0 | 33 |
+| Economie, bedrijven en bezit | 23 | 1 | 0 | 0 | 24 |
+| Kaart, navigatie en ontdekken | 22 | 2 | 0 | 0 | 24 |
+| HUD, menu's, instellingen en bediening | 16 | 0 | 0 | 0 | 16 |
 | Geluid, muziek en stemmen | 10 | 1 | 0 | 0 | 11 |
 | Personen en dieren | 5 | 0 | 0 | 0 | 5 |
-| Politie, gevecht en letsel | 4 | 1 | 0 | 0 | 5 |
+| Politie, gevecht en letsel | 3 | 1 | 0 | 0 | 4 |
 | Opslag en saves | 3 | 0 | 0 | 1 | 4 |
 | Voortgang, album en prestaties | 4 | 0 | 0 | 0 | 4 |
 | Android, aanraken en platform | 3 | 0 | 0 | 0 | 3 |
-| totaal | 301 | 43 | 5 | 2 | 351 |
+| totaal | 277 | 41 | 2 | 1 | 321 |
 
-## Activiteiten, sport en bijbanen (59)
+## Activiteiten, sport en bijbanen (55)
 
 - [M] Zichtbare AI-werkers op percelen (regels) (farmworkers.js): Alleen vaste boeren van het platteland, niet jouw personeel
 - [M] Zichtbare AI-werkers op percelen (beeld) (farmworkers3d.js): Ontbreekt
@@ -49,7 +49,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] 3D-modellen van de vissen uit het visboek (fishmodels.js): Alleen algemene vis in FaunaMeshes
 - [S] Vliegers raken alleen objecten op hun hoogte (flightrules.js): Niet aangetroffen
 - [S] Voetbal met patroon en rollen (footballball3d.js): Eenvoudige bal zonder patroon en spoor
-- [S] Doelpuntenmakers en banner Doelpunt! (footballhud.js): Alleen commentaar en scorebord; geen lijst met minuten en banner aangetroffen
 - [S] Clubtenue aan en uit rond een wedstrijd (footballkitlive.js): Ontbreekt
 - [S] Aanwijzingen op het veld en muur bij vrije trap (footballmarks3d.js): Ontbreekt
 - [S] Telefoontjes en appjes in vrij spel, niet tijdens actie (freeplayphone.js): Geen wachtrij met rustregels
@@ -73,7 +72,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Volgcamera voor wie zwemt (swimcam.js): Geen aparte zwemcamera gevonden
 - [S] Zwemmers langs de gracht op warme dagen (swimmers3d.js): Geen zwemmende mensen gevonden
 - [S] Voorbijgangers gaan op terrasstoelen zitten (terraceseats.js): Geen terrasstoelen als zitplek voor NPC's
-- [S] Getunede auto vereist voor races, meer fooi (tuningpurpose.js): Alleen de eis in de raceladder, geen fooi- of respectbonus
 - [S] Clubbezit als tak van Bezit met opbrengst (voetbalbezit.js, voetbalclub_bezit.js): Eigendom van club niet gekoppeld aan bedrijven
 - [S] Bod van hogere club als scène met keuze (voetbalbod.js): Alleen een aanbod in het menu
 - [S] Alle clubvoorstellen met accepteren en overdracht (voetbalclubnet.js): Alleen ruil van spelers gevonden
@@ -81,7 +79,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Wissels en optioneel buitenspel (voetbalextrarules.js): Wissels zijn er, optioneel buitenspel niet
 - [S] Publiek en trainende ploegen bij dorpsparken (voetbalfiguren.js, voetbalpubliek.js): Geen dorpsparken met mensen
 - [S] Tv-presentatie met opstellingen en veldradar (voetbalpresentatie.js, voetbaltvlayer.js): Alleen commentaarregels en scorebord
-- [S] Rest van het seizoen uitrekenen (voetbalseizoensim.js): Niet gevonden
 - [S] Sponsorpanden in de wereld (voetbalsponsors.js): Niet gevonden
 - [S] 3D-props van de training op het veld (voetbaltraining3d.js): Alleen 2D-tekening
 - [S] Spelgevoel van de eigen speler (sprint, schot) (voetbalvingers.js): Niet aangetoond, alleen vaste factoren
@@ -94,9 +91,8 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Zeilen op de wind in de open wereld (zeilvaren.js): Alleen in de regatta
 - [S] Vlagen op het water en straf voor te vroeg starten (zeilwedstrijd.js): Niet gevonden
 - [S] Zwembad als plek in de wereld (zwembad.js): Niet aangetoond, alleen startplek
-- [?] sportplekken (sportplekken.json): Geen lezer van dit bestand gevonden in godot/.
 
-## Wereld, gebouwen en sfeer (62)
+## Wereld, gebouwen en sfeer (56)
 
 - [L] Bouwstap zonder game/js (tools): Eigenaar 28-12 (vraag 11): de baker en de andere bouwers mogen niet op game/js blijven draaien; omzetten naar C# of vaste databestanden.
 - [M] Gedeeld goederen- en leveringenmodel tussen loopbanen (deliveries.js): Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden
@@ -105,15 +101,12 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [M] Scene op de begraafplaats met camera's (oudwoudescene.js): cutscene h16-oudwoude speelt zonder decor bij de flat (omvang M)
 - [M] Beeldronde langs de vervallen vangnetten en visuele correcties (VRAGEN.md): Eigenaar 28-12 (vraag 9): vervallen mag, met een beeldronde; wat fout oogt wordt een bug.
 - [S] Decorstukken tegen de dichtstbijzijnde gevel zetten (facadesnap.js): Niet aangetroffen in Dressing of DecorView
-- [S] Bekende fouten in gewoon Nederlands met advies (foutvertaling.js): Ontbreekt
 - [S] Tijdsbudget per deelsysteem (framebudget.js): Alleen TileStreamer heeft een budget
-- [S] Een fout in een systeem legt de rest niet stil (framesafe.js): Simulation.Tick vangt geen fouten per systeem
 - [S] Voetcontacten, leunen in bochten en blik (gait.js): CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen
 - [S] Pijl naar de garagedeur (garageguide.js): Niet aangetroffen
 - [S] Golven op zee en wiebelen van kleine boten (golven.js): Watershader heeft lichte deining; wind- en kielzogwiebel niet
 - [S] Technische info over GPU kopieren (gpudiag.js): Alleen benchmarkmetingen; geen kopieerbaar blok
 - [S] Slotje wijst naar dichtstbijzijnde grote garage (grotegarage.js): Niet aangetroffen
-- [S] Gezien-meter van bewakers (heistzicht.js): Niet aangetroffen dat de meter geleidelijk vult; direct terugsturen
 - [S] Ringteller en landingshulp heli (heligrade.js): Alleen lesringen en instrumenten; landingshulp voor de helimissie niet
 - [S] Hengel, lijn en dobber in beeld (hengelanim.js): Alleen 2D-paneel en geluid
 - [S] Houding van de hengel per fase (hengelpose.js): Ontbreekt
@@ -124,7 +117,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Alleen zichtbaar wat door het raam te zien is (interiorsight.js): Niet aangetroffen; ramen tonen schijnkamers
 - [S] Stofwolk en sterretjes bij niet-dodelijke val (knockfx3d.js): Ragdoll is er, sterren niet
 - [S] Schuine strooklijnen bij strookwissel (lanetaper.js): geen taper in Gde.Baker of Gde.World (omvang S)
-- [S] Bezig met-woord in de openbare lijst (lijstbezig.js): godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)
 - [S] Patroon van verlichte ramen (litpanes.js): godot/src/Gde.Game/building.gdshader licht ramen met een eenvoudiger patroon (omvang S)
 - [S] Meeuwen boven de ploeg (meeuwzwerm.js): alleen watermeeuwen (BirdView) (omvang S)
 - [S] Tekenen van die zwerm (meeuwzwerm3d.js): ontbreekt (omvang S)
@@ -138,7 +130,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Regels voor eigen percelen en randen (parcelambiencelive.js): niet bevestigd (omvang S)
 - [S] Voorbijgangers overeind helpen (passanthulp.js): godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; omverduwen, dagplafond en bedanktekst beperkt (omvang S)
 - [S] Hulp in de wereld (passanthulplive.js): zelfde beperkingen als passanthulp (omvang S)
-- [S] Gevoel van gas, rem en stuur (pedalfeel.js): analoge curven niet gevonden (omvang S)
 - [S] In- en uitfaden (pedfade.js): niet gevonden (omvang S)
 - [S] Reactie op claxon (pedhorn.js): opzij en mopperen; kegel en eigen regels beperkt (omvang S)
 - [S] Leeftijd per plek en weekdag (pedleeftijd.js): PickAge alleen op uur (omvang S)
@@ -148,7 +139,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Perrons beloopbaar op hoogte (perrons.js): godot/src/Gde.Game/Transit/TransitScene.cs Platforms is alleen beeld (omvang S)
 - [S] Fierljeppen (pg_fierljep.js): FierljepRun; schansen en teksten beperkt (omvang S)
 - [S] Stappenstrook fierljeppen (pg_fierljep_stappen.js): ontbreekt (omvang S)
-- [S] Deelnemerswagens stilhouden tijdens aftellen (startlock.js): Aftellen bestaat, geen blokkade van de wagens van de deelnemers gevonden
 - [S] Stationsomroep (stationlife.js): Geen omroep bij station gevonden
 - [S] Perronvloer met materiaal (stationperronmateriaal.js): Alleen effen perron in TransitScene, geen perrontextuur
 - [S] Onbekende streken niet tonen in Te doen en zoeker (todofilter.js): Geen filter op bekende streken gevonden
@@ -161,7 +151,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Overige wereldgebeurtenissen van worldevents.js (worldevents.js): Alleen agenda, straatscènes en incidenten aangetoond
 - [S] Zweven vanaf een hoge plek met zweefdoek (zweefstand.js): Alleen het zweefvliegtuig
 
-## Voertuigen, verkeer en vervoer (56)
+## Voertuigen, verkeer en vervoer (52)
 
 - [M] Vrij duiken in elk water (zakken en stijgen) (dive.js): Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns)
 - [M] Parkeergarages met plattegrond (garageplan.js): Alleen kaartmarkering en betaald parkeren; geen begaanbare garage
@@ -169,9 +159,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [M] Bewegende liftdeuren en display (liftportaal3d.js): niet gevonden in Gde.Game/Interiors (omvang M)
 - [M] Machines uitlenen en meerijden (machineshare.js): ontbreekt (omvang M)
 - [M] Reisscene als je meerijdt (meerijden.js): godot/src/Gde.Game/Transit/RideCard.cs toont alleen een lijnplaatje (omvang M)
-- [M] Stortbuiverzekering en plaagbestrijding (parcelcare.js): ontbreekt (omvang M)
 - [S] Tijdlijn van eerstvolgende treinen op het vertrekbord (departuretimeline.js): BoardPanel toont alleen regels, geen tijdas
-- [S] Sputterende motor bij beschadigd voertuig (enginesputter.js): Alleen vliegtuigen sputteren (AircraftDamage), auto's niet
 - [S] Evenementen in de wereld met afsluitingen en vrijgemaakte straat (evenementenlive.js): Agenda, melding en kramen zijn er; verkeer weghalen en botsing van het terrein niet aangetroffen
 - [S] Snelreizen vanaf halte en taxistandplaats (fasttravellive.js): Alleen via de kaart en telefoon, niet door bij halte of standplaats in te stappen
 - [S] Vetspoor van de tankwagen (fattrail3d.js): Ontbreekt
@@ -204,7 +192,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Binnenkant van de trein met stoelen en deuren (treininterieur.js): Geen treininterieur gevonden
 - [S] Computerboten die over het water varen en aanleggen (boatwater.js): Geen bootverkeer behalve rondvaart
 - [S] Sloot als val voor auto's (ditchsweep.js): Geen aparte slootcontrole bij hoge snelheid
-- [S] Zware tankwagen rijdt zwaar (heavyload.js): Geen lading-factoren voor de vettruck gevonden
 - [S] Verkeer mijdt te smalle wegen en water (roadfit.js): Geen passingscontrole gevonden
 - [S] Vloeiende bochtbogen voor AI (turnarcs.js): Geen voorberekende bochtbogen gevonden
 - [S] Belettering op voertuigen (vehicle_lettering.js): Geen blokletters op de flank gevonden
@@ -214,18 +201,14 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Kaart volgt wat je bestuurt (duif, trein, boot) (viewanchor.js): Niet aangetoond dat de kaart de duif volgt
 - [S] Stuur, ploeg en aftakas zichtbaar bedienen (voertuigbediening.js): Geen meedraaiend stuur of werktuigbediening
 - [S] Snel wisselen van voertuig met de controller (voertuigwissel.js): Niet gevonden
-- [S] Kade houdt een langzame auto tegen (wateredge.js): Niet gevonden
 - [S] Oogstwedstrijd tegen elkaar (wedstrijdnet.js): Niet gevonden
 - [S] Controle of een punt op de rijbaan ligt (incl. kruisingsmidden) (wegvlak.js): Niet gevonden
 - [S] Einde van de wereld: verrassingen aan twaalf wegeinden (worldends.js): Niet gevonden
 - [S] Loodsen van zeeschepen als loopbaan (zeeschipvaart.js): Niet aangetoond als eigen loopbaan
 
-## Samen spelen en server (38)
+## Samen spelen en server (30)
 
-- [L] Samen boeren: maatschap, gedeeld veld, gedeelde machines (farmmultiplayer.js): Ontbreekt
-- [L] Koppeling van samen boeren aan de eigen boerderij (farmmultiplayerlive.js): Ontbreekt
 - [L] Samen werken aan een veld in vakken (fieldwork.js): Ontbreekt
-- [L] Maatschap: samen boeren (partnership.js): ontbreekt (omvang L)
 - [M] Kaartlaag Land bij samen boeren (fieldmaplayer.js): Ontbreekt
 - [M] Stappenflow voor de aftrap met Aanpassen (footballkickoffflow.js): Geen wedstrijdkaart en keuzeschermen
 - [M] Schermen van de voetbalstart en aftellen (footballkickoffui.js): Ontbreekt
@@ -236,10 +219,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [M] Meedoen aan wedstrijd, rematch, AI-aanvulling (multiplayerwedstrijd.js): godot/src/Gde.Simulation/Activities/ActivitySystem.cs; geen 10 s-uitnodiging, rematch of aanvulling (omvang M)
 - [M] Stappen voor hosten en meedoen (multiplayerwizard.js): geen wizard (omvang M)
 - [M] Schermen van die wizard (multiplayerwizardui.js): ontbreekt (omvang M)
-- [S] Van wie het erf is bij samen boeren (farmyardwork.js): Ontbreekt
 - [S] Cabine-HUD voor een gast als machinist (gastcabine.js): Niet aangetroffen
-- [S] Sterren door een gast tellen voor de reputatie van de host (gastnaam.js): Niet aangetroffen
-- [S] Gasten mee als het verhaal de speler verplaatst (groepwarp.js): Niet aangetroffen
 - [S] Gast kiest eigen spuitkleur (guestpaint.js): Niet aangetroffen
 - [S] Lobby, code en openbare lijst (lobby.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wachtwoord naast de code, uitnodigen en verbindingstest ontbreken (omvang S)
 - [S] Deur heeft voorrang op voertuig (lobby_door.js): voorrangsregel niet gevonden (omvang S)
@@ -254,14 +234,12 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Ieder kiest zelf zijn reis (multiplayerreis.js): reizen is een groepsvoorstel in plaats van een eigen keuze (omvang S)
 - [S] Kamer en verdieping van medespelers in flats (multiplayerroom.js): niet gevonden (omvang S)
 - [S] Hostwissel met aftelling (multiplayersuccession.js): godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt (omvang S)
-- [S] Gezocht per speler, vermommen als gast (multiplayerwanted.js): PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd (omvang S)
 - [S] Controle op uit de pas lopen (desync.js): geen desync-hash (omvang S)
 - [S] STUN, brokers en terugval (netconfig.js): godot/src/Gde.Net/Online/OnlineConfig.cs: STUN en MQTT; BitTorrent-trackers en PeerJS ontbreken (omvang S)
-- [S] Openbare lijst met favorieten en sortering (serverlijst.js): godot/src/Gde.Net/Online/PublicList.cs, godot/src/Gde.Net/NameFilter.cs; favorieten, verbergen, sorteren en activiteitswoord ontbreken (omvang S)
 - [S] Trage gast minder vaak bijwerken (snaprem.js): godot/src/Gde.Net/HostSession.cs slaat over bij volle wachtrij; halvering ontbreekt (omvang S)
 - [S] Alle clubvoorstellen met accepteren en overdracht (voetbalclubsamen.js, voetbalclubsessie.js): Alleen ruil van spelers gevonden
 
-## Verhaal, missies en films (35)
+## Verhaal, missies en films (33)
 
 - [M] Menu en kaart onthullen volgens het verhaal (featurereveal.js): Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel
 - [M] Tammo en Tessa altijd herkenbaar in de opstelling, arbiters (footballroster.js): Geen eigen uiterlijk, nummer of assistenten in FootballStage
@@ -277,7 +255,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Clubtenue van Tammo en Tessa (footballkit.js): Geen clubtenue per carriere
 - [S] Vrije plek voor de missieheli (helispawn.js): Hoort bij de ontbrekende helimissie
 - [S] Voortgang, wachtreden en tijd bij een missie (missiefeedback.js): godot/src/Gde.Game/Main.Hud.cs toont titel, vraag en meters; teller en resterende tijd beperkt (omvang S)
-- [S] Missievoertuig is geen diefstal (missievoertuig.js): uitzondering niet gevonden (omvang S)
 - [S] Herstarten bij checkpoint (missioncheckpoint.js): godot/src/Gde.Simulation/Story/StorySystem.cs Checkpoint; momentopname van voertuig en wereld beperkt (omvang S)
 - [S] Voorwaarden om te starten met uitleg (missiongates.js): godot/src/Gde.Simulation/Story/StoryFacts.cs; uitleg waar je iets haalt beperkt (omvang S)
 - [S] Markervormen en waypointstippen (missionmarker3d.js): gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs) (omvang S)
@@ -297,9 +274,8 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Trailer- en openingsmontage voor promotie (trailerprops.js): Rekwisieten van de oude montage (vitrinekamer, pinautomaat, vlaggen) niet gebouwd
 - [S] Personages met draaiend model (verhaalui.js): Geen personagealbum gevonden
 - [S] Wedstrijd als uitzending kijken (voetbalkijken.js): Geen kijkstand zonder spelen
-- [S] Carrière pas open na verhaalvoortgang (voetbalpoort.js): Geen ontgrendelpoort voor voetbal
 
-## Economie, bedrijven en bezit (25)
+## Economie, bedrijven en bezit (24)
 
 - [M] Handel uit eigen oogst en goederen (loopbaanhandel.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs doet oogst en snacks; zaaigoed, mest en overige goederen ontbreken (omvang M)
 - [S] Boerderijproducten van schuur naar snackwagen (farmdelivery.js): Geen pad van eigen oogst naar de wagen
@@ -307,7 +283,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] 3D-plaatjes bij boerderijkaarten (farmpics.js): Ontbreekt
 - [S] Plaatsvakken en iconen van boerderijplaatjes (farmpicshtml.js): Ontbreekt, zie farmpics
 - [S] Urgentie en etappes van de vrachtrit (freighthud.js): Alleen urgentietekst bij de opdracht; etappestand onderweg niet
-- [S] Kast toont wat een outfit aan de politie verandert (kledingkeuze.js): Niet aangetroffen
 - [S] Kleding passend bij leeftijd (leeftijdkleding.js): geen koppeling leeftijd-kleding in de port (omvang S)
 - [S] Partijen verkopen als boer (loopbaanhandelboer.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs; partijen van 10 kg en eerlijke prijs uit de vrachtketen niet gevonden (omvang S)
 - [S] Modellen in de Spullen-viewer (models3d_spullen.js): godot/src/Gde.Game/Menu/BagViews.cs toont figuur en voertuig; kleine spullen als model niet gevonden (omvang S)
@@ -327,13 +302,11 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Gehuurde of gekochte woning als hoofdthuis (woonthuis.js): Niet aangetoond
 - [S] Kraampjes en aankleding van dagevenementen (worldlife.js, worldlife3d.js): Alleen figuren, aankleding niet aangetoond
 
-## Kaart, navigatie en ontdekken (26)
+## Kaart, navigatie en ontdekken (24)
 
 - [M] Kaartlaag Veroverd met grenzen en vlaggen (gebiedenkaart.js): Overzicht is er (CollectionPages), de laag op de kaart niet
 - [M] Signalen op de kaart (randpuls, pling, legenda) (mapsignals.js): geen signalenregister (omvang M)
 - [S] Tijdlijn tekenen op het vertrekbord (departuretimelineui.js): Zie departuretimeline
-- [S] Foutmelding van het beeld als kaart (fouttoast.js): Alleen logbestand, geen melding aan de speler
-- [S] Kaart als een systeem blijft falen (framesafetekst.js): Ontbreekt
 - [S] Vier toestanden van een gebied op de kaart (gebiedtoestand.js): Ontbreekt met de kaartlaag
 - [S] Grafische standen, GPU-herkenning, advieskaart, dynamische resolutie (gfxprofile.js): QualityLevel en autoschaal zijn er; GPU-herkenning en advies bij eerste start niet
 - [S] Waypoint naar de balie binnen (interior_counter_goal.js): Niet aangetroffen
@@ -356,10 +329,8 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Markeringen van de actieve route per vervoerswijze (waymarkers3d.js): Geen luchtringen of stationsbord van de route
 - [S] Klussenbord per wijk (wijkklussen.js): Niet gevonden
 
-## HUD, menu's, instellingen en bediening (18)
+## HUD, menu's, instellingen en bediening (16)
 
-- [M] Scherm maatschap (partnershipui.js): ontbreekt (omvang M)
-- [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
 - [S] Koptelefoons op hoofden (headphones.js): Niet aangetroffen
 - [S] Meldingen uitstellen tot na laden (loadwait.js): niet gevonden (omvang S)
 - [S] Detailpaneel per vak (loopbaanui.js): godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt (omvang S)
@@ -399,10 +370,9 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Model restaurantschip (pannenkoekenschip.js): niet gevonden (omvang S)
 - [S] Voetgangers (pedestrians.js): Gde.Simulation/Pedestrians godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; aanrijden en enkele reacties beperkt (omvang S)
 
-## Politie, gevecht en letsel (5)
+## Politie, gevecht en letsel (4)
 
 - [M] Handen en wapen in eerste persoon (firstpersonhands.js): Geen viewmodel
-- [S] Buren herkennen je na herhaald inbreken (inbraakburen.js): Buren horen wel; geheugen per buurt ontbreekt
 - [S] Meter van wat de bewoner ziet (inbraakmeter.js): Niet aangetroffen
 - [S] Tekening van de bewonersmeter (inbraakmeterui.js): Niet aangetroffen
 - [S] Icoon dat de reden van de ster toont (wantedwhyicon.js): Alleen tekst
