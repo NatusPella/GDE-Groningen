@@ -55,6 +55,14 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
     /// <summary>Which machine this task needs.</summary>
     public static string Machine(FarmTask task, string? crop) => task == FarmTask.Harvest && crop == "graan" ? Combine : Tractor;
 
+    /// <summary>Whether a task only counts with the lift down, and with the PTO running (game/js/werktuigen.js).</summary>
+    public static (bool Lift, bool Pto) Needs(FarmTask task) => task switch
+    {
+        FarmTask.Plough or FarmTask.Cultivate => (true, false),
+        FarmTask.Fertilise or FarmTask.Spray => (false, true),
+        _ => (true, true),
+    };
+
     private static bool Fits(Vehicle v, string machine) =>
         v.Spec.Family == VehicleFamily.Tractor && (machine == Combine ? v.Spec.Id == Combine : v.Spec.Id != Combine);
 
@@ -105,6 +113,8 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
     private void Drive(PlayerId player, Work work, FieldSpot at, SimContext context)
     {
         if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || !Fits(v, Machine(work.Task, farm.CropOn(player, work.Field)))) return;
+        var (lift, pto) = Needs(work.Task);
+        if (lift && !v.Lowered || pto && !v.Pto) return;
         var speed = Math.Abs(v.Speed);
         if (speed < MinSpeed || speed > MaxSpeed) return;
         var x = (v.X - (at.X - at.Side / 2)) / at.Side;

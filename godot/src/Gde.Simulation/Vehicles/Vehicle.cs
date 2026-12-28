@@ -49,7 +49,7 @@ public sealed class Vehicle
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
         Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
-        Manual = HighBeam = Hazards = Boosting = Sliding = Preached = false;
+        Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
         Indicator = 0;
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
@@ -107,6 +107,8 @@ public sealed class Vehicle
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>A tractor: the lift is down, the PTO runs.</summary>
+    public bool Lowered, Pto;
     /// <summary>The turn indicator: -1 left, 1 right, 0 off. Not saved.</summary>
     public int Indicator;
     /// <summary>The arm and bucket of the loader in radians from the driving position.</summary>

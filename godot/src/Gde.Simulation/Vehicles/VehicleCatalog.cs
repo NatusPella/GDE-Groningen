@@ -46,6 +46,8 @@ public sealed record VehicleSpec
     [JsonIgnore] public double Radius => (BodyWidth > 0 ? BodyWidth : Width) / 2;
     [JsonIgnore] public double Mass => Math.Max(0.3, Length * Width) * MassFactor;
     [JsonIgnore] public bool TwoWheeled => Family is VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle;
+    /// <summary>A tractor or combine with a lift and a PTO; the small loader has its own arm.</summary>
+    [JsonIgnore] public bool HasImplements => Family == VehicleFamily.Tractor && Id != "laadmachine";
     [JsonIgnore] public bool Flies => Family is VehicleFamily.Plane or VehicleFamily.Helicopter;
 }
 

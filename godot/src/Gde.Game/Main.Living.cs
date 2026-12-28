@@ -52,7 +52,8 @@ public partial class Main
         _homePages.Board = () => Open(_housingPages);
         _room!.Layout = (player, own) =>
         {
-            var id = own ?? _session.HomeLife.FlatPlanId(player, _session.Profile.HomeOf(player));
+            var id = own is null ? _session.HomeLife.FlatPlanId(player, _session.Profile.HomeOf(player))
+                : own.StartsWith(Gde.Game.Multiplayer.HomeRoomSystem.SafeRoom, StringComparison.Ordinal) ? "safehouse" : own;
             var palette = _session.HomeData.Start(_session.Profile.HomeOf(player)).Palette;
             return (id, _session.HomeData.Plans[id], _session.HomeData.Palettes[palette]);
         };

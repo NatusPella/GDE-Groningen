@@ -11,7 +11,7 @@ public partial class Main
         var me = Me;
         var session = _session;
         var home = new HomeDesignPages(session.Economy, Translate) { Me = me };
-        var trade = new TradePages(session.Economy, session.Simulation, Translate) { Me = me };
+        var trade = new TradePages(session.Economy, session.FreightChains, session.Simulation, Translate) { Me = me };
         var sale = new ForSalePages(session, () => (Focus.X, Focus.Y), Translate) { Me = me };
         var freight = new Trucking.TruckPages(session, () => (Focus.X, Focus.Y), Translate) { Me = me };
         hud.AddMenu("eco.menu.home", () => Open(home));

@@ -170,6 +170,20 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestVisitsTheHostsSafehouse()
+    {
+        var table = new Table();
+        var (host, guest) = (new PlayerId(1), table.Guest);
+        var room = "home:" + HomeRoomSystem.SafeRoom + table.Game.PlaceCatalog.Safehouses[0].Area;
+        table.Game.Simulation.Enqueue(new InviteHomeCommand(host, guest));
+        table.Game.Simulation.Enqueue(new HomeStand(host, room, 4, 5, 0, 0));
+        table.Run(0.5);
+        table.Client.Submit(new HomeStand(guest, room, 2, 3, 1, 0));
+        table.Run(0.5);
+        Check.That(table.Game.SameSpace(host, guest) && table.Mine.SameSpace(host, guest), "both in the safehouse");
+    }
+
+    [Test]
     public static void GuestShopsAndTheHostPaysFromTheGuest()
     {
         var table = new Table();

@@ -27,6 +27,8 @@ public partial class Main
     private string _roomShown = "";
     private TextKey? _lanMessage;
     private string? _publishAs;
+    // the room code of the invitation link this game was started with, until the join screen shows it
+    private string? _invitation;
 
     private PlayerId Me => _lan?.Me ?? new PlayerId(1);
     private bool Online => _lan?.Online ?? false;
@@ -63,6 +65,7 @@ public partial class Main
         AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
         _lan!.Visit = VisitFriend;
+        Gde.Game.Release.InviteRegistration.Install();
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
         _publishAs = args.GetValueOrDefault("--public");
@@ -113,6 +116,12 @@ public partial class Main
     private void UpdateMultiplayer(double delta)
     {
         if (_lan is null) return;
+        // the join screen with the code filled in: joining stays the player's own press
+        if (_invitation is { } invited && _hud is not null && _lan.Role == LanRole.Offline)
+        {
+            (_invitation, _joinTried, TogetherPage.Invitation) = (null, true, invited);
+            _hud.OpenMenu("samen");
+        }
         BootSession(delta);
         _lan.Update(delta);
         // these enqueue into the local simulation, which a guest never steps: send them over the session instead

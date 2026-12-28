@@ -21,6 +21,7 @@ public partial class Main
 
     private CyclistView _cyclists = null!;
     private LoosePartsView _parts = null!;
+    private TractorGearView _gear = null!;
     private Gde.Game.Interiors.BrokenWindowsView _windows = null!;
     private readonly List<Gde.Interiors.ShopPane> _panes = [];
     private bool _goreShown;
@@ -29,6 +30,7 @@ public partial class Main
     {
         AddChild(_cockpit = new CockpitView());
         AddChild(_parts = new LoosePartsView());
+        AddChild(_gear = new TractorGearView());
         AddChild(_windows = new Gde.Game.Interiors.BrokenWindowsView());
         AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
     }
@@ -230,7 +232,14 @@ public partial class Main
         }
         _windows.Show(_panes, _session.World.Terrain!.GroundHeight, _originX, _originY);
         _parts.Markers(_session.PartsCar.Mask(Me), Focus.X, Focus.Y, _originX, _originY, _session.World.Terrain!.GroundHeight);
-        if (Guest) _lan!.Guest!.Parts ??= _parts.See;
+        if (Guest) (_lan!.Guest!.Parts, _lan.Guest.Gear) = (_parts.See, _gear.See);
+        else
+        {
+            var tractors = _session.Vehicles.Vehicles;
+            for (var i = 0; i < tractors.Count; i++)
+                if (tractors[i] is { Spec.HasImplements: true } t) _gear.See(t.Id.Value, t.Spec.Length, t.Position, t.Heading, t.Lowered, t.Pto);
+        }
+        _gear.Advance(delta, _originX, _originY, Focus.X, Focus.Y);
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
         var filming = _director?.Filming ?? false;

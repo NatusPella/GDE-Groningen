@@ -77,7 +77,9 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
             sheet.Line(F("street.home.forsale", price), new Choice(T("street.home.buy"), new BuyHouseCommand(Me, area), wallet.Balance(Me) >= price));
             return sheet;
         }
-        if ((IsFlat || home.Own is not null) && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(home.Own)));
+        // a safehouse that is yours has a room of its own too
+        var room = home.Area is { } own ? Gde.Game.Multiplayer.HomeRoomSystem.SafeRoom + own : home.Own;
+        if ((IsFlat || room is not null) && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(room)));
         if (IsFlat && Extras is { } extras) sheet.Line(T("living.home.open"), new Choice(T("street.home.open"), Local: extras));
         if (Board is { } board) sheet.Line(T("living.board.open"), new Choice(T("street.home.open"), Local: board));
         if (Cars?.Invoke(Me) is { Count: > 0 } cars)

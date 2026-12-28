@@ -1611,3 +1611,12 @@ De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de ve
 ## Forum Groningen (Godot, 28-12)
 
 Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste plattegrond (`Gde.Forum.ForumPlan`, `ForumCrowd`) en zijn bij host en gast gelijk; de bezoekers lopen op de gedeelde spelklok. Er zijn geen beweegbare deuren. Alleen de eigen positie met hoogte gaat over het netwerk. De lift en de roltrap zijn een eigen keuze per speler, zonder stemming en zonder beloning; wie later aansluit of wegvalt verandert niets aan het gebouw.
+
+## Godot: besluiten van 28-12
+
+- **Vracht tussen spelers** (`FreightChainSystem`): van de wereld, geen hostrecht. Verzender, vervoerder en ontvanger zijn spelers; geld en goederen gaan per speler. Een gast ziet zijn eigen ketens in het werkrecord (`WorkState.Chains`). Valt de ontvanger weg, dan blijft de lading in het ruim; de ketens gaan mee in de save. Test: `FreightChainTests`.
+- **Wachten op een weggevallen speler** (`WaitSystem`): alleen na een groepsstemming; elke speler kan het wachten beëindigen; vijf minuten is het meest. Test: `WaitingTests`.
+- **Safehuizen**: de kamer is van de eigenaar, bezoek alleen op uitnodiging. Test: `GuestActionTests.GuestVisitsTheHostsSafehouse`.
+- **Ontdekte voertuigen, radiozender, kleine onderdelen van oude saves**: per speler.
+- **Trekker**: de bestuurder bedient aftakas en hef; de stand staat op het voertuig en iedereen ziet hem.
+- **Uitnodigingslink**: vult alleen de code in; meedoen is een eigen druk op de knop.

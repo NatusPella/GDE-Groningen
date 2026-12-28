@@ -468,6 +468,7 @@ public sealed class HostSession
             if (p.Status == LinkStatus.Lag && quiet >= Protocol.LostAfter)
             {
                 p.Status = LinkStatus.Lost;
+                _sim.Publish(new PlayerDropped(p.Player));
                 _sim.Leave(p.Player);
             }
             if (p.Status == LinkStatus.Lost && quiet >= Protocol.LostAfter + Protocol.ResumeWindow) Drop(p);

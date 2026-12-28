@@ -199,8 +199,13 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     private Action? _afterConsent;
     private View _consentFrom = View.Start;
 
+    /// <summary>The code of an invitation link, until this page has shown it.</summary>
+    public static string? Invitation { get; set; }
+
+    private bool _invited;
+
     protected override string State() =>
-        base.State() + $"|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
+        base.State() + $"|{Invitation}|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
 
     public override void _ExitTree()
     {
@@ -226,6 +231,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
                 AddChild(Named(UiKit.Knob("x", T("multiplayer.leave"), Lan.Leave), "stop"));
             return;
         }
+        if (Invitation is { } code) (Invitation, _code, _view, _invited) = (null, code, View.Join, true);
         switch (_view)
         {
             case View.Start: BuildStart(); break;
@@ -320,6 +326,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     private void BuildJoin()
     {
         AddChild(Back(T("multiplayer.join")));
+        if (_invited) AddChild(Fine("users-three", T("multiplayer.invited")));
         AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
         var code = Field("multiplayer.code", _code, 11, t => _code = t);
         AddChild(code);
@@ -652,6 +659,9 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var copy = Named(UiKit.Knob("clipboard-text", T("multiplayer.page.copy"), () => DisplayServer.ClipboardSet(Lan.RoomCode), true), "copy");
         copy.AddToGroup(PauseMenu.Primary);
         left.AddChild(copy);
+        // only the longer code: a link holds no address, and a session here has one of those
+        if (RoomCipher.Parse(Lan.RoomCode) is { } room)
+            left.AddChild(Named(UiKit.Knob("globe-hemisphere-east", T("multiplayer.invite.link"), () => DisplayServer.ClipboardSet(Release.InviteLink.Make(room))), "copylink"));
         left.AddChild(Fine("shield", T("multiplayer.ip_line")));
         left.CustomMinimumSize = new Vector2(600, 0);
         left.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;

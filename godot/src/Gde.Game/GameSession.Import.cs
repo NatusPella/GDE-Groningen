@@ -18,6 +18,7 @@ public sealed partial class GameSession
         if (before < 2) TakeOverBase(player, game, context);
         if (before < 3) TakeOverRest(player, game, context);
         TakeOverNeighboursAndRegions(player, game, context);
+        if (before < 5) TakeOverSmall(player, game, before, context);
     }
 
     private void TakeOverBase(PlayerId player, ImportedGame game, SimContext context)

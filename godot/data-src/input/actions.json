@@ -1,5 +1,5 @@
 {
-  "overlapsGlobal": ["foot", "vehicle", "air", "service", "activity"],
+  "overlapsGlobal": ["foot", "vehicle", "tractor", "air", "service", "activity"],
   "actions": [
     {"id": "achievements_toggle", "context": "global", "group": "menu", "keys": ["key:I"], "pad": []},
     {"id": "photo_mode", "context": "global", "group": "menu", "keys": ["key:F8"], "pad": []},
@@ -76,6 +76,9 @@
     {"id": "vehicle_gear_down", "context": "vehicle", "group": "action", "keys": ["key:Comma"], "pad": []},
     {"id": "vehicle_radio_prev", "context": "vehicle", "group": "menu", "keys": ["key:Q"], "pad": ["pad:lb"]},
     {"id": "vehicle_radio_next", "context": "vehicle", "group": "menu", "keys": ["key:R"], "pad": ["pad:rb"]},
+    {"id": "tractor_pto", "context": "tractor", "group": "action", "keys": ["key:G"], "pad": ["pad:rb"]},
+    {"id": "tractor_lift", "context": "tractor", "group": "action", "keys": ["key:N"], "pad": ["pad:lb"]},
+    {"id": "tractor_refuel", "context": "tractor", "group": "action", "keys": ["key:K"], "pad": ["pad:left"]},
     {"id": "air_forward", "context": "air", "group": "movement", "fallback": "vehicle_gas"},
     {"id": "air_back", "context": "air", "group": "movement", "fallback": "vehicle_brake"},
     {"id": "air_left", "context": "air", "group": "movement", "fallback": "vehicle_left"},

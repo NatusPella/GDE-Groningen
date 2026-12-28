@@ -43,6 +43,23 @@ public static class SavingRestTests
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
 
     [Test]
+    public static void TheSmallPartsComeAlongToo()
+    {
+        var session = Import(Json("""
+            {"duif":{"best":40,"total":120},"thuis":{"front":["hero","mug","mug","bakfiets"],"binnen":false},"ctx":"home",
+             "pos":{"x":10,"y":10},"plek":"Vismarkt","dagen":{"gedaan":{"a":1},"flash":{}},"coopGebeurtenissen":["x-1"]}
+            """), Json("""{"garageOntdekt":{"versie":1,"keys":["raket","onzin"]}}"""));
+        Check.Equal((40, 120), session.Craft.Pigeons.Record(One));
+        Check.That(session.Economy.Garage.IsKnown(One, "raket"), "discovered");
+        Check.That(!session.Economy.Garage.IsKnown(One, "onzin"), "unknown vehicle");
+        Check.That(session.HomeLife.Front(One).SequenceEqual(["hero", "mug", "bakfiets"]), "order of the cars");
+        var at = session.Simulation.Find(One)!.Position;
+        Check.That(at.DistanceTo(new WorldPos(-1285.8, -1067.5)) < 1, "continues at home");
+        var busy = Import(Json("""{"ctx":"busy","pos":{"x":10,"y":10}}"""));
+        Check.That(busy.Simulation.Find(One)!.Position.DistanceTo(new WorldPos(-1285.8, -1067.5)) > 100, "stays where the job was");
+    }
+
+    [Test]
     public static void NeighboursAndNeighbourhoodsAreUsed()
     {
         var names = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(

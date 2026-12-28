@@ -103,11 +103,15 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         var seat = state["local"]?.ToString() ?? "1";
         var seconds = state["tick"] is JsonValue tick && long.TryParse(tick.ToJsonString(), out var ticks) ? ticks * Sim.TickSeconds : 0;
         // a game taken over from the JavaScript game was played before its first tick here
+        string? oldPlace = null;
         if (state["systems"]?["imported"]?["players"]?[seat] is JsonValue old && old.TryGetValue(out string? text))
         {
             try
             {
-                if (JsonNode.Parse(text)?["speeltijd"] is JsonValue before && double.TryParse(before.ToJsonString(),
+                var export = JsonNode.Parse(text);
+                // until this game saves a place of its own, the card shows the one of the old save
+                if ((export?["save"] ?? export)?["plek"] is JsonValue plek && plek.TryGetValue(out string? was)) oldPlace = was;
+                if ((export?["save"] ?? export)?["speeltijd"] is JsonValue before && double.TryParse(before.ToJsonString(),
                         System.Globalization.CultureInfo.InvariantCulture, out var more) && more > 0) seconds += more;
             }
             catch (System.Text.Json.JsonException)
@@ -120,7 +124,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         return row with
         {
             PlaySeconds = seconds,
-            Place = state["place"] is JsonValue place && place.TryGetValue(out string? name) ? name : null,
+            Place = state["place"] is JsonValue place && place.TryGetValue(out string? name) ? name : oldPlace,
             Money = money is not null && long.TryParse(money.ToJsonString(), out var amount) ? amount : null,
             Tessa = state["systems"]?["wardrobe"]?[seat]?["hero"]?.ToString() == "anita",
         };

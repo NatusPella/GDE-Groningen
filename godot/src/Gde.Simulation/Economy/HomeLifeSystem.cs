@@ -68,6 +68,17 @@ public sealed class HomeLifeSystem(HomeCatalog catalog, HomeSystem home, GarageS
     public string FlatPlanId(PlayerId player, string startHome) =>
         StoryHome(player).Plan ?? (catalog.Plans.ContainsKey(startHome) ? startHome : "toren");
 
+    public IReadOnlyList<string> Front(PlayerId player) => _players.TryGetValue(player, out var s) ? s.Front : [];
+
+    /// <summary>The order of the cars of an old game, only while this player picked none here.</summary>
+    public void ImportFront(PlayerId player, IEnumerable<string> vehicles)
+    {
+        var front = Get(player).Front;
+        if (front.Count > 0) return;
+        foreach (var v in vehicles)
+            if (front.Count < FrontMax && !front.Contains(v)) front.Add(v);
+    }
+
     /// <summary>Which vehicles of the player stand where at home, in the order of the catalogue of the shop.</summary>
     public List<BayAssignment> Garage(PlayerId player)
     {

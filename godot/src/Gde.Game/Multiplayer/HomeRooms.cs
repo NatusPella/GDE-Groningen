@@ -16,6 +16,9 @@ public sealed record HomeInvited(PlayerId Player, PlayerId From) : IEvent;
 /// </summary>
 public sealed class HomeRoomSystem : ISystem
 {
+    /// <summary>The room of a safehouse: this and then its area.</summary>
+    public const string SafeRoom = "safe:";
+
     // owner and guest
     private readonly HashSet<(int Owner, int Guest)> _invited = [];
 

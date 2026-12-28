@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Vehicles;
 
 namespace Gde.Economy;
 
@@ -18,12 +19,17 @@ public sealed class OwnedVehicle
 }
 
 /// <summary>The vehicles each player owns: buying, upgrades, repair, delivery, selling, and the pawn shop.</summary>
+/// <summary>A player sat in a kind of vehicle they had never seen from the inside.</summary>
+public sealed record VehicleDiscovered(PlayerId Player, string Vehicle) : IEvent;
+
 public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, CareerSystem career) : ISystem
 {
     private sealed class Garage
     {
         public readonly Dictionary<string, OwnedVehicle> Vehicles = new(StringComparer.Ordinal);
         public readonly HashSet<string> Unlocks = new(StringComparer.Ordinal);
+        /// <summary>Discovered: sat in or owned once (game/js/garageknown.js). Owned ones count without being listed.</summary>
+        public readonly HashSet<string> Known = new(StringComparer.Ordinal);
         public long PawnDay;
         public int PawnCount;
     }
@@ -48,6 +54,29 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     public OwnedVehicle? Find(PlayerId player, string vehicle) =>
         _garages.TryGetValue(player, out var g) ? g.Vehicles.GetValueOrDefault(vehicle) : null;
 
+    /// <summary>Which catalogue vehicle a vehicle in the world is; set by the game.</summary>
+    public Func<EntityId, string?>? SpecOf { get; set; }
+
+    public bool IsKnown(PlayerId player, string vehicle) =>
+        _garages.TryGetValue(player, out var g) && (g.Known.Contains(vehicle) || g.Vehicles.ContainsKey(vehicle));
+
+    /// <summary>"x van y ontdekt": how many kinds of the catalogue this player knows.</summary>
+    public (int Known, int Total) Discovered(PlayerId player)
+    {
+        var known = 0;
+        foreach (var id in catalog.Vehicles.Keys)
+            if (IsKnown(player, id)) known++;
+        return (known, catalog.Vehicles.Count);
+    }
+
+    /// <summary>A vehicle of an old game's discovered list, or one seen from the inside.</summary>
+    public bool Discover(PlayerId player, string vehicle)
+    {
+        if (!catalog.Vehicles.ContainsKey(vehicle) || IsKnown(player, vehicle)) return false;
+        Get(player).Known.Add(vehicle);
+        return true;
+    }
+
     public bool Unlocked(PlayerId player, string unlock) => Announced(player, unlock) || Earned?.Invoke(player, unlock) == true;
 
     /// <summary>The player has been told about it (<see cref="UnlockEarned"/>).</summary>
@@ -67,6 +96,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         else
         {
             Get(player).Vehicles[v.Id] = new OwnedVehicle();
+            Get(player).Known.Add(v.Id);
             context.Publish(new ItemBought(player, v.Id, v.Price));
             context.Publish(new VehicleAcquired(player, v.Id));
         }
@@ -82,6 +112,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         };
         vehicle.Installed.UnionWith(upgrades.Where(u => catalog.Upgrades.Any(x => x.Class == def.Upgrades && x.Id == u)));
         Get(player).Vehicles[id] = vehicle;
+        Get(player).Known.Add(id);
         return true;
     }
 
@@ -229,6 +260,9 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     {
         switch (happened)
         {
+            case VehicleEntered e when SpecOf?.Invoke(e.Vehicle) is { } spec:
+                if (Discover(e.Player, spec)) context.Publish(new VehicleDiscovered(e.Player, spec));
+                break;
             case UnlockEarned u:
                 Get(u.Player).Unlocks.Add(u.Unlock);
                 break;
@@ -269,13 +303,14 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             if (v.Parked is { } p) o["parked"] = new JsonArray(p.X, p.Y, p.Height);
             vehicles[id] = o;
         }
-        return new JsonObject { ["vehicles"] = vehicles, ["unlocks"] = SaveJson.Strings(g.Unlocks), ["pawnDay"] = g.PawnDay, ["pawnCount"] = g.PawnCount };
+        return new JsonObject { ["vehicles"] = vehicles, ["unlocks"] = SaveJson.Strings(g.Unlocks), ["known"] = SaveJson.Strings(g.Known), ["pawnDay"] = g.PawnDay, ["pawnCount"] = g.PawnCount };
     });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _garages, o =>
     {
         var g = new Garage { PawnDay = SaveJson.Long(o["pawnDay"]), PawnCount = SaveJson.Int(o["pawnCount"]) };
         g.Unlocks.UnionWith(SaveJson.Strings(o["unlocks"]));
+        g.Known.UnionWith(SaveJson.Strings(o["known"]));
         foreach (var (id, node) in o["vehicles"] as JsonObject ?? [])
         {
             // a vehicle no longer in the catalogue stays in the save: a later build can bring it back

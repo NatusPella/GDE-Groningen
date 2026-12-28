@@ -191,7 +191,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Clear();
         _folk.Clear();
         _tower = _visit is null && InTower(id);
-        _room = _visit is null ? "home:" + id : "visit:" + _visit.Id;
+        // every safehouse shares one plan but is a room of its own
+        var place = _home?.StartsWith(Gde.Game.Multiplayer.HomeRoomSystem.SafeRoom, StringComparison.Ordinal) == true ? _home : id;
+        _room = _visit is null ? "home:" + place : "visit:" + _visit.Id;
         _guests = null;
         _names.Clear();
         var screen = new SubViewportContainer { Stretch = true };

@@ -600,5 +600,6 @@
  "audio.bark.33": "Het is hier altijd gezellig, hoor.",
  "audio.card.radio": "Radio",
  "audio.card.off": "Radio uit",
+ "audio.card.later": "Radio voor onderweg",
  "audio.card.hint": "Houd {action:vehicle_radio_next} vast voor het zenderwiel"
 }

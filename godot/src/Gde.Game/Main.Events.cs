@@ -34,6 +34,17 @@ public partial class Main
         }
     }
 
+    // an old game was taken over: the moments already heard, and back indoors when it was saved there
+    private void WelcomeImported()
+    {
+        if (_session.Imported.Get(Me) is not { } game) return;
+        _audio?.HearDays(game.Unmodelled["dagen"]);
+        // only when the import just put this player at the door
+        if (game.Unmodelled["thuis"]?["binnen"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue(out bool inside) && inside
+            && _session.Simulation.Find(Me) is { } who && who.Position.DistanceTo(new WorldPos(HomeStart.DoorX, HomeStart.DoorY)) < 1)
+            _room?.Show(Me);
+    }
+
     // out of the waiting room everybody sees the opening; a guest whose screens were built after it was cued gets it here
     private void PlayOpening()
     {
@@ -57,6 +68,7 @@ public partial class Main
         _kade?.Handle(happened);
         _transport?.Handle(happened);
         _audio?.Handle(happened);
+        if (happened is GameImported taken && taken.Player == Me) WelcomeImported();
         // an achievement has its big moment: not a message about it as well
         if (_hud is null || happened is not Gde.Progress.AchievementUnlocked) _notices?.Observe(happened);
         Interruption(happened);
@@ -159,6 +171,9 @@ public partial class Main
             case TransitRefused refused when refused.Player == Me:
                 _hud?.Say(refused.Reason.Id);
                 break;
+            case Gde.Economy.FreightChainNotice chain when chain.Player == Me:
+                _hud?.Say(chain.Text.Id);
+                break;
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
@@ -167,7 +182,7 @@ public partial class Main
 
     private const double ArrestSeconds = 6.4;
     private double _arrestLeft;
-    private bool _asking;
+    private bool _asking, _worldHeld;
 
     // what takes the screen: the big moments wait for it
     // whose building it is, when it is not yours: everybody in the game sees the same
@@ -185,6 +200,8 @@ public partial class Main
             case PlayerArrested arrest when arrest.Player == Me: _arrestLeft = ArrestSeconds; break;
             case VoteOpened { Kind: VoteKind.Group }: _asking = true; break;
             case VoteResolved: _asking = false; break;
+            // the world waits for somebody: nothing of this screen goes out meanwhile
+            case WorldHeld held: _worldHeld = held.Held; break;
         }
     }
 

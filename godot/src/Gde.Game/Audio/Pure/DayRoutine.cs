@@ -46,6 +46,9 @@ public sealed class DayRoutine(Routine routine)
 
     public IEnumerable<string> Played => _played;
 
+    /// <summary>Moments that already played elsewhere, an old save: they do not come again.</summary>
+    public void Heard(IEnumerable<string> played) => _played.UnionWith(played);
+
     public void Load(IEnumerable<string> played)
     {
         _played.Clear();

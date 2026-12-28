@@ -97,7 +97,8 @@ public static class JsImporter
         if (from <= 9 && Text(data["arc"]) != "nieuw")
         {
             foreach (var key in new[] { "story", "missions", "kalender", "doel", "ctx" }) data.Remove(key);
-            warnings.Add(SavingTexts.WarnOldStory);
+            // somebody who saw the card "Nieuw verhaal" in the old game needs no word about it again
+            if (!(data["legacyCardSeen"] is JsonValue card && card.TryGetValue(out bool saw) && saw)) warnings.Add(SavingTexts.WarnOldStory);
         }
 
         static void Move(JsonNode? node, bool withAngle)
