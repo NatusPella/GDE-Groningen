@@ -399,7 +399,7 @@ game/js/voetbaldata.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Sim
 game/js/voetbalextrarules.js	Kaarten, strafschoppen en blessures	csharp	godot/src/Gde.Simulation/Football/Match.cs:Foul godot/src/Gde.Simulation/Football/Match.cs:Substitute godot/src/Gde.Simulation/Football/Match.cs:IsOffside godot/tests/Gde.Tests/OffsideTests.cs		
 game/js/voetbalextrarules.js	Wissels en optioneel buitenspel	csharp	godot/src/Gde.Simulation/Football/Match.cs:Foul godot/src/Gde.Simulation/Football/Match.cs:Substitute godot/src/Gde.Simulation/Football/Match.cs:IsOffside godot/tests/Gde.Tests/OffsideTests.cs		
 game/js/voetbalfiguren.js	Publiek in het stadion	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
-game/js/voetbalfiguren.js	Publiek en trainende ploegen bij dorpsparken	ontbreekt		Geen dorpsparken met mensen (S)	
+game/js/voetbalfiguren.js	Publiek en trainende ploegen bij dorpsparken	csharp	godot/src/Gde.Game/Decor/ParkPeopleView.cs:ParkPeopleView		
 game/js/voetbalkarakter.js	Je voetbalt als Tessa	csharp	godot/src/Gde.Simulation/Football/CareerModel.cs		
 game/js/voetbalkijken.js	Wedstrijd als uitzending kijken	ontbreekt	godot/src/Gde.Simulation/Football/Director.cs	Geen kijkstand zonder spelen (S)	
 game/js/voetbalmatch.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
@@ -410,7 +410,7 @@ game/js/voetbalplayers.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.
 game/js/voetbalpoort.js	Carrière pas open na verhaalvoortgang	csharp	godot/src/Gde.Game/GameSession.Unlocks.cs Football.Locked
 game/js/voetbalpresentatie.js	Tv-presentatie met opstellingen en veldradar	ontbreekt		Alleen commentaarregels en scorebord (S)	
 game/js/voetbalpubliek.js	Publiek in het stadion	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
-game/js/voetbalpubliek.js	Publiek en trainende ploegen bij dorpsparken	ontbreekt		Geen dorpsparken met mensen (S)	
+game/js/voetbalpubliek.js	Publiek en trainende ploegen bij dorpsparken	csharp	godot/src/Gde.Game/Decor/ParkPeopleView.cs:ParkPeopleView		
 game/js/voetbalregie.js	Tv-regie van de camera	csharp	godot/src/Gde.Simulation/Football/Director.cs:CameraCuts		
 game/js/voetbalreis.js	Uitwedstrijd als reis	csharp	godot/src/Gde.Simulation/Football/Career.cs	Uitwedstrijd is een reis met aankomstgrens	
 game/js/voetbalrules.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
@@ -423,7 +423,7 @@ game/js/voetbalsponsors.js	Sponsorpanden in de wereld	csharp	godot/src/Gde.Game/
 game/js/voetbalsportdag.js	Sportdag	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs:PlaySportsDay		
 game/js/voetbalstatus.js	HUD-stand van de wedstrijd	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
 game/js/voetbaltraining.js	Ontwikkeling en trainingsoefeningen	csharp	godot/src/Gde.Simulation/Football/DrillRun.cs:DrillRun		
-game/js/voetbaltraining3d.js	3D-props van de training op het veld	ontbreekt	godot/src/Gde.Game/Activities/SportPictures.cs	Alleen 2D-tekening (S)	
+game/js/voetbaltraining3d.js	3D-props van de training op het veld	csharp	godot/src/Gde.Game/Activities/Stage/DrillStage.cs:DrillStage		
 game/js/voetbaltrainingrun.js	Ontwikkeling en trainingsoefeningen	csharp	godot/src/Gde.Simulation/Football/DrillRun.cs:DrillRun		
 game/js/voetbaltransfers.js	Transfers, AI-clubs en clubkas	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs godot/src/Gde.Simulation/Football/CareerSystem.cs:CareerSystem		
 game/js/voetbaltvlayer.js	Tv-presentatie met opstellingen en veldradar	ontbreekt		Alleen commentaarregels en scorebord (S)	
