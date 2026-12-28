@@ -9,6 +9,8 @@ global uniform float gde_pool;
 global uniform float gde_heat;
 global uniform float gde_drought;
 global uniform float gde_puddles;
+// 1 with screen-space reflections, less without: a full mirror of the bare sky then looks like snow in the evening
+global uniform float gde_mirror;
 // world position (x east, y south) of the render origin
 global uniform vec2 gde_origin;
 
@@ -28,10 +30,27 @@ float gde_noise(vec2 p) {
         mix(gde_fract_hash(i + vec2(0.0, 1.0)), gde_fract_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-// The same puddles as WeatherSystem.Puddle, so the slippery spots are the ones you see.
+// Puddles lie in fixed low spots: a noise field of the world position, the same for every player. The water level
+// follows gde_pool, so a puddle grows from the middle of its spot and its edge draws back as it dries.
+// The same numbers as WeatherSystem.Puddle, so the slippery spots are the ones you see.
+// x: water, y: the damp edge around it. scale: smaller spots for small things.
+vec2 gde_standing(vec2 world, float level, float scale) {
+    if (level < 0.01) {
+        return vec2(0.0);
+    }
+    vec2 q = world * scale;
+    float p = gde_noise(q * 0.21) * 0.7 + gde_noise(q * 0.83) * 0.3;
+    float edge = 0.74 - 0.2 * level;
+    return vec2(smoothstep(edge, edge + 0.02, p), smoothstep(edge - 0.06, edge, p)) * min(level * 5.0, 1.0);
+}
+
+// Soft ground drinks the rain: only the really low spots stand under water, though they stay longer.
+float gde_soft_level() {
+    return 0.18 * sqrt(gde_pool);
+}
+
 float gde_puddle(vec2 world) {
-    float p = gde_noise(world * 0.21) * 0.7 + gde_noise(world * 0.83) * 0.3;
-    return smoothstep(0.72 - 0.18 * gde_pool, 0.77 - 0.18 * gde_pool, p) * min(1.0, gde_pool * 1.7);
+    return gde_standing(world, gde_pool, 1.0).x;
 }
 
 // Green turns straw yellow after hot days, patchy; other colours stay as they are.
@@ -61,19 +80,47 @@ vec2 gde_drop_rings(vec2 world, float time) {
     return tilt;
 }
 
-// render_position: position in world space of the scene (MODEL_MATRIX * VERTEX); up: world normal y.
-// hard: 1 for asphalt, brick and roofs, about 0.3 for grass and soil.
-void gde_wet_surface(vec3 render_position, float up, float hard, inout vec3 albedo, inout float roughness, inout float specular) {
-    if (gde_wet < 0.02 && gde_pool < 0.02) {
-        return;
+// Rain on any solid surface: darker and glossy, water running down walls and pitched roofs, puddles on everything flat
+// (streets, squares, flat roofs, furniture, grass). Soft ground (soil, grass, ballast) holds its water longer and it is
+// muddy. n: world normal; scale: see gde_standing; time: TIME. Returns how much standing water is here.
+float gde_wet_surface(vec3 render_position, vec3 n, bool soft, float scale, float time, inout vec3 albedo,
+        inout float roughness, inout float metallic, inout float specular) {
+    if (gde_wet < 0.02 && gde_pool < 0.01) {
+        return 0.0;
     }
-    float flat_part = smoothstep(0.85, 0.98, up);
-    float wet = gde_wet * (0.35 + 0.65 * flat_part);
-    float puddle = gde_puddle(render_position.xz + gde_origin) * flat_part * hard * gde_puddles;
-    albedo *= 1.0 - 0.36 * wet - 0.2 * puddle;
-    roughness = mix(roughness, mix(0.55, 0.16, hard), wet);
-    roughness = mix(roughness, 0.03, puddle);
-    specular = mix(specular, 0.6, wet * hard);
+    vec2 world = render_position.xz + gde_origin;
+    float flat_part = smoothstep(0.85, 0.98, n.y);
+    float wet = (soft ? pow(gde_wet, 0.6) : gde_wet) * (0.35 + 0.65 * flat_part);
+    albedo *= 1.0 - 0.36 * wet;
+    roughness = mix(roughness, soft ? 0.6 : 0.16, wet);
+    specular = mix(specular, soft ? 0.4 : 0.6, wet);
+    float level = length(n.xz);
+    if (gde_rain > 0.05 && n.y < 0.9 && n.y > -0.2 && level > 0.1) {
+        float along = dot(world, vec2(-n.z, n.x) / level);
+        float stream = smoothstep(0.62, 0.75, gde_noise(vec2(along * 11.0, 0.5)))
+                * smoothstep(0.35, 0.8, gde_noise(vec2(along * 11.0, render_position.y * 1.7 + time * 2.2)))
+                * clamp(gde_rain * 2.0, 0.0, 1.0);
+        albedo *= 1.0 - 0.25 * stream;
+        roughness = mix(roughness, 0.04, stream);
+        metallic = mix(metallic, 0.35, stream);
+    }
+    if (n.y < 0.97) {
+        return 0.0;
+    }
+    float held = soft ? gde_soft_level() : gde_pool;
+    vec2 standing = gde_standing(world, held, scale) * gde_puddles;
+    // a soaked rim, faint: a dark ring reads as a hole in the ground
+    albedo *= 1.0 - (soft ? 0.08 : 0.18) * clamp(standing.y - standing.x, 0.0, 1.0);
+    float water = standing.x;
+    if (water > 0.0) {
+        // a mirror: the sky everywhere, and the street where the level of quality has screen space reflections
+        albedo = mix(albedo, soft ? vec3(0.19, 0.15, 0.09) : vec3(0.3, 0.35, 0.43) * mix(0.45, 1.0, gde_mirror), water * (soft ? 0.8 : 0.9));
+        metallic = mix(metallic, (soft ? 0.45 : 0.65) * gde_mirror, water);
+        roughness = mix(roughness, soft ? 0.09 : 0.015, water);
+        // low without screen space reflections: the evening sky is brighter than the street it should mirror
+        specular = mix(specular, min(1.0, gde_mirror * 1.6), water);
+    }
+    return water;
 }
 
 // drifting cloud shadows: xy offset in pattern units, z one over the pattern size in metres, w how dark

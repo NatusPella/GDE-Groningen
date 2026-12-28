@@ -45,7 +45,10 @@ void vertex() {
     press(gde_push2, base.xz, flex, offset, squash);
     press(gde_push3, base.xz, flex, offset, squash);
     float shown = 1.0 - smoothstep(fade_from, fade_to, distance(base.xz, gde_focus.xz));
-    VERTEX.y *= squash * shown;
+    // under a puddle a tuft lies flat: none sticks up through the water
+    float drowned = smoothstep(0.0, 0.4, gde_standing(base.xz + gde_origin, gde_soft_level(), 1.0).y * gde_puddles);
+    VERTEX.y *= squash * shown * (1.0 - drowned);
+    VERTEX.xz *= 1.0 - drowned;
     VERTEX *= gde_film_shown(base, 0.5 * length(MODEL_MATRIX[0].xyz), base.y + 1.2 * tall, 2.0);
     VERTEX += gde_to_model(MODEL_MATRIX, offset * step(0.01, flex));
     tint = mix(vec3(1.0), pow(INSTANCE_CUSTOM.rgb, vec3(2.2)), UV.y);

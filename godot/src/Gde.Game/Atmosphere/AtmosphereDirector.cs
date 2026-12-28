@@ -91,6 +91,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_mirror", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
@@ -257,6 +258,7 @@ public partial class AtmosphereDirector : Node3D
         EdgeSmoothing.Apply(viewport);
         viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
@@ -382,7 +384,7 @@ public partial class AtmosphereDirector : Node3D
         _environment.AdjustmentColorCorrection = _grade.At(elevation, grade, rain, strength);
         _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
         _vignette.SetShaderParameter("raster", (float)(grade.Halftone * strength));
-        _environment.SsrEnabled = _level.Ssr && weather.Wet > 0.15;
+        _environment.SsrEnabled = _level.Ssr && (weather.Wet > 0.15 || weather.Pool > 0.03);
         _vignette.SetShaderParameter("strength", mood.Vignette);
 
         var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
@@ -437,6 +439,7 @@ public partial class AtmosphereDirector : Node3D
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
+        RenderingServer.GlobalShaderParameterSet("gde_mirror", _level.Ssr ? 1f : Mathf.Lerp(0.45f, 0.15f, night));
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
         RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);

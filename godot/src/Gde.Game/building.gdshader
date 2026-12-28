@@ -465,21 +465,18 @@ void fragment() {
         spec = mix(spec, 1.0, mirage);
         metal = mix(metal, 0.55, mirage);
     }
-    // grass and soil soak up most of the rain
-    if (gde_rain > 0.05 && gde_detail > 0.5 && n.y > 0.95 && surface >= 8 && surface <= 12) {
-        vec2 world = render_position.xz + gde_origin;
-        float standing = gde_puddle(world) * gde_puddles;
-        if (standing > 0.05) {
-            vec2 tilt = gde_drop_rings(world, TIME) * standing * clamp(gde_rain * 1.6, 0.0, 1.0) * clamp(1.4 - fw * 8.0, 0.0, 1.0);
-            bump += vec3(tilt.x, 0.0, tilt.y) * 0.35;
+    if (surface < 13) {
+        bool soft = surface == 7 || surface == 11;
+        float water = gde_wet_surface(render_position, n, soft, 1.0, TIME, colour, rough, metal, spec);
+        if (water > 0.0) {
+            // still water is level; drops draw rings in it
+            bump *= 1.0 - water;
+            if (gde_rain > 0.05) {
+                vec2 tilt = gde_drop_rings(render_position.xz + gde_origin, TIME) * water * clamp(gde_rain * 1.6, 0.0, 1.0)
+                        * clamp(1.4 - fw * 8.0, 0.0, 1.0);
+                bump += vec3(tilt.x, 0.0, tilt.y) * 0.35;
+            }
         }
-    }
-    gde_wet_surface(render_position, n.y, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
-    // standing water mirrors the sky a little, also after the shower
-    if (gde_pool > 0.05 && n.y > 0.95 && surface >= 8 && surface <= 12) {
-        float mirror = smoothstep(0.1, 0.6, gde_puddle(render_position.xz + gde_origin) * gde_puddles);
-        metal = mix(metal, 0.45, mirror);
-        colour = mix(colour, vec3(0.2, 0.23, 0.27), mirror * 0.5);
     }
     ALBEDO = colour * occlusion;
     ROUGHNESS = rough;

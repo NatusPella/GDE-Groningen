@@ -87,6 +87,12 @@ public partial class Main
             _session.Clock.ImportDay(int.Parse(day, CultureInfo.InvariantCulture), new SimContext(_session.Simulation));
         if (args.TryGetValue("--clock", out var clock))
             _pinnedHour = double.Parse(clock, CultureInfo.InvariantCulture);
+        // --soak=wet,pool holds the streets this wet
+        if (args.TryGetValue("--soak", out var soak))
+        {
+            var parts = soak.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            _session.Weather.Soaked = (parts[0], parts[1]);
+        }
         if (args.TryGetValue("--weather", out var sky))
             _session.Weather.Forced = Enum.Parse<Gde.Environment.WeatherKind>(sky, true);
         if (args.TryGetValue("--hour", out var hour))

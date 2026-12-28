@@ -134,6 +134,9 @@ public sealed class WeatherSystem : ISystem
 
     private static double Approach(double value, double target, double step) => target > value ? Math.Min(target, value + step) : Math.Max(target, value - step);
 
+    /// <summary>Holds how wet it is and how full the puddles stand; only for pictures of one moment.</summary>
+    public (double Wet, double Pool)? Soaked { get; set; }
+
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
@@ -166,6 +169,7 @@ public sealed class WeatherSystem : ISystem
             r.Wet += (wetting - r.Wet) * Math.Min(1, dt / (wetting > r.Wet ? 7 : drying));
             var filling = Math.Clamp((now.Rain - 0.15) * 1.6, 0, 1);
             r.Pool += (filling - r.Pool) * Math.Min(1, dt / (filling > r.Pool ? 30 : drying * 2.5));
+            if (Soaked is { } soaked) (r.Wet, r.Pool) = soaked;
             if (now.Kind == r.Shown) continue;
             r.Shown = now.Kind;
             context.Publish(new WeatherChanged((Region)i, now.Kind));
@@ -237,7 +241,8 @@ public sealed class WeatherSystem : ISystem
     {
         if (wet < 0.02) return 0;
         var p = Noise(x * 0.21, y * 0.21) * 0.7 + Noise(x * 0.83, y * 0.83) * 0.3;
-        return Sun.SmoothStep(0.72 - 0.18 * wet, 0.77 - 0.18 * wet, p) * Math.Min(1, wet * 1.7);
+        var edge = 0.74 - 0.2 * wet;
+        return Sun.SmoothStep(edge, edge + 0.02, p) * Math.Min(1, wet * 5);
     }
 
     public JsonNode Save()

@@ -47,6 +47,7 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
         _step = (float)delta;
         if (atmosphere.Quality != _quality) _lights.SetSpotCount((_quality = atmosphere.Quality, atmosphere.HeadLights).Item2);
         var eye = camera.GlobalPosition;
+        _fx.Pool = (float)weather.Pool;
         _fx.Start(delta, originX, originY, eye, (float)weather.Wet, night);
         fleet.Watch(_fx, blend);
         _fx.Finish();

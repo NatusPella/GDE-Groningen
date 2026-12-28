@@ -5,6 +5,14 @@
 global uniform float gde_gloss;
 global uniform float gde_soak;
 global uniform float gde_rain;
+global uniform float gde_pool;
+
+float smooth_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+	return mix(mix(hash(vec3(i, 1.0)), hash(vec3(i + vec2(1.0, 0.0), 1.0)), f.x),
+			mix(hash(vec3(i + vec2(0.0, 1.0), 1.0)), hash(vec3(i + vec2(1.0), 1.0)), f.x), f.y);
+}
 
 bool has(int bit) {
 	return (lights & bit) != 0;
@@ -74,12 +82,24 @@ void fragment() {
 	if (gde_soak > 0.02 && FRONT_FACING && surface != 3 && surface != 4) {
 		albedo *= 1.0 - 0.22 * gde_soak;
 		ROUGHNESS = mix(ROUGHNESS, surface == 0 ? 0.07 : 0.3, gde_soak);
-		vec3 q = model_at * vec3(34.0, 22.0, 34.0);
+		vec3 q = model_at * vec3(75.0, 48.0, 75.0);
 		float roll = hash(floor(q));
-		float bead = step(1.0 - 0.09 * gde_soak, roll) * (1.0 - smoothstep(0.28, 0.55, length(fract(q) - 0.5)))
-				* clamp(1.0 - fwidth(model_at.x + model_at.z) * 22.0, 0.0, 1.0);
+		float bead = step(1.0 - 0.06 * gde_soak, roll) * (1.0 - smoothstep(0.18, 0.4, length(fract(q) - 0.5)))
+				* clamp(1.0 - fwidth(model_at.x + model_at.z) * 48.0, 0.0, 1.0);
 		ROUGHNESS = mix(ROUGHNESS, 0.02, bead);
-		albedo = mix(albedo, albedo * 1.5 + 0.06, bead);
+		albedo = mix(albedo, albedo * 1.2 + 0.03, bead);
+	}
+	// little pools on the flat parts (roof, bonnet, load bed); metal dries fast
+	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+	if (gde_pool > 0.02 && FRONT_FACING && up > 0.95 && surface != 2) {
+		// a few irregular patches, smaller as they dry
+		vec2 q = model_at.xz * vec2(2.6, 2.1) + 3.7;
+		float p = 0.7 * smooth_noise(q) + 0.3 * smooth_noise(q * 3.1);
+		float edge = 0.76 - 0.14 * gde_pool * gde_pool;
+		float water = smoothstep(edge, edge + 0.03, p) * min(gde_pool * 4.0, 1.0);
+		albedo = mix(albedo, vec3(0.3, 0.35, 0.43), water * 0.15);
+		ROUGHNESS = mix(ROUGHNESS, 0.01, water);
+		METALLIC = mix(METALLIC, 0.4, water);
 	}
 	ALBEDO = albedo;
 	// moonlight and the glow of the city: without it a parked car is a black hole in the street (the JavaScript game

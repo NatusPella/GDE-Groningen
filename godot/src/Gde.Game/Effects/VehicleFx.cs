@@ -26,6 +26,8 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     private SkidMarks _skids = null!;
     private double _delta, _cameraX, _cameraY;
     private float _wet;
+    /// <summary>How full the puddles stand, for the splash of a wheel through one.</summary>
+    public float Pool { get; set; }
 
     /// <summary>What lies under a spot.</summary>
     public Func<double, double, Surface> SurfaceAt { get; set; } = (_, _) => Surface.Road;
@@ -140,6 +142,16 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         var swimming = onWater && spec.Family != VehicleFamily.Boat && !spec.Flies;
         if (swimming && !t.InWater && speed > 2) Splash(x, y, up, (float)Math.Min(1, speed / 15));
         t.InWater = swimming;
+
+        // through a puddle: the water sprays up beside the wheel
+        if (speed > 4 && !spec.Flies && !onWater && spec.Family != VehicleFamily.Boat
+            && Gde.Environment.WeatherSystem.Puddle(rearX, rearY, Pool) > 0.5)
+        {
+            var side = new Vector3((float)-fy, 0, (float)fx);
+            for (var i = 0; i < 3; i++)
+                _smoke.Emit(rearX + Rnd(-0.6f, 0.6f), rearY + Rnd(-0.6f, 0.6f), up + 0.1, side * Rnd(-2.2f, 2.2f) + Vector3.Up * Rnd(1, 2.8f),
+                    Rnd(0.25f, 0.5f), 0.09f, 0.06f, new Color(0.84f, 0.9f, 0.95f, 0.75f), 0.3f, 0, 9.8f, 0.1f, floor: up);
+        }
 
         t.Puff -= delta;
         if (t.Puff <= 0 && speed > 3)

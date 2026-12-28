@@ -35,16 +35,16 @@ public sealed record QualityLevel(
     {
         QualityName.Laag => new(false, 0, 1024, DirectionalLight3D.ShadowMode.Orthogonal, RenderingServer.ShadowQuality.Hard,
             false, false, false, false, false, false, false,
-            0.75f, 1800, 0, 0, 0),
+            0.75f, 1800, 0, 1, 0),
         QualityName.Middel => new(true, 140, 2048, DirectionalLight3D.ShadowMode.Parallel2Splits, RenderingServer.ShadowQuality.SoftLow,
-            true, true, true, false, false, false, true,
-            1, 3000, 8, 0.4f, 3) { GrassDensity = 0.45f, GrassMost = 2.5f, GrassRadius = 28, ShrubRadius = 50, GpuParticles = true, MistGrid = 48, Motes = 60 },
+            true, true, true, false, false, true, true,
+            1, 3000, 8, 1, 3) { GrassDensity = 0.45f, GrassMost = 2.5f, GrassRadius = 28, ShrubRadius = 50, GpuParticles = true, MistGrid = 48, Motes = 60 },
         QualityName.Hoog => new(true, 250, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftMedium,
             true, true, true, true, false, true, true,
-            1, 4000, 16, 0.55f, 6) { GrassDensity = 1, GrassMost = 6, GrassRadius = 40, ShrubRadius = 70, GpuParticles = true, MistGrid = 64, Probe = true, RichSky = true, Motes = 130, CloudSteps = 18, HeatHaze = true },
+            1, 4000, 16, 1, 6) { GrassDensity = 1, GrassMost = 6, GrassRadius = 40, ShrubRadius = 70, GpuParticles = true, MistGrid = 64, Probe = true, RichSky = true, Motes = 130, CloudSteps = 18, HeatHaze = true },
         _ => new(true, 400, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftHigh,
             true, true, true, true, true, true, true,
-            1, 6000, 32, 0.55f, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 40, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true, RichSky = true, Motes = 200, CloudSteps = 34, HeatHaze = true },
+            1, 6000, 32, 1, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 40, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true, RichSky = true, Motes = 200, CloudSteps = 34, HeatHaze = true },
     };
 
     /// <summary>The level to start with on this machine; the choice in the settings wins.</summary>
