@@ -109,8 +109,8 @@ game/js/leakwatch.js	Lektellers voor ontwikkeling	niet-overgenomen		dev-hulp; go
 game/js/leeftijd.js	Leeftijdsgroepen volwassenen	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs PickAge		
 game/js/leeftijdkleding.js	Kleding passend bij leeftijd	csharp	godot/src/Gde.Game/Characters/CharacterLook.cs		
 game/js/leeftijdverdeling.js	Leeftijdsmix per buurt, dag en plek	csharp	godot/src/Gde.Simulation/CityLife/Neighbourhoods.cs		
-game/js/legacysave.js	Kaart Nieuw verhaal bij oude save	ontbreekt		godot/src/Gde.Simulation/Saving/JsImporter.cs meldt alleen; keuzekaart ontbreekt (omvang S)	
-game/js/legacysavecardui.js	Scherm voor oude save	ontbreekt		geen kaart in de UI (omvang S)	
+game/js/legacysave.js	Kaart Nieuw verhaal bij oude save	csharp	godot/src/Gde.Game/Main.Events.cs	eenmalige kaart bij het overnemen van een oud spel; nieuw spel staat in het menu	
+game/js/legacysavecardui.js	Scherm voor oude save	csharp	godot/src/Gde.Game/Main.Events.cs	als melding in de HUD	
 game/js/lichtreactie.js	Verkeer en voetgangers reageren op richtingaanwijzer	csharp	godot/src/Gde.Simulation/Traffic/Blinkers.cs; godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs; godot/tests/Gde.Tests/BlinkerTests.cs		
 game/js/lifecycle.js	Alles terug in rust bij herladen	niet-overgenomen		architectuurregel van JS	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/liftpaneel.js	Verdieping kiezen in flatlift	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs InteriorFloors		
@@ -216,7 +216,7 @@ game/js/menugate.js	Menu wacht op meldingen	niet-overgenomen		alleen voor pointe
 game/js/menumelding.js	Melding binnen het menu	csharp	godot/src/Gde.Game/Progress/NoticeView.cs	meldingen liggen boven het open menu	
 game/js/menumodels.js	Lijsten garage en prestaties	ontbreekt		godot/src/Gde.Game/Menu/TransportPages.cs; filteren en sorteren ontbreken (omvang S)	
 game/js/menuniveau.js	Twee focusniveaus in menu's	csharp	godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
-game/js/menuplekken.js	Lijst standpunten voor de titelachtergrond	ontbreekt		godot/src/Gde.Game/Main.Title.cs kent alleen de toren of de eigen plek (omvang S)	
+game/js/menuplekken.js	Lijst standpunten voor de titelachtergrond	csharp	godot/src/Gde.Simulation/Places/MenuSpots.cs; godot/src/Gde.Game/Main.Title.cs; godot/tests/Gde.Tests/MenuSpotTests.cs	wisselende standpunten uit de hele provincie	
 game/js/menuready.js	Menu pas tonen als het klaar is	csharp	godot/src/Gde.Game/Main.Title.cs	de titel reageert pas als de wereld klaar is	
 game/js/menusession.js	Klein pauzeblad tijdens dienst	csharp	godot/src/Gde.Game/Ui/PauseSheet.cs		
 game/js/menushell.js	Menukader	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
@@ -245,7 +245,7 @@ game/js/missionbeats.js	Tussenmomenten en nasleep	csharp	godot/data-src/story/be
 game/js/missioncheckpoint.js	Herstarten bij checkpoint	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs; godot/src/Gde.Simulation/Story/StoryWorld.cs	stand, teller, schade en tijd uit Snapshot, plek uit LastPlace, voertuig opnieuw neergezet	
 game/js/missioncurve.js	Controle moeilijkheidscurve	niet-overgenomen		ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/missionduo.js	Missies buiten volgorde met z'n tweeen	niet-overgenomen		kan in de port niet voorkomen	Bevestigd door de eigenaar op 28-12 (vraag 6)
-game/js/missiongates.js	Voorwaarden om te starten met uitleg	ontbreekt		godot/src/Gde.Simulation/Story/StoryFacts.cs; uitleg waar je iets haalt beperkt (omvang S)	
+game/js/missiongates.js	Voorwaarden om te starten met uitleg	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs; godot/src/Gde.Game/Main.Events.cs	melding wat nog ontbreekt en de winkel op de kaart	
 game/js/missionicons.js	Pictogram per missie (30)	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
 game/js/missionlanes.js	Fatbikes, kroegpubliek en andere gevaren	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs		
 game/js/missionmap.js	Kaartlagen van de lopende missie	csharp	godot/src/Gde.Simulation/Story/MissionMap.cs		
@@ -255,7 +255,7 @@ game/js/missionmarker3d.js	Markervormen en waypointstippen	ontbreekt		gele cilin
 game/js/missionplace.js	Plek zoeken voor rekwisieten	niet-overgenomen		vaste coordinaten in godot/data-src/story/world.json	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/missionposts.js	M30: drie bolwerken verdelen	csharp	godot/src/Gde.Simulation/Story/StorySystem.Posts.cs		
 game/js/missionquery.js	Doorgeefluik voor missievragen	niet-overgenomen		StorySystem en StoryFacts doen dit direct	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/missionrequirements.js	Eisen als boot, wapen, racewagen	ontbreekt		godot/src/Gde.Simulation/Story/StoryFacts.cs kent een deel; melding verkeerd voertuig beperkt (omvang S)	
+game/js/missionrequirements.js	Eisen als boot, wapen, racewagen	csharp	godot/src/Gde.Simulation/Story/StoryFacts.cs; godot/tools/story/defs.mjs; godot/src/Gde.Game/Main.Events.cs	nacht en eigen fiets als eis; boot en kraakkleding zijn in Godot stappen in de missie zelf	
 game/js/missionrules.js	Wachttijden, vastlopen en opnieuw spawnen	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs; godot/src/Gde.Simulation/Story/StorySystem.cs	een achtervolgd voertuig rijdt zijn vaste pad en kan niet vastlopen; wachttijd op een geparkeerd doel toegevoegd	
 game/js/missions.js	Missiemotor	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missions_akte12.js	Aankleding start- en doelplekken akte 1 en 2	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
@@ -532,5 +532,5 @@ game/js/pg_skutsje.js	Skutsjesprint met brug	csharp	godot/src/Gde.Simulation/Act
 game/js/pg_skutsje_brug.js	Brugstrook in de sprint	ontbreekt		ontbreekt (omvang S)	
 game/js/pghost.js	Koppeling minigamemodules	niet-overgenomen		modulelijm	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/phone.js	Telefoon en contacten	csharp	godot/src/Gde.Game/Phone/PhoneScreen.cs; godot/src/Gde.Game/Phone/PhoneServices.cs		
-game/js/phoneapp.js	Telefoonapps	ontbreekt		godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs heeft 5 van 8 apps (omvang S)	
+game/js/phoneapp.js	Telefoonapps	csharp	godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs; godot/src/Gde.Game/Phone/PhoneScreen.cs	bellen en berichten zijn eigen tabbladen, vijf apps ernaast; de live-app had geen bron van berichten	
 game/js/phonediensten.js	Diensten bellen en voertuig laten brengen	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs; godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/GameSession.Delivery.cs		
