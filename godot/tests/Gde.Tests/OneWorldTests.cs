@@ -20,6 +20,7 @@ public static class OneWorldTests
         ["tools/Gde.Baker/DetailParts.cs"] = "reads the tile order of the two indices, as WorldExport.cs merges them",
         ["tools/Gde.Baker/DetailFarProps.cs"] = "reads the turbines and pylons of the province index, as WorldExport.cs merges it",
         ["tools/interior-bake/places.mjs"] = "loads the build of the JavaScript game",
+        ["tools/Gde.WorldBuilder/Verify.cs"] = "compares with a world the JavaScript build made, with its two indices",
         ["src/Gde.World/WorldData.cs"] = "rejects the index that has not been merged",
     };
 

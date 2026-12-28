@@ -3,7 +3,7 @@ namespace Gde.WorldBuilder;
 /// <summary>game/js/buildingtype.js: the kind of a building from the BAG and from the walls it shares.</summary>
 internal static class BuildingType
 {
-    private const int Woon = 1, Winkel = 2, Kantoor = 4, Industrie = 8, Onderwijs = 16, Zorg = 32, Bijeenkomst = 64, Logies = 128,
+    private const int Woon = 1, Shop = 2, Kantoor = 4, Industrie = 8, Onderwijs = 16, Zorg = 32, Bijeenkomst = 64, Logies = 128,
         Sport = 256, Cel = 512, Overig = 1024;
 
     public sealed record Kind(string Type, string? Bk = null, bool Single = false);
@@ -32,13 +32,13 @@ internal static class BuildingType
         var vo = rec.Dbl("vo") ?? 0;
         var t = string.IsNullOrEmpty(tag) ? "yes" : tag;
         var woon = (ug & Woon) != 0;
-        var shopOnly = (ug & Winkel) != 0 && (ug & ~(Winkel | Woon | Overig)) == 0;
+        var shopOnly = (ug & Shop) != 0 && (ug & ~(Shop | Woon | Overig)) == 0;
         var homeOnly = woon && (ug & ~(Woon | Overig)) == 0;
         if (KeepOsm.Contains(t) && !(WeakCommercial.Contains(t) && homeOnly)) return new Kind(t);
         Kind Flat() => new("apartments", floors >= 9 ? "tower" : floors >= 5 ? "gallery" : "portico");
         var isFlat = woon && (vo >= 6 || (vo >= 3 && floors >= 3));
         if (t == "apartments") return woon && !isFlat && vo > 0 ? new Kind("house", null, true) : Flat();
-        if (SingleOsm.Contains(t) && !isFlat && woon && (ug & (Winkel | Kantoor)) != 0 && (ug & ~(Woon | Winkel | Kantoor | Overig)) == 0) return new Kind("retail");
+        if (SingleOsm.Contains(t) && !isFlat && woon && (ug & (Shop | Kantoor)) != 0 && (ug & ~(Woon | Shop | Kantoor | Overig)) == 0) return new Kind("retail");
         if (SingleOsm.Contains(t) && !isFlat) return new Kind(t == "residential" ? "house" : t, null, t is "house" or "residential");
         if (vo == 0 && ug == 0) return a < 150 ? new Kind("garage") : urban < 0.5 ? new Kind("farm_auxiliary") : null;
         if (ug == Overig) return a < 60 ? new Kind("garage") : null;
@@ -48,9 +48,9 @@ internal static class BuildingType
         if ((ug & Sport) != 0 && !woon) return new Kind("sports_centre");
         if ((ug & Logies) != 0 && !woon) return new Kind("hotel");
         if ((ug & Bijeenkomst) != 0 && !woon) return new Kind(a > 250 ? "civic" : "public");
-        if ((ug & Industrie) != 0 && !woon && (ug & Winkel) == 0) return new Kind(a < 45 ? "garage" : "industrial");
-        if ((ug & Kantoor) != 0 && !woon && (ug & Winkel) == 0) return new Kind("office");
-        if ((ug & Winkel) != 0 && !woon) return new Kind("retail");
+        if ((ug & Industrie) != 0 && !woon && (ug & Shop) == 0) return new Kind(a < 45 ? "garage" : "industrial");
+        if ((ug & Kantoor) != 0 && !woon && (ug & Shop) == 0) return new Kind("office");
+        if ((ug & Shop) != 0 && !woon) return new Kind("retail");
         if (woon && (shopOnly || (ug & (Kantoor | Industrie | Bijeenkomst | Logies)) != 0)) return vo > 8 && floors >= 3 ? Flat() : new Kind("retail");
         if (woon) return isFlat ? Flat() : new Kind("house", null, true);
         return null;

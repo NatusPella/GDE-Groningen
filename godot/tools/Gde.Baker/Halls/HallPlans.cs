@@ -61,7 +61,7 @@ internal static class HallPlans
     private static Decor Zuil(string room, double a, double c, double r, double h) => new("zuil", room) { A = a, C = c, R = r, H = h };
     private static Decor Kraam(string room, double a, double c, int color) => new("kraam", room) { A = a, C = c, Color = color };
     private static Decor Doek(string room, double a, int side, double w, double h, int color) => new("doek", room) { A = a, Side = side, W = w, H = h, Color = color };
-    private static Decor Scherm(string room, double a, int side, double w) => new("scherm", room) { A = a, Side = side, W = w };
+    private static Decor Screen(string room, double a, int side, double w) => new("scherm", room) { A = a, Side = side, W = w };
     private static Decor Pad(string room, double a, double c, double len, double wid, int color) => new("pad", room) { A = a, C = c, Len = len, Wid = wid, Color = color };
     private static Decor Stoelen(string room, double a, double c, int rows, int cols) => new("stoelen", room) { A = a, C = c, Rows = rows, Cols = cols };
     private static Decor Orgel(string room, double a, int side) => new("orgel", room) { A = a, Side = side };
@@ -95,7 +95,7 @@ internal static class HallPlans
         [
             Balie("foyer", -6, -4, 5), Bank("foyer", 8, -6, 2), Bank("foyer", -10, 5, 2), At("tafel", "foyer", 2, 4), At("plant", "foyer", 14, 6), At("plant", "foyer", -14, 6),
             Kast("leeszaal", -8, -1, 6), Kast("leeszaal", 5, -1, 6), At("tafel", "leeszaal", -6, 0.5), At("tafel", "leeszaal", 6, 0.5),
-            Scherm("filmzaal", -3, -1, 7), Stoelen("filmzaal", 2.5, 0, 4, 4),
+            Screen("filmzaal", -3, -1, 7), Stoelen("filmzaal", 2.5, 0, 4, 4),
             Doek("expo", -3, 1, 2.6, 1.6, 0x4f7fa8), Doek("expo", 2.4, 1, 2.2, 1.4, 0xd6a53a), Doek("expo", 0, -1, 3.0, 1.5, 0x6a9f55), Bank("expo", 0, 0, 2),
         ],
         [
@@ -195,9 +195,9 @@ internal static class HallPlans
             f.Room("ingangZ", 0, -8.8, 5, 4.4, 3.6, DoorStyle, "Perronzijde", true),
         ],
         [
-            Balie("stationshal", -7, 4, 7), Scherm("stationshal", 6, 1, 8), Bank("stationshal", 8, -3, 2.4), Bank("stationshal", 11, -3, 2.4),
+            Balie("stationshal", -7, 4, 7), Screen("stationshal", 6, 1, 8), Bank("stationshal", 8, -3, 2.4), Bank("stationshal", 11, -3, 2.4),
             Zuil("stationshal", -10, -5, 0.4, 8.8), Zuil("stationshal", 10, 5, 0.4, 8.8), At("plant", "stationshal", 0, 0),
-            Bank("wachtruimte", -4, 0, 2.4), Bank("wachtruimte", 2, 0, 2.4), Bank("wachtruimte", 8, 0, 2.4), Scherm("wachtruimte", -4, 1, 4),
+            Bank("wachtruimte", -4, 0, 2.4), Bank("wachtruimte", 2, 0, 2.4), Bank("wachtruimte", 8, 0, 2.4), Screen("wachtruimte", -4, 1, 4),
             Kraam("kiosken", -5, -2, 0xd9812b), Kraam("kiosken", 0, -2, 0x3d6fa5), Kraam("kiosken", 5, -2, 0x5f8f4a), At("tafel", "kiosken", 0, 2),
         ],
         [

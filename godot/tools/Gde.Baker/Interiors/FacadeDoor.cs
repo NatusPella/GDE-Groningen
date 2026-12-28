@@ -9,7 +9,7 @@ internal static class FacadeDoor
 {
     private const double LevelHeight = 3.1, DoorMinH = 2.05, CityCentreR = 650;
     private const int FrameWhite = 0xece8de, FrameGreen = 0x2f4a3a, WallCream = 0xd6cab0;
-    private const int UseWoon = 1, UseWinkel = 2, UseBijeenkomst = 64;
+    private const int UseWoon = 1, UseShop = 2, UseBijeenkomst = 64;
     private const long WiebelwerkGid = 20095387;
     private const int PaneHome = 0, PaneGround = 1;
 
@@ -294,7 +294,7 @@ internal static class FacadeDoor
         };
         int? frame = style != "onbekend" ? Weighted(Frames[era], Unit(key, 5)) : null;
         int? door = Doors.TryGetValue(era, out var doors) ? Weighted(doors, Unit(key, 6)) : null;
-        bool? shopfront = b.Ug is { } ug ? (ug & (flat ? UseWinkel : UseWinkel | UseBijeenkomst)) != 0 : null;
+        bool? shopfront = b.Ug is { } ug ? (ug & (flat ? UseShop : UseShop | UseBijeenkomst)) != 0 : null;
         return new Prof(frame, door, rhythm, shopfront);
     }
 

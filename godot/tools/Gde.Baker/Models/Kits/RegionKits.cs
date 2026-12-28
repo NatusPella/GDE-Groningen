@@ -38,7 +38,7 @@ internal sealed partial class RegionKits : IModelPackage
         (double X0, double X1, double Hz) lean = default;
         V3 sailsAt = default;
         if (kit == "fort") Fort(body);
-        else if (kit == "sluis") Sluis(body, p);
+        else if (kit == "sluis") ShipLock(body, p);
         else if (kit == "pub") Pub(body, p);
         else if (kit == "gemaal") PumpingStation(body, p);
         else if (kit == "sporthal") SportsHall(body, p);

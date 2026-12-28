@@ -198,7 +198,7 @@ internal sealed partial class MarketModels
     }
 
     // the roof parallel to the street behind a cornice, with a dormer
-    private static void LijstRoof(GeoBuilder b, GeoBuilder d, MapEdge e, double s0, double s1, double ep, double hb, double depth, Style s, Rng r)
+    private static void CorniceRoof(GeoBuilder b, GeoBuilder d, MapEdge e, double s0, double s1, double ep, double hb, double depth, Style s, Rng r)
     {
         double dr = Math.Max(1.2, Math.Min(depth / 2, 4.2)), rise = Math.Min(4.6, dr * 1.15);
         var back = Math.Min(depth, dr * 2);
@@ -426,7 +426,7 @@ internal sealed partial class MarketModels
                 b.QuadOut(Wp(e, c - pw / 2, ep, 0.2), Wp(e, c, ep + 1.4, 0.2), Wp(e, c, ep + 1.4, -1.2), Wp(e, c - pw / 2, ep, -1.2), Against(e, 1), s.Tile, FTile);
                 b.QuadOut(Wp(e, c + pw / 2, ep, 0.2), Wp(e, c, ep + 1.4, 0.2), Wp(e, c, ep + 1.4, -1.2), Wp(e, c + pw / 2, ep, -1.2), Along(e, 1), s.Tile, FTile);
             }
-            LijstRoof(b, d, e, s0, s1, ep, hb, depth, s, r);
+            CorniceRoof(b, d, e, s0, s1, ep, hb, depth, s, r);
         }
     }
 

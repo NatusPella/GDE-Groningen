@@ -596,7 +596,7 @@ internal sealed partial class RegionKits
     }
 
     /// <summary>The keeper's house beside a lock.</summary>
-    private static void Sluis(KitBuilder b, KitParams p)
+    private static void ShipLock(KitBuilder b, KitParams p)
     {
         double k = p.Num("kolk"), w = p.Num("w"), z0 = w / 2 + 4;
         b.Box(0, 2.0, z0 + 2.75, 8, 4, 5.5, 0xa5523a);
