@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Gde.WorldBuilder</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Math.round, Math.hypot and hash64 as the Baker has them: one version -->
+    <Compile Include="../Gde.Baker/JsMath.cs" LinkBase="Js" />
+  </ItemGroup>
+</Project>

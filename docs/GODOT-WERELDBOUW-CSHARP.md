@@ -1,0 +1,97 @@
+# De wereldbouwer in C#
+
+Doel (eigenaar, 28-12, vóór 0.75.0): de bronwereld van de Godot-versie komt uit C#, met dezelfde uitvoer als
+`desktop/build.mjs` + `scripts/world/` + `game/js`. Besluit: [ADR 0113](../.specs-fire/standards/adr/0113-wereldbouwer-in-csharp.md).
+Code: `godot/tools/Gde.WorldBuilder`. De bake daarna (ADR 0112) staat in [GODOT-BAKE-ZONDER-JS.md](GODOT-BAKE-ZONDER-JS.md).
+
+## Inventaris
+
+De bouwketen (`desktop/build.mjs` → `packWorld`): `pack_tiles.mjs` (stad) → `build_corridor.mjs` (proefstrook, `c*`-pakketten)
+→ `build_province.mjs` (provincie, `v*`-pakketten, `index-provincie.json`, merge van de overlays) →
+`groundcolor_bake.mjs` → `bake_terrain.mjs` (`terrain.bin`; het Godot-spel leest die niet, dus niet porten).
+
+Importafsluiting van de drie bouwers: **167 bestanden, 36.586 regels**. Daarin zit veel dat alleen wordt meegeladen
+(spelmodules die een helper delen); wat echt rekent staat hieronder in de pakketten, ruwweg 18.000 regels.
+`groundcolor_bake.mjs` is al om (`Gde.Baker/GroundColourBake.cs`).
+
+**three.js:** in de drie bouwers niet (geen import in de afsluiting van de rekenmodules; `pixelart3d.js` en
+`top5000.js` worden alleen zijdelings meegeladen en `scripts/node3d.mjs` vangt dat op). Alleen `bake_terrain.mjs`
+(`terrain3d.js`) bouwt er geometrie mee, en dat hoeft niet.
+
+**Brondata** (alleen lezen): `data/cache/province*` (OSM), `data/world/{3dbag*, building_attrs, bag_pand,
+rijksmonumenten}.json.gz`, `data/world/{ahn, ahn_chm, corridor}`, `data/cache/{brp, bgt, luchtfoto}`,
+`data/{ommeland_raw, facilities_raw}.json.gz`, `game/{stad, mapextras}.json` en andere JSON onder `game/`.
+
+## Valkuilen tegenover .NET
+
+| Punt | JavaScript (V8) | .NET | Oplossing |
+|---|---|---|---|
+| `sin`, `cos`, `atan2` | fdlibm | C-bibliotheek, soms 1 ulp anders | `Js/FdLibm.cs`; voor `exp`, `log`, `pow`, `tan`, `acos`: eerst meten met `verify-math` |
+| `Math.hypot` | geschaalde som | ontbreekt / `Sqrt` geeft andere bits | `JsMath.Hypot` |
+| `Math.round` | half omhoog | naar even | `JsMath.Round` |
+| getallen als tekst (JSON, sleutels) | ECMAScript | andere notatie bij grote en kleine | `Js.Num` |
+| volgorde van velden | invoegvolgorde (gehele sleutels eerst) | `Dictionary` belooft niets | `Row = OrderedDictionary`; kolom- en stringvolgorde bepalen de bytes |
+| `Map`/`Set` | invoegvolgorde | `HashSet`/`Dictionary` niet | lijst naast de set waar de volgorde de uitkomst raakt |
+| `sort` | stabiel; zonder vergelijker op tekst | `List.Sort` is niet stabiel | `OrderBy` (stabiel) en `StringComparer.Ordinal` |
+| `-0` | `Object.is` onderscheidt, tekst is `"0"` | `0.0 == -0.0`, sleutel hetzelfde | in `Gdt` apart behandeld |
+| waarheid | `0`, `""`, `NaN` zijn onwaar | alleen `bool` | `Js.Truthy`, expliciet `!= 0` |
+| regex `\d`, `\s`, `$`; `trim` | smaller, resp. met U+FEFF | breder | `[0-9]`, `\z`, `Js.Trim` |
+| `parseInt`, `parseFloat` | voorvoegsel | hele tekst | `Js.ParseInt`, `Js.ParseFloat` |
+| parallel bouwen | n.v.t. (één draad) | gid's en strings hangen aan de volgorde | rekenen mag parallel per pak, schrijven en gid's in de JS-volgorde |
+| `deflate`, `gzip` | zlib niveau 9 | andere bytes | vergelijken op de uitgepakte inhoud (`raw`, `hash`) |
+
+## Harnas
+
+`godot/tools/Gde.WorldBuilder` (Verify.cs en `reference/reference.mjs`, dat de echte JavaScript-modules draait):
+
+```bash
+dotnet build -m:1 godot/tools/Gde.WorldBuilder -c Release
+B="dotnet godot/tools/Gde.WorldBuilder/bin/Release/net10.0/Gde.WorldBuilder.dll"
+$B verify-tiles <gebouwde wereld>                  # elke tegel lezen en opnieuw schrijven: zelfde bytes en hash
+node godot/tools/Gde.WorldBuilder/reference/reference.mjs math .scr/math.txt && $B verify-math .scr/math.txt
+node .../reference.mjs features .scr/c0_0.jsonl <province.json.gz> <c0_0.json.gz> [--plain]
+$B verify-features <province.json.gz> <c0_0.json.gz> .scr/c0_0.jsonl [--plain]
+# met de echte bronnen (BAG, monumenten, dakkleur, BRP): --real achter de referentie, en
+$B verify-features ... --real data/world <data/cache/brp/brp_gewassen.json.gz>
+# terrein (GDE_DATA_ROOT: de repo met data/world/ahn)
+node .../reference.mjs terrain .scr/terrain.txt <c0_0.json.gz> && $B verify-terrain <data/world/ahn> <c0_0.json.gz> .scr/terrain.txt
+```
+
+Gemeten op 28-12, overal 0 verschillen: rekenfuncties (200.000 invoeren); tegelformaat (2.995 tegels, 173 MB);
+rijen uit OSM op alle 95 pakketten van provincie en Drenthe (754.125 rijen, verzonnen bronnen) en op `c0_0` en
+`c-1_0` met de echte bronnen; terrein en reliëf op 2.978 rasters, het masker op 62 rasters met verzonnen perrons,
+overwegen en hoogteprofielen.
+
+Zonder `--plain` verzint de referentie (en C# precies zo) BAG-gegevens, monumenten, dakkleuren en graslanden uit de
+plattegrond, zodat elke tak van de regels loopt.
+
+Elk volgend pakket voegt een soort referentie toe: een JSONL met de uitvoer van de JavaScript-functie op echte
+pakken. Het eindbewijs is `verify-world <referentiewereld> <C#-wereld>` (te bouwen in P11): per tegel, per laag en per
+rij, met de eerste afwijkende kolom; de globale bestanden op JSON-waarde. **Toleranties: geen.** Als er een nodig
+blijkt, komt hij hier met laag, kolom, grootte en oorzaak.
+
+Let op bij de referentiewereld: die moet van dezelfde brondata en dezelfde commit van `game/js` komen als de
+C#-bouw; een oudere gebouwde wereld bewijst alleen het formaat.
+
+## Pakketten
+
+Elk pakket is een eigen map of bestand onder `Gde.WorldBuilder`, met een eigen `verify-`commando. Regels staan in de
+genoemde bestanden; neem getallen en volgorde letterlijk over.
+
+| # | Pakket | Bronbestanden | Hangt af van | Stand |
+|---|---|---|---|---|
+| P1 | tegelformaat, hash | `gdt.js` | - | om (`Tiles/Gdt.cs`) |
+| P2 | projectie, raster van tegels, rekenen zoals V8, JSON | `rdnew.js`, `rng.js` | - | om (`Geo/`, `Js/`) |
+| P3 | rijen uit OSM: wegen, dubbelbaan, gebouwen, water, spoor, groen, percelen, kaartmeubilair, water bij kruisingen, buren | `worldbuilder.js`, `buildingheights.js` (zonder `pitchedFits`), `buildingcap.js`, `buildingtype.js`, `roadrules.js` (parsers), `streetfurniture.js` (`mappedFrom*`) | P2 | om (`Build/`) |
+| P4 | BAG, monumenten, dakkleur, BRP | `bag3d.mjs`, `brp_gewas.mjs` | P2 | om (`Sources/`) |
+| P5 | afleiden per pak: voetafdrukken van de weg, overkappingen, dakstappen, doorgangen, versmallen, waterwegen en sloten, bomen van de baan | `derive_tiles.mjs`, `derive.js`, `passages.js`, `road_facades.mjs`, `road_streetspace.mjs`, `building_clearance.mjs`, `placement_audit.mjs` (`waterIndex`, `wetFraction`), `tegel_schoon.mjs`, `treeclear.js`, `waterdupes.js`, `spatialgrid.js`, `util.js`, `polygon.js`, `bridgefixes.js` | P3 | open |
+| P6 | waterpeilen en soorten | `waterlevels.js`, `waterindex.js` | P3 | open |
+| P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | open |
+| P8 | terrein: AHN-rasters en masker | `terrain.mjs`, `relief.mjs`, `reliefmask.mjs`, `terrainraster.js` | P2 | om (`Terrain/`) |
+| P9 | bomen en straatmeubilair volgens regels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `tilegreenery.js`, `tileplace.js`, `streetfurniture.js` (rest), `placesigns.js`, `edgeclasses.js`, `heritagearea.js`, `greenery.mjs` | P3, P6 | open |
+| P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | open |
+| P11 | tegels en de provincie samenstellen, `index*.json`, `verify-world` | `build_corridor.mjs`, `build_province.mjs`, `merge_overlays.mjs`, `poilagen.mjs`, `poisections.js`, `bezit_index.mjs`, `bakedao.js` | P4-P10 | open |
+| P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | open |
+| P13 | omschakelen: `bake.sh`, `play.sh`, `godot-pakket.yml` bouwen met C#; Baker gebruikt `Gde.WorldBuilder` voor tegels en `JsMath` | `desktop/build.mjs` (`packWorld`) | alles | open |
+
+P5, P6 en P7 kunnen nu tegelijk. `3dbag_province.json.gz` en de AHN-cache zijn groot: lees ze als stroom.
