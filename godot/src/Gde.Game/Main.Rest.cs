@@ -49,6 +49,25 @@ public partial class Main
         return null;
     }
 
+    private int _leg;
+
+    // the deadline of a haul in the goal bar, and a word at the end of every leg of a long one
+    private string HaulStrip()
+    {
+        if (_session.Freight?.Run(Me) is not { } run)
+        {
+            _leg = 0;
+            return "";
+        }
+        var (state, minutes) = Gde.Ui.FreightTrip.Urgency(run.Offer.Deadline, run.Elapsed);
+        var text = "\n" + string.Format(T($"trucking.time.{state.ToString().ToLowerInvariant()}"), minutes);
+        var (now, of) = Gde.Ui.FreightTrip.Leg(run.Offer.Deadline - run.Offer.LoadSeconds - run.Offer.UnloadSeconds, run.Elapsed);
+        if (of > 1) text += " · " + string.Format(T("trucking.leg"), now, of);
+        if (_leg > 0 && now > _leg) _hud?.SayText(string.Format(T("trucking.leg.done"), now - 1, of));
+        _leg = now;
+        return text;
+    }
+
     private void CrowdReacts(double delta)
     {
         if (_activities?.Applause is { At: { } at, Medal: var medal })

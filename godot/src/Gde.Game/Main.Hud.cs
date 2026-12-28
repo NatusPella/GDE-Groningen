@@ -107,6 +107,7 @@ public partial class Main
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
         if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
         goal += FarmStrip();
+        goal += HaulStrip();
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);

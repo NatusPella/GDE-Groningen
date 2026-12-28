@@ -192,3 +192,15 @@ public static class PortRestPlatformTests
         Check.That(Gde.Transit.PlatformRoundSystem.Answer("Zuidhorn", 0) is "ok" or "search" or "machine", "a known answer");
     }
 }
+
+public static class PortRestHaulTests
+{
+    [Test]
+    public static void ALongHaulHasLegsAndATightDeadline()
+    {
+        Check.Equal(Gde.Ui.FreightTrip.State.Tight, Gde.Ui.FreightTrip.Urgency(600, 500).State);
+        Check.Equal(Gde.Ui.FreightTrip.State.Late, Gde.Ui.FreightTrip.Urgency(600, 700).State);
+        Check.Equal((1, 1), Gde.Ui.FreightTrip.Leg(900, 100));
+        Check.Equal((2, 3), Gde.Ui.FreightTrip.Leg(5400, 2000));
+    }
+}

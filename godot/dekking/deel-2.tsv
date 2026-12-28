@@ -208,7 +208,7 @@ game/js/freeplayphone.js	Telefoontjes en appjes in vrij spel, niet tijdens actie
 game/js/freeswap.js	Vrij wisselen tussen Tammo en Tessa	csharp	godot/src/Gde.Simulation/Story/StoryMessages.cs : SwitchCharacter		
 game/js/freightchain.js	Goederen tussen loopbanen en spelers	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs	Verzender, vervoerder en ontvanger; over water of per vrachtwagen.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/freightdock.js	Laadplekken voor de oplegger	csharp	godot/src/Gde.Simulation/Vehicles/TrailerYards.cs : TrailerYards; godot/src/Gde.Simulation/SideJobs/FreightRun.cs : HitchRadius		
-game/js/freighthud.js	Urgentie en etappes van de vrachtrit	ontbreekt		Alleen urgentietekst bij de opdracht; etappestand onderweg niet (grootte S)	
+game/js/freighthud.js	Urgentie en etappes van de vrachtrit	csharp	godot/src/Gde.Game/Ui/Logic/FreightTrip.cs; godot/src/Gde.Game/Main.Rest.cs HaulStrip		
 game/js/freightlive.js	Vrachtketen in het spel	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs	Zie freightchain.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/freightui.js	Scherm voor goederen tussen loopbanen	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs	Tabblad Vracht bij handel.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/funlines.js	Teksten bij carbid, botsauto's en radio	csharp	godot/data-src/audio/export.mjs : funlines		
