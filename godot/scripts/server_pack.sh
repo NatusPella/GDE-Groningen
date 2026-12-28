@@ -26,7 +26,8 @@ else die "geen geëxporteerd spel in $src"; fi
 
 # copy everything except what a server never reads
 (cd "$src" && tar cf - --exclude="./$data/game/audio" --exclude="./$data/game/fonts" --exclude="./$data/game/img" \
-    --exclude="./$data/game/models" --exclude="./$data/data/city" --exclude="./$data/data/provincie" .) | (cd "$out" && tar xf -)
+    --exclude="./$data/game/models" --exclude="./$data/data/wereld/*.gtl" --exclude="./$data/data/wereld/manifest.json" \
+    --exclude="./$data/data/wereld/far" --exclude="./$data/data/wereld/horizon" --exclude="./$data/data/wereld/ground" .) | (cd "$out" && tar xf -)
 if [ "$program" = "GDE Groningen.exe" ]; then
     # the console program of Godot shows what the server says and takes the commands
     printf '%s\r\n' '@echo off' 'cd /d "%~dp0"' 'set "GDE=GDE Groningen.console.exe"' \
