@@ -177,6 +177,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Gaat over** (1 registerregel): Samen spelen, langsgaan in het veilige huis van een ander.
 - **Modules:** coophuizen.js.
 - **Aanbeveling:** Ja; safehuizen hebben in de Godot-versie geen binnenkant.
+- **Antwoord eigenaar (28-12):** Nee: safehuizen krijgen een kamer en je kunt er op bezoek. Gebouwd.
 - **Bij ja:** Spelers zien elkaar buiten en in de gedeelde plekken; er is geen huisbezoek.
 - **Bij nee:** Safehuizen krijgen eerst een eigen kamer, daarna bezoek (M).
 

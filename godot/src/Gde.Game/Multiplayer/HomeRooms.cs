@@ -31,6 +31,8 @@ public readonly record struct HomeRoomPose(double X, double Z, double Heading, d
 public sealed class HomeRoomSystem : ISystem
 {
     public const int MaxHomeName = 40;
+    /// <summary>The room of a safehouse: this and then its area.</summary>
+    public const string SafeRoom = "safe:";
     private const double Reach = 100;
 
     private sealed class Inside
@@ -42,6 +44,12 @@ public sealed class HomeRoomSystem : ISystem
     private readonly Dictionary<int, Inside> _inside = [];
     // owner and guest
     private readonly HashSet<(int Owner, int Guest)> _invited = [];
+
+    /// <summary>Whether this player bought the safehouse of an area: nobody else has a room there.</summary>
+    public Func<PlayerId, string, bool> OwnsSafehouse { get; set; } = (_, _) => true;
+
+    private bool Exists(EnterHomeRoom enter) => !enter.Home.StartsWith(SafeRoom, StringComparison.Ordinal)
+        || enter.Owner != 0 && OwnsSafehouse(new PlayerId(enter.Owner), enter.Home[SafeRoom.Length..]);
 
     public string Key => "multiplayer.homerooms";
 
@@ -65,7 +73,7 @@ public sealed class HomeRoomSystem : ISystem
                 _invited.Add((invite.Player.Value, invite.To.Value));
                 context.Publish(new HomeInvited(invite.To, invite.Player));
                 break;
-            case EnterHomeRoom enter when enter.Home is { Length: > 0 and <= MaxHomeName } && MayEnter(enter.Player, enter.Owner):
+            case EnterHomeRoom enter when enter.Home is { Length: > 0 and <= MaxHomeName } && MayEnter(enter.Player, enter.Owner) && Exists(enter):
                 _inside[enter.Player.Value] = new Inside { Room = new HomeRoomKey(enter.Owner, enter.Home) };
                 break;
             case LeaveHomeRoom: _inside.Remove(command.Player.Value); break;

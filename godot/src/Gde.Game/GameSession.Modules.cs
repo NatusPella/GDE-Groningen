@@ -192,6 +192,7 @@ public sealed partial class GameSession
         Simulation.Add(Votes);
         Simulation.Add(new WaitSystem());
         Simulation.Add(new Multiplayer.CrewSystem(Economy.Wallet));
+        HomeRooms.OwnsSafehouse = (owner, area) => Economy.Property.OwnsHouse(owner, area);
         Simulation.Add(HomeRooms);
         CombatSurroundings.Apart = (a, b) => !SameSpace(a, b);
         Simulation.Add(new Gde.Anim.PostureSystem());

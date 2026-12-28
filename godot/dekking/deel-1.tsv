@@ -430,7 +430,7 @@ game/js/coophostwissel.js	Spel overdragen aan een andere speler	csharp	godot/src
 game/js/coophostwisselnet.js	Overdracht koppelen aan het netwerk	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
 game/js/coophostwisselwereld.js	Haken van overdracht in de wereld	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
 game/js/coophud.js	Fade, spelerlijst en meldingen rond een sessie	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs SocialPanel		
-game/js/coophuizen.js	Op bezoek in het veilige huis van een medespeler	niet-overgenomen		Safehuizen hebben in de Godot-versie geen eigen kamer (slapen en de kast zitten aan de deur), dus er is geen huis van een medespeler om te bezoeken.	Mag op bezoek gaan in het safehuis van een medespeler vervallen zolang safehuizen geen binnenkant hebben?
+game/js/coophuizen.js	Op bezoek in het veilige huis van een medespeler	csharp	godot/src/Gde.Game/Multiplayer/HomeRooms.cs; godot/src/Gde.Game/Street/HomePages.cs; godot/data-src/economy/homeplans.json	Safehuizen hebben een kamer; op bezoek op uitnodiging.	Beslist door de eigenaar op 28-12 (vraag 19), gebouwd
 game/js/coopidentiteit.js	Kleur en naam per speler	csharp	godot/src/Gde.Simulation/Player/ColourSystem.cs ColourSystem		
 game/js/cooploadrules.js	Volgorde bij laden tijdens Samen spelen	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs SaveScreen		
 game/js/coopmeedoen.js	Zelf kiezen of je meedoet aan een missie	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs MissionInvited		
