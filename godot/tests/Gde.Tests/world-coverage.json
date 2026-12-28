@@ -8,6 +8,12 @@
  },
  "_uitleg": "Elke module van game/js die 3D-vormen maakt en niet door een bakscript wordt ingeladen. WorldCoverageTests faalt op een nieuwe module die hier niet staat.",
  "omgezet": {
+  "ambience3d.js": "sfeerlaag, stilstaand (DetailAtmosphere.cs)",
+  "quaywalls.js": "kademeubilair, riet en woonboten (DetailQuays.cs); muren en oevervlakken niet",
+  "seinpalen3d.js": "seinpalen en stopmarkers (DetailRail.cs)",
+  "snackautomaat.js": "snackautomaten (DetailFlavour.cs)",
+  "stationtravel.js": "plaatsen van perrons en kaartautomaten (DetailStations.cs, DetailRail.cs)",
+  "ticketmachines3d.js": "kaartautomaten (DetailRail.cs)",
   "boerderijwereld.js": "de erven (DetailPlaces.cs); machines en werktuigen op het erf niet",
   "carbidprops3d.js": "melkbussen en spullen op het carbiderf (models/carbid.gdm.gz)",
   "carbidset.js": "erf van boer Roelf (DetailPlaces.cs); publiek niet",
