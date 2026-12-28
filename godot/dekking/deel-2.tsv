@@ -168,7 +168,7 @@ game/js/fogmasklive.js	Eigen ontdekte kaart bijhouden en bewaren	csharp	godot/sr
 game/js/fogshare.js	Kaart delen bij samen spelen	csharp	godot/src/Gde.Game/Map/MapSystem.cs : ShareMap (branch godot/issues-kaart)		
 game/js/football_count.js	Wedstrijden en trainingen tellen voor het verhaal	csharp	godot/src/Gde.Simulation/Story/StoryFacts.cs		
 game/js/footballball.js	Balbeweging in beeld	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
-game/js/footballball3d.js	Voetbal met patroon en rollen	ontbreekt		Eenvoudige bal zonder patroon en spoor (grootte S)	
+game/js/footballball3d.js	Voetbal met patroon en rollen	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballcam.js	Uitzendcamera	csharp	godot/src/Gde.Simulation/Football/Director.cs : Director		
 game/js/footballfx.js	Stof, gras en confetti	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballfx3d.js	Deeltjes van voetbal in beeld	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		

@@ -75,7 +75,11 @@ internal sealed partial class FootballStage : ActivityStage
         _replayLabel = Kit.Text(this, board + new Vector3(0, 3, 0), text("football.replay"), 1.6f, White, false);
         _replayLabel.Visible = false;
         _ball = Model();
-        Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
+        var round = size.Kind == 11 ? 0.3f : 0.26f;
+        Kit.Ball(_ball, Vector3.Zero, round, White);
+        // the dark patches show that it rolls (footballball3d.js)
+        foreach (var side in (ReadOnlySpan<Vector3>)[Vector3.Up, Vector3.Down, Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back])
+            Kit.Ball(_ball, side * round * 0.34f, round * 0.42f, Dark);
         _marker = Model();
         Kit.Post(_marker, new Vector3(0, 0.03f, 0), 1.4f, 0.02f, new Color(Accent, 0.6f), true);
         Kit.Ball(_marker, new Vector3(0, 2.4f, 0), 0.3f, Accent, true);
@@ -234,6 +238,9 @@ internal sealed partial class FootballStage : ActivityStage
         }
         var (bx, by, bz) = replay is not null ? (replay.Ball[0], replay.Ball[1], replay.Ball[2]) : (frame.BallX, frame.BallY, frame.BallZ);
         var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
+        var moved = new Vector3(ball.X - _ball.Position.X, 0, ball.Z - _ball.Position.Z);
+        if (moved.LengthSquared() is > 0.00001f and < 25)
+            _ball.Basis = new Basis(Vector3.Up.Cross(moved).Normalized(), moved.Length() / 0.15f) * _ball.Basis.Orthonormalized();
         _ball.Position = ball;
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 
