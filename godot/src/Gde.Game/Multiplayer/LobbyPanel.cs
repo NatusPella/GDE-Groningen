@@ -37,7 +37,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
     {
         var open = lan.InLobby;
         if (open && !_root.Visible) shown();
-        else if (!open && _root.Visible) Input.MouseMode = Input.MouseModeEnum.Captured;
+        else if (!open && _root.Visible) Gde.Game.Controls.MouseCapture.Take();
         _root.Visible = open;
         if (!open)
         {

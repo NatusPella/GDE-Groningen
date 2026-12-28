@@ -106,7 +106,7 @@ public partial class Hud : CanvasLayer
         Fit();
         GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes
-        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
+        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => { _view.Refresh(true); _menu?.Redraw(); }).CallDeferred();
         Apply(_settings.Current);
     }
 
@@ -181,6 +181,9 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>The name of a tab by its place in the menu, for the command line.</summary>
+    /// <summary>"tab/part" of the open menu, for scripted runs.</summary>
+    public string? MenuPlace => _menuModel.IsOpen ? $"{_menuModel.Tab.Id}/{_menuModel.Part.Id}" : _sheet is not null ? "pause-sheet" : null;
+
     public string? TabId(int index) => _menuModel.VisibleTabs.ElementAtOrDefault(index)?.Id;
 
     public void OpenMenu(string? tab = null, string? part = null)
@@ -217,7 +220,8 @@ public partial class Hud : CanvasLayer
         var open = MenuOpen;
         ShowView();
         _subtitle.Visible = !open;
-        Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        if (open) Input.MouseMode = Input.MouseModeEnum.Visible;
+        else Gde.Game.Controls.MouseCapture.Take();
         if (!_menuModel.IsOpen) _title?.Focus();
     }
 

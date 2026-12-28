@@ -184,10 +184,11 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var hints = UiTheme.Row(P(14));
         var choose = UiTheme.Row(P(8));
-        choose.AddChild(TitleArt.EnterCap(_s, texts[new("title.keys.enter")]));
+        var pad = Controls.GameInput.Shared?.Glyphs.Device == Controls.InputDevice.Pad;
+        choose.AddChild(pad ? TitleArt.Cap(Word("menu_accept", "title.keys.enter"), _s) : TitleArt.EnterCap(_s, texts[new("title.keys.enter")]));
         choose.AddChild(TitleArt.Label(texts[new("title.keys.choose")], P(16), false));
         hints.AddChild(choose);
-        _back = TitleArt.Hint(texts[new("title.keys.esc")], texts[new("title.keys.back")], _s);
+        _back = TitleArt.Hint(Word("menu_cancel", "title.keys.esc"), texts[new("title.keys.back")], _s);
         _back.Visible = _sheeted;
         hints.AddChild(_back);
         var hint = TitleArt.Plate(hints, P(12), P(5), P(3));
@@ -197,6 +198,27 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         _last = Math.Min(_last, _items.Count - 1);
         if (focused) Focus();
     }
+
+    private string Word(string action, string keys) => Controls.GameInput.Cap(action, texts[new(keys)], k => texts[new(k)]);
+
+    // the pad was picked up or put down: the caps follow
+    private void Caps()
+    {
+        _s = 0;
+        Build();
+    }
+
+    public override void _EnterTree()
+    {
+        if (Controls.GameInput.Shared is { } input) input.Changed += Later;
+    }
+
+    public override void _ExitTree()
+    {
+        if (Controls.GameInput.Shared is { } input) input.Changed -= Later;
+    }
+
+    private void Later() => Callable.From(() => { if (IsInstanceValid(this) && IsInsideTree()) Caps(); }).CallDeferred();
 
     private Button Item(Action chosen, Color fill, int radius, Color ring)
     {

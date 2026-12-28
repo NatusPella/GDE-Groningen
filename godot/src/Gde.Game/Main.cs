@@ -142,6 +142,7 @@ public partial class Main : Node3D
         SetupMultiplayer(args);
         SetupStart(args);
         SetupBot(args);
+        SetupPad(args);
         if (_trailer is not null) PlaceTrailerPlayer();
         if (_bench > 0)
         {
@@ -226,7 +227,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
                 FrameProbe.Start();
             }
-            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !(_hud?.MenuOpen ?? false)) Gde.Game.Controls.MouseCapture.Take();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }

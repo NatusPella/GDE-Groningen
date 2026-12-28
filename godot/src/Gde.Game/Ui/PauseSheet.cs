@@ -69,7 +69,7 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         var buttons = UiTheme.Column(P(10));
         column.AddChild(buttons);
         _resume = Choice(buttons, "hervat", "title.sheet.resume", () => Closed?.Invoke(), UiTheme.Yellow);
-        var cap = TitleArt.Cap(texts[new("title.keys.esc")], _s);
+        var cap = TitleArt.Cap(Word("menu_cancel", "title.keys.esc"), _s);
         Right(_resume, cap);
         Choice(buttons, session.ExtraIcon, session.ExtraLabel.Id, () => session.Extra(), UiTheme.Paper);
         Button keys = null!;
@@ -113,13 +113,15 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         whole.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var hints = UiTheme.Row(P(18));
-        hints.AddChild(TitleArt.Hint(texts[new("title.keys.enter")], texts[new("title.keys.choose")], _s));
-        hints.AddChild(TitleArt.Hint(texts[new("title.keys.esc")], texts[new("title.keys.resume")], _s));
+        hints.AddChild(TitleArt.Hint(Word("menu_accept", "title.keys.enter"), texts[new("title.keys.choose")], _s));
+        hints.AddChild(TitleArt.Hint(Word("menu_cancel", "title.keys.esc"), texts[new("title.keys.resume")], _s));
         var plate = TitleArt.Plate(hints, P(12), P(5), P(3));
         plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         foot.AddChild(plate);
         _resume.CallDeferred(Control.MethodName.GrabFocus);
     }
+
+    private string Word(string action, string keys) => Controls.GameInput.Cap(action, texts[new(keys)], k => texts[new(k)]);
 
     // the line with its stops (.blijn): passed green, the next one large and yellow
     private Control Stops(string[] names, int next)

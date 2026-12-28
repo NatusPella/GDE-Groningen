@@ -240,6 +240,8 @@
   "ui.menu.world_runs": "De wereld loopt door",
   "ui.menu.hint.choose": "kiezen",
   "ui.menu.hint.part": "onderdeel",
+  "ui.menu.hint.back": "terug",
+  "ui.menu.hint.search": "zoeken",
   "ui.tile.errands": "Klussen",
   "ui.tile.home": "Thuis",
   "ui.tile.sale": "Te koop",

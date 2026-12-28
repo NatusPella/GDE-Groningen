@@ -74,7 +74,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         {
             _status = texts[saves.Quick(T("ui.save.name")).Message];
             Overview();
-        }, true, T("title.keys.enter"));
+        }, true, Controls.GameInput.Cap("menu_accept", T("title.keys.enter"), k => T(k)));
         now.AddToGroup(PauseMenu.Primary);
         left.AddChild(now);
         if (_status.Length > 0) left.AddChild(UiTheme.Label(_status, UiTheme.HelpSize));

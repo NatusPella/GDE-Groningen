@@ -118,6 +118,8 @@ public partial class ShopScreen : Control
         Choose((_section + step + _screen.Sections.Count) % _screen.Sections.Count);
     }
 
+    private string Cap(string action, string keys) => Controls.GameInput.Cap(action, keys, k => _text(new TextKey(k)));
+
     private static long Now => System.Environment.TickCount64;
 
     // key hints in shared texts, such as {R}, show as the bare key name until key glyphs exist here
@@ -163,8 +165,8 @@ public partial class ShopScreen : Control
             Focus();
             return;
         }
-        if (_screen.Sections.Count > 1) _frame.Hints((["Enter"], "shops.ui.choose"), (["Q", "E"], "shops.ui.sort"));
-        else _frame.Hints((["Enter"], "shops.ui.choose"));
+        if (_screen.Sections.Count > 1) _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"), ([Cap("menu_prev", "Q"), Cap("menu_next", "E")], "shops.ui.sort"), ([Cap("menu_cancel", "Esc")], "shops.ui.leave"));
+        else _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"), ([Cap("menu_cancel", "Esc")], "shops.ui.leave"));
         _frame.Show(Entries.Any(e => e.Preview is not null) ? Dealer() : Shelf());
         Detail();
         Focus();
@@ -182,7 +184,7 @@ public partial class ShopScreen : Control
         var line = UiTheme.Label(Text(note), UiTheme.ButtonSize, true);
         line.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(line);
-        var leave = UiKit.Knob("sign-out", T("shops.ui.leave"), Close, primary: true, key: "Esc");
+        var leave = UiKit.Knob("sign-out", T("shops.ui.leave"), Close, primary: true, key: Cap("menu_cancel", "Esc"));
         leave.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         column.AddChild(leave);
         _actions["leave"] = leave;

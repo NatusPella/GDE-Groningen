@@ -154,7 +154,7 @@ public partial class Main
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
         _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
-        _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _counter.Closed += () => Gde.Game.Controls.MouseCapture.Take();
         _sheets.AddChild(_counter);
 
         ConnectHud();
@@ -246,7 +246,7 @@ public partial class Main
         {
             _rebind = null;
             layer.QueueFree();
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            Gde.Game.Controls.MouseCapture.Take();
         };
         layer.AddChild(screen);
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -369,7 +369,7 @@ public partial class Main
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
         _sheet.Command += Send;
-        _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _sheet.Closed += () => Gde.Game.Controls.MouseCapture.Take();
         _sheets.AddChild(_sheet);
         Wardrobe.FigurePreview.Attach(_sheet, pages);
         _sheet.Open();

@@ -105,6 +105,10 @@ public partial class GameInput : Node
 
     public static StringName ActionName(string action) => Prefix + action;
 
+    /// <summary>The word on a key cap: what the pad shows for the action while a pad is in use, else <paramref name="keys"/>.</summary>
+    public static string Cap(string action, string keys, Func<string, string> words) =>
+        Shared is { } input && input.Glyphs.Device == InputDevice.Pad && input.Glyphs.Of(action) is { } glyph ? Controls.Glyphs.Word(glyph, words) : keys;
+
     public bool Held(string action)
     {
         if (_suppressed) return false;

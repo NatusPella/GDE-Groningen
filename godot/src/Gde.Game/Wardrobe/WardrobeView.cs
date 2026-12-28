@@ -81,17 +81,25 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         return button;
     }
 
+    private bool _turned;
+
+    private string Cap(string action, string keys) => Controls.GameInput.Cap(action, keys, frame!.Word);
+
     public override void _Input(InputEvent input)
     {
         if (!IsVisibleInTree()) return;
         var (turn, step) = input switch
         {
             InputEventKey { Pressed: true, PhysicalKeycode: Key.Bracketleft } => (-1, 0),
+            // the triggers turn the figure
+            InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft, AxisValue: > 0.5f } when !_turned => (-1, 0),
+            InputEventJoypadMotion { Axis: JoyAxis.TriggerRight, AxisValue: > 0.5f } when !_turned => (1, 0),
             InputEventKey { Pressed: true, PhysicalKeycode: Key.Bracketright } => (1, 0),
             InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Q } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder } => (0, -1),
             InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.E } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.RightShoulder } => (0, 1),
             _ => (0, 0),
         };
+        if (input is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } trigger) _turned = trigger.AxisValue > 0.5f;
         if (turn == 0 && step == 0) return;
         GetViewport().SetInputAsHandled();
         if (turn != 0) _figure.Turn(turn);
@@ -124,9 +132,9 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         _buttons.Clear();
         frame?.Head(pages.Icon, pages.Title, pages.Money);
         var places = pages.Places;
-        var keys = new List<(string[], string)> { (["Enter"], "wardrobeui.hint.pick") };
-        if (places.Count > 1) keys.Add((["Q", "E"], "wardrobeui.hint.place"));
-        keys.Add((["[", "]"], "wardrobeui.hint.turn"));
+        var keys = new List<(string[], string)> { ([Cap("menu_accept", "Enter")], "wardrobeui.hint.pick") };
+        if (places.Count > 1) keys.Add(([Cap("menu_prev", "Q"), Cap("menu_next", "E")], "wardrobeui.hint.place"));
+        keys.Add(([Cap("menu_part_prev", "["), Cap("menu_part_next", "]")], "wardrobeui.hint.turn"));
         frame?.Hints([.. keys]);
 
         Clear(_places);

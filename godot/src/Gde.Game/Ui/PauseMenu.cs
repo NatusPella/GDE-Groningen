@@ -144,7 +144,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var foot = UiTheme.Row(18);
         foot.CustomMinimumSize = new Vector2(0, 78);
         _column.AddChild(Sideways(foot));
-        _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: texts[new("title.keys.esc")]);
+        _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: _resumeKey = texts[new("title.keys.esc")]);
         foot.AddChild(_resume);
         _find = new Button { AccessibilityName = texts[new("ui.search")], Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         var round = UiTheme.Sheet(UiTheme.Paper, 5);
@@ -163,7 +163,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         };
         _search.TextChanged += Results;
         _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
-        _search.FocusExited += () => { if (_search.Text.Length == 0) _search.Visible = false; };
+        _search.FocusExited += () => { if (_search.Text.Length == 0 && !Touch.ScreenKeyboard.IsOpen) _search.Visible = false; };
         foot.AddChild(_search);
         _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], () => Quit?.Invoke());
         foot.AddChild(_quit);
@@ -212,6 +212,32 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _stage.Scale = new Vector2((float)scale, (float)scale);
         _stage.Position = new Vector2((float)left, 0);
         _stage.Size = new Vector2((float)width, (float)height);
+    }
+
+    /// <summary>The pad was picked up or put down: the keys shown follow, the focus stays.</summary>
+    public void Redraw()
+    {
+        if (!Visible) return;
+        DrawHints();
+        DrawResume();
+    }
+
+    private string _resumeKey = "";
+
+    private void DrawResume()
+    {
+        var key = GameInput.Cap("pause", texts[new("title.keys.esc")], k => texts[new(k)]);
+        if (key == _resumeKey) return;
+        var held = _resume.HasFocus();
+        var next = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: _resumeKey = key);
+        next.Visible = _resume.Visible;
+        var foot = _resume.GetParent();
+        var at = _resume.GetIndex();
+        foot.RemoveChild(_resume);
+        _resume.QueueFree();
+        foot.AddChild(_resume = next);
+        foot.MoveChild(next, at);
+        if (held) next.GrabFocus();
     }
 
     // the parts are 138 high and shrink to 99 when there are many; then the rail scrolls
@@ -282,6 +308,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _quit.Visible = model.Tab.Id == "systeem";
         DrawStand();
         DrawHints();
+        DrawResume();
         // the page comes up when the menu opens or another part is chosen
         var now = $"{model.Tab.Id}/{part}";
         if (opened) UiKit.Rise(_column);
@@ -417,16 +444,18 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         Hint("ui.menu.hint.choose", Cap("menu_accept", "Enter"));
         if (model.VisibleParts.Count > 1)
         {
-            var pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
-            Hint("ui.menu.hint.part", UiTheme.KeyCap(pad ? "LT" : "["), UiTheme.KeyCap(pad ? "RT" : "]"));
+            Hint("ui.menu.hint.part", UiTheme.KeyCap(GameInput.Cap("menu_part_prev", "[", k => texts[new(k)])), UiTheme.KeyCap(GameInput.Cap("menu_part_next", "]", k => texts[new(k)])));
         }
         Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
+        Hint("ui.menu.hint.back", UiTheme.KeyCap(GameInput.Cap("menu_cancel", texts[new("title.keys.esc")], k => texts[new(k)])));
+        if (GameInput.Shared?.Device == Controls.InputDevice.Pad) Hint("ui.menu.hint.search", UiTheme.KeyCap(GameInput.Cap("map_self", "/", k => texts[new(k)])));
     }
 
     private void OpenSearch()
     {
         _search.Visible = true;
         _search.GrabFocus();
+        Touch.ScreenKeyboard.Offer(_search);
     }
 
     public override void _Notification(int what)
