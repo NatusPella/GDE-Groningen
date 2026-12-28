@@ -115,7 +115,8 @@ public partial class Main
     private void Simulate(double delta)
     {
         _accumulator = Math.Min(_accumulator + delta, 0.25);
-        while (_accumulator >= Simulation.TickSeconds)
+        // a jump within a tick stops the ticks: the next ones wait behind the loading screen
+        while (_ready && _accumulator >= Simulation.TickSeconds)
         {
             _accumulator -= Simulation.TickSeconds;
             Steer();
@@ -256,13 +257,17 @@ public partial class Main
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 
+    private bool _land;
+
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the loading screen.</summary>
     private void Relocate(WorldPos to)
     {
         if (MyVehicle is not null) Send(new ExitVehicle(Me));
         _driving = _seated = false;
         _speed = 0;
-        (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
+        // the height of the ground is asked once it is in: asking now would read it on this thread
+        (_walkX, _walkY, _walkZ) = (to.X, to.Y, to.Height);
+        _land = true;
         _ready = false;
         _room?.Abort();
         _hud?.Jumped();
@@ -302,6 +307,7 @@ public partial class Main
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
         // the world around the new place loads behind the loading screen
+        _land = false;
         _ready = false;
         // a save of another seat: the screens are built for that one, after this click is done
         if (Me != _screenPlayer) Callable.From(RebindScreenToMe).CallDeferred();

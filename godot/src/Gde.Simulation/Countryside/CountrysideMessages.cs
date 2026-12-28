@@ -18,6 +18,8 @@ public interface ICountrysideSurroundings
     bool InVehicle(PlayerId player);
     /// <summary>Writes the vehicles into the buffer and returns how many.</summary>
     int CopyVehicles(Span<CountryVehicle> buffer);
+    /// <summary>Far places somebody may jump to, to read ahead; writes them into the buffer and returns how many.</summary>
+    int CopyDestinations(Span<WorldPos> buffer) => 0;
 }
 
 public enum AnimalState : byte { Graze, Walk, Flee, Rest, Watch, Attack }

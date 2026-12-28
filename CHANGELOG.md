@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): minder haperingen als je ineens ver weg terechtkomt: de grond op bestemmingen die vaststaan wordt vooraf ingelezen en het laadscherm komt eerst. Samen spelen: geldt voor de bestemmingen van alle spelers en verandert niets aan de uitkomst.
 - Godot-versie (in aanbouw, nog niet uitgegeven): voetbal heeft wissels, blessures, een opstelling, een rustbeeld en een Man van de match, dorpsclubs spelen op de echte sportparken en een uitwedstrijd is een reis. Een keuze in het menu werkt meteen en na de clubkeuze wijzen kaart en melding de weg. Samen spelen: reizen, voortgang, melding en kaartdoel zijn per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het appartement van Tammo en Tessa is ingericht, films met een decor spelen daarin en van spel naar film en terug gaat vloeiend via zwart. Stuurwielen en de kaartpijl wijzen de goede kant op en verkeer remt voor bochten. Samen spelen: het appartement en de films zijn per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): een filmpje overslaan doe je door de toets vast te houden; een korte tik of een toets die al ingedrukt was telt niet. Medespelers zien welk wapen je vasthoudt. Samen spelen: alleen je eigen filmpje gaat over.

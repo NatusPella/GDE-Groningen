@@ -14,7 +14,7 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
 {
     private const double TileReach = 320, TileDrop = 700;
     private const double AheadReach = 600;
-    private const int MaxReadAhead = 32;
+    private const int MaxReadAhead = 64;
     public const double TileMetres = 1000, OriginX = 330, OriginY = 75;
 
     private sealed class Animal
@@ -246,12 +246,29 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
             for (var j = TileJ(p.Y - AheadReach); j <= TileJ(p.Y + AheadReach); j++)
             {
                 if (_empty.Contains((i, j)) || Loaded(i, j) || _reading.ContainsKey((i, j))) continue;
-                // what nobody came for is not kept for ever
-                if (_reading.Count >= MaxReadAhead) _reading.Clear();
-                _ahead = _reading[(i, j)] = ReadAside(i, j);
+                Ahead(i, j);
                 return;
             }
         }
+        Span<WorldPos> far = stackalloc WorldPos[64];
+        var count = _surroundings?.CopyDestinations(far) ?? 0;
+        foreach (var to in far[..count])
+        {
+            for (var i = TileI(to.X - TileReach); i <= TileI(to.X + TileReach); i++)
+            for (var j = TileJ(to.Y - TileReach); j <= TileJ(to.Y + TileReach); j++)
+            {
+                if (_empty.Contains((i, j)) || Loaded(i, j) || _reading.ContainsKey((i, j))) continue;
+                Ahead(i, j);
+                return;
+            }
+        }
+    }
+
+    private void Ahead(int i, int j)
+    {
+        // what nobody came for is not kept for ever
+        if (_reading.Count >= MaxReadAhead) _reading.Clear();
+        _ahead = _reading[(i, j)] = ReadAside(i, j);
     }
 
     private LoadedTile? TileAt(double x, double y)

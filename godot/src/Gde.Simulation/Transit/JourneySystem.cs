@@ -63,6 +63,14 @@ public sealed class JourneySystem : ISystem
         return time < Stretch ? time * Speed(mode) : Math.Min(length, length - driven + (time - Stretch) * Speed(mode));
     }
 
+    /// <summary>Where the journey under way of this player ends, so that the ground there can be read in time.</summary>
+    public WorldPos? DestinationOf(PlayerId player)
+    {
+        foreach (var j in _journeys)
+            if (j.Player == player) return j.To;
+        return null;
+    }
+
     public bool Start(PlayerId player, WorldPos from, WorldPos to, RideMode mode, SimContext context)
     {
         to = Entrance(to);

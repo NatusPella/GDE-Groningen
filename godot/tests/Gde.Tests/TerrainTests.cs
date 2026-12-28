@@ -165,6 +165,17 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void TerrainTrimKeepsTheBlockOfADestination()
+    {
+        var world = TerrainWorld.Open(Check.World());
+        world.Preload(0, 0);
+        world.Trim([new WorldPos(20000, 20000)], blocks: [new WorldPos(0, 0)]);
+        Check.Equal(9, world.LoadedTiles, "the tiles a query there takes");
+        world.Trim([new WorldPos(20000, 20000)]);
+        Check.Equal(0, world.LoadedTiles, "no longer a destination");
+    }
+
+    [Test]
     public static void TerrainBuiltWorld()
     {
         var clock = Stopwatch.StartNew();
