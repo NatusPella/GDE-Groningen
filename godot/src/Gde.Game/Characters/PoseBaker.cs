@@ -89,7 +89,7 @@ public static class PoseBaker
                 s.Swing("Head", -0.2f);
                 Both(s, 0.32f, 1.12f, 0.12f);
             }),
-            Clip.Kick => new Made(16, 0.5, static (s, f) =>
+            Clip.Kick => new Made(16, 0.5, (s, f) =>
             {
                 // the right leg back, then through the ball and up
                 var t = f / 15f;

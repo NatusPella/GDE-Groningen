@@ -58,12 +58,12 @@ public partial class Main
             var id = 720_000 + shown;
             _people.Set(id, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, id);
             // the shirt shows the skill of a hired hand
-            if (own) _people.Dress(id, WorkShirts[workers[hired++].Skill - 1], new Color("3b4252"));
+            if (own) _people.Dress(id, WorkShirts[workers[hired++].Skill - 1], new Godot.Color("3b4252"));
             if (++shown >= Gde.Ui.FarmhandRules.Max) return;
         }
     }
 
-    private static readonly Color[] WorkShirts = [new("3f7d46"), new("2c5f9e"), new("c2571a")];
+    private static readonly Godot.Color[] WorkShirts = [new("3f7d46"), new("2c5f9e"), new("c2571a")];
 
     private (string, Action)? TicketAction(WorldPos at)
     {
