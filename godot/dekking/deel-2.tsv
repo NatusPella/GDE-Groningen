@@ -461,7 +461,7 @@ game/js/interiorrooms.js	Kamerindeling	csharp	godot/tools/interior-bake/building
 game/js/interiorrules.js	Van gebouw naar interieurplan	csharp	godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner		
 game/js/interiors.js	Betreedbare interieurs	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController; godot/src/Gde.Simulation/Interiors/InteriorSystem.cs : InteriorSystem		
 game/js/interiorseats.js	Zitten in interieurs	csharp	godot/src/Gde.Simulation/Interiors/InteriorSeats.cs : InteriorSeats (branch godot/issues-zitten)		
-game/js/interiorsight.js	Alleen zichtbaar wat door het raam te zien is	ontbreekt		Niet aangetroffen; ramen tonen schijnkamers (grootte S)	
+game/js/interiorsight.js	Alleen zichtbaar wat door het raam te zien is	csharp	godot/src/Gde.Game/Ui/Logic/InteriorSight.cs; godot/src/Gde.Game/Interiors/InteriorController.cs DrawPeople		
 game/js/interiorspots.js	Welke voorziening in welk gebouw ligt	csharp	godot/tools/interior-bake/building.mjs : interiorspots		
 game/js/interiortexts.js	Teksten van interieurs	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
 game/js/interiorupper.js	Tweede verdieping	csharp	godot/src/Gde.Game/Interiors/InteriorFloors.cs		

@@ -122,6 +122,8 @@ public sealed partial class InteriorController : Node3D
     }
 
     // everybody inside the built interiors: staff, visitors and the resident
+    private readonly List<(double A, double B)> _openings = [];
+
     private void DrawPeople(double delta, double originX, double originY)
     {
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -139,9 +141,21 @@ public sealed partial class InteriorController : Node3D
             var frame = view.Plan.Frame;
             var accent = new Color(view.Layout.Palette.Accent);
             var all = view.Walkers.All;
+            // from the street only who is seen through the door or a window
+            var outside = view.Plan.Building != inside && view.Plan.Baked is not null;
+            var (eyeU, eyeV) = (0.0, 0.0);
+            _openings.Clear();
+            if (outside && GetViewport().GetCamera3D() is { } eye)
+            {
+                (eyeU, eyeV) = frame.ToLocal(eye.GlobalPosition.X + originX, eye.GlobalPosition.Z + originY);
+                var door = view.Plan.Baked!.DoorWidth / 2;
+                _openings.Add((-door, door));
+                foreach (var window in view.Plan.Baked.Windows) _openings.Add((window.U0, window.U1));
+            }
             for (var i = 0; i < all.Count; i++)
             {
                 var w = all[i];
+                if (outside && !Gde.Ui.InteriorSight.Through(_openings, eyeU, eyeV, w.U, w.V)) continue;
                 var id = Figures + (long)(view.Plan.Seed % 100_000) * 1000 + view.Level * 100 + i;
                 var seed = (int)((view.Plan.Seed + (ulong)(view.Level * 31 + i) * 7919) % 100_000);
                 if (w.Person.Staff) _people.Dress(id, accent, new Color("2a2f3a"));

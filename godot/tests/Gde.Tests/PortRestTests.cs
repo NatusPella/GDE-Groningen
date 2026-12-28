@@ -225,3 +225,15 @@ public static class PortRestIdleTests
         Check.Equal(Gde.Ui.IdleGestures.Of(0, Gde.Ui.IdleGestures.Lasts + 1), Gde.Ui.IdleGesture.None);
     }
 }
+
+public static class PortRestSightTests
+{
+    [Test]
+    public static void OnlyWhoStandsBehindAnOpeningIsSeen()
+    {
+        var openings = new (double A, double B)[] { (-0.6, 0.6) };
+        Check.That(Gde.Ui.InteriorSight.Through(openings, 0, -3, 0, 4), "straight through the door");
+        Check.That(!Gde.Ui.InteriorSight.Through(openings, 0, -3, 6, 2), "behind the wall");
+        Check.That(Gde.Ui.InteriorSight.Through(openings, 0, 1, 6, 2), "inside sees all");
+    }
+}
