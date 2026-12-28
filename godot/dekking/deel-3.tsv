@@ -1,5 +1,5 @@
 module	feature	status	bewijs	reden	vraag
-game/js/kunst/kunstplan.js	Kunstwerken plaatsen en draaien	ontbreekt		godot/tools/Gde.Baker/hero_export.mjs zet kunst op de echte plek, zonder het van de weg schuiven en naar de weg draaien van kunstplan.js (omvang S)	
+game/js/kunst/kunstplan.js	Kunstwerken plaatsen en draaien	csharp	godot/tools/Gde.Baker/hero_export.mjs	de baker schuift een beeld uit gebouw, water of rijbaan en draait het naar de straat; werkt na de volgende wereldbouw	
 game/js/laadarm.js	Stand laadarm laadmachine	csharp	godot/src/Gde.Simulation/Vehicles/VehicleWear.cs ArmCode; godot/src/Gde.Simulation/Vehicles/VehicleWear.cs		
 game/js/laadarm3d.js	Bewegende arm en bak	csharp	godot/src/Gde.Game/VehicleModels/HeavyShapes.cs Motion.Bucket		
 game/js/lading.js	Lading op voertuigen	csharp	godot/src/Gde.Simulation/Vehicles/Cargo.cs		
@@ -158,22 +158,22 @@ game/js/loonstapel.js	Loonstapeling	csharp	godot/src/Gde.Simulation/Economy/JobS
 game/js/loopbaan.js	19 vakken met niveaus en loon	csharp	godot/src/Gde.Simulation/Economy/CareerSystem.cs		
 game/js/loopbaanbarks.js	Opmerkingen na werk	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs loopbaanbarks		
 game/js/loopbaanbarks_data.js	Teksten van die opmerkingen	csharp	godot/data-src/talk/lines.json; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
-game/js/loopbaanhandel.js	Handel uit eigen oogst en goederen	ontbreekt		godot/src/Gde.Simulation/Economy/TradeSystem.cs doet oogst en snacks; zaaigoed, mest en overige goederen ontbreken (omvang M)	
-game/js/loopbaanhandelboer.js	Partijen verkopen als boer	ontbreekt		godot/src/Gde.Simulation/Economy/TradeSystem.cs; partijen van 10 kg en eerlijke prijs uit de vrachtketen niet gevonden (omvang S)	
+game/js/loopbaanhandel.js	Handel uit eigen oogst en goederen	csharp	godot/src/Gde.Simulation/Economy/TradeSystem.cs	ruil in een tick op de simulatie; niets staat onderweg	
+game/js/loopbaanhandelboer.js	Partijen verkopen als boer	csharp	godot/src/Gde.Simulation/Economy/TradeSystem.cs	oogst uit de eigen schuur is handelswaar	
 game/js/loopbaanhandelboerui.js	Blok Erf en opslag	csharp	godot/src/Gde.Game/Economy/TradePages.cs		
 game/js/loopbaanhandelnet.js	Netwerkberichten handel	niet-overgenomen		vervangen door de authoritative simulatie (commando's TradeSystem)	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/loopbaankaarten.js	Loopbaankaart bij de verhaalstap	csharp	godot/src/Gde.Game/Menu/CareerCardPages.cs		
 game/js/loopbaanlive.js	Werk telt mee voor de loopbaan	csharp	godot/src/Gde.Simulation/Economy/CareerSystem.cs Earn; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
 game/js/loopbaansamen.js	Samen werken als ploeg met teambonus	csharp	godot/src/Gde.Game/Multiplayer/Crew.cs		
-game/js/loopbaansamennet.js	Berichten en schermen ploegspel	ontbreekt		ontbreekt (omvang M)	
-game/js/loopbaanui.js	Detailpaneel per vak	ontbreekt		godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt (omvang S)	
+game/js/loopbaansamennet.js	Berichten en schermen ploegspel	csharp	godot/src/Gde.Game/Multiplayer/Crew.cs	uitnodigen, antwoord en bonus over het protocol	
+game/js/loopbaanui.js	Detailpaneel per vak	csharp	godot/src/Gde.Game/Menu/WorkPages.cs	per vak niveau, voortgang, loon en volgende titel; bijbanen met stand erboven	
 game/js/losbudget.js	Prestatiebudget losse voorwerpen	niet-overgenomen		JS-prestatiehulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/lowhealth.js	Beeld bij weinig leven	csharp	godot/src/Gde.Game/Combat/CombatHud.cs; godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs		
 game/js/lowhealthrules.js	Regels bij weinig leven	csharp	godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs; godot/src/Gde.Simulation/Combat/CombatMath.cs		
 game/js/lrucache.js	Cache-hulpklasse	niet-overgenomen		.NET-collecties volstaan	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/luchtverkeer.js	Parodie op het torenbord	csharp	godot/src/Gde.Game/Craft/FlightDutySystem.cs	torenregels bij de vliegdienst	
 game/js/machines.js	Landbouwmachines huren en kopen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs	kopen, of per klus huren	
-game/js/machineshare.js	Machines uitlenen en meerijden	ontbreekt		ontbreekt (omvang M)	
+game/js/machineshare.js	Machines uitlenen en meerijden	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.Sharing.cs; godot/src/Gde.Game/Economy/TradePages.cs	lenen en geven met ja van de ontvanger; meerijden gaat met instappen als passagier	
 game/js/machinist.js	Zelf trein rijden	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs		
 game/js/machinistrules.js	Dienstregeling, snelheid, stop, medailles	csharp	godot/src/Gde.Simulation/SideJobs/Machinist.cs		
 game/js/main.js	Opstart en hoofdlus	csharp	godot/src/Gde.Game/Main.cs Main		
