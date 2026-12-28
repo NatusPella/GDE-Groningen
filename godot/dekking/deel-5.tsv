@@ -189,8 +189,8 @@ game/js/torsoshape.js	Rompvorm voor kledingdetail	niet-overgenomen	godot/src/Gde
 game/js/touch.js	Aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs:TouchControls		
 game/js/touchlogic.js	Aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs:TouchControls		
 game/js/touchui.js	Geen toetsnamen op touchscreen	csharp	godot/src/Gde.Game/Input/Glyphs.cs		
-game/js/towkinematics.js	Pinautomaat-aanhanger achter de missiewagen	ontbreekt		Geen aanhanger bij de missie 'Even pinnen' (alleen vrachtopleggers) (S)	
-game/js/towtrailer.js	Pinautomaat-aanhanger achter de missiewagen	ontbreekt		Geen aanhanger bij de missie 'Even pinnen' (alleen vrachtopleggers) (S)	
+game/js/towkinematics.js	Pinautomaat-aanhanger achter de missiewagen	csharp	godot/src/Gde.Game/Story/TowView.cs:TowView		
+game/js/towtrailer.js	Pinautomaat-aanhanger achter de missiewagen	csharp	godot/src/Gde.Game/Story/TowView.cs:TowView		
 game/js/trafficfleet.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
 game/js/trafficlaw.js	Verboden wegen en reden van de politie	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs:TrafficLawSystem godot/src/Gde.Simulation/Police/PoliceApi.cs:WhyCollision		
 game/js/trafficlights.js	Verkeerslichten	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs:TrafficSignals godot/src/Gde.Game/Street/SignalLamps.cs:SignalLamps		
@@ -201,7 +201,7 @@ game/js/trafficyield.js	Uitwijken voor sirenes	csharp	godot/src/Gde.Simulation/T
 game/js/trafficyield.js	Auto's stoppen voor voetgangers op het zebrapad	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:MakeWay godot/src/Gde.Simulation/Traffic/TrafficSystem.Walkers.cs:WalkerLimit		
 game/js/trailer.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs: RunTrailer	Opname met opnamelijst, camerabanen, onderschriften, titelkaart en stemmen (Movie Maker); nog niet: geënsceneerde shots met figuren, filmfragmenten, geluidseffecten, verticale uitsnede	
 game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Simulation/Trailer/TrailerPlan.cs: TrailerPlan	Eigen opnamelijst in data-src/trailer; de montages teaser, hoofd en ontdek zijn nog niet overgezet (alleen een proefmontage)	
-game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	ontbreekt		Rekwisieten van de oude montage (vitrinekamer, pinautomaat, vlaggen) niet gebouwd (S)	
+game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs:StandTrailerProps godot/src/Gde.Game/Services/ServiceMeshes.cs:ServiceMeshes		
 game/js/trailerstate.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs: SetupTrailer	De stand is het argument --trailer	
 game/js/traindrive.js	Een stilstaande trein stelen en zelf rijden	csharp	godot/src/Gde.Simulation/Transit/TrainSystem.cs	DriveTrainCommand neemt een stilstaande trein over	
 game/js/trainlive.js	Treinen volgen rooster en live vertragingen	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs godot/src/Gde.Simulation/Transit/TrainSystem.cs:TrainSystem		

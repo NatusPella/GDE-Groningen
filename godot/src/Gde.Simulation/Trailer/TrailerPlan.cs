@@ -14,9 +14,12 @@ public sealed record TrailerVoice(double At, string File, string? Subtitle = nul
 /// <summary>The end card: it covers the picture, so a shot with a card needs no camera.</summary>
 public sealed record TrailerCard(string Title, string Tagline);
 
+/// <summary>A thing set up for one shot: a prop, its place on the map and which way it looks in degrees.</summary>
+public sealed record TrailerProp(string Id, double X, double Y, double Angle = 0);
+
 public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
-    TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null);
+    TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null, TrailerProp[]? Props = null);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 

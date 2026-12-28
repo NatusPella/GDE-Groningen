@@ -91,9 +91,27 @@ public partial class Main
         (_trailerShot, _trailerFrame, _trailerWarm, _trailerWaited) = (index, 0, 0, 0);
         var shot = _trailer!.Shots[index];
         _trailerSaid.Clear();
+        foreach (var node in _trailerProps) node.QueueFree();
+        _trailerProps.Clear();
         _session.Clock.StageHour(shot.Hour);
         PlaceTrailerPlayer();
         ShowTrailerWords(shot, 0);
+    }
+
+    private readonly List<MeshInstance3D> _trailerProps = [];
+
+    // the props of the shot stand on the ground, once its tiles are there
+    private void StandTrailerProps(TrailerShot shot)
+    {
+        if (_trailerProps.Count > 0) return;
+        foreach (var prop in shot.Props ?? [])
+        {
+            var node = new MeshInstance3D { Mesh = Services.ServiceMeshes.Get(prop.Id, new Color("2e5f9e")) };
+            AddChild(node);
+            node.Position = Scene(prop.X, prop.Y, _session.World.GroundHeight(prop.X, prop.Y));
+            node.Rotation = new Vector3(0, Mathf.DegToRad((float)prop.Angle), 0);
+            _trailerProps.Add(node);
+        }
     }
 
     private void ShowTrailerWords(TrailerShot shot, double t)
@@ -136,6 +154,7 @@ public partial class Main
         foreach (var sound in _trailerSounds) sound.StreamPaused = _trailerHeld || _trailerWarm < _trailer.Warmup;
         if (_trailerHeld) return;
         PlaceTrailerPlayer();
+        StandTrailerProps(shot);
         var step = 1.0 / _trailer.Fps;
         if (_trailerWarm < _trailer.Warmup)
         {

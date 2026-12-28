@@ -64,6 +64,14 @@ public static class ServiceMeshes
                 b.Box(0, 0.5f, 0, 3, 1, 1.6f, Wood).Box(0, 2.3f, 0, 3.4f, 0.15f, 2.2f, accent).Box(-1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood).Box(1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood);
                 break;
             case "parasol": b.Cone(0, 2.4f, 0, 1.6f, 0, 0.6f, accent).Box(0, 1.2f, 0, 0.08f, 2.4f, 0.08f, White); break;
+            case "pinautomaat":
+                b.Box(0, 0.8f, 0, 0.8f, 1.6f, 0.6f, new Color("2e5f9e")).Box(0, 1.2f, 0.31f, 0.5f, 0.35f, 0.02f, new Color("161718")).Box(0, 0.92f, 0.33f, 0.3f, 0.2f, 0.08f, Metal).Box(0, 1.68f, 0, 0.82f, 0.18f, 0.62f, new Color("f2c14e"));
+                break;
+            case "vitrine":
+                b.Box(0, 0.45f, 0, 0.8f, 0.9f, 0.8f, Wood).Box(0, 0.92f, 0, 0.86f, 0.04f, 0.86f, Metal).Box(0, 1.08f, 0, 0.28f, 0.26f, 0.28f, new Color("e0ac2a"));
+                foreach (var (cx, cz) in new[] { (-0.38f, -0.38f), (0.38f, -0.38f), (-0.38f, 0.38f), (0.38f, 0.38f) }) b.Box(cx, 1.3f, cz, 0.04f, 0.72f, 0.04f, Metal);
+                b.Box(0, 1.68f, 0, 0.86f, 0.04f, 0.86f, Metal);
+                break;
             case "kist": b.Box(0, 0.35f, 0, 1, 0.7f, 1, Wood).Box(0, 0.75f, 0, 0.8f, 0.15f, 0.8f, Green); break;
             case "dranghek":
                 b.Box(0, 1, 0, 3, 0.08f, 0.08f, Metal).Box(0, 0.4f, 0, 3, 0.08f, 0.08f, Metal);
