@@ -106,7 +106,7 @@ public sealed class TrackMesh
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
         var mesh = new ArrayMesh();
-        if (normals.Length > 0) mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        if (normals.Length > 0) mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         return new MeshInstance3D { Mesh = mesh, MaterialOverride = _material };
     }
 

@@ -444,7 +444,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (m.Trims is not null) arrays[(int)Mesh.ArrayType.TexUV2] = m.Trims;
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             if (mesh.GetSurfaceCount() == 0)
             {
                 GD.PushError($"tile {tile.Entry.Key} ({tile.Level}): the engine refused a {m.Kind} mesh of {m.Positions.Length} vertices, {m.Indices.Length} indices");

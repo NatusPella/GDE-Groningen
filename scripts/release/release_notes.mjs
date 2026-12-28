@@ -141,8 +141,12 @@ export function godotServerRegels(version, names) {
 }
 
 // De Godot-port (godot-release.yml): drie archieven, geen installer en geen Android.
-export function godotRegels(version) {
-  return `Kies het bestand voor jouw systeem, pak het uit en start het spel. Er is geen installer.
+export function godotRegels(version, names = []) {
+  const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
+  const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
+  return `Download het bestand voor jouw systeem **en alle data-bestanden** (${list.map((n) => `\`${n}\``).join(', ')}). Pak eerst het spel uit
+en dan elk data-bestand in dezelfde map (de map waarin het spel staat; op macOS de map naast \`GDE Groningen.app\`), zodat
+daar één map \`gde\` ontstaat. Start daarna het spel. Er is geen installer.
 - **Windows** (64-bit): \`GDE-Groningen-${version}-windows.zip\`; start \`GDE Groningen.exe\`. Zegt Windows "Windows heeft uw pc
   beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
@@ -173,7 +177,7 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     kop, '', samenvatting, '',
     '## Installeren', '',
     '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
-    ...(godot ? [godotRegels(version), '', ...godotServerRegels(version, names)] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
+    ...(godot ? [godotRegels(version, names), '', ...godotServerRegels(version, names)] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
     'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
     ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',

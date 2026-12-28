@@ -140,7 +140,17 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     public SaveResult Save(int? slot, string name)
     {
         _ = identity?.Id;
-        var state = Capture?.Invoke() ?? simulation.Save();
+        JsonObject state;
+        try
+        {
+            state = Capture?.Invoke() ?? simulation.Save();
+        }
+        // a system that cannot save itself must be said and logged, not end in a silent button
+        catch (Exception e)
+        {
+            store.Log?.Invoke($"save failed while taking the game state: {e}");
+            return new(false, SavingTexts.WriteFailed);
+        }
         state["local"] = player.Value;
         return Write(slot, state, name);
     }
@@ -154,6 +164,8 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         {
             WriteStatus.Ok => new(true, Saved),
             WriteStatus.SlotHoldsNewer => new(false, SavingTexts.SlotHoldsNewer),
+            WriteStatus.Blocked => new(false, SavingTexts.WriteBlocked),
+            WriteStatus.DiskFull => new(false, SavingTexts.DiskFull),
             _ => new(false, SavingTexts.WriteFailed),
         };
     }

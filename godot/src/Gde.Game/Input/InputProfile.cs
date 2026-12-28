@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Gde.Core;
 
 namespace Gde.Game.Controls;
 
@@ -38,7 +39,6 @@ public sealed class InputProfile(ActionCatalog catalog)
     public void Save(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        File.WriteAllText(path + ".tmp", Write());
-        File.Move(path + ".tmp", path, true);
+        AtomicFile.Write(path, System.Text.Encoding.UTF8.GetBytes(Write()));
     }
 }

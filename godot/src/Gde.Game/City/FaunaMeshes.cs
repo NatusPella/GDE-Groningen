@@ -56,7 +56,7 @@ internal static class FaunaMeshes
             arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.ToArray();
             arrays[(int)Godot.Mesh.ArrayType.Color] = _colors.ToArray();
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, material);
             return mesh;
         }

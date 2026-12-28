@@ -545,7 +545,9 @@ await part('farprops', async () => {
       });
     }
     const geometry = geometries.rotor();
-    const pos = geometry.attributes.position, col = geometry.attributes.color, index = geometry.index;
+    const pos = geometry.attributes.position,
+      col = geometry.attributes.color,
+      index = geometry.index;
     const mesh = { p: [], c: [] };
     for (let i = 0; i < (index ? index.count : pos.count); i += 3) {
       const ids = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
@@ -1215,10 +1217,16 @@ for (const [bi, bj] of blocks.values()) {
         counts.seaTiles = (counts.seaTiles || 0) + 1;
         // the sand flats of the Wadden, each at its own height (wadplaten3d.js): the tide of the game covers and bares them
         for (const p of wad.wadplatenVoor(row, (x, y) => coast(x, y, 3000))) {
-          const n = 10, ry = p.r * (0.7 + 0.5 * (Math.abs(Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453) % 1));
+          const n = 10,
+            ry = p.r * (0.7 + 0.5 * (Math.abs(Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453) % 1));
           const top = row.lv + zeeOpstuwing(p.h) - 0.05;
-          const rim = (k) => [p.x + Math.cos((k / n) * Math.PI * 2) * p.r, top - 0.45, p.y + Math.sin((k / n) * Math.PI * 2) * ry];
-          for (let k = 0; k < n; k++) triangle(NEAR, ABSOLUTE, [p.x, top, p.y, ...rim(k + 1), ...rim(k)], fromHex(0xc9b78a));
+          const rim = (k) => [
+            p.x + Math.cos((k / n) * Math.PI * 2) * p.r,
+            top - 0.45,
+            p.y + Math.sin((k / n) * Math.PI * 2) * ry,
+          ];
+          for (let k = 0; k < n; k++)
+            triangle(NEAR, ABSOLUTE, [p.x, top, p.y, ...rim(k + 1), ...rim(k)], fromHex(0xc9b78a));
           const cm = (v) => Math.round(v * 100) / 100;
           flats.push([cm(p.x), cm(p.y), cm(p.r), cm(top)]);
           counts.sandFlats = (counts.sandFlats || 0) + 1;

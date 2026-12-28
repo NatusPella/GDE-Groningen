@@ -79,6 +79,20 @@ jobs:
 
       - uses: ./.github/actions/godot-setup
 
+      # vóór de wereld: stage maakt desktop/build opnieuw en zou hem wissen
+      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
+      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
+      - uses: actions/cache@v6
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
+      - name: three.js klaarzetten voor de bakker
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
       # een world-build-run van deze branch, anders het asset van de (nieuwste) release
       - name: World-build-run van deze branch zoeken
         run: |
@@ -114,6 +128,7 @@ jobs:
 
       - name: Wereld bakken
         run: |
+          set -o pipefail
           bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
           # een waarschuwing van de bakker hoort zichtbaar te zijn
           grep '^warning:' "$RUNNER_TEMP/bake.log" | sed 's/^warning:/::warning::Bakker:/' || true

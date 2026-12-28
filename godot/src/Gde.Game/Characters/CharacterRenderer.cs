@@ -234,7 +234,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             | ((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift)
             | ((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom2Shift));
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: format);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays, flags: format);
         return mesh;
     }
 

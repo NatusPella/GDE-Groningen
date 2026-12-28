@@ -213,6 +213,8 @@ public partial class Main
             case "words": CountWords(name); return;
             case "press": Press(name); return;
             case "quit": Quit(); return;
+            case "state": PrintState(name); return;
+            case "title": ToTitle(); return;
         }
         _sheet?.Close();
         _counter.Close();
@@ -234,6 +236,8 @@ public partial class Main
                     "cheats" => _cheatPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
+            // the licences page sits behind a tile of the menu; the package smoke test opens it directly
+            case "licences": AddChild(Ui.CreditsPage.Build(_texts)); break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
             // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there
@@ -272,6 +276,15 @@ public partial class Main
             // a second seat and a question, to see the panel with nobody else around
             case "vote": _lan!.Session.Simulation.Publish(new Gde.Net.VoteOpened(1, Gde.Net.VoteKind.Group, new(2), default, "travel:w", 30)); break;
         }
+    }
+
+    // where a scripted player stands; "state:file" also writes the whole save there, to compare two games
+    private void PrintState(string file)
+    {
+        GD.Print($"state {_elapsed:0.0} s: tick {_session.Simulation.TickCount}, ready {_ready}, title {_hud?.Title is not null}, menu {_hud?.MenuOpen}, " +
+            $"film {_director?.Showing ?? "-"}, step {_session.Story.CurrentStep(Me)?.Id}, at {FocusX:0.0},{FocusY:0.0}, driving {_driving}, " +
+            $"orphans {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)}, money {_session.Economy.Wallet.Balance(Me)}, hour {_session.Clock.Hour:0.00}, cars {_session.Vehicles.Vehicles.Count}, tessa {_session.Story.IsTessa(Me)}, hero {_session.Wardrobe.HeroOf(Me)}");
+        if (file.Length > 0) File.WriteAllText(file, _session.Simulation.Save().ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
     }
 
     // to the nearest door that can be broken open

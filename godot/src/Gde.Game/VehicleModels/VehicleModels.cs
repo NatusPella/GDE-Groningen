@@ -252,7 +252,7 @@ public static class Models
         arrays[(int)Godot.Mesh.ArrayType.Color] = picked.Select(i => data.Colors[i]).ToArray();
         arrays[(int)Godot.Mesh.ArrayType.TexUV] = picked.Select(i => data.Uv[i]).ToArray();
         arrays[(int)Godot.Mesh.ArrayType.TexUV2] = picked.Select(i => data.Uv2[i]).ToArray();
-        mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
     }
 

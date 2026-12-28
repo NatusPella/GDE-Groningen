@@ -54,7 +54,7 @@ public sealed class DedicatedServer : IDisposable
     private DedicatedServer(Simulation sim, ServerSettings settings, Func<HandoverPackage?, string, IServerSide?> open, FileStream locked)
     {
         (_sim, _lock) = (sim, locked);
-        _saves = new SaveStore(settings.SaveDirectory);
+        _saves = new SaveStore(settings.SaveDirectory) { Log = Console.Error.WriteLine };
         var state = new ServerState();
         _sim.Add(state);
         _sim.Add(new StartPlace(Start));

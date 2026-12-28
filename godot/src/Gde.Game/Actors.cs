@@ -21,7 +21,7 @@ public sealed class Actors
             var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             for (var i = 0; i < vertices.Length; i++) vertices[i] += at;
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             var material = color is { } c
                 ? new StandardMaterial3D { AlbedoColor = c, Roughness = 0.4f }
                 : new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.4f, Metallic = 0.3f };

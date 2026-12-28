@@ -173,7 +173,7 @@ public partial class CityMood : Node3D
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = wires.ToArray();
         var lines = new ArrayMesh();
-        lines.AddSurfaceFromArrays(Mesh.PrimitiveType.Lines, arrays);
+        lines.AddSurface(Mesh.PrimitiveType.Lines, arrays);
         lines.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("1b1814"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded });
         root.AddChild(new MeshInstance3D { Mesh = lines, VisibilityRangeEnd = 160, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
 

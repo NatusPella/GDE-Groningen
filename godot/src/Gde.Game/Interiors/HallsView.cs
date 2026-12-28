@@ -106,7 +106,7 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
             arrays[(int)Mesh.ArrayType.Vertex] = points;
             arrays[(int)Mesh.ArrayType.Color] = colours;
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, Material);
             node.AddChild(new MeshInstance3D { Mesh = mesh });
         }

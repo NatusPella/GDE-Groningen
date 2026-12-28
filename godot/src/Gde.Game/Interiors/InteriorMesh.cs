@@ -94,7 +94,7 @@ public static class InteriorMesh
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = points;
             arrays[(int)Mesh.ArrayType.Color] = colours;
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, glass ? Panes : Material);
         }
         return mesh;

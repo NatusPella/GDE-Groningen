@@ -3,6 +3,7 @@
 //   node scripts/godot_workflow_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { planParts } from '../godot/scripts/data_parts.mjs';
 import { bouwManifest } from './update_manifest.mjs';
 import { buildNotes } from './release/release_notes.mjs';
 
@@ -41,10 +42,32 @@ assert.ok(
   'Godot alleen via godot-setup',
 );
 
+for (const n of ['godot-beelden', 'godot-pakket']) {
+  const yml = code(workflow(n));
+  assert.ok(
+    yml.indexOf('npm run stage') < yml.indexOf('actions/godot-wereld'),
+    `${n}: stage wist de wereld, dus eerst`,
+  );
+}
+
+const files = [
+  { file: 'gde/data/wereld/manifest.json', bytes: 1 },
+  { file: 'gde/data/wereld/1_1.gtl', bytes: 60 },
+  { file: 'gde/data/wereld/1_2.gtl', bytes: 60 },
+  { file: 'gde/data/wereld/index.json', bytes: 10 },
+];
+const parts = planParts(files, 100);
+assert.equal(parts.length, 2);
+assert.equal(parts[0][0], 'gde/data/wereld/index.json', 'de wereldindex in het eerste deel');
+assert.equal(parts[1].at(-1), 'gde/data/wereld/manifest.json', 'het tegelmanifest in het laatste');
+assert.equal(parts.flat().length, files.length);
+
 const assets = [
   'GDE-Groningen-1.2.3-windows.zip',
   'GDE-Groningen-1.2.3-mac.tar.gz',
   'GDE-Groningen-1.2.3-linux.tar.gz',
+  'GDE-Groningen-1.2.3-data-1.zip',
+  'GDE-Groningen-1.2.3-data-2.zip',
   'gde-world.tgz',
   'GDE-Groningen-1.2.3-server-windows.zip',
 ];

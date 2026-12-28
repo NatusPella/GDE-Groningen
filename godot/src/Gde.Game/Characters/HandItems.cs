@@ -36,7 +36,7 @@ public sealed class HandItems
             for (var i = 0; i < vertices.Length; i++) vertices[i] += offset;
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
             var placed = new ArrayMesh();
-            placed.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            placed.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             placed.SurfaceSetMaterial(0, mesh.Material);
             var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = placed, InstanceCount = Capacity };
             _parent.AddChild(new MultiMeshInstance3D { Multimesh = multi, CustomAabb = new Aabb(new Vector3(-5000, -20, -5000), new Vector3(10000, 200, 10000)) });
