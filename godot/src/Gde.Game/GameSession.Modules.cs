@@ -133,7 +133,7 @@ public sealed partial class GameSession
             if (buildingIndex.Baked is not { } baked) return null;
             buildingIndex.Near(x, y, nearby, false);
             foreach (var id in nearby)
-                if (baked.Get(id) is { } interior && ShopWindowSystem.Find(id, interior, x, y) is { } pane) return pane;
+                if (baked.Front(id) is { } interior && ShopWindowSystem.Find(id, interior, x, y) is { } pane) return pane;
             return null;
         });
         Simulation.Add(ShopWindows);

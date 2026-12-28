@@ -58,13 +58,6 @@ public static class PortRestTests
     }
 
     [Test]
-    public static void TheBurglaryMeterFillsAndKeepsQuietWithoutAResident()
-    {
-        Check.Equal("▮▮▮▮▮▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(0.5));
-        Check.Equal("▯▯▯▯▯▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(double.NaN));
-    }
-
-    [Test]
     public static void TheDepartureLineGrowsInQuartersAndMarksWithShapes()
     {
         Check.That(DepartureLine.Horizon([new(100, false, false)]) == DepartureLine.Shortest, "a quarter at least");

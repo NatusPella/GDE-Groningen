@@ -291,11 +291,11 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         sheet.Line(F("businessui.staff.total", workers.Count, workers.Sum(w => FarmStaffSystem.Wage(w.Skill))));
         foreach (var w in workers)
             sheet.Line(F("businessui.staff.worker", w.Name, T("businessui.staff.skill." + w.Skill), FarmStaffSystem.Wage(w.Skill)),
-                new Choice(T("businessui.staff.fire"), new FireWorkerCommand(Me, w.Id)));
+                new Choice(T("businessui.farmstaff.fire"), new FireWorkerCommand(Me, w.Id)));
         var store = economy.Staff.Stores(Me);
         sheet.Line(T(store ? "businessui.staff.stored" : "businessui.staff.sold"),
             new Choice(T(store ? "businessui.staff.sell" : "businessui.staff.store"), new StaffStoreCommand(Me, !store)));
-        sheet.Line(T("businessui.staff.hire"), [.. Enumerable.Range(1, 3).Select(skill => new Choice(
+        sheet.Line(T("businessui.farmstaff.hire"), [.. Enumerable.Range(1, 3).Select(skill => new Choice(
             F("businessui.staff.offer", T("businessui.staff.skill." + skill), FarmStaffSystem.Wage(skill)), new HireWorkerCommand(Me, skill), Can(FarmStaffSystem.Wage(skill))))]);
     }
 

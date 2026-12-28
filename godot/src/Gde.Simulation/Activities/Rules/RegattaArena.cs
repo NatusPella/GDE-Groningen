@@ -349,7 +349,7 @@ public sealed class RegattaArena : ActivityArena
                 if (_time < Countdown && boat.Penalty == 0 && Over(boat))
                 {
                     boat.Penalty = EarlyPenalty;
-                    s.Say("early", EarlyPenalty);
+                    s.Say("falsestart", EarlyPenalty);
                 }
             }
             // the computer sailors wait for the gun

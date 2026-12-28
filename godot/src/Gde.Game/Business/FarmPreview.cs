@@ -1,3 +1,5 @@
+using Gde.Economy;
+using Gde.Game.Driving;
 using Godot;
 
 namespace Gde.Game.Business;
@@ -41,28 +43,16 @@ public sealed partial class FarmPreview : SubViewportContainer
         }
         switch (_key)
         {
-            case "ploeg":
-                Box(2.6f, 0.14f, 0.14f, 0, 0.7f, 0, "c43d2b");
-                for (var i = 0; i < 4; i++) Box(0.12f, 0.6f, 0.45f, -1.1f + i * 0.7f, 0.34f, i * 0.12f - 0.2f, "8a9096");
-                break;
-            case "zaaimachine":
-                Box(1.9f, 0.55f, 0.8f, 0, 0.9f, 0, "2f7d4f");
-                for (var i = 0; i < 6; i++) Box(0.07f, 0.6f, 0.07f, -0.8f + i * 0.32f, 0.35f, 0.2f, "4a4f55");
-                break;
-            case "rooier":
-                Box(1.8f, 0.7f, 1.1f, 0, 0.8f, 0, "e0a92b");
-                Box(1.9f, 0.25f, 0.3f, 0, 0.25f, 0.7f, "8a9096");
-                Box(0.3f, 0.5f, 0.5f, -1.0f, 0.3f, -0.4f, "2b2f36");
-                Box(0.3f, 0.5f, 0.5f, 1.0f, 0.3f, -0.4f, "2b2f36");
-                break;
-            case "cultivator":
-                Box(2.2f, 0.12f, 0.9f, 0, 0.65f, 0, "2f6fa8");
-                for (var i = 0; i < 10; i++) Box(0.07f, 0.55f, 0.07f, -1 + i % 5 * 0.5f, 0.35f, i < 5 ? -0.3f : 0.3f, "8a9096");
-                break;
-            case "spuit":
-                Box(0.9f, 0.7f, 0.8f, 0, 0.95f, 0, "f2ead8");
-                Box(3.0f, 0.08f, 0.08f, 0, 0.55f, 0.45f, "c43d2b");
-                for (var i = 0; i < 9; i++) Box(0.04f, 0.14f, 0.04f, -1.4f + i * 0.35f, 0.45f, 0.45f, "4a4f55");
+            case "ploeg" or "zaaimachine" or "rooier" or "cultivator" or "spuit":
+                // the same models as behind the tractor (#1885), moved to the middle of the still
+                var task = _key switch
+                {
+                    "ploeg" => FarmTask.Plough, "zaaimachine" => FarmTask.Sow, "rooier" => FarmTask.Harvest, "cultivator" => FarmTask.Cultivate, _ => FarmTask.Spray,
+                };
+                var tool = TractorGearView.Model(task);
+                var size = task == FarmTask.Spray ? 0.42f : 1;
+                (tool.Position, tool.Scale) = (new Vector3((task == FarmTask.Spray ? 0.9f : 0.95f) * size, 0.45f, 0), Vector3.One * size);
+                port.AddChild(tool);
                 break;
             case "melkvee":
                 Legs(0.55f, 0.22f, 0.55f, "2b2f36");

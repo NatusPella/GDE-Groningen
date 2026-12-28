@@ -266,3 +266,10 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja.
 - **Bij ja:** Koppelen gaat via het actiewiel; het land bewerken gaat via het boerderijmenu.
 - **Bij nee:** De handelingen en hun knoppen moeten gebouwd worden (M).
+
+## Keuzes bij samenvoegronde 15 (ter controle)
+
+- **Buitenspel:** er was twee keer een buitenspelregel gebouwd. Er is er nu een, die aanstaat via de moeilijkheid of via de eigen carriere.
+- **Kanaalsprint:** iedereen vertrekt op het startschot; er is daar geen tijdstraf voor een valse start.
+- **Werktuigen:** achter de trekker en op de boerderijschermen staan alleen de echte modellen (#1885), niet meer de blokjes.
+- **Shirtpatronen:** een patroon zit alleen op de romp van het sportshirt.

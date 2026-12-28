@@ -88,7 +88,7 @@
   "activitiesui.waiting_customer": "Wachten op klanten",
   "activitiesui.shift": "Nog {0} s · geholpen {1} · fout {2} · weg {3}",
   "activitiesui.bridge": "Brug {0} van {1} · Jelle op {2} m",
-  "activitiesui.cue.early": "Te vroeg over de lijn: {0:0} seconden erbij",
+  "activitiesui.cue.falsestart": "Te vroeg over de lijn: {0:0} seconden erbij",
   "activitiesui.cue.won": "Jelle verslagen!",
   "activitiesui.cue.jelle_wins": "Jelle wint",
   "activitiesui.cue.snack_sold": "+€{0:0}",

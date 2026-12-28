@@ -67,6 +67,9 @@ public partial class TractorGearView
         };
     }
 
+    /// <summary>The implement of a task as it hangs on the lift, for a still on the farm screens.</summary>
+    public static Node3D Model(FarmTask task) => Build(task).Root;
+
     private static Tool Build(FarmTask task)
     {
         var tool = new Tool { Root = new Node3D { Position = new Vector3(-0.75f, 0, 0) } };

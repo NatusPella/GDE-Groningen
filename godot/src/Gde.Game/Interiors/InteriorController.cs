@@ -620,13 +620,6 @@ public sealed partial class InteriorController : Node3D
         }
         else if (onFoot && OpenBack(at) is not null) key = "interiors.prompt.backin";
         else if (onFoot && UsesInteract(at)) key = LockedDoor(at) is { } back && AtBack(back, at) ? "interiors.prompt.back" : "interiors.prompt.burgle";
-        // in somebody's home: what the resident notices, above what there is to do (inbraakmeter.js)
-        if (onFoot && Inside is { } home && _system.TryGetResident(home.Building, out var sleeper, out _, Current is { } shown ? Flat(shown) : 0)
-            && BurglaryMeter.Read(sleeper, _system.Rules.Data) is { } meter)
-        {
-            _prompt.Text = key.Length == 0 ? meter : meter + "\n" + Text(key);
-            return;
-        }
         // inside without anything to do: say where you are
         if (key.Length == 0 && Inside is { } here)
         {

@@ -100,9 +100,11 @@ public sealed class SceneFrame
         }
         Ball(match.Ball.X, match.Ball.Y, match.Ball.Z);
         (ScoreA, ScoreB, Time, Value) = (match.Score[0], match.Score[1], (float)match.TimeLeft, match.Half);
-        var arena = (FootballArena)run.Arena!;
-        (HomeKit, AwayKit) = (arena.HomeKit, arena.AwayKit);
-        (HomeStripes, AwayStripes) = (arena.HomeStripes, arena.AwayStripes);
+        if (run?.Arena is FootballArena arena)
+        {
+            (HomeKit, AwayKit) = (arena.HomeKit, arena.AwayKit);
+            (HomeStripes, AwayStripes) = (arena.HomeStripes, arena.AwayStripes);
+        }
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
         // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium
