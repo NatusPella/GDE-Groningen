@@ -8,6 +8,9 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): de omgeving klinkt echter (geluidskaart van wegen, spoor en industrie, kamers, kust en riet, ritme van de buurt), met stingers bij missies, eigen schermgeluiden en remgepiep. Samen spelen: per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): blokseinen bij de treinen, bewegende sluisdeuren, de wal van Bourtange, een reclametaxi, een taxicabine met meter, een coach langs de roeiacht, schepen en kades bij de vaarklussen en lading achter de fiets en trekker. Samen spelen: seinen en sluizen volgen de gedeelde wereld, de rest is beeld per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): overzichtsmenu, postduif, startkaart bij activiteiten, producten die draaien in winkel en tas, een draaibare showroom, voertuigen laten brengen bij je huis, sponsorbord bij je club, verschijnen binnen in de flat, grotere toetshints voor nieuwe toetsen en (als je dat aanzet en akkoord gaf) meteen meedoen bij het starten. Samen spelen: per speler; een sessie die zo begint is besloten.
 - Godot-versie (in aanbouw, nog niet uitgegeven): in een boot wijzen gele pijlen op het water de vaarroute en onder een film hoor je je motor niet meer. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): af en toe landt er een traumahelikopter op het UMCG, er drijven luchtballonnen over de stad en boten deinen op het water. Samen spelen: iedereen ziet dezelfde lucht; het is alleen beeld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na Doorgaan vertelt een kaart waar het verhaal stond, bij je eerste gezochte ster staat er uitleg over kwijtraken en op de spelerskaart zie je windrichting en een slechte verbinding in woorden. Samen spelen: alles is per speler; het verbindingswoord ziet wie de wereld draait.

@@ -73,6 +73,10 @@
   "transit.shift.started": "Jouw dienst: {0} haltes. Stop bij elke halte; de andere bussen rijden gewoon door.",
   "transit.shift.stop": "Halte {0} van {1}, op tijd.",
   "transit.shift.late": "Halte {0} van {1}, te laat.",
+ "transit.shift.medal": "Medaille voor deze dienst: {0}.",
+ "transit.medal.1": "brons",
+ "transit.medal.2": "zilver",
+ "transit.medal.3": "goud",
   "transit.shift.done": "Dienst klaar: {0} haltes, {1} op tijd.",
   "transit.shift.broken": "Dienst afgebroken na {0} haltes."
 }

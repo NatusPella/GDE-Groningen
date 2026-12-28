@@ -75,7 +75,7 @@ public partial class Main
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
         AddChild(_countrysideView);
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), Locks = _session.Locks };
     }
 
     // what moves by itself knows no height: it stands on the terrain

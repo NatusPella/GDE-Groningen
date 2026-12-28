@@ -370,7 +370,7 @@ public partial class ShopScreen : Control
             bar = under;
         }
         if (dealer) Podium(entry);
-        else column.AddChild(ShopArt.Picture(entry.Picture ?? "package", new Vector2(0, 240), _book));
+        else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, 240), _book));
 
         var name = UiTheme.Label(Text(entry.Title), dealer ? UiTheme.HeadingSize : 48, true);
         name.ThemeTypeVariation = UiTheme.Misprint;
@@ -475,9 +475,10 @@ public partial class ShopScreen : Control
         foreach (var child in _podium!.GetChildren()) { _podium.RemoveChild(child); child.QueueFree(); }
         _stage = entry.Preview is { } preview && _book.Vehicles?.Catalog is { } catalog
             ? new VehiclePreviewView(catalog[preview.Vehicle], preview.Parts)
-            : ShopArt.Picture(entry.Picture ?? "package", Vector2.Zero, _book);
+            : ShopArt.Product(entry.Picture ?? "package", Vector2.Zero, _book);
         _stage.Name = shown.Replace('/', '_').Replace(':', '_').Replace(", ", "_");
-        _stage.MouseFilter = MouseFilterEnum.Ignore;
+        // the vehicle in the showroom can be turned and brought closer
+        if (_stage is not VehiclePreviewView) _stage.MouseFilter = MouseFilterEnum.Ignore;
         _podium.AddChild(_stage);
     }
 

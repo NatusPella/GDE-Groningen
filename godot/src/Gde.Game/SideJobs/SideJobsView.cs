@@ -133,6 +133,78 @@ public sealed partial class SideJobsView : Node3D
     }
 
     /// <summary>Call once per frame after the camera and player have been placed. Coordinates are world metres.</summary>
+    private Node3D? _soupPot, _baleWagon;
+
+    // what the rides carry behind them (game/js/sidejobprops3d.js): the soup on the bike, the bales behind the tractor
+    private void RideProps(string job, double? quality, double originX, double originY)
+    {
+        if (job == "fietssoep" && _soupPot is null)
+        {
+            AddChild(_soupPot = new Node3D());
+            Part(_soupPot, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.2f, Height = 0.32f }, new Color("b23b30"), Vector3.Zero);
+            Part(_soupPot, new CylinderMesh { TopRadius = 0.26f, BottomRadius = 0.26f, Height = 0.05f }, new Color("c8c8c8"), new Vector3(0, 0.19f, 0));
+        }
+        if (job == "balenrit" && _baleWagon is null)
+        {
+            AddChild(_baleWagon = new Node3D());
+            Part(_baleWagon, new BoxMesh { Size = new Vector3(4.2f, 0.18f, 2.2f) }, new Color("5b4330"), new Vector3(0, 0.8f, 0));
+            foreach (var side in (ReadOnlySpan<float>)[-1.15f, 1.15f])
+                Part(_baleWagon, new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.45f, Height = 0.25f }, new Color("1f2226"), new Vector3(0, 0.45f, side), alongZ: true);
+            for (var i = 0; i < 10; i++)
+                Part(_baleWagon, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.95f }, new Color("d8b24a"), new Vector3(-1.6f + i % 5 * 0.8f, i < 5 ? 1.35f : 2.2f, 0), alongZ: true).Name = "Bale" + i;
+        }
+        var (at, heading) = _controller.Pose;
+        Vector3 Behind(double metres, double lift) => new((float)(at.X - Math.Cos(heading) * metres - originX), (float)(at.Height + lift), (float)(at.Y - Math.Sin(heading) * metres - originY));
+        if (_soupPot is not null && (_soupPot.Visible = job == "fietssoep")) _soupPot.Position = Behind(0.75, 0.95);
+        if (_baleWagon is null || !(_baleWagon.Visible = job == "balenrit")) return;
+        _baleWagon.Position = Behind(5.2, 0);
+        _baleWagon.Rotation = new Vector3(0, (float)-heading, 0);
+        // a bale that slid off is gone from the wagon
+        for (var i = 0; i < 10; i++) _baleWagon.GetNode<Node3D>("Bale" + i).Visible = i < (quality ?? 1) * 10;
+    }
+
+    private Node3D? _ship, _quay;
+    private string _shipJob = "";
+
+    // the barge "De Drie Zusters" and the coaster around the boat one steers, and the quay one is heading for (game/js/sidejob_binnenvaart.js, sidejob_zeeschip.js)
+    private void ShipProps(string job, WorldPos? goal, double originX, double originY)
+    {
+        var barge = job == "binnenvaart";
+        var sails = barge || job.StartsWith("zeeschip", StringComparison.Ordinal);
+        if (sails && _shipJob != job)
+        {
+            _ship?.QueueFree();
+            AddChild(_ship = new Node3D());
+            _shipJob = job;
+            float length = barge ? 38 : 60, width = barge ? 5.2f : 10;
+            Part(_ship, new BoxMesh { Size = new Vector3(length, 1.3f, width) }, new Color(barge ? "1f4f3a" : "6b2a24"), new Vector3(0, 0.45f, 0));
+            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.6f, barge ? 0.5f : 2.4f, width * 0.75f) }, new Color(barge ? "4a4d52" : "b4682a"), new Vector3(length * 0.08f, barge ? 1.35f : 2.3f, 0));
+            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.12f, 2.6f, width * 0.7f) }, new Color("e8e4d8"), new Vector3(-length * 0.38f, 2.4f, 0));
+        }
+        if (_ship is not null && (_ship.Visible = sails))
+        {
+            var (at, heading) = _controller.Pose;
+            _ship.Position = new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY));
+            _ship.Rotation = new Vector3(0, (float)-heading, 0);
+        }
+        if (sails && _quay is null)
+        {
+            AddChild(_quay = new Node3D());
+            Part(_quay, new BoxMesh { Size = new Vector3(18, 0.6f, 3) }, new Color("7a6a56"), new Vector3(0, 0.3f, 0));
+            for (var i = -2; i <= 2; i++) Part(_quay, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.2f, Height = 0.6f }, new Color("2c3036"), new Vector3(i * 3.8f, 0.9f, 1.2f));
+        }
+        if (_quay is null || !(_quay.Visible = sails && goal is not null)) return;
+        _quay.Position = new Vector3((float)(goal!.Value.X - originX), (float)goal.Value.Height, (float)(goal.Value.Y - originY));
+    }
+
+    private static MeshInstance3D Part(Node3D parent, Mesh mesh, Color colour, Vector3 at, bool alongZ = false)
+    {
+        var part = new MeshInstance3D { Mesh = mesh, MaterialOverride = new StandardMaterial3D { AlbedoColor = colour }, Position = at };
+        if (alongZ) part.Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        parent.AddChild(part);
+        return part;
+    }
+
     public void UpdateFrame(double delta, double originX, double originY, double focusX, double focusY)
     {
         _controller.Update(delta);
@@ -169,7 +241,10 @@ public sealed partial class SideJobsView : Node3D
             _props[i].Rotation = new Vector3(0, (float)-prop.Heading, 0);
         }
 
-        var waiting = working && goal is not null ? view.AtMarker : SideJobLoad.None;
+        RideProps(working ? view.Job : "", view.Quality, originX, originY);
+        ShipProps(working ? view.Job : "", goal, originX, originY);
+        // the soup has somebody waiting for it at every door
+        var waiting = working && goal is not null ? view.Job == "fietssoep" ? SideJobLoad.Person : view.AtMarker : SideJobLoad.None;
         var riding = working ? view.Aboard : SideJobLoad.None;
         _atMarker.Show(this, waiting);
         if (goal is { } load) Put(_atMarker.Node, _atMarker.Node.Visible, load.X, load.Y, (float)load.Height);

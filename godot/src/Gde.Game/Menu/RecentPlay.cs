@@ -12,7 +12,7 @@ public sealed class RecentPlay : ISystem
 
     private readonly Dictionary<PlayerId, List<string>> _recent = [];
 
-    public string Key => "menu.recent";
+    public string Key => "recent.play";
 
     /// <summary>Activity ids, newest first; each once.</summary>
     public IReadOnlyList<string> Of(PlayerId player) => _recent.TryGetValue(player, out var list) ? list : [];

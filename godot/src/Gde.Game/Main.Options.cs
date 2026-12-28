@@ -204,6 +204,17 @@ public partial class Main
                 _arrivalAt = Now + 3.8;
     }
 
+    private bool _startedOut;
+
+    /// <summary>Whoever starts at the own front door starts inside, upstairs (game/js/spawnbinnen.js).</summary>
+    private void StartIndoors(double x, double y)
+    {
+        if (_startedOut || _noFilms || _hud is null || _hud.Title is not null || _hud.MenuOpen || (_director?.Playing ?? false) || _room is null) return;
+        _startedOut = true;
+        var flat = Gde.Game.Street.HomePages.Flat;
+        if (!_driving && Math.Abs(x - flat.X) < 6 && Math.Abs(y - flat.Y) < 6 && _session.Police.Status(Me).Stars == 0) _room.Show(Me);
+    }
+
     private City.ArrivalShot? _arrival;
     private double _arrivalAt = double.PositiveInfinity;
 
@@ -228,6 +239,7 @@ public partial class Main
             _loading?.Leave();
             _loading = null;
             Arrive(x, y);
+            StartIndoors(x, y);
             return;
         }
         // the title screen has its own picture

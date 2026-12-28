@@ -308,6 +308,19 @@ public sealed partial class ActivitiesView : Node3D
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
     }
 
+    // one start card for every activity (game/js/startkaart.js): the goal, what a medal asks, who can join and the record
+    private void StartCard(ActivityDefinition def)
+    {
+        Head(def);
+        _card.Rows.Add(new CardRow(T(def.Goal)));
+        if (def.Medals is { } medals)
+            for (var i = medals.Length - 1; i >= 0; i--)
+                _card.Rows.Add(new CardRow(F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]))));
+        if (def.Together != Together.Solo) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
+        if (_system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
+            _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
+    }
+
     private void ShowPanel(ActivityRun? run)
     {
         _card.Title = _card.Icon = _card.Clock = "";
@@ -348,6 +361,7 @@ public sealed partial class ActivitiesView : Node3D
             if (_boardLeft > 0 && played.Rules == "football") _card.Rows.AddRange(_board);
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
+        if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot) StartCard(spot.Definition);
         _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
     }

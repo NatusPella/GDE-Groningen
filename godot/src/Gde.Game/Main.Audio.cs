@@ -18,11 +18,14 @@ public partial class Main
     private double _surroundingsTimer;
     private NoiseMap? _noise;
 
+    private SponsorSigns? _sponsorSigns;
     private Transit.TaxiCabinView? _cabin;
 
     /// <summary>The cab around the camera while this player rides a taxi.</summary>
     private void CabinFrame()
     {
+        if (_sponsorSigns is null) AddChild(_sponsorSigns = new SponsorSigns(_session, Me, key => _texts[key]));
+        _sponsorSigns.Update(GetProcessDeltaTime(), _originX, _originY);
         if (_cabin is null) _camera.AddChild(_cabin = new Transit.TaxiCabinView());
         _cabin.Show(_transport?.Journey == Gde.Transit.RideMode.Taxi && !(_director?.Filming ?? false), FocusX, FocusY);
     }

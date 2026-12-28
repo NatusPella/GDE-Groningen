@@ -472,6 +472,10 @@ public partial class Hud : CanvasLayer
             AchievementUnlocked e when e.Player == me && _systems?.AchievementName?.Invoke(e.Id) is { } name => BigMoment.Of(MomentKind.Milestone, name),
             AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } e when e.Player == me && _moments.FirstVisit(area)
                 && _systems?.AreaName?.Invoke(area) is { } place => BigMoment.Of(MomentKind.NewArea, place),
+            // a sight or viewpoint arrives in the same spot as a new district (game/js/sightingnotice.js)
+            Gde.Activities.ItemDiscovered { Set: "herkenningspunten" or "uitkijkpunten" } e when e.Player == me
+                && _texts[new TextKey($"activities.item.{e.Set}.{e.Item}")] is var sight && !sight.StartsWith("activities.", StringComparison.Ordinal)
+                => BigMoment.Of(MomentKind.NewArea, sight),
             _ => null,
         };
     }
