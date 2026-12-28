@@ -48,6 +48,12 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>The same export's choices that are kept outside those settings (input, count and update check).</summary>
     public Action<IReadOnlyDictionary<string, string>>? OldChoices { get; set; }
 
+    /// <summary>Where the files with choices are (the user folder); "alles exporteren" takes them along.</summary>
+    public string? ChoiceFolder { get; set; }
+
+    /// <summary>Choices came back from an export of this game: the game reads them again.</summary>
+    public Action<IReadOnlyCollection<string>>? ChoicesRestored { get; set; }
+
     /// <summary>How many autosaves are kept before the oldest is written over.</summary>
     public const int AutoSlots = 3;
 
@@ -264,10 +270,15 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         }
     }
 
+    /// <summary>Every slot and every choice in one file, which <see cref="Import"/> reads back.</summary>
+    public SaveResult ExportAll(string path) =>
+        store.ExportAll(path, ChoiceFolder) ? new(true, SavingTexts.ExportedAll) : new(false, SavingTexts.WriteFailed);
+
     /// <summary>An export of this game or of the JavaScript game goes into a new slot; nothing is overwritten.</summary>
     public SaveResult Import(string text)
     {
         if (JsExportAll.Matches(text)) return ImportAll(text);
+        if (SaveStore.IsOwnExport(text)) return ImportOwn(text);
         var (status, document) = SaveFormat.Current.Read(System.Text.Encoding.UTF8.GetBytes(text));
         if (status == ReadStatus.Newer) return new(false, SavingTexts.Newer);
         if (document is not null)
@@ -278,6 +289,53 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         if (import.Error != ImportError.None) return new(false, JsImporter.Message(import.Error));
         // what could not come along as it was is said instead of only "imported"
         return new(true, import.Game!.Warnings is [var warning, ..] ? warning : Imported);
+    }
+
+    // the slots are added, never written over; the choices of the file replace those of this computer
+    private SaveResult ImportOwn(string text)
+    {
+        var import = store.ImportOwn(text);
+        if (import.Error != ImportError.None) return new(false, JsImporter.Message(import.Error));
+        var restored = new List<string>();
+        var failed = false;
+        foreach (var (name, bytes) in import.Choices)
+        {
+            if (ChoiceFolder is null) break;
+            try
+            {
+                var target = Path.Combine(ChoiceFolder, name);
+                var kept = bytes;
+                // a refusal of the count or the update check stays (constitution 4c and 4e)
+                if (name == "release.json") kept = KeepRefusals(target, bytes);
+                Directory.CreateDirectory(ChoiceFolder);
+                AtomicFile.Write(target, kept);
+                restored.Add(name);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failed = true;
+            }
+        }
+        if (restored.Count > 0) ChoicesRestored?.Invoke(restored);
+        return failed || import.Skipped > 0
+            ? new(import.Slots.Count > 0, SavingTexts.ImportedPartly)
+            : new(true, import.Slots.Count > 0 ? SavingTexts.ImportedAll : SavingTexts.ImportedNoGame);
+    }
+
+    private static byte[] KeepRefusals(string current, byte[] incoming)
+    {
+        if (!File.Exists(current)) return incoming;
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(current)) is not JsonObject mine || JsonNode.Parse(incoming) is not JsonObject theirs) return File.ReadAllBytes(current);
+            foreach (var key in new[] { "CheckForUpdate", "CountStart" })
+                if (mine[key] is JsonValue v && v.TryGetValue(out bool on) && !on) theirs[key] = false;
+            return System.Text.Encoding.UTF8.GetBytes(theirs.ToJsonString());
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return File.ReadAllBytes(current);
+        }
     }
 
     private SaveResult ImportAll(string text)

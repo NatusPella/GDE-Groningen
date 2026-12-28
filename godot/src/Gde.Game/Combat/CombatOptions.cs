@@ -16,6 +16,14 @@ public sealed class CombatOptions
     /// <summary>The one copy of this run, so that a choice made elsewhere is seen by the screen.</summary>
     public static CombatOptions Shared => _shared ??= Load();
 
+    /// <summary>Reads the file again into the one copy, after an import replaced it.</summary>
+    public static void Reload()
+    {
+        if (_shared is null) return;
+        var read = Load();
+        (_shared.ShowGore, _shared.Difficulty) = (read.ShowGore, read.Difficulty);
+    }
+
     private static CombatOptions Load()
     {
         var options = new CombatOptions();

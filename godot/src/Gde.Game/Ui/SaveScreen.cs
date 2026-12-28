@@ -283,6 +283,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         var bring = UiKit.Knob("download-simple", T("ui.e.save.import"), PickImport);
         bring.TooltipText = T("ui.save.import");
         _actions.AddChild(bring);
+        _actions.AddChild(UiKit.Knob("upload-simple", T("ui.save.export_all"), PickExportAll));
     }
 
     private void Load(int slot)
@@ -420,6 +421,22 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
             CurrentFile = $"gde-opslag-{row.Slot}.json",
         };
         dialog.FileSelected += path => { Report(saves.Export(row.Slot, path)); dialog.QueueFree(); };
+        dialog.Canceled += dialog.QueueFree;
+        AddChild(dialog);
+        dialog.PopupCentered(new Vector2I(800, 600));
+    }
+
+    private void PickExportAll()
+    {
+        var dialog = new FileDialog
+        {
+            FileMode = FileDialog.FileModeEnum.SaveFile,
+            Access = FileDialog.AccessEnum.Filesystem,
+            UseNativeDialog = true,
+            Filters = ["*.json"],
+            CurrentFile = $"gde-alles-{DateTime.Now:yyyy-MM-dd}.json",
+        };
+        dialog.FileSelected += path => { Report(saves.ExportAll(path)); dialog.QueueFree(); };
         dialog.Canceled += dialog.QueueFree;
         AddChild(dialog);
         dialog.PopupCentered(new Vector2I(800, 600));

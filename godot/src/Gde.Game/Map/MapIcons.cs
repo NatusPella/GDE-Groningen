@@ -9,7 +9,21 @@ public sealed class MapLayers(string? path = null)
     private LayerChoice? _choice;
     private Func<string, bool>? _on;
 
-    private LayerChoice Choice => _choice ??= LayerChoice.Read(Read());
+    private static int _replaced;
+    private int _read;
+
+    /// <summary>The file was replaced by an import: every instance reads it again.</summary>
+    public static void Reload() => _replaced++;
+
+    private LayerChoice Choice
+    {
+        get
+        {
+            if (_choice is not null && _read == _replaced) return _choice;
+            _read = _replaced;
+            return _choice = LayerChoice.Read(Read());
+        }
+    }
 
     public bool On(string layer) => Choice.On(layer);
 

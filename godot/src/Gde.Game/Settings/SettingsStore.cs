@@ -22,6 +22,14 @@ public sealed class SettingsStore(string path)
 
     public event Action<GameSettings>? Changed;
 
+    /// <summary>The file was replaced from outside: read it again and apply it.</summary>
+    public void Reload()
+    {
+        _current = null;
+        _unread.Clear();
+        Changed?.Invoke(Current);
+    }
+
     /// <summary>Applies the change at once; false when it could not be written.</summary>
     public bool Set(Func<GameSettings, GameSettings> change)
     {

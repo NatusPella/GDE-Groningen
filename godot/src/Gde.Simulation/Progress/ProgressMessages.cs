@@ -52,6 +52,8 @@ public interface IProgressSurroundings
     /// <summary>The neighbourhood the position is inside, never merely the nearest.</summary>
     string? District(WorldPos position) => null;
     string? Landmark(WorldPos position) => null;
+    /// <summary>The area id of a neighbourhood by the name it had in the old game, or null.</summary>
+    string? DistrictNamed(string name) => null;
     bool InOmmeland(WorldPos position) => false;
     bool Thunder(WorldPos position) => false;
     double SunElevation => 0;

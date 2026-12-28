@@ -133,6 +133,15 @@ public partial class Hud : CanvasLayer
                 Controls.JsInput.Apply(input.Profile.Options, old);
                 input.Apply();
             },
+            ChoiceFolder = ProjectSettings.GlobalizePath("user://"),
+            ChoicesRestored = files =>
+            {
+                Combat.CombatOptions.Reload();
+                Release.ReleaseNode.Reload();
+                GameInput.Shared?.Reload();
+                systems.ReloadChoices?.Invoke();
+                if (files.Contains("settings.json")) _settings.Reload();
+            },
             Applied = systems.ApplySave,
             Wrote = Photograph,
             Seated = systems.Seated,
