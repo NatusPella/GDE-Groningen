@@ -100,7 +100,7 @@ game/js/landmarks/townhall.js	Stadhuis	csharp	godot/tools/Gde.Baker/hero_export.
 game/js/landmarks/warehouse.js	Pakhuizen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks3d.js	Modellen landmarks	csharp	godot/tools/Gde.Baker/hero_export.mjs buildLandmarkGeometry; godot/tools/Gde.Baker/Heroes.cs		
 game/js/lanes.js	Strookindeling wegen	csharp	godot/tools/Gde.Baker/Roads.cs		
-game/js/lanetaper.js	Schuine strooklijnen bij strookwissel	ontbreekt		geen taper in Gde.Baker of Gde.World (omvang S)	
+game/js/lanetaper.js	Schuine strooklijnen bij strookwissel	csharp	godot/tools/Gde.Baker/Markings.cs	de strooklijn buigt naar de buurlijn; werkt na de volgende wereldbouw	
 game/js/latehooks.js	Lazy koppelingen tegen importcycli	niet-overgenomen		C# heeft dit niet nodig	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/launchchoice.js	Startkeuze Alleen of Samen	niet-overgenomen		vervangen door de knop Samen spelen op het titelscherm (godot/src/Gde.Game/Ui/TitleScreen.cs, LanGame)	Bevestigd door de eigenaar op 28-12 (vraag 4)
 game/js/launchchoiceui.js	Scherm Hoe wil je spelen	niet-overgenomen		zelfde als launchchoice	Bevestigd door de eigenaar op 28-12 (vraag 4)
@@ -114,7 +114,7 @@ game/js/legacysavecardui.js	Scherm voor oude save	csharp	godot/src/Gde.Game/Main
 game/js/lichtreactie.js	Verkeer en voetgangers reageren op richtingaanwijzer	csharp	godot/src/Gde.Simulation/Traffic/Blinkers.cs; godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs; godot/tests/Gde.Tests/BlinkerTests.cs		
 game/js/lifecycle.js	Alles terug in rust bij herladen	niet-overgenomen		architectuurregel van JS	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/liftpaneel.js	Verdieping kiezen in flatlift	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs InteriorFloors		
-game/js/liftportaal3d.js	Bewegende liftdeuren en display	ontbreekt		niet gevonden in Gde.Game/Interiors (omvang M)	
+game/js/liftportaal3d.js	Bewegende liftdeuren en display	csharp	godot/src/Gde.Game/Interiors/InteriorView.cs; godot/src/Gde.Game/Audio/Pure/SoundTriggers.cs	schuifdeuren, verdiepingsnummer en liftgeluiden	
 game/js/lightcurve.js	Lichtcurve over de dag	csharp	godot/src/Gde.Game/Atmosphere/LightMood.cs		
 game/js/lightpatch.js	Shaderoptimalisatie three.js	niet-overgenomen		niet van toepassing in Godot	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/lightphase.js	Fase verkeerslichten per plek	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs PlaceHash		
@@ -251,7 +251,7 @@ game/js/missionlanes.js	Fatbikes, kroegpubliek en andere gevaren	csharp	godot/sr
 game/js/missionmap.js	Kaartlagen van de lopende missie	csharp	godot/src/Gde.Simulation/Story/MissionMap.cs		
 game/js/missionmapdraw.js	Tekenen van lijnen en gebieden	csharp	godot/src/Gde.Game/Map/MapPins.cs		
 game/js/missionmaplive.js	Live stand op die lagen	csharp	godot/src/Gde.Game/Map/MapState.Overlay.cs		
-game/js/missionmarker3d.js	Markervormen en waypointstippen	ontbreekt		gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs) (omvang S)	
+game/js/missionmarker3d.js	Markervormen en waypointstippen	csharp	godot/src/Gde.Game/Main.Hud.cs; godot/src/Gde.Game/Story/StoryGuideView.cs	ruit bij een start, pijl bij het doel, ringen op de plekken	
 game/js/missionplace.js	Plek zoeken voor rekwisieten	niet-overgenomen		vaste coordinaten in godot/data-src/story/world.json	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/missionposts.js	M30: drie bolwerken verdelen	csharp	godot/src/Gde.Simulation/Story/StorySystem.Posts.cs		
 game/js/missionquery.js	Doorgeefluik voor missievragen	niet-overgenomen		StorySystem en StoryFacts doen dit direct	Bevestigd door de eigenaar op 28-12 (vraag 13)
