@@ -34,7 +34,8 @@ public partial class Main : Node3D
     {
         ErrorLog.Install();
         // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
-        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+        // the runtime on a phone (Mono) has no latency modes and throws, which would end the start right here
+        if (!OS.HasFeature("android")) System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         var raw = OS.GetCmdlineUserArgs();
         // started by an invitation link: nothing else on the command line counts
         if (Gde.Game.Release.InviteLink.Started(raw, out var invitation)) (raw, _invitation) = ([], invitation);
