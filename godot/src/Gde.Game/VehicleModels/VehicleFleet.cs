@@ -78,6 +78,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
     public bool Filming { get; set; }
 
+    /// <summary>Where the actors of the film walk, in world metres (#861).</summary>
+    public IReadOnlyList<(double X, double Y)> Actors { get; set; } = [];
+
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
@@ -132,6 +135,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (Filming && Cutscenes.FilmClear.Hides(off.X, off.Y, off.Z, forward.X, forward.Y, forward.Z, now.Speed)) continue;
 
             var spec = catalog[now.Model];
+            if (Filming && Cutscenes.FilmClear.InTheWay(now.Position.X, now.Position.Y, now.Heading, spec.Length / 2 * now.Size, spec.Radius * now.Size, Actors)) continue;
             var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
             var batch = BatchFor(spec, now.Rider && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
             var turned = _spin.GetValueOrDefault(id);
