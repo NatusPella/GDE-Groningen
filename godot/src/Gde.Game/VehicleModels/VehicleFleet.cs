@@ -41,7 +41,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors);
+    private const float FlatRoll = 0.035f, FlatSag = 0.035f;
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat);
 
     private sealed class Batch
     {
@@ -73,8 +74,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -156,6 +157,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 var pivot = new Vector3(0, 0.33f, now.Tilt > 0 ? -0.55f : 0.55f);
                 pose *= new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -now.Tilt), Vector3.Zero)
                     * new Transform3D(Basis.Identity, -pivot);
+            }
+            // a flat tyre: the body hangs towards one front corner, left or right by the number of the vehicle (flatlook.js)
+            if (now.Flat && !spec.TwoWheeled)
+            {
+                pose.Basis *= new Basis(Vector3.Right, (id & 1) == 0 ? FlatRoll : -FlatRoll);
+                pose.Origin += Vector3.Down * FlatSag;
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)

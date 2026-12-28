@@ -148,7 +148,7 @@ game/js/flat_location.js	Vaste plek van de flat in het verhaal	csharp	godot/src/
 game/js/flatbuilding.js	Model van een woontoren	csharp	godot/tools/interior-bake/building.mjs : interiorflat; godot/src/Gde.Simulation/Interiors/FlatAccess.cs : FlatAccess		
 game/js/flatgeluid.js	Geluid in de flat boven in de toren	ontbreekt		Ontbreekt (grootte S)	
 game/js/flathal.js	Lifthal achter de voordeur van de eigen flat	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor); godot/src/Gde.Game/Street/HomeRoomView.cs : HomeRoomView		
-game/js/flatlook.js	Lekke band: zichtbaar ingezakt wiel	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/flatlook.js	Lekke band: zichtbaar ingezakt wiel	csharp	godot/src/Gde.Game/VehicleModels/VehicleFleet.cs		
 game/js/flatnav.js	Trap, lift, aanbellen in een flat	csharp	godot/src/Gde.Game/Interiors/InteriorFloors.cs : WayUp; godot/src/Gde.Game/Interiors/InteriorController.cs : gallery		
 game/js/flatplan.js	Plattegrond van de eigen flat	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs : HomeRoomView; godot/data-src/home/home.json		
 game/js/flavour.js	Wereldsmaak (Gerrit Krolbrug, billboards)	csharp	godot/src/Gde.Simulation/Services/Geometry.cs		
@@ -189,7 +189,7 @@ game/js/footballrank.js	Rangmomenten van de voetbalcarriere	csharp	godot/src/Gde
 game/js/footballroster.js	Tammo en Tessa altijd herkenbaar in de opstelling, arbiters	ontbreekt		Geen eigen uiterlijk, nummer of assistenten in FootballStage (grootte M)	
 game/js/footballscene.js	Voetbalbeeld met spelers en publiek	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
 game/js/footballstory.js	Verhaalclubs en rolverdeling van de voetbalcarriere	ontbreekt		Alleen verzonnen clubs en rangmomenten; De Hoekers en verhaalcast niet aangetroffen (grootte M)	
-game/js/footfeel.js	Zacht optrekken en uitlopen te voet	ontbreekt		WalkerBody heeft geen versnelling (grootte S)	
+game/js/footfeel.js	Zacht optrekken en uitlopen te voet	csharp	godot/src/Gde.Game/Main.Body.cs		
 game/js/forsalecard.js	Perceelkaart op de kaartlaag Te koop	csharp	godot/src/Gde.Game/Economy/ForSalePages.cs : ForSalePages		
 game/js/forsaledraw.js	Te koop tekenen op de kaart	csharp	godot/src/Gde.Game/Economy/ForSalePages.cs : ForSalePages		
 game/js/forsalemap.js	Kaartlaag Te koop	csharp	godot/src/Gde.Game/Economy/ForSalePages.cs : ForSalePages		
