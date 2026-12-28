@@ -213,6 +213,7 @@ public sealed partial class GameSession
         Simulation.Add(Cheating);
         (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
         Vehicles.StartHeld = Activities.StartHeld;
+        Economy.Farm.WagonRoom = Business.Wagons.FarmRoom;
         // a goal inside a building is reached at its wall
         Story.Solid = (x, y) => World.Terrain?.InBuilding(x, y) ?? false;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);

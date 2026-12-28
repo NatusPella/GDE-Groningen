@@ -102,7 +102,7 @@ game/js/farlod.js	Verre gebouwlaag	godot	godot/src/Gde.Game/TileStreamer.cs	Drie
 game/js/farmaterial.js	Goedkoper materiaal voor verre gebouwen	godot	godot/src/Gde.Game/TileStreamer.cs	Grove verre meshes in Game/TileStreamer.cs	
 game/js/farmcards.js	Veldkaarten van de boerderij	csharp	godot/src/Gde.Game/Business/FarmPages.cs : FarmPages		
 game/js/farmcrops3d.js	Gewassen per groeistadium	csharp	godot/src/Gde.Game/Countryside/CropMeshes.cs : CropMeshes; godot/src/Gde.Game/Economy/FarmFieldView.cs : FarmFieldView		
-game/js/farmdelivery.js	Boerderijproducten van schuur naar snackwagen	ontbreekt		Geen pad van eigen oogst naar de wagen (grootte S)	
+game/js/farmdelivery.js	Boerderijproducten van schuur naar snackwagen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs SupplyWagonCommand; godot/src/Gde.Game/Business/FarmPages.cs		
 game/js/farmhud.js	HUD-strook tijdens machinewerk	ontbreekt		Klus, snelheidsband, diesel en lading niet als eigen strook (grootte S)	
 game/js/farmmarker3d.js	Veldmarkering met vlag	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor)		
 game/js/farmmodel.js	Overzicht per veld met stand en volgende stap	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem; godot/src/Gde.Game/Business/FarmPages.cs : FarmPages		
