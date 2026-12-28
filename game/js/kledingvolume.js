@@ -157,8 +157,8 @@ function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
     // and no ball at the shoulder: the top of a sleeve is hardly wider than the upper arm below it (the slice there takes in the trunk)
     if (straightBake() && extra.straight && f < 0.25 && only[0].startsWith('UpperArm')) { const below = sliceOf(pts, at(0.3)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, below[i] * 1.12)); }
     // the top of a trouser leg is hardly wider than the thigh below it: the slice at the hip takes in the trunk, a ring that
-    // stood out of the side as a flap and came through coats
-    if (straightBake() && extra.straight && f < 0.25 && only[0].startsWith('UpperLeg')) { const below = sliceOf(pts, at(0.27)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, below[i] * 1.06)); }
+    // stood out of the side as a flap and came through coats. Only outside and behind: front and crotch cover the hips
+    if (straightBake() && extra.straight && f < 0.25 && only[0].startsWith('UpperLeg')) { const below = sliceOf(pts, at(0.27)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; const side = only[0].endsWith('L') ? -1 : 1; radii = radii.map((r, i) => (Math.sin((i / radii.length) * TAU) * side > 0.15 || Math.cos((i / radii.length) * TAU) < -0.3 ? Math.min(r, below[i] * 1.06) : r)); }
     if (straightBake() && extra.straight) for (const cap of [0.6, 0.75]) if (f > cap) { const above = sliceOf(pts, at(cap)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, above[i])); }
     return { c: s.c, a, r: ctx.shape ? radii.map((r) => Math.max(0.02, r - BODY_SHIFT)) : radii, f, joint, count: s.count };
   });
@@ -679,12 +679,12 @@ function shoeGarment(ctx, p, level) {
       const yTop = Math.min(yK - 0.05, yA + shaft), fs = (o.level ? [yA, yA + (yTop - yA) * 0.5, yTop] : [yA, yTop]).map(fAt), stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
       const lb = ctx.bone('LowerLeg' + L.sd).i;
       // the bake: the shaft lies close round the trouser leg and never widens towards the ankle (that slice takes in the foot)
-      const over = straightBake() ? -0.004 : 0;
+      const over = straightBake() ? 0.006 : 0;
       if (straightBake()) { const most = stl[stl.length - 1].r; for (const s of stl) s.r = s.r.map((r, i) => Math.min(r, most[i])); }
       const lr = stl.map((s, k) => ({ pts: ringPts(s, over + 0.03 - (k === 0 ? 0.008 : 0) + (k === stl.length - 1 ? 0 : 0.002)),   // buiten een broekspijp (recht 2 cm, wijd 4,5 cm tot de enkel): de laars hoort om de spijp
    c: s.c, color: col, bone: [lb, -1, 0] }));
       tube(B, lr);
-      if (o.level) { const top = stl[stl.length - 1]; tube(B, [{ pts: ringPts(top, over + 0.03), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.025, top.c[2]] }, over + (straightBake() ? 0.031 : 0.036)), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
+      if (o.level) { const top = stl[stl.length - 1]; tube(B, [{ pts: ringPts(top, over + 0.03), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.025, top.c[2]] }, over + (straightBake() ? 0.032 : 0.036)), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
     }
     // de schoenopening (lage gesloten schoen): een gevoerde rand met een donkere binnenkant rond de enkel, zodat de schoen een voet en een opening heeft
     // the bake draws the shoe in closer to the ankle, so that this collar would float above it

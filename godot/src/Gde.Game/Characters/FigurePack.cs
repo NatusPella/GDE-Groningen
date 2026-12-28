@@ -56,6 +56,7 @@ public sealed class FigurePack
     private readonly HashSet<string> _thickTops, _wideBottoms, _bareTop, _bareLow;
 
     private static readonly string[] Rigs = ["man", "vrouw"];
+    private static readonly string[] Swimwear = ["slip", "bikini", "badpak", "hipster", "brief", "boxer", "string"];
 
     public IEnumerable<string> Items => _items.Keys;
     public IEnumerable<string> Figures => _figures.Keys;
@@ -190,6 +191,8 @@ public sealed class FigurePack
             // the knees bend another way than the trousers round them: no skin under a trouser leg
             // under a coat the underwear above the waist goes too: it stood out where the coat pulls the trousers in
             if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id, worn.Any(w => w.Item.Slot == "outer") ? 0.06f : 0);
+            // swimwear is worn on bare skin; anything else over the hips leaves none
+            if (item.Slot == "bottom" && !Swimwear.Any(id.Contains)) into.HideHips(female);
             if (item.Slot == "top")
                 foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
             if (item.Slot == "outer")
@@ -232,6 +235,8 @@ public sealed class FigurePack
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
         into.TrimShoes([]);
         if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
+        // every one of them has trousers or a skirt over the hips: any skin there is skin that comes through
+        into.HideHips(who.Female);
         into.Drape(["body"], who.Female);
         return into.Build();
     }
@@ -416,6 +421,22 @@ public sealed class FigurePack
                 // a triangle without area instead of a removed one: the runs of the chunks stay as they are
                 if (Covered(_indices[i]) && Covered(_indices[i + 1]) && Covered(_indices[i + 2]))
                     _indices[i + 1] = _indices[i + 2] = _indices[i];
+        }
+
+        /// <summary>Leaves out the skin round the hips of a figure that is one mesh with its clothes on.</summary>
+        public void HideHips(bool female)
+        {
+            if (Chunk("body") is not { } body) return;
+            var joint = female ? 1f : 0.936f;
+            bool Skinned(int v) => (int)_colors[v * 4 + 3] == Skin && Heaviest(v) is 1 or 2 or 3 or >= 16 and <= 19;
+            for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
+            {
+                int a = _indices[i], b = _indices[i + 1], c = _indices[i + 2];
+                if (!Skinned(a) || !Skinned(b) || !Skinned(c)) continue;
+                float low = MathF.Min(At(a).Y, MathF.Min(At(b).Y, At(c).Y)), high = MathF.Max(At(a).Y, MathF.Max(At(b).Y, At(c).Y));
+                // the faces of a thigh are long: by their highest corner, but never one that reaches down past a skirt
+                if (high > joint - 0.15f && high < joint + 0.09f && low > joint - 0.36f) _indices[i + 1] = _indices[i + 2] = a;
+            }
         }
 
         /// <summary>Keeps ankle and shoe collar inside the hem of a long trouser leg.</summary>
