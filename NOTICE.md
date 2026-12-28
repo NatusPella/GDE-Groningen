@@ -145,7 +145,7 @@ meegeleverd.
 
 ## Shaders in de Godot-port
 
-Ongewijzigd in `godot/src/Gde.Game/addons/`, met hun licentietekst erbij en in `licenses/` (ADR 0115):
+Ongewijzigd in `godot/src/Gde.Game/addons/`, met hun licentietekst erbij en in `licenses/` (ADR 0120):
 Universal Transition Shader van Cashew OldDew (CC0); Wind Driven Falling Particles, © 2026 Profesor Shader (MIT),
 waarvan `Effects/breeze.gdshader` de beweging bewerkt; PYROLUX en BLASTLUX, © 2026 gennai (MIT).
 

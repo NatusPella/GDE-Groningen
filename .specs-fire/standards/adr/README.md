@@ -45,7 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
-| 0100–0119 | Godot-port (`godot/main`); 0100–0119 gebruikt (0115: zie godot/shaders en godot/launcher) | port-docs |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0120 gebruikt | port-docs |
 
 ## Lijst
 
@@ -153,8 +153,9 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
 | [0113](0113-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |
 | [0114](0114-releaselijn-is-godot.md) | De releaselijn is vanaf 0.75.0 de Godot-game: tag `v*`, installer en zip, eigen releasegate | voorgesteld |
-| [0115](0115-shaders-van-anderen-in-de-port.md) | Elf shaderbestanden van anderen (CC0, MIT) in de Godot-port | besloten |
+| [0115](0115-launcher-en-bijwerken.md) | Launcher die versies ophaalt, controleert, naast elkaar installeert en start; Android haalt de APK op en geeft hem aan het installatiescherm (verruimt 4e) | besloten |
 | [0116](0116-modelbouwers-in-csharp.md) | De modelbouwers van herkenningspunten en regio-kits worden in C# herschreven | geaccepteerd |
 | [0117](0117-figuren-dichtbij-animationtree-en-ik.md) | Figuren dichtbij: AnimationTree en TwoBoneIK3D, het resultaat in de posetextuur | besloten |
 | [0118](0118-herkenningspunten-bevroren.md) | De herkenningspunten van de Godot-wereld staan bevroren in git | vervangen door 0116 |
 | [0119](0119-wereldbouwer-in-csharp.md) | De wereldbouwer wordt C#; `game/js` bevriest met de webversie | besloten |
+| [0120](0120-shaders-van-anderen-in-de-port.md) | Elf shaderbestanden van anderen (CC0, MIT) in de Godot-port | besloten |

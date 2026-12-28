@@ -230,6 +230,25 @@ zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
 Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een toestel gestart.
 
+## Launcher
+
+De launcher (ADR [0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)) haalt een versie van de releases op,
+controleert, installeert en start haar. Logica in `src/Gde.Launcher` (tests: `scripts/test.sh Launcher`), venster in
+`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies (Windows en Linux, vanaf 0.60.2)
+spelen op een eigen profielkopie (`old-profiles/`), met een back-up in `old-backups/` voor elke start.
+
+```bash
+godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
+```
+
+Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Support/...`, Linux
+`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere.
+
+Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
+in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de
+tekstsleutels om aan te klikken, bijvoorbeeld `tab.settings,old.restore`) en `GDE_LAUNCHER_SHOT` (pad van de PNG).
+Kopieer eerst `branding/` en `fonts/` zoals `package_launcher.sh` doet.
+
 ## Saves en samen spelen
 
 Saves staan per slot in de gebruikersmap van Godot (`user://saves`), ADR 0103. Een export uit de

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Launcher;
 using Gde.Net;
 using Godot;
 
@@ -70,8 +71,36 @@ public partial class ReleaseNode : Node
         if (!OS.HasFeature("android")) Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
         if (Session.Update(Choices) is not { } update) return page;
         page.AddChild(UiTheme.Label(string.Format(_texts[new TextKey("release.newer")], update.Version)));
-        page.AddChild(UiTheme.Button(_texts[new TextKey("release.download")], () => OS.ShellOpen(update.Link), true));
+        if (OS.HasFeature("android") && update.Link.EndsWith(".apk", StringComparison.Ordinal)) InstallButton(page, new Uri(update.Link));
+        else page.AddChild(UiTheme.Button(_texts[new TextKey("release.download")], () => OS.ShellOpen(update.Link), true));
         return page;
+    }
+
+    // fetches the APK after the tap and hands it to the installer of Android, which asks the player (ADR 0115)
+    private void InstallButton(Container page, Uri apk)
+    {
+        Button button = null!;
+        button = UiTheme.Button(_texts[new TextKey("release.install")], async () =>
+        {
+            button.Disabled = true;
+            button.Text = _texts[new TextKey("release.downloading")];
+            var folder = ProjectSettings.GlobalizePath("user://");
+            try
+            {
+                using var downloads = new Downloads(Origin.GitHub);
+                var path = await Task.Run(() => ApkUpdate.Fetch(downloads, apk, folder));
+                var opened = OS.ShellOpen(path);
+                if (opened != Error.Ok) throw new LauncherException("start");
+                if (IsInstanceValid(button)) button.Text = _texts[new TextKey("release.install")];
+            }
+            catch (Exception e) when (e is LauncherException or IOException or UnauthorizedAccessException)
+            {
+                GD.PushError(e.ToString());
+                if (IsInstanceValid(button)) button.Text = _texts[new TextKey("release.install.failed")];
+            }
+            if (IsInstanceValid(button)) button.Disabled = false;
+        }, true);
+        page.AddChild(button);
     }
 
     private void Switch(Container page, string key, bool on, Action<bool> set)
