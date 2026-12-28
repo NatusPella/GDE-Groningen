@@ -134,10 +134,19 @@ public partial class Main
         return node;
     }
 
+    private Gde.Game.Places.ContainerTerminal? _terminal;
+
+    private void DrawTerminal()
+    {
+        if (_terminal is null) AddChild(_terminal = new Gde.Game.Places.ContainerTerminal());
+        _terminal.Update(FocusX, FocusY, _originX, _originY, _session.World.Terrain!.TerrainHeight);
+    }
+
     // the things the city added for this player: a simple shape and, when it says something, a board
     private void DrawTown(double delta)
     {
         if (_dressing is not null) DrawLorries();
+        DrawTerminal();
         if (_dressing is null || (_dressAgain -= delta) > 0) return;
         _dressAgain = 1;
         var things = _session.CityState.Dressing(Me).ToList();
