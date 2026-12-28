@@ -456,7 +456,7 @@ game/js/pandopdracht.js	Missiestap binnen in een pand	csharp	godot/src/Gde.Simul
 game/js/pandwacht.js	Waakhond vast in een pand	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs		
 game/js/paneuv.js	Shaderhulp ramen	niet-overgenomen		three.js-shadercode	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/pannenkoek.js	Pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs; godot/src/Gde.Game/Activities/Pictures.cs		
-game/js/pannenkoekenschip.js	Model restaurantschip	ontbreekt		niet gevonden (omvang S)	
+game/js/pannenkoekenschip.js	Model restaurantschip	csharp	godot/src/Gde.Game/Decor/PancakeBoat.cs	vastliggend schip met verzonnen naam bij de kade van het spel	
 game/js/pannenkoekrules.js	Regels pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs		
 game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (branch godot/issues-klein)		
 game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
