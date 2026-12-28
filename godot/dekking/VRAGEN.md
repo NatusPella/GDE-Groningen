@@ -132,3 +132,11 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; de Godot-port heeft eigen tests en opdrachtregelopties.
 - **Bij ja:** Sommige controles (invarianten, ingangen, hoogte) draaien alleen nog op de JavaScript-wereld; fouten in de Godot-versie vangen ze niet.
 - **Bij nee:** De gewenste controles worden in C# herbouwd (M tot L).
+
+## 16. Mogen de zenderrij bij Instellingen en de open/dicht-stand van de herinneringskaart vervallen? (deel 4)
+
+- **Gaat over** (2 registerregels): de zenderkiezer bij Instellingen > Geluid en de stand die menu en telefoon opvragen terwijl de kaart "Waar waren we?" openstaat.
+- **Modules:** radiokeuze.js, recapstate.js.
+- **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
+- **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
+- **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).
