@@ -237,6 +237,14 @@ internal sealed partial class FootballStage : ActivityStage
             _marker.Position = at;
         }
         var (bx, by, bz) = replay is not null ? (replay.Ball[0], replay.Ball[1], replay.Ball[2]) : (frame.BallX, frame.BallY, frame.BallZ);
+        if (!_village)
+        {
+            // the referee keeps up with play, a few metres off the ball (footballroster.js)
+            var whistle = frame.Actors.Count;
+            var (spot, turned, pace) = Smooth(whistle, Field.Offset(bx * 0.5 - 7, by - 5), Field.Heading(Math.Atan2(5, bx * 0.5 + 7)), delta * 0.4);
+            Person(whistle, spot, turned, pace);
+            Dress(whistle, Dark, Dark);
+        }
         var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
         var moved = new Vector3(ball.X - _ball.Position.X, 0, ball.Z - _ball.Position.Z);
         if (moved.LengthSquared() is > 0.00001f and < 25)

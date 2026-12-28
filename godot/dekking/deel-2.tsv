@@ -175,9 +175,9 @@ game/js/footballfx3d.js	Deeltjes van voetbal in beeld	godot	godot/src/Gde.Game/A
 game/js/footballhud.js	Doelpuntenmakers en banner Doelpunt!	csharp	godot/src/Gde.Simulation/Football/Match.cs Scorers; godot/src/Gde.Game/Activities/ActivitiesView.cs GoalBanner
 game/js/footballkickoffflow.js	Stappenflow voor de aftrap met Aanpassen	ontbreekt		Geen wedstrijdkaart en keuzeschermen (grootte M)	
 game/js/footballkickoffui.js	Schermen van de voetbalstart en aftellen	ontbreekt		Ontbreekt (grootte M)	
-game/js/footballkit.js	Clubtenue van Tammo en Tessa	ontbreekt		Geen clubtenue per carriere (grootte S)	
-game/js/footballkitlive.js	Clubtenue aan en uit rond een wedstrijd	ontbreekt		Ontbreekt (grootte S)	
-game/js/footballmarks3d.js	Aanwijzingen op het veld en muur bij vrije trap	ontbreekt		Ontbreekt (grootte S)	
+game/js/footballkit.js	Clubtenue van Tammo en Tessa	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs Dress		
+game/js/footballkitlive.js	Clubtenue aan en uit rond een wedstrijd	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs Dress		
+game/js/footballmarks3d.js	Aanwijzingen op het veld en muur bij vrije trap	csharp	godot/src/Gde.Simulation/Football/Match.cs Wall; godot/src/Gde.Game/Activities/Stage/FootballStage.cs _marker		
 game/js/footballmusic.js	Voetbalmuziek per fase	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs : Stadion		
 game/js/footballpitch.js	Maten van het veld	csharp	godot/src/Gde.Simulation/Football/Ball.cs : Pitch		
 game/js/footballpitch3d.js	Veld in 3D	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
@@ -186,7 +186,7 @@ game/js/footballpose3d.js	Voetbalhouding op het figuur	ontbreekt		Ontbreekt (gro
 game/js/footballquality.js	Grenzen per kwaliteitsstand voor voetbal	godot	godot/src/Gde.Game/Atmosphere/QualityLevel.cs	Game/Atmosphere/QualityLevel.cs en MultiMesh	
 game/js/footballradio.js	Stadion FM bij voetbal	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs : Stadion		
 game/js/footballrank.js	Rangmomenten van de voetbalcarriere	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs : CareerSystem		
-game/js/footballroster.js	Tammo en Tessa altijd herkenbaar in de opstelling, arbiters	ontbreekt		Geen eigen uiterlijk, nummer of assistenten in FootballStage (grootte M)	
+game/js/footballroster.js	Tammo en Tessa altijd herkenbaar in de opstelling, arbiters	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs referee, _marker		
 game/js/footballscene.js	Voetbalbeeld met spelers en publiek	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
 game/js/footballstory.js	Verhaalclubs en rolverdeling van de voetbalcarriere	ontbreekt		Alleen verzonnen clubs en rangmomenten; De Hoekers en verhaalcast niet aangetroffen (grootte M)	
 game/js/footfeel.js	Zacht optrekken en uitlopen te voet	csharp	godot/src/Gde.Game/Main.Body.cs		

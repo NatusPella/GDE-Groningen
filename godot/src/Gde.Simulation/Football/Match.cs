@@ -190,6 +190,26 @@ public sealed class Match
         return best;
     }
 
+    public const double WallDistance = 6, WallRange = 30;
+
+    // a free kick within shooting range: three of the other side stand between ball and goal (footballmarks3d.js)
+    private void Wall(int team, double x, double y)
+    {
+        var (dx, dy) = (-x, OwnGoal(1 - team) - y);
+        var far = Math.Sqrt(dx * dx + dy * dy);
+        if (far is <= WallDistance + 3 or > WallRange) return;
+        (dx, dy) = (dx / far, dy / far);
+        var placed = 0;
+        foreach (var o in Players)
+        {
+            if (o.Team == team || o.SentOff || o.Human is not null || o.Role == Role.Keeper) continue;
+            var side = (placed - 1) * 0.7;
+            (o.X, o.Y) = (x + dx * WallDistance - dy * side, y + dy * WallDistance + dx * side);
+            o.Heading = Math.Atan2(-dy, -dx);
+            if (++placed == 3) return;
+        }
+    }
+
     private void Restart(RestartKind kind, int team, double x, double y)
     {
         for (var i = 0; i < Players.Length; i++)
@@ -228,6 +248,7 @@ public sealed class Match
             var keep = kind == RestartKind.Penalty && o.Role != Role.Keeper ? Pitch.BoxDepth : o.Role == Role.Keeper ? 0 : 4;
             if (d < keep) (o.X, o.Y) = (x + (d > 0.01 ? dx / d : 0) * keep, y + (d > 0.01 ? dy / d : Forward(team)) * keep);
         }
+        if (kind == RestartKind.FreeKick) Wall(team, x, y);
     }
 
     public void Tick(double dt)
