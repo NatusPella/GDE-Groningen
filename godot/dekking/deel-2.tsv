@@ -430,7 +430,7 @@ game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen me
 game/js/interiorcam.js	Volgcamera binnen met kortere arm	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs		
 game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/interiorcrowd.js	Drukte binnen volgens het uur	csharp	godot/src/Gde.Simulation/Interiors/Crowd.cs		
-game/js/interiorcustomers.js	Klanten in eigen zaak volgens omzet	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/interiorcustomers.js	Klanten in eigen zaak volgens omzet	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs Customers; godot/src/Gde.Game/Main.Modules.cs		
 game/js/interiorcut3d.js	Wereld niet door interieurs heen	godot	godot/src/Gde.Game/Interiors/InteriorView.cs	Niet nagekeken in beeld; Godot-kamers zijn eigen meshes (Game/Interiors/InteriorView.cs)	
 game/js/interiorcutshader.js	Shadersnede tegen doorsteken	niet-overgenomen		WebGL-specifieke oplossing; niet in beeld nagekeken	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/interiordoor.js	Draaiende deur met veer en geluid	godot	godot/src/Gde.Game/Interiors/InteriorView.cs		

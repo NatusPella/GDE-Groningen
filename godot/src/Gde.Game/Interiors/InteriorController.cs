@@ -124,6 +124,26 @@ public sealed partial class InteriorController : Node3D
     // everybody inside the built interiors: staff, visitors and the resident
     private readonly List<(double A, double B)> _openings = [];
 
+    /// <summary>How many customers the turnover of today is worth in this building; only for a shop of this player.</summary>
+    public Func<long, int>? OwnCustomers { get; set; }
+
+    // extra customers on free floor, more than a metre apart and not in the doorway (interiorcustomers.js)
+    private void Customers(InteriorView view, DoorFrame frame)
+    {
+        if (view.Level != 0 || OwnCustomers?.Invoke(view.Plan.Building) is not (> 0 and var wanted)) return;
+        var have = view.Walkers.All.Count(w => !w.Person.Staff);
+        var random = new Random(unchecked((int)view.Plan.Seed));
+        var hall = view.Layout.Hall;
+        for (var tries = 0; have < wanted && tries < 80; tries++)
+        {
+            double u = hall.U0 + random.NextDouble() * (hall.U1 - hall.U0), v = hall.V0 + 1.6 + random.NextDouble() * Math.Max(0, hall.V1 - hall.V0 - 1.6);
+            if (!view.Layout.Free(u, v)) continue;
+            have++;
+            Figure(Figures - 1000 - (long)(view.Plan.Seed % 100_000) * 10 - have, frame.ToWorld(u, v), FloorOf(view.Plan), frame,
+                random.NextDouble() - 0.5, random.NextDouble() - 0.5, 0, random.Next(100_000), CharacterAction.LookAround);
+        }
+    }
+
     private void DrawPeople(double delta, double originX, double originY)
     {
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -141,6 +161,7 @@ public sealed partial class InteriorController : Node3D
             var frame = view.Plan.Frame;
             var accent = new Color(view.Layout.Palette.Accent);
             var all = view.Walkers.All;
+            Customers(view, frame);
             // from the street only who is seen through the door or a window
             var outside = view.Plan.Building != inside && view.Plan.Baked is not null;
             var (eyeU, eyeV) = (0.0, 0.0);
