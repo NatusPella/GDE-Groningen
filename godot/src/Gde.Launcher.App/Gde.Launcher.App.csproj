@@ -6,5 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Gde.Launcher/Gde.Launcher.csproj" />
+    <!-- the icons of the game (Phosphor) -->
+    <Compile Include="../Gde.Game/Ui/Icons.Data.cs" Link="IconData.cs" />
   </ItemGroup>
 </Project>

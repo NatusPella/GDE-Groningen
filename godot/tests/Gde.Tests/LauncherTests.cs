@@ -335,6 +335,17 @@ public static class LauncherTests
     private static string Read(string folder, string file) => File.ReadAllText(Path.Combine(folder, file));
 
     [Test]
+    public static void TakesTheNewsFromTheReleaseNotes()
+    {
+        var news = ReleaseList.News("## Kop\n- boven\n## Installeren\n- zo\n## Wijzigingen in deze versie\n\n- **Nieuw:** een [kaart](http://x) met `M`.\r\n  - onderdeel\n- " + string.Concat(Enumerable.Repeat("lang ", 80)));
+        Check.Equal(2, news.Count);
+        Check.Equal("Nieuw: een kaart met M.", news[0]);
+        Check.That(news[1].Length <= 240 && news[1].EndsWith("..."), "cut off on a word");
+        Check.Equal("boven", ReleaseList.News("- boven\n## Installeren\n- zo").Single());
+        Check.Equal(0, ReleaseList.News("").Count);
+    }
+
+    [Test]
     public static void ListsOldVersionsButNeverAsNewest()
     {
         using var rig = new Rig();

@@ -19,8 +19,14 @@ map moet uitpakken. ADR 0058 liet het spel alleen melden dat er iets nieuws is.
 **Wat hij doet.** De launcher (`GDE Groningen Launcher`, een eigen klein Godot-programma; de logica in `Gde.Launcher`
 zonder engine) toont de versies van de releases van dit project (vanaf 0.75.0, en daarnaast de oude, zie hieronder), met "Nieuwste" als standaard die blijft
 meelopen. Versies staan naast elkaar in de eigen map van de gebruiker (geen beheerdersrechten) en zijn per stuk te
-verwijderen. Hij downloadt alleen na een klik. Bij het openen haalt hij de versielijst op (een uitzetter staat in beeld);
+verwijderen. Hij downloadt alleen na een klik. Bij het openen haalt hij de versielijst op (een uitzetter staat bij Instellingen);
 zonder verbinding start hij wat er al staat.
+
+**Scherm** (eigenaar, 28-12: "GDE branding" en een betere UI). Een gewoon venster van het systeem met titelbalk, liggend
+(1100 bij 660, minimaal 900 bij 560, de inhoud schaalt mee), in de huisstijl van het spel (zeefdruk, ADR 0040) met
+pictogram, lettertypes en een laadbeeld van het spel. Drie tabbladen (Spelen, Nieuws, Instellingen), onderin de
+versiekeuze, de stand en een gele knop; een waarschuwing of vraag neemt het hele scherm over. "Nieuws" zijn de punten uit
+de releasenotities die al met de versielijst meekomen, zonder extra opvraag.
 
 **Oude versies (JavaScript)** (eigenaar, 28-12, vervangt de eerdere afwijzing). De launcher biedt op Windows en Linux
 ook de releases vanaf 0.60.2 aan die een `-windows.zip` of `-linux.tar.gz` en `SHA256SUMS.txt` hebben (Windows: vanaf

@@ -16,8 +16,8 @@ boot_splash/stretch_mode=0
 
 [display]
 
-window/size/viewport_width=720
-window/size/viewport_height=800
+window/size/viewport_width=1100
+window/size/viewport_height=660
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

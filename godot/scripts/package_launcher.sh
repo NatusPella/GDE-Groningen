@@ -28,6 +28,8 @@ run mkdir -p "$out" "$app/fonts" "$app/branding"
 for file in branding/icon.png branding/icon.ico branding/icon.icns branding/splash.png Ui/theme/check_on.svg Ui/theme/check_off.svg; do
     run cp "$GODOT_DIR/src/Gde.Game/$file" "$app/branding/"
 done
+# the picture behind the screen: one of the loading screens of the game
+run cp "$REPO_DIR/game/img/laad/vismarkt.jpg" "$app/branding/"
 run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICENSE.md" "$app/fonts/"
 [ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
 

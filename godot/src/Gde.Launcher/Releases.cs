@@ -11,6 +11,8 @@ public sealed record ReleaseFile(string Name, Uri Url, long Size, string? Digest
 public sealed record Release(
     Version Version, string? Date, ReleaseFile Program, IReadOnlyList<ReleaseFile> Data, ReleaseFile Sums, ReleaseFile? Info)
 {
+    /// <summary>What is new, from the release notes that come with the list.</summary>
+    public IReadOnlyList<string> News { get; init; } = [];
     public long Bytes => Program.Size + Data.Sum(d => d.Size);
     /// <summary>A version of the JavaScript game.</summary>
     public bool Old => ReleaseList.IsOld(Version);
@@ -79,9 +81,28 @@ public static partial class ReleaseList
             // the tag of the Godot game wins over a plain one with the same number
             if (found.ContainsKey(version) && match.Groups[1].Length == 0) continue;
             var date = Text(item, "published_at") is { Length: >= 10 } at ? at[..10] : null;
-            found[version] = new Release(version, date, program, data, sums, old ? null : files.GetValueOrDefault("launcher.json"));
+            found[version] = new Release(version, date, program, data, sums, old ? null : files.GetValueOrDefault("launcher.json"))
+                { News = News(Text(item, "body") ?? "") };
         }
         return [.. found.Values];
+    }
+
+    [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
+    private static partial Regex Link();
+
+    /// <summary>
+    /// The points of "## Wijzigingen" in release notes (scripts/release/release_notes.mjs) as plain text, else the
+    /// points above "## Installeren". At most twelve, each at most 240 characters.
+    /// </summary>
+    public static IReadOnlyList<string> News(string notes)
+    {
+        var lines = notes.Replace("\r\n", "\n").Split('\n');
+        var from = Array.FindIndex(lines, l => l.StartsWith("## Wijzigingen", StringComparison.Ordinal));
+        var part = from >= 0 ? lines.Skip(from + 1) : lines.TakeWhile(l => !l.StartsWith("## Installeren", StringComparison.Ordinal));
+        return [.. part.Where(l => l.StartsWith("- ", StringComparison.Ordinal) || l.StartsWith("* ", StringComparison.Ordinal))
+            .Select(l => Link().Replace(l[2..], "$1").Replace("**", "").Replace("`", "").Trim())
+            .Where(l => l.Length > 0).Take(12)
+            .Select(l => l.Length <= 240 ? l : l[..l.LastIndexOf(' ', 237)] + "...")];
     }
 
     private static string? Text(JsonElement of, string name) =>
