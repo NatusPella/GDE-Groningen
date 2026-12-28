@@ -365,8 +365,8 @@ function building(b) {
     skip(2);
     return;
   }
-  // the Forum is built by the game itself (Gde.Forum): only its walls to bump into stay
-  if (entry?.id === 'forum') {
+  // built by the game itself (Gde.Forum, Gde.Game/Landmarks): only their walls to bump into stay
+  if (['forum', 'hoofdstation', 'museum', 'euroborg', 'academiegebouw'].includes(entry?.id)) {
     skip(2);
     return;
   }

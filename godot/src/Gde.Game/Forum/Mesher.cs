@@ -12,6 +12,8 @@ internal sealed class Mesher(bool shade)
 
     public bool Empty => _points.Count == 0;
 
+    public int Count => _points.Count / 3;
+
     public static Vector3 P(double u, double h, double v) => new((float)u, (float)h, (float)v);
 
     /// <summary>One triangle facing <paramref name="outward"/>.</summary>
