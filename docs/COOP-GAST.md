@@ -1600,3 +1600,7 @@ De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de ve
 ## Forum Groningen (Godot, 28-12)
 
 Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste plattegrond (`Gde.Forum.ForumPlan`, `ForumCrowd`) en zijn bij host en gast gelijk; de bezoekers lopen op de gedeelde spelklok. Er zijn geen beweegbare deuren. Alleen de eigen positie met hoogte gaat over het netwerk. De lift en de roltrap zijn een eigen keuze per speler, zonder stemming en zonder beloning; wie later aansluit of wegvalt verandert niets aan het gebouw.
+
+## Gebouwen rond de Grote Markt en de Vismarkt (Godot, 28-12)
+
+Martinitoren, Martinikerk, Stadhuis, Goudkantoor, Korenbeurs en Der Aa-kerk komen uit vaste gegevens (`Gde.Markt.MarktData`) en de gedeelde spelklok (wijzers), en zijn bij host en gast gelijk. Er gaat niets extra over het netwerk, er is geen beloning en geen stemming; botsingen komen uit de wereldtegels en de zalen blijven zoals ze waren.
