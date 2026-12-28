@@ -20,6 +20,13 @@ internal sealed record Building
     public bool Mon { get; init; }
     public long Gid { get; init; }
     public Pt? Sd { get; init; }
+    public string? Hsrc { get; init; }
+    public bool HasHm { get; init; }
+    /// <summary>The BAG use as a bit mask, null without BAG.</summary>
+    public int? Ug { get; init; }
+    public double Lift { get; init; }
+    public bool Her { get; init; }
+    public bool HasTint { get; init; }
 }
 
 /// <summary>An edge of a ring with its outward normal.</summary>

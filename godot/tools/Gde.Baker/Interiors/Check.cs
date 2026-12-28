@@ -47,7 +47,7 @@ internal static class Check
             else if (root.TryGetProperty("shapes", out var all)) Shapes_(tally, all, shapes);
             else
             {
-                Building_(tally, root);
+                Building_(tally, root, spots!);
                 if (spots is not null) Spots_(tally, root, spots);
                 if (Has(root, "record", out var record)) Records_(tally, Convert.FromBase64String(record.GetString()!), root.GetProperty("plan"), shapes);
             }
@@ -95,6 +95,12 @@ internal static class Check
         Bk = Text(e, "bk"),
         Mon = e.GetProperty("mon").GetBoolean(),
         Gid = (long)Num(e, "gid"),
+        Hsrc = Text(e, "hsrc"),
+        HasHm = Has(e, "hasHm", out var hasHm) && hasHm.GetBoolean(),
+        Ug = Has(e, "ug", out var ug) ? (int)ug.GetDouble() : null,
+        Lift = Num(e, "lift"),
+        Her = Has(e, "her", out var her) && her.GetBoolean(),
+        HasTint = Has(e, "tint", out var tint) && tint.GetBoolean(),
     };
 
     internal static Entrance ReadEntrance(JsonElement e) => new()
@@ -245,11 +251,12 @@ internal static class Check
         tally.Add("place point of the facade", point == mine, () => $"{where()}: {point} / {mine}");
     }
 
-    private static void Building_(Tally tally, JsonElement root)
+    private static void Building_(Tally tally, JsonElement root, Spots spots)
     {
         var b = ReadBuilding(root.GetProperty("b"));
         var noFacade = Has(root, "entrance", out var e) && e.ValueKind == JsonValueKind.False;
         var drawn = e.ValueKind == JsonValueKind.Object ? ReadEntrance(e) : null;
+        FacadeCheck.Run(tally.Add, root, b, spots, () => $"gid {b.Gid} ({b.Type})");
         Kind? spot = Has(root, "spot", out var s) ? new Kind(Text(s, "kind")!, Text(s, "sub")) : null;
         var plan = root.GetProperty("plan");
         var where = () => $"gid {b.Gid} ({b.Type})";

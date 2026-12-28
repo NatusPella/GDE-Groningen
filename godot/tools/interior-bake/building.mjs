@@ -228,18 +228,19 @@ export async function create(ROOT, WORLD) {
         if (seen.has(id)) continue;
         seen.add(id);
         bump('buildings');
+        const before = { h: b.h ?? 0, hm: b.hm ?? 0 };
         try {
           buildBuildingMesh(b); // decides the front door (b.entrance)
           const spot = b.entrance ? spotFor(spots, b.pts, b.entrance, 4) : null;
           const plan = planInterior(b, { spot });
           if (!plan.ok) {
             bump(`no:${plan.why}`);
-            onPlan?.(b, spot, plan, null);
+            onPlan?.(b, spot, plan, null, before);
             continue;
           }
           const data = record(plan, counts);
           out.push([id, data]);
-          onPlan?.(b, spot, plan, data);
+          onPlan?.(b, spot, plan, data, before);
           bump('enterable');
           bump(`kind:${plan.kind}${plan.sub ? `/${plan.sub}` : ''}`);
         } catch (e) {

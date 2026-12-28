@@ -46,12 +46,15 @@ line({ math });
 
 let n = 0;
 for (const key of arg('tiles').split(',')) {
-  bake.tile(INDEX, key, {}, (b, spot, plan, record) => {
+  bake.tile(INDEX, key, {}, (b, spot, plan, record, before) => {
     const e = b.entrance;
     const row = {
       pts: b.pts, sd: b.sd ?? null, type: b.type ?? null, name: b.name ?? null, landmark: b.landmark ?? null,
       shopFront: b.shopFront?.type ?? null, h: b.h ?? 0, hm: b.hm ?? 0, lv: b.lv ?? 0, year: Number(b.year) || 0,
       vo: b.vo ?? 0, bk: b.bk ?? null, mon: !!b.mon, gid: b.gid ?? 0,
+      hsrc: b.hsrc ?? null, hasHm: b.hm !== undefined, ug: b.ug ?? null, lift: b.lift ?? 0, her: !!b.her, tint: b.tint !== undefined,
+      // h and hm as the tile has them, before the facade builder caps them
+      cap: before,
     };
     let synth = null;
     if (n++ % 7 === 0) {
