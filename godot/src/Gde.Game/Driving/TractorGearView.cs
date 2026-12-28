@@ -1,11 +1,13 @@
 using Gde.Core;
+using Gde.Economy;
+using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Game.Driving;
 
 /// <summary>
 /// What hangs behind a tractor: the lift with its bar goes down and up and the shaft of the PTO turns. Every screen
-/// draws it from the two switches of the vehicle (host: the world, guest: the snapshot).
+/// draws it from the two switches of the vehicle and the implement number (host: the world, guest: the snapshot).
 /// </summary>
 public partial class TractorGearView : Node3D
 {
@@ -18,6 +20,12 @@ public partial class TractorGearView : Node3D
         public double Heading, Length;
         public bool Lowered, Pto;
         public long Seen;
+        public int Implement;
+        public bool Combine, Placed;
+        public Tool? Tool;
+        public int Built;
+        public CpuParticles3D? Smoke;
+        public Vector3 Was;
     }
 
     private readonly Dictionary<long, Gear> _gears = [];
@@ -25,10 +33,11 @@ public partial class TractorGearView : Node3D
     private long _frame;
 
     /// <summary>Every tractor in view, each frame.</summary>
-    public void See(long id, double length, WorldPos at, double heading, bool lowered, bool pto)
+    public void See(long id, double length, WorldPos at, double heading, bool lowered, bool pto, int implement = 0, bool combine = false)
     {
         if (!_gears.TryGetValue(id, out var gear)) _gears[id] = gear = Make(lowered);
         (gear.At, gear.Heading, gear.Length, gear.Lowered, gear.Pto, gear.Seen) = (at, heading, length, lowered, pto, _frame);
+        (gear.Implement, gear.Combine) = (implement, combine);
     }
 
     public void Advance(double delta, double originX, double originY, double focusX, double focusY)
@@ -46,6 +55,7 @@ public partial class TractorGearView : Node3D
             var height = Mathf.MoveToward(gear.Lift.Position.Y, gear.Lowered ? Down : Raised, (float)delta * LiftSpeed);
             gear.Lift.Position = new Vector3(0, height, 0);
             if (gear.Pto) gear.Shaft.RotateX((float)delta * Turns);
+            DrawTool(gear, delta);
         }
         foreach (var id in _gone)
         {
@@ -53,6 +63,53 @@ public partial class TractorGearView : Node3D
             _gears.Remove(id);
         }
         _frame++;
+    }
+
+    private void DrawTool(Gear gear, double delta)
+    {
+        var (work, load, broken) = VehicleWear.Implement(gear.Implement);
+        if (work != gear.Built)
+        {
+            gear.Tool?.Root.QueueFree();
+            gear.Tool = null;
+            gear.Built = work;
+            if (work > 0)
+            {
+                var task = (FarmTask)(work - 1);
+                if (!gear.Combine) gear.Lift.AddChild((gear.Tool = Build(task)).Root);
+                else
+                {
+                    // the combine carries its grain in a tank on top
+                    gear.Tool = new Tool { Root = new Node3D() };
+                    gear.Tool.Heap = Bin(gear.Tool.Root, new Vector3((float)gear.Length / 2 - 0.4f, 3.1f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
+                    gear.Root.AddChild(gear.Tool.Root);
+                }
+            }
+        }
+        var world = new Vector3((float)gear.At.X, (float)gear.At.Height, (float)gear.At.Y);
+        var moved = gear.Placed && delta > 0 ? (float)(world.DistanceTo(gear.Was) / delta) : 0;
+        (gear.Was, gear.Placed) = (world, true);
+        if (broken && gear.Smoke is null)
+        {
+            gear.Smoke = Mist(new Color(0.15f, 0.15f, 0.16f, 0.6f), new Vector3(-1, 0.6f, 0), new Vector3(0.3f, 0.1f, 0.5f), 0.45f, new Vector3(0, 1.6f, 0));
+            gear.Root.AddChild(gear.Smoke);
+        }
+        if (gear.Smoke is { } smoke) smoke.Emitting = broken;
+        // broken: the implement hangs askew and nothing on it moves
+        gear.Lift.Rotation = new Vector3(broken ? 0.16f : 0, broken ? 0.1f : 0, 0);
+        if (gear.Tool is not { } tool) return;
+        if (tool.Heap is { } heap) heap.Scale = new Vector3(1, Math.Max(0.02f, (float)load), 1);
+        if (tool.Spray is { } spray) spray.Emitting = !broken && gear.Pto && load > 0 && moved > 0.5f;
+        if (broken) return;
+        if (gear.Pto) foreach (var rotor in tool.Rotors) Turn(rotor, (float)delta * Turns);
+        if (gear.Lowered && moved < 30) foreach (var wheel in tool.Wheels) wheel.RotateZ((float)delta * moved / 0.22f);
+    }
+
+    // a flat disc turns round its upright axis, a drum round the axle across the tractor
+    private static void Turn(Node3D rotor, float angle)
+    {
+        if (rotor.GetChildCount() > 1) rotor.RotateY(angle);
+        else rotor.RotateZ(angle);
     }
 
     private Gear Make(bool lowered)
@@ -65,8 +122,6 @@ public partial class TractorGearView : Node3D
         foreach (var side in (ReadOnlySpan<float>)[-0.5f, 0.5f])
             lift.AddChild(Box(new Vector3(0.6f, 0.08f, 0.08f), new Vector3(-0.3f, 0, side), steel));
         lift.AddChild(Box(new Vector3(0.14f, 0.18f, 1.9f), new Vector3(-0.62f, 0, 0), steel));
-        for (var i = 0; i < 5; i++)
-            lift.AddChild(Box(new Vector3(0.08f, 0.3f, 0.05f), new Vector3(-0.62f, -0.2f, -0.8f + i * 0.4f), steel));
         var shaft = new Node3D { Position = new Vector3(-0.2f, 0.62f, 0) };
         shaft.AddChild(Box(new Vector3(0.45f, 0.09f, 0.09f), Vector3.Zero, yellow));
         // the wing on the shaft shows that it turns
@@ -76,6 +131,6 @@ public partial class TractorGearView : Node3D
         return new Gear { Root = root, Lift = lift, Shaft = shaft };
     }
 
-    private static MeshInstance3D Box(Vector3 size, Vector3 at, Material material) =>
-        new() { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material };
+    private static MeshInstance3D Box(Vector3 size, Vector3 at, Material material, float yaw = 0) =>
+        new() { Mesh = new BoxMesh { Size = size }, Position = at, Rotation = new Vector3(0, yaw, 0), MaterialOverride = material };
 }

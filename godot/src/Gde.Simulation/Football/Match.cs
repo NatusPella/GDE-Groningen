@@ -6,7 +6,7 @@ public enum MatchPhase { Restart, Play, Goal, HalfTime, Full }
 
 public enum RestartKind { Kickoff, Throw, Corner, GoalKick, FreeKick, Penalty }
 
-public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot, Injury, Substitution }
+public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot, Injury, Substitution, Offside }
 
 public enum KickKind { Pass, Shot, Long }
 
@@ -85,6 +85,9 @@ public sealed class Match
     }
 
     public Pitch Pitch { get; }
+    /// <summary>Optional offside (#1179): a teammate beyond the second last opponent when the ball is played gives a free kick.</summary>
+    public bool OffsideRule { get; init; }
+    private readonly HashSet<int> _offside = [];
     public IReadOnlyList<FormationSpot> Formation { get; }
     public Footballer[] Players { get; }
     public Ball Ball { get; } = new();
@@ -184,6 +187,7 @@ public sealed class Match
     {
         for (var i = 0; i < Players.Length; i++)
             if (Players[i].Injured) Substitute(i);
+        _offside.Clear();
         Phase = MatchPhase.Restart;
         (Restarting, RestartTeam) = (kind, team);
         _wait = kind == RestartKind.Kickoff ? 1.5 : 1;
@@ -258,6 +262,38 @@ public sealed class Match
             else Think(i, p, dt);
         }
         if (Phase == MatchPhase.Play) MoveBall(dt);
+        CheckOffside();
+    }
+
+    /// <summary>Whether this player would be offside if a teammate at <paramref name="ballY"/> played the ball now.</summary>
+    public bool Offside(int index, double ballY)
+    {
+        var p = Players[index];
+        var forward = Forward(p.Team);
+        var at = p.Y * forward;
+        if (at <= 0 || at <= ballY * forward + 0.5) return false;
+        // the keeper counts too, so two opponents at or beyond him keep him onside
+        var covering = 0;
+        foreach (var o in Players)
+            if (o.Team != p.Team && !o.SentOff && o.Y * forward >= at - 0.5) covering++;
+        return covering < 2;
+    }
+
+    // a flagged player who gets the ball is whistled; any opponent on the ball ends it
+    private void CheckOffside()
+    {
+        if (_offside.Count == 0 || Phase != MatchPhase.Play || Owner < 0) return;
+        var owner = Players[Owner];
+        if (!_offside.Contains(Owner))
+        {
+            if (_offside.Any(i => Players[i].Team != owner.Team)) _offside.Clear();
+            return;
+        }
+        var index = Owner;
+        var team = 1 - owner.Team;
+        Restart(RestartKind.FreeKick, team, Math.Clamp(owner.X, -Pitch.Width / 2 + 0.5, Pitch.Width / 2 - 0.5),
+            Math.Clamp(owner.Y, -Pitch.Length / 2 + 0.5, Pitch.Length / 2 - 0.5));
+        Tell(MatchCall.Offside, team, index);
     }
 
     private void EndHalf()
@@ -365,7 +401,8 @@ public sealed class Match
             var open = 6.0;
             foreach (var o in Players)
                 if (o.Team != p.Team && !o.SentOff) open = Math.Min(open, Distance(o, p.X + dx * 0.8, p.Y + dy * 0.8));
-            var s = along * 1.5 + open / 6 - d / Pitch.Length - (q.Role == Role.Keeper ? 1 : 0);
+            var s = along * 1.5 + open / 6 - d / Pitch.Length - (q.Role == Role.Keeper ? 1 : 0)
+                - (OffsideRule && Offside(i, p.Y) ? 2 : 0);
             if (s > score) (score, best) = (s, i);
         }
         return best;
@@ -394,6 +431,11 @@ public sealed class Match
         var p = Players[from];
         var length = Math.Sqrt(dx * dx + dy * dy);
         if (length < 1e-6) (dx, dy, length) = (0, Forward(p.Team), 1);
+        // no offside from a throw, a corner or a goal kick
+        _offside.Clear();
+        if (OffsideRule && !(Phase == MatchPhase.Restart && Restarting is RestartKind.Throw or RestartKind.Corner or RestartKind.GoalKick))
+            for (var i = 0; i < Players.Length; i++)
+                if (i != from && Players[i].Team == p.Team && !Players[i].SentOff && Offside(i, p.Y)) _offside.Add(i);
         var spread = (kind == KickKind.Shot ? 0.09 / p.Factors.Shot : 0.05 / p.Factors.Control) * (_random.NextDouble() * 2 - 1);
         var angle = Math.Atan2(dy, dx) + spread;
         var speed = kind switch

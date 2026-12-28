@@ -21,7 +21,7 @@ if (!T) throw new Error(`no province world in ${world}`);
 const map = T.world.map || T.world;
 
 const { tileIndexOf, tileKey } = await js('gdt.js');
-const { initFacilities, initShopPlaces } = await js('facilities.js');
+const { initFacilities, initShopPlaces, facilitiesOf } = await js('facilities.js');
 const { gridItems } = await js('spatialgrid.js');
 const { roadSignsForMapSteps } = await js('roadsigns/placement.js');
 const { signById } = await js('roadsigns/catalog.js');
@@ -44,6 +44,44 @@ const drain = (g) => {
 const round = (v) => Math.round(v * 100) / 100;
 
 const signs = [];
+
+// E4 (#1714): the sign at the way into a car park, on the right of the nearest street, facing who drives up to it
+const PARKING_MIN_AREA = 400;
+function parkingSign(lot) {
+  const p = lot.poly;
+  if (!p || p.length < 3) return null;
+  let area = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) area += p[j][0] * p[i][1] - p[i][0] * p[j][1];
+  if (Math.abs(area) / 2 < PARKING_MIN_AREA) return null;
+  const cx = p.reduce((s, q) => s + q[0], 0) / p.length,
+    cy = p.reduce((s, q) => s + q[1], 0) / p.length;
+  let best = null;
+  for (const r of map.roadsNear(cx, cy, 50)) {
+    if (!['major', 'normal', 'minor'].includes(r.cat) || /motorway|trunk|service|track/.test(r.type || '') || r.bridge || r.tunnel) continue;
+    for (let i = 1; i < r.pts.length; i++) {
+      const [ax, ay] = r.pts[i - 1],
+        [bx, by] = r.pts[i],
+        dx = bx - ax,
+        dy = by - ay,
+        length = Math.hypot(dx, dy);
+      if (length < 1) continue;
+      const t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / (length * length)));
+      const x = ax + dx * t,
+        y = ay + dy * t,
+        d = Math.hypot(cx - x, cy - y);
+      if (!best || d < best.d) best = { d, x, y, ux: dx / length, uy: dy / length, road: r };
+    }
+  }
+  if (!best || best.d > 50) return null;
+  // drive so that the lot lies on the right
+  const side = -best.uy * (cx - best.x) + best.ux * (cy - best.y) >= 0 || best.road.oneway ? 1 : -1;
+  const ux = best.ux * side,
+    uy = best.uy * side,
+    off = (best.road.width || 6) / 2 + 0.9;
+  const x = best.x - uy * off,
+    y = best.y + ux * off;
+  return onCarriageway(map, x, y) ? null : { x, y, a: Math.atan2(-uy, -ux) };
+}
 const places = [];
 const decor = [];
 const towns = worldTownSigns() || [];
@@ -86,6 +124,12 @@ for (const [bi, bj] of blocks.values()) {
     if (!signById(s.id)) continue;
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
+  }
+  for (const lot of facilitiesOf('parking')) {
+    if (!inside(lot.x, lot.y)) continue;
+    const s = parkingSign(lot);
+    if (!s || !inside(s.x, s.y) || merged.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < 2)) continue;
+    signs.push([round(s.x), round(s.y), round(s.a), 2.2, 'E4']);
   }
   const x0 = 330 + 1000 * BLOCK * bi,
     y0 = 75 + 1000 * BLOCK * bj,

@@ -69,11 +69,14 @@ public sealed class FootballArena : ActivityArena
         if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
         Park = plan.Park;
-        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
+        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next()) { OffsideRule = setup.FootballOffside == "aan" };
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
     public Match Match { get; }
+    private readonly List<Incident> _incidents = [];
+    /// <summary>Goals and cards so far, in order.</summary>
+    public IReadOnlyList<Incident> Incidents => _incidents;
     /// <summary>The village pitch of this match; null is the stadium.</summary>
     public Park? Park { get; }
 
@@ -123,8 +126,9 @@ public sealed class FootballArena : ActivityArena
         foreach (var news in Match.News)
         {
             foreach (var seat in Seats) seat.Say("football." + Name(news.Call), news.Team);
-            if (news.Call == MatchCall.HalfTime) Board(MatchSheet.HalfTime(Match, _home, _away));
-            if (news.Call == MatchCall.FullTime) Board(MatchSheet.FullTime(Match, _home, _away));
+            Incident(news);
+            if (news.Call == MatchCall.HalfTime) Board(MatchSheet.HalfTime(Match, _home, _away, _incidents));
+            if (news.Call == MatchCall.FullTime) Board(MatchSheet.FullTime(Match, _home, _away, _incidents));
         }
         Comment(dt);
         if (Match.Phase != MatchPhase.Full)
@@ -157,6 +161,18 @@ public sealed class FootballArena : ActivityArena
             var money = goals > against ? against == 0 ? 50 : 40 : goals == against ? 15 : 5;
             seat.Complete(Math.Max(0, goals - against), medal, money: money);
         }
+    }
+
+    // the banner of a goal or a card, as a cue so a guest gets it too
+    private void Incident(MatchNews news)
+    {
+        var kind = news.Call switch { MatchCall.Goal => "goal", MatchCall.Yellow => "yellow", MatchCall.Red => "red", _ => null };
+        if (kind is null) return;
+        var name = news.Player >= 0 ? MatchSheet.NameOf(Match, news.Player) : "";
+        var minute = MatchSheet.Minute(Match);
+        _incidents.Add(new Incident(kind, news.Team, name, minute));
+        var cue = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"incident:{kind}|{(news.Team == 0 ? _home : _away)}|{name}|{minute}");
+        foreach (var seat in Seats) seat.Say(cue);
     }
 
     /// <summary>0 balanced, 1 attacking, 2 defending.</summary>
@@ -205,6 +221,7 @@ public sealed class FootballArena : ActivityArena
                 case MatchCall.Injury: c.Say("blessure"); break;
                 case MatchCall.Substitution: c.Say("wissel"); break;
                 case MatchCall.Corner: c.Say("hoek"); break;
+                case MatchCall.Offside: c.Say("vrij"); break;
                 case MatchCall.Throw: c.Say("ingooi"); break;
                 case MatchCall.GoalKick: c.Say("doelschop"); break;
                 case MatchCall.HalfTime: c.Say("rust"); break;
@@ -230,6 +247,6 @@ public sealed class FootballArena : ActivityArena
         MatchCall.Foul => "foul", MatchCall.Yellow => "yellow", MatchCall.Red => "red", MatchCall.Penalty => "penalty",
         MatchCall.Corner => "corner", MatchCall.Throw => "throw", MatchCall.GoalKick => "goalkick",
         MatchCall.HalfTime => "halftime", MatchCall.Shot => "shot",
-        MatchCall.Injury => "injury", MatchCall.Substitution => "substitution", _ => "fulltime",
+        MatchCall.Injury => "injury", MatchCall.Substitution => "substitution", MatchCall.Offside => "offside", _ => "fulltime",
     };
 }
