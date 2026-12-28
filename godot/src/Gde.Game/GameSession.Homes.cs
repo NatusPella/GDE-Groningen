@@ -47,7 +47,11 @@ public sealed partial class GameSession
             Collect = CollectRental,
         };
         Simulation.Add(Leisure);
-        Looks = new LookSystem(LookCatalog.Load(Path.Combine(dataDirectory, "vehicles")), Economy.Catalog, Economy.Wallet, Economy.Garage) { Day = () => Clock.Day };
+        Looks = new LookSystem(LookCatalog.Load(Path.Combine(dataDirectory, "vehicles")), Economy.Catalog, Economy.Wallet, Economy.Garage)
+        {
+            Day = () => Clock.Day,
+            Level = (x, y) => PlaceCatalog.ShopAt(x, y, 8) is { Sub: "tuning" or "fietsenmaker" } shop ? GarageLevels.Of(shop.X, shop.Y) : GarageLevels.Most,
+        };
         Simulation.Add(Looks);
         Simulation.Add(new Gde.Incidents.IncidentSystem(Economy.Wallet));
         Sitting = new SitSystem { Health = player => Combat.View(player).Health, Stars = player => Police.Status(player).Stars };

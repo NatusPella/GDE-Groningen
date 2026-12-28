@@ -291,7 +291,7 @@ game/js/grenzen.js	Echte grenzen en punt-in-polygoon	csharp	godot/src/Gde.Simula
 game/js/groepinvoer.js	Invoer van een gast in zijn eigen opdracht	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : StorySystem		
 game/js/groepsbonus.js	Groepsbonus	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : GroupBonusPerPlayer; godot/src/Gde.Simulation/Economy/EconomyMath.cs : GroupBonus		
 game/js/groepwarp.js	Gasten mee als het verhaal de speler verplaatst	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs StoryCarried
-game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	niet-overgenomen	godot/src/Gde.Game/Living/LookPages.cs	De Godot-werkplaats hangt niet aan een garage met een niveau (zie tuningoffer.js), dus er is geen slot waar een wegwijzer bij hoort	Moeten garageniveaus met een slot op dure onderdelen er toch komen?
+game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	godot	godot/src/Gde.Simulation/Economy/GarageLevels.cs; godot/src/Gde.Game/Living/LookPages.cs		
 game/js/groundcolor.js	Grondkleur uit de luchtfoto	csharp	godot/src/Gde.World/GroundCover.cs		
 game/js/groupclock.js	Klok bij groepen met verschillende plannen	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs InScene; godot/src/Gde.Simulation/Story/StoryModule.cs (groepsklok)		
 game/js/groupscene.js	Scenes en missies per groep	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs		

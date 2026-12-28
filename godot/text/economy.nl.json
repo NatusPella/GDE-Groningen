@@ -1,4 +1,5 @@
 {
+  "economy.look.locked": "Dat kan alleen bij een grotere garage.",
   "economy.reason.undo": "Teruggedraaid",
   "economy.stars.reason": "Sterren op je auto",
   "economy.stars.earned": "Je auto valt op: {0}. Een opsteker van {1}.",

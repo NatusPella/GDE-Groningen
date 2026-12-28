@@ -333,3 +333,14 @@ public static class PortRestHallTests
         Check.That(!Gde.Ui.GaragePlan.Free(bu, bv, 1), "a parked car is in the way");
     }
 }
+
+public static class PortRestGarageLevelTests
+{
+    [Test]
+    public static void APremiumPartNeedsABigGarage()
+    {
+        Check.Equal(2, Gde.Economy.GarageLevels.Tier(60));
+        var seen = Enumerable.Range(0, 200).Select(i => Gde.Economy.GarageLevels.Of(i * 37, i * 11)).Distinct().Count();
+        Check.Equal(3, seen);
+    }
+}
