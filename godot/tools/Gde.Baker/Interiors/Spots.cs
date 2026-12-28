@@ -138,9 +138,10 @@ internal sealed class Spots
         return best;
     }
 
-    /// <summary>shopspots.js shopSpotFor: the shop type of a building, for the facade. The entrance has no second point, so the
-    /// distance outside stays the distance to the footprint, as in the script.</summary>
-    public string? ShopTypeFor(IReadOnlyList<Pt> ring, bool hasEdge, double reach = 4)
+    /// <summary>shopspots.js shopSpotFor: the shop type of a building, for the facade. front is the edge of the front wall
+    /// from a to b. An edge without a second point (b.entrance) gives NaN there, as in the script: then nothing outside the
+    /// footprint counts.</summary>
+    public string? ShopTypeFor(IReadOnlyList<Pt> ring, (Pt A, Pt B)? front, double reach = 4)
     {
         if (ring.Count < 3) return null;
         var box = Bounds(ring);
@@ -153,8 +154,14 @@ internal sealed class Spots
             var inside = Inside(s.X, s.Y, ring);
             var d = inside ? 0 : DistToRing(s.X, s.Y, ring);
             if (!inside && d > reach) continue;
-            // edge.bx is undefined: the distance to the edge is NaN, never smaller than the best
-            if (!inside && hasEdge) continue;
+            if (!inside && front is var (a, b))
+            {
+                double dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy;
+                if (l2 == 0 || double.IsNaN(l2)) l2 = 1;
+                var t = Math.Max(0, Math.Min(1, ((s.X - a.X) * dx + (s.Y - a.Y) * dy) / l2));
+                d = Js.Hypot(s.X - (a.X + t * dx), s.Y - (a.Y + t * dy));
+                if (d > reach) continue;
+            }
             if (d < bd) (bd, best) = (d, type);
         }
         return best;

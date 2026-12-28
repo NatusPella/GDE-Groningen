@@ -236,7 +236,8 @@ internal static class Check
         var got = entrance is null ? null : spots.SpotFor(b.Pts, entrance.Edge);
         tally.Add("spot", want == got, () => $"{where()}: {want} / {got}");
         var shop = Text(root, "shop");
-        var type = spots.ShopTypeFor(b.Pts, entrance is not null);
+        (Pt, Pt)? front = entrance is null ? null : (new Pt(entrance.Edge.Ax, entrance.Edge.Ay), new Pt(double.NaN, double.NaN));
+        var type = spots.ShopTypeFor(b.Pts, front);
         tally.Add("shop type of the facade", shop == type, () => $"{where()}: {shop} / {type}");
         Pt? point = Has(root, "place", out var p) ? new Pt(Num(p, "x"), Num(p, "y")) : null;
         var mine = spots.PlacePointFor(b.Pts);
