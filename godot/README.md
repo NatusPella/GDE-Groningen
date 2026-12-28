@@ -72,6 +72,8 @@ Voor ontwikkelaars: `bake.sh --proefgebied=234_581,235_581` bakt alleen die tege
 dezelfde map; het spel kent daar geen aparte stand voor en `package.sh` weigert zo'n map. `play.sh` bakt opnieuw als de
 wereld of de baker is gewijzigd.
 
+Alleen de horizonblokken (de verste laag, met kruinen en torens) opnieuw bakken, in minuten: `dotnet run --project tools/Gde.Baker -c Release -- horizon <wereld> <uitvoermap> --js-world=<gebouwde wereld van de JavaScript-game> [--only=tegel,tegel]`.
+
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
 Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
