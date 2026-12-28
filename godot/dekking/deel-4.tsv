@@ -24,7 +24,7 @@ game/js/placesigns.js	Plaatsnaamborden en wegwijzers in de provincie	csharp	godo
 game/js/plakjes.js	Plakjesbord: welke stukken Grunn Jelle al heeft	ontbreekt		alleen dialoog en dagboekaanwijzing, geen bord met stand (grootte S)	
 game/js/plane3d.js	Model van vliegtuig Kist Kees	csharp	godot/src/Gde.Game/VehicleModels/CraftShapes.cs: CraftShapes		
 game/js/planeassist.js	Ontspannen vliegmodus per moeilijkheidsstand	ontbreekt		CraftInput heeft een Assist-vlag en instelling flight; keuze van stand per moeilijkheid en de eerste lessen niet teruggevonden als geheel (grootte S)	
-game/js/planebounds.js	Zachte en harde rand van de wereld bij vliegen	ontbreekt		geen randbegrenzing voor het vliegtuig gevonden (grootte S)	
+game/js/planebounds.js	Zachte en harde rand van de wereld bij vliegen	csharp	godot/src/Gde.Simulation/Story/EdgeSystem.cs	De wereldrand geldt ook in de lucht: melding en omkeren	
 game/js/planeclear.js	Gegarandeerd vrije aanloop bij vliegtuigstart	ontbreekt		geen controle op obstakels en sloten voor de startbaan (grootte S)	
 game/js/planecockpit.js	Cockpitinstrumenten: horizon, snelheid, hoogte, gas	csharp	godot/src/Gde.Game/Craft/CraftHud.cs: CraftHud		
 game/js/planecontrol.js	Besturing vliegtuig	csharp	godot/src/Gde.Game/Craft/CraftInput.cs: CraftInput		
@@ -230,7 +230,7 @@ game/js/ruralarea.js	Streek van het platteland	csharp	godot/src/Gde.Simulation/C
 game/js/safehuisplek.js	Plek van een safehouse	csharp	godot/src/Gde.Simulation/Places/SafehousePlacement.cs: SafehousePlacement		
 game/js/safehuizen.js	Safehouses kopen en gebruiken	ontbreekt		kopen en slapen kan; reizen naar huis en voertuig laten brengen ontbreken (grootte S)	
 game/js/safety.js	Vangnet 'Vastgelopen?' en 'Missie stoppen' plus waakhonden	csharp	godot/src/Gde.Game/Main.Actions.cs	Vastgelopen en Missie stoppen staan in het menu; de stapmachine heeft geen losse vlaggen die kunnen hangen	
-game/js/sailline.js	Vaarroutelijn op het water	ontbreekt		route over het vaarnet wordt niet als waterlijn getekend (grootte S)	
+game/js/sailline.js	Vaarroutelijn op het water	csharp	godot/src/Gde.Game/Main.Guide.cs	Gele pijlen langs de vaarroute op het water, voor wie in een boot zit	
 game/js/samenbeloning.js	Gezamenlijke beloningskaart	ontbreekt		alleen ranglijst in de activiteitskaart (grootte S)	
 game/js/samenkamerui.js	Tabbladen Uitnodigen en Sessie	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs: InvitePage		
 game/js/samenoverzicht.js	Overzicht wie speelt wat	ontbreekt		StoryGroups bestaat; geen overzichtsregels per speler (grootte S)	
@@ -271,7 +271,7 @@ game/js/scene3d/occlusion3d.js	Occlusion culling	godot	godot/src/Gde.Game/TileSt
 game/js/scene3d/pedfade3d.js	Voetgangers vloeiend verschijnen en verdwijnen	ontbreekt		geen dither-fade bij voetgangers (grootte S)	
 game/js/scene3d/prewarm3d.js	Shadervarianten voorwarmen	godot	godot/src/Gde.Game/Prejit.cs	Godot shader cache en pipeline precompilation	
 game/js/scene3d/routeribbon3d.js	Routelint en waypointpaal	csharp	godot/src/Gde.Game/Main.Guide.cs: MakeGuide		
-game/js/scene3d/sailline3d.js	Vaarroutelijn in de wereld	ontbreekt		niet aanwezig (grootte S)	
+game/js/scene3d/sailline3d.js	Vaarroutelijn in de wereld	csharp	godot/src/Gde.Game/Main.Guide.cs		
 game/js/scene3d/shapegeo3d.js	Vlakgeometrie uit polygoon	godot	godot/src/Gde.World/Polygons.cs	Godot Geometry2D en baker (godot/src/Gde.World/Polygons.cs)	
 game/js/scene3d/speechbubbles3d.js	Spraakbellen	csharp	godot/src/Gde.Game/City/CityView.cs: CityView		
 game/js/scene3d/statichold3d.js	Matrixwandeling overslaan	niet-overgenomen		three.js-specifiek	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?

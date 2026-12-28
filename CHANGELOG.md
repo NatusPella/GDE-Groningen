@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): in een boot wijzen gele pijlen op het water de vaarroute en onder een film hoor je je motor niet meer. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): af en toe landt er een traumahelikopter op het UMCG, er drijven luchtballonnen over de stad en boten deinen op het water. Samen spelen: iedereen ziet dezelfde lucht; het is alleen beeld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na Doorgaan vertelt een kaart waar het verhaal stond, bij je eerste gezochte ster staat er uitleg over kwijtraken en op de spelerskaart zie je windrichting en een slechte verbinding in woorden. Samen spelen: alles is per speler; het verbindingswoord ziet wie de wereld draait.
 - Godot-versie (in aanbouw, nog niet uitgegeven): F5 slaat snel op en F9 twee keer drukken laadt je laatste stand, de savekaart toont waar je was, naast de snelheidsmeter staat de maximumsnelheid en elk personage heeft zijn eigen naamkleur in de ondertitels. Samen spelen: alles per speler; laden blijft een keuze van de groep.
