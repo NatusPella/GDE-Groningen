@@ -180,12 +180,17 @@ public partial class Main
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
                 ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
-            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
+            // the look belongs to the car of whoever drives it, not to a stolen one of the same model
+            var dress = v.StolenBy is null && !v.Passing ? _session.Looks.Of(v.Driver ?? Me, v.Spec.Id) : null;
+            var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
+            if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
+            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed,
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
                 (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre);
+                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre,
+                look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)

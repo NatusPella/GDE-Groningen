@@ -290,14 +290,14 @@ game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	csharp	godot/src/Gde.Si
 game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs	Richtingaanwijzers per model, knipperend in vehicle_body.gdshaderinc	
 game/js/vehicle/nitro.js	Nitro vullen en gebruiken	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs		
 game/js/vehicle/pursuit.js	Achtervolger in een missie	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs:MoverKind		
-game/js/vehicle/roadfit.js	Verkeer mijdt te smalle wegen en water	ontbreekt		Geen passingscontrole gevonden (S)	
+game/js/vehicle/roadfit.js	Verkeer mijdt te smalle wegen en water	csharp	godot/src/Gde.Simulation/Traffic/RoadFit.cs:RoadFit		
 game/js/vehicle/rollenbank.js	Rollenbank met metingen (branch issues-race)	csharp	godot/src/Gde.Simulation/Racing/Dyno.cs [issues-race]		
 game/js/vehicle/shotreact.js	Verkeer reageert op schoten (branch issues-straat)	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Shots.cs [issues-straat]		
 game/js/vehicle/traffic.js	Verkeers-AI	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.cs:TrafficSystem godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs		
 game/js/vehicle/trafficstuck.js	Vastzittend verkeer opruimen of keren	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:ObstacleWait		
 game/js/vehicle/trailer.js	Gelede bus en aanhangerhoek	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:trailer		
 game/js/vehicle/tuning.js	Rijprestaties	csharp	godot/src/Gde.Simulation/Vehicles/Physics.cs godot/src/Gde.Simulation/Vehicles/VehicleCatalog.cs:VehicleCatalog		
-game/js/vehicle/turnarcs.js	Vloeiende bochtbogen voor AI	ontbreekt	godot/src/Gde.Simulation/Traffic/TrafficNetwork.cs	Geen voorberekende bochtbogen gevonden (S)	
+game/js/vehicle/turnarcs.js	Vloeiende bochtbogen voor AI	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.cs:Locate		
 game/js/vehicle/twowheeler.js	Wheelies en trucs op twee wielen	csharp	godot/src/Gde.Simulation/Vehicles/BikeTricks.cs:BikeTricks		
 game/js/vehicle_balloon.js	Luchtballon als voertuig	csharp	godot/src/Gde.Game/Craft/BalloonSystem.cs:BalloonSystem		
 game/js/vehicle_bike.js	Fiets, step en scooter modellen	csharp	godot/src/Gde.Game/VehicleModels/LightShapes.cs:Bicycle godot/src/Gde.Game/VehicleModels/ModelPack.cs:ModelPack		
@@ -332,7 +332,7 @@ game/js/vehicleindex.js	Ruimtelijke index van voertuigen	csharp	godot/src/Gde.Si
 game/js/vehiclelod3d.js	Detailniveaus en instanced wielen	godot	godot/src/Gde.Game/VehicleModels/VehicleFleet.cs:VehicleLod godot/src/Gde.Game/VehicleModels/MeshBuilder.cs:SteeredWheel		
 game/js/vehiclelook.js	Lak, strepen, stickers en opgeslagen builds	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages		
 game/js/vehiclelook3d.js	Lak, strepen, stickers en opgeslagen builds	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages		
-game/js/vehiclelook3d.js	Alle uiterlijke onderdelen zichtbaar op het model	ontbreekt	godot/src/Gde.Game/VehicleModels/TuningKit.cs	TuningKit toont minder dan de JS-versie (S)	
+game/js/vehiclelook3d.js	Alle uiterlijke onderdelen zichtbaar op het model	csharp	godot/src/Gde.Game/VehicleModels/LookKit.cs:LookKit		
 game/js/vehiclelookstore.js	Lak, strepen, stickers en opgeslagen builds	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages		
 game/js/vehiclenames.js	Verzonnen merk- en modelnamen	csharp	godot/text/vehicles.nl.json godot/src/Gde.Simulation/Vehicles/VehicleCatalog.cs		
 game/js/vehiclepreview.js	Voertuigplaatjes in menu's	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs:VehiclePreviewView		

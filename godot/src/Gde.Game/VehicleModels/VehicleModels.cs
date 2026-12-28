@@ -327,6 +327,14 @@ public static class Models
         return mesh;
     }
 
+    /// <summary>The parts of one look, one shared mesh per model and look.</summary>
+    public static ArrayMesh Look(VehicleSpec spec, string look)
+    {
+        var key = ($"{spec.Id}|look{look}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(LookKit.Geometry(spec, look));
+        return mesh;
+    }
+
     public static readonly Color DefaultGlider = new("f3f0e6");
 
     /// <summary>The colour of this vehicle: its own paint, else that of the model.</summary>
