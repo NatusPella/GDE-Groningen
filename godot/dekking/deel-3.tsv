@@ -334,7 +334,7 @@ game/js/multiplayerroom.js	Kamer en verdieping van medespelers in flats	ontbreek
 game/js/multiplayersorry.js	Sorry-zeggen tegen een getuige	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs (eigen commando per speler, ook voor een gast)		
 game/js/multiplayersuccession.js	Hostwissel met aftelling	ontbreekt		godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt (omvang S)	
 game/js/multiplayervoorspel.js	Voorspelling bij de gast	niet-overgenomen		de gast loopt lokaal met eigen positie	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	ontbreekt		PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd (omvang S)	
+game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs DisguisedAt per player
 game/js/multiplayerwedstrijd.js	Meedoen aan wedstrijd, rematch, AI-aanvulling	ontbreekt		godot/src/Gde.Simulation/Activities/ActivitySystem.cs; geen 10 s-uitnodiging, rematch of aanvulling (omvang M)	
 game/js/multiplayerwizard.js	Stappen voor hosten en meedoen	ontbreekt		geen wizard (omvang M)	
 game/js/multiplayerwizardui.js	Schermen van die wizard	ontbreekt		ontbreekt (omvang M)	
@@ -462,7 +462,7 @@ game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (bra
 game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelambience3d.js	Bermstroken en gewasvormen	ontbreekt		deels (omvang S)	
 game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	ontbreekt		niet bevestigd (omvang S)	
-game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	ontbreekt		ontbreekt (omvang M)	
+game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	csharp	godot/src/Gde.Simulation/Economy/ParcelCareSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs Care
 game/js/parcelfarm.js	Gewas op percelen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
 game/js/parcelfield.js	Hekken, drinkbakken, silo's, schuren op kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelfield3d.js	Tekenen van veld- en dierendecor	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
@@ -485,8 +485,8 @@ game/js/parkinglots.js	Parkeerterreinen	csharp	godot/tools/Gde.Baker/DetailParki
 game/js/parkinglots3d.js	Parkeerterreinen in beeld	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
 game/js/parkplekken.js	Banken en bakken in bekende parken	ontbreekt		bake gebruikt alleen OSM-banken (omvang S)	
 game/js/partnerhud.js	Pijl, status en roepen van medespeler	ontbreekt		pijl en naam; status en roepen ontbreken (omvang S)	
-game/js/partnership.js	Maatschap: samen boeren	ontbreekt		ontbreekt (omvang L)	
-game/js/partnershipui.js	Scherm maatschap	ontbreekt		ontbreekt (omvang M)	
+game/js/partnership.js	Maatschap: samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
+game/js/partnershipui.js	Scherm maatschap	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/passagecheck.js	Controle doorgangen	niet-overgenomen		audit	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/passages.js	Doorgangen door gebouwen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs		
 game/js/passanthulp.js	Voorbijgangers overeind helpen	ontbreekt		godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; omverduwen, dagplafond en bedanktekst beperkt (omvang S)	

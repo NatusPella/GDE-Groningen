@@ -107,8 +107,8 @@ game/js/farmhud.js	HUD-strook tijdens machinewerk	ontbreekt		Klus, snelheidsband
 game/js/farmmarker3d.js	Veldmarkering met vlag	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor)		
 game/js/farmmodel.js	Overzicht per veld met stand en volgende stap	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem; godot/src/Gde.Game/Business/FarmPages.cs : FarmPages		
 game/js/farmmodels3d.js	3D-previewmodellen op de boerderijschermen	ontbreekt		FarmPages heeft geen modelplaatjes (grootte S)	
-game/js/farmmultiplayer.js	Samen boeren: maatschap, gedeeld veld, gedeelde machines	ontbreekt		Ontbreekt (grootte L)	
-game/js/farmmultiplayerlive.js	Koppeling van samen boeren aan de eigen boerderij	ontbreekt		Ontbreekt (grootte L)	
+game/js/farmmultiplayer.js	Samen boeren: maatschap, gedeeld veld, gedeelde machines	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
+game/js/farmmultiplayerlive.js	Koppeling van samen boeren aan de eigen boerderij	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/farmpics.js	3D-plaatjes bij boerderijkaarten	ontbreekt		Ontbreekt (grootte S)	
 game/js/farmpicshtml.js	Plaatsvakken en iconen van boerderijplaatjes	ontbreekt		Ontbreekt, zie farmpics (grootte S)	
 game/js/farmrankscenes.js	Verhaalmomenten per boerenrang	csharp	godot/src/Gde.Simulation/Economy/CareerMomentSystem.cs : CareerMomentSystem		
@@ -117,7 +117,7 @@ game/js/farmstaff.js	Landarbeiders en verpachten	csharp	godot/src/Gde.Game/Busin
 game/js/farmstatus.js	Stand van elk veld	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem		
 game/js/farmworkers.js	Zichtbare AI-werkers op percelen (regels)	ontbreekt		Alleen vaste boeren van het platteland, niet jouw personeel (grootte M)	
 game/js/farmworkers3d.js	Zichtbare AI-werkers op percelen (beeld)	ontbreekt		Ontbreekt (grootte M)	
-game/js/farmyardwork.js	Van wie het erf is bij samen boeren	ontbreekt		Ontbreekt (grootte S)	
+game/js/farmyardwork.js	Van wie het erf is bij samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/farprops.js	Verre objecten en windmolenrotors	csharp	godot/src/Gde.Game/Effects/Rotors.cs : Rotors		
 game/js/fasttravel.js	Snelreizen met bus, trein en taxi	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs : TravelOptions; godot/src/Gde.Simulation/Transit/JourneySystem.cs : JourneySystem		
 game/js/fasttravellive.js	Snelreizen vanaf halte en taxistandplaats	ontbreekt		Alleen via de kaart en telefoon, niet door bij halte of standplaats in te stappen (grootte S)	
