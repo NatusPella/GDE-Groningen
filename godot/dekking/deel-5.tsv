@@ -396,8 +396,8 @@ game/js/voetbalcommentaaromroep.js	Commentaar en omroep	csharp	godot/src/Gde.Sim
 game/js/voetbalcommentarycareer.js	Commentaar en omroep	csharp	godot/src/Gde.Simulation/Football/Commentator.cs:Commentator godot/data-src/football/commentary.json		
 game/js/voetbalcompetitie.js	Competitie, beker en divisies	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:Knockout		
 game/js/voetbaldata.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
-game/js/voetbalextrarules.js	Kaarten, strafschoppen en blessures	ontbreekt	godot/src/Gde.Simulation/Football/Match.cs	Wissels zijn er, optioneel buitenspel niet (S)	
-game/js/voetbalextrarules.js	Wissels en optioneel buitenspel	ontbreekt	godot/src/Gde.Simulation/Football/Match.cs	Wissels zijn er, optioneel buitenspel niet (S)	
+game/js/voetbalextrarules.js	Kaarten, strafschoppen en blessures	csharp	godot/src/Gde.Simulation/Football/Match.cs:Foul godot/src/Gde.Simulation/Football/Match.cs:Substitute godot/src/Gde.Simulation/Football/Match.cs:IsOffside godot/tests/Gde.Tests/OffsideTests.cs		
+game/js/voetbalextrarules.js	Wissels en optioneel buitenspel	csharp	godot/src/Gde.Simulation/Football/Match.cs:Foul godot/src/Gde.Simulation/Football/Match.cs:Substitute godot/src/Gde.Simulation/Football/Match.cs:IsOffside godot/tests/Gde.Tests/OffsideTests.cs		
 game/js/voetbalfiguren.js	Publiek in het stadion	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
 game/js/voetbalfiguren.js	Publiek en trainende ploegen bij dorpsparken	ontbreekt		Geen dorpsparken met mensen (S)	
 game/js/voetbalkarakter.js	Je voetbalt als Tessa	csharp	godot/src/Gde.Simulation/Football/CareerModel.cs		

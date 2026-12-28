@@ -31,6 +31,8 @@ public sealed partial class FootballCareerSystem
     private const double Tax = 0.001 * 3, Yield = 0.0045 * 3, Swing = 0.4, Kept = 0.25, TicketPerSeat = 2.5;
     private static readonly TextKey ShareMoney = new("football.money.share"), DividendMoney = new("football.money.dividend");
 
+    bool IFootballFixtures.Offside(PlayerId player) => Career(player)?.Offside == true;
+
     public bool SharesOpen(FootballCareer c) => c.Shares.Count > 0 || c.Trainer || c.Owned is not null || c.Season >= CoachFromSeason;
 
     public long SharePrice(FootballCareer c, string club, int percent) =>

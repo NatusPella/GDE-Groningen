@@ -116,6 +116,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
 
     private void Shares(Sheet sheet, FootballCareer career)
     {
+        sheet.Line("", new Choice(T(career.Offside ? "football.ui.offside_off" : "football.ui.offside_on"), new SetFootballOffside(Me, !career.Offside)));
         if (!football.SharesOpen(career)) return;
         sheet.Heading(T("football.ui.shares"));
         foreach (var (club, share) in career.Shares)

@@ -395,6 +395,10 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             case BuyClubShare s when Need(s.Player, context) is { } c: BuyShare(c, s, context); break;
             case SellClubShare s when Need(s.Player, context) is { } c: SellShare(c, s, context); break;
             case BuildClubStand s when Need(s.Player, context) is { } c: BuildStand(c, s, context); break;
+            case SetFootballOffside s when Need(s.Player, context) is { } c:
+                c.Offside = s.On;
+                context.Publish(new FootballCareerChanged(s.Player));
+                break;
             case QuitFootballCareer q:
                 if (_careers.Remove(q.Player.Value)) context.Publish(new FootballCareerChanged(q.Player));
                 break;
@@ -559,6 +563,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             SaveExtras(c, entry);
             SaveRank(c, entry);
             SaveShares(c, entry);
+            if (c.Offside) entry["offside"] = true;
             all.Add((JsonNode)entry);
         }
         return new JsonObject { ["careers"] = all };
@@ -597,6 +602,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             LoadExtras(c, n);
             LoadRank(c, n);
             LoadShares(c, n);
+            c.Offside = n["offside"]?.GetValue<bool>() == true;
             _careers[n["player"].Int()] = c;
         }
     }

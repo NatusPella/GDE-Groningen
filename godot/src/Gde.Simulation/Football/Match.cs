@@ -6,7 +6,7 @@ public enum MatchPhase { Restart, Play, Goal, HalfTime, Full }
 
 public enum RestartKind { Kickoff, Throw, Corner, GoalKick, FreeKick, Penalty }
 
-public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot, Injury, Substitution }
+public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot, Injury, Substitution, Offside }
 
 public enum KickKind { Pass, Shot, Long }
 
@@ -85,6 +85,9 @@ public sealed class Match
     }
 
     public Pitch Pitch { get; }
+    /// <summary>The optional offside rule (game/js/voetbalextrarules.js): flagged at the pass, whistled at the touch.</summary>
+    public bool Offside { get; set; }
+    private int _offside = -1;
     public IReadOnlyList<FormationSpot> Formation { get; }
     public Footballer[] Players { get; }
     public Ball Ball { get; } = new();
@@ -428,6 +431,25 @@ public sealed class Match
         var far = lofted || d > Pitch.Length * 0.33;
         // enough to arrive against the friction of the grass
         Kick(from, far ? KickKind.Long : KickKind.Pass, dx, dy, far ? Math.Clamp(d / 40, 0.35, 1) : Math.Clamp(d / 22, 0.25, 1));
+        if (Offside && IsOffside(from, to)) _offside = to;
+    }
+
+    /// <summary>Further forward than the ball and the last but one opponent, in the other half.</summary>
+    public bool IsOffside(int from, int to)
+    {
+        var (p, q) = (Players[from], Players[to]);
+        var forward = Forward(p.Team);
+        var (ahead, ball) = (q.Y * forward, p.Y * forward);
+        if (q.Role == Role.Keeper || ahead <= 0 || ahead <= ball) return false;
+        var (last, second) = (double.MinValue, double.MinValue);
+        foreach (var o in Players)
+        {
+            if (o.Team == p.Team || o.SentOff) continue;
+            var y = o.Y * forward;
+            if (y > last) (last, second) = (y, last);
+            else if (y > second) second = y;
+        }
+        return ahead > second + 0.4;
     }
 
     private void Shoot(int from, double atX, double power)
@@ -457,6 +479,7 @@ public sealed class Match
         else p.Passes++;
         _lastPasser = kind == KickKind.Shot && _lastPasser >= 0 && Players[_lastPasser].Team == p.Team ? _lastPasser : from;
         _lastTouch = from;
+        _offside = -1;
         Owner = -1;
         p.Charge = 0;
         p.Decide = 0.35;
@@ -671,6 +694,14 @@ public sealed class Match
                 p.Decide = 0.3;
                 return;
             }
+            if (i == _offside)
+            {
+                _offside = -1;
+                Restart(RestartKind.FreeKick, 1 - p.Team, p.X, p.Y);
+                Tell(MatchCall.Offside, p.Team, i);
+                return;
+            }
+            _offside = -1;
             Owner = i;
             _lastTouch = i;
             return;

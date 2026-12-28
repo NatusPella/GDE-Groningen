@@ -18,6 +18,7 @@ public sealed record BuyFootballClub(PlayerId Player) : ICommand;
 public sealed record SignFootballer(PlayerId Player, string Id) : ICommand;
 public sealed record SellFootballer(PlayerId Player, string Id) : ICommand;
 public sealed record QuitFootballCareer(PlayerId Player) : ICommand;
+public sealed record SetFootballOffside(PlayerId Player, bool On) : ICommand;
 
 public sealed record FootballRefused(PlayerId Player, TextKey Reason) : IEvent;
 public sealed record FootballCareerChanged(PlayerId Player) : IEvent;
@@ -82,6 +83,8 @@ public sealed class FootballCareer
     public List<string> Offers { get; } = [];
     /// <summary>Set when the player owns a club: its own purse, apart from the player's money.</summary>
     public string? Owned;
+    /// <summary>Whether this player's matches are played with the offside rule.</summary>
+    public bool Offside;
     public SortedDictionary<string, ClubShare> Shares { get; } = new(StringComparer.Ordinal);
     public long ClubCash;
     public List<SquadPlayer> Signed { get; } = [];
