@@ -1,6 +1,6 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
 // (format: Details.cs): quay furniture and houseboats, the city atmosphere layer (light strings, ships, statue, bike
-// parking, footbridge, bandstand), ticket machines and signals. Everything here belongs to the world: the same for every player, also in multiplayer.
+// parking, footbridge, bandstand). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The other parts are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
@@ -21,11 +21,7 @@ delete process.env.GDE_PREBUILT_WORLD;
 
 // several builders are private to their module: add an export while loading
 const OPENED = {
-  'railway3d.js': 'export { buildCrossingView };',
-  'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
   'quaywalls.js': '',
-  // some builders hang their result in the page's scene
-  'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); return scene; };',
 };
 registerHooks({
   load(url, ctx, next) {
@@ -280,52 +276,6 @@ initShopPlaces(map, json('shopplaces.json'));
 // The one place rule that reads the two indices of the JavaScript game's build (ADR 0111): quay walls stand along the
 // water of the built-up tiles that game keeps pinned; banks elsewhere are grass and reed (the baker's verges and ditches).
 const quayed = new Set(JSON.parse(fs.readFileSync(path.join(world, 'index.json'), 'utf8')).cityTiles);
-
-const rail = await js('railway.js');
-try {
-  rail.initRailway({ map: flat });
-} catch (e) {
-  console.error(`detail export: no trains (${e.message})`);
-}
-
-const scene3d = (await js('scene3d.js')).__stubScene();
-
-// ------------------------------------------------------------------ whole-map layers
-
-// level crossings are not baked: their lamps and booms move, so the game draws them (CrossingMeshes)
-
-await part('machines', async () => {
-  const st = await js('stationtravel.js');
-  const { buildMachineLayer } = await js('ticketmachines3d.js');
-  try {
-    st.initStationTravel({ map: flat });
-  } catch (e) {
-    console.error(`detail export: stations partly (${e.message})`);
-  }
-  const spots = st.__machineSpots();
-  if (spots.length) capture(buildMachineLayer(spots), { layer: DETAIL });
-  counts.machineSpots = spots.length;
-});
-
-await part('signals', async () => {
-  const { updateSeinpalen3d } = await js('seinpalen3d.js');
-  const scene = new THREE.Group();
-  const seen = new Set();
-  for (const route of rail.getRoutes()) {
-    for (const [x, y] of route.pts) {
-      updateSeinpalen3d(scene, x, y, 10);
-      for (const root of scene.children) {
-        for (const g of root.children) {
-          const key = `${Math.round(g.position.x)},${Math.round(g.position.z)}`;
-          if (!g.visible || seen.has(key)) continue;
-          seen.add(key);
-          capture(g, { layer: DETAIL });
-        }
-      }
-    }
-  }
-  counts.signalPosts = seen.size;
-});
 
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
 

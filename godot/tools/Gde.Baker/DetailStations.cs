@@ -30,6 +30,7 @@ internal static partial class Stations
         public double[] At = [];
         public double Length;
         public List<Stop> Stops = [];
+        public string Train = "gtw";
     }
 
     public static List<Perron> Perrons(DetailMap map, string jsWorld)
@@ -55,11 +56,12 @@ internal static partial class Stations
         return new Perron(Text(row, "id"), Text(row, "nm"), line, ramps);
     }
 
-    private static Line Build(IReadOnlyList<double[]> points, IEnumerable<Stop> stops)
+    private static Line Build(IReadOnlyList<double[]> points, IEnumerable<Stop> stops, JsonElement route)
     {
         var at = new double[points.Count];
         for (var i = 1; i < points.Count; i++) at[i] = at[i - 1] + JsMath.Hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-        return new Line { Points = [.. points], At = at, Length = at[^1], Stops = stops.OrderBy(q => q.S).ToList() };
+        var train = route.TryGetProperty("train", out var v) && v.ValueKind == JsonValueKind.String && v.GetString()!.Length > 0 ? v.GetString()! : "gtw";
+        return new Line { Points = [.. points], At = at, Length = at[^1], Stops = stops.OrderBy(q => q.S).ToList(), Train = train };
     }
 
     private static Stop ReadStop(JsonElement q) => new() { Name = q.GetProperty("name").GetString()!, S = q.GetProperty("s").GetDouble() };
@@ -92,11 +94,11 @@ internal static partial class Stations
             var keep = e.GetProperty("keep").EnumerateArray().Select(n => n.GetString()).ToHashSet();
             var stops = from.GetProperty("stops").EnumerateArray().Select(ReadStop).Where(q => keep.Contains(q.Name)).ToList();
             foreach (var q in e.GetProperty("stops").EnumerateArray().Select(ReadStop)) stops.Add(new Stop { Name = q.Name, S = cutS + q.S });
-            carried.Add((e.GetProperty("name").GetString()!, Build(points, stops)));
+            carried.Add((e.GetProperty("name").GetString()!, Build(points, stops, e)));
         }
         var replaced = carried.Select(c => c.Name).ToHashSet();
         var lines = own.Where(r => !replaced.Contains(r.GetProperty("name").GetString()!))
-            .Select(r => Build(Points(r), r.GetProperty("stops").EnumerateArray().Select(ReadStop)))
+            .Select(r => Build(Points(r), r.GetProperty("stops").EnumerateArray().Select(ReadStop), r))
             .Concat(carried.Select(c => c.Line)).ToList();
 
         var served = data.GetProperty("routes").EnumerateArray().SelectMany(r => r.GetProperty("stops").EnumerateArray())
@@ -198,26 +200,31 @@ internal static partial class Stations
             foreach (var (line, index) in stops) line.Stops[index].S = Aligned(line, index, x, y);
             var first = stops[0].Line;
             var s = first.Stops[stops[0].Index].S;
-            var others = served.Where(l => l != first).ToList();
-
-            // countryPlatformPlan: on the side of the station, unless another track runs too close there
-            var (px, py) = At(first, s);
-            var (a, b) = (At(first, s - 6), At(first, s + 6));
-            var length = JsMath.Hypot(b.X - a.X, b.Y - a.Y);
-            if (length == 0) length = 1;
-            double tx = (b.X - a.X) / length, ty = (b.Y - a.Y) / length, nx = -ty, ny = tx;
-            if ((x - px) * nx + (y - py) * ny < 0) { nx = -nx; ny = -ny; }
-            double Room(int side)
-            {
-                var least = double.PositiveInfinity;
-                foreach (var c in Curve(first, s, nx * side, ny * side))
-                    foreach (var other in others) least = Math.Min(least, Near(other.Points, c.X, c.Y) - PlatformWidth / 2);
-                return least;
-            }
-            if (others.Count > 0 && Room(1) < PlatformEdge - 0.05 && Room(-1) > Room(1)) { nx = -nx; ny = -ny; }
+            var (px, py, tx, ty, nx, ny) = Plan(served, first, s, x, y);
             rows.Add(Row(px, py, tx, ty, nx, ny, name, first, s));
         }
         return rows;
+    }
+
+    // countryPlatformPlan: on the side of the station, unless another track runs too close there
+    private static (double X, double Y, double Tx, double Ty, double Nx, double Ny) Plan(List<Line> served, Line first, double s, double x, double y)
+    {
+        var others = served.Where(l => l != first).ToList();
+        var (px, py) = At(first, s);
+        var (a, b) = (At(first, s - 6), At(first, s + 6));
+        var length = JsMath.Hypot(b.X - a.X, b.Y - a.Y);
+        if (length == 0) length = 1;
+        double tx = (b.X - a.X) / length, ty = (b.Y - a.Y) / length, nx = -ty, ny = tx;
+        if ((x - px) * nx + (y - py) * ny < 0) { nx = -nx; ny = -ny; }
+        double Room(int side)
+        {
+            var least = double.PositiveInfinity;
+            foreach (var c in Curve(first, s, nx * side, ny * side))
+                foreach (var other in others) least = Math.Min(least, Near(other.Points, c.X, c.Y) - PlatformWidth / 2);
+            return least;
+        }
+        if (others.Count > 0 && Room(1) < PlatformEdge - 0.05 && Room(-1) > Room(1)) { nx = -nx; ny = -ny; }
+        return (px, py, tx, ty, nx, ny);
     }
 
     // countryPlatformRow

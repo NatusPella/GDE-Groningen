@@ -570,6 +570,36 @@ internal sealed class DetailMap
         return best;
     }
 
+    /// <summary>railprofile.js: the height of the track of the city's solved profile, above the ground.</summary>
+    public Func<double, double, double> RailHeight()
+    {
+        var segments = new List<(Point A, Point B, double Za, double Zb)>();
+        foreach (var entry in _entries.Values.Where(e => e.Rank != int.MaxValue))
+        {
+            var tables = Gdt.ReadTile(Read(entry), out _, Gdt.Section(RailSection));
+            if (!tables.TryGetValue(RailSection, out var t)) continue;
+            for (var r = 0; r < t.Rows; r++)
+            {
+                var p = t.Points("pts", r);
+                if (t.Get("z", r) is not double[] z || z.Length != p.Length || !z.Any(v => Math.Abs(v) > 0.005)) continue;
+                for (var i = 0; i + 1 < p.Length; i++) segments.Add((p[i], p[i + 1], z[i], z[i + 1]));
+            }
+        }
+        return (x, y) =>
+        {
+            double best = 3.5 * 3.5, up = 0;
+            foreach (var (a, b, za, zb) in segments)
+            {
+                if (Math.Min(a.X, b.X) > x + 3.5 || Math.Max(a.X, b.X) < x - 3.5 || Math.Min(a.Y, b.Y) > y + 3.5 || Math.Max(a.Y, b.Y) < y - 3.5) continue;
+                double dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy != 0 ? dx * dx + dy * dy : 1e-9;
+                var t = Math.Max(0, Math.Min(1, ((x - a.X) * dx + (y - a.Y) * dy) / l2));
+                double ex = a.X + dx * t - x, ey = a.Y + dy * t - y, d = ex * ex + ey * ey;
+                if (d < best) (best, up) = (d, za + (zb - za) * t);
+            }
+            return up;
+        };
+    }
+
     public bool TreeWithin(double x, double y, double r)
     {
         Load();
