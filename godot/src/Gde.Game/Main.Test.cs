@@ -322,6 +322,15 @@ public partial class Main
                 _storyRoom.Preview(view[0], Focus);
                 return;
         }
+        // --open=go:x;y@5 stands there on foot, for pictures of several places from one run
+        if (parts[0] == "go")
+        {
+            var to = name.Split(';').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            (_eye, _look) = (null, null);
+            _camera.MakeCurrent();
+            Relocate(new Gde.Core.WorldPos(to[0], to[1], _session.World.GroundHeight(to[0], to[1])));
+            return;
+        }
         _sheet?.Close();
         _counter.Close();
         _hud!.SetMenu(false);
