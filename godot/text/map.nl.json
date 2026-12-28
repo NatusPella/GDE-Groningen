@@ -1,4 +1,9 @@
 {
+  "map.region.friesland": "Friesland",
+  "map.region.drenthe": "Drenthe",
+  "map.region.duitsland": "Duitsland",
+  "map.region.waddenzee": "Waddenzee",
+  "map.region.noordzee": "Noordzee",
   "map.travel.far": "Dat is {0} km verderop. Open de kaart en kies Reizen.",
   "map.pin.pigeon": "Duiven",
   "map.s.share": "Kaart delen",

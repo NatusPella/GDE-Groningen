@@ -37,6 +37,8 @@ public partial class MapScreen : Control
     private const int MaxNameWords = 16;
     private readonly List<(Vector2 At, string Text, int Size)> _pinNames = [];
     private readonly List<(Vector2 At, MapPin Pin, int Count)> _bundles = [];
+    /// <summary>Food places drawn and how many more lie under each (mapdeclutter.js clusters).</summary>
+    private readonly List<(Vector2 At, int Count)> _eateries = [];
     private int _words;
     private readonly int[] _sites = new int[4000];
 
@@ -77,6 +79,12 @@ public partial class MapScreen : Control
 
     private bool On(string layer) => _state.Layers.On(layer);
 
+    private static readonly (string Key, double X, double Y)[] Regions =
+    [
+        ("map.region.friesland", -36354, 5967), ("map.region.friesland", -30817, 24834), ("map.region.drenthe", 4223, 32153),
+        ("map.region.duitsland", 51508, 14414), ("map.region.waddenzee", -10086, -27728), ("map.region.noordzee", 8202, -44725),
+    ];
+
     private void PaintSites(MapCanvas canvas, in MapView view)
     {
         var tier = MapIcons.Tier(_scale);
@@ -86,6 +94,7 @@ public partial class MapScreen : Control
         var (x0, y0) = view.ToWorld(Vector2.Zero);
         var (x1, y1) = view.ToWorld(Size);
         var count = MapLegend.Query(sites, x0, y0, x1, y1, tier, _state.Layers.Test, On("alleenBelangrijk"), _sites);
+        _eateries.Clear();
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];
@@ -93,12 +102,28 @@ public partial class MapScreen : Control
             // on the province only the safehouse: hundreds of signs bury the land and its names
             if (tier < 2 && layer != "safehuis") continue;
             var at = view.ToScreen(site.X, site.Y);
-            // the most important came first: what would cover it is left out
-            if (!Claim(at)) continue;
+            // the most important came first: what would cover it is left out; food places are counted instead
+            if (!Claim(at))
+            {
+                if (layer != "horeca") continue;
+                var under = _eateries.FindIndex(e => e.At.DistanceTo(at) < Bundle);
+                if (under >= 0) _eateries[under] = _eateries[under] with { Count = _eateries[under].Count + 1 };
+                continue;
+            }
+            if (layer == "horeca") _eateries.Add((at, 1));
             MapIcons.Draw(canvas, at, layer);
             if (On("names") && _scale > 1.6f && layer == "landmark" && site.Name is { } name)
                 _pinNames.Add((at + new Vector2(0, 48), _texts[name], 24));
         }
+        foreach (var (at, more) in _eateries)
+            if (more > 1) Number(canvas, at, more);
+    }
+
+    private static void Number(CanvasItem canvas, Vector2 at, int count)
+    {
+        var corner = at + new Vector2(24, -24);
+        MapIcons.Disc(canvas, corner, 36, MapStyle.Paper);
+        MapPainter.Name(canvas, UiTheme.Condensed, corner, count.ToString(System.Globalization.CultureInfo.InvariantCulture), 24, MapStyle.Ink, MapStyle.Paper);
     }
 
     private void PaintPins(MapCanvas canvas, in MapView view)
@@ -128,10 +153,7 @@ public partial class MapScreen : Control
         {
             Claim(at);
             MapIcons.Draw(canvas, at, pin.Layer, 63, pin.Tone);
-            if (count == 1) continue;
-            var corner = at + new Vector2(24, -24);
-            MapIcons.Disc(canvas, corner, 36, MapStyle.Paper);
-            MapPainter.Name(canvas, UiTheme.Condensed, corner, count.ToString(System.Globalization.CultureInfo.InvariantCulture), 24, MapStyle.Ink, MapStyle.Paper);
+            if (count > 1) Number(canvas, at, count);
         }
     }
 
@@ -305,9 +327,17 @@ public partial class MapScreen : Control
     private MapPin? PinAt(Vector2 screen)
     {
         var tier = MapIcons.Tier(_scale);
+        MapPin? best = null;
+        var score = double.MaxValue;
         foreach (var pin in _state.Pins)
-            if (Listed(pin, tier) && View.ToScreen(pin.X, pin.Y).DistanceTo(screen) <= SnapPx) return pin;
-        return null;
+        {
+            var distance = View.ToScreen(pin.X, pin.Y).DistanceTo(screen);
+            if (!Listed(pin, tier) || distance > SnapPx) continue;
+            // where signs overlap what is yours wins within a few pixels (mapiconhit.js pickIcon)
+            var weighed = distance - (pin.Tone is PinTone.Own or PinTone.Ready ? 7 : pin.Layer is "car" or "companion" ? 4 : 0);
+            if (weighed < score) (best, score) = (pin, weighed);
+        }
+        return best;
     }
 
     private Signpost? SignAt(double x, double y)
@@ -494,6 +524,10 @@ public partial class MapScreen : Control
         var tier = MapIcons.Tier(_scale);
         // far out the names of the places come first: they help finding your way
         if (tier < 2 && On("names")) PaintSettlements(canvas, font, map.Province, view);
+        // the regions around the province (mapedge.js)
+        if (tier < 2 && On("names"))
+            foreach (var (key, x, y) in Regions)
+                if (view.ToScreen(x, y) is var spot && OnScreen(spot)) Label(canvas, font, spot, T(key), 30);
         if (_state.Sites is null)
             foreach (var place in map.Places)
             {
