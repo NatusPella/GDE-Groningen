@@ -16,7 +16,7 @@ public static class GuestEarnings
     [
         .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger care".Split(' ').Select(name => "economy." + name),
         .. "premises loan herds reputation chain supply".Split(' ').Select(name => "business." + name),
-        "wardrobe", "story." + "sightings", "services." + "streetscenes",
+        "wardrobe", "story." + "sightings", "story." + "followups", "services." + "streetscenes",
         .. "unlock".Split(' ').Select(name => "progress." + name), .. "city beppe".Split(' ').Select(name => "town." + name),
     ];
     // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key

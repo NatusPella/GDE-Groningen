@@ -34,6 +34,7 @@
   {"Id": "hengelen-vrij", "Category": "fishing", "Rules": "fishing", "Trade": "hengelen"},
   {"Id": "carillon", "Category": "music", "Rules": "carillon", "X": 213.81, "Y": 22.4, "Reach": 25, "Medals": [0.5, 0.75, 0.92]},
   {"Id": "pannenkoek", "Category": "food", "Rules": "pancake", "Together": "Compete", "Medals": [400, 700, 1000], "Payout": "PerRun", "Premium": 20, "PlacePrizes": [0, 90, 55, 30, 15], "Trade": "horeca", "Xp": 30},
+  {"Id": "sjoel", "Category": "food", "Rules": "sjoel", "Together": "Compete", "Medals": [50, 80, 110], "Payout": "FromBronze", "Premium": 10, "PlacePrizes": [0, 90, 55, 30, 15], "Trade": "horeca", "Xp": 12},
   {"Id": "drift-oost", "Category": "drift", "Rules": "drift", "X": 1997, "Y": 666, "Reach": 78, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "drift-station", "Category": "drift", "Rules": "drift", "X": -52, "Y": 1730, "Reach": 58, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "drift-hoendiep", "Category": "drift", "Rules": "drift", "X": -1392, "Y": 929, "Reach": 60, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},

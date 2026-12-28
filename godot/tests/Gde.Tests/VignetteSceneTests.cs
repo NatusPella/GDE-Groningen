@@ -33,9 +33,9 @@ public static class AerialHazeTests
     public static void TheFieldsStayClearFromTheAirAndMistStays()
     {
         const float street = 0.00035f;
-        Check.That(Gde.Game.Atmosphere.MorningMist.FromAbove(street, 0, 0) == street, "unchanged on the street");
-        var air = Gde.Game.Atmosphere.MorningMist.FromAbove(street, 1, 0);
+        Check.That(Gde.Linked.Atmosphere.MorningMist.FromAbove(street, 0, 0) == street, "unchanged on the street");
+        var air = Gde.Linked.Atmosphere.MorningMist.FromAbove(street, 1, 0);
         Check.That(MathF.Exp(-air * 2000) > 0.8f, "clear at two kilometres");
-        Check.That(Gde.Game.Atmosphere.MorningMist.FromAbove(street, 1, 1) == street, "a misty day stays misty");
+        Check.That(Gde.Linked.Atmosphere.MorningMist.FromAbove(street, 1, 1) == street, "a misty day stays misty");
     }
 }

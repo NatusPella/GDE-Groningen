@@ -193,11 +193,23 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
         _staff.Names[(int)(BusinessMath.Unit("name", seed, index) * _staff.Names.Length)],
         (int)EconomyMath.Round(_staff.SkillMin + BusinessMath.Unit("skill", seed, index) * _staff.SkillRange));
 
+    /// <summary>People this player got to know who would work for them, by id and the text key of their name.</summary>
+    public Func<PlayerId, IEnumerable<(string Id, string Name)>>? Acquainted { get; set; }
+
+    /// <summary>The id of an applicant from <see cref="Acquainted"/> starts with this: the name is then a text key.</summary>
+    public const string AcquaintedId = "side.";
+
     /// <summary>The applicants for a shop today.</summary>
     public IReadOnlyList<StaffMember> Candidates(PlayerId player, long building)
     {
         var day = _portfolios.TryGetValue(player, out var p) ? p.Day : 1;
-        return Enumerable.Range(0, _staff.Candidates).Select(i => Person($"s{building}d{day}-{i}", building * 100003 + day, i)).ToList();
+        var all = Enumerable.Range(0, _staff.Candidates).Select(i => Person($"s{building}d{day}-{i}", building * 100003 + day, i)).ToList();
+        // one acquaintance a day, taking turns, among those who work nowhere yet
+        var known = (Acquainted?.Invoke(player) ?? []).Where(k => p?.Owned.Any(o => o.Staff.Any(s => s.Id == AcquaintedId + k.Id)) != true).ToList();
+        if (known.Count == 0) return all;
+        var (id, name) = known[(int)((building + day) % known.Count)];
+        all.Add(Person(AcquaintedId + id, building * 100003 + day, _staff.Candidates) with { Name = name });
+        return all;
     }
 
     private bool OwnedByOther(PlayerId player, long building, SimContext context)

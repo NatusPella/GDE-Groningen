@@ -78,6 +78,7 @@ public static class SportKeys
         ["midget"] = [K("crosshair", Sides), K("golf", "minigame_primary")],
         ["closest"] = [K("crosshair", Sides), K("hand", "minigame_primary")],
         ["penalty"] = [K("crosshair", Walk), K("soccer-ball", "minigame_primary")],
+        ["sjoel"] = [K("crosshair", Walk), K("medal", "minigame_primary")],
         ["fjord"] = [K("hamburger", Picks), K("hamburger", "minigame_left", "minigame_up", "minigame_right"), K("check", "minigame_primary"), K("arrow-counter-clockwise", "minigame_alt")],
         ["carillon"] = [new("bell", [], "1-8")],
         ["fishing"] = [K("fish", "minigame_primary"), K("wrench", "minigame_pick_1"), K("path", "minigame_pick_2"), K("package", "minigame_pick_3")],

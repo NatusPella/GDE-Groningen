@@ -70,6 +70,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
 
     public const double IntroSeconds = 4.5;
 
+    public static readonly string[] FirstShiftStories =
+        ["taxi", "bezorger", "nachtbezorger", "krantenwijk", "vracht", "bus", "lijn", "museumbus", "suikerbieten", "herstelploeg", "oogtv", "vandermeden", "schouwburg", "bernardrit"];
+
     // the boss, the customer and the streak: each player hears their own, also a guest, from the view alone
     private void Narrate()
     {
@@ -91,6 +94,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (View.Round > _seenRound)
         {
             _seenRound = View.Round;
+            // the very first shift of a paid job tells a little story along the way (issue 1621)
+            if (View.ShiftNumber == 1 && View.Round <= 2 && FirstShiftStories.Contains(View.Job))
+                Queue(T(new TextKey($"sidejobs.first.{View.Job}.{View.Round - 1}")), IntroSeconds);
             if (flavor.Beat is { Client.Length: > 0 } beat) Queue(T(beat.Client[(View.Round - 1 + View.Shift) % beat.Client.Length]), IntroSeconds);
         }
         if (View.Streak > _seenStreak)

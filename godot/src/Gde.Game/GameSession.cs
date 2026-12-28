@@ -36,6 +36,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public bool StoryCompleted(PlayerId player) => Story.IsDone(player, "E");
 
     public SideSightings SideSightings { get; private set; } = null!;
+    public SideFollowUps SideFollowUps { get; private set; } = null!;
     public readonly ClockSystem Clock = new();
     public readonly WeatherSystem Weather;
     public readonly PedestrianSystem Pedestrians;
@@ -105,6 +106,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
+        SideFollowUps = story.FollowUps;
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
