@@ -78,6 +78,25 @@ public static class AudioTests
     }
 
     [Test]
+    public static void SynthBedsLoopWithoutATickAndDoNotHiss()
+    {
+        foreach (var key in Synth.Keys.Where(Synth.Loops))
+        {
+            var (_, samples) = Synth.Render(key);
+            // the step over the seam is like any other step
+            var largest = samples.Zip(samples.Skip(1), (a, b) => Math.Abs(b - a)).Max();
+            Check.That(Math.Abs(samples[0] - samples[^1]) <= largest, key + " ticks at the seam");
+        }
+        foreach (var key in new[] { "synth_surf", "synth_reed" })
+        {
+            var (_, samples) = Synth.Render(key);
+            // white noise changes more from sample to sample than its own level
+            var steps = samples.Zip(samples.Skip(1), (a, b) => (double)(b - a) * (b - a)).Sum();
+            Check.That(steps < 0.8 * samples.Sum(s => (double)s * s), key + " is hiss");
+        }
+    }
+
+    [Test]
     public static void FootstepsFollowTheWalk()
     {
         var feet = new FootstepClock();

@@ -40,6 +40,8 @@ public sealed partial class AudioDirector
         }
         var master = AudioServer.GetBusIndex(MasterBus);
         if (AudioServer.GetBusEffectCount(master) == 0) AudioServer.AddBusEffect(master, new AudioEffectStereoEnhance { PanPullout = 0 });
+        // many sounds at once add up past full scale: hold the peaks instead of clipping (the browser game has one too)
+        if (AudioServer.GetBusEffectCount(master) == 1) AudioServer.AddBusEffect(master, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         _monoBus = master;
     }
 
