@@ -73,6 +73,7 @@ public partial class Main
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
         AddChild(_countrysideView);
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
     }
 

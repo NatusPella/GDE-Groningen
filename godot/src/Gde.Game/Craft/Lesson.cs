@@ -72,7 +72,7 @@ public sealed class Lesson
     private static double Toward(double ax, double ay, double bx, double by) => Math.Atan2(by - ay, bx - ax);
 
     /// <summary>Null when the lesson cannot be flown with these places.</summary>
-    public static Lesson? Build(LessonDef def, CraftData data, Func<double, double, double> ground)
+    public static Lesson? Build(LessonDef def, CraftData data, Func<double, double, double> ground, double wide = 1)
     {
         var plane = def.Aircraft == Aircraft.Plane;
         var strip = data.Strips[0];
@@ -80,7 +80,7 @@ public sealed class Lesson
 
         void Ringed(ReadOnlySpan<double> turns, ReadOnlySpan<double> heights, double step, double x, double y, double heading)
         {
-            var size = plane ? PlaneRing : HeliRing;
+            var size = (plane ? PlaneRing : HeliRing) * wide;
             for (var i = 0; i < turns.Length; i++)
             {
                 heading += turns[i];
@@ -111,7 +111,7 @@ public sealed class Lesson
                 for (var i = 0; i < 3; i++)
                 {
                     var g = data.Gaps[i];
-                    gates.Add(new Gate(g.X, g.Y, ground(g.X, g.Y), g.Nx, g.Ny, g.Width, g.Height, def.Low));
+                    gates.Add(new Gate(g.X, g.Y, ground(g.X, g.Y), g.Nx, g.Ny, g.Width * wide, g.Height, def.Low));
                 }
                 break;
         }

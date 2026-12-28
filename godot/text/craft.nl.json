@@ -110,6 +110,7 @@
   "craft.hud.gear_up": "Wielen in",
   "craft.hud.heading": "Koers {0}",
   "craft.hud.fuel": "Brander {0}",
+  "craft.hud.passenger": "Er staat iemand bij je in de mand",
   "craft.warn.stall": "Overtrek! Neus omlaag, gas erbij",
   "craft.warn.sink": "Te snel zakken!",
   "craft.warn.gear": "Landingsgestel uit met {action:craft_gear}!",
