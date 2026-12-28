@@ -41,6 +41,7 @@ public partial class Main : Node3D
             AddChild(new Server.ServerNode(args));
             return;
         }
+        MouseGrab.Install(this);
         if (!PhoneData())
         {
             SetProcess(false);
@@ -225,7 +226,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
                 FrameProbe.Start();
             }
-            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
