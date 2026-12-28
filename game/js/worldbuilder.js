@@ -662,6 +662,10 @@ const closed = (P) => P.length > 3 && P[0][0] === P[P.length - 1][0] && P[0][1] 
 // caches' `g` [[lat, lon]]) as features: [{ kind, row }]. ctx: { urbanAt(x, y)
 // (0..1), village(x, y), signs (keep mapped signals, signs, crossings, gates), bag3d(pts, tags) (the 3D BAG record of a building:
 // { hmax, hg, h50?, roof? }, scripts/world/bag3d.mjs), grassland(pts) (true: the BRP has farmed grass there) }.
+// Water OSM maps that is dry in the game's summer: a reflecting pool is a film of water on the paving of a square (the
+// one by the Grote Markt read as a pond), and intermittent or seasonal water (a wadi, the winter ice rink) stands empty.
+export const dryWater = (tags) => tags.water === 'reflecting_pool' || tags.intermittent === 'yes' || tags.seasonal === 'yes';
+
 export function fromOsm(el, ctx = {}) {
   const tags = el.tags || {};
   const g = el.g || (el.geometry ? el.geometry.filter(Boolean).map((p) => [p.lat, p.lon]) : null);
@@ -729,7 +733,7 @@ export function fromOsm(el, ctx = {}) {
     return out;
   }
   if ((tags.natural === 'water' || tags.waterway === 'riverbank') && closed(P)) {
-    if (intTag(tags, 'layer') < 0 || tags.covered === 'yes') return out;
+    if (intTag(tags, 'layer') < 0 || tags.covered === 'yes' || dryWater(tags)) return out;
     const row = buildWater({ pts: P, name: tags.name });
     if (row) out.push({ kind: 'water', row });
     return out;

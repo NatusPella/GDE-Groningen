@@ -184,6 +184,7 @@ export function features(els, ctx) {
     seen.add(id);
     const t = el.tags || {};
     if (el.type === 'relation' && t.natural === 'water') {
+      if (WB.dryWater(t)) continue; // its rings go on without the relation's tags, so asked here
       const islands = (el.members || []).filter((m) => m.role === 'inner' && m.g && m.g.length >= 4).map((m) => m.g.map((q) => wgsToWorld(q[0], q[1]).map(r2)));
       for (const m of el.members || []) {
         if (m.role !== 'outer' || !m.g || m.g.length < 4) continue;
