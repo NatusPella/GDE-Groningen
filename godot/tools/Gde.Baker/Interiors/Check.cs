@@ -114,6 +114,7 @@ internal static class Check
             ? w.EnumerateArray().Select(q => new FacadeWindow(Num(q, "c"), Num(q, "w"), Num(q, "y0"), Num(q, "y1"))).ToArray()
             : [],
         Synth = Has(e, "synth", out var synth) && synth.GetBoolean(),
+        Look = Has(e, "look", out var look) ? new PaneKey(Num(look, "K"), (int)Num(look, "kind"), (int)Num(look, "wd"), (int)Num(look, "hd")) : null,
     };
 
     private static bool SameBox(JsonElement want, Box got) =>
@@ -274,6 +275,8 @@ internal static class Check
         }
 
         if (Has(root, "dress", out var dress)) Dress_(tally, plan, dress, where);
+
+        LayoutCheck.Run(tally.Add, root, b, drawn, spot, noFacade, where);
 
         var shell = Planner.Plan(b, drawn, spot, noFacade);
         var ok = plan.GetProperty("ok").GetBoolean();

@@ -1,5 +1,3 @@
-// The generator (next package) fills the fields of Canvas.
-#pragma warning disable CS0649
 namespace Gde.Baker.Interiors;
 
 /// <summary>A piece of furniture of a layout: w across its front, d deep, facing one of four ways (LayoutGeometry).</summary>

@@ -44,6 +44,7 @@ internal sealed record Entrance
     public int FrameColor { get; init; }
     public IReadOnlyList<FacadeWindow> Windows { get; init; } = [];
     public bool Synth { get; init; }
+    public PaneKey? Look { get; init; }
 }
 
 /// <summary>The frame of a door: u along the facade, v into the building (interiorframe.js).</summary>

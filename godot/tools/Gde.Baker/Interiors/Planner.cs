@@ -48,7 +48,7 @@ internal sealed record Profile(string Type, int Era, int Floors, double Area, in
     }
 }
 
-internal static class Planner
+internal static partial class Planner
 {
     public const double MinCeiling = 2.1, DoorGap = 1.2, DoorClear = 0.7, HomeUntypedW = 3.4, HomeUntypedD = 4.5;
 
@@ -159,3 +159,36 @@ internal static class Planner
 }
 
 internal sealed record Stair(bool Left, double U0, double U1, double VBot, double VRamp, double VTop, double Rise, int Steps, double Inner);
+
+/// <summary>A planned building: what interiorrules.js planInterior returns, as far as the record needs it.</summary>
+internal sealed record InteriorPlan
+{
+    public required string Kind { get; init; }
+    public string? Sub { get; init; }
+    public string? Style { get; init; }
+    public required uint Seed { get; init; }
+    public string? Info { get; init; }
+    public Frame Frame { get; init; }
+    public Box Hall { get; init; }
+    public double DoorWidth { get; init; }
+    public double DoorHeight { get; init; }
+    public double Height { get; init; }
+    public required Layout Layout { get; init; }
+    public string Label { get; init; } = "";
+    public double DoorC { get; init; }
+    public IReadOnlyList<FacadeWindow> Windows { get; init; } = [];
+    public Stair? Stairs { get; init; }
+    public double FloorH { get; init; }
+    public double Height2 { get; init; }
+    public int Era { get; init; }
+    public int FlatFloors { get; init; } = 1;
+    public int FlatFloor { get; init; }
+    public Look? Look { get; init; }
+    public Profile? Profile { get; init; }
+    public bool Core { get; init; }
+    public bool Shop { get; init; }
+    public int DoorColor { get; init; }
+    public int FrameColor { get; init; }
+    public int Levels => Layout.Upper is null ? 1 : 2;
+    public double TopY => Layout.Upper is null ? Height : FloorH + Height2;
+}
