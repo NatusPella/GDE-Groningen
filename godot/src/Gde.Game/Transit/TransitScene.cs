@@ -125,25 +125,6 @@ public sealed class TransitScene
         }
     }
 
-    /// <summary>The top of the platform deck within <paramref name="reach"/> of here, to stand a film on; null without one.</summary>
-    public double? PlatformTop(double x, double y, double reach)
-    {
-        double? top = null;
-        foreach (var platform in _data.Platforms)
-            for (var i = 1; i < platform.Points.Length; i++)
-            {
-                var (ax, ay, ah, az) = platform.Points[i - 1];
-                var (bx, by, bh, bz) = platform.Points[i];
-                double dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
-                var t = length > 0 ? Math.Clamp(((x - ax) * dx + (y - ay) * dy) / length, 0, 1) : 0;
-                var off = Math.Sqrt(Math.Pow(x - ax - dx * t, 2) + Math.Pow(y - ay - dy * t, 2));
-                if (off > ah + (bh - ah) * t + reach) continue;
-                var height = az + (bz - az) * t;
-                if (top is null || height > top) top = height;
-            }
-        return top;
-    }
-
     private void Sign(RailStation station)
     {
         var height = _data.RailHeight(station.X, station.Y);
@@ -346,6 +327,9 @@ public sealed class TransitScene
         if (Locks is not null) (_lockMeshes ??= new LockMeshes(_root, Locks, _ground)).Draw(x, y, originX, originY);
         if (_trains is not null) (_signals ??= new SignalMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
+        // no station name over a film: it would be cut off above the actors
+        foreach (var (node, fx, fy, _) in _fixed)
+            if (node is Label3D) node.Visible = !(TrainHidden?.Invoke(fx, fy) ?? false);
         if ((_stopTimer -= delta) <= 0)
         {
             _stopTimer = 1;

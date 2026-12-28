@@ -317,8 +317,7 @@ public partial class Main
             Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
-            // a film at a station plays on the platform deck, not waist deep in it
-            Ground = (x, y) => Math.Max(_session.World.Terrain!.GroundHeight(x, y), _transit?.PlatformTop(x, y, 2) ?? double.MinValue),
+            Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };

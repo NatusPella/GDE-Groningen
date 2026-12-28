@@ -49,6 +49,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-CONTROLLER-TEST.md](<GODOT-CONTROLLER-TEST.md>) | Checklist. De Godot-versie met een echte Xbox-controller nalopen, ongeveer tien minuten. |
 | [GODOT-INTERIEUR-CSHARP.md](<GODOT-INTERIEUR-CSHARP.md>) | Naslag. De interieurs van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
 | [GODOT-MODELLEN-CSHARP.md](<GODOT-MODELLEN-CSHARP.md>) | Naslag. De modellen van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-KAARTICONEN.md](<GODOT-KAARTICONEN.md>) | Naslag. De beeldtaal van de iconen op de kaart en minikaart van de Godot-versie. |
+| [GODOT-MODELLEN.md](<GODOT-MODELLEN.md>) | Naslag. Een bron per model: welke plekken zelf iets tekenen en wat ervoor in de plaats kwam. |
 | [GODOT-WEBBUILD.md](<GODOT-WEBBUILD.md>) | Naslag. Onderzoek en proef voor een webversie van de Godot-port. |
 | [GODOT-WERELDBOUW-CSHARP.md](<GODOT-WERELDBOUW-CSHARP.md>) | Naslag. De wereldbouw van de Godot-versie in C#. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
