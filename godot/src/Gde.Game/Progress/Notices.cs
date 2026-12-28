@@ -106,6 +106,9 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
         return line;
     }
 
+    /// <summary>A line of the game itself, without an event behind it.</summary>
+    public void Say(string text) => Add(text);
+
     private void Add(string text)
     {
         // the same message again only stays a little longer

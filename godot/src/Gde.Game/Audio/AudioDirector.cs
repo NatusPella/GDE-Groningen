@@ -189,9 +189,9 @@ public sealed partial class AudioDirector : Node
     /// Plays a one-shot from game/audio/sfx by its key (data-src/audio/sfx.json). Without a position it is heard flat.
     /// False when the key is unknown, out of range or still cooling down.
     /// </summary>
-    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1) => Sound(key, position, gain, false);
+    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1, double pitch = 1) => Sound(key, position, gain, false, pitch);
 
-    private bool Sound(string key, WorldPos? position, double gain, bool arrived)
+    private bool Sound(string key, WorldPos? position, double gain, bool arrived, double pitch = 1)
     {
         var synthetic = key.StartsWith("synth_", StringComparison.Ordinal);
         if (!synthetic && !_sfx.ContainsKey(key)) key = Variant(key);
@@ -214,7 +214,7 @@ public sealed partial class AudioDirector : Node
         _lastPlayed[key] = _now;
         Sounded?.Invoke(key, position);
         // a little variation each time: pitch 4 percent, level 1.5 dB
-        var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
+        var rate = (float)((1 + (_random.NextDouble() * 2 - 1) * 0.04) * pitch);
         var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
         if (position is { } source)
         {

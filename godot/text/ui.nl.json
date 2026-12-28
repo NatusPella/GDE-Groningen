@@ -282,5 +282,6 @@
   "ui.bus.busy.gewoon": "gewone drukte",
   "ui.bus.busy.rustig": "rustige avond",
   "ui.bus.busy.nacht": "nachtrit",
-  "ui.bus.live_near": "Deze bus rijdt op zijn echte plek, uit de openbare gegevens. Uitzetten kan bij Instellingen."
+  "ui.bus.live_near": "Deze bus rijdt op zijn echte plek, uit de openbare gegevens. Uitzetten kan bij Instellingen.",
+  "ui.outskirts": "De Ommelanden. Koeien, sloten en een horizon. Heerlijk."
 }

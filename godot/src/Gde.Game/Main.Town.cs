@@ -161,12 +161,21 @@ public partial class Main
             var (size, height) = change.Prop switch
             {
                 "bankje" => (new Vector3(1.6f, 0.45f, 0.5f), 0.22f),
-                "bloembakken" => (new Vector3(1.2f, 0.5f, 0.5f), 0.25f),
+                "bloembak" => (new Vector3(1.2f, 0.5f, 0.5f), 0.25f),
                 "kraam" => (new Vector3(2.2f, 1.1f, 1f), 0.55f),
-                "bord" or "poster" => (new Vector3(1.2f, 0.8f, 0.06f), 1.4f),
+                "bord" or "poster" or "extra_bus" => (new Vector3(1.2f, 0.8f, 0.06f), 1.4f),
+                "buurtfeest" => (new Vector3(2.6f, 0.75f, 1f), 0.38f),
                 _ => (new Vector3(0.6f, 1.2f, 0.6f), 0.6f),
             };
             thing.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = new Vector3(0, height, 0), MaterialOverride = wood });
+            // a party is a long table under a line of little flags
+            if (change.Prop == "buurtfeest")
+                for (var i = 0; i < 9; i++)
+                    thing.AddChild(new MeshInstance3D
+                    {
+                        Mesh = new BoxMesh { Size = new Vector3(0.24f, 0.3f, 0.03f) }, Position = new Vector3(-2f + i * 0.5f, 2.5f - 0.2f * Mathf.Sin(i / 8f * Mathf.Pi), 0),
+                        MaterialOverride = new StandardMaterial3D { AlbedoColor = Color.FromHsv(i * 0.31f % 1, 0.75f, 0.9f) },
+                    });
             if (change.Sign is { } sign)
                 thing.AddChild(new Label3D { Text = T(sign), Position = new Vector3(0, height + size.Y / 2 + 0.3f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.008f, OutlineSize = 14 });
         }
