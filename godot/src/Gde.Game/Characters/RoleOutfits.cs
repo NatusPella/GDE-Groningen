@@ -37,6 +37,20 @@ public static class RoleOutfits
             [.. catalog.Data.Slots.Where(pieces.ContainsKey).Select(s => pieces[s])]);
     }
 
+    private static readonly string[] Coats = ["mosterd", "marine", "rood", "bos"];
+
+    /// <summary>
+    /// A passer-by who came out in a raincoat. Few variants on purpose: everybody with the same look shares one mesh.
+    /// </summary>
+    public static PersonStyle Rainwear(int seed)
+    {
+        var female = Hash(seed, 1) < 0.5;
+        var hair = female ? (Hash(seed, 24) < 0.5 ? "ponytail" : "bob") : (Hash(seed, 24) < 0.5 ? "short" : "quiff");
+        return new PersonStyle(female, hair, (int)(Hash(seed, 25) * 5), 1 + (int)(Hash(seed, 20) * 5), HairCover.Full,
+            (float)(0.95 + 0.1 * Hash(seed, 22)), (float)(0.94 + 0.14 * Hash(seed, 41)),
+            [$"regenjas.{Coats[(int)(Hash(seed, 63) * Coats.Length)]}", female ? "jeans.antraciet" : "jeans.jeans", "laarzen.donkerbruin"]);
+    }
+
     private static bool Carried(string piece) => piece.StartsWith("clubvlag", StringComparison.Ordinal);
 
     /// <summary>

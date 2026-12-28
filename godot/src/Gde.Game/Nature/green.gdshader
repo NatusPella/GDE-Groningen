@@ -59,7 +59,7 @@ void fragment() {
     albedo = gde_photo_colour(albedo, cover.gba, photo_share * (1.0 - UV.y)) * cover.r;
     float roughness = 1.0;
     float specular = 0.2;
-    ALBEDO = albedo;
+    ALBEDO = gde_parch(albedo, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz + gde_origin);
     ROUGHNESS = roughness;
     SPECULAR = specular;
 }

@@ -96,6 +96,25 @@ public readonly record struct CharacterLook(
             Face: Hash(seed, 30) switch { < 0.5 => Expression.Neutral, < 0.82 => Expression.Happy, _ => Expression.Sulky });
     }
 
+    private static readonly Color[] LightShirts = Hex(0xf2efe6, 0xf6d55c, 0x8fd0d8, 0xf4a6a0, 0xb8e0b0, 0xe8643c);
+    private static readonly Color[] LightTrousers = Hex(0xc9b68e, 0xe4dccb, 0x7d93b5, 0xb9b4a6);
+
+    /// <summary>The same person dressed for heat: the beach parts of the pack and light colours.</summary>
+    public CharacterLook Light(CharacterRig[] rigs, int seed)
+    {
+        var slots = rigs[Rig].Slots;
+        int Beach(PartSlot slot, int otherwise)
+        {
+            var found = Array.FindIndex(slots[(int)slot], p => p.Id.StartsWith("Beach_", StringComparison.Ordinal));
+            return found < 0 ? otherwise : found;
+        }
+        return this with
+        {
+            Body = Beach(PartSlot.Body, Body), Legs = Beach(PartSlot.Legs, Legs), Feet = Beach(PartSlot.Feet, Feet),
+            Shirt = LightShirts[(int)(Hash(seed, 26) * LightShirts.Length)], Trousers = LightTrousers[(int)(Hash(seed, 21) * LightTrousers.Length)],
+        };
+    }
+
     public int Part(PartSlot slot) => slot switch { PartSlot.Head => Head, PartSlot.Body => Body, PartSlot.Legs => Legs, _ => Feet };
 
     private static int Pick(Part[] parts, double u)

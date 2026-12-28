@@ -3,6 +3,8 @@
 #include "res://VehicleModels/vehicle_vertex.gdshaderinc"
 
 global uniform float gde_gloss;
+global uniform float gde_soak;
+global uniform float gde_rain;
 
 bool has(int bit) {
 	return (lights & bit) != 0;
@@ -67,6 +69,17 @@ void fragment() {
 	} else if (surface == 12) {
 		ROUGHNESS = 0.3;
 		METALLIC = 0.7;
+	}
+	// wet paint is darker and mirrors; drops bead on it and run down the sides
+	if (gde_soak > 0.02 && FRONT_FACING && surface != 3 && surface != 4) {
+		albedo *= 1.0 - 0.22 * gde_soak;
+		ROUGHNESS = mix(ROUGHNESS, surface == 0 ? 0.07 : 0.3, gde_soak);
+		vec3 q = model_at * vec3(34.0, 22.0, 34.0);
+		float roll = hash(floor(q));
+		float bead = step(1.0 - 0.09 * gde_soak, roll) * (1.0 - smoothstep(0.28, 0.55, length(fract(q) - 0.5)))
+				* clamp(1.0 - fwidth(model_at.x + model_at.z) * 22.0, 0.0, 1.0);
+		ROUGHNESS = mix(ROUGHNESS, 0.02, bead);
+		albedo = mix(albedo, albedo * 1.5 + 0.06, bead);
 	}
 	ALBEDO = albedo;
 	// moonlight and the glow of the city: without it a parked car is a black hole in the street (the JavaScript game

@@ -152,6 +152,7 @@ public partial class Main
             if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
+            _people.Attire(w.Id.Value, w.Gear);
             MatchDay(w);
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
@@ -194,6 +195,8 @@ public partial class Main
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Film = _director?.Light;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
+        if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
+            _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
         Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
@@ -243,6 +246,7 @@ public partial class Main
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
+        _people.Rain = weather.Rain;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 

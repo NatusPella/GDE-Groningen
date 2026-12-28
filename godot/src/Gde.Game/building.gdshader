@@ -449,8 +449,38 @@ void fragment() {
 
     colour *= cover.r;
 
+    if (surface >= 6 && surface <= 7) {
+        colour = gde_parch(colour, render_position.xz + gde_origin);
+    }
+    // a mirage far down a hot road: it mirrors the sky and wobbles (heat_haze.gdshader bends the picture above it)
+    if (gde_heat > 0.05 && (surface == 8 || surface == 9) && n.y > 0.9) {
+        vec3 to_eye = CAMERA_POSITION_WORLD - render_position;
+        float away = length(to_eye);
+        float grazing = 1.0 - smoothstep(0.025, 0.11, to_eye.y / away);
+        vec2 world = render_position.xz + gde_origin;
+        float pools = smoothstep(0.42, 0.7, noise(world * vec2(0.09, 0.09) + vec2(TIME * 0.25, 0.0)) * 0.7 + noise(world * 0.6 - TIME * 0.9) * 0.3);
+        float mirage = gde_heat * grazing * smoothstep(18.0, 45.0, away) * pools;
+        colour = mix(colour, colour * 0.5, mirage);
+        rough = mix(rough, 0.06, mirage);
+        spec = mix(spec, 1.0, mirage);
+        metal = mix(metal, 0.55, mirage);
+    }
     // grass and soil soak up most of the rain
+    if (gde_rain > 0.05 && gde_detail > 0.5 && n.y > 0.95 && surface >= 8 && surface <= 12) {
+        vec2 world = render_position.xz + gde_origin;
+        float standing = gde_puddle(world) * gde_puddles;
+        if (standing > 0.05) {
+            vec2 tilt = gde_drop_rings(world, TIME) * standing * clamp(gde_rain * 1.6, 0.0, 1.0) * clamp(1.4 - fw * 8.0, 0.0, 1.0);
+            bump += vec3(tilt.x, 0.0, tilt.y) * 0.35;
+        }
+    }
     gde_wet_surface(render_position, n.y, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
+    // standing water mirrors the sky a little, also after the shower
+    if (gde_pool > 0.05 && n.y > 0.95 && surface >= 8 && surface <= 12) {
+        float mirror = smoothstep(0.1, 0.6, gde_puddle(render_position.xz + gde_origin) * gde_puddles);
+        metal = mix(metal, 0.45, mirror);
+        colour = mix(colour, vec3(0.2, 0.23, 0.27), mirror * 0.5);
+    }
     ALBEDO = colour * occlusion;
     ROUGHNESS = rough;
     SPECULAR = spec;

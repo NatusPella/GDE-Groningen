@@ -19,4 +19,4 @@ public enum Pose : byte
 /// <summary>Read-only picture of one walker, for presentation and networking.</summary>
 public readonly record struct PedestrianView(
     EntityId Id, double X, double Y, double Heading, double Speed,
-    Mood Mood, Pose Pose, Role Role, AgeGroup Age, int LookSeed, TextKey? Line);
+    Mood Mood, Pose Pose, Role Role, AgeGroup Age, int LookSeed, TextKey? Line, Gear Gear = Gear.None);

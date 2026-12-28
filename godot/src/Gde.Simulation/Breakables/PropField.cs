@@ -101,6 +101,32 @@ public sealed class PropField
         return props;
     }
 
+    /// <summary>The nearest tree or bus shelter to stand under.</summary>
+    public bool Cover(double x, double y, double reach, out double cx, out double cy)
+    {
+        (cx, cy) = (x, y);
+        var best = reach * reach;
+        var found = false;
+        var (i0, j0) = CellOf(x - reach, y - reach);
+        var (i1, j1) = CellOf(x + reach, y + reach);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
+        {
+            if (!_grid.TryGetValue((i, j), out var list)) continue;
+            foreach (var p in list)
+            {
+                var d = (p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y);
+                if (d >= best || !GivesCover(p.Kind)) continue;
+                (best, cx, cy, found) = (d, p.X, p.Y, true);
+            }
+        }
+        return found;
+    }
+
+    private static bool GivesCover(InstanceKind kind) => kind is InstanceKind.Tree or InstanceKind.Shelter or InstanceKind.Willow
+        or InstanceKind.Plane or InstanceKind.Oak or InstanceKind.Beech or InstanceKind.Ash or InstanceKind.Maple or InstanceKind.Chestnut
+        or InstanceKind.Alder or InstanceKind.Birch;
+
     /// <summary>Appends the props whose middle lies within reach of the point.</summary>
     public void Near(double x, double y, double reach, List<Prop> into)
     {

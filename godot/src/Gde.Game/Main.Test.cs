@@ -1,3 +1,4 @@
+using Gde.Core;
 using System.Globalization;
 using Gde.Environment;
 using Gde.Saving;
@@ -81,6 +82,13 @@ public partial class Main
     private void SetupStart(Dictionary<string, string> args)
     {
         if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
+        // --day=N, --clock=H (holds the clock) and --weather=helder|bewolkt|mist|motregen|regenbui|onweer, to look at a sky; only for checks
+        if (args.TryGetValue("--day", out var day))
+            _session.Clock.ImportDay(int.Parse(day, CultureInfo.InvariantCulture), new SimContext(_session.Simulation));
+        if (args.TryGetValue("--clock", out var clock))
+            _pinnedHour = double.Parse(clock, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--weather", out var sky))
+            _session.Weather.Forced = Enum.Parse<Gde.Environment.WeatherKind>(sky, true);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
         // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
@@ -98,8 +106,12 @@ public partial class Main
         }
     }
 
+    private double? _pinnedHour;
+
     private void RunTest()
     {
+        // every frame: the story of a new game sets its own hour after the start
+        if (_pinnedHour is { } pinned) _session.Clock.StageHour(pinned);
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });

@@ -12,6 +12,14 @@ public interface IPedestrianEnvironment
     int Day { get; }
     double Wetness { get; }
     SkyKind Sky { get; }
+    /// <summary>Rain, cloud cover and heat now, 0..1, for how people dress and behave.</summary>
+    double Rain => Sky is SkyKind.Rain or SkyKind.Thunder ? 0.6 : 0;
+    double Overcast => 0;
+    double Heat => 0;
+    /// <summary>How busy the weather makes the street, 1 on an ordinary day.</summary>
+    double CrowdFactor => 1;
+    /// <summary>The nearest thing to stand under: a tree or a bus shelter within reach.</summary>
+    bool Cover(double x, double y, double reach, out double cx, out double cy) { (cx, cy) = (x, y); return false; }
     /// <summary>Whether this player made the neighbourhood here theirs: people greet them as its mayor.</summary>
     bool Conquered(PlayerId player, WorldPos where) => false;
     /// <summary>Whether the police are after this player: people do not want to talk then.</summary>
@@ -32,6 +40,16 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
     public int Day { get; set; } = 1;
     public double Wetness { get; set; }
     public SkyKind Sky { get; set; } = SkyKind.Dry;
+    public double Rain { get; set; }
+    public double Overcast { get; set; }
+    public double Heat { get; set; }
+    public double CrowdFactor { get; set; } = 1;
+    public (double X, double Y)? Shelter { get; set; }
+    public bool Cover(double x, double y, double reach, out double cx, out double cy)
+    {
+        (cx, cy) = Shelter ?? (x, y);
+        return Shelter is { } s && (s.X - x) * (s.X - x) + (s.Y - y) * (s.Y - y) <= reach * reach;
+    }
     public double Greet { get; set; } = 1;
     public double Stare { get; set; }
     public int Extra { get; set; }

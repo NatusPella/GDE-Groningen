@@ -25,6 +25,6 @@ void fragment() {
         float seen = clamp(1.6 - length(fwidth(at)) / 50.0, 0.0, 1.0);
         colour *= mix(vec3(1.0), mix(vec3(0.8, 0.87, 0.85), vec3(1.2, 1.12, 0.82), tone), seen);
     }
-    ALBEDO = colour * gde_cloud_shade(at);
+    ALBEDO = gde_parch(colour, at) * gde_cloud_shade(at);
     ROUGHNESS = 0.95;
 }

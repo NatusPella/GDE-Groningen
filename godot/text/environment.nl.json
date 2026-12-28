@@ -97,6 +97,8 @@
   "env.weather.motregen": "motregen",
   "env.weather.regenbui": "regenbui",
   "env.weather.onweer": "onweer",
+  "env.weather.hoosbui": "hoosbui",
+  "env.weather.hitte": "hittegolf",
   "env.weather.thunder_city": "Onweer boven de Stad",
   "env.region.stad": "de Stad",
   "env.region.noord": "het Hogeland en de kust",
