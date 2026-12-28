@@ -43,7 +43,38 @@ public partial class Main
         BoatPins(map.Pins);
         OwnPins(map.Pins);
         TownPins(map.Pins);
+        LayerData(map);
         map.Version++;
+    }
+
+    // the extra map layers, only worked out while they are on
+    private void LayerData(MapState map)
+    {
+        map.Territory.Clear();
+        map.Fields.Clear();
+        if (map.Layers.On("gebieden_stand"))
+        {
+            var exploration = _session.Exploration;
+            foreach (var area in _session.PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Neighbourhood))
+            {
+                var total = exploration.TasksOf(area.Id).Count;
+                if (total == 0) continue;
+                var done = exploration.DoneIn(Me, area.Id);
+                var state = Gde.Ui.TerritoryRules.Of(exploration.Conquered(Me, area.Id), done, map.Fog?.IsRevealed(area.X, area.Y) ?? true);
+                map.Territory.Add(new(area, state, (double)done / total));
+            }
+        }
+        if (!map.Layers.On("land")) return;
+        var partners = _session.Economy.Partnership.Members(Me);
+        foreach (var parcel in _session.PlaceCatalog.Parcels)
+        {
+            var own = _session.Economy.Property.OwnsParcel(Me, parcel.Id);
+            var shared = !own && partners.Any(p => p != Me && _session.Economy.Property.OwnsParcel(p, parcel.Id));
+            if (!own && !shared) continue;
+            var side = Math.Sqrt(Math.Max(0.2, parcel.Ha) * 10000);
+            var ripe = _session.Economy.Farm.Phase(Me, parcel.Id, _session.Simulation.TickCount) == Gde.Economy.FieldPhase.Ripe;
+            map.Fields.Add(new(parcel.X, parcel.Y, side, own, ripe));
+        }
     }
 
     // the police and the mission move while you look

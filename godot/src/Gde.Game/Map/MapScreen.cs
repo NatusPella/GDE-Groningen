@@ -491,6 +491,9 @@ public partial class MapScreen : Control
         if (_state.Waypoint is { } wanted) Claim(view.ToScreen(wanted.X, wanted.Y) - new Vector2(0, 50));
         if (_state.Objective is { } story) Claim(view.ToScreen(story.X, story.Y), 90);
         if (On("borders")) PaintBorders(canvas, view);
+        if (On("gebieden_stand")) PaintTerritory(canvas, view);
+        if (On("land")) PaintFields(canvas, view);
+        if (On("betreedbaar")) PaintDoors(canvas, view);
         var tier = MapIcons.Tier(_scale);
         // far out the names of the places come first: they help finding your way
         if (tier < 2 && On("names")) PaintSettlements(canvas, font, map.Province, view);
