@@ -15,6 +15,7 @@ public partial class Main
     private Nudges _nudges = new();
     private double _nudgeWait;
     private Driving.EnterMarker? _enterMarker;
+    private Driving.TiredEdge? _tiredEdge;
 
     private void NudgeEvent(IEvent happened)
     {
@@ -29,6 +30,9 @@ public partial class Main
         if (_hud is null) return;
         var me = Me;
         MarkVehicle(delta);
+        if (_tiredEdge is null) AddChild(_tiredEdge = new Driving.TiredEdge());
+        var lorry = _driving && MyVehicle?.Spec.Family == Gde.Vehicles.VehicleFamily.Truck;
+        _tiredEdge.Show(lorry ? _session.Freight.Career(me).Tacho.Fatigue : 0, delta);
         var mission = _session.Story.MissionOf(me);
         var work = _sideJobs?.Controller;
         var shift = work is { Working: true } ? work.View.TimeLeft ?? work.View.ShiftLeft : null;

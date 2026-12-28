@@ -449,8 +449,8 @@ game/js/vrachtrijden.js	Rij- en rusttijden	csharp	godot/src/Gde.Simulation/Truck
 game/js/vrachtrit.js	Koppeling van een rit	csharp	godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
 game/js/vrachtruimte.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	ontbreekt	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs	Alleen lading op aanhangers (S)	
 game/js/vrachtruimte3d.js	Zichtbare laadruimte van busjes, vrachtwagens en kofferbak	ontbreekt	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs	Alleen lading op aanhangers (S)	
-game/js/vrachtschermen.js	Ritkaartje en tachograaf	csharp	godot/src/Gde.Game/Trucking/TruckPages.cs:TruckPages		
-game/js/vrachtschermen.js	Donkere rand bij vermoeidheid	ontbreekt		Alleen een meter (S)	
+game/js/vrachtschermen.js	Ritkaartje en tachograaf	csharp	godot/src/Gde.Game/Driving/TiredEdge.cs	Donkere ademende rand vanaf 60% vermoeidheid; ritkaartje staat op de vrachtpagina	
+game/js/vrachtschermen.js	Donkere rand bij vermoeidheid	csharp	godot/src/Gde.Game/Driving/TiredEdge.cs	Donkere ademende rand vanaf 60% vermoeidheid; ritkaartje staat op de vrachtpagina	
 game/js/vrachtstaat.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
 game/js/vrachtui.js	Schermen Beurs, Wagenpark en Konvooi	csharp	godot/src/Gde.Game/Trucking/TruckPages.cs:TruckPages		
 game/js/vrijgezellen.js	Vrijgezellenfeestjes	csharp	godot/src/Gde.Simulation/Folk/StagParties.cs		
@@ -461,9 +461,9 @@ game/js/wadplaten3d.js	Droogvallende zandplaten	csharp	godot/tools/Gde.Baker/det
 game/js/waitstep.js	Uitleg bij wachtstappen met overslaan tot donker	ontbreekt		Niet gevonden (S)	
 game/js/wallet.js	Eén poort voor geld	csharp	godot/src/Gde.Simulation/Economy/WalletSystem.cs:WalletSystem		
 game/js/wallpath.js	Eerste muur op een lijn	csharp	godot/src/Gde.Simulation/Vehicles/VehicleWorld.cs godot/src/Gde.Game/GameWorld.cs:GameWorld		
-game/js/wandeling.js	Wandeling Winsum met stempelposten	ontbreekt	godot/data-src/activities/courses.json	Route staat in de data, geen activiteit aangetoond (S)	
-game/js/wandelrules.js	Wandeling Winsum met stempelposten	ontbreekt	godot/data-src/activities/courses.json	Route staat in de data, geen activiteit aangetoond (S)	
-game/js/wandelstatus.js	Wandeling Winsum met stempelposten	ontbreekt	godot/data-src/activities/courses.json	Route staat in de data, geen activiteit aangetoond (S)	
+game/js/wandeling.js	Wandeling Winsum met stempelposten	csharp	godot/src/Gde.Simulation/Activities/Rules/RuleBook.cs	Activiteit wandeling met regels walk en vijf stempelposten	
+game/js/wandelrules.js	Wandeling Winsum met stempelposten	csharp	godot/src/Gde.Simulation/Activities/Rules/RuleBook.cs	WalkRun	
+game/js/wandelstatus.js	Wandeling Winsum met stempelposten	csharp	godot/src/Gde.Simulation/Activities/Rules/RuleBook.cs	Voortgang als stempels in de activiteitenkaart	
 game/js/wantedlevels.js	Gezocht-niveaus	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs:PoliceRules godot/src/Gde.Simulation/Police/PoliceSystem.cs:PoliceSystem		
 game/js/wantedstate.js	Gezocht-niveaus	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs:PoliceRules godot/src/Gde.Simulation/Police/PoliceSystem.cs:PoliceSystem		
 game/js/wantedwhy.js	Verboden wegen en reden van de politie	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs:TrafficLawSystem godot/src/Gde.Simulation/Police/PoliceApi.cs:WhyCollision		
@@ -519,7 +519,7 @@ game/js/windmini.js	Windpijl op de minikaart bij zeilen	ontbreekt		Niet gevonden
 game/js/winkelkit.js	Eigen uiterlijk per winkeltype	csharp	godot/tools/Gde.Baker/Scenery.cs		
 game/js/woningaanbod.js	Woningmarkt: huren en kopen	csharp	godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
 game/js/woningbord.js	Woningbord	csharp	godot/src/Gde.Game/Living/HousingPages.cs:HousingPages		
-game/js/woningkaart.js	Kaartlaag Woningen	ontbreekt		Geen woningmarkers op de kaart (S)	
+game/js/woningkaart.js	Kaartlaag Woningen	csharp	godot/src/Gde.Game/Main.Map.cs	Eigen, gehuurde en hoofdwoning als woningpin; te koop via de veilige huizen en de woningpagina	
 game/js/woningkaartdraw.js	Kaartlaag Woningen	ontbreekt		Geen woningmarkers op de kaart (S)	
 game/js/woningmarkt.js	Woningmarkt: huren en kopen	csharp	godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
 game/js/woonpalet.js	Kleurpalet van de woning	csharp	godot/src/Gde.Simulation/Economy/HomeCatalog.cs:PaletteDef		

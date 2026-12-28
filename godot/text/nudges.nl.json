@@ -33,5 +33,8 @@
   "nudges.todo.event": "{0}: {1}, {2}",
   "nudges.todo.hours": "nog {0} uur",
   "nudges.todo.minutes": "nog {0} min",
-  "nudges.deal": "{0} (€ {1}, dagaanbieding)"
+  "nudges.deal": "{0} (€ {1}, dagaanbieding)",
+  "nudges.pin.main": "Je hoofdwoning",
+  "nudges.pin.rented": "Je huurwoning",
+  "nudges.pin.owned": "Je eigen woning"
 }
