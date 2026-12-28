@@ -40,6 +40,7 @@ public partial class Main
         var map = _nav.Overlay;
         map.Pins.Clear();
         SpotPins(map.Pins);
+        BoatPins(map.Pins);
         OwnPins(map.Pins);
         TownPins(map.Pins);
         map.Version++;
@@ -90,6 +91,25 @@ public partial class Main
         PoliceUnitKind.Helicopter => PoliceCones.Of(kind).Range,
         _ => PoliceRules.SeeRangeCar,
     };
+
+    // on the water: the movable bridges ahead within reach, with how they stand now (boatahead.js)
+    private void BoatPins(List<MapPin> pins)
+    {
+        if (!_driving || MyVehicle?.Spec.Family != Gde.Vehicles.VehicleFamily.Boat || _session.Bridges is not { } bridges) return;
+        var last = new List<(double X, double Y)>();
+        for (var i = 0; i < bridges.Count; i++)
+        {
+            var view = bridges.View(i);
+            double x = (view.Span.Ax + view.Span.Bx) / 2, y = (view.Span.Ay + view.Span.By) / 2, dx = x - _x, dy = y - _y;
+            // behind you or too far does not count; twin bridges side by side are one sign
+            if (dx * dx + dy * dy > 600 * 600 || dx * Math.Cos(_heading) + dy * Math.Sin(_heading) < 0) continue;
+            if (last.Any(o => (o.X - x) * (o.X - x) + (o.Y - y) * (o.Y - y) < 30 * 30)) continue;
+            last.Add((x, y));
+            var open = view.State is Gde.Transit.BridgeState.Open or Gde.Transit.BridgeState.Up;
+            var key = open ? "map.pin.bridge_open" : view.State == Gde.Transit.BridgeState.Closed ? "map.pin.bridge_closed" : "map.pin.bridge_moving";
+            pins.Add(new MapPin("water", x, y, T(key), open ? PinTone.Ready : PinTone.Plain));
+        }
+    }
 
     // places that stand still: minigames, viewpoints, stops, cameras, things for sale
     private void SpotPins(List<MapPin> pins)
