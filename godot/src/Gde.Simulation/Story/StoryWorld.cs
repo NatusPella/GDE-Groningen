@@ -483,7 +483,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private static double Height(TaskDef task, StoryRun run) => task.Height + Math.Sin(run.StageAge * 0.21) * 2.5;
 
-    private const double ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
+    private const double ParkedWait = 6, ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
 
     /// <summary>
     /// A chased vehicle that is really there (missions.js updateChaseStage): it waits until somebody comes close or
@@ -539,7 +539,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
                 return;
             }
         }
-        state.Engaged |= nearest <= task.Parked || hurt > 0;
+        // a parked target does not wait for ever (missionrules.js chaseWaitMax)
+        state.Engaged |= nearest <= task.Parked || hurt > 0 || run.StageAge > run.Limit(ParkedWait + Math.Max(0, nearest - task.Parked) / 10);
         if (state.Engaged)
         {
             state.Blocked = nearest < BlockReach && Blocking(run, v, context) ? state.Blocked + context.Delta : 0;

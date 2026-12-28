@@ -167,6 +167,8 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
         if (Reason is { } reason) sheet.Line(T(reason));
+        // a failed mission costs no money and no progress (missionstats.js FAIL_LOSS_LINE)
+        sheet.Line(T("story.ui.failed.loss"));
         if (StepTips.For(Step, story.Failures(Me, Step)) is { } tip) sheet.Line(T(tip));
         // the first button has the focus, so one key tries again; after two failures that one is the help
         var again = new Choice(T("story.ui.retry"), Local: () => retry(Step, false));
