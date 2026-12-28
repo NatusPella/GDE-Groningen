@@ -63,7 +63,7 @@ public sealed partial class PedestrianSystem
                 break;
             case Mood.Call:
                 Face(i, _threatX[i], _threatY[i]);
-                if (playerDistance < 4) Flee(i, _x[i] * 2 - _threatX[i], _y[i] * 2 - _threatY[i], context);
+                if (playerDistance < CallFleeReach) Flee(i, _x[i] * 2 - _threatX[i], _y[i] * 2 - _threatY[i], context);
                 else if (context.Tick > _until[i]) FinishCall(i, context);
                 break;
             default: // film, gawk, angry
