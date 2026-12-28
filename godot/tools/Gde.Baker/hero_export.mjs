@@ -55,9 +55,11 @@ const counts = {
 };
 
 // Below hero level the game draws a window as one dark slab: its glass shader still reads as a window, plain triangles
-// read as black boxes before the wall. Every upright rectangle of glass of window size gets a frame, a mullion and a sill.
+// read as black boxes before the wall. Every upright rectangle of glass of window size gets jambs and a head that stand proud
+// of the glass (so the pane reads as set back), their shadow along the top, a mullion and a sill.
 const FRAME = 0x00cfdfe6; // 0xe6dfcf, stored as blue, green, red
 const SILL = 0x009aa3ab;
+const REVEAL = 0x002a2420;
 function frameWindows(model) {
   const corner = (t, k) => model.pos.slice(9 * t + 3 * k, 9 * t + 3 * k + 3);
   const extra = { pos: [], col: [] };
@@ -91,10 +93,17 @@ function frameWindows(model) {
       extra.pos.push(...p, ...q, ...r, ...p, ...r, ...s);
       extra.col.push(colour, colour);
     };
-    // counter-clockwise seen from outside: side x up = n. The frame is one larger rectangle just behind the glass
+    // counter-clockwise seen from outside: side x up = n
     const rect = (a0, a1, b0, b1, out, colour) =>
       quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
-    rect(u0 - 0.08, u1 + 0.08, y0 - 0.02, y1 + 0.08, -0.015, FRAME);
+    // the sides of the jambs back into the wall, so the slab of the glass does not show beside them
+    const [l, r, lo, hi] = [u0 - 0.08, u1 + 0.08, y0 - 0.02, y1 + 0.08];
+    quad(at(l, lo, -0.1), at(l, lo, 0.045), at(l, hi, 0.045), at(l, hi, -0.1), FRAME);
+    quad(at(r, lo, 0.045), at(r, lo, -0.1), at(r, hi, -0.1), at(r, hi, 0.045), FRAME);
+    rect(u0 - 0.08, u0 + 0.025, y0 - 0.02, y1 + 0.08, 0.045, FRAME);
+    rect(u1 - 0.025, u1 + 0.08, y0 - 0.02, y1 + 0.08, 0.045, FRAME);
+    rect(u0 + 0.025, u1 - 0.025, y1 - 0.025, y1 + 0.08, 0.045, FRAME);
+    rect(u0 + 0.025, u1 - 0.025, y1 - 0.11, y1 - 0.025, 0.004, REVEAL);
     if (u1 - u0 > 1.1) rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, y0, y1, 0.015, FRAME);
     rect(u0 - 0.1, u1 + 0.1, y0 - 0.1, y0 - 0.02, 0.05, SILL);
     t++;
@@ -323,7 +332,7 @@ function top5000(b, ring) {
   const group = buildBuildingMesh(b);
   const basis = group.children.find((mesh) => mesh.userData.top5000Basis);
   if (!basis) return;
-  const near = add(triangles(basis.geometry.clone(), x, y));
+  const near = add(frameWindows(triangles(basis.geometry.clone(), x, y)));
   if (near >= 0) places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
 }
 
@@ -438,16 +447,19 @@ function kitModel(p, far) {
     const pos = geometry.attributes.position,
       col = geometry.attributes.color.array;
     const count = geometry.index ? geometry.index.count : pos.count;
+    // the glass of a kit is its own material group (landmarkkit.js G_GLASS); the rest stays plain
+    const glassy = (v) => geometry.groups.some((q) => q.materialIndex === 2 && v >= q.start && v < q.start + q.count);
     for (let v = 0; v + 2 < count; v += 3) {
       const ids = geometry.index ? [0, 1, 2].map((k) => geometry.index.getX(v + k)) : [v, v + 1, v + 2];
       for (const i of ids) model.pos.push(pos.getX(i) + offset[0], pos.getY(i) + offset[1], pos.getZ(i) + offset[2]);
-      model.col.push(colour(col[3 * ids[0]] / 255, col[3 * ids[0] + 1] / 255, col[3 * ids[0] + 2] / 255, 0));
+      const group = glassy(v) ? 2 : 0;
+      model.col.push(colour(col[3 * ids[0]] / 255, col[3 * ids[0] + 1] / 255, col[3 * ids[0] + 2] / 255, group));
     }
     geometry.dispose();
   };
   take(g.geometry, [0, 0, 0]);
   take(g.sails, g.sailsAt ?? [0, 0, 0]); // the sails stand still in the bake
-  return add(model);
+  return add(far ? model : frameWindows(model));
 }
 for (const p of kits?.list ?? []) {
   try {
