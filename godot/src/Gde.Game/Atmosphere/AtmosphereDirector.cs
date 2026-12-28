@@ -334,7 +334,7 @@ public partial class AtmosphereDirector : Node3D
         var lowSun = (float)Looks.LowSun(elevation, night);
         var haze = 0.00035f * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         _environment.FogLightColor = fog;
-        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f;
+        _environment.FogDensity = (haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f) * (float)Gde.Ui.FlightView.Haze(camera.GlobalPosition.Y);
         // mist lies low over the fields, the tops stand out of it
         _environment.FogHeight = 9;
         _environment.FogHeightDensity = mist * 0.014f;

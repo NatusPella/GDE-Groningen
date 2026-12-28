@@ -37,7 +37,7 @@ game/js/districtat.js	Wijk of buurt van een plek	csharp	godot/src/Gde.Simulation
 game/js/dive.js	Vrij duiken in elk water (zakken en stijgen)	ontbreekt		Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns) (grootte M)	
 game/js/divefx3d.js	Onderwaterbeeld	csharp	godot/src/Gde.Game/Activities/Stage/DiveStage.cs : DiveStage		
 game/js/divespots.js	Gemeten duikplekken met vondsten	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs : DiveSpots; godot/src/Gde.Simulation/Activities/Definitions.cs : DiveSpots		
-game/js/doelplek.js	Bijbaandoel met plaatsnaam	ontbreekt		Bijbaandoelen tonen geen plaatsnaam (grootte S)	
+game/js/doelplek.js	Bijbaandoel met plaatsnaam	csharp	godot/src/Gde.Game/Ui/Logic/GoalPlace.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/domupdate.js	Panelen bijwerken zonder focus te verliezen	godot	godot/src/Gde.Game/Business/SheetList.cs	Godot Control-knopen blijven bestaan	
 game/js/dorpsuitjes.js	Dorpsuitjes	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs : VillageSystem		
 game/js/downloadlink.js	Downloadlink in de webversie	niet-overgenomen		Er is geen webversie in Godot	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
@@ -156,7 +156,7 @@ game/js/flavour3d.js	Billboards en omleiding in 3D	csharp	godot/src/Gde.Game/Dec
 game/js/flavourlines.js	Teksten van de wereldsmaak	csharp	godot/data-src/audio/export_voices.mjs : flavourlines		
 game/js/fleetdata.js	Vlootverdeling als data	csharp	godot/src/Gde.Simulation/Vehicles/FleetData.g.cs		
 game/js/flightrules.js	Vliegers raken alleen objecten op hun hoogte	ontbreekt		Niet aangetroffen (grootte S)	
-game/js/flightview.js	Zicht en mist bij hoog vliegen	ontbreekt		Geen aparte zichtregels voor hoogte aangetroffen (grootte S)	
+game/js/flightview.js	Zicht en mist bij hoog vliegen	csharp	godot/src/Gde.Game/Ui/Logic/FlightView.cs; godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/flitspaal.js	Flitspalen	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs : SpeedCamera; godot/src/Gde.Game/Effects/CameraPosts.cs : CameraPosts (branch godot/rest-decor)		
 game/js/flitspaalrules.js	Regels voor waarschuwing en boete	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : PoliceRules		
 game/js/flitsrecord.js	Snelheidsrecord per flitspaal	csharp	godot/src/Gde.Simulation/Police/PoliceApi.cs : flitsrecord (branch godot/issues-race)		
@@ -204,7 +204,7 @@ game/js/framecap.js	Zuinige modus 30 fps	godot	godot/src/Gde.Game/Main.Options.c
 game/js/framesafe.js	Een fout in een systeem legt de rest niet stil	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framesafetekst.js	Kaart als een systeem blijft falen	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framesystems.js	Vaste volgorde van systemen per beeld	csharp	godot/src/Gde.Game/GameSession.Modules.cs : GameSession		
-game/js/freeplayphone.js	Telefoontjes en appjes in vrij spel, niet tijdens actie	ontbreekt		Geen wachtrij met rustregels (grootte S)	
+game/js/freeplayphone.js	Telefoontjes en appjes in vrij spel, niet tijdens actie	csharp	godot/src/Gde.Game/Ui/Logic/FreeplayQueue.cs; godot/src/Gde.Game/Phone/PhoneSystem.cs		
 game/js/freeswap.js	Vrij wisselen tussen Tammo en Tessa	csharp	godot/src/Gde.Simulation/Story/StoryMessages.cs : SwitchCharacter		
 game/js/freightchain.js	Goederen tussen loopbanen en spelers	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs	Verzender, vervoerder en ontvanger; over water of per vrachtwagen.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/freightdock.js	Laadplekken voor de oplegger	csharp	godot/src/Gde.Simulation/Vehicles/TrailerYards.cs : TrailerYards; godot/src/Gde.Simulation/SideJobs/FreightRun.cs : HitchRadius		
@@ -279,7 +279,7 @@ game/js/golven.js	Golven op zee en wiebelen van kleine boten	ontbreekt		Watersha
 game/js/goodwill.js	Goodwill en bondgenoten tegen Jelle's trucs	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.Goodwill.cs		
 game/js/gore3d.js	Bloed en uit elkaar spatten	csharp	godot/src/Gde.Simulation/Combat/CombatMath.cs : GorePlan; godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects		
 game/js/goresync.js	Gore voor iedereen zichtbaar	csharp	godot/src/Gde.Game/Combat/CombatView.cs : CombatView		
-game/js/gpudiag.js	Technische info over GPU kopieren	ontbreekt		Alleen benchmarkmetingen; geen kopieerbaar blok (grootte S)	
+game/js/gpudiag.js	Technische info over GPU kopieren	csharp	godot/src/Gde.Game/Ui/SettingsPage.cs Diagnostics		
 game/js/gpuherstel.js	Herstel na verloren beeldcontext	godot	godot/src/Gde.Game/project.godot	Godot beheert de renderer; WebGL-context bestaat niet	
 game/js/gpuherstelinfo.js	Teller van contextverlies	niet-overgenomen		Hoort bij WebGL	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/gputimer.js	GPU-tijd per beeld	godot	godot/src/Gde.Game/FrameStats.cs	RenderingServer-metingen in Game/FrameStats.cs	

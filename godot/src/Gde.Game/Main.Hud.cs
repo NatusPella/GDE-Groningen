@@ -86,7 +86,14 @@ public partial class Main
         ShowLimit(flying);
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, _session.Clock.Hour)));
         var goal = step is null ? "" : T(step.Title);
-        if (stage?.Label is { } label) goal += "\n" + T(label);
+        if (stage?.Label is { } label)
+        {
+            var line = T(label);
+            // a side job of the story names its place (doelplek.js)
+            if (stage is { Kind: StageKind.Signal, Signal: { } signal } && signal.StartsWith("sidejob:", StringComparison.Ordinal) && goalAt is { } spot)
+                line = Gde.Ui.GoalPlace.With(line, PlaceName(spot.X, spot.Y) is { } place ? Gde.Ui.PlaceNames.Village(place) : null);
+            goal += "\n" + line;
+        }
         var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";
         _hud.Progress(progress);
         if (progress.Length > 0) goal += "\n" + progress;

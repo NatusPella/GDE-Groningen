@@ -1,0 +1,51 @@
+using Gde.Ui;
+
+namespace Gde.Tests;
+
+public static class PortRestTests
+{
+    [Test]
+    public static void FreeplayMessagesWaitForQuietAndKeepTheirDistance()
+    {
+        var queue = new FreeplayQueue<string>();
+        var release = new List<string>();
+        queue.Offer("a", 0);
+        queue.Offer("b", 0);
+        queue.Step(20, 20, true, release);
+        Check.Equal(0, release.Count);
+        queue.Step(10, 30, false, release);
+        Check.Equal(1, release.Count);
+        release.Clear();
+        queue.Step(10, 40, false, release);
+        Check.Equal(0, release.Count);
+        queue.Step(10, 200, false, release);
+        Check.Equal("b", release[0]);
+    }
+
+    [Test]
+    public static void AnOldMessageIsNeverLost()
+    {
+        var queue = new FreeplayQueue<string>();
+        var release = new List<string>();
+        queue.Offer("a", 0);
+        queue.Step(1, FreeplayQueue<string>.MaxWaitSeconds + 1, true, release);
+        Check.Equal(1, release.Count);
+    }
+
+    [Test]
+    public static void TheHazeThinsOnlyHighUp()
+    {
+        Check.That(FlightView.Haze(2) == 1, "street level unchanged");
+        Check.That(Math.Abs(FlightView.Haze(600) - FlightView.ThinnestShare) < 1e-9, "thinnest high up");
+        Check.That(FlightView.Haze(120) is > 0.3 and < 1, "in between");
+    }
+
+    [Test]
+    public static void ASideJobGoalNamesItsPlaceOnce()
+    {
+        Check.Equal("Rij drie melkritten in Warffum", GoalPlace.With("Rij drie melkritten", "Warffum"));
+        Check.Equal("Ga naar de kade", GoalPlace.With("Ga naar de kade", "Warffum"));
+        Check.Equal("Werk bij de bakker", GoalPlace.With("Werk bij de bakker", "Warffum"));
+        Check.Equal("Rij in Warffum", GoalPlace.With("Rij in Warffum", "Warffum"));
+    }
+}
