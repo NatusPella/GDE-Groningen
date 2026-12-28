@@ -222,11 +222,9 @@ public sealed partial class TerrainWorld
         for (var b = j - 1; b <= j + 1; b++)
             if (!_tiles.ContainsKey((a, b)) && _sources.ContainsKey((a, b)))
                 (reads ??= []).Add((a, b, Reading(a, b)));
-        var t1 = System.Diagnostics.Stopwatch.GetTimestamp(); var cold = reads?.Count(r => !r.Read.IsCompleted) ?? 0; var fly = _coming.Count;
         if (reads is not null)
             foreach (var (a, b, read) in reads)
                 Keep(a, b, read.GetAwaiter().GetResult());
-        if (reads is not null) Console.WriteLine($"DBG need {i},{j} tiles={reads.Count} unfinished={cold} otherInFlight={fly} {System.Diagnostics.Stopwatch.GetElapsedTime(t1).TotalMilliseconds:F1} ms");
         _whole = (i, j);
     }
 

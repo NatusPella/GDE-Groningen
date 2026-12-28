@@ -73,31 +73,69 @@ public static class MapPainter
     /// </summary>
     public static void Route(CanvasItem canvas, in MapView view, Gde.World.NavRoute route, int segment, Gde.World.Point at, bool own, float size = 1)
     {
-        var points = new List<Vector2> { view.ToScreen(at.X, at.Y) };
-        for (var i = segment + 1; i < route.Points.Count; i++) points.Add(view.ToScreen(route.Points[i].X, route.Points[i].Y));
-        if (points.Count < 2) return;
-        var line = points.ToArray();
-        Stroke(canvas, line, MapStyle.Paper, 22 * size);
-        Stroke(canvas, line, MapStyle.Ink, 16 * size);
-        if (!own)
-        {
-            Stroke(canvas, line, UiTheme.Yellow, 9 * size);
-            return;
-        }
-        var (dash, gap) = (18f, 9f);
+        // only the runs of the route that cross the picture: a way through the province has thousands of points,
+        // and drawing all of them every frame took milliseconds
+        var seen = canvas is Control control ? new Rect2(Vector2.Zero, control.Size).Grow(30) : new Rect2(-1e7f, -1e7f, 2e7f, 2e7f);
+        _runs.Clear();
+        _run.Clear();
+        var last = view.ToScreen(at.X, at.Y);
         var phase = 0f;
-        for (var i = 0; i + 1 < line.Length; i++)
+        _phases.Clear();
+        for (var i = segment + 1; i < route.Points.Count; i++)
         {
-            var (a, b) = (line[i], line[i + 1]);
-            var length = a.DistanceTo(b);
-            if (length < 0.01f) continue;
-            var direction = (b - a) / length;
-            // off-screen stretches can be very long when zoomed in; only the phase matters there
-            if (length < 4000)
-                for (var s = -phase; s < length; s += dash + gap)
-                    if (s + dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + dash, length), MapStyle.OwnRoute, 9 * size);
-            phase = (phase + length) % (dash + gap);
+            var next = view.ToScreen(route.Points[i].X, route.Points[i].Y);
+            // points closer together than the eye can tell are one
+            if (i + 1 < route.Points.Count && last.DistanceSquaredTo(next) < 4) continue;
+            var shows = new Rect2(last, Vector2.Zero).Expand(next).Grow(1).Intersects(seen);
+            if (shows)
+            {
+                if (_run.Count == 0)
+                {
+                    _run.Add(last);
+                    _phases.Add(phase);
+                }
+                _run.Add(next);
+            }
+            else EndRun();
+            phase = (phase + last.DistanceTo(next)) % (Dash + Gap);
+            last = next;
         }
+        EndRun();
+        foreach (var line in _runs) Stroke(canvas, line, MapStyle.Paper, 22 * size);
+        foreach (var line in _runs) Stroke(canvas, line, MapStyle.Ink, 16 * size);
+        for (var r = 0; r < _runs.Count; r++)
+        {
+            var line = _runs[r];
+            if (!own)
+            {
+                Stroke(canvas, line, UiTheme.Yellow, 9 * size);
+                continue;
+            }
+            var start = _phases[r];
+            for (var i = 0; i + 1 < line.Length; i++)
+            {
+                var (a, b) = (line[i], line[i + 1]);
+                var length = a.DistanceTo(b);
+                if (length < 0.01f) continue;
+                var direction = (b - a) / length;
+                // off-screen stretches can be very long when zoomed in; only the phase matters there
+                if (length < 4000)
+                    for (var s = -start; s < length; s += Dash + Gap)
+                        if (s + Dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + Dash, length), MapStyle.OwnRoute, 9 * size);
+                start = (start + length) % (Dash + Gap);
+            }
+        }
+    }
+
+    private const float Dash = 18, Gap = 9;
+    private static readonly List<Vector2[]> _runs = [];
+    private static readonly List<Vector2> _run = [];
+    private static readonly List<float> _phases = [];
+
+    private static void EndRun()
+    {
+        if (_run.Count > 1) _runs.Add([.. _run]);
+        _run.Clear();
     }
 
     // round joins: a wide polyline has gaps and spikes at sharp bends
