@@ -171,6 +171,9 @@ public partial class Main
             case TransitRefused refused when refused.Player == Me:
                 _hud?.Say(refused.Reason.Id);
                 break;
+            case Gde.Economy.FreightChainNotice chain when chain.Player == Me:
+                _hud?.Say(chain.Text.Id);
+                break;
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
@@ -183,9 +186,6 @@ public partial class Main
 
     // what takes the screen: the big moments wait for it
     // whose building it is, when it is not yours: everybody in the game sees the same
-            case Gde.Economy.FreightChainNotice chain when chain.Player == Me:
-                _hud?.Say(chain.Text.Id);
-                break;
     private string? OtherOwnerOf(long building)
     {
         foreach (var player in _session.Simulation.Players)
@@ -200,6 +200,8 @@ public partial class Main
             case PlayerArrested arrest when arrest.Player == Me: _arrestLeft = ArrestSeconds; break;
             case VoteOpened { Kind: VoteKind.Group }: _asking = true; break;
             case VoteResolved: _asking = false; break;
+            // the world waits for somebody: nothing of this screen goes out meanwhile
+            case WorldHeld held: _worldHeld = held.Held; break;
         }
     }
 
@@ -215,8 +217,6 @@ public partial class Main
             case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
             case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;
             case MeleeSwung w when w.Player == Me: _input.Shake("melee"); break;
-            // the world waits for somebody: nothing of this screen goes out meanwhile
-            case WorldHeld held: _worldHeld = held.Held; break;
             case Explosion x when x.Where.DistanceTo(Focus) < 30: _input.Shake("impact", 1 - x.Where.DistanceTo(Focus) / 30); break;
             case StepCompleted s when s.Player == Me: _input.Shake("pass"); break;
             case MissionFailed f when f.Player == Me: _input.Shake("fail"); break;
