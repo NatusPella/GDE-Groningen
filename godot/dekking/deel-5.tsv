@@ -22,7 +22,7 @@ game/js/stemregel.js	Ja/nee-stemming met meerderheid	csharp	godot/src/Gde.Net/Vo
 game/js/stepdoel.js	Kort doel van een verhaalstap in de doelbalk	csharp	godot/src/Gde.Game/Ui/Hud.Goal.cs godot/src/Gde.Game/Ui/GoalBar.cs:GoalBar		
 game/js/steptips.js	Tip na tweede mislukking (branch issues-verhaal)	csharp	godot/src/Gde.Simulation/Story/StepTips.cs [issues-verhaal]		
 game/js/sterren.js	Sterren op je auto met beloning (branch issues-race)	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs [issues-race]		
-game/js/stings.js	Korte geluidjes bij aftellen, finish, Meedoen en trein	ontbreekt	godot/src/Gde.Game/Audio/AudioDirector.Score.cs	Alleen voetbal- en UI-geluiden gevonden (S)	
+game/js/stings.js	Korte geluidjes bij aftellen, finish, Meedoen en trein	csharp	godot/src/Gde.Game/Audio/Pure/Stings.cs		
 game/js/stopconventie.js	Eén stoptoets voor alle activiteiten	niet-overgenomen	godot/src/Gde.Game/Input/ActionCatalog.cs:ActionCatalog	Godot heeft een centrale actiecatalogus, geen aparte module	Is de centrale actiecatalogus genoeg voor de stopconventie?
 game/js/stoplichtsprint.js	Stoplichtsprint tegen een rivaal	csharp	godot/src/Gde.Simulation/Racing/StoplightSprint.cs:StoplightSprint		
 game/js/storagekeys.js	Opslagsleutels localStorage en migratie gte naar gde	niet-overgenomen	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter	Godot bewaart in eigen bestanden, oude saves gaan via import	Akkoord dat localStorage-sleutels alleen via de JS-import meekomen?
@@ -218,8 +218,8 @@ game/js/treelodplan.js	Niveaus van bomen op afstand	godot	godot/src/Gde.Game/Nat
 game/js/treeplacement.js	Bomen op hun echte plek	csharp	godot/src/Gde.World/GreenScatter.cs godot/tools/Gde.Baker		
 game/js/treeprops.js	Omvergereden bomen (branch rest-decor)	csharp	godot/src/Gde.Simulation/Breakables/BreakableSystem.cs godot/src/Gde.Game/GameSession.Breakables.cs [rest-decor]		
 game/js/treesync.js	Niveaus van bomen op afstand	godot	godot/src/Gde.Game/Nature/TreeMeshes.cs godot/src/Gde.Game/TileStreamer.cs		
-game/js/treewind.js	Wind in de boomkronen	ontbreekt		Alleen gras en water bewegen, bomen niet gevonden (S)	
-game/js/treewind3d.js	Wind in de boomkronen	ontbreekt		Alleen gras en water bewegen, bomen niet gevonden (S)	
+game/js/treewind.js	Wind in de boomkronen	godot	godot/src/Gde.Game/Nature/tree.gdshader	Kruinen zwaaien met gde_sway	
+game/js/treewind3d.js	Wind in de boomkronen	godot	godot/src/Gde.Game/Nature/tree.gdshader	Kruinen zwaaien met gde_sway	
 game/js/treincabine.js	Machinistencabine met tractiehendel en dodemansknop	ontbreekt		Geen cabinebord voor de machinist (S)	
 game/js/treincontrole.js	Conducteursronde en rollen Samen met de trein	csharp	godot/src/Gde.Simulation/Transit/TrainCrewSystem.cs		
 game/js/treincoop.js	Conducteursronde en rollen Samen met de trein	csharp	godot/src/Gde.Simulation/Transit/TrainCrewSystem.cs		
@@ -287,7 +287,7 @@ game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	ontbreekt		Geen aparte s
 game/js/vehicle/enter.js	Instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/VehicleSystem.Leaving.cs		
 game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	ontbreekt		Alleen een tekstprompt (S)	
 game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	ontbreekt		Geen lading-factoren voor de vettruck gevonden (S)	
-game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	ontbreekt		Geen knipperende richtingaanwijzers gevonden (S)	
+game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs	Richtingaanwijzers per model, knipperend in vehicle_body.gdshaderinc	
 game/js/vehicle/nitro.js	Nitro vullen en gebruiken	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs		
 game/js/vehicle/pursuit.js	Achtervolger in een missie	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs:MoverKind		
 game/js/vehicle/roadfit.js	Verkeer mijdt te smalle wegen en water	ontbreekt		Geen passingscontrole gevonden (S)	
@@ -494,7 +494,7 @@ game/js/webfullscreen.js	Volledig scherm	godot	godot/src/Gde.Game/Settings/Setti
 game/js/wedstrijdnet.js	Oogstwedstrijd tegen elkaar	ontbreekt		Niet gevonden (S)	
 game/js/weerdag.js	Weer en dagdeel op dezelfde zon	csharp	godot/src/Gde.Simulation/Environment/Sun.cs:Sun		
 game/js/weerlook.js	Beeld van dag, nacht, onweer	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs:AtmosphereDirector godot/src/Gde.Simulation/Environment/Looks.cs:Looks godot/src/Gde.Game/Atmosphere/Storm.cs		
-game/js/weersmooth.js	Zachte overgang van weer en licht	ontbreekt		Niet aangetoond (S)	
+game/js/weersmooth.js	Zachte overgang van weer en licht	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs	Approach laat regen, bewolking en mist geleidelijk veranderen	
 game/js/wegdekklank.js	Geluid volgt het wegdek	csharp	godot/src/Gde.Game/Audio/Pure/GroundSound.cs godot/src/Gde.Game/Audio/Pure/Footsteps.cs		
 game/js/wegvlak.js	Controle of een punt op de rijbaan ligt (incl. kruisingsmidden)	ontbreekt		Niet gevonden (S)	
 game/js/werf.js	Scheepswerf met tewaterlating in beeld	csharp	godot/src/Gde.Simulation/Shipping/Shipyard.cs		

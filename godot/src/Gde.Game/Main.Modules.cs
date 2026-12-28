@@ -92,6 +92,7 @@ public partial class Main
         _audio = new AudioDirector { Persist = _shots is null && !_demo && _presses.Count == 0 };
         AddChild(_audio);
         _audio.Attach(Me, new AudioPlaces(this));
+        _audio.Raced = id => _session.Activities.Data.All.Any(a => a.Id == id && a.Rules == "race");
         _audio.NowPlaying += ShowNowPlaying;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Choose;

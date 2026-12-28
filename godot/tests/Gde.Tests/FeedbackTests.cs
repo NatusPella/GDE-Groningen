@@ -220,3 +220,26 @@ public static class NudgeTests
         Check.Equal("nudges.van.menu", Gde.Linked.Feedback.Nudges.Milestone("M08")?.Id);
     }
 }
+
+public static class StingTests
+{
+    [Test]
+    public static void Every_jingle_lasts_two_to_four_seconds_and_can_be_heard()
+    {
+        foreach (var key in Gde.Linked.Audio.Stings.All.Keys)
+        {
+            var seconds = Gde.Linked.Audio.Stings.Seconds(key);
+            Check.That(seconds is >= 2 and <= 4, $"{key}: {seconds}");
+            Check.That(Gde.Linked.Audio.Stings.Render(key).Max(Math.Abs) > 0.05f, $"silent: {key}");
+        }
+    }
+
+    [Test]
+    public static void A_lower_jingle_waits_for_a_higher_one()
+    {
+        var gate = new Gde.Linked.Audio.Stings.Gate();
+        Check.That(gate.Take("winnaar", 0), "first");
+        Check.That(!gate.Take("halte", 1), "lower while playing");
+        Check.That(gate.Take("halte", 10), "after the rest");
+    }
+}

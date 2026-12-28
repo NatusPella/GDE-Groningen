@@ -70,6 +70,43 @@ public sealed partial class AudioDirector
         }
     }
 
+    /// <summary>Whether an activity starts with a countdown (a race).</summary>
+    public Func<string, bool> Raced { get; set; } = _ => false;
+
+    private readonly Stings.Gate _stings = new();
+    private readonly Dictionary<string, AudioStreamWav> _rendered = [];
+
+    // the jingles of stings.js: each game plays them for its own player
+    private void Jingle(IEvent happened)
+    {
+        var key = happened switch
+        {
+            ActivityStarted e when e.Player == _me && Raced(e.Activity) => "kart_countdown",
+            ActivityFinished e when e.Player == _me && Raced(e.Activity) => e.Place switch { 1 => "winnaar", > 1 => "verliezer", _ => "kart_finish" },
+            ActivityInvited e when e.Player == _me => "meedoen",
+            Gde.Economy.JobInvited e when e.Player == _me => "meedoen",
+            Gde.Combat.ArenaInvited e when e.Player == _me => "meedoen",
+            Gde.Aviation.HeliRaceInvited e when e.Player == _me => "meedoen",
+            PlayerJoined e when e.Player != _me => "speler_sluit_aan",
+            Gde.Transit.TrainBoarded e when e.Player == _me => "trein_vertrek",
+            Gde.Transit.BusBoarded e when e.Player == _me => "halte",
+            _ => null,
+        };
+        if (key is null || !_stings.Take(key, Time.GetTicksMsec() / 1000.0)) return;
+        if (!_rendered.TryGetValue(key, out var stream)) _rendered[key] = stream = Wav(Stings.Render(key));
+        var player = _flat[_nextFlat++ % FlatVoices];
+        (player.Stream, player.Bus, player.VolumeDb, player.PitchScale) = (stream, ScoreBus, 0, 1);
+        player.Play();
+    }
+
+    private static AudioStreamWav Wav(float[] samples)
+    {
+        var bytes = new byte[samples.Length * 2];
+        for (var i = 0; i < samples.Length; i++)
+            System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(i * 2), (short)(samples[i] * short.MaxValue));
+        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Stings.Rate, Data = bytes };
+    }
+
     private void Sting(string name)
     {
         if (_clips.Load($"voetbal/{name}.mp3", cache: false) is not { } stream) return;
