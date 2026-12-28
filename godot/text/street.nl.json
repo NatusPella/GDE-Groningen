@@ -33,5 +33,19 @@
   "street.home.leave": "Esc: weer naar buiten",
   "street.home.closet": "Kledingkast",
   "street.home.open": "Openen",
-  "street.home.awake": "Goeiemorgen, Grunn! Uitgeslapen."
+  "street.home.awake": "Goeiemorgen, Grunn! Uitgeslapen.",
+  "street.visit.enter.hoeve-woonkeuken": "{action:foot_interact}: de hoeve van Oom Hindrik binnengaan",
+  "street.visit.enter.museum-zaal": "{action:foot_interact}: het museum met jullie verzameling binnengaan",
+  "street.visit.enter.kamer-oma": "{action:foot_interact}: bij Oma Trijntje aan de Noorderhaven naar binnen",
+  "street.visit.enter.kantoor-haven": "{action:foot_interact}: het havenkantoor van Lammert in de Eemshaven binnengaan",
+  "street.visit.enter.schuur-tinus": "{action:foot_interact}: de schuur van Tinus bij Zuidhorn binnengaan",
+  "street.visit.use.door": "{action:foot_interact}: naar buiten",
+  "street.visit.use.stove": "{action:foot_interact}: bij het fornuis kijken",
+  "street.visit.use.radio": "{action:foot_interact}: de radio aanzetten",
+  "street.visit.use.bench": "{action:foot_interact}: aan de werkbank kijken",
+  "street.visit.use.look": "{action:foot_interact}: het bureau bekijken",
+  "street.visit.stove": "Er pruttelt iets. Het ruikt naar thuis.",
+  "street.visit.radio": "De radio speelt zacht een oud zomerliedje.",
+  "street.visit.bench": "Gereedschap op een rij. Tinus weet precies waar alles ligt.",
+  "street.visit.desk": "Papieren die niet van jou zijn. Je laat ze liggen."
 }

@@ -9,6 +9,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private StoryStage _stage = null!;
+    private StoryRoomView _storyRoom = null!;
     private CareerFilms _careerFilms = null!;
     private JournalPages _journal = null!;
     private FailPages _failPages = null!;
@@ -17,6 +18,12 @@ public partial class Main
     private void SetupStory()
     {
         AddChild(_stage = new StoryStage(_session, Me, T));
+        AddChild(_storyRoom = new StoryRoomView
+        {
+            Cut = (a, b, n) => _streamer.Cut(a, b, n),
+            Closed = () => _interiors?.Recut(),
+            Bare = (x, y, w, d) => _streamer.Bare(x, y, w, d),
+        });
         SetupTalk();
         var data = GamePaths.DataSource();
         AddChild(_credits = new CreditsRoll(data, Translate));
@@ -89,6 +96,12 @@ public partial class Main
         }
         // without a screen (a benchmark) there is no stage
         // the story's people and the companion are in the film, not beside it
+        if (!(_director?.Filming ?? false))
+        {
+            _storyRoom?.Tick(_session.Story.MissionOf(Me), new WorldPos(FocusX, FocusY), !_driving && !Carried,
+                (x, y) => _session.World.Terrain!.TerrainHeight(x, y), _people);
+            if (_stage is not null) _stage.Indoors = _storyRoom?.Inside ?? false;
+        }
         if (!(_director?.Filming ?? false)) _stage?.Tick(_people, _fleet, Focus, _driving || Carried, seconds);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };

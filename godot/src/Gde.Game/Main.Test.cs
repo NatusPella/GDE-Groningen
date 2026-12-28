@@ -9,6 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
+/// (visit:plan and room:name show a home or a room of the story)
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
@@ -218,6 +219,10 @@ public partial class Main
                 if (!_room!.Open) _room.Show(Me, name.Length > 0 ? name : null);
                 else _room.Go(name);
                 return;
+            // --open=visit:kamer-oma@5 walks into a home of the story
+            case "visit": _room!.Visit(Me, name); return;
+            // --open=room:loket@5 puts a room of a mission step round the player
+            case "room": _storyRoom.Preview(name, Focus); return;
         }
         _sheet?.Close();
         _counter.Close();

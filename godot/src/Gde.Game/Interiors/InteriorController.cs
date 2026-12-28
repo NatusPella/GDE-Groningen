@@ -399,5 +399,8 @@ public sealed partial class InteriorController : Node3D
         if (happened is not InteriorNotice notice || notice.Player != _me) return;
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
         _noticeLeft = 4;
-    }
+    }
+
+    /// <summary>Puts the cuts of the halls back.</summary>
+    public void Recut() => _halls?.Recut();
 }

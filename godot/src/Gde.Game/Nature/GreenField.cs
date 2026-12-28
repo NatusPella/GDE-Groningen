@@ -29,6 +29,29 @@ public sealed class GreenField(World3D world)
     private QualityLevel? _level;
     private double _originX, _originY;
 
+    private (double X, double Y, double HalfWidth, double HalfDepth) _hole;
+
+    /// <summary>A box of the world where nothing grows (a room stands there); no size gives it back.</summary>
+    public void Hole(double x, double y, double halfWidth, double halfDepth)
+    {
+        var (old, next) = (_hole, (x, y, halfWidth, halfDepth));
+        if (old == next) return;
+        _hole = next;
+        const double size = GreenScatter.PatchSize;
+        // the patches under the old and the new box are planned again
+        foreach (var (key, p) in _patches.ToArray())
+            if (Touches(old, p) || Touches(next, p))
+            {
+                Free(p);
+                _patches.Remove(key);
+            }
+
+        static bool Touches((double X, double Y, double HalfWidth, double HalfDepth) box, Patch p) =>
+            box.HalfWidth > 0 && Math.Abs(p.X + size / 2 - box.X) < size / 2 + box.HalfWidth && Math.Abs(p.Y + size / 2 - box.Y) < size / 2 + box.HalfDepth;
+    }
+
+    private bool Holed(double x, double y) => Math.Abs(x - _hole.X) < _hole.HalfWidth && Math.Abs(y - _hole.Y) < _hole.HalfDepth;
+
     private static (long, long) CellKey(double x, double y) => ((long)Math.Round(x), (long)Math.Round(y));
 
     /// <summary>The ground of a near cell with its south-west corner at (x, y) in world metres.</summary>
@@ -128,7 +151,8 @@ public sealed class GreenField(World3D world)
     {
         foreach (var group in done.Plants.GroupBy(p => p.Type))
         {
-            var plants = group.ToList();
+            var plants = group.Where(p => !Holed(done.Patch.X + p.X, done.Patch.Y + p.Z)).ToList();
+            if (plants.Count == 0) continue;
             var multi = new MultiMesh
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = MeshOf(group.Key), InstanceCount = plants.Count,
