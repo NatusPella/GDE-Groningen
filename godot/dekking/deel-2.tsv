@@ -127,7 +127,7 @@ game/js/fatbikerider.js	Fietser nooit in T-houding	godot	godot/src/Gde.Game/Char
 game/js/fattrail3d.js	Vetspoor van de tankwagen	ontbreekt		Ontbreekt (grootte S)	
 game/js/faunagrid.js	Echte fauna per plek (GBIF-raster)	csharp	godot/src/Gde.Simulation/Province/FaunaGrid.cs		
 game/js/faunainstances3d.js	Weidevogels, ooievaars, vlinders en vleermuizen	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
-game/js/featurereveal.js	Menu en kaart onthullen volgens het verhaal	ontbreekt		Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel (grootte M)	
+game/js/featurereveal.js	Menu en kaart onthullen volgens het verhaal	csharp	godot/src/Gde.Simulation/Progress/StoryGate.cs; godot/src/Gde.Game/Main.Map.cs		
 game/js/featurerevealrun.js	Melding Nieuw in je menu	csharp	godot/src/Gde.Simulation/Progress/StoryGate.cs Told
 game/js/fieldmaplayer.js	Kaartlaag Land bij samen boeren	ontbreekt		Ontbreekt (grootte M)	
 game/js/fieldsite.js	Keuren van een vrije akkerplek voor bietenwerk	ontbreekt		Geen keuring op water, weg en gebouw aangetroffen (grootte S)	
