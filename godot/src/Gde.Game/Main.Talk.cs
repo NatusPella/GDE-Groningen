@@ -47,6 +47,18 @@ public partial class Main
         MakeTalk();
     }
 
+    // the same dictionary stays: the banter holds it
+    private void ReloadHeard()
+    {
+        try
+        {
+            var read = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(HeardPath)) ?? [];
+            _heard.Clear();
+            foreach (var (key, value) in read) _heard[key] = value;
+        }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
+    }
+
     // one of each for the player of this screen; a guest is told who that is after joining
     private void MakeTalk()
     {

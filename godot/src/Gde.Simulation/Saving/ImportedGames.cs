@@ -17,7 +17,7 @@ public sealed record GameImportFailed(PlayerId Player, TextKey Reason) : IEvent;
 public sealed class ImportedGames : ISystem
 {
     /// <summary>Raise this when a later build takes over more of an old game: every save then does it once more.</summary>
-    public const int Level = 3;
+    public const int Level = 4;
 
     private readonly Dictionary<PlayerId, (string Text, ImportedGame? Game)> _games = [];
     private readonly Dictionary<PlayerId, int> _taken = [];

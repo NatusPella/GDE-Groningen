@@ -84,6 +84,8 @@ public sealed class UiSystems
     /// <summary>See <see cref="Ui.SaveMenu.GuestOwn"/>.</summary>
     public Func<JsonObject?>? GuestSave { get; init; }
     public Action<JsonObject>? ApplySave { get; init; }
+    /// <summary>An import replaced the files with choices: what the game holds of them is read again.</summary>
+    public Action? ReloadChoices { get; init; }
     /// <summary>With others in the session: put "load this slot" to the group.</summary>
     public Action<int>? ProposeLoad { get; init; }
 }

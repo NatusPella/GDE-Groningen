@@ -61,6 +61,27 @@ public sealed partial class InteriorSystem : ISystem
         _planner = new InteriorPlanner(content);
     }
 
+    /// <summary>What the neighbours of a street remember from the old game; a street this game already knows keeps its own.</summary>
+    public void ImportNeighbours(PlayerId player, IReadOnlyList<(int X, int Y, int Count, double Age)> memories, SimContext context)
+    {
+        if (memories.Count == 0) return;
+        if (!_visitors.TryGetValue(player.Value, out var v)) _visitors[player.Value] = v = new Visitor { Id = player.Value };
+        var rules = _rules.Data.Neighbours;
+        var now = context.Tick * Simulation.TickSeconds;
+        foreach (var m in memories)
+            if (m.Age <= rules.Memory && v.Neighbours.Count < rules.Max && v.Neighbours.FindIndex(n => n.X == m.X && n.Y == m.Y) < 0)
+                v.Neighbours.Add((m.X, m.Y, m.Count, now - m.Age, []));
+    }
+
+    /// <summary>How often the neighbours of the street at this cell recognise the player.</summary>
+    public int NeighboursRemember(PlayerId player, int x, int y)
+    {
+        if (!_visitors.TryGetValue(player.Value, out var v)) return 0;
+        foreach (var n in v.Neighbours)
+            if (n.X == x && n.Y == y) return n.Count;
+        return 0;
+    }
+
     public string Key => "interiors";
     public BurglaryRules Rules => _rules;
 

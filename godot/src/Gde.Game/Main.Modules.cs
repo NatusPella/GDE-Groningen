@@ -200,6 +200,12 @@ public partial class Main
             HintChoice = () => _session.Profile.Options(Me).Hints,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
+            ReloadChoices = () =>
+            {
+                _audio?.Reload();
+                Map.MapLayers.Reload();
+                ReloadHeard();
+            },
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
             AreaName = id => _session.PlaceCatalog.Area(id) is { } area ? T(area.Name) : null,

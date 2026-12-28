@@ -19,7 +19,7 @@ public sealed class InteriorWalkers
         internal Queue<(double U, double V)> Path = new();
     }
 
-    private static readonly HashSet<string> Browsers = ["klant", "gast", "reiziger", "bezoeker", "lezer", "museumbezoeker", "filmbezoeker", "leerling", "hotelgast"];
+    private static readonly HashSet<string> Browsers = ["klant", "gast", "reiziger", "bezoeker", "lezer", "museumbezoeker", "filmbezoeker", "cursist", "hotelgast"];
 
     private readonly WalkGrid _grid;
     private readonly Layout _layout;

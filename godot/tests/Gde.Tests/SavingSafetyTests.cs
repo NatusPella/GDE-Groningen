@@ -147,8 +147,6 @@ public static class SavingSafetyTests
             "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
             // the duty boats of the world, and the day limit of money bags counted by the host
             "kade", "police.cashvan",
-            // a partnership farms the land of the host's world, with the players who are in it
-            "economy.partnership",
             // what was done together is of the session it happened in
             "town.evening",
         ];

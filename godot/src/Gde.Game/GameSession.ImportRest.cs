@@ -69,6 +69,22 @@ public sealed partial class GameSession
             Business.Chain.Import(player, bar, Whole(At(node, "level")), Number(At(node, "till")) ?? 0);
     }
 
+    /// <summary>Import level 4: what the neighbours remember (save.buren) and the neighbourhoods and sights already seen.</summary>
+    private void TakeOverNeighboursAndRegions(PlayerId player, ImportedGame game, SimContext context)
+    {
+        // [cell "x,y", times, seconds ago, homes]; the homes are seeds of the old world and have no building here
+        var memories = new List<(int X, int Y, int Count, double Age)>();
+        foreach (var row in (game.Unmodelled["buren"] as JsonArray ?? []).OfType<JsonArray>())
+        {
+            if (row.Count < 3 || Word(row[0])?.Split(',') is not [var x, var y]
+                || !int.TryParse(x, CultureInfo.InvariantCulture, out var cx) || !int.TryParse(y, CultureInfo.InvariantCulture, out var cy)
+                || Number(row[1]) is not { } times || times < 1 || Number(row[2]) is not { } age || age < 0) continue;
+            memories.Add((cx, cy, (int)Math.Min(times, 1000), age));
+        }
+        Interiors.ImportNeighbours(player, memories, context);
+        Progress.ImportPlaces(player, game.Progress.Districts, game.Progress.Landmarks, context);
+    }
+
     // the colour of the paint shop; a colour the shop never sold is the factory colour of that vehicle
     private void ImportPaint(PlayerId player, ImportedGame game)
     {

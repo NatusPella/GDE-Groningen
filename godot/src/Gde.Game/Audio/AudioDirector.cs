@@ -301,6 +301,9 @@ public sealed partial class AudioDirector : Node
         file?.StoreString(Save().ToJsonString());
     }
 
+    /// <summary>The file was replaced by an import.</summary>
+    public void Reload() => Recall();
+
     private void Recall()
     {
         if (!Persist || !Godot.FileAccess.FileExists(Memory)) return;

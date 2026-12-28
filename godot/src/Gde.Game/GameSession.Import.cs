@@ -16,7 +16,8 @@ public sealed partial class GameSession
     {
         // what an earlier build already handed over is not handed over again: money, debt and sold things stay as they are
         if (before < 2) TakeOverBase(player, game, context);
-        TakeOverRest(player, game, context);
+        if (before < 3) TakeOverRest(player, game, context);
+        TakeOverNeighboursAndRegions(player, game, context);
     }
 
     private void TakeOverBase(PlayerId player, ImportedGame game, SimContext context)
