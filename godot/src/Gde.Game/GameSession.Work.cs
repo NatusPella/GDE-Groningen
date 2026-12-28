@@ -21,6 +21,7 @@ public sealed partial class GameSession
             [.. CraftData.Berths.Where(b => b.OnWater).Select(b => (b.X, b.Y)), .. SailingJobSystem.Quays.Concat(SailingJobSystem.Ports).Select(p => (p.X, p.Y))],
             (x, y) => World.Terrain!.IsWater(x, y), Economy.Career));
         Simulation.Add(new Gde.Business.ContestSystem(Economy.Wallet));
+        Simulation.Add(new Gde.Transit.PleasureBoatSystem(Vehicles, new Gde.Transit.PleasureRoutes(File.ReadAllText(Path.Combine(GameDirectory, "vaarnet.json")))));
         Simulation.Add(Sailing = new SailingJobSystem(Vehicles, Economy.Wallet, () => Clock.Day, Economy.Career));
     }
 

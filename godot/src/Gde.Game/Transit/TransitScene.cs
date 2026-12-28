@@ -190,15 +190,7 @@ public sealed class TransitScene
             var v = _vehicles[i];
             _boats.Set(v.Run, "rondvaartboot", v.Position with { Height = Water }, v.Heading, new Color("1d3350"));
         }
-        _data.Pleasure?.Near(clock.Day * Gde.Environment.DayClock.DaySeconds + clock.DaySeconds, x, y, PleasureReach, PleasureMost, _pleasure);
-        foreach (var (id, model, at, heading) in _pleasure)
-            _boats.Set(10_000 + id, model, at with { Height = Water }, heading, new Color(Hulls[id % Hulls.Length]));
     }
-
-    private const double PleasureReach = 350;
-    private const int PleasureMost = 20;
-    private static readonly string[] Hulls = ["e8e6e0", "1d3350", "a32b22", "2f7d46"];
-    private readonly List<(int Id, string Model, WorldPos At, double Heading)> _pleasure = [];
 
     /// <summary>What the departure board of a station reads.</summary>
     public Func<RailStation, string>? BoardText { get; set; }
