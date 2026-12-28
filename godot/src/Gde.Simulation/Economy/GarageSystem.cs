@@ -36,6 +36,8 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     public Func<PlayerId, string, bool>? Earned { get; set; }
     /// <summary>Why the paint shop will not take this player now, or null.</summary>
     public Func<PlayerId, string, TextKey?>? PaintRefused { get; set; }
+    /// <summary>A respray a story mission asks for is on the house (missions.js, stage "garage").</summary>
+    public Func<PlayerId, bool>? PaintFree { get; set; }
 
     private Garage Get(PlayerId player)
     {
@@ -107,7 +109,8 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             case DeliverVehicleCommand c: Deliver(c, context); break;
             case RepairVehicleCommand c: Repair(c, context); break;
             case ResprayCommand c:
-                if (PaintRefused?.Invoke(c.Player, c.Paint) is { } why) context.Publish(new Refused(c.Player, why));
+                if (PaintFree?.Invoke(c.Player) == true) context.Publish(new VehicleResprayed(c.Player, c.Paint));
+                else if (PaintRefused?.Invoke(c.Player, c.Paint) is { } why) context.Publish(new Refused(c.Player, why));
                 else
                 {
                     // a colour that shook off the police is not taken back

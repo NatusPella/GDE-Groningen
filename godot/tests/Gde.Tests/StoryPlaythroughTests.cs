@@ -73,6 +73,7 @@ public static class StoryPlaythroughTests
         public readonly StoryGuide Guide = new();
         private readonly SideJobView _view = new();
         public readonly List<string> Failures = [];
+        private string? _refused;
 
         private readonly GameSession? _session;
         public bool Real => _session is not null;
@@ -130,7 +131,10 @@ public static class StoryPlaythroughTests
                     _session.Step();
                 }
                 foreach (var e in Sim.LastEvents)
-                    if (e is MissionFailed f)
+                    if (e is SideJobRefused no) _refused = $"{no.Job}: {no.Why.Id}";
+                    else if (e is Refused denied) _refused = denied.Why.Id;
+                    else if (e is JobEnded or JobFailed) _refused ??= e.GetType().Name;
+                    else if (e is MissionFailed f)
                     {
                         Failures.Add($"{f.Step}: {f.Reason?.Id}");
                         if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"failed {f.Step}: {f.Reason?.Id} at ({Me.Position.X:0},{Me.Position.Y:0})");
@@ -185,8 +189,12 @@ public static class StoryPlaythroughTests
             var angle = Math.IEEERemainder(Math.Atan2(dy, dx) - v.Heading, Math.PI * 2);
             var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, Column ? 13 : 30);
             if (Math.Abs(angle) > 0.5) wanted = Math.Min(wanted, 4);
+            if (Fragile) wanted = Math.Min(wanted, 10);
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
+
+        // a load of eggs breaks from speed and hard braking: roll slowly and let go instead of braking
+        private bool Fragile => Story.Story.MissionOf(One)?.Step.Eggs is not null;
 
         /// <summary>Follows a path around walls and water; false for the last metres, which are driven straight.</summary>
         private bool Steer(Vehicle v, double x, double y, double arrive)
@@ -202,7 +210,8 @@ public static class StoryPlaythroughTests
                 // with somebody on its tail a player floors it: only that is faster than the chaser
                 if (Guide.Movers.Exists(m => m.Kind == MoverKind.Pursuer))
                     wanted = Math.Abs(angle) > 1 ? 6 : Math.Abs(angle) > 0.5 ? 12 : v.Spec.TopSpeed;
-                Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+                if (Fragile) wanted = Math.Min(wanted, 10);
+                Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + (Fragile ? 4 : 1) ? 1 : 0));
             }
             return true;
         }
@@ -414,7 +423,7 @@ public static class StoryPlaythroughTests
                     break;
                 case MovingRun m when m.Stage == MovingRun.Phase.Drive:
                     if (_session is null) Send(new MoveCommand(One, m.New, 0));
-                    else if (Vehicles.Vehicles.FirstOrDefault(v => v.Spec.Id == Jobs.Data.Jobs[job].Vehicle) is { } van && Board(van.Id))
+                    else if (Vehicles.Vehicles.Where(v => v.Spec.Id == Jobs.Data.Jobs[job].Vehicle).MinBy(v => v.Position.DistanceTo(Jobs.Data.Jobs[job].Start)) is { } van && Board(van.Id))
                         (Riding!.X, Riding.Y) = (m.New.X, m.New.Y);
                     break;
                 case MovingRun or DepotRun:
@@ -496,6 +505,13 @@ public static class StoryPlaythroughTests
                     if (far > stage.At.Radius * 0.6) Drive(v, stage.At.X, stage.At.Y, 1);
                     else Send(new DriveCommand(One, Throttle: v.Speed < 12 ? 1 : 0, Steer: 1));
                 }
+            }
+            else if (task is { Type: TaskKind.Rounds })
+            {
+                // the rounds of a side mission: walk to the spot and press on the beat
+                var spot = task.Spots[0];
+                if (Me.Position.DistanceTo(new WorldPos(spot.X, spot.Y)) > spot.Radius) Walk(spot.X, spot.Y);
+                else if (Guide.Meter is not { } meter || meter > Guide.ZoneFrom + 0.05 && meter < Guide.ZoneTo - 0.05) Send(new StoryAct(One));
             }
             else if (task is { Type: TaskKind.Board })
             {
@@ -641,7 +657,8 @@ public static class StoryPlaythroughTests
         public string? Play(StepDef step)
         {
             var failed = Failures.Count;
-            for (var i = 0; i < 30 * (_session is null ? 1500 : 3000); i++)
+            _refused = null;
+            for (var i = 0; i < 30 * (_session is null ? 1500 : 2400); i++)
             {
                 if (Story.Story.IsDone(One, step.Id))
                 {
@@ -656,7 +673,7 @@ public static class StoryPlaythroughTests
             Story.World.Describe(One, Sim.TickCount, Guide);
             var vehicle = Riding is { } v ? $"{v.Spec.Id} ({v.X:0},{v.Y:0}) speed {v.Speed:0} z {v.Z:0} health {v.Health:0}" : "on foot";
             return $"{step.Id} stage {run?.Stage} {run?.Current.Kind} {run?.Current.Signal} count {run?.Count}: player ({Me.Position.X:0},{Me.Position.Y:0}), {vehicle}, " +
-                $"target {Guide.Target}, spots {Guide.Spots.Count}, money {Economy.Wallet.Balance(One)}; fails: {string.Join(", ", Failures.Skip(failed))}";
+                $"target {Guide.Target}, spots {Guide.Spots.Count}, money {Economy.Wallet.Balance(One)}, stars {Police.Status(One).Stars}, job {_refused ?? _view.Goal.Id}; fails: {string.Join(", ", Failures.Skip(failed))}";
         }
     }
 
@@ -677,6 +694,46 @@ public static class StoryPlaythroughTests
             Check.That(game.Story.World.KeepClear(path[10].X, path[10].Y), $"{run.Step.Id}: the route is free");
             Check.That(!game.Story.World.KeepClear(path[10].X + 500, path[10].Y + 500), "elsewhere people keep parking");
         }
+    }
+
+    // found by the bot: a player with less than the price of a respray stood in the paint shop of M02 for ever
+    [Test]
+    public static void AStoryRespraySavesAPlayerWithoutMoney()
+    {
+        var game = new Game();
+        game.Economy.Wallet.Import(One, 0);
+        game.Reach("M02", 2);
+        Check.Equal(0L, game.Economy.Wallet.Balance(One), "broke");
+        game.Do(new ResprayCommand(One), 3);
+        var run = game.Story.Story.MissionOf(One);
+        Check.That(run is null || run.Stage > 2, "the mission goes on");
+        Check.Equal(0, game.Police.Status(One).Stars, "the police lost the car");
+    }
+
+    // found by the bot: the jobs of early story steps belong to worlds that open much later
+    [Test]
+    public static void EveryJobAStoryStepAsksForIsOpenAtThatStep()
+    {
+        var game = new Game();
+        var content = game.Story.Content;
+        var gate = new Gde.Progress.StoryGate(Gde.Progress.UnlockData.Parse(File.ReadAllText(Path.Combine(Data(), "progress", "unlock.json"))),
+            step => content.Steps[content.IndexOf(step)].Order) { Trial = (player, job) => game.Story.Story.StepAsks(player, "sidejob:" + job) };
+        var bad = new List<string>();
+        var asked = 0;
+        foreach (var step in content.Steps.Where(s => !s.Side))
+        {
+            foreach (var job in step.Stages.Select(s => s.Signal).Where(s => s?.StartsWith("sidejob:", StringComparison.Ordinal) == true).Select(s => s!["sidejob:".Length..]))
+            {
+                if (step.Optional) game.Sim.Enqueue(new PickStoryStep(One, step.Id));
+                game.Step();
+                asked++;
+                if (game.Story.Story.CurrentStep(One)?.Id != step.Id) bad.Add($"{step.Id}: not in hand");
+                else if (gate.Job(One, job) is { } why) bad.Add($"{step.Id}: {job} {why.Id}");
+            }
+            game.Story.Story.MarkDone(One, step.Id);
+        }
+        Check.That(asked > 5, "no job steps found");
+        Check.Equal("", string.Join("; ", bad), "locked");
     }
 
     [Test]
@@ -702,6 +759,12 @@ public static class StoryPlaythroughTests
             var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !s.Side && !story.IsDone(One, s.Id));
             var step = side ?? main;
             if (step is null) break;
+            if (Environment.GetEnvironmentVariable("GDE_STORY_ONLY") is { Length: > 0 } only && !only.Split(',').Contains(step.Id))
+            {
+                story.MarkDone(One, step.Id);
+                skipped++;
+                continue;
+            }
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
             var started = game.Sim.TickCount;
             if (game.Play(step) is { } stuck)
@@ -718,8 +781,26 @@ public static class StoryPlaythroughTests
             played++;
             if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
         }
+        // the side missions stand outside the story line: walk up to each one and play it, in the order of their chains
+        foreach (var step in content.Steps.Where(s => s.Side && !story.IsDone(One, s.Id)))
+        {
+            var started = game.Sim.TickCount;
+            if (game.Play(step) is { } stuck)
+            {
+                unfinished.Add(stuck);
+                Console.WriteLine("stuck: " + stuck);
+                game.Do(new LeaveMission(One));
+                story.MarkDone(One, step.Id);
+            }
+            game.Step();
+            played++;
+            if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
+        }
         Check.That(unfinished.Count == 0, $"{unfinished.Count} steps not finished:\n  " + string.Join("\n  ", unfinished));
-        Check.Equal(content.Steps.Count(s => !s.Side), played + skipped, "steps played");
+        Check.Equal(content.Steps.Length, played + skipped, "steps played");
+        // the end of a new game: nothing left to do and nothing left running
+        Check.Equal("", string.Join(", ", content.Steps.Where(s => !story.IsDone(One, s.Id)).Select(s => s.Id)), "steps not done");
+        Check.That(story.CurrentStep(One) is null && story.MissionOf(One) is null && story.ActivityOf(One) is null, "the story did not end: something still runs");
         // in the real world the bot may wreck a car on the way; trying again then has to work, which the count above shows
         if (!game.Real) Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
     }

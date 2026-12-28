@@ -39,6 +39,9 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     /// <summary>Whether the player already played something of this world; that never closes again.</summary>
     public Func<PlayerId, string, bool>? Begun { get; set; }
 
+    /// <summary>A job the step in hand asks for is open for that step, whatever its world says (story.js proeverijOpen).</summary>
+    public Func<PlayerId, string, bool>? Trial { get; set; }
+
     /// <summary>The cheat that opens everything.</summary>
     public Func<bool>? AllOpen { get; set; }
 
@@ -84,7 +87,8 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     public TextKey? Activity(PlayerId player, string activity) =>
         data.Activities.TryGetValue(activity, out var world) ? Locked(player, world) : null;
 
-    public TextKey? Job(PlayerId player, string job) => data.Jobs.TryGetValue(job, out var world) ? Locked(player, world) : null;
+    public TextKey? Job(PlayerId player, string job) =>
+        data.Jobs.TryGetValue(job, out var world) && Trial?.Invoke(player, job) != true ? Locked(player, world) : null;
 
     public void Tick(SimContext context) { }
 

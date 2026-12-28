@@ -275,7 +275,7 @@ public partial class Main
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
-            if (status.Stars > 0 && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
+            if ((status.Stars > 0 || _session.Story.WaitsForRespray(Me)) && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
             {
                 Send(new ExitVehicle(Me));

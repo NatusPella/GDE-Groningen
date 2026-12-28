@@ -17,6 +17,8 @@ public sealed partial class GameSession
             Begun = BegunWorld,
             AllOpen = () => Cheating.AllOpen,
             EarlyFrom = StoryContent.Steps[StoryContent.IndexOf("M03")].Order,
+            // or a story step that asks for a shift in a world that opens later could never be done
+            Trial = (player, job) => Story.StepAsks(player, "sidejob:" + job),
         };
         Economy.Career.EarlyScale = (player, trade) => trade == "landbouw" && !Gate.Naturally(player, "landbouw") ? 0.75 : 1;
         Simulation.Add(Gate);

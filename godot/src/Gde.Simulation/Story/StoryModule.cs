@@ -46,6 +46,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         world.Heist = new HeistSystem(story, vehicles);
         simulation.Add(world.Heist);
         vehicles.Reserved = (player, vehicle) => world.Reserved(vehicle.Id, player);
+        // the stage must not ask money of somebody who has none: that story could never go on
+        economy.Garage.PaintFree = story.WaitsForRespray;
         var sightings = new SideSightings(world.Sides, content);
         simulation.Add(sightings);
         return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings };
