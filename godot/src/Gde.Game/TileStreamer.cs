@@ -560,6 +560,19 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         return fallen;
     }
 
+    /// <summary>Does a prop of this kind stand within reach of the spot, given in world metres?</summary>
+    public bool StandsNear(InstanceKind kind, double x, double y, double reach)
+    {
+        foreach (var list in _furniture.Values)
+            foreach (var s in list)
+            {
+                if (s.Kind != kind) continue;
+                double dx = s.Cell.X + s.At.Origin.X - x, dy = s.Cell.Y + s.At.Origin.Z - y;
+                if (dx * dx + dy * dy <= reach * reach) return true;
+            }
+        return false;
+    }
+
     /// <summary>Props that are out of the picture now.</summary>
     public IReadOnlyCollection<long> Down => _down;
 

@@ -72,6 +72,9 @@ public partial class Main
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case GateRefused refused when refused.Player == Me:
+                _hud?.Say(refused.Why.Id);
+                break;
             case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
                 _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
                 break;

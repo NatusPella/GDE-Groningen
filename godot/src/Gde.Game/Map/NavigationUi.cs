@@ -34,6 +34,9 @@ public partial class NavigationUi : CanvasLayer
 
     public event Action<ICommand>? Command;
 
+    /// <summary>A card of the step that was just skipped goes with it.</summary>
+    public void DropCard() => _card?.Drop();
+
     /// <summary>The map data is read and on screen; a chance to add names to it.</summary>
     public event Action<MapData>? Loaded;
 
@@ -107,6 +110,7 @@ public partial class NavigationUi : CanvasLayer
         AddChild(root);
         _minimap = new Minimap(_state, _texts);
         _card = new PhoneCard(_messages, _texts);
+        _card.Answered += sender => Command?.Invoke(new ReadThread(_state.Me, sender));
         _map = new MapScreen(_state, _texts);
         _phone = new PhoneScreen(_messages, _texts);
         var safe = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };

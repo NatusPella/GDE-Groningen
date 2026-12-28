@@ -20,6 +20,8 @@ public sealed record ResultRecorded(PlayerId Player, string Record, double Value
 public sealed record AchievementUnlocked(PlayerId Player, string Id) : IEvent;
 
 /// <summary>Half or all of a category: the clothing piece that goes into this player's wardrobe.</summary>
+public sealed record TallyReached(PlayerId Player, string Stat, int Total) : IEvent;
+
 public sealed record MilestoneReached(PlayerId Player, string Category, bool Full, string Piece) : IEvent;
 
 /// <summary>The player has looked at the achievements list.</summary>

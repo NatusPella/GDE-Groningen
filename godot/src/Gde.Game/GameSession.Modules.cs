@@ -152,6 +152,7 @@ public sealed partial class GameSession
         Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
         Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
+            neighbourhoodOf: shop => shop.IndexOf(':') is var at && at > 0 ? shop[(at + 1)..] : null,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);
 

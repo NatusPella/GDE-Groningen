@@ -74,6 +74,9 @@ public sealed class Simulation
     /// </summary>
     public Func<ICommand, Exception, bool>? Survives { get; set; }
 
+    /// <summary>Set by the game: false drops the command before any system sees it, such as a second thing started while busy.</summary>
+    public Func<ICommand, SimContext, bool>? Admits { get; set; }
+
     public long TickCount { get; private set; }
     public DeterministicRandom Random { get; }
     public IReadOnlyList<Player> Players => _players;
@@ -126,6 +129,7 @@ public sealed class Simulation
         while (_commands.TryDequeue(out var command))
         {
             if (Find(command.Player) is not { Connected: true } player) continue;
+            if (Admits?.Invoke(command, _context) == false) continue;
             if (command is MoveCommand move) (player.Position, player.Heading) = (move.Position, move.Heading);
             foreach (var s in _systems)
             {

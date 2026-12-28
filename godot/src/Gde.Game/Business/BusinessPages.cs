@@ -12,6 +12,35 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 {
     public long? Building { get; set; }
     public string? Bar { get; set; }
+    /// <summary>Opens the baking round over the screen.</summary>
+    public Action? Bake { get; set; }
+    /// <summary>The players in the game by name, for the standing of the wagons.</summary>
+    public Func<IEnumerable<(PlayerId Id, string Name)>>? Rivals { get; set; }
+
+    // whose wagon took in most yesterday (game/js/snackhandel.js)
+    private void Contest(Sheet sheet)
+    {
+        var standing = (Rivals?.Invoke() ?? [])
+            .Select(p => (p.Name, Takings: business.Wagons.Of(p.Id)?.Yesterday.Sum(d => d.Revenue) ?? 0))
+            .Where(p => p.Takings > 0).OrderByDescending(p => p.Takings).ToList();
+        if (standing.Count < 2) return;
+        sheet.Heading(T("business.contest"));
+        for (var i = 0; i < standing.Count; i++) sheet.Line(F("business.contest.line", i + 1, standing[i].Name, standing[i].Takings));
+    }
+    /// <summary>Is this story step behind the player? The wagon grows with the story.</summary>
+    public Func<PlayerId, string, bool>? StepDone { get; set; }
+
+    // the story moments of the wagon (game/js/storymilestones.js, snackstory.js)
+    private static readonly (string Flag, string Step)[] Milestones =
+        [("idee", "M00"), ("menu", "M08"), ("stek", "M13"), ("team", "M20"), ("naam", "M22"), ("standplaats", "M26"), ("gerda", "F4"), ("keten", "M30")];
+
+    private void StoryOfTheWagon(Sheet sheet)
+    {
+        if (StepDone is null) return;
+        var reached = Array.FindLastIndex(Milestones, m => StepDone(Me, m.Step));
+        if (reached >= 0) sheet.Line(T($"business.story.{Milestones[reached].Flag}"));
+        if (reached >= 0 && reached + 1 < Milestones.Length) sheet.Line(F("business.story.next", T($"business.story.{Milestones[reached + 1].Flag}")));
+    }
 
     public override string Icon => "briefcase";
     public override string Title => T("businessui.title");
@@ -26,7 +55,13 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         {
             case 0: Buildings(sheet); break;
             case 1: Bars(sheet); break;
-            case 2: Wagon(sheet); break;
+            case 2:
+                StoryOfTheWagon(sheet);
+                Wagon(sheet);
+                if (business.Wagons.Of(Me) is { Bake: var baked } && Bake is not null)
+                    sheet.Line(F("business.bake", Math.Round(baked * 100)), new Choice(T("business.bake.start"), Local: Bake));
+                Contest(sheet);
+                break;
             default: Loan(sheet); break;
         }
         return sheet;

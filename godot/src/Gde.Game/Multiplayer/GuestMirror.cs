@@ -255,7 +255,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             if (!view.TryLatest(SpikesSection.Key_, id, out var data, out _)) continue;
             var r = new PacketReader(data);
             var at = r.Position();
-            strips.Add(new(at.X, at.Y, r.F32(), r.F32()));
+            strips.Add(new(at.X, at.Y, r.F32(), r.F32(), r.Bool()));
         }
         session.Vehicles.MirrorSpikes(strips);
     }

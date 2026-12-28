@@ -11,7 +11,8 @@ namespace Gde.Game.Wardrobe;
 /// </summary>
 public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Func<long> tick, Func<TextKey, string> texts) : FigurePages(wardrobe, texts)
 {
-    private const string Shop = "kleding";
+    /// <summary>"kleding", or "kleding:Wijk" so the shop sells in the style of the neighbourhood it stands in.</summary>
+    public string Shop { get; set; } = "kleding";
 
     // pieces tried on, per slot; nothing is bought by trying
     private readonly Dictionary<string, string> _trying = [];

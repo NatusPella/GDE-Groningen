@@ -141,6 +141,18 @@ public static class Models
         return data;
     }
 
+    // what hangs below the belly of an aircraft is its landing gear: the shader folds that part up (code part 6)
+    private static void MarkGear(MeshData mesh)
+    {
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            if (Math.Max(mesh.Vertices[i].Y, Math.Max(mesh.Vertices[i + 1].Y, mesh.Vertices[i + 2].Y)) > GearTop) continue;
+            for (var v = i; v < i + 3; v++) mesh.Uv[v] += new Vector2(512 * 6, 0);
+        }
+    }
+
+    private const float GearTop = 0.86f;
+
     /// <summary>
     /// The triangles of a model, without touching the engine: that of the JavaScript game, and for the few the
     /// JavaScript game does not have (kipper, speedboat) built here.
@@ -151,7 +163,9 @@ public static class Models
         {
             var far = lod == VehicleLod.Far;
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
-            return Unpack(index, entry.Wheel);
+            var mesh = Unpack(index, entry.Wheel);
+            if (spec.Family == VehicleFamily.Plane) MarkGear(mesh);
+            return mesh;
         }
         var b = new MeshBuilder(lod == VehicleLod.Far);
         var id = spec.Id;

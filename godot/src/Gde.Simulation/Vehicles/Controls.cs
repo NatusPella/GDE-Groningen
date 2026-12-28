@@ -29,7 +29,18 @@ public sealed partial class VehicleSystem
     private const double NitroPerNearMiss = 14, NitroPerDriftSecond = 7, SpikeLife = 60, SpikeSpan = 7, SpikeDepth = 0.9, SpikeMinSpeed = 1.5;
     private const int MaxStrips = 2;
 
-    public readonly record struct SpikeStrip(double X, double Y, double Angle, double Left);
+    public readonly record struct SpikeStrip(double X, double Y, double Angle, double Left, bool Glass = false);
+
+    /// <summary>The share of passes over broken glass that cost a tyre.</summary>
+    private const double GlassBite = 0.35, GlassLife = 300;
+
+    // what a written-off car leaves behind: glass across the lane (game/js/roadshards.js)
+    private void StrewGlass(EntityId wrecked)
+    {
+        if (Find(wrecked) is not { } v || v.Spec.Flies || v.Spec.Family is VehicleFamily.Boat or VehicleFamily.Bicycle or VehicleFamily.Trailer) return;
+        if (_strips.Count >= MaxStrips) _strips.RemoveAt(0);
+        _strips.Add(new SpikeStrip(v.X, v.Y, v.Heading, GlassLife, true));
+    }
 
     private readonly List<SpikeStrip> _strips = [];
 
@@ -107,6 +118,8 @@ public sealed partial class VehicleSystem
                     || v.Spec.Family is VehicleFamily.Boat or VehicleFamily.Bus or VehicleFamily.Trailer) continue;
                 double dx = v.X - strip.X, dy = v.Y - strip.Y;
                 if (Math.Abs(dx * cos + dy * sin) > SpikeDepth + v.Spec.Length / 2 || Math.Abs(-dx * sin + dy * cos) > SpikeSpan / 2) continue;
+                // glass is luck, and the wreck it came from does not count; one roll a second of driving over it
+                if (strip.Glass && (context.Tick % 30 != 0 || context.Random.NextDouble() >= GlassBite)) continue;
                 v.FlatTyre = true;
                 context.Publish(new TyrePunctured(v.Id));
             }

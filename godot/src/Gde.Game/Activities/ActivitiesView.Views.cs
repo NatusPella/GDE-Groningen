@@ -64,8 +64,14 @@ public sealed partial class ActivitiesView
             case SkiRun ski:
                 yield return F("activitiesui.metres", ski.Distance);
                 break;
+            // the medals to aim for and one hint at a time (game/js/skatebikehud.js)
+            case SkateBikeRun ride when def.Medals is [var bronze, var silver, var gold]:
+                yield return F("activitiesui.medals", bronze, silver, gold);
+                yield return T(ride.Score < bronze ? "activitiesui.skatebike.hint.jump" : ride.Score < silver ? "activitiesui.skatebike.hint.grab" : "activitiesui.skatebike.hint.combo");
+                break;
             case WheelRun:
                 yield return T("activitiesui.wheel");
+                if (_wheel.Riding is { } seat) yield return F("activitiesui.wheel.height", seat.Lap, seat.Metres);
                 break;
             case FierljepRun vault:
                 yield return F("activitiesui.vault", Math.Min(vault.Attempt + 1, FierljepRun.Attempts), FierljepRun.Attempts, vault.Best, vault.Jelle);

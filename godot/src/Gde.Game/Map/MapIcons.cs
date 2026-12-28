@@ -89,6 +89,7 @@ public static class MapIcons
         "padel" => (MapStyle.PinActivity, "dice-five", false),
         "sport" => (MapStyle.PinActivity, "soccer-ball", false),
         "uitkijkpunt" => (MapStyle.PinActivity, "binoculars", false),
+        "duif" => (MapStyle.PinActivity, "bird", false),
         "bijbaan" => (MapStyle.PinActivity, "briefcase", false),
         "klussen" => (MapStyle.PinActivity, "note-pencil", false),
         "safehuis" or "home" => (MapStyle.Green, "house-simple", false),

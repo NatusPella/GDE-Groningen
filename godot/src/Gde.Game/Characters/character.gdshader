@@ -146,6 +146,9 @@ void fragment() {
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
 	EMISSION = paint * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge);
+	// people fade in and out where the drawing distance ends, instead of popping (game/js/scene3d/pedfade3d.js)
+	float gone = smoothstep(148.0, 170.0, length(VERTEX));
+	if (gone > fract(dot(FRAGCOORD.xy, vec2(0.7548777, 0.5698403)))) discard;
 }
 
 // Lambert as usual, but skin takes little of the sun's shadow: hair or a cap would cut hard dark shapes across a face

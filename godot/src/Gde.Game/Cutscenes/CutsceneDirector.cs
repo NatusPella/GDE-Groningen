@@ -86,6 +86,11 @@ public partial class CutsceneDirector : Node3D
     /// <summary>While true the film and its voice stand still (menu open).</summary>
     public Func<bool>? Paused { get; set; }
 
+    /// <summary>A real building for a film with a set, as near as it happens; the city is cut away inside it.</summary>
+    public Func<CutsceneDef, CutsceneSpot, CutsceneSpot?>? RealSet { get; set; }
+    /// <summary>The film in a real building is over: give the city back.</summary>
+    public Action? RealSetDone { get; set; }
+
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
     /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
@@ -310,6 +315,7 @@ public partial class CutsceneDirector : Node3D
         if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
+        if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
@@ -356,6 +362,7 @@ public partial class CutsceneDirector : Node3D
         _view!.Strike();
         _view.QueueFree();
         _view = null;
+        RealSetDone?.Invoke();
         _film = null;
         _previousCamera?.MakeCurrent();
         FilmingChanged?.Invoke(false);

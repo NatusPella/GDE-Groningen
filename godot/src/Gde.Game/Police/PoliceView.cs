@@ -31,7 +31,7 @@ public partial class PoliceView : Node3D
     private readonly Dictionary<int, WorldPos> _spots = [];
     private readonly List<(WorldPos At, double Facing)> _blocks = [];
     private readonly Light[] _lights = new Light[MaxHelis];
-    private MultiMesh _barriers = null!, _cones = null!, _spikes = null!;
+    private MultiMesh _barriers = null!, _cones = null!, _spikes = null!, _glass = null!;
 
     public override void _Ready()
     {
@@ -48,6 +48,7 @@ public partial class PoliceView : Node3D
             foreach (var x in (ReadOnlySpan<float>)[-0.22f, 0.22f])
                 mat.Box(x, 0.1f, -3.3f + i * 0.31f, 0.04f, 0.12f, 0.04f, 0xc7cbd0);
         _spikes = Many(mat.Build(material), 4);
+        _glass = Many(Shards(), 4);
 
         _streaks = Many(new BoxMesh { Size = new Vector3(0.03f, 0.03f, 1), Material = Flat(new Color(1, 0.92f, 0.6f, 0.8f)) }, MaxTracers);
 
@@ -90,14 +91,41 @@ public partial class PoliceView : Node3D
     /// <summary>The strips that lie now; <paramref name="height"/> is the ground under each.</summary>
     public void Spikes(IReadOnlyList<Gde.Vehicles.VehicleSystem.SpikeStrip> strips, Func<WorldPos, double> height, double originX, double originY)
     {
-        var n = 0;
+        int n = 0, shards = 0;
         foreach (var strip in strips)
         {
-            if (n == _spikes.InstanceCount) break;
+            var mesh = strip.Glass ? _glass : _spikes;
+            var count = strip.Glass ? shards : n;
+            if (count == mesh.InstanceCount) continue;
             var at = new Vector3((float)(strip.X - originX), (float)height(new WorldPos(strip.X, strip.Y)), (float)(strip.Y - originY));
-            _spikes.SetInstanceTransform(n++, new Transform3D(new Basis(Vector3.Up, (float)-strip.Angle), at));
+            mesh.SetInstanceTransform(count, new Transform3D(new Basis(Vector3.Up, (float)-strip.Angle), at));
+            if (strip.Glass) shards++;
+            else n++;
         }
-        _spikes.VisibleInstanceCount = n;
+        (_spikes.VisibleInstanceCount, _glass.VisibleInstanceCount) = (n, shards);
+    }
+
+    // splinters of a windscreen, strewn flat; the same pattern every time
+    private static Mesh Shards()
+    {
+        var points = new Vector3[180];
+        var normals = new Vector3[180];
+        for (var i = 0; i < 60; i++)
+        {
+            var at = new Vector3((float)(i * 0.618 % 1 - 0.5) * 1.6f, 0.02f, (float)(i * 0.377 % 1 - 0.5) * 6);
+            var turn = new Basis(Vector3.Up, i * 2.4f);
+            var size = 0.05f + (i % 3) * 0.025f;
+            var (a, b, c) = (new Vector3(size, 0, 0), new Vector3(-size * 0.7f, 0, size * 0.6f), new Vector3(-size * 0.4f, 0, -size));
+            (points[i * 3], points[i * 3 + 1], points[i * 3 + 2]) = (at + turn * a, at + turn * b, at + turn * c);
+            (normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]) = (Vector3.Up, Vector3.Up, Vector3.Up);
+        }
+        using var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        (arrays[(int)Mesh.ArrayType.Vertex], arrays[(int)Mesh.ArrayType.Normal]) = (points, normals);
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.88f, 0.9f), Metallic = 0.3f, Roughness = 0.2f, CullMode = BaseMaterial3D.CullModeEnum.Disabled });
+        return mesh;
     }
 
     private const int MaxTracers = 16;

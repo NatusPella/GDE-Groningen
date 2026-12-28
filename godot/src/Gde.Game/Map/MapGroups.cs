@@ -21,7 +21,7 @@ public static class MapGroups
     [
         new("story", "book-open", S("note-pencil", "errands", "klussen")),
         new("do", "dice-five", S("dice-five", "games", "padel"), S("briefcase", "jobs", "bijbaan"),
-            S("tree", "outdoors", "uitkijkpunt", "sport", "landmark")),
+            S("tree", "outdoors", "uitkijkpunt", "duif", "sport", "landmark")),
         new("shops", "storefront", S("fork-knife", "food", "horeca", "standplaats"), S("storefront", "stores", "shops", "shopsWapens"),
             S("car", "dealers", "shopsVoertuigen"), S("wrench", "garage", "garage"), S("gas-pump", "fuel", "brandstof")),
         new("travel", "bus", S("bus", "stops", "halte"), S("train", "stations", "trein"), S("anchor-simple", "harbours", "water"),

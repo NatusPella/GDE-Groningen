@@ -1,4 +1,12 @@
 {
+  "shops.ui.left": "Na deze koop houd je {0} over.",
+  "shops.ui.instead": "Wel te betalen: {0} voor {1}.",
+  "shops.ui.risk": "Dit verkoop je niet zomaar terug: houd de knop ingedrukt.",
+  "shops.action.undo": "Terugdraaien",
+  "shops.section.undo": "Toch niet?",
+  "shops.item.undo": "Laatste klus terugdraaien",
+  "shops.undo.desc": "Binnen een minuut krijg je het hele bedrag terug.",
+  "shops.done.undone": "Teruggedraaid.",
   "shops.action.buy": "Kopen voor {0}",
   "shops.action.deliver": "Laten brengen voor {0}",
   "shops.action.deliverFree": "Laten brengen",

@@ -135,6 +135,7 @@ public static partial class AudioCues
             case ItemDiscovered e when e.Player == me: Add("ui_notify_pop"); Add("ui_popup_open_1", delay: 0.3); break;
             case CareerLevelUp e when e.Player == me: Add("applaus_klein", delay: 0.8); break;
 
+            case Gde.Police.RedLightRun e when e.Player == me && e.Line >= 0: Add("toeter_start"); Add("toeter_start", delay: 0.7, gain: 0.6); break;
             case ActivityStarted e when e.Player == me:
                 if (e.Activity is "voetbal" or "penalty") { Add("referee_whistle"); Add("crowd_chant", delay: 1); }
                 if (e.Activity.Contains("kart", StringComparison.Ordinal) || e.Activity.Contains("race", StringComparison.Ordinal) || e.Activity.StartsWith("drift", StringComparison.Ordinal))

@@ -144,7 +144,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             _spinNext[id] = turned;
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
-            var ajar = Math.Clamp(_ajar.GetValueOrDefault(id) + (now.Doors ? step : -step), 0, 1);
+            // for an aircraft the same slide folds the landing gear away
+            var opening = spec.Family == VehicleFamily.Plane ? (now.Lights & VehicleLights.Coupled) != 0 : now.Doors;
+            var ajar = Math.Clamp(_ajar.GetValueOrDefault(id) + (opening ? step : -step), 0, 1);
             if (ajar > 0) _ajarNext[id] = ajar;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;

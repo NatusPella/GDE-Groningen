@@ -1,4 +1,9 @@
 {
+  "activitiesui.medals": "Brons {0} · zilver {1} · goud {2}",
+  "activitiesui.skatebike.hint.jump": "Spring van de schansen voor punten",
+  "activitiesui.skatebike.hint.grab": "Grijp je fiets in de lucht voor meer punten",
+  "activitiesui.skatebike.hint.combo": "Rijg trucs aan elkaar zonder te vallen",
+  "activitiesui.wheel.height": "Ronde {0} van 2 · {1} m hoog",
   "activitiesui.start": "{action:foot_use}: {0}",
   "activitiesui.fee": "Inleg €{0}",
   "activitiesui.difficulty": "{action:activity_difficulty}: niveau {0}",

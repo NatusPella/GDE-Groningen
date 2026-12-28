@@ -1,4 +1,11 @@
 {
+  "progressui.tally.kisses": "{0} kusjes. De Grunneger gemeenschap is gerustgesteld.",
+  "progressui.tally.nearMiss": "{0} keer op het nippertje. Je engelbewaarder vraagt om een tweede contract.",
+  "progressui.tally.slept": "{0} keer geslapen. Wie vaak slaapt, zondigt een beetje.",
+  "progressui.tally.purchases": "{0} aankopen. Je portemonnee wil even praten.",
+  "progressui.tally.wrecks": "{0} wrakken. Het verzekeringskantoor stuurt een bloemetje.",
+  "progressui.tally.stolen": "{0} auto’s geleend zonder te vragen. De buurt telt mee.",
+  "progressui.tally.visVangsten": "{0} vissen gevangen. De eenden kijken jaloers.",
   "progressui.policy.title": "Beleidswinkel",
   "progressui.policy.line": "{0}: {1}",
   "progressui.policy.bought": "Aangenomen. {0}",

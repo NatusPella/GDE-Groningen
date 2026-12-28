@@ -19,6 +19,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private Camera3D _camera = null!;
     private Camera3D? _before;
     private Node3D _glider = null!, _bird = null!;
+    private PigeonScene _pigeons = null!;
     private int _lever;
     private bool _prompting, _onFoot, _blocked, _driving;
     private string _line = "";
@@ -41,6 +42,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         layer.AddChild(root);
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
         root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
+        AddChild(_pigeons = new PigeonScene(session, texts));
         AddChild(_camera = new Camera3D { Far = 32000, Fov = 70 });
         AddChild(_glider = Glider());
         AddChild(_bird = Model(new Color(0.55f, 0.57f, 0.62f), (new Vector3(0.16f, 0.16f, 0.36f), Vector3.Zero), (new Vector3(0.62f, 0.03f, 0.14f), new Vector3(0, 0.05f, 0)),
@@ -171,13 +173,14 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             send(new PigeonControl(id, Axis("air_right", "air_left"), input.Strength("air_up") - input.Strength("air_down"), drop));
             var ground = session.World.GroundHeight(bird.X, bird.Y);
             Fly(_bird, bird.X, bird.Y, ground + bird.Altitude, bird.Heading, (float)(-bird.Turn * 0.6), 2.2f, 0.7f, originX, originY, delta);
-            Say(_info, T("transit.pigeon.hud", bird.Score, (int)bird.Altitude));
+            Say(_info, T("transit.pigeon.hud", bird.Score, (int)bird.Altitude, bird.Fries) + "\n" + _pigeons.Lines(bird));
         }
         else if (atc is not null)
             Say(_info, string.Join("\n", T("transit.atc.title", atc.Done + 1, AtcSystem.Requests, atc.Good), T($"transit.atc.{atc.Ask}", atc.Callsign),
                 atc.Busy > 0 ? T("transit.atc.busy", (int)Math.Ceiling(atc.Busy)) : T("transit.atc.free"), T("transit.atc.help")));
         else if (speed is null) Say(_info, service is null ? null : Board(service));
 
+        _pigeons.Update(id, at, originX, originY);
         _glider.Visible = glider is not null;
         _bird.Visible = bird is not null;
         if (!Flying && _before is not null)

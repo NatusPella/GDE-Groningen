@@ -77,7 +77,13 @@ public partial class Main
                 map.MissionFrom = Math.Min(run.Count, stage.Points.Length);
             }
         }
-        if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
+        if (!ReferenceEquals(run?.Current, _mapStage))
+        {
+            (_mapStage, _pinTimer) = (run?.Current, 0);
+            // a step far off: say that the map takes you there (game/js/reispanel.js)
+            if (run?.Current?.At is { } far && new WorldPos(far.X, far.Y).DistanceTo(Focus) is > 1500 and var metres)
+                _hud?.SayText(Fill("map.travel.far", Math.Round(metres / 100) / 10));
+        }
         if (_garages is not { Length: > 0 }) _garages = [.. map.Map?.Places.Where(p => p.Kind == PlaceKind.Garage).Select(p => new PointDef(p.X, p.Y)) ?? []];
         map.Mission.Build(run?.Current, _guide?.Guide, run is null ? null : _session.StoryWorld.RoadOf(run), _garages, FocusX, FocusY);
         changed += map.Mission.Marks.Count + map.Mission.Danger.Count;
@@ -96,10 +102,12 @@ public partial class Main
     {
         _cityLife?.Pins(pins);
         _spots ??= ActivitySpots.All(_session.Activities.Data);
-        foreach (var spot in _spots) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
+        foreach (var spot in _spots.Where(s => !s.Definition.AfterStory || _session.StoryCompleted(Me))) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
         if (_session.Activities.Data.Collections.TryGetValue("uitkijkpunten", out var viewpoints))
             foreach (var item in viewpoints.Items)
                 if (item is { X: { } x, Y: { } y }) pins.Add(new MapPin("uitkijkpunt", x, y));
+        foreach (var (key, x, y) in SportPlaces()) pins.Add(new MapPin("padel", x, y, T(key)));
+        foreach (var (x, y) in Craft.PigeonSystem.Spots) pins.Add(new MapPin("duif", x, y, T("map.pin.pigeon")));
         foreach (var camera in _session.Police.Cameras)
             pins.Add(new MapPin("flitspaal", camera.Position.X, camera.Position.Y, Fill("map.pin.camera", Math.Round(camera.LimitKmh))));
         if (_session.Buses is { } buses)
@@ -107,23 +115,41 @@ public partial class Main
         foreach (var spot in _session.Business.Catalog.Wagon.Spots)
         {
             var at = Gde.Terrain.FuelStations.ToWorld(spot.Lat, spot.Lon);
-            var (tone, label) = SpotHeld(spot.Id) switch
+            var wagons = _session.Business.Wagons;
+            var (tone, label) = SpotHeld(spot.Id, out var holder) switch
             {
                 true => (PinTone.Own, Fill("map.pin.spot_own", spot.Name)),
-                false => (PinTone.Taken, Fill("map.pin.spot_taken", spot.Name)),
-                null => (PinTone.Sale, spot.Name),
+                false => (PinTone.Taken, Fill("map.pin.spot_taken", spot.Name, holder)),
+                null when wagons.RivalHolds(Me, spot.Id) => (PinTone.Taken, Fill("map.pin.spot_rival", spot.Name)),
+                null => (PinTone.Sale, Fill("map.pin.spot_free", spot.Name, wagons.PermitPrice(Me, spot.Id), Math.Round(spot.Foot * 100))),
             };
             pins.Add(new MapPin("standplaats", at.X, at.Y, label, tone));
         }
     }
 
     // true: held by this player, false: by another one, null: free
-    private bool? SpotHeld(string spot)
+    private bool? SpotHeld(string spot, out string holder)
     {
+        holder = "";
         foreach (var player in _session.Simulation.Players)
             if (player.Connected && _session.Business.Wagons.Of(player.Id) is { } wagon && wagon.Spots.TryGetValue(spot, out var permit) && permit.Until >= wagon.Day)
+            {
+                holder = player.Name;
                 return player.Id == Me;
+            }
         return null;
+    }
+
+    private (string Key, double X, double Y)[]? _sportPlaces;
+
+    // the real courts, courses and tracks of the province (data-src/sportplekken.json, from OpenStreetMap)
+    private (string Key, double X, double Y)[] SportPlaces()
+    {
+        if (_sportPlaces is not null) return _sportPlaces;
+        using var data = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllBytes(GamePaths.DataSource("sportplekken.json")));
+        return _sportPlaces = new[] { ("padel", "map.pin.padel"), ("golf", "map.pin.golf"), ("circuits", "map.pin.circuit") }
+            .SelectMany(kind => data.RootElement.GetProperty(kind.Item1).EnumerateArray()
+                .Select(at => (kind.Item2, at.GetProperty("x").GetDouble(), at.GetProperty("y").GetDouble()))).ToArray();
     }
 
     private void OwnPins(List<MapPin> pins)

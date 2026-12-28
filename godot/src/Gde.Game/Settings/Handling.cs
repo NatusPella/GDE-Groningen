@@ -33,6 +33,13 @@ public static class Handling
         _ => s.DriftAssist,
     };
 
+    /// <summary>The lessons a player who chose relaxed flying also flies relaxed: take-off up to the first circuit.</summary>
+    private static readonly HashSet<string> FirstLessons = ["vt-takeoff", "vt-straight", "vt-altitude", "vt-turns", "vt-circuit"];
+
+    /// <summary>Flying with help: by the flight setting and difficulty, in the flight school only for the first lessons when chosen.</summary>
+    public static bool FlightAssist(GameSettings s, Difficulty difficulty, string? lesson) =>
+        lesson is null ? Assist(VehicleFamily.Plane, s, difficulty) : s.Flight == FlightMode.Relaxed && FirstLessons.Contains(lesson);
+
     /// <summary>How fast the camera comes back behind the vehicle, per metre a second.</summary>
     public static double Recenter(RecenterSpeed speed) => speed switch
     {

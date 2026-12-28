@@ -19,6 +19,7 @@ public partial class Main
     private HelpPages _helpPages = null!;
     private PlaylistPages _playlistPages = null!;
     private CheatPages _cheatPages = null!;
+    private OverviewPages _overview = null!;
     private readonly Queue<string> _careerCards = new();
     private DiscoLights? _disco;
     private CanvasLayer? _mirror;
@@ -32,6 +33,8 @@ public partial class Main
         _cheatPages = new CheatPages(session.Cheating, session.Economy.Catalog, session.Economy.Garage, Translate) { Me = me };
         _playlistPages = new PlaylistPages(session.Playlists, session.Progress.IsUnlocked,
             id => session.ProgressCatalog.Find(id) is { } a ? T(a.Title) : null, Translate) { Me = me };
+        _overview = new OverviewPages(session, Translate) { Me = me };
+        hud.AddMenu("overview.title", () => Open(_overview));
         hud.AddMenu("help.title", () => Open(_helpPages));
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
@@ -40,9 +43,17 @@ public partial class Main
         _dialogue.Restyle = text => session.Cheating.IsOn(me, Cheats.Dialect) ? CheatList.Grunnify(text) : text;
     }
 
+    private City.SecretRoom? _secretRoom;
+
     private void KleinEvent(IEvent happened)
     {
         TownEvent(happened);
+        if (happened is Gde.Activities.ItemDiscovered { Set: "geheimen", Item: "kamer" } found && found.Player == Me)
+        {
+            if (_secretRoom is null) AddChild(_secretRoom = new City.SecretRoom());
+            _secretRoom.Show(T(new TextKey("klein.kamer.plaque")));
+            _hud?.SayText(T(new TextKey("klein.kamer.found")));
+        }
         switch (happened)
         {
             case CheatChanged changed when Guest:
@@ -52,6 +63,13 @@ public partial class Main
                 _careerCards.Enqueue(offered.Choice);
                 break;
             case ItemBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
+            // once, when there is somebody to do things with (game/js/samenplan.js)
+            case PlayerJoined when _session.Simulation.Players.Count(p => p.Connected) > 1: FirstTime("samen"); break;
+            case Gde.Activities.ActivityFinished e: SharedReward(e); break;
+            // on the way the step is told again (game/js/reisview.js)
+            case Gde.Transit.JourneyStarted e when e.Player == Me && _session.Story.CurrentStep(Me) is { Lead: { } lead }:
+                _hud?.SayText(string.Format(T(new TextKey("klein.travel.brief")), T(new TextKey(lead))));
+                break;
             case ClothesBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
         }
     }
@@ -116,6 +134,20 @@ public partial class Main
         picture.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(picture);
         return layer;
+    }
+
+    private readonly List<(Gde.Activities.ActivityFinished Done, long Tick)> _finished = [];
+
+    // who got what, when more than one of us finished the same thing (game/js/samenbeloning.js)
+    private void SharedReward(Gde.Activities.ActivityFinished done)
+    {
+        var tick = _session.Simulation.TickCount;
+        _finished.RemoveAll(f => tick - f.Tick > 150 || f.Done.Activity != done.Activity || f.Done.Player == done.Player);
+        _finished.Add((done, tick));
+        if (_finished.Count < 2 || !_finished.Any(f => f.Done.Player == Me)) return;
+        var names = _finished.Select(f => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(new TextKey("klein.shared.part")),
+            _session.Simulation.Players.FirstOrDefault(p => p.Id == f.Done.Player)?.Name ?? "?", f.Done.Reward));
+        _hud?.SayText(string.Format(T(new TextKey("klein.shared")), string.Join(" · ", names)));
     }
 
     private void FirstTime(string id)

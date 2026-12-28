@@ -92,6 +92,7 @@ public sealed partial class ActivitiesView : Node3D
 
     private Func<double, double, double>? _groundOf;
     private GhostCar _ghost = null!;
+    private readonly FerrisWheel _wheel = new();
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
     public bool HidesPlayer => _scene.HidesPlayer;
 
@@ -111,6 +112,7 @@ public sealed partial class ActivitiesView : Node3D
         AddChild(_sports);
         AddChild(_ghost = new GhostCar(_system, _me) { Ground = _groundOf });
         AddChild(_scene);
+        AddChild(_wheel);
         _panel = new ActivityPanel();
         AddChild(_panel);
         JobCard.Words(T);
@@ -172,6 +174,7 @@ public sealed partial class ActivitiesView : Node3D
         _props.Show(run, _system.Data, originX, originY);
         _sports.Show(run, originX, originY);
         _ghost.Show(originX, originY);
+        _wheel.Show(run is WheelRun { Done: false } || run is null && _frame.Activity == "hoogvlieger", originX, originY, focusX, focusY, delta, _groundOf);
         ShowPanel(run);
     }
 

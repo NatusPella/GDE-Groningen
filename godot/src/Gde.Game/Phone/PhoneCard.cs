@@ -16,6 +16,14 @@ public partial class PhoneCard : PanelContainer
     private PlayerId _lastPlayer;
     private double _left;
     private int _seen, _waiting;
+    private Message? _ringing;
+    private const double RingSeconds = 20;
+
+    /// <summary>The player picked up: the sender of the call.</summary>
+    public event Action<TextKey>? Answered;
+
+    /// <summary>Takes away what is up, such as when the story step it belongs to is skipped.</summary>
+    public void Drop() => (Visible, _left, _waiting, _ringing) = (false, 0, 0, null);
 
     public PlayerId Me { get; set; }
 
@@ -54,7 +62,8 @@ public partial class PhoneCard : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (_left > 0 && (_left -= delta) <= 0) (Visible, _waiting) = (false, 0);
+        if (_left > 0 && (_left -= delta) <= 0) (Visible, _waiting, _ringing) = (false, 0, null);
+        if (_ringing is { } call) Ringing(call);
         // after loading or switching player, what is already there is not new
         var list = _phone.Messages(Me);
         var newest = list.Count > 0 ? list[^1] : null;
@@ -70,10 +79,24 @@ public partial class PhoneCard : PanelContainer
         _waiting = _left > 0 ? _waiting + 1 : 0;
         var head = $"{_texts[new TextKey($"phone.app.{newest.App.ToString().ToLowerInvariant()}")]} · {_texts[newest.Sender]}";
         _head.Text = _waiting > 0 ? string.Format(_texts[new TextKey("phone.card_more")], head, _waiting) : head;
-        _body.Text = PhoneScreen.Body(_texts, newest);
-        _left = Seconds;
+        _ringing = newest.App == PhoneApp.Call ? newest : null;
+        _body.Text = _ringing is null ? PhoneScreen.Body(_texts, newest) : _texts[new TextKey("phone.call.keys")];
+        _left = _ringing is null ? Seconds : RingSeconds;
         Visible = true;
         ResetSize();
+    }
+
+    // pick up with the first choice key, push away with the second; a missed call stays unread on the phone
+    private void Ringing(Message call)
+    {
+        var input = Gde.Game.Controls.GameInput.Shared;
+        if (input.Held("choose_1"))
+        {
+            _body.Text = PhoneScreen.Body(_texts, call);
+            (_ringing, _left) = (null, Seconds * 2);
+            Answered?.Invoke(call.Sender);
+        }
+        else if (input.Held("choose_2")) Drop();
     }
 
     /// <summary>Marks what is already on the phone as seen, after a save is loaded.</summary>

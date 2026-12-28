@@ -371,7 +371,12 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
             _card.PipsIcon = def.Kind switch { "delivery" => "thermometer", "freight" => "package", "taxi" => "heart", _ => "star" };
             _card.Pips = (int)Math.Round(Math.Clamp(quality, 0, 1) * 5);
         }
+        // what sort of work this is, with its trade (game/js/sidejobprofiel.js)
+        _card.Rows.Add(new CardRow(T(new TextKey(def.Kind == "desk" ? "sidejobs.family.desk" : "sidejobs.family.shift")), def.Kind == "desk" ? "briefcase" : "clock"));
         if (!goalInBar) _card.Rows.Add(new CardRow(ShortGoal(v.Goal), "navigation-arrow"));
+        // the soup in the pan, with a word about the driving (game/js/soepstatus.js)
+        if (v.Job == "soep" && v.Quality is { } soup)
+            _card.Rows.Add(new CardRow(T(new TextKey(soup < 0.3 ? "sidejobs.soup.empty" : soup < 0.65 ? "sidejobs.soup.careful" : soup < 0.97 ? "sidejobs.soup.spilled" : "sidejobs.soup.calm"))));
         foreach (var step in Steps()) _card.Rows.Add(new CardRow(step));
         var desk = def.Kind == "desk";
         if (v.Prompt is { } prompt && (desk || !Long(T(prompt)))) _card.Rows.Add(new CardRow(T(prompt)));

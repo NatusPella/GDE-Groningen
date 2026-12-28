@@ -16,6 +16,9 @@ public enum TuningParts { None = 0, Engine = 1, Exhaust = 2, Grip = 4, Brakes = 
 /// world: every player sees the same ones.
 /// </summary>
 /// <param name="tuning">The visible upgrades a player has for a vehicle of this model.</param>
+/// <summary>Take a bike out of the rack you stand at (game/js/rideprops.js).</summary>
+public sealed record BorrowRackBike(PlayerId Player, WorldPos Rack) : ICommand;
+
 public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Func<PlayerId, string, TuningParts>? tuning = null) : ISystem
 {
     private const double SpawnMin = 35, SpawnMax = 110, KeepUntouched = 150, KeepUsed = 350, Jumped = 80, TunedReach = 8;
@@ -32,6 +35,18 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     private ParkingBays _bays = ParkingBays.Empty;
     private long _taken;
     private int _paint;
+
+    private const double RackReach = 4;
+    private readonly Dictionary<PlayerId, EntityId> _borrowed = [];
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is not BorrowRackBike take || context.Find(take.Player) is not { Connected: true } player
+            || vehicles.VehicleOf(take.Player) is not null || player.Position.DistanceTo(take.Rack) > RackReach) return;
+        // one borrowed bike at a time: the last one goes back where nobody is on it
+        if (_borrowed.TryGetValue(take.Player, out var old) && vehicles.Find(old) is { } left && !Occupied(left, context)) vehicles.Remove(old);
+        _borrowed[take.Player] = vehicles.Spawn("stadsfiets", player.Position.X, player.Position.Y, player.Heading).Id;
+    }
 
     public string Key => "vehicles.street";
 
@@ -177,12 +192,18 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         }
     }
 
+    private readonly Dictionary<PlayerId, (EntityId Vehicle, int Paint)> _before = [];
+
     public void On(IEvent happened, SimContext context)
     {
         switch (happened)
         {
             case TrafficCarTaken taken: TakeOver(taken, context); break;
+            case Gde.Economy.WorkUndone { Paint: true } undone when _before.Remove(undone.Player, out var was) && vehicles.Find(was.Vehicle) is { } back:
+                back.Paint = was.Paint;
+                break;
             case VehicleResprayed sprayed when vehicles.VehicleOf(sprayed.Player) is { } v:
+                _before[sprayed.Player] = (v.Id, v.Paint);
                 if (TrafficLooks.ShopPaint(sprayed.Paint) is > 0 and var chosen)
                 {
                     v.Paint = chosen;

@@ -189,6 +189,8 @@ public partial class ShopScreen : Control
         return column;
     }
 
+    private int _scrolledTo, _scrolledIn = -1;
+
     private Control? Chips()
     {
         if (_screen!.Sections.Count < 2) return null;
@@ -216,6 +218,10 @@ public partial class ShopScreen : Control
         grid.AddThemeConstantOverride("v_separation", 21);
         var scroll = Scroll(left, grid);
         scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        // a redraw after buying keeps the place in a long shelf (game/js/scrollbehoud.js)
+        var (kept, section) = (_scrolledTo, _section);
+        if (section == _scrolledIn) Callable.From(() => { if (GodotObject.IsInstanceValid(scroll)) scroll.ScrollVertical = kept; }).CallDeferred();
+        scroll.GetVScrollBar().ValueChanged += value => (_scrolledTo, _scrolledIn) = ((int)value, section);
         foreach (var entry in Entries) grid.AddChild(Tile(entry, new Vector2(150, 240), true));
         // a short row keeps the width of a full one
         for (var i = Entries.Count; i < Columns; i++) grid.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -385,6 +391,11 @@ public partial class ShopScreen : Control
             plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             bar.AddChild(plate);
             if (price > money) column.AddChild(ShopArt.Note("hourglass", T("shops.ui.save", Money.Euro(price - money)), colour: UiTheme.DangerInk));
+            // the receipt: what is left, or what can be had instead (game/js/shopbon.js)
+            if (price <= money) column.AddChild(Wrapped(T("shops.ui.left", Money.Euro(money - price)), UiTheme.HelpSize, UiTheme.SoftInk));
+            else if (Entries.Where(e => e.Id != entry.Id && e.Status == EntryStatus.Available && PriceOf(e) is > 0 and var other && other <= money).MaxBy(PriceOf) is { } instead)
+                column.AddChild(Wrapped(T("shops.ui.instead", Text(instead.Title), Money.Euro(PriceOf(instead))), UiTheme.HelpSize, UiTheme.SoftInk));
+            if (entry.Actions.Any(a => a is { Enabled: true, Danger: true })) column.AddChild(Wrapped(T("shops.ui.risk"), UiTheme.HelpSize, UiTheme.DangerInk));
         }
 
         // one yellow button: the first thing that can be done, the rest is paper

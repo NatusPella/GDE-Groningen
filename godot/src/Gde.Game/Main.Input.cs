@@ -140,6 +140,8 @@ public partial class Main
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (!Carried && _streamer.StandsNear(Gde.World.InstanceKind.BikeRack, at.X, at.Y, 1.8))
+            return (T("ui.bike.borrow"), () => Send(new BorrowRackBike(Me, at)));
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
@@ -231,7 +233,11 @@ public partial class Main
         Action open = shop switch
         {
             "kapper" => () => Open(_barberPages),
-            "kleding" => () => Open(_clothesPages),
+            "kleding" => () =>
+            {
+                _clothesPages.Shop = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y) is { } hood ? "kleding:" + T(hood.Name) : "kleding";
+                Open(_clothesPages);
+            },
             _ => () => OpenCounter(shop),
         };
         // the counter rings its own door bell; the other two are shops too

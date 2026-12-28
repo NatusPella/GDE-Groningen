@@ -100,12 +100,10 @@ public sealed class RegattaArena : ActivityArena
         _world = setup.World;
         _skill = setup.RaceAi;
         _factor = setup.TargetFactor;
-        Buoys = Course(setup.World, setup.Position.X, setup.Position.Y) ?? [];
-        if (setup.Definition.Id == "regatta")
-        {
-            var (dx, dy) = (setup.Position.X - PlasX, setup.Position.Y - PlasY);
-            _solo = dx * dx + dy * dy <= PlasReach * PlasReach ? [0, 105, 180, 300] : [0, 45, 75, 120];
-        }
+        var (dx, dy) = (setup.Position.X - PlasX, setup.Position.Y - PlasY);
+        var onPlas = setup.Definition.Id == "regatta" && dx * dx + dy * dy <= PlasReach * PlasReach;
+        Buoys = (onPlas ? PlasCourse() : Course(setup.World, setup.Position.X, setup.Position.Y)) ?? [];
+        if (setup.Definition.Id == "regatta") _solo = onPlas ? [0, 105, 180, 300] : [0, 45, 75, 120];
         double length = 0;
         for (var i = 0; i < Buoys.Length; i++)
         {
@@ -118,6 +116,13 @@ public sealed class RegattaArena : ActivityArena
     // regatta.js REGATTA_PRIJS and regattaplas.js: the long course on the Hoornse Plas pays more
     private const double PlasX = -300, PlasY = 4360, PlasReach = 330;
     private readonly long[]? _solo;
+
+    // the long race on the open water of the Hoornse Plas: five buoys on a pentagon, the first one at the south side
+    private static Spot[] PlasCourse() => Enumerable.Range(0, 5).Select(i =>
+    {
+        var angle = -Math.PI / 2 + i * Math.Tau / 5;
+        return new Spot(Math.Round(PlasX + Math.Cos(angle) * 130, 1), Math.Round(PlasY + Math.Sin(angle) * 130, 1));
+    }).ToArray();
 
     public Spot[] Buoys { get; }
     public double TargetTime { get; }

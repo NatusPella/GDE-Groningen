@@ -24,7 +24,7 @@ public sealed partial class GameSession
         Football.Locked = player => Gate.Locked(player, "voetbal");
         Business.Premises.Locked = player => Gate.Locked(player, "bezit");
         Business.Wagons.Locked = player => Gate.Locked(player, "snackwagen");
-        var heli = new Gde.Aviation.HeliRunSystem(Vehicles, World.GroundHeight)
+        var heli = Heli = new Gde.Aviation.HeliRunSystem(Vehicles, World.GroundHeight)
         {
             Step = player => Story.CurrentStep(player)?.Id,
             // the balloon hunt is free for whoever finds the pad; the aerial work is a job of the trade
@@ -33,6 +33,8 @@ public sealed partial class GameSession
         };
         Simulation.Add(heli);
     }
+
+    public Gde.Aviation.HeliRunSystem Heli { get; private set; } = null!;
 
     // the furthest step passed or in hand; side stories do not move the story on
     private int ReachedInStory(PlayerId player)
