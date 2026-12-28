@@ -82,6 +82,7 @@ public sealed class FootballCareer
     public List<string> Offers { get; } = [];
     /// <summary>Set when the player owns a club: its own purse, apart from the player's money.</summary>
     public string? Owned;
+    public SortedDictionary<string, ClubShare> Shares { get; } = new(StringComparer.Ordinal);
     public long ClubCash;
     public List<SquadPlayer> Signed { get; } = [];
     public HashSet<string> Sold { get; } = [];

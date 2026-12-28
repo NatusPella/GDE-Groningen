@@ -275,6 +275,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         var rank = Ranking(c).FindIndex(r => r.Club == c.Club) + 1;
         context.Publish(new FootballRoundPlayed(player, c.Round + 1, scored, conceded, rank));
         Settle(player, c, promoted: false, context);
+        PayShares(player, c, context);
         if (++c.Round >= 2 * (c.Table.Count - 1)) EndSeason(player, c, rank, context);
         Climb(player, c, context);
     }
@@ -391,6 +392,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             case AnswerClubTrade a when Need(a.Player, context) is { } c: Answer(c, a, context); break;
             case AcceptSponsor s when Need(s.Player, context) is { } c: Accept(c, s, context); break;
             case ScoutFootballer s when Need(s.Player, context) is { } c: Scout(c, s, context); break;
+            case BuyClubShare s when Need(s.Player, context) is { } c: BuyShare(c, s, context); break;
+            case SellClubShare s when Need(s.Player, context) is { } c: SellShare(c, s, context); break;
+            case BuildClubStand s when Need(s.Player, context) is { } c: BuildStand(c, s, context); break;
             case QuitFootballCareer q:
                 if (_careers.Remove(q.Player.Value)) context.Publish(new FootballCareerChanged(q.Player));
                 break;
@@ -554,6 +558,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             };
             SaveExtras(c, entry);
             SaveRank(c, entry);
+            SaveShares(c, entry);
             all.Add((JsonNode)entry);
         }
         return new JsonObject { ["careers"] = all };
@@ -591,6 +596,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             foreach (var s in n["sold"].Items()) c.Sold.Add(s.Text());
             LoadExtras(c, n);
             LoadRank(c, n);
+            LoadShares(c, n);
             _careers[n["player"].Int()] = c;
         }
     }
