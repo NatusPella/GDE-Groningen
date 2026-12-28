@@ -76,6 +76,10 @@ internal sealed partial class TileBaker
             if (t.Points("pts", row) is not [var first, ..] points) continue;
             var ring = Clean(Ring(points));
             if (ring.Count < 3) continue;
+            // the flat of the story is its tower alone: the plinth is the garage the halls draw, and a row over both
+            // would stand right through it at a distance and wall it off (homefootprint.js reshapeHomeTowerRow, #1556)
+            if (t.Number("h", row, 0) >= 12 && Contains(ring, new Vector2((float)(Halls.Home.Probe.X - originX), (float)(Halls.Home.Probe.Y - originY))))
+                ring = Clean([.. Halls.Home.Tower.Select(p => new Vector2((float)(p.X - originX), (float)(p.Y - originY)))]);
             var (min, max) = Bounds(ring);
             var top = t.Text("landmark", row) != "" ? float.MaxValue : MathF.Max(2.4f, (float)t.Number("h", row, 2) * Storey) + (float)t.Number("lift", row, 0);
             var neighbour = new Neighbour(row, ring, min, max, top);

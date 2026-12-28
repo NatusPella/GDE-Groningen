@@ -85,9 +85,10 @@ public sealed partial class InteriorView : Node3D
             if (_rooms[i] is { } mesh) mesh.Visible = i == _level;
     }
 
-    // ceiling, floor and low furniture do not stand in the way of a camera over the shoulder
+    // ceiling, floor and low furniture do not stand in the way of a camera over the shoulder; the camera hangs at
+    // 2.4 m, so a header over a lift or a doorway does
     private static Aabb[] Solid(IEnumerable<(Rect Rect, float Y0, float Y1)> boxes) =>
-        [.. boxes.Where(b => b.Y1 > 1.3f && b.Y0 < 2.2f).Select(b => new Aabb(new Vector3((float)b.Rect.U0, b.Y0, (float)b.Rect.V0),
+        [.. boxes.Where(b => b.Y1 > 1.3f && b.Y0 < 2.45f).Select(b => new Aabb(new Vector3((float)b.Rect.U0, b.Y0, (float)b.Rect.V0),
             new Vector3((float)(b.Rect.U1 - b.Rect.U0), b.Y1 - b.Y0, (float)(b.Rect.V1 - b.Rect.V0))))];
 
     /// <summary>The share of the line from the player to the camera that is free, both in the door frame.</summary>
