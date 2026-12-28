@@ -12,9 +12,10 @@ if (args is ["world", var built, var merged])
 }
 
 // the detail parts that are C# already, on their own: to compare them with what the script wrote
-if (args is ["detail-parts", var world, var file])
+if (args is ["detail-parts", var world, var file, .. var chosen])
 {
-    var written = DetailParts.Write(world, FindGame() ?? throw new InvalidOperationException("game directory not found"), file, file + ".flats.json");
+    var written = DetailParts.Write(world, FindGame() ?? throw new InvalidOperationException("game directory not found"), file, file + ".flats.json", file + ".rotors.json",
+        chosen.Length > 0 ? chosen[0].Split(',') : null);
     Console.WriteLine(string.Join(", ", written.Counts.Select(c => $"{c.Key} {c.Value}")));
     return 0;
 }
@@ -243,12 +244,12 @@ static Details LoadDetails(string? file, string? game, string input, string outp
     // the numbers of the export, for the coverage test; a failed export must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
     File.Delete(counts);
-    // the football fields, the square of Bourtange and the sea are made here (DetailParts.cs); the script makes the rest
+    // the parts that are C# already (DetailParts.cs); the script makes the rest
     var own = Path.GetTempFileName();
     try
     {
         var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), own,
-            Path.GetFullPath(Path.Combine(output, "flats.json")));
+            Path.GetFullPath(Path.Combine(output, "flats.json")), Path.GetFullPath(Path.Combine(output, "rotors.json")));
         if (file is not null)
         {
             if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
@@ -261,8 +262,7 @@ static Details LoadDetails(string? file, string? game, string input, string outp
             var export = Path.GetTempFileName();
             try
             {
-                var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
-                    "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")) };
+                var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts };
                 using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
                 node.WaitForExit();
                 if (node.ExitCode == 0)

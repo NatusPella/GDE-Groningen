@@ -6,8 +6,9 @@ namespace Gde.Baker;
 
 /// <summary>
 /// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields (soccerfieldgeo.js and
-/// soccerfieldmesh.js), the cobbled square of Bourtange and the sea with its sand flats. The other parts still come from
-/// detail_export.mjs, in the same format (GDC1). The bytes are those the script wrote for these parts.
+/// soccerfieldmesh.js), the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with
+/// rotors.json), horeca fronts, landside spots and water spots. The other parts still come from detail_export.mjs, in the
+/// same format (GDC1). The bytes are those the script wrote for these parts.
 /// </summary>
 internal sealed partial class DetailParts
 {
@@ -29,9 +30,17 @@ internal sealed partial class DetailParts
     private readonly MemoryStream _records = new();
     private readonly JsonArray _flats = [];
     private int _recordCount;
-    private long _pitchSources;
+    // how many of each source lie in the world, for the tests of the port
+    private readonly SortedDictionary<string, long> _sources = new(StringComparer.Ordinal);
+    private string[]? _only;
     // the script also counts the triangles of each part, under the name of the part
     private string _part = "";
+
+    private bool Wanted(string part)
+    {
+        _part = part;
+        return _only is null || _only.Contains(part);
+    }
 
     /// <summary>The numbers of these parts, under the names of the counts file of the script.</summary>
     public SortedDictionary<string, long> Counts { get; } = new(StringComparer.Ordinal);
@@ -39,11 +48,12 @@ internal sealed partial class DetailParts
     private void Count(string name) => Counts[name] = Counts.GetValueOrDefault(name) + 1;
 
     /// <summary>Writes the triangles and records to <paramref name="output"/> and the sand flats to <paramref name="flats"/>.</summary>
-    public static DetailParts Write(string jsWorld, string game, string output, string? flats)
+    public static DetailParts Write(string jsWorld, string game, string output, string? flats, string? rotors, string[]? only = null)
     {
-        var parts = new DetailParts();
+        var parts = new DetailParts { _only = only };
         parts.Build(jsWorld, game);
         parts.Save(output);
+        if (rotors is not null && parts._rotors is not null) File.WriteAllText(rotors, parts._rotors);
         if (flats is not null) File.WriteAllText(flats, JsMath.Stringify(parts._flats) + "\n");
         return parts;
     }
@@ -58,6 +68,7 @@ internal sealed partial class DetailParts
             .Select(t => (I: t.Value.GetProperty("i").GetInt32(), J: t.Value.GetProperty("j").GetInt32()))
             .ToList();
         var has = tiles.ToHashSet();
+        bool Present(double x, double y) => has.Contains(((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM)));
         var sea = Sea.From(land.RootElement.GetProperty("global"));
 
         using var fields = Json(Path.Combine(game, "voetbalvelden.json"));
@@ -65,19 +76,35 @@ internal sealed partial class DetailParts
             .Select(v => new Pitch(Number(v, "x"), Number(v, "y"), Number(v, "L"), Number(v, "B"), Number(v, "a"), (int)Number(v, "k")))
             .ToList();
 
-        _pitchSources = pitches.Count(p => has.Contains(((int)Math.Floor((p.X - GridX0) / TileM), (int)Math.Floor((p.Y - GridY0) / TileM))));
+        _sources["soccerFields"] = pitches.Count(p => Present(p.X, p.Y));
+        var map = new DetailMap(jsWorld);
+        var businesses = Businesses(game);
+        _sources["businesses"] = businesses.Count(b => Present(b.X, b.Y));
+        _sources["barriers"] = Barriers.Count(b => Present(b.X, b.Y));
+        if (Wanted("barriers")) RoadBarriers();
+        FarProps(jsWorld);
+        var landSpots = Spots(game, "streekplekken.json");
+        var waterSpots = Spots(game, "waterplekken.json");
+        _sources["streekPlaces"] = landSpots.Count(p => Present(p.X, p.Y));
+        _sources["waterSpots"] = waterSpots.Count(p => Present(p.X, p.Y));
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
             bool Inside(double x, double y) =>
                 Math.Floor(Math.Floor((x - GridX0) / TileM) / Block) == bi && Math.Floor(Math.Floor((y - GridY0) / TileM) / Block) == bj;
-            _part = "pitches";
-            foreach (var pitch in pitches)
-                if (Inside(pitch.X, pitch.Y)) Field(pitch);
-            _part = "squares";
-            Squares(Inside);
-            if (sea is null) continue;
-            _part = "sea";
+            map.Block(bi * Block, bj * Block, Block);
+            if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
+            if (Wanted("landspots"))
+                foreach (var spot in landSpots)
+                    if (Inside(spot.X, spot.Y)) LandSpot(map, spot);
+            if (Wanted("waterspots"))
+                foreach (var spot in waterSpots)
+                    if (Inside(spot.X, spot.Y)) WaterSpot(map, spot);
+            if (Wanted("pitches"))
+                foreach (var pitch in pitches)
+                    if (Inside(pitch.X, pitch.Y)) Field(pitch);
+            if (Wanted("squares")) Squares(Inside);
+            if (sea is null || !Wanted("sea")) continue;
             for (var i = bi * Block; i < (bi + 1) * Block; i++)
                 for (var j = bj * Block; j < (bj + 1) * Block; j++)
                     if (has.Contains((i, j))) SeaTile(sea, i, j);
@@ -91,7 +118,8 @@ internal sealed partial class DetailParts
         var counts = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
         foreach (var (name, value) in Counts)
             counts[name] = (name is "triangles" or "records" ? counts[name]?.GetValue<long>() ?? 0 : 0) + value;
-        if (counts["source"] is JsonObject source) source["soccerFields"] = _pitchSources;
+        if (counts["source"] is JsonObject source)
+            foreach (var (name, value) in _sources) source[name] = value;
         File.WriteAllText(file, counts.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
     }
 

@@ -1,13 +1,14 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): platforms, rail decks, road barriers, horeca fronts, parking lots, garages,
-// landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
+// (format: Details.cs): platforms, rail decks, parking lots, garages,
+// quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
-// signals, padel courts, disc golf, skatepark, the Paddepoel roof and water spots; farm yards (boerderijwereld.js), the
+// signals, padel courts, disc golf, skatepark and the Paddepoel roof; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
-//   node detail_export.mjs <built world directory> <output file> [--only=name,name] [--rotors=file.json]
-// The football fields, the cobbled square and the sea with its sand flats are C# already (DetailParts.cs).
+//   node detail_export.mjs <built world directory> <output file> [--only=name,name]
+// The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
+// fronts, landside spots and water spots are C# already (DetailParts.cs).
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,6 @@ const only = process.argv
   .find((a) => a.startsWith('--only='))
   ?.slice(7)
   .split(',');
-const rotorFile = process.argv.find((a) => a.startsWith('--rotors='))?.slice(9);
 if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file>');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
@@ -37,8 +37,6 @@ const OPENED = {
     'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
   'quaywalls.js': '',
   'streetsigns.js': 'export { buildSignIndex };',
-  'farprops.js':
-    'export const __far = (x, y) => ({ lists: gather(x, y), geometries: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.geo])) });',
   'boerderijwereld.js': 'export { bouwErf, vindErfPlek };',
   'carbid.js': 'export { FIELD };',
   'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
@@ -58,17 +56,6 @@ registerHooks({
       // the shops without their menus: there is no page
       if (!source.includes('initShopUi(world);')) throw new Error('shops.js: initShops changed');
       source = source.replace('initShopUi(world);', '');
-    }
-    if (file === 'farprops.js') {
-      // the whole province at once instead of what is near the camera
-      for (const [a, b] of [
-        ['const r2 = R_TALL * R_TALL;', 'const r2 = Infinity;'],
-        ['if (list.n >= TYPES[type].cap) return;', ''],
-        ['if (list.n >= TYPES.wire.cap) return;', ''],
-      ]) {
-        if (!source.includes(a)) throw new Error('farprops.js: gather changed');
-        source = source.replace(a, b);
-      }
     }
     if (file === 'quaywalls.js') {
       // reeds become plants of the baker instead of triangles in the quay mesh
@@ -344,18 +331,6 @@ await part('raildecks', async () => {
   counts.cuts = map.elev?.cuts?.length || 0;
 });
 
-await part('barriers', async () => {
-  const { buildBarrier } = await js('roadclosures3d.js');
-  const { closureBars } = await js('roadclosures.js');
-  for (const b of closureBars()) {
-    const m = buildBarrier(b.w);
-    m.position.set(b.x, 0, b.y);
-    m.rotation.y = -(b.a + Math.PI / 2);
-    capture(m);
-    counts.barrierSpots = (counts.barrierSpots || 0) + 1;
-  }
-});
-
 await part('paddepoel', async () => {
   const { buildPaddepoelRoof } = await js('paddepoel3d.js');
   capture(buildPaddepoelRoof(flat), { colour: (o, m) => m.color.getHex() });
@@ -466,73 +441,11 @@ await part('airfields', async () => {
   }
 });
 
-// wind turbines and the high voltage line of the province (farprops.js); the game turns the rotors (rotors.json)
-await part('farprops', async () => {
-  if (!T.land) return;
-  const far = await js('farprops.js');
-  far.setFarProps(T.land);
-  const { lists, geometries } = far.__far(0, 0);
-  for (const [kind, list] of Object.entries(lists)) {
-    if (kind === 'light') continue; // the red glow of the nacelle at night
-    if (kind === 'rotor' && rotorFile) continue; // turned by the game
-    const geometry = geometries[kind]();
-    const material = new THREE.MeshBasicMaterial({ vertexColors: !!geometry.attributes.color });
-    const matrix = new THREE.Matrix4();
-    for (let n = 0; n < list.n; n++) {
-      const m = new THREE.Mesh(geometry, material);
-      matrix.fromArray(list.m, n * 16).decompose(m.position, m.quaternion, m.scale);
-      capture(m);
-    }
-    counts[kind === 'turbine' ? 'turbines' : kind === 'pylon' ? 'pylons' : `farprop_${kind}`] = list.n;
-  }
-  // the rotor once as triangles and where the rotors are, for the game to turn: x and y on the map, height of the hub
-  // above the ground, yaw as three.js (rotation.y), the rotor turns about its x axis.
-  if (rotorFile) {
-    const rotors = [],
-      matrix = new THREE.Matrix4(),
-      at = new THREE.Vector3(),
-      turn = new THREE.Quaternion(),
-      size = new THREE.Vector3();
-    const list = lists.rotor ?? { n: 0 };
-    const round = (v) => Math.round(v * 1000) / 1000;
-    for (let n = 0; n < list.n; n++) {
-      matrix.fromArray(list.m, n * 16).decompose(at, turn, size);
-      rotors.push({
-        x: round(at.x),
-        y: round(at.z),
-        height: round(at.y),
-        yaw: round(new THREE.Euler().setFromQuaternion(turn, 'YXZ').y),
-        scale: round(size.x),
-      });
-    }
-    const geometry = geometries.rotor();
-    const pos = geometry.attributes.position,
-      col = geometry.attributes.color,
-      index = geometry.index;
-    const mesh = { p: [], c: [] };
-    for (let i = 0; i < (index ? index.count : pos.count); i += 3) {
-      const ids = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
-      for (const id of ids) mesh.p.push(round(pos.getX(id)), round(pos.getY(id)), round(pos.getZ(id)));
-      mesh.c.push(col ? packed(col.getX(ids[0]), col.getY(ids[0]), col.getZ(ids[0])) : packed(0.8, 0.8, 0.8));
-    }
-    fs.writeFileSync(rotorFile, `${JSON.stringify({ mesh, rotors })}\n`);
-  }
-});
-
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
 
-const { bouwHorecaLagen } = await js('eaterymesh.js');
-const { NAMEN } = await js('horecanamen.js');
-const { zetHorecazaken } = await js('horecazaken.js');
-const { isOnRoad } = await js('pedgeom.js');
-const { pointInPolygon, WATER_Y } = await js('util.js');
-const businesses = json('horecazaken.json').zaken;
-zetHorecazaken(businesses);
+const { WATER_Y } = await js('util.js');
 const parking = await js('parkinglots.js');
 const { edgeDistance } = await js('countryfield.js');
-const streek = await js('streekplekken.js');
-const { dropStreekParts, perronKitDubbel } = await js('propfilter.js');
-const streekSpots = json('streekplekken.json').plekken;
 const garages = await js('garages.js');
 const padel = await js('padel.js');
 const { padelDefs } = await js('echteplekken.js');
@@ -550,9 +463,6 @@ const { buildSignIndex } = await js('streetsigns.js');
 const platesDone = new Set(),
   platformsDone = new Set();
 const { buildPerrons3D } = await js('perrons3d.js');
-const waterplek = await js('waterplekken.js');
-const { dropWaterParts } = await js('propfilter.js');
-const waterSpots = json('waterplekken.json').plekken;
 
 // yards, the carbide field, the beet hall, squares and street decor
 const PC = await js('percelen.js');
@@ -583,16 +493,6 @@ try {
 }
 const onTexture = (o, m) => m.userData.bake ?? m.color.getHex();
 
-const BOXES = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
-  cone: new THREE.ConeGeometry(1, 1, 8),
-};
-const free = (x, y) =>
-  !(isOnRoad(map, x, y, 0.4) || map.buildingsNear(x, y, 1).some((b) => b.pts && pointInPolygon(x, y, b.pts)));
-const AWNING = [0x3b1d14, 0x17352a, 0xf0c020, 0xe87aa0],
-  LETTERS = [0xf2d9a0, 0xf0ead2, 0x2a1608, 0xfffaf0];
-
 const BLOCK = 6;
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
@@ -619,39 +519,6 @@ for (const [bi, bj] of blocks.values()) {
   const size = 1000 * BLOCK,
     cx = 330 + size * bi + size / 2,
     cy = 75 + size * bj + size / 2;
-
-  await part('horeca', () => {
-    for (const z of businesses) {
-      if (!inside(z[0], z[1])) continue;
-      const L = bouwHorecaLagen([z], () => 0, free, { x: z[0], y: z[1] });
-      for (const layer of [L.props, L.glow, L.sign]) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(layer.pos, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(layer.col, 3));
-        g.setIndex(layer.idx);
-        const material = new THREE.MeshBasicMaterial(
-          layer === L.sign ? { color: AWNING[z[4]] ?? 0x2a2a2a } : { vertexColors: true },
-        );
-        capture(new THREE.Mesh(g, material), { layer: DETAIL });
-      }
-      const nx = Math.cos(z[2]),
-        ny = Math.sin(z[2]),
-        width = Math.min(4.6, Math.max(2.6, z[3] * 0.7)),
-        height = (z[6] === 1 ? 3.15 : 2.9) + width / 8;
-      sign(
-        z[0] + nx * 0.14,
-        z[1] + ny * 0.14,
-        height,
-        nx,
-        ny,
-        width / 9,
-        width * 0.92,
-        LETTERS[z[4]] ?? 0xffffff,
-        NAMEN[z[5]] ?? '',
-      );
-      counts.businesses = (counts.businesses || 0) + 1;
-    }
-  });
 
   await part('parking', () => {
     for (const f of parking.lotsNear(cx, cy, size / 2)) {
@@ -698,27 +565,6 @@ for (const [bi, bj] of blocks.values()) {
             0xe8e6de,
           );
         }
-      }
-    }
-  });
-
-  await part('landspots', () => {
-    for (const p of streekSpots) {
-      if (!inside(p.x, p.y)) continue;
-      // the city has its own parks (streekplekken3d.js PARK_IN_STAD)
-      if (p.t === 'park' && edgeDistance(p.x, p.y) < -30) continue;
-      const parts =
-        p.t === 'park'
-          ? streek.dropOnRoad(streek.partsToWorld(p), (x, y) => streek.roadOnMap(map, x, y, 1.2))
-          : streek.partsToWorld(p);
-      if (p.t === 'perron' && perronKitDubbel(map, parts)) continue;
-      counts.landSpotPlaces = (counts.landSpotPlaces || 0) + 1;
-      for (const q of dropStreekParts(parts, map, p.t)) {
-        const m = new THREE.Mesh(BOXES[q.s], new THREE.MeshBasicMaterial({ color: q.c }));
-        m.position.set(q.x, q.y + q.h / 2, q.z);
-        m.rotation.y = q.ry;
-        m.scale.set(q.w, q.h, q.d);
-        capture(m, { layer: q.h > 4 ? NEAR : DETAIL });
       }
     }
   });
@@ -851,21 +697,6 @@ for (const [bi, bj] of blocks.values()) {
         });
       }
       counts.zones = (counts.zones || 0) + 1;
-    }
-  });
-
-  // harbours, sluices, bridge towers, lighthouses and sea works (waterplekken3d.js), standing at the water's height
-  await part('waterspots', () => {
-    for (const p of waterSpots) {
-      if (!inside(p.x, p.y)) continue;
-      counts.waterSpotPlaces = (counts.waterSpotPlaces || 0) + 1;
-      for (const q of dropWaterParts(waterplek.partsToWorld(p), map, p)) {
-        const m = new THREE.Mesh(BOXES[q.s], new THREE.MeshBasicMaterial({ color: q.c }));
-        m.position.set(q.x, WATER_Y + q.y + q.h / 2, q.z);
-        m.rotation.y = q.ry;
-        m.scale.set(q.w, q.h, q.d);
-        capture(m, { layer: q.h > 4 ? NEAR : DETAIL, mode: ABSOLUTE });
-      }
     }
   });
 
@@ -1115,14 +946,8 @@ const totals = { ...counts, triangles, records: records.length, bytes: fs.statSy
 // what the JavaScript game has, so the tests of the port can compare
 const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
 totals.source = {
-  businesses: places(businesses, (z) => [z[0], z[1]]),
   platformRows: places(map.perrons || [], (r) => r.p[0]),
-  barriers: places((await js('roadclosures.js')).closureBars(), (b) => [b.x, b.y]),
   sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
-  streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
-  waterSpots: places(waterSpots, (p) => [p.x, p.y]),
-  turbines: (T.land?.turbines || []).length,
-  pylons: (T.land?.pylons || []).length,
 };
 fs.writeFileSync(
   process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,
