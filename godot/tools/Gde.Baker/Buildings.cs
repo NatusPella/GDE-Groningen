@@ -206,6 +206,12 @@ internal sealed partial class TileBaker
             Ground = ground, Depth = depth, Ridge = ridge, Area = area, Lift = lift, Wet = wet,
             Monument = BuildingRules.FacadeAt(wx, wy, t.Get("mon", row) is not null),
         };
+        // an open roof on posts (building=roof): one walks and drives under it
+        if (type == "roof" && own && !landmark)
+        {
+            Canopy(h);
+            return;
+        }
         Collision(h);
         if (own) OpenPassages(h);
         var horizon = area >= HorizonArea && replaced != Replaced.Everything ? _far : null;
@@ -218,6 +224,25 @@ internal sealed partial class TileBaker
         else if (profile.Kind == "molen") Mill(h);
         else if (site) BuildingSite(h);
         else Facades(h, t, row, neighbours, listed);
+    }
+
+    private const float CanopyHeight = 4.6f, CanopySlab = 0.3f, PostGap = 7, PostInset = 0.5f;
+
+    // the slab and its posts, in the near and the far mesh (game/js/canopies3d.js)
+    private void Canopy(House h)
+    {
+        var top = h.Ground + Math.Clamp(h.Depth, 3, CanopyHeight);
+        uint slab = Paint3(0x5c6166), post = Paint3(0x3a3d40);
+        foreach (var mesh in (ReadOnlySpan<BakedMesh?>)[h.Near, h.Far])
+        {
+            if (mesh is null) continue;
+            Geometry.Polygon(mesh, h.Ring, top + CanopySlab, slab);
+            Geometry.Polygon(mesh, h.Ring, top, slab);
+            foreach (var e in h.Edges) Geometry.Wall(mesh, e.A, e.B, top, top, top + CanopySlab, top + CanopySlab, e.N, slab);
+            foreach (var e in h.Edges)
+                for (var along = PostInset; along < e.Length - PostInset; along += PostGap)
+                    Geometry.Box(mesh, e.At(along, -PostInset), h.Ground, top, 0.09f, 0.09f, 0, post);
+        }
     }
 
     private void Collision(House h)

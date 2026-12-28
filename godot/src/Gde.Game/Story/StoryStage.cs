@@ -149,6 +149,8 @@ public partial class StoryStage : Node3D
     {
         var terrain = _session.World.Terrain!;
         // nobody walks on water: while the player swims the companion is out of the picture, and back beside them ashore
+        if (riding && _placed && GetsIn(fleet, people, focus, seconds)) return;
+        if (!riding) _boarding = 0;
         if (riding || terrain.IsDeepWater(focus.X, focus.Y) && !terrain.CanStand(focus.X, focus.Y, focus.Height))
         {
             _placed = false;
@@ -183,6 +185,38 @@ public partial class StoryStage : Node3D
         var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
             _mateHeading, _mateSpeed, seed);
+    }
+
+    private const double BoardingSeconds = 4, DoorGap = 0.7, CornerGap = 0.9;
+    private double _boarding;
+
+    // the companion walks round the nose to the other door and gets in, instead of being gone at once (companionboard.js)
+    private bool GetsIn(VehicleFleet fleet, CharacterRenderer people, WorldPos focus, double seconds)
+    {
+        if ((_boarding += seconds) > BoardingSeconds) return false;
+        Span<Solid> near = stackalloc Solid[16];
+        var found = fleet.CopySolids(near, focus.X, focus.Y, 4);
+        if (found == 0) return false;
+        var car = near[0];
+        foreach (var s in near[1..found])
+            if (focus.DistanceTo(new WorldPos(s.X, s.Y)) < focus.DistanceTo(new WorldPos(car.X, car.Y))) car = s;
+        double fx = Math.Cos(car.Heading), fy = Math.Sin(car.Heading), rx = -fy, ry = fx;
+        var side = car.HalfWidth + DoorGap;
+        double doorX = car.X + rx * side, doorY = car.Y + ry * side;
+        // from the far side the way goes round the nose
+        if ((_mateX - car.X) * rx + (_mateY - car.Y) * ry < car.HalfWidth)
+            (doorX, doorY) = (car.X + fx * (car.HalfLength + CornerGap) + rx * side, car.Y + fy * (car.HalfLength + CornerGap) + ry * side);
+        double dx = doorX - _mateX, dy = doorY - _mateY, d = Math.Sqrt(dx * dx + dy * dy);
+        if (d < 0.25 || focus.DistanceTo(new WorldPos(_mateX, _mateY)) > Lost)
+        {
+            _boarding = BoardingSeconds;
+            return false;
+        }
+        var move = Math.Min(FollowSpeed * seconds, d);
+        (_mateX, _mateY, _mateHeading) = (_mateX + dx / d * move, _mateY + dy / d * move, Math.Atan2(dy, dx));
+        people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
+            _mateHeading, FollowSpeed, Seed(Tessa ? "speaker.tammo" : "speaker.tessa"));
+        return true;
     }
 
     private readonly List<(double X, double Y)> _road = [];
