@@ -27,7 +27,12 @@ public sealed class KnockOverPay(WalletSystem wallet) : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
-        if (happened is not PropBroken { By: { } by } broken || Worth(broken.Kind) is var euro && euro == 0) return;
+        if (happened is PropBroken { By: { } by } broken && Worth(broken.Kind) is > 0 and var euro) Pay(by, euro, context);
+    }
+
+    // a method of its own: the lambda below would otherwise make every event allocate
+    private void Pay(PlayerId by, long euro, SimContext context)
+    {
         if (!_paid.TryGetValue(by, out var paid)) _paid[by] = paid = [];
         paid.RemoveAll(p => (context.Tick - p.Tick) * context.Delta >= WindowSeconds);
         var amount = Math.Min(euro, Ceiling - paid.Sum(p => p.Euro));
