@@ -66,13 +66,35 @@ public partial class CombatView : Node
     /// <summary>Set to false while the number keys mean something else (a story choice).</summary>
     public bool SlotKeys { get; set; } = true;
 
-    // the can and the rocket themselves (game/js/throwables.js); a guest sees the bang, not the flight
+    /// <summary>A guest does not run the fight: the flights are drawn from the word of the throw.</summary>
+    public Func<bool>? Watching { get; init; }
+
+    private readonly List<(double X, double Y, double Height, double VelX, double VelY, double VelUp, bool Rocket, double Age)> _flights = [];
+
+    private void Fly(double delta)
+    {
+        for (var i = _flights.Count - 1; i >= 0; i--)
+        {
+            var f = _flights[i];
+            f.Age += delta;
+            f.VelUp -= (f.Rocket ? f.Age < 0.5 ? 2 : 5.9 : 9.81) * delta;
+            f.X += f.VelX * delta;
+            f.Y += f.VelY * delta;
+            f.Height += f.VelUp * delta;
+            // a can lies fizzing until its fuse is through
+            if (f.Height <= 0) (f.Height, f.VelX, f.VelY, f.VelUp) = (0, 0, 0, 0);
+            if (f.Age >= (f.Rocket ? 1.7 : 2.4)) _flights.RemoveAt(i);
+            else _flights[i] = f;
+        }
+    }
+
+    // the can and the rocket themselves (game/js/throwables.js)
     private readonly List<MeshInstance3D> _thrown = [];
     private CylinderMesh? _can, _rocket;
 
     private void ShowThrown()
     {
-        var count = _combat.ThrownCount;
+        var count = _combat.ThrownCount + _flights.Count;
         while (_thrown.Count < count)
         {
             var node = new MeshInstance3D();
@@ -84,7 +106,8 @@ public partial class CombatView : Node
             var node = _thrown[i];
             node.Visible = i < count;
             if (!node.Visible) continue;
-            var (x, y, height, rocket, age) = _combat.InFlight(i);
+            var (x, y, height, rocket, age) = i < _combat.ThrownCount ? _combat.InFlight(i)
+                : _flights[i - _combat.ThrownCount] is var f ? (f.X, f.Y, f.Height, f.Rocket, f.Age) : default;
             node.Mesh = rocket
                 ? _rocket ??= new CylinderMesh { TopRadius = 0, BottomRadius = 0.07f, Height = 0.45f, Material = new StandardMaterial3D { AlbedoColor = new Color("d63a2a"), EmissionEnabled = true, Emission = new Color("ff8a30") } }
                 : _can ??= new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.16f, Height = 0.42f, Material = new StandardMaterial3D { AlbedoColor = new Color("8f969c"), Metallic = 0.6f, Roughness = 0.45f } };
@@ -283,7 +306,12 @@ public partial class CombatView : Node
                 // a police bullet (nobody's, hence By is null) never draws blood
                 _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore && (hurt.By is not null || hurt.Kind != DamageKind.Bullet), false);
                 break;
+            case Lobbed thrown when Watching?.Invoke() ?? false:
+                _flights.Add((thrown.X, thrown.Y, 1.4, thrown.VelX, thrown.VelY, thrown.VelUp, thrown.Rocket, 0));
+                break;
             case Explosion blast:
+                // the one that went off is the flight nearest the bang
+                if (_flights.Count > 0) _flights.RemoveAt(Enumerable.Range(0, _flights.Count).MinBy(i => Math.Pow(_flights[i].X - blast.Where.X, 2) + Math.Pow(_flights[i].Y - blast.Where.Y, 2)));
                 _effects.Explosion(blast.Where, blast.Carbid);
                 break;
             case PlayerKnockedDown { ByPlayer: null } down when down.Player == _me:
@@ -327,6 +355,7 @@ public partial class CombatView : Node
     /// </summary>
     public void Refresh(IReadOnlyList<Player> players, WorldPos at, double originX, double originY, double cameraYaw, bool driving, bool blocked, bool paused, double delta)
     {
+        Fly(delta);
         _speed = delta > 0 ? Math.Min(10, at.DistanceTo(_at) / delta) : 0;
         (_players, _at, _originX, _originY, _yaw, _driving, _blocked) = (players, at, originX, originY, cameraYaw, driving, blocked);
         if (!paused)

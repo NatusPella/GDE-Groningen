@@ -119,7 +119,7 @@ public partial class Main
         AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
         SetupCutscenes();
 
-        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
+        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera) { Watching = () => Guest };
         _combat.Command += Send;
         _combat.Relocate += Relocate;
         _combat.Cue += (key, gain) => _audio?.PlaySfx(key, gain: gain);
