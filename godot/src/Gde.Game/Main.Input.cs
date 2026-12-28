@@ -30,7 +30,7 @@ public partial class Main
         {
             if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
             if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
-            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.Skip();
+            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.PressSkip();
             return;
         }
         // a running game owns the wheel and photo keys too
@@ -67,7 +67,7 @@ public partial class Main
         if (WeaponsReady && _combat!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
-        else if (Is("dialogue_skip")) _director?.Skip();
+        else if (Is("dialogue_skip")) _director?.PressSkip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
         else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
         else if (Is("achievements_toggle")) Open(_achievementPages);

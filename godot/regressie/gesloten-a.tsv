@@ -1,0 +1,411 @@
+issue	oordeel	bewijs
+1846	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1845	gedekt	Lichte hulp is een knop in het faalscherm (story.ui.retry.help), ook met controller
+1844	gedekt	LanGame bewaart RoomCode; niet in een sessie geprobeerd
+1834	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1755	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1747	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1745	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1742	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1737	gedekt	NetSessionTests (zelfde stoel terug, nieuwkomer krijgt stoel)
+1729	gedekt	Online pauzeert niets (Main.Modules Paused); geen pauzehouder
+1728	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1727	ander-agent:rijden	Gemeld; niet bekeken
+1719	gedekt	NetSessionTests (zelfde stoel terug, nieuwkomer krijgt stoel)
+1718	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1717	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1713	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1711	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1707	gedekt	GuestAction kent het eigen voertuig uit het snapshot (ShowGuestHud/_driving)
+1705	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1704	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1703	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1702	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1700	ander-agent:botsingen	Gemeld; niet bekeken
+1699	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1692	teruggekomen-gerepareerd	Sorry tegen bellende getuige ontbrak in Godot voor iedereen; PedestrianSystem.Apologise + WitnessCalmed; test Issue1692SorryMakesTheWitnessHangUp. Let op: net als in JS vlucht de beller onder 4 m, sorry kan alleen op 4 tot 4,2 m
+1668	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1664	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1661	ander-agent:botsingen	Gemeld; niet bekeken
+1660	ander-agent:botsingen	Gemeld; niet bekeken
+1648	gedekt	Loon via eigen Godot-regels met SidePayTests/SideRulesTests; bedragen niet opnieuw doorgerekend
+1647	gedekt	Akker groeit op simulatietikken, dagopbrengst op echte tikken (DailyIncomeSystem); slapen versnelt niets
+1643	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1614	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1612	ander-agent:opslaan	Gemeld; niet bekeken
+1609	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1608	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1607	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1606	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1605	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1604	ander-agent:opslaan	Gemeld; niet bekeken
+1603	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1602	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1601	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1600	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1599	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1586	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1585	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1584	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1583	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1582	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1581	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1578	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1568	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1567	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1566	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1564	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1563	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1562	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1561	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1560	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1559	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1558	ander-agent:botsingen	Gemeld; niet bekeken
+1557	ander-agent:rijden	Gemeld; niet bekeken
+1554	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1553	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1552	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1551	teruggekomen-gerepareerd	Een enkele druk sloeg een filmpje over; nu vasthouden (SkipHold, punten op het plaatje); test Issue1551SkippingAFilmTakesHolding
+1549	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1548	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1547	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1546	gedekt	Padel heeft geen wachttijd tussen potjes (alleen slagcooldown in PadelArena)
+1545	gedekt	MapScreen pant met de linkerstick
+1544	gedekt	SoupRules meldt morsen (pas_op_je_knoeit_soep)
+1537	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1536	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1535	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1534	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1532	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1531	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1530	gedekt	Pauze werkt in de filmtak; een Escape-route, muis via MenuChanged; niet in het echt geprobeerd
+1529	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1528	gedekt	Piepgeluid volgt de slip met korte afbouw (AudioDirector.Vehicle)
+1527	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1526	gedekt	Pauze werkt in de filmtak; een Escape-route, muis via MenuChanged; niet in het echt geprobeerd
+1525	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1524	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1523	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1521	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1520	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1519	gedekt	Muis alleen bij Captured, stick via input.Suppressed
+1518	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1517	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1516	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1515	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1514	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1512	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1511	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1509	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1507	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1506	teruggekomen-gerepareerd	JourneySystem zette je op de middenstip; nu bij de poort (Entrance); test Issue1506ATripToTheStadiumEndsAtTheGate. Losse voetbalvelden (buitenHetVeld) nog niet
+1495	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1473	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1472	gedekt	Recap alleen in het dagboek en gefilterd op After (JournalPages)
+1471	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1470	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1469	gedekt	activities.json: Payout NewSteps, elke trede betaalt een keer
+1468	gedekt	Loon via eigen Godot-regels met SidePayTests/SideRulesTests; bedragen niet opnieuw doorgerekend
+1467	gedekt	Geen treinhoorn in AudioDirector, dus geen storm (hoorn ontbreekt wel)
+1466	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1465	gedekt	ShowGuestHud: geld, sterren, tijd, snelheid, doel, minimap
+1464	gedekt	Commando's per PlayerId, gasttests (GuestActionTests e.a.); geen hostpoort gevonden
+1463	gedekt	PetPages en CountrysideSystem.Pets: huisdier loopt mee en heeft verzorging
+1462	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1461	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1459	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1458	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1452	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1449	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1447	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1445	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1444	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1442	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1440	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1437	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1436	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1433	ander-agent:opslaan	Gemeld; niet bekeken
+1432	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1431	gedekt	HomeAction staat in Action() voor NearVehicle
+1430	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1429	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1426	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1425	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1418	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1417	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1416	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1414	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1413	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1412	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1410	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1407	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1406	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1405	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1404	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1403	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1356	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1355	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1354	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1351	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1350	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1349	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+1348	ander-agent:botsingen	Gemeld; niet bekeken
+1347	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1346	ander-agent:botsingen	Gemeld; niet bekeken
+1345	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1344	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1343	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1342	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1341	gedekt	Toetsherhaling genegeerd (Main.Input) en SkipHold: een druk is een filmpje
+1340	ander-agent:rijden	Gemeld; niet bekeken
+1339	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1338	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1337	ander-agent:rijden	Gemeld; niet bekeken
+1336	ander-agent:rijden	Gemeld; niet bekeken
+1335	ander-agent:botsingen	Gemeld; niet bekeken
+1334	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1333	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1332	gedekt	BigMoment Failed zonder beloning (Hud.Moment)
+1331	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1330	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1329	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1328	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1326	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1299	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1298	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1297	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1296	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1295	ander-agent:opslaan	Gemeld; niet bekeken
+1294	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1293	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1292	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1287	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1285	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1283	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1276	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1273	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1271	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1269	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1266	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1264	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1263	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1261	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1257	gedekt	Texts.cs vult {E}/{RMB} in
+1256	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1255	gedekt	Texts.cs vult {E}/{RMB} in
+1248	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1247	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1245	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1244	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1239	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1235	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1234	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1232	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1228	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1222	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1220	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1215	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1214	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1212	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1211	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1209	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1205	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1204	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1201	ander-agent:rijden	Gemeld; niet bekeken
+1200	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1199	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1198	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1197	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1196	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1195	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1194	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1193	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1192	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1191	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1190	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1189	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1188	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1187	gedekt	BigMoment Failed zonder beloning (Hud.Moment)
+1186	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1183	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1182	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1178	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1177	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1176	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1175	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1158	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1148	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1145	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1144	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1142	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1141	ander-agent:rijden	Gemeld; niet bekeken
+1140	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1120	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1094	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1092	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1091	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1089	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1088	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1084	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1083	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1082	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1080	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1077	teruggekomen-gerepareerd	Minimap noemde de dichtstbijzijnde stadswijk tot 1200 m; nu alleen binnen de wijkgrens (AreaLabel); test Issue1077NoCityQuarterFromOutsideTheCity
+1076	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1075	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1073	ander-agent:opslaan	Gemeld; niet bekeken
+1069	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1068	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+1065	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1060	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1059	gedekt	NetHandoverTests: hele simulatie gaat mee bij overdracht
+1058	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1057	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1056	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1055	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+1054	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1053	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1052	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1049	ander-agent:rijden	Gemeld; niet bekeken
+1047	ander-agent:rijden	Gemeld; niet bekeken
+1046	ander-agent:nieuw-spel	Gemeld; niet bekeken
+1045	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1044	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1042	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1041	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1040	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1039	nvt	Prestaties of geheugen van de three.js-motor; in Godot niet gemeten
+1036	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1035	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1034	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1033	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1032	nvt	Alleen webbouw, browser, CSP of Electron-venster
+1031	ander-agent:botsingen	Gemeld; niet bekeken
+1030	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1029	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1028	gedekt	Borden en wegwijzers in PropTable (Topple)
+1027	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1026	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+1025	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1024	gedekt	Eerste-persoonscamera near 0,05; alleen ActivityScene 0,2
+1023	gedekt	WalkerBody staat en rijdt mee op daken (Perched); niet in het echt geprobeerd
+1022	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1021	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1020	ander-agent:botsingen	Gemeld; niet bekeken
+1019	gedekt	TravelOptions: taxi staat altijd in de lijst, met reden als te dichtbij
+1018	ander-agent:botsingen	Gemeld; niet bekeken
+1017	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1016	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1015	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1014	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1012	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1008	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+1007	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+990	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+986	ander-agent:nieuw-spel	Gemeld; niet bekeken
+983	gedekt	NetSessionTests (zelfde stoel terug, nieuwkomer krijgt stoel)
+982	gedekt	NetSessionTests (zelfde stoel terug, nieuwkomer krijgt stoel)
+978	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+977	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+975	gedekt	NoticeQueue.SecondsFor 4 tot 10 s, instelbaar
+971	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+970	ander-agent:botsingen	Gemeld; niet bekeken
+969	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+968	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+967	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+965	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+964	ander-agent:botsingen	Gemeld; niet bekeken
+961	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+960	gedekt	Geen herhaalregel 'wij tweeen tegen de rest' of drie keer 'laatste klus' in godot/text
+958	ander-agent:botsingen	Gemeld; niet bekeken
+954	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+953	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+951	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+949	ander-agent:botsingen	Gemeld; niet bekeken
+948	ander-agent:botsingen	Gemeld; niet bekeken
+947	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+945	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+942	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+941	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+940	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+939	ander-agent:botsingen	Gemeld; niet bekeken
+938	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+937	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+936	ander-agent:botsingen	Gemeld; niet bekeken
+935	gedekt	Geen herhaalregel 'wij tweeen tegen de rest' of drie keer 'laatste klus' in godot/text
+934	ander-agent:botsingen	Gemeld; niet bekeken
+933	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+932	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+930	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+929	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+928	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+927	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+926	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+924	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+923	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+921	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+920	gedekt	Pauze werkt in de filmtak; een Escape-route, muis via MenuChanged; niet in het echt geprobeerd
+919	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+918	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+916	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+914	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+912	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+894	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+893	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+892	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+891	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+890	gedekt	_firstPerson blijft bij uitstappen (Main.Moves/Options)
+889	nvt	Alleen webbouw, browser, CSP of Electron-venster
+888	gedekt	MuggingSystem luistert naar AreaConquered
+887	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+886	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+885	ander-agent:rijden	Gemeld; niet bekeken
+884	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+883	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+882	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+881	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+880	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+878	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+877	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+876	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+875	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+874	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+873	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+872	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+871	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+870	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+869	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+868	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+867	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+866	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+865	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+864	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+863	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+862	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+861	ander-agent:botsingen	Gemeld; niet bekeken
+860	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+859	ander-agent:gezichten-animatie	Gemeld; niet bekeken
+858	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+857	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+856	gedekt	Berth hangar-eelde-plane in craft.json (BerthSystem)
+855	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+854	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+853	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+852	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+851	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+850	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+849	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+847	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+828	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+826	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+824	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+823	ander-agent:botsingen	Gemeld; niet bekeken
+822	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+810	gedekt-brondata	Godot bakt dezelfde wereld als de JS-bouw (Gde.Baker); niet in beeld bekeken
+808	nvt	Winkeltekst of speelplatform buiten de Godot-bron
+805	nvt	Oude DOM/CSS-opmaak; het Godot-scherm is opnieuw gebouwd (niet in beeld vergeleken)
+801	onduidelijk	Niet apart nagekeken of alleen in beeld of speeltest te beoordelen
+798	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+797	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+796	nvt	Oude testopzet, testrunner, releasegate, bestandsnamen of bouwketen van de JS/Electron-app
+795	gedekt	NetSecurityTests: antwoord alleen leesbaar voor die gast

@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Game;
 using Gde.Game.Audio;
 using Gde.Game.Characters;
+using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
@@ -145,6 +146,15 @@ public partial class CutsceneDirector : Node3D
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
     public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
 
+    private readonly SkipHold _hold = new();
+
+    /// <summary>The skip key went down: a line of talk goes on at once, a film only when the key is held (#1551).</summary>
+    public void PressSkip()
+    {
+        if (_film is null) _dialogue.Skip();
+        else _hold.Press();
+    }
+
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
     {
@@ -213,6 +223,12 @@ public partial class CutsceneDirector : Node3D
         if (_film is not null) _audio.SpeechPaused = paused;
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
+        if (_hold.Step(delta, _film is not null && GameInput.Shared?.Held("dialogue_skip") == true))
+        {
+            Skip();
+            return;
+        }
+        _plates.Holding(_hold.Share);
         if (paused)
         {
             // the world around the film is still loading: a picture, never a black screen
