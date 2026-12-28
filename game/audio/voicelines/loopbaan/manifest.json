@@ -5,7 +5,7 @@
 },
 "Systeem|Later beslissen": {
 "src": "Systeem_6501ae85.mp3",
-"dur": 1.33
+"dur": 1.35
 },
 "Systeem|Een kaartje blijft in Overzicht > Loopbanen staan.": {
 "src": "Systeem_d2993fcc.mp3",
@@ -13,7 +13,7 @@
 },
 "Systeem|Je hebt zojuist Taxi ontgrendeld.": {
 "src": "Systeem_992522ff.mp3",
-"dur": 2.34
+"dur": 2.23
 },
 "Systeem|Je hebt zojuist Water ontgrendeld.": {
 "src": "Systeem_6fb3e327.mp3",
@@ -29,11 +29,11 @@
 },
 "Systeem|Later": {
 "src": "Systeem_8648b56e.mp3",
-"dur": 0.97
+"dur": 0.94
 },
 "Systeem|Wat nu?": {
 "src": "Systeem_1b867225.mp3",
-"dur": 0.59
+"dur": 0.62
 },
 "Systeem|Het verhaal loopt gewoon door. De loopbaan blijft beschikbaar.": {
 "src": "Systeem_7749dbe2.mp3",
@@ -41,7 +41,7 @@
 },
 "Systeem|Start de eerste stappen van Landbouw (ca. 3 uur).": {
 "src": "Systeem_e509f211.mp3",
-"dur": 3.63
+"dur": 3.66
 },
 "Systeem|Je hebt zojuist Bus ontgrendeld.": {
 "src": "Systeem_1f3f6ea5.mp3",
@@ -49,7 +49,7 @@
 },
 "Systeem|Start de eerste stappen van Water (ca. 1,5 uur).": {
 "src": "Systeem_74af92a7.mp3",
-"dur": 3.69
+"dur": 3.66
 },
 "Systeem|Je hebt Zaaier gehaald.": {
 "src": "Systeem_941feb6c.mp3",
@@ -73,11 +73,11 @@
 },
 "Systeem|Start de eerste stappen van Taxi (ca. 45 minuten).": {
 "src": "Systeem_70622f27.mp3",
-"dur": 3.47
+"dur": 3.5
 },
 "Systeem|Start de eerste stappen van Bus (ca. 50 minuten).": {
 "src": "Systeem_8006103d.mp3",
-"dur": 4.72
+"dur": 4.75
 },
 "Systeem|Je hebt zojuist Horeca ontgrendeld.": {
 "src": "Systeem_6143e080.mp3",
@@ -93,6 +93,6 @@
 },
 "Systeem|Rang": {
 "src": "Systeem_434c2baf.mp3",
-"dur": 0.6
+"dur": 0.63
 }
 }
