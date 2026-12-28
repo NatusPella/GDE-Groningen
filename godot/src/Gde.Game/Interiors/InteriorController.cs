@@ -637,7 +637,17 @@ public sealed partial class InteriorController : Node3D
     {
         if (happened is not InteriorNotice notice || notice.Player != _me) return;
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
+        if (Spoken(notice.Text) is { } line) _notice.Text += "\n\"" + Text(line) + "\"";
         _noticeLeft = 4;
+    }
+
+    // what somebody says along with a notice; the resident speaks after their sort (voiced later)
+    private string? Spoken(TextKey notice)
+    {
+        if (notice == InteriorText.WishPaid) return "interiors.voice.sjabbe.paid";
+        var said = notice == InteriorText.Woke ? "woke" : notice == InteriorText.Saw ? "saw" : notice == InteriorText.Calling ? "calling"
+            : notice == InteriorText.Police ? "police" : notice == InteriorText.Tossed ? "coin" : null;
+        return said is null || Inside is not { } plan ? null : $"interiors.voice.{_system.Rules.ResidentType(Current is { } drawn && Flat(drawn) > 0 && FlatPlans.Of(plan, Flat(drawn)) is { } home ? home.Seed : plan.Seed)}.{said}";
     }
 
     private readonly Vector4[] _cutA = new Vector4[32], _cutB = new Vector4[32];
