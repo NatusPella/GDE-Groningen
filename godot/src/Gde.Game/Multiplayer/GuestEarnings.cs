@@ -58,7 +58,7 @@ public static class GuestEarnings
 
     /// <summary>A copy of the own state with what changed for <paramref name="guest"/> between the two host states.</summary>
     public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney,
-        Func<string, bool>? lowerIsBetter = null)
+        Func<string, bool>? lowerIsBetter = null, long maxGain = long.MaxValue)
     {
         var result = Parsed(own);
         var (before, after) = (Parsed(joined), Parsed(left));
@@ -71,8 +71,17 @@ public static class GuestEarnings
         Story(mine, before["systems"]?["story"], theirs["story"], guest.Value, self.Value);
         foreach (var listed in Lists) List(listed);
         Fog();
+        Ceiling();
         // as if read from a file: systems read numbers made here and numbers read there differently
         return Parsed(result);
+
+        // a changed host can report anything: no visit brings home more than the ceiling (game/js/coopplafond.js)
+        void Ceiling()
+        {
+            if (maxGain == long.MaxValue || mine["economy.wallet"]?[my] is not JsonObject account) return;
+            var before = Number((own["systems"]?["economy.wallet"]?[my])?["money"]) ?? startMoney;
+            if (Number(account["money"]) is { } now && now - before > maxGain) account["money"] = Node(before + maxGain);
+        }
 
         void List(Listed listed)
         {
