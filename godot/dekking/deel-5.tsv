@@ -151,7 +151,7 @@ game/js/textfield.js	Tekstvelden voor code en adres	godot	godot/src/Gde.Game/Mul
 game/js/texturewarm.js	Texturen en shaders vooraf klaarzetten	godot	godot/src/Gde.Game/Prejit.cs:Prejit		
 game/js/theme.js	Themanummer bij start van het spel	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs	PlayTheme speelt het themanummer bij Doorgaan of Nieuw spel	
 game/js/thermiek.js	Thermiekbellen	csharp	godot/src/Gde.Game/Craft/GliderSystem.cs:GliderSystem		
-game/js/thermiek3d.js	Wolkjes boven de thermiek	ontbreekt		Geen cumuluswolkjes gevonden (S)	
+game/js/thermiek3d.js	Wolkjes boven de thermiek	csharp	godot/src/Gde.Game/Craft/CraftView.cs	Wolkjes boven de thermiek zolang iemand zweeft	
 game/js/throwables.js	Carbidbus en vuurwerk	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs:CarbidRun godot/src/Gde.Game/Services/ServicesView.Incidents.cs		
 game/js/throwables.js	Vrij gooien van carbidbus, waterpistool en vuurpijlen	ontbreekt	godot/src/Gde.Simulation/Combat/CombatCatalog.cs	Alleen als minigame en wapen-catalogus, niet als los te gooien dingen (M)	
 game/js/thuis3d.js	Eigen uiterlijk van de twee woningen van Tammo en Tessa	ontbreekt	godot/src/Gde.Game/Street/HomePages.cs	Geen woninggevels voor de startflats gevonden (S)	
@@ -233,7 +233,7 @@ game/js/ttlcache.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	A
 game/js/tuningbind.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
 game/js/tuningdraft.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
 game/js/tuningmeet.js	Autotreffen	csharp	godot/src/Gde.Simulation/Racing/CarMeetSystem.cs:CarMeetSystem		
-game/js/tuningoffer.js	Wisselend aanbod en korting per garage per dag	ontbreekt		Geen dagaanbod gevonden (S)	
+game/js/tuningoffer.js	Wisselend aanbod en korting per garage per dag	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs	Drie dagaanbiedingen met 25% korting; geen garageniveaus of streekvolgorde	
 game/js/tuningplan.js	Onderdelen per voertuig	csharp	godot/src/Gde.Simulation/Vehicles/StreetSystem.cs:TuningParts godot/src/Gde.Game/VehicleModels/TuningKit.cs		
 game/js/tuningpurpose.js	Getunede auto vereist voor races, meer fooi	ontbreekt	godot/src/Gde.Simulation/Racing/RaceLadder.cs	Alleen de eis in de raceladder, geen fooi- of respectbonus (S)	
 game/js/tuningsfx.js	Geluid in werkplaats en bij de kapper	ontbreekt		Geen eigen werkplaatsgeluiden (S)	
@@ -285,7 +285,7 @@ game/js/vehicle/buspop.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation
 game/js/vehicle/busstopai.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs:BusSystem		
 game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	ontbreekt		Geen aparte slootcontrole bij hoge snelheid (S)	
 game/js/vehicle/enter.js	Instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/VehicleSystem.Leaving.cs		
-game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	ontbreekt		Alleen een tekstprompt (S)	
+game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	csharp	godot/src/Gde.Game/Driving/EnterMarker.cs		
 game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	ontbreekt		Geen lading-factoren voor de vettruck gevonden (S)	
 game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs	Richtingaanwijzers per model, knipperend in vehicle_body.gdshaderinc	
 game/js/vehicle/nitro.js	Nitro vullen en gebruiken	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs		

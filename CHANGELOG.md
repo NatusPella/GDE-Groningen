@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): hoekhaken rond het voertuig dat je gaat pakken, wolkjes boven de thermiek tijdens het zweven en elke dag drie aanbiedingen met korting in de werkplaats. Samen spelen: de markering is per speler, wolken en aanbiedingen zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): korte geluidjes bij het aftellen en de finish van een race, de uitslag, een uitnodiging, een nieuwe medespeler en het instappen in trein en bus. Samen spelen: elke speler hoort de eigen geluidjes.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Te doen toont je eigen rijpe akkers, de volle schuur en aflopende contracten, en de evenementen die nu lopen met de resttijd. Samen spelen: elke speler ziet de eigen akkers, evenementen lopen voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): waarschuwing bij 30 en 10 seconden, een appje als een verhaaldoel blijft liggen, meldingen bij de mijlpalen van de snackwagen, een zin bij elke nieuwe streek en de boerenregels van Tessa. Samen spelen: per speler en lokaal, er gaat niets over het net.

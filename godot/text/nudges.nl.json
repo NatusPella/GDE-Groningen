@@ -32,5 +32,6 @@
   "nudges.todo.now": "Nu te doen in de stad",
   "nudges.todo.event": "{0}: {1}, {2}",
   "nudges.todo.hours": "nog {0} uur",
-  "nudges.todo.minutes": "nog {0} min"
+  "nudges.todo.minutes": "nog {0} min",
+  "nudges.deal": "{0} (€ {1}, dagaanbieding)"
 }

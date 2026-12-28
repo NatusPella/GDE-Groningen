@@ -48,6 +48,8 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
         var money = session.Economy.Wallet.Balance(Me);
         var stars = LookStars.Of(look);
         sheet.Line(F("living.look.stars", LookStars.Picture(stars), stars));
+        var day = session.Clock.Day;
+        var deals = Catalog.Deals(day);
         foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
         {
             var now = look.GetValueOrDefault(field, "");
@@ -57,9 +59,10 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
                 if (value == now || Catalog.IsStock(field, value) && now.Length == 0) continue;
                 var next = new Dictionary<string, string>(look) { [field] = value };
                 if (Catalog.IsStock(field, value)) next.Remove(field);
-                var price = Catalog.Price(look, next);
+                var price = Catalog.Price(look, next, day);
                 var name = Name(field, value);
-                choices.Add(new Choice(price > 0 ? F("living.look.option", name, price) : name, new SetLookCommand(Me, def.Id, field, value), money >= price));
+                var option = deals.Contains((field, value)) && price > 0 ? "nudges.deal" : "living.look.option";
+                choices.Add(new Choice(price > 0 ? F(option, name, price) : name, new SetLookCommand(Me, def.Id, field, value), money >= price));
             }
             sheet.Line(F("living.look.now", T($"look.field.{field}"), Name(field, now)), [.. choices]);
         }

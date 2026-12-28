@@ -243,3 +243,18 @@ public static class StingTests
         Check.That(gate.Take("halte", 10), "after the rest");
     }
 }
+
+public static class DealTests
+{
+    [Test]
+    public static void The_workshop_has_three_offers_a_day_with_a_quarter_off()
+    {
+        var looks = Gde.Economy.LookCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "vehicles"));
+        var deals = looks.Deals(3);
+        Check.Equal(3, deals.Count);
+        Check.That(deals.SequenceEqual(looks.Deals(3)), "the same for everyone");
+        var (field, value) = deals[0];
+        Check.Equal((long)Math.Round(looks.PriceOf(field, value) * 0.75, MidpointRounding.AwayFromZero), looks.DealPrice(field, value, 3));
+        Check.Equal((long)looks.PriceOf(field, value), looks.DealPrice(field, value, 0));
+    }
+}

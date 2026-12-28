@@ -84,9 +84,50 @@ public partial class CraftView : Node3D
             _gliders[i].Basis = new Basis(Vector3.Up, (float)(Math.PI / 2 - g.Heading)) * new Basis(Vector3.Back, (float)(-g.Turn * 0.35));
         }
 
+        Clouds(gliders.Count > 0, originX, originY);
         if (!ReferenceEquals(lesson, _lesson)) Rebuild(lesson, craft);
         foreach (var (node, x, y, z) in _marks) node.Position = At(x, y, z);
         foreach (var (ring, index) in _rings) ring.MaterialOverride = index < _lesson!.Index ? Passed : index == _lesson.Index ? Next : Later;
+    }
+
+    private const int CloudPuffs = 4, CloudMost = 8;
+    private const double CloudCell = 700, CloudReach = 3600, CloudHeight = 520;
+    private MultiMeshInstance3D? _clouds;
+    private (long, long, double, double) _cloudsAt;
+
+    // a little cumulus over every column of rising air (thermiek3d.js): only while somebody is gliding
+    private void Clouds(bool show, double originX, double originY)
+    {
+        if (_clouds is not null) _clouds.Visible = show;
+        if (!show) return;
+        var at = ((long)Math.Floor(originX / CloudCell), (long)Math.Floor(originY / CloudCell), originX, originY);
+        if (_clouds is not null && at == _cloudsAt) return;
+        _cloudsAt = at;
+        if (_clouds is null)
+        {
+            var white = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, 1, 1, 0.85f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+            var puff = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 10, Rings = 5, Material = white };
+            AddChild(_clouds = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = puff, InstanceCount = CloudPuffs * CloudMost } });
+        }
+        var cells = (int)(CloudReach / CloudCell);
+        var n = 0;
+        // ring by ring, so the nearest columns get their cloud first
+        for (var ring = 0; ring <= cells; ring++)
+        for (var i = -ring; i <= ring; i++)
+        for (var j = -ring; j <= ring; j++)
+        {
+            if (Math.Max(Math.Abs(i), Math.Abs(j)) != ring || n >= CloudPuffs * CloudMost) continue;
+            double x = (at.Item1 + i + 0.5) * CloudCell, y = (at.Item2 + j + 0.5) * CloudCell;
+            if (GliderSystem.Thermal(x, y) <= 0) continue;
+            for (var k = 0; k < CloudPuffs; k++)
+            {
+                var turn = (x * 0.013 + y * 0.029 + k * 1.7) % Math.Tau;
+                var size = 55f - k * 6;
+                var place = new Vector3((float)(x + Math.Cos(turn) * k * 28 - originX), (float)(CloudHeight + k * 8), (float)(y + Math.Sin(turn) * k * 28 - originY));
+                _clouds.Multimesh.SetInstanceTransform(n++, new Transform3D(Basis.FromScale(new Vector3(size, size * 0.45f, size)), place));
+            }
+        }
+        _clouds.Multimesh.VisibleInstanceCount = n;
     }
 
     /// <summary>The ring of the flight duty's next gate, or nothing when the next stop is the field.</summary>

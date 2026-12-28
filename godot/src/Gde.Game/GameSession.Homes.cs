@@ -47,7 +47,7 @@ public sealed partial class GameSession
             Collect = CollectRental,
         };
         Simulation.Add(Leisure);
-        Looks = new LookSystem(LookCatalog.Load(Path.Combine(dataDirectory, "vehicles")), Economy.Catalog, Economy.Wallet, Economy.Garage);
+        Looks = new LookSystem(LookCatalog.Load(Path.Combine(dataDirectory, "vehicles")), Economy.Catalog, Economy.Wallet, Economy.Garage) { Day = () => Clock.Day };
         Simulation.Add(Looks);
         Simulation.Add(new Gde.Incidents.IncidentSystem(Economy.Wallet));
         Sitting = new SitSystem { Health = player => Combat.View(player).Health, Stars = player => Police.Status(player).Stars };

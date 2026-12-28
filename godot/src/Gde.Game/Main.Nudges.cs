@@ -14,6 +14,7 @@ public partial class Main
 
     private Nudges _nudges = new();
     private double _nudgeWait;
+    private Driving.EnterMarker? _enterMarker;
 
     private void NudgeEvent(IEvent happened)
     {
@@ -27,6 +28,7 @@ public partial class Main
     {
         if (_hud is null) return;
         var me = Me;
+        MarkVehicle(delta);
         var mission = _session.Story.MissionOf(me);
         var work = _sideJobs?.Controller;
         var shift = work is { Working: true } ? work.View.TimeLeft ?? work.View.ShiftLeft : null;
@@ -48,5 +50,13 @@ public partial class Main
         if (_session.Economy.Property.ParcelsOf(me).Any(p => business.Herds.Find(me, p) is not null)) FirstTime("tessa-vee");
         else if (business.Premises.Owned(me).Any(p => p.Staff.Count > 0)) FirstTime("tessa-personeel");
         else if (_session.Economy.Property.LeasePerDay(me) > 0) FirstTime("tessa-pacht");
+    }
+
+    // the brackets round the vehicle that the enter key would take
+    private void MarkVehicle(double delta)
+    {
+        if (_enterMarker is null) AddChild(_enterMarker = new Driving.EnterMarker());
+        if (_driving || (_director?.Filming ?? false) || _photo.Active || NearVehicle is not { } v) _enterMarker.Visible = false;
+        else _enterMarker.Show(new Godot.Vector3((float)(v.X - _originX), (float)v.Z, (float)(v.Y - _originY)), v.Heading, v.Spec.Length, v.Spec.Width, delta);
     }
 }
