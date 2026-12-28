@@ -503,7 +503,7 @@ game/js/karaktermakerui.js	Scherm van de karaktermaker	csharp	godot/src/Gde.Game
 game/js/kartbaan.js	Kartbaan Ulrum	csharp	godot/src/Gde.Game/Activities/Stage/RaceStage.cs : kart		
 game/js/kartbaandata.js	Echte baanvorm	csharp	godot/data-src/activities/extract.mjs : kart		
 game/js/kartbaanspoor.js	Baan in spelkader voor online races	csharp	godot/src/Gde.Game/Activities/Stage/RaceStage.cs : kart		
-game/js/kartline.js	Ideale lijn op de kaart	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/kartline.js	Ideale lijn op de kaart	csharp	godot/src/Gde.Game/Ui/Logic/RacingLine.cs; godot/src/Gde.Game/Map/MapScreen.Layers.cs PaintKart		
 game/js/kartrace.js	Karten	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs : RivalSkill		
 game/js/kartstatus.js	HUD van de kartbaan	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/keiroute.js	KEI-fietsronde	csharp	godot/tools/story/convert.mjs : keiroute		

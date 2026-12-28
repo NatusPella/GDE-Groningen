@@ -160,3 +160,14 @@ public static class PortRestGolfTests
         Check.That(round.Stroke(0) == "order" && round.Stroke(0) is null, "one remark when hitting too early");
     }
 }
+
+public static class PortRestKartTests
+{
+    [Test]
+    public static void TheIdealLineCutsTheBends()
+    {
+        var square = new (double X, double Y)[] { (0, 0), (10, 0), (10, 10), (0, 10) };
+        var line = Gde.Ui.RacingLine.Of(square, 4);
+        Check.That(line.Length == 4 && line[0].X > 0 && line[0].Y > 0 && line[2].X < 10, "moved inwards");
+    }
+}

@@ -50,6 +50,12 @@ public partial class Main
     // the extra map layers, only worked out while they are on
     private void LayerData(MapState map)
     {
+        if (map.KartTrack.Length == 0 && _session.Activities.Data.Courses.Routes.GetValueOrDefault("kartbaan") is { } kart)
+        {
+            map.KartWidth = kart.Radius;
+            map.KartTrack = [.. kart.Points.Select(p => (p.X, p.Y))];
+            map.KartLine = Gde.Ui.RacingLine.Of(map.KartTrack, kart.Radius / 2);
+        }
         map.Territory.Clear();
         map.Fields.Clear();
         if (map.Layers.On("gebieden_stand"))

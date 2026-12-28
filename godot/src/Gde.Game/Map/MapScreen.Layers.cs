@@ -15,6 +15,9 @@ public sealed partial class MapState
 {
     public readonly List<MapTerritory> Territory = [];
     public readonly List<MapField> Fields = [];
+    /// <summary>The kart track and its ideal line, filled once.</summary>
+    public (double X, double Y)[] KartTrack = [], KartLine = [];
+    public double KartWidth;
 }
 
 public partial class MapScreen
@@ -66,6 +69,20 @@ public partial class MapScreen
             canvas.DrawRect(box, new Color(colour, 0.3f));
             canvas.DrawRect(box, colour, false, field.Own ? 4 : 2);
         }
+    }
+
+    // the kart track with the ideal line on it, up close
+    private void PaintKart(MapCanvas canvas, in MapView view)
+    {
+        if (_scale < 0.5f || _state.KartTrack.Length < 4) return;
+        var track = new Vector2[_state.KartTrack.Length + 1];
+        var line = new Vector2[_state.KartLine.Length + 1];
+        for (var i = 0; i < _state.KartTrack.Length; i++) track[i] = view.ToScreen(_state.KartTrack[i].X, _state.KartTrack[i].Y);
+        for (var i = 0; i < _state.KartLine.Length; i++) line[i] = view.ToScreen(_state.KartLine[i].X, _state.KartLine[i].Y);
+        track[^1] = track[0];
+        line[^1] = line[0];
+        canvas.DrawPolyline(track, new Color(MapStyle.Ink, 0.35f), (float)_state.KartWidth * _scale);
+        canvas.DrawPolyline(line, new Color(1f, 0.78f, 0.1f), 3);
     }
 
     // where you can walk in: a small door on every shop, café and public building, only up close

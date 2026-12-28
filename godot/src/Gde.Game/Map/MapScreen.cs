@@ -494,6 +494,7 @@ public partial class MapScreen : Control
         if (On("gebieden_stand")) PaintTerritory(canvas, view);
         if (On("land")) PaintFields(canvas, view);
         if (On("betreedbaar")) PaintDoors(canvas, view);
+        PaintKart(canvas, view);
         var tier = MapIcons.Tier(_scale);
         // far out the names of the places come first: they help finding your way
         if (tier < 2 && On("names")) PaintSettlements(canvas, font, map.Province, view);
