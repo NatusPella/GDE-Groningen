@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij een gesprek zonder film gaat een druk op de overslaantoets naar de volgende regel in plaats van het hele gesprek weg. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): veel minder flakkerende vlakken op gebouwen: waar twee vlakken van een andere kleur op elkaar liggen, komt het kleinste iets naar voren. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): in films lopen de personages niet meer door een geparkeerd voertuig van de straat heen; dat voertuig blijft die film uit beeld. Samen spelen: alleen beeld, per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het water dat de kaart mist onder bruggen, in sluizen en in ontbrekende stukken vaarweg is er weer, zodat een boot niet op de eigen vaarroute aan de grond loopt. Zichtbaar na een nieuwe wereldbouw. Samen spelen: het water is voor iedereen gelijk.
