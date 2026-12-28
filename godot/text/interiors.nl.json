@@ -87,6 +87,7 @@
   "interiors.bell.cleaning": "De schoonmaker heeft de deur open laten staan.",
   "interiors.bell.busy": "Niet storen, staat er op het bordje.",
   "interiors.prompt.flatpick": "{action:foot_use}: slot openmaken · {action:foot_strike}: intrappen",
+  "interiors.prompt.liftpanel": "{action:foot_interact}: met de lift naar {0} · {action:foot_use}: andere verdieping",
   "interiors.door.snore": "Donker achter de ramen. Je hoort een zachte snurk.",
   "interiors.door.tv": "Achter het raam brandt een lampje. Zacht geluid van een tv.",
   "interiors.door.dinner": "Het licht brandt en je ruikt de avondmaaltijd.",

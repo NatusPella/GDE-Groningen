@@ -31,6 +31,9 @@ public sealed partial class InteriorController : Node3D
     private readonly ColorRect _meter = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 10), Visible = false };
     private readonly ColorRect _meterFill = new() { Color = new Color(0.9f, 0.7f, 0.2f) };
     private readonly Label _meterLine = Line(-385);
+    // the floor chosen on the lift panel, or -1 for the next one up
+    private int _chosen = -1;
+    private double _dingIn;
     private double _noticeLeft, _scan;
     private bool _sneaking;
     private const long Figures = 9_200_000_000;
@@ -86,6 +89,9 @@ public sealed partial class InteriorController : Node3D
         _meter.AddChild(_meterFill);
         layer.AddChild(_meterLine);
     }
+
+    /// <summary>Plays a sound of the lift for this player only.</summary>
+    public Action<string>? Sfx { get; set; }
 
     // how close the resident of this home is to seeing, calling or waking (#1677)
     private void Meter()
@@ -146,6 +152,7 @@ public sealed partial class InteriorController : Node3D
         var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
         if (sneak != _sneaking) Post(new SetSneaking(_me, _sneaking = sneak));
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
+        if (_dingIn > 0 && (_dingIn -= delta) <= 0) Sfx?.Invoke("elevator_ding");
         Meter();
         Prompt(new WorldPos(x, y), onFoot);
     }
@@ -416,10 +423,25 @@ public sealed partial class InteriorController : Node3D
                 // the shot belongs to the weapon, as at a front door
                 if (Is("foot_attack")) Post(new ShootLock(_me, gallery.Plan.Building, home));
             }
-            if (Is("foot_interact") && AtWay(me.Position) is { } way)
+            if (AtWay(me.Position) is { } way)
             {
-                _floor = (way.Plan.Building, way.Floors.Next(way.Level));
-                return true;
+                var lift = way.Floors.Way == WayUp.Lift;
+                if (lift && Is("foot_use"))
+                {
+                    _chosen = way.Floors.Choose(way.Level, _chosen);
+                    return true;
+                }
+                if (Is("foot_interact"))
+                {
+                    _floor = (way.Plan.Building, _chosen >= 0 && _chosen != way.Level ? _chosen : way.Floors.Next(way.Level));
+                    _chosen = -1;
+                    if (lift)
+                    {
+                        Sfx?.Invoke("elevator_doors");
+                        _dingIn = 1.2;
+                    }
+                    return true;
+                }
             }
             if (Is("foot_interact") && ThroughDoor(me.Position)) return true;
             if (Is("foot_talk")) return Do(new TalkOut(_me));
@@ -478,11 +500,13 @@ public sealed partial class InteriorController : Node3D
         var key = "";
         if (onFoot && AtWay(at) is { } way)
         {
-            var next = way.Floors.FloorNumber(way.Floors.Next(way.Level));
+            var lift = way.Floors.Way == WayUp.Lift;
+            var next = way.Floors.FloorNumber(lift && _chosen >= 0 && _chosen != way.Level ? _chosen : way.Floors.Next(way.Level));
             var floor = next == 0 ? Text("interiors.floor.ground") : string.Format(Text("interiors.floor.up"), next);
-            _prompt.Text = string.Format(Text(way.Floors.Way == WayUp.Lift ? "interiors.prompt.lift" : "interiors.prompt.stairs"), floor);
+            _prompt.Text = string.Format(Text(!lift ? "interiors.prompt.stairs" : way.Floors.FloorCount > 2 ? "interiors.prompt.liftpanel" : "interiors.prompt.lift"), floor);
             return;
         }
+        _chosen = -1;
         if (onFoot && _floor.Level > 0 && Current is { } above)
         {
             var (u, v) = above.Plan.Frame.ToLocal(at.X, at.Y);

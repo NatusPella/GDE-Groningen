@@ -27,6 +27,16 @@ public sealed record InteriorFloors(Layout[] Levels, WayUp Way, double U, double
         return level;
     }
 
+    /// <summary>How many floors the stairs or the lift serve, the ground floor included.</summary>
+    public int FloorCount => Enumerable.Range(0, Levels.Length).Count(IsFloor);
+
+    /// <summary>The next choice on the lift panel: from the floor shown to the one after it, never the own floor.</summary>
+    public int Choose(int level, int chosen)
+    {
+        var next = Next(chosen < 0 ? Next(level) : chosen);
+        return next == level ? Next(next) : next;
+    }
+
     /// <summary>The number of a floor, for the player.</summary>
     public int FloorNumber(int level) => Baked?[level].Floor ?? level;
 
