@@ -529,7 +529,7 @@ game/js/pg_foodtruck.js	Foodtruck-spel	csharp	godot/src/Gde.Simulation/Activitie
 game/js/pg_koe.js	Koe terugbrengen met verhaalfasen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs; godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
 game/js/pg_lines.js	Teksten minigames	csharp	godot/text/activitiesui.nl.json; godot/src/Gde.Simulation/Activities/ActivityBanter.cs		
 game/js/pg_skutsje.js	Skutsjesprint met brug	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs		
-game/js/pg_skutsje_brug.js	Brugstrook in de sprint	niet-overgenomen	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs	de Godot-sprint is een boeienbaan op vrij water zonder brug die open moet, dus er valt niets te melden	
+game/js/pg_skutsje_brug.js	Brugstrook in de sprint	niet-overgenomen	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs	de Godot-sprint is een boeienbaan op vrij water zonder brug die open moet, dus er valt niets te melden	Voorleggen: mag de brugstrook vervallen nu de sprint geen brug meer kruist?
 game/js/pghost.js	Koppeling minigamemodules	niet-overgenomen		modulelijm	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/phone.js	Telefoon en contacten	csharp	godot/src/Gde.Game/Phone/PhoneScreen.cs; godot/src/Gde.Game/Phone/PhoneServices.cs		
 game/js/phoneapp.js	Telefoonapps	csharp	godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs; godot/src/Gde.Game/Phone/PhoneScreen.cs	bellen en berichten zijn eigen tabbladen, vijf apps ernaast; de live-app had geen bron van berichten	
