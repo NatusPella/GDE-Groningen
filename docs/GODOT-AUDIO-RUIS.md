@@ -49,7 +49,7 @@ Een clip kan meer dan een melding hebben.
 - Losse tikken zijn niet als melding opgenomen: het waren vooral plofklanken.
 - Een geknipte clip kan nog een stootje overhouden, en een knip kan een heel kort woord hebben geraakt. Luisteren blijft nodig.
 
-## Opnieuw inspreken: 49 clips
+## Opnieuw inspreken: 49 clips (gedaan op 28-12, akkoord eigenaar, ongeveer $0,02)
 
 Met bewerken niet te redden. Nog **niet** opgenomen. 49 opnames, 1441 tekens, dezelfde stemmen en stijl.
 Kosten geschat op ongeveer $0,05 (eerder kostten 896 clips $0,51), dus ruim onder de grens van $15.
