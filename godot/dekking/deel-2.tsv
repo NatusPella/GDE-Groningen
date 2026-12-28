@@ -7,8 +7,8 @@ game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	ontbreekt	
 game/js/dedupeguard.js	Dubbele voertuigen periodiek opruimen	niet-overgenomen		Vangnet voor de JS-voertuiglijst; VehicleSystem houdt voertuigen op id	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/deliveries.js	Gedeeld goederen- en leveringenmodel tussen loopbanen	ontbreekt		Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden (grootte M)	
 game/js/deliveryteam.js	Samen bezorgen met verdeelde adressen	csharp	godot/src/Gde.Simulation/SideJobs/DeliveryRun.cs : DeliveryRun		
-game/js/departuretimeline.js	Tijdlijn van eerstvolgende treinen op het vertrekbord	ontbreekt		BoardPanel toont alleen regels, geen tijdas (grootte S)	
-game/js/departuretimelineui.js	Tijdlijn tekenen op het vertrekbord	ontbreekt		Zie departuretimeline (grootte S)	
+game/js/departuretimeline.js	Tijdlijn van eerstvolgende treinen op het vertrekbord	csharp	godot/src/Gde.Game/Ui/Logic/DepartureLine.cs; godot/src/Gde.Game/Transit/BoardPanel.cs		
+game/js/departuretimelineui.js	Tijdlijn tekenen op het vertrekbord	csharp	godot/src/Gde.Game/Ui/Logic/DepartureLine.cs; godot/src/Gde.Game/Transit/BoardPanel.cs		
 game/js/derive.js	Afleidingen uit voetafdrukken (dubbele panden, daken, woonboten)	csharp	godot/tools/Gde.Baker/BuildingRules.cs : Houseboat		
 game/js/deurplaat3d.js	Deurplaten en bellenbord in de flat	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor)		
 game/js/devflags.js	Ontwikkelschakelaars en testmodus via de opdrachtregel	csharp	godot/src/Gde.Game/Main.Test.cs : args		

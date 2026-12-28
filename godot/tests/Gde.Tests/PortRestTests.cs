@@ -63,4 +63,13 @@ public static class PortRestTests
         Check.Equal("▮▮▮▮▮▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(0.5));
         Check.Equal("▯▯▯▯▯▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(double.NaN));
     }
+
+    [Test]
+    public static void TheDepartureLineGrowsInQuartersAndMarksWithShapes()
+    {
+        Check.That(DepartureLine.Horizon([new(100, false, false)]) == DepartureLine.Shortest, "a quarter at least");
+        Check.That(DepartureLine.Horizon([new(9000, false, false)]) == DepartureLine.Longest, "an hour at most");
+        var line = DepartureLine.Draw([new(0, false, false), new(450, true, false), new(900, false, true)]);
+        Check.That(line.StartsWith("nu ●") && line.Contains('◆') && line.Contains("✕ +15 min"), line);
+    }
 }
