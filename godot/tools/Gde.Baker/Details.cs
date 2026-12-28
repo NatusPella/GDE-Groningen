@@ -5,7 +5,7 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>On the terrain below it, at its own height, or every corner on the terrain.</summary>
-internal enum DetailHeight : byte { Ground, Absolute, Follow }
+internal enum DetailHeight : byte { Ground, Absolute, Follow, Anchored }
 
 /// <summary>Triangles of one block of 100 m, relative to its centre: nine numbers and a colour per triangle.</summary>
 internal sealed record DetailTriangles(double X, double Y, MeshKind Kind, DetailHeight Height, float[] Corners, uint[] Colors);
@@ -133,6 +133,8 @@ internal sealed partial class TileBaker
             var at = Local(new Point(block.X, block.Y));
             var mesh = Mesh(Cell(at), block.Kind);
             var p = block.Corners;
+            // one object on one floor: on a slope its walls and roof stay together (#1855)
+            var anchored = block.Height == DetailHeight.Anchored ? Terrain(at) : 0;
             for (var i = 0; i < block.Colors.Length; i++)
             {
                 Vector3 Corner(int k) => new(at.X + p[9 * i + 3 * k], p[9 * i + 3 * k + 1], at.Y + p[9 * i + 3 * k + 2]);
@@ -142,6 +144,8 @@ internal sealed partial class TileBaker
                     var ground = Terrain(new((a.X + b.X + c.X) / 3, (a.Z + b.Z + c.Z) / 3));
                     (a.Y, b.Y, c.Y) = (a.Y + ground, b.Y + ground, c.Y + ground);
                 }
+                else if (block.Height == DetailHeight.Anchored)
+                    (a.Y, b.Y, c.Y) = (a.Y + anchored, b.Y + anchored, c.Y + anchored);
                 else if (block.Height == DetailHeight.Follow)
                     (a.Y, b.Y, c.Y) = (a.Y + Terrain(new(a.X, a.Z)), b.Y + Terrain(new(b.X, b.Z)), c.Y + Terrain(new(c.X, c.Z)));
                 var normal = Vector3.Cross(b - a, c - a);

@@ -76,6 +76,28 @@ public static class Gdt
     /// <summary>The raster's bit in the section mask.</summary>
     public static readonly long RasterSection = Section(Raster);
 
+    /// <summary>
+    /// Writes changed heights back into the raster section of an inflated tile blob. False when there is no raster or its codec
+    /// (one byte, whole metres) cannot hold them.
+    /// </summary>
+    public static bool PatchRaster(byte[] raw, float[] values)
+    {
+        foreach (var s in ReadDirectory(raw))
+        {
+            if (s.Type != Raster) continue;
+            int count = BitConverter.ToUInt16(raw, s.Offset) * BitConverter.ToUInt16(raw, s.Offset + 2);
+            var codec = raw[s.Offset + 24];
+            if (count != values.Length || codec is not (1 or 2)) return false;
+            var p = s.Offset + 25;
+            for (var k = 0; k < count; k++)
+                if (codec == 2) BitConverter.TryWriteBytes(raw.AsSpan(p + 4 * k), values[k]);
+                else BitConverter.TryWriteBytes(raw.AsSpan(p + 2 * k), float.IsNaN(values[k]) ? short.MinValue
+                    : (short)Math.Clamp(MathF.Round(values[k] * 100), short.MinValue + 1, short.MaxValue));
+            return true;
+        }
+        return false;
+    }
+
     private static Dictionary<int, Table> Decode(byte[] b, long wanted, out TerrainRaster? terrain)
     {
         terrain = null;
