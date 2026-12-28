@@ -262,7 +262,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
         Place(0);
         Black();
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        MouseGrab.Capture();
     }
 
     private static bool InTower(string plan) => plan is "toren" or "galerij" or "hoek" or "dak";

@@ -33,6 +33,7 @@ public partial class LanTest : Node
     public override void _Ready()
     {
         Engine.MaxFps = 60;
+        MouseGrab.Install(this);
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
         // a slow machine needs longer for two clients and a server that restarts
