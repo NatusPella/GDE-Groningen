@@ -189,7 +189,8 @@ public partial class Main
         _audio.SetMuffled(_hud!.MenuOpen);
         _audio.InVehicle = _driving;
         var craft = _craft?.Craft;
-        _audio.SetVehicle(DrivingSound());
+        // no engine or horn under a film (cutstil.js)
+        _audio.SetVehicle((_director?.Filming ?? false) ? null : DrivingSound());
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);

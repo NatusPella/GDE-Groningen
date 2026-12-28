@@ -94,7 +94,7 @@ game/js/purchaseundo.js	Aankoop terugdraaien	ontbreekt		alleen kleding en kapper
 game/js/pursuerpace.js	Tempo van achtervolger	csharp	godot/src/Gde.Simulation/Story/StoryHazards.cs: RoadChaser		
 game/js/puttinglogic.js	Regels en rollen van de golfbal	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfPhysics.cs: GolfPhysics		
 game/js/pvparena.js	PvP-arena	csharp	godot/src/Gde.Simulation/Combat/ArenaSystem.cs: ArenaSystem		
-game/js/qte.js	Instelling Quicktime: normaal, makkelijk, overslaan per speler	ontbreekt		QteMode zit in de moeilijkheidsopties van de save; geen apparaatinstelling Quicktime-events (grootte S)	
+game/js/qte.js	Instelling Quicktime: normaal, makkelijk, overslaan per speler	csharp	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs	Keuze per speler bij de moeilijkheid: eigen, makkelijk, normaal of overslaan	
 game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	csharp	godot/src/Gde.Game/Settings/Handling.cs	AutoResolution schaalt de resolutie bij traag beeld	
 game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs: QualityLevel		
 game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
@@ -229,7 +229,7 @@ game/js/runsummary.js	Samenvatting per testrun (alleen dev)	niet-overgenomen		on
 game/js/ruralarea.js	Streek van het platteland	csharp	godot/src/Gde.Simulation/Countryside/CountrysideData.cs: ruralarea		
 game/js/safehuisplek.js	Plek van een safehouse	csharp	godot/src/Gde.Simulation/Places/SafehousePlacement.cs: SafehousePlacement		
 game/js/safehuizen.js	Safehouses kopen en gebruiken	ontbreekt		kopen en slapen kan; reizen naar huis en voertuig laten brengen ontbreken (grootte S)	
-game/js/safety.js	Vangnet 'Vastgelopen?' en 'Missie stoppen' plus waakhonden	ontbreekt		Unstuck bestaat; missie stoppen en waakhonden voor hangende vlaggen niet teruggevonden (grootte S)	
+game/js/safety.js	Vangnet 'Vastgelopen?' en 'Missie stoppen' plus waakhonden	csharp	godot/src/Gde.Game/Main.Actions.cs	Vastgelopen en Missie stoppen staan in het menu; de stapmachine heeft geen losse vlaggen die kunnen hangen	
 game/js/sailline.js	Vaarroutelijn op het water	ontbreekt		route over het vaarnet wordt niet als waterlijn getekend (grootte S)	
 game/js/samenbeloning.js	Gezamenlijke beloningskaart	ontbreekt		alleen ranglijst in de activiteitskaart (grootte S)	
 game/js/samenkamerui.js	Tabbladen Uitnodigen en Sessie	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs: InvitePage		
@@ -283,7 +283,7 @@ game/js/schaapontvoering.js	Nachtelijke schaapontvoering door schotel	ontbreekt	
 game/js/schaapontvoeringrt.js	Schaapontvoering in de wereld	ontbreekt		niet aanwezig (grootte S)	
 game/js/schadevrij.js	Schadevrije kilometers	csharp	tak origin/godot/issues-straat: godot/src/Gde.Simulation/Vehicles/VehicleSystem.Rules.cs		
 game/js/scheduledline.js	Vaste lijndienst voor wagenpark	csharp	godot/src/Gde.Simulation/Transit/Route.cs: scheduledline		
-game/js/schuiflogica.js	Schuiven die het menu verschalen pas bij loslaten toepassen	ontbreekt		niet teruggevonden (grootte S)	
+game/js/schuiflogica.js	Schuiven die het menu verschalen pas bij loslaten toepassen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Schuiven die het beeld verschalen werken pas bij loslaten	
 game/js/scopeaim.js	Vizier van het jachtgeweer	csharp	godot/src/Gde.Game/Combat/CombatView.Aim.cs: CombatView		
 game/js/scrollbehoud.js	Scrollstand blijft na hertekenen	ontbreekt		niet teruggevonden bij hertekende pagina's (grootte S)	
 game/js/searchlight.js	Kustwachtboot met zoeklicht (M11)	csharp	godot/src/Gde.Simulation/Story/StoryHazards.cs: searchlightlogic		
@@ -314,7 +314,7 @@ game/js/sfx/binnenklank.js	Kamertoon per soort pand	ontbreekt		alleen ruimte_bin
 game/js/sfx/cutmix.js	Muziek onder spraak in cutscenes	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs: cutmix		
 game/js/sfx/cutmusic.js	Muziekstand tijdens scène uitvoeren	ontbreekt		data wordt gelezen; aanvallen/loslaten en duck niet als geheel teruggevonden (grootte S)	
 game/js/sfx/cutmuziek.js	Muziekstand per scène	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs: Music		
-game/js/sfx/cutstil.js	Voertuiggeluid stil tijdens cutscene	ontbreekt		geen regel gevonden (grootte S)	
+game/js/sfx/cutstil.js	Voertuiggeluid stil tijdens cutscene	csharp	godot/src/Gde.Game/Main.Hud.cs		
 game/js/sfx/dsp.js	Geluidssynthese	csharp	godot/src/Gde.Game/Audio/Pure/Synth.cs: Synth		
 game/js/sfx/dspworker.js	Geluid renderen op worker	godot	godot/src/Gde.Game/Audio/EngineSynth.cs	Godot audio-thread	
 game/js/sfx/engineworklet.js	Motorgeluid	csharp	godot/src/Gde.Game/Audio/EngineSynth.cs: EngineSynth		
@@ -405,7 +405,7 @@ game/js/sidejob_zeeschip.js	Zeeschip bij Lauwersoog en Eemshaven	ontbreekt		de k
 game/js/sidejobbeats.js	Begin- en eindritueel, klantpraatje, zichtbare reeks	ontbreekt		introteksten en reeksteller; ritueel en klantpraat per ronde niet volledig (grootte S)	
 game/js/sidejobfarm_rules.js	Regels landklussen	csharp	godot/src/Gde.Simulation/SideJobs/FieldRun.cs: FieldRun		
 game/js/sidejobfeel.js	Tempobonus en reeks na tegenslag	ontbreekt		reeks wordt geteld; tempobonus niet teruggevonden (grootte S)	
-game/js/sidejobgate.js	Bijbanen pas vrij op het juiste verhaalmoment	ontbreekt		geen verhaalpoort voor het starten van banen gevonden (grootte S)	
+game/js/sidejobgate.js	Bijbanen pas vrij op het juiste verhaalmoment	csharp	godot/src/Gde.Game/GameSession.Unlocks.cs	De verhaalpoort sluit banen tot het verhaal het vak opent	
 game/js/sidejobkit.js	Gedeelde hulp voor banen	csharp	godot/src/Gde.Simulation/SideJobs/JobRun.cs: JobRun		
 game/js/sidejobpack_rules.js	Regels koerier, feest, markt, gids	csharp	godot/src/Gde.Simulation/SideJobs/DeskRun.cs: DeskRun		
 game/js/sidejobprofiel.js	Profiel per bijbaan (vak, sfeer, dienst of kantoor)	ontbreekt		vakken bestaan in loopbanen; sfeer per baan niet als profiel (grootte S)	
