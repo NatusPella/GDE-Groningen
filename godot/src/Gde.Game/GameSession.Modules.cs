@@ -171,6 +171,12 @@ public sealed partial class GameSession
         CountrysideData = CountrysideData.Load(Data("countryside"));
         Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
         Simulation.Add(Countryside);
+        // hedges, fences and bales stop cars and walkers as they are drawn
+        World.Terrain!.LowWalls.Add(new FieldWalls(Countryside.ParcelsNear, () => Clock.Day, World.Terrain.TerrainHeight)
+        {
+            Bought = ParcelBought,
+            Stamp = () => Economy.Property.OwnedCount(Simulation.Players),
+        });
 
         AddWildlife();
 

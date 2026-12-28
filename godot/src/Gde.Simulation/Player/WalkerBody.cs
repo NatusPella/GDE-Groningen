@@ -145,7 +145,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         if (!input.Open)
         {
             var inside = ground.InBuilding(X, Y);
-            if (!OnFoot.StepAllowed(ground.Clear(X, Y, ax, ay), inside, !inside && ground.InBuilding(ax, ay), inside && ground.CanStand(ax, ay, Z))) return;
+            if (!OnFoot.StepAllowed(ground.Clear(X, Y, ax, ay, Z + stance.Height), inside, !inside && ground.InBuilding(ax, ay), inside && ground.CanStand(ax, ay, Z))) return;
         }
         // just out of the water, holding the same key does not walk straight back in
         if (_grace > 0 && Deep(X + dx, Y + dy)) return;

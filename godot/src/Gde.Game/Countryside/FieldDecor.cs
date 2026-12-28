@@ -13,8 +13,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
 {
     private enum Piece { Post, Rail, Trough, Shelter, Pump, Silo, Barn, Rick, Pole, Wire, Bale, Tractor }
 
-    private const double Reach = 480, FenceStep = 3.6;
-    private const int MostPosts = 150, MostPerimeter = 520;
+    private const double Reach = 480, FenceStep = FieldWalls.FenceStep;
     private static readonly int[] Caps = [900, 1800, 70, 40, 16, 24, 24, 24, 140, 320, 300, 16];
     private static readonly float[] Seen = [200, 200, 160, 500, 600, 900, 700, 500, 700, 400, 260, 320];
 
@@ -57,10 +56,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     private void Furnish(Parcel p)
     {
         if (p.Ring.Length < 3) return;
-        var perimeter = 0.0;
-        for (var i = 0; i < p.Ring.Length; i++) perimeter += Math.Sqrt(Square(p.Ring[i].X - p.Ring[(i + 1) % p.Ring.Length].X, p.Ring[i].Y - p.Ring[(i + 1) % p.Ring.Length].Y));
-
-        if (p.Use == ParcelUse.Meadow && p.Area >= 100 && perimeter <= MostPerimeter && perimeter / FenceStep <= MostPosts) Fence(p);
+        if (FieldWalls.Fenced(p)) Fence(p);
 
         if (p.Use == ParcelUse.Meadow && p.Area >= 1000)
         {
@@ -95,8 +91,8 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     {
         for (var i = 0; i < p.Ring.Length; i++)
         {
-            var (ax, ay) = Inside(p, i);
-            var (bx, by) = Inside(p, (i + 1) % p.Ring.Length);
+            var (ax, ay) = FieldWalls.FenceCorner(p, i);
+            var (bx, by) = FieldWalls.FenceCorner(p, (i + 1) % p.Ring.Length);
             var length = Math.Sqrt(Square(bx - ax, by - ay));
             var steps = Math.Max(1, (int)Math.Round(length / FenceStep));
             for (var k = 0; k < steps; k++)
@@ -107,13 +103,6 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
                 Span(Piece.Rail, At(x, y) + Vector3.Up * 0.55f, At(nx, ny) + Vector3.Up * 0.55f);
                 Span(Piece.Rail, At(x, y) + Vector3.Up * 0.95f, At(nx, ny) + Vector3.Up * 0.95f);
             }
-        }
-
-        static (double, double) Inside(Parcel p, int i)
-        {
-            var (dx, dy) = (p.CentreX - p.Ring[i].X, p.CentreY - p.Ring[i].Y);
-            var d = Math.Max(Math.Sqrt(Square(dx, dy)), 0.001);
-            return (p.Ring[i].X + dx / d * 0.8, p.Ring[i].Y + dy / d * 0.8);
         }
     }
 
