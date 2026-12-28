@@ -161,6 +161,7 @@ public partial class Main
     {
         _street.Handle(happened);
         FinishCamOn(happened);
+        CarbidIntroOn(happened);
         HandleLiving(happened);
         _cityLife?.Handle(happened);
         switch (happened)

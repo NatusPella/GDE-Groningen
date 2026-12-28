@@ -205,7 +205,7 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (TestCamera()) return;
-        if (FinishCamera(delta)) return;
+        if (FinishCamera(delta) || CarbidIntroCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
         if (!_driving && _storyRoom.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
