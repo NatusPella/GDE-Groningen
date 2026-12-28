@@ -1,0 +1,117 @@
+using System.Text.Json;
+
+namespace Gde.Province;
+
+/// <summary>One matrix signal gantry over a motorway carriageway (game/data/msi_groningen.json, NDW open data).</summary>
+public sealed record MsiPortal(double X, double Y, string Road, string Lane, double Km, double Ux, double Uy, int Lanes);
+
+/// <summary>What a gantry shows: the speed per lane (0: dark) and why.</summary>
+public readonly record struct MsiShow(int Kmh, MsiReason Reason);
+
+public enum MsiReason : byte { Blank, Regime, Rain, Jam, Incident }
+
+/// <summary>
+/// The matrix signs of game/js/roadsigns/msi.js. One rule for the board and the fine: an accident ahead 50 or 70, a jam 50 or
+/// 70, the fixed regime of the Ring, 80 in the rain, otherwise dark. Every screen works it out from the same weather.
+/// </summary>
+public sealed class MsiNetwork
+{
+    public const int RainKmh = 80;
+    private const double Grid = 1000, LimitReach = 900, LimitWidth = 30;
+
+    // the fixed limits (NDW snapshot): the Ring Zuid and Julianaplein at 80, N370 and N46 at 70
+    private static readonly (string Road, double From, double To, int Kmh, string Lanes)[] Regime =
+    [
+        ("N7", 195.2, 201.0, 80, ""), ("A28", 199.0, 200.5, 80, "LR"), ("A28", 199.0, 200.6, 50, "btdehj"),
+        ("N370", 3.5, 4.0, 70, ""), ("N46", 3.8, 4.0, 70, ""),
+    ];
+
+    private readonly Dictionary<(int, int), List<MsiPortal>> _grid = [];
+    public IReadOnlyList<MsiPortal> Portals { get; }
+
+    public MsiNetwork(IReadOnlyList<MsiPortal> portals)
+    {
+        Portals = portals;
+        foreach (var p in portals)
+        {
+            var key = Cell(p.X, p.Y);
+            if (!_grid.TryGetValue(key, out var list)) _grid[key] = list = [];
+            list.Add(p);
+        }
+    }
+
+    public static MsiNetwork Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var portals = new List<MsiPortal>();
+        foreach (var p in document.RootElement.GetProperty("portalen").EnumerateArray())
+        {
+            var heading = p.GetProperty("hdg").GetDouble() * Math.PI / 180;
+            portals.Add(new MsiPortal(p.GetProperty("x").GetDouble(), p.GetProperty("y").GetDouble(), p.GetProperty("weg").GetString()!,
+                p.GetProperty("baan").GetString()!, p.GetProperty("km").GetDouble(), Math.Sin(heading), -Math.Cos(heading),
+                p.GetProperty("stroken").GetArrayLength()));
+        }
+        return new MsiNetwork(portals);
+    }
+
+    private static (int, int) Cell(double x, double y) => ((int)Math.Floor(x / Grid), (int)Math.Floor(y / Grid));
+
+    public static int RegimeOf(MsiPortal p)
+    {
+        foreach (var r in Regime)
+            if (r.Road == p.Road && p.Km >= r.From && p.Km <= r.To && (r.Lanes.Length == 0 || r.Lanes.Contains(p.Lane, StringComparison.Ordinal))) return r.Kmh;
+        return 0;
+    }
+
+    /// <summary>Distances are metres downstream of the gantry; null when there is none.</summary>
+    public static MsiShow Show(MsiPortal portal, double wet, double? incident = null, double? jam = null)
+    {
+        if (incident <= 500) return new(50, MsiReason.Incident);
+        if (incident <= 1500) return new(70, MsiReason.Incident);
+        if (jam <= 700) return new(50, MsiReason.Jam);
+        if (jam <= 2000) return new(70, MsiReason.Jam);
+        var regime = RegimeOf(portal);
+        var rain = wet > 0.5 ? RainKmh : 0;
+        if (regime > 0) return new(rain > 0 ? Math.Min(regime, rain) : regime, MsiReason.Regime);
+        return rain > 0 ? new(rain, MsiReason.Rain) : new(0, MsiReason.Blank);
+    }
+
+    /// <summary>The gantries within reach (a square) of a point.</summary>
+    public void Near(double x, double y, double reach, List<MsiPortal> into)
+    {
+        into.Clear();
+        var (i0, j0) = Cell(x - reach, y - reach);
+        var (i1, j1) = Cell(x + reach, y + reach);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
+            if (_grid.TryGetValue((i, j), out var list))
+                foreach (var p in list)
+                    if (Math.Abs(p.X - x) < reach && Math.Abs(p.Y - y) < reach) into.Add(p);
+    }
+
+    /// <summary>
+    /// The limit shown by the last gantry a driver passed (at most 900 m back, same direction), or 0. Heading is atan2(y, x).
+    /// Does not allocate.
+    /// </summary>
+    public int LimitAt(double x, double y, double heading, double wet)
+    {
+        double hx = Math.Cos(heading), hy = Math.Sin(heading), best = double.MaxValue;
+        var kmh = 0;
+        var (i0, j0) = Cell(x - LimitReach, y - LimitReach);
+        var (i1, j1) = Cell(x + LimitReach, y + LimitReach);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
+        {
+            if (!_grid.TryGetValue((i, j), out var list)) continue;
+            foreach (var p in list)
+            {
+                if (p.Ux * hx + p.Uy * hy < 0.7) continue;
+                var along = (x - p.X) * p.Ux + (y - p.Y) * p.Uy;
+                var across = Math.Abs((x - p.X) * -p.Uy + (y - p.Y) * p.Ux);
+                if (along < -2 || along > LimitReach || across > LimitWidth || along >= best) continue;
+                (best, kmh) = (along, Show(p, wet).Kmh);
+            }
+        }
+        return kmh;
+    }
+}

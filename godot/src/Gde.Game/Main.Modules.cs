@@ -28,6 +28,8 @@ namespace Gde.Game;
 /// <summary>The presentation of the other systems, and the screens.</summary>
 public partial class Main
 {
+    private Province.ProvinceView? _province;
+
     private Texts _texts = null!;
     private readonly List<Node> _screenNodes = [];
     private string _world = "";
@@ -130,6 +132,7 @@ public partial class Main
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
+        AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)

@@ -113,6 +113,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
+        AddProvince(dataDirectory);
         AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
