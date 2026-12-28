@@ -56,6 +56,9 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
     }
 
     public int Level(PlayerId player, string trade) => LevelFor(Xp(player, trade));
+    /// <summary>Less pay for a trade taken up before the story opened it.</summary>
+    public Func<PlayerId, string, double>? EarlyScale { get; set; }
+
     public double PayFactor(PlayerId player, string trade) => _def.PayFactors[Level(player, trade) - 1];
 
     /// <summary>Work that belongs to today's summer event pays more (loopbaanlive.js); set by the game.</summary>
@@ -65,7 +68,7 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
     public long Pay(PlayerId player, string trade, long basis)
     {
         if (basis <= 0) return 0;
-        var paid = Math.Max(1, EconomyMath.Round(basis * PayFactor(player, trade)));
+        var paid = Math.Max(1, EconomyMath.Round(basis * PayFactor(player, trade) * (EarlyScale?.Invoke(player, trade) ?? 1)));
         var today = EventFactor(trade);
         return today > 1 ? Math.Max(1, EconomyMath.Round(paid * today)) : paid;
     }

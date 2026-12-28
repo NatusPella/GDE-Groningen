@@ -11,6 +11,8 @@ public sealed record PauseSession(string Icon, TextKey Kind, string Title, TextK
 {
     /// <summary>The town or village the player is at.</summary>
     public string? Place { get; init; }
+    /// <summary>The colour, name and line of this activity or trade (<see cref="Looks"/>).</summary>
+    public (string Name, string Line, Color Accent)? Look { get; init; }
     /// <summary>The halts of the line, with which one comes next.</summary>
     public (string[] Names, int Next)? Halts { get; init; }
 }
@@ -59,6 +61,13 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         var title = TitleArt.Label(session.Title, P(40));
         title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(title);
+        if (session.Look is { } look)
+        {
+            column.AddChild(new ColorRect { Color = look.Accent, CustomMinimumSize = new Vector2(0, P(6)) });
+            var words = TitleArt.Label($"{texts[new(look.Name)]}. {texts[new(look.Line)]}", P(17), false, UiTheme.Ink);
+            words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            column.AddChild(words);
+        }
         if (session.Halts is { } halts)
         {
             column.AddChild(Stops(halts.Names, halts.Next));

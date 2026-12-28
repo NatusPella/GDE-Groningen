@@ -16,7 +16,9 @@ public sealed partial class GameSession
             Reached = ReachedInStory,
             Begun = BegunWorld,
             AllOpen = () => Cheating.AllOpen,
+            EarlyFrom = StoryContent.Steps[StoryContent.IndexOf("M03")].Order,
         };
+        Economy.Career.EarlyScale = (player, trade) => trade == "landbouw" && !Gate.Naturally(player, "landbouw") ? 0.75 : 1;
         Simulation.Add(Gate);
         Economy.Jobs.Locked = Gate.Job;
         SideJobs.Locked = Gate.Job;

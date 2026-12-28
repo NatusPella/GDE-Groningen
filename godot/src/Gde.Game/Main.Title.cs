@@ -137,7 +137,8 @@ public partial class Main
     {
         if (_sideJobs?.Controller is { Working: true } job)
             return new(JobSign(job.View.Job), new("title.sheet.job"), job.NameOf(job.View.Job), new("title.sheet.job.note"), null,
-                new("title.sheet.work"), "tas", () => _hud!.OpenMenu("spelen", "werk"), _driving, () => Send(new Gde.Economy.StopJobCommand(Me)));
+                new("title.sheet.work"), "tas", () => _hud!.OpenMenu("spelen", "werk"), _driving, () => Send(new Gde.Economy.StopJobCommand(Me)))
+            { Look = Looks.Job(job.View.Job) };
         if (_session.Trains?.Driving(Me) is { } speed)
             return new("trein", new("title.sheet.train"), T("title.sheet.train.title"), new("title.sheet.train.note"),
                 Math.Abs(speed) < 2 ? null : new("title.sheet.train.why"),
@@ -149,7 +150,8 @@ public partial class Main
             var title = _session.Activities.RunOf(Me) is not null && _session.Activities.Data.Find(id)?.Title is { } name ? T(name) : T("title.sheet.game");
             return new(football ? "voetbal" : GameSign(id), new(football ? "title.sheet.football" : "title.sheet.game"), title,
                 new(football ? "title.sheet.football.note" : "title.sheet.game.note"), null,
-                new("title.sheet.activities"), "todo", () => _hud!.OpenMenu("spelen", "sport"), _driving, () => Send(new Gde.Activities.QuitActivity(Me)));
+                new("title.sheet.activities"), "todo", () => _hud!.OpenMenu("spelen", "sport"), _driving, () => Send(new Gde.Activities.QuitActivity(Me)))
+            { Look = Looks.Game(id) };
         }
         return null;
     }

@@ -8,7 +8,7 @@ namespace Gde.Game.Menu;
 
 /// <summary>Spelen, Werk: the careers with their level, and the side jobs with where to sign up (loopbaan.js).</summary>
 public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked,
-    CareerChoiceSystem choices)
+    CareerChoiceSystem choices, Gde.Progress.StoryGate gate)
     : Pages(texts)
 {
     public override string Icon => "briefcase";
@@ -25,6 +25,9 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
             sheet.Line(F(moment.Rank > 0 ? "menu.work.choice.rank" : "menu.work.choice.intro", T(trade.Name), T(trade.FirstJob)),
                 new Choice(F("menu.work.choice.now", T(trade.Name)), new ChooseCareerCommand(Me, moment.Id, true)));
         }
+        foreach (var offer in Gde.Progress.StoryGate.EarlyOffers.Keys)
+            if (gate.CanStartEarly(Me, offer))
+                sheet.Line(T($"unlock.early.{offer}"), new Choice(T($"unlock.early.{offer}.button"), new Gde.Progress.StartEarlyCommand(Me, offer)));
         sheet.Heading(T("menu.work.side"));
         foreach (var job in jobs.Data.Jobs.Values)
         {
@@ -45,11 +48,25 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
                 var xp = career.Xp(Me, trade.Id);
                 // the ring is the way to the next level
                 var from = level > 1 ? thresholds[level - 1] : 0;
+                var look = Ui.Looks.Job(trade.Id);
+                sheet.Line(T(look.Name) + ". " + T(look.Line));
                 if (xp == 0) sheet.Meter(0, F("menu.work.unstarted", T(trade.Name), T(trade.FirstJob)));
                 else if (level < thresholds.Length)
                     sheet.Meter((double)(xp - from) / Math.Max(1, thresholds[level] - from), F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level));
                 else sheet.Meter(1, F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
             }
+        }
+        // the tour along all trades (careertimeline.js): where you have been, what comes now and what is still shut
+        sheet.Heading(T("menu.work.tour"));
+        var next = true;
+        var number = 0;
+        foreach (var trade in catalog.Career.Trades)
+        {
+            var begun = career.Xp(Me, trade.Id) > 0;
+            var free = begun || gate.Open(Me, trade.Id);
+            var state = begun ? "done" : !free ? "shut" : next ? "now" : "next";
+            if (state == "now") next = false;
+            sheet.Line(F("menu.work.tour." + state, ++number, free ? T(trade.Name) : "?"));
         }
         return sheet;
     }
