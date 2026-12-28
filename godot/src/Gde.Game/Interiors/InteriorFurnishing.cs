@@ -16,7 +16,7 @@ public static class InteriorFurnishing
 
     public static int Hex(string color) => int.Parse(color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-    public static List<Box> Build(Layout layout, PlanTable table, ulong seed)
+    public static List<Box> Build(Layout layout, PlanTable table, ulong seed, bool dressing = true)
     {
         var boxes = new List<Box>();
         var random = new Gde.Core.DeterministicRandom(seed ^ 0x5bd1e995);
@@ -25,7 +25,10 @@ public static class InteriorFurnishing
             var at = new Placer(boxes, item);
             var color = Hex(table.Items[item.Type].Color);
             Shape(at, item, color, random);
+            var bare = boxes.Count;
             Dress(at, item, random);
+            // dressed and taken away again, so the furniture itself does not change with the setting
+            if (!dressing) boxes.RemoveRange(bare, boxes.Count - bare);
         }
         // a room without a rug gets one in the middle of the floor
         if (!layout.Items.Any(i => i.Type == "rug") && layout.Palette.Accent.Length == 7)

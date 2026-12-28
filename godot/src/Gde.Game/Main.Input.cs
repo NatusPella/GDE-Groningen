@@ -72,7 +72,19 @@ public partial class Main
         else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
+        else if (Is("route_goal")) RouteToGoal();
+        else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
         else if (Is(_driving ? "vehicle_use" : "foot_use") && StartHere() is { } step) Send(new StartMission(Me, step.Id));
+    }
+
+    private WorldPos? _goalMarker;
+
+    // an own marker on the current goal; the same key takes it away again
+    private void RouteToGoal()
+    {
+        if (_session.Map.Waypoint(Me) is { } marked && (_goalMarker is not { } goal || Math.Abs(marked.X - goal.X) + Math.Abs(marked.Y - goal.Y) < 1))
+            Send(new Gde.Atlas.ClearWaypoint(Me));
+        else if (_goalMarker is { } to) Send(new Gde.Atlas.SetWaypoint(Me, to.X, to.Y));
     }
 
     /// <summary>Weapons are for walking around: not behind a wheel, in a game or at work.</summary>

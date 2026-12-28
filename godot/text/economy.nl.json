@@ -470,7 +470,7 @@
   "economy.trade.taxi.title4": "Stadsrijder",
   "economy.trade.taxi.title5": "Taxiheld",
   "economy.trade.taxi.title6": "Koning van de standplaats",
-  "economy.trade.trein.firstJob": "Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk {E} en dan {G}) en controleer vanaf niveau 3 kaartjes op het perron.",
+  "economy.trade.trein.firstJob": "Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk {E} en dan {action:service_start}) en controleer vanaf niveau 3 kaartjes op het perron.",
   "economy.trade.trein.name": "Spoor",
   "economy.trade.trein.title1": "Perronstaander",
   "economy.trade.trein.title2": "Vaste reiziger",

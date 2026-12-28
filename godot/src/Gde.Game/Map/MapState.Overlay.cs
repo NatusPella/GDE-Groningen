@@ -8,6 +8,10 @@ public sealed partial class MapState
     public readonly List<MapUnit> Units = [];
     /// <summary>The police have lost this player and are searching: the minimap shows where they look.</summary>
     public bool Searching;
+    /// <summary>The units whose view is drawn on the small map.</summary>
+    public readonly List<MapUnit> Cones = [];
+    /// <summary>Where the wind comes from while sailing, else nothing.</summary>
+    public double? SailWind;
     /// <summary>The points of the running mission stage, and the first one still to do.</summary>
     public readonly List<Gde.World.Point> MissionPoints = [];
     public int MissionFrom;

@@ -25,6 +25,9 @@ public sealed partial class AudioDirector
     private VoiceTriggers _triggers = null!;
     private BanterDirector _banter = null!;
     private TowerRadio _tower = null!;
+
+    /// <summary>The setting "Verkeerstoren".</summary>
+    public bool Tower { get; set; } = true;
     private DayRoutine _routine = null!;
     private RideState _ride;
     private FlightState _flight;
@@ -203,7 +206,7 @@ public sealed partial class AudioDirector
             line => _clips.Voices.TryFind(line.Speaker, _texts[new TextKey(line.Line)], out var r) ? r.Duration + 0.25 : 3);
         if (talking is { } banter) SayLine(banter.Speaker, banter.Line, SpeechClass.Banter);
         _chatting = _banter.Talking;
-        if (_tower.Update(delta, _flight, _speech.CanSpeak(SpeechClass.Call, _now)) is { } tower)
+        if (Tower && _tower.Update(delta, _flight, _speech.CanSpeak(SpeechClass.Call, _now)) is { } tower)
             SayLine(tower.Speaker, tower.Line, tower.Emergency ? SpeechClass.Mission : SpeechClass.Call);
     }
 }

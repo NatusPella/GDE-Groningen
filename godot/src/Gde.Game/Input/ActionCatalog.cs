@@ -5,7 +5,7 @@ namespace Gde.Game.Controls;
 /// <summary>Accessibility: an action that can be switched with one tap instead of being held.</summary>
 public enum Latch { None, Run, Aim, Sneak }
 
-public sealed record ActionDef(string Id, string Context, string Group, bool Fixed, Latch Latch, InputCode[] Keys, InputCode[] Pad)
+public sealed record ActionDef(string Id, string Context, string Group, bool Fixed, Latch Latch, InputCode[] Keys, InputCode[] Pad, string? Fallback = null)
 {
     public InputCode[] Defaults(InputDevice device) => device == InputDevice.Pad ? Pad : Keys;
 
@@ -39,13 +39,16 @@ public sealed class ActionCatalog
         var actions = new List<ActionDef>();
         foreach (var e in document.RootElement.GetProperty("actions").EnumerateArray())
         {
-            InputCode[] Codes(string name) => e.GetProperty(name).EnumerateArray()
+            // a situation of its own without a choice of its own: whatever the player has for the action it falls back to
+            var fallback = e.TryGetProperty("fallback", out var follows) ? follows.GetString() : null;
+            var basis = fallback is null ? null : actions.Find(x => x.Id == fallback) ?? throw new FormatException($"unknown fallback {fallback}");
+            InputCode[] Codes(string name) => basis is not null ? (name == "keys" ? basis.Keys : basis.Pad) : e.GetProperty(name).EnumerateArray()
                 .Select(c => InputCode.Parse(c.GetString()!) ?? throw new FormatException($"bad input code {c}")).ToArray();
             actions.Add(new ActionDef(
                 e.GetProperty("id").GetString()!, e.GetProperty("context").GetString()!, e.GetProperty("group").GetString()!,
                 e.TryGetProperty("fixed", out var f) && f.GetBoolean(),
                 e.TryGetProperty("latch", out var l) ? Enum.Parse<Latch>(l.GetString()!, true) : Latch.None,
-                Codes("keys"), Codes("pad")));
+                Codes("keys"), Codes("pad"), fallback));
         }
         var overlaps = document.RootElement.GetProperty("overlapsGlobal").EnumerateArray().Select(c => c.GetString()!).ToHashSet();
         return new ActionCatalog(actions, overlaps);

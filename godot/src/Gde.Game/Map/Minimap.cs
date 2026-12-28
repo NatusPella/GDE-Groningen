@@ -117,6 +117,7 @@ public partial class Minimap : Control
         if (_state.Home is { } home && _state.Layers.On("home") && _view.ToScreen(home.X, home.Y) is var house && Inside(house))
             MapIcons.Draw(canvas, house, "home", 42);
         MapOverlay.Units(canvas, _view, _state.Units, 48, new Rect2(26, 26, Side - 52, Side - 52));
+        if (_state.SailWind is { } from) MapOverlay.Wind(canvas, _view, _state.At.X, _state.At.Y, from, new Vector2(70, 70));
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective, 32), 57);
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal, 32) + new Vector2(0, 30), 42);
         // not MapPainter.Others: its iterator is one more object every frame
@@ -157,9 +158,9 @@ public partial class Minimap : Control
     // where the police look while they search: a soft patch per unit, stronger and outlined when it sees you
     private void PaintCones(MapCanvas canvas)
     {
-        for (var i = 0; i < _state.Units.Count; i++)
+        for (var i = 0; i < _state.Cones.Count; i++)
         {
-            var unit = _state.Units[i];
+            var unit = _state.Cones[i];
             if (unit.Range <= 0 || !SightCones.Outline(unit.X, unit.Y, unit.Heading, unit.Range, _cone)) continue;
             for (var k = 0; k < _cone.Length; k++) _coneScreen[k] = _coneEdge[k] = _view.ToScreen(_cone[k].X, _cone[k].Y);
             _coneEdge[^1] = _coneEdge[0];

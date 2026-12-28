@@ -14,6 +14,9 @@ public sealed record StoreInGarage(PlayerId Player) : ICommand;
 /// <summary>Takes a stored vehicle out of the garage and pays for its stay.</summary>
 public sealed record FetchFromGarage(PlayerId Player) : ICommand;
 
+/// <summary>The player's own setting "Parkeerbeleid": off parks free and without a ticket. Not saved; told again after joining.</summary>
+public sealed record SetParkingRules(PlayerId Player, bool Paid) : ICommand;
+
 public sealed record ParkingNotice(PlayerId Player, TextKey Text, long Amount = 0, int Minutes = 0) : IEvent;
 
 /// <summary>A garage: where its gate is.</summary>
@@ -55,6 +58,15 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     private readonly List<Warden> _wardens = [];
     private readonly Dictionary<int, List<Stored>> _garages = [];
     private double _seconds;
+    private readonly HashSet<int> _free = [];
+
+    public bool Pays(PlayerId player) => !_free.Contains(player.Value);
+
+    public void SetRules(PlayerId player, bool paid)
+    {
+        if (paid) _free.Remove(player.Value);
+        else _free.Add(player.Value);
+    }
 
     public string Key => "parking";
     public ParkingMap Map => map;
@@ -77,7 +89,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     /// <summary>What the meter here would ask of this player now, in whole euros; null when there is nothing to buy.</summary>
     public (long Euros, int Minutes)? Offer(PlayerId player, WorldPos at, double now)
     {
-        if (!map.MeterNear(at.X, at.Y, MeterReach) || Car(player, at) is not var (parked, v) || map.Near(v.X, v.Y, ZoneReach)?.Zone is not { } zone) return null;
+        if (!Pays(player) || !map.MeterNear(at.X, at.Y, MeterReach) || Car(player, at) is not var (parked, v) || map.Near(v.X, v.Y, ZoneReach)?.Zone is not { } zone) return null;
         if (ParkingRules.Buy(zone, now, parked.PaidUntil) is not var (cents, until)) return null;
         return (Math.Max(1, (cents + 99) / 100), (int)(until - now));
     }
@@ -100,6 +112,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
             case BuyParking buy: Pay(buy.Player, context); break;
             case StoreInGarage store: Store(store.Player, context); break;
             case FetchFromGarage fetch: Fetch(fetch.Player, context); break;
+            case SetParkingRules rules: SetRules(rules.Player, rules.Paid); break;
         }
     }
 
@@ -140,7 +153,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         var index = list.FindLastIndex(s => s.Garage == site.Id);
         if (index < 0) return;
         var stored = list[index];
-        var euros = (ParkingRules.GarageCents(Now(context.Clock) - stored.Since) + 99) / 100;
+        var euros = Pays(player) ? (ParkingRules.GarageCents(Now(context.Clock) - stored.Since) + 99) / 100 : 0;
         if (euros > 0 && !wallet.TrySpend(player, euros, new TextKey("parking.garage_reason"), context))
         {
             Tell(player, "parking.no_money", context);
@@ -174,7 +187,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
                 continue;
             }
             if (parked.Since < 0) parked.Since = _seconds;
-            if (parked.Ticketed || _wardens.Count >= Wardens || context.Clock is not { } clock || !Away(parked.Owner, v, context)) continue;
+            if (parked.Ticketed || !Pays(parked.Owner) || _wardens.Count >= Wardens || context.Clock is not { } clock || !Away(parked.Owner, v, context)) continue;
             if (map.Near(v.X, v.Y, BayReach) is not { } bay) continue;
             var zone = bay.Zone ?? map.Near(v.X, v.Y, ZoneReach)?.Zone;
             var ticket = ParkingRules.Assess(bay.Group, zone, (Gde.Environment.Calendar.WeekdayOf(clock.Day) + 6) % 7, clock.Hour, _seconds - parked.Since, parked.PaidUntil, now);
@@ -210,7 +223,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     private bool Walk(Warden warden, SimContext context)
     {
         var v = vehicles.Find(new EntityId(warden.Vehicle));
-        if (!warden.Leaving && (v is null || v.Driver is not null || !Away(warden.Owner, v, context)))
+        if (!warden.Leaving && (v is null || v.Driver is not null || !Pays(warden.Owner) || !Away(warden.Owner, v, context)))
         {
             warden.Leaving = true;
             if (_parked.Find(p => p.Vehicle == warden.Vehicle) is { } parked) parked.Ticketed = false;

@@ -212,6 +212,7 @@ public partial class Main
         Beacon(goalAt);
         Guide(true);
         if (_nav is not null) _nav.Objective = goalAt;
+        _goalMarker = goalAt;
         _hud.Target(goalAt, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);

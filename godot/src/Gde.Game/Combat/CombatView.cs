@@ -69,12 +69,6 @@ public partial class CombatView : Node
         AddChild(_effects = new CombatEffects());
         AddChild(_hud = new CombatHud(_texts));
         _hud.Chosen(_options);
-        _hud.GoreChosen += on =>
-        {
-            _options.ShowGore = on;
-            if (!on) _effects.ClearBlood();
-            ChangedSettings();
-        };
         _hud.DifficultyChosen += difficulty =>
         {
             _options.Difficulty = difficulty;
@@ -196,7 +190,17 @@ public partial class CombatView : Node
     public Control Settings() => _hud.Settings();
 
     /// <summary>The gore setting of this player, also for what is drawn elsewhere.</summary>
-    public bool ShowGore => _options.ShowGore;
+    public bool ShowGore
+    {
+        get => _options.ShowGore;
+        set
+        {
+            if (value == _options.ShowGore) return;
+            _options.ShowGore = value;
+            if (!value) _effects.ClearBlood();
+            ChangedSettings();
+        }
+    }
 
     public void Handle(IEvent happened)
     {

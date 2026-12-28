@@ -69,14 +69,14 @@ public partial class CraftController : Node3D
     {
         if (Balloon is { } b)
         {
-            if (b.Pilot == _me) _send(new BalloonControl(_me, Down("vehicle_handbrake"), Down("foot_run")));
+            if (b.Pilot == _me) _send(new BalloonControl(_me, Down("air_up"), Down("air_fast")));
             return;
         }
         if (Craft is not { Driver: var driver } v || driver != _me) return;
         if (_flown != v.Id) { _input.Reset(); _flown = v.Id; }
-        var keys = _menu ? default : new CraftKeys(Down("vehicle_gas"), Down("vehicle_brake"), Down("vehicle_left"), Down("vehicle_right"),
-            Down("vehicle_handbrake"), Down("foot_sneak"), Down("foot_run"), Down("vehicle_radio_prev"), Down("vehicle_interact"), Down("craft_engine"),
-            Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("vehicle_horn"));
+        var keys = _menu ? default : new CraftKeys(Down("air_forward"), Down("air_back"), Down("air_left"), Down("air_right"),
+            Down("air_up"), Down("air_down"), Down("air_fast"), Down("air_rudder_left"), Down("air_exit"), Down("craft_engine"),
+            Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("air_horn"));
         _send(_input.Command(_me, v, keys, Simulation.TickSeconds));
     }
 

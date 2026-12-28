@@ -49,6 +49,7 @@ public partial class Main
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
+        _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
         if (_hud is null) return;
         _hud.Target(_inRoom ? null : goalAt, Focus, _cameraYaw);

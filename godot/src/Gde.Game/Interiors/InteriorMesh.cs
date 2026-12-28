@@ -17,7 +17,7 @@ public static class InteriorMesh
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
 
-    public static ArrayMesh Room(Layout layout, PlanTable table, ulong seed)
+    public static ArrayMesh Room(Layout layout, PlanTable table, ulong seed, bool dressing = true)
     {
         var st = Begin();
         var hall = layout.Hall;
@@ -35,7 +35,7 @@ public static class InteriorMesh
         Box(st, new Rect(-door, door, hall.V0 - t, hall.V0), 2.3f, Math.Max(0.02f, h - 2.3f), wall.Darkened(0.15f));
         foreach (var w in layout.Walls) Box(st, w, 0, h, wall.Darkened(0.04f));
         foreach (var (u, v) in layout.Lamps) Box(st, new Rect(u - 0.2, u + 0.2, v - 0.2, v + 0.2), h - 0.08f, 0.06f, new Color(1f, 0.94f, 0.8f), 1);
-        foreach (var box in InteriorFurnishing.Build(layout, table, seed))
+        foreach (var box in InteriorFurnishing.Build(layout, table, seed, dressing))
             Box(st, box.Rect, box.Y0, box.Y1 - box.Y0, Hex(box.Color), box.Glow ? 1 : 0);
         return st.Commit();
     }

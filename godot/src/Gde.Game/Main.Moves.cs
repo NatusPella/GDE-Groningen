@@ -54,6 +54,8 @@ public partial class Main
             }
             else if (Is("vehicle_highbeam")) Send(new ToggleHighBeam(Me));
             else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));
+            else if (Is("vehicle_indicator_left")) Send(new ToggleIndicator(Me, -1));
+            else if (Is("vehicle_indicator_right")) Send(new ToggleIndicator(Me, 1));
             else if (Is("vehicle_gearbox") && Gearbox.Tops(mine.Spec) is not null)
             {
                 Send(new SetGearbox(Me, !mine.Manual));
@@ -177,5 +179,6 @@ public partial class Main
 
     private VehicleLights LampsOf(Vehicle v) =>
         (v.HighBeam ? VehicleLights.HighBeam : VehicleLights.None) | (v.Hazards ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+        | (v.Indicator < 0 ? VehicleLights.Left : v.Indicator > 0 ? VehicleLights.Right : VehicleLights.None)
         | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? VehicleLights.Braking : VehicleLights.None);
 }

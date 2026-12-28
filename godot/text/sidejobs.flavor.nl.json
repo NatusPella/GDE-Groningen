@@ -195,7 +195,7 @@
  "sidejobs.lit.te_hard_over_het_hete_spoor_veiligheidsfout": "Te hard over het hete spoor: veiligheidsfout",
  "sidejobs.lit.te_hard_door_de_overweg_veiligheidsfout": "Te hard door de overweg: veiligheidsfout",
  "sidejobs.lit.te_vroeg_vertrokken_van_de_halte": "Te vroeg vertrokken van de halte",
- "sidejobs.lit.de_deuren_gaan_open_bij_een_halte": "De deuren gaan open bij een halte in een dienst: druk eerst {G}",
+ "sidejobs.lit.de_deuren_gaan_open_bij_een_halte": "De deuren gaan open bij een halte in een dienst: druk eerst {action:service_doors}",
  "sidejobs.lit.dienst_betaald_01_2": "Dienst betaald: €{0}{1} · {2}",
  "sidejobs.lit.te_hard_rem_af": "Te hard: rem af",
  "sidejobs.lit.0_1_2_diensten_zonder_gedoe": "{0} ({1}): {2} diensten zonder gedoe",

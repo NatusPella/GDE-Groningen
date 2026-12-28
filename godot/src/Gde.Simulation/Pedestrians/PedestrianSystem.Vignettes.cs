@@ -26,6 +26,22 @@ public sealed partial class PedestrianSystem
         }
     }
 
+    private void ClearScenes()
+    {
+        for (var spot = 0; spot < Vignettes.Spots.Length; spot++)
+            if (_scene[spot] >= 0)
+            {
+                RemoveScene(spot);
+                _scene[spot] = -1;
+            }
+        for (var e = 0; e < _eventOn.Length; e++)
+            if (_eventOn[e])
+            {
+                RemoveScene(EventSpot(e));
+                _eventOn[e] = false;
+            }
+    }
+
     private void RemoveScene(int spot)
     {
         for (var i = 0; i < _high; i++)

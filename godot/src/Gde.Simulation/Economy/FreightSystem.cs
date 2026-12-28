@@ -27,6 +27,8 @@ public sealed record StartConvoyCommand(PlayerId Player) : ICommand;
 public sealed record JoinConvoyCommand(PlayerId Player, PlayerId Member) : ICommand;
 public sealed record LeaveConvoyCommand(PlayerId Player) : ICommand;
 public sealed record HandOverFreightCommand(PlayerId Player, PlayerId To) : ICommand;
+/// <summary>The player's own setting "Echte rijtijden"; told again after joining.</summary>
+public sealed record SetTruckRealism(PlayerId Player, bool Realistic) : ICommand;
 
 public sealed record FreightDelivered(PlayerId Player, long Pay, long Costs, long Bonus) : IEvent;
 /// <summary>What the dispatcher, the tachograph or the police tell one player; <paramref name="Value"/> fills {0}.</summary>
@@ -83,6 +85,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
     private readonly List<EntityId> _returns = [];
     private readonly List<PlayerId> _aborted = [];
     private double _time;
+    private readonly HashSet<PlayerId> _realistic = [];
 
     public string Key => "economy.freight";
 
@@ -179,6 +182,11 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             case JoinConvoyCommand c: Join(c, context); break;
             case LeaveConvoyCommand c: Leave(c.Player); break;
             case HandOverFreightCommand c: HandOver(c, context); break;
+            case SetTruckRealism c:
+                if (c.Realistic) _realistic.Add(c.Player);
+                else _realistic.Remove(c.Player);
+                if (_drivers.TryGetValue(c.Player, out var own)) own.Tacho.Scale = c.Realistic ? 2 : 1;
+                break;
         }
     }
 
@@ -438,6 +446,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         if (d.Run is null && d.Runs == 0) return;
         var spot = speed <= 0.8 ? SpotAt(truck.X, truck.Y) : RestSpot.None;
         var cab = d.Fleet.Trucks.Count > 0 ? d.Fleet.Trucks[0].Cab : 0;
+        d.Tacho.Scale = _realistic.Contains(id) ? 2 : 1;
         var events = d.Tacho.Tick(context.Delta, speed, spot, Fleet.RestFactor(cab));
         if (events != TachoEvents.None)
         {
@@ -573,6 +582,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             {
                 ["drive"] = Math.Floor(t.Drive), ["day"] = Math.Floor(t.Day), ["warned"] = t.Warned, ["forced"] = t.Forced, ["daySeen"] = t.DaySeen,
             };
+        if (t.Scale > 1) o["real"] = true;
         var f = d.Fleet;
         if (f.Trucks.Count > 0)
             o["trucks"] = new JsonArray([.. f.Trucks.Select(x => (JsonNode)new JsonObject
@@ -599,6 +609,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             d.Tacho.Day = Math.Clamp(SaveJson.Double(t["day"]), 0, 1e6);
             (d.Tacho.Warned, d.Tacho.Forced, d.Tacho.DaySeen) = (SaveJson.Bool(t["warned"]), SaveJson.Bool(t["forced"]), SaveJson.Bool(t["daySeen"]));
         }
+        if (SaveJson.Bool(o["real"])) d.Tacho.Scale = 2;
         var f = d.Fleet;
         foreach (var x in (o["trucks"] as JsonArray ?? []).OfType<JsonObject>().Take(Fleet.MaxTrucks))
         {

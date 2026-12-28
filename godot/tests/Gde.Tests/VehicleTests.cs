@@ -574,6 +574,15 @@ public static class VehicleTests
         sim.Enqueue(new ToggleHazards(One));
         Run(sim, 0.1);
         Check.That(!v.Manual && v.HighBeam && v.Hazards, "lamps and automatic");
+        sim.Enqueue(new ToggleIndicator(One, -1));
+        Run(sim, 0.1);
+        Check.Equal(-1, v.Indicator);
+        sim.Enqueue(new ToggleIndicator(One, 1));
+        Run(sim, 0.1);
+        Check.Equal(1, v.Indicator, "the other side takes over");
+        sim.Enqueue(new ToggleIndicator(One, 1));
+        Run(sim, 0.1);
+        Check.Equal(0, v.Indicator, "the same side again puts it off");
         var copy = New();
         copy.Vehicles.Load(vehicles.Save());
         Check.That(copy.Vehicles.Vehicles[0] is { HighBeam: true, Hazards: true }, "saved");
@@ -669,6 +678,17 @@ public static class VehicleTests
         Run(sim, 45);
         Check.Equal(965L, purse.Money);
 
+        sim.Enqueue(new Gde.Parking.SetParkingRules(One, false));
+        var free = vehicles.Spawn("mug", 0, 0);
+        Sit(sim, One, free);
+        Run(sim, 2);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        sim.Enqueue(new MoveCommand(One, new WorldPos(200, 0), 0));
+        Run(sim, 45);
+        Check.Equal(965L, purse.Money, "no warden with the rules off");
+        sim.Enqueue(new Gde.Parking.SetParkingRules(One, true));
+
         var site = Gde.Parking.ParkingSystem.Garages[0];
         var own = vehicles.Spawn("mug", site.X, site.Y);
         Sit(sim, One, own);
@@ -677,6 +697,6 @@ public static class VehicleTests
         Check.That(vehicles.Find(own.Id) is null && parking.StoredAt(One, site.Id) == 1, "stored");
         sim.Enqueue(new Gde.Parking.FetchFromGarage(One));
         sim.Step();
-        Check.That(parking.StoredAt(One, site.Id) == 0 && vehicles.Vehicles.Count == 2, "fetched");
+        Check.That(parking.StoredAt(One, site.Id) == 0 && vehicles.Vehicles.Count == 3, "fetched");
     }
 }
