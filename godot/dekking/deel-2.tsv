@@ -94,7 +94,7 @@ game/js/explorationlive.js	Ontdekkingen per speler	csharp	godot/src/Gde.Simulati
 game/js/exportalles.js	Alles exporteren naar een JSON-bestand	csharp	godot/src/Gde.Simulation/Saving/JsExportAll.cs	Knop in het opslagscherm (SaveScreen), vraag 5	
 game/js/facadecolour.js	Echte gevelkleur van herkenbare gebouwen	csharp	godot/tools/Gde.Baker/BuildingRules.cs : gevelkleur		
 game/js/facadefront.js	Straatzijde van een pand	csharp	godot/tools/Gde.Baker/Facades.cs : Facades		
-game/js/facadesnap.js	Decorstukken tegen de dichtstbijzijnde gevel zetten	ontbreekt		Niet aangetroffen in Dressing of DecorView (grootte S)	
+game/js/facadesnap.js	Decorstukken tegen de dichtstbijzijnde gevel zetten	csharp	godot/src/Gde.Game/Ui/Logic/FacadeSnap.cs; godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs Snapped		
 game/js/facilities.js	Echte voorzieningen (ziekenhuis, politie, tank enz.)	csharp	godot/src/Gde.Simulation/Places/PlaceCatalog.cs : PlaceCatalog; godot/src/Gde.Simulation/Terrain/FuelStations.cs : FuelStations		
 game/js/fansjaal.js	Supporters met groen-witte sjaal op wedstrijddag	csharp	godot/src/Gde.Game/Characters/RoleOutfits.cs : Euroborg (branch godot/issues-klein); godot/src/Gde.Simulation/Services/Matchday.cs : Matchday (branch godot/issues-verhaal)		
 game/js/farcrowd3d.js	Verre voetgangers goedkoop tekenen	godot	godot/src/Gde.Game/Characters/CharacterRenderer.cs	MultiMesh met pose-textuur in Game/Characters/CharacterRenderer.cs	

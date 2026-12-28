@@ -310,6 +310,24 @@ public partial class CutsceneDirector : Node3D
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
 
+    // a shop front stands against a real wall of the street the scene is played in
+    private CutsceneDef Snapped(CutsceneDef film, CutsceneSpot here)
+    {
+        if (Inside is null || film.Set is not null || !film.Props.Any(p => p.Kind == "winkelpui")) return film;
+        var (sin, cos) = Math.SinCos(here.Facing);
+        return film with
+        {
+            Props = [.. film.Props.Select(p =>
+            {
+                if (p.Kind != "winkelpui") return p;
+                double x = here.X + p.At[0] * cos - p.At[1] * sin, y = here.Y + p.At[0] * sin + p.At[1] * cos;
+                if (Gde.Ui.FacadeSnap.Against(here.X, here.Y, x, y, Inside) is not { } wall) return p;
+                double dx = wall.X - here.X, dy = wall.Y - here.Y;
+                return p with { At = [dx * cos + dy * sin, -dx * sin + dy * cos, p.At.Length > 2 ? p.At[2] : 0], Face = (wall.Facing - here.Facing) * 180 / Math.PI };
+            })],
+        };
+    }
+
     private void Open(CutsceneDef film)
     {
         _playing = _queue.Take(film.Scenes.Length).ToArray();
@@ -325,7 +343,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(film, here, _people, _models.Build, Ground);
+        _view = new CutsceneView(Snapped(film, here), here, _people, _models.Build, Ground);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

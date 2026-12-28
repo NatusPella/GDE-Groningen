@@ -88,3 +88,14 @@ public static class PortRestSceneTests
         Check.Equal("Ja maar...", Gde.Story.DialogueForm.Shown(plain with { Cut = 1 }, "Ja maar."));
     }
 }
+
+public static class PortRestFacadeTests
+{
+    [Test]
+    public static void AShopFrontSnapsToTheWallBehindIt()
+    {
+        var wall = Gde.Ui.FacadeSnap.Against(0, 0, 5, 0, (x, _) => x >= 10);
+        Check.That(wall is { } w && w.X is > 9.4 and < 10 && Math.Abs(w.Y) < 0.1 && Math.Abs(Math.Abs(w.Facing) - Math.PI) < 0.1, "in front of the wall, looking back");
+        Check.That(Gde.Ui.FacadeSnap.Against(0, 0, 5, 0, (_, _) => false) is null, "no building, no move");
+    }
+}
