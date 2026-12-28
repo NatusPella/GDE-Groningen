@@ -1,7 +1,6 @@
 # 0121 - Echte Groningse zon in de Godot-game
 
-- **Status:** voorgesteld (de coördinator meldde op 28-12 het besluit van de eigenaar "Echte Groningse zon"; de wijziging
-  van constitution 3 wacht op bevestiging door de eigenaar zelf)
+- **Status:** aangenomen (eigenaar, 28-12: "Echte Groningse zon", met aanpassing van constitution 3)
 - **Datum:** 2026-12-28
 - **Spec:** `godot/src/Gde.Simulation/Environment/Sun.cs`, `godot/tests/Gde.Tests/EnvironmentTests.cs`
 
@@ -16,7 +15,7 @@ De klok van het spel is Nederlandse zomertijd. De zon volgt 53,22 N, 6,57 O en d
 14 augustus op ca. 06:12, hoogste stand ca. 13:37 (51 graden), onder ca. 21:03. De verzonnen kalender en het vasthouden
 van de zon vanaf 1 september blijven (nooit winterse zon). Alleen Godot; de JavaScript-game houdt zonnetijd.
 
-Voorgestelde tekst voor constitution 3 (`AGENTS.md`): "**Altijd zomer.** Geen winter, sneeuw of natuurijs. De zon staat
+Tekst van constitution 3 (`AGENTS.md`): "**Altijd zomer.** Geen winter, sneeuw of natuurijs. De zon staat
 zoals echt boven Groningen op de speldatum, in zomertijd (ADR 0121; de JavaScript-game houdt zonnetijd), en na
 1 september zakt hij niet verder. De verzonnen kalenderdagen blijven zoals ze zijn."
 

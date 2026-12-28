@@ -159,4 +159,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0118](0118-herkenningspunten-bevroren.md) | De herkenningspunten van de Godot-wereld staan bevroren in git | vervangen door 0116 |
 | [0119](0119-wereldbouwer-in-csharp.md) | De wereldbouwer wordt C#; `game/js` bevriest met de webversie | besloten |
 | [0120](0120-shaders-van-anderen-in-de-port.md) | Elf shaderbestanden van anderen (CC0, MIT) in de Godot-port | besloten |
-| [0121](0121-echte-groningse-zon-godot.md) | Echte Groningse zon in de Godot-game, in zomertijd (constitution 3 nog te bevestigen) | voorgesteld |
+| [0121](0121-echte-groningse-zon-godot.md) | Echte Groningse zon in de Godot-game, in zomertijd (met constitution 3) | besloten |
