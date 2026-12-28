@@ -53,6 +53,8 @@ internal static class HallsBake
             var rooms = HallPlans.MuseumRooms;
             halls.Add(new("groningermuseum", rooms[0].Cx, rooms[0].Cy, rooms, [], [], HallDraw.Museum(museum.Pts)));
         }
+        var home = Home.Bake();
+        halls.Add(new("thuis", home.Cx, home.Cy, [], [], home.Boards, home.Mesh));
         var missing = HallPlans.All.Select(p => p.Id).Append("groningermuseum").Where(id => halls.All(h => h.Id != id)).ToList();
         if (missing.Count > 0) throw new InvalidOperationException($"halls without a building: {string.Join(", ", missing)}");
 
