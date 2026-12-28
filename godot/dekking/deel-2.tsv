@@ -22,7 +22,7 @@ game/js/dierenplan.js	Dieren per streek en hun gedrag	csharp	godot/src/Gde.Simul
 game/js/dierenregister.js	Register met definities per dier	csharp	godot/src/Gde.Simulation/Countryside/CountrysideData.cs : CountrysideData		
 game/js/dierschaal.js	Grens op diermodelschaal uit netwerkberichten	niet-overgenomen		JS-specifieke bescherming; schaal komt in C# niet over het net zo binnen (nog niet nagemeten)	Mag deze schaalbegrenzing vervallen?
 game/js/difficulty.js	Drie moeilijkheidsstanden per save	csharp	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs : DifficultyOptions; godot/src/Gde.Game/Menu/DifficultyPages.cs : DifficultyPages		
-game/js/difficulty_medals.js	Medaille-eisen op de startkaart geschaald naar stand	ontbreekt		Records zijn per stand, maar de geschaalde eisteksten zijn niet aantoonbaar overgenomen (grootte S)	
+game/js/difficulty_medals.js	Medaille-eisen op de startkaart geschaald naar stand	csharp	godot/src/Gde.Game/Activities/ActivitiesView.cs		
 game/js/difficultycard.js	Keuzekaart moeilijkheid bij nieuw spel	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs : NewGame; godot/src/Gde.Game/Ui/NewGameScreen.cs : NewGameScreen		
 game/js/difficultypanel.js	Instellingen Moeilijkheid	csharp	godot/src/Gde.Game/Menu/DifficultyPages.cs : DifficultyPages		
 game/js/difficultyui.js	Scherm van de moeilijkheidskaart	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs : NewGameScreen		
@@ -218,7 +218,7 @@ game/js/gait.js	Voetcontacten, leunen in bochten en blik	ontbreekt		CharacterRen
 game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	csharp	godot/src/Gde.Simulation/Player/Stance.cs		
 game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot Input en Game/Input/GameInput.cs	
 game/js/garageguide.js	Pijl naar de garagedeur	ontbreekt		Niet aangetroffen (grootte S)	
-game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	niet-overgenomen	godot/src/Gde.Game/Ui/Shops/ShopBook.cs	De garage toont alleen eigen voertuigen, dus onbekende voertuigen staan er nooit in	Mag de teller "x van y ontdekt" in de garage vervallen?
 game/js/garagepics.js	Voertuigplaatjes in de garage	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs : VehiclePreviewView		
 game/js/garageplan.js	Parkeergarages met plattegrond	ontbreekt		Alleen kaartmarkering en betaald parkeren; geen begaanbare garage (grootte M)	
 game/js/garages.js	Spuit- en tuninggarages	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs : GarageSystem; godot/src/Gde.Simulation/Places/PlaceCatalog.cs : PlaceCatalog		
@@ -525,7 +525,7 @@ game/js/klimstatus.js	HUD van de klimtoren	csharp	godot/src/Gde.Game/Activities/
 game/js/klimtoren.js	Klimtoren	csharp	godot/src/Gde.Simulation/Activities/Rules/ClimbRun.cs : ClimbRun		
 game/js/knal.js	Dieren schrikken van een schot	csharp	godot/src/Gde.Simulation/Wildlife/Fauna.cs : Bang		
 game/js/knockfx3d.js	Stofwolk en sterretjes bij niet-dodelijke val	ontbreekt		Ragdoll is er, sterren niet (grootte S)	
-game/js/koppelen.js	Aanhanger los- en aankoppelen door de speler	ontbreekt		Alleen de vrachtoplegger in de klus; eigen aanhanger koppelen niet (grootte M)	
+game/js/koppelen.js	Aanhanger los- en aankoppelen door de speler	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
 game/js/krantenrules.js	Krantenwijk regels	csharp	godot/src/Gde.Simulation/SideJobs/PaperRun.cs : PaperRun		
 game/js/krantenstatus.js	HUD van de krantenwijk	csharp	godot/src/Gde.Game/Activities/JobCard.cs : JobCard		
 game/js/kunst/artbooklet.js	Boekje van de Kunstroute	ontbreekt		Alleen algemene collectie kunstwerken (grootte S)	

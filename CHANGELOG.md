@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): de kaart van een wedstrijd of spel toont wat je voor de volgende medaille moet halen. Samen spelen: per speler, volgens je eigen moeilijkheid.
 - Godot-versie (in aanbouw, nog niet uitgegeven): een lekke band laat de wagen scheef op een hoek hangen, en te voet trek je zacht op en loop je kort uit. Samen spelen: de scheve wagen zie je allemaal.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de verkoper bij de supermarkt en de snackbar doet een voorstel dat bij het uur past, en meer gerechten houden je langer op de been. Samen spelen: ieder voor zich.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Tammo beschadigt zijn voertuig minder en repareert goedkoper, Tessa oogst iets meer. Samen spelen: per speler, volgens het personage dat je speelt.

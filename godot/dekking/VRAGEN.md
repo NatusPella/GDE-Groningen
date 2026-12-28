@@ -132,3 +132,11 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; de Godot-port heeft eigen tests en opdrachtregelopties.
 - **Bij ja:** Sommige controles (invarianten, ingangen, hoogte) draaien alleen nog op de JavaScript-wereld; fouten in de Godot-versie vangen ze niet.
 - **Bij nee:** De gewenste controles worden in C# herbouwd (M tot L).
+
+## 16. Mag de teller van ontdekte voertuigen in de garage vervallen?
+
+- **Gaat over** (1 registerregel): de garage die in JavaScript alleen bekende voertuigen toont, met "x van y ontdekt".
+- **Modules:** garageknown.js.
+- **Aanbeveling:** Ja; de Godot-garage toont alleen eigen voertuigen, dus er lekt niets vooraf.
+- **Bij ja:** Er is geen verzameldoel voor voertuigen.
+- **Bij nee:** Een ontdektlijst per speler met teller wordt gebouwd (S).
