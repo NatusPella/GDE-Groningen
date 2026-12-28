@@ -17,6 +17,29 @@ public static class InteriorMesh
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
 
+    private static Dictionary<string, Gde.Ui.FurnitureModel>? _models;
+
+    private static Dictionary<string, Gde.Ui.FurnitureModel> Models =>
+        _models ??= Gde.Ui.FurnitureModel.Read(File.ReadAllText(Path.Combine(GamePaths.DataSource("interiors"), "meubels.json")));
+
+    private static void Furniture(SurfaceTool st, Item item, Gde.Ui.FurnitureModel model)
+    {
+        foreach (var i in model.Indices)
+        {
+            var (a, y, c, colour) = model.Corner(i, item.W, item.H, item.D);
+            var (u, v) = item.Face switch
+            {
+                Face.Door => (item.U + a, item.V - c),
+                Face.East => (item.U + c, item.V + a),
+                Face.Back => (item.U - a, item.V + c),
+                _ => (item.U - c, item.V - a),
+            };
+            // lit a little from above, like the boxes
+            st.SetColor(Hex(colour).Darkened(y > item.H * 0.6 ? 0 : 0.12f));
+            st.AddVertex(new Vector3((float)u, (float)(item.Y0 + y), (float)v));
+        }
+    }
+
     public static ArrayMesh Room(Layout layout, PlanTable table, ulong seed, bool dressing = true)
     {
         var st = Begin();
@@ -35,7 +58,9 @@ public static class InteriorMesh
         Box(st, new Rect(-door, door, hall.V0 - t, hall.V0), 2.3f, Math.Max(0.02f, h - 2.3f), wall.Darkened(0.15f));
         foreach (var w in layout.Walls) Box(st, w, 0, h, wall.Darkened(0.04f));
         foreach (var (u, v) in layout.Lamps) Box(st, new Rect(u - 0.2, u + 0.2, v - 0.2, v + 0.2), h - 0.08f, 0.06f, new Color(1f, 0.94f, 0.8f), 1);
-        foreach (var box in InteriorFurnishing.Build(layout, table, seed, dressing))
+        foreach (var item in layout.Items)
+            if (Models.GetValueOrDefault(item.Type) is { } model) Furniture(st, item, model);
+        foreach (var box in InteriorFurnishing.Build(layout, table, seed, dressing, item => Models.ContainsKey(item.Type)))
             Box(st, box.Rect, box.Y0, box.Y1 - box.Y0, Hex(box.Color), box.Glow ? 1 : 0);
         return st.Commit();
     }

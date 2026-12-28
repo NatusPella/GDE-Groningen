@@ -298,3 +298,25 @@ public static class PortRestFieldTests
         Check.That(Gde.SideJobs.FieldSite.Free(at, 60, 4, ditch), "free of the ditch");
     }
 }
+
+public static class PortRestFurnitureTests
+{
+    [Test]
+    public static void TheModelsFitTheirItems()
+    {
+        var models = Gde.Ui.FurnitureModel.Read(File.ReadAllText(Path.Combine(ActivityBed.Root(), "data-src", "interiors", "meubels.json")));
+        foreach (var model in models.Values)
+        {
+            Check.That(model.Indices.All(i => i < model.Count), "indices in range");
+            for (var i = 0; i < model.Count; i++)
+            {
+                var (a, y, c, _) = model.Corner(i, 2, 1, 1);
+                Check.That(Math.Abs(a) <= 1.001 && y is >= 0 and <= 1.001 && Math.Abs(c) <= 0.501, "inside the item");
+            }
+        }
+        // the back of the chair ends up at the back
+        var chair = models["chair"];
+        var back = Enumerable.Range(0, chair.Count).Select(i => chair.Corner(i, 1, 1, 1)).Where(p => p.Y > 0.8).Average(p => p.C);
+        Check.That(back < 0, "the back is at -z");
+    }
+}

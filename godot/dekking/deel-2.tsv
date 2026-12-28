@@ -5,7 +5,7 @@ game/js/deckterrain.js	Hoogte onder bruggen en tunnels	csharp	godot/src/Gde.Worl
 game/js/decodequeue.js	Wachtrij voor tegeldecodering als de webworker wegvalt	niet-overgenomen		Browsernoodpad; TileStreamer decodeert op een eigen thread	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	csharp	godot/src/Gde.Game/Main.World.cs; godot/src/Gde.Game/VehicleModels/VehicleFleet.cs (only two-wheelers carry a drawn rider, so no figure goes under with a boat)		
 game/js/dedupeguard.js	Dubbele voertuigen periodiek opruimen	niet-overgenomen		Vangnet voor de JS-voertuiglijst; VehicleSystem houdt voertuigen op id	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
-game/js/deliveries.js	Gedeeld goederen- en leveringenmodel tussen loopbanen	ontbreekt		Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden (grootte M)	
+game/js/deliveries.js	Gedeeld goederen- en leveringenmodel tussen loopbanen	niet-overgenomen	godot/src/Gde.Simulation/Business/SupplyChainSystem.cs	Het journaal dient om twee aparte opslagbestanden veilig bij te werken; Godot bewaart alles in een keer vanuit de simulatie en boekt goederen direct van loods naar wagen (SupplyWagonCommand)	
 game/js/deliveryteam.js	Samen bezorgen met verdeelde adressen	csharp	godot/src/Gde.Simulation/SideJobs/DeliveryRun.cs : DeliveryRun		
 game/js/departuretimeline.js	Tijdlijn van eerstvolgende treinen op het vertrekbord	csharp	godot/src/Gde.Game/Ui/Logic/DepartureLine.cs; godot/src/Gde.Game/Transit/BoardPanel.cs		
 game/js/departuretimelineui.js	Tijdlijn tekenen op het vertrekbord	csharp	godot/src/Gde.Game/Ui/Logic/DepartureLine.cs; godot/src/Gde.Game/Transit/BoardPanel.cs		
@@ -301,7 +301,7 @@ game/js/guestsave.js	Verdiensten van een gast bewaren	csharp	godot/src/Gde.Game/
 game/js/gunfirerules.js	Schieten levert sneller sterren op	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : Gunfire		
 game/js/gunfx3d.js	Schoteffecten en kogelgaten	csharp	godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects		
 game/js/haarkleur.js	Haarkleuren	csharp	godot/src/Gde.Simulation/Wardrobe/Closet.cs : HairColors		
-game/js/hairshells.js	Extra kapsels als schalen	ontbreekt		Niet aangetroffen in wardrobe-bake of FigurePack (grootte S)	
+game/js/hairshells.js	Extra kapsels als schalen	csharp	godot/tools/wardrobe-bake/bake.mjs STYLES; godot/src/Gde.Game/Characters/FigurePack.cs		
 game/js/haltefiguren.js	Reizigers bij halte en perron (planning)	csharp	godot/src/Gde.Game/Transit/BoardingView.cs : BoardingView; godot/src/Gde.Simulation/Transit/Boarding.cs		
 game/js/haltefiguren3d.js	Reizigers tekenen	csharp	godot/src/Gde.Game/Transit/BoardingView.cs : BoardingView		
 game/js/haltepos.js	Haltepaal en abri naast de rijbaan	csharp	godot/tools/Gde.Baker/street_export.mjs : P.abri		
@@ -455,7 +455,7 @@ game/js/interiorplanner.js	Welke interieurs leven	csharp	godot/src/Gde.Game/Inte
 game/js/interiorportals.js	Portals voor renderculling	niet-overgenomen		Optimalisatie van de webrenderer	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/interiorprofile.js	Gebouwprofiel voor interieurs	csharp	godot/tools/interior-bake/building.mjs : interior; godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner		
 game/js/interiorprops3d.js	Meubelmodellen	csharp	godot/src/Gde.Game/Interiors/InteriorFurnishing.cs : InteriorFurnishing		
-game/js/interiorprops_data.js	CC0-meubeldata van Quaternius	ontbreekt		InteriorFurnishing bouwt eigen vormen per soort; de modeldata wordt niet gebruikt (niet in beeld vergeleken) (grootte S)	
+game/js/interiorprops_data.js	CC0-meubeldata van Quaternius	csharp	godot/tools/interior-bake/furniture.mjs; godot/data-src/interiors/meubels.json; godot/src/Gde.Game/Ui/Logic/FurnitureModel.cs; godot/src/Gde.Game/Interiors/InteriorMesh.cs		
 game/js/interiorroomfill.js	Kamers met meubels vullen	csharp	godot/tools/interior-bake/bake.mjs : interior; godot/src/Gde.Game/Interiors/BakedBoxes.cs		
 game/js/interiorrooms.js	Kamerindeling	csharp	godot/tools/interior-bake/building.mjs : interior; godot/src/Gde.Simulation/Interiors/Baked.cs		
 game/js/interiorrules.js	Van gebouw naar interieurplan	csharp	godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner		

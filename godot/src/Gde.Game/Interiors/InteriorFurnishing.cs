@@ -16,7 +16,7 @@ public static class InteriorFurnishing
 
     public static int Hex(string color) => int.Parse(color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-    public static List<Box> Build(Layout layout, PlanTable table, ulong seed, bool dressing = true)
+    public static List<Box> Build(Layout layout, PlanTable table, ulong seed, bool dressing = true, Func<Item, bool>? modelled = null)
     {
         var boxes = new List<Box>();
         var random = new Gde.Core.DeterministicRandom(seed ^ 0x5bd1e995);
@@ -24,7 +24,8 @@ public static class InteriorFurnishing
         {
             var at = new Placer(boxes, item);
             var color = Hex(table.Items[item.Type].Color);
-            Shape(at, item, color, random);
+            // a piece with a model is drawn from that; only what lies on it comes from here
+            if (modelled?.Invoke(item) != true) Shape(at, item, color, random);
             var bare = boxes.Count;
             Dress(at, item, random);
             // dressed and taken away again, so the furniture itself does not change with the setting
