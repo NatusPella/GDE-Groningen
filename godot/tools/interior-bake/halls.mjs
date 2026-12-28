@@ -37,7 +37,8 @@ export async function bakeHalls(ROOT, WORLD, JS_WORLD, index, OUT) {
     seen = new Set();
   // the halls stand round the Grote Markt: the tiles there (WorldIndex.CoreM)
   const around = Object.keys(index.tiles).filter((k) => {
-    const x = 330 + 1000 * index.tiles[k].i, y = 75 + 1000 * index.tiles[k].j;
+    const x = 330 + 1000 * index.tiles[k].i,
+      y = 75 + 1000 * index.tiles[k].j;
     return Math.hypot(Math.max(0, x, -x - 1000), Math.max(0, y, -y - 1000)) <= 4500;
   });
   for (const t of loadTiles(WORLD, index, around).values())

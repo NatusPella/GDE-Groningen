@@ -254,7 +254,11 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
     // bus doors only: a car cuts its own doors out too
     if (!Object.keys(rects).every((id) => /^d\d[ab]$/.test(id)) || !Object.keys(rects).length) return;
     const pairs = {};
-    for (const [id, r] of Object.entries(rects)) (pairs[id.slice(0, -1)] ||= []).push((r[0] + r[2]) / 2);
+    for (const [id, r] of Object.entries(rects)) {
+      const key = id.slice(0, -1);
+      pairs[key] ||= [];
+      pairs[key].push((r[0] + r[2]) / 2);
+    }
     const middles = Object.values(pairs).map((xs) => xs.reduce((a, b) => a + b, 0) / xs.length);
     partOf.set(o, 5);
     leaves.set(o, middles);
