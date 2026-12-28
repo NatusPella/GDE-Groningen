@@ -214,3 +214,14 @@ public static class PortRestHomeTests
         Check.Equal("cabinet beppe", string.Join(' ', Gde.Ui.HomeGrowth.Shown(s => s is "M03" or "N3")));
     }
 }
+
+public static class PortRestIdleTests
+{
+    [Test]
+    public static void WaitingPeopleDoSomethingNowAndThen()
+    {
+        var seen = Enumerable.Range(0, 400).Select(i => Gde.Ui.IdleGestures.Of(i, 1)).Distinct().Count();
+        Check.That(seen >= 4, "several gestures");
+        Check.Equal(Gde.Ui.IdleGestures.Of(0, Gde.Ui.IdleGestures.Lasts + 1), Gde.Ui.IdleGesture.None);
+    }
+}

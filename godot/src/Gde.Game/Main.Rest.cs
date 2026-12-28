@@ -68,6 +68,30 @@ public partial class Main
         return text;
     }
 
+    // who only stands there looks around, checks the time, drinks or reads
+    private PedestrianView Idle(PedestrianView w)
+    {
+        if (w.Speed > 0.1 || w.Pose is not (Pose.None or Pose.Wait) || w.Mood is not (Mood.Walk or Mood.Stand)) return w;
+        return Gde.Ui.IdleGestures.Of((int)w.Id.Value, _session.Simulation.TickCount * Simulation.TickSeconds) switch
+        {
+            Gde.Ui.IdleGesture.Look => w with { Pose = Pose.LookAround },
+            Gde.Ui.IdleGesture.Watch => w with { Pose = Pose.Phone },
+            Gde.Ui.IdleGesture.Coffee => w with { Pose = Pose.Drink },
+            Gde.Ui.IdleGesture.Read => w with { Pose = Pose.Read },
+            _ => w,
+        };
+    }
+
+    // the rod, line and float of who is fishing, in the world
+    private void FishingGear()
+    {
+        if (_activities is not { Fishing: true } || _driving) return;
+        var (sin, cos) = Math.SinCos(Math.PI / 2 - _heading);
+        double x = FocusX, y = FocusY;
+        var water = _session.World.Terrain!.TerrainHeight(x + cos * 5, y + sin * 5);
+        _extras!.Rod(x + cos * 0.3, y + sin * 0.3, FocusZ + 1.1, x + cos * 1.8, y + sin * 1.8, FocusZ + 2.1, x + cos * 5, y + sin * 5, water + 0.06);
+    }
+
     private void CrowdReacts(double delta)
     {
         if (_activities?.Applause is { At: { } at, Medal: var medal })
@@ -108,6 +132,14 @@ public partial class Main
             // a damaged tanker leaks from the valve at the back
             if (mine.Spec.Id == "tankwagen" && mine.Health < 80 && Math.Abs(mine.Speed) > 1)
                 _extras.Leak(mine.X - Math.Cos(mine.Heading) * mine.Spec.Length * 0.45, mine.Y - Math.Sin(mine.Heading) * mine.Spec.Length * 0.45, ground);
+        }
+        FishingGear();
+        for (var i = 0; i < _walkerCount; i++)
+        {
+            var w = _walkers[i];
+            // one in eleven walks with headphones on
+            if (w.LookSeed % 11 == 0 && w.Age == AgeGroup.Adult && w.Pose != Pose.Down && Math.Abs(w.X - FocusX) + Math.Abs(w.Y - FocusY) < 30)
+                _extras.Headphones(Grounded(new WorldPos(w.X, w.Y)), w.Heading);
         }
         _extras.End();
         CrowdReacts(delta);

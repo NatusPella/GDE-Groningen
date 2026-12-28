@@ -98,6 +98,9 @@ public sealed partial class ActivitiesView : Node3D
     public bool HidesPlayer => _scene.HidesPlayer;
 
     /// <summary>Where an activity starts, to try it out.</summary>
+    /// <summary>Whether this player has a line in the water.</summary>
+    public bool Fishing => _running.Length > 0 && _system.Data.Find(_running)?.Rules == "fishing";
+
     /// <summary>Set after a ride on the fair, for the crowd to take.</summary>
     public (WorldPos? At, int Medal)? Applause;
 

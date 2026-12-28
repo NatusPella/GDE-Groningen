@@ -308,7 +308,7 @@ game/js/haltepos.js	Haltepaal en abri naast de rijbaan	csharp	godot/tools/Gde.Ba
 game/js/handprops.js	Voorwerpen in de hand	csharp	godot/src/Gde.Game/Characters/HandItems.cs : HandItems		
 game/js/haptics.js	Trillen van de controller	csharp	godot/src/Gde.Game/Input/Vibration.cs		
 game/js/harvestnotice.js	Melding oogstklaar	csharp	godot/src/Gde.Game/Feedback/HarvestWatch.cs		
-game/js/headphones.js	Koptelefoons op hoofden	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/headphones.js	Koptelefoons op hoofden	csharp	godot/src/Gde.Game/Extras/WorldExtras.cs Headphones; godot/src/Gde.Game/Main.Rest.cs		
 game/js/heatcooldown.js	Cooldown na spuiten voor politie afschudden	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : ResprayCooldown		
 game/js/heist.js	De museumkraak	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs : HeistSystem		
 game/js/heistboot.js	Vluchtboot met vrije vaarrichting	ontbreekt		Geen keuze van vrij water voor de vluchtboot aangetroffen; niet nagespeeld (grootte S)	
@@ -329,7 +329,7 @@ game/js/helirun.js	Helimissie met medailles	csharp	godot/src/Gde.Simulation/Avia
 game/js/helispawn.js	Vrije plek voor de missieheli	csharp	godot/src/Gde.Simulation/Aviation/HeliSpot.cs; godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/heliwerk.js	Vijf soorten luchtwerk (ambulance, rondvlucht, foto, spandoek, proef)	csharp	godot/src/Gde.Simulation/Aviation/HeliPlan.cs		
 game/js/helpoverview.js	Hulptabblad	csharp	godot/src/Gde.Game/Menu/HelpPages.cs : HelpPages		
-game/js/hengelanim.js	Hengel, lijn en dobber in beeld	ontbreekt		Alleen 2D-paneel en geluid (grootte S)	
+game/js/hengelanim.js	Hengel, lijn en dobber in beeld	csharp	godot/src/Gde.Game/Extras/WorldExtras.cs Rod; godot/src/Gde.Game/Main.Rest.cs FishingGear		
 game/js/hengelen.js	Hengelen	csharp	godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs : FishingRun		
 game/js/hengelplek.js	Watertype per hengelplek	csharp	godot/src/Gde.Simulation/Terrain/WaterTypes.cs : WaterTypes		
 game/js/hengelpose.js	Houding van de hengel per fase	ontbreekt		Ontbreekt (grootte S)	
@@ -395,7 +395,7 @@ game/js/hunger.js	Honger	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs 
 game/js/hungerlive.js	Honger in het spel	csharp	godot/src/Gde.Game/Combat/CombatHud.cs : _hunger		
 game/js/iconmap.js	Betekenisnamen naar iconen	csharp	godot/src/Gde.Game/Ui/Icons.cs		
 game/js/icons.js	Iconenmodule	csharp	godot/src/Gde.Game/Ui/Icons.cs		
-game/js/idleclips.js	Wachtgebaren (horloge, koffie, lezen)	ontbreekt		Alleen wisselende idle-clip (grootte S)	
+game/js/idleclips.js	Wachtgebaren (horloge, koffie, lezen)	csharp	godot/src/Gde.Game/Ui/Logic/IdleGestures.cs; godot/src/Gde.Game/Main.Rest.cs Idle		
 game/js/idledraw3d.js	Lege effectpools niet tekenen	godot	godot/src/Gde.Game/Actors.cs	MultiMesh met VisibleInstanceCount	
 game/js/impactbalance.js	Drempels voor schade bij botsen	csharp	godot/src/Gde.Simulation/Vehicles/Collision.cs : impactbalance		
 game/js/impactclasses.js	Botsklassen van straatobjecten	csharp	godot/src/Gde.Simulation/Breakables/PropTable.cs : PropTable		

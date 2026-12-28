@@ -16,7 +16,9 @@ public sealed partial class WorldExtras : Node3D
     private MultiMeshInstance3D _stars = null!;
     private Node3D _crates = null!;
     private readonly List<(double X, double Y, float Height, float Size, float Turn)> _puddles = [];
-    private MultiMeshInstance3D _fat = null!;
+    private MultiMeshInstance3D _fat = null!, _bands = null!;
+    private MeshInstance3D _rod = null!, _line = null!, _float = null!;
+    private int _wearing;
     private int _count, _nextPuddle;
     private double _time, _originX, _originY;
 
@@ -41,6 +43,14 @@ public sealed partial class WorldExtras : Node3D
     {
         _stars = Many(new BoxMesh { Size = new Vector3(0.1f, 0.1f, 0.03f), Material = Paint(new Color("ffd23a"), false) }, MostStars);
         _fat = Many(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 0.008f, RadialSegments = 14, Material = Paint(new Color(0.44f, 0.32f, 0.1f, 0.9f)) }, MostPuddles);
+        // the band over the head and a cup at each ear
+        _bands = Many(new BoxMesh { Size = new Vector3(0.05f, 0.09f, 0.09f), Material = Paint(new Color("2b2f36")) }, 96);
+        _rod = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.008f, BottomRadius = 0.02f, Height = 1, Material = Paint(new Color("6b4a2a")) } };
+        _line = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.003f, BottomRadius = 0.003f, Height = 1, Material = Paint(new Color("d8d8d8")) } };
+        _float = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, Material = Paint(new Color("d5382c")) } };
+        AddChild(_rod);
+        AddChild(_line);
+        AddChild(_float);
         AddChild(_crates = Crates());
         _crates.Visible = false;
     }
@@ -69,6 +79,39 @@ public sealed partial class WorldExtras : Node3D
         (_originX, _originY, _count) = (originX, originY, 0);
         _time += delta;
         _crates.Visible = false;
+        _rod.Visible = _line.Visible = _float.Visible = false;
+        _wearing = 0;
+    }
+
+    private static void Between(MeshInstance3D node, Vector3 from, Vector3 to)
+    {
+        var along = to - from;
+        var length = along.Length();
+        var up = along / length;
+        var side = up.Cross(Math.Abs(up.Y) < 0.99f ? Vector3.Up : Vector3.Right).Normalized();
+        node.Transform = new Transform3D(new Basis(side, up * length, side.Cross(up)), (from + to) / 2);
+        node.Visible = true;
+    }
+
+    /// <summary>A rod from the hands to its tip, the line down to the float and the float bobbing.</summary>
+    public void Rod(double handX, double handY, double handZ, double tipX, double tipY, double tipZ, double floatX, double floatY, double water)
+    {
+        var bob = At(floatX, floatY, water + 0.015 * Math.Sin(_time * 2.4));
+        Between(_rod, At(handX, handY, handZ), At(tipX, tipY, tipZ));
+        Between(_line, At(tipX, tipY, tipZ), bob);
+        _float.Position = bob;
+        _float.Visible = true;
+    }
+
+    public void Headphones(WorldPos at, double heading)
+    {
+        if (_wearing + 3 > 96) return;
+        var basis = new Basis(Vector3.Up, (float)-heading);
+        var head = At(at.X, at.Y, at.Height + 1.66);
+        // local z is to the side of who faces +x
+        _bands.Multimesh.SetInstanceTransform(_wearing++, new Transform3D(basis, head + basis * new Vector3(0, 0, -0.13f)));
+        _bands.Multimesh.SetInstanceTransform(_wearing++, new Transform3D(basis, head + basis * new Vector3(0, 0, 0.13f)));
+        _bands.Multimesh.SetInstanceTransform(_wearing++, new Transform3D(basis.Scaled(new Vector3(1, 0.35f, 3f)), head + new Vector3(0, 0.15f, 0)));
     }
 
     private Vector3 At(double x, double y, double height) => new((float)(x - _originX), (float)height, (float)(y - _originY));
@@ -114,6 +157,7 @@ public sealed partial class WorldExtras : Node3D
     public void End()
     {
         _stars.Multimesh.VisibleInstanceCount = _count;
+        _bands.Multimesh.VisibleInstanceCount = _wearing;
         for (var i = 0; i < _puddles.Count; i++)
         {
             var p = _puddles[i];
