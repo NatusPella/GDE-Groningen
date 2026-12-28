@@ -2,14 +2,13 @@
 // (format: Details.cs):
 // quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), ticket machines,
-// signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
-// carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
-// (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
+// signals, padel courts, disc golf; billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
 // fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages,
-// the street name plates, the airfields and the skate park are C# already (DetailParts.cs). The rail decks give no
+// the street name plates, the airfields,
+// the skate park, the Paddepoel roof, the farm yards, the carbide field and the weigh bridge are C# already (DetailParts.cs). The rail decks give no
 // triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
@@ -34,8 +33,6 @@ const OPENED = {
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
   'discgolf.js': 'export { buildCourse };',
   'quaywalls.js': '',
-  'boerderijwereld.js': 'export { bouwErf, vindErfPlek };',
-  'carbid.js': 'export { FIELD };',
   'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
     return { root, peerd, plaque, boards: boards.map((b) => ({ ...b, text: BILLBOARD_SLOGANS[(b.i * 3) % BILLBOARD_SLOGANS.length], theme: BOARD_THEMES[b.i % BOARD_THEMES.length], anchor: BOARD_ANCHORS[b.i] })) }; };`,
   'snackautomaat.js': 'export { buildMeshes };',
@@ -322,11 +319,6 @@ const scene3d = (await js('scene3d.js')).__stubScene();
 
 // level crossings are not baked: their lamps and booms move, so the game draws them (CrossingMeshes)
 
-await part('paddepoel', async () => {
-  const { buildPaddepoelRoof } = await js('paddepoel3d.js');
-  capture(buildPaddepoelRoof(flat), { colour: (o, m) => m.color.getHex() });
-});
-
 await part('machines', async () => {
   const st = await js('stationtravel.js');
   const { buildMachineLayer } = await js('ticketmachines3d.js');
@@ -382,10 +374,7 @@ const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
 
-// yards, the carbide field, the beet hall, squares and street decor
-const PC = await js('percelen.js');
 const { wgsToWorld } = await js('rdnew.js');
-const boer = await js('boerderijwereld.js');
 const flavour = await js('flavour3d.js');
 const snacks = await js('snackautomaat.js');
 const shops = await js('shops.js');
@@ -506,84 +495,6 @@ for (const [bi, bj] of blocks.values()) {
         });
       }
       counts.zones = (counts.zones || 0) + 1;
-    }
-  });
-
-  await part('farmyards', () => {
-    for (const def of [...PC.ERVEN, ...PC.SCHENK_ERVEN]) {
-      const [x, y] = wgsToWorld(def.lat, def.lon);
-      if (!inside(x, y)) continue;
-      const spot = boer.vindErfPlek({ map }, x, y);
-      const yard = boer.bouwErf({ map: flat }, def.id, spot);
-      // the gravel floor is one big face: cut up so that it follows the ground
-      const floor = yard.children.find((c) => c.geometry.type === 'PlaneGeometry');
-      floor.geometry = new THREE.PlaneGeometry(56, 62, 14, 16);
-      yard.remove(floor);
-      const ground = new THREE.Group();
-      ground.position.copy(yard.position);
-      ground.add(floor);
-      capture(ground, { mode: FOLLOW });
-      capture(yard);
-      yard.removeFromParent();
-      counts.farmYards = (counts.farmYards || 0) + 1;
-    }
-  });
-
-  await part('carbid', async () => {
-    const { FIELD } = await js('carbid.js');
-    if (!inside(FIELD.x, FIELD.y)) return;
-    const C = await js('carbidset.js');
-    const c = Math.cos(FIELD.rot),
-      s = Math.sin(FIELD.rot);
-    const toW = (u, v) => ({ x: FIELD.x + c * u - s * v, y: FIELD.y + s * u + c * v });
-    const root = new THREE.Group();
-    root.position.set(FIELD.x, 0, FIELD.y);
-    root.rotation.y = -FIELD.rot;
-    const set = C.buildCarbidSet(root, { vrij: C.vrijOpKaart(map, toW) });
-    // the onlookers are people, not scenery: they come with the game being played
-    for (const p of set.publiek) p.mesh.visible = false;
-    capture(root, { colour: onTexture });
-    counts.carbidYard = 1;
-    counts.carbidFarmhouse = set.boerderij ? 1 : 0;
-  });
-
-  // the weigh bridge and the tipping trailer at the beet heap of Suikerhal Hoogkerk (sidejob_bieten.js)
-  await part('beethall', async () => {
-    const [x, y] = wgsToWorld(53.2336, 6.4977);
-    if (!inside(x, y)) return;
-    const hall = await js('bietenhal.js');
-    // tractors come from the south
-    const plan = hall.weegPlan({ x, y }, Math.PI / 2, hall.vrijOpKaart(map));
-    if (!plan) return;
-    const before = scene3d.children.length;
-    hall.buildBietenhal({ map: flat }, plan);
-    for (const built of scene3d.children.slice(before)) {
-      // the sign carries a texture: its colour here, the words as text below
-      built.traverse((o) => {
-        if (o.material?.map) o.material.userData.bake = 0xf0ede4;
-      });
-      capture(built, { colour: onTexture });
-      built.removeFromParent();
-      counts.beetHall = (counts.beetHall || 0) + 1;
-    }
-    const w = plan.weegbrug;
-    if (w) {
-      const cos = Math.cos(w.a),
-        sin = Math.sin(w.a),
-        px = w.x + cos * 2.2 - sin * 2.2,
-        py = w.y + sin * 2.2 + cos * 2.2;
-      for (const side of [1, -1])
-        sign(
-          px - sin * 0.02 * side,
-          py + cos * 0.02 * side,
-          2.38,
-          -sin * side,
-          cos * side,
-          0.3,
-          1.8,
-          0x2f6a3a,
-          'WEEGBRUG',
-        );
     }
   });
 

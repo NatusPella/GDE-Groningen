@@ -144,6 +144,10 @@ internal sealed partial class DetailParts
             if (Wanted("sluices"))
                 foreach (var k in locks)
                     if (Inside(k.X, k.Y)) Sluice(k);
+            if (Wanted("paddepoel")) Paddepoel(map, Inside);
+            if (Wanted("farmyards")) FarmYards(map, Inside);
+            if (Wanted("beethall")) BeetHall(map, Inside);
+            if (Wanted("carbid")) Carbid(map, Inside);
             if (Wanted("pitches"))
                 foreach (var pitch in pitches)
                     if (Inside(pitch.X, pitch.Y)) Field(pitch);
