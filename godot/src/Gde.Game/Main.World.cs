@@ -165,6 +165,18 @@ public partial class Main
         if (Characters.RoleOutfits.IsSupporter(w.LookSeed, share)) _people.Clothe(w.Id.Value, Characters.RoleOutfits.Supporter);
     }
 
+    private Effects.SkyTrafficView? _sky;
+
+    private void DrawSky(Camera3D eye, double delta)
+    {
+        if (_session.World.Terrain is not { } terrain) return;
+        if (_sky is null) AddChild(_sky = new Effects.SkyTrafficView());
+        _sky.Update(_session.Simulation.TickCount * Simulation.TickSeconds, _session.VehicleCatalog, _originX, _originY, eye, delta,
+            _groundAt ??= (x, y) => terrain.TerrainHeight(x, y));
+    }
+
+    private Func<double, double, double>? _groundAt;
+
     private void Draw(double delta)
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
@@ -184,6 +196,7 @@ public partial class Main
             _province?.AddActors(_people);
         }
         var eye = GetViewport().GetCamera3D();
+        DrawSky(eye, delta);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);

@@ -1,7 +1,7 @@
 module	feature	status	bewijs	reden	vraag
 game/js/phonefeed.js	Telefoonmeldingen en oproepkaarten in de HUD	ontbreekt		PhoneCard toont alleen de nieuwste kaart met teller; geen binnenkomende oproep om aan te nemen of weg te drukken, geen verhaalkaarten die bij overslaan vervallen (grootte S)	
 game/js/phosphordata.js	Pictogrammen (Phosphor)	csharp	godot/src/Gde.Game/Ui/Icons.Data.cs: Icons		
-game/js/picnicpeople.js	Picknickers in het Noorderplantsoen op vaste plekken	ontbreekt		alleen losse straatvignet picnic_guitar en decor; geen groep zittende picknickers in het park (grootte S)	
+game/js/picnicpeople.js	Picknickers in het Noorderplantsoen op vaste plekken	csharp	godot/src/Gde.Game/Decor/DecorView.cs	Dekens met zittende mensen in het Noorderplantsoen	
 game/js/pigeonguide.js	Duifmissie: doelen en richting in de wereld zichtbaar	ontbreekt		alleen HUD-regel met score en hoogte, geen wereldmarkeringen of richtingaanwijzer (grootte S)	
 game/js/pigeonguidelogic.js	Duifmissie: richtingwoord, afstand en voortgang	ontbreekt		niet aanwezig (grootte S)	
 game/js/pigeonhints.js	Duifmissie: toetsregels per stand	ontbreekt		een vaste melding craft.pigeon.keys, niet per stand (grootte S)	
@@ -76,8 +76,8 @@ game/js/programwatch.js	Shaderprogramma's inspecteren	niet-overgenomen		three.js
 game/js/progress.js	Voortgangspercentage berekenen	csharp	godot/src/Gde.Simulation/Progress/ProgressScore.cs: ProgressScore		
 game/js/progressionwire.js	Voortgang aan de wereld koppelen	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.Sources.cs: ProgressSystem		
 game/js/progresslive.js	Voortgang bij de bronnen ophalen	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.cs: ProgressSystem		
-game/js/promptclear.js	Wereldlabels niet over HUD-kaarten	ontbreekt		geen ontwijkregel gevonden (grootte S)	
-game/js/promptplace.js	Plaatsing van wereldprompts	ontbreekt		prompt staat vast in de HUD; geen chips bij het object met ontwijken (grootte S)	
+game/js/promptclear.js	Wereldlabels niet over HUD-kaarten	csharp	godot/src/Gde.Game/Ui/HudView.cs	Laag op het scherm blijft de prompt in zijn kolom, niet over de kaarten	
+game/js/promptplace.js	Plaatsing van wereldprompts	csharp	godot/src/Gde.Game/Ui/HudView.cs	De prompt staat boven het ding zelf	
 game/js/prompts.js	Toetsprompts in de wereld met leerbeheer	ontbreekt		een HUD-promptregel; geen zwevende chips per doel en geen 'al geleerd'-onderdrukking (grootte M)	
 game/js/prompttick.js	Promptzoeker op lage frequentie	niet-overgenomen		webprestatie-truc	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
 game/js/propclear.js	Losse props niet op de weg	csharp	godot/tools/Gde.Baker/Furniture.cs: Furniture		
@@ -95,7 +95,7 @@ game/js/pursuerpace.js	Tempo van achtervolger	csharp	godot/src/Gde.Simulation/St
 game/js/puttinglogic.js	Regels en rollen van de golfbal	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfPhysics.cs: GolfPhysics		
 game/js/pvparena.js	PvP-arena	csharp	godot/src/Gde.Simulation/Combat/ArenaSystem.cs: ArenaSystem		
 game/js/qte.js	Instelling Quicktime: normaal, makkelijk, overslaan per speler	ontbreekt		QteMode zit in de moeilijkheidsopties van de save; geen apparaatinstelling Quicktime-events (grootte S)	
-game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	ontbreekt		vaste kwaliteitsniveaus, geen adaptieve regelaar (grootte M)	
+game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	csharp	godot/src/Gde.Game/Settings/Handling.cs	AutoResolution schaalt de resolutie bij traag beeld	
 game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs: QualityLevel		
 game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
 game/js/quickconsume.js	Snel eten uit de actiewaaier	csharp	godot/src/Gde.Game/Main.Extras.cs: EatSomething		
@@ -263,7 +263,7 @@ game/js/scene/shoreitems.js	Oevers	csharp	godot/tools/Gde.Baker/detail_export.mj
 game/js/scene/waterbatch.js	Water samenvoegen per cel	godot	godot/src/Gde.Game/TileStreamer.cs	gebakken tegels en Godot-batching	
 game/js/scene3d.js	Hoofdscène en weergave	csharp	godot/src/Gde.Game/Main.World.cs: Main		
 game/js/scene3d/airline3d.js	Luchtlijn naar doel	csharp	godot/src/Gde.Game/Craft/AviationView.cs: AirGuide		
-game/js/scene3d/boatbuoy3d.js	Boten deinen met de golven	ontbreekt		geen dobberanimatie van rompen gevonden (grootte S)	
+game/js/scene3d/boatbuoy3d.js	Boten deinen met de golven	csharp	godot/src/Gde.Game/VehicleModels/VehicleFleet.cs		
 game/js/scene3d/census3d.js	Scenetelling (dev)	niet-overgenomen		meetgereedschap; Godot profiler	Akkoord dat ontwikkel- en auditgereedschap (bot, sfxtest, controles, meetoverlays) niet in het spel meekomt?
 game/js/scene3d/cull3d.js	Buiten beeld niet verwerken	godot	godot/src/Gde.Game/TileStreamer.cs	Godot frustum culling en VisibilityRange	
 game/js/scene3d/kissheart3d.js	Kushartje	csharp	godot/src/Gde.Game/Progress/ExploreView.cs: _heart		
@@ -462,8 +462,8 @@ game/js/skeletonhold.js	Verre poppen niet animeren	godot	godot/src/Gde.Game/Char
 game/js/skiphold.js	Scène overslaan door vast te houden	csharp	godot/src/Gde.Game/Cutscenes/SkipHold.cs		
 game/js/skirules.js	Waterskiën	csharp	godot/src/Gde.Simulation/Activities/Rules/SkiRun.cs: SkiRun		
 game/js/sky3d.js	Hemel	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs: _skyMaterial		
-game/js/skyprops.js	Traumaheli op het UMCG en heteluchtballonnen in de lucht	ontbreekt		eigen ballon en vliegtuigen bestaan; decoratieve traumaheli en ballonnen niet (grootte S)	
-game/js/skyprops3d.js	Helipad en heli in beeld	ontbreekt		niet aanwezig (grootte S)	
+game/js/skyprops.js	Traumaheli op het UMCG en heteluchtballonnen in de lucht	csharp	godot/src/Gde.Game/Effects/SkyTraffic.cs		
+game/js/skyprops3d.js	Helipad en heli in beeld	csharp	godot/src/Gde.Game/Effects/SkyTrafficView.cs	Heli en ballonnen; het helipad zit als dakhoogte in de vlucht, een eigen padmodel is er niet	
 game/js/slotstore.js	IndexedDB-slotopslag	niet-overgenomen		browseropslag	Akkoord dat browseropslag (IndexedDB/localStorage) vervalt en alleen oude saves geimporteerd worden?
 game/js/sluizen.js	Sluizen met schutcyclus	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs: LockSystem		
 game/js/sluizen3d.js	Sluisdeuren en seinlichten bewegen	ontbreekt		alleen statisch gebakken deuren (grootte S)	

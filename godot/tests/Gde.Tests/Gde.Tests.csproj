@@ -26,7 +26,7 @@
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/RadioCard.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Characters/RoleOutfits.cs;../../src/Gde.Game/Characters/FigurePack.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/BakedBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
     <GameSource Include="../../src/Gde.Game/Settings/SettingsCatalog.cs;../../src/Gde.Game/Settings/Handling.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Effects/SkyTraffic.cs" />
     <GameSource Include="../../src/Gde.Game/Feedback/*.cs;../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
