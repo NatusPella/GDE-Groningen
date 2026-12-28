@@ -64,7 +64,7 @@ public static class InteriorText
         TalkShy = new("interiors.talk.shy"), TalkApp = new("interiors.talk.app"), Agreed = new("interiors.talk.agreed"),
         Loot = new("interiors.loot.taken"), LootClean = new("interiors.loot.clean"), BagFull = new("interiors.loot.full"),
         Quota = new("interiors.loot.quota"), Empty = new("interiors.loot.empty"), Secured = new("interiors.loot.secured"),
-        Lost = new("interiors.loot.lost"), Wary = new("interiors.wary"), NeighboursFirst = new("interiors.neighbours.first"),
+        Lost = new("interiors.loot.lost"), Share = new("interiors.loot.share"), Wary = new("interiors.wary"), NeighboursFirst = new("interiors.neighbours.first"),
         NeighboursAgain = new("interiors.neighbours.again"), NeighboursApp = new("interiors.neighbours.app"),
         LookoutSent = new("interiors.lookout.sent"), LookoutNobody = new("interiors.lookout.nobody"),
         LookoutDistract = new("interiors.lookout.distract"), LookoutLate = new("interiors.lookout.late"),

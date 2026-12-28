@@ -38,6 +38,8 @@ public sealed partial class InteriorSystem : ISystem
         public double KickAt = -9, SignalAt = -99, BurgledAt = -999999;
         public long Burgled;
         public List<int> Bag = [];
+        /// <summary>Who helped with what is in the bag, and who stood lookout for the home being burgled.</summary>
+        public HashSet<int> Partners = [], Lookouts = [];
         /// <summary>A guest's copy of the lock bar.</summary>
         public IndoorState? Mirrored;
         public WorldPos BagDoor;
@@ -367,6 +369,7 @@ public sealed partial class InteriorSystem : ISystem
         v.Pick = null;
         (v.Burgled, v.BurgledFlat) = (home.Building, home.Flat);
         v.BurgledAt = context.Tick * Simulation.TickSeconds;
+        v.Lookouts.Clear();
         Notice(context, v.Id, text);
         // a wary home: the resident is up and waiting
         if (v.Wary.TryGetValue(home.Id, out var until) && GameHours < until)
@@ -439,6 +442,11 @@ public sealed partial class InteriorSystem : ISystem
         home.Taken |= 1 << index;
         v.QuotaCount++;
         v.Bag.Add(value);
+        // whoever is in the home too, or stands lookout for it, gets a fair share of this bag
+        v.Partners.UnionWith(v.Lookouts);
+        for (var i = 0; i < context.Players.Count; i++)
+            if (context.Players[i] is { Connected: true } mate && mate.Id.Value != v.Id && _visitors.TryGetValue(mate.Id.Value, out var m) && InRoom(m, home))
+                v.Partners.Add(m.Id);
         v.BagDoor = home.Plan.Door;
         v.TakenValue += value;
         v.Wary[home.Id] = GameHours + (home.Loud || home.Seen ? _rules.Data.AlertLoudHours : _rules.Data.AlertCleanHours);
@@ -460,6 +468,7 @@ public sealed partial class InteriorSystem : ISystem
             if (context.Find(new PlayerId(other.Id)) is not { Connected: true } burglar) continue;
             if (Math.Min(player.Position.DistanceTo(burglar.Position), player.Position.DistanceTo(home.Plan.Door)) > rules.Reach) continue;
             reached++;
+            other.Lookouts.Add(v.Id);
             var state = home.Resident.State;
             if (!distract) Notice(context, other.Id, state is ResidentState.Awake or ResidentState.Calling ? InteriorText.LookoutAwake : InteriorText.LookoutClear);
             else if (state == ResidentState.Calling) Notice(context, other.Id, InteriorText.LookoutLate);
