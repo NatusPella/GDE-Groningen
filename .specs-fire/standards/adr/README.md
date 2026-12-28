@@ -151,3 +151,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0110](0110-dedicated-server-is-het-spel-headless.md) | De dedicated server is het spel zelf, headless in Godot | voorgesteld |
 | [0111](0111-een-wereld.md) | Er is één wereld: de provincie; de stad is een plek daarin | besloten |
 | [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
+| [0113](0113-herkenningspunten-bevroren.md) | De herkenningspunten van de Godot-wereld staan bevroren in git | voorgesteld |

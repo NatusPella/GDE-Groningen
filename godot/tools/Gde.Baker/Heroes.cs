@@ -1,4 +1,7 @@
+using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 using Gde.World;
 
@@ -26,12 +29,15 @@ internal sealed record Listed(int Wall, int Frame, int Levels, float Depth, floa
 internal readonly record struct ModelTriangle(Vector3 A, Vector3 B, Vector3 C, uint Color);
 
 /// <summary>
-/// The landmark models of the JavaScript game, as hero_export.mjs writes them: triangle lists in their own frame (x and z on the
-/// ground, y up), where they stand on the map, and which buildings (by first point) they replace.
+/// The landmark models, frozen from the JavaScript game (godot/data-src/landmarks, ADR 0113): triangle lists in their own
+/// frame (x and z on the ground, y up), where they stand on the map, and which buildings (by first point) they replace.
+/// The frozen data belongs to one set of building footprints; <see cref="Matched"/> says whether it still fits.
 /// </summary>
 internal sealed class Heroes
 {
     public static readonly Heroes None = new();
+    private const byte FlagFramed = 1, FlagTwoSided = 2;
+    private readonly ConcurrentDictionary<(long, long), bool> _seen = [];
 
     public List<ModelTriangle[]> Models { get; } = [];
     private readonly Dictionary<(int, int), List<Placement>> _places = [];
@@ -40,7 +46,13 @@ internal sealed class Heroes
     public int Places { get; private set; }
     public int ListedCount => _listed.Count;
 
-    public Listed? ListedAt(Point first) => _listed.GetValueOrDefault(Key(first));
+    public Listed? ListedAt(Point first)
+    {
+        var key = Key(first);
+        if (!_listed.TryGetValue(key, out var listed)) return null;
+        _seen[key] = true;
+        return listed;
+    }
 
     public static (int I, int J) Tile(double x, double y) => ((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
 
@@ -48,23 +60,33 @@ internal sealed class Heroes
 
     public IReadOnlyList<Placement> In(int i, int j) => _places.TryGetValue((i, j), out var list) ? list : [];
 
-    public Replaced At(Point first) => _replaced.GetValueOrDefault(Key(first));
+    public Replaced At(Point first)
+    {
+        var key = Key(first);
+        if (!_replaced.TryGetValue(key, out var replaced)) return Replaced.None;
+        _seen[key] = true;
+        return replaced;
+    }
+
+    /// <summary>Of the frozen buildings in these tiles, how many the bake met.</summary>
+    public (int Wanted, int Found) Matched(IReadOnlySet<(int, int)> tiles)
+    {
+        var wanted = _replaced.Keys.Union(_listed.Keys).Where(k => tiles.Contains(Tile(k.Item1 / 100.0, k.Item2 / 100.0))).ToList();
+        return (wanted.Count, wanted.Count(_seen.ContainsKey));
+    }
 
     public static Heroes Load(string path)
     {
-        using var r = new BinaryReader(File.OpenRead(path));
-        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GHR2") throw new InvalidDataException($"not a landmark file: {path}");
+        using var file = File.OpenRead(path);
+        var magic = new byte[4];
+        file.ReadExactly(magic);
+        if (Encoding.ASCII.GetString(magic) != "GHF1") throw new InvalidDataException($"not a landmark file: {path}");
+        var body = new MemoryStream();
+        using (var brotli = new BrotliStream(file, CompressionMode.Decompress)) brotli.CopyTo(body);
+        body.Position = 0;
+        using var r = new BinaryReader(body);
         var heroes = new Heroes();
-        for (var m = r.ReadInt32(); m > 0; m--)
-        {
-            var count = r.ReadInt32();
-            var bytes = r.ReadBytes(count * 36);
-            var triangles = new ModelTriangle[count];
-            Vector3 Vertex(int at) => new(BitConverter.ToSingle(bytes, at), BitConverter.ToSingle(bytes, at + 4), BitConverter.ToSingle(bytes, at + 8));
-            for (var i = 0; i < count; i++) triangles[i] = new(Vertex(36 * i), Vertex(36 * i + 12), Vertex(36 * i + 24), 0);
-            for (var i = 0; i < count; i++) triangles[i] = triangles[i] with { Color = r.ReadUInt32() };
-            heroes.Models.Add(triangles);
-        }
+        for (var m = r.ReadInt32(); m > 0; m--) heroes.Models.Add(ReadModel(r));
         for (var n = r.ReadInt32(); n > 0; n--)
         {
             var place = new Placement(r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32());
@@ -88,6 +110,42 @@ internal sealed class Heroes
                 (r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
         }
         return heroes;
+    }
+
+    // vertices in columns and index deltas; then what Framing still has to add
+    private static ModelTriangle[] ReadModel(BinaryReader r)
+    {
+        var flags = r.ReadByte();
+        var (triangles, vertices) = (r.ReadInt32(), r.ReadInt32());
+        float[] Floats()
+        {
+            var column = new float[vertices];
+            r.BaseStream.ReadExactly(MemoryMarshal.AsBytes(column.AsSpan()));
+            return column;
+        }
+        var (x, y, z) = (Floats(), Floats(), Floats());
+        var colour = new uint[vertices];
+        r.BaseStream.ReadExactly(MemoryMarshal.AsBytes(colour.AsSpan()));
+        var model = new Framing.Model();
+        for (int i = 0, at = 0; i < 3 * triangles; i++)
+        {
+            at += r.ReadInt32();
+            model.Pos.Add(x[at]);
+            model.Pos.Add(y[at]);
+            model.Pos.Add(z[at]);
+            if (i % 3 == 0) model.Col.Add(colour[at]);
+        }
+        if ((flags & FlagFramed) != 0)
+        {
+            Framing.Windows(model);
+            Framing.Doors(model);
+        }
+        if ((flags & FlagTwoSided) != 0) Framing.TwoSided(model);
+        var result = new ModelTriangle[model.Col.Count];
+        var p = model.Pos;
+        Vector3 Vertex(int at) => new((float)p[at], (float)p[at + 1], (float)p[at + 2]);
+        for (var i = 0; i < result.Length; i++) result[i] = new(Vertex(9 * i), Vertex(9 * i + 3), Vertex(9 * i + 6), model.Col[i]);
+        return result;
     }
 }
 

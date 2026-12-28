@@ -11,7 +11,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 |---|---|---|---|---|
 | Wereld samenvoegen | `tools/Gde.Baker/world_export.mjs` | `gdt.js` | `index.json`, pakketten | om: `WorldExport.cs` |
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
-| Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
+| Herkenningspunten | `Heroes.cs`, `Framing.cs` | niets: bevroren gegevens (`godot/data-src/landmarks/`, ADR 0113) | driehoeken per pand | om; verversen met `hero_export.mjs` en `kit_export.mjs` (niet in de bake) |
 | Borden, winkels, straatmeubilair | `scenery_export.mjs`, `street_export.mjs`, `sign_faces.mjs` | `roadsigns/`, `facilities.js`, `winkelkit.js`, three.js | JSON en een binair straatbestand (hangt van de wereld af) | open |
 | Details | `detail_export.mjs` | ruim twintig systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | open |
 | Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
@@ -36,8 +36,7 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
 1. Wereld samenvoegen en grondkleur (gedaan).
 2. `sign_faces.mjs` en `street_export.mjs` met `scenery_export.mjs`: regels over kaartgegevens, weinig 3D.
 3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen.
-4. `hero_export.mjs` en `kit_export.mjs`: de modelbouwers. Vaste modellen (die niet van de plek afhangen) kunnen als
-   bevroren meshbestand in git als ze klein zijn; de plaatsing wordt C#.
+4. Herkenningspunten (gedaan, ADR 0113): bevroren, met kozijnen en deuren in C#.
 5. Interieurs.
 
 Stap 2 tot en met 5 is veel werk: de importgraaf van elke exporter loopt door honderden modules van `game/js`.
