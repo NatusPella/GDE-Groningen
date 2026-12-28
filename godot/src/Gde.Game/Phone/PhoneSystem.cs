@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Police;
 using Gde.Story;
+using Gde.Ui;
 
 namespace Gde.Game.Phone;
 
@@ -28,6 +29,12 @@ public sealed class PhoneSystem : ISystem
 
     public string Key => "phone";
 
+    /// <summary>Whether the player is in the middle of something; free-play messages wait then.</summary>
+    public Func<PlayerId, bool>? Busy { get; set; }
+
+    private readonly Dictionary<PlayerId, FreeplayQueue<Message>> _waiting = [];
+    private readonly List<Message> _release = [];
+
     /// <summary>The message that announces the player's next step, sent when one is done.</summary>
     public Func<PlayerId, (TextKey From, TextKey Text)?>? Lead { get; set; }
 
@@ -49,14 +56,30 @@ public sealed class PhoneSystem : ISystem
             }
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        var now = context.Tick * Simulation.TickSeconds;
+        foreach (var (player, queue) in _waiting)
+        {
+            if (queue.Count == 0) continue;
+            _release.Clear();
+            queue.Step(Simulation.TickSeconds, now, Busy?.Invoke(player) ?? false, _release);
+            foreach (var message in _release) Add(player, message with { Tick = context.Tick });
+        }
+    }
+
+    private void Free(PlayerId player, Message message, SimContext context)
+    {
+        if (!_waiting.TryGetValue(player, out var queue)) _waiting[player] = queue = new();
+        if (queue.Offer(message, context.Tick * Simulation.TickSeconds) is { } dropped) Add(player, dropped);
+    }
 
     public void On(IEvent happened, SimContext context)
     {
         switch (happened)
         {
             case PhoneMessage m:
-                Add(m.Player, new Message(m.App, m.Sender, m.Body, m.Args, context.Tick));
+                Free(m.Player, new Message(m.App, m.Sender, m.Body, m.Args, context.Tick), context);
                 break;
             // what the story texts lands in Kletsmaar as well (the HUD shows it as a notice)
             case StoryMessage story:
@@ -74,7 +97,7 @@ public sealed class PhoneSystem : ISystem
                     new TextKey(money.Delta > 0 ? "phone.bank.in" : "phone.bank.out"), [Math.Abs(money.Delta).ToString(), money.Reason.Id], context.Tick));
                 break;
             case Gde.CityLife.EchoPaper paper:
-                Add(paper.Player, new Message(PhoneApp.Feed, new TextKey("echo.paper"), paper.Line, [], context.Tick));
+                Free(paper.Player, new Message(PhoneApp.Feed, new TextKey("echo.paper"), paper.Line, [], context.Tick), context);
                 break;
             case CrimeCommitted crime:
                 News(crime.Kind, context);

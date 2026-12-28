@@ -81,12 +81,24 @@ public partial class Hud : CanvasLayer
     /// <summary>A setting changed by a key in the game, so that it stays.</summary>
     public void Change(Func<GameSettings, GameSettings> change) => _settings.Set(change);
 
+    private string? _firstStartAdvice;
+
+    /// <summary>Said once, when the player is in the world.</summary>
+    public void SayFirstStartAdvice()
+    {
+        if (_firstStartAdvice is { } advice) SayText(advice);
+        _firstStartAdvice = null;
+    }
+
     public override void _Ready()
     {
         // over every other layer: the menu and the title screen cover what the game shows
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
         _settings.Failed += () => Say(Gde.Saving.SavingTexts.SettingsFailed.Id);
+        // a first start says which picture was chosen for this graphics card (gfxprofile.js)
+        if (!File.Exists(ProjectSettings.GlobalizePath("user://settings.json")))
+            _firstStartAdvice = $"Je videokaart is {RenderingServer.GetVideoAdapterName()}. Het beeld staat op de stand die daarbij past; aanpassen kan bij Instellingen, Beeld.";
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

@@ -6,6 +6,8 @@ namespace Gde.Football;
 public sealed record BeginFootballCareer(PlayerId Player, string Character, string Club) : ICommand;
 /// <summary>Let the fixture be played without you on the pitch.</summary>
 public sealed record SimulateFixture(PlayerId Player) : ICommand;
+
+public sealed record SimulateSeason(PlayerId Player) : ICommand;
 /// <summary>One training a day; Score 0.5 to 1.5 from the drill, 0.8 without one.</summary>
 public sealed record TrainFootball(PlayerId Player, int Attribute, double Score = 0.8) : ICommand;
 public sealed record AcceptClubOffer(PlayerId Player, string Club) : ICommand;

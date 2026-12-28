@@ -11,7 +11,8 @@ public static class BakedBoxes
     private const int White = 0xece8de, Dark = 0x2c2f33, Glass = 0xcfe6f2, Wood = 0x8a6440, WoodLight = 0xb8956a, WoodDark = 0x5a3d26;
     public const byte Solid = 0, Glow = 1, Pane = 2;
 
-    public static List<DressBox> Build(BakedInterior interior, BakedLevel level, Func<ulong, IReadOnlyList<ShapeBox>> shape, bool dressing = true)
+    public static List<DressBox> Build(BakedInterior interior, BakedLevel level, Func<ulong, IReadOnlyList<ShapeBox>> shape, bool dressing = true,
+        Func<Item, bool>? modelled = null)
     {
         var boxes = new List<DressBox>(1024);
         Shell(boxes, interior, level);
@@ -19,6 +20,8 @@ public static class BakedBoxes
         {
             // InteriorView draws a bicycle as the fleet's own
             if (item.Type == "bike") continue;
+            // a piece with a model is drawn from that
+            if (modelled?.Invoke(item) == true) continue;
             foreach (var b in shape(item.Shape))
             {
                 var (u0, v0) = Map(item, b.A0, b.C0);

@@ -27,6 +27,7 @@ public sealed partial class VehicleSystem
             if (manned && v.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter or VehicleFamily.Boat)
                 && DriverAssist?.Invoke(v.Driver!.Value) is { } assist && v.Input.Assist != assist)
                 v.Input = v.Input with { Assist = assist };
+            if (manned && StartHeld?.Invoke(v.Driver!.Value) == true) v.Input = new DriveInput { Assist = v.Input.Assist, Brake = 1 };
             if (manned && v.Spec.Id == "laadmachine")
             {
                 // game/js/laadarm.js: calm, like hydraulics

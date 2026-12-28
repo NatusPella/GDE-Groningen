@@ -21,6 +21,8 @@ public enum CharacterAction : byte
     Passenger,
     /// <summary>Sitting on the ground: the feet of the figure stay where it is put.</summary>
     SitGround,
+    /// <summary>Swinging the leg at a ball.</summary>
+    Kick,
 }
 
 /// <summary>
@@ -46,6 +48,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private sealed class Person
     {
         public float UntilStep;
+        // for the lean in a bend (gait.js)
+        public double LeanHeading, LeanX, LeanZ, Lean;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -366,6 +370,21 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         person.Outfit = Worn(_rigs, StreetOutfits.Colours(_wardrobe!, female, female ? "ponytail" : "short", Rgb(kit.Shirt), Rgb(kit.Trousers), kit.Sport));
         person.Kit = kit;
     }
+
+    /// <summary>
+    /// A pattern in a second colour on the shirt of a dressed figure (brede-streep, helften, smalle-streep, hoepels,
+    /// kruis); it travels in the alpha of the shirt colour as 2 + colour in 12 bits + pattern * 4096 (character.gdshader).
+    /// </summary>
+    public void Stripe(long id, string pattern, Color accent)
+    {
+        var kind = Array.IndexOf(Patterns, pattern);
+        if (kind < 0 || !_dressed.TryGetValue(id, out var kit)) return;
+        var packed = (int)MathF.Round(accent.R * 15) * 256 + (int)MathF.Round(accent.G * 15) * 16 + (int)MathF.Round(accent.B * 15);
+        kit.Shirt.A = 2 + packed + (kind + 1) * 4096;
+        _dressed[id] = kit;
+    }
+
+    private static readonly string[] Patterns = ["brede-streep", "helften", "smalle-streep", "hoepels", "kruis"];
 
     /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
     public void Portray(long id, string figure)
@@ -941,6 +960,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             person.Fresh = false;
         }
         person.Anim.Step(p, delta, rig.Times);
+        // one swing per kick, over the whole body
+        if (action == CharacterAction.Kick && !person.Anim.Striking) person.Anim.Strike(Gde.Anim.Clip.Kick, 0.5f);
 
         var upper = action switch
         {
@@ -1111,6 +1132,15 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             var tall = look.Scale * (person.Player ? 1 : WalkerScale);
             var turned = new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(new Vector3(tall * look.Width, tall, tall * look.Width));
+            if (step > 0)
+            {
+                double movedX = at.X - person.LeanX, movedZ = at.Z - person.LeanZ;
+                var pace = Math.Min(8, Math.Sqrt(movedX * movedX + movedZ * movedZ) / step);
+                var bend = Math.Clamp(Math.IEEERemainder(heading - person.LeanHeading, Math.Tau) / step * pace * 0.015, -0.14, 0.14);
+                person.Lean += (bend - person.Lean) * Math.Min(1, step * 6);
+                (person.LeanHeading, person.LeanX, person.LeanZ) = (heading, at.X, at.Z);
+                if (p.Seated || lying) person.Lean = 0;
+            }
             Func<Vector3, float>? lift = null;
             if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
                 lift = foot =>
@@ -1160,11 +1190,14 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var batch = Dressed(person.Outfit, level);
         if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
         var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
-        b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
-        b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
-        b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
-        // the colours are in the mesh
-        b[12] = 0; b[13] = 0; b[14] = 0; b[15] = 0;
+        // into the bend: a roll round the way the figure faces
+        var (tip, up) = MathF.SinCos((float)person.Lean);
+        b[0] = cos * up * wide; b[1] = -cos * tip * high; b[2] = sin * wide; b[3] = at.X;
+        b[4] = tip * wide; b[5] = up * high; b[6] = 0; b[7] = at.Y;
+        b[8] = -sin * up * wide; b[9] = sin * tip * high; b[10] = cos * wide; b[11] = at.Z;
+        // the colours are in the mesh; only a shirt pattern travels with the instance
+        var shirt = _dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit) && kit.Shirt.A > 1.5f ? kit.Shirt : new Color(0, 0, 0, 0);
+        b[12] = shirt.R; b[13] = shirt.G; b[14] = shirt.B; b[15] = shirt.A;
         b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
     }
 

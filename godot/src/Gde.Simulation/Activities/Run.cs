@@ -42,6 +42,9 @@ public abstract class ActivityRun
     /// <summary>A medal the rules decide themselves; null lets the definition's thresholds decide.</summary>
     public virtual int? Medal => null;
 
+    /// <summary>Waiting for a start signal: the vehicle of the player stays where it is.</summary>
+    public virtual bool HoldsStart => false;
+
     /// <summary>A prize the rules work out themselves; null lets the definition's payout decide.</summary>
     public long? Money { get; protected set; }
 

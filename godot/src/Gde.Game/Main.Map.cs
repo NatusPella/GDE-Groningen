@@ -44,7 +44,44 @@ public partial class Main
         BoatPins(map.Pins);
         OwnPins(map.Pins);
         TownPins(map.Pins);
+        LayerData(map);
         map.Version++;
+    }
+
+    // the extra map layers, only worked out while they are on
+    private void LayerData(MapState map)
+    {
+        if (map.KartTrack.Length == 0 && _session.Activities.Data.Courses.Routes.GetValueOrDefault("kartbaan") is { } kart)
+        {
+            map.KartWidth = kart.Radius;
+            map.KartTrack = [.. kart.Points.Select(p => (p.X, p.Y))];
+            map.KartLine = Gde.Ui.RacingLine.Of(map.KartTrack, kart.Radius / 2);
+        }
+        map.Territory.Clear();
+        map.Fields.Clear();
+        if (map.Layers.On("gebieden_stand"))
+        {
+            var exploration = _session.Exploration;
+            foreach (var area in _session.PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Neighbourhood))
+            {
+                var total = exploration.TasksOf(area.Id).Count;
+                if (total == 0) continue;
+                var done = exploration.DoneIn(Me, area.Id);
+                var state = Gde.Ui.TerritoryRules.Of(exploration.Conquered(Me, area.Id), done, map.Fog?.IsRevealed(area.X, area.Y) ?? true);
+                map.Territory.Add(new(area, state, (double)done / total));
+            }
+        }
+        if (!map.Layers.On("land")) return;
+        var partners = _session.Economy.Partnership.Members(Me);
+        foreach (var parcel in _session.PlaceCatalog.Parcels)
+        {
+            var own = _session.Economy.Property.OwnsParcel(Me, parcel.Id);
+            var shared = !own && partners.Any(p => p != Me && _session.Economy.Property.OwnsParcel(p, parcel.Id));
+            if (!own && !shared) continue;
+            var side = Math.Sqrt(Math.Max(0.2, parcel.Ha) * 10000);
+            var ripe = _session.Economy.Farm.Phase(Me, parcel.Id, _session.Simulation.TickCount) == Gde.Economy.FieldPhase.Ripe;
+            map.Fields.Add(new(parcel.X, parcel.Y, side, own, ripe));
+        }
     }
 
     // the police and the mission move while you look
@@ -135,6 +172,7 @@ public partial class Main
             foreach (var stop in buses.Stops) pins.Add(new MapPin("halte", stop.Position.X, stop.Position.Y, Fill("map.pin.stop", stop.Place)));
         foreach (var spot in _session.Business.Catalog.Wagon.Spots)
         {
+            if (!_session.Gate.Open(Me, "snackwagen") && _session.Business.Wagons.Of(Me) is null) break;
             var at = Gde.Terrain.FuelStations.ToWorld(spot.Lat, spot.Lon);
             var wagons = _session.Business.Wagons;
             var (tone, label) = SpotHeld(spot.Id, out var holder) switch
@@ -179,6 +217,8 @@ public partial class Main
         foreach (var (vehicle, def) in economy.Catalog.Vehicles)
             if (economy.Garage.Find(Me, vehicle)?.Parked is { } parked)
                 pins.Add(new MapPin("car", parked.X, parked.Y, T(def.Name), PinTone.Own));
+        // what the story has not opened yet is not on the map either (featurereveal.js)
+        bool farm = _session.Gate.Open(Me, "farm"), homes = _session.Gate.Open(Me, "bezit");
         foreach (var parcel in _session.PlaceCatalog.Parcels)
         {
             if (economy.Property.OwnsParcel(Me, parcel.Id))
@@ -187,13 +227,13 @@ public partial class Main
                 pins.Add(new MapPin("percelen", parcel.X, parcel.Y, Fill(ripe ? "map.pin.parcel_ripe" : "map.pin.parcel_own", T(parcel.Name.Id)),
                     ripe ? PinTone.Ready : PinTone.Own));
             }
-            else if (economy.Property.ParcelPrice(Me, parcel.Id) is var price and > 0)
+            else if (farm && economy.Property.ParcelPrice(Me, parcel.Id) is var price and > 0)
                 pins.Add(new MapPin("tekoop", parcel.X, parcel.Y, Fill("map.pin.sale", T(parcel.Name.Id), UiFormat.Money(price)), PinTone.Sale));
         }
         foreach (var house in _session.PlaceCatalog.Safehouses)
         {
             if (economy.Property.OwnsHouse(Me, house.Area)) pins.Add(new MapPin("woningen", house.X, house.Y, T(house.Name.Id), PinTone.Own));
-            else if (economy.Property.HousePrice(Me, house.Area) is var price and > 0)
+            else if (homes && economy.Property.HousePrice(Me, house.Area) is var price and > 0)
                 pins.Add(new MapPin("woningen", house.X, house.Y, Fill("map.pin.sale", T(house.Name.Id), UiFormat.Money(price)), PinTone.Sale));
         }
         // the homes of your own from the housing market; the main home is marked as such

@@ -318,7 +318,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (Member(state.Run, context) is not { } member) return;
             (x, y) = (member.Position.X + 3, member.Position.Y);
         }
-        state.Vehicle = vehicles.Spawn(spec.Model, x, y, spec.Heading).Id;
+        var heading = spec.Model == "sloep" && Water is { } water ? BoatHeading.Pick(x, y, spec.Heading, water) : spec.Heading;
+        state.Vehicle = vehicles.Spawn(spec.Model, x, y, heading).Id;
     }
 
     private static Player? Member(StoryRun run, SimContext context)
@@ -400,6 +401,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     /// <summary>Terrain height, for the gates in the air.</summary>
     public Func<double, double, double>? Ground { get; set; }
+    public Func<double, double, bool>? Water { get; set; }
 
     // too high or too low is said once per pass, and the gate stays
     private bool Through(TaskSpot spot, PlayerId player, SimContext context)

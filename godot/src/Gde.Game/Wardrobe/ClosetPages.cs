@@ -46,6 +46,10 @@ public sealed partial class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, s
     private void Clothes(Sheet sheet)
     {
         var worn = Wardrobe.OwnOutfit(Me);
+        // what these clothes do with the police (kledingkeuze.js)
+        sheet.Line(Wardrobe.Stealth(Me) is > 0 and var stars
+            ? $"Incognito: omkleden buiten zicht van de politie haalt {stars} sterren weg."
+            : "Omkleden buiten zicht van de politie (ander shirt of jas) haalt één ster weg.");
         foreach (var slot in Catalog.Data.Slots)
         {
             var on = worn.GetValueOrDefault(slot);

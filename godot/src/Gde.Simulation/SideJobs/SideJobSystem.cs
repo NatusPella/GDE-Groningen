@@ -80,6 +80,8 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
     /// <summary>The story gate.</summary>
     public Func<PlayerId, string, TextKey?>? Locked { get; set; }
     public Func<PlayerId, double>? TimeFactor { get; set; }
+    /// <summary>Water, road or building at a spot, for jobs that lay out a field.</summary>
+    public Func<double, double, bool>? Solid { get; set; }
 
     /// <summary>Why this player cannot start the job at this moment, on top of the economy's own rules; null when open.</summary>
     public TextKey? Closed(PlayerId player, string job)
@@ -197,7 +199,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
             return;
         }
         Count(started.Starter, started.Job);
-        var run = new RunContext { World = world, Data = data, Shift = started.Shift, Sim = context };
+        var run = new RunContext { World = world, Data = data, Shift = started.Shift, Sim = context, Solid = Solid };
         run.Members.Add(started.Starter);
         var shift = new Shift { Def = def, Run = JobRun.Create(def, data), Context = run };
         _shifts.Add(shift);

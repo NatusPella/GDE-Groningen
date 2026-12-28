@@ -13,8 +13,10 @@ internal sealed partial class FootballStage : ActivityStage
 {
     private static readonly Color Grass = new(0.2f, 0.45f, 0.2f), Stripe = new(0.24f, 0.5f, 0.23f), White = new(0.95f, 0.95f, 0.95f),
         Concrete = new(0.5f, 0.51f, 0.54f), Roof = new(0.2f, 0.22f, 0.28f), Home = new(0.1f, 0.55f, 0.25f), Away = new(0.85f, 0.2f, 0.15f),
-        Keeper = new(0.95f, 0.75f, 0.1f), Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
+        Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
     private static readonly string[] Boards = ["football.board.wiebelwerk", "football.board.delfstof", "football.board.grunn", "football.board.summer"];
+
+    private static Color Rgb(int value) => new((uint)value << 8 | 0xff);
 
     private Node3D _ball = null!, _marker = null!;
     private Label3D _score = null!;
@@ -83,7 +85,11 @@ internal sealed partial class FootballStage : ActivityStage
         _yellowCard = Card(Accent);
         _redCard = Card(Away);
         _ball = Model();
-        Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
+        var round = size.Kind == 11 ? 0.3f : 0.26f;
+        Kit.Ball(_ball, Vector3.Zero, round, White);
+        // the dark patches show that it rolls (footballball3d.js)
+        foreach (var side in (ReadOnlySpan<Vector3>)[Vector3.Up, Vector3.Down, Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back])
+            Kit.Ball(_ball, side * round * 0.34f, round * 0.42f, Dark);
         _marker = Model();
         Kit.Post(_marker, new Vector3(0, 0.03f, 0), 1.4f, 0.02f, new Color(Accent, 0.6f), true);
         Kit.Ball(_marker, new Vector3(0, 2.4f, 0), 0.3f, Accent, true);
@@ -263,9 +269,14 @@ internal sealed partial class FootballStage : ActivityStage
             // the scorers throw their arms up while they stand, the others carry on
             var happy = replay is null && _cheer > 0 && speed < 1.5 && (actor.Team == 0) == (_jumping == 1);
             Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
-                : happy ? CharacterAction.HandsUp : CharacterAction.Move);
+                : replay is not null ? CharacterAction.Move
+                : happy || (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp
+                : actor.Tilt > 0.5f ? CharacterAction.Crouch : actor.Tilt < -0.5f ? CharacterAction.Kick : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
-            Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
+            var kit = actor.Team == 0 ? frame.HomeKit : frame.AwayKit;
+            var (pattern, accent) = actor.Team == 0 ? frame.HomeStripes : frame.AwayStripes;
+            Dress(i, Rgb(keeper ? kit.Keeper : kit.Shirt), Rgb(kit.Shorts));
+            if (!keeper) People?.Stripe(i, pattern, Rgb(accent));
             // above the street game the shirts carry a number (clothingkit.js)
             if (!_village) Number(i, keeper ? 1 : i % 11 + 2, at, heading, (actor.Flags & SceneFlags.Down) != 0);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
@@ -274,7 +285,18 @@ internal sealed partial class FootballStage : ActivityStage
             _marker.Position = at;
         }
         var (bx, by, bz) = replay is not null ? (replay.Ball[0], replay.Ball[1], replay.Ball[2]) : (frame.BallX, frame.BallY, frame.BallZ);
+        if (!_village)
+        {
+            // the referee keeps up with play, a few metres off the ball (footballroster.js)
+            var whistle = frame.Actors.Count;
+            var (spot, turned, pace) = Smooth(whistle, Field.Offset(bx * 0.5 - 7, by - 5), Field.Heading(Math.Atan2(5, bx * 0.5 + 7)), delta * 0.4);
+            Person(whistle, spot, turned, pace);
+            Dress(whistle, Dark, Dark);
+        }
         var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
+        var moved = new Vector3(ball.X - _ball.Position.X, 0, ball.Z - _ball.Position.Z);
+        if (moved.LengthSquared() is > 0.00001f and < 25)
+            _ball.Basis = new Basis(Vector3.Up.Cross(moved).Normalized(), moved.Length() / 0.15f) * _ball.Basis.Orthonormalized();
         _ball.Position = ball;
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
         DrawReferee(bx, by, delta);

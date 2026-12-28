@@ -81,6 +81,9 @@ public sealed class Vehicle
     internal int Doused;
     public double Lever;
     public double Rotor;
+    /// <summary>Seconds left of the flare of an autorotation, and whether it was used in this fall.</summary>
+    public double Flare;
+    public bool FlareUsed;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
     /// <summary>Over the edge of the water; anything but <see cref="SinkPhase.None"/> is no longer driven.</summary>
     public SinkPhase Sink;

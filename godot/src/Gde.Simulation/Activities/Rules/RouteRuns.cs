@@ -30,6 +30,7 @@ public class CheckpointRun : ActivityRun
     }
 
     public int Total => _total;
+    public override bool HoldsStart => _wait > 0;
     /// <summary>Computer drivers of a race with others; none in a time trial.</summary>
     public IReadOnlyList<double> Rivals => _rivalSpeed;
 

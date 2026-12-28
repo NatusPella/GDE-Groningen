@@ -21,7 +21,8 @@ public static class MapLegend
     [
         new("names", LegendGroup.View), new("fog", LegendGroup.View), new("alleenBelangrijk", LegendGroup.View),
         new("streets", LegendGroup.View), new("wijken", LegendGroup.View), new("borders", LegendGroup.View),
-        new("buildings", LegendGroup.View), new("signposts", LegendGroup.View),
+        new("buildings", LegendGroup.View), new("signposts", LegendGroup.View), new("gebieden_stand", LegendGroup.View, false),
+        new("land", LegendGroup.View, false), new("betreedbaar", LegendGroup.View, false),
 
         new("padel", LegendGroup.ToDo), new("bijbaan", LegendGroup.ToDo), new("klussen", LegendGroup.ToDo, false),
         new("percelen", LegendGroup.ToDo), new("oogstklaarAlleen", LegendGroup.ToDo, false), new("tekoop", LegendGroup.ToDo),

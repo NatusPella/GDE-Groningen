@@ -105,6 +105,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
 
+    /// <summary>The countdown of a race holds the vehicles of those taking part, and nobody else's (startlock.js).</summary>
+    public bool StartHeld(PlayerId player) => RunOf(player) is { HoldsStart: true };
+
     /// <summary>What a guest needs to set up the same turn as the host's.</summary>
     public (string Activity, Difficulty Difficulty, int Option, ulong Seed)? Setup(PlayerId player) =>
         Seat(player, out var session) is { } seat ? (session!.Definition.Id, seat.Difficulty, session.Option, session.Seed) : null;

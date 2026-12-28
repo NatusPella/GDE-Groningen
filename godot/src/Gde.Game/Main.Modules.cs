@@ -139,6 +139,10 @@ public partial class Main
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
+        // a good day in your own shop shows: one figure per 150 euro of turnover, at most six
+        _interiors.OwnCustomers = building =>
+            _session.InteriorSurroundings.Buildings.Info(building) is { } info && _session.Business.Premises.Find(Me, info.PropertyId) is { } own
+                ? (int)Math.Clamp(_session.Business.Premises.LastDay(Me).FirstOrDefault(d => d.Building == own.Id)?.Revenue / 150 + 1 ?? 1, 1, 6) : 0;
         _interiors.Ground = _session.World.GroundHeight;
         _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Sfx = key => _audio?.PlaySfx(key);
@@ -476,6 +480,7 @@ public partial class Main
         UpdateForum(delta);
         UpdateMarkt();
         _landmarks!.Update(FocusX, FocusY, _originX, _originY);
+        DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);

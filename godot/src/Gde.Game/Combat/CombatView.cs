@@ -29,6 +29,8 @@ public partial class CombatView : Node
     private readonly PlayerId _me;
     private readonly Node3D _walker;
     private readonly Camera3D _camera;
+    private FirstPersonHands? _hands;
+    public bool ThroughOwnEyes { get; set; }
     private readonly CombatOptions _options = CombatOptions.Shared;
     private readonly List<Drop> _drops = [];
     private CombatEffects _effects = null!;
@@ -361,6 +363,8 @@ public partial class CombatView : Node
     {
         _swing = Math.Max(0, _swing - delta / Math.Max(0.25, weapon.Windup * 2));
         _kick = Math.Max(0, _kick - delta * 8);
+        if (_hands is null) _camera.AddChild(_hands = new FirstPersonHands());
+        _hands.Pose(ThroughOwnEyes && !_driving && !Downed, weapon.Kind != WeaponKind.Melee, _kick, _swing);
         // whoever attacks, aims or blocks turns to where the camera looks
         if (!_driving && !view.Downed && (_attack || _block || _swing > 0 || _kick > 0))
             _walker.Rotation = new Vector3(0, (float)_yaw, 0);

@@ -341,6 +341,17 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                 Book(s.Player, Poisson(1.35 * mine / theirs, context.Random), Poisson(1.35 * theirs / mine, context.Random), null, context);
                 break;
             }
+            case SimulateSeason s when Need(s.Player, context) is { } c:
+            {
+                // every match left of this season at once (voetbalseizoensim.js); the last one closes the season
+                var season = c.Season;
+                for (var i = 0; i < 80 && c.Season == season && NextOpponent(s.Player) is { } next; i++)
+                {
+                    double own = Strength(s.Player, c.Club), other = Strength(s.Player, next);
+                    Book(s.Player, Poisson(1.35 * own / other, context.Random), Poisson(1.35 * other / own, context.Random), null, context);
+                }
+                break;
+            }
             case TrainFootball t when Need(t.Player, context) is { } c: Train(c, t.Player, t.Attribute, t.Score, context); break;
             case AcceptClubOffer o when Need(o.Player, context) is { } c:
                 if (!c.Offers.Contains(o.Club)) Refuse(o.Player, "no_offer", context);

@@ -27,6 +27,10 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
         var sheet = new Sheet();
         var at = session.Simulation.Find(Me)?.Position ?? default;
         sheet.Line("", new Choice(T("progressui.album.achievements"), Local: achievements));
+        // the pictures taken in photo mode (fotomodusui.js): they are ordinary files, the system shows them
+        var folder = Gde.Game.Photo.PhotoMode.Folder;
+        var photos = Directory.Exists(folder) ? Directory.GetFiles(folder, "gde-*.png").Length : 0;
+        if (photos > 0) sheet.Line($"Je foto's: {photos}", new Choice("Bekijken", Local: () => Godot.OS.ShellOpen(folder)));
         switch (tab)
         {
             case 0: Album(sheet, at); break;
@@ -111,17 +115,21 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
         }
     }
 
-    // the booklet of the art route (artbooklet.js): what was discovered, by name, with a neutral line on it
+    // the booklet of the art route (artbooklet.js): what was discovered, by place and name, with a neutral line on it
     private void ArtBooklet(Sheet sheet, CollectionSet collection, int left)
     {
         if (left > 0) sheet.Line(F("progressui.art.left", left));
-        foreach (var item in collection.Items.Where(i => session.Activities.HasFound(Me, "kunstwerken", i.Id))
-                     .OrderBy(i => T($"activities.item.kunstwerken.{i.Id}"), StringComparer.Ordinal))
+        foreach (var (item, name, place) in collection.Items.Where(i => session.Activities.HasFound(Me, "kunstwerken", i.Id))
+                     .Select(i => (Item: i, Name: T($"activities.item.kunstwerken.{i.Id}"), Place: Town(i.X, i.Y)))
+                     .OrderBy(s => s.Place, StringComparer.CurrentCulture).ThenBy(s => s.Name, StringComparer.CurrentCulture))
         {
-            sheet.Heading(T($"activities.item.kunstwerken.{item.Id}"));
+            sheet.Heading(place.Length > 0 ? $"{name} ({place})" : name);
             sheet.Line(T($"activities.item.kunstwerken.{item.Id}.about"));
         }
     }
+
+    private string Town(double? x, double? y) =>
+        x is { } px && y is { } py && session.PlaceCatalog.TownNear(px, py) is { } town ? T(town.Name.Id) : "";
 
     private void Areas(Sheet sheet, WorldPos at)
     {

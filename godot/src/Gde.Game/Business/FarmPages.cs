@@ -12,8 +12,26 @@ namespace Gde.Game.Business;
 /// which publishes FarmWorkDone and CropDelivered.
 /// </summary>
 public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, BusinessModule business, Func<long> tick,
-    Func<TextKey, string> texts) : Pages(texts)
+    Func<TextKey, string> texts) : Pages(texts), IPictured
 {
+    public bool Still => true;
+
+    /// <summary>A row of stills above the fields, machines and herds (farmpics.js).</summary>
+    public Godot.Control? Picture(int tab)
+    {
+        IEnumerable<string>? keys = tab switch
+        {
+            0 => catalog.Farm.Crops.Select(c => c.Id),
+            1 => catalog.Farm.Machines.Select(m => m.Id),
+            2 => business.Catalog.Herds.Species.Select(s => s.Id),
+            _ => null,
+        };
+        if (keys is null) return null;
+        var row = new Godot.HBoxContainer { Alignment = Godot.BoxContainer.AlignmentMode.Center };
+        foreach (var key in keys) row.AddChild(new FarmPreview(key));
+        return row;
+    }
+
     public string? Parcel { get; set; }
 
     /// <summary>Who plays along, to farm together with.</summary>
@@ -39,13 +57,21 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         return sheet;
     }
 
+    private bool _attentionOnly, _worstFirst;
+
     private void Care(Sheet sheet)
     {
         var care = economy.Care;
         sheet.Heading(T("businessui.care.parcels"));
         var parcels = Parcels();
         if (parcels.Count == 0) sheet.Line(T("businessui.care.none"));
-        for (var i = 0; i < parcels.Count; i++)
+        // a long list can be narrowed to what asks for attention (holdingsmodel.js)
+        if (parcels.Count > 1)
+            sheet.Line("", new Choice(_attentionOnly ? "Alle percelen tonen" : "Alleen percelen met schade", Local: () => _attentionOnly = !_attentionOnly),
+                new Choice(_worstFirst ? "Gewone volgorde" : "Meeste schade eerst", Local: () => _worstFirst = !_worstFirst));
+        var order = Enumerable.Range(0, parcels.Count).Where(i => !_attentionOnly || care.Yield(Me, parcels[i].Id) < 0.995);
+        if (_worstFirst) order = order.OrderBy(i => care.Yield(Me, parcels[i].Id));
+        foreach (var i in order.ToList())
         {
             var p = parcels[i];
             var insured = care.Insured(Me, p.Id);
@@ -72,6 +98,12 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         sheet.Heading(T("businessui.shop.title"));
         if (farm.ShedKg(Me) > 0 && farm.ShedCrop(Me) is { } stored)
             sheet.Line(F("businessui.shop.market", farm.Price(stored, tick()).ToString("0.00", Dutch)));
+        // the own harvest can also go into the own snack wagon
+        if (farm.ShedCrop(Me) is { } own && business.Wagons.FarmRoom(Me, own) is > 0 and var space)
+        {
+            var load = (int)Math.Min(farm.ShedKg(Me), space);
+            sheet.Line("Je snackwagen kan je eigen oogst gebruiken.", new Choice($"Breng {load} kg naar de wagen", new SupplyWagonCommand(Me), load > 0));
+        }
         if (!farm.ShopOpen(Me) || !farm.ShopSells(farm.ShedCrop(Me)))
         {
             sheet.Line(T("economy.no.shop"));
@@ -252,11 +284,27 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         if (!any) sheet.Line(T("businessui.herd.none"));
     }
 
+    // hired hands work the land in own use each game day
+    private void Staff(Sheet sheet)
+    {
+        var workers = economy.Staff.Of(Me);
+        sheet.Line(F("businessui.staff.total", workers.Count, workers.Sum(w => FarmStaffSystem.Wage(w.Skill))));
+        foreach (var w in workers)
+            sheet.Line(F("businessui.staff.worker", w.Name, T("businessui.staff.skill." + w.Skill), FarmStaffSystem.Wage(w.Skill)),
+                new Choice(T("businessui.staff.fire"), new FireWorkerCommand(Me, w.Id)));
+        var store = economy.Staff.Stores(Me);
+        sheet.Line(T(store ? "businessui.staff.stored" : "businessui.staff.sold"),
+            new Choice(T(store ? "businessui.staff.sell" : "businessui.staff.store"), new StaffStoreCommand(Me, !store)));
+        sheet.Line(T("businessui.staff.hire"), [.. Enumerable.Range(1, 3).Select(skill => new Choice(
+            F("businessui.staff.offer", T("businessui.staff.skill." + skill), FarmStaffSystem.Wage(skill)), new HireWorkerCommand(Me, skill), Can(FarmStaffSystem.Wage(skill))))]);
+    }
+
     private void Land(Sheet sheet)
     {
         if (Parcel is { } here && !economy.Property.OwnsParcel(Me, here) && economy.Property.ParcelPrice(Me, here) is var price and > 0)
             sheet.Line(T("businessui.land.here"), new Choice(F("businessui.buy", price), new BuyParcelCommand(Me, here), Can(price)));
         sheet.Line(F("businessui.land.lease_total", economy.Property.LeasePerDay(Me)));
+        Staff(sheet);
         var parcels = Parcels();
         if (parcels.Count == 0) sheet.Line(T("businessui.land.none"));
         for (var i = 0; i < parcels.Count; i++)
@@ -264,6 +312,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
             var p = parcels[i];
             sheet.Line(F(p.Leased ? "businessui.land.leased" : "businessui.land.own_use", ParcelName(i + 1, p)),
                 new Choice(T(p.Leased ? "businessui.land.take_back" : "businessui.land.lease"), new LeaseParcelCommand(Me, p.Id, !p.Leased)),
+                new Choice(T(economy.Staff.Assigned(Me, p.Id) ? "businessui.staff.own" : "businessui.staff.give"),
+                    new AssignParcelCommand(Me, p.Id, !economy.Staff.Assigned(Me, p.Id)), !p.Leased),
                 new Choice(F("businessui.sell", EconomyMath.Round5(p.Paid * catalog.Rules.Parcels.SellShare)), new SellParcelCommand(Me, p.Id)));
         }
     }

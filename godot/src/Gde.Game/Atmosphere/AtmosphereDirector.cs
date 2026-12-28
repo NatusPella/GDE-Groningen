@@ -366,7 +366,8 @@ public partial class AtmosphereDirector : Node3D
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
-        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f + Math.Max(0, rain - 0.6f) * 0.012f;
+        _environment.FogDensity = (haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f + Math.Max(0, rain - 0.6f) * 0.012f)
+            * (float)Gde.Ui.FlightView.Haze(camera.GlobalPosition.Y);
         // mist lies low over the fields, the tops stand out of it
         _environment.FogHeight = 9;
         _environment.FogHeightDensity = mist * 0.014f;

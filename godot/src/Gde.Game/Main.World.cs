@@ -191,13 +191,15 @@ public partial class Main
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
         {
-            var w = _walkers[i];
+            var w = Cheering(Idle(_walkers[i]));
             if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
             _people.Attire(w.Id.Value, w.Gear);
             MatchDay(w);
         }
+        Travellers();
+        Farmhands();
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);
@@ -260,7 +262,17 @@ public partial class Main
         _outdoor?.Frame(_people, OutdoorSeconds, FocusX, FocusY, _originX, _originY, OutdoorHidden);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
+        if (_combat is not null) _combat.ThroughOwnEyes = FirstPerson;
         _fleet.Waves(_atmosphere.WaveTime, weather.Rain);
+        _fleet.Wakes.Clear();
+        foreach (var boat in _session.Vehicles.Vehicles)
+        {
+            if (_fleet.Wakes.Count == Gde.Ui.WakeField.Most) break;
+            if (boat.Spec.Family != Gde.Vehicles.VehicleFamily.Boat || Math.Abs(boat.Speed) < Gde.Ui.WakeField.MinSpeed || Math.Abs(boat.X - FocusX) + Math.Abs(boat.Y - FocusY) > 150) continue;
+            _fleet.Wakes.Add(new(boat.X, boat.Y, Math.Cos(boat.Heading), Math.Sin(boat.Heading), Gde.Ui.WakeField.Strength(Math.Abs(boat.Speed), boat.Spec.Length)));
+        }
+        var (windX, windY) = _session.Weather.WindVelocity(FocusX, FocusY);
+        _fleet.Wind = Math.Clamp(Math.Sqrt(windX * windX + windY * windY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1);
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
@@ -291,8 +303,10 @@ public partial class Main
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _sitting ? CharacterAction.Sit
                 : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
-                : waving ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
+                : waving ? CharacterAction.Wave
+                // with a line in the water both hands are on the rod
+                : _activities is { Fishing: true } ? CharacterAction.Interact : CharacterAction.Move;
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height - _dive.Depth + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
@@ -312,6 +326,7 @@ public partial class Main
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);
+        DrawRest(delta);
         FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);
         FrameProbe.Mark(FramePart.Modules);

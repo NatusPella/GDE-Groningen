@@ -103,6 +103,21 @@ public static class PoseBaker
                 OnGround(s, -0.12f, 0.42f);
                 Both(s, 0.34f, 0.36f, 0.1f);
             }, Clip.Sit),
+            Clip.Kick => new Made(16, 0.5, (s, f) =>
+            {
+                // the right leg back, then through the ball and up
+                var t = f / 15f;
+                var back = MathF.Sin(MathF.PI * Math.Min(1, t / 0.4f)) * (t < 0.4f ? 1 : 0);
+                var through = t < 0.3f ? 0 : MathF.Sin(MathF.PI * Math.Min(1, (t - 0.3f) / 0.7f));
+                from(s, Clip.Idle, 0);
+                s.Swing("Abdomen", -0.2f * through);
+                int up = s.Bone("UpperLegR"), lo = s.Bone("LowerLegR"), foot = s.Bone("FootR");
+                var ankle = s.World(lo).AffineInverse() * s.Position("FootR");
+                var target = s.Position("FootR") + P(0.6f * through - 0.45f * back, 0.45f * through + 0.3f * back, 0);
+                var reached = s.Reach(up, lo, s.World(lo) * ankle, target);
+                s.Pole(up, lo, reached, P(1, 0.2f, 0));
+                s.MoveTo(foot, reached);
+            }),
             _ => throw new ArgumentOutOfRangeException(nameof(clip), clip, "not a baked pose"),
         };
     }
