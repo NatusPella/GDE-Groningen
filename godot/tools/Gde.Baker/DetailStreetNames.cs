@@ -5,8 +5,8 @@ namespace Gde.Baker;
 /// <summary>
 /// The street name plates on the corner facades (streetsigns.js): at both ends of every named road, unless the same name hangs
 /// within 25 m. Where no facade runs along the street the name is painted on the road; those are not in the file. The roads are
-/// taken in the order of the tiles of one block, so which of two near corners gets the plate may differ from the script, which
-/// itself depended on the order its tiles came in.
+/// taken in the order the game holds them (DetailMap.Roads): in the order of the script the plates are the same to the byte.
+/// The script's order also hung on what its tile cache still held, so a few hundred plates sit on another corner of their street.
 /// </summary>
 internal sealed partial class DetailParts
 {

@@ -15,7 +15,7 @@ internal sealed class DetailMap
     private const int RailSection = 6, HeightSection = 10;
     private const long OverlayGid = 20_000_000;
 
-    private sealed record Entry(string File, long Offset, int Length, bool Streamed = false, int Rank = int.MaxValue);
+    private sealed record Entry(string File, long Offset, int Length, bool Streamed = false, int Rank = int.MaxValue, string Key = "");
 
     internal sealed record Shape(Point[] Points, double MinX, double MinY, double MaxX, double MaxY)
     {
@@ -26,6 +26,9 @@ internal sealed class DetailMap
         public double[]? Z;
         /// <summary>The place of its tile among the pinned ones; the streamed tiles come after.</summary>
         public int Rank = int.MaxValue;
+        /// <summary>The place of the row in the order the game holds its roads (Roads()).</summary>
+        public long Order, Gid;
+        public bool Overlay;
     }
 
     private sealed record Building(Shape Outline, long Gid, string Type, bool Kept, bool Passages)
@@ -33,7 +36,7 @@ internal sealed class DetailMap
         public bool? Dropped;
     }
 
-    private sealed record Tile(Dictionary<int, Table> Tables, HashSet<int> Twins, int Rank);
+    private sealed record Tile(Dictionary<int, Table> Tables, HashSet<int> Twins, int Rank, int Stub);
 
     /// <summary>spatialgrid.js: a question gets everything of the cells it touches, also what lies just outside it; some rules
     /// count on that (a wide road reaches further than the question).</summary>
@@ -73,6 +76,12 @@ internal sealed class DetailMap
     private (int I, int J, int Size) _block;
     private bool _loaded;
     private List<Shape> _roads = [];
+    // the overlay rows of the pinned tiles come in the order of the stumps in the province index (tileworld.js loadTileWorld)
+    private readonly Dictionary<string, int> _stubs = [];
+    // The game keeps what it has loaded in one road grid: the cells and the roads are numbered when they are first touched,
+    // over all blocks.
+    private Dictionary<(int, int), int>? _cellOrder;
+    private readonly Dictionary<long, int> _roadOrder = [];
 
     /// <summary>The bounds of the world (meta.bounds) and the station platforms (meta.perrons).</summary>
     public double[] Bounds { get; } = [0, 0, 0, 0];
@@ -93,10 +102,14 @@ internal sealed class DetailMap
             foreach (var t in root.GetProperty("tiles").EnumerateObject())
             {
                 var v = t.Value;
-                if (name != "index.json" && v.TryGetProperty("in", out var into) && into.ValueKind != JsonValueKind.Null) continue;
+                if (name != "index.json" && v.TryGetProperty("in", out var into) && into.ValueKind != JsonValueKind.Null)
+                {
+                    _stubs.TryAdd(into.ToString(), _stubs.Count);
+                    continue;
+                }
                 _entries.TryAdd((v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32()), new Entry(
                     Path.Combine(jsWorld, packs.GetProperty(v.GetProperty("pack").GetString()!).GetProperty("file").GetString()!),
-                    v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(), name != "index.json", pinned.GetValueOrDefault(t.Name, int.MaxValue)));
+                    v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(), name != "index.json", pinned.GetValueOrDefault(t.Name, int.MaxValue), t.Name));
             }
             if (name != "index.json") continue;
             var global = root.GetProperty("global");
@@ -149,7 +162,8 @@ internal sealed class DetailMap
                     var tables = Gdt.ReadTile(Read(entry), out _,
                         Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection));
                     // the pinned city keeps the water mapped twice, the streamed province leaves the twin out
-                    _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank);
+                    _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank,
+                        _stubs.GetValueOrDefault(entry.Key, _stubs.Count + entry.Rank));
                 }
                 tiles.Add(tile);
             }
@@ -180,6 +194,9 @@ internal sealed class DetailMap
                     if (section == Gdt.Roads)
                     {
                         shape.Width = t.Number("width", r, 0);
+                        shape.Gid = gid;
+                        shape.Overlay = gid >= OverlayGid;
+                        shape.Order = shape.Overlay ? tile.Stub * 1_000_000L + r : gid;
                         shape.Rank = tile.Rank;
                         shape.Kind = t.Text("cat", r);
                         shape.Type = t.Text("type", r);
@@ -393,21 +410,58 @@ internal sealed class DetailMap
 
     // ---------------------------------------------------------------- questions
 
-    /// <summary>All roads of the block and the ring round it, as gridItems gives them: cell by cell, the cells in the order the
-    /// roads of the pinned tiles and then of the other tiles first touched them.</summary>
+    /// <summary>All roads of the block and the ring round it, in the order gridItems gives them: cell by cell, the cells in the
+    /// order they were first touched. The game holds the rows of the whole pinned city (by id, tileworld.js fromTiles), then the
+    /// overlay rows of those tiles and then what streams in.</summary>
     public IReadOnlyList<Shape> Roads()
     {
         Load();
+        _cellOrder ??= CityCells();
         var cells = new Dictionary<(int, int), List<Shape>>();
-        foreach (var road in _roads.OrderBy(r => r.Rank))
-            for (var x = (int)Math.Floor(road.MinX / 80); x <= (int)Math.Floor(road.MaxX / 80); x++)
-                for (var y = (int)Math.Floor(road.MinY / 80); y <= (int)Math.Floor(road.MaxY / 80); y++)
-                {
-                    if (!cells.TryGetValue((x, y), out var list)) cells[(x, y)] = list = [];
-                    list.Add(road);
-                }
+        // the pinned rows below the overlay ids by id, then the other pinned rows, then the streamed tiles; what an earlier
+        // block loaded keeps its place
+        var arriving = _roads.OrderBy(r => r.Rank == int.MaxValue ? 2 : r.Overlay ? 1 : 0).ThenBy(r => r.Rank == int.MaxValue ? 0 : r.Order);
+        var roads = arriving.Select(r =>
+        {
+            if (!_roadOrder.TryGetValue(r.Gid, out var at)) _roadOrder[r.Gid] = at = _roadOrder.Count;
+            return (Road: r, At: at);
+        }).ToList();
+        foreach (var (road, _) in roads.OrderBy(r => r.At))
+            foreach (var cell in RoadCells(road.MinX, road.MinY, road.MaxX, road.MaxY))
+            {
+                _cellOrder.TryAdd(cell, _cellOrder.Count);
+                if (!cells.TryGetValue(cell, out var list)) cells[cell] = list = [];
+                list.Add(road);
+            }
         var seen = new HashSet<Shape>(ReferenceEqualityComparer.Instance);
-        return cells.Values.SelectMany(list => list).Where(seen.Add).ToList();
+        return cells.OrderBy(c => _cellOrder[c.Key]).SelectMany(c => c.Value).Where(seen.Add).ToList();
+    }
+
+    private static IEnumerable<(int, int)> RoadCells(double x0, double y0, double x1, double y1)
+    {
+        for (var x = (int)Math.Floor(x0 / 80); x <= (int)Math.Floor(x1 / 80); x++)
+            for (var y = (int)Math.Floor(y0 / 80); y <= (int)Math.Floor(y1 / 80); y++)
+                yield return (x, y);
+    }
+
+    private Dictionary<(int, int), int> CityCells()
+    {
+        var rows = new SortedDictionary<long, Shape>();
+        foreach (var entry in _entries.Values.Where(e => e.Rank != int.MaxValue))
+        {
+            var tables = Gdt.ReadTile(Read(entry), out _, Gdt.Section(Gdt.Roads));
+            if (!tables.TryGetValue(Gdt.Roads, out var t)) continue;
+            for (var r = 0; r < t.Rows; r++)
+            {
+                var gid = (long)t.Number("gid", r, -1);
+                if (gid >= 0 && gid < OverlayGid && t.Points("pts", r) is { Length: > 0 } points) rows.TryAdd(gid, Outline(points));
+            }
+        }
+        var cells = new Dictionary<(int, int), int>();
+        foreach (var gid in rows.Keys) _roadOrder[gid] = _roadOrder.Count;
+        foreach (var road in rows.Values)
+            foreach (var cell in RoadCells(road.MinX, road.MinY, road.MaxX, road.MaxY)) cells.TryAdd(cell, cells.Count);
+        return cells;
     }
 
     public List<Shape> RoadsNear(double x, double y, double r)

@@ -65,9 +65,11 @@ toevoegt, maakt `DetailStations.cs`), parkeerterreinen (`DetailParking.cs`, met 
 (`DetailModels.cs`, `models/*.gdc.gz`: ze kijken niet naar de kaart). De spoordekken gaven geen driehoeken en zijn
 uit het script.
 
-Niet byte-gelijk: de straatnaambordjes (`DetailStreetNames.cs`). Het script gaf per run andere bordjes (de volgorde
-waarin de tegels binnenkwamen; twee runs verschillen ongeveer 20 bordjes), dus vergeleken als verzameling: 8750 tegen
-8757 bordjes, waarvan ongeveer 640 op een andere hoek van dezelfde straat.
+Straatnaambordjes (`DetailStreetNames.cs`): welk van twee nabije einden het bord krijgt, hangt van de volgorde van de
+wegen af. Het spel houdt ze in één raster: eerst de vaste stad op id, dan de overlayrijen, dan wat binnenstroomt. Met de
+volgorde die het script zelf had, is de C#-uitvoer byte-gelijk. De eigen volgorde van C# komt daar niet helemaal op
+uit, omdat die van het script ook afhing van wat zijn tegelcache nog vasthield (twee runs verschillen ongeveer 20
+bordjes): 8741 tegen 8755 bordjes, ongeveer 230 op een andere hoek van dezelfde straat (eerder ongeveer 640).
 
 Nog in het script: kades (`quays`), sfeerlaag (`atmosphere`), carbidveld, boerenerven, discgolf, padel, seinpalen,
 kaartautomaten, dak van Paddepoel, weegbrug (`beethall`), reclameborden met plaquette en Peerd (`flavour`) en
