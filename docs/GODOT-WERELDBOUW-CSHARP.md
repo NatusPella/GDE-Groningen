@@ -70,6 +70,8 @@ node .../reference/derive.mjs .scr/p5 <data/cache/province> <data/cache/province
 $B verify-derive .scr/p5
 ```
 
+Gemeten op 28-12 op alle 88 pakken van provincie en Drenthe: 751.632 rijen, 48 wegen over een pakrand, 0 verschillen.
+
 `waterdupes.js` en `bridgefixes.js` gebruikt alleen het spel en de audits, niet de bouw; ze zijn niet om.
 `repairRibbonRing` en `waterPolyIn` (`waterlevels.js`) staan voor P5 in `Derive/Geo2.cs`. Voor P11: `features()`
 (`build_corridor.mjs`: relaties, `cutIslands`, `ribbon`, `dropDuplicateBridges`) levert de invoer (`PackFeature`).
