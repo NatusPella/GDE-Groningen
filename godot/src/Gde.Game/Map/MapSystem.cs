@@ -95,6 +95,9 @@ public sealed class MapSystem : ISystem
     /// <summary>The ways from here to there; with a wallet, everyone pays for their own ticket.</summary>
     public Func<WorldPos, WorldPos, IReadOnlyList<TravelOption>>? Rides { get; set; }
 
+    /// <summary>The paths of those rides, for the preview on the map.</summary>
+    public Func<WorldPos, WorldPos, List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)>>? RideLines { get; set; }
+
     public IWallet? Wallet { get; set; }
 
     /// <summary>Drives a paid ride through the world; false: there is no way to drive, the player is there at once.</summary>
@@ -105,6 +108,9 @@ public sealed class MapSystem : ISystem
 
     /// <summary>Why this player cannot jump over the map now, or null.</summary>
     public Func<PlayerId, TextKey?>? JumpBlock { get; set; }
+
+    /// <summary>Where somebody who jumps to a spot is set down: a click in a building lands on the nearest street (mapgoal.js).</summary>
+    public Func<WorldPos, WorldPos>? DropOff { get; set; }
 
     /// <summary>Moves the clock on by the travel time; only used when one player is in the game.</summary>
     public Action<double>? PassTime { get; set; }
@@ -152,7 +158,8 @@ public sealed class MapSystem : ISystem
                 else
                 {
                     var was = player.Position;
-                    player.Position = new WorldPos(jump.X, jump.Y);
+                    var clicked = new WorldPos(jump.X, jump.Y);
+                    player.Position = DropOff?.Invoke(clicked) ?? clicked;
                     context.Publish(new Travelled(jump.Player, player.Position, was));
                 }
                 break;

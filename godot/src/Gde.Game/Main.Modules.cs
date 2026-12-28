@@ -107,6 +107,7 @@ public partial class Main
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
+        _nav.Travel(_session.Map);
         _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
         _nav.LoadWorld(world, _session.CoreRoads);
         _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));

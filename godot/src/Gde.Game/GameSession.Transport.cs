@@ -70,6 +70,8 @@ public sealed partial class GameSession
         // read at the first journey: public transport is loaded later
         Map.Rides = (from, to) => TravelOptions.Find(from, to,
             _stations ??= [.. (Transit?.Stations ?? []).Select(s => (s.X, s.Y))], Transit?.Buses ?? []);
+        Map.RideLines = (from, to) => TravelOptions.Lines(from, to,
+            _stations ??= [.. (Transit?.Stations ?? []).Select(s => (s.X, s.Y))], Transit?.Buses ?? []);
         Phone.Lead = player => Story.CurrentStep(player) is { Lead: { } lead, LeadSpeaker: { } speaker }
             ? (new TextKey(speaker), new TextKey(lead)) : null;
     }

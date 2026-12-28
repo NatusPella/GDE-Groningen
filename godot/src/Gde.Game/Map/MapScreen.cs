@@ -308,7 +308,29 @@ public partial class MapScreen : Control
         _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToSpotTopic(x, y) : "";
         var signs = sign is null ? [] : sign.Panels.SelectMany(p => p.Lines)
             .Select(l => string.Format(T("map.signpost.line"), l.Name, MapText.Distance(_texts, l.Km * 1000))).Distinct().ToList();
+        _rideLines = _travelTopic.Length > 0 ? RideLines?.Invoke(new WorldPos(_state.At.X, _state.At.Y), new WorldPos(x, y)) ?? [] : [];
         ShowCard(title, Router.Distance(_state.At, new Gde.World.Point(x, y)), signs);
+    }
+
+    /// <summary>Where the train and the bus to a picked place would run (ovkaart.js).</summary>
+    public Func<WorldPos, WorldPos, List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)>>? RideLines { get; set; }
+    private List<(RideMode Mode, (double X, double Y)[] Walk1, (double X, double Y)[] Ride, (double X, double Y)[] Walk2)> _rideLines = [];
+
+    private void DrawRideLines(CanvasItem canvas, in MapView view)
+    {
+        if (_picked is null) return;
+        foreach (var line in _rideLines)
+        {
+            var colour = line.Mode == RideMode.Train ? UiTheme.Yellow : new Color("1f4e9a");
+            foreach (var walk in (ReadOnlySpan<(double X, double Y)[]>)[line.Walk1, line.Walk2])
+                canvas.DrawDashedLine(view.ToScreen(walk[0].X, walk[0].Y), view.ToScreen(walk[1].X, walk[1].Y), MapStyle.Ink, 3, 8);
+            var points = new Vector2[line.Ride.Length];
+            for (var i = 0; i < points.Length; i++) points[i] = view.ToScreen(line.Ride[i].X, line.Ride[i].Y);
+            canvas.DrawPolyline(points, MapStyle.Ink, 10, true);
+            canvas.DrawPolyline(points, colour, 6, true);
+            canvas.DrawCircle(points[0], 8, colour);
+            canvas.DrawCircle(points[^1], 8, colour);
+        }
     }
 
     /// <summary>The ways from here to a place; null leaves the group trip without a price.</summary>
@@ -562,6 +584,7 @@ public partial class MapScreen : Control
         MapOverlay.Units(canvas, view, _state.Units, 72);
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, view.ToScreen(objective.X, objective.Y));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
+        DrawRideLines(canvas, view);
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {
             var at = view.ToScreen(other.Position.X, other.Position.Y);

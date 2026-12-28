@@ -234,6 +234,7 @@ public sealed partial class GameSession
             ? new TextKey("map.travel.riding")
             : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
+        Map.DropOff = at => World.Terrain is { } terrain && terrain.InBuilding(at.X, at.Y) && terrain.NearestRoad(at.X, at.Y, out var street, out _) ? street : at;
         Map.JumpBlock = player => Story.MissionOf(player) is not null ? new TextKey("map.travel.jump_mission") : null;
     }
 
