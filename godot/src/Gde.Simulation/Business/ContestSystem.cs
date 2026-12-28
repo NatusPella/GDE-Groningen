@@ -10,6 +10,8 @@ namespace Gde.Business;
 public sealed record StartContest(PlayerId Player, bool League) : ICommand;
 public sealed record ContestStarted(PlayerId Player, bool League) : IEvent;
 public sealed record ContestRefused(PlayerId Player, TextKey Reason) : IEvent;
+/// <summary>How it stands while it runs, as one player sees it; place 0 is not yet on the list.</summary>
+public sealed record ContestStanding(PlayerId Player, bool League, int Place, int Score, int Leader, int Best, int SecondsLeft) : IEvent;
 /// <summary>The outcome as one player sees it; place 0 is not having taken part.</summary>
 public sealed record ContestEnded(PlayerId Player, bool League, int Place, int Score, long Prize) : IEvent;
 
@@ -24,8 +26,9 @@ public sealed class ContestSystem(IWallet wallet) : ISystem
     private static readonly long[] HarvestPrizes = [0, 60, 35, 20, 10], LeaguePrizes = [0, 50, 30, 15, 10];
 
     private readonly SortedDictionary<int, (int Score, int Difference)> _standing = [];
-    private bool _running, _league;
-    private double _left;
+    private const double Every = 60;
+    private bool _running, _league, _changed;
+    private double _left, _since;
 
     public string Key => "contest";
 
@@ -42,6 +45,7 @@ public sealed class ContestSystem(IWallet wallet) : ISystem
             return;
         }
         _standing.Clear();
+        (_since, _changed) = (0, false);
         (_running, _league, _left) = (true, start.League, start.League ? LeagueSeconds : HarvestSeconds);
         context.Publish(new ContestStarted(start.Player, start.League));
     }
@@ -54,10 +58,12 @@ public sealed class ContestSystem(IWallet wallet) : ISystem
             case FarmGoodsDelivered d when !_league:
                 var had = _standing.GetValueOrDefault(d.Player.Value);
                 _standing[d.Player.Value] = (Math.Min(100_000, had.Score + d.Kg), 0);
+                _changed = true;
                 break;
             case FootballRoundPlayed m when _league:
                 var mine = _standing.GetValueOrDefault(m.Player.Value);
                 _standing[m.Player.Value] = (mine.Score + (m.For > m.Against ? 3 : m.For == m.Against ? 1 : 0), mine.Difference + m.For - m.Against);
+                _changed = true;
                 break;
         }
     }
@@ -75,7 +81,14 @@ public sealed class ContestSystem(IWallet wallet) : ISystem
 
     public void Tick(SimContext context)
     {
-        if (!_running || (_left -= context.Delta) > 0) return;
+        if (!_running) return;
+        _since += context.Delta;
+        if ((_left -= context.Delta) > 0)
+        {
+            // after every delivery or match, and once a minute
+            if (_changed || _since >= Every) Tell(context);
+            return;
+        }
         _running = false;
         var rows = Result(_standing, _league);
         // a round of one club is no round
@@ -90,6 +103,19 @@ public sealed class ContestSystem(IWallet wallet) : ISystem
             context.Publish(new ContestEnded(player.Id, _league, row.Place, row.Score, prize));
         }
         _standing.Clear();
+    }
+
+    private void Tell(SimContext context)
+    {
+        (_changed, _since) = (false, 0);
+        var rows = Result(_standing, _league);
+        var (leader, best) = rows.Count > 0 ? (rows[0].Player, rows[0].Score) : (0, 0);
+        foreach (var player in context.Players)
+        {
+            if (!player.Connected) continue;
+            var row = rows.FirstOrDefault(r => r.Player == player.Id.Value);
+            context.Publish(new ContestStanding(player.Id, _league, row.Place, row.Score, leader, best, (int)Math.Ceiling(_left)));
+        }
     }
 
     public JsonNode Save() => new JsonObject();

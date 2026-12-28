@@ -16,6 +16,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private CareerCardPages _careerCard = null!;
+    private Business.ContestPages? _contests;
     private HelpPages _helpPages = null!;
     private PlaylistPages _playlistPages = null!;
     private CheatPages _cheatPages = null!;
@@ -43,7 +44,7 @@ public partial class Main
         _serviceCard = new Business.ServiceCardPages(session.Economy.Career, Translate) { Me = me };
         _rankTalk.Clear();
         hud.AddMenu("vervoer.open", () => Open(_serviceCard));
-        var contests = new Business.ContestPages(Translate) { Me = me };
+        var contests = _contests = new Business.ContestPages(Translate) { Me = me };
         hud.AddMenu("contest.open", () => Open(contests));
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
@@ -73,9 +74,17 @@ public partial class Main
                 _careerCards.Enqueue(offered.Choice);
                 break;
             case ItemBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
+            case Gde.Business.ContestStanding c when c.Player == Me:
+                var standing = string.Format(T(new TextKey(c.League ? "contest.standing.league" : "contest.standing.harvest")),
+                    c.Place == 0 ? "-" : c.Place.ToString(Gde.Core.DutchCulture.Culture), c.Score,
+                    _session.Simulation.Find(new PlayerId(c.Leader))?.Name ?? "-", c.Best, (c.SecondsLeft + 59) / 60);
+                if (_contests is not null) _contests.Standing = standing;
+                _hud?.SayText(standing);
+                break;
             case Gde.Business.ContestStarted c: _hud?.SayText(T(new TextKey(c.League ? "contest.started.league" : "contest.started.harvest"))); break;
             case Gde.Business.ContestRefused c when c.Player == Me: _hud?.SayText(T(c.Reason)); break;
             case Gde.Business.ContestEnded c when c.Player == Me:
+                if (_contests is not null) _contests.Standing = null;
                 _hud?.SayText(c.Place == 0 ? T(new TextKey("contest.over.none"))
                     : string.Format(T(new TextKey(c.League ? "contest.over.league" : "contest.over.harvest")), c.Place, c.Score));
                 break;

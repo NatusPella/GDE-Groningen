@@ -9,6 +9,8 @@
   "contest.busy": "Er loopt al een wedstrijd.",
   "contest.alone": "Zo'n wedstrijd speel je met anderen.",
   "contest.prize": "Prijsgeld",
+  "contest.standing.harvest": "Tussenstand: plek {0} met {1} kg. Koploper: {2} met {3} kg. Nog {4} min.",
+  "contest.standing.league": "Tussenstand: plek {0} met {1} punten. Koploper: {2} met {3} punten. Nog {4} min.",
   "contest.over.harvest": "Oogstwedstrijd: plek {0} met {1} kg.",
   "contest.over.league": "Competitieronde: plek {0} met {1} punten.",
   "contest.over.none": "De wedstrijd is afgelopen. Je deed zelf niet mee."
