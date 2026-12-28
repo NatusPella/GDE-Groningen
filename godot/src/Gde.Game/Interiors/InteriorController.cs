@@ -45,6 +45,9 @@ public sealed partial class InteriorController : Node3D
 
     private HallsView? _halls;
 
+    /// <summary>The hour of the game clock, for how busy a room is.</summary>
+    public Func<double> Hour { get; set; } = () => 12;
+
     /// <summary>Terrain height at a world position: a ground floor lies on the ground at its front door.</summary>
     public Func<double, double, double> Ground { get; set; } = (_, _) => 0;
 
@@ -250,7 +253,8 @@ public sealed partial class InteriorController : Node3D
             _views.Remove(far);
         }
         var height = _surroundings.Buildings.Info(best.Building)?.Height ?? 0;
-        var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height), _surroundings.Buildings.Baked, Detail);
+        var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height), _surroundings.Buildings.Baked, Detail) { Hour = Hour() };
+        view.Show(0);
         _views.Add(view);
         AddChild(view);
     }

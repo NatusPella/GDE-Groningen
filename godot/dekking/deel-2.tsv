@@ -429,11 +429,11 @@ game/js/interiorbuild3d.js	Een interieur opbouwen	csharp	godot/src/Gde.Game/Inte
 game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen menu	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/interiorcam.js	Volgcamera binnen met kortere arm	ontbreekt		Geen eigen binnencameraregel aangetroffen; niet in beeld bekeken (grootte S)	
 game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Mag deze meting vervallen?
-game/js/interiorcrowd.js	Drukte binnen volgens het uur	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/interiorcrowd.js	Drukte binnen volgens het uur	csharp	godot/src/Gde.Simulation/Interiors/Crowd.cs		
 game/js/interiorcustomers.js	Klanten in eigen zaak volgens omzet	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/interiorcut3d.js	Wereld niet door interieurs heen	godot	godot/src/Gde.Game/Interiors/InteriorView.cs	Niet nagekeken in beeld; Godot-kamers zijn eigen meshes (Game/Interiors/InteriorView.cs)	
 game/js/interiorcutshader.js	Shadersnede tegen doorsteken	niet-overgenomen		WebGL-specifieke oplossing; niet in beeld nagekeken	Mag dit vervallen tot er in beeld doorsteken te zien is?
-game/js/interiordoor.js	Draaiende deur met veer en geluid	ontbreekt		Deurblad is een blok zonder zwaaibeweging (grootte S)	
+game/js/interiordoor.js	Draaiende deur met veer en geluid	godot	godot/src/Gde.Game/Interiors/InteriorView.cs		
 game/js/interiordressing.js	Kleine aankleding van kamers	csharp	godot/src/Gde.Game/Interiors/InteriorFurnishing.cs : InteriorFurnishing		
 game/js/interiorfill.js	Grote hallen vullen	csharp	godot/tools/interior-bake/building.mjs : interior; godot/src/Gde.Simulation/Interiors/LayoutGenerator.cs : LayoutGenerator		
 game/js/interiorflat.js	Flats met gangen en liften	csharp	godot/src/Gde.Simulation/Interiors/FlatAccess.cs : FlatAccess; godot/src/Gde.Simulation/Interiors/FlatPlans.cs : FlatPlans (branch godot/issues-zitten)		

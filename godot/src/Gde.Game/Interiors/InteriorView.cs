@@ -32,7 +32,6 @@ public sealed partial class InteriorView : Node3D
         AddChild(_doorLeaf);
         _stain = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.9f, 0.02f, 0.7f), new Color("7a1010")), Visible = false };
         AddChild(_stain);
-        Show(0);
     }
 
     /// <summary>The floor that is drawn.</summary>
@@ -42,6 +41,11 @@ public sealed partial class InteriorView : Node3D
 
     /// <summary>The people on the drawn floor.</summary>
     public InteriorWalkers Walkers => _walkers[_level]!;
+
+    private const float DoorSeconds = 0.35f;
+
+    /// <summary>The hour of the day when the floors are first peopled.</summary>
+    public double Hour { get; init; } = 12;
 
     public void Show(int level)
     {
@@ -57,7 +61,7 @@ public sealed partial class InteriorView : Node3D
             };
             AddChild(mesh);
             _rooms[_level] = mesh;
-            _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level);
+            _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level, Gde.Interiors.Crowd.At(Plan.Kind, Plan.Variant, Hour));
             NamePlates(mesh);
             // a baked room has its own stairs and lift
             if (Floors.Way != WayUp.None && Plan.Baked is null) mesh.AddChild(WayMesh());
@@ -120,9 +124,10 @@ public sealed partial class InteriorView : Node3D
         if (doorOpen != _open)
         {
             _open = doorOpen;
-            _doorLeaf.Rotation = new Vector3(0, doorOpen ? Mathf.Pi / 2 : 0, 0);
-            // it swings inwards, never into the street
-            _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f);
+            // it swings about its left edge, inwards and never into the street, with a little bounce of the spring (interiordoor.js)
+            var tween = CreateTween().SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out).SetParallel();
+            tween.TweenProperty(_doorLeaf, "rotation:y", doorOpen ? Mathf.Pi / 2 : 0, DoorSeconds);
+            tween.TweenProperty(_doorLeaf, "position", doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f), DoorSeconds);
         }
         _stain.Visible = false;
         var flat = Floors.Gallery(_level) >= 0 ? _level : 0;
