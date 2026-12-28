@@ -218,7 +218,7 @@ game/js/gait.js	Voetcontacten, leunen in bochten en blik	ontbreekt		CharacterRen
 game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	csharp	godot/src/Gde.Simulation/Player/Stance.cs		
 game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot Input en Game/Input/GameInput.cs	
 game/js/garageguide.js	Pijl naar de garagedeur	ontbreekt		Niet aangetroffen (grootte S)	
-game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	niet-overgenomen	godot/src/Gde.Game/Ui/Shops/ShopBook.cs	De garage toont alleen eigen voertuigen, dus onbekende voertuigen staan er nooit in	Mag de teller "x van y ontdekt" in de garage vervallen?
+game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/Ui/Shops/ShopBook.cs	Ontdekt ter x van y in de garage, per speler.	Beslist door de eigenaar op 28-12 (vraag 21), gebouwd
 game/js/garagepics.js	Voertuigplaatjes in de garage	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs : VehiclePreviewView		
 game/js/garageplan.js	Parkeergarages met plattegrond	ontbreekt		Alleen kaartmarkering en betaald parkeren; geen begaanbare garage (grootte M)	
 game/js/garages.js	Spuit- en tuninggarages	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs : GarageSystem; godot/src/Gde.Simulation/Places/PlaceCatalog.cs : PlaceCatalog		

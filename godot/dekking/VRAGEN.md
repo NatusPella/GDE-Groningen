@@ -2,7 +2,7 @@
 
 Uit het register: 197 regels "niet-overgenomen", samengevat tot 22 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 11 komt niet uit zulke regels maar uit de bouwstap.
 
-**Beantwoord door de eigenaar op 28-12.** Bij vraag 1 tot en met 15 staat het antwoord; vraag 16 tot en met 18 staan nog open. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
+**Beantwoord door de eigenaar op 28-12.** Bij vraag 1 tot en met 15 staat het antwoord; vraag 16 tot en met 29 zijn op 28-12 beantwoord, met de stand van de bouw erbij. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
 
 ## 1. Mag de webversie (spelen in de browser) vervallen?
 
@@ -150,6 +150,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 16. Mag de mijlpalentabel van de speelduurtest vervallen?
 
+- **Antwoord eigenaar (28-12):** Blijft als registerregel staan; niets gebouwd.
 - **Gaat over** (1 registerregel): data per hoofdstuk die alleen een test van de speelduur gebruikt.
 - **Modules:** chaptermilestones.js.
 - **Aanbeveling:** Ja; de speler merkt er niets van.
@@ -158,6 +159,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 17. Mag het wachtscherm bij wegvallen vervallen?
 
+- **Antwoord eigenaar (28-12):** Nee: er is een wachtscherm met een groepskeuze om te pauzeren. Gebouwd.
 - **Gaat over** (2 registerregels): het scherm en de pauze als een medespeler wegvalt.
 - **Modules:** coophold.js, coopoverlay.js.
 - **Aanbeveling:** Ja; een gast verbindt vanzelf opnieuw en de wereld loopt door.
@@ -166,24 +168,25 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 18. Mogen de zenderrij bij Instellingen en de open/dicht-stand van de herinneringskaart vervallen? (deel 4)
 
+- **Antwoord eigenaar (28-12):** "Radiozender wil ik altijd kunnen kiezen in de game zelf." Gebouwd: in het wiel (ook te voet) en bij Instellingen > Geluid. De stand van de herinneringskaart blijft zoals hij is.
 - **Gaat over** (2 registerregels): de zenderkiezer bij Instellingen > Geluid en de stand die menu en telefoon opvragen terwijl de kaart "Waar waren we?" openstaat.
 - **Modules:** radiokeuze.js, recapstate.js.
-- **Antwoord eigenaar (28-12):** "Radiozender wil ik altijd kunnen kiezen in de game zelf." Gebouwd: in het wiel (ook te voet) en bij Instellingen > Geluid. De stand van de herinneringskaart blijft zoals hij is.
 - **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
 - **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
 - **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).
 
 ## 19. Mag op bezoek in het safehuis van een medespeler vervallen?
 
+- **Antwoord eigenaar (28-12):** Nee: safehuizen krijgen een kamer en je kunt er op bezoek. Gebouwd.
 - **Gaat over** (1 registerregel): Samen spelen, langsgaan in het veilige huis van een ander.
 - **Modules:** coophuizen.js.
 - **Aanbeveling:** Ja; safehuizen hebben in de Godot-versie geen binnenkant.
-- **Antwoord eigenaar (28-12):** Nee: safehuizen krijgen een kamer en je kunt er op bezoek. Gebouwd.
 - **Bij ja:** Spelers zien elkaar buiten en in de gedeelde plekken; er is geen huisbezoek.
 - **Bij nee:** Safehuizen krijgen eerst een eigen kamer, daarna bezoek (M).
 
 ## 20. Komt de vrachtketen over water later?
 
+- **Antwoord eigenaar (28-12):** Nu: de vrachtketen met het vervoeren van elkaars lading, ook over water. Gebouwd.
 - **Gaat over** (1 registerregel): een lading van een medespeler zelf over water varen.
 - **Modules:** binnenvaartketen.js.
 - **Aanbeveling:** Ja, later, als de vrachtketen tussen spelers er is.
@@ -192,6 +195,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 21. Mag de teller van ontdekte voertuigen in de garage vervallen?
 
+- **Antwoord eigenaar (28-12):** Nee: de teller "x van y ontdekt" komt er. Gebouwd.
 - **Gaat over** (1 registerregel): de garage die in JavaScript alleen bekende voertuigen toont, met "x van y ontdekt".
 - **Modules:** garageknown.js.
 - **Aanbeveling:** Ja; de Godot-garage toont alleen eigen voertuigen, dus er lekt niets vooraf.
@@ -200,6 +204,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 22. Mag de vervallen rondvaartachtervolging van missie 8 achterblijven? (deel 4)
 
+- **Antwoord eigenaar (28-12):** Blijft als registerregel staan; niets gebouwd.
 - **Gaat over** (1 registerregel): de oude missie "Alles klopt, behalve de papieren", die in de JavaScript-versie zelf al uit het verhaal is gehaald.
 - **Modules:** rondvaartchase.js.
 - **Aanbeveling:** Ja; de missie is niet meer te spelen en de rondvaartklus bestaat als bijbaan.
@@ -208,6 +213,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 23. Mag de voorselectie op de startkaart en bij Samen spelen vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, de voorselectie vervalt.
 - **Gaat over** (2 registerregels): Onthouden of je de vorige keer Alleen of Samen koos, en als wat.
 - **Aanbeveling:** Ja.
 - **Bij ja:** Je kiest elke keer zelf; het titelscherm toont beide knoppen.
@@ -215,6 +221,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 24. Mogen kleine onderdelen van een oude save achterblijven?
 
+- **Antwoord eigenaar (28-12):** Nee: alle kleine onderdelen van een oude save gaan mee. Gebouwd.
 - **Gaat over** (7 registerregels): Plaatsnaam van een opslagplek, context en binnenvlag, volgorde in de garage, duifrecords, gehoorde dagfragmenten, ids van oude netwerkbeloningen, de gezien-vlag van de kaart Nieuw verhaal.
 - **Aanbeveling:** Ja. Geld, bezit, voortgang en stad gaan wel mee.
 - **Bij ja:** Een dagfragment kan een keer terugkomen; duifrecords beginnen op nul.
@@ -222,6 +229,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 25. Mag de schakelaar voor de lichtproef vervallen?
 
+- **Antwoord eigenaar (28-12):** Blijft als registerregel staan; niets gebouwd.
 - **Gaat over** (1 registerregels): Gebakken licht aan of uit; in de oude versie een proef die standaard uit stond.
 - **Aanbeveling:** Ja, Godot bakt de grondschaduw altijd.
 - **Bij ja:** De schaduw in de grond staat altijd aan.
@@ -229,6 +237,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 26. Mag de eigen Windows-installer vervallen?
 
+- **Antwoord eigenaar (28-12):** De Windows-installer blijft (eis voor 0.75.0); hij komt uit de releasepijplijn.
 - **Gaat over** (1 registerregels): De installer (NSIS) naast de zip en de losse exe.
 - **Aanbeveling:** Ja; de map uitpakken of via Steam installeren.
 - **Bij ja:** Geen snelkoppeling in het startmenu buiten Steam.
@@ -236,6 +245,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 27. Mag de uitnodigingslink gde:// vervallen?
 
+- **Antwoord eigenaar (28-12):** Nee: de link komt er. Gebouwd voor Windows, Linux en macOS; Android wacht op een gradle-build. Nog niet op een toestel geprobeerd.
 - **Gaat over** (1 registerregels): Op een link klikken opent het spel en doet mee.
 - **Aanbeveling:** Ja.
 - **Bij ja:** Je plakt de code bij Samen spelen.
@@ -243,6 +253,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 28. Blijven de Steam-bestanden bij het bestaande script?
 
+- **Antwoord eigenaar (28-12):** Steam later.
 - **Gaat over** (3 registerregels): De vdf-bestanden voor uploaden, Steam Input en de prestatietabel.
 - **Aanbeveling:** Ja, tot er een Steam-id is.
 - **Bij ja:** Geen Steamworks in het spel; de controller werkt wel.
@@ -250,6 +261,7 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 
 ## 29. Mogen de aparte trekkerknoppen vervallen?
 
+- **Antwoord eigenaar (28-12):** Nee: aftakas, hef en tanken krijgen eigen knoppen en beweging. Gebouwd.
 - **Gaat over** (1 registerregels): Aftakas, hef en tanken op de trekker.
 - **Aanbeveling:** Ja.
 - **Bij ja:** Koppelen gaat via het actiewiel; het land bewerken gaat via het boerderijmenu.

@@ -1,13 +1,13 @@
 # Stand van de dekking
 
-Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 11 opnieuw uit het register gemaakt.
+Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn op 28-12 bij de besluiten over vraag 16 tot en met 29 opnieuw uit het register gemaakt.
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 3178 | 82,0% | 2071 | 1107 |
+| csharp | 3197 | 82,5% | 2080 | 1117 |
 | godot | 134 | 3,5% | 123 | 11 |
-| niet-overgenomen | 195 | 5,0% | 156 | 39 |
-| ontbreekt | 370 | 9,5% | 366 | 4 |
+| niet-overgenomen | 179 | 4,6% | 150 | 29 |
+| ontbreekt | 367 | 9,5% | 363 | 4 |
 | totaal | 3877 | 100% | 2716 | 1161 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -18,23 +18,23 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 
 | Gebied | S | M | L | ? | Totaal |
 | --- | --- | --- | --- | --- | --- |
-| Activiteiten, sport en bijbanen | 57 | 8 | 0 | 1 | 66 |
+| Activiteiten, sport en bijbanen | 57 | 6 | 0 | 1 | 64 |
 | Wereld, gebouwen en sfeer | 57 | 5 | 1 | 0 | 63 |
 | Voertuigen, verkeer en vervoer | 51 | 7 | 0 | 0 | 58 |
 | Samen spelen en server | 25 | 10 | 4 | 0 | 39 |
 | Verhaal, missies en films | 27 | 9 | 0 | 0 | 36 |
 | Economie, bedrijven en bezit | 29 | 1 | 0 | 0 | 30 |
 | Kaart, navigatie en ontdekken | 24 | 2 | 0 | 0 | 26 |
-| HUD, menu's, instellingen en bediening | 18 | 2 | 0 | 0 | 20 |
+| HUD, menu's, instellingen en bediening | 18 | 1 | 0 | 0 | 19 |
 | Geluid, muziek en stemmen | 10 | 1 | 0 | 0 | 11 |
 | Personen en dieren | 5 | 0 | 0 | 0 | 5 |
 | Politie, gevecht en letsel | 4 | 1 | 0 | 0 | 5 |
 | Opslag en saves | 3 | 0 | 0 | 1 | 4 |
 | Voortgang, album en prestaties | 4 | 0 | 0 | 0 | 4 |
 | Android, aanraken en platform | 3 | 0 | 0 | 0 | 3 |
-| totaal | 317 | 46 | 5 | 2 | 370 |
+| totaal | 317 | 43 | 5 | 2 | 367 |
 
-## Activiteiten, sport en bijbanen (66)
+## Activiteiten, sport en bijbanen (64)
 
 - [M] Zichtbare AI-werkers op percelen (regels) (farmworkers.js): Alleen vaste boeren van het platteland, niet jouw personeel
 - [M] Zichtbare AI-werkers op percelen (beeld) (farmworkers3d.js): Ontbreekt
@@ -356,7 +356,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Markeringen van de actieve route per vervoerswijze (waymarkers3d.js): Geen luchtringen of stationsbord van de route
 - [S] Klussenbord per wijk (wijkklussen.js): Niet gevonden
 
-## HUD, menu's, instellingen en bediening (20)
+## HUD, menu's, instellingen en bediening (19)
 
 - [M] Scherm maatschap (partnershipui.js): ontbreekt (omvang M)
 - [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
