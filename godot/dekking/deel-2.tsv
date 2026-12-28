@@ -91,7 +91,7 @@ game/js/evenementtaken.js	Gezamenlijke evenementtaken per loopbaan	csharp	godot/
 game/js/eventrules.js	Aardbeving, blauwalg, vuurwerk, toeristen	csharp	godot/src/Gde.Simulation/Services/IncidentRules.cs : IncidentRules		
 game/js/examenvlucht.js	Examenvlucht	csharp	godot/src/Gde.Simulation/Aviation/ExamFlight.cs : ExamFlight		
 game/js/explorationlive.js	Ontdekkingen per speler	csharp	godot/src/Gde.Simulation/Progress/ExplorationSystem.cs : ExplorationSystem		
-game/js/exportalles.js	Alles exporteren naar een JSON-bestand	ontbreekt		Eigenaar 28-12 (vraag 5): een exportknop is nodig; Godot exporteert al per spel (SaveScreen), alles in één keer exporteren ontbreekt nog.	
+game/js/exportalles.js	Alles exporteren naar een JSON-bestand	csharp	godot/src/Gde.Simulation/Saving/JsExportAll.cs	Knop in het opslagscherm (SaveScreen), vraag 5	
 game/js/facadecolour.js	Echte gevelkleur van herkenbare gebouwen	csharp	godot/tools/Gde.Baker/BuildingRules.cs : gevelkleur		
 game/js/facadefront.js	Straatzijde van een pand	csharp	godot/tools/Gde.Baker/Facades.cs : Facades		
 game/js/facadesnap.js	Decorstukken tegen de dichtstbijzijnde gevel zetten	ontbreekt		Niet aangetroffen in Dressing of DecorView (grootte S)	

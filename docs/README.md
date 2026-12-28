@@ -61,6 +61,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BEELD-QA-29-11-mensen.md](<BEELD-QA-29-11-mensen.md>) | Beeld-QA van de mensen in het draaiende spel (29-11): Tammo en Tessa, koptelefoon van Rikus (gerepareerd), cutscenes zonder T-pose, zwemmen, hardlopen, wat niet is bekeken. |
 | [AI-TELLS-BEELD-23-11.md](<AI-TELLS-BEELD-23-11.md>) | Beeld-audit op AI-kenmerken (23-11): gevel, deur, markies, bord, bomen, straatgroen en schaal, met de meting en wat is aangepast. |
 | [ART-DIRECTION.md](<ART-DIRECTION.md>) | Canonieke stijlgids voor de 3D-wereld: kleurpaletten, licht, materialen, vormen en kwaliteitsnormen, met scripts/artdirection_audit.mjs als controle. |
+| [ANDROID-GODOT.md](<ANDROID-GODOT.md>) | Naslag. Testversie van de Godot-port op telefoon en Quest 3: welke bestanden en hoe je ze installeert. |
 | [ANDROID.md](<ANDROID.md>) | Lokaal bouwbare debug-APK van het spel (Capacitor-WebView rond de webversie). Alleen voor testen: niets upl… |
 | [ARCHITECTUUR-STAD-NAAR-TEGELS.md](<ARCHITECTUUR-STAD-NAAR-TEGELS.md>) | *Migratieplan voor issue #90, 17 oktober 2026 (stand 0.34 + Unreleased). Historisch: de migratie is |
 | [BAG-LOD22.md](<BAG-LOD22.md>) | Besluit van de eigenaar: de 3D BAG-modellen (LoD 2.2: echte daken met dakkapellen, overstekken en schoorste… |

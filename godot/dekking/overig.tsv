@@ -1156,7 +1156,7 @@ steam/make-build-vdf.mjs	Steam-bestanden en builds	niet-overgenomen	steam/make-b
 steam/steam_input/game_actions_APP_ID.vdf	Steam Input-actiebestand	niet-overgenomen	steam/steam_input/game_actions_APP_ID.vdf	Godot leest de controller zelf en heeft geen Steamworks, dus Steam Input-acties worden niet gebruikt.	Blijven de Steam-bestanden bij het bestaande script? (vraag 28)
 steam/achievements.json	prestaties doorgeven aan Steam	niet-overgenomen	steam/achievements.json	Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen bestaat.	Blijven de Steam-bestanden bij het bestaande script? (vraag 28)
 update/latest.json	updatebestand met versie en downloadlinks	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
-.github/workflows	Android-build van de Godot-port (APK)	ontbreekt		Eigenaar 28-12 (vraag 2): Android mag niet wachten en wordt nu gebouwd.	
+.github/workflows	Android-build van de Godot-port (APK)	csharp	.github/workflows/godot-pakket.yml	APK-job in Actions; nog niet op een toestel gestart (vraag 2)	
 godot/tools	Bouwstap zonder game/js	ontbreekt		Eigenaar 28-12 (vraag 11): de baker en de andere bouwers mogen niet op game/js blijven draaien; omzetten naar C# of vaste databestanden.	
-game/js/spelbot	Bot die het hele spel doorspeelt en problemen zoekt	ontbreekt		Eigenaar 28-12 (vraag 15): oud gereedschap mag achterblijven, maar zo een bot is verplicht.	
+game/js/spelbot	Bot die het hele spel doorspeelt en problemen zoekt	csharp	godot/src/Gde.Game/Main.PlayBot.cs	Speelbot (godot/scripts/playbot.sh) die het echte spel speelt en een verslag schrijft (vraag 15)	
 godot/dekking/VRAGEN.md	Beeldronde langs de vervallen vangnetten en visuele correcties	ontbreekt		Eigenaar 28-12 (vraag 9): vervallen mag, met een beeldronde; wat fout oogt wordt een bug.	

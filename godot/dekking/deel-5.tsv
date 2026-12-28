@@ -52,7 +52,7 @@ game/js/storygroups.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulat
 game/js/storygroupslive.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
 game/js/storygroupsnet.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
 game/js/storyjump.js	Sprong naar een verhaalstap (ontwikkeling)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen ontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
-game/js/storyketentest.js	Geautomatiseerde verhaaltest	ontbreekt	godot/tests/Gde.Tests	Eigenaar 28-12 (vraag 7): de automatische doorspeeltest van het hele verhaal moet er vóór de release zijn.	
+game/js/storyketentest.js	Geautomatiseerde verhaaltest	csharp	godot/tests/Gde.Tests/StoryPlaythroughTests.cs	Speelt hoofdverhaal en zijmissies door in de testrunner (vraag 7)	
 game/js/storylegacy.js	Oude stapvolgorde voor oude saves	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter godot/src/Gde.Game/GameSession.Import.cs		
 game/js/storyline.js	Verhaal als lijn van haltes in het menu	csharp	godot/src/Gde.Game/Menu/StoryPageView.cs:Main		
 game/js/storymilestones.js	Snackwagen-mijlpalen in het verhaal	csharp	godot/src/Gde.Game/Feedback/Nudges.cs		
@@ -70,7 +70,7 @@ game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-sr
 game/js/storysteps_depth_city_air.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storysteps_loopbanen.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storytalk.js	Ondertitelpraat tijdens missies	csharp	godot/src/Gde.Simulation/Story/Talk/MissionBriefer.cs godot/src/Gde.Game/Main.Talk.cs		
-game/js/storytest.js	Geautomatiseerde verhaaltest	ontbreekt	godot/tests/Gde.Tests	Eigenaar 28-12 (vraag 7): de automatische doorspeeltest van het hele verhaal moet er vóór de release zijn.	
+game/js/storytest.js	Geautomatiseerde verhaaltest	csharp	godot/tests/Gde.Tests/StoryPlaythroughTests.cs	Speelt hoofdverhaal en zijmissies door in de testrunner (vraag 7)	
 game/js/storytext.js	Verhaalteksten uit het script	csharp	godot/src/Gde.Simulation/Story/StoryData.cs godot/tools/story/convert.mjs		
 game/js/storytravel.js	Reisbeats onderweg (achter ?reizen, standaard uit)	niet-overgenomen		Experiment achter een vlag in de JS-game	Bevestigd door de eigenaar op 28-12 (vraag 6)
 game/js/straatpraat.js	Gesprekken van voorbijgangers in beeld	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Chatter.cs godot/src/Gde.Game/City/CityView.cs:CityView		
