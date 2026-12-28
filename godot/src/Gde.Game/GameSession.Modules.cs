@@ -46,7 +46,6 @@ public sealed partial class GameSession
     public InteriorSurroundings InteriorSurroundings { get; private set; } = null!;
     public InteriorSystem Interiors { get; private set; } = null!;
     /// <summary>Who is inside which home, for drawing each other there.</summary>
-    public HomePresenceSystem Homes { get; private set; } = null!;
     public SideJobSystem SideJobs { get; private set; } = null!;
     public CraftData CraftData { get; private set; } = null!;
     public CraftModule Craft { get; private set; } = null!;
@@ -136,7 +135,6 @@ public sealed partial class GameSession
         Simulation.Add(ShopWindows);
         Interiors = new InteriorSystem(interiorContent, Economy.Wallet, InteriorSurroundings);
         Simulation.Add(Interiors);
-        Simulation.Add(Homes = new HomePresenceSystem());
 
         SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
             new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
@@ -193,6 +191,8 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Multiplayer.CrewSystem(Economy.Wallet));
+        Simulation.Add(HomeRooms);
+        CombatSurroundings.Apart = (a, b) => !SameSpace(a, b);
         Simulation.Add(new Gde.Anim.PostureSystem());
         Simulation.Add(Colours);
 

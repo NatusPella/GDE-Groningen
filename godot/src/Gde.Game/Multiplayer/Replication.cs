@@ -42,7 +42,7 @@ public static class Replication
         registry.Section(new BoomsSection(session));
         registry.Section(new BreakableSection(session, interest));
         registry.Section(new InteriorSection(session));
-        registry.Section(new HomesSection(session));
+        registry.Section(new HomeRoomSection(session));
         return registry;
     }
 

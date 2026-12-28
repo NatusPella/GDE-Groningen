@@ -233,7 +233,11 @@ public partial class Main
                 if (_session.Simulation.Find(second) is null) _session.Simulation.Join(second, "Testmaat");
                 var (mx, mz) = name.StartsWith("visit:", StringComparison.Ordinal) && Street.HomeRoomView.Visits.TryGetValue(name[6..], out var home)
                     ? (home.Entry.X + 0.9, home.Entry.Z - 0.7) : (Gde.Rooms.FlatModel.Entry.X - 0.7, Gde.Rooms.FlatModel.Entry.Z - 1.6);
-                _session.Simulation.Enqueue(new Gde.Interiors.HomeStand(second, name, mx, mz, -1.6, 0));
+                var theirs = name.StartsWith("visit:", StringComparison.Ordinal) ? new Gde.Game.Multiplayer.EnterHomeRoom(second, 0, name[6..])
+                    : new Gde.Game.Multiplayer.EnterHomeRoom(second, Me.Value, Gde.Economy.HomeSystem.Flat);
+                _session.Simulation.Enqueue(new Gde.Game.Multiplayer.InviteHomeCommand(Me, second));
+                _session.Simulation.Enqueue(theirs);
+                _session.Simulation.Enqueue(new Gde.Game.Multiplayer.MoveHomeRoom(second, mx, mz, -1.6, 0));
                 return;
             // --open=room:loket@5 puts a room of a mission step round the player
             case "room":

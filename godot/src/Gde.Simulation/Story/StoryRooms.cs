@@ -48,6 +48,15 @@ public sealed class StoryRooms
 
     public static StoryRooms Load(string homeDirectory) => new(homeDirectory);
 
+    /// <summary>The room of the own mission round this spot, else the one a teammate's mission has there.</summary>
+    public RoomPlace? At(StoryRun? own, IReadOnlyList<StoryRun> mates, double x, double y)
+    {
+        if (own is not null && At(own.Step, own.Stage, x, y) is { } mine) return mine;
+        for (var i = 0; i < mates.Count; i++)
+            if (At(mates[i].Step, mates[i].Stage, x, y) is { } theirs) return theirs;
+        return null;
+    }
+
     /// <summary>
     /// The room of this stage, round the place of the stage (or of the last one before it that has a place): only there,
     /// so whoever walks away is outside again.

@@ -49,7 +49,7 @@ public partial class Main
         {
             Layer = 0, Visible = false,
             Who = _ => (OwnStyle(), _session.Story.IsTessa(Me)), Hour = () => _session.Clock.Hour, Command = Send,
-            Backdrop = FlatSurroundings, Others = OthersInRoom,
+            Backdrop = FlatSurroundings,
             Say = key => _hud?.Say(key), Closet = () => Open(_closetPages),
             Desk = () =>
             {
@@ -59,6 +59,8 @@ public partial class Main
             Covered = () => (_sheet?.Visible ?? false) || _counter.IsOpen || (_hud?.MenuOpen ?? false),
         });
         _room.Shown += ShowRoom;
+        _room.Others = RoomGuests;
+        _room.Welcome = (me, owner) => Online && _session.HomeRooms.MayEnter(me, owner.Value);
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,
@@ -75,26 +77,6 @@ public partial class Main
         };
         SetupLiving();
         SetupCityLife();
-    }
-
-    private readonly List<Gde.Net.PlayerView> _inRoomPlayers = [];
-    private readonly List<Street.RoomGuest> _roomGuests = [];
-
-    // the other players who stand in the same home as this one
-    private IReadOnlyList<Street.RoomGuest> OthersInRoom(string room)
-    {
-        _roomGuests.Clear();
-        if (_lan is not { Online: true }) return _roomGuests;
-        _lan.CopyPlayers(_inRoomPlayers);
-        foreach (var p in _inRoomPlayers)
-        {
-            if (p.Id == Me || !p.Connected || !_lan.TryGetHome(p.Id, out var at) || at.Room != room) continue;
-            var name = _lan.NameOf(p.Id);
-            _roomGuests.Add(new Street.RoomGuest(p.Id, name.Length > 0 ? name : T("multiplayer.anonymous"),
-                Gde.Game.Multiplayer.PlayerShapes.Colour(_session.Colours, p.Id), _session.Story.IsTessa(p.Id), Characters.PersonStyle.Of(_session.Wardrobe, p.Id),
-                at.X, at.Z, at.Heading, at.Speed));
-        }
-        return _roomGuests;
     }
 
     private Street.FlatBackdrop? _backdrop;

@@ -264,7 +264,7 @@ public sealed partial class FlatScene : Node3D
     // the other players in this room, with their names; who left is taken away
     private void Guests(IReadOnlyList<RoomGuest> guests)
     {
-        foreach (var gone in _names.Keys.Where(id => guests.All(g => g.Player != id)).ToArray())
+        foreach (var gone in _names.Keys.Where(id => guests.All(g => g.Id != id)).ToArray())
         {
             _people.Hide(gone);
             _names.Remove(gone, out var label);
@@ -272,8 +272,8 @@ public sealed partial class FlatScene : Node3D
         }
         foreach (var g in guests)
         {
-            _people.Show(g.Player, new WorldPos(g.X, g.Z, Floor), g.Heading, g.Speed, g.Style, CharacterAction.Move);
-            if (!_names.TryGetValue(g.Player, out var name)) AddChild(_names[g.Player] = name = RoomGuest.Tag(g));
+            _people.Show(g.Id, new WorldPos(g.X, g.Z, Floor), g.Heading, g.Speed, g.Style, CharacterAction.Move);
+            if (!_names.TryGetValue(g.Id, out var name)) AddChild(_names[g.Id] = name = RoomGuest.Tag(g));
             name.Position = new Vector3((float)g.X, Floor + 2.1f, (float)g.Z);
         }
     }

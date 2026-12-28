@@ -91,6 +91,8 @@ public sealed partial class LanGame
 
     /// <summary>Whom this player wants to hear.</summary>
     public SocialInbox Inbox { get; } = new();
+    /// <summary>Walks this screen into the home of a player who asked it in; the game sets this.</summary>
+    public Action<PlayerId>? Visit { get; set; }
     public LanRole Role { get; private set; }
     public bool Online => Role != LanRole.Offline;
     public PlayerId Me { get; private set; }
@@ -513,16 +515,6 @@ public sealed partial class LanGame
         _client.View.Ids(PlayerSection.SectionKey, ids);
         foreach (var id in ids)
             if (_client.View.TryGetPlayer(new PlayerId((int)id), out var p)) into.Add(p);
-    }
-
-    /// <summary>The home a player stands in, when they are inside one.</summary>
-    public bool TryGetHome(PlayerId player, out Gde.Interiors.HomeStand stand)
-    {
-        if (_client is null) return _session.Homes.TryGet(player, out stand);
-        stand = null!;
-        if (!_client.View.TrySample(HomesSection.Key_, player.Value, out _, out var to, out _)) return false;
-        stand = HomesSection.Read(player, to);
-        return true;
     }
 
     public string NameOf(PlayerId player) => _client?.View.PlayerName(player) ?? _session.Simulation.Find(player)?.Name ?? "";

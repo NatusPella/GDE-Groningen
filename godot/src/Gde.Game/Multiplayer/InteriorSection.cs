@@ -37,6 +37,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             w.F32((float)p.To);
             w.Byte((byte)p.Pin);
             w.Byte((byte)p.Misses);
+            w.Byte((byte)p.Level);
         }
     }
 
@@ -55,35 +56,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
         var picking = r.Bool();
         double at = r.F32(), from = r.F32(), to = r.F32();
         var pin = r.Byte();
-        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, r.Byte()));
-    }
-}
-
-/// <summary>Who stands inside which home and where, so players in the same home see each other.</summary>
-internal sealed class HomesSection(GameSession session) : ISnapshotSection
-{
-    public const string Key_ = "game.homes";
-
-    public string Key => Key_;
-
-    public void Capture(RecordWriter records)
-    {
-        foreach (var h in session.Homes.All)
-        {
-            var w = records.Begin(h.Player.Value);
-            w.String(h.Room);
-            w.F32((float)h.X);
-            w.F32((float)h.Z);
-            w.F32((float)h.Heading);
-            w.F32((float)h.Speed);
-        }
-    }
-
-    public static HomeStand Read(PlayerId player, ReadOnlySpan<byte> data)
-    {
-        var r = new PacketReader(data);
-        var room = r.String(64);
-        double x = r.F32(), z = r.F32(), heading = r.F32();
-        return new HomeStand(player, room, x, z, heading, r.F32());
+        var misses = r.Byte();
+        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, misses, r.Byte()));
     }
 }
