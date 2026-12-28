@@ -4,7 +4,7 @@ game/js/startlock.js	Deelnemerswagens stilhouden tijdens aftellen	ontbreekt		Aft
 game/js/startschermen.js	Keuzeschermen bij een nieuw spel	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs:NewGameScreen godot/src/Gde.Game/Ui/Logic/NewGame.cs		
 game/js/startscreen.js	Titelscherm met doorgaan en nieuw spel	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs:TitleScreen godot/src/Gde.Game/Main.Title.cs		
 game/js/startwoning.js	Keuze van de eerste woning	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
-game/js/statemachine.js	Interne hulpcode: tabelgestuurde toestandsmachine	niet-overgenomen		Geen spelersfunctie, C# gebruikt enums en switch	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
+game/js/statemachine.js	Interne hulpcode: tabelgestuurde toestandsmachine	niet-overgenomen		Geen spelersfunctie, C# gebruikt enums en switch	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/staticbatch3d.js	Samenvoegen van gebouwen en wegen per cel	godot	godot/tools/Gde.Baker/; godot/src/Gde.Game/TileStreamer.cs	godot/tools/Gde.Baker (gebakken tegelmeshes) godot/src/Gde.Game/TileStreamer.cs:TileStreamer	
 game/js/stationbord3d.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
 game/js/stationbord3d.js	Fysiek bord in de wereld met tijden	ontbreekt		Alleen een schermpaneel, geen bord bij de abri gevonden (S)	
@@ -23,9 +23,9 @@ game/js/stepdoel.js	Kort doel van een verhaalstap in de doelbalk	csharp	godot/sr
 game/js/steptips.js	Tip na tweede mislukking (branch issues-verhaal)	csharp	godot/src/Gde.Simulation/Story/StepTips.cs [issues-verhaal]		
 game/js/sterren.js	Sterren op je auto met beloning (branch issues-race)	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs [issues-race]		
 game/js/stings.js	Korte geluidjes bij aftellen, finish, Meedoen en trein	ontbreekt	godot/src/Gde.Game/Audio/AudioDirector.Score.cs	Alleen voetbal- en UI-geluiden gevonden (S)	
-game/js/stopconventie.js	Eén stoptoets voor alle activiteiten	niet-overgenomen	godot/src/Gde.Game/Input/ActionCatalog.cs:ActionCatalog	Godot heeft een centrale actiecatalogus, geen aparte module	Is de centrale actiecatalogus genoeg voor de stopconventie?
+game/js/stopconventie.js	Eén stoptoets voor alle activiteiten	niet-overgenomen	godot/src/Gde.Game/Input/ActionCatalog.cs:ActionCatalog	Godot heeft een centrale actiecatalogus, geen aparte module	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/stoplichtsprint.js	Stoplichtsprint tegen een rivaal	csharp	godot/src/Gde.Simulation/Racing/StoplightSprint.cs:StoplightSprint		
-game/js/storagekeys.js	Opslagsleutels localStorage en migratie gte naar gde	niet-overgenomen	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter	Godot bewaart in eigen bestanden, oude saves gaan via import	Akkoord dat localStorage-sleutels alleen via de JS-import meekomen?
+game/js/storagekeys.js	Opslagsleutels localStorage en migratie gte naar gde	niet-overgenomen	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter	Godot bewaart in eigen bestanden, oude saves gaan via import	Bevestigd door de eigenaar op 28-12 (vraag 5)
 game/js/story.js	Verhaalregie: stappen, doelen en beloning	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem godot/src/Gde.Simulation/Story/StoryModule.cs:StoryModule		
 game/js/story_pace.js	Mijlpaalritme met beloning elke 2 tot 3 uur	ontbreekt		Geen mijlpaalritme van het verhaal gevonden (S)	
 game/js/story_pay.js	Betaling van verhaalactiviteiten	csharp	godot/tools/story/convert.mjs:STEP_PAY godot/data-src/story		
@@ -43,16 +43,16 @@ game/js/storybase.js	Voortgang van herhaalde stappen	csharp	godot/src/Gde.Simula
 game/js/storybridge.js	Overgangsscènes tussen missies	ontbreekt		Geen overgangspraat in converter of verhaalsysteem gevonden (S)	
 game/js/storybridgerun.js	Overgangsscènes tussen missies	ontbreekt		Geen overgangspraat in converter of verhaalsysteem gevonden (S)	
 game/js/storycast.js	Uiterlijk van de Friese cast	csharp	godot/src/Gde.Simulation/Story/StoryCast.cs:StoryCast godot/src/Gde.Game/Story/StoryStage.cs:StoryStage		
-game/js/storycontact.js	Contactmomenten van Jelle en Durk (telefoon, livestream, kaart)	niet-overgenomen	godot/src/Gde.Game/GameSession.Transport.cs	De huidige verhaallijn heeft geen contact-items meer, het bericht per stap (lead) komt op de telefoon	Akkoord dat het oude contactsysteem vervalt, nu de huidige verhaallijn het niet gebruikt?
-game/js/storydev.js	Ontwikkelpaneel met hoofdstukkeuze (?dev)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen voor ontwikkelaars, Godot heeft opdrachtregelopties	Mag het dev-paneel weg nu er --shots en testopties zijn?
-game/js/storyeikea.js	Flat inrichten via EIKEA-laadperron (oude stap k-eikea)	niet-overgenomen	godot/data-src/story	In de nieuwe verhaallijn opgegaan in M01 (alleen voor oude saves)	Akkoord dat de oude EIKEA-stap vervalt?
+game/js/storycontact.js	Contactmomenten van Jelle en Durk (telefoon, livestream, kaart)	niet-overgenomen	godot/src/Gde.Game/GameSession.Transport.cs	De huidige verhaallijn heeft geen contact-items meer, het bericht per stap (lead) komt op de telefoon	Bevestigd door de eigenaar op 28-12 (vraag 6)
+game/js/storydev.js	Ontwikkelpaneel met hoofdstukkeuze (?dev)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen voor ontwikkelaars, Godot heeft opdrachtregelopties	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/storyeikea.js	Flat inrichten via EIKEA-laadperron (oude stap k-eikea)	niet-overgenomen	godot/data-src/story	In de nieuwe verhaallijn opgegaan in M01 (alleen voor oude saves)	Bevestigd door de eigenaar op 28-12 (vraag 6)
 game/js/storyfacades.js	Eigen gevel voor Wiebelwerk	csharp	godot/tools/Gde.Baker/Facades.cs		
 game/js/storyfun.js	Activiteitsstappen met slotscène	csharp	godot/tools/story/convert.mjs godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
 game/js/storygroups.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
 game/js/storygroupslive.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
 game/js/storygroupsnet.js	Samen spelen: verhaalgroepen	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
-game/js/storyjump.js	Sprong naar een verhaalstap (ontwikkeling)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen ontwikkelhulp	Mag springen naar verhaalstappen alleen via testopties blijven?
-game/js/storyketentest.js	Geautomatiseerde verhaaltest	niet-overgenomen	godot/tests/Gde.Tests	Testtool, Godot heeft eigen xUnit-tests	Is een volledige doorspeeltest van het verhaal in Godot nodig?
+game/js/storyjump.js	Sprong naar een verhaalstap (ontwikkeling)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen ontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/storyketentest.js	Geautomatiseerde verhaaltest	ontbreekt	godot/tests/Gde.Tests	Eigenaar 28-12 (vraag 7): de automatische doorspeeltest van het hele verhaal moet er vóór de release zijn.	
 game/js/storylegacy.js	Oude stapvolgorde voor oude saves	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter godot/src/Gde.Game/GameSession.Import.cs		
 game/js/storyline.js	Verhaal als lijn van haltes in het menu	csharp	godot/src/Gde.Game/Menu/StoryPageView.cs:Main		
 game/js/storymilestones.js	Snackwagen-mijlpalen in het verhaal	ontbreekt		Geen mijlpaalmeldingen van de snackwagen gevonden (S)	
@@ -70,15 +70,15 @@ game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-sr
 game/js/storysteps_depth_city_air.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storysteps_loopbanen.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storytalk.js	Ondertitelpraat tijdens missies	csharp	godot/src/Gde.Simulation/Story/Talk/MissionBriefer.cs godot/src/Gde.Game/Main.Talk.cs		
-game/js/storytest.js	Geautomatiseerde verhaaltest	niet-overgenomen	godot/tests/Gde.Tests	Testtool, Godot heeft eigen xUnit-tests	Is een volledige doorspeeltest van het verhaal in Godot nodig?
+game/js/storytest.js	Geautomatiseerde verhaaltest	ontbreekt	godot/tests/Gde.Tests	Eigenaar 28-12 (vraag 7): de automatische doorspeeltest van het hele verhaal moet er vóór de release zijn.	
 game/js/storytext.js	Verhaalteksten uit het script	csharp	godot/src/Gde.Simulation/Story/StoryData.cs godot/tools/story/convert.mjs		
-game/js/storytravel.js	Reisbeats onderweg (achter ?reizen, standaard uit)	niet-overgenomen		Experiment achter een vlag in de JS-game	Mogen de reisbeats achter ?reizen vervallen?
+game/js/storytravel.js	Reisbeats onderweg (achter ?reizen, standaard uit)	niet-overgenomen		Experiment achter een vlag in de JS-game	Bevestigd door de eigenaar op 28-12 (vraag 6)
 game/js/straatpraat.js	Gesprekken van voorbijgangers in beeld	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Chatter.cs godot/src/Gde.Game/City/CityView.cs:CityView		
 game/js/streambudget.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/streamlayers.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/streamplanner.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/streekat.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
-game/js/streekaudit.js	Audit van wat een streek mist	niet-overgenomen		Ontwikkelcontrole, geen spelersfunctie	Mag de streekaudit alleen in de JS-repo blijven?
+game/js/streekaudit.js	Audit van wat een streek mist	niet-overgenomen		Ontwikkelcontrole, geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/streekfrasen.js	Een zin per nieuwe streek	ontbreekt		Geen zin bij eerste keer een streek gevonden (S)	
 game/js/streekplekken.js	Perrons, schoorstenen, masten, monumenten en parken op het land	ontbreekt	godot/src/Gde.Simulation/Places/Markers.cs	Alleen markers en kunstwerken, geen landplekken als 3D-kit (S)	
 game/js/streekplekken3d.js	Perrons, schoorstenen, masten, monumenten en parken op het land	ontbreekt	godot/src/Gde.Simulation/Places/Markers.cs	Alleen markers en kunstwerken, geen landplekken als 3D-kit (S)	
@@ -131,11 +131,11 @@ game/js/taxipassagier3d.js	Klant zichtbaar achterin de taxi	csharp	godot/src/Gde
 game/js/taxiplanner.js	Centrale biedt drie klanten aan, geen dode minuten	ontbreekt	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs	TaxiRun kiest zelf de klant (S)	
 game/js/taxirank.js	Taxistandplaatsen met snelreizen	ontbreekt		Geen paal of prompt op standplaatsen (S)	
 game/js/taxistatus.js	HUD van de taxirit	csharp	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs:TaxiRun godot/src/Gde.Game/SideJobs/SideJobController.cs:SideJobController		
-game/js/tegelsplit.js	Menulijst als tegelraster (webopmaak)	niet-overgenomen	godot/src/Gde.Game/Ui/UiKit.cs	Godot-UI heeft eigen tegels	Akkoord dat de Godot-tegels deze weblogica vervangen?
+game/js/tegelsplit.js	Menulijst als tegelraster (webopmaak)	niet-overgenomen	godot/src/Gde.Game/Ui/UiKit.cs	Godot-UI heeft eigen tegels	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/telefoondienstlive.js	Taxi bellen met de telefoon	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs:PhoneServices		
 game/js/terraceseats.js	Voorbijgangers gaan op terrasstoelen zitten	ontbreekt		Geen terrasstoelen als zitplek voor NPC's (S)	
 game/js/terrain3d.js	Ondergrond en hoogte uit AHN	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs:TerrainTile godot/src/Gde.World/Terrain.cs		
-game/js/terrainaudit.js	Hoogte-audit van wegen	niet-overgenomen	godot/src/Gde.World/BuriedRoads.cs	Ontwikkelcontrole	Mag de hoogte-audit alleen in de JS-repo blijven?
+game/js/terrainaudit.js	Hoogte-audit van wegen	niet-overgenomen	godot/src/Gde.World/BuriedRoads.cs	Ontwikkelcontrole	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/terraincache.js	Gebakken ondergrond per cel	godot	godot/tools/Gde.Baker/Ground.cs		
 game/js/terrainlift.js	Reliëf: dijken, wierden en wat erop staat	csharp	godot/src/Gde.World/RoadHeights.cs:RoadHeights godot/tools/Gde.Baker/Ground.cs		
 game/js/terrainmerge.js	Gebakken ondergrond per cel	godot	godot/tools/Gde.Baker/Ground.cs		
@@ -145,8 +145,8 @@ game/js/terugkeer.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/St
 game/js/terugkeerrun.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/Story/ReturnScenes.cs:ReturnScene godot/src/Gde.Game/Cutscenes/ReturnFilm.cs:ReturnFilm		
 game/js/terugkeerscenes.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/Story/ReturnScenes.cs:ReturnScene godot/src/Gde.Game/Cutscenes/ReturnFilm.cs:ReturnFilm		
 game/js/tessarules.js	Boerenregels van Tessa bij mijlpalen	ontbreekt		Geen regels bij eerste perceel of oogst (S)	
-game/js/testmenu.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Mag het testmenu vervallen (Godot gebruikt opdrachtregelopties)?
-game/js/testmenulogic.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Mag het testmenu vervallen (Godot gebruikt opdrachtregelopties)?
+game/js/testmenu.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/testmenulogic.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/textfield.js	Tekstvelden voor code en adres	godot	godot/src/Gde.Game/Multiplayer/Pages.cs:LineEdit godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
 game/js/texturewarm.js	Texturen en shaders vooraf klaarzetten	godot	godot/src/Gde.Game/Prejit.cs:Prejit		
 game/js/theme.js	Themanummer bij start van het spel	ontbreekt	godot/src/Gde.Game/Audio/Pure/Score.cs	Geen themamuziek gevonden (S)	
@@ -158,7 +158,7 @@ game/js/thuis3d.js	Eigen uiterlijk van de twee woningen van Tammo en Tessa	ontbr
 game/js/thuiskeuze.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		
 game/js/thuisscherm.js	Thuiskeuzescherm	csharp	godot/src/Gde.Game/Economy/HomeDesignPages.cs:HomeDesignPages		
 game/js/thuisstand.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		
-game/js/tickbudget.js	Interne tijdpoort voor zwaar werk	niet-overgenomen		Geen spelersfunctie	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
+game/js/tickbudget.js	Interne tijdpoort voor zwaar werk	niet-overgenomen		Geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/ticketmachines3d.js	Kaartautomaten in de wereld	ontbreekt		Geen automaten op stations gevonden (S)	
 game/js/tidewater.js	Getij op Wad en Eems	csharp	godot/src/Gde.Simulation/Environment/Tide.cs:Tide godot/src/Gde.Game/Atmosphere/TideView.cs:TideView		
 game/js/tilecache.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
@@ -185,7 +185,7 @@ game/js/todoui.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/To
 game/js/top5000.js	Herkenbare gebouwen met typologieën	csharp	godot/tools/Gde.Baker/Heroes.cs		
 game/js/top5000near.js	Extra detail van de dichtstbijzijnde panden	ontbreekt		Alles is gebakken op één niveau, geen nabije detaillaag (S)	
 game/js/top5000types.js	Herkenbare gebouwen met typologieën	csharp	godot/tools/Gde.Baker/Heroes.cs		
-game/js/torsoshape.js	Rompvorm voor kledingdetail	niet-overgenomen	godot/src/Gde.Game/Characters/FigurePack.cs	Godot gebruikt gebakken figuurmodellen	Akkoord dat de procedurele rompvorm vervalt?
+game/js/torsoshape.js	Rompvorm voor kledingdetail	niet-overgenomen	godot/src/Gde.Game/Characters/FigurePack.cs	Godot gebruikt gebakken figuurmodellen	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/touch.js	Aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs:TouchControls		
 game/js/touchlogic.js	Aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs:TouchControls		
 game/js/touchui.js	Geen toetsnamen op touchscreen	csharp	godot/src/Gde.Game/Input/Glyphs.cs		
@@ -199,10 +199,10 @@ game/js/trafficreact.js	Toeter, uitwijken en boos gebaar van bestuurders	csharp	
 game/js/trafficrhythm.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
 game/js/trafficyield.js	Uitwijken voor sirenes	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:YieldReach		
 game/js/trafficyield.js	Auto's stoppen voor voetgangers op het zebrapad	ontbreekt		Verkeer remt alleen voor spelers en lichten (S)	
-game/js/trailer.js	Trailer- en openingsmontage voor promotie	niet-overgenomen	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Opnametool, geen spelfunctie (opening zelf is een film)	Moet de trailermontage ook in Godot kunnen worden opgenomen?
-game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	niet-overgenomen	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Opnametool, geen spelfunctie (opening zelf is een film)	Moet de trailermontage ook in Godot kunnen worden opgenomen?
-game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	niet-overgenomen	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Opnametool, geen spelfunctie (opening zelf is een film)	Moet de trailermontage ook in Godot kunnen worden opgenomen?
-game/js/trailerstate.js	Trailer- en openingsmontage voor promotie	niet-overgenomen	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Opnametool, geen spelfunctie (opening zelf is een film)	Moet de trailermontage ook in Godot kunnen worden opgenomen?
+game/js/trailer.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
+game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
+game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
+game/js/trailerstate.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
 game/js/traindrive.js	Een stilstaande trein stelen en zelf rijden	ontbreekt	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs	Alleen rijden als bijbaan, niet stelen (S)	
 game/js/trainlive.js	Treinen volgen rooster en live vertragingen	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs godot/src/Gde.Simulation/Transit/TrainSystem.cs:TrainSystem		
 game/js/trainpassengers.js	Echte reizigers in de trein	csharp	godot/src/Gde.Simulation/Transit/TrainInterior.cs		
@@ -229,7 +229,7 @@ game/js/treinlayout.js	Binnenkant van de trein met stoelen en deuren	csharp	godo
 game/js/treinrijders.js	Treindienst starten, voor elke speler	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs:MachinistSystem		
 game/js/truckcareer.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
 game/js/truckpathing.js	Routebegeleiding van de vrachtrit	ontbreekt		Geen eigen afslagbegeleiding over de weg voor de vrachtrit (alleen kaartroute) (S)	
-game/js/ttlcache.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
+game/js/ttlcache.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/tuningbind.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
 game/js/tuningdraft.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
 game/js/tuningmeet.js	Autotreffen	csharp	godot/src/Gde.Simulation/Racing/CarMeetSystem.cs:CarMeetSystem		
@@ -258,12 +258,12 @@ game/js/uitlegdata.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs god
 game/js/uitlegdata.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
 game/js/uitlegkaarten.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		
 game/js/uitlegkaarten.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
-game/js/underpasswatch.js	Teller voor haperingen bij viaducten	niet-overgenomen	godot/src/Gde.Game/Ui/Logic/HitchLog.cs	Diagnose van de JS-renderer	Akkoord dat deze diagnose vervalt?
+game/js/underpasswatch.js	Teller voor haperingen bij viaducten	niet-overgenomen	godot/src/Gde.Game/Ui/Logic/HitchLog.cs	Diagnose van de JS-renderer	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/unlockbase.js	Ontgrendelen van werelden en voertuigen op verhaalvoortgang	csharp	godot/src/Gde.Simulation/Progress/StoryGate.cs		
 game/js/unlockgate.js	Ontgrendelen van werelden en voertuigen op verhaalvoortgang	csharp	godot/data-src/progress/unlock.mjs		
 game/js/unlockrule.js	Ontgrendelen van werelden en voertuigen op verhaalvoortgang	csharp	godot/data-src/progress/unlock.mjs		
 game/js/updatecheck.js	Nieuwe versie melden	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs:ReleaseNotice godot/src/Gde.Game/Release/ReleaseNode.cs		
-game/js/util.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
+game/js/util.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/vaarload.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Simulation/Transit/TourBoat.cs:TourBoat		
 game/js/vaarload.js	Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie	csharp	godot/src/Gde.World/VaarNet.cs		
 game/js/vaarnet.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Simulation/Transit/TourBoat.cs:TourBoat		
@@ -474,7 +474,7 @@ game/js/wasm/ref/path.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simu
 game/js/wasm/simwasm.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simulation/Police/RoadRouter.cs:RoadRouter godot/src/Gde.World/Routing.cs		
 game/js/water3d.js	Waterweergave	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
 game/js/water3d.js	Gebouwen die in het water staan uitsnijden	ontbreekt		Geen masker voor gebouwvoeten (S)	
-game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet aangetoond in de baker, alleen zichtbaar bij overlap	Is dubbel water (zoals Hoeksmeer) zichtbaar een probleem om na te kijken?
+game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet aangetoond in de baker, alleen zichtbaar bij overlap	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/wateredge.js	Kade houdt een langzame auto tegen	ontbreekt		Niet gevonden (S)	
 game/js/waterindex.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterlevels.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
@@ -489,7 +489,7 @@ game/js/weather.js	Weer	csharp	godot/src/Gde.Simulation/Environment/WeatherSyste
 game/js/weatherlook.js	Beeld van dag, nacht, onweer	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs:AtmosphereDirector godot/src/Gde.Simulation/Environment/Looks.cs:Looks godot/src/Gde.Game/Atmosphere/Storm.cs		
 game/js/weatherreaction.js	Voorbijgangers reageren op het weer	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
 game/js/weatherstate.js	Weer	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs:WeatherSystem		
-game/js/webcount.js	Anonieme teller voor de webversie	niet-overgenomen	godot/src/Gde.Net/Release/ReleaseNotice.cs	Godot heeft geen webversie, app-telling zit in ReleaseNotice	Komt er geen Godot-webversie, zodat de webteller vervalt?
+game/js/webcount.js	Anonieme teller voor de webversie	niet-overgenomen	godot/src/Gde.Net/Release/ReleaseNotice.cs	Godot heeft geen webversie, app-telling zit in ReleaseNotice	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
 game/js/webfullscreen.js	Volledig scherm	godot	godot/src/Gde.Game/Settings/SettingsApplier.cs:DisplayServer		
 game/js/wedstrijdnet.js	Oogstwedstrijd tegen elkaar	ontbreekt		Niet gevonden (S)	
 game/js/weerdag.js	Weer en dagdeel op dezelfde zon	csharp	godot/src/Gde.Simulation/Environment/Sun.cs:Sun		
@@ -552,7 +552,7 @@ game/js/worldlifelines.js	Dagelijkse evenementen met mensen	csharp	godot/src/Gde
 game/js/worldmarker3d.js	Doelmarkering in de wereld	csharp	godot/src/Gde.Game/Main.Hud.cs:_beacon		
 game/js/worldpalette.js	Wereldkleur en grading	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:WorldColourMode godot/src/Gde.Game/Atmosphere/ColorGrade.cs:ColorGrade godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/worldplaces.js	Plaatsen en wijken	csharp	godot/src/Gde.Game/Places/PlaceLabels.cs:PlaceLabels godot/src/Gde.Simulation/Places/PlacesSystem.cs:PlacesSystem		
-game/js/worldscale.js	Eén bron voor wereldmaten	niet-overgenomen	godot/tools/Gde.Baker	Interne constante, in de baker vastgelegd	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
+game/js/worldscale.js	Eén bron voor wereldmaten	niet-overgenomen	godot/tools/Gde.Baker	Interne constante, in de baker vastgelegd	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/wrakduiken.js	Duikplekken met wrakken en vondsten	csharp	godot/src/Gde.Game/Activities/ActivityWorld.cs godot/src/Gde.Game/Activities/Stage/DiveStage.cs:DiveStage		
 game/js/wrakduikenlive.js	Duikplekken met wrakken en vondsten	csharp	godot/src/Gde.Game/Activities/ActivityWorld.cs godot/src/Gde.Game/Activities/Stage/DiveStage.cs:DiveStage		
 game/js/wrakopruim.js	Wrakken opruimen (branch issues-straat)	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Rules.cs [issues-straat]		

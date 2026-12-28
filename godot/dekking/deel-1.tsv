@@ -88,12 +88,12 @@ game/js/audio.js	Geluidssysteem van het spel	csharp	godot/src/Gde.Game/Audio/Aud
 game/js/audio/gmusicpreload.js	Radionummers niet allemaal tegelijk laden	godot	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs	AudioStream laadt per clip op aanvraag	
 game/js/audio/paramwrite.js	Geen onnodige audio-events	godot	godot/src/Gde.Game/Audio/AudioDirector.Mixing.cs	Godot-audio heeft geen AudioParam-wachtrij	
 game/js/audio/radio.js	Radio en G-Music met zenders en wachtrij	csharp	godot/src/Gde.Game/Audio/RadioModel.cs ChannelDef; godot/src/Gde.Game/Audio/AudioDirector.Radio.cs AudioDirector		
-game/js/audio/ruisbronnen.js	Register van ruisgeluiden	niet-overgenomen		Bewaking tegen blijvende WebAudio-ruis; browserspecifiek	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/audio/ruisbronnen.js	Register van ruisgeluiden	niet-overgenomen		Bewaking tegen blijvende WebAudio-ruis; browserspecifiek	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/audio/scenario.js	Muziek bij race, achtervolging en missie	csharp	godot/src/Gde.Game/Audio/Pure/Score.cs ScoreDirector		
 game/js/audio/spatial.js	3D-geluid en luisteraar	godot	godot/src/Gde.Game/Audio/AudioDirector.cs	AudioStreamPlayer3D	
 game/js/audio/vehiclevoices.js	Motorgeluid van verkeer en helikopter	csharp	godot/src/Gde.Game/Audio/EngineSynth.cs EngineSynth		
 game/js/audio/water.js	Watergeluid van boten	csharp	godot/src/Gde.Game/Audio/AudioDirector.Vehicle.cs AudioDirector		
-game/js/audiodiag.js	Geluidsdiagnose voor foutmeldingen	niet-overgenomen		Browser-specifiek hulpmiddel voor WebAudio-storingen	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/audiodiag.js	Geluidsdiagnose voor foutmeldingen	niet-overgenomen		Browser-specifiek hulpmiddel voor WebAudio-storingen	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/audiomute.js	Dempen en onthouden van geluidsstand	csharp	godot/src/Gde.Game/Settings/GameSettings.cs GameSettings; godot/src/Gde.Game/Audio/Mix.cs Mix		
 game/js/audiosirene.js	Sirene en claxon	csharp	godot/src/Gde.Game/Audio/Pure/Synth.cs Synth		
 game/js/autointerieur.js	Stuur dat meedraait, zichtbaar door de ruit	ontbreekt		Alleen het stuur in de eigen cockpit; niet van buiten bij verkeer (omvang S)	
@@ -115,16 +115,16 @@ game/js/banterpacing.js	Af en toe vrij praten op bekende plekken	csharp	godot/sr
 game/js/barkbag.js	Afwisseling in korte uitroepen	csharp	godot/src/Gde.Game/Audio/Pure/Barks.cs BarkBag		
 game/js/basketrider.js	Waar je staat in de ballonmand	ontbreekt		Zie balloonride3d (omvang S)	
 game/js/beacon_base.js	Doelen en ringen goed boven water	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs StoryWorld		
-game/js/beginschermwenk.js	Tip op telefoon om de webversie beeldvullend te zetten	niet-overgenomen		Alleen voor de webversie	Vervalt de webversie met de Godot-port?
+game/js/beginschermwenk.js	Tip op telefoon om de webversie beeldvullend te zetten	niet-overgenomen		Alleen voor de webversie	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
 game/js/bekenden.js	Vaste mensen en winkels kennen je na een paar bezoeken	csharp	godot/src/Gde.Simulation/Pedestrians/Acquaintances.cs Acquaintances		
 game/js/bekendenlive.js	Kennissen opslaan per speler	csharp	godot/src/Gde.Simulation/Pedestrians/Acquaintances.cs Acquaintances		
 game/js/beleidswinkel.js	Beleidswinkel: eenmalig beleid kopen	csharp	godot/src/Gde.Simulation/Economy/PolicySystem.cs PolicySystem		
 game/js/bellenreactie.js	Contacten noemen eerst wat er speelt als je belt	ontbreekt		PhoneDesk heeft diensten maar geen reactie op actuele zaken (omvang S)	
-game/js/benchmarkmodel.js	Benchmark-keuzes en rapportmodel	niet-overgenomen		Alleen FrameProbe en opstartargumenten; geen speler-benchmark	Is een ingebouwde benchmark voor spelers nog nodig in de Godot-versie?
-game/js/benchmarkreturn.js	Benchmark raakt je opslag niet	niet-overgenomen		Hoort bij de benchmark	Is een ingebouwde benchmark voor spelers nog nodig in de Godot-versie?
-game/js/benchmarkui.js	Benchmarkschermen	niet-overgenomen		Niet overgenomen; FrameStats is alleen voor ontwikkeling	Is een ingebouwde benchmark voor spelers nog nodig in de Godot-versie?
-game/js/benchsettle.js	Benchmark start pas als de wereld geladen is	niet-overgenomen		Hoort bij de benchmark	Is een ingebouwde benchmark voor spelers nog nodig in de Godot-versie?
-game/js/benchstats.js	Benchmarkroute en kwaliteitsadvies	niet-overgenomen		Godot stelt kwaliteit zelf bij (AutoResolution)	Is een ingebouwde benchmark voor spelers nog nodig in de Godot-versie?
+game/js/benchmarkmodel.js	Benchmark-keuzes en rapportmodel	niet-overgenomen		Alleen FrameProbe en opstartargumenten; geen speler-benchmark	Bevestigd door de eigenaar op 28-12 (vraag 8)
+game/js/benchmarkreturn.js	Benchmark raakt je opslag niet	niet-overgenomen		Hoort bij de benchmark	Bevestigd door de eigenaar op 28-12 (vraag 8)
+game/js/benchmarkui.js	Benchmarkschermen	niet-overgenomen		Niet overgenomen; FrameStats is alleen voor ontwikkeling	Bevestigd door de eigenaar op 28-12 (vraag 8)
+game/js/benchsettle.js	Benchmark start pas als de wereld geladen is	niet-overgenomen		Hoort bij de benchmark	Bevestigd door de eigenaar op 28-12 (vraag 8)
+game/js/benchstats.js	Benchmarkroute en kwaliteitsadvies	niet-overgenomen		Godot stelt kwaliteit zelf bij (AutoResolution)	Bevestigd door de eigenaar op 28-12 (vraag 8)
 game/js/beppe_binnen.js	Beppe's huis van binnen met dingen om te doen	csharp	godot/src/Gde.Simulation/Town/BeppeSystem.cs		
 game/js/beppe_boog.js	De Beppe-verhaalboog na je voortgang	csharp	godot/src/Gde.Simulation/Town/BeppeSystem.cs		
 game/js/beppe_boog_rules.js	Regels van de Beppe-boog	csharp	godot/src/Gde.Simulation/Town/BeppeRules.cs		
@@ -139,7 +139,7 @@ game/js/berend_bakkie.js	Berends bakkie als vast voertuig in scène en missie	cs
 game/js/bermgroei.js	Hoog gras en riet langs de sloten	csharp	godot/src/Gde.World/GreenScatter.cs GreenScatter		
 game/js/bermgroei3d.js	Gras langs de sloten in beeld	csharp	godot/src/Gde.Game/Nature/GreenField.cs GreenField		
 game/js/bewegenlive.js	Polsstok en zweven als speler	csharp	godot/src/Gde.Simulation/Player/PoleVault.cs PoleVault; godot/src/Gde.Simulation/Player/WalkerBody.cs WalkerBody		
-game/js/bewegingmachines.js	Ongebruikte gemeenschappelijke statemachinevorm	niet-overgenomen		In het JS-spel door niets geïmporteerd	Mogen de ongebruikte JS-modules (nergens geïmporteerd) vervallen?
+game/js/bewegingmachines.js	Ongebruikte gemeenschappelijke statemachinevorm	niet-overgenomen		In het JS-spel door niets geïmporteerd	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/bewegingrules.js	Fietstrucs en klimmen	csharp	godot/src/Gde.Simulation/Vehicles/BikeTricks.cs BikeTricks; godot/src/Gde.Simulation/Player/WalkerBody.cs WalkerBody		
 game/js/bewegingsbonus.js	Bewegingsbonus uit verzamelbeloningen	csharp	godot/src/Gde.Simulation/Activities/CollectionRewards.cs CollectionRewardSystem		
 game/js/bezit.js	Je percelen en panden als bezit	csharp	godot/src/Gde.Simulation/Economy/Holdings.cs Holdings; godot/src/Gde.Simulation/Economy/PropertySystem.cs PropertySystem		
@@ -189,7 +189,7 @@ game/js/binnenset.js	Binnensets voor missiestappen	ontbreekt		Eigen binnensets p
 game/js/binnenvaartketen.js	Vrachtketen over water met medespeler	ontbreekt		Keten van wegvracht naar binnenvaart niet gevonden (omvang M)	
 game/js/binnenvaartrules.js	Binnenvaartschip als baan	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs SideJobSystem; godot/tools/story/convert.mjs		
 game/js/birds.js	Duivenzwerm	csharp	godot/src/Gde.Game/Craft/PigeonSystem.cs PigeonSystem		
-game/js/blackframe.js	Testcontrole op zwarte beelden	niet-overgenomen		Ontwikkelhulpmiddel	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/blackframe.js	Testcontrole op zwarte beelden	niet-overgenomen		Ontwikkelhulpmiddel	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/blockregels.js	Blokkeren in het slagwapengevecht	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs CombatSystem		
 game/js/blokseinen.js	Treinen wachten bij een bezet blok (seinen)	csharp	godot/src/Gde.Simulation/Transit/TrainSystem.cs		
 game/js/boardfocus.js	Welke E-actie wint naast een voertuig	csharp	godot/src/Gde.Game/Main.Input.cs Main		
@@ -220,8 +220,8 @@ game/js/bootinterieur3d.js	Bootinterieur in beeld	csharp	godot/src/Gde.Game/Driv
 game/js/bootplek.js	Boot op de juiste plek bij reizen via de kaart	csharp	godot/src/Gde.Game/Craft/BerthSystem.cs BerthSystem		
 game/js/bootstoot.js	Botsreactie van boot tegen kade	ontbreekt		Bootstoot-regels niet gevonden (omvang S)	
 game/js/borderplaces.js	Buurdorpen buiten de provincie op de kaart	ontbreekt		Buurplaatsen buiten de provincie niet gevonden (omvang S)	
-game/js/botaudio.js	Geluidsmeting voor de spelbot	niet-overgenomen		Ontwikkelhulpmiddel	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
-game/js/botlogic.js	Spelbot die automatisch speelt	niet-overgenomen		Ontwikkelhulpmiddel; Godot test via Main.Test	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/botaudio.js	Geluidsmeting voor de spelbot	niet-overgenomen		Ontwikkelhulpmiddel	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/botlogic.js	Spelbot die automatisch speelt	niet-overgenomen		Ontwikkelhulpmiddel; Godot test via Main.Test	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/botsautowedstrijd.js	Botsauto's met meerdere spelers tegelijk	csharp	godot/src/Gde.Simulation/Activities/Rules/BumperArena.cs BumperArena		
 game/js/breakables.js	Straatmeubilair dat breekt bij aanrijden	csharp	godot/src/Gde.Simulation/Breakables/BreakableSystem.cs BreakableSystem		
 game/js/bridgefixes.js	Handcorrecties op brughoogtes	csharp	godot/src/Gde.World/BridgeFixes.cs BridgeFixes		
@@ -277,7 +277,7 @@ game/js/camerarecenter.js	Camera draait instelbaar terug achter voertuig	csharp	
 game/js/cameraroof.js	Camera blijft boven het dak	csharp	godot/src/Gde.Game/Cutscenes/FilmSight.cs FilmSight		
 game/js/camerastand.js	C wisselt camera-afstanden in voertuig	csharp	godot/src/Gde.Game/Settings/GameSettings.cs CameraDistance		
 game/js/camguard.js	Cutscene-camera gaat nooit door gebouwen of bomen	csharp	godot/src/Gde.Game/Cutscenes/FilmSight.cs FilmSight		
-game/js/camjumplog.js	Logboek van camerasprongen	niet-overgenomen		Ontwikkelhulpmiddel	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/camjumplog.js	Logboek van camerasprongen	niet-overgenomen		Ontwikkelhulpmiddel	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/camlean.js	Camera leunt in bochten en bredere blik bij driften	csharp	godot/src/Gde.Game/Ui/Logic/CameraLean.cs CameraLean		
 game/js/cammath.js	Meetkunde van de volgcamera	csharp	godot/src/Gde.Game/Driving/FollowRig.cs FollowRig		
 game/js/cammotion.js	Vloeiende volgcamera	csharp	godot/src/Gde.Game/Driving/FollowRig.cs FollowRig		
@@ -395,7 +395,7 @@ game/js/controlsituation.js	Stabiele bedieningshulp in de trein	csharp	godot/src
 game/js/controlstiles.js	Besturingspagina met acht tegels	ontbreekt		Tegelpagina met huidige toets niet gevonden (wel RebindScreen) (omvang S)	
 game/js/convoy.js	Colonne van vrienden naar de Grote Markt (M23)	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs Column		
 game/js/convoyrules.js	Afstandsregels van de colonne	csharp	godot/src/Gde.Simulation/Story/StoryHazards.cs LimoSpeed		
-game/js/coop.js	Speler 2 lokaal op hetzelfde toetsenbord	niet-overgenomen		Godot-versie speelt samen over netwerk (LanGame)	Vervalt lokaal samen spelen op één scherm en toetsenbord?
+game/js/coop.js	Speler 2 lokaal op hetzelfde toetsenbord	niet-overgenomen		Godot-versie speelt samen over netwerk (LanGame)	Bevestigd door de eigenaar op 28-12 (vraag 3)
 game/js/coopbeloning.js	Beloningen per speler bij Samen spelen	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.cs ProgressSystem; godot/src/Gde.Game/Multiplayer/GuestEarnings.cs GuestEarnings		
 game/js/coopbestuur.js	Gast bestuurt zelf een voertuig	csharp	godot/src/Gde.Simulation/Vehicles/DrivePrediction.cs DrivePrediction; godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
 game/js/coopbezig.js	Zien dat een ander bezig is met een activiteit	ontbreekt		Status 'bezig' van medespelers niet gevonden (omvang S)	
@@ -451,7 +451,7 @@ game/js/coopspeler.js	Wat een speler laat zien behalve zijn plek	csharp	godot/sr
 game/js/coopspelers.js	Lijst met spelers	csharp	godot/src/Gde.Game/Ui/Pages.Players.cs PlayersPage		
 game/js/coopspelersui.js	Dempen, blokkeren en wegstemmen	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs SocialPanel; godot/src/Gde.Net/Voting.cs VoteKind		
 game/js/coopstate.js	Toestand per speler	csharp	godot/src/Gde.Net/Players.cs Players		
-game/js/coopstatus.js	Register wat samen al werkt	niet-overgenomen		Intern ontwikkelregister; in Godot vervangen door dit dekkingsregister	Mag het interne JS-register 'wat werkt samen' vervallen?
+game/js/coopstatus.js	Register wat samen al werkt	niet-overgenomen		Intern ontwikkelregister; in Godot vervangen door dit dekkingsregister	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/cooptrein.js	Samen met de trein als conducteur of passagier	csharp	godot/src/Gde.Simulation/Transit/TrainCrewSystem.cs		
 game/js/coopverhaal.js	Verhaalmissie van de host in je eigen verhaal	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs StoryGroups		
 game/js/coopwachtplek.js	Wachtplek vrijgeven als speler niet terugkomt	csharp	godot/src/Gde.Net/SeatStore.cs SeatStore		
@@ -495,8 +495,8 @@ game/js/cutdirector.js	Regie van dialoogscènes	csharp	godot/src/Gde.Game/Cutsce
 game/js/cutface.js	Gezichtsstemming per regel in cutscenes	ontbreekt		Gezichtsuitdrukkingen niet gevonden (omvang M)	
 game/js/cutgates.js	Poorten voor losse regiemomenten	ontbreekt		Landmark-orbit en losse regiemomenten niet gevonden (omvang S)	
 game/js/cutmask3d.js	Weg in de open bak niet bedekt door de grond	csharp	godot/tools/Gde.Baker/Ground.cs Ground		
-game/js/cutpreview.js	Overzicht van alle cutscenes met status	niet-overgenomen		Ontwikkelhulpmiddel; Godot heeft --film	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
-game/js/cutpreviewui.js	Previewpagina voor cutscenes	niet-overgenomen		Ontwikkelhulpmiddel; Godot heeft --film	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
+game/js/cutpreview.js	Overzicht van alle cutscenes met status	niet-overgenomen		Ontwikkelhulpmiddel; Godot heeft --film	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/cutpreviewui.js	Previewpagina voor cutscenes	niet-overgenomen		Ontwikkelhulpmiddel; Godot heeft --film	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/cutrecepten.js	Camerarecepten per scène	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs LineCue		
 game/js/cutregister.js	Register van scènes	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs PlaceDef		
 game/js/cutscenegrip.js	Voorwerpen goed vasthouden in cutscenes	csharp	godot/src/Gde.Game/Characters/HandItems.cs HandItems		
