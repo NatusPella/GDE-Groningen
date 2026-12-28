@@ -127,13 +127,20 @@ public static partial class AudioCues
             case MissionInvited e when e.Player == me: Add("phone_ringtone"); Add("phone_vibrate", delay: 0.2); break;
             case ActivityInvited e when e.Player == me: Add("phone_ringtone"); break;
             case JobInvited e when e.Player == me: Add("phone_vibrate"); break;
-            case StageStarted e when e.Player == me && e.Stage == 0: Add("cutscene_riser"); break;
+            case StageStarted e when e.Player == me && e.Stage == 0: Add("cutscene_riser"); Add("synth_sting_start", delay: 0.3); break;
+            case StepCompleted e when e.Player == me: Add("synth_sting_step"); break;
+            case MissionFailed e when e.Player == me: Add("synth_sting_fail"); break;
+            case Refused e when e.Player == me: Add("synth_ui_deny"); break;
+            case StoryNotice e when e.Player == me: Add("synth_ui_toast"); break;
+            case PlayerJoined e when e.Player != me: Add("synth_ui_join"); break;
+            case WeaponChanged e when e.Player == me: Add("synth_holster"); break;
+            case PlayerLeftWater e when e.Player == me: Add("synth_splashout"); break;
             case SceneCued e when e.Player == me: Add("cutscene_hit", gain: 0.5); break;
             case MilestoneReached e when e.Player == me: Add("gejuich"); Add("ui_endcard_whoosh", delay: 0.2); break;
             case AchievementEarned e when e.Player == me: Add("applaus_klein"); break;
             case ItemDiscovered { Set: "eierballen" } e when e.Player == me: Add("synth_pickup"); break;
-            case ItemDiscovered e when e.Player == me: Add("ui_notify_pop"); Add("ui_popup_open_1", delay: 0.3); break;
-            case CareerLevelUp e when e.Player == me: Add("applaus_klein", delay: 0.8); break;
+            case ItemDiscovered e when e.Player == me: Add("synth_ui_discover"); Add("ui_notify_pop"); Add("ui_popup_open_1", delay: 0.3); break;
+            case CareerLevelUp e when e.Player == me: Add("synth_ui_rank"); Add("applaus_klein", delay: 0.8); break;
 
             case Gde.Police.RedLightRun e when e.Player == me && e.Line >= 0: Add("toeter_start"); Add("toeter_start", delay: 0.7, gain: 0.6); break;
             case ActivityStarted e when e.Player == me:
@@ -146,13 +153,15 @@ public static partial class AudioCues
             case ActivityFinished e when e.Player == me:
                 if (e.Activity is "voetbal" or "penalty") Add("referee_whistle");
                 Add("ui_endcard_whoosh", delay: 0.2);
-                if (e.Medal >= 2) Add("gejuich", delay: 0.6);
+                if (e.Medal >= 2) { Add("gejuich", delay: 0.6); Add("synth_sting_medal"); }
                 break;
             case ActivityCue e when e.Player == me && e.Cue.StartsWith("football.", StringComparison.Ordinal):
                 switch (e.Cue[9..])
                 {
-                    case "kickoff" or "foul" or "yellow" or "red" or "penalty" or "halftime" or "fulltime": Add("referee_whistle"); break;
-                    case "goal": Add("football_net"); Add("crowd_goal_roar", delay: 0.3); break;
+                    case "kickoff": Add("synth_whistle_short"); break;
+                    case "halftime" or "fulltime": Add("synth_whistle_three"); break;
+                    case "foul" or "yellow" or "red" or "penalty": Add("referee_whistle"); break;
+                    case "goal": Add("synth_net"); Add("football_net"); Add("crowd_goal_roar", delay: 0.3); break;
                     case "save": Add("football_kick"); Add("crowd_groan", delay: 0.3); break;
                     case "post": Add("football_post"); Add("crowd_groan", delay: 0.3); break;
                     default: Add("football_kick"); break;
@@ -170,6 +179,13 @@ public static partial class AudioCues
                 if (e.Activity.StartsWith("hengelen", StringComparison.Ordinal) && cue == "cast") Add("haspel_draai", delay: 0.4);
                 if (cue is "checkpoint" or "gate" or "length") Add("klok_tik");
                 if (cue == "splat") Add("ei_breuk");
+                if (cue.StartsWith("trick.", StringComparison.Ordinal)) Add("synth_skateland");
+                if (cue is "hop" or "bail" or "grindfall" or "fall") Add("synth_skateland");
+                if (cue is "grip" or "chalk") Add("synth_grab");
+                if (cue == "catch") Add("synth_splashout", gain: 0.5);
+                if (cue == "bite") Add("synth_bite");
+                if (e.Activity.StartsWith("disc", StringComparison.Ordinal) && cue == "shot") Add("synth_disc");
+                if (e.Activity.StartsWith("disc", StringComparison.Ordinal) && cue == "hole") Add("synth_chain");
                 break;
         }
     }

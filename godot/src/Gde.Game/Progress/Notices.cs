@@ -70,7 +70,7 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             Gde.Activities.AnimalPetted e when e.Player == Me => ++_stroked % 10 == 0 ? T(new TextKey("wildlife.friend")) : F("wildlife.petted", e.Health),
             AchievementUnlocked e when e.Player == Me && catalog.Find(e.Id) is { } a => F("progressui.unlocked", T(new TextKey("progress.toast.one")), T(a.Title)),
             TallyReached e when e.Player == Me => F("progressui.tally." + e.Stat, e.Total),
-            Gde.Police.RedLightRun e when e.Player == Me => T(new TextKey(e.Line < 0 ? "police.red.nobody" : $"police.red.{e.Line}")),
+            Gde.Police.RedLightRun e when e.Player == Me => T(new TextKey(e.Line < 0 ? "law.red.nobody" : $"law.red.{e.Line}")),
             // a ritual at both ends of a shift and a word from the customer (game/js/sidejobbeats.js)
             JobStarted e when e.Starter == Me => T(new TextKey("sidejobs.ritual.start")),
             JobRoundCompleted e when e.Aboard?.Contains(Me) == true => F(e.Flawless ? "sidejobs.ritual.happy" : "sidejobs.ritual.done", T(new TextKey($"sidejobs.ritual.customer.{(e.Base + e.Tip) % 4}"))),

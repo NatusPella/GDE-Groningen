@@ -43,6 +43,8 @@
  "story.world.light": "Het licht komt! Bukken, dan zien ze je niet.",
  "story.world.hit": "Vol geraakt. Even bijkomen, dan weer verder.",
  "story.world.seen": "Gezien! Terug naar waar je vandaan kwam.",
+ "story.rule.eggs": "Eieren {0}  {1}/{2}",
+ "story.rule.speed": "{0} van hooguit {1} km/u",
  "story.world.eggs.75": "Krak. Achterin breekt een ei.",
  "story.world.eggs.60": "Nog een krat omgegooid en het is omelet.",
  "story.world.eggs.45": "Voorzichtig. Nog één stoot.",

@@ -21,6 +21,7 @@ public partial class Main
     private CheatPages _cheatPages = null!;
     private OverviewPages _overview = null!;
     private readonly Queue<string> _careerCards = new();
+    private readonly Queue<CareerLevelUp> _rankMoments = new();
     private DiscoLights? _disco;
     private CanvasLayer? _mirror;
     private bool _slowed;
@@ -39,6 +40,7 @@ public partial class Main
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
         _careerCards.Clear();
+        _rankMoments.Clear();
         SetupTown(hud);
         _dialogue.Restyle = text => session.Cheating.IsOn(me, Cheats.Dialect) ? CheatList.Grunnify(text) : text;
     }
@@ -71,6 +73,7 @@ public partial class Main
                 _hud?.SayText(string.Format(T(new TextKey("klein.travel.brief")), T(new TextKey(lead))));
                 break;
             case ClothesBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
+            case CareerLevelUp e when e.Player == Me: _rankMoments.Enqueue(e); break;
         }
     }
 
@@ -79,6 +82,12 @@ public partial class Main
         DrawTown(GetProcessDeltaTime());
         _stance.GravityFactor = _session.Cheating.Active(Me, Cheats.Gravity) ? 0.35 : 1;
         CheatLooks(GetProcessDeltaTime());
+        // a new rank is told once it is quiet: no film, no screen, standing still (game/js/rankmomentsrun.js)
+        if (_rankMoments.Count > 0 && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false) && !(_hud?.MenuOpen ?? true) && Math.Abs(_speed) < 2)
+        {
+            var up = _rankMoments.Dequeue();
+            _hud.SayText(string.Format(T(new TextKey("klein.rank.moment")), T(up.Title), up.Level));
+        }
         // the card waits for films, other screens and the menu
         if (_careerCards.Count == 0 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_hud?.MenuOpen ?? true)) return;
         _careerCard.Choice = _careerCards.Dequeue();

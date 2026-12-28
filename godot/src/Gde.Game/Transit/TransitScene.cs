@@ -36,6 +36,7 @@ public sealed class TransitScene
     private readonly ExtraFleet _cars, _buses, _boats;
     private readonly AirView _air;
     private CrossingMeshes? _crossings;
+    private SignalMeshes? _signals;
     private TrainSystem? _trains;
     private int _day;
     private double _daySeconds;
@@ -271,6 +272,7 @@ public sealed class TransitScene
         _track.Update(x, y, originX, originY);
         _bridgeMeshes.Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
         if (_trains is not null) (_crossings ??= new CrossingMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
+        if (_trains is not null) (_signals ??= new SignalMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
         if ((_stopTimer -= delta) <= 0)
         {

@@ -202,6 +202,8 @@
   "ui.set.mapnorth.always": "Altijd",
   "ui.set.wholemap": "Hele kaart",
   "ui.set.wholemap.help": "Ook wat je nog niet ontdekte. Uit: de kaart vult zich waar je komt",
+  "ui.set.joinstart": "Meedoen bij het starten",
+  "ui.set.joinstart.help": "Alleen na je akkoord voor internet: je doet mee met de drukste openbare sessie, anders speel je besloten en nodig je zelf uit",
   "ui.set.keyhints": "Toetshints",
   "ui.set.keyhints.help": "De toetsen in beeld bij wat je nu kunt doen",
   "ui.set.lessons": "Beginnerstips",

@@ -28,6 +28,9 @@ public partial class PoliceView : Node3D
     }
 
     private readonly List<Heli> _helis = [];
+
+    /// <summary>Where the police helicopters hang, for their sound.</summary>
+    public IEnumerable<(WorldPos Spot, float Ground)> HeliSpots => _helis.Select(h => (h.Spot, h.Ground));
     private readonly Dictionary<int, WorldPos> _spots = [];
     private readonly List<(WorldPos At, double Facing)> _blocks = [];
     private readonly Light[] _lights = new Light[MaxHelis];

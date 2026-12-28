@@ -20,7 +20,7 @@ public sealed partial class AudioDirector
     private int _gear;
     private bool _engineOn;
     private EngineKind _engineKind;
-    private double _shiftUntil;
+    private double _shiftUntil, _brake;
 
     private Loop MakeLoop(AudioStream? stream, string bus)
     {
@@ -128,6 +128,9 @@ public sealed partial class AudioDirector
 
         if (running && slip > 0.7 && speed > 15) PlaySfx("handrem_bocht");
         if (running && _vehicle!.Value is { Throttle: < 0, Surface: RoadSurface.Grass } && speed > 8) PlaySfx("remmen_grind");
+        // the brakes squeal as long as they are pressed (remgeluid.js)
+        _brake = Soundscape.Brake(_brake, running && _vehicle!.Value.Throttle < 0, speed, delta);
+        squeal = Math.Max(squeal, _brake * 0.14 * Mix.CategoryLevel("voertuig"));
         FillEngine();
         _idle.Update(idleLevel, delta, 0.1, pitch);
         _diesel.Update(dieselLevel, delta, 0.1, pitch);

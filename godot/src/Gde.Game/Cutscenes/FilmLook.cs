@@ -34,7 +34,7 @@ public static class FilmSurroundings
     /// </summary>
     public static EnvironmentState Of(string ambience, EnvironmentState world)
     {
-        var quiet = world with { Density = 0, Green = 0, Rural = 0, Open = 0, WaterDistance = 1000, Crowd = 0, Indoors = false, ClosedCabin = false, Fair = 0 };
+        var quiet = world with { Density = 0, Green = 0, Rural = 0, Open = 0, WaterDistance = 1000, Crowd = 0, Indoors = false, ClosedCabin = false, Fair = 0, Room = null, Traffic = 0, Industry = 0, Coast = 0 };
         if (ambience.StartsWith("binnen:", StringComparison.Ordinal)) return quiet with { Indoors = true };
         return ambience switch
         {

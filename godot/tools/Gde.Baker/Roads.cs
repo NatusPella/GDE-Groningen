@@ -48,7 +48,7 @@ internal sealed partial class TileBaker
             // a tunnel without a profile has no known depth and stays out
             if (tunnel && profile is null) continue;
             var half = (float)t.Number("width", row, 4) / 2;
-            var line = RoadHeights.Drape(source, profile?.Z, profile?.Structure, bridge || tunnel,
+            var line = RoadHeights.Drape(source, profile?.Z ?? Rampart.Profile(source, t.Text("cat", row)), profile?.Structure, bridge || tunnel,
                 RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
             var points = Array.ConvertAll(line.Points, Local);
             var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),

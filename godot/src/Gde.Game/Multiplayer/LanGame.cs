@@ -97,6 +97,8 @@ public sealed partial class LanGame
     public GuestView? Guest { get; private set; }
     public GuestMirror? Mirror { get; private set; }
 
+    public string Version => _version;
+
     private HandshakeInfo Info => new(_version, _tiles, "gde");
 
     private HostOptions Options() => new(Info)

@@ -40,4 +40,26 @@ public static class RestTests
         sim.Step();
         Check.Equal(1, bird.Fries);
     }
+
+    [Test]
+    public static void TheNoiseMapKnowsTheRoadsOfTheProvince()
+    {
+        var map = Gde.Linked.Audio.NoiseMap.Parse(File.ReadAllBytes(Path.Combine(RulesSource.Repo, "godot", "data-src", "noise_lden.bin")));
+        var loudest = 0.0;
+        for (var x = -5000; x <= 5000; x += 250)
+            for (var y = -5000; y <= 5000; y += 250)
+                loudest = Math.Max(loudest, map.Levels(x, y, 12).Traffic);
+        Check.That(loudest > 0.5, "no busy road around the city");
+        Check.Equal(30.0, map.Decibel("weg", 10_000_000, 0));
+    }
+
+    [Test]
+    public static void RoomsBrakesAndTrimsHaveTheirLevels()
+    {
+        Check.That(Gde.Linked.Audio.Soundscape.RoomTone("kerk").MusicHz < Gde.Linked.Audio.Soundscape.RoomTone(null).MusicHz, "a church muffles");
+        Check.Equal(0.0, Gde.Linked.Audio.Soundscape.Brake(0, true, 0.5, 0.1));
+        Check.Equal(1.0, Gde.Linked.Audio.Soundscape.Brake(0, true, 5, 0.1));
+        Check.That(Gde.Linked.Audio.SampleTrim.Of("weegbrug_klik") > 1, "trim of a quiet recording");
+        Check.Equal(1.0, Gde.Linked.Audio.SampleTrim.Of("onbekend"));
+    }
 }

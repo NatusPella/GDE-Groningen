@@ -83,6 +83,34 @@ public partial class Main
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
             ? floor : _session.World.Terrain!.TerrainHeight(at.X, at.Y));
 
+    /// <summary>A coach cycles along the bank beside a rowing eight (game/js/roeicoach.js).</summary>
+    private void RowingCoaches()
+    {
+        foreach (var player in _session.Simulation.Players)
+        {
+            if (!player.Connected || _session.Vehicles.VehicleOf(player.Id) is not { Spec.Id: "boot-acht" } boat) continue;
+            var at = new WorldPos(boat.X, boat.Y);
+            if (at.DistanceTo(Focus) > 160) continue;
+            var heading = boat.Heading;
+            if (Bank(at.X + Math.Cos(heading) * 18, at.Y + Math.Sin(heading) * 18, heading) is { } bank && !InFilm(bank, 4))
+                _rigs.Set(_fleet, -4000 - player.Id.Value, true, player.Id.Value, Grounded(bank), heading, Math.Abs(boat.Speed));
+        }
+    }
+
+    // the nearest paved or unpaved way beside the water: 22 metres, else 45
+    private WorldPos? Bank(double x, double y, double heading)
+    {
+        var terrain = _session.World.Terrain!;
+        for (var away = 6.0; away <= 45; away += 2)
+            foreach (var side in (ReadOnlySpan<int>)[1, -1])
+            {
+                double px = x - Math.Sin(heading) * away * side, py = y + Math.Cos(heading) * away * side;
+                if (terrain.KindAt(px, py) is Gde.Terrain.GroundKind.Paving or Gde.Terrain.GroundKind.Unpaved or Gde.Terrain.GroundKind.Asphalt
+                    && terrain.SurfaceAt(px, py) is not (Gde.Vehicles.Surface.Water or Gde.Vehicles.Surface.OpenWater)) return new WorldPos(px, py);
+            }
+        return null;
+    }
+
     private bool InFilm(WorldPos at, double reach) => (_director?.Blocks(at, reach) ?? false) || (_storyRoom?.Blocks(at) ?? false);
 
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
@@ -96,6 +124,7 @@ public partial class Main
         foreach (var v in _session.Traffic.Vehicles)
             if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
                 _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+        RowingCoaches();
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {

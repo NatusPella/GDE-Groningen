@@ -140,3 +140,11 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
 - **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
 - **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).
+
+## 17. Mag de vervallen rondvaartachtervolging van missie 8 achterblijven? (deel 4)
+
+- **Gaat over** (1 registerregel): de oude missie "Alles klopt, behalve de papieren", die in de JavaScript-versie zelf al uit het verhaal is gehaald.
+- **Modules:** rondvaartchase.js.
+- **Aanbeveling:** Ja; de missie is niet meer te spelen en de rondvaartklus bestaat als bijbaan.
+- **Bij ja:** Geen verlies voor spelers.
+- **Bij nee:** De achtervolging wordt als losse activiteit gebouwd (M).

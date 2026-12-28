@@ -87,7 +87,11 @@ public partial class Hud : CanvasLayer
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
-        _view = new HudView(_model, _texts);
+        _view = new HudView(_model, _texts)
+        {
+            Seen = () => _settings.Current.SeenLessons,
+            KeyUsed = key => _settings.Set(s => s with { SeenLessons = KeyLearning.Used(s.SeenLessons, key) }),
+        };
         _root.AddChild(_view);
         _root.AddChild(_moment = new BigMomentView(_moments, _texts));
         // under the menu: subtitles of films and talk

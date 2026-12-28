@@ -1,7 +1,10 @@
+using Gde.Game.City;
 using Gde.Core;
 using Gde.Game.Audio;
 using Gde.Game.Ui;
 using Gde.Places;
+using Gde.Traffic;
+using Godot;
 using Gde.Terrain;
 using Gde.Vehicles;
 
@@ -13,6 +16,53 @@ public partial class Main
     private readonly TrafficSound[] _guestTraffic = new TrafficSound[16];
     private EnvironmentState _surroundings = new();
     private double _surroundingsTimer;
+    private NoiseMap? _noise;
+
+    private Transit.TaxiCabinView? _cabin;
+
+    /// <summary>The cab around the camera while this player rides a taxi.</summary>
+    private void CabinFrame()
+    {
+        if (_cabin is null) _camera.AddChild(_cabin = new Transit.TaxiCabinView());
+        _cabin.Show(_transport?.Journey == Gde.Transit.RideMode.Taxi && !(_director?.Filming ?? false), FocusX, FocusY);
+    }
+
+    private AdTaxi? _adTaxi;
+    private AdTaxiView? _adView;
+    private readonly List<(long Id, WorldPos Position, double Heading)> _adCars = [];
+    private readonly List<(long Id, double Distance)> _adNear = [];
+
+    /// <summary>The advertising taxi: one of the passing cars carries the sign and the tune for a while.</summary>
+    private void AdTaxiFrame(double delta, bool quiet)
+    {
+        _adTaxi ??= new AdTaxi(Random.Shared.NextDouble);
+        if (_adView is null) AddChild(_adView = new AdTaxiView());
+        _adCars.Clear();
+        _adNear.Clear();
+        if (Guest) _lan!.Guest!.CopyCars(_adCars);
+        else foreach (var car in _session.Traffic.Vehicles)
+            if (car.Kind != VehicleKind.Bike) _adCars.Add((car.Id, car.Position, car.Heading));
+        foreach (var car in _adCars) _adNear.Add((car.Id, car.Position.DistanceTo(Focus)));
+        _adTaxi.Update(delta, _adNear, quiet);
+        _adView.Visible = false;
+        foreach (var (id, position, heading) in _adCars)
+        {
+            if (id != _adTaxi.Car) continue;
+            var at = new Vector3((float)(position.X - _originX), (float)Grounded(position).Height, (float)(position.Y - _originY));
+            _adView.Show(at, heading, T("adtaxi.band"), _adTaxi.Slogan < 0 ? "" : T("adtaxi.slogan." + _adTaxi.Slogan), delta);
+            _audio!.PlaySfx("synth_jingle", position);
+            break;
+        }
+    }
+
+    /// <summary>The police helicopter and the burners of balloons are heard from below (game/js/sfx/sky.js).</summary>
+    private void SkySounds()
+    {
+        foreach (var (spot, ground) in _policeView.HeliSpots) _audio!.PlaySfx("synth_heli", spot with { Height = ground + 30 });
+        var balloons = _session.Craft.Balloons.Balloons;
+        for (var i = 0; i < balloons.Count; i++)
+            if (balloons[i] is { Burning: true } balloon) _audio!.PlaySfx("synth_burner", new WorldPos(balloon.X, balloon.Y, balloon.Altitude));
+    }
 
     /// <summary>Where the sounds of events come from.</summary>
     private sealed class AudioPlaces(Main main) : IAudioPlaces
@@ -103,6 +153,7 @@ public partial class Main
         _surroundingsTimer = 0.5;
         int built = 0, grass = 0, samples = 0;
         var water = 1000.0;
+        var sea = 1000.0;
         for (var ring = 1; ring <= 4; ring++)
         for (var i = 0; i < 8; i++)
         {
@@ -113,6 +164,7 @@ public partial class Main
             if (terrain.InBuilding(x, y)) built++;
             var surface = terrain.SurfaceAt(x, y);
             if (surface == Gde.Vehicles.Surface.Grass) grass++;
+            if (surface == Gde.Vehicles.Surface.OpenWater) sea = Math.Min(sea, radius);
             else if (surface is Gde.Vehicles.Surface.Water or Gde.Vehicles.Surface.OpenWater) water = Math.Min(water, radius);
         }
         var town = _session.PlaceCatalog.AreaAt(AreaLevel.Town, FocusX, FocusY) is not null
@@ -120,8 +172,11 @@ public partial class Main
         var density = Math.Clamp((double)built / samples * 3.5, 0, 1);
         var green = Math.Clamp((double)grass / samples * 1.4, 0, 1);
         var rural = town ? 0 : 1 - density;
+        _noise ??= NoiseMap.Parse(File.ReadAllBytes(GamePaths.DataSource("noise_lden.bin")));
+        var noise = _noise.Levels(FocusX, FocusY, _session.Clock.Hour);
         _surroundings = new EnvironmentState(Density: town ? Math.Max(density, 0.3) : density, Green: green, Rural: rural,
-            Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water);
+            Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water,
+            Traffic: noise.Traffic, Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1));
         return _surroundings;
     }
 

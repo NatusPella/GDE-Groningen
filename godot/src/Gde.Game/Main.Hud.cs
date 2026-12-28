@@ -194,6 +194,10 @@ public partial class Main
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
+        SkySounds();
+        CabinFrame();
+        AdTaxiFrame(delta, !(_director?.Filming ?? false));
+        if (_guide is { } guide) guide.Speed = _speed;
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
@@ -202,6 +206,7 @@ public partial class Main
         var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+            Room = _interiors?.RoomKind,
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;
