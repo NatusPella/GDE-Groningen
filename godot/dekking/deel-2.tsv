@@ -339,7 +339,7 @@ game/js/hengeltuig.js	Hengels, aas en lijn	csharp	godot/src/Gde.Simulation/Activ
 game/js/hengeltuiglive.js	Eigen hengeltuig bewaren	csharp	godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem		
 game/js/herdchores.js	Dagelijkse verzorging van de hoevekudde	ontbreekt		Geen klusjes per dag (grootte S)	
 game/js/herdview.js	Vee van bezit in de wereld (regels)	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.Herds.cs : CountrysideSystem; godot/src/Gde.Simulation/Business/HerdSystem.cs : HerdSystem		
-game/js/herdview3d.js	Eigen vee zichtbaar op gekochte weides	ontbreekt		Alleen wereldkuddes worden getekend (grootte S)	
+game/js/herdview3d.js	Eigen vee zichtbaar op gekochte weides	csharp	godot/src/Gde.Game/Countryside/HerdView.cs		
 game/js/heritagearea.js	Monumentgebieden	csharp	godot/tools/Gde.Baker/BuildingRules.cs : Monument		
 game/js/herkansing.js	Herkansing met een toets	csharp	godot/src/Gde.Game/Activities/RestartHold.cs : RestartHold		
 game/js/herkenningsalbum.js	Album herkenningspunten	csharp	godot/src/Gde.Game/Progress/CollectionPages.cs : CollectionPages		

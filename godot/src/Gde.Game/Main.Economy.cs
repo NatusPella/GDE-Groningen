@@ -22,6 +22,7 @@ public partial class Main
         SetupFeedback(hud);
         WatchHarvest(hud);
         AddChild(new FarmFieldView(session, me, () => (_originX, _originY), () => (FocusX, FocusY)) { Words = Translate });
+        AddChild(new Countryside.HerdView(session, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(new CareerFilms(session, me, Send, _hud!, Translate, () => (_originX, _originY), () => (Focus.X, Focus.Y, _heading),
             () => _ready && !_driving && !(_hud?.MenuOpen ?? false) && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false),
             _camera));
