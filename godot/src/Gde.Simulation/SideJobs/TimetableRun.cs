@@ -13,7 +13,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
 
     private int _next, _onTime, _early;
     // at a halt: nobody gets on or off while the doors are shut
-    private bool _atStop, _doors, _kneel;
+    private bool _atStop, _doors, _kneel, _asked;
     private double _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait;
     private int _bumps, _sinceHappening, _happened, _grades, _graded, _judged;
 
@@ -85,7 +85,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
     protected override void Start(RunContext c)
     {
         (_next, _onTime, _early, _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait) = (1, 0, 0, 0, 0, 100, 0, 0, 0, 0);
-        (_atStop, _doors, _kneel) = (false, false, false);
+        (_atStop, _doors, _kneel, _asked) = (false, false, false, false);
         (_bumps, _sinceHappening, _happened, _grades, _graded, _judged) = (0, 1, 0, 0, 0, 0);
         Schedule(c);
     }
@@ -101,6 +101,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         var role = c.Members.IndexOf(player);
         if (role > 1)
         {
+            _asked = true;
             c.Say(Texts.BusStopAsked);
             return;
         }
@@ -171,7 +172,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
     private void Depart(RunContext c)
     {
         if (_due - _clock > EarlyOk) _clock = _due - EarlyOk;
-        (_hold, _dwell, _atStop) = (0, 0, false);
+        (_hold, _dwell, _atStop, _asked) = (0, 0, false, false);
         _next++;
         var n = Stops(c).Length;
         if (_next <= n)
@@ -198,6 +199,11 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         view.Goal = _hold > 0 ? Texts.BusHold : !_atStop ? Texts.BusNext : _dwell <= 0 ? Texts.BusClose : _doors ? Texts.BusBoarding : Texts.BusOpen;
         view.Prompt = new TextKey($"sidejobs.stop.{stop.Id}");
         view.Marker = new WorldPos(stop.X, stop.Y);
+        // the controls of the bus and who is aboard (busbestuurhud.js, coopbus.js), the same for every member
+        view.Facts.Add(_doors ? Texts.BusDoorsOpen : Texts.BusDoorsShut);
+        if (_kneel) view.Facts.Add(Texts.BusKneeling);
+        if (_asked) view.Facts.Add(Texts.BusStopSign);
+        if (c.Members.Count > 1) view.Facts.Add(c.Members.IndexOf(player) switch { 0 => Texts.BusRoleDriver, 1 => Texts.BusRoleHelper, _ => Texts.BusRoleRider });
         for (var k = 1; k <= 2 && _next + k <= n; k++)
         {
             var s = Stops(c)[(_next + k) % n];

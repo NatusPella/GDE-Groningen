@@ -280,13 +280,15 @@ public partial class Main
         if (overview) parts.AddRange([("3", "bank", Word("businessui.tab.loan"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
             ("keten", "factory", Word("ui.i.chains"), false)]);
         var chosen = parts.Any(p => p.Item1 == _businessPart) ? _businessPart : "verder";
-        return PartMenu(chosen, p => { _businessPart = p; redraw(); }, parts, () => chosen switch
+        var menu = PartMenu(chosen, p => { _businessPart = p; redraw(); }, parts, () => chosen switch
         {
             "kas" => LedgerView(redraw),
             "keten" => SupplyView(redraw),
             "verder" => Verder(),
             _ => Rows(_businessPages, int.Parse(chosen)),
         });
+        // the same four figures as above the farm screens; the food trade has its own facts
+        return horeca ? menu : Framed(p => { _businessPart = p; redraw(); }, menu);
 
         Control Verder()
         {

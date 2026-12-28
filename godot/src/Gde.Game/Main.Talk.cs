@@ -120,6 +120,7 @@ public partial class Main
 
         if ((_nearCheck -= delta) > 0 || _nav?.Places is not { } places) return;
         _nearCheck = 2;
+        LiveBusHint();
         foreach (var place in places)
         {
             if (place.Kind != Gde.Game.Map.PlaceKind.Landmark) continue;
@@ -132,6 +133,25 @@ public partial class Main
             var line = "places.line." + Slug(place.Name);
             if (distance <= LandmarkLineReach && _texts[new TextKey(line)] is var told && told != line && _seenLines.Add(place.Name))
                 _hud?.SayText(told);
+        }
+    }
+
+    private readonly Gde.Transit.BusView[] _liveNear = new Gde.Transit.BusView[8];
+
+    // once ever: a bus that drives on its live position is close by (busmelding.js)
+    private void LiveBusHint()
+    {
+        const string key = "hint:livebus";
+        if (_heard.ContainsKey(key) || _session.Buses is not { Live: not null } buses) return;
+        var count = buses.Near(Focus, 300, _liveNear);
+        for (var i = 0; i < count; i++)
+        {
+            if (_liveNear[i].Id.Run >= 0) continue;
+            _hud?.SayText(T("ui.bus.live_near"));
+            _heard[key] = 1;
+            _talked = true;
+            SaveHeard();
+            return;
         }
     }
 

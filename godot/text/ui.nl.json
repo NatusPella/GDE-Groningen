@@ -277,5 +277,10 @@
   "ui.logo.mark": "GDE",
   "ui.logo.place": "GRONINGEN",
   "ui.load.to": "Onderweg naar {0}",
-  "ui.bus.take_over": "{action:foot_interact}: deze busdienst overnemen"
+  "ui.bus.take_over": "{action:foot_interact}: deze busdienst overnemen (haltes: {0}, tot €{1}, {2})",
+  "ui.bus.busy.spits": "het is nu spits",
+  "ui.bus.busy.gewoon": "gewone drukte",
+  "ui.bus.busy.rustig": "rustige avond",
+  "ui.bus.busy.nacht": "nachtrit",
+  "ui.bus.live_near": "Deze bus rijdt op zijn echte plek, uit de openbare gegevens. Uitzetten kan bij Instellingen."
 }
