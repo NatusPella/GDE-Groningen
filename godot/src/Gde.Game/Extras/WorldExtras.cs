@@ -103,6 +103,36 @@ public sealed partial class WorldExtras : Node3D
         _float.Visible = true;
     }
 
+    private MeshInstance3D? _fish, _tail;
+    private bool _holding;
+
+    /// <summary>The catch held up (fishmodels.js): a body and a tail in the colour and size of its kind.</summary>
+    public void Fish(double x, double y, double height, string species, double kg)
+    {
+        if (_fish is null)
+        {
+            AddChild(_fish = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.5f, Height = 1 } });
+            AddChild(_tail = new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(1, 1, 0.1f) } });
+        }
+        var colour = species switch
+        {
+            "snoek" or "zeelt" or "meerval" => "4f6b3a", "paling" or "modderkruiper" or "rivierprik" => "3d3a2c",
+            "karper" or "brasem" or "giebel" or "kroeskarper" => "a8894a", "baars" or "snoekbaars" or "zeebaars" => "6f8a4a",
+            "bot" or "schol" or "tong" => "8a7458", "kabeljauw" or "wijting" => "7a8a82", _ => "b9c4cc",
+        };
+        var paint = Paint(new Color(colour));
+        (_fish.MaterialOverride, _tail!.MaterialOverride) = (paint, paint);
+        var length = (float)Math.Clamp(0.14 * Math.Cbrt(Math.Max(0.01, kg) * 8), 0.08, 1.1);
+        var flat = species is "bot" or "schol" or "tong";
+        var slim = species is "paling" or "modderkruiper" or "rivierprik" or "snoek";
+        var at = At(x, y, height);
+        _fish.Transform = new Transform3D(Basis.FromScale(new Vector3(length, length * (flat ? 0.55f : slim ? 0.16f : 0.36f), length * (flat ? 0.08f : 0.18f))), at);
+        // the tail points into the body
+        _tail.Transform = new Transform3D(new Basis(Vector3.Forward, Mathf.Pi / 2).Scaled(new Vector3(length * 0.3f, length * 0.28f, length * 0.28f)),
+            at + new Vector3(length * 0.58f, 0, 0));
+        _holding = true;
+    }
+
     public void Headphones(WorldPos at, double heading)
     {
         if (_wearing + 3 > 96) return;
@@ -158,6 +188,8 @@ public sealed partial class WorldExtras : Node3D
     {
         _stars.Multimesh.VisibleInstanceCount = _count;
         _bands.Multimesh.VisibleInstanceCount = _wearing;
+        if (_fish is not null) (_fish.Visible, _tail!.Visible) = (_holding, _holding);
+        _holding = false;
         for (var i = 0; i < _puddles.Count; i++)
         {
             var p = _puddles[i];

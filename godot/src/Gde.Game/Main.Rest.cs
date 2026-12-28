@@ -169,6 +169,11 @@ public partial class Main
                 _extras.Leak(mine.X - Math.Cos(mine.Heading) * mine.Spec.Length * 0.45, mine.Y - Math.Sin(mine.Heading) * mine.Spec.Length * 0.45, ground);
         }
         FishingGear();
+        if (_activities?.Landed is { } fish && Godot.Time.GetTicksMsec() < fish.Until && !_driving)
+        {
+            var (sin, cos) = Math.SinCos(Math.PI / 2 - _heading);
+            _extras.Fish(FocusX + cos * 0.8, FocusY + sin * 0.8, FocusZ + 1.35, fish.Species, fish.Kg);
+        }
         for (var i = 0; i < _walkerCount; i++)
         {
             var w = _walkers[i];

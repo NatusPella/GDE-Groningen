@@ -284,8 +284,12 @@ public sealed partial class ActivitiesView : Node3D
 
     private void Toast(string text, double seconds = 3) => (_toast, _toastLeft) = (text, seconds);
 
+    /// <summary>The fish just landed, to hold up; the time runs out in <see cref="Landed"/>.</summary>
+    public (string Species, double Kg, ulong Until)? Landed { get; private set; }
+
     private void Cue(ActivityCue cue)
     {
+        if (cue.Cue.StartsWith("catch:", StringComparison.Ordinal)) Landed = (cue.Cue[6..], cue.Value, Godot.Time.GetTicksMsec() + 2500);
         var at = cue.Cue.IndexOf(':');
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);

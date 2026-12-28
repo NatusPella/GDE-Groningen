@@ -140,7 +140,7 @@ game/js/firstperson.js	Eerste persoon	csharp	godot/src/Gde.Game/Main.Moves.cs : 
 game/js/firstpersoncam.js	Eerstepersoonscamera	csharp	godot/src/Gde.Game/Main.Moves.cs : _firstPerson		
 game/js/firstpersonhands.js	Handen en wapen in eerste persoon	csharp	godot/src/Gde.Game/Combat/FirstPersonHands.cs; godot/src/Gde.Game/Combat/CombatView.cs		
 game/js/firststeps.js	Eerste tien minuten: oefenen en duwtje	csharp	godot/src/Gde.Game/Ui/Logic/Hints.cs : practice		
-game/js/fishmodels.js	3D-modellen van de vissen uit het visboek	ontbreekt		Alleen algemene vis in FaunaMeshes (grootte S)	
+game/js/fishmodels.js	3D-modellen van de vissen uit het visboek	csharp	godot/src/Gde.Game/Extras/WorldExtras.cs Fish; godot/src/Gde.Game/Main.Rest.cs		
 game/js/fjordcijfers.js	Dagomzet en passieve opbrengst van de snackwagen	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.cs : SnackWagonSystem; godot/src/Gde.Simulation/Business/DailyIncomeSystem.cs : DailyIncomeSystem		
 game/js/fjordgast.js	Snackwagen per speler bij samen spelen	csharp	godot/src/Gde.Simulation/Activities/Rules/FjordRun.cs : FjordRun; godot/src/Gde.Simulation/Business/SnackWagonSystem.cs : SnackWagonSystem		
 game/js/fjordtrain.js	Goederentrein met de Fjord (H16)	csharp	godot/src/Gde.Game/Transit/TransitScene.cs : H16		
