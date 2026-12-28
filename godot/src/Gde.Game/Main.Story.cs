@@ -108,7 +108,7 @@ public partial class Main
         // the story's people and the companion are in the film, not beside it
         if (!(_director?.Filming ?? false))
         {
-            _storyRoom?.Tick(_session.Story.MissionOf(Me), new WorldPos(FocusX, FocusY), !_driving && !Carried,
+            _storyRoom?.Tick(_session.Story.MissionOf(Me), MateRuns(), new WorldPos(FocusX, FocusY), !_driving && !Carried,
                 (x, y) => _session.World.Terrain!.TerrainHeight(x, y), _people);
             if (_stage is not null) _stage.Indoors = _storyRoom?.Inside ?? false;
         }

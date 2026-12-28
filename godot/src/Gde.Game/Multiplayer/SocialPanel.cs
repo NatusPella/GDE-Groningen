@@ -68,6 +68,9 @@ public partial class SocialPanel : CanvasLayer
             case Gde.Story.GroupAnswered answer when answer.Player == _lan.Me:
                 Say(string.Format(T(answer.Accepted ? "multiplayer.groups.yes" : "multiplayer.groups.no"), NameOf(answer.By)));
                 break;
+            case HomeInvited home when home.Player == _lan.Me && _lan.Inbox.Sees(home.From, _lan.NameOf(home.From)):
+                Say(string.Format(T("multiplayer.home.invited"), NameOf(home.From)));
+                break;
             case MoneyGiven gift when gift.To == _lan.Me:
                 Say(string.Format(T("multiplayer.gift.from"), NameOf(gift.Player), gift.Amount));
                 break;

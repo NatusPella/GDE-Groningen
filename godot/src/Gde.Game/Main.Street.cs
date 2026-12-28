@@ -59,6 +59,8 @@ public partial class Main
             Covered = () => (_sheet?.Visible ?? false) || _counter.IsOpen || (_hud?.MenuOpen ?? false),
         });
         _room.Shown += ShowRoom;
+        _room.Others = RoomGuests;
+        _room.Welcome = (me, owner) => Online && _session.HomeRooms.MayEnter(me, owner.Value);
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,

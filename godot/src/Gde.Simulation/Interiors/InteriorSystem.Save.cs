@@ -27,7 +27,7 @@ public sealed partial class InteriorSystem
                 new JsonArray(n.Homes.Select(x => (JsonNode)x).ToArray()))).ToArray());
             players.Add(new JsonObject
             {
-                ["id"] = v.Id, ["inside"] = v.Inside, ["flat"] = v.Flat, ["burgledFlat"] = v.BurgledFlat, ["sneaking"] = v.Sneaking, ["brokenPick"] = v.BrokenPick,
+                ["id"] = v.Id, ["inside"] = v.Inside, ["flat"] = v.Flat, ["level"] = v.Level, ["burgledFlat"] = v.BurgledFlat, ["sneaking"] = v.Sneaking, ["brokenPick"] = v.BrokenPick,
                 ["bag"] = new JsonArray(v.Bag.Select(b => (JsonNode)b).ToArray()), ["doorX"] = v.BagDoor.X, ["doorY"] = v.BagDoor.Y,
                 ["day"] = v.QuotaDay, ["count"] = v.QuotaCount, ["takenValue"] = v.TakenValue,
                 ["burgled"] = v.Burgled, ["burgledAt"] = v.BurgledAt, ["wary"] = wary, ["neighbours"] = neighbours,
@@ -74,7 +74,7 @@ public sealed partial class InteriorSystem
                 QuotaDay = p["day"].Int(), QuotaCount = p["count"].Int(), TakenValue = p["takenValue"].Long(),
                 Burgled = p["burgled"].Long(), BurgledAt = p["burgledAt"].Num(),
                 Bag = p["bag"].Items().Select(b => b.Int()).ToList(),
-                Flat = p["flat"] is null ? 0 : p["flat"].Int(), BurgledFlat = p["burgledFlat"] is null ? 0 : p["burgledFlat"].Int(),
+                Flat = p["flat"] is null ? 0 : p["flat"].Int(), Level = p["level"] is null ? 0 : p["level"].Int(), BurgledFlat = p["burgledFlat"] is null ? 0 : p["burgledFlat"].Int(),
             };
             foreach (var w in p["wary"].Items()) v.Wary[w[0].Long()] = w[1].Num();
             foreach (var n in p["neighbours"].Items())

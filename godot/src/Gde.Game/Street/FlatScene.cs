@@ -218,7 +218,8 @@ public sealed partial class FlatScene : Node3D
     /// One frame: the camera behind the player at this yaw and pitch, the walls in its way down, the two of them drawn.
     /// </summary>
     public void Frame(PlayerId me, double x, double z, double heading, double speed, PersonStyle style, int? companion, double yaw, double pitch, double delta,
-        IReadOnlyList<(int Seed, string Figure, double X, double Z, double Heading, double Speed)>? folk = null)
+        IReadOnlyList<(int Seed, string Figure, double X, double Z, double Heading, double Speed)>? folk = null,
+        IReadOnlyList<RoomGuest>? guests = null)
     {
         var pivot = new Vector3((float)x, 1.3f, (float)z);
         // the same signs as the camera outside: yaw 0 looks along +z, a higher pitch looks further down
@@ -255,6 +256,7 @@ public sealed partial class FlatScene : Node3D
             _people.Set(Companion + 1 + person.Seed, new WorldPos(person.X, person.Z, Floor), person.Heading, person.Speed, person.Seed);
             if (CharacterRenderer.FigureOf(person.Figure) is { } figure) _people.Portray(Companion + 1 + person.Seed, figure);
         }
+        foreach (var g in guests ?? []) _people.Show(g.Id, new WorldPos(g.X, g.Z, Floor), g.Heading, g.Speed, g.Style, CharacterAction.Move);
         _people.Draw(1, 0, 0, _camera, delta);
     }
 }

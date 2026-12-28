@@ -44,6 +44,11 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
     /// <summary>The officers and police cars of the same game.</summary>
     public Gde.Police.PoliceSystem? Police { get; set; }
 
+    /// <summary>Are two players in different rooms; the walls of the street see to the rest.</summary>
+    public Func<PlayerId, PlayerId, bool>? Apart { get; set; }
+
+    public bool SameRoom(PlayerId a, PlayerId b) => Apart?.Invoke(a, b) != true;
+
     /// <summary>Where a walker of another machine is; a guest has none of its own.</summary>
     public Func<EntityId, WorldPos?>? Elsewhere { get; set; }
 

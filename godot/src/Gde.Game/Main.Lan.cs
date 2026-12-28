@@ -60,6 +60,7 @@ public partial class Main
         AddChild(_social = new SocialPanel(_lan!, _texts));
         AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
+        _lan!.Visit = VisitFriend;
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
         _publishAs = args.GetValueOrDefault("--public");
@@ -79,6 +80,7 @@ public partial class Main
     {
         if (_lan is null) return;
         _lan.Update(delta);
+        FollowRooms(delta);
         // these enqueue into the local simulation, which a guest never steps: send them over the session instead
         if (_interiors is not null) _interiors.Send ??= Send;
         if (_sideJobs is not null) _sideJobs.Controller.Send ??= Send;

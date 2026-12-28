@@ -9,7 +9,8 @@ namespace Gde.Game.Story;
 /// <summary>
 /// The room of the mission step the player is in (the counter hall, the office, the server room, the powder cellar, Oma's
 /// kitchen, the living room): the model the films use, put in the world at the place of the step, with its people and the
-/// city cut away inside it. Local: every player sees only the own room.
+/// city cut away inside it. The room of the own step, else the one a teammate of the same group is in, so that the
+/// group stands in one room together.
 /// </summary>
 public sealed partial class StoryRoomView : Node3D
 {
@@ -41,9 +42,9 @@ public sealed partial class StoryRoomView : Node3D
     public bool Blocks(WorldPos at) => Inside && _place.Holds(at.X, at.Y, 3);
 
     /// <summary>One tick: opens or closes the room for the step of this player and shows its people.</summary>
-    public void Tick(StoryRun? run, WorldPos player, bool onFoot, Func<double, double, double> ground, CharacterRenderer people)
+    public void Tick(StoryRun? run, IReadOnlyList<StoryRun> mates, WorldPos player, bool onFoot, Func<double, double, double> ground, CharacterRenderer people)
     {
-        var place = _preview ?? (run is not null && onFoot ? _rooms.At(run.Step, run.Stage, player.X, player.Y) : null);
+        var place = _preview ?? (onFoot ? _rooms.At(run, mates, player.X, player.Y) : null);
         if (place is not { } next) Close();
         else
         {

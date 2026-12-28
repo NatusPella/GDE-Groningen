@@ -177,6 +177,8 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Multiplayer.CrewSystem(Economy.Wallet));
+        Simulation.Add(HomeRooms);
+        CombatSurroundings.Apart = (a, b) => !SameSpace(a, b);
         Simulation.Add(new Gde.Anim.PostureSystem());
         Simulation.Add(Colours);
 

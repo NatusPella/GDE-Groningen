@@ -37,6 +37,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             w.F32((float)p.To);
             w.Byte((byte)p.Pin);
             w.Byte((byte)p.Misses);
+            w.Byte((byte)p.Level);
         }
     }
 
@@ -55,6 +56,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
         var picking = r.Bool();
         double at = r.F32(), from = r.F32(), to = r.F32();
         var pin = r.Byte();
-        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, r.Byte()));
+        var misses = r.Byte();
+        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, misses, r.Byte()));
     }
 }

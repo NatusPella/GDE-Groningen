@@ -30,7 +30,8 @@ public static class CombatTests
     private sealed class Surroundings : ICombatSurroundings
     {
         public readonly List<NpcTarget> Npcs = [];
-        public bool Mission;
+        public bool Mission, OtherRoom;
+        public bool SameRoom(PlayerId a, PlayerId b) => !OtherRoom;
         public int NpcsNear(WorldPos where, double radius, Span<NpcTarget> into)
         {
             var n = 0;
@@ -184,6 +185,19 @@ public static class CombatTests
         g.Attack(One);
         Check.Equal(100.0, g.View(Two).Health, "no spawn kill");
         Check.Equal(7, g.Arsenal.Items[(One, "jachtgeweer")]);
+    }
+
+    [Test]
+    public static void NothingReachesAnotherRoom()
+    {
+        var g = new Game();
+        g.Fight(One, Two);
+        g.Around.OtherRoom = true;
+        g.Attack(One);
+        g.Give(One, "pistol", 5);
+        g.Attack(One);
+        Check.Equal(100.0, g.View(Two).Health, "another floor or home");
+        Check.Equal(0, g.Count<CombatNotice>(n => n.Text == CombatText.Attempt), "not even an attempt");
     }
 
     [Test]

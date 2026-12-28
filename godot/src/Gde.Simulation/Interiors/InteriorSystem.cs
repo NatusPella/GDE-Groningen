@@ -30,7 +30,7 @@ public sealed partial class InteriorSystem : ISystem
     {
         public required int Id;
         public long Inside;
-        public int Flat, PickFlat, BurgledFlat;
+        public int Flat, Level, PickFlat, BurgledFlat;
         public bool Sneaking, Moving;
         public WorldPos LastPosition;
         public LockPick? Pick;
@@ -84,6 +84,18 @@ public sealed partial class InteriorSystem : ISystem
         if (allDoorsOpen) _doorsOpen.Add(player.Value);
         else _doorsOpen.Remove(player.Value);
     }
+
+    /// <summary>The floor level somebody is drawn on; 0 downstairs and outside.</summary>
+    public int LevelOf(PlayerId player) => _visitors.TryGetValue(player.Value, out var v) && v.Inside != 0 ? v.Level : 0;
+
+    /// <summary>
+    /// The room above the ground floor somebody is in: two players see each other when these are equal. Downstairs
+    /// and outside are one (the walls do the rest), as the room code of the JavaScript game (multiplayerroom.js).
+    /// </summary>
+    public (long Building, int Level) Storey(PlayerId player) => LevelOf(player) is var level and > 0 ? (InsideOf(player), level) : default;
+
+    // in the home's own room: the apartment, or the ground floor for a home behind the street door
+    private static bool InRoom(Visitor v, Home home) => v.Inside == home.Building && v.Flat == home.Flat && (v.Flat != 0 || v.Level == 0);
 
     public bool BrokenOpen(long building, int flat = 0) => _homes.TryGetValue((building, flat), out var h) && h.Open;
 
@@ -143,6 +155,7 @@ public sealed partial class InteriorSystem : ISystem
             case StartLockPick c: StartPick(player, c.Building, c.Flat, context); break;
             case EnterFlat c: IntoFlat(player, c.Flat, context); break;
             case LeaveFlat: VisitorOf(player).Flat = 0; break;
+            case SetFloor c when VisitorOf(player) is { Inside: not 0 } on: on.Level = Math.Clamp(c.Level, 0, 63); break;
             case PressLockPick: PressPick(player, context); break;
             case KickDoor c: Kick(player, c.Building, context); break;
             case ShootLock c: Shoot(player, c.Building, context); break;
@@ -174,7 +187,7 @@ public sealed partial class InteriorSystem : ISystem
             return;
         }
         Leave(v, context);
-        v.Flat = 0;
+        (v.Flat, v.Level) = (0, 0);
         v.Inside = building;
         v.Pick = null;
         context.Publish(new BuildingEntered(player.Id, building));
@@ -185,7 +198,7 @@ public sealed partial class InteriorSystem : ISystem
         if (v.Inside == 0) return;
         context.Publish(new BuildingLeft(new PlayerId(v.Id), v.Inside));
         v.Inside = 0;
-        v.Flat = 0;
+        (v.Flat, v.Level) = (0, 0);
         v.TakenValue = 0;
     }
 
@@ -321,7 +334,7 @@ public sealed partial class InteriorSystem : ISystem
     private void Strike(Player player, bool shot, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !home.Open || home.Resident.State is ResidentState.Away or ResidentState.Down) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !InRoom(v, home) || !home.Open || home.Resident.State is ResidentState.Away or ResidentState.Down) return;
         if (shot && !_surroundings.HasLoadedGun(player.Id)) return;
         var at = home.Plan.Frame.ToWorld(home.Spot.U, home.Spot.V);
         if (player.Position.DistanceTo(at) > (shot ? ShotRange : StrikeReach)) return;
@@ -338,7 +351,7 @@ public sealed partial class InteriorSystem : ISystem
     private void Talk(Player player, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !BurglaryRules.CanTalk(home.Resident) || home.Appeased.Contains(v.Id)) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !InRoom(v, home) || !BurglaryRules.CanTalk(home.Resident) || home.Appeased.Contains(v.Id)) return;
         var fee = _rules.TalkFee(home.Plan.Seed, v.TakenValue);
         if (!_wallet.TrySpend(player.Id, fee, InteriorText.TalkPlain, context))
         {
@@ -356,7 +369,7 @@ public sealed partial class InteriorSystem : ISystem
     private void Take(Player player, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !home.Open) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !InRoom(v, home) || !home.Open) return;
         var (u, w) = home.Plan.Frame.ToLocal(player.Position.X, player.Position.Y);
         var index = -1;
         var best = LootReach;

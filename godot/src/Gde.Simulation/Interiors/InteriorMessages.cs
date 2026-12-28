@@ -11,6 +11,8 @@ public sealed record StartLockPick(PlayerId Player, long Building, int Flat = 0)
 /// <summary>Walking through a front door on a gallery of the building the player is in, and back.</summary>
 public sealed record EnterFlat(PlayerId Player, int Flat) : ICommand;
 public sealed record LeaveFlat(PlayerId Player) : ICommand;
+/// <summary>The floor level somebody stands on: who is on another one is in another room.</summary>
+public sealed record SetFloor(PlayerId Player, int Level) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
 public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
 public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
