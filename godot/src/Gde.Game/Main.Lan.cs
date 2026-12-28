@@ -196,6 +196,7 @@ public partial class Main
             _people.Casual(w.Id.Value, w.Role);
         }
         _street.FillActors(_people);
+        _outdoor?.AddActors(_people, _fleet, OutdoorSeconds, FocusX, FocusY, OutdoorHidden);
         StoryTick();
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }

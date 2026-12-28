@@ -35,6 +35,10 @@ public partial class Main
     private CharacterRenderer _people = null!;
     private CountrysideView _countrysideView = null!;
     private TransitScene? _transit;
+    private Leisure.OutdoorView? _outdoor;
+    private double OutdoorSeconds => Gde.Leisure.OutdoorLife.Seconds(_session.Clock.Day, _session.Clock.DaySeconds);
+
+    private bool OutdoorHidden(WorldPos at, double reach) => InFilm(at, reach) || _session.InHall(at.X, at.Y);
     private double _thunderIn = -1, _thunderDistance;
     private bool _fixedEdges;
 
@@ -74,6 +78,9 @@ public partial class Main
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
         AddChild(_countrysideView);
+        if (_session.Outdoor is { } outdoor)
+            AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
+                (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart")));
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
     }
 
@@ -151,6 +158,7 @@ public partial class Main
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);
+        _outdoor?.AddActors(_people, _fleet, OutdoorSeconds, FocusX, FocusY, OutdoorHidden);
         _street.FillActors(_people);
         _decor?.Actors();
         _servicesView?.OnTick();
@@ -198,6 +206,7 @@ public partial class Main
         }
         var eye = GetViewport().GetCamera3D();
         DrawSky(eye, delta);
+        _outdoor?.Frame(_people, OutdoorSeconds, FocusX, FocusY, _originX, _originY, OutdoorHidden);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);

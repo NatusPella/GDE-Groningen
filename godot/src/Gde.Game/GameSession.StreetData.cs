@@ -11,7 +11,13 @@ public sealed partial class GameSession
 {
     private RealHours? _realHours;
 
-    private void AddStreetData()
+    /// <summary>Outdoor life: a pure function of clock and weather, so every screen asks for its own surroundings.</summary>
+    public Gde.Leisure.OutdoorLife? Outdoor { get; private set; }
+
+    /// <summary>The day, hour and sky at a spot, the same on host and guest.</summary>
+    public Func<double, double, Gde.Leisure.Outing> SkyAt { get; private set; } = null!;
+
+    private void AddStreetData(string dataSources)
     {
         var data = Path.Combine(GameDirectory, "data");
         var neighbourhoods = Neighbourhoods.Load(Path.Combine(data, "buurtprofielen.json"));
@@ -19,6 +25,12 @@ public sealed partial class GameSession
         _realHours = RealHours.Load(Path.Combine(data, "openingstijden.json"));
         (Traffic.Profiles, Traffic.GameDay, Traffic.Neighbourhoods) = (profiles, () => Clock.Day, neighbourhoods);
         (Pedestrians.Profiles, Pedestrians.Neighbourhoods) = (profiles, neighbourhoods);
+        Gde.Leisure.Outing Sky(double x, double y) => Gde.Leisure.Outing.From(Clock.Day, Clock.Hour, Weather.At(x, y));
+        Traffic.Skies = Sky;
+        Pedestrians.Skies = Sky;
+        SkyAt = Sky;
+        var leisure = Path.Combine(dataSources, "leisure");
+        Outdoor = File.Exists(Path.Combine(leisure, "spots.json")) ? new Gde.Leisure.OutdoorLife(Gde.Leisure.OutdoorData.Load(leisure)) : null;
     }
 
     /// <summary>Today's hours of the business at a door; (0, 0) when it stays shut all day.</summary>

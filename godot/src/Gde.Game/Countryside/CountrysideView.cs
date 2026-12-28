@@ -51,6 +51,9 @@ public partial class CountrysideView : Node3D
     private double _originX, _originY;
     private int _frame;
 
+    /// <summary>The animal models, shared with whoever else walks a dog or rides a horse.</summary>
+    public AnimalMeshes Meshes => _meshes;
+
     public CountrysideView(CountrysideSystem system, CountrysideData data, string modelDirectory, Func<double, double, float>? height = null)
     {
         (_system, _data) = (system, data);

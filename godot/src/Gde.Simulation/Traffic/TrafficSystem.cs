@@ -122,6 +122,9 @@ public sealed partial class TrafficSystem : ISystem
     public Func<int>? GameDay { get; set; }
     public Gde.CityLife.Neighbourhoods? Neighbourhoods { get; set; }
 
+    /// <summary>The sky at a spot, for what weather and place do to the traffic on top of the hour; null keeps the hour alone.</summary>
+    public Func<double, double, Gde.Leisure.Outing>? Skies { get; set; }
+
     /// <summary>Who drives with a siren right now.</summary>
     public IBlueLights? Sirens { get; set; }
 
