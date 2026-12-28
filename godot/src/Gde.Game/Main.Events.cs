@@ -82,6 +82,7 @@ public partial class Main
         KleinEvent(happened);
         NudgeEvent(happened);
         HandleFolk(happened);
+        Announce(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)

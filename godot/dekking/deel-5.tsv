@@ -10,7 +10,7 @@ game/js/stationbord3d.js	Vertrekborden op stations en haltes (paneel)	csharp	god
 game/js/stationbord3d.js	Fysiek bord in de wereld met tijden	ontbreekt		Alleen een schermpaneel, geen bord bij de abri gevonden (S)	
 game/js/stationborden.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
 game/js/stationlife.js	Vertrekbord en drukte op het station	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Game/Transit/BoardingView.cs:BoardingView		
-game/js/stationlife.js	Stationsomroep	ontbreekt		Geen omroep bij station gevonden (S)	
+game/js/stationlife.js	Stationsomroep	csharp	godot/src/Gde.Game/Main.Announce.cs:Announce		
 game/js/stationlife3d.js	Reizigers op het perron	csharp	godot/src/Gde.Game/Transit/BoardingView.cs:BoardingView		
 game/js/stationperronmateriaal.js	Perronvloer met materiaal	ontbreekt	godot/src/Gde.Game/Transit/TransitScene.cs:TransitScene	Alleen effen perron in TransitScene, geen perrontextuur (S)	
 game/js/stationticketrit.js	Kaartje kopen en rit in beeld	csharp	godot/src/Gde.Game/Transit/RideCard.cs:RideCard godot/src/Gde.Simulation/Transit/JourneySystem.cs:JourneySystem		
@@ -163,7 +163,7 @@ game/js/ticketmachines3d.js	Kaartautomaten in de wereld	csharp	godot/src/Gde.Gam
 game/js/tidewater.js	Getij op Wad en Eems	csharp	godot/src/Gde.Simulation/Environment/Tide.cs:Tide godot/src/Gde.Game/Atmosphere/TideView.cs:TideView		
 game/js/tilecache.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/tilefocus.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
-game/js/tilegreenery.js	Bomen en heggen van de rijbaan houden	ontbreekt		Geen opschoning van groen op de weg gevonden in de baker (S)	
+game/js/tilegreenery.js	Bomen en heggen van de rijbaan houden	csharp	godot/tools/Gde.WorldBuilder/Derive/TreeClear.cs:TreeClear		
 game/js/tilepack.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/tileparts.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/tileplace.js	Vragen over wat waar staat in de wereld	csharp	godot/src/Gde.World/NavGraph.cs godot/src/Gde.Game/GameWorld.cs:GameWorld		
@@ -212,7 +212,7 @@ game/js/trainschedule.js	Treinen volgen rooster en live vertragingen	csharp	godo
 game/js/trainservice.js	Treinen volgen rooster en live vertragingen	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs godot/src/Gde.Simulation/Transit/TrainSystem.cs:TrainSystem		
 game/js/trainsource.js	Bord toont Live of Rooster	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel		
 game/js/travelroute.js	Reizen over water, spoor en lucht	csharp	godot/src/Gde.Simulation/Transit/JourneyPaths.cs:JourneyPaths		
-game/js/treeclear.js	Bomen en heggen van de rijbaan houden	ontbreekt		Geen opschoning van groen op de weg gevonden in de baker (S)	
+game/js/treeclear.js	Bomen en heggen van de rijbaan houden	csharp	godot/tools/Gde.WorldBuilder/Derive/TreeClear.cs:TreeClear		
 game/js/treelod.js	Niveaus van bomen op afstand	godot	godot/src/Gde.Game/Nature/TreeMeshes.cs godot/src/Gde.Game/TileStreamer.cs		
 game/js/treelodplan.js	Niveaus van bomen op afstand	godot	godot/src/Gde.Game/Nature/TreeMeshes.cs godot/src/Gde.Game/TileStreamer.cs		
 game/js/treeplacement.js	Bomen op hun echte plek	csharp	godot/src/Gde.World/GreenScatter.cs godot/tools/Gde.Baker		
@@ -228,7 +228,7 @@ game/js/treininterieur.js	Binnenkant van de trein met stoelen en deuren	ontbreek
 game/js/treinlayout.js	Binnenkant van de trein met stoelen en deuren	csharp	godot/src/Gde.Simulation/Transit/TrainInterior.cs		
 game/js/treinrijders.js	Treindienst starten, voor elke speler	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs:MachinistSystem		
 game/js/truckcareer.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
-game/js/truckpathing.js	Routebegeleiding van de vrachtrit	ontbreekt		Geen eigen afslagbegeleiding over de weg voor de vrachtrit (alleen kaartroute) (S)	
+game/js/truckpathing.js	Routebegeleiding van de vrachtrit	csharp	godot/src/Gde.Game/Main.Hud.cs:ShowHud		
 game/js/ttlcache.js	Interne hulpfuncties	niet-overgenomen		Geen spelersfunctie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/tuningbind.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
 game/js/tuningdraft.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs:LookSystem godot/src/Gde.Game/Living/LookPages.cs:LookPages godot/src/Gde.Game/Ui/Shops/ShopScreen.cs		
@@ -443,7 +443,7 @@ game/js/vrachtkonvooinet.js	Konvooi en oplegger overdragen	csharp	godot/src/Gde.
 game/js/vrachtkosten.js	Tarieven en ritkosten	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:Toll		
 game/js/vrachtmarkt.js	Tarieven en ritkosten	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:Toll		
 game/js/vrachtmodel.js	Schermen Beurs, Wagenpark en Konvooi	csharp	godot/src/Gde.Game/Trucking/TruckPages.cs:TruckPages		
-game/js/vrachtnav.js	Routebegeleiding van de vrachtrit	ontbreekt		Geen eigen afslagbegeleiding over de weg voor de vrachtrit (alleen kaartroute) (S)	
+game/js/vrachtnav.js	Routebegeleiding van de vrachtrit	csharp	godot/src/Gde.Game/Main.Hud.cs:ShowHud		
 game/js/vrachtplaces.js	Plaatsen voor de vracht	csharp	godot/src/Gde.Simulation/Trucking/TruckPlaces.cs:TruckPlaces		
 game/js/vrachtrijden.js	Rij- en rusttijden	csharp	godot/src/Gde.Simulation/Trucking/Tachograph.cs:Tachograph		
 game/js/vrachtrit.js	Koppeling van een rit	csharp	godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
@@ -496,7 +496,7 @@ game/js/weerdag.js	Weer en dagdeel op dezelfde zon	csharp	godot/src/Gde.Simulati
 game/js/weerlook.js	Beeld van dag, nacht, onweer	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs:AtmosphereDirector godot/src/Gde.Simulation/Environment/Looks.cs:Looks godot/src/Gde.Game/Atmosphere/Storm.cs		
 game/js/weersmooth.js	Zachte overgang van weer en licht	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs	Approach laat regen, bewolking en mist geleidelijk veranderen	
 game/js/wegdekklank.js	Geluid volgt het wegdek	csharp	godot/src/Gde.Game/Audio/Pure/GroundSound.cs godot/src/Gde.Game/Audio/Pure/Footsteps.cs		
-game/js/wegvlak.js	Controle of een punt op de rijbaan ligt (incl. kruisingsmidden)	ontbreekt		Niet gevonden (S)	
+game/js/wegvlak.js	Controle of een punt op de rijbaan ligt (incl. kruisingsmidden)	csharp	godot/tools/Gde.Baker/Halls/Ground.cs:Ground		
 game/js/werf.js	Scheepswerf met tewaterlating in beeld	csharp	godot/src/Gde.Simulation/Shipping/Shipyard.cs		
 game/js/werf3d.js	Scheepswerf met tewaterlating in beeld	csharp	godot/src/Gde.Game/Folk/ShippingView.cs		
 game/js/werflive.js	Scheepswerf met tewaterlating in beeld	csharp	godot/src/Gde.Simulation/Shipping/Shipyard.cs		
@@ -506,7 +506,7 @@ game/js/werkgang.js	Werk op het land per perceel	csharp	godot/src/Gde.Simulation
 game/js/werkgids.js	Gidslijn voor de rij	csharp	godot/src/Gde.Game/Economy/FieldWorkView.cs:Guide		
 game/js/werkgids3d.js	Gidslijn voor de rij	csharp	godot/src/Gde.Game/Economy/FieldWorkView.cs:Guide		
 game/js/werkkleding.js	Werkkleding bij een dienst	csharp	godot/src/Gde.Simulation/Wardrobe/WardrobeSystem.cs:StartWork		
-game/js/werkstof.js	Stof, kluiten en meeuwen bij veldwerk	ontbreekt		Niet gevonden (S)	
+game/js/werkstof.js	Stof, kluiten en meeuwen bij veldwerk	csharp	godot/src/Gde.Game/Economy/FieldWorkView.cs:Flock		
 game/js/werktuigen.js	Werktuigen op de boerderij	csharp	godot/src/Gde.Simulation/Economy/FarmDriveSystem.cs:FarmDriveSystem		
 game/js/werktuigen3d.js	Werktuigen achter de machine in 3D	csharp	godot/src/Gde.Game/Economy/FieldWorkView.cs:FieldWorkView		
 game/js/whatsnew.js	Wat is er nieuw	csharp	godot/src/Gde.Game/Ui/Logic/WhatsNew.cs:WhatsNew godot/src/Gde.Game/Ui/Hud.News.cs		
@@ -571,7 +571,7 @@ game/js/zitcam.js	Zitcamera (branch issues-zitten)	csharp	godot/src/Gde.Simulati
 game/js/zoektekst.js	Zoeken in een scherm	csharp	godot/src/Gde.Game/Ui/Logic/MenuSearch.cs:MenuSearch		
 game/js/zomeravondreeks.js	Zomeravondreeks	csharp	godot/src/Gde.Simulation/Racing/RaceLadder.cs:RaceLadder		
 game/js/zomerstoringen.js	Zomerse spoorstoringen	csharp	godot/src/Gde.Simulation/SideJobs/Machinist.cs		
-game/js/zweefstand.js	Zweven vanaf een hoge plek met zweefdoek	ontbreekt		Alleen het zweefvliegtuig (S)	
+game/js/zweefstand.js	Zweven vanaf een hoge plek met zweefdoek	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs:GlideFrom		
 game/js/zwembad.js	Zwembad-minigame	csharp	godot/src/Gde.Simulation/Activities/Rules/SwimRun.cs:SwimRun		
 game/js/zwembad.js	Zwembad als plek in de wereld	csharp	godot/src/Gde.Game/Living/OpenAirPool.cs:OpenAirPool		
 game/js/zwemstatus.js	HUD van de zwemrace	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		

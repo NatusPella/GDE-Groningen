@@ -62,6 +62,12 @@ public partial class Main
         // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
         var missing = stage is null ? _session.Story.Missing(Me) : null;
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        // a freight run shows its turns too (game/js/vrachtnav.js)
+        if (goalAt is null && _session.Freight.Run(Me) is { } haul)
+        {
+            var (haulX, haulY) = _session.Freight.Target(haul);
+            goalAt = new WorldPos(haulX, haulY);
+        }
         Beacon(goalAt);
         WaitRing(stage);
         if (_nav is not null) _nav.Objective = goalAt;
