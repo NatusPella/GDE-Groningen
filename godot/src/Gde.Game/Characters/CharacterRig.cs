@@ -103,6 +103,7 @@ public sealed class CharacterRig
         var restRotations = bones.Select(b => Rotation(Floats(b.GetProperty("quat")), 0)).ToArray();
         var inverses = bones.Select(b => Matrix(Floats(b.GetProperty("inv")))).ToArray();
         var armature = Matrix(Floats(man.GetProperty("armature")));
+        RelaxHands(man, blob, positions, positionScale, names, inverses);
 
         var clips = new Dictionary<string, Source>();
         foreach (var c in man.GetProperty("clips").EnumerateArray())
@@ -233,6 +234,46 @@ public sealed class CharacterRig
             BoneNames = names,
             Heads = heads,
         };
+    }
+
+    /// <summary>How far an idle hand is curled towards the grip of the pack, and how large it is (also in wardrobe-bake).</summary>
+    public const float HandCurl = 0.6f, HandSize = 0.86f;
+
+    /// <summary>
+    /// The pack's open hands are flat, spread and large: they read as claws. The fingers are curled part of the way to
+    /// the grip the pack also has, and the whole hand is drawn a little smaller round the wrist.
+    /// </summary>
+    private static void RelaxHands(JsonElement man, byte[] blob, Vector3[] positions, float scale, string[] bones, Transform3D[] inverses)
+    {
+        var offsets = man.GetProperty("offsets");
+        var count = man.TryGetProperty("grip", out var grip) ? grip.GetInt32() : 0;
+        if (count > 0)
+        {
+            var at = MemoryMarshal.Cast<byte, uint>(blob.AsSpan(offsets.GetProperty("gripIdx").GetInt32(), count * 4));
+            var to = MemoryMarshal.Cast<byte, short>(blob.AsSpan(offsets.GetProperty("gripPos").GetInt32(), count * 6));
+            for (var i = 0; i < count; i++)
+            {
+                var v = (int)at[i];
+                positions[v] = positions[v].Lerp(new Vector3(to[i * 3], to[i * 3 + 1], to[i * 3 + 2]) * scale, HandCurl);
+            }
+        }
+        var palette = man.GetProperty("palette").EnumerateArray().Select(p => p.GetProperty("mat").GetString()!).ToArray();
+        var colorAt = offsets.GetProperty("col").GetInt32();
+        var boneAt = offsets.GetProperty("si").GetInt32();
+        var weightAt = offsets.GetProperty("sw").GetInt32();
+        foreach (var side in (string[])["WristL", "WristR"])
+        {
+            var bone = Array.IndexOf(bones, side);
+            var wrist = inverses[bone].AffineInverse().Origin;
+            for (var v = 0; v < positions.Length; v++)
+            {
+                if (!palette[blob[colorAt + v]].StartsWith("Skin", StringComparison.OrdinalIgnoreCase)) continue;
+                var (heaviest, weight) = (0, -1);
+                for (var k = 0; k < 4; k++)
+                    if (blob[weightAt + v * 4 + k] > weight) (heaviest, weight) = (blob[boneAt + v * 4 + k], blob[weightAt + v * 4 + k]);
+                if (heaviest == bone) positions[v] = wrist.Lerp(positions[v], HandSize);
+            }
+        }
     }
 
     /// <summary>Iris colour of the near heads; <see cref="FigurePack"/> swaps it for the eye colour of the appearance.</summary>

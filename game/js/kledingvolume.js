@@ -154,6 +154,8 @@ function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
     const c0 = at(f)[0], a = norm(add(norm(sub(path[1], path[0])), norm(sub(path[2], path[1]))));
     const s = sliceOf(pts, c0, a, n, thick, extra.fallback ?? 0.05, 0.2);
     let radii = s.r;
+    // and no ball at the shoulder: the top of a sleeve is hardly wider than the upper arm below it (the slice there takes in the trunk)
+    if (straightBake() && extra.straight && f < 0.25 && only[0].startsWith('UpperArm')) { const below = sliceOf(pts, at(0.3)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, below[i] * 1.12)); }
     if (straightBake() && extra.straight) for (const cap of [0.6, 0.75]) if (f > cap) { const above = sliceOf(pts, at(cap)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, above[i])); }
     return { c: s.c, a, r: ctx.shape ? radii.map((r) => Math.max(0.02, r - BODY_SHIFT)) : radii, f, joint, count: s.count };
   });
@@ -361,7 +363,7 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
     const slim = !p.sleeveWide, sts = limbStations(ctx, F, A.path, fs, nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028, { straight: slim }), outer = Math.round((A.sd === 'L' ? 0.75 : 0.25) * nA), flatS = ss ? Array.from({ length: nA }, (_, i) => (ss.w.some((d) => (outer + d + nA) % nA === i) ? ss.c : col)) : null;
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : flatS, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape && !straightBake() ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : flatS, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
     if (ctx.shape) tube(B, rings.slice().reverse(), null, { capTop: true }); else tube(B, rings);   // modulair: de mouw sluit bovenaan met een deksel (de schouderkap), anders zie je door de opening de huid van de basislaag
     // boord of manchet: een smalle ring met meer volume aan het einde; zonder manchet een zoom van 1,2 cm (een omgeslagen rand met stikselrand)
     if (o.level && (p.cuff || p.sleeveHem !== false)) {
@@ -383,7 +385,7 @@ function collar(B, ctx, F, o, kind, col, col2, ease, N, noPoints = false) {
   // elke ring neemt zijn eigen doorsnede van de hals (de hals staat een tikje voorover): middelpunt en straal op die hoogte
   const mk = (dy, extra, color) => { const st = neckStation(ctx, F, n, y + dy); return { pts: ringPts(st, ease + extra), c: st.c, color, bone: nb }; };
   if (kind === 'kraag' || kind === 'opstaand' || kind === 'rond') {
-    const h = kind === 'opstaand' ? 0.06 : kind === 'rond' ? 0.02 : 0.045, fl = kind === 'opstaand' ? 0.008 : kind === 'rond' ? 0.004 : 0.028;
+    const h = kind === 'opstaand' ? 0.06 : kind === 'rond' ? 0.02 : 0.045, fl = (kind === 'opstaand' ? 0.008 : kind === 'rond' ? 0.004 : 0.028) * (straightBake() ? 0.5 : 1);
     tube(B, [mk(-0.012, 0.004, col2), mk(h * 0.5, fl * 0.7, col2), mk(h, fl, col2)]);
     if (o.level && kind === 'kraag') tube(B, [mk(h, fl, shadeHex(col2, 0.85)), mk(h - 0.008, fl - 0.004, shadeHex(col2, 0.7))], (m, a) => sub(a, m));   // de onderkant van de omslag
     // kraagpunten (alleen dichtbij): aan weerszijden van de voorkant een puntje dat over de borst valt (twee vierhoeken, in de kleur van de onderkant van de omslag)
@@ -438,7 +440,7 @@ function torsoGarment(ctx, p, level) {
   const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + (ctx.shape ? 0.08 : 0.05), n = p.stripes != null ? (o.level ? 16 : 8) : o.nT;   // gestreept: meer zijden, elke zijde een streep
   const sts = torsoStations(ctx, F, hemY, topY, n, o.step);
   const N = neckStation(ctx, F, n, ctx.shape ? F.shoulderY + YOKE.top - 0.005 : F.yN - 0.02);   // met de schoudergordel van het basismodel ligt de hals boven aan het veld
-  const flare = p.flare ?? 0, pad = p.pad ?? 0;
+  const flare = p.flare ?? 0, pad = straightBake() ? 0 : p.pad ?? 0;   // padded shoulders read as armour in the port
   // p.lowEase: de ruimte die de broek eronder inneemt (wijde pijpen): een lange jas ligt daar ruim omheen, van de heup tot het kruis
   const lowExtra = Math.max(0, (p.lowEase ?? 0) - ease0), easeAt = (y, t) => ease0 + (y < F.yH ? flare * (F.yH - y) + lowExtra * smooth((F.yH - y) / (F.yH - F.crotch)) : 0) + pad * smooth((y - (F.shoulderY - 0.09)) / 0.07) * Math.pow(Math.sin(t), 2);
   const easeRing = (st) => Array.from({ length: n }, (_, i) => easeAt(st.y, (i / n) * TAU));
@@ -470,7 +472,7 @@ function torsoGarment(ctx, p, level) {
       emboss(B, ctx, sts, easeAt, F, { y0: F.at(y0), y1: F.at(y1), t0, t1, rows: z.rows ?? 2, cols: z.cols ?? 1, lift, color: z.color ?? col2, edge: true });
     }
     if (p.zip) {
-      emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.09, t1: 0.09, rows: 3, cols: 1, lift: 0.006, color: p.zipColor ?? zipTape(col) });
+      emboss(B, ctx, sts, easeAt, F, { y0: hemY + 0.01, y1: N.y - 0.02, t0: -0.09, t1: 0.09, rows: 3, cols: 1, lift: 0.006, color: p.zipColor ?? (straightBake() ? shadeHex(col, 0.62) : zipTape(col)) });
       // trekker bovenaan en een eindstop onderaan (een lichte metaalkleur), alleen dichtbij
       if (p.zipPull !== false) for (const [ya, yb, tw, c] of [[N.y - 0.1, N.y - 0.03, 0.06, ZIP_METAL], [hemY + 0.01, hemY + 0.04, 0.08, ZIP_METAL]]) emboss(B, ctx, sts, easeAt, F, { y0: ya, y1: yb, t0: -tw, t1: tw, rows: 1, cols: 1, lift: 0.01, color: c });
     }

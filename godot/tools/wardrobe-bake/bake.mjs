@@ -611,6 +611,21 @@ function handsOf(name) {
       }
     return b;
   };
+  // the open hands of the pack are flat, spread and large: curled part of the way to the grip and drawn smaller round
+  // the wrist (the same numbers as CharacterRig.HandCurl and HandSize, which do this for the passers-by)
+  const HAND_CURL = 0.6,
+    HAND_SIZE = 0.86;
+  const pos = Float32Array.from(rig.pos);
+  if (rig.grip)
+    for (let k = 0; k < rig.man.grip; k++)
+      for (let c = 0; c < 3; c++) {
+        const i = rig.grip.idx[k] * 3 + c;
+        pos[i] += (rig.grip.pos[k * 3 + c] * rig.man.posQ - pos[i]) * HAND_CURL;
+      }
+  const relaxed = (v) => {
+    const m = new THREE.Matrix4().fromArray(rig.man.bones[dominant(v)].inv).invert().elements;
+    return [0, 1, 2].map((c) => m[12 + c] + (pos[v * 3 + c] - m[12 + c]) * HAND_SIZE);
+  };
   const kept = (v) =>
     /^Skin/i.test(rig.man.palette[rig.col[v]].mat) && ['WristL', 'WristR'].includes(names[dominant(v)]);
   for (let t = 0; t < part.iCount; t += 3) {
@@ -621,7 +636,7 @@ function handsOf(name) {
       if (at === undefined) {
         at = raw.bone.length;
         seen.set(v, at);
-        raw.pos.push(rig.pos[v * 3], rig.pos[v * 3 + 1], rig.pos[v * 3 + 2]);
+        raw.pos.push(...relaxed(v));
         raw.bone.push(dominant(v));
         raw.bone2.push(-1);
         raw.w2.push(0);
@@ -695,6 +710,48 @@ const bareLow = D.ITEMS.filter((i) => hideOf(i)?.bareLow).map((i) => i.id);
 
 // --- hair the pack has no head for: shells and tails per style, bare and under a hat ------------------
 const hairGroups = grouper();
+// The knot of the JavaScript game hangs a finger clear of the skull: here it sits against the back of the head, larger.
+// The knot is the tail tube, the last 43 points of the hair (modularpeople.js TAIL_V).
+function seatBun(raw) {
+  const n = raw.bone.length,
+    first = n - 43;
+  if (first < 0) return;
+  const mid = [0, 0, 0];
+  for (let v = first; v < n; v++) for (let c = 0; c < 3; c++) mid[c] += raw.pos[v * 3 + c] / 43;
+  for (let v = first; v < n; v++)
+    for (let c = 0; c < 3; c++)
+      raw.pos[v * 3 + c] = mid[c] + [0.062, -0.05, 0][c] + (raw.pos[v * 3 + c] - mid[c]) * [1.05, 1.0, 1.3][c];
+  // the tube ends in a point that sticks up as a nub: round the top off
+  const top = mid[1] - 0.05 + 0.04;
+  for (let v = first; v < n; v++) raw.pos[v * 3 + 1] = Math.min(raw.pos[v * 3 + 1], top);
+}
+// Long hair is a straight-sided curtain that reads as a plank down the back: narrower towards the end, and the end
+// comes to a rounded point (modularpeople.js LONG_ROWS: from 1.52 down to 1.14, facing +X).
+function taperCurtain(raw) {
+  const n = raw.bone.length;
+  let zc = 0,
+    count = 0;
+  for (let v = 0; v < n; v++)
+    if (raw.pos[v * 3 + 1] < 1.3) {
+      zc += raw.pos[v * 3 + 2];
+      count++;
+    }
+  if (!count) return;
+  zc /= count;
+  for (let v = 0; v < n; v++) {
+    const down = Math.max(0, Math.min(1, (1.52 - raw.pos[v * 3 + 1]) / 0.38));
+    const side = raw.pos[v * 3 + 2] - zc;
+    // wrapped round to the jaw it is a flat sheet in profile: below the ear it stays behind the neck
+    const fold = Math.max(0, Math.min(1, (1.6 - raw.pos[v * 3 + 1]) / 0.14));
+    raw.pos[v * 3] += (Math.min(raw.pos[v * 3], -0.025) - raw.pos[v * 3]) * fold;
+    raw.pos[v * 3 + 2] = zc + side * (1 - 0.5 * down * down);
+    raw.pos[v * 3 + 1] -= 0.07 * down * down * Math.max(0, 1 - Math.abs(side) / 0.09);
+    // to the shoulder blades, not to the waist, with ridges that catch the light like locks
+    const y = raw.pos[v * 3 + 1];
+    if (y < 1.45) raw.pos[v * 3 + 1] = 1.45 - (1.45 - y) * 0.6;
+    if (Math.abs(Math.round(side / 0.035)) % 2) raw.pos[v * 3] -= 0.016 * Math.min(1, down * 2);
+  }
+}
 const hair = {};
 const TAILS = ['ponytail', 'braid', 'pigtails', 'bun', 'long'];
 for (const rig of ['man', 'vrouw']) {
@@ -738,6 +795,8 @@ for (const rig of ['man', 'vrouw']) {
           b = color.setRGB(col2[v * 3], col2[v * 3 + 1], col2[v * 3 + 2]).getHex();
         raw.group.push(a === b ? hairGroups.of(1, [128]) : hairGroups.of(2, [shadeOf(a, HAIR)]));
       }
+      if (style === 'bun') seatBun(raw);
+      if (style === 'long') taperCurtain(raw);
       const index = styled.index.array;
       for (let t = 0; t < index.length; t += 3) {
         if (index[t] >= from && index[t + 1] >= from && index[t + 2] >= from)

@@ -13,6 +13,8 @@ namespace Gde.Game.Characters;
 public sealed class CharacterRagdolls
 {
     public const int Slots = 8;
+    /// <summary>Rows of the live texture: the ragdolls and behind them the people of <see cref="NearBodies"/>.</summary>
+    public const int AllRows = Slots + NearBodies.Slots;
 
     public sealed class Body
     {
@@ -40,10 +42,10 @@ public sealed class CharacterRagdolls
     {
         _rigs = rigs;
         _work = rigs.Select(r => r.Skeleton.Copy()).ToArray();
-        Rows = rigs.Select(r => new float[Slots * r.BoneCount * CharacterRig.TexelsPerBone * 4]).ToArray();
+        Rows = rigs.Select(r => new float[AllRows * r.BoneCount * CharacterRig.TexelsPerBone * 4]).ToArray();
         _bytes = Rows.Select(r => new byte[r.Length * sizeof(float)]).ToArray();
         _changed = new bool[rigs.Length];
-        Textures = rigs.Select((r, i) => ImageTexture.CreateFromImage(Image.CreateFromData(r.BoneCount * CharacterRig.TexelsPerBone, Slots, false, Image.Format.Rgbaf, _bytes[i]))).ToArray();
+        Textures = rigs.Select((r, i) => ImageTexture.CreateFromImage(Image.CreateFromData(r.BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[i]))).ToArray();
     }
 
     private static Vector3N N(Vector3 v) => new(v.X, v.Y, v.Z);
@@ -150,6 +152,9 @@ public sealed class CharacterRagdolls
         return new Basis(u.Cross(s), u, s);
     }
 
+    /// <summary>Somebody else wrote a row of this rig.</summary>
+    public void Changed(int rig) => _changed[rig] = true;
+
     public void Upload()
     {
         for (var r = 0; r < _rigs.Length; r++)
@@ -157,7 +162,7 @@ public sealed class CharacterRagdolls
             if (!_changed[r]) continue;
             _changed[r] = false;
             System.Buffer.BlockCopy(Rows[r], 0, _bytes[r], 0, _bytes[r].Length);
-            Textures[r].Update(Image.CreateFromData(_rigs[r].BoneCount * CharacterRig.TexelsPerBone, Slots, false, Image.Format.Rgbaf, _bytes[r]));
+            Textures[r].Update(Image.CreateFromData(_rigs[r].BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[r]));
         }
     }
 }

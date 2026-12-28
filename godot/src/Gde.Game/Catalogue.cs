@@ -12,7 +12,11 @@ namespace Gde.Game;
 /// </summary>
 public partial class Catalogue(string output, string only) : Node3D
 {
-    private const int Wide = 240, High = 360, Columns = 8;
+    private const int Columns = 8;
+    // the close pages are drawn twice as large, to judge faces and hands
+    private int Wide => _close ? 480 : 240;
+    private int High => _close ? 720 : 360;
+    private bool _close;
 
     private sealed record Cell(string Label, Action<CharacterRenderer> Put, float Eye, float Far, float Fov, int Frames = 4);
 
@@ -22,6 +26,9 @@ public partial class Catalogue(string output, string only) : Node3D
     private Label _label = null!;
     private CharacterRenderer _people = null!;
     private Image? _sheet;
+    private readonly MeshInstance3D _ridden = new();
+    private readonly Node3D _stairs = new() { Visible = false };
+    private static double Step(double x) => Math.Floor((x + 0.06) / 0.28) * 0.17 + 0.3;
     private int _page, _cell, _frame;
 
     public Catalogue() : this(".", "") { }
@@ -44,10 +51,20 @@ public partial class Catalogue(string output, string only) : Node3D
         _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.75f, 0.6f, 0), LightEnergy = 1.2f, ShadowEnabled = true });
         _view.AddChild(_camera = new Camera3D { Current = true });
         _view.AddChild(_people = CharacterRenderer.Create());
+        _view.AddChild(_ridden);
+        _view.AddChild(_stairs);
+        for (var i = -4; i <= 4; i++)
+        {
+            var x = i * 0.28f - 0.06f;
+            var top = (float)Step(x + 0.14);
+            _stairs.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.275f, 2, 0.8f) }, Position = new Vector3(x + 0.14f, top - 1, 0) });
+        }
         _people.HoldEyesOpen();
         _label = new Label { Position = new Vector2(4, 2) };
         _label.AddThemeColorOverride("font_color", Colors.Black);
         _view.AddChild(_label);
+        _close = only.Split(',').Contains("portret") || only.Split(',').Contains("lijf");
+        _view.Size = new Vector2I(Wide, High);
         Fill();
         // a slow or covered window must not hold the run up
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
@@ -69,6 +86,12 @@ public partial class Catalogue(string output, string only) : Node3D
         people.Set(id, new WorldPos(0, 0), Heading(heading), 0, seed);
         if (cast is not null) people.Portray(id, cast);
         if (face is { } felt) people.Feel(id, felt);
+    };
+
+    private static Action<CharacterRenderer> Posed(long id, double heading, double speed, CharacterAction action, int seed, string? cast) => people =>
+    {
+        people.Set(id, new WorldPos(0, 0), Heading(heading), speed, seed, Gde.Pedestrians.AgeGroup.Adult, action);
+        if (cast is not null) people.Portray(id, cast);
     };
 
     private void Fill()
@@ -178,6 +201,75 @@ public partial class Catalogue(string output, string only) : Node3D
             _pages.Add(($"beweging-{(hero == Hero.Tammo ? "man" : "vrouw")}", moves));
         }
 
+        var portrait = new List<Cell>();
+        var body = new List<Cell>();
+        var people = new List<(string Name, Func<double, double, CharacterAction, Action<CharacterRenderer>> Put)>
+        {
+            ("tammo", (h, v, a) => Player(Dressed(Hero.Tammo), h, v, a)),
+            ("tessa", (h, v, a) => Player(Dressed(Hero.Anita), h, v, a)),
+        };
+        foreach (var name in (string[])["aukje", "mem", "trijntje", "sander", "boer"])
+        {
+            var who = ++id;
+            people.Add((name, (h, v, a) => Posed(who, h, v, a, 1, name)));
+        }
+        foreach (var i in (int[])[3, 6, 17])
+        {
+            var who = ++id;
+            people.Add(($"zaad {i}", (h, v, a) => Posed(who, h, v, a, i * 7919 + 13, null)));
+        }
+        foreach (var (name, put) in people)
+        {
+            portrait.Add(new Cell($"{name} voor", put(90, 0, CharacterAction.Move), 1.6f, 1.5f, 24));
+            portrait.Add(new Cell($"{name} schuin", put(55, 0, CharacterAction.Move), 1.6f, 1.5f, 24));
+            portrait.Add(new Cell($"{name} zij", put(0, 0, CharacterAction.Move), 1.6f, 1.5f, 24));
+            portrait.Add(new Cell($"{name} achter", put(235, 0, CharacterAction.Move), 1.6f, 1.5f, 24));
+        }
+        foreach (var (name, put) in people.Where(p => p.Name is "tammo" or "tessa" or "aukje" or "zaad 6"))
+        {
+            body.Add(Full($"{name} stil voor", put(90, 0, CharacterAction.Move), 30));
+            body.Add(Full($"{name} stil zij", put(5, 0, CharacterAction.Move), 30));
+            body.Add(Full($"{name} loopt schuin", put(50, 1.4, CharacterAction.Move), 30));
+            body.Add(Full($"{name} loopt zij", put(5, 1.4, CharacterAction.Move), 41));
+            body.Add(Full($"{name} rent schuin", put(50, 4.5, CharacterAction.Move), 30));
+            body.Add(Full($"{name} rent zij", put(5, 4.5, CharacterAction.Move), 41));
+            body.Add(Full($"{name} zit schuin", put(50, 0, CharacterAction.Sit), 30));
+            body.Add(Full($"{name} praat", put(70, 0, CharacterAction.Talk), 36));
+        }
+        // on two wheels: the vehicle of the game with its rider, from the side and half in front
+        var vehicles = Gde.Vehicles.VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
+        var riding = new List<Cell>();
+        _people.Dresser = player => Dressed(player == 1 ? Hero.Tammo : Hero.Anita);
+        foreach (var model in (string[])["omafiets", "brommer"])
+            foreach (var player in (int[])[1, 2])
+                foreach (var degrees in (int[])[0, 40, 90])
+                {
+                    var (name, turn, who) = (model, (float)Heading(degrees), player);
+                    riding.Add(Full($"{(who == 1 ? "tammo" : "tessa")} {name} {degrees}", r =>
+                    {
+                        _ridden.Mesh = VehicleModels.Models.Mesh(vehicles[name]);
+                        _ridden.Rotation = new Vector3(0, Mathf.Pi / 2 - turn, 0);
+                        r.Ride(who, name, Vector3.Zero, turn, 1.2f, new VehicleModels.RiderWho(who, who));
+                    }, 8));
+                }
+        _pages.Add(("rijden", riding));
+        // stairs going up towards +X: the feet on the steps, without and with inverse kinematics side by side
+        var stairs = new List<Cell>();
+        foreach (var ik in (bool[])[false, true])
+            foreach (var (name, speed, frames) in ((string, double, int)[])[("stil", 0, 30), ("loopt", 1.4, 22), ("loopt", 1.4, 31), ("loopt", 1.4, 41)])
+            {
+                var who = ++id;
+                stairs.Add(Full($"{(ik ? "IK" : "zonder IK")} {name}", r =>
+                {
+                    _stairs.Visible = true;
+                    r.Surface = ik ? at => (Step(at.X), false) : null;
+                    r.Set(who, new WorldPos(0, 0, Step(0)), Heading(0), speed, 6 * 7919 + 13);
+                }, frames));
+            }
+        _pages.Add(("trap", stairs));
+        _pages.Add(("portret", portrait));
+        _pages.Add(("lijf", body));
+
         var levels = new List<Cell>();
         foreach (var (label, far) in ((string, float)[])[("dichtbij", 6), ("midden", 25), ("ver", 60)])
             for (var i = 0; i < 8; i++)
@@ -189,6 +281,7 @@ public partial class Catalogue(string output, string only) : Node3D
     {
         if (_page >= _pages.Count)
         {
+            GD.Print($"catalogue: near figures {_people.Near3D.Posed} poses, {_people.Near3D.MicrosecondsPerPose:0} us each");
             GetTree().Quit();
             return;
         }
@@ -199,6 +292,9 @@ public partial class Catalogue(string output, string only) : Node3D
         _camera.Fov = cell.Fov;
         _label.Text = cell.Label;
         _people.Begin();
+        _ridden.Mesh = null;
+        _stairs.Visible = false;
+        _people.Surface = null;
         cell.Put(_people);
         _people.Draw(1, 0, 0, _camera, 1.0 / 30);
         if (++_frame < cell.Frames) return;
