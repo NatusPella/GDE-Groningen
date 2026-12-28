@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): Tammo beschadigt zijn voertuig minder en repareert goedkoper, Tessa oogst iets meer. Samen spelen: per speler, volgens het personage dat je speelt.
 - Godot-versie (in aanbouw, nog niet uitgegeven): lijsten die verder doorlopen vervagen aan de rand, zodat je ziet dat er meer is. Samen spelen: alleen het eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij een doelpunt knalt er confetti boven het veld. Samen spelen: elk scherm tekent het zelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): je eigen koeien, schapen en kippen staan nu op de weides die je kocht. Samen spelen: je ziet ook de kudde van een medespeler zodra het spel die kent.

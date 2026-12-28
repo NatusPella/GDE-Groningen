@@ -496,7 +496,7 @@ game/js/kadebootplan.js	Dienstboot bij elke jachthaven	csharp	godot/src/Gde.Simu
 game/js/kadedienst.js	Kadedienst	csharp	godot/src/Gde.Simulation/Kade/KadeSystem.cs : KadeSystem (branch godot/pariteit-politie); godot/src/Gde.Game/Kade/KadeController.cs : KadeController (branch godot/pariteit-politie)		
 game/js/kapotrichting.js	Richting van kapotte props over het net	csharp	godot/src/Gde.Game/Multiplayer/BreakableSection.cs : BreakableSection; godot/src/Gde.Simulation/Breakables/BreakableSystem.cs : Break		
 game/js/kapperkeuze.js	Kapper	csharp	godot/src/Gde.Game/Wardrobe/BarberPages.cs : BarberPages		
-game/js/karakterbonus.js	Eigen bonus per personage (Tessa van het platteland)	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/karakterbonus.js	Eigen bonus per personage (Tessa van het platteland)	csharp	godot/src/Gde.Game/GameSession.Profile.cs		
 game/js/karakterkast.js	Gekregen kapsels in de kast	csharp	godot/src/Gde.Game/Wardrobe/ClosetPages.Rack.cs : OwnedHairStyles		
 game/js/karaktermaker.js	Karaktermaker	csharp	godot/src/Gde.Game/Ui/Logic/Creator.cs		
 game/js/karaktermakerui.js	Scherm van de karaktermaker	csharp	godot/src/Gde.Game/Wardrobe/CreatorScreen.cs : CreatorScreen		
