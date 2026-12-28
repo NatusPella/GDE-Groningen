@@ -24,8 +24,9 @@ assert.ok(
 assert.ok(release.includes('release_gate.mjs --verify --file=release/gate-bewijs.json'), 'zelfde releasegate');
 assert.ok(release.includes("vars.GDE_GODOT_UPDATE == 'true'"), 'update/latest.json alleen na besluit van de eigenaar');
 for (const n of ['godot', 'godot-beelden', 'godot-pakket']) {
+  // the only secrets outside publishing: the signing key of the Android APK
   assert.ok(
-    !/contents: write|gh release (create|upload|edit)|secrets\./.test(code(workflow(n))),
+    !/contents: write|gh release (create|upload|edit)|secrets\./.test(code(workflow(n)).replace(/secrets\.ANDROID_\w+/g, '')),
     `${n} publiceert niets`,
   );
 }

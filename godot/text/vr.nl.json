@@ -1,6 +1,7 @@
 {
   "vr.wrist.clock": "{0:00}:{1:00} uur",
   "vr.wrist.goal": "Doel: {0} m",
+  "vr.no_data": "Speldata ontbreekt, zie VR.md",
   "vr.wrist.free": "Vrij rondlopen",
   "vr.wrist.perf": "{0} beelden/s, {1} ms"
 }

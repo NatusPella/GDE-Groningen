@@ -61,6 +61,18 @@ public partial class Main
         return true;
     }
 
+    // a 2D screen does not show in the headset: one line in the room says why there is nothing
+    private void VrMissingData()
+    {
+        GD.PushError("VR: game data missing, see VR.md: " + string.Join(", ", Mobile.DataInstall.Missing(GamePaths.Root)));
+        if (XRServer.FindInterface("OpenXR") is not { } xr || !xr.IsInitialized()) return;
+        var origin = new XROrigin3D();
+        AddChild(origin);
+        origin.AddChild(new XRCamera3D());
+        origin.AddChild(new Label3D { Text = Ui.Texts.Load()[new TextKey("vr.no_data")], Position = new Vector3(0, 1.5f, -2), PixelSize = 0.002f });
+        GetViewport().UseXR = true;
+    }
+
     private void SetupVr()
     {
         if (!_vrAsked) return;

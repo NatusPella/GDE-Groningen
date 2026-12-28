@@ -140,7 +140,7 @@ export function godotServerRegels(version, names) {
     `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. De server is privé tenzij je zelf kiest voor internet of de openbare lijst, logt geen adressen en heeft geen rechten in het spel. Uitleg: \`LEESMIJ-SERVER.md\` in de zip.`, ''];
 }
 
-// De Godot-port (godot-release.yml): drie archieven, geen installer en geen Android.
+// De Godot-port (godot-release.yml): drie archieven zonder installer, en een Android-APK.
 export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
@@ -152,7 +152,7 @@ daar één map \`gde\` ontstaat. Start daarna het spel. Er is geen installer.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
 - **Linux** (64-bit): \`GDE-Groningen-${version}-linux.tar.gz\`; start \`./gde-groningen\`.
 
-Er is geen Android-versie. Samen spelen kan alleen met dezelfde versie van de Godot-versie, niet met het JavaScript-spel.`;
+Android: installeer de APK, start het spel en kies daar de zips "data" en "android-audio" van deze release (ruim 3 GB; houd 6 GB vrij). Heb je de vorige Android-app, exporteer dan eerst daarin je voortgang: de nieuwe app vervangt haar en leest die niet zelf. Samen spelen kan alleen met dezelfde versie van de Godot-versie, niet met het JavaScript-spel.`;
 }
 
 export const GODOT_NIET_GETEST = [

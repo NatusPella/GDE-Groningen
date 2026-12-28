@@ -40,8 +40,8 @@ Zonder headset kijken of de scene start: voeg `-Proef` toe (opent een gewoon ven
 
 ## Route 2: op de Quest zelf (APK)
 
-Er is **nog geen APK**: op de pc ontbreekt de Android SDK, en de speldata komt op Android via het werk van de branch
-`godot/android` (uitpakken op het toestel), dat nog niet is gecommit.
+Er is **nog geen APK**: op de pc ontbreekt de Android SDK. De basis (preset "Android", speldata als zips, ADR 0112) komt
+van de branch `godot/android`, die in deze branch is samengevoegd; ook die is nog nooit gebouwd of op een toestel gestart.
 
 ### Downloads die nodig zijn (groottes zijn schattingen, behalve de plugin)
 
@@ -61,8 +61,8 @@ C# op Android noemt Godot zelf **experimenteel**.
 
 Na de downloads: SDK- en Java-pad in Godot (Editor Settings, Export > Android), Project > Install Android Build
 Template, plugin in `src/Gde.Game/addons/` en in de preset "Quest" de Meta-plugin aanzetten, `nuget.org` tijdelijk als
-pakketbron, dan `godot --headless --path godot/src/Gde.Game --export-debug Quest <map>/gde-vr.apk`. De preset moet nog
-in `scripts/package.sh` samenkomen met de data-zips van `godot/android`.
+pakketbron, dan `godot --headless --path godot/src/Gde.Game --export-debug Quest <map>/gde-vr.apk`. `scripts/package.sh` kent de preset
+"Quest" nog niet: `apk/base.zip` en de data-zips komen nu uit `package.sh --preset=Android`; dat moet nog samenkomen.
 
 ### Installeren (eigenaar)
 
@@ -70,8 +70,10 @@ in `scripts/package.sh` samenkomen met de data-zips van `godot/android`.
    telefoon bij de headset "Ontwikkelaarsmodus" aan. Herstart de Quest.
 2. Sluit de Quest met USB aan op de pc en kies in de headset "USB-foutopsporing toestaan".
 3. Installeer: `adb install -r gde-vr.apk`, of sleep de APK in SideQuest (sidequestvr.com, ca. 100 MB).
-4. Zet de data-zips op de Quest (`adb push <zip> /sdcard/Download/`) en kies ze bij de eerste start. **Nog niet
-   uitgezocht** hoe die bestandskiezer in VR werkt: het scherm van `godot/android` is gewoon 2D.
+4. Speldata: in de headset is het 2D-scherm om zips te kiezen niet te zien. Pak daarom de `data`-zips en
+   `android-audio.zip` op de pc samen uit (er ontstaat een map `gde`) en zet die op de Quest met
+   `adb push gde /sdcard/Android/data/nl.natuspella.gde.groningen.quest/files/` (enkele GB). **Niet getest**; start de
+   app eerst een keer zodat die map bestaat. Ontbreekt er iets, dan staat er in VR "Speldata ontbreekt".
 5. Starten: Bibliotheek > Onbekende bronnen > "GDE Groningen VR".
 
 ## Wat de eigenaar nakijkt

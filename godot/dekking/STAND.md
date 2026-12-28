@@ -4,10 +4,10 @@ Gemaakt uit het register: 3873 regels over 2673 modules (deel-1 t/m deel-5) en o
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 2777 | 71,7% | 1732 | 1045 |
-| godot | 121 | 3,1% | 114 | 7 |
+| csharp | 2779 | 71,8% | 1732 | 1047 |
+| godot | 123 | 3,2% | 114 | 9 |
 | niet-overgenomen | 177 | 4,6% | 154 | 23 |
-| ontbreekt | 798 | 20,6% | 716 | 82 |
+| ontbreekt | 794 | 20,5% | 716 | 78 |
 | totaal | 3873 | 100% | 2716 | 1157 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -29,10 +29,10 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 | Kaart, navigatie en ontdekken | 43 | 2 | 0 | 1 | 46 |
 | Opslag en saves | 5 | 1 | 0 | 21 | 27 |
 | Personen en dieren | 12 | 3 | 0 | 2 | 17 |
-| Android, aanraken en platform | 4 | 0 | 0 | 12 | 16 |
+| Android, aanraken en platform | 4 | 0 | 0 | 8 | 12 |
 | Politie, gevecht en letsel | 7 | 2 | 0 | 1 | 10 |
 | Voortgang, album en prestaties | 7 | 1 | 0 | 0 | 8 |
-| totaal | 633 | 98 | 4 | 82 | 817 |
+| totaal | 633 | 98 | 4 | 78 | 813 |
 
 ## Wereld, gebouwen en sfeer (144)
 
@@ -814,7 +814,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [?] buurtprofielen: wie er in welke buurt loopt (game/data/buurtprofielen.json): Geen lezer van dit bestand gevonden in godot/.
 - [?] welke dieren waar voorkomen (game/data/fauna_grid.json): Geen lezer van dit bestand gevonden in godot/.
 
-## Android, aanraken en platform (16)
+## Android, aanraken en platform (12)
 
 - [S] Schermtoetsenbord (onscreenkeyboard.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; veldtypes, suggesties en controle per veld beperkt
 - [S] Indelingen schermtoetsenbord (oskmodel.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; indeling per veldtype ontbreekt
@@ -825,10 +825,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [?] uitnodigingslink gde:// opent het spel (desktop/deeplink.cjs): Geen afhandeling van gde:// gevonden.
 - [?] opnamestand voor trailerclips (desktop/clipvideo.js): Geen opnamestand gevonden in godot/.
 - [?] trailer als video opnemen (desktop/trailervideo.js): Geen opnamestand gevonden in godot/.
-- [?] Android-app (APK) (android/scripts/build.mjs): Geen Android-exportpreset in export_presets.cfg.
-- [?] Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze (android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java): Geen Android-exportpreset in export_presets.cfg.
-- [?] Android: save opslaan als bestand (android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java): Geen Android-exportpreset in export_presets.cfg.
-- [?] Android: brug tussen spel en toestel (android/scripts/android-bridge.js): Geen Android-exportpreset in export_presets.cfg.
 - [?] Steam-bestanden en builds (steam/make-build-vdf.mjs): Scripts verpakken de Electron-build.
 - [?] Steam Input-actiebestand (steam/steam_input/game_actions_APP_ID.vdf): Niet vergeleken met de acties van Godot.
 - [?] prestaties doorgeven aan Steam (steam/achievements.json): Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.

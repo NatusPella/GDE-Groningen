@@ -26,7 +26,7 @@ export function platformVanBijlage(naam) {
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
   if (/-mac\.tar\.gz$/.test(naam)) return 'mac'; // Godot-port (godot-release.yml)
-  if (/-android-debug\.apk$/.test(naam)) return 'android';
+  if (/-android(-debug)?\.apk$/.test(naam)) return 'android';
   return null;
 }
 

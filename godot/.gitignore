@@ -5,3 +5,5 @@ data/
 reports/
 # machine-specific: points at the NuGet packages inside the local Godot install
 nuget.config
+# the part of the game data that package.sh puts in the APK
+src/Gde.Game/apk/
