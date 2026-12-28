@@ -382,6 +382,81 @@ try {
   console.error(`hero export: no landmark kits (${e.message})`);
 }
 
+// what stands around every work of the art route, gathered while the tiles are read (game/js/kunst/kunstplan.js)
+const artAround = new Map(KUNSTWERKEN.map((w) => [w, { buildings: [], water: [], roads: [] }]));
+const ART_REACH = 40;
+function gatherArt(blob, ox, oy) {
+  const here = KUNSTWERKEN.filter(
+    (w) => w.x > ox - ART_REACH && w.x < ox + 1000 + ART_REACH && w.y > oy - ART_REACH && w.y < oy + 1000 + ART_REACH,
+  );
+  if (!here.length) return;
+  for (const [type, key] of [
+    [SECTION.BUILDINGS, 'buildings'],
+    [SECTION.WATER, 'water'],
+    [SECTION.ROADS, 'roads'],
+  ])
+    for (const row of blob.sections.find((s) => s.type === type)?.rows ?? []) {
+      if (!row.pts?.length) continue;
+      for (const w of here)
+        if (row.pts.some((p) => Math.abs(p[0] - w.x) < 120 && Math.abs(p[1] - w.y) < 120)) artAround.get(w)[key].push(row);
+    }
+}
+
+const inside = (ring, x, y) => {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i],
+      [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+};
+
+/** The nearest point of any road: how far, which way and how wide the road is. */
+function nearestRoad(roads, x, y) {
+  let best = { d: ART_REACH, angle: null, half: 0 };
+  for (const road of roads)
+    for (let i = 1; i < road.pts.length; i++) {
+      const [ax, ay] = road.pts[i - 1],
+        [bx, by] = road.pts[i];
+      const dx = bx - ax,
+        dy = by - ay,
+        l2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+      const qx = ax + dx * t,
+        qy = ay + dy * t,
+        d = Math.hypot(qx - x, qy - y);
+      if (d < best.d && d > 0.3) best = { d, angle: Math.atan2(qy - y, qx - x), half: (road.width || 3) / 2 };
+    }
+  return best;
+}
+
+/** The real spot, stepped aside out of a building, water or the road, and turned to the nearest road. */
+function artSpot(work) {
+  const around = artAround.get(work);
+  const reach = Math.max(0.5, Math.min(2.5, work.b * 0.45));
+  const blocked = (x, y) => around.buildings.some((b) => inside(b.pts, x, y)) || around.water.some((w) => inside(w.pts, x, y));
+  const free = (x, y) => {
+    const road = nearestRoad(around.roads, x, y);
+    return road.d >= road.half && [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]].every(([dx, dy]) => !blocked(x + dx, y + dy));
+  };
+  const seed = [...String(work.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  let { x, y } = work;
+  if (work.soort !== 'muur' && !free(x, y)) {
+    search: for (let ring = 1; ring <= 4; ring++)
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + (seed % 7),
+          px = work.x + Math.cos(a) * ring * 1.6,
+          py = work.y + Math.sin(a) * ring * 1.6;
+        if (free(px, py)) {
+          [x, y] = [px, py];
+          break search;
+        }
+      }
+  }
+  return { x, y, angle: nearestRoad(around.roads, x, y).angle ?? ((seed % 8) * Math.PI) / 4 };
+}
+
 const seen = new Set();
 const failures = new Map();
 for (const file of ['index.json', 'index-provincie.json']) {
@@ -393,10 +468,11 @@ for (const file of ['index.json', 'index-provincie.json']) {
     const bytes = Buffer.alloc(tile.len);
     fs.readSync(handles.get(pack), bytes, 0, tile.len, tile.off);
     const blob = decodeBlob(new Uint8Array(zlib.inflateRawSync(bytes)));
-    const section = blob.sections.find((s) => s.type === SECTION.BUILDINGS);
-    if (!section) continue;
     const ox = 330 + 1000 * blob.i,
       oy = 75 + 1000 * blob.j;
+    gatherArt(blob, ox, oy);
+    const section = blob.sections.find((s) => s.type === SECTION.BUILDINGS);
+    if (!section) continue;
     nearSites = siteList.filter(
       (s) => s.site.x > ox - 500 && s.site.x < ox + 1500 && s.site.y > oy - 500 && s.site.y < oy + 1500,
     );
@@ -427,11 +503,11 @@ for (const s of STATION_SITES) {
   counts.station++;
 }
 
-// the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
+// the art route: off roads, water and buildings, facing the street you pass it from
 for (const work of KUNSTWERKEN) {
   const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0), 0, plain({ family: 'art', work }));
   if (near < 0) continue;
-  places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
+  places.push({ ...artSpot(work), y0: 0, near, far: -1 });
   counts.art++;
 }
 
