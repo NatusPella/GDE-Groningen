@@ -10,6 +10,8 @@ public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum DrunkEffects { On, Mild, Off }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
+/// <summary>How a picture drawn smaller is brought to the size of the screen.</summary>
+public enum Upscaler { Off, Fsr1, Fsr2 }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
@@ -147,6 +149,14 @@ public sealed record GameSettings
     public bool Bloom { get; init; } = true;
     public double Resolution { get; init; } = Phone ? 0.75 : 1;
     public bool AutoResolution { get; init; } = true;
+    /// <summary>Soft dust, smoke, spray and water from the graphics card.</summary>
+    public bool Particles { get; init; } = true;
+    /// <summary>Mist over fields and water on summer mornings.</summary>
+    public bool MorningMist { get; init; } = true;
+    /// <summary>The street mirrored in windows and car paint.</summary>
+    public bool Reflections { get; init; } = true;
+    public Upscaler Upscaling { get; init; }
+    public bool TemporalSmoothing { get; init; }
     /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
     public bool Saver { get; init; }
     public bool FarSkyline { get; init; } = !Phone;
@@ -233,6 +243,7 @@ public sealed record GameSettings
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
         Edges = Known(Edges, DefaultEdges),
+        Upscaling = Known(Upscaling, Upscaler.Off),
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,

@@ -16,6 +16,8 @@ public partial class Main
 {
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
+    // --effects=particles,mist,reflections,taa,fsr2 (or none) for measuring and screenshots: it wins over the settings
+    private string[]? _effectsOnly;
     private LoadingScreen? _loading, _joining;
     private readonly TripWatch _trips = new();
     private (double X, double Y) _stood;
@@ -87,7 +89,15 @@ public partial class Main
         _atmosphere.NoFlashes = settings.NoFlashes;
         if (_combat is not null) _combat.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
-        _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
+        var picture = new PictureChoice((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution,
+            settings.Particles, settings.MorningMist, settings.Reflections, settings.Upscaling, settings.TemporalSmoothing);
+        _atmosphere.Picture = _effectsOnly is { } only
+            ? picture with
+            {
+                Particles = only.Contains("particles"), Mist = only.Contains("mist"), Reflections = only.Contains("reflections"),
+                Upscaling = only.Contains("fsr2") ? Upscaler.Fsr2 : only.Contains("fsr1") ? Upscaler.Fsr1 : Upscaler.Off, Taa = only.Contains("taa"),
+            }
+            : picture;
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
         _saver = settings.Saver;
         CapFrames();

@@ -40,6 +40,8 @@ common/physics_ticks_per_second=60
 
 [rendering]
 anti_aliasing/quality/msaa_3d=1
+; one probe follows the camera (SkyProbe); the default atlas of 64 costs about 500 MB of video memory
+reflections/reflection_atlas/reflection_count=2
 ; asked for by the universal export for macOS
 textures/vram_compression/import_etc2_astc=true
 

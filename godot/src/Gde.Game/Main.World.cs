@@ -53,6 +53,11 @@ public partial class Main
         GetTree().NodeAdded += EdgeSmoothing.Prepare;
         // before anything loads a shader that reads the weather
         _atmosphere = new AtmosphereDirector(quality);
+        _effectsOnly = args.GetValueOrDefault("--effects")?.Split(',');
+        if (_effectsOnly is { } only)
+            _atmosphere.Picture = new PictureChoice(Particles: only.Contains("particles"), Mist: only.Contains("mist"), Reflections: only.Contains("reflections"),
+                Upscaling: only.Contains("fsr2") ? Gde.Settings.Upscaler.Fsr2 : Gde.Settings.Upscaler.Off, Taa: only.Contains("taa"));
+        _atmosphere.GroundHeight = (x, y) => _session?.World.Terrain?.TerrainHeight(x, y) ?? 0;
         AddChild(_atmosphere);
         _atmosphere.Thunder += seconds => (_thunderIn, _thunderDistance) = (seconds, seconds * 343);
         _camera = new Camera3D { Far = FarPlane, Fov = 70 };
@@ -77,6 +82,7 @@ public partial class Main
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
+        _countrysideView.Dust = _effects.FarmDust;
         AddChild(_countrysideView);
         AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), Locks = _session.Locks };
