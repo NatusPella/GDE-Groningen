@@ -7,7 +7,7 @@ using Gde.Vehicles;
 namespace Gde.Kade;
 
 /// <summary>Takes on a job on the water from where one lies: freight at a quay of the canal, or piloting in a sea port.</summary>
-public sealed record StartSailingJob(PlayerId Player) : ICommand;
+public sealed record StartSailingJob(PlayerId Player, int Offer = 0) : ICommand;
 public sealed record StopSailingJob(PlayerId Player) : ICommand;
 /// <summary>The deckhand or the crew lends a hand to the skipper near by.</summary>
 public sealed record HelpSailingJob(PlayerId Player) : ICommand;
@@ -61,10 +61,23 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
         public WaterContract? Freight;
         public bool Out = true, Lookout, Lines;
         public double Time, Still, TooFast, Spare, Budget;
+        public EntityId? Coaster;
         public readonly HashSet<PlayerId> Crew = [];
     }
 
+    public const string Coaster = "boot-kempenaar";
+    private const double TowGap = 26;
+    // what each quay sends and takes (vaarvracht.js KADEKLANTEN)
+    private static readonly Dictionary<string, (string[] Sends, string[] Takes)> Customers = new()
+    {
+        ["west"] = (["zand", "kisten", "graan"], ["graan", "bieten", "aardappelen", "kisten"]),
+        ["rustpunt"] = (["bieten", "graan", "aardappelen"], ["kisten", "zand", "graan"]),
+        ["oost"] = (["aardappelen", "kisten", "uien"], ["bieten", "graan", "aardappelen", "kisten", "zand"]),
+    };
+
     private readonly List<Job> _jobs = [];
+    // coasters of a saved game: their job is gone, so they go too
+    private readonly List<EntityId> _orphans = [];
 
     public string Key => "sailing";
 
@@ -81,19 +94,32 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
         return Quays.Concat(Ports).FirstOrDefault(p => Far(v.X, v.Y, p.X, p.Y) <= Start);
     }
 
-    /// <summary>The contract waiting at a quay today.</summary>
-    public WaterContract ContractAt(SailingPlace from, int today)
+    /// <summary>The three contracts waiting at a quay today, each to another destination or with other cargo.</summary>
+    public IReadOnlyList<WaterContract> ContractsAt(SailingPlace from, int today)
     {
-        var others = Quays.Where(q => q.Id != from.Id).ToArray();
+        var all = new List<(SailingPlace To, int Good)>();
+        foreach (var to in Quays)
+        {
+            if (to.Id == from.Id) continue;
+            for (var g = 0; g < Goods.Length; g++)
+                if (Customers[from.Id].Sends.Contains(Goods[g].Id) && Customers[to.Id].Takes.Contains(Goods[g].Id)) all.Add((to, g));
+        }
         var seed = (uint)(today * 977 + Array.IndexOf(Quays, from) * 131 + 7);
-        var to = others[seed % others.Length];
-        var good = Goods[(seed / 7) % Goods.Length];
-        var amount = good.Least + (int)(seed % (good.Most - good.Least + 1));
-        var km = Math.Round(Far(from.X, from.Y, to.X, to.Y) * 1.25 / 10) / 100;
-        var gross = Math.Round(km * good.Tariff + good.Surcharge);
-        // fuel for a ship of 38 m and the toll of the quay
-        var costs = Math.Round((5 + km * 2.4) * 2) + 6;
-        return new WaterContract(from, to, good.Id, amount, km, (long)Math.Max(0, gross - costs), good.Load, good.Unload);
+        var offers = new List<WaterContract>(3);
+        for (var i = 0; i < 3 && all.Count > 0; i++)
+        {
+            var at = (int)((seed + (uint)i * 2654435761u) % (uint)all.Count);
+            var (to, g) = all[at];
+            all.RemoveAt(at);
+            var good = Goods[g];
+            var amount = good.Least + (int)((seed + (uint)i * 977) % (uint)(good.Most - good.Least + 1));
+            var km = Math.Round(Far(from.X, from.Y, to.X, to.Y) * 1.25 / 10) / 100;
+            var gross = Math.Round(km * good.Tariff + good.Surcharge);
+            // fuel for a ship of 38 m and the toll of the quay
+            var costs = Math.Round((5 + km * 2.4) * 2) + 6;
+            offers.Add(new WaterContract(from, to, good.Id, amount, km, (long)Math.Max(0, gross - costs), good.Load, good.Unload));
+        }
+        return offers;
     }
 
     private SailingPlace Buoy(SailingPlace port) =>
@@ -108,11 +134,16 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
                 if (place.Port)
                 {
                     job.Budget = PilotBudget - (Math.Clamp(career?.Level(start.Player, "water") ?? 1, 1, 5) - 1) * 10;
+                    // the coaster lies at the quay and follows the pilot boat
+                    var ship = vehicles.Spawn(Coaster, place.X, place.Y, Math.Atan2(job.Home.BuoyY - place.Y, job.Home.BuoyX - place.X), foreign: true);
+                    (ship.Locked, ship.Street) = (true, false);
+                    job.Coaster = ship.Id;
                     context.Publish(new SailingSaid(start.Player, new TextKey("sailing.pilot.start")));
                 }
                 else
                 {
-                    job.Freight = ContractAt(place, day());
+                    var offers = ContractsAt(place, day());
+                    job.Freight = offers[Math.Clamp(start.Offer, 0, offers.Count - 1)];
                     job.Spare = job.Freight.LoadSeconds;
                     job.Budget = job.Freight.Km * 1000 / 3 + 90;
                     context.Publish(new SailingSaid(start.Player, new TextKey("sailing.freight.load")));
@@ -154,8 +185,23 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
         context.Publish(new SailingLeg(j.Player, x, y));
     }
 
+    // the coaster comes along at the length of the tow, never faster than it is pulled
+    private void Follow(Job j, Vehicle pilot)
+    {
+        if (j.Coaster is not { } id || vehicles.Find(id) is not { } ship) return;
+        double dx = pilot.X - ship.X, dy = pilot.Y - ship.Y, away = Math.Sqrt(dx * dx + dy * dy);
+        ship.Speed = 0;
+        if (away <= TowGap) return;
+        var step = (away - TowGap) / away;
+        ship.X += dx * step;
+        ship.Y += dy * step;
+        ship.Heading = Math.Atan2(dy, dx);
+    }
+
     public void Tick(SimContext context)
     {
+        foreach (var id in _orphans) vehicles.Remove(id);
+        _orphans.Clear();
         for (var i = _jobs.Count - 1; i >= 0; i--)
         {
             var j = _jobs[i];
@@ -164,6 +210,7 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
                 End(j, false, 0, context);
                 continue;
             }
+            Follow(j, v);
             j.Time += context.Delta;
             var speed = Math.Abs(v.Speed);
             var slow = j.Freight is { } f ? Far(v.X, v.Y, f.From.X, f.From.Y) < QuaySlow && speed > QuayLimit || Far(v.X, v.Y, f.To.X, f.To.Y) < QuaySlow && speed > QuayLimit
@@ -216,6 +263,7 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
     private void End(Job j, bool done, long earned, SimContext context)
     {
         _jobs.Remove(j);
+        if (j.Coaster is { } coaster) vehicles.Remove(coaster);
         if (done)
         {
             var reason = new TextKey(j.Freight is null ? "sailing.money.pilot" : "sailing.money.freight");
@@ -230,7 +278,13 @@ public sealed class SailingJobSystem(VehicleSystem vehicles, IWallet wallet, Fun
         context.Publish(new SailingEnded(j.Player, false, 0));
     }
 
-    public JsonNode Save() => new JsonObject();
+    public JsonNode Save() => new JsonObject { ["coasters"] = new JsonArray([.. _jobs.Where(j => j.Coaster is not null).Select(j => (JsonNode)j.Coaster!.Value.Value)]) };
 
-    public void Load(JsonNode data) => _jobs.Clear();
+    public void Load(JsonNode data)
+    {
+        _jobs.Clear();
+        _orphans.Clear();
+        if (data["coasters"] is JsonArray ids)
+            foreach (var id in ids) _orphans.Add(new EntityId(id!.GetValue<long>()));
+    }
 }

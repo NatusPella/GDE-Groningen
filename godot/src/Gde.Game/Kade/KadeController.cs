@@ -10,6 +10,7 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
     Action<string> tell, Func<TextKey, string> words)
 {
     public const string StartAction = "craft_gear", StopAction = "minigame_quit";
+    private static readonly string[] Picks = ["minigame_pick_1", "minigame_pick_2", "minigame_pick_3"];
     private bool _told;
     private SailingPlace? _offered;
     // from the events: a guest does not have the job itself, only the word of it
@@ -27,8 +28,9 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
             if (place.Port) tell(string.Format(words(new TextKey("sailing.pilot.offer")), words(place.Name)));
             else
             {
-                var c = sailing.ContractAt(place, _day);
-                tell(string.Format(words(new TextKey("sailing.freight.offer")), c.Amount, words(c.GoodName), words(c.From.Name), words(c.To.Name), c.Wage));
+                var offers = sailing.ContractsAt(place, _day);
+                tell(words(new TextKey("sailing.freight.head")) + "\n" + string.Join("\n", offers.Select((c, i) =>
+                    string.Format(words(new TextKey("sailing.freight.offer")), i + 1, c.Amount, words(c.GoodName), words(c.To.Name), c.Wage))));
             }
         }
         _offered = place;
@@ -51,6 +53,13 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
             send(new StopSailingJob(me));
             return true;
         }
+        if (!_busy && sailing.PlaceFor(me) is { Port: false })
+            for (var i = 0; i < Picks.Length; i++)
+                if (pressed(Picks[i]))
+                {
+                    send(new StartSailingJob(me, i));
+                    return true;
+                }
         if (pressed(StartAction))
         {
             if (sailing.PlaceFor(me) is not null)
