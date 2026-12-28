@@ -25,23 +25,23 @@ public sealed partial class FlatScene : Node3D
     private readonly CharacterRenderer _people = CharacterRenderer.Create();
     private Node3D? _door;
     private int _doorWall = -1;
+    // the tower flat has a glass front the camera stays behind
+    private readonly bool _glass;
     // the size of a home of the story
     private readonly (float Width, float Depth)? _outer;
-
     public Camera3D Camera => _camera;
 
     /// <summary>A home of the story: its baked inside, the walls of its plan and its own lamps; no tower around it.</summary>
-    public FlatScene(FlatVertex[] model, IReadOnlyList<float[]> walls, Color wall, double width, double depth, double hour, IReadOnlyList<float[]> lights)
+    public FlatScene(FlatVertex[] model, FlatVertex[]? door, IReadOnlyList<float[]> walls, Color wall, double width, double depth, double hour, IReadOnlyList<float[]> lights)
     {
         AddChild(Mesh(model));
-        Walls(walls, wall, depth);
+        if (door is not null) AddChild(_door = Mesh(door));
+        // the plan leaves the window side open: a wall with windows stands there, and it sinks like the others
+        Walls([.. walls, [0, 0, (float)width, 0]], wall, depth);
         _outer = ((float)width, (float)depth);
+        Windows((float)width);
+        Garden((float)width, (float)depth);
         Light(hour, lights);
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new PlaneMesh { Size = new Vector2(300, 300), Material = new StandardMaterial3D { AlbedoColor = new Color("6f8456"), Roughness = 1 } },
-            Position = new Vector3((float)width / 2, -0.08f, (float)depth / 2),
-        });
         AddChild(_people);
         AddChild(_camera);
     }
@@ -71,10 +71,11 @@ public sealed partial class FlatScene : Node3D
             AddChild(part);
         }
         _door = _parts.GetValueOrDefault("door");
+        _glass = true;
         Walls(walls, wall, depth);
         Light(hour, [[3.4f, 2.3f, 2.6f, 6.9f], [8.9f, 2.3f, 2.2f, 6.2f], [7.2f, 2.3f, 7.3f, 6.9f], [1.7f, 2.3f, 8.4f, 3.1f]]);
         Around(width, depth);
-        Signs(depth);
+        Finish(walls, depth);
         AddChild(_people);
         AddChild(_camera);
     }
@@ -189,26 +190,28 @@ public sealed partial class FlatScene : Node3D
             });
         AddChild(new MeshInstance3D
         {
-            Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = new StandardMaterial3D { AlbedoColor = new Color("6f8456"), Roughness = 1 } },
+            Mesh = new PlaneMesh { Size = new Vector2(2400, 2400), Material = new StandardMaterial3D { AlbedoColor = new Color("6f8456"), Roughness = 1 } },
             Position = new Vector3(right / 2, -3.2f - Storeys, far / 2),
         });
     }
 
     // the baked model has no canvas pictures: the words of the signs are written here
-    private void Signs(double depth)
+    private void Sign(Node3D on, string text, Vector3 at, float turn, float size)
     {
-        Sign("11.03", new Vector3(2.5f, 1.55f, (float)depth - 0.15f), Mathf.Pi, 0.0022f);
-        Sign("DAK", new Vector3(0.18f, 2.75f, 6.6f), Mathf.Pi / 2, 0.004f);
-    }
-
-    private void Sign(string text, Vector3 at, float turn, float size)
-    {
-        AddChild(new MeshInstance3D
+        on.AddChild(new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = new Vector2(text.Length * 40 * size, 64 * size), Material = new StandardMaterial3D { AlbedoColor = new Color("22262a") } },
             Position = at - new Basis(Vector3.Up, turn).Z * 0.004f, Rotation = new Vector3(0, turn, 0),
         });
-        AddChild(new Label3D { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
+        on.AddChild(new Label3D { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
+    }
+
+    private bool Beyond(float[] line, Vector3 camera)
+    {
+        if (_outer is not var (width, depth)) return false;
+        bool Past(float at, float edge, float side) => Math.Abs(at - edge) < 0.05f && side > 0;
+        return line[1] == line[3] ? Past(line[1], 0, -camera.Z) || Past(line[1], depth, camera.Z - depth)
+            : Past(line[0], 0, -camera.X) || Past(line[0], width, camera.X - width);
     }
 
     /// <summary>
@@ -223,30 +226,25 @@ public sealed partial class FlatScene : Node3D
         var wanted = new Vector3((float)(x - Math.Sin(yaw) * flat), (float)Math.Max(CameraLow, 1.3 + Math.Sin(pitch) * CameraReach),
             (float)(z - Math.Cos(yaw) * flat));
         // stays on this side of the glass: in along the line, and higher the closer it comes
-        if (wanted.Z < GlassClear && z > wanted.Z)
+        if (_glass && wanted.Z < GlassClear && z > wanted.Z)
         {
             var share = (float)Math.Max(0, (z - GlassClear) / (z - wanted.Z));
             var near = new Vector3((float)x + (wanted.X - (float)x) * share, wanted.Y, (float)z + (wanted.Z - (float)z) * share);
             near.Y += (float)Math.Max(0, 1.6 - new Vector2(near.X - (float)x, near.Z - (float)z).Length()) * 0.6f;
             wanted = near;
         }
-        // a home of the story: the camera stays inside its walls (the front door leaf stands on the back one) and higher instead
-        if (_outer is var (width, depth))
-        {
-            var inside = new Vector3(Math.Clamp(wanted.X, 0.25f, width - 0.25f), wanted.Y, Math.Clamp(wanted.Z, 0.25f, depth - 0.35f));
-            inside.Y += new Vector2(wanted.X - inside.X, wanted.Z - inside.Z).Length() * 0.7f;
-            wanted = inside;
-        }
         _camera.Position = wanted;
         if (wanted.DistanceSquaredTo(pivot) > 0.01f) _camera.LookAt(pivot);
         for (var i = 0; i < _walls.Count; i++)
         {
             var (line, mesh, shown) = _walls[i];
-            var target = FlatModel.Blocks(line, wanted.X, wanted.Z, x, z) ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
+            // an outer wall of a home of the story goes down as soon as the camera is past it: a doorway must not keep it up
+            var target = FlatModel.Blocks(line, wanted.X, wanted.Z, x, z) || Beyond(line, wanted) ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
             shown[0] = Mathf.MoveToward(shown[0], target, (float)delta * 6);
             Raise(mesh, shown[0]);
             if (i == _doorWall && _door is not null) _door.Scale = new Vector3(1, shown[0], 1);
         }
+        FollowWalls();
         _people.Begin();
         _people.Show(me, new WorldPos(x, z, Floor), heading, speed, style, CharacterAction.Move);
         if (companion is { } mate)

@@ -469,6 +469,9 @@ public partial class Hud : CanvasLayer
     /// <param name="when">Leaves the line out while it could do nothing.</param>
     public void AddMenu(string key, Action chosen, Func<bool>? when = null) => _extra.Add((key, chosen, when));
 
+    /// <summary>The player is inside a home: a car waiting outside shows no dial.</summary>
+    public bool Indoors { get; set; }
+
     /// <summary>What only the presentation knows: the prompt, the help line and the speed.</summary>
     public void Show(string? promptKey, string? helpKey, int? kmh)
     {
@@ -484,7 +487,7 @@ public partial class Hud : CanvasLayer
         input.Health = _systems?.Health?.Invoke();
         input.Armor = _systems?.Armor?.Invoke();
         if (_systems?.Weapon?.Invoke() is { } weapon) (input.Weapon, input.Rounds) = (weapon.Name, weapon.Rounds);
-        input.Kmh ??= _kmh;
+        input.Kmh = Indoors ? null : input.Kmh ?? _kmh;
         input.Prompt = _prompt;
         input.Help = _help;
         input.ObjectiveText = _goal;
