@@ -85,5 +85,7 @@
   "interiors.bell.night": "Het is midden in de nacht. Niemand doet open.",
   "interiors.bell.refused": "Liever niet, ik ken je niet. Fijne dag nog!",
   "interiors.bell.cleaning": "De schoonmaker heeft de deur open laten staan.",
-  "interiors.bell.busy": "Niet storen, staat er op het bordje."
+  "interiors.bell.busy": "Niet storen, staat er op het bordje.",
+  "interiors.prompt.flatpick": "F: slot openmaken.",
+  "interiors.prompt.flatopen": "Nummer {0}: de deur staat open. E om naar binnen te gaan."
 }

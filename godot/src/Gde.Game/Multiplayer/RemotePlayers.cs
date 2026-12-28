@@ -27,6 +27,12 @@ public partial class RemotePlayers : Node3D
 
     public Func<WorldPos, (double Ground, bool Water)>? Surface { get; set; }
 
+    /// <summary>Who is getting in or out (#1533), and their doors.</summary>
+    public Gde.Game.VehicleModels.VehicleDoorView? Boarding { get; set; }
+
+    /// <summary>The vehicle somebody sits in as this screen knows it, and the seat.</summary>
+    public Func<PlayerId, (Gde.Vehicles.BoardVehicle Vehicle, int Seat)?>? Seated { get; set; }
+
     /// <summary>The colour each player chose for their name.</summary>
     public Gde.Moves.ColourSystem? Colours { get; set; }
 
@@ -53,6 +59,22 @@ public partial class RemotePlayers : Node3D
         foreach (var p in _players)
         {
             if (p.Id == lan.Me || !p.Connected || p.Position == default) continue;
+            var now = Time.GetTicksMsec() / 1000.0;
+            if (Boarding is { } boarding)
+            {
+                var seat = Seated?.Invoke(p.Id);
+                boarding.Watch.Observe(p.Id.Value, seat?.Vehicle, seat?.Seat ?? 0, p.Position, now);
+                if (boarding.Watch.TryPose(p.Id.Value, now, out var pose) && _shown.TryGetValue(p.Id, out var half))
+                {
+                    _present.Add(p.Id);
+                    half.Name.Visible = false;
+                    var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
+                    Show(people, p.Id, pose.At, pose.Heading, pace, action);
+                    boarding.Draw(p.Id.Value, pose, Gde.Game.VehicleModels.Models.DefaultPaint(pose.Vehicle.Spec), originX, originY);
+                    continue;
+                }
+                boarding.Draw(p.Id.Value, null, default, originX, originY);
+            }
             if (lan.InVehicle(p.Id))
             {
                 // they get in where they stood; the vehicle shows them from then on

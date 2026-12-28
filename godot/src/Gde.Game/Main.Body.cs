@@ -1,3 +1,4 @@
+using Gde.Economy;
 using Gde.Moves;
 using Godot;
 
@@ -47,6 +48,13 @@ public partial class Main
         var frozen = Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false);
         var (side, forward) = _manual && !frozen ? _input.Move() : default;
         if (_demo && !frozen) forward = 1;
+        // sitting stays put; the stick or a jump is getting up
+        if (_sitting)
+        {
+            _stance.Reset();
+            if (jump || side * side + forward * forward > 0.12) Send(new StandCommand(Me));
+            return;
+        }
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) length = 0;
         var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);

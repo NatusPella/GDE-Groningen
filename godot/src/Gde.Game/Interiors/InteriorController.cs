@@ -135,7 +135,7 @@ public sealed partial class InteriorController : Node3D
                 var at = frame.ToWorld(w.U, w.V);
                 Figure(id, at, FloorOf(view.Plan), frame, w.Du, w.Dv, w.Moving, seed, action);
             }
-            if (view.Level == 0 && _system.TryGetResident(view.Plan.Building, out var resident, out var spot))
+            if ((view.Level == 0 || Flat(view) > 0) && _system.TryGetResident(view.Plan.Building, out var resident, out var spot, Flat(view)))
             {
                 var lying = resident.State is ResidentState.Asleep or ResidentState.Down;
                 Figure(Figures - 1 - v, spot, FloorOf(view.Plan), frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), lying ? CharacterAction.Down : CharacterAction.Move);
@@ -156,6 +156,24 @@ public sealed partial class InteriorController : Node3D
 
     private InteriorView? Current => _views.Find(v => v.Plan.Building == _system.InsideOf(_me));
 
+    // the apartment on the drawn floor, 0 on a floor or a gallery
+    private static int Flat(InteriorView view) => view.Floors.Gallery(view.Level) >= 0 ? view.Level : 0;
+
+    // the numbered door at hand on a gallery, as the level of the apartment behind it, or 0
+    private static int DoorAt(InteriorView view, WorldPos at)
+    {
+        var (u, v) = view.Plan.Frame.ToLocal(at.X, at.Y);
+        return view.Floors.Gallery(view.Level) < 0 && view.Floors.BellAt(view.Level, u, v) is { } door
+            && view.Floors.Apartment(view.Floors.FloorNumber(view.Level), door.Number) is var home and > 0 ? home : 0;
+    }
+
+    private void IntoFlat(InteriorView view, int home)
+    {
+        _floor = (view.Plan.Building, home);
+        Post(new EnterFlat(_me, home));
+        if (view.Floors.Levels[home].Use.Find(s => s.Id == "gang") is { } inside) Step?.Invoke(view.Plan.Frame.ToWorld(inside.U, inside.V));
+    }
+
     // ringing at a front door on a gallery, or leaving the home behind it
     private bool ThroughDoor(WorldPos at)
     {
@@ -167,19 +185,25 @@ public sealed partial class InteriorController : Node3D
             var number = floors.Baked![view.Level].Apartment;
             if (view.Layout.Use.Find(s => s.Id == "gang") is not { } exit || Math.Abs(u - exit.U) > exit.Reach || Math.Abs(v - exit.V) > exit.Reach) return false;
             _floor = (view.Plan.Building, gallery);
+            Post(new LeaveFlat(_me));
             if (floors.Levels[gallery].Use.Find(s => s.Id == "aanbellen" && s.Number == number) is { } bell) Step?.Invoke(view.Plan.Frame.ToWorld(bell.U, bell.V));
             return true;
         }
         if (floors.BellAt(view.Level, u, v) is not { } door) return false;
         var floor = floors.FloorNumber(view.Level);
+        // a lock that was broken stands open for everybody
+        if (DoorAt(view, at) is var broken and > 0 && _system.BrokenOpen(view.Plan.Building, broken))
+        {
+            IntoFlat(view, broken);
+            return true;
+        }
         var answer = view.Plan.Variant == "hotel"
             ? FlatAccess.HotelRoom(view.Plan.Seed, floor, door.Number)
             : FlatAccess.Ring(view.Plan.Seed, floor, door.Number, _surroundings.Hour);
         _notice.Text = Text("interiors.bell." + answer.ToString().ToLowerInvariant());
         _noticeLeft = 4;
         if (answer is not (DoorAnswer.Open or DoorAnswer.Cleaning) || floors.Apartment(floor, door.Number) is not (var home and >= 0)) return true;
-        _floor = (view.Plan.Building, home);
-        if (floors.Levels[home].Use.Find(s => s.Id == "gang") is { } inside) Step?.Invoke(view.Plan.Frame.ToWorld(inside.U, inside.V));
+        IntoFlat(view, home);
         return true;
     }
 
@@ -187,7 +211,8 @@ public sealed partial class InteriorController : Node3D
     private InteriorView? AtWay(WorldPos at)
     {
         var view = _views.Find(v => v.Plan.Building == _system.InsideOf(_me));
-        if (view is null || view.Floors.Way == WayUp.None || view.Floors.Gallery(view.Level) >= 0 || _system.BrokenOpen(view.Plan.Building)) return null;
+        if (view is null || view.Floors.Way == WayUp.None || view.Floors.Gallery(view.Level) >= 0 || _system.BrokenOpen(view.Plan.Building)
+            || _system.TryGetPick(_me, out _, out _, out _, out _, out _)) return null;
         var (u, v) = view.Plan.Frame.ToLocal(at.X, at.Y);
         return Math.Abs(u - view.Floors.U) <= AtTheWay && Math.Abs(v - view.Floors.V) <= AtTheWay ? view : null;
     }
@@ -258,16 +283,43 @@ public sealed partial class InteriorController : Node3D
         return inside is not null;
     }
 
+    /// <summary>How far the camera may hang behind a sitter, and how much higher (SitCamera).</summary>
+    public (double Longest, double Lift) Sitting { get; set; } = (double.PositiveInfinity, 0);
+
+    /// <summary>The free seat in reach on the drawn floor, in world coordinates, with the floor under it.</summary>
+    public (double X, double Y, double Heading, double Height, SeatKind Kind)? Seat(double x, double y, double reach)
+    {
+        if (Current is not { } view) return null;
+        var frame = view.Plan.Frame;
+        var (u, v) = frame.ToLocal(x, y);
+        (double X, double Y, double Heading, double Height, SeatKind Kind)? best = null;
+        var closest = reach * reach;
+        foreach (var seat in InteriorSeats.Of(view.Layout))
+        {
+            var (su, sv) = seat.Nearest(u, v);
+            var d = (su - u) * (su - u) + (sv - v) * (sv - v);
+            if (d > closest) continue;
+            var at = frame.ToWorld(su, sv);
+            // somebody of the house sits there already
+            if (view.Walkers.All.Any(w => w.Sitting && (w.U - su) * (w.U - su) + (w.V - sv) * (w.V - sv) < 0.25)) continue;
+            // the heading as the walker turns: 0 towards +y, clockwise seen from above
+            var heading = Math.Atan2(frame.Tx * seat.FaceU - frame.Nx * seat.FaceV, frame.Ty * seat.FaceU - frame.Ny * seat.FaceV);
+            (best, closest) = ((at.X, at.Y, heading, seat.Height, seat.Kind), d);
+        }
+        return best;
+    }
+
     /// <summary>Camera inside a room: behind the player but never through the walls. Positions relative to the origin.</summary>
     public bool Camera(double x, double y, double originX, double originY, double yaw, out Vector3 position, out Vector3 target)
     {
         (position, target) = (default, default);
         if (Inside is not { } plan) return HallCamera(x, y, originX, originY, yaw, out position, out target);
-        var (u, v) = plan.Frame.ToLocal(x - Math.Sin(yaw) * 3, y - Math.Cos(yaw) * 3);
+        var arm = Math.Min(3, Sitting.Longest);
+        var (u, v) = plan.Frame.ToLocal(x - Math.Sin(yaw) * arm, y - Math.Cos(yaw) * arm);
         var hall = plan.Layout.Hall;
         var at = plan.Frame.ToWorld(Math.Clamp(u, hall.U0 + 0.15, hall.U1 - 0.15), Math.Clamp(v, hall.V0 + 0.15, hall.V1 - 0.15));
         var floor = FloorOf(plan);
-        position = new Vector3((float)(at.X - originX), (float)(floor + Math.Min(2.4, plan.Layout.Height - 0.2)), (float)(at.Y - originY));
+        position = new Vector3((float)(at.X - originX), (float)(floor + Math.Min(2.4, plan.Layout.Height - 0.2) + Sitting.Lift), (float)(at.Y - originY));
         target = new Vector3((float)(x - originX), (float)(floor + 1.2), (float)(y - originY));
         return true;
     }
@@ -278,9 +330,9 @@ public sealed partial class InteriorController : Node3D
         (position, target) = (default, default);
         var room = _surroundings.Buildings.Halls.At(x, y)?.Rooms.FirstOrDefault(r => r.Has(x, y));
         if (room is null) return false;
-        var back = 4.0;
+        var back = Math.Min(4.0, Sitting.Longest);
         while (back > 0.4 && !room.Has(x - Math.Sin(yaw) * back, y - Math.Cos(yaw) * back, 0.15)) back -= 0.2;
-        position = new Vector3((float)(x - Math.Sin(yaw) * back - originX), (float)Math.Min(2.6, room.Height - 0.2), (float)(y - Math.Cos(yaw) * back - originY));
+        position = new Vector3((float)(x - Math.Sin(yaw) * back - originX), (float)(Math.Min(2.6, room.Height - 0.2) + Sitting.Lift), (float)(y - Math.Cos(yaw) * back - originY));
         target = new Vector3((float)(x - originX), 1.2f, (float)(y - originY));
         return true;
     }
@@ -295,6 +347,11 @@ public sealed partial class InteriorController : Node3D
         var inside = Inside;
         if (inside is not null)
         {
+            // the lock of an apartment: E or F presses the pins, F starts on a numbered door
+            var picking = _system.TryGetPick(_me, out _, out _, out _, out _, out _);
+            if (picking && (Is("foot_interact") || Is("foot_use"))) return Do(new PressLockPick(_me));
+            if (Is("foot_use") && Current is { } block && DoorAt(block, me.Position) is var flat and > 0 && _system.CanBurgleFlat(_me, block.Plan, flat))
+                return Do(new StartLockPick(_me, block.Plan.Building, flat));
             if (Is("foot_interact") && AtWay(me.Position) is { } way)
             {
                 _floor = (way.Plan.Building, way.Floors.Next(way.Level));
@@ -303,7 +360,7 @@ public sealed partial class InteriorController : Node3D
             if (Is("foot_interact") && ThroughDoor(me.Position)) return true;
             if (Is("foot_talk")) return Do(new TalkOut(_me));
             if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
-            if (Is("foot_interact") && inside.IsHome && _system.BrokenOpen(inside.Building)) return Do(new TakeLoot(_me));
+            if (Is("foot_interact") && inside.IsHome && Current is { } here && _system.BrokenOpen(inside.Building, Flat(here))) return Do(new TakeLoot(_me));
             return false;
         }
         if (Is("foot_lookout")) return Do(new LookoutSignal(_me, !input.Held("foot_run")));
@@ -365,14 +422,15 @@ public sealed partial class InteriorController : Node3D
         {
             var (u, v) = above.Plan.Frame.ToLocal(at.X, at.Y);
             _prompt.Text = above.Floors.Gallery(above.Level) >= 0 ? string.Format(Text("interiors.prompt.leave"), above.Floors.Baked![above.Level].Apartment)
-                : above.Floors.BellAt(above.Level, u, v) is { } bell ? string.Format(Text("interiors.prompt.bell"), bell.Number, bell.Name)
+                : above.Floors.BellAt(above.Level, u, v) is { } bell ? DoorPrompt(above, at, bell)
                 : string.Format(Text("interiors.floor.up"), above.Floors.FloorNumber(above.Level));
             return;
         }
         if (onFoot && Inside is { } inside)
         {
-            if (_system.TryGetResident(inside.Building, out var resident, out _) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
-            else if (_system.LootSpots(inside.Building).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
+            var flat = Current is { } drawn ? Flat(drawn) : 0;
+            if (_system.TryGetResident(inside.Building, out var resident, out _, flat) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
+            else if (_system.LootSpots(inside.Building, flat).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
         }
         else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
         // inside without anything to do: say where you are
@@ -389,6 +447,14 @@ public sealed partial class InteriorController : Node3D
             key = "interiors.kind." + (here.Variant ?? here.Kind);
         }
         _prompt.Text = key.Length == 0 ? "" : Text(key);
+    }
+
+    private string DoorPrompt(InteriorView view, WorldPos at, UseSpot bell)
+    {
+        var flat = DoorAt(view, at);
+        if (flat > 0 && _system.BrokenOpen(view.Plan.Building, flat)) return string.Format(Text("interiors.prompt.flatopen"), bell.Number);
+        var line = string.Format(Text("interiors.prompt.bell"), bell.Number, bell.Name);
+        return flat > 0 && _system.CanBurgleFlat(_me, view.Plan, flat) ? line + " " + Text("interiors.prompt.flatpick") : line;
     }
 
     private string Text(string key) => _texts[new TextKey(key)];

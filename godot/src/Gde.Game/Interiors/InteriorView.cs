@@ -123,16 +123,19 @@ public sealed partial class InteriorView : Node3D
             _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f);
         }
         _stain.Visible = false;
-        if (_level == 0 && showViolence && system.TryGetResident(Plan.Building, out var resident, out var at) && resident.State == ResidentState.Down)
+        var flat = Floors.Gallery(_level) >= 0 ? _level : 0;
+        var home = _level == 0 || flat > 0;
+        if (home && showViolence && system.TryGetResident(Plan.Building, out var resident, out var at, flat) && resident.State == ResidentState.Down)
         {
             var (u, v) = Plan.Frame.ToLocal(at.X, at.Y);
             _stain.Visible = true;
             _stain.Position = new Vector3((float)u, 0.01f, (float)v + 0.6f);
         }
         foreach (var node in _loot.Values) node.Visible = false;
-        if (_level != 0) return;
-        foreach (var (index, position) in system.LootSpots(Plan.Building))
+        if (!home) return;
+        foreach (var (spot, position) in system.LootSpots(Plan.Building, flat))
         {
+            var index = flat * 100 + spot;
             if (!_loot.TryGetValue(index, out var node))
             {
                 var (u, v) = Plan.Frame.ToLocal(position.X, position.Y);

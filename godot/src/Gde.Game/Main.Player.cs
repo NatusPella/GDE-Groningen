@@ -145,7 +145,7 @@ public partial class Main
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
             if (Math.Abs(MyVehicle.Speed) >= 1) steer = Math.Clamp(steer + Gde.Story.DrunkRules.Sway(Drunk, DrunkClock), -1, 1);
-            Send(Drive(MyVehicle.Spec.Family, HeldThrottle(throttle, brake), steer, brake, arm, bucket));
+            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(throttle, brake), MyVehicle.Speed), steer, brake, arm, bucket));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
@@ -221,7 +221,14 @@ public partial class Main
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * (float)rig.Eye;
-        var wanted = pivot + back * (float)(rig.Radius * _options.CameraDistance);
+        var arm = rig.Radius * _options.CameraDistance;
+        if (_sitting && _seat is { } sat)
+        {
+            var (longest, lift) = Gde.Interiors.SitCamera.Of(sat.Kind);
+            arm = Math.Min(arm, longest);
+            pivot += Vector3.Up * (float)lift;
+        }
+        var wanted = pivot + back * (float)arm;
         // looking back is rigid: a lagging camera would trail the car and look forward again
         var eased = _ready && !cut && !LookingBack ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);

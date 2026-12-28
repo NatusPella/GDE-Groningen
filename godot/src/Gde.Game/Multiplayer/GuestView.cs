@@ -67,6 +67,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return true;
     }
 
+    /// <summary>What somebody sits in as this guest sees it, for getting in and out.</summary>
+    public bool TryGetVehicleOf(PlayerId player, out GuestVehicle vehicle)
+    {
+        var found = TryFindVehicle((r, _, _) => r.SeatOf(player) >= 0, default, out vehicle);
+        if (found && client.View.TrySample(SectionKeys.Vehicles, vehicle.Id.Value, out _, out var to, out _))
+            vehicle = vehicle with { Seat = VehicleRecord.Read(to).SeatOf(player) };
+        return found;
+    }
+
     /// <summary>One fixed step of this guest at the wheel.</summary>
     internal void Predict(DriveCommand drive)
     {
