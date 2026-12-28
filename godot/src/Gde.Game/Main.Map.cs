@@ -41,6 +41,7 @@ public partial class Main
         map.Pins.Clear();
         SpotPins(map.Pins);
         OwnPins(map.Pins);
+        TownPins(map.Pins);
         map.Version++;
     }
 

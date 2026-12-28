@@ -17,13 +17,13 @@ public static class GuestEarnings
         .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger".Split(' ').Select(name => "economy." + name),
         .. "premises loan herds reputation chain supply".Split(' ').Select(name => "business." + name),
         "wardrobe", "story." + "sightings", "services." + "streetscenes",
-        .. "unlock".Split(' ').Select(name => "progress." + name),
+        .. "unlock".Split(' ').Select(name => "progress." + name), .. "city beppe".Split(' ').Select(name => "town." + name),
     ];
     // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
     internal static readonly (string Section, string Under)[] UnderPlayers =
     [
         ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
-        ("regionlife", "found"),
+        ("regionlife", "found"), ("town." + "land", "players"),
         // the entries after a conquest play once per player
         ("folk." + "parades", "players"),
         // the dates of the village events a player saw: the passport counts them

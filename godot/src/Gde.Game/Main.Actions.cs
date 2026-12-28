@@ -46,6 +46,7 @@ public partial class Main
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {
+        if (_conductor && OnTrain) return (T("transit.train.check"), () => Send(new CheckTicketsCommand(Me)));
         if (Carried) return null;
         // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
         if (_driving)
@@ -53,6 +54,7 @@ public partial class Main
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
         if (LivingAction(Focus) is { } living) return living;
         if (StreetAction(Focus) is { } deed) return deed;
+        if (TownAction(Focus) is { } town) return town;
         if (_explore?.Wildlife.Pettable(Focus, PetAnimalReach) is { } pet)
             return (T(pet.Dog ? "wildlife.pet.dog" : "wildlife.pet.cat"), () => Send(new PetAnimal(Me, new EntityId(pet.Id), pet.Where)));
         if (Guest) return GuestSecondAction();

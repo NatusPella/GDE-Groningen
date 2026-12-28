@@ -381,6 +381,21 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         run.PendingXp = 0;
     }
 
+    public const string Combo = "skate-combo";
+    private static readonly double[] ComboMedals = [1200, 2000, 3200];
+
+    // after gold on the skate park the longest single chain has a record of its own (game/js/activiteitvariant.js)
+    private void KeepCombo(PlayerId player, double chain, int parkMedal, SimContext context)
+    {
+        var key = (player.Value, RecordKey(Combo, Difficulty.Normal, 0));
+        var old = _records.GetValueOrDefault(key);
+        if (parkMedal < 3 && old is null) return;
+        var better = old is null || chain > old.Best;
+        var medal = ComboMedals.Count(m => chain >= m);
+        _records[key] = new ActivityRecord(better ? chain : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
+        if (better && chain > 0) context.Publish(new Gde.Story.StoryNotice(player, new TextKey("activity.variant.combo")));
+    }
+
     private void Conclude(Session session, SimContext context)
     {
         var def = session.Definition;
@@ -409,6 +424,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
             if (better && p.Track is { Count: > 1 } track) _ghosts[key] = track;
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
+            if (run is SkateRun skate && def.Id == "skatepark") KeepCombo(p.Id, skate.BestChain, Math.Max(medal, old?.Medal ?? 0), context);
 
             var table = !contest && raced && def.RivalPrizes.Length > 0 ? def.RivalPrizes : def.PlacePrizes;
             var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, medal, old?.Medal ?? 0));

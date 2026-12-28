@@ -236,6 +236,11 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         return false;
     }
 
+    /// <summary>Whether this player is on a bus service, so the bus can be let down.</summary>
+    public bool OnBus => jobs.Describe(me, View) && jobs.Data.Jobs[View.Job].Kind == "timetable";
+
+    public void Kneel() => Post(new SideJobAct(me, 1));
+
     // the use key is also getting in and out: only take it when the job can do something with it here
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {

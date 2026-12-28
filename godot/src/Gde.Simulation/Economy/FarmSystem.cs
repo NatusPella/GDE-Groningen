@@ -225,6 +225,12 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         }
     }
 
+    /// <summary>Weather and pests on a parcel today: 1, or less.</summary>
+    public Func<FieldDef, double>? YieldScale { get; set; }
+
+    /// <summary>The regional market: what a delivery of this crop and weight by this player fetches, relative to the list price.</summary>
+    public Func<PlayerId, string, long, double>? MarketPrice { get; set; }
+
     private void Harvest(Farm farm, Field f, FieldDef land, double quality, long tick)
     {
         if (Crop(f.Crop) is not { } c) return;
@@ -232,7 +238,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         var kg = c.Kg * (0.6 + 0.4 * f.Ground) * (0.5 + 0.5 * f.Sowing) * (1 + _def.ManureBonus * f.Manure) * Growth(f, tick)
             * EconomyMath.BodemFactor(land.Soil) * Math.Clamp(land.Ha / _def.ReferenceHa, 0.5, 4) * (1 - f.Exhaustion)
             * (1 + (rotates ? _def.RotationBonus : 0)) * quality
-            * (1 + CultivateBonus * f.Cultivated) * (1 + SprayBonus * f.Sprayed);
+            * (1 + CultivateBonus * f.Cultivated) * (1 + SprayBonus * f.Sprayed) * (YieldScale?.Invoke(land) ?? 1);
         (farm.ShedCrop, farm.ShedKg) = (c.Id, EconomyMath.Round(kg));
         var tired = f.History.Count > 0 && f.History[^1] == c.Id ? 0.08 : rotates ? 0.02 : 0.04;
         f.Exhaustion = Math.Min(_def.ExhaustionMax, f.Exhaustion + tired);
@@ -245,7 +251,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     {
         if (!_farms.TryGetValue(d.Player, out var farm) || farm.ShedKg <= 0 || Crop(farm.ShedCrop) is not { } c) return;
         var quality = double.IsFinite(d.Quality) ? Math.Clamp(d.Quality, 0, 1) : 0;
-        var basis = EconomyMath.Round(farm.ShedKg * c.PricePerKg * quality);
+        var basis = EconomyMath.Round(farm.ShedKg * c.PricePerKg * quality * (MarketPrice?.Invoke(d.Player, c.Id, farm.ShedKg) ?? 1));
         var bonus = Fill(farm, c.Id, farm.ShedKg, context.Tick);
         (farm.ShedCrop, farm.ShedKg) = (null, 0);
         career.Earn(d.Player, "landbouw", basis, Texts.Farm, context, xp: catalog.Rules.Jobs.RoundXp, count: 1);
