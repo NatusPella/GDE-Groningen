@@ -213,21 +213,21 @@ public partial class Main
         WhereYouStand();
         _farmPages.Me = Me;
         var farm = _session.Economy.Farm;
-        return PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
+        return Framed(p => { _farmPart = p; redraw(); }, PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
         [
             ("verder", "play", Word("ui.i.carry_on"), false), ("velden", "plant", Word("businessui.farm.tab.fields"), false),
             ("machines", "tractor", Word("businessui.farm.tab.machines"), false), ("vee", "cow", Word("businessui.farm.tab.herds"), false),
             ("land", "map-trifold", Word("businessui.farm.tab.land"), false), ("beheer", "handshake", Word("businessui.care.tab"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
         ], () => _farmPart switch
         {
-            "velden" => Rows(_farmPages, 0),
+            "velden" => WithMap(Rows(_farmPages, 0)),
             "machines" => Rows(_farmPages, 1),
             "vee" => Rows(_farmPages, 2),
-            "land" => Rows(_farmPages, 3),
+            "land" => WithMap(Rows(_farmPages, 3)),
             "beheer" => Rows(_farmPages, 4),
             "kas" => LedgerView(redraw),
             _ => Verder(),
-        });
+        }));
 
         Control Verder()
         {
@@ -239,6 +239,32 @@ public partial class Main
             return Carry("luchtfoto", "tractor", Word($"businessui.farm.phase.{phase}"), Word("ui.i.farm.line"), [.. facts],
                 Menu.Kit.Main("plant", Word("businessui.farm.tab.fields"), () => { _farmPart = "velden"; redraw(); }));
         }
+    }
+
+    // the four figures and what to do now above a land or business screen; a chore opens the part where it is done
+    private Control Framed(Action<string> pick, Control body)
+    {
+        var page = UiTheme.Column(12);
+        page.AddChild(Business.EstateFrame.Of(_session.Economy, _session.Business, Me, _session.Simulation.TickCount,
+            (key, args) => args.Length == 0 ? Word(key) : Said(key, args), part =>
+            {
+                if (part is "velden" or "vee") { _farmPart = part; pick(part); }
+                else { _businessPart = part; pick(part); }
+            }));
+        body.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        page.AddChild(body);
+        return page;
+    }
+
+    private Control WithMap(Control rows)
+    {
+        var fields = Business.FieldMap.Of(_session.Economy, Me, _session.Simulation.TickCount, _session.HoldingSpot, _farmPages.Parcel);
+        if (fields.Count == 0) return rows;
+        rows.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        var side = UiTheme.Row(16);
+        side.AddChild(rows);
+        side.AddChild(new Business.FieldMap(fields, Word) { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin });
+        return side;
     }
 
     private Control BusinessView(int[]? only, Action redraw)
