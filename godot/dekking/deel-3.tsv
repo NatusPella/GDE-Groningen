@@ -190,18 +190,18 @@ game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs
 game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/mapmarkers.js	Markeringen op de kaart	csharp	godot/src/Gde.Game/Map/MapPins.cs		
 game/js/mapopenview.js	Kaart opent met speler en doel in beeld	csharp	godot/src/Gde.Game/Ui/Logic/MapOpenView.cs; godot/src/Gde.Game/Map/MapScreen.cs		
-game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	ontbreekt		geen signalenregister (omvang M)	
-game/js/mapstyle.js	Kaartstijl	ontbreekt		godot/src/Gde.Game/Map/MapStyle.cs; wegnadruk en zoomregels voor namen beperkt (omvang S)	
+game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	csharp	godot/src/Gde.Game/Main.Klein.cs; godot/text/klein.nl.json	de eerste keer uitgelegd wat rand, pling en lijn betekenen; partner staat bij first.samen	
+game/js/mapstyle.js	Kaartstijl	csharp	godot/src/Gde.Game/Map/MapStyle.cs; godot/src/Gde.Game/Map/MapScreen.cs	eigen kaartstijl: kleuren per wegsoort en zoomdrempels voor namen en tekens	
 game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs Tier		
 game/js/mapview.js	Grote kaart met lagen, zoeken en doelen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
 game/js/marinas3d.js	Steigers en boten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs Jetties		
 game/js/markerlook.js	Vorm van het doelbaken	csharp	godot/src/Gde.Game/Ui/Logic/MarkerLook.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/Props.Street.cs		
-game/js/marktfiets.js	Borden van de markt	ontbreekt		niet gevonden in de bake of in Gde.Game (omvang S)	
+game/js/marktfiets.js	Borden van de markt	csharp	godot/src/Gde.Game/Decor/MarktSigns.cs	borden waar de straten op de markt uitkomen	
 game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
 game/js/medalrules.js	Uitleg wat een medaille oplevert	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs; godot/src/Gde.Game/Activities/ActivitiesView.cs	medailles en wat de volgende vraagt	
-game/js/meerijden.js	Reisscene als je meerijdt	ontbreekt		godot/src/Gde.Game/Transit/RideCard.cs toont alleen een lijnplaatje (omvang M)	
+game/js/meerijden.js	Reisscene als je meerijdt	csharp	godot/src/Gde.Game/Transit/RideCard.cs; godot/src/Gde.Game/Transit/TrainRideView.cs; godot/src/Gde.Game/Transit/TaxiCabinView.cs	reiskaart, meekijken in trein en taxi, overslaan en klok	
 game/js/meerijhost.js	Stoelen voor meerijders	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
 game/js/meeuwzwerm.js	Meeuwen boven de ploeg	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	meeuwen verzamelen achter de ploeg en vliegen weg	
 game/js/meeuwzwerm3d.js	Tekenen van die zwerm	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	eigen multimesh met duikvlucht	
@@ -214,7 +214,7 @@ game/js/menigtopkijken.js	Publiek kijkt op bij een knal	csharp	godot/src/Gde.Sim
 game/js/menuachtergrond.js	Levende achtergrond titelscherm	csharp	godot/src/Gde.Game/Main.Title.cs (draait rond de Martinitoren)		
 game/js/menugate.js	Menu wacht op meldingen	niet-overgenomen		alleen voor pointer lock en Escape in de browser; Godot vangt de muis zelf en heeft geen dubbele bron	vraag 13 (bevestigd door de eigenaar op 28-12): browsertechniek mag vervallen
 game/js/menumelding.js	Melding binnen het menu	csharp	godot/src/Gde.Game/Progress/NoticeView.cs	meldingen liggen boven het open menu	
-game/js/menumodels.js	Lijsten garage en prestaties	ontbreekt		godot/src/Gde.Game/Menu/TransportPages.cs; filteren en sorteren ontbreken (omvang S)	
+game/js/menumodels.js	Lijsten garage en prestaties	csharp	godot/src/Gde.Game/Menu/TransportPages.cs; godot/src/Gde.Game/Progress/AchievementPages.cs	garage sorteren, prestaties filteren	
 game/js/menuniveau.js	Twee focusniveaus in menu's	csharp	godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
 game/js/menuplekken.js	Lijst standpunten voor de titelachtergrond	csharp	godot/src/Gde.Simulation/Places/MenuSpots.cs; godot/src/Gde.Game/Main.Title.cs; godot/tests/Gde.Tests/MenuSpotTests.cs	wisselende standpunten uit de hele provincie	
 game/js/menuready.js	Menu pas tonen als het klaar is	csharp	godot/src/Gde.Game/Main.Title.cs	de titel reageert pas als de wereld klaar is	
