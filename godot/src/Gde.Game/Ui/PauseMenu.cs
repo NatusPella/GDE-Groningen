@@ -195,6 +195,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever,
         };
         row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // without this the row only gets its least height and the chosen tab loses its word
+        row.SizeFlagsVertical = SizeFlags.ExpandFill;
         scroll.AddChild(row);
         return scroll;
     }
