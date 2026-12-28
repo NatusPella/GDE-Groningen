@@ -30,7 +30,7 @@ public partial class NavigationUi : CanvasLayer
     private string _world = "";
     private readonly List<MapData.Tile> _ahead = [];
     private bool _arriving;
-    private Input.MouseModeEnum _mouse;
+    private bool _mouse;
 
     public event Action<ICommand>? Command;
 
@@ -289,12 +289,12 @@ public partial class NavigationUi : CanvasLayer
         _phone.Close();
     }
 
-    private void Release() => Input.MouseMode = _mouse;
+    private void Release() => MouseGrab.Set(_mouse);
 
     private void Toggle(Control screen)
     {
         var open = !screen.Visible;
-        var mouse = Capturing ? _mouse : Input.MouseMode;
+        var mouse = Capturing ? _mouse : MouseGrab.Wanted;
         CloseAll();
         if (!open) return;
         _mouse = mouse;
@@ -305,7 +305,7 @@ public partial class NavigationUi : CanvasLayer
             // a fine when an officer sees it in your hand while you ride or drive
             Command?.Invoke(new Gde.Police.PhoneRaised(_state.Me));
         }
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     public override void _Process(double delta)

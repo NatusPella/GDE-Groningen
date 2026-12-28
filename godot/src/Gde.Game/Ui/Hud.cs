@@ -236,7 +236,7 @@ public partial class Hud : CanvasLayer
         var open = MenuOpen;
         ShowView();
         _subtitle.Visible = !open;
-        Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        MouseGrab.Set(!open);
         if (!_menuModel.IsOpen) _title?.Focus();
     }
 

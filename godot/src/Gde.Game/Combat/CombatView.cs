@@ -143,7 +143,7 @@ public partial class CombatView : Node
     {
         var input = GameInput.Shared;
         bool Is(string action) => input.Pressed(happened, action);
-        if (_blocked || Downed || (happened is InputEventMouseButton && Input.MouseMode != Input.MouseModeEnum.Captured)) return false;
+        if (_blocked || Downed || (happened is InputEventMouseButton && !MouseGrab.Looking)) return false;
         if (Is("foot_attack") && !_driving)
         {
             _attack = true;

@@ -37,7 +37,7 @@ public partial class Main
         if (happened is not InputEventKey { Echo: true } && (_wheel.Open || !(_activities?.CapturesMovement ?? false)) && ExtraInput(happened)) return;
         if (happened is InputEventMouseMotion motion)
         {
-            if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
+            if (!MouseGrab.Looking) return;
             var (yaw, pitch) = _input.Look(motion);
             _cameraYaw += yaw;
             _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
