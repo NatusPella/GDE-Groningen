@@ -214,7 +214,8 @@ export async function create(ROOT, WORLD) {
   // the id of BuildingIndex.cs: the first corner of the footprint in centimetres
   const idOf = (p) => BigInt.asUintN(64, (cm(p[0]) << 32n) | BigInt.asUintN(32, cm(p[1])));
 
-  function tile(index, key, counts) {
+  // onPlan(b, spot, plan, record): for trace.mjs, which compares the C# port with this script
+  function tile(index, key, counts, onPlan) {
     const out = [],
       seen = new Set();
     const bump = (k) => {
@@ -233,9 +234,12 @@ export async function create(ROOT, WORLD) {
           const plan = planInterior(b, { spot });
           if (!plan.ok) {
             bump(`no:${plan.why}`);
+            onPlan?.(b, spot, plan, null);
             continue;
           }
-          out.push([id, record(plan, counts)]);
+          const data = record(plan, counts);
+          out.push([id, data]);
+          onPlan?.(b, spot, plan, data);
           bump('enterable');
           bump(`kind:${plan.kind}${plan.sub ? `/${plan.sub}` : ''}`);
         } catch (e) {

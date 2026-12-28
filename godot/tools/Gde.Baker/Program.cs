@@ -19,6 +19,9 @@ if (args is ["detail-parts", var world, var file])
     return 0;
 }
 
+// the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
+if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
