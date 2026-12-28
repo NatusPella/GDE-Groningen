@@ -34,6 +34,7 @@ public static class UiKit
         if (small.Length > 0) column.AddChild(Words(small, UiTheme.HelpSize, false, UiTheme.SoftInk, HorizontalAlignment.Center));
         var button = Card(column, chosen, state, new Vector2(0, TileHeight), 6, 9);
         if (dot) Pin(button, Dot(), 36);
+        Said(button, state, dot);
         return button;
     }
 
@@ -54,6 +55,7 @@ public static class UiKit
         row.AddChild(Picture("caret-right", 36, ink));
         var button = Card(row, chosen, state, new Vector2(0, RowHeight), 21, 6);
         button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        Said(button, state, false);
         return button;
     }
 
@@ -66,8 +68,20 @@ public static class UiKit
         if (text.Length > 0) row.AddChild(Line(text, UiTheme.TileSize, true, UiTheme.Ink));
         var button = Card(row, pressed, chosen ? TileState.Current : TileState.Normal, new Vector2(ChipHeight, ChipHeight), 15, 6, 0);
         button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        if (chosen) button.AccessibilityDescription = Word("ui.a11y.chosen");
         return button;
     }
+
+    // what the colour, the lock and the dot say, in words
+    private static void Said(Button button, TileState state, bool dot) => button.AccessibilityDescription = string.Join(", ", new[]
+    {
+        state switch { TileState.Current => "ui.a11y.chosen", TileState.Locked => "ui.a11y.locked", TileState.Unknown => "ui.a11y.unknown", _ => "" },
+        dot ? "ui.a11y.news" : "",
+    }.Where(key => key.Length > 0).Select(Word));
+
+    private static Texts? _said;
+
+    private static string Word(string key) => (_said ??= Texts.Load())[new(key)];
 
     public static HBoxContainer Chips(params Button[] chips)
     {

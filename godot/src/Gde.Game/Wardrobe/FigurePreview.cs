@@ -62,6 +62,8 @@ public sealed partial class FigurePreview : SubViewportContainer
     public override void _Ready()
     {
         Stretch = true;
+        // a picture: the arrows under it and the stick turn it, the keys have nothing to do here
+        FocusMode = FocusModeEnum.None;
         MouseFilter = Sways ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
         var view = new SubViewport { OwnWorld3D = true, TransparentBg = true };
         Atmosphere.EdgeSmoothing.Apply(view);

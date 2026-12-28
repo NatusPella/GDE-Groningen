@@ -75,6 +75,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Visible = false;
+        AccessibilityName = texts[new("ui.a11y.menu")];
         var shade = new ColorRect { Material = new ShaderMaterial { Shader = new Shader { Code = Behind } } };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(shade);
@@ -145,7 +146,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _column.AddChild(Sideways(foot));
         _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: texts[new("title.keys.esc")]);
         foot.AddChild(_resume);
-        _find = new Button { Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _find = new Button { AccessibilityName = texts[new("ui.search")], Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         var round = UiTheme.Sheet(UiTheme.Paper, 5);
         round.SetCornerRadiusAll(36);
         round.SetContentMarginAll(0);
@@ -156,6 +157,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         foot.AddChild(_find);
         _search = new LineEdit
         {
+            AccessibilityName = texts[new("ui.search")],
             PlaceholderText = texts[new("ui.search")], CustomMinimumSize = new Vector2(360, 0), MaxLength = 40,
             Visible = false, SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
@@ -298,6 +300,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         button.CustomMinimumSize = new Vector2(111, 0);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         button.Pressed += () => { model.Select(tab.Id); Refresh(); };
+        Said(button, on, Dot(tab.Id) || tab.Parts.Any(p => Dot($"{tab.Id}/{p.Id}")));
         return button;
     }
 
@@ -311,13 +314,18 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var button = Stacked(PartIcons[item.Id], texts[item.Label], 51, 23, UiTheme.Ink, box, over);
         button.CustomMinimumSize = new Vector2(0, RailHigh);
         button.Pressed += () => { model.Select(model.Tab.Id, item.Id); Refresh(); };
+        Said(button, on, Dot($"{model.Tab.Id}/{item.Id}"));
         return button;
     }
+
+    // what the colour and the pink dot say, in words
+    private void Said(Button button, bool chosen, bool news) => button.AccessibilityDescription = string.Join(", ",
+        new[] { chosen ? texts[new("ui.a11y.chosen")] : "", news ? texts[new("ui.a11y.news")] : "" }.Where(w => w.Length > 0));
 
     // a sign with its word under it, in the middle: a Button of its own icon and text does not get as low as the design
     private static Button Stacked(string icon, string text, int iconSize, int textSize, Color ink, StyleBox box, StyleBox hover)
     {
-        var button = new Button();
+        var button = new RoleButton(AccessibilityServer.AccessibilityRole.Tab) { AccessibilityName = text };
         Looks(button, box, hover);
         var column = UiTheme.Column(6);
         column.Alignment = BoxContainer.AlignmentMode.Center;
@@ -361,7 +369,11 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     {
         Clear(_stand);
         if (Stand?.Invoke() is not { } stand) return;
-        if (stand.Health is { } health) _stand.AddChild(Fact("heart", new Blocks((int)Math.Ceiling(health / 20.0), 5, true)));
+        if (stand.Health is { } health)
+        {
+            var full = (int)Math.Ceiling(health / 20.0);
+            _stand.AddChild(Fact("heart", new Blocks(full, 5, true) { AccessibilityName = $"{texts[new("ui.a11y.health")]}: {full}/5" }));
+        }
         if (stand.Money is { } money) _stand.AddChild(Fact("coins", UiTheme.Label(UiFormat.Money(money), UiTheme.NumberSize, true)));
         if (stand.ClockMinutes is { } clock) _stand.AddChild(Fact("clock", UiTheme.Label(UiFormat.Clock(clock), UiTheme.NumberSize, true)));
         if (stand.WorldRuns)
@@ -415,6 +427,12 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     {
         _search.Visible = true;
         _search.GrabFocus();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationAccessibilityUpdate && GetAccessibilityElement() is { IsValid: true } element)
+            AccessibilityServer.UpdateSetRole(element, AccessibilityServer.AccessibilityRole.Dialog);
     }
 
     public override void _Input(InputEvent happened)

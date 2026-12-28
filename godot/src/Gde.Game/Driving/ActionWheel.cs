@@ -52,6 +52,8 @@ public partial class ActionWheel : Control
         }
         (_items, _aim, Selected, Visible) = (items, Vector2.Zero, -1, true);
         _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, unknown)))];
+        AccessibilityName = string.Join(", ", items.Select(i => i.Label));
+        Accessibility.Announce(AccessibilityName);
         // nothing else on screen while the wheel is open
         Uncover();
         Collect(GetTree().Root);
@@ -118,6 +120,8 @@ public partial class ActionWheel : Control
         var chosen = aim.Length() < Dead ? -1 : Segment(aim, _items.Count);
         if (chosen == Selected) return;
         Selected = chosen;
+        // drawn by hand: the screen reader hears the word of the button pointed at
+        if (chosen >= 0) Accessibility.Announce(_items[chosen].Label);
         QueueRedraw();
     }
 
