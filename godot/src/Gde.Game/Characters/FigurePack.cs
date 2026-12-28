@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 
@@ -180,6 +181,23 @@ public sealed class FigurePack
 
         var shell = hair[cap is null ? 0 : 1];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+
+        var frame = _frames[rig].GetValueOrDefault(headId);
+        foreach (var (id, item, _) in worn)
+        {
+            // hair stays inside a hat, trousers inside the shirt, both inside the coat over them
+            if (item.Slot == "hat" && frame != default) into.HairUnder(id, new Vector3(frame.X, frame.Y, frame.Z));
+            // the knees bend another way than the trousers round them: no skin under a trouser leg
+            if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id);
+            if (item.Slot == "top")
+                foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
+            if (item.Slot == "outer")
+                foreach (var under in worn.Where(w => w.Item.Slot is "top" or "bottom")) into.Tuck(under.Id, id);
+        }
+        // the builders of the JavaScript game lay the shoe nearly two centimetres round the foot: clogs on these legs
+        into.TrimShoes([.. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
+        foreach (var trousers in worn.Where(w => w.Item.Slot == "bottom" && !w.Id.Contains("rok")))
+            into.AnklesInside(trousers.Id, ["body", .. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
         return into.Build();
     }
 
@@ -192,6 +210,7 @@ public sealed class FigurePack
         into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
         if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
         var hat = false;
+        var put = "";
         // the JavaScript game built a person's cap at run time, so the bake has none: the wardrobe's hat goes on, else
         // the hair is pressed flat under a cap that is not there
         if (!who.Capped && who.Cap is { } cap && CastHat(cap) is { } worn && _items[worn.Id].Meshes[rig].TryGetValue("@" + who.Head, out var colors))
@@ -200,9 +219,12 @@ public sealed class FigurePack
             var mesh = colors[color][level == 1 ? 0 : level];
             if (mesh >= 0) into.Add(worn.Id, Read(mesh), _items[worn.Id].Groups, color, false, false);
             hat = mesh >= 0;
+            put = worn.Id;
         }
         var shell = Style(rig, who.HairStyle).Meshes[who.Capped || hat ? 1 : 0];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+        into.TrimShoes([]);
+        if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
         return into.Build();
     }
 
@@ -351,6 +373,168 @@ public sealed class FigurePack
                 _indices.Add(first + raw.Indices[i + 1]);
             }
             _chunks.Add(new FigureChunk(source, first, raw.Groups.Length, from, _indices.Count - from));
+        }
+
+        /// <summary>Draws the shirt or trousers that stick out of the coat in: seen from the middle of the body at its height.</summary>
+        public void Tuck(string inner, string coat)
+        {
+            if (Chunk(coat) is not { } over || Chunk(inner) is not { } under) return;
+            // the trunk and the legs share one middle, an arm has its own
+            int Part(int v)
+            {
+                var bone = (int)(_weights[v * 4] >= _weights[v * 4 + 1] ? _bones[v * 4] : _bones[v * 4 + 1]);
+                return bone is >= 2 and <= 6 or >= 16 and <= 19 ? 0 : bone;
+            }
+            var around = Enumerable.Range(over.FirstVertex, over.Vertices).ToLookup(Part);
+            for (var v = under.FirstVertex; v < under.FirstVertex + under.Vertices; v++)
+            {
+                var at = At(v);
+                var (sum, n) = (Vector3.Zero, 0);
+                foreach (var c in around[Part(v)])
+                    if (MathF.Abs(At(c).Y - at.Y) < 0.07f) (sum, n) = (sum + At(c), n + 1);
+                if (n >= 6) Within(v, new Vector3(sum.X / n, at.Y, sum.Z / n), over);
+            }
+        }
+
+        /// <summary>Leaves out the skin of the legs between the hem and the waist of the trousers.</summary>
+        public void HideLegs(string trousers)
+        {
+            if (Chunk(trousers) is not { } over || Chunk("body") is not { } body) return;
+            float low = float.MaxValue, high = float.MinValue;
+            for (var v = over.FirstVertex; v < over.FirstVertex + over.Vertices; v++)
+                (low, high) = (MathF.Min(low, At(v).Y), MathF.Max(high, At(v).Y));
+            bool Covered(int v) => Heaviest(v) is 2 or 3 or >= 16 and <= 19 && At(v).Y > low + 0.02f && At(v).Y < high - 0.01f;
+            for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
+                // a triangle without area instead of a removed one: the runs of the chunks stay as they are
+                if (Covered(_indices[i]) && Covered(_indices[i + 1]) && Covered(_indices[i + 2]))
+                    _indices[i + 1] = _indices[i + 2] = _indices[i];
+        }
+
+        /// <summary>Keeps ankle and shoe collar inside the hem of a long trouser leg.</summary>
+        public void AnklesInside(string trousers, IEnumerable<string> inner)
+        {
+            if (Chunk(trousers) is not { } legs) return;
+            foreach (var bone in (int[])[17, 19])
+            {
+                var leg = Enumerable.Range(legs.FirstVertex, legs.Vertices).Where(v => Heaviest(v) == bone).ToList();
+                if (leg.Count == 0) continue;
+                var low = leg.Min(v => At(v).Y);
+                if (low > 0.2f) continue; // short trousers
+                var hem = leg.Where(v => At(v).Y < low + 0.05f).ToList();
+                var middle = new Vector3((hem.Min(v => At(v).X) + hem.Max(v => At(v).X)) / 2, 0, (hem.Min(v => At(v).Z) + hem.Max(v => At(v).Z)) / 2);
+                var most = 0.8f * hem.Min(v => Flat(At(v) - middle));
+                foreach (var source in inner)
+                {
+                    // the shaft of a boot goes round the trousers and stays
+                    if (Chunk(source) is not { } chunk || (source != "body" && Tall(chunk))) continue;
+                    for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    {
+                        if (Heaviest(v) != bone || At(v).Y < low - 0.015f || At(v).Y > low + 0.12f) continue;
+                        var radius = Flat(At(v) - middle);
+                        if (radius <= most) continue;
+                        (_positions[v * 3], _positions[v * 3 + 2]) = (middle.X + (At(v).X - middle.X) * most / radius, middle.Z + (At(v).Z - middle.Z) * most / radius);
+                    }
+                }
+            }
+        }
+
+        private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
+
+        private bool Tall(FigureChunk chunk) => Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Any(v => At(v).Y > 0.2f);
+
+        private int Heaviest(int v) => (int)(_weights[v * 4] >= _weights[v * 4 + 1] ? _bones[v * 4] : _bones[v * 4 + 1]);
+
+        /// <summary>
+        /// Makes everything on the foot bones narrower, shorter and lower, each foot about its own middle and length, and
+        /// draws in the collar round the ankle of a low shoe.
+        /// </summary>
+        public void TrimShoes(string[] shoes)
+        {
+            foreach (var shoe in shoes)
+            {
+                if (Chunk(shoe) is not { } chunk) continue;
+                var all = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).ToList();
+                // the shaft of a boot goes round the trousers and stays
+                if (Tall(chunk)) continue;
+                foreach (var shin in (int[])[17, 19])
+                {
+                    var on = all.Where(v => Heaviest(v) == shin).ToList();
+                    if (on.Count == 0) continue;
+                    var middle = on.Aggregate(Vector3.Zero, (sum, v) => sum + At(v)) / on.Count;
+                    foreach (var v in on)
+                        (_positions[v * 3], _positions[v * 3 + 2]) = (middle.X + (At(v).X - middle.X) * 0.72f, middle.Z + (At(v).Z - middle.Z) * 0.72f);
+                }
+            }
+
+            foreach (var foot in (int[])[20, 21])
+            {
+                var on = Enumerable.Range(0, _positions.Count / 3)
+                    .Where(v => Heaviest(v) == foot && _positions[v * 3 + 1] < 0.2f).ToList();
+                if (on.Count < 8) continue;
+                var middle = on.Aggregate(Vector3.Zero, (sum, v) => sum + At(v)) / on.Count;
+                float xx = 0, xz = 0, zz = 0;
+                foreach (var v in on)
+                {
+                    var d = At(v) - middle;
+                    (xx, xz, zz) = (xx + d.X * d.X, xz + d.X * d.Z, zz + d.Z * d.Z);
+                }
+                // the length of the foot is where its points spread most on the floor
+                var angle = 0.5f * MathF.Atan2(2 * xz, xx - zz);
+                Vector3 along = new(MathF.Cos(angle), 0, MathF.Sin(angle)), across = new(-along.Z, 0, along.X);
+                foreach (var v in on)
+                {
+                    var d = At(v) - middle;
+                    var to = middle + along * (Vector3.Dot(d, along) * ShoeLong) + across * (Vector3.Dot(d, across) * ShoeWide);
+                    (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (to.X, At(v).Y * ShoeHigh, to.Z);
+                }
+            }
+        }
+
+        private const float ShoeLong = 0.75f, ShoeWide = 0.63f, ShoeHigh = 0.82f;
+
+        /// <summary>Presses the hair that comes through a hat back under it, seen from the middle of the head.</summary>
+        public void HairUnder(string hat, Vector3 middle)
+        {
+            if (Chunk(hat) is not { } over) return;
+            foreach (var chunk in _chunks.Where(c => c.Source is "head" or "hair"))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    // above the brows the scalp too
+                    if ((int)_colors[v * 4 + 3] == Hair || _positions[v * 3 + 1] > middle.Y + 0.05f) Within(v, middle, over);
+        }
+
+        private FigureChunk? Chunk(string source) => _chunks.Where(c => c.Source == source).Select(c => (FigureChunk?)c).FirstOrDefault();
+
+        private Vector3 At(int v) => new(_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]);
+
+        private const float Under = 0.006f, Reach = 0.09f;
+
+        // brings a vertex inside the nearest face of the cover on the line from the middle through it
+        private void Within(int v, Vector3 middle, FigureChunk cover)
+        {
+            var out_ = At(v) - middle;
+            var far = out_.Length();
+            if (far < 1e-4f) return;
+            var way = out_ / far;
+            var nearest = float.MaxValue;
+            for (var i = cover.FirstIndex; i + 2 < cover.FirstIndex + cover.Indices; i += 3)
+            {
+                var a = At(_indices[i]);
+                Vector3 ab = At(_indices[i + 1]) - a, ac = At(_indices[i + 2]) - a;
+                var p = Vector3.Cross(way, ac);
+                var det = Vector3.Dot(ab, p);
+                if (MathF.Abs(det) < 1e-9f) continue;
+                var s = middle - a;
+                var u = Vector3.Dot(s, p) / det;
+                var q = Vector3.Cross(s, ab);
+                var w = Vector3.Dot(way, q) / det;
+                if (u < -0.02f || w < -0.02f || u + w > 1.02f) continue;
+                var hit = Vector3.Dot(ac, q) / det;
+                // the far side of a brim or of the other sleeve says nothing about this vertex
+                if (hit > 0.02f && hit > far - Reach && hit < nearest) nearest = hit;
+            }
+            if (nearest == float.MaxValue || far <= nearest - Under) return;
+            var to = middle + way * (nearest - Under);
+            (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (to.X, to.Y, to.Z);
         }
 
         public Figure Build() => new(new FigureMesh([.. _positions], [.. _bones], [.. _weights], [.. _colors], [.. _indices]), [.. _chunks]);

@@ -334,6 +334,7 @@ public partial class CutsceneDirector : Node3D
             var cue = lines[_line];
             var line = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
             _subtitled = _line++;
+            _view!.Say(cue.Actor, _texts[new TextKey(line.Text)], cue.At + cue.Dur);
             _hud.Subtitle($"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}");
             // through the mixer: the voice slider, mute and ducking apply
             if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
