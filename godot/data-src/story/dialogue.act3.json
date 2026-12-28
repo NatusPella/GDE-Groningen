@@ -58,7 +58,8 @@
      "text": "story.scene.M12.4.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/en_het_laatste_plakje_a77081ab.mp3",
-     "seconds": 1.29
+     "seconds": 1.29,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -154,7 +155,8 @@
      "text": "story.scene.M12.1.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/behalve_naar_jou_881e1513.mp3",
-     "seconds": 1.45
+     "seconds": 1.45,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -330,7 +332,8 @@
      "text": "story.scene.M12.3.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_gaan_we_proberen_7dfd6232.mp3",
-     "seconds": 1.57
+     "seconds": 1.57,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -419,7 +422,8 @@
      "text": "story.scene.M15.3.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/dank_je_roelfien_909dd021.mp3",
-     "seconds": 1.27
+     "seconds": 1.27,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.roelfien",
@@ -473,7 +477,8 @@
      "text": "story.scene.M15.5.5",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_was_niet_de_bedoeling_730245db.mp3",
-     "seconds": 2.62
+     "seconds": 2.62,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.jelle-terpstra",
@@ -609,7 +614,8 @@
      "text": "story.scene.M15.1.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/je_hing_aan_een_touw_62369aea.mp3",
-     "seconds": 1.89
+     "seconds": 1.89,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -752,7 +758,8 @@
      "text": "story.scene.L1.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/ik_brand_tammo_kijkt_58da907b.mp3",
-     "seconds": 2.08
+     "seconds": 2.08,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -834,7 +841,8 @@
      "text": "story.scene.L2.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/het_schaap_ja_het_schaap_a741dc0e.mp3",
-     "seconds": 2.75
+     "seconds": 2.75,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -1839,7 +1847,8 @@
      "text": "story.scene.h9g-jutter.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/die_is_van_klaas_4d103de6.mp3",
-     "seconds": 1.05
+     "seconds": 1.05,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.aukje-dijkema",
@@ -2045,7 +2054,8 @@
      "text": "story.scene.h9g-donker.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/okke/beleefd_vorige_week_ging_hij_uit_b45c3789.mp3",
-     "seconds": 4.69
+     "seconds": 4.69,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -2169,7 +2179,8 @@
      "text": "story.scene.J4.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/rikus/het_is_een_dubbele_friet_f641608a.mp3",
-     "seconds": 2.34
+     "seconds": 2.34,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.rikus",
@@ -2258,7 +2269,8 @@
      "text": "story.scene.N9.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/welterusten_tammo_cb733d40.mp3",
-     "seconds": 1.15
+     "seconds": 1.15,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -2914,7 +2926,8 @@
      "text": "story.scene.h10s-straatkrant.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/ria/vrienden_ik_schrijf_het_met_potl_60262b49.mp3",
-     "seconds": 2.38
+     "seconds": 2.38,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -3045,7 +3058,8 @@
      "text": "story.scene.h10s-beiaard.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/sieger/twee_briefjes_ik_speel_ze_achter_42abe17b.mp3",
-     "seconds": 4.4
+     "seconds": 4.4,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -3691,14 +3705,16 @@
      "text": "story.scene.M13.3.2",
      "channel": "stem",
      "clip": "audio/voicelines/lines/lammert/mijn_vrachtwagen_brengt_het_naar_d8de7301.mp3",
-     "seconds": 3.8
+     "seconds": 3.8,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.lammert",
      "text": "story.scene.M13.3.3",
      "channel": "stem",
      "clip": "audio/voicelines/lines/lammert/het_vet_van_1953_voor_oma_8f22291b.mp3",
-     "seconds": 3.58
+     "seconds": 3.58,
+     "pause": 0.8
     },
     {
      "speaker": "speaker.tammo",
@@ -3740,7 +3756,8 @@
      "text": "story.scene.M13.3.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/twee_bedden_6e2258eb.mp3",
-     "seconds": 1.53
+     "seconds": 1.53,
+     "pause": 0.9
     },
     {
      "speaker": "speaker.tammo",
@@ -3984,7 +4001,8 @@
      "text": "story.scene.K3.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/sjabbe/twee_bedden_ea737a63.mp3",
-     "seconds": 0.89
+     "seconds": 0.89,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4090,7 +4108,8 @@
      "text": "story.scene.M14.3.4",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/dat_bedoelde_ik_niet_a36963e4.mp3",
-     "seconds": 1.33
+     "seconds": 1.33,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4200,7 +4219,8 @@
      "text": "story.scene.M14.1.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/ik_rij_e57d8c24.mp3",
-     "seconds": 0.85
+     "seconds": 0.85,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4322,7 +4342,8 @@
      "text": "story.scene.J2.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/wat_neem_je_wel_aan_3830a245.mp3",
-     "seconds": 1.37
+     "seconds": 1.37,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.lammert",
@@ -4484,7 +4505,8 @@
      "text": "story.scene.W2.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/waarom_een_foto_4cb6b71e.mp3",
-     "seconds": 1.57
+     "seconds": 1.57,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4627,7 +4649,8 @@
      "text": "story.scene.T3.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/dat_wist_ik_019f3db2.mp3",
-     "seconds": 0.83
+     "seconds": 0.83,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4672,7 +4695,8 @@
      "text": "story.scene.O7.0",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/over_zaterdag_475af7e1.mp3",
-     "seconds": 1.12
+     "seconds": 1.12,
+     "pause": 0.9
     },
     {
      "speaker": "speaker.tessa",
@@ -4782,7 +4806,8 @@
      "text": "story.scene.M16.3.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/durk/welke_vraag_548cc9a1.mp3",
-     "seconds": 1.08
+     "seconds": 1.08,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4857,7 +4882,8 @@
      "text": "story.scene.M16.4.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/au_2499c834.mp3",
-     "seconds": 0.89
+     "seconds": 0.89,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -4946,7 +4972,8 @@
      "text": "story.scene.M16.5.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/veendam_mosterd_60977b97.mp3",
-     "seconds": 1.78
+     "seconds": 1.78,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -5253,7 +5280,8 @@
      "text": "story.scene.M12.3.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_gaan_we_proberen_7dfd6232.mp3",
-     "seconds": 1.57
+     "seconds": 1.57,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",

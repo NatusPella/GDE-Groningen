@@ -13,7 +13,7 @@ game/js/derive.js	Afleidingen uit voetafdrukken (dubbele panden, daken, woonbote
 game/js/deurplaat3d.js	Deurplaten en bellenbord in de flat	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor)		
 game/js/devflags.js	Ontwikkelschakelaars en testmodus via de opdrachtregel	csharp	godot/src/Gde.Game/Main.Test.cs : args		
 game/js/devwarn.js	Ontwikkelaarswaarschuwingen	godot	godot/src/Gde.Game/Audio/ClipLibrary.cs	GD.PushWarning (onder meer Game/Audio/ClipLibrary.cs)	
-game/js/dialogueform.js	Overlap, onderbreking en stilte in gesprekken	ontbreekt		Geen ov/cut/pause-tags in Dialogue of CutsceneDirector (grootte S)	
+game/js/dialogueform.js	Overlap, onderbreking en stilte in gesprekken	csharp	godot/src/Gde.Simulation/Story/DialogueForm.cs; godot/src/Gde.Game/Dialogue.cs; godot/data-src/story/dialogue.act1.json		
 game/js/dienstrang.js	Rangmoment aan het eind van een dienst	csharp	godot/src/Gde.Simulation/Economy/CareerMomentSystem.cs : CareerMomentSystem		
 game/js/dienstregeling.js	Dienstregeling, vertrekbord, spoorbomen en omroep	csharp	godot/src/Gde.Simulation/Transit/TrainTimetable.cs : TrainTimetable; godot/src/Gde.Simulation/Traffic/LevelCrossings.cs : ILevelCrossings; godot/src/Gde.Game/Transit/BoardPanel.cs : BoardPanel		
 game/js/dierenbezit.js	Huisdieren kopen en verzorgen	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.Pets.cs : Neglected		

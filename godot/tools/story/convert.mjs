@@ -271,6 +271,9 @@ function convertScene(id) {
       const clip = l.textOnly || child ? null : (manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`] ?? l.clip);
       if (!l.textOnly && !child && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
       if (clip) out.clip = clip === l.clip ? clip.src : `audio/voicelines/${l.rec}/${clip.src}`;
+      if (l.form?.cut) out.cut = l.form.cut;
+      if (l.form?.pause) out.pause = l.form.pause;
+      if (l.form?.ov) out.overlap = l.form.ov;
       out.seconds = +(clip?.dur ?? storytext.readingTime(l.text)).toFixed(2);
       return out;
     }),

@@ -73,3 +73,18 @@ public static class PortRestTests
         Check.That(line.StartsWith("nu ●") && line.Contains('◆') && line.Contains("✕ +15 min"), line);
     }
 }
+
+public static class PortRestSceneTests
+{
+    [Test]
+    public static void ALineCanBeCutOffPausedOrOverlapped()
+    {
+        var plain = new Gde.Story.LineDef("a", "b", "stem", null, 2);
+        Check.Equal(2.25, Gde.Story.DialogueForm.UntilNext(plain));
+        Check.Equal(1.0, Gde.Story.DialogueForm.UntilNext(plain with { Cut = 1 }));
+        Check.Equal(2.8, Gde.Story.DialogueForm.UntilNext(plain with { Pause = 0.8 }));
+        Check.Equal(1.5, Gde.Story.DialogueForm.UntilNext(plain with { Overlap = 0.5 }));
+        Check.Equal(2.25, Gde.Story.DialogueForm.UntilNext(plain with { Overlap = 0.5, Clip = "x.mp3" }));
+        Check.Equal("Ja maar...", Gde.Story.DialogueForm.Shown(plain with { Cut = 1 }, "Ja maar."));
+    }
+}
