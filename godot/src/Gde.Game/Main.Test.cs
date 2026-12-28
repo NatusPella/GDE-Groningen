@@ -328,7 +328,7 @@ public partial class Main
             var to = name.Split(';').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
             (_eye, _look) = (null, null);
             _camera.MakeCurrent();
-            Relocate(new Gde.Core.WorldPos(to[0], to[1], _session.World.GroundHeight(to[0], to[1])));
+            Relocate(new Gde.Core.WorldPos(to[0], to[1], 0));
             return;
         }
         _sheet?.Close();

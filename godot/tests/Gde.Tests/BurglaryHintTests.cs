@@ -59,6 +59,13 @@ public static class BurglaryHintTests
         var rig = new Rig((r, s) => r.NewResident(s, 13).State == ResidentState.Awake);
         rig.KickOpen();
         rig.Enter();
+        // a coin only fools somebody who has not seen you: step out of sight first
+        var door = rig.Home.Door;
+        for (var step = 0; step < 144 && Seeing(rig) > 0; step++)
+        {
+            rig.Put(rig.Me, new WorldPos(door.X + step % 12 - 6, door.Y + step / 12 - 6));
+            rig.Step(8);
+        }
         rig.Do(new TossCoin(rig.Me));
         Check.That(rig.Noticed(InteriorText.Tossed), "tossed");
         Check.That(rig.System.TryGetResident(rig.Home.Building, out var resident, out _) && resident.Distracted > 0, "looks away");
@@ -67,6 +74,13 @@ public static class BurglaryHintTests
         Check.That(rig.System.Rules.Wish(1).Id != rig.System.Rules.Wish(2).Id, "another wish tomorrow");
         var (left, total, _) = rig.System.Job(rig.Home.Building);
         Check.That(left == total && total is >= 3 and <= 5, "the list counts the loot");
+    }
+
+    private static double Seeing(Rig rig)
+    {
+        var homes = new List<OpenHome>();
+        rig.System.CopyState(rig.Sim.Players, homes, []);
+        return homes[0].Seeing;
     }
 
     [Test]
