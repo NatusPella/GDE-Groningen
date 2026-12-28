@@ -73,6 +73,8 @@ internal sealed class DetailMap
     /// <summary>The bounds of the world (meta.bounds) and the station platforms (meta.perrons).</summary>
     public double[] Bounds { get; } = [0, 0, 0, 0];
     public JsonElement Perrons { get; }
+    /// <summary>The train routes of the city (meta.railRoutes).</summary>
+    public JsonElement RailRoutes { get; }
 
     public DetailMap(string jsWorld)
     {
@@ -98,6 +100,7 @@ internal sealed class DetailMap
                 if (meta.TryGetProperty("meta", out var m) && m.TryGetProperty("bounds", out var b))
                     Bounds = [.. b.EnumerateArray().Select(n => n.GetDouble())];
                 if (meta.TryGetProperty("perrons", out var p)) Perrons = p.Clone();
+                if (meta.TryGetProperty("railRoutes", out var r)) RailRoutes = r.Clone();
             }
         }
     }

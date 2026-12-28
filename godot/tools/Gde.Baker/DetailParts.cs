@@ -86,10 +86,15 @@ internal sealed partial class DetailParts
         Frozen("shipyard");
         Frozen("skatepark");
         var landSpots = Spots(game, "streekplekken.json");
+        _sources["streekPlaces"] = landSpots.Count(p => Present(p.X, p.Y));
         var waterSpots = Spots(game, "waterplekken.json");
         _sources["waterSpots"] = waterSpots.Count(p => Present(p.X, p.Y));
         var locks = Locks(game);
         _sources["sluices"] = locks.Count(k => Present(k.X, k.Y));
+        // with the platforms of the country halts, as the game has them
+        var perrons = Stations.Perrons(map, jsWorld);
+        _sources["platformRows"] = perrons.Count(r => Present(r.Line[0][0], r.Line[0][1]));
+        var platforms = new HashSet<Perron>(ReferenceEqualityComparer.Instance);
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
@@ -97,11 +102,15 @@ internal sealed partial class DetailParts
                 Math.Floor(Math.Floor((x - GridX0) / TileM) / Block) == bi && Math.Floor(Math.Floor((y - GridY0) / TileM) / Block) == bj;
             map.Block(bi * Block, bj * Block, Block);
             if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
-            // not in the bake yet: the script drops the kits on the platforms of the country halts, which it adds to the map
-            // while placing the ticket machines (stationtravel.js); only when asked for, to compare
-            if (_only?.Contains("landspots") == true && Wanted("landspots"))
+            if (Wanted("landspots"))
                 foreach (var spot in landSpots)
-                    if (Inside(spot.X, spot.Y)) LandSpot(map, spot);
+                    if (Inside(spot.X, spot.Y)) LandSpot(map, perrons, spot);
+            if (Wanted("platforms"))
+            {
+                var rows = perrons.Where(r => Inside(r.Line[0][0], r.Line[0][1]) && platforms.Add(r)).ToList();
+                Platforms(rows);
+                if (rows.Count > 0) PlatformBoards(rows);
+            }
             if (Wanted("waterspots"))
                 foreach (var spot in waterSpots)
                     if (Inside(spot.X, spot.Y)) WaterSpot(map, spot);

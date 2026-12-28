@@ -234,14 +234,13 @@ internal sealed partial class DetailParts
         return result;
     }
 
-    private static bool OnRealPlatform(DetailMap map, in Kit q)
+    private static bool OnRealPlatform(List<Perron> perrons, in Kit q)
     {
-        if (map.Perrons.ValueKind != JsonValueKind.Array) return false;
         var n = (int)Math.Max(0, Math.Min(40, JsMath.Round(q.W / 4)));
         double dx = Math.Cos(q.Turn), dz = -Math.Sin(q.Turn);
-        foreach (var row in map.Perrons.EnumerateArray())
+        foreach (var row in perrons)
         {
-            var line = row.GetProperty("p").EnumerateArray().Select(o => (X: o[0].GetDouble(), Y: o[1].GetDouble(), Half: o[2].GetDouble())).ToArray();
+            var line = row.Line.Select(o => (X: o[0], Y: o[1], Half: o[2])).ToArray();
             if (line.Length < 2) continue;
             var half = line.Max(o => o.Half);
             for (var k = -n; k <= n; k++)
@@ -269,7 +268,7 @@ internal sealed partial class DetailParts
         return false;
     }
 
-    private void LandSpot(DetailMap map, Spot p)
+    private void LandSpot(DetailMap map, List<Perron> perrons, Spot p)
     {
         // the city has its own parks
         double cx = (map.Bounds[0] + map.Bounds[2]) / 2, cy = (map.Bounds[1] + map.Bounds[3]) / 2;
@@ -278,11 +277,11 @@ internal sealed partial class DetailParts
         var parts = LandKit(p).Select(q => ToWorld(p, q)).ToList();
         if (p.Type == "park") parts = DropOnRoad(parts, (x, y) => map.OnCarRoad(x, y, 1.2));
         // a platform of the kit on a real platform: nothing of it stands
-        if (p.Type == "perron" && parts.Any(q => q.W >= 8 && q.H < 2 && OnRealPlatform(map, q))) return;
+        if (p.Type == "perron" && parts.Any(q => q.W >= 8 && q.H < 2 && OnRealPlatform(perrons, q))) return;
         Count("landSpotPlaces");
         foreach (var q in parts)
         {
-            if (p.Type == "perron" && (OnRealPlatform(map, q) || SlabOverRoad(map, q))) continue;
+            if (p.Type == "perron" && (OnRealPlatform(perrons, q) || SlabOverRoad(map, q))) continue;
             if (!(q.H < 0.1) && (map.OnGroundRoad(q.X, q.Z) || map.NearRail(q.X, q.Z) || (p.Type != "perron" && map.InBuilding(q.X, q.Z, 0.2)))) continue;
             Stand(q, q.Y + q.H / 2, OnGround);
         }

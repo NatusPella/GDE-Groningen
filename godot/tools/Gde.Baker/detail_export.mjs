@@ -1,6 +1,6 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): platforms, parking lots, garages,
-// landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
+// (format: Details.cs): parking lots, garages,
+// quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), airfields, ticket machines,
 // signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
@@ -8,7 +8,7 @@
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -429,9 +429,6 @@ const { WATER_Y } = await js('util.js');
 zetHorecazaken(json('horecazaken.json').zaken);
 const parking = await js('parkinglots.js');
 const { edgeDistance } = await js('countryfield.js');
-const streek = await js('streekplekken.js');
-const { dropStreekParts, perronKitDubbel } = await js('propfilter.js');
-const streekSpots = json('streekplekken.json').plekken;
 const garages = await js('garages.js');
 const padel = await js('padel.js');
 const { padelDefs } = await js('echteplekken.js');
@@ -442,9 +439,7 @@ const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
 const { buildSignIndex } = await js('streetsigns.js');
-const platesDone = new Set(),
-  platformsDone = new Set();
-const { buildPerrons3D } = await js('perrons3d.js');
+const platesDone = new Set();
 
 // yards, the carbide field, the beet hall, squares and street decor
 const PC = await js('percelen.js');
@@ -475,11 +470,6 @@ try {
 }
 const onTexture = (o, m) => m.userData.bake ?? m.color.getHex();
 
-const BOXES = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
-  cone: new THREE.ConeGeometry(1, 1, 8),
-};
 const BLOCK = 6;
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
@@ -551,27 +541,6 @@ for (const [bi, bj] of blocks.values()) {
             0xe8e6de,
           );
         }
-      }
-    }
-  });
-
-  await part('landspots', () => {
-    for (const p of streekSpots) {
-      if (!inside(p.x, p.y)) continue;
-      // the city has its own parks (streekplekken3d.js PARK_IN_STAD)
-      if (p.t === 'park' && edgeDistance(p.x, p.y) < -30) continue;
-      const parts =
-        p.t === 'park'
-          ? streek.dropOnRoad(streek.partsToWorld(p), (x, y) => streek.roadOnMap(map, x, y, 1.2))
-          : streek.partsToWorld(p);
-      if (p.t === 'perron' && perronKitDubbel(map, parts)) continue;
-      counts.landSpotPlaces = (counts.landSpotPlaces || 0) + 1;
-      for (const q of dropStreekParts(parts, map, p.t)) {
-        const m = new THREE.Mesh(BOXES[q.s], new THREE.MeshBasicMaterial({ color: q.c }));
-        m.position.set(q.x, q.y + q.h / 2, q.z);
-        m.rotation.y = q.ry;
-        m.scale.set(q.w, q.h, q.d);
-        capture(m, { layer: q.h > 4 ? NEAR : DETAIL });
       }
     }
   });
@@ -713,52 +682,6 @@ for (const [bi, bj] of blocks.values()) {
       quad(DETAIL, GROUND, at(1, 2.65), at(-1, 2.65), at(-1, 3.15), at(1, 3.15), 0x1f3f8f);
       sign(s.x + s.nx * 0.07, s.y + s.ny * 0.07, 2.9, s.nx, s.ny, 0.3, width - 0.15, 0xffffff, s.name);
       counts.streetPlates = (counts.streetPlates || 0) + 1;
-    }
-  });
-
-  // the platforms of a station come with its tile
-  await part('platforms', () => {
-    const colours = { 'perron-top': 0x9c9a94 };
-    const rows = (map.perrons || []).filter((r) => !platformsDone.has(r) && inside(r.p[0][0], r.p[0][1]));
-    for (const r of rows) platformsDone.add(r);
-    if (!rows.length) return;
-    capture(buildPerrons3D({ perrons: rows }), { colour: (o) => colours[o.name] ?? null });
-    counts.platformRows = (counts.platformRows || 0) + rows.length;
-    for (const row of rows) {
-      for (const r of row.r || []) {
-        const [ax, ay] = r.a,
-          [bx, by] = r.b,
-          len = Math.hypot(bx - ax, by - ay) || 1,
-          ux = (bx - ax) / len,
-          uy = (by - ay) / len,
-          nx = -uy,
-          ny = ux;
-        // the board over the foot of the stair, blue with the name of the platform
-        for (const s of [1, -1]) {
-          const half = r.hw + 0.3;
-          const at = (o, z) => [bx + nx * o + ux * 0.02 * s, z, by + ny * o + uy * 0.02 * s];
-          quad(
-            NEAR,
-            GROUND,
-            at(half * s, 2.65),
-            at(-half * s, 2.65),
-            at(-half * s, 3.35),
-            at(half * s, 3.35),
-            0x1f4e9a,
-          );
-          sign(
-            bx + ux * 0.05 * s,
-            by + uy * 0.05 * s,
-            3,
-            ux * s,
-            uy * s,
-            0.3,
-            half * 1.9,
-            0xffffff,
-            `Naar ${(row.nm || 'Perron').toLowerCase()}`,
-          );
-        }
-      }
     }
   });
 
@@ -940,8 +863,6 @@ const totals = { ...counts, triangles, records: records.length, bytes: fs.statSy
 // what the JavaScript game has, so the tests of the port can compare
 const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
 totals.source = {
-  platformRows: places(map.perrons || [], (r) => r.p[0]),
-  streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
 };
 fs.writeFileSync(
   process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,
