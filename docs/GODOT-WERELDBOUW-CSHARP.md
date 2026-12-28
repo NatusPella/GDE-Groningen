@@ -62,6 +62,18 @@ rijen uit OSM op alle 95 pakketten van provincie en Drenthe (754.125 rijen, verz
 `c-1_0` met de echte bronnen; terrein en reliëf op 2.978 rasters, het masker op 62 rasters met verzonnen perrons,
 overwegen en hoogteprofielen.
 
+P5 (afleiden per pak) vergelijkt de invoer en de uitvoer van `deriveFeatures`, de spannen over de pakranden,
+`clearPackTrees` en `dropStaleBoxes` (map per pak, met de 3D BAG van deze repo):
+
+```bash
+node .../reference/derive.mjs .scr/p5 <data/cache/province> <data/cache/province-drenthe> [--packs=0_0,-1_0]
+$B verify-derive .scr/p5
+```
+
+`waterdupes.js` en `bridgefixes.js` gebruikt alleen het spel en de audits, niet de bouw; ze zijn niet om.
+`repairRibbonRing` en `waterPolyIn` (`waterlevels.js`) staan voor P5 in `Derive/Geo2.cs`. Voor P11: `features()`
+(`build_corridor.mjs`: relaties, `cutIslands`, `ribbon`, `dropDuplicateBridges`) levert de invoer (`PackFeature`).
+
 Zonder `--plain` verzint de referentie (en C# precies zo) BAG-gegevens, monumenten, dakkleuren en graslanden uit de
 plattegrond, zodat elke tak van de regels loopt.
 
@@ -84,7 +96,7 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P2 | projectie, raster van tegels, rekenen zoals V8, JSON | `rdnew.js`, `rng.js` | - | om (`Geo/`, `Js/`) |
 | P3 | rijen uit OSM: wegen, dubbelbaan, gebouwen, water, spoor, groen, percelen, kaartmeubilair, water bij kruisingen, buren | `worldbuilder.js`, `buildingheights.js` (zonder `pitchedFits`), `buildingcap.js`, `buildingtype.js`, `roadrules.js` (parsers), `streetfurniture.js` (`mappedFrom*`) | P2 | om (`Build/`) |
 | P4 | BAG, monumenten, dakkleur, BRP | `bag3d.mjs`, `brp_gewas.mjs` | P2 | om (`Sources/`) |
-| P5 | afleiden per pak: voetafdrukken van de weg, overkappingen, dakstappen, doorgangen, versmallen, waterwegen en sloten, bomen van de baan | `derive_tiles.mjs`, `derive.js`, `passages.js`, `road_facades.mjs`, `road_streetspace.mjs`, `building_clearance.mjs`, `placement_audit.mjs` (`waterIndex`, `wetFraction`), `tegel_schoon.mjs`, `treeclear.js`, `waterdupes.js`, `spatialgrid.js`, `util.js`, `polygon.js`, `bridgefixes.js` | P3 | open |
+| P5 | afleiden per pak: voetafdrukken van de weg, overkappingen, dakstappen, doorgangen, versmallen, waterwegen en sloten, bomen van de baan | `derive_tiles.mjs`, `derive.js`, `passages.js`, `road_facades.mjs`, `road_streetspace.mjs`, `building_clearance.mjs`, `placement_audit.mjs` (`waterIndex`, `wetFraction`), `tegel_schoon.mjs`, `treeclear.js`, `spatialgrid.js`, `util.js`, `polygon.js` | P3 | om (`Derive/`) |
 | P6 | waterpeilen en soorten | `waterlevels.js`, `waterindex.js` | P3 | open |
 | P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | open |
 | P8 | terrein: AHN-rasters en masker | `terrain.mjs`, `relief.mjs`, `reliefmask.mjs`, `terrainraster.js` | P2 | om (`Terrain/`) |
