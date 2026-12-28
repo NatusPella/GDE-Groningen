@@ -5,6 +5,8 @@ namespace Gde.Transit;
 /// <summary>Take over the run of a scheduled bus that stands at its stop (game/js/lijnbussen.js).</summary>
 public sealed record StartLineShift(PlayerId Player, BusId Bus) : ICommand;
 public sealed record StopLineShift(PlayerId Player) : ICommand;
+/// <summary>Start a service at a stop where no bus waits: a bus is put there (game/js/ovmissie.js).</summary>
+public sealed record StartHaltShift(PlayerId Player, int Line, int Stop, int Direction) : ICommand;
 
 /// <summary>The run is this player's now: the scheduled bus is gone and a bus stands there to get into.</summary>
 public sealed record LineShiftStarted(PlayerId Player, BusId Bus, EntityId Vehicle, int Stops, WorldPos First) : IEvent;
@@ -55,6 +57,19 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
         switch (command)
         {
             case StopLineShift stop: End(stop.Player, false, context); break;
+            case StartHaltShift halt when !_shifts.ContainsKey(halt.Player) && context.Find(halt.Player) is { } player:
+                if (buses.Riding(halt.Player) is not null || halt.Line < 0 || halt.Line >= buses.Lines.Count) return;
+                var route = buses.Lines[halt.Line];
+                if (halt.Stop < 0 || halt.Stop >= route.Stops.Count || StopAt(route, halt.Stop).DistanceTo(player.Position) > BusSystem.BoardReach) return;
+                var own = new Shift { Bus = new BusId(halt.Line, -1, halt.Direction < 0 ? -1 : 1), Was = player.Position };
+                for (var k = halt.Stop + own.Bus.Direction; k >= 0 && k < route.Stops.Count; k += own.Bus.Direction) own.Stops.Add(k);
+                if (own.Stops.Count == 0) return;
+                var (ahead, pole) = (StopAt(route, own.Stops[0]), StopAt(route, halt.Stop));
+                own.Vehicle = spawn(pole, Math.Atan2(ahead.Y - pole.Y, ahead.X - pole.X));
+                own.Due = Leg(route, halt.Stop, own.Stops[0]);
+                _shifts[halt.Player] = own;
+                context.Publish(new LineShiftStarted(halt.Player, own.Bus, own.Vehicle, own.Stops.Count, ahead));
+                break;
             case StartLineShift start when !_shifts.ContainsKey(start.Player) && context.Find(start.Player) is { } player:
                 if (buses.Riding(start.Player) is not null) return;
                 if (buses.Find(start.Bus) is not { AtStop: true } bus || bus.Position.DistanceTo(player.Position) > BusSystem.BoardReach)

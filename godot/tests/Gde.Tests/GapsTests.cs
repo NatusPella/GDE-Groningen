@@ -140,4 +140,22 @@ public static class GapsTests
         Check.That(shifts.Status(One) is null && removed == 1, "finished");
         Check.Equal(2 * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), paid);
     }
+
+    [Test]
+    public static void AServiceStartsAtAStopWithoutABus()
+    {
+        var line = new ServiceLine("b", "7", new Route([(0, 0), (1000, 0), (2000, 0)]), [0, 1000, 2000]);
+        var buses = new BusSystem([line], new Clock { DaySeconds = 1 });
+        var shifts = new LineShiftSystem(buses, (_, _) => new EntityId(51), _ => true, (_, _) => true, (_, _, _) => { });
+        var sim = new Simulation();
+        sim.Add(buses);
+        sim.Add(shifts);
+        sim.Join(One, "een").Position = new WorldPos(2000, 3);
+        sim.Enqueue(new StartHaltShift(One, 0, 2, 1));
+        sim.Step();
+        Check.That(shifts.Status(One) is null, "no run past the end of the line");
+        sim.Enqueue(new StartHaltShift(One, 0, 2, -1));
+        sim.Step();
+        Check.That(shifts.Status(One) is { Of: 2 }, "back along the line");
+    }
 }
