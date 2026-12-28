@@ -88,6 +88,8 @@ internal sealed partial class DetailParts
         var landSpots = Spots(game, "streekplekken.json");
         var waterSpots = Spots(game, "waterplekken.json");
         _sources["waterSpots"] = waterSpots.Count(p => Present(p.X, p.Y));
+        var locks = Locks(game);
+        _sources["sluices"] = locks.Count(k => Present(k.X, k.Y));
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
@@ -103,6 +105,9 @@ internal sealed partial class DetailParts
             if (Wanted("waterspots"))
                 foreach (var spot in waterSpots)
                     if (Inside(spot.X, spot.Y)) WaterSpot(map, spot);
+            if (Wanted("sluices"))
+                foreach (var k in locks)
+                    if (Inside(k.X, k.Y)) Sluice(k);
             if (Wanted("pitches"))
                 foreach (var pitch in pitches)
                     if (Inside(pitch.X, pitch.Y)) Field(pitch);

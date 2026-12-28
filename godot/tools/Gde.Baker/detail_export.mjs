@@ -1,14 +1,14 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
 // (format: Details.cs): platforms, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
-// strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, airfields, ticket machines,
+// strings, ships, statue, bike parking, footbridge, bandstand), airfields, ticket machines,
 // signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -438,10 +438,6 @@ const { padelDefs } = await js('echteplekken.js');
 const padelSpots = [...(map.meta?.padel || [])];
 for (const d of padelDefs(json('echteplekken.json')))
   if (!padelSpots.some((s) => Math.hypot(s.x - d.x, s.y - d.y) < 250)) padelSpots.push(d);
-const sluices = await js('sluizen.js');
-sluices.buildSluizen(json('sluizen.json').sluizen);
-const sluiceViews = await js('sluizen3d.js');
-const sluiceScene = new THREE.Group();
 const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
@@ -491,7 +487,6 @@ for (const t of Object.values(T.index.tiles)) {
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
 const waterDone = new Set(),
-  sluiceDone = new Set(),
   garagesDone = new Set(),
   lotsDone = new Set();
 let done = 0;
@@ -633,19 +628,6 @@ for (const [bi, bj] of blocks.values()) {
       if (!site) continue;
       for (const c of site.courts) capture(padel.buildCourt(c.f).group, { layer: DETAIL, colour: () => 0x2f6fb8 });
       counts.padelSites = (counts.padelSites || 0) + 1;
-    }
-  });
-
-  await part('sluices', () => {
-    for (const k of sluices.getSluizen()) {
-      if (sluiceDone.has(k) || !inside(k.x, k.y)) continue;
-      sluiceDone.add(k);
-      sluiceViews.updateSluizen3D(sluiceScene, k.x, k.y);
-      const view = sluiceViews._sluizenViewsForTest().get(k);
-      if (!view) continue;
-      if (view.water) view.water.visible = false;
-      capture(view.group, { mode: ABSOLUTE });
-      counts.sluiceSpots = (counts.sluiceSpots || 0) + 1;
     }
   });
 
@@ -959,7 +941,6 @@ const totals = { ...counts, triangles, records: records.length, bytes: fs.statSy
 const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
 totals.source = {
   platformRows: places(map.perrons || [], (r) => r.p[0]),
-  sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
   streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
 };
 fs.writeFileSync(
