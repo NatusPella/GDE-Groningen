@@ -287,7 +287,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             fleet.Runs.RemoveAt(i);
         }
         if (total <= 0) return;
-        wallet.Earn(player, total, Texts.Job, context);
+        wallet.Earn(player, total, Texts.Freight, context);
         context.Publish(new TruckNotice(player, new TextKey("trucking.notice.collected"), total));
     }
 
@@ -344,7 +344,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             };
             End(c.Player);
             Get(c.To).Run = next;
-            if (share > 0) wallet.Earn(c.Player, share, Texts.Job, context);
+            if (share > 0) wallet.Earn(c.Player, share, Texts.Freight, context);
             context.Publish(new TruckNotice(c.To, new TextKey("trucking.notice.tookOver"), next.PriceLeft));
             context.Publish(new TruckNotice(c.Player, new TextKey("trucking.notice.handedOver"), share));
         }
@@ -504,8 +504,8 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         var bonus = member is null ? 0 : Convoy.Bonus(statement.Pay, member.Together, member.Driven);
         if (member is not null) (member.Together, member.Driven) = (0, 0);
         var basis = Math.Max(0, statement.Pay - run.Offer.Costs);
-        var paid = career.Earn(player, Trade, basis, Texts.Job, context, xp: 10, count: 1);
-        wallet.Earn(player, bonus, Texts.Job, context);
+        var paid = career.Earn(player, Trade, basis, Texts.Freight, context, xp: 10, count: 1);
+        wallet.Earn(player, bonus, Texts.Freight, context);
         d.Runs++;
         if (statement.LateCut > 0) context.Publish(new TruckNotice(player, new TextKey("trucking.notice.late"), statement.LateCut));
         if (statement.DamageCut > 0) context.Publish(new TruckNotice(player, new TextKey("trucking.notice.damage"), statement.DamageCut));

@@ -56,6 +56,8 @@ public static class RuleBook
         "lesson" => LessonRun.Valid(data, option),
         "drill" => option is >= 0 and < 5,
         "football" => option >= 0 && option < 4 && data.Football is not null,
+        // 0 a match, 1 the club evening
+        "padel" => option is 0 or 1,
         _ => option == 0,
     };
 

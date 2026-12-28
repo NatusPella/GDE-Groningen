@@ -81,6 +81,8 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The goal bar already shows the next corner.</summary>
     public bool TurnShownAbove { set => _state.TurnShownAbove = value; }
+    /// <summary>The running game, when there is one.</summary>
+    public Gde.Activities.SceneFrame? Field { set => _state.Field = value; }
 
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;

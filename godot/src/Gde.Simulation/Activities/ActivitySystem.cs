@@ -280,6 +280,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             Fixtures = Fixtures,
             Football = data.Football,
         };
+        if (session.Definition.Rules == "padel" && session.Option == 1) setup = setup with { Rival = Evening(session.Starter).Next };
         if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
         if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
         if (!shared) setup = Own(setup, setup.Starter);
@@ -417,6 +418,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             var xp = def.XpByMedal.Length > 0 ? (int)At(def.XpByMedal, medal) : def.Xp;
             if (def.Trade is { } trade && xp > 0) context.Publish(new ActivityXp(p.Id, trade, xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
+            if (def.Rules == "padel" && session.Option == 1 && p.Id == session.Starter) BookEvening(p.Id, (int)run.Score, medal >= 2, context);
             // the lifetime record of this player, apart from the ghost records of this world
             if (run.Score > 0 || medal > 0)
                 context.Publish(new ResultRecorded(p.Id, RecordKey(def.Id, Difficulty.Normal, session.Option), run.Score, medal, def.LowerIsBetter,

@@ -87,7 +87,7 @@ public static class Texts
     public static readonly TextKey Purchase = new("economy.reason.purchase"), Sale = new("economy.reason.sale"),
         Fine = new("economy.reason.fine"), Hospital = new("economy.reason.hospital"), Job = new("economy.reason.job"),
         Career = new("economy.reason.career"), Premium = new("economy.reason.premium"), Lease = new("economy.reason.lease"),
-        Farm = new("economy.reason.farm"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
+        Farm = new("economy.reason.farm"), Freight = new("economy.reason.freight"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
         Delivery = new("economy.reason.delivery"), House = new("economy.reason.house"), Land = new("economy.reason.land"),
         Pawn = new("economy.reason.pawn");
 

@@ -76,6 +76,7 @@ public sealed partial class LanGame
         session.Simulation.Add(_rules = new HostRules(session));
         session.Simulation.Add(new SocialSystem(session.Economy.Wallet));
         session.Simulation.Add(Lobby);
+        Lobby.Figure = session.Story.SetTessa;
     }
 
     public LobbySystem Lobby { get; } = new();
