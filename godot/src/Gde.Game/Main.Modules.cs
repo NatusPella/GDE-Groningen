@@ -89,6 +89,7 @@ public partial class Main
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
+        AddChild(new Ui.PadHints(T));
         _audio = new AudioDirector
         {
             Persist = _shots is null && !_demo && _presses.Count == 0,

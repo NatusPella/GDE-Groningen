@@ -83,15 +83,38 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
         foot.AddChild(UiTheme.Button(T("wardrobeui.creator.skip"), () => Skipped?.Invoke()));
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        foot.AddChild(_hints = UiTheme.Row(18));
+        Hints();
         foot.AddChild(UiTheme.Button(T("wardrobeui.creator.done"), () => Done?.Invoke(), true));
 
         Rebuild();
     }
 
-    // Q/E and the shoulders walk the parts, before the buttons see them
+    private HBoxContainer _hints = null!;
+
+    // with a pad: the buttons that reach everything at once
+    private void Hints()
+    {
+        if (GameInput.Shared?.Glyphs.Device != Controls.InputDevice.Pad) return;
+        foreach (var (actions, text) in new[] { (new[] { "menu_prev", "menu_next" }, "wardrobeui.hint.place"), (new[] { "menu_part_prev", "menu_part_next" }, "wardrobeui.hint.turn"), (new[] { "pause" }, "wardrobeui.creator.done") })
+        {
+            var row = UiTheme.Row(6);
+            foreach (var action in actions) row.AddChild(UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)])));
+            row.AddChild(UiTheme.Label(T(text), UiTheme.HelpSize, true));
+            _hints.AddChild(row);
+        }
+    }
+
+    // Q/E and the shoulders walk the parts, before the buttons see them; Start is done
     public override void _Input(InputEvent happened)
     {
         if (!IsVisibleInTree() || GameInput.Shared is not { } input) return;
+        if (happened is InputEventJoypadButton { Pressed: true } && input.Pressed(happened, "pause"))
+        {
+            GetViewport().SetInputAsHandled();
+            Done?.Invoke();
+            return;
+        }
         var step = input.Pressed(happened, "menu_prev") ? -1 : input.Pressed(happened, "menu_next") ? 1 : 0;
         if (step == 0) return;
         GetViewport().SetInputAsHandled();

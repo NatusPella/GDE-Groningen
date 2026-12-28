@@ -13,6 +13,7 @@
   "moves.unstuck": "Vastgelopen? Zet me vrij",
   "moves.freed": "Vrijgezet: je staat weer op straat",
   "moves.stuck": "Zit je vast? Houd de terugtoets (Backspace) ingedrukt om jezelf vrij te zetten.",
+  "moves.stuck.pad": "Zit je vast? Houd {action:vehicle_siren} ingedrukt om jezelf vrij te zetten.",
   "wheel.camera": "Cabinecamera",
   "wheel.hold": "Snelheid vasthouden",
   "wheel.highbeam": "Grootlicht",

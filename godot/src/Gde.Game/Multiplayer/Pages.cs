@@ -1,4 +1,4 @@
-using Gde.Combat;
+﻿using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -61,7 +61,18 @@ public abstract partial class LanPage : VBoxContainer
             child.QueueFree();
         }
         Build();
-        if (focused is not null && FindChild(focused, true, false) is Control again) again.GrabFocus();
+        if (focused is null) return;
+        if (FindChild(focused, true, false) is Control again) again.GrabFocus();
+        // the button that was pressed is gone with its view: the first field or button of the new one takes over
+        else FirstChoice(this)?.GrabFocus();
+    }
+
+    // the first thing to type in or press; the arrow back only when there is nothing else
+    private static Control? FirstChoice(Node root)
+    {
+        var all = root.FindChildren("*", "", true, false).OfType<Control>()
+            .Where(c => c.FocusMode == FocusModeEnum.All && c is LineEdit or BaseButton { Disabled: false }).ToList();
+        return all.FirstOrDefault(c => c.Name != "back") ?? all.FirstOrDefault();
     }
 
     /// <summary>Opens another screen of the menu this page stands in.</summary>
@@ -197,6 +208,15 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         if (!Lan.Online) Lan.SetBrowsing(false);
     }
 
+    // B steps back to the two tiles first, only then out of the screen
+    public override void _Input(InputEvent happened)
+    {
+        if (_view == View.Start || !IsVisibleInTree() || Touch.ScreenKeyboard.IsOpen || happened is not InputEventJoypadButton) return;
+        if (!Controls.GameInput.Shared.Pressed(happened, "menu_cancel")) return;
+        (_view, _afterConsent) = (View.Start, null);
+        GetViewport().SetInputAsHandled();
+    }
+
     protected override void Build()
     {
         if (Lan.Online)
@@ -301,7 +321,8 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     {
         AddChild(Back(T("multiplayer.join")));
         AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
-        AddChild(Field("multiplayer.code", _code, 11, t => _code = t));
+        var code = Field("multiplayer.code", _code, 11, t => _code = t);
+        AddChild(code);
         if (_byAddress) AddChild(Field("multiplayer.page.address", _address, 40, t => _address = t));
         var go = Named(UiKit.Knob("users-three", T("multiplayer.join.go"), () =>
         {
@@ -316,6 +337,9 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         buttons.AddChild(Named(UiKit.Knob("map-pin", T(_byAddress ? "multiplayer.join.code_only" : "multiplayer.join_address"), () => _byAddress = !_byAddress), "address"));
         AddChild(buttons);
         AddChild(Fine("shield", T("multiplayer.ip_line")));
+        // down from the code, or done on the keyboard, is joining and not the button beside it
+        if (!_byAddress) code.FocusNeighborBottom = code.GetPathTo(go);
+        code.TextSubmitted += _ => go.EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     // nothing over the internet before the player said yes (constitution 4a)

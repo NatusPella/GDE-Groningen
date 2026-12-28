@@ -158,6 +158,7 @@ public partial class Main : Node3D
         SetupMultiplayer(args);
         SetupStart(args);
         SetupBot(args);
+        SetupPad(args);
         if (_trailer is not null) PlaceTrailerPlayer();
         if (_bench > 0)
         {

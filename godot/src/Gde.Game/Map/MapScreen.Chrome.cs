@@ -123,6 +123,8 @@ public partial class MapScreen
         // left and right from the map go to what lies on it
         FocusNeighborRight = GetPathTo(_find);
         if (_column.GetChildCount() > 0) FocusNeighborLeft = GetPathTo(_column.GetChild(0));
+        Chain(_column.GetChildren().OfType<Button>().ToList());
+        Chain(_rounds.FindChildren("*", nameof(Button), true, false).OfType<Button>().ToList());
     }
 
     // the chrome is laid out by hand: it lies on the map and moves with the card
@@ -179,9 +181,37 @@ public partial class MapScreen
             button.Pressed += () => Toggle(group);
             _column.AddChild(button);
         }
+        if (IsInsideTree()) Chain(_column.GetChildren().OfType<Button>().ToList());
+        LinkFlyout();
         if (focused >= 0) ((Button)_column.GetChild(focused)).GrabFocus();
         if (IsInsideTree()) FocusNeighborLeft = GetPathTo(_column.GetChild(0));
         Arrange();
+    }
+
+    // the map under them is one big control, which the engine would rather jump to than to the next button
+    private static void Chain(List<Button> buttons)
+    {
+        for (var i = 0; i < buttons.Count; i++)
+        {
+            buttons[i].FocusNeighborTop = buttons[i].GetPathTo(buttons[(i + buttons.Count - 1) % buttons.Count]);
+            buttons[i].FocusNeighborBottom = buttons[i].GetPathTo(buttons[(i + 1) % buttons.Count]);
+        }
+    }
+
+    // the switches of the open group lie to the right of its button
+    private void LinkFlyout()
+    {
+        if (!IsInsideTree() || _open is not { } group) return;
+        var rail = (Button)_column.GetChild(Array.IndexOf(MapGroups.All, group));
+        var switches = _flyout.GetChild(0).GetChildren().OfType<Button>().ToList();
+        if (switches.Count == 0) return;
+        rail.FocusNeighborRight = rail.GetPathTo(switches[0]);
+        for (var i = 0; i < switches.Count; i++)
+        {
+            var button = switches[i];
+            button.FocusNeighborLeft = button.GetPathTo(i == 0 ? rail : switches[i - 1]);
+            button.FocusNeighborRight = button.GetPathTo(switches[Math.Min(i + 1, switches.Count - 1)]);
+        }
     }
 
     // "rustig" and "oogstklaar" filter rather than show, so they say nothing about their group

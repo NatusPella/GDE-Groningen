@@ -50,7 +50,7 @@ public sealed partial class ShopFrame : Control
         var foot = UiTheme.Row(30);
         _podium.AddChild(foot);
         Place(foot, -(FootBottom + FootHigh), FootHigh, false, true);
-        var out_ = _out = UiKit.Knob("sign-out", _text(new TextKey("shops.ui.leave")), _leave, key: "Esc");
+        var out_ = _out = UiKit.Knob("sign-out", _text(new TextKey("shops.ui.leave")), _leave, key: Controls.GameInput.Cap("menu_cancel", "Esc", k => _text(new TextKey(k))));
         foot.AddChild(out_);
         var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         foot.AddChild(spacer);
@@ -117,6 +117,9 @@ public sealed partial class ShopFrame : Control
             _hints.AddChild(row);
         }
     }
+
+    /// <summary>The words of the game, for the keys under it.</summary>
+    public string Word(string key) => _text(new TextKey(key));
 
     /// <summary>A short answer of the counter, gone after a few seconds.</summary>
     public void Say(string message, bool good = false)

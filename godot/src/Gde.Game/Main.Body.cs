@@ -120,8 +120,8 @@ public partial class Main
     private void WatchVehicle(double delta)
     {
         var mine = MyVehicle is { } v && v.Driver == Me ? v : null;
-        var (hint, free) = _stuck.Step(delta, mine is not null, mine is not null && Driving().Throttle > 0, mine?.Speed ?? 0, Held("vehicle_unstuck"));
-        if (hint) _hud?.Say("moves.stuck");
+        var (hint, free) = _stuck.Step(delta, mine is not null, mine is not null && Driving().Throttle > 0, mine?.Speed ?? 0, Held("vehicle_unstuck") || _input.Device == Controls.InputDevice.Pad && Held("vehicle_siren"));
+        if (hint) _hud?.Say(_input.Device == Controls.InputDevice.Pad ? "moves.stuck.pad" : "moves.stuck");
         if (free) Send(new FreeVehicle(Me));
     }
 

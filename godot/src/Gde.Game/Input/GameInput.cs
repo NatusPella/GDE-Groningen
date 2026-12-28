@@ -18,7 +18,7 @@ public partial class GameInput : Node
     private readonly Vibration _vibration;
     private readonly HashSet<string> _latched = [];
     private readonly bool[] _triggerDown = new bool[2];
-    private InputEvent? _triggerEdge;
+    private ulong _triggerEdge, _triggerSeen;
     private Action<InputCode?>? _capture;
     private InputDevice _captureDevice;
     private int _pad;
@@ -75,11 +75,14 @@ public partial class GameInput : Node
         Profile.Load(_file);
         Install();
         Input.Singleton.JoyConnectionChanged += OnPadChange;
+        // the window hears every event before any screen can swallow it, so the hints always follow the device
+        GetTree().Root.WindowInput += Track;
     }
 
     public override void _ExitTree()
     {
         Input.Singleton.JoyConnectionChanged -= OnPadChange;
+        GetTree().Root.WindowInput -= Track;
         Release();
     }
 
@@ -114,20 +117,36 @@ public partial class GameInput : Node
 
     public static StringName ActionName(string action) => Prefix + action;
 
+    /// <summary>The word on a key cap: what the pad shows for the action while a pad is in use, else <paramref name="keys"/>.</summary>
+    public static string Cap(string action, string keys, Func<string, string> words) =>
+        Shared is { } input && input.Glyphs.Device == InputDevice.Pad && input.Glyphs.Of(action) is { } glyph ? Controls.Glyphs.Word(glyph, words) : keys;
+
     public bool Held(string action)
     {
         if (_suppressed) return false;
+        if (StickStrength(action) > 0.35) return true;
         var def = Profile.Bindings.Catalog.Find(action);
         return def is not null && Profile.Options.Latched(def.Latch) ? _latched.Contains(action) : Input.IsActionPressed(ActionName(action));
     }
 
     /// <summary>0 to 1; analog for triggers.</summary>
-    public double Strength(string action) => _suppressed ? 0 : Input.GetActionStrength(ActionName(action));
+    public double Strength(string action) => _suppressed ? 0 : Math.Max(Input.GetActionStrength(ActionName(action)), StickStrength(action));
+
+    // boats and aircraft steer with the left stick; it has no code of its own in the bindings
+    private double StickStrength(string action) => _suppressed || Device != InputDevice.Pad ? 0 : action switch
+    {
+        "air_left" => Math.Max(0, -LeftStick().X),
+        "air_right" => Math.Max(0, LeftStick().X),
+        // pulling the stick back is the down arrow, as on a flight stick; a little slant while steering does nothing
+        "craft_up" => LeftStick().Y < -0.5 ? -LeftStick().Y : 0,
+        "craft_down" => LeftStick().Y > 0.5 ? LeftStick().Y : 0,
+        _ => 0,
+    };
 
     /// <summary>For _UnhandledInput: this event is the start of a press.</summary>
     public bool Pressed(InputEvent happened, string action) =>
-        happened is InputEventJoypadMotion
-            ? happened == _triggerEdge && happened.IsAction(ActionName(action))
+        happened is InputEventJoypadMotion motion
+            ? Edge(motion) && happened.IsAction(ActionName(action))
             : happened.IsActionPressed(ActionName(action));
 
     public bool Released(InputEvent happened, string action) => happened.IsActionReleased(ActionName(action));
@@ -208,15 +227,7 @@ public partial class GameInput : Node
 
     public override void _Input(InputEvent happened)
     {
-        Track(happened);
-        _triggerEdge = null;
-        if (happened is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } trigger)
-        {
-            var side = trigger.Axis == JoyAxis.TriggerLeft ? 0 : 1;
-            var down = trigger.AxisValue > TriggerEdge;
-            if (down && !_triggerDown[side]) _triggerEdge = happened;
-            _triggerDown[side] = down;
-        }
+        if (happened is InputEventJoypadMotion moved) Edge(moved);
         if (_capture is not null)
         {
             Capture(happened);
@@ -226,6 +237,23 @@ public partial class GameInput : Node
         foreach (var action in Profile.Bindings.Catalog.Actions)
             if (action.Latch != Latch.None && Profile.Options.Latched(action.Latch) && Pressed(happened, action.Id) && !_latched.Remove(action.Id))
                 _latched.Add(action.Id);
+    }
+
+    // whether this event is where a trigger goes down. The screens hear an event before this node does, so
+    // whoever asks first works it out.
+    private bool Edge(InputEventJoypadMotion motion)
+    {
+        if (motion.Axis is not (JoyAxis.TriggerLeft or JoyAxis.TriggerRight)) return false;
+        var id = motion.GetInstanceId();
+        if (id != _triggerSeen)
+        {
+            _triggerSeen = id;
+            var side = motion.Axis == JoyAxis.TriggerLeft ? 0 : 1;
+            var down = motion.AxisValue > TriggerEdge;
+            if (down && !_triggerDown[side]) _triggerEdge = id;
+            _triggerDown[side] = down;
+        }
+        return id == _triggerEdge;
     }
 
     public override void _Notification(int what)
@@ -296,7 +324,9 @@ public partial class GameInput : Node
 
     private void Capture(InputEvent happened)
     {
-        var cancel = happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start };
+        var cancel = happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start }
+            // asked for a keyboard key, B on a pad cannot be the answer: it is the way out
+            || (_captureDevice != InputDevice.Pad && happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B });
         var code = cancel ? null : CodeOf(happened);
         if (happened is not InputEventMouseMotion) GetViewport().SetInputAsHandled();
         if (!cancel && (code is null || code.Value.Device != _captureDevice)) return;
@@ -315,7 +345,7 @@ public partial class GameInput : Node
             var b => InputCode.Parse($"mouse:{b}"),
         },
         InputEventJoypadButton { Pressed: true } pad => PadName(pad.ButtonIndex) is { } n ? Logical(n) : null,
-        InputEventJoypadMotion when happened == _triggerEdge => Logical(((InputEventJoypadMotion)happened).Axis == JoyAxis.TriggerLeft ? "lt" : "rt"),
+        InputEventJoypadMotion moved when Edge(moved) => Logical(moved.Axis == JoyAxis.TriggerLeft ? "lt" : "rt"),
         _ => null,
     };
 
