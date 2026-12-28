@@ -44,7 +44,14 @@ public sealed partial class ProvinceView : Node3D
     private readonly List<VanSite> _sites = [], _picked = [];
     private readonly Dictionary<VanSite, Node3D> _wagons = [];
     private readonly List<MsiPortal> _portals = [];
-    private readonly Dictionary<MsiPortal, (Node3D Node, Label3D[] Lanes)> _gantries = [];
+    private readonly Dictionary<MsiPortal, (Node3D Node, Label3D[] Lanes, Node3D Upper, Node3D Lower)> _gantries = [];
+    private readonly Dictionary<MsiDrip, Node3D> _drips = [];
+    private readonly List<(double X, double Y)> _wrecks = [];
+    private readonly HashSet<MsiPortal> _warning = [];
+    /// <summary>Fills in where burnt out vehicles stand, on host and guest, for the matrix signs.</summary>
+    public Action<List<(double X, double Y)>>? Wrecks { get; set; }
+    /// <summary>The flashers stay on instead of blinking.</summary>
+    public Func<bool>? Calm { get; set; }
     private readonly List<VillagePark> _near = [];
     private readonly Dictionary<long, Node3D> _fields = [];
     private readonly Dictionary<string, Node3D> _gates = [];
@@ -131,6 +138,7 @@ public sealed partial class ProvinceView : Node3D
             UpdateParks();
             UpdateGarages();
         }
+        Blink();
         UpdateAnimals(delta);
     }
 
@@ -264,7 +272,11 @@ public sealed partial class ProvinceView : Node3D
         {
             _gantries[old].Node.QueueFree();
             _gantries.Remove(old);
+            _warning.Remove(old);
         }
+        UpdateDrips(signs);
+        _wrecks.Clear();
+        Wrecks?.Invoke(_wrecks);
         var wet = _session.Weather.In(Gde.Environment.Region.Stad).Wet;
         foreach (var portal in _portals)
         {
@@ -273,12 +285,60 @@ public sealed partial class ProvinceView : Node3D
                 if (!Ground.Ready(portal.X, portal.Y)) continue;
                 _gantries[portal] = gantry = Gantry(portal);
             }
-            var shown = MsiNetwork.Show(portal, wet);
-            foreach (var lane in gantry.Lanes) lane.Text = shown.Kmh > 0 ? shown.Kmh.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            var incident = MsiNetwork.Incident(portal, _wrecks);
+            var shown = MsiNetwork.Show(portal, wet, incident?.Distance);
+            var speed = shown.Kmh > 0 ? shown.Kmh.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            for (var i = 0; i < gantry.Lanes.Length; i++)
+            {
+                var image = MsiNetwork.LaneImage(i, incident);
+                gantry.Lanes[i].Text = image switch { MsiLane.Cross => "X", MsiLane.Left => "\u2199", MsiLane.Right => "\u2198", _ => speed };
+                gantry.Lanes[i].Modulate = image == MsiLane.Cross ? new Color(1, 0.2f, 0.15f) : image == MsiLane.Speed ? new Color(1, 0.85f, 0.35f) : Colors.White;
+            }
+            if (shown.Reason is MsiReason.Incident or MsiReason.Jam) _warning.Add(portal);
+            else
+            {
+                _warning.Remove(portal);
+                gantry.Upper.Visible = gantry.Lower.Visible = false;
+            }
         }
     }
 
-    private (Node3D, Label3D[]) Gantry(MsiPortal portal)
+    // every frame: the signs themselves are only redone a few times a second
+    private void Blink()
+    {
+        if (_warning.Count == 0) return;
+        var (upper, lower) = MsiNetwork.Flashers(Time.GetTicksMsec() / 1000.0, Calm?.Invoke() ?? false);
+        foreach (var portal in _warning)
+            if (_gantries.TryGetValue(portal, out var gantry)) (gantry.Upper.Visible, gantry.Lower.Visible) = (upper, lower);
+    }
+
+    // the text panels of the NDW table: a dark board on two legs, without the live text
+    private void UpdateDrips(MsiNetwork signs)
+    {
+        foreach (var drip in signs.Drips)
+        {
+            var near = Math.Abs(drip.X - _focusX) < SignReach && Math.Abs(drip.Y - _focusY) < SignReach;
+            if (_drips.TryGetValue(drip, out var node))
+            {
+                if (near) continue;
+                node.QueueFree();
+                _drips.Remove(drip);
+            }
+            else if (near && Ground.Ready(drip.X, drip.Y))
+            {
+                node = Place(_signs, drip.X, drip.Y, Math.Atan2(-drip.Ux, -drip.Uy));
+                var steel = new Color(0.6f, 0.62f, 0.64f);
+                node.AddChild(new MeshInstance3D
+                {
+                    Mesh = ProvinceMeshes.Box([(new(0, 4, 0), new(4, 1.6f, 0.25f), new Color(0.07f, 0.08f, 0.09f)),
+                        (new(-1.4f, 1.6f, 0), new(0.18f, 3.2f, 0.18f), steel), (new(1.4f, 1.6f, 0), new(0.18f, 3.2f, 0.18f), steel)]),
+                });
+                _drips[drip] = node;
+            }
+        }
+    }
+
+    private (Node3D, Label3D[], Node3D, Node3D) Gantry(MsiPortal portal)
     {
         const float lane = 3.5f;
         var half = portal.Lanes * lane / 2 + 1.4f;
@@ -295,7 +355,23 @@ public sealed partial class ProvinceView : Node3D
             labels[i] = Label(node, "", new Vector3(x, 6.4f, 0.35f), 96, new Color(1, 0.85f, 0.35f), false);
         }
         node.AddChild(new MeshInstance3D { Mesh = ProvinceMeshes.Box([.. parts]) });
-        return (node, labels);
+        // four amber lamps outside the corners of every board
+        var amber = new Color(1, 0.65f, 0.05f);
+        var glow = new StandardMaterial3D { AlbedoColor = amber, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        Node3D Lamps(float height)
+        {
+            var group = new Node3D { Visible = false };
+            for (var i = 0; i < portal.Lanes; i++)
+            foreach (var side in (ReadOnlySpan<float>)[-0.85f, 0.85f])
+                group.AddChild(new MeshInstance3D
+                {
+                    Mesh = new SphereMesh { Radius = 0.13f, Height = 0.26f, RadialSegments = 8, Rings = 4 },
+                    MaterialOverride = glow, Position = new Vector3((i - (portal.Lanes - 1) / 2f) * lane + side, height, 0.35f),
+                });
+            node.AddChild(group);
+            return group;
+        }
+        return (node, labels, Lamps(7.0f), Lamps(5.8f));
     }
 
     private void UpdateParks()

@@ -34,6 +34,18 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
     public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
+    /// <summary>Where the burnt out vehicles of the host stand, for the matrix signs.</summary>
+    public void Wrecks(List<(double X, double Y)> into)
+    {
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out _, out var to, out _)) continue;
+            var record = VehicleRecord.Read(to);
+            if ((record.Looks & 7) == 7) into.Add((record.Position.X, record.Position.Y));
+        }
+    }
+
     /// <summary>The broken shop windows of the host.</summary>
     public void Windows(List<Gde.Interiors.ShopPane> into)
     {

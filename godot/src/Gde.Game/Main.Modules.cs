@@ -147,6 +147,14 @@ public partial class Main
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
         AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
+        _province.Calm = () => _options.NoFlashes;
+        _province.Wrecks = into =>
+        {
+            if (Guest) { _lan!.Guest!.Wrecks(into); return; }
+            var all = _session.Vehicles.Vehicles;
+            for (var i = 0; i < all.Count; i++)
+                if (all[i].Wrecked) into.Add((all[i].X, all[i].Y));
+        };
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
