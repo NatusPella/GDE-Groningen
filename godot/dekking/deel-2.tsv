@@ -199,7 +199,7 @@ game/js/fotomodus.js	Fotomodus regels	csharp	godot/src/Gde.Game/Photo/PhotoMode.
 game/js/fotomodusui.js	Fotomodus met weer, tijd en galerij	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs; godot/src/Gde.Game/Progress/CollectionPages.cs		
 game/js/fouttoast.js	Foutmelding van het beeld als kaart	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/foutvertaling.js	Bekende fouten in gewoon Nederlands met advies	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
-game/js/framebudget.js	Tijdsbudget per deelsysteem	ontbreekt		Alleen TileStreamer heeft een budget (grootte S)	
+game/js/framebudget.js	Tijdsbudget per deelsysteem	csharp	godot/src/Gde.Game/Ui/Logic/FrameBudget.cs; godot/src/Gde.Game/FrameProbe.cs		
 game/js/framecap.js	Zuinige modus 30 fps	godot	godot/src/Gde.Game/Main.Options.cs	Engine.MaxFps in Game/Main.Options.cs	
 game/js/framesafe.js	Een fout in een systeem legt de rest niet stil	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framesafetekst.js	Kaart als een systeem blijft falen	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs

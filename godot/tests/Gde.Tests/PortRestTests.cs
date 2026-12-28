@@ -262,3 +262,14 @@ public static class PortRestDiveTests
         Check.That(s.Forced || s.Depth < 3, "out of breath, up");
     }
 }
+
+public static class PortRestBudgetTests
+{
+    [Test]
+    public static void ThePartsFitTheFrame()
+    {
+        var sum = new[] { "Net", "Extras", "Tick", "World", "Fill", "Tiles", "Camera", "Sky", "Actors", "Views", "Modules", "Hud", "Sound" }.Sum(Gde.Ui.FrameBudget.Of);
+        Check.That(sum <= Gde.Ui.FrameBudget.Total + 0.001, "the budgets add up to at most a frame");
+        Check.Equal(2, Gde.Ui.FrameBudget.Over("Net", new float[] { 0.1f, 1, 2 }));
+    }
+}
