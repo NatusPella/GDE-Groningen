@@ -1,6 +1,6 @@
 # Stand van de dekking
 
-Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 11 opnieuw uit het register gemaakt.
+Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 12 opnieuw uit het register gemaakt.
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |

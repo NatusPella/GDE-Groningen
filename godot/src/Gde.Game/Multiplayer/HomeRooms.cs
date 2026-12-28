@@ -36,10 +36,12 @@ public sealed class HomeRoomSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
-        if (happened is not (PlayerLeft or PlayerVotedOut)) return;
-        var gone = happened is PlayerLeft left ? left.Player.Value : ((PlayerVotedOut)happened).Player.Value;
-        _invited.RemoveWhere(i => i.Owner == gone || i.Guest == gone);
+        if (happened is PlayerLeft left) Forget(left.Player.Value);
+        else if (happened is PlayerVotedOut voted) Forget(voted.Player.Value);
     }
+
+    // apart, so that the lambda costs nothing on the events that are none of its business
+    private void Forget(int gone) => _invited.RemoveWhere(i => i.Owner == gone || i.Guest == gone);
 
     // for the player who takes the session over (and for a joiner)
     public JsonNode? Save() => _invited.Count == 0 ? null : new JsonObject

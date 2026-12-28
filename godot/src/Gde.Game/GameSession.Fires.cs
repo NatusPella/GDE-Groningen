@@ -25,6 +25,7 @@ public sealed partial class GameSession
         {
             public readonly List<(Point At, long Key, FireSpotKind Kind)> Open = [];
             public bool Terraces, Farms;
+            public Task<List<Point>>? Farming;
         }
 
         private readonly Dictionary<(int, int), Tile> _tiles = [];
@@ -54,13 +55,22 @@ public sealed partial class GameSession
                 tile.Terraces = true;
                 Add(tile, FirePlan.Terraces(furniture), FireSpotKind.Terrace);
             }
+            // off the game thread: reading a tile and searching its buildings takes up to a tenth of a second
             if (!tile.Farms && session.CountrysideMap is { } map)
             {
-                tile.Farms = true;
-                if (map.Read(i, j) is { } country) Add(tile, FirePlan.Farms(country.Buildings), FireSpotKind.Farm);
+                tile.Farming ??= FindFarms(map, i, j);
+                if (tile.Farming.IsCompleted)
+                {
+                    tile.Farms = true;
+                    if (tile.Farming.IsCompletedSuccessfully) Add(tile, tile.Farming.Result, FireSpotKind.Farm);
+                    tile.Farming = null;
+                }
             }
             return tile;
         }
+
+        private static Task<List<Point>> FindFarms(ICountrysideMap map, int i, int j) =>
+            Task.Run(() => map.Read(i, j) is { } country ? FirePlan.Farms(country.Buildings) : []);
 
         private static void Add(Tile tile, List<Point> anchors, FireSpotKind kind)
         {
