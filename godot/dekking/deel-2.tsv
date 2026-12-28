@@ -131,7 +131,7 @@ game/js/featurereveal.js	Menu en kaart onthullen volgens het verhaal	csharp	godo
 game/js/featurerevealrun.js	Melding Nieuw in je menu	csharp	godot/src/Gde.Simulation/Progress/StoryGate.cs Told
 game/js/fieldmaplayer.js	Kaartlaag Land bij samen boeren	csharp	godot/src/Gde.Game/Map/MapScreen.Layers.cs; godot/src/Gde.Game/Main.Map.cs LayerData		
 game/js/fieldsite.js	Keuren van een vrije akkerplek voor bietenwerk	csharp	godot/src/Gde.Simulation/SideJobs/FieldSite.cs; godot/src/Gde.Simulation/SideJobs/FieldRun.cs Start		
-game/js/fieldwork.js	Samen werken aan een veld in vakken	ontbreekt		Ontbreekt (grootte L)	
+game/js/fieldwork.js	Samen werken aan een veld in vakken	csharp	godot/src/Gde.Simulation/SideJobs/FieldRun.cs Mates		
 game/js/fierljep.js	Fierljeppen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs : FierljepRun; godot/src/Gde.Simulation/Player/PoleVault.cs : PoleVault		
 game/js/finance.js	Kasboek van inkomsten en uitgaven	csharp	godot/src/Gde.Simulation/Economy/LedgerSystem.cs : LedgerSystem		
 game/js/finitesweep.js	NaN-posities uit lijsten opruimen	niet-overgenomen		JS-vangnet; C# controleert invoer met IsFinite	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)

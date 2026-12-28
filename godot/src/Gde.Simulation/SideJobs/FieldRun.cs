@@ -22,6 +22,8 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
     private bool Own => Def.Id == "boerderij";
     private bool Hay => Def.Id == "hooien";
 
+    // how far the mates are in the rows ahead of the leader
+    private double[] _mates = [];
     public const double RowGap = 7;
     public double Fraction => _done + _missed > 0 ? _done / (_done + _missed) : 1;
     public bool Hauling => _hauling;
@@ -49,6 +51,7 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         (_row, _along, _done, _missed, _load, _hauling, _crate, _green) = (0, 0, 0, 0, 100, false, 0, 0);
         // the rows never cross a ditch, a road or a barn
         if (!Fruit && c.Solid is { } solid) _origin = FieldSite.Find(_origin, _length, _rows, solid);
+        _mates = new double[_rows];
         if (Def.Id == "bietenoogst") TimeLeft = 330 - 70 * k;
         if (!Fruit) return;
         _need = (int)Math.Round(8 + 2 * k);
@@ -67,6 +70,7 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
     {
         if (_hauling) { Haul(c); return; }
         if (Fruit) return;
+        Mates(c);
         var p = c.LeaderPosition;
         var (from, to) = Row(_row);
         var forward = to.X > from.X ? 1 : -1;
@@ -83,10 +87,33 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         if (_along < _length - 1.5) return;
         c.Say(Texts.StageDone, _row + 1);
         _along = 0;
-        if (++_row < _rows) return;
+        // rows the mates have done are skipped, a half done one is taken over where they are
+        while (++_row < _rows && _mates[_row] >= _length - 1.5) c.Say(Texts.StageDone, _row + 1);
+        if (_row < _rows)
+        {
+            _along = _mates[_row];
+            return;
+        }
         if (Hay) Finish(c);
         else if (Own) OwnDone(c);
         else _hauling = true;
+    }
+
+    // several tractors on one field (fieldwork.js): everybody else takes a row ahead of the leader
+    private void Mates(RunContext c)
+    {
+        for (var m = 1; m < c.Members.Count; m++)
+        {
+            var p = c.Position(c.Members[m]);
+            var row = (int)Math.Round((p.Y - _origin.Y) / RowGap);
+            if (row <= _row || row >= _rows || Math.Abs(p.Y - _origin.Y - row * RowGap) > _width) continue;
+            var (from, to) = Row(row);
+            var along = Math.Min((p.X - from.X) * (to.X > from.X ? 1 : -1), _length);
+            var step = along - _mates[row];
+            if (step is <= 0 or > 6) continue;
+            _mates[row] = along;
+            _done += step;
+        }
     }
 
     private void OwnDone(RunContext c)
