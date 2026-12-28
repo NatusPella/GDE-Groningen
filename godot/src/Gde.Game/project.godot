@@ -50,3 +50,13 @@ textures/vram_compression/import_etc2_astc=true
 ; Windows: Godot 4.8 corrupts the heap when several worker threads compile shaders at once (glslang parses
 ; numbers through iostreams, whose setlocale calls on msvcrt are not thread safe). One worker serialises that.
 worker_pool/max_threads.windows=1
+
+[xr]
+
+; the export preset "Quest" (feature tag quest); the flat game never reads these. Elsewhere: --xr-mode on -- --vr
+openxr/enabled.quest=true
+openxr/reference_space.quest=2
+openxr/foveation_level.quest=3
+openxr/foveation_dynamic.quest=true
+openxr/extensions/hand_tracking.quest=true
+shaders/enabled.quest=true

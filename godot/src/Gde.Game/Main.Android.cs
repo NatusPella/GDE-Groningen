@@ -28,7 +28,8 @@ public partial class Main
             return false;
         }
         if (DataInstall.Missing(GamePaths.Root).Count == 0) return true;
-        AddChild(new DataScreen(Ui.Texts.Load()));
+        if (OS.HasFeature("quest")) VrMissingData();
+        else AddChild(new DataScreen(Ui.Texts.Load()));
         return false;
     }
 

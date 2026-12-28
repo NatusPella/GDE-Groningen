@@ -61,6 +61,7 @@ public partial class Main : Node3D
         ReadTestArguments(args);
         SetupTrailer(args);
         AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
+        AskVr(args);
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -81,12 +82,12 @@ public partial class Main : Node3D
             return;
         }
         _ = Prejit.Start();
-        _manual = _trailer is null && Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
+        _manual = _trailer is null && (_vrAsked || Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title")));
 
         var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
         if (!WorldPresent(data, world)) return;
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
-        if (_manual && DisplayServer.GetName() != "headless")
+        if (_manual && !_vrAsked && DisplayServer.GetName() != "headless")
         {
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -139,11 +140,13 @@ public partial class Main : Node3D
         SetupMoves();
         SetupExtras();
         SetupMovement(data, world);
-        SetupTouch(args);
+        if (!_vrAsked) SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         // a film needs the screen as well
-        if (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film")) SetupScreen(world);
+        // in VR there is no flat screen: the wrist panel stands in for the HUD
+        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film"))) SetupScreen(world);
+        SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
         if (_loading is not null) _loading.From = 0.5f;
@@ -207,7 +210,11 @@ public partial class Main : Node3D
             // a trailer stands its player at the shot and lets the world wait for its tiles
             if (_trailer is not null || _stand) { }
             else if (!_manual) FollowRoute(delta);
-            else Walk(delta);
+            else
+            {
+                if (_vr is not null) VrInput(delta);
+                Walk(delta);
+            }
             if (Guest)
             {
                 SimulateGuest(delta);
@@ -247,7 +254,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
             }
             _warm = WarmFrames;
-            if (_manual && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
+            if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
@@ -294,7 +301,7 @@ public partial class Main : Node3D
 
     private bool _saver;
 
-    private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
+    private void CapFrames() => Engine.MaxFps = _vrAsked ? 0 : Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
     private bool TestRun => _bench != 0 || _trailer is not null || _shots is not null || _demo || _presses.Count > 0 || _findings is not null;

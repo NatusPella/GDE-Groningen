@@ -128,6 +128,10 @@ een eventuele titelkaart; de muziek staat bovenin de lijst. Beelden waarin de we
 elke shot (`warmup`) knipt `tools/trailer/trim.mjs` eruit. Lokaal gereedschap: niets wordt geüpload, en bij
 Samen spelen speelt het geen rol.
 
+## VR-proef
+
+Opt-in (`--vr`, preset "Quest"); uitleg, testinstructie en wat er nodig is: [VR.md](VR.md).
+
 ## Testen
 
 ```bash

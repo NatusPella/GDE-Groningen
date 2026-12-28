@@ -29,6 +29,7 @@
     <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Effects/SkyTraffic.cs;../../src/Gde.Game/Atmosphere/MorningMist.cs" />
     <GameSource Include="../../src/Gde.Game/Mobile/DataInstall.cs" />
     <GameSource Include="../../src/Gde.Game/Feedback/*.cs;../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/Notices.cs" />
+    <GameSource Include="../../src/Gde.Game/Vr/VrRig.cs" />
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>
