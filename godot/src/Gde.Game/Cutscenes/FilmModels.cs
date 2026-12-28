@@ -1,20 +1,15 @@
 using Gde.Countryside;
 using Gde.Game;
-using Gde.Game.Countryside;
-using Gde.Game.VehicleModels;
-using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Cutscenes;
 
 /// <summary>
-/// The props of a film that the game has a real model of: the vehicles of the traffic and the animals of the fields.
-/// Null for everything else, which <see cref="PropShapes"/> draws.
+/// Which model of <see cref="ModelRegister"/> a prop of a film is. Null for everything else, which
+/// <see cref="PropShapes"/> draws.
 /// </summary>
-internal sealed class FilmModels(VehicleCatalog catalog)
+internal static class FilmModels
 {
-    private readonly AnimalMeshes _animals = new(GamePaths.Asset("models", "dieren"));
-
     private static string? Vehicle(string kind) => kind switch
     {
         "auto" => "escapade", "politie" => "politie", "bakkie" => "laadbak", "bestelbus" => "klusbus", "kantoorwagen" => "bezorgbus",
@@ -22,15 +17,24 @@ internal sealed class FilmModels(VehicleCatalog catalog)
         "scooter" => "snorscooter", "fiets" => "stadsfiets", _ => null,
     };
 
-    public Node3D? Build(string kind)
+    public static Node3D? Build(string kind) => kind switch
     {
-        if (kind is "koe" or "schaap")
-            // the animals look along +X, a prop along +Z
-            return Wrap(new MeshInstance3D { Mesh = _animals.Still(kind == "koe" ? AnimalKind.Cow : AnimalKind.Sheep), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
-        if (Vehicle(kind) is not { } id || catalog.All.FirstOrDefault(s => s.Id == id) is not { } spec) return null;
-        var instance = new MeshInstance3D { Mesh = Models.Mesh(spec) };
-        Models.Apply(instance, Models.DefaultPaint(spec));
-        return Wrap(instance);
+        "koe" => ModelRegister.Animal(AnimalKind.Cow),
+        "schaap" => Wrap(ModelRegister.Node(ModelRegister.Sheep)),
+        "kat" => Wrap(ModelRegister.Node(ModelRegister.Cat())),
+        "duif" => Wrap(ModelRegister.Node(ModelRegister.Pigeon)),
+        "botsauto" => Wrap(ModelRegister.Node(ModelRegister.BumperCar(new Color(0.75f, 0.19f, 0.42f)))),
+        // a size down, the cameras were set for a low trailer
+        "frituuraanhanger" => Wrap(Scaled(ModelRegister.Node(ModelRegister.FryTrailer), 0.8f)),
+        "stoptrein" => Wrap(ModelRegister.Extra("trein-gtw-car-kop", new Color(0.95f, 0.78f, 0.1f))),
+        "luchtballon" => Wrap(ModelRegister.Extra("luchtballon-0", new Color(0.8f, 0.15f, 0.1f))),
+        _ => Vehicle(kind) is { } id ? Wrap(ModelRegister.Vehicle(id)) : null,
+    };
+
+    private static Node3D Scaled(Node3D node, float scale)
+    {
+        node.Scale = Vector3.One * scale;
+        return node;
     }
 
     private static Node3D Wrap(Node3D child)

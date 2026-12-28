@@ -39,7 +39,6 @@ public partial class CutsceneDirector : Node3D
     private CutsceneDef? _film;
     private CutsceneView? _view;
     private CharacterRenderer? _people;
-    private FilmModels _models = null!;
     private SceneDef[] _playing = [];
     private Camera3D? _previousCamera;
     private string? _spoken;
@@ -105,7 +104,6 @@ public partial class CutsceneDirector : Node3D
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
     public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
-        _models = new FilmModels(vehicles);
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
         dialogue.Finished += id =>
         {
@@ -325,7 +323,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(film, here, _people, _models.Build, Ground);
+        _view = new CutsceneView(film, here, _people, FilmModels.Build, Ground);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

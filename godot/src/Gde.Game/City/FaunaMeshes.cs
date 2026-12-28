@@ -9,9 +9,9 @@ namespace Gde.Game.City;
 /// </summary>
 internal static class FaunaMeshes
 {
-    private const float Body = 1, Leg = 0.75f, Wing = 0.5f, Tail = 0.25f;
+    public const float Body = 1, Leg = 0.75f, Wing = 0.5f, Tail = 0.25f;
 
-    private sealed class Builder
+    public sealed class Builder
     {
         private readonly List<Vector3> _positions = [], _normals = [];
         private readonly List<Color> _colors = [];
@@ -48,12 +48,28 @@ internal static class FaunaMeshes
             return this;
         }
 
-        public ArrayMesh Mesh(Material material)
+        /// <summary>A plain block, for the few made things among the animals.</summary>
+        public Builder Box(Vector3 at, Vector3 size, Color color, float part = Body, Basis? turn = null)
+        {
+            var b = turn ?? Basis.Identity;
+            Vector3 P(int x, int y, int z) => at + b * new Vector3(x * size.X / 2, y * size.Y / 2, z * size.Z / 2);
+            void Quad(Vector3 a, Vector3 c, Vector3 d, Vector3 e) => Face(a, c, d, at, color, part).Face(a, d, e, at, color, part);
+            foreach (var s in (ReadOnlySpan<int>)[-1, 1])
+            {
+                Quad(P(s, -1, -1), P(s, 1, -1), P(s, 1, 1), P(s, -1, 1));
+                Quad(P(-1, s, -1), P(1, s, -1), P(1, s, 1), P(-1, s, 1));
+                Quad(P(-1, -1, s), P(1, -1, s), P(1, 1, s), P(-1, 1, s));
+            }
+            return this;
+        }
+
+        public ArrayMesh Mesh(Material material, Basis? turn = null)
         {
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Godot.Mesh.ArrayType.Max);
-            arrays[(int)Godot.Mesh.ArrayType.Vertex] = _positions.ToArray();
-            arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.ToArray();
+            var basis = turn ?? Basis.Identity;
+            arrays[(int)Godot.Mesh.ArrayType.Vertex] = _positions.Select(p => basis * p).ToArray();
+            arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.Select(n => basis * n).ToArray();
             arrays[(int)Godot.Mesh.ArrayType.Color] = _colors.ToArray();
             var mesh = new ArrayMesh();
             mesh.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
@@ -146,7 +162,7 @@ internal static class FaunaMeshes
         return b;
     }
 
-    private static Builder Seal()
+    public static Builder Seal()
     {
         Color coat = new(0.42f, 0.44f, 0.46f), belly = new(0.64f, 0.63f, 0.6f), dark = new(0.08f, 0.08f, 0.09f);
         return new Builder()
@@ -163,7 +179,7 @@ internal static class FaunaMeshes
     }
 
     // a dark back just under the surface, seen from the quay
-    private static Builder Fish() => new Builder()
+    public static Builder Fish() => new Builder()
         .Lump(new(0, 0, 0.02f), new(0.07f, 0.05f, 0.26f), new(0.36f, 0.46f, 0.4f))
         .Lump(new(0, 0, -0.15f), new(0.1f, 0.02f, 0.09f), new(0.42f, 0.52f, 0.44f), Tail);
 
@@ -196,7 +212,7 @@ internal static class FaunaMeshes
         return b;
     }
 
-    private static Builder Cat(int coat)
+    public static Builder Cat(int coat)
     {
         var (fur, patch) = (coat % CatCoats) switch
         {

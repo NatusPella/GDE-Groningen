@@ -56,7 +56,7 @@ public partial class BirdView : Node3D
                     _flocks.Add(new Flock(x, y));
         _squares = _flocks.Count;
         for (var i = 0; i < Storm; i++) _flocks.Add(new Flock(0, 0));
-        _pigeons = Swarm(_flocks.Count * PerFlock, Body(0.33f, new(0.55f, 0.57f, 0.63f), new(0.36f, 0.38f, 0.45f)));
+        _pigeons = Swarm(_flocks.Count * PerFlock, ModelRegister.FlockPigeon);
         _gullMesh = Swarm(Gulls, Body(0.7f, new(0.95f, 0.95f, 0.93f), new(0.62f, 0.65f, 0.7f)));
         var random = new Random(7);
         for (var i = 0; i < Gulls; i++) _gulls[i] = new Bird { X = 6 + random.NextSingle() * 22, Y = random.NextSingle() * MathF.Tau, Z = 6 + random.NextSingle() * 12, Phase = random.NextSingle() * 6 };
@@ -155,7 +155,7 @@ public partial class BirdView : Node3D
                 var peck = up ? 0 : MathF.Max(0, MathF.Sin((float)_time * 2.2f + bird.Phase * 3)) * 0.5f;
                 var basis = new Basis(Vector3.Up, bird.Heading) * new Basis(Vector3.Right, peck).Scaled(Vector3.One * PigeonScale);
                 _pigeons.SetInstanceTransform(shown, new Transform3D(basis, new Vector3((float)(flock.X + bird.X - originX), flock.Ground + bird.Z, (float)(flock.Y + bird.Y - originY))));
-                _pigeons.SetInstanceCustomData(shown, new Color(up ? 0.6f : 0, 22, bird.Phase, 0));
+                _pigeons.SetInstanceCustomData(shown, new Color(0, up ? 0.8f : 0, bird.Phase, 0));
                 shown++;
             }
         }

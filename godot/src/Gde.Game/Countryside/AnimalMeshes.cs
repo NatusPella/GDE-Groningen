@@ -4,7 +4,7 @@ using N = System.Numerics;
 
 namespace Gde.Game.Countryside;
 
-/// <summary>Meshes, skeletons and clips of the animals: the converted models, and low-poly shapes where there is none.</summary>
+/// <summary>Meshes, skeletons and clips of the animals: the converted models, and those of <see cref="ModelRegister"/> where there is none.</summary>
 public sealed class AnimalMeshes(string modelDirectory)
 {
     public sealed record Rig(AnimalModel Model, ArrayMesh Skinned, Skin Skin, AnimationLibrary Clips);
@@ -61,8 +61,17 @@ public sealed class AnimalMeshes(string modelDirectory)
         if (kind == AnimalKind.Horse && HorseOf(0) is { } horse) return horse.Still;
         if (_still.TryGetValue(kind, out var mesh)) return mesh;
         if (RigOf(kind) is { } rig) mesh = Surface(rig.Model, rig.Model.RestPose(), kind, false);
-        else mesh = Shape(kind);
+        else mesh = ModelRegister.Herd(kind);
         return _still[kind] = mesh;
+    }
+
+    /// <summary>A converted model that is not a kind of the fields (the fish), standing still; null without its file.</summary>
+    public Mesh? StillOf(string file)
+    {
+        var path = Path.Combine(modelDirectory, file + ".json");
+        if (!File.Exists(path)) return null;
+        var model = AnimalModel.Load(path);
+        return Surface(model, model.RestPose(), AnimalKind.Cow, false);
     }
 
     public static Transform3D Convert(N.Matrix4x4 m) =>
@@ -151,32 +160,6 @@ public sealed class AnimalMeshes(string modelDirectory)
             library.AddAnimation(name, animation);
         }
         return new Rig(model, Surface(model, model.Positions, kind, true), skin, library);
-    }
-
-    // sheep, goose, hare and cat have no model: boxes, nose to +X
-    private Mesh Shape(AnimalKind kind)
-    {
-        var shape = new Shapes();
-        switch (kind)
-        {
-            case AnimalKind.Sheep:
-                shape.Box(0, 0.55f, 0, 0.9f, 0.5f, 0.55f, 0xdcd6c6).Box(0.55f, 0.78f, 0, 0.28f, 0.26f, 0.22f, 0x2a2624);
-                shape.Legs(0.3f, 0.18f, 0.32f, 0.1f, 0x2a2624);
-                break;
-            case AnimalKind.Goose:
-                shape.Box(0, 0.32f, 0, 0.45f, 0.24f, 0.24f, 0x9b968a).Box(0.24f, 0.55f, 0, 0.08f, 0.3f, 0.08f, 0x7d786d).Box(0.31f, 0.7f, 0, 0.16f, 0.1f, 0.09f, 0x7d786d);
-                shape.Box(0.42f, 0.69f, 0, 0.08f, 0.04f, 0.05f, 0xd98a2b).Legs(0, 0.07f, 0.2f, 0.04f, 0xd98a2b);
-                break;
-            case AnimalKind.Hare:
-                shape.Box(0, 0.2f, 0, 0.36f, 0.22f, 0.18f, 0x8a6d4a).Box(0.2f, 0.34f, 0, 0.16f, 0.15f, 0.14f, 0x8a6d4a);
-                shape.Box(0.17f, 0.5f, 0.04f, 0.05f, 0.2f, 0.04f, 0x6f573a).Box(0.17f, 0.5f, -0.04f, 0.05f, 0.2f, 0.04f, 0x6f573a).Box(-0.2f, 0.24f, 0, 0.08f, 0.09f, 0.09f, 0xeeeae0);
-                break;
-            default:
-                shape.Box(0, 0.19f, 0, 0.36f, 0.16f, 0.14f, 0x55504c).Box(0.22f, 0.3f, 0, 0.14f, 0.13f, 0.13f, 0x55504c).Box(-0.23f, 0.3f, 0, 0.05f, 0.26f, 0.05f, 0x55504c);
-                shape.Legs(0.12f, 0.05f, 0.12f, 0.04f, 0x55504c);
-                break;
-        }
-        return shape.Build(_material);
     }
 
     public sealed class Shapes

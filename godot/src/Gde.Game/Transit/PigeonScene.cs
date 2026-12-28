@@ -20,7 +20,6 @@ public sealed partial class PigeonScene(GameSession session, Texts texts) : Node
     private readonly List<(MeshInstance3D Node, Label3D Name)> _columns = [];
     private readonly StandardMaterial3D _yellow = new() { AlbedoColor = new Color(1, 0.82f, 0.15f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
     private readonly StandardMaterial3D _white = new() { AlbedoColor = new Color(0.95f, 0.94f, 0.9f) };
-    private readonly StandardMaterial3D _grey = new() { AlbedoColor = new Color(0.55f, 0.57f, 0.62f) };
     private readonly StandardMaterial3D _wood = new() { AlbedoColor = new Color(0.45f, 0.32f, 0.2f) };
 
     private string T(string key, params object[] args) => string.Format(texts[new TextKey(key)], args);
@@ -103,8 +102,8 @@ public sealed partial class PigeonScene(GameSession session, Texts texts) : Node
             {
                 var a = i * 2.4f;
                 var bird = new Node3D { Position = new Vector3(Mathf.Cos(a) * (0.6f + i * 0.25f), 0, Mathf.Sin(a) * (0.6f + i * 0.25f)), Rotation = new Vector3(0, a * 1.7f, 0) };
-                bird.AddChild(Box(new Vector3(0.14f, 0.14f, 0.3f), new Vector3(0, 0.14f, 0), _grey));
-                bird.AddChild(Box(new Vector3(0.09f, 0.09f, 0.09f), new Vector3(0, 0.25f, -0.16f), _grey));
+                // turned round: these were built looking along -Z
+                bird.AddChild(new MeshInstance3D { Mesh = ModelRegister.Pigeon, Rotation = new Vector3(0, Mathf.Pi, 0) });
                 flock.AddChild(bird);
             }
             if (spot == PigeonSystem.Loft)
