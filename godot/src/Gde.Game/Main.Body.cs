@@ -85,7 +85,7 @@ public partial class Main
         body.BreathUse = _session.CollectionRewards.BreathUse(Me);
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
-        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
+        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole, _options.Glide && !frozen && Held("foot_jump")), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
         if (body.VaultRefused) _hud?.Say("moves.pole.short");
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));

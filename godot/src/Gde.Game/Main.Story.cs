@@ -129,7 +129,7 @@ public partial class Main
     private void ReturnTick(double seconds)
     {
         if (_returnWait <= 0) return;
-        if (_director is null || Guest || _lan is { Online: true } || (_returnWait += seconds) > Gde.Story.ReturnScenes.GiveUp)
+        if (_director is null || Guest || !_options.ReturnScene || _lan is { Online: true } || (_returnWait += seconds) > Gde.Story.ReturnScenes.GiveUp)
         {
             _returnWait = 0;
             return;

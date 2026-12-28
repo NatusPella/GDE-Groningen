@@ -140,6 +140,9 @@ public partial class Main
     {
         // before anything is sent: a move from the old seat would undo the spot the simulation chose
         if (MyVehicle is null) LeaveVehicle();
+        // a pad has no run button to spare while seated: the previous-weapon bumper does it too, as in the JavaScript game
+        if (_sitting && (Held("foot_run") || (_input.Device == Controls.InputDevice.Pad && Held("foot_weapon_prev"))))
+            Send(new Gde.Environment.HurryTimeCommand(Me));
         if (_craft is not null && (_craft.Craft is not null || _craft.Balloon is not null))
             _craft.BeforeTick();
         else if (MyVehicle is not null)
@@ -220,7 +223,7 @@ public partial class Main
             _camera.LookAt(target);
             return;
         }
-        if (EyeCamera()) return;
+        if (EyeCamera() || DirectorCamera()) return;
         var yaw = ViewYaw;
         var cut = TurnedRound() | _snapCamera;
         _snapCamera = false;
@@ -287,6 +290,19 @@ public partial class Main
         _tessa = _session.Story.IsTessa(Me);
     }
 
+    private bool _wakeInside;
+
+    // "Binnen starten" (spawnbinnen.js): at home one is upstairs, not before the lobby door
+    private void WakeInside()
+    {
+        if (!_wakeInside || !_ready) return;
+        _wakeInside = false;
+        if (!_options.StartInside || _driving || Carried || Guest || (_director?.Playing ?? false) || _session.Story.MissionOf(Me) is not null
+            || _session.Police.Status(Me).Stars > 0 || _session.Economy.Home.Active(Me) != Gde.Economy.HomeSystem.Flat
+            || Math.Abs(_walkX - HomeStart.WalkX) + Math.Abs(_walkY - HomeStart.WalkY) > 40) return;
+        _room?.Show(Me);
+    }
+
     /// <summary>A save slot was applied to the simulation: take over where the player now is.</summary>
     private void AfterLoad()
     {
@@ -307,6 +323,7 @@ public partial class Main
         _combat?.Reset();
         _retry = null;
         ForgetLastGame();
+        _wakeInside = true;
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
         // the world around the new place loads behind the loading screen

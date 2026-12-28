@@ -1,6 +1,6 @@
 # Vragen over wat niet is overgenomen
 
-Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 2 en 11 komen niet uit zulke regels maar uit ontbrekende onderdelen en de bouwstap.
+Uit het register: 197 regels "niet-overgenomen", samengevat tot 22 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 11 komt niet uit zulke regels maar uit de bouwstap.
 
 **Beantwoord door de eigenaar op 28-12.** Bij vraag 1 tot en met 15 staat het antwoord; vraag 16 tot en met 18 staan nog open. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
 
@@ -18,6 +18,8 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
  - **Antwoord eigenaar (28-12):** Nee, de Android-app mag niet wachten: Android wordt nu gebouwd (ADR 0113).
 - **Gaat over** (geen "niet-overgenomen"-regels): APK bouwen, volledig scherm, terugknop, save als bestand. Er is nog geen Android-exportpreset. Dit staat nu als "ontbreekt", niet als "niet overgenomen". Aanraakbediening en schermtoetsenbord zijn er deels al.
+
+- **Gaat over** (4 registerregels): APK bouwen, volledig scherm, terugknop, save als bestand. Er is nog geen Android-exportpreset. Aanraakbediening en schermtoetsenbord zijn er deels al.
 - **Aanbeveling:** Ja, eerst de desktopversie af; Android daarna als eigen pakket (omvang L).
 - **Bij ja:** De volgende Godot-release heeft geen APK. De huidige Android-gebruikers houden de oude versie.
 - **Bij nee:** Android wordt een eigen pakket voor de release: exportpreset, toestelintegratie, aanraakbediening en prestaties op een echte telefoon testen.
@@ -201,3 +203,52 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja; de missie is niet meer te spelen en de rondvaartklus bestaat als bijbaan.
 - **Bij ja:** Geen verlies voor spelers.
 - **Bij nee:** De achtervolging wordt als losse activiteit gebouwd (M).
+
+## 23. Mag de voorselectie op de startkaart en bij Samen spelen vervallen?
+
+- **Gaat over** (2 registerregels): Onthouden of je de vorige keer Alleen of Samen koos, en als wat.
+- **Aanbeveling:** Ja.
+- **Bij ja:** Je kiest elke keer zelf; het titelscherm toont beide knoppen.
+- **Bij nee:** De laatste keuze krijgt de focus op het titelscherm (S).
+
+## 24. Mogen kleine onderdelen van een oude save achterblijven?
+
+- **Gaat over** (7 registerregels): Plaatsnaam van een opslagplek, context en binnenvlag, volgorde in de garage, duifrecords, gehoorde dagfragmenten, ids van oude netwerkbeloningen, de gezien-vlag van de kaart Nieuw verhaal.
+- **Aanbeveling:** Ja. Geld, bezit, voortgang en stad gaan wel mee.
+- **Bij ja:** Een dagfragment kan een keer terugkomen; duifrecords beginnen op nul.
+- **Bij nee:** Per onderdeel een opslagplek en een import (S per stuk).
+
+## 25. Mag de schakelaar voor de lichtproef vervallen?
+
+- **Gaat over** (1 registerregels): Gebakken licht aan of uit; in de oude versie een proef die standaard uit stond.
+- **Aanbeveling:** Ja, Godot bakt de grondschaduw altijd.
+- **Bij ja:** De schaduw in de grond staat altijd aan.
+- **Bij nee:** De baker schrijft de schaduw apart en de tegel kan hem uitzetten (M).
+
+## 26. Mag de eigen Windows-installer vervallen?
+
+- **Gaat over** (1 registerregels): De installer (NSIS) naast de zip en de losse exe.
+- **Aanbeveling:** Ja; de map uitpakken of via Steam installeren.
+- **Bij ja:** Geen snelkoppeling in het startmenu buiten Steam.
+- **Bij nee:** Er komt een installerscript (S) en een download van het installerprogramma.
+
+## 27. Mag de uitnodigingslink gde:// vervallen?
+
+- **Gaat over** (1 registerregels): Op een link klikken opent het spel en doet mee.
+- **Aanbeveling:** Ja.
+- **Bij ja:** Je plakt de code bij Samen spelen.
+- **Bij nee:** Het spel leest de link en registreert gde:// in het besturingssysteem (S tot M).
+
+## 28. Blijven de Steam-bestanden bij het bestaande script?
+
+- **Gaat over** (3 registerregels): De vdf-bestanden voor uploaden, Steam Input en de prestatietabel.
+- **Aanbeveling:** Ja, tot er een Steam-id is.
+- **Bij ja:** Geen Steamworks in het spel; de controller werkt wel.
+- **Bij nee:** Er komt een Steamworks-koppeling in C# (M), met een externe bibliotheek.
+
+## 29. Mogen de aparte trekkerknoppen vervallen?
+
+- **Gaat over** (1 registerregels): Aftakas, hef en tanken op de trekker.
+- **Aanbeveling:** Ja.
+- **Bij ja:** Koppelen gaat via het actiewiel; het land bewerken gaat via het boerderijmenu.
+- **Bij nee:** De handelingen en hun knoppen moeten gebouwd worden (M).

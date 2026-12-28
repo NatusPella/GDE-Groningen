@@ -16,7 +16,6 @@ public partial class Main
     private readonly TrafficSound[] _guestTraffic = new TrafficSound[16];
     private EnvironmentState _surroundings = new();
     private double _surroundingsTimer;
-    private NoiseMap? _noise;
 
     private SponsorSigns? _sponsorSigns;
     private Transit.TaxiCabinView? _cabin;
@@ -175,11 +174,10 @@ public partial class Main
         var density = Math.Clamp((double)built / samples * 3.5, 0, 1);
         var green = Math.Clamp((double)grass / samples * 1.4, 0, 1);
         var rural = town ? 0 : 1 - density;
-        _noise ??= NoiseMap.Parse(File.ReadAllBytes(GamePaths.DataSource("noise_lden.bin")));
-        var noise = _noise.Levels(FocusX, FocusY, _session.Clock.Hour);
+        var noise = _audio?.Noise?.At(FocusX, FocusY, _session.Clock.Hour) ?? default;
         _surroundings = new EnvironmentState(Density: town ? Math.Max(density, 0.3) : density, Green: green, Rural: rural,
             Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water,
-            Traffic: noise.Traffic, Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1));
+            Traffic: Math.Max(noise.Road, noise.Rail * 0.8), Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1));
         return _surroundings;
     }
 

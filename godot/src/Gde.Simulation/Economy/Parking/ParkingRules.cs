@@ -115,28 +115,41 @@ public sealed class ParkingMap
 
     public IReadOnlyList<(double X, double Y)> Meters => _meters;
 
-    public static ParkingMap Load(string file)
+    /// <summary>How many bays there are.</summary>
+    public int Count => _cells.Values.Sum(c => c.Count);
+
+    /// <summary>
+    /// The files of build_parkeren.mjs: the bays of the municipality with their zones and meters, then those of
+    /// OpenStreetMap and the BGT in the same shape, without either (free). A file that is missing adds nothing.
+    /// </summary>
+    public static ParkingMap Load(params ReadOnlySpan<string> files)
     {
-        if (!File.Exists(file)) return new ParkingMap();
+        var map = new ParkingMap();
+        foreach (var file in files) map.Read(file);
+        return map;
+    }
+
+    private void Read(string file)
+    {
+        if (!File.Exists(file)) return;
         using var stream = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
         using var document = JsonDocument.Parse(stream);
         var root = document.RootElement;
-        var zones = root.GetProperty("zones").EnumerateArray().Select(z => new Zone(
+        var zones = !root.TryGetProperty("zones", out var list) ? [] : list.EnumerateArray().Select(z => new Zone(
             z.GetProperty("cent").GetInt32(), z.GetProperty("introMin").GetInt32(), z.GetProperty("introCent").GetInt32(),
             z.GetProperty("maxMin").GetInt32(), z.GetProperty("dagMax").GetInt32(), z.GetProperty("vergunning").GetBoolean(),
             z.GetProperty("tijden").EnumerateArray().Select(d => d.ValueKind == JsonValueKind.Array ? d.EnumerateArray().Select(h => (int)h.GetDouble()).ToArray() : null).ToArray())).ToArray();
-        var map = new ParkingMap();
         foreach (var cell in root.GetProperty("cellen").EnumerateObject())
         {
             var comma = cell.Name.IndexOf(',');
             double x0 = int.Parse(cell.Name[..comma]) * Cell, y0 = int.Parse(cell.Name[(comma + 1)..]) * Cell;
             var values = cell.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
             for (var i = 0; i + 4 < values.Length; i += 5)
-                map.Add(new Bay(x0 + values[i] / 10.0, y0 + values[i + 1] / 10.0, (BayGroup)(values[i + 3] & 15),
+                Add(new Bay(x0 + values[i] / 10.0, y0 + values[i + 1] / 10.0, (BayGroup)(values[i + 3] & 15),
                     values[i + 4] >= 0 && values[i + 4] < zones.Length ? zones[values[i + 4]] : null));
         }
-        foreach (var meter in root.GetProperty("automaten").EnumerateArray())
-            map.AddMeter(meter[0].GetDouble() / 10, meter[1].GetDouble() / 10);
-        return map;
+        if (!root.TryGetProperty("automaten", out var meters)) return;
+        foreach (var meter in meters.EnumerateArray())
+            AddMeter(meter[0].GetDouble() / 10, meter[1].GetDouble() / 10);
     }
 }

@@ -189,7 +189,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     private View _consentFrom = View.Start;
 
     protected override string State() =>
-        base.State() + $"|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}"));
+        base.State() + $"|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
 
     public override void _ExitTree()
     {
@@ -252,7 +252,8 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
             var rows = UiTheme.Column(12);
             foreach (var row in Lan.Sessions)
             {
-                var button = UiKit.RowButton(row.Full ? "lock-simple" : "users-three", row.Name, $"{row.Players} / {row.Max}", () => Lan.JoinListed(row, _name));
+                var button = UiKit.RowButton(row.Full ? "lock-simple" : "users-three", row.Name,
+                    row.Busy is { } word ? $"{row.Players} / {row.Max} · {T("multiplayer.list.busy." + word)}" : $"{row.Players} / {row.Max}", () => Lan.JoinListed(row, _name));
                 button.Disabled = row.Full;
                 rows.AddChild(Named(button, "row" + row.Id));
             }

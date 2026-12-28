@@ -1,0 +1,20 @@
+# Voorbeeld van een systemd-unit (Linux). Pas de paden en de gebruiker aan.
+#   sudo cp gde-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now gde-server
+[Unit]
+Description=GDE Groningen dedicated server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gde
+WorkingDirectory=/opt/gde-server
+ExecStart=/opt/gde-server/start-server.sh
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

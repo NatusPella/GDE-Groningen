@@ -94,6 +94,8 @@ public partial class Main
         _streamer.Skyline = settings.FarSkyline;
         if (_audio is not null) (_audio.Mono, _audio.Ambience, _audio.Tower) = (settings.Mono, settings.Ambience, settings.TowerRadio);
         _session.Pedestrians.LivingScenes = settings.LivingScenes;
+        if (_nav is not null) (_nav.ShiftJumps, _nav.NewsCards) = (settings.MapTeleport, settings.NewsCards);
+        if (_lan is not null) _lan.ListActivity = settings.ListActivity;
         if (_combat is not null) _combat.ShowGore = settings.Gore;
         _drunkShare = settings.DrunkFx switch { DrunkEffects.Mild => 0.45, DrunkEffects.Off => 0, _ => 1 };
         if (_interiors is not null) _interiors.Detail = settings.InteriorDetail;
@@ -151,7 +153,7 @@ public partial class Main
         if (_geared == wanted || Gde.Vehicles.Gearbox.Tops(mine.Spec) is null) return;
         var first = _geared?.Vehicle != mine.Id;
         _geared = wanted;
-        var manual = _options.Gears == GearMode.Manual;
+        var manual = _options.Gears != GearMode.Automatic;
         // a vehicle that was left in manual stays so when the setting is the default
         if (mine.Manual != manual && (manual || !first)) Send(new Gde.Vehicles.SetGearbox(Me, manual));
     }

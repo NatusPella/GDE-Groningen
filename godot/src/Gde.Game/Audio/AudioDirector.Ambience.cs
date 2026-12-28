@@ -28,6 +28,9 @@ public sealed partial class AudioDirector
     /// <summary>The setting "Echte omgeving": birds, wind, water and the street.</summary>
     public bool Ambience { get; set; } = true;
 
+    /// <summary>The real noise maps; null sounds as without them.</summary>
+    public NoiseMap? Noise { get; set; }
+
     private void UpdateAmbience(double delta)
     {
         var e = _environment;
@@ -67,6 +70,16 @@ public sealed partial class AudioDirector
         _targets[(int)Bed.Frogs] = night * Math.Clamp(1 - e.WaterDistance / 45, 0, 1) * Math.Max(e.Green, e.Rural * 0.8) * 0.2 * dry * cabin * room;
         _targets[(int)Bed.Room] = e.Indoors ? tone.Room * 0.48 : 0;
         _targets[(int)Bed.Fair] = Math.Clamp(e.Fair, 0, 1) * 0.35 * cabin * room * (1 - 0.4 * e.Rain);
+        if (Noise is { } noise)
+        {
+            // the real noise where the player stands only ever adds to the beds above (ambience.js)
+            var levels = noise.At(_listener.X, _listener.Y, e.Hour);
+            var z = cabin * room;
+            void AtLeast(Bed bed, double level) => _targets[(int)bed] = Math.Max(_targets[(int)bed], level * z);
+            AtLeast(Bed.City, levels.Road * 0.14 + levels.Industry * 0.09 + levels.Rail * 0.04);
+            AtLeast(Bed.Wind, levels.Quiet * 0.1 * (1 - e.Rain * 0.7));
+            AtLeast(Bed.Birds, levels.Birds * 0.2 * (1 - e.Rain) * (1 - night));
+        }
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
         // the surroundings give way to speech, down to under half

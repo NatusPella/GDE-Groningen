@@ -3,9 +3,33 @@ using System.Text.Json.Nodes;
 namespace Gde.Net.Online;
 
 /// <summary>A row of the public list. No address, password or room code is ever part of it.</summary>
-public sealed record ListedSession(string Id, string Name, int Players, int Max, string Version, string HostKey)
+public sealed record ListedSession(string Id, string Name, int Players, int Max, string Version, string HostKey, string? Busy = null)
 {
     public bool Full => Players >= Max;
+}
+
+/// <summary>
+/// What a group is doing, as one word from a fixed list (constitution 4b, game/js/sessionboard.js publicBusy): no
+/// names, places or missions. Only announced when the host switched it on.
+/// </summary>
+public static class ListedBusy
+{
+    public static readonly string[] Words = ["verhaal", "samen", "activiteiten", "vrij", "gemengd"];
+
+    public static string? Known(string? word) => Array.IndexOf(Words, word) >= 0 ? word : null;
+
+    /// <summary>The word most of the busy players share (60 percent), else "gemengd"; null when nobody does anything.</summary>
+    public static string? Of(int story, int together, int activities, int riding)
+    {
+        ReadOnlySpan<int> counts = [story, together, activities, riding];
+        int total = 0, top = 0;
+        for (var i = 0; i < counts.Length; i++)
+        {
+            total += counts[i];
+            if (counts[i] > counts[top]) top = i;
+        }
+        return total == 0 ? null : counts[top] < 0.6 * total ? "gemengd" : Words[top];
+    }
 }
 
 /// <summary>
@@ -22,6 +46,7 @@ public sealed class ListingHost : IDisposable
     private readonly HashSet<string> _answered = [];
     private double _wait, _budget = KnocksPerMinute;
     private (int Players, int Max) _count = (1, 2);
+    private string? _busy;
     private long _sent;
 
     public string Id { get; } = Wire4a.Nonce();
@@ -45,19 +70,18 @@ public sealed class ListingHost : IDisposable
         _pool.Publish($"{_door}/{nonce}", sealedRoom);
     }
 
-    public void Poll(double delta, int players, int max)
+    public void Poll(double delta, int players, int max, string? busy = null)
     {
         _budget = Math.Min(KnocksPerMinute, _budget + delta * KnocksPerMinute / 60);
-        var changed = (players, max) != _count;
-        _count = (players, max);
+        var changed = (players, max) != _count || busy != _busy;
+        (_count, _busy) = ((players, max), busy);
         _wait -= delta;
         // a changed count goes out sooner, but a row is never sent in bursts
         if (_wait > 0 && !(changed && _wait < Every - 5)) return;
         _wait = Every;
-        _pool.Publish(_topic, new JsonObject
-        {
-            ["n"] = _name, ["s"] = players, ["m"] = max, ["g"] = _version, ["h"] = _keys.PublicKey, ["t"] = ++_sent,
-        }.ToJsonString(), true);
+        var row = new JsonObject { ["n"] = _name, ["s"] = players, ["m"] = max, ["g"] = _version, ["h"] = _keys.PublicKey, ["t"] = ++_sent };
+        if (ListedBusy.Known(busy) is { } word) row["b"] = word;
+        _pool.Publish(_topic, row.ToJsonString(), true);
     }
 
     public void Dispose()
@@ -114,7 +138,7 @@ public sealed class ListBrowser
             if (_budget < 1 || _rows.Count >= MaxRows) return;
             _budget--;
         }
-        _rows[id] = (new ListedSession(id, name, s, m, version, key), _now);
+        _rows[id] = (new ListedSession(id, name, s, m, version, key, ListedBusy.Known(Wire4a.Text(o, "b"))), _now);
     }
 
     public void Poll(double delta)

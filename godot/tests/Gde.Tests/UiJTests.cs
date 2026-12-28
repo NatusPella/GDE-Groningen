@@ -26,7 +26,7 @@ public static class UiJTests
     {
         var texts = Table("ui_j.nl.json");
         var words = Regex.Matches(Read("Photo/PhotoMode.cs"), @"\(""([a-z]+)"", ""[^""]+"", ""[^""]*""\)").Select(m => m.Groups[1].Value).ToList();
-        Check.Equal(11, words.Count);
+        Check.Equal(12, words.Count);
         Check.That(words.All(w => texts[$"photo.key.{w}"].Split(' ').Length <= 2), "more than two words under a block");
     }
 

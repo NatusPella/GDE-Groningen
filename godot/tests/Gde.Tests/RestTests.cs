@@ -44,13 +44,13 @@ public static class RestTests
     [Test]
     public static void TheNoiseMapKnowsTheRoadsOfTheProvince()
     {
-        var map = Gde.Linked.Audio.NoiseMap.Parse(File.ReadAllBytes(Path.Combine(RulesSource.Repo, "godot", "data-src", "noise_lden.bin")));
+        var map = Gde.Linked.Audio.NoiseMap.Load(Path.Combine(RulesSource.Repo, "game", "data", "geluid_lden.bin"))!;
         var loudest = 0.0;
         for (var x = -5000; x <= 5000; x += 250)
             for (var y = -5000; y <= 5000; y += 250)
-                loudest = Math.Max(loudest, map.Levels(x, y, 12).Traffic);
+                loudest = Math.Max(loudest, map.At(x, y, 12).Road);
         Check.That(loudest > 0.5, "no busy road around the city");
-        Check.Equal(30.0, map.Decibel("weg", 10_000_000, 0));
+        Check.Equal(30.0, map.Lden("weg", 10_000_000, 0));
     }
 
     [Test]

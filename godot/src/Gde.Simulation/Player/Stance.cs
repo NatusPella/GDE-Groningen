@@ -62,6 +62,9 @@ public sealed class Stance
         Height += metres;
     }
 
+    /// <summary>Comes down this far without speeding up, so it lands softly.</summary>
+    public void Sink(double metres) => (_rising, Height) = (0, Math.Max(0, Height - Math.Max(0, metres)));
+
     /// <summary>A small hop off a roof or ledge.</summary>
     public void Hop(double speed) => (_rising, Crouching, _footing) = (speed, false, 0);
 

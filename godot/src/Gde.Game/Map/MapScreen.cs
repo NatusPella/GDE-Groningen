@@ -42,6 +42,9 @@ public partial class MapScreen : Control
 
     public event Action<double, double>? WaypointChosen;
     public event Action? WaypointCleared;
+    /// <summary>"Kaartsprong" is on: shift and click goes there at once.</summary>
+    public bool ShiftJumps { get; set; }
+    public event Action<double, double>? JumpAsked;
     public event Action? Closed;
 
     /// <summary>"Kaart delen" with the others in the game.</summary>
@@ -240,6 +243,12 @@ public partial class MapScreen : Control
     private bool OnWaypoint(double x, double y) =>
         _state.Waypoint is { } w && Math.Sqrt((w.X - x) * (w.X - x) + (w.Y - y) * (w.Y - y)) <= Math.Max(30, SnapPx / _scale);
 
+    private void Jump(Vector2 screen)
+    {
+        var (x, y) = View.ToWorld(screen);
+        JumpAsked?.Invoke(x, y);
+    }
+
     private void Pick(Vector2 screen)
     {
         var (x, y) = View.ToWorld(screen);
@@ -334,7 +343,8 @@ public partial class MapScreen : Control
                 {
                     _pressed = false;
                     if (_dragged) break;
-                    if (button.ShiftPressed)
+                    if (button.ShiftPressed && ShiftJumps) Jump(button.Position);
+                    else if (button.ShiftPressed)
                     {
                         var (tx, ty) = View.ToWorld(button.Position);
                         TeleportChosen?.Invoke(tx, ty);

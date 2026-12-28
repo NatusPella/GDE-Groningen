@@ -64,6 +64,8 @@ public partial class CraftController : Node3D
 
     private static bool Down(string action) => GameInput.Shared.Held(action);
 
+    private const double StickPush = 0.5;
+
     /// <summary>Call once before every simulation tick.</summary>
     public void BeforeTick()
     {
@@ -74,7 +76,10 @@ public partial class CraftController : Node3D
         }
         if (Craft is not { Driver: var driver } v || driver != _me) return;
         if (_flown != v.Id) { _input.Reset(); _flown = v.Id; }
-        var keys = _menu ? default : new CraftKeys(Down("air_forward"), Down("air_back"), Down("air_left"), Down("air_right"),
+        // the left stick flies and steers as in the JavaScript game, besides the triggers
+        var (x, y) = GameInput.Shared.LeftStick();
+        var keys = _menu ? default : new CraftKeys(Down("air_forward") || y < -StickPush, Down("air_back") || y > StickPush,
+            Down("air_left") || x < -StickPush, Down("air_right") || x > StickPush,
             Down("air_up"), Down("air_down"), Down("air_fast"), Down("air_rudder_left"), Down("air_exit"), Down("craft_engine"),
             Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("air_horn"));
         _send(_input.Command(_me, v, keys, Simulation.TickSeconds));

@@ -22,6 +22,8 @@
   "map.travel.unknown": "Die bestemming is er niet meer",
   "map.travel.wanted": "Niet zolang je gezocht wordt",
   "map.travel.vehicle": "Stap eerst uit",
+  "map.travel.jump_together": "Kaartsprong werkt niet in Samen spelen",
+  "map.travel.jump_mission": "Niet tijdens een missie",
   "map.travel.home_already": "Je bent al thuis",
   "map.pick.station": "Station {0}",
   "map.pick.signpost": "Wegwijzer",

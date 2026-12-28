@@ -15,7 +15,9 @@ public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
 public enum ViewDistance { Near, Normal, Far }
 public enum WorldColourMode { Off, Subtle, Print }
-public enum GearMode { Automatic, Manual }
+public enum GearMode { Automatic, Manual, Clutch }
+/// <summary>The camera of a ride in a taxi or train (game/js/ritpad.js): in the cab, behind, beside or above.</summary>
+public enum RideCamera { Cab, Behind, Side, Above }
 public enum FlightMode { Follow, Relaxed, Sharp }
 public enum RecenterSpeed { Normal, Fast, Slow, Off }
 public enum HeliStick { Soft, Linear, Sharp }
@@ -111,6 +113,22 @@ public sealed record GameSettings
     public bool TruckRealistic { get; init; }
     /// <summary>J K L in a football match, beside the usual buttons.</summary>
     public bool ClassicFootball { get; init; }
+
+    /// <summary>Holding jump after a fall of at least four metres glides down softly (game/js/zweefstand.js).</summary>
+    public bool Glide { get; init; } = true;
+    /// <summary>Off: one sits at once, without a door and a step.</summary>
+    public bool BoardAnimation { get; init; } = true;
+    /// <summary>The look back and the short scene in the flat when a game is taken up again.</summary>
+    public bool ReturnScene { get; init; } = true;
+    /// <summary>A game loaded at home, or "Naar huis", starts inside the flat.</summary>
+    public bool StartInside { get; init; } = true;
+    /// <summary>The headlines of Kiekdoar also show as a notice; off, they are only in the phone.</summary>
+    public bool NewsCards { get; init; }
+    /// <summary>One word about what the group does beside an open session (constitution 4b); off by default.</summary>
+    public bool ListActivity { get; init; }
+    /// <summary>Shift and click on the map puts you there at once.</summary>
+    public bool MapTeleport { get; init; }
+    public RideCamera RideCamera { get; init; }
 
     public ColorMode Colors { get; init; }
     /// <summary>No shaking and no flashes.</summary>
@@ -228,6 +246,7 @@ public sealed record GameSettings
         MinimapZoom = Clamp(MinimapZoom, MinMapZoom, MaxMapZoom, 1),
         WorldColour = Known(WorldColour, WorldColourMode.Subtle),
         Gears = Known(Gears, GearMode.Automatic),
+        RideCamera = Known(RideCamera, RideCamera.Cab),
         Flight = Known(Flight, FlightMode.Follow),
         CameraBack = Known(CameraBack, RecenterSpeed.Normal),
         HeliStick = Known(HeliStick, HeliStick.Soft),

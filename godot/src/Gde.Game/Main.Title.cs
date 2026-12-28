@@ -24,6 +24,7 @@ public partial class Main
     {
         _fresh!.Apply(Me, "speler");
         AfterLoad();
+        _wakeInside = false;
         (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
         _heading = Math.PI / 2 - HomeStart.WalkAngle;
         _cameraYaw = AlongHomeFront;
