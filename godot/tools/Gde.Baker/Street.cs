@@ -44,6 +44,12 @@ internal sealed partial class TileBaker
                 Pieces(InstanceKind.NoiseWall, a, b);
                 break;
             }
+            // a crossing seen in a street picture that the map does not know; Zebra skips one that is painted already
+            case "zebra":
+            {
+                Zebra(at);
+                break;
+            }
             case "speedbump":
             {
                 if (NearestRoad(at, 1) is not { } near) return;

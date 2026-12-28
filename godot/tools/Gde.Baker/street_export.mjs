@@ -2,7 +2,11 @@
 // rules (streetfurniture.js, streetdetail.js, cityprops.js, streetclutter.js), so the same counts and places.
 // A record is kind, x, y (world metres), height above the ground, yaw (Godot: rotation about up) and scale.
 // Kinds with colour variants carry 1 + the variant index in scale. Kinds the baker builds as geometry (guard rail,
-// noise screen, speed table, gantry) come apart in `works`, with the world angle and length.
+// noise screen, speed table, gantry, a crossing seen in a street picture) come apart in `works`, with the world angle
+// and length.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+
 const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
 const drain = (g) => {
   let r = g.next();
@@ -10,6 +14,26 @@ const drain = (g) => {
   return r.value;
 };
 const round = (v) => Math.round(v * 100) / 100;
+// Real furniture and crossings seen in street pictures (game/data/mapillary_meubilair.json.gz): Mapillary class ->
+// [instance kind, scale, the kind of the mapped furniture of the same thing]. Lamps and road paint with a direction stay
+// with the rules: the positions are a few metres off and would double what is there.
+const REAL = {
+  bank: ['Bench', 1, 'bench'],
+  afvalbak: ['Bin', 1, 'bin'],
+  brievenbus: ['PostBox', 1, 'postbox'],
+  verdeelkast: ['Cabinet', 1, null],
+  fietsenrek: ['BikeRack', 1.4, 'bikerack'],
+  parkeerautomaat: ['ParkMeter', 1, null],
+};
+// within this many metres a thing of the same kind is the same thing
+const SAME = 5;
+
+async function realItems() {
+  const file = new URL('../../../game/data/mapillary_meubilair.json.gz', import.meta.url);
+  if (!fs.existsSync(file)) return null;
+  const { buildIndex } = await js('mapillarysigns.js');
+  return buildIndex(JSON.parse(zlib.gunzipSync(fs.readFileSync(file))));
+}
 const TILE = 1000,
   GRID_X0 = 330,
   GRID_Y0 = 75;
@@ -24,6 +48,7 @@ export async function streetLayout(map) {
   const { gridItems } = await js('spatialgrid.js');
   const { worldSignPlaces, worldTownSigns } = await js('worldplaces.js');
 
+  const real = await realItems();
   clutter.initClutter();
   const P = clutter.clutterProtos();
   const C = cityprops.cityPropProtos();
@@ -115,7 +140,10 @@ export async function streetLayout(map) {
   let chunk = Buffer.alloc(1 << 20),
     used = 0;
   const works = [];
+  // what this tile already holds of the kinds that street pictures also show
+  const taken = new Map(Object.values(REAL).map(([kind]) => [kind, []]));
   const record = (kind, x, y, h, yaw, scale = 1) => {
+    taken.get(kind)?.push([x, y]);
     let id = kindIds.get(kind);
     if (id === undefined) {
       // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
@@ -188,12 +216,53 @@ export async function streetLayout(map) {
     afvalcontainer: 'Skip',
   };
 
+  // towards the nearest road, so that a bench looks at the street
+  const towardsRoad = (roads, x, y) => {
+    let best = Infinity,
+      angle = 0;
+    for (const r of roads) {
+      const pts = r.pts || [];
+      for (let k = 1; k < pts.length; k++) {
+        const [ax, ay] = pts[k - 1],
+          dx = pts[k][0] - ax,
+          dy = pts[k][1] - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        const qx = ax + dx * t - x,
+          qy = ay + dy * t - y;
+        const d = qx * qx + qy * qy;
+        if (d < best) [best, angle] = [d, Math.atan2(qy, qx)];
+      }
+    }
+    return angle;
+  };
+
+  function addReal(x0, y0, roads, mapped) {
+    const near = (list, x, y) => list.some(([ax, ay]) => Math.hypot(ax - x, ay - y) <= SAME);
+    const found = real.near(x0 + TILE / 2, y0 + TILE / 2, TILE * 0.71).map((n) => n.it);
+    // the order of the file, not of the distance to the tile centre, so the result does not depend on the search
+    found.sort((a, b) => a.x - b.x || a.y - b.y || a.id.localeCompare(b.id));
+    for (const it of found) {
+      if (it.x < x0 || it.x >= x0 + TILE || it.y < y0 || it.y >= y0 + TILE) continue;
+      if (it.id === 'markering-zebra') {
+        work('zebra', { x: it.x, y: it.y, a: 0, s: 0 });
+        continue;
+      }
+      const to = REAL[it.id];
+      if (!to) continue;
+      const [kind, scale, own] = to;
+      if (near(taken.get(kind), it.x, it.y) || !spotFreeOnMap(map, it.x, it.y)) continue;
+      if (own && mapped.some((m) => m.k === own && near(m.pts || [[m.x, m.y]], it.x, it.y))) continue;
+      facing(kind, it.x, it.y, towardsRoad(roads, it.x, it.y), 0, scale);
+    }
+  }
+
   function tile(i, j) {
     const x0 = GRID_X0 + i * TILE,
       y0 = GRID_Y0 + j * TILE,
       wx = x0 + TILE / 2,
       wy = y0 + TILE / 2;
     const inTile = (x, y) => x >= x0 && x < x0 + TILE && y >= y0 && y < y0 + TILE;
+    for (const list of taken.values()) list.length = 0;
     const roads = map.roadsNear(wx, wy, TILE * 0.71 + 220);
     const wr = TILE * 0.71 + 60;
     const water = map.waterNear(wx, wy, wr).concat(map.flatWaterNear ? map.flatWaterNear(wx, wy, wr) : []);
@@ -274,6 +343,7 @@ export async function streetLayout(map) {
         }
       }
     }
+    if (real) addReal(x0, y0, roads, mapped);
   }
 
   function finish() {

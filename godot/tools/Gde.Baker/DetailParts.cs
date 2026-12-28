@@ -256,16 +256,17 @@ internal sealed partial class DetailParts
     {
         const double x = 42470, y = 22806, radius = 21;
         if (!inside(x, y)) return;
-        int[] bricks = [0x857b72, 0x817870, 0x89807a, 0x857068, 0x7f6a63]; // close tones: at 2 m a tile a strong contrast reads as patchwork
-        var rings = (int)Math.Ceiling(radius / 2);
+        // field stones, grey-brown as in summer pictures of the market square; tiles of 1 m, so that they read as cobbles
+        int[] cobbles = [0x7d7a73, 0x87837b, 0x716f6a, 0x8d857a, 0x79716a];
+        var rings = (int)Math.Ceiling((double)radius);
         for (var r = 0; r < rings; r++)
         {
             double r0 = radius * r / rings, r1 = radius * (r + 1) / rings;
-            var n = (int)Math.Max(8, JsMath.Round(Math.PI * 2 * r1 / 2));
+            var n = (int)Math.Max(8, JsMath.Round(Math.PI * 2 * r1));
             for (var k = 0; k < n; k++)
             {
                 P At(double rad, int i) => new(x + Math.Cos((double)i / n * Math.PI * 2) * rad, 0.04, y + Math.Sin((double)i / n * Math.PI * 2) * rad);
-                Quad(Near, Following, At(r0, k), At(r0, k + 1), At(r1, k + 1), At(r1, k), FromHex(bricks[(r * 3 + k * 7) % bricks.Length]));
+                Quad(Near, Following, At(r0, k), At(r0, k + 1), At(r1, k + 1), At(r1, k), FromHex(cobbles[(r * 3 + k * 7) % cobbles.Length]));
             }
         }
         Count("squareFloors");
