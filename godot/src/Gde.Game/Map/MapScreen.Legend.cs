@@ -42,13 +42,13 @@ public partial class MapScreen
     }
 
     /// <summary>A sign as it looks on the map, in a box of its own.</summary>
-    private static Control Sample(string sign, float high)
+    private static Control Sample(string sign, float high, float grow = 1)
     {
         var box = new Control { CustomMinimumSize = new Vector2(high, high), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         box.Draw += () =>
         {
             var middle = box.Size / 2;
-            var scale = high / 110;
+            var scale = high / 110 * grow;
             switch (sign)
             {
                 case "doel": MapIcons.Objective(box, middle, MapRanks.Size(MapRank.Goal) * scale * 0.95f); break;

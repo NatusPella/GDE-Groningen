@@ -227,6 +227,13 @@ public partial class MapScreen
     // off is what you turned off yourself: a group that starts off says nothing
     private bool Off(MapGroup group) => !group.Layers.Any(Starts) && group.Layers.Any(l => MapLegend.All.Any(d => d.Id == l && d.DefaultOn && l != "oogstklaarAlleen"));
 
+    /// <summary>Test pictures: the switches of one group.</summary>
+    public void ShowGroup(string id)
+    {
+        _open = null;
+        Toggle(MapGroups.All.First(g => g.Id == id));
+    }
+
     private void Toggle(MapGroup group)
     {
         CloseSearch();
@@ -287,7 +294,7 @@ public partial class MapScreen
         var picture = column.GetChild(0);
         column.RemoveChild(picture);
         picture.QueueFree();
-        var sample = Sample(layer, 54);
+        var sample = Sample(layer, 54, 1.45f);
         if (!on) sample.Modulate = new Color(1, 1, 1, 0.45f);
         column.AddChild(sample);
         column.MoveChild(sample, 0);

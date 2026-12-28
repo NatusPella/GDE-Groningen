@@ -35,6 +35,8 @@ public partial class MapScreen : Control
     private const int MaxNameWords = 16;
     private readonly List<(Vector2 At, string Text, int Size)> _pinNames = [];
     private readonly MapBadges _badges = new();
+    private readonly List<(Player Player, Vector2 From, Vector2 At)> _mates = [];
+    private const float MateSize = 48;
     private int _words;
     private readonly int[] _sites = new int[4000];
 
@@ -91,8 +93,20 @@ public partial class MapScreen : Control
         _badges.Clear();
         _badges.Reserve(view.ToScreen(_state.At.X, _state.At.Y), 48);
         var goal = MapRanks.Size(MapRank.Goal);
-        if (_state.Waypoint is { } wanted) _badges.Reserve(view.ToScreen(wanted.X, wanted.Y) - new Vector2(0, goal * 0.6f), goal);
-        if (_state.Objective is { } story) _badges.Reserve(view.ToScreen(story.X, story.Y), goal);
+        if (_state.Waypoint is { } wanted)
+        {
+            var spot = view.ToScreen(wanted.X, wanted.Y);
+            _badges.ReserveGoal(spot - new Vector2(0, goal * 0.66f), goal * 0.9f);
+            _badges.ReserveGoal(spot, goal * 1.1f);
+        }
+        if (_state.Objective is { } story) _badges.ReserveGoal(view.ToScreen(story.X, story.Y), goal);
+        _mates.Clear();
+        foreach (var other in _state.Players)
+        {
+            if (!other.Connected || other.Id == _state.Me) continue;
+            var from = view.ToScreen(other.Position.X, other.Position.Y);
+            _mates.Add((other, from, _badges.Spread(from, MateSize)));
+        }
         foreach (var pin in _state.Pins) Offer(view, pin.X, pin.Y, pin.Layer, zoom, pin.Tone, pin.Label);
         foreach (var (where, label) in _state.Missions) Offer(view, where.X, where.Y, "zijmissie", zoom, label: label);
         foreach (var (where, label) in _state.Calls) Offer(view, where.X, where.Y, "seintje", zoom, label: label);
@@ -470,11 +484,10 @@ public partial class MapScreen : Control
         MapOverlay.MissionLine(canvas, view, _state.MissionPoints, _state.MissionFrom);
         MapOverlay.Mission(canvas, view, _state.Mission, 48);
         MapOverlay.Units(canvas, view, _state.Units, 72);
-        foreach (var other in _state.Players)
+        foreach (var (other, from, at) in _mates)
         {
-            if (!other.Connected || other.Id == _state.Me) continue;
-            var at = view.ToScreen(other.Position.X, other.Position.Y);
-            MapIcons.Teammate(canvas, at, other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), 48);
+            MapBadges.Leader(canvas, from, at, MateSize);
+            MapIcons.Teammate(canvas, at, other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), MateSize);
             MapPainter.Name(canvas, font, at + new Vector2(0, 46), other.Name, 24, MapStyle.Ink, MapStyle.Halo);
         }
         var big = MapRanks.Size(MapRank.Goal);

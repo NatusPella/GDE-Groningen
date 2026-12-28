@@ -14,6 +14,8 @@ public sealed class MapBadges
         public MapRank Rank;
         public float Size, Alpha;
         public int Count;
+        /// <summary>Where it belongs, when it was moved aside.</summary>
+        public Vector2 From;
         internal int Order;
     }
 
@@ -39,10 +41,36 @@ public sealed class MapBadges
         _spots.Add(-1);
     }
 
+    /// <summary>Holds the spot of the goal or the destination: work moves aside for it.</summary>
+    public void ReserveGoal(Vector2 at, float size)
+    {
+        _declutter.ReserveGoal(at.X, at.Y, size / 2);
+        _spots.Add(-1);
+    }
+
+    /// <summary>A free spot near <paramref name="at"/> for something drawn on top (a team mate), held for it.</summary>
+    public Vector2 Spread(Vector2 at, float size)
+    {
+        var (x, y) = _declutter.Fan(at.X, at.Y, size * 0.65f);
+        var spot = new Vector2(x, y);
+        Reserve(spot, size);
+        Reserve(spot + new Vector2(0, size * 0.8f), size * 0.75f); // the name under it
+        return spot;
+    }
+
+    /// <summary>A thin line back to where a moved sign belongs.</summary>
+    public static void Leader(CanvasItem canvas, Vector2 from, Vector2 to, float size)
+    {
+        if (from.DistanceTo(to) < size * 0.4f) return;
+        canvas.DrawLine(from, to, MapStyle.Paper, 5, true);
+        canvas.DrawLine(from, to, MapStyle.Ink, 2, true);
+        canvas.DrawCircle(from, 4, MapStyle.Ink, true, -1, true);
+    }
+
     public void Add(Vector2 at, string layer, bool mini, int zoom, PinTone tone = PinTone.Plain, string? label = null)
     {
         var rank = MapRanks.Of(layer, tone);
-        _asked.Add(new Sign(at, layer, tone, label) { Rank = rank, Size = MapRanks.Size(rank, mini, zoom), Alpha = 1, Count = 1, Order = _asked.Count });
+        _asked.Add(new Sign(at, layer, tone, label) { Rank = rank, Size = MapRanks.Size(rank, mini, zoom), Alpha = 1, Count = 1, From = at, Order = _asked.Count });
     }
 
     /// <summary>Places and draws; <paramref name="most"/> limits the signs below the second rank.</summary>
@@ -51,9 +79,20 @@ public sealed class MapBadges
         // by rank, then as they came (what the game knows goes before the places of the map)
         _asked.Sort(static (a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Order.CompareTo(b.Order));
         var others = 0;
-        foreach (var sign in _asked)
+        foreach (var asked in _asked)
         {
+            var sign = asked;
             if (sign.Rank > MapRank.People && others >= most) break;
+            var radius = sign.Size / 2;
+            // people fan out instead of piling up, and work steps aside for the goal
+            if ((sign.Rank == MapRank.People || sign.Rank == MapRank.Work && _declutter.UnderGoal(sign.At.X, sign.At.Y, radius))
+                && !_declutter.Kin(sign.At.X, sign.At.Y, radius, sign.Layer))
+            {
+                var (x, y) = _declutter.Fan(sign.At.X, sign.At.Y, radius);
+                sign.At = new Vector2(x, y);
+                // no room beside the goal: left out, never half under the drop
+                if (sign.Rank == MapRank.Work && (_declutter.UnderGoal(x, y, radius) || sign.From.DistanceTo(sign.At) > sign.Size * 1.5f)) continue;
+            }
             switch (_declutter.Place(sign.At.X, sign.At.Y, sign.Size / 2, sign.Rank, sign.Layer, out var winner))
             {
                 case PinFate.Show:
@@ -72,6 +111,7 @@ public sealed class MapBadges
         for (var i = _shown.Count - 1; i >= 0; i--)
         {
             var sign = _shown[i];
+            Leader(canvas, sign.From, sign.At, sign.Size);
             MapIcons.Draw(canvas, sign.At, sign.Layer, sign.Size, sign.Tone, sign.Alpha);
             if (sign.Count < 2 || !MapRanks.Counted(sign.Rank)) continue;
             var corner = sign.At + new Vector2(sign.Size, -sign.Size) * 0.4f;

@@ -195,13 +195,11 @@ public static class MapIcons
         Sign(canvas, at, "flag-checkered", size * 0.6f, MapStyle.Ink);
     }
 
-    /// <summary>Your own goal: a yellow drop with its point on the spot, on a ring in the colour of your route.</summary>
+    /// <summary>Your own goal: a yellow drop with its point on the spot.</summary>
     public static void Waypoint(CanvasItem canvas, Vector2 at, float size)
     {
         var half = size / 2;
         var head = at - new Vector2(0, size * 0.78f);
-        canvas.DrawArc(at, half * 0.34f, 0, MathF.Tau, 24, MapStyle.Paper, size / 9, true);
-        canvas.DrawArc(at, half * 0.34f, 0, MathF.Tau, 24, MapStyle.OwnRoute, size / 16, true);
         var (rim, halo) = (size / 15, size / 20);
         // the tail first, then the round head over it
         foreach (var (grow, colour) in (ReadOnlySpan<(float, Color)>)[(halo, MapStyle.Paper), (0, MapStyle.Ink), (-rim, UiTheme.Yellow)])

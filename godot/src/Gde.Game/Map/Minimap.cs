@@ -144,9 +144,11 @@ public partial class Minimap : Control
         MapOverlay.Units(canvas, _view, _state.Units, 44, new Rect2(26, 26, Side - 52, Side - 52));
         if (_state.SailWind is { } from) MapOverlay.Wind(canvas, _view, _state.At.X, _state.At.Y, from, new Vector2(70, 70));
         // team mates and goals last, on top; outside the frame they stay at its edge
-        for (var i = 0; i < _state.Players.Count; i++)
-            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
-                MapIcons.Teammate(canvas, InFrame(other.Position, 28), other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), 34);
+        foreach (var (other, real, at) in _mates)
+        {
+            MapBadges.Leader(canvas, real, at, MateSize);
+            MapIcons.Teammate(canvas, at, other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), MateSize);
+        }
         var goalSize = MapRanks.Size(MapRank.Goal, true);
         if (_state.Objective is { } objective)
         {
@@ -157,8 +159,7 @@ public partial class Minimap : Control
         if (_state.Waypoint is { } goal)
         {
             // the drop stands on its point: keep its head inside the frame too
-            var at = InFrame(goal, 40);
-            at.Y = Math.Max(at.Y, goalSize * 1.35f);
+            var at = DropSpot(goal, goalSize);
             MapIcons.Pulse(canvas, at, goalSize * 0.5f);
             MapIcons.Waypoint(canvas, at, goalSize * 0.85f);
         }
@@ -229,6 +230,15 @@ public partial class Minimap : Control
     }
 
     private readonly MapBadges _badges = new();
+    private readonly List<(Player Player, Vector2 From, Vector2 At)> _mates = [];
+    private const float MateSize = 34;
+
+    private Vector2 DropSpot(WorldPos goal, float size)
+    {
+        var at = InFrame(goal, 40);
+        at.Y = Math.Max(at.Y, size * 1.35f);
+        return at;
+    }
 
     // by rank and zoom, none on top of a higher one, of you or of your goal; few of the small ones
     private void PaintSites(MapCanvas canvas)
@@ -236,9 +246,22 @@ public partial class Minimap : Control
         _badges.Clear();
         _badges.Reserve(_view.Centre, 40);
         var big = MapRanks.Size(MapRank.Goal, true);
-        if (_state.Objective is { } story) _badges.Reserve(InFrame(story, 44), big);
-        // the head of the drop stands above its spot
-        if (_state.Waypoint is { } wanted) _badges.Reserve(InFrame(wanted, 40) - new Vector2(0, big * 0.6f), big);
+        if (_state.Objective is { } story) _badges.ReserveGoal(InFrame(story, 44), big);
+        if (_state.Waypoint is { } wanted)
+        {
+            // the whole drop: its head above and its point on the spot
+            var spot = DropSpot(wanted, big);
+            _badges.ReserveGoal(spot - new Vector2(0, big * 0.66f), big * 0.9f);
+            _badges.ReserveGoal(spot, big * 1.1f); // the pulsing ring
+        }
+        _mates.Clear();
+        for (var i = 0; i < _state.Players.Count; i++)
+            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
+            {
+                var from = InFrame(other.Position, 28);
+                var edge = new Vector2(MateSize, MateSize) * 0.6f;
+                _mates.Add((other, from, _badges.Spread(from, MateSize).Clamp(edge, new Vector2(Side, Side) - edge)));
+            }
         var zoom = MapIcons.Tier(_view.Scale);
         var onlyImportant = _state.Layers.On("alleenBelangrijk");
         void Offer(double x, double y, string layer, PinTone tone = PinTone.Plain)

@@ -67,7 +67,7 @@ public static class MapPainter
     }
 
     /// <summary>
-    /// The route in three layers (.r1-.r3): paper, ink and on it yellow for the story or purple dashes for your own
+    /// The route in three layers (.r1-.r3): paper, ink and on it yellow for the story or yellow dashes for your own
     /// goal. <paramref name="size"/> 1 is the big map.
     /// </summary>
     public static void Route(CanvasItem canvas, in MapView view, Gde.World.NavRoute route, int segment, Gde.World.Point at, bool own, float size = 1)
@@ -120,7 +120,7 @@ public static class MapPainter
                 // off-screen stretches can be very long when zoomed in; only the phase matters there
                 if (length < 4000)
                     for (var s = -start; s < length; s += Dash + Gap)
-                        if (s + Dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + Dash, length), MapStyle.OwnRoute, 9 * size);
+                        if (s + Dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + Dash, length), UiTheme.Yellow, 9 * size);
                 start = (start + length) % (Dash + Gap);
             }
         }

@@ -261,6 +261,7 @@ public partial class Main
                 _nav!.OpenMap();
                 if (name == "province") _nav.Map.ShowProvince();
                 else if (name == "legend") _nav.Map.ToggleLegend();
+                else if (name.StartsWith("layers/", StringComparison.Ordinal)) _nav.Map.ShowGroup(name["layers/".Length..]);
                 else if (name.Length > 0) _nav.Map.ZoomTo(float.Parse(name, CultureInfo.InvariantCulture));
                 break;
             case "goal":

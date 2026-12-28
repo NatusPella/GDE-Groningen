@@ -21,6 +21,27 @@ public static class MapRankTests
     }
 
     [Test]
+    public static void GamesWaitUntilCloseBy() =>
+        Check.That(!MapRanks.Visible("padel", PinTone.Plain, 2, false) && MapRanks.Visible("padel", PinTone.Plain, 3, false), "games from district level");
+
+    [Test]
+    public static void APileFansOutAndWorkStepsAsideForTheGoal()
+    {
+        var spots = new MapDeclutter();
+        spots.Reserve(0, 0, 24);
+        var home = spots.Fan(0, 0, 36);
+        Check.That(MathF.Sqrt(home.X * home.X + home.Y * home.Y) >= 54, $"home moved off you {home}");
+        spots.Reserve(home.X, home.Y, 36);
+        var mate = spots.Fan(0, 0, 24);
+        Check.That(mate != home && (mate.X != 0 || mate.Y != 0), "mate has a spot of its own");
+        Check.That(spots.Fan(500, 0, 24) == (500, 0), "a free spot stays");
+        spots.ReserveGoal(300, 0, 30);
+        Check.That(spots.UnderGoal(310, 0, 20) && !spots.UnderGoal(0, 0, 20), "goal");
+        var job = spots.Fan(310, 0, 20);
+        Check.That(!spots.UnderGoal(job.X, job.Y, 20), "work steps aside");
+    }
+
+    [Test]
     public static void WhatMattersIsRankedFirst()
     {
         Check.That(MapRanks.Of("missie:x", PinTone.Ready) == MapRank.People, "open mission");

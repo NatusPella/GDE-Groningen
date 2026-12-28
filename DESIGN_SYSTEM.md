@@ -272,7 +272,7 @@ One icon language on the big map, the minimap and in the world. Every place is a
 
 ## Kaarticonen (Godot)
 
-Vijf rangen: doel en bestemming (geel, eigen vorm, puls), spelers, thuis en missies, werk en voertuigen, winkels en diensten, kleine punten. De rang bepaalt maat, zoomniveau en wie wint bij een botsing; vorm en teken zeggen de categorie, kleur alleen nooit. Zie [docs/GODOT-KAARTICONEN.md](docs/GODOT-KAARTICONEN.md).
+Vijf rangen: doel en bestemming (geel, eigen vorm, puls; de verhaalroute doorgetrokken geel, de eigen route geel gestreept), spelers, thuis en missies, werk en voertuigen, winkels en diensten, kleine punten. De rang bepaalt maat, zoomniveau en wie wint bij een botsing; vorm en teken zeggen de categorie, kleur alleen nooit. Zie [docs/GODOT-KAARTICONEN.md](docs/GODOT-KAARTICONEN.md).
 
 ## Map (`mapview.js`, `kaartactie.js`, `kaartactieui.js`)
 

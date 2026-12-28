@@ -55,7 +55,5 @@ public static class MapStyle
     public static readonly Color Green = new("0e6b3c");
     public static Color LightGreen => UiTheme.MarkOk;
     public static readonly Color Glass = new("12251a");
-    /// <summary>Your own goal: always dashed as well, never colour alone.</summary>
-    public static Color OwnRoute => UiTheme.MarkUser;
     public static Color Danger => UiTheme.MarkDanger;
 }
