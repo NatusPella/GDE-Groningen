@@ -237,9 +237,11 @@ public sealed class WeatherSystem : ISystem
     }
 
     /// <summary>Same puddle noise as the ground shader, so the slippery spots are the ones you see.</summary>
-    public static double Puddle(double x, double y, double wet)
+    public static double Puddle(double x, double y, double wet, bool soft = false)
     {
         if (wet < 0.02) return 0;
+        // grass drinks the rain: only its low spots stand under water (gde_soft_level in the shader)
+        if (soft) wet = 0.18 * Math.Sqrt(wet);
         var p = Noise(x * 0.21, y * 0.21) * 0.7 + Noise(x * 0.83, y * 0.83) * 0.3;
         var edge = 0.74 - 0.2 * wet;
         return Sun.SmoothStep(edge, edge + 0.02, p) * Math.Min(1, wet * 5);

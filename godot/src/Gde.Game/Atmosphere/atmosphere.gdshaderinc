@@ -83,7 +83,7 @@ vec2 gde_drop_rings(vec2 world, float time) {
 // Rain on any solid surface: darker and glossy, water running down walls and pitched roofs, puddles on everything flat
 // (streets, squares, flat roofs, furniture, grass). Soft ground (soil, grass, ballast) holds its water longer and it is
 // muddy. n: world normal; scale: see gde_standing; time: TIME. Returns how much standing water is here.
-float gde_wet_surface(vec3 render_position, vec3 n, bool soft, float scale, float time, inout vec3 albedo,
+float gde_wet_surface(vec3 render_position, vec3 n, float facing, bool soft, float scale, float time, inout vec3 albedo,
         inout float roughness, inout float metallic, inout float specular) {
     if (gde_wet < 0.02 && gde_pool < 0.01) {
         return 0.0;
@@ -114,11 +114,16 @@ float gde_wet_surface(vec3 render_position, vec3 n, bool soft, float scale, floa
     float water = standing.x;
     if (water > 0.0) {
         // a mirror: the sky everywhere, and the street where the level of quality has screen space reflections
-        albedo = mix(albedo, soft ? vec3(0.19, 0.15, 0.09) : vec3(0.3, 0.35, 0.43) * mix(0.45, 1.0, gde_mirror), water * (soft ? 0.8 : 0.9));
-        metallic = mix(metallic, (soft ? 0.45 : 0.65) * gde_mirror, water);
+        // looking down you see into dark water, along the street it mirrors; a ripple of depth so it is never one flat colour
+        float along_view = 1.0 - smoothstep(0.15, 0.85, facing);
+        vec3 deep = mix(vec3(0.07, 0.075, 0.08), vec3(0.3, 0.35, 0.43), along_view) * (0.75 + 0.5 * gde_noise(world * 1.7));
+        albedo = mix(albedo, soft ? vec3(0.19, 0.15, 0.09) : deep * mix(0.45, 1.0, gde_mirror), water * (soft ? 0.8 : 0.9));
+        // without screen space reflections there is no street to mirror, only the bare sky: a full mirror then looks like snow
+        bool mirrored = gde_mirror > 0.99;
+        metallic = mix(metallic, mirrored ? (soft ? 0.45 : mix(0.1, 0.7, along_view)) : 0.0, water);
         roughness = mix(roughness, soft ? 0.09 : 0.015, water);
         // low without screen space reflections: the evening sky is brighter than the street it should mirror
-        specular = mix(specular, min(1.0, gde_mirror * 1.6), water);
+        specular = mix(specular, mirrored ? mix(0.5, 1.0, along_view) : mix(0.1, 0.24, clamp((gde_mirror - 0.15) / 0.3, 0.0, 1.0)), water);
     }
     return water;
 }

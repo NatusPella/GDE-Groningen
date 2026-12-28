@@ -27,6 +27,7 @@ public partial class Main
     private Gde.Cutscenes.CutsceneDef? _madeFilm;
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
+    private double _demoAfter;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
@@ -64,6 +65,8 @@ public partial class Main
             _cam = [.. cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture))];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
+        // --demo-after=seconds: throttle only from then on, so a press can first get into a car
+        if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
         _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
         if (args.TryGetValue("--shot-at", out var times))
@@ -136,6 +139,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = released, Keycode = released, Pressed = false });
             _releaseKey = null;
         }
+        _demo |= _demoAfter > 0 && _elapsed >= _demoAfter;
         if (_press < _presses.Count && _elapsed >= _presses[_press].At)
         {
             var key = _presses[_press++].Key;

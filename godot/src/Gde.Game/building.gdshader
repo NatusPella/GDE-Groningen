@@ -467,7 +467,7 @@ void fragment() {
     }
     if (surface < 13) {
         bool soft = surface == 7 || surface == 11;
-        float water = gde_wet_surface(render_position, n, soft, 1.0, TIME, colour, rough, metal, spec);
+        float water = gde_wet_surface(render_position, n, abs(dot(NORMAL, VIEW)), soft, 1.0, TIME, colour, rough, metal, spec);
         if (water > 0.0) {
             // still water is level; drops draw rings in it
             bump *= 1.0 - water;

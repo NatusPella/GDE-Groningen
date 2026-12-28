@@ -17,7 +17,7 @@ void fragment() {
     float lamp = step(distance(COLOR.rgb, vec3(0.95, 0.88, 0.62)), 0.02);
     vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float metallic = 0.0;
-    gde_wet_surface(at, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, false, 4.0, TIME, albedo, roughness, metallic, specular);
+    gde_wet_surface(at, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, abs(dot(NORMAL, VIEW)), false, 4.0, TIME, albedo, roughness, metallic, specular);
     METALLIC = metallic;
     ALBEDO = albedo * gde_cloud_shade(at.xz + gde_origin);
     ROUGHNESS = roughness;

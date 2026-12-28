@@ -70,6 +70,7 @@ public partial class Main
         AddChild(_closureView = new ClosureView(_session.Closures));
         _people = CharacterRenderer.Create();
         _people.Surface = SurfaceUnder;
+        _people.Stepped = _effects.Footfall;
         _people.Dresser = player => PersonStyle.Of(_session.Wardrobe, new PlayerId(player));
         _fleet.Riders = _people;
         _policeView.Riders = _people;

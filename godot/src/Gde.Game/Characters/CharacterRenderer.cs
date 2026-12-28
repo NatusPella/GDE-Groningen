@@ -42,6 +42,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     private sealed class Person
     {
+        public float UntilStep;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -364,6 +365,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     /// <summary>The figure of the story for a speaker ("sander-poelman"), or null.</summary>
     public static string? FigureOf(string speaker) => _figures?.FigureOf(speaker);
+
+    /// <summary>A foot of a nearby walker comes down: where and how fast it goes.</summary>
+    public Action<WorldPos, double>? Stepped { get; set; }
 
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
@@ -972,6 +976,11 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             return;
         }
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
+        if (level == 0 && p.Speed > 0.6 && !p.Seated && !p.Knocked && !p.Airborne && (person.UntilStep -= step) <= 0)
+        {
+            person.UntilStep = p.Speed > 3 ? 0.3f : 0.48f;
+            Stepped?.Invoke(world, p.Speed);
+        }
 
         person.Mix = Mixed(person, rig, p);
         // far away one clip is all anyone can see

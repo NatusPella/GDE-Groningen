@@ -1,3 +1,4 @@
+using Gde.Core;
 using Gde.Environment;
 using Gde.Game.Atmosphere;
 using Gde.Game.VehicleModels;
@@ -38,6 +39,12 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
     }
 
     private float _step;
+
+    /// <summary>A step of a walker the camera can see.</summary>
+    public void Footfall(WorldPos at, double speed)
+    {
+        if (!atmosphere.Indoors) _fx.Footfall(at.X, at.Y, at.Height, speed);
+    }
 
     /// <summary>Once per frame. own: the vehicle whose cabin the camera is in, which the fleet does not draw.</summary>
     public void Update(VehicleFleet fleet, float blend, double delta, double originX, double originY, double focusX, double focusY, Camera3D camera,
