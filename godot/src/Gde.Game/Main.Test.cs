@@ -274,6 +274,7 @@ public partial class Main
                 _activities.Start(name);
                 break;
             case "door": GoToDoor(); break;
+            case "forum": ForumStand(name); break;
             case "wheel": _wheel.Show(WheelItems()); break;
             case "photo": TakePhoto(); break;
             // a cyclist thrown off a few metres ahead, to see the fall

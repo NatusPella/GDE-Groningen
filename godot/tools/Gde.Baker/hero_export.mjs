@@ -468,6 +468,11 @@ function building(b) {
   if (ring.length < 3) return;
   // a building with its own older model keeps it; a hero matched only by place and size gives way (landmarks3d.js heroOf)
   const entry = heroEntryFor(b);
+  // the Forum is built by the game itself (Gde.Forum): only its walls to bump into stay
+  if (entry?.id === 'forum') {
+    skip(2);
+    return;
+  }
   if (entry && !(entry.site && (b.model || b.landmark) && hasLandmarkModel(b))) {
     const fp = footprintOf(entry, b, ring);
     if (fp) {

@@ -64,6 +64,7 @@ public partial class Main
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
+        if (ForumWalk(delta, dx, dy, jump, crouch, angle, pace)) return;
         var moved = pace > 0 && (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false);
         var floor = _interiors?.FloorAt(_walkX, _walkY);
         if (moved || floor is not null)

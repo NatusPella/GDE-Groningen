@@ -50,7 +50,7 @@ public sealed class BuildingIndex
         var index = new BuildingIndex(content, baked)
         {
             _tiles = world.Tiles,
-            Halls = baked is null ? HallSet.Empty : HallSet.Load(Path.Combine(baked.Directory, "halls.bin")),
+            Halls = baked is null ? HallSet.Empty : HallSet.Load(Path.Combine(baked.Directory, "halls.bin")).Without("forum"),
         };
         foreach (var node in streets.Nodes) index.AddStreet(node);
         foreach (var tile in world.Core.OrderBy(t => (t.I, t.J)))
