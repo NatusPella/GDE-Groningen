@@ -141,22 +141,28 @@ public partial class Minimap : Control
         if (_state.Layers.On("borders")) PaintBorders(canvas);
         MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
         MapOverlay.Mission(canvas, _view, _state.Mission, 32);
-        foreach (var (where, _) in _state.Markers)
-        {
-            if (!_state.Layers.On("bijbaan")) break;
-            var at = _view.ToScreen(where.X, where.Y);
-            if (Inside(at)) MapIcons.Draw(canvas, at, "bijbaan", 42);
-        }
-        if (_state.Home is { } home && _state.Layers.On("home") && _view.ToScreen(home.X, home.Y) is var house && Inside(house))
-            MapIcons.Draw(canvas, house, "home", 42);
-        MapOverlay.Units(canvas, _view, _state.Units, 48, new Rect2(26, 26, Side - 52, Side - 52));
+        MapOverlay.Units(canvas, _view, _state.Units, 44, new Rect2(26, 26, Side - 52, Side - 52));
         if (_state.SailWind is { } from) MapOverlay.Wind(canvas, _view, _state.At.X, _state.At.Y, from, new Vector2(70, 70));
-        if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective, 32), 57);
-        if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal, 32) + new Vector2(0, 30), 42);
-        // not MapPainter.Others: its iterator is one more object every frame
-        for (var i = 0; i < _state.Players.Count; i++)
-            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
-                MapPainter.Seat(canvas, InFrame(other.Position, 24), other.Id.Value, 42);
+        // team mates and goals last, on top; outside the frame they stay at its edge
+        foreach (var (other, real, at) in _mates)
+        {
+            MapBadges.Leader(canvas, real, at, MateSize);
+            MapIcons.Teammate(canvas, at, other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), MateSize);
+        }
+        var goalSize = MapRanks.Size(MapRank.Goal, true);
+        if (_state.Objective is { } objective)
+        {
+            var at = InFrame(objective, 44);
+            MapIcons.Pulse(canvas, at, goalSize * 0.9f);
+            MapIcons.Objective(canvas, at, goalSize);
+        }
+        if (_state.Waypoint is { } goal)
+        {
+            // the drop stands on its point: keep its head inside the frame too
+            var at = DropSpot(goal, goalSize);
+            MapIcons.Pulse(canvas, at, goalSize * 0.5f);
+            MapIcons.Waypoint(canvas, at, goalSize * 0.85f);
+        }
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
@@ -223,35 +229,64 @@ public partial class Minimap : Control
                 MapOverlay.Border(canvas, _view, border, _borderPoints);
     }
 
-    private readonly List<Vector2> _taken = [];
+    private readonly MapBadges _badges = new();
+    private readonly List<(Player Player, Vector2 From, Vector2 At)> _mates = [];
+    private const float MateSize = 34;
 
-    // no lambda here: its closure cost an object for every place around, every frame
-    private bool Free(Vector2 at)
+    private Vector2 DropSpot(WorldPos goal, float size)
     {
-        if (!Inside(at)) return false;
-        foreach (var other in _taken)
-            if (other.DistanceSquaredTo(at) < 48 * 48) return false;
-        _taken.Add(at);
-        return true;
+        var at = InFrame(goal, 40);
+        at.Y = Math.Max(at.Y, size * 1.35f);
+        return at;
     }
 
-    // only the nearest few of each switch that is on, none on top of another or of you
+    // by rank and zoom, none on top of a higher one, of you or of your goal; few of the small ones
     private void PaintSites(MapCanvas canvas)
     {
-        _taken.Clear();
-        _taken.Add(_view.Centre);
-        foreach (var pin in _state.Pins)
-            if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
-        if (_state.Sites is not { } sites) return;
-        var reach = Side / _view.Scale;
-        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, Math.Max(3, MapIcons.Tier(_view.Scale)), _state.Layers.Test, false, _sites);
-        for (var i = 0; i < count; i++)
+        _badges.Clear();
+        _badges.Reserve(_view.Centre, 40);
+        var big = MapRanks.Size(MapRank.Goal, true);
+        if (_state.Objective is { } story) _badges.ReserveGoal(InFrame(story, 44), big);
+        if (_state.Waypoint is { } wanted)
         {
-            var site = sites[_sites[i]];
-            var at = _view.ToScreen(site.X, site.Y);
-            if (MapLegend.LayerOf(site) is { } layer && Free(at)) MapIcons.Draw(canvas, at, layer, 42);
+            // the whole drop: its head above and its point on the spot
+            var spot = DropSpot(wanted, big);
+            _badges.ReserveGoal(spot - new Vector2(0, big * 0.66f), big * 0.9f);
+            _badges.ReserveGoal(spot, big * 1.1f); // the pulsing ring
         }
+        _mates.Clear();
+        for (var i = 0; i < _state.Players.Count; i++)
+            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
+            {
+                var from = InFrame(other.Position, 28);
+                var edge = new Vector2(MateSize, MateSize) * 0.6f;
+                _mates.Add((other, from, _badges.Spread(from, MateSize).Clamp(edge, new Vector2(Side, Side) - edge)));
+            }
+        var zoom = MapIcons.Tier(_view.Scale);
+        var onlyImportant = _state.Layers.On("alleenBelangrijk");
+        void Offer(double x, double y, string layer, PinTone tone = PinTone.Plain)
+        {
+            var at = _view.ToScreen(x, y);
+            if (layer == "companion" && at.DistanceTo(_view.Centre) < 40) return;
+            if (Inside(at) && _state.Layers.On(MapIcons.Toggle(layer)) && MapRanks.Visible(layer, tone, zoom, onlyImportant)) _badges.Add(at, layer, true, zoom, tone);
+        }
+        foreach (var (where, _) in _state.Missions) Offer(where.X, where.Y, "zijmissie");
+        foreach (var (where, _) in _state.Calls) Offer(where.X, where.Y, "seintje");
+        if (_state.Home is { } home) Offer(home.X, home.Y, "home");
+        foreach (var (where, _) in _state.Markers) Offer(where.X, where.Y, _state.Working ? "bijbaandoel" : "bijbaan");
+        foreach (var pin in _state.Pins) Offer(pin.X, pin.Y, pin.Layer, pin.Tone);
+        if (_state.Sites is { } sites)
+        {
+            var reach = Side / _view.Scale;
+            var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, Math.Max(3, zoom), _state.Layers.Test, false, _sites);
+            for (var i = 0; i < count; i++)
+                if (MapLegend.LayerOf(sites[_sites[i]]) is { } layer) Offer(sites[_sites[i]].X, sites[_sites[i]].Y, layer);
+        }
+        _badges.Draw(canvas, Most);
     }
+
+    /// <summary>At most so many signs below the second rank (the design system: eight on foot).</summary>
+    private const int Most = 8;
 
     /// <summary>A touch on the minimap asks for the big map (minimaptap.js).</summary>
     public event Action? Tapped;

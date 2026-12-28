@@ -21,6 +21,12 @@ public sealed partial class MapState
     public WorldPos? Home;
     /// <summary>Places of other systems (side jobs), with their Dutch names.</summary>
     public readonly List<(WorldPos Where, string Label)> Markers = [];
+    /// <summary>Side missions that can be started, and the calls of other players.</summary>
+    public readonly List<(WorldPos Where, string Label)> Missions = [], Calls = [];
+    /// <summary>A job is running: its places are where you have to go now.</summary>
+    public bool Working;
+    /// <summary>The colour of a player; null falls back to the colour of the seat.</summary>
+    public Func<PlayerId, Godot.Color>? ColourOf;
     public RouteTracker? Tracker;
     public MapData? Map;
     public ProvinceImages? Images;

@@ -126,6 +126,7 @@ public partial class MapScreen
         foreach (var pin in _state.Pins)
             if (pin.Label is { } label) yield return new SearchEntry(label, T($"map.layer.{pin.Layer}"), pin.X, pin.Y);
         foreach (var (where, label) in _state.Markers) yield return new SearchEntry(label, T("map.layer.bijbaan"), where.X, where.Y);
+        foreach (var (where, label) in _state.Missions.Concat(_state.Calls)) yield return new SearchEntry(label, T("map.kind.mission"), where.X, where.Y);
     }
 
     private void Search(string query)

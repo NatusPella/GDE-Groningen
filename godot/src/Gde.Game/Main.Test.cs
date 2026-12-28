@@ -323,10 +323,18 @@ public partial class Main
             case "map":
                 _nav!.OpenMap();
                 if (name == "province") _nav.Map.ShowProvince();
+                else if (name == "legend") _nav.Map.ToggleLegend();
+                else if (name.StartsWith("layers/", StringComparison.Ordinal)) _nav.Map.ShowGroup(name["layers/".Length..]);
+                else if (name.Length > 0) _nav.Map.ZoomTo(float.Parse(name, CultureInfo.InvariantCulture));
                 break;
             case "goal":
                 var spotXy = name.Split(';');
                 _session.Simulation.Enqueue(new Gde.Atlas.SetWaypoint(Me, double.Parse(spotXy[0], CultureInfo.InvariantCulture), double.Parse(spotXy[1], CultureInfo.InvariantCulture)));
+                break;
+            // team mates around you, to see their signs on both maps
+            case "mates":
+                foreach (var (seat, who, dx, dy) in new[] { (2, "Sanne", 55.0, -30.0), (3, "Daan", -70.0, 45.0), (4, "Noor", 900.0, 350.0) })
+                    _session.Simulation.Join(new Gde.Core.PlayerId(seat), who).Position = new Gde.Core.WorldPos(FocusX + dx, FocusY + dy, FocusZ);
                 break;
             // the pause key as a player presses it, and a saved game for the title screen to continue
             case "pause": _hud.PauseOrMenu(); break;

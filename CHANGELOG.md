@@ -60,6 +60,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op de standen Laag, Middel en Hoog wordt wat achter gebouwen verdwijnt niet meer getekend, wat onderweg in de stad vlotter beeld geeft. Samen spelen: alleen beeld, per speler in het eigen spel.
 - Nieuw: een kleine launcher voor de computer die na een klik een versie van het spel ophaalt, controleert, installeert en start. De nieuwste is de standaard, oudere versies vanaf 0.75.0 kun je ernaast zetten en per stuk verwijderen; een oudere versie speelt op een eigen kopie van je savegames. In de app op je telefoon haalt een knop bij Instellingen de nieuwe versie op en geeft haar aan het installatiescherm van je telefoon. Ook het oude spel kun je er nog mee starten (op de computer, niet op een Mac): na een waarschuwing, met een back-up van je oude savegames voor elke start, op een eigen kopie ervan, en met een knop om een back-up terug te zetten. Samen spelen: kan alleen met dezelfde versie; de launcher is per speler en verandert niets aan de wereld.
 
+### Kaarticonen (Godot)
+
+- De kaart en de minikaart laten zien wat het belangrijkst is: je doel en je eigen bestemming zijn groot en geel met een eigen vorm, daarna komen medespelers, thuis en missies, dan werk en voertuigen, en winkels en kleine punten pas als je inzoomt. Vorm en teken zeggen de soort, niet alleen de kleur, en er is een legenda op de kaart. In Samen spelen zie je elke medespeler in de eigen kleur en vorm, met de eerste letter van de naam.
+
 ### Controller (Godot)
 
 - Het hele spel is met een controller te bedienen: eigen toetsenbord op het scherm, knophints die het apparaat volgen, B gaat overal terug, actiewiel door View vast te houden, bladeren in de telefoon met LB en RB. Ook in Samen spelen: een kamercode intikken en meedoen kan zonder toetsenbord.

@@ -478,8 +478,12 @@ public partial class Main
         if (_nav is not null)
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
-            _social?.CopyMarkers(_nav.Markers);
-            _sideStories.CopyMarkers(_nav.Markers, Translate);
+            _nav.Calls.Clear();
+            _social?.CopyMarkers(_nav.Calls);
+            _nav.Missions.Clear();
+            _sideStories.CopyMarkers(_nav.Missions, Translate);
+            _nav.Overlay.Working = _sideJobs.Working;
+            _nav.Overlay.ColourOf ??= ColourOfPlayer;
         }
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);

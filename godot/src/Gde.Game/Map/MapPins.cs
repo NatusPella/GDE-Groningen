@@ -1,9 +1,7 @@
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Map;
-
-/// <summary>Who a pin belongs to; the shape of the ring says it too.</summary>
-public enum PinTone { Plain, Own, Sale, Taken, Ready }
 
 /// <summary>Something the game knows and the baked world does not: a parcel, a car, a job, a camera.</summary>
 public readonly record struct MapPin(string Layer, double X, double Y, string? Label = null, PinTone Tone = PinTone.Plain);
@@ -91,10 +89,10 @@ public static class MapOverlay
             var (fill, icon) = mark.Kind switch
             {
                 Gde.Story.MissionMarkKind.Threat => (MapStyle.Danger, "warning"),
-                Gde.Story.MissionMarkKind.Pad => (MapStyle.PinTransit, "airplane"),
+                Gde.Story.MissionMarkKind.Pad => (MapStyle.Service, "airplane"),
                 Gde.Story.MissionMarkKind.Ring => (new Color("f2c230"), "circle-notch"),
                 Gde.Story.MissionMarkKind.Rival => (MapStyle.Paper, "car-profile"),
-                Gde.Story.MissionMarkKind.Aid => (MapStyle.PinCare, "wrench"),
+                Gde.Story.MissionMarkKind.Aid => (MapStyle.Service, "wrench"),
                 Gde.Story.MissionMarkKind.Goal => (new Color("f2c230"), "crosshair"),
                 _ => (new Color("f2c230"), "flag-pennant"),
             };

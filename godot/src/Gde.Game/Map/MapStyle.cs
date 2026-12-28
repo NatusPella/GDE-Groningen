@@ -30,26 +30,24 @@ public static class MapStyle
     public static readonly Color Rail = new("2b2822");
     public static readonly Color RailDash = new("f6ecd3");
 
-    // pins: the tint goes with a shape and an icon, never on its own
-    public static readonly Color PinCare = new("f6c7c3");
-    public static readonly Color PinTransit = new("bfdde4");
-    public static readonly Color PinActivity = new("dcebdd");
+    // badges: one fill per category; the shape and the sign say the same, so colour is never the only cue
+    public static readonly Color Mission = new("f08a24");
+    public static readonly Color Job = new("6a3fa0");
+    public static readonly Color Activity = new("0b7a75");
+    public static readonly Color Vehicle = new("2f9e5b");
+    public static readonly Color Food = new("f4cf8e");
+    public static readonly Color Service = new("c4d2dc");
+    public static readonly Color PinCare = new("b8322c");
+    public static readonly Color PinTransit = new("1f5c99");
     public static readonly Color PinTaken = new("cfc8b8");
     /// <summary>The halo of a name on the land.</summary>
     public static readonly Color Halo = new("f5efe0");
     public static readonly Color Police = new("e8505b");
 
-    /// <summary>Another player by seat: a shape and a colour, never colour alone (o round, r square, w diamond, h arch).</summary>
-    public static (char Shape, Color Colour) Seat(int seat) => ((uint)seat % 4) switch
-    {
-        0 => ('o', new Color("4fb3ff")),
-        1 => ('r', new Color("f2b134")),
-        2 => ('w', new Color("ff7ab8")),
-        _ => ('h', new Color("a98be8")),
-    };
+    /// <summary>Another player when the game has not given colours yet.</summary>
+    public static Color OtherSeat(Gde.Core.PlayerId player) => new((uint)(Gde.Moves.ColourSystem.Colours[(player.Value - 1 + 8) % 8] << 8 | 0xff));
 
     public static readonly Color Player = new("18a558");
-    public static readonly Color OtherPlayer = new("e86fb0");
 
     public static readonly Color Paper = new("f5efe0");
     public static readonly Color Ink = new("1d1b17");
@@ -57,7 +55,5 @@ public static class MapStyle
     public static readonly Color Green = new("0e6b3c");
     public static Color LightGreen => UiTheme.MarkOk;
     public static readonly Color Glass = new("12251a");
-    /// <summary>Your own goal: always dashed as well, never colour alone.</summary>
-    public static Color OwnRoute => UiTheme.MarkUser;
     public static Color Danger => UiTheme.MarkDanger;
 }
