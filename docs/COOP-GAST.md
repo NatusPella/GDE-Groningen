@@ -1607,3 +1607,12 @@ Echte posities van verkeersborden en straatmeubilair (`mapillarysigns.js`) en ge
 ## Eén vraag tegelijk onderin (PR 1822)
 
 De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de verhaalgroep-uitnodiging, dan "Wachten op ..." en als laatste Meedoen? (`jnvraag.js activeCoopPrompt`). J en N gelden alleen voor de zichtbare kaart. Een wachtende vraag blijft staan; verloopt een uitnodiging achter een andere kaart, dan zegt het spel dat. Elke speler ziet en beantwoordt zijn eigen vragen; niets is alleen van de host. Test: `scripts/multiplayer_prompt_overlay_test.mjs`.
+
+## Godot: besluiten van 28-12
+
+- **Vracht tussen spelers** (`FreightChainSystem`): van de wereld, geen hostrecht. Verzender, vervoerder en ontvanger zijn spelers; geld en goederen gaan per speler. Een gast ziet zijn eigen ketens in het werkrecord (`WorkState.Chains`). Valt de ontvanger weg, dan blijft de lading in het ruim; de ketens gaan mee in de save. Test: `FreightChainTests`.
+- **Wachten op een weggevallen speler** (`WaitSystem`): alleen na een groepsstemming; elke speler kan het wachten beëindigen; vijf minuten is het meest. Test: `WaitingTests`.
+- **Safehuizen**: de kamer is van de eigenaar, bezoek alleen op uitnodiging. Test: `GuestActionTests.GuestVisitsTheHostsSafehouse`.
+- **Ontdekte voertuigen, radiozender, kleine onderdelen van oude saves**: per speler.
+- **Trekker**: de bestuurder bedient aftakas en hef; de stand staat op het voertuig en iedereen ziet hem.
+- **Uitnodigingslink**: vult alleen de code in; meedoen is een eigen druk op de knop.

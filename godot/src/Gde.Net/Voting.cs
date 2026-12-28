@@ -58,7 +58,7 @@ public static class VoteRules
 /// Votes are part of the simulation, not of the host: no player has extra rights, a dedicated server works the
 /// same and a running vote survives a host change.
 /// </summary>
-public sealed class VoteSystem : ISystem
+public sealed class VoteSystem : ISystem, IRunsWhileHeld
 {
     public const double Seconds = 10;
     public const double KickCooldown = 180;

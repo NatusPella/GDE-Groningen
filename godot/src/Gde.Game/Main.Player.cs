@@ -140,6 +140,7 @@ public partial class Main
     {
         // before anything is sent: a move from the old seat would undo the spot the simulation chose
         if (MyVehicle is null) LeaveVehicle();
+        if (_worldHeld) return;
         // a pad has no run button to spare while seated: the previous-weapon bumper does it too, as in the JavaScript game
         if (_sitting && (Held("foot_run") || (_input.Device == Controls.InputDevice.Pad && Held("foot_weapon_prev"))))
             Send(new Gde.Environment.HurryTimeCommand(Me));

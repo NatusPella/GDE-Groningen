@@ -49,6 +49,15 @@ public sealed class SimContext(Simulation simulation)
     public void Publish(IEvent happened) => simulation.Publish(happened);
 }
 
+/// <summary>A system that can make the whole world wait.</summary>
+public interface IHolds
+{
+    bool Held { get; }
+}
+
+/// <summary>A system that goes on while the world waits: it takes commands and ticks.</summary>
+public interface IRunsWhileHeld;
+
 /// <summary>The authoritative game. Playing alone is a session with one player.</summary>
 public sealed class Simulation
 {
@@ -126,18 +135,24 @@ public sealed class Simulation
     public void Step()
     {
         TickCount++;
+        var held = false;
+        for (var i = 0; i < _systems.Count; i++)
+            if (_systems[i] is IHolds { Held: true }) held = true;
         while (_commands.TryDequeue(out var command))
         {
             if (Find(command.Player) is not { Connected: true } player) continue;
             if (Admits?.Invoke(command, _context) == false) continue;
-            if (command is MoveCommand move) (player.Position, player.Heading) = (move.Position, move.Heading);
+            // a world that waits moves nobody
+            if (!held && command is MoveCommand move) (player.Position, player.Heading) = (move.Position, move.Heading);
             foreach (var s in _systems)
             {
+                if (held && s is not IRunsWhileHeld) continue;
                 try { s.Handle(command, _context); }
                 catch (Exception e) when (Survives?.Invoke(command, e) == true) { }
             }
         }
-        foreach (var s in _systems) s.Tick(_context);
+        foreach (var s in _systems)
+            if (!held || s is IRunsWhileHeld) s.Tick(_context);
 
         // events published while dispatching are delivered in the next step
         (_pending, _dispatching) = (_dispatching, _pending);

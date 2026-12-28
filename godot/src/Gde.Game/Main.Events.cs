@@ -167,7 +167,7 @@ public partial class Main
 
     private const double ArrestSeconds = 6.4;
     private double _arrestLeft;
-    private bool _asking;
+    private bool _asking, _worldHeld;
 
     // what takes the screen: the big moments wait for it
     // whose building it is, when it is not yours: everybody in the game sees the same
@@ -200,6 +200,8 @@ public partial class Main
             case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
             case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;
             case MeleeSwung w when w.Player == Me: _input.Shake("melee"); break;
+            // the world waits for somebody: nothing of this screen goes out meanwhile
+            case WorldHeld held: _worldHeld = held.Held; break;
             case Explosion x when x.Where.DistanceTo(Focus) < 30: _input.Shake("impact", 1 - x.Where.DistanceTo(Focus) / 30); break;
             case StepCompleted s when s.Player == Me: _input.Shake("pass"); break;
             case MissionFailed f when f.Player == Me: _input.Shake("fail"); break;
