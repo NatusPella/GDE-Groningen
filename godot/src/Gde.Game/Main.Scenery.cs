@@ -35,6 +35,7 @@ public partial class Main
         AddChild(new Decor.WaymarkersView(Origin, ground, CurrentWay));
         AddChild(new Decor.WorldEndsView(_session.WorldEnds, key => T(key), Origin, ground, Around));
         PlaceWorldEnds();
+        AddChild(new Decor.DayEventDecorView(Origin, ground, Around, () => (_session.Clock.Day, _session.Clock.Hour, _session.Weather.At(FocusX, FocusY).Wet)));
         AddChild(new Story.TowView(() => _session.Story.MissionOf(Me) is { Step.Id: "M02" } run
             ? _session.Vehicles.Vehicles.FirstOrDefault(v => v.Driver is { } d && run.Members.Contains(d)) : null, Origin));
         AddChild(new VehicleModels.CargoHoldView(_session.Vehicles.Vehicles,

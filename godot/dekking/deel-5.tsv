@@ -544,9 +544,9 @@ game/js/worldframe.js	Omrekenen van oude coördinaten	csharp	godot/src/Gde.Simul
 game/js/worldgrade.js	Wereldkleur en grading	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:WorldColourMode godot/src/Gde.Game/Atmosphere/ColorGrade.cs:ColorGrade godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/worldgrade3d.js	Wereldkleur en grading	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:WorldColourMode godot/src/Gde.Game/Atmosphere/ColorGrade.cs:ColorGrade godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/worldlife.js	Dagelijkse evenementen met mensen	csharp	godot/src/Gde.Simulation/Pedestrians/DayEvents.cs:DayEvents godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Events.cs		
-game/js/worldlife.js	Kraampjes en aankleding van dagevenementen	ontbreekt		Alleen figuren, aankleding niet aangetoond (S)	
+game/js/worldlife.js	Kraampjes en aankleding van dagevenementen	csharp	godot/src/Gde.Game/Decor/DayEventDecorView.cs:DayEventDecorView		
 game/js/worldlife3d.js	Dagelijkse evenementen met mensen	csharp	godot/src/Gde.Simulation/Pedestrians/DayEvents.cs:DayEvents godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Events.cs		
-game/js/worldlife3d.js	Kraampjes en aankleding van dagevenementen	ontbreekt		Alleen figuren, aankleding niet aangetoond (S)	
+game/js/worldlife3d.js	Kraampjes en aankleding van dagevenementen	csharp	godot/src/Gde.Game/Decor/DayEventDecorView.cs:DayEventDecorView		
 game/js/worldlifeachievement.js	Prestatie voor het zien van de evenementen	csharp	godot/src/Gde.Simulation/Services/AgendaSystem.cs:CityEventVisited		
 game/js/worldlifelines.js	Dagelijkse evenementen met mensen	csharp	godot/src/Gde.Simulation/Pedestrians/DayEvents.cs:DayEvents godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Events.cs		
 game/js/worldmarker3d.js	Doelmarkering in de wereld	csharp	godot/src/Gde.Game/Main.Hud.cs:_beacon		
