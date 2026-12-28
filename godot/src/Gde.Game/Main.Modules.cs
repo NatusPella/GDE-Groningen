@@ -427,5 +427,6 @@ public partial class Main
         _cameraYaw += _combat.CameraPull;
         if (_inRoom) _roomCurtain.Hold();
         KleinFrame();
+        NudgeFrame(delta);
     }
 }

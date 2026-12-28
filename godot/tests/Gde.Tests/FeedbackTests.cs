@@ -180,3 +180,43 @@ public static class FeedbackTests
         Check.Equal(w.Supply.Save().ToJsonString(), loaded.Save().ToJsonString());
     }
 }
+
+public static class NudgeTests
+{
+    [Test]
+    public static void The_clock_warns_once_at_thirty_and_ten_seconds()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges();
+        Check.Equal(0, nudges.TimeWarning(31));
+        Check.Equal(30, nudges.TimeWarning(29.9));
+        Check.Equal(0, nudges.TimeWarning(29));
+        Check.Equal(10, nudges.TimeWarning(5));
+        Check.Equal(0, nudges.TimeWarning(null));
+        Check.Equal(0, nudges.TimeWarning(8));
+    }
+
+    [Test]
+    public static void A_goal_left_lying_is_remembered_three_times_and_starts_again_with_the_next_step()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges();
+        Check.Equal(-1, nudges.Remind("M01", false, 299));
+        Check.Equal(0, nudges.Remind("M01", false, 2));
+        Check.Equal(-1, nudges.Remind("M01", true, 5000));
+        Check.Equal(1, nudges.Remind("M01", false, 600));
+        Check.Equal(2, nudges.Remind("M01", false, 900));
+        Check.Equal(-1, nudges.Remind("M01", false, 9000));
+        Check.Equal(-1, nudges.Remind("M02", false, 100));
+        Check.Equal(0, nudges.Remind("M02", false, 201));
+    }
+
+    [Test]
+    public static void The_farm_rules_are_only_for_your_own_Tessa()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges { Me = new PlayerId(1) };
+        var mine = new Gde.Economy.ParcelBought(new PlayerId(1), "p", 1);
+        Check.Equal("tessa-perceel", nudges.FarmRule(mine, true));
+        Check.That(nudges.FarmRule(mine, false) is null, "Tammo gets no farm rule");
+        Check.That(nudges.FarmRule(mine with { Player = new PlayerId(2) }, true) is null, "somebody else's land");
+        Check.Equal("nudges.van.menu", Gde.Linked.Feedback.Nudges.Milestone("M08")?.Id);
+    }
+}

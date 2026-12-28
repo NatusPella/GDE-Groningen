@@ -55,7 +55,7 @@ game/js/storyjump.js	Sprong naar een verhaalstap (ontwikkeling)	niet-overgenomen
 game/js/storyketentest.js	Geautomatiseerde verhaaltest	niet-overgenomen	godot/tests/Gde.Tests	Testtool, Godot heeft eigen xUnit-tests	Is een volledige doorspeeltest van het verhaal in Godot nodig?
 game/js/storylegacy.js	Oude stapvolgorde voor oude saves	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter godot/src/Gde.Game/GameSession.Import.cs		
 game/js/storyline.js	Verhaal als lijn van haltes in het menu	csharp	godot/src/Gde.Game/Menu/StoryPageView.cs:Main		
-game/js/storymilestones.js	Snackwagen-mijlpalen in het verhaal	ontbreekt		Geen mijlpaalmeldingen van de snackwagen gevonden (S)	
+game/js/storymilestones.js	Snackwagen-mijlpalen in het verhaal	csharp	godot/src/Gde.Game/Feedback/Nudges.cs		
 game/js/storymultiplayer.js	Samen-regel per verhaalstap	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem godot/src/Gde.Simulation/Story/StoryGroups.cs:StoryGroups		
 game/js/storyprops.js	Voorwerpen in filmscènes	csharp	godot/src/Gde.Game/Cutscenes/Shapes.cs godot/src/Gde.Game/Cutscenes/FilmModels.cs:FilmModels		
 game/js/storyprops3d.js	Voorwerpen die missies in de wereld zetten	csharp	godot/src/Gde.Game/Story/StoryProps.cs:StoryProps		
@@ -63,7 +63,7 @@ game/js/storyquery.js	Vragen over verhaalstand	csharp	godot/src/Gde.Simulation/S
 game/js/storyradio.js	Verhaalmoment vraagt een bepaalde plaat op de radio	ontbreekt	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs	Radio heeft geen verzoek vanuit het verhaal (S)	
 game/js/storyrecap.js	Terugblik per mijlpaal in het dagboek	csharp	godot/src/Gde.Simulation/Story/Talk/Diary.cs godot/src/Gde.Game/Story/JournalPages.cs		
 game/js/storyreis.js	Reisstap: op de bestemming zijn	csharp	godot/tools/story/convert.mjs godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
-game/js/storyremind.js	Appje als een doel blijft liggen	ontbreekt		Alleen de stemcategorie bestaat, geen timer (S)	
+game/js/storyremind.js	Appje als een doel blijft liggen	csharp	godot/src/Gde.Game/Feedback/Nudges.cs		
 game/js/storyshop.js	Winkel markeert wat het verhaal wil dat je koopt	ontbreekt		Aankoopstap telt via aankomst, geen banner in de winkel (S)	
 game/js/storyskip.js	Stap overslaan bij vastlopen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:CanSkip godot/src/Gde.Game/Main.Story.cs		
 game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
@@ -79,7 +79,7 @@ game/js/streamlayers.js	Streaming van de wereld met budget per beeld	godot	godot
 game/js/streamplanner.js	Streaming van de wereld met budget per beeld	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
 game/js/streekat.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
 game/js/streekaudit.js	Audit van wat een streek mist	niet-overgenomen		Ontwikkelcontrole, geen spelersfunctie	Mag de streekaudit alleen in de JS-repo blijven?
-game/js/streekfrasen.js	Een zin per nieuwe streek	ontbreekt		Geen zin bij eerste keer een streek gevonden (S)	
+game/js/streekfrasen.js	Een zin per nieuwe streek	csharp	godot/src/Gde.Game/Main.Nudges.cs		
 game/js/streekplekken.js	Perrons, schoorstenen, masten, monumenten en parken op het land	ontbreekt	godot/src/Gde.Simulation/Places/Markers.cs	Alleen markers en kunstwerken, geen landplekken als 3D-kit (S)	
 game/js/streekplekken3d.js	Perrons, schoorstenen, masten, monumenten en parken op het land	ontbreekt	godot/src/Gde.Simulation/Places/Markers.cs	Alleen markers en kunstwerken, geen landplekken als 3D-kit (S)	
 game/js/streekuitdaging.js	Hogelandrit van Warffum naar Uithuizen	csharp	godot/data-src/activities/activities.json godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs:CheckpointRun		
@@ -144,12 +144,12 @@ game/js/terrainrelief3d.js	Reliëf: dijken, wierden en wat erop staat	csharp	god
 game/js/terugkeer.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/Story/ReturnScenes.cs:ReturnScene godot/src/Gde.Game/Cutscenes/ReturnFilm.cs:ReturnFilm		
 game/js/terugkeerrun.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/Story/ReturnScenes.cs:ReturnScene godot/src/Gde.Game/Cutscenes/ReturnFilm.cs:ReturnFilm		
 game/js/terugkeerscenes.js	Terugkeerscène na laden	csharp	godot/src/Gde.Simulation/Story/ReturnScenes.cs:ReturnScene godot/src/Gde.Game/Cutscenes/ReturnFilm.cs:ReturnFilm		
-game/js/tessarules.js	Boerenregels van Tessa bij mijlpalen	ontbreekt		Geen regels bij eerste perceel of oogst (S)	
+game/js/tessarules.js	Boerenregels van Tessa bij mijlpalen	csharp	godot/src/Gde.Game/Main.Nudges.cs	Elke regel eenmaal per apparaat, zonder kansworp of dagpauze	
 game/js/testmenu.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Mag het testmenu vervallen (Godot gebruikt opdrachtregelopties)?
 game/js/testmenulogic.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Mag het testmenu vervallen (Godot gebruikt opdrachtregelopties)?
 game/js/textfield.js	Tekstvelden voor code en adres	godot	godot/src/Gde.Game/Multiplayer/Pages.cs:LineEdit godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
 game/js/texturewarm.js	Texturen en shaders vooraf klaarzetten	godot	godot/src/Gde.Game/Prejit.cs:Prejit		
-game/js/theme.js	Themanummer bij start van het spel	ontbreekt	godot/src/Gde.Game/Audio/Pure/Score.cs	Geen themamuziek gevonden (S)	
+game/js/theme.js	Themanummer bij start van het spel	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs	PlayTheme speelt het themanummer bij Doorgaan of Nieuw spel	
 game/js/thermiek.js	Thermiekbellen	csharp	godot/src/Gde.Game/Craft/GliderSystem.cs:GliderSystem		
 game/js/thermiek3d.js	Wolkjes boven de thermiek	ontbreekt		Geen cumuluswolkjes gevonden (S)	
 game/js/throwables.js	Carbidbus en vuurwerk	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs:CarbidRun godot/src/Gde.Game/Services/ServicesView.Incidents.cs		
@@ -173,7 +173,7 @@ game/js/tilestream.js	Streaming van de wereld met budget per beeld	godot	godot/s
 game/js/tilewatermask.js	Water van de provincie in de grondshader	godot	godot/src/Gde.Game/Atmosphere/water.gdshader godot/src/Gde.Game/Nature/GroundCoverWindow.cs		
 game/js/tileworker.js	Tegels streamen en op de achtergrond uitpakken	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.World/Gdt.cs		
 game/js/tileworld.js	Vragen over wat waar staat in de wereld	csharp	godot/src/Gde.World/NavGraph.cs godot/src/Gde.Game/GameWorld.cs:GameWorld		
-game/js/timewarn.js	Waarschuwing 30 en 10 seconden voor tijd op	ontbreekt		Geen waarschuwing gevonden (S)	
+game/js/timewarn.js	Waarschuwing 30 en 10 seconden voor tijd op	csharp	godot/src/Gde.Game/Feedback/Nudges.cs	Melding zonder piep	
 game/js/timingassist.js	Ruimere timingbalken op ontspannen stand	ontbreekt	godot/src/Gde.Simulation/Story/StoryHazards.cs	Geen timinghulp voor de balken gevonden (S)	
 game/js/todo.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
 game/js/todoakker.js	Akker en contract in Te doen	ontbreekt	godot/src/Gde.Game/Progress/TodoPages.cs	Geen akkerrijen in Te doen (S)	
