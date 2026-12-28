@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): na je eerste missie twee nieuwe uitlegkaartjes. Samen spelen: de naam boven een medespeler blijft leesbaar van dichtbij en veraf; uitleg is per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de kaart opent met jou en je doel in beeld, omver gereden bakken, fietsenrekken en banken leveren een paar euro op (met een maximum) en een boot laten brengen kost meer. Samen spelen: met 0 deel je je doel en kiest ieder zelf J of N; het geld is per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): zwaargewond verliest het beeld zijn kleur en hoor je je hart en je ademhaling, de ochtendmelding noemt wat er vandaag en straks te doen is en de lichtzuil van je doel wordt van ver breder en hoger. Samen spelen: alles is per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het naambordje van de flat van Tammo en Tessa hangt vlak op de gevel naast de voordeur, de voordeur en de ramen van die gevel zijn weer te zien (het flatmodel stond over de garage en de deur heen) en de zwarte deurblokken van scholen en andere modelgebouwen hebben een kozijn, deurbladen met ruit en greep en een stoep. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.

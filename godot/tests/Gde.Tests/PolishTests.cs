@@ -72,4 +72,13 @@ public static class PolishTests
         table.Run(1);
         Check.Equal(before + Gde.Breakables.KnockOverPay.Ceiling, wallet.Balance(table.Guest), "a ceiling per player");
     }
+
+    [Test]
+    public static void ANameStaysReadableFarAndSmallCloseBy()
+    {
+        double Pixels(double distance) => 0.192 * 1080 / (2 * distance * Math.Tan(Math.PI * 70 / 360)) * LabelScale.Factor(distance, 70, 1080, 0.192);
+        Check.That(Math.Abs(Pixels(2) - LabelScale.MaxPixels) < 0.01, $"close {Pixels(2)}");
+        Check.That(Math.Abs(Pixels(200) - LabelScale.MinPixels) < 0.01, $"far {Pixels(200)}");
+        Check.Equal(LabelScale.MaxLetters, LabelScale.Short(new string('a', 60)).Length);
+    }
 }

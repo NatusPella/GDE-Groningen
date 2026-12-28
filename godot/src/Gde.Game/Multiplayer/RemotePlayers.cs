@@ -102,8 +102,16 @@ public partial class RemotePlayers : Node3D
             var speed = step > 10 ? 0 : Mathf.Lerp(shown.Speed, step / delta, Math.Min(1, delta * 8));
             shown.Name.Position = at + new Vector3(0, 2.15f, 0);
             var name = lan.NameOf(p.Id);
-            shown.Name.Text = name.Length > 0 ? name : _texts[new TextKey("multiplayer.anonymous")];
-
+            var text = name.Length > 0 ? Gde.Ui.LabelScale.Short(name) : _texts[new TextKey("multiplayer.anonymous")];
+            if (shown.Name.Text != text) shown.Name.Text = text;
+            // readable far off and not enormous close by; 32 px of font at 6 mm
+            if (GetViewport().GetCamera3D() is { } eye)
+            {
+                // the pixel size and not the scale: a billboard ignores that; only when it differs, the letters are remade
+                var size = (float)(0.006 * Gde.Ui.LabelScale.Factor(eye.GlobalPosition.DistanceTo(shown.Name.GlobalPosition),
+                    eye.Fov, GetViewport().GetVisibleRect().Size.Y, 32 * 0.006));
+                if (Math.Abs(shown.Name.PixelSize - size) > size * 0.05f) shown.Name.PixelSize = size;
+            }
             shown.Name.Visible = true;
             if (Colours is { } colours) shown.Name.Modulate = PlayerShapes.Colour(colours, p.Id);
             _shown[p.Id] = (shown.Name, at, speed, p.Position);

@@ -11,7 +11,7 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
 {
     public const double Show = 12, Pause = 6;
 
-    public static readonly string[] Ids = ["politie", "lopen", "rijden", "doel", "geld", "kaart", "telefoon", "samen"];
+    public static readonly string[] Ids = ["politie", "lopen", "rijden", "doel", "geld", "kaart", "telefoon", "tedoen", "eerstedag", "samen"];
 
     private double _left, _pause = Pause / 2;
     private string? _current;
@@ -57,6 +57,8 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
         "geld" => m.EarnedOrPaid,
         "kaart" => known.Contains("doel"),
         "telefoon" => known.Contains("kaart"),
+        "tedoen" => m.StepDone,
+        "eerstedag" => known.Contains("tedoen"),
         "samen" => m.StepDone && !m.InSession,
         _ => false,
     };
