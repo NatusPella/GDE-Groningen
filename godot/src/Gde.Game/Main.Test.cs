@@ -249,7 +249,11 @@ public partial class Main
                 });
                 break;
             // the licences page sits behind a tile of the menu; the package smoke test opens it directly
-            case "licences": AddChild(Ui.CreditsPage.Build(_texts)); break;
+            case "licences":
+                var credits = Ui.CreditsPage.Build(_texts);
+                AddChild(credits);
+                credits.CallDeferred(Control.MethodName.GrabFocus);
+                break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
             // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there

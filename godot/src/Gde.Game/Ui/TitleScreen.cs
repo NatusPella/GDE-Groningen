@@ -41,6 +41,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AccessibilityName = texts[new("ui.a11y.title")];
         _photo = TitleArt.Cover(TitleArt.Photo("luchtfoto"));
         AddFull(_photo);
         if (_photo.Texture is null) AddFull(new ColorRect { Color = UiTheme.Backdrop, MouseFilter = MouseFilterEnum.Ignore });

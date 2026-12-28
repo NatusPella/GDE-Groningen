@@ -119,11 +119,18 @@ public partial class Main
         view.AddChild(again);
 
         var pins = new List<(Button Pin, double X, double Y)>();
-        foreach (var (x, y) in own) pins.Add((Pin("house-line", UiTheme.Green, UiTheme.Paper, 57), x, y));
+        foreach (var (x, y) in own)
+        {
+            var mine = Pin("house-line", UiTheme.Green, UiTheme.Paper, 57);
+            mine.AccessibilityName = Word("ui.a11y.own_place");
+            pins.Add((mine, x, y));
+        }
         foreach (var item in shown)
         {
             var on = item == chosen;
             var pin = Pin(SaleIcon(item.Kind), on ? UiTheme.Yellow : UiTheme.Paper, UiTheme.Ink, on ? 90 : 66);
+            pin.AccessibilityName = SaleName(item);
+            if (on) pin.AccessibilityDescription = Word("ui.a11y.chosen");
             pin.Pressed += () => { (_saleChosen, _saleArmed) = (item.Kind + item.Id, null); redraw(); };
             pins.Add((pin, item.X, item.Y));
         }

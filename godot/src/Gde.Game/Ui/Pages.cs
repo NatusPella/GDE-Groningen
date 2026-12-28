@@ -161,7 +161,7 @@ public partial class Hud
         {
             >= Notice.Urgent => "warning", >= Notice.Mission => "flag", <= Notice.Tip => "lightbulb", _ => "bell",
         };
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(0, 90), FocusMode = Control.FocusModeEnum.All };
+        var card = new RoleCard { CustomMinimumSize = new Vector2(0, 90), FocusMode = Control.FocusModeEnum.All };
         var box = UiTheme.Sheet(UiTheme.Paper, 0);
         box.ContentMarginLeft = box.ContentMarginRight = 21;
         card.AddThemeStyleboxOverride("panel", box);

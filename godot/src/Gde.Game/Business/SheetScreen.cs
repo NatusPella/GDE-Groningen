@@ -80,6 +80,7 @@ public sealed partial class SheetScreen : Control
         if (_design is not null)
         {
             _rows.AddChild(_design);
+            Callable.From(EnsureFocus).CallDeferred();
             return;
         }
         _list = new SheetList(_pages);
@@ -101,6 +102,23 @@ public sealed partial class SheetScreen : Control
         }
         if (_tabs.GetChildCount() > 0) ((Button)_tabs.GetChild(tab)).GrabFocus();
         else _list.FocusFirst();
+        Callable.From(EnsureFocus).CallDeferred();
+    }
+
+    // keys and the pad need a place to start, also on a sheet without rows to press
+    private void EnsureFocus()
+    {
+        if (!IsVisibleInTree() || GetViewport().GuiGetFocusOwner() is { } owner && IsAncestorOf(owner) && owner.IsVisibleInTree()) return;
+        First(this)?.GrabFocus();
+
+        static Control? First(Node from)
+        {
+            if (from is CanvasItem { Visible: false }) return null;
+            if (from is BaseButton { Disabled: false, FocusMode: FocusModeEnum.All } button) return button;
+            foreach (var child in from.GetChildren())
+                if (First(child) is { } found) return found;
+            return null;
+        }
     }
 
     private void DrawPicture()
