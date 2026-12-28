@@ -9,11 +9,12 @@ return args switch
     ["verify-features", var province, var pack, var reference, "--plain"] => Verify.Features(province, pack, reference, true),
     ["verify-features", var province, var pack, var reference, "--real", var world, var brp] => Verify.Features(province, pack, reference, false, (world, brp)),
     ["verify-terrain", var ahn, var pack, var reference] => Verify.Terrain(ahn, pack, reference),
+    ["verify-water", var province, var pack, var reference] => VerifyWater.Run(province, pack, reference),
     _ => Usage(),
 };
 
 static int Usage()
 {
-    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-terrain <data/world/ahn> <pack.json.gz> <reference>");
+    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference>");
     return 2;
 }
