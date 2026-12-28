@@ -25,7 +25,8 @@ public sealed record PhoneNotice(PlayerId Player, TextKey Text, long Value = 0) 
 public sealed class PhoneServices(IWallet wallet, Func<PlayerId, TextKey?> block) : ISystem
 {
     public const int Spots = 5;
-    public const long SpotPay = 12;
+    public const long SpotPay = 12, QuickBonus = 25;
+    public const int Reports = 12, Rules = 5;
     private const double RoundSeconds = 900, Reach = 15, BaseFare = 6, FarePerKm = 2, TaxiSpeed = 11, MinWait = 8, MaxWait = 90;
     private const double DefaultRank = 2500;
 
@@ -133,11 +134,17 @@ public sealed class PhoneServices(IWallet wallet, Func<PlayerId, TextKey?> block
             var at = round.At[round.Next];
             if (Math.Abs(player.Position.X - at.X) > Reach || Math.Abs(player.Position.Y - at.Y) > Reach) continue;
             wallet.Earn(player.Id, SpotPay, new TextKey("phone.watch.reason"), context);
+            // what was "seen" there, strictly by the book (overlastronde.js)
+            var report = (int)(Math.Abs((long)at.X * 31 + (long)at.Y) % Reports);
+            context.Publish(new PhoneNotice(player.Id, new TextKey($"phone.watch.report.{report}")));
             if (++round.Next < Spots) Announce(player.Id, round, context);
             else
             {
                 _rounds.Remove(player.Id);
-                context.Publish(new PhoneNotice(player.Id, new TextKey("phone.watch.done"), Spots * SpotPay));
+                var quick = round.Left > RoundSeconds * 0.4;
+                if (quick) wallet.Earn(player.Id, QuickBonus, new TextKey("phone.watch.reason"), context);
+                context.Publish(new PhoneNotice(player.Id, new TextKey($"phone.watch.rule.{report % Rules}")));
+                context.Publish(new PhoneNotice(player.Id, new TextKey(quick ? "phone.watch.done_quick" : "phone.watch.done"), Spots * SpotPay + (quick ? QuickBonus : 0)));
             }
         }
     }

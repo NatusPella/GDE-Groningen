@@ -102,7 +102,7 @@ public static class TransportTests
             }
         }
         sim.Step();
-        Check.Equal(PhoneServices.Spots * PhoneServices.SpotPay, wallet.Money);
+        Check.Equal(PhoneServices.Spots * PhoneServices.SpotPay + PhoneServices.QuickBonus, wallet.Money);
     }
 
     [Test]
