@@ -41,7 +41,7 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 
 8359 bevroren modellen. Regels zijn JavaScript-regels onder `game/js`, inclusief gegevenstabellen.
 
-### In C#, gelijk bewezen (2713 modellen, 1.978.147 driehoeken)
+### In C#, gelijk bewezen (3649 modellen, 2.744.191 driehoeken)
 
 | Onderdeel | Map | Bron | Modellen |
 |---|---|---|---|
@@ -49,19 +49,21 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 | Regio-kits, alle soorten in de wereld | `Models/Kits` | `landmarkkit.js`, `provincekits.js` | 1284 |
 | Kitgebouwen op kaartpanden (school, fabriek, flat, boerderij, silo, museum, kroeg, gemaal, sporthal) | `Models/Kits` (`TileKits`, `LandmarkParams`) | `landmarks3d.js` (`kitBuilder`), `landmarkParams` | 1003 |
 | Kunstroute | `Models/Art` | `kunst/kunstmodels.js` | 100 |
+| Erfgoed (254 sleutels) | `Models/Heritage` | `landmarks/heroerfgoed_*.js` | 508 |
+| Steden buiten de stad (211 sleutels) | `Models/Towns` | `landmarks/herosteden_*.js` | 428 |
+
+De gegevenstabellen van erfgoed en steden schrijft `model_data_export.mjs` als C# (`HeritageData.cs`, `TownData.cs`).
 
 Niet meegenomen, omdat de bake ze niet vraagt: het skylineniveau van de kits, de lagere niveaus van de kunst, de
 draaiende delen van kinetische kunst en de soort `opvang` (vraagt een capsulevorm).
 
-### Nog uit het bevroren bestand (5646 modellen)
+### Nog uit het bevroren bestand (4710 modellen)
 
 Onafhankelijke pakketten die naast elkaar kunnen (elk een eigen map onder `Models/`):
 
 | Nr | Pakket | Bron | Regels | Sleutels | Modellen | Let op |
 |---|---|---|---|---|---|---|
 | P1 | Stadshart | `martinitoren`, `martinichurch`, `goudkantoor`, `townhall`, `railterminal`, `euroborg`, `museum`, `forum`, `academiegebouw`, `deraachurch`, `prinsenhof`, `provincehouse`, `peperbus`, `warehouse`, `theatre`, `herooutline` en de tabel in `heroregistry` | ~1700 | `hero:<18 id's>` | 38 | handwerk per gebouw; `fitPlan` uit `herooutline.js` |
-| P2 | Erfgoed | `landmarks/heroerfgoed_*.js` | ~1400 | `hero:<254 id's>` | 508 | eerst `heroerfgoed_lib` en de gegevenstabel |
-| P3 | Steden buiten de stad | `landmarks/herosteden_*.js` | ~1260 | `hero:steden-*` | 428 | gegevensgedreven |
 | P4 | Stad 2 | `landmarks/herocity2_*.js` | ~1030 | `hero:s2_*` | 438 | gegevensgedreven |
 | P5 | Stad 3 en stations | `landmarks/stad3*.js`, `landmarks/herostations_*.js`, `stationkit.js` | ~1350 | `hero:stn-*`, stad3 | 48 | |
 | P6 | Kerken op kaartpanden | `churchplan.js`, `churchParams` | ~350 | `landmark3d:kit:church`, `landmark3d:kit:chapel` | 25 | de meetkunde staat er al (`Churches.cs`); alleen de parameters uit de omtrek |
