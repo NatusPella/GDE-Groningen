@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): binnen koop je aan de balie iets kleins, van een krentenbol bij de bakker tot een dagschotel in het restaurant. Samen spelen: eigen geld en eigen gezondheid, de winkel is voor iedereen open.
 - Godot-versie (in aanbouw, nog niet uitgegeven): wie kort na een overval of inbraak wordt opgepakt, raakt de verse buit kwijt, en op een draagbare spelcomputer begint de tekst groter. Samen spelen: buit en aanhouding zijn per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): hoe druk het binnen is volgt het uur (een bakker bij het ontbijt, een kroeg 's avonds) en voordeuren zwaaien open en dicht. Samen spelen: iedereen met dezelfde klok ziet dezelfde bezoekers.
 - Godot-versie (in aanbouw, nog niet uitgegeven): springen is vergevingsgezinder (net te vroeg of net na de rand telt ook), de kaart schuift niet meer van de provincie af, shift+klik op de kaart verplaatst je als je die streek hebt, en met leestijd "geen timer" wacht een regel zonder stem op een toets. Samen spelen: alles per speler.

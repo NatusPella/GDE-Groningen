@@ -149,8 +149,24 @@ public sealed partial class InteriorSystem : ISystem
             case StrikeResident c: Strike(player, c.Shot, context); break;
             case TalkOut: Talk(player, context); break;
             case TakeLoot: Take(player, context); break;
+            case BuyAtCounter: Buy(player, context); break;
             case LookoutSignal c: Signal(player, c.Distract, context); break;
         }
+    }
+
+    // the desk is found from the position the simulation knows, so a guest cannot buy from across the street
+    private void Buy(Player player, SimContext context)
+    {
+        if (InsideOf(player.Id) is not (var building and not 0) || _surroundings.Plan(building) is not { } plan) return;
+        var (u, v) = plan.Frame.ToLocal(player.Position.X, player.Position.Y);
+        if (Counters.At(plan, plan.Layout, u, v) is not { } good) return;
+        if (!_wallet.TrySpend(player.Id, good.Price, good.Name, context))
+        {
+            Notice(context, player.Id.Value, InteriorText.Short);
+            return;
+        }
+        if (good.Health > 0) context.Publish(new Gde.Combat.HealPlayer(player.Id, good.Health));
+        Notice(context, player.Id.Value, InteriorText.Bought);
     }
 
     private Visitor VisitorOf(Player player)

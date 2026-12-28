@@ -18,6 +18,8 @@ public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
 public sealed record StrikeResident(PlayerId Player, bool Shot) : ICommand;
 public sealed record TalkOut(PlayerId Player) : ICommand;
 public sealed record TakeLoot(PlayerId Player) : ICommand;
+/// <summary>Buying what the desk the player stands at sells.</summary>
+public sealed record BuyAtCounter(PlayerId Player) : ICommand;
 /// <summary>A lookout outside distracts the resident, or warns the others.</summary>
 public sealed record LookoutSignal(PlayerId Player, bool Distract) : ICommand;
 
@@ -55,6 +57,7 @@ public static class InteriorText
         OpenedShot = new("interiors.open.shot"), KickHeld = new("interiors.kick.held"), PickHit = new("interiors.pick.hit"),
         PickMiss = new("interiors.pick.miss"), PickBroken = new("interiors.pick.broken"), Woke = new("interiors.resident.woke"),
         Saw = new("interiors.resident.saw"), Calling = new("interiors.resident.calling"), Police = new("interiors.resident.police"),
+        Bought = new("interiors.counter.bought"), Short = new("interiors.counter.short"),
         Down = new("interiors.resident.down"), TalkShort = new("interiors.talk.short"), TalkPlain = new("interiors.talk.plain"),
         TalkShy = new("interiors.talk.shy"), TalkApp = new("interiors.talk.app"), Agreed = new("interiors.talk.agreed"),
         Loot = new("interiors.loot.taken"), LootClean = new("interiors.loot.clean"), BagFull = new("interiors.loot.full"),

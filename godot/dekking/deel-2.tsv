@@ -426,7 +426,7 @@ game/js/interioraccess.js	Deuren die altijd open moeten	csharp	godot/src/Gde.Sim
 game/js/interioractivity.js	Wat mensen binnen doen	csharp	godot/src/Gde.Game/Interiors/InteriorWalkers.cs		
 game/js/interioraudit.js	Loopbaarheidsaudit van interieurs	niet-overgenomen		Ontwikkelcontrole op de gedeelde JS-generator	Mag de interieuraudit in de JS-toolchain blijven?
 game/js/interiorbuild3d.js	Een interieur opbouwen	csharp	godot/src/Gde.Game/Interiors/InteriorMesh.cs : InteriorMesh; godot/src/Gde.Game/Interiors/InteriorBoxes.cs		
-game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen menu	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen menu	csharp	godot/src/Gde.Simulation/Interiors/Counters.cs		
 game/js/interiorcam.js	Volgcamera binnen met kortere arm	ontbreekt		Geen eigen binnencameraregel aangetroffen; niet in beeld bekeken (grootte S)	
 game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Mag deze meting vervallen?
 game/js/interiorcrowd.js	Drukte binnen volgens het uur	csharp	godot/src/Gde.Simulation/Interiors/Crowd.cs		

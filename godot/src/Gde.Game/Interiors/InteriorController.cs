@@ -368,6 +368,7 @@ public sealed partial class InteriorController : Node3D
             if (Is("foot_talk")) return Do(new TalkOut(_me));
             if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
             if (Is("foot_interact") && inside.IsHome && Current is { } here && _system.BrokenOpen(inside.Building, Flat(here))) return Do(new TakeLoot(_me));
+            if (Is("foot_interact") && CounterAt(me.Position) is not null) return Do(new BuyAtCounter(_me));
             return false;
         }
         if (Is("foot_lookout")) return Do(new LookoutSignal(_me, !input.Held("foot_run")));
@@ -451,9 +452,21 @@ public sealed partial class InteriorController : Node3D
                 _prompt.Text = board ? baked.Info : baked.Label;
                 return;
             }
+            if (CounterAt(at) is { } good)
+            {
+                _prompt.Text = string.Format(Text("interiors.counter.prompt"), Text(good.Name.Id), good.Price);
+                return;
+            }
             key = "interiors.kind." + (here.Variant ?? here.Kind);
         }
         _prompt.Text = key.Length == 0 ? "" : Text(key);
+    }
+
+    private CounterGood? CounterAt(WorldPos at)
+    {
+        if (Inside is not { } plan) return null;
+        var (u, v) = plan.Frame.ToLocal(at.X, at.Y);
+        return Counters.At(plan, plan.Layout, u, v);
     }
 
     private string DoorPrompt(InteriorView view, WorldPos at, UseSpot bell)
