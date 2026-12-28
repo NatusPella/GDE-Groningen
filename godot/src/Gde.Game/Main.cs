@@ -202,6 +202,7 @@ public partial class Main : Node3D
             (_originX, _originY) = (focusX, focusY);
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
+            ShiftCameraBlend(shift);
         }
         PushGrass();
         WakeWater();
