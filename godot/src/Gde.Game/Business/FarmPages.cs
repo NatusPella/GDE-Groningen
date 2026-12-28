@@ -292,6 +292,9 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         foreach (var w in workers)
             sheet.Line(F("businessui.staff.worker", w.Name, T("businessui.staff.skill." + w.Skill), FarmStaffSystem.Wage(w.Skill)),
                 new Choice(T("businessui.staff.fire"), new FireWorkerCommand(Me, w.Id)));
+        var store = economy.Staff.Stores(Me);
+        sheet.Line(T(store ? "businessui.staff.stored" : "businessui.staff.sold"),
+            new Choice(T(store ? "businessui.staff.sell" : "businessui.staff.store"), new StaffStoreCommand(Me, !store)));
         sheet.Line(T("businessui.staff.hire"), [.. Enumerable.Range(1, 3).Select(skill => new Choice(
             F("businessui.staff.offer", T("businessui.staff.skill." + skill), FarmStaffSystem.Wage(skill)), new HireWorkerCommand(Me, skill), Can(FarmStaffSystem.Wage(skill))))]);
     }
@@ -309,6 +312,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
             var p = parcels[i];
             sheet.Line(F(p.Leased ? "businessui.land.leased" : "businessui.land.own_use", ParcelName(i + 1, p)),
                 new Choice(T(p.Leased ? "businessui.land.take_back" : "businessui.land.lease"), new LeaseParcelCommand(Me, p.Id, !p.Leased)),
+                new Choice(T(economy.Staff.Assigned(Me, p.Id) ? "businessui.staff.own" : "businessui.staff.give"),
+                    new AssignParcelCommand(Me, p.Id, !economy.Staff.Assigned(Me, p.Id)), !p.Leased),
                 new Choice(F("businessui.sell", EconomyMath.Round5(p.Paid * catalog.Rules.Parcels.SellShare)), new SellParcelCommand(Me, p.Id)));
         }
     }

@@ -41,29 +41,72 @@ public partial class Main
         }
     }
 
-    // on leased fields the tenant is at work, on fields in own use the hired hands (the nearest few)
+    // on leased fields the tenant is at work, on the fields of the hired hands they drive their machines (the nearest few)
     private void Farmhands()
     {
-        if (!Gde.Ui.FarmhandRules.Works(_session.Clock.Hour)) return;
         var property = _session.Economy.Property;
-        var workers = _session.Economy.Staff.Of(Me);
+        var staff = _session.Economy.Staff;
+        var workers = staff.Of(Me);
         int shown = 0, hired = 0;
-        foreach (var parcel in _session.PlaceCatalog.Parcels)
-        {
-            if (Math.Abs(parcel.X - FocusX) > Gde.Ui.FarmhandRules.Near || Math.Abs(parcel.Y - FocusY) > Gde.Ui.FarmhandRules.Near) continue;
-            if (!property.OwnsParcel(Me, parcel.Id)) continue;
-            var own = property.Field(Me, parcel.Id) is not null;
-            if (own && hired >= workers.Count) continue;
-            var (x, y, heading) = Gde.Ui.FarmhandRules.At(parcel.X, parcel.Y, parcel.Ha, _elapsed);
-            var id = 720_000 + shown;
-            _people.Set(id, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, id);
-            // the shirt shows the skill of a hired hand
-            if (own) _people.Dress(id, WorkShirts[workers[hired++].Skill - 1], new Godot.Color("3b4252"));
-            if (++shown >= Gde.Ui.FarmhandRules.Max) return;
-        }
+        if (Gde.Ui.FarmhandRules.Works(_session.Clock.Hour))
+            foreach (var parcel in _session.PlaceCatalog.Parcels)
+            {
+                if (shown >= Gde.Ui.FarmhandRules.Max) break;
+                if (Math.Abs(parcel.X - FocusX) > Gde.Ui.FarmhandRules.Near || Math.Abs(parcel.Y - FocusY) > Gde.Ui.FarmhandRules.Near) continue;
+                if (!property.OwnsParcel(Me, parcel.Id)) continue;
+                if (property.Field(Me, parcel.Id) is null)
+                {
+                    var (x, y, heading) = Gde.Ui.FarmhandRules.At(parcel.X, parcel.Y, parcel.Ha, _elapsed);
+                    var id = 720_000 + shown++;
+                    _people.Set(id, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, id);
+                }
+                else if (staff.Worked(Me, parcel.Id) is { } harvest && hired < workers.Count)
+                {
+                    var (x, y, heading) = Gde.Ui.FarmhandRules.At(parcel.X, parcel.Y, parcel.Ha, _elapsed, Gde.Ui.FarmhandRules.DrivePace);
+                    var machine = Machine(hired, harvest ? "maaidorser" : workers[hired].Skill >= 2 ? "trekker-groot" : "trekker-klein", harvest);
+                    var at = Grounded(new WorldPos(x, y));
+                    machine.Position = Scene(at.X, at.Y, at.Height);
+                    machine.Rotation = new Godot.Vector3(0, (float)(Math.PI / 2 - heading), 0);
+                    machine.Visible = true;
+                    hired++;
+                    shown++;
+                }
+            }
+        for (var i = hired; i < _machines.Count; i++) _machines[i].Node.Visible = false;
     }
 
-    private static readonly Godot.Color[] WorkShirts = [new("3f7d46"), new("2c5f9e"), new("c2571a")];
+    private readonly List<(string Kind, Godot.Node3D Node)> _machines = [];
+
+    // the machine of the i-th hand in view, built again only when it changes; a tractor pulls an implement
+    private Godot.Node3D Machine(int index, string vehicle, bool harvest)
+    {
+        if (index < _machines.Count && _machines[index].Kind == vehicle) return _machines[index].Node;
+        var node = HallModel(vehicle, 0);
+        if (!harvest)
+        {
+            void Part(float w, float h, float d, float y, float z, string colour) => node.AddChild(new Godot.MeshInstance3D
+            {
+                Mesh = new Godot.BoxMesh { Size = new Godot.Vector3(w, h, d) }, Position = new Godot.Vector3(0, y, z),
+                MaterialOverride = new Godot.StandardMaterial3D { AlbedoColor = new Godot.Color(colour) },
+            });
+            Part(0.12f, 0.12f, 1.2f, 0.55f, -2.6f, "3b4252");
+            Part(2.6f, 0.18f, 0.5f, 0.55f, -3.3f, "b8402f");
+            for (var x = -2; x <= 2; x++)
+                node.AddChild(new Godot.MeshInstance3D
+                {
+                    Mesh = new Godot.BoxMesh { Size = new Godot.Vector3(0.08f, 0.5f, 0.3f) }, Position = new Godot.Vector3(x * 0.55f, 0.25f, -3.4f),
+                    MaterialOverride = new Godot.StandardMaterial3D { AlbedoColor = new Godot.Color("55585c") },
+                });
+        }
+        AddChild(node);
+        if (index < _machines.Count)
+        {
+            _machines[index].Node.QueueFree();
+            _machines[index] = (vehicle, node);
+        }
+        else _machines.Add((vehicle, node));
+        return node;
+    }
 
     private (string, Action)? TicketAction(WorldPos at)
     {

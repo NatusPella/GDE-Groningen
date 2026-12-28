@@ -233,7 +233,9 @@ internal sealed partial class FootballStage : ActivityStage
                 : (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp : actor.Tilt > 0.5f ? CharacterAction.Crouch : actor.Tilt < -0.5f ? CharacterAction.Kick : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             var kit = actor.Team == 0 ? frame.HomeKit : frame.AwayKit;
+            var (pattern, accent) = actor.Team == 0 ? frame.HomeStripes : frame.AwayStripes;
             Dress(i, Rgb(keeper ? kit.Keeper : kit.Shirt), Rgb(kit.Shorts));
+            if (!keeper) People?.Stripe(i, pattern, Rgb(accent));
             // above the street game the shirts carry a number (clothingkit.js)
             if (!_village) Number(i, keeper ? 1 : i % 11 + 2, at, heading, (actor.Flags & SceneFlags.Down) != 0);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;

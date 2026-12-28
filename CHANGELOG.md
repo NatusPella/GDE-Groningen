@@ -8,6 +8,12 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): parkeergarages rij je nu zelf in en uit, met je gestalde auto's zichtbaar in de vakken; je kiest welke je meeneemt. Samen spelen: ieder heeft zijn eigen garage.
+- Godot-versie (in aanbouw, nog niet uitgegeven): niet elke werkplaats heeft alles: dure onderdelen staan bij kleine garages op slot, met de route naar een grote garage. Samen spelen: per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): neem landarbeiders aan (beginner, ervaren of voorman), geef ze percelen en leg de oogst in je opslag of verkoop hem meteen; je ziet ze met trekker en maaidorser over het land rijden. Samen spelen: het personeel is per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): voetballers halen zichtbaar uit bij een trap en spelen in de kleuren en shirtpatronen van hun club. Samen spelen: iedereen ziet dezelfde wedstrijd.
+- Godot-versie (in aanbouw, nog niet uitgegeven): nieuwe meubelmodellen in huizen en zaken, ook in de kamers uit het oude spel. Samen spelen: alleen beeld.
+- Godot-versie (in aanbouw, nog niet uitgegeven): veel kleine dingen uit het oude spel zijn terug, zoals duiken, een vrije trap met muurtje, een scheidsrechter, werken met een maat bij bijbanen en perronrondes. Samen spelen: per speler of samen, als in het oude spel.
 - Op de Grote Markt ligt geen water meer (de ondiepe spiegelvijver op het plein werd als vijver gebouwd), en water dat in de zomer droogstaat is er niet meer. Op de kaarten van de Godot-versie lopen geen donkere oeverlijnen meer dwars door het water. Samen spelen: de wereld en de kaart zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Stoppen in het menu vraagt nu eerst of je het zeker weet; op de controller staat Terug klaar. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen valt op het tabblad Samen niets meer buiten beeld, en de knop voor je eigen verhaal staat er nog één keer. Samen spelen: alleen beeld, per speler.

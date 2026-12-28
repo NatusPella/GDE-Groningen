@@ -82,24 +82,23 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         return f.Ploughed ? FieldPhase.Ploughed : FieldPhase.Fallow;
     }
 
-    /// <summary>A hired hand does what the field asks: harvest and sell, or plough and sow. Returns what came in and what it cost.</summary>
-    internal (long Income, long Costs) StaffWork(PlayerId player, string field, double share, long tick)
+    /// <summary>A hired hand does what the field asks: harvest, or plough and sow. Returns the harvest and what it cost.</summary>
+    internal (string? Crop, long Kg, long Costs) StaffWork(PlayerId player, string field, double share, long tick)
     {
-        if (Land(player, field) is not { } land) return (0, 0);
+        if (Land(player, field) is not { } land) return (null, 0, 0);
         var farm = Get(Owner(player, field));
         if (!farm.Fields.TryGetValue(field, out var f)) farm.Fields[field] = f = new Field();
         if (Phase(player, field, tick) == FieldPhase.Ripe)
         {
             var into = new Farm();
             Harvest(into, f, land, share * (Yield?.Invoke(player, field) ?? 1), tick);
-            var income = into.ShedCrop is { } grown ? EconomyMath.Round(into.ShedKg * Price(grown, tick)) : 0;
-            return (income, (long)Math.Round(FarmStaffSystem.HarvestLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
+            return (into.ShedCrop, into.ShedKg, (long)Math.Round(FarmStaffSystem.HarvestLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
         }
         // the crop plan: something of this kind of land that did not stand here last
         var next = _def.Crops.Where(c => c.Field == land.Kind).OrderBy(c => f.History.LastIndexOf(c.Id)).FirstOrDefault();
-        if (next is null) return (0, 0);
+        if (next is null) return (null, 0, 0);
         (f.Ploughed, f.Ground, f.Crop, f.Sowing, f.SownTick, f.Manure, f.Sprayed) = (true, 1, next.Id, 1, tick, 0, 0);
-        return (0, next.Seed + (long)Math.Round(FarmStaffSystem.SowLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
+        return (null, 0, next.Seed + (long)Math.Round(FarmStaffSystem.SowLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
     }
 
     public long ShedKg(PlayerId player) => _farms.TryGetValue(player, out var f) ? f.ShedKg : 0;

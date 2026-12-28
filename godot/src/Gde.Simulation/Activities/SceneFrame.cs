@@ -30,6 +30,7 @@ public sealed class SceneFrame
     public string Activity = "";
     /// <summary>The colours of the two football sides.</summary>
     public (int Shirt, int Shorts, int Keeper) HomeKit, AwayKit;
+    public (string Pattern, int Accent) HomeStripes, AwayStripes;
     public readonly List<SceneActor> Actors = new(24);
     public readonly List<SceneMark> Marks = new(16);
     public float BallX, BallY, BallZ;
@@ -91,6 +92,7 @@ public sealed class SceneFrame
         (ScoreA, ScoreB, Time, Value) = (match.Score[0], match.Score[1], (float)match.TimeLeft, match.Half);
         var arena = (FootballArena)run.Arena!;
         (HomeKit, AwayKit) = (arena.HomeKit, arena.AwayKit);
+        (HomeStripes, AwayStripes) = (arena.HomeStripes, arena.AwayStripes);
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
         // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium

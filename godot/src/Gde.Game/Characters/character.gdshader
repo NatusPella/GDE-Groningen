@@ -31,6 +31,9 @@ uniform float blinking = 1.0;
 varying vec3 paint;
 // how much of the rounded normal shows: skin the most, hair and cloth less
 varying float soft;
+// the point in the bind pose (x forward, y up, z to the side) and the code of a shirt pattern, 0 for none
+varying vec3 rest_at;
+varying flat int stripes;
 
 // lift of the corners of the mouth and of the whole mouth per face, then of a brow and its slant
 const vec2 lips[5] = vec2[](vec2(-0.0045, 0.0006), vec2(0.002, -0.0008), vec2(-0.011, 0.002), vec2(-0.0065, 0.001), vec2(-0.0105, 0.001));
@@ -80,6 +83,7 @@ void vertex() {
 	int face = min(bits.w / 2097152, 4);
 	int kind = int(CUSTOM2.a + 0.5);
 
+	vec3 VERTEX_BIND = VERTEX;
 	vec3 v = VERTEX;
 	if (kind == 4) {
 		// eyelids close now and then, each person at their own moment
@@ -130,6 +134,8 @@ void vertex() {
 		paint = pow(mix(hair_colors[person % 32], skin_tones[person / 128], bare), vec3(2.2)) * CUSTOM2.r;
 	}
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
+	rest_at = VERTEX_BIND;
+	stripes = kind == 3 && COLOR.a > 1.5 ? int(round(COLOR.a)) - 2 : 0;
 	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
 	else if (kind == 5) paint = vec3(0.035, 0.012, 0.01);
 	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
@@ -140,12 +146,23 @@ void fragment() {
 	vec3 facet = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
 	vec3 rounded = normalize(NORMAL);
 	NORMAL = normalize(mix(facet, rounded, soft * smoothstep(0.25, 0.75, dot(facet, rounded))));
-	ALBEDO = paint;
+	vec3 cloth = paint;
+	// a pattern on the trunk; the arms stay in the first colour
+	if (stripes > 0 && abs(rest_at.z) < 0.24) {
+		int pattern = stripes / 4096;
+		bool second = pattern == 1 ? abs(rest_at.z) < 0.07
+			: pattern == 2 ? rest_at.z > 0.0
+			: pattern == 3 ? fract(rest_at.z / 0.09 + 0.2) < 0.4
+			: pattern == 4 ? fract(rest_at.y / 0.14) < 0.5
+			: abs(rest_at.z) < 0.035 || abs(rest_at.y - 1.3) < 0.035;
+		if (second) cloth = pow(vec3(float((stripes / 256) % 16), float((stripes / 16) % 16), float(stripes % 16)) / 15.0, vec3(2.2));
+	}
+	ALBEDO = cloth;
 	ROUGHNESS = 0.82;
 	// a little light of their own, and a soft edge: people stay readable in shade, at night and in a room
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
-	EMISSION = paint * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge);
+	EMISSION = cloth * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge);
 	// people fade in and out where the drawing distance ends, instead of popping (game/js/scene3d/pedfade3d.js)
 	float gone = smoothstep(148.0, 170.0, length(VERTEX));
 	if (gone > fract(dot(FRAGCOORD.xy, vec2(0.7548777, 0.5698403)))) discard;

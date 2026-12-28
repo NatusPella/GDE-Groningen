@@ -304,6 +304,21 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Gives a walker fixed clothes (a team kit) instead of those of their look.</summary>
     public void Dress(long id, Color shirt, Color trousers) => _dressed[id] = (shirt, trousers);
 
+    /// <summary>
+    /// A pattern in a second colour on the shirt of a dressed figure (brede-streep, helften, smalle-streep, hoepels,
+    /// kruis); it travels in the alpha of the shirt colour as 2 + colour in 12 bits + pattern * 4096 (character.gdshader).
+    /// </summary>
+    public void Stripe(long id, string pattern, Color accent)
+    {
+        var kind = Array.IndexOf(Patterns, pattern);
+        if (kind < 0 || !_dressed.TryGetValue(id, out var kit)) return;
+        var packed = (int)MathF.Round(accent.R * 15) * 256 + (int)MathF.Round(accent.G * 15) * 16 + (int)MathF.Round(accent.B * 15);
+        kit.Shirt.A = 2 + packed + (kind + 1) * 4096;
+        _dressed[id] = kit;
+    }
+
+    private static readonly string[] Patterns = ["brede-streep", "helften", "smalle-streep", "hoepels", "kruis"];
+
     /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
     public void Portray(long id, string figure)
     {
@@ -1060,7 +1075,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             if (outfit is not null) color = null;
             else if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
                 color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
-            b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
+            b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color?.A ?? 0;
             b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
         }
     }

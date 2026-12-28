@@ -355,3 +355,14 @@ public static class PortRestFarmStaffTests
         Check.Equal(60d, Gde.Economy.FarmStaffSystem.Capacity(3));
     }
 }
+
+public static class PortRestFarmDriveTests
+{
+    [Test]
+    public static void AMachineCoversTheRowsFasterThanAWalker()
+    {
+        var walker = Gde.Ui.FarmhandRules.At(0, 0, 4, 10);
+        var machine = Gde.Ui.FarmhandRules.At(0, 0, 4, 10, Gde.Ui.FarmhandRules.DrivePace);
+        Check.That(machine.X > walker.X, "further along the first row");
+    }
+}
