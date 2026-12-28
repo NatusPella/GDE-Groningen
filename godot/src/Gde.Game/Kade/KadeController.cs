@@ -12,6 +12,8 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
     public const string StartAction = "craft_gear", StopAction = "minigame_quit";
     private bool _told;
     private SailingPlace? _offered;
+    // from the events: a guest does not have the job itself, only the word of it
+    private bool _busy;
 
     /// <summary>Call once per frame.</summary>
     public void Update()
@@ -19,7 +21,7 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
         var can = kade.CanStart(me);
         if (can && !_told) say(new TextKey("kade.prompt"), null);
         _told = can;
-        var place = sailing.PlaceFor(me);
+        var place = _busy ? null : sailing.PlaceFor(me);
         if (place != _offered && place is not null)
         {
             if (place.Port) tell(string.Format(words(new TextKey("sailing.pilot.offer")), words(place.Name)));
@@ -44,7 +46,7 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
             send(new StopKadeDuty(me));
             return true;
         }
-        if (sailing.Busy(me) && pressed(StopAction))
+        if (_busy && pressed(StopAction))
         {
             send(new StopSailingJob(me));
             return true;
@@ -69,8 +71,14 @@ public sealed class KadeController(KadeSystem kade, SailingJobSystem sailing, Pl
         switch (happened)
         {
             case SailingSaid s when s.Player == me: say(s.Text, null); break;
-            case SailingLeg leg when leg.Player == me: send(new SetWaypoint(me, leg.X, leg.Y)); break;
-            case SailingEnded e when e.Player == me && e.Done: say(new TextKey("sailing.done"), e.Earned); break;
+            case SailingLeg leg when leg.Player == me:
+                _busy = true;
+                send(new SetWaypoint(me, leg.X, leg.Y));
+                break;
+            case SailingEnded e when e.Player == me:
+                _busy = false;
+                if (e.Done) say(new TextKey("sailing.done"), e.Earned);
+                break;
             case KadeSaid s when s.Player == me: say(s.Text, null); break;
             // the route on the map and the compass leads to the next quay
             case KadeLeg leg when leg.Player == me: send(new SetWaypoint(me, leg.X, leg.Y)); break;
