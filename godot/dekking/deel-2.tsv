@@ -256,7 +256,7 @@ game/js/getij_harmonisch.js	Hoeksnelheden van getijcomponenten	csharp	godot/src/
 game/js/gevaarlijst.js	Gevaar van elke speler jaagt voetgangers weg	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs : PedestrianSystem		
 game/js/gevelextras.js	Dakgoot, regenpijp en erker	csharp	godot/tools/Gde.Baker/Roofs.cs : gevelextras		
 game/js/gewasmarkt.js	Dagprijs per gewas	csharp	godot/src/Gde.Simulation/Economy/LandEvents.cs		
-game/js/gfxprofile.js	Grafische standen, GPU-herkenning, advieskaart, dynamische resolutie	ontbreekt		QualityLevel en autoschaal zijn er; GPU-herkenning en advies bij eerste start niet (grootte S)	
+game/js/gfxprofile.js	Grafische standen, GPU-herkenning, advieskaart, dynamische resolutie	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs Recommended; godot/src/Gde.Game/Ui/Hud.cs SayFirstStartAdvice		
 game/js/ghostmesh.js	Doorzichtige spookauto	csharp	godot/src/Gde.Game/Activities/GhostCar.cs : GhostCar		
 game/js/ghostreplay.js	Ghost van de beste run	csharp	godot/src/Gde.Simulation/Activities/Ghost.cs		
 game/js/glider.js	Zweefvliegtuig	csharp	godot/src/Gde.Game/Craft/GliderSystem.cs : GliderSystem		
