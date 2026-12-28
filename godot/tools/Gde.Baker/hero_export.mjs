@@ -20,6 +20,8 @@ const { siteEntry } = await js('landmarks/herostations_registry.js');
 const { STATION_SITES } = await js('landmarks/herostations_sites.js');
 const { outlineBox } = await js('landmarkkit.js');
 const { capBuilding } = await js('buildingcap.js');
+const { reshapeHomeTowerRow } = await js('homefootprint.js');
+const { landmarkParams } = await js('landmarkkit.js');
 const { sanitizeFootprint, buildBuildingMesh } = await js('models3d_buildings.js');
 const { setTop5000, setTop5000Street, top5000For, top5000Depth } = await js('top5000.js');
 const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
@@ -106,6 +108,83 @@ function frameWindows(model) {
     rect(u0 + 0.025, u1 - 0.025, y1 - 0.11, y1 - 0.025, 0.004, REVEAL);
     if (u1 - u0 > 1.1) rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, y0, y1, 0.015, FRAME);
     rect(u0 - 0.1, u1 + 0.1, y0 - 0.1, y0 - 0.02, 0.05, SILL);
+    t++;
+  }
+  for (const v of extra.pos) model.pos.push(v);
+  for (const v of extra.col) model.col.push(v);
+  return frameDoors(model);
+}
+
+// A door of the landmark kits and older models is one near-black box (0x3a2a22): in the shade a black block. Its upright
+// faces of door size get a lighter wood colour, a frame, a lintel, leaves with a pane and a handle, and a stone step.
+const DOOR = [0x3a, 0x2a, 0x22];
+const WOOD = 0x00304c6e; // 0x6e4c30, stored as blue, green, red
+const SPLIT = 0x00182433;
+const PANE = 0x56483a + GLASS * 0x1000000;
+const BRASS = 0x0058a8d0;
+function frameDoors(model) {
+  const corner = (t, k) => model.pos.slice(9 * t + 3 * k, 9 * t + 3 * k + 3);
+  const door = (c) => c >>> 24 === 0 && DOOR.every((v, i) => Math.abs(((c >>> (8 * i)) & 255) - v) <= 3);
+  const extra = { pos: [], col: [] };
+  for (let t = 0; t + 1 < model.col.length; t++) {
+    if (!door(model.col[t]) || !door(model.col[t + 1])) continue;
+    const points = new Map();
+    for (const u of [t, t + 1])
+      for (let k = 0; k < 3; k++) {
+        const p = corner(u, k);
+        points.set(p.map((v) => Math.round(v * 200)).join(), p);
+      }
+    if (points.size !== 4) continue;
+    const [a, b, c] = [corner(t, 0), corner(t, 1), corner(t, 2)];
+    const e = b.map((v, i) => v - a[i]),
+      f = c.map((v, i) => v - a[i]);
+    const nx = e[1] * f[2] - e[2] * f[1],
+      ny = e[2] * f[0] - e[0] * f[2],
+      nz = e[0] * f[1] - e[1] * f[0];
+    const length = Math.hypot(nx, ny, nz);
+    if (length < 1e-6 || Math.abs(ny) / length > 0.1) continue;
+    const n = [nx / length, 0, nz / length],
+      side = [n[2], 0, -n[0]];
+    const all = [...points.values()];
+    const along = all.map((p) => p[0] * side[0] + p[2] * side[2]);
+    const heights = all.map((p) => p[1]);
+    const [u0, u1, y0, y1] = [Math.min(...along), Math.max(...along), Math.min(...heights), Math.max(...heights)];
+    if (u1 - u0 < 0.8 || u1 - u0 > 5.2 || y1 - y0 < 1.6 || y1 - y0 > 4.6) continue;
+    // a hair more: the sill of a window the kit hangs behind its door stays inside
+    const depth = all[0][0] * n[0] + all[0][2] * n[2] + 0.03;
+    const at = (u, y, out) => [side[0] * u + n[0] * (depth + out), y, side[2] * u + n[2] * (depth + out)];
+    const quad = (p, q, r, s, colour) => {
+      extra.pos.push(...p, ...q, ...r, ...p, ...r, ...s);
+      extra.col.push(colour, colour);
+    };
+    const rect = (a0, a1, b0, b1, out, colour) =>
+      quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
+    // a block that stands proud of the door: front, both sides, top and bottom
+    const block = (a0, a1, b0, b1, out, colour) => {
+      rect(a0, a1, b0, b1, out, colour);
+      quad(at(a0, b0, -0.02), at(a0, b0, out), at(a0, b1, out), at(a0, b1, -0.02), colour);
+      quad(at(a1, b0, out), at(a1, b0, -0.02), at(a1, b1, -0.02), at(a1, b1, out), colour);
+      quad(at(a0, b1, out), at(a1, b1, out), at(a1, b1, -0.02), at(a0, b1, -0.02), colour);
+      quad(at(a0, b0, -0.02), at(a1, b0, -0.02), at(a1, b0, out), at(a0, b0, out), colour);
+    };
+    model.col[t] = model.col[t + 1] = WOOD;
+    rect(u0, u1, y0, y1, 0, WOOD);
+    block(u0 - 0.12, u0 + 0.02, y0, y1 + 0.12, 0.06, FRAME);
+    block(u1 - 0.02, u1 + 0.12, y0, y1 + 0.12, 0.06, FRAME);
+    block(u0 + 0.02, u1 - 0.02, y1 - 0.02, y1 + 0.12, 0.06, FRAME);
+    block(u0 - 0.25, u1 + 0.25, y1 + 0.16, y1 + 0.28, 0.35, SILL);
+    const leaves = u1 - u0 > 1.5 ? 2 : 1;
+    const leaf = (u1 - u0) / leaves;
+    const high = y1 - y0;
+    for (let i = 0; i < leaves; i++) {
+      const [l, r] = [u0 + i * leaf, u0 + (i + 1) * leaf];
+      rect(l + 0.16, r - 0.16, y0 + high * 0.48, y1 - 0.18, 0.012, PANE);
+      rect(l + 0.16, r - 0.16, y0 + 0.2, y0 + high * 0.36, 0.008, SPLIT);
+      const grip = i === 0 ? r - 0.15 : l + 0.09;
+      block(grip, grip + 0.06, y0 + 0.95, y0 + 1.15, 0.05, BRASS);
+    }
+    if (leaves === 2) rect(u0 + leaf - 0.025, u0 + leaf + 0.025, y0, y1, 0.016, SPLIT);
+    if (y0 < 0.4) block(u0 - 0.3, u1 + 0.3, y0, y0 + 0.14, 0.45, SILL);
     t++;
   }
   for (const v of extra.pos) model.pos.push(v);
@@ -258,6 +337,31 @@ function twoSided(model) {
   }
 }
 
+// The flat kit has windows on its long sides only, and the story starts in front of an end wall of its tower: that wall
+// (and the other end) gets the same windows, from the first floor up (below them are the lobby door and its canopy).
+function endWindows(model, p, x, y) {
+  const ca = Math.cos(p.angle),
+    sa = Math.sin(p.angle);
+  const face = (p.len / 2 + 0.09) * (1 - 0.1 / p.len);
+  const at = (lx, h, lz) => [p.x + lx * ca - lz * sa - x, h - 0.05, p.y + lx * sa + lz * ca - y];
+  const bays = Math.max(2, Math.floor(p.wid / 3.2));
+  for (const s of [-1, 1])
+    for (let f = 1; f < p.levels; f++)
+      for (let i = 0; i < bays; i++) {
+        const middle = -p.wid / 2 + (p.wid * (i + 0.5)) / bays;
+        const corner = (u, h) => at(s * face, h, middle - s * u);
+        const [a, b, c, d] = [
+          corner(-0.7, f * 3 + 1.05),
+          corner(0.7, f * 3 + 1.05),
+          corner(0.7, f * 3 + 2.55),
+          corner(-0.7, f * 3 + 2.55),
+        ];
+        model.pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+        const glass = 0x28221c + GLASS * 0x1000000;
+        model.col.push(glass, glass);
+      }
+}
+
 // A facade of the two market squares (marktgebouwen.js), or an older landmark model or everyday kit (landmarks3d.js):
 // their triangles are already on the map
 function landmark(b, ring) {
@@ -269,6 +373,7 @@ function landmark(b, ring) {
     y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
   const model = { pos: [], col: [] };
   for (const geometry of geometries) triangles(geometry, x, y, model);
+  if (b._homeTower && b._kitItem) endWindows(model, landmarkParams(b._kitItem), x, y);
   frameWindows(model);
   twoSided(model);
   const near = add(model);
@@ -345,6 +450,9 @@ function building(b) {
     ys = b.pts.map((p) => p[1]);
   b.bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   capBuilding(b);
+  // the flat of the story is its tower alone, as the game has it: the plinth (garage, lobby door) is drawn by the home
+  // itself, and a model over the whole row buries that door. The baker knows the row by its first point, so that stays.
+  reshapeHomeTowerRow(b);
   const skip = (mode) => skipped.push({ x: first[0], y: first[1], mode });
   if (kits?.covers(b)) {
     counts.underKits++;

@@ -21,7 +21,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private const double DoorReach = 14, Refresh = 0.5, PicnicReach = 100;
     private const int Names = 16;
     private static readonly (double X, double Y) Market = (100.63, 76.18), Park = (167.98, -707.09);
-    private static readonly Color Yellow = new("f9c80e"), Ink = new("1d1b17"), Paper = new("f3ead3"), OpenGreen = new("0e6b3c"), ShutRed = new("e8505b");
+    private static readonly Color Yellow = new("f9c80e"), Ink = new("1d1b17"), Paper = new("f3ead3"), OpenGreen = new("0e6b3c"), ShutRed = new("e8505b"), LobbyTeal = new("2f7f78");
     private static readonly Color[] Cloths = [new("d8433a"), new("3f7fc4"), new("f0c33c"), new("3fa56b"), new("e8e2d0"), new("9a4fb0")];
 
     /// <summary>A set of nodes round a world point, built once and dropped as a whole.</summary>
@@ -150,13 +150,24 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             Show("door" + building, door.X, door.Y, $"{cue.Glow}{cue.OpenSign}", root => Door(root, plan, cue));
         }
         // the bell panel of the flat where the story starts
-        if (Math.Abs(HomeStart.DoorX - x) < 60 && Math.Abs(HomeStart.DoorY - y) < 60)
-            Show("bells", HomeStart.DoorX, HomeStart.DoorY, "", root =>
+        if (Math.Abs(HomeStart.LobbyX - x) < 60 && Math.Abs(HomeStart.LobbyY - y) < 60)
+            Show("bells", HomeStart.LobbyX, HomeStart.LobbyY, "", root =>
             {
+                // flat on the wall beside the lobby door, under its canopy; the number plate hangs on the other side
                 var h = Height(HomeStart.DoorX, HomeStart.DoorY);
-                Box(root, new Vector3(1.1f, 1.5f, 0.06f), new Vector3(1.3f, h + 1.35f, 0), new Color("8a9096"));
+                var wall = new Node3D { Position = new Vector3(0, h, 0), Rotation = new Vector3(0, (float)Math.Atan2(HomeStart.LobbyNx, HomeStart.LobbyNy), 0) };
+                root.AddChild(wall);
+                // the glass front of the lobby is one baked pane: give it its two leaves, a kick plate and handles
+                Box(wall, new Vector3(0.07f, 2.4f, 0.02f), new Vector3(0, 1.3f, 0.32f), LobbyTeal);
+                Box(wall, new Vector3(2f, 0.07f, 0.02f), new Vector3(0, 2.1f, 0.32f), LobbyTeal);
+                foreach (var side in (ReadOnlySpan<float>)[-0.52f, 0.52f])
+                {
+                    Box(wall, new Vector3(0.86f, 0.3f, 0.015f), new Vector3(side, 0.25f, 0.318f), LobbyTeal);
+                    Box(wall, new Vector3(0.05f, 0.35f, 0.04f), new Vector3(side * 0.28f, 1.1f, 0.345f), Ink);
+                }
+                Box(wall, new Vector3(1.1f, 1.5f, 0.06f), new Vector3(2f, 1.35f, 0.03f), new Color("8a9096"));
                 for (var i = 0; i < 8; i++)
-                    Words(root, i == 0 ? words(new("decor.name.own")) : words(new($"decor.name.{i}")), new Vector3(1.3f, h + 1.98f - i * 0.18f, 0.04f), 0,
+                    Words(wall, i == 0 ? words(new("decor.name.own")) : words(new($"decor.name.{i}")), new Vector3(2f, 1.98f - i * 0.18f, 0.065f), 0,
                         i == 0 ? Yellow : Paper, 0.11f);
             });
     }
@@ -181,12 +192,13 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         }
         if (cue.OpenSign is { } open)
         {
-            Box(frame, new Vector3(0.5f, 0.25f, 0.03f), new Vector3(W / 2 + 0.5f, 1.6f, 0.07f), open ? OpenGreen : ShutRed);
-            Words(frame, words(new(open ? "decor.door.open" : "decor.door.shut")), new Vector3(W / 2 + 0.5f, 1.6f, 0.095f), 0, Paper, open ? 0.13f : 0.09f);
+            // the signs start in the wall, so no gap shows beside them
+            Box(frame, new Vector3(0.5f, 0.25f, 0.08f), new Vector3(W / 2 + 0.5f, 1.6f, 0.035f), open ? OpenGreen : ShutRed);
+            Words(frame, words(new(open ? "decor.door.open" : "decor.door.shut")), new Vector3(W / 2 + 0.5f, 1.6f, 0.08f), 0, Paper, open ? 0.13f : 0.09f);
         }
         if (!plan.IsHome) return;
-        Box(frame, new Vector3(0.6f, 0.16f, 0.03f), new Vector3(-W / 2 - 0.45f, 1.5f, 0.07f), Paper);
-        Words(frame, words(new($"decor.name.{plan.Seed % Names}")), new Vector3(-W / 2 - 0.45f, 1.5f, 0.095f), 0, Ink, 0.09f);
+        Box(frame, new Vector3(0.6f, 0.16f, 0.08f), new Vector3(-W / 2 - 0.45f, 1.5f, 0.035f), Paper);
+        Words(frame, words(new($"decor.name.{plan.Seed % Names}")), new Vector3(-W / 2 - 0.45f, 1.5f, 0.08f), 0, Ink, 0.09f);
     }
 
     private void Posts(double x, double y)
