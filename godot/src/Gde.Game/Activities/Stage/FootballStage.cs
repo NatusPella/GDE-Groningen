@@ -226,7 +226,9 @@ internal sealed partial class FootballStage : ActivityStage
                 ? (replay.Players[i * 3], replay.Players[i * 3 + 1], replay.Players[i * 3 + 2])
                 : (actor.X, actor.Y, actor.Heading);
             var (at, heading, speed) = Smooth(i, Field.Offset(x, y), Field.Heading(facing), delta);
-            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
+            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
+                : replay is not null ? CharacterAction.Move
+                : (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp : actor.Tilt > 0.5f ? CharacterAction.Crouch : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
             // above the street game the shirts carry a number (clothingkit.js)

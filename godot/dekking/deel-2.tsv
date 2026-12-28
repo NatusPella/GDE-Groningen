@@ -181,14 +181,14 @@ game/js/footballmarks3d.js	Aanwijzingen op het veld en muur bij vrije trap	cshar
 game/js/footballmusic.js	Voetbalmuziek per fase	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs : Stadion		
 game/js/footballpitch.js	Maten van het veld	csharp	godot/src/Gde.Simulation/Football/Ball.cs : Pitch		
 game/js/footballpitch3d.js	Veld in 3D	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
-game/js/footballpose.js	Voetbalhoudingen (schot, tackle, juichen)	ontbreekt		Geen eigen voetbalposes in het stadion (grootte M)	
-game/js/footballpose3d.js	Voetbalhouding op het figuur	ontbreekt		Ontbreekt (grootte M)	
+game/js/footballpose.js	Voetbalhoudingen (schot, tackle, juichen)	csharp	godot/src/Gde.Simulation/Activities/SceneFrame.cs; godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
+game/js/footballpose3d.js	Voetbalhouding op het figuur	csharp	godot/src/Gde.Simulation/Activities/SceneFrame.cs; godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballquality.js	Grenzen per kwaliteitsstand voor voetbal	godot	godot/src/Gde.Game/Atmosphere/QualityLevel.cs	Game/Atmosphere/QualityLevel.cs en MultiMesh	
 game/js/footballradio.js	Stadion FM bij voetbal	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs : Stadion		
 game/js/footballrank.js	Rangmomenten van de voetbalcarriere	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs : CareerSystem		
 game/js/footballroster.js	Tammo en Tessa altijd herkenbaar in de opstelling, arbiters	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs referee, _marker		
 game/js/footballscene.js	Voetbalbeeld met spelers en publiek	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
-game/js/footballstory.js	Verhaalclubs en rolverdeling van de voetbalcarriere	ontbreekt		Alleen verzonnen clubs en rangmomenten; De Hoekers en verhaalcast niet aangetroffen (grootte M)	
+game/js/footballstory.js	Verhaalclubs en rolverdeling van de voetbalcarriere	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs; godot/data-src/football/clubs.json; godot/text/football.nl.json		
 game/js/footfeel.js	Zacht optrekken en uitlopen te voet	csharp	godot/src/Gde.Game/Main.Body.cs		
 game/js/forsalecard.js	Perceelkaart op de kaartlaag Te koop	csharp	godot/src/Gde.Game/Economy/ForSalePages.cs : ForSalePages		
 game/js/forsaledraw.js	Te koop tekenen op de kaart	csharp	godot/src/Gde.Game/Economy/ForSalePages.cs : ForSalePages		
