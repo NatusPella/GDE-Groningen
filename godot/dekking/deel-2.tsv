@@ -197,12 +197,12 @@ game/js/fotodoel.js	Wat een foto vertelt	csharp	godot/src/Gde.Simulation/Activit
 game/js/fotodoellive.js	Foto als speldoel	csharp	godot/src/Gde.Game/Main.Photo.cs : Photo (branch godot/issues-verhaal)		
 game/js/fotomodus.js	Fotomodus regels	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs : PhotoMode		
 game/js/fotomodusui.js	Fotomodus met weer, tijd en galerij	ontbreekt		PhotoMode heeft vrije camera en filter; galerij in het menu niet aangetroffen (grootte S)	
-game/js/fouttoast.js	Foutmelding van het beeld als kaart	ontbreekt		Alleen logbestand, geen melding aan de speler (grootte S)	
-game/js/foutvertaling.js	Bekende fouten in gewoon Nederlands met advies	ontbreekt		Ontbreekt (grootte S)	
+game/js/fouttoast.js	Foutmelding van het beeld als kaart	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
+game/js/foutvertaling.js	Bekende fouten in gewoon Nederlands met advies	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framebudget.js	Tijdsbudget per deelsysteem	ontbreekt		Alleen TileStreamer heeft een budget (grootte S)	
 game/js/framecap.js	Zuinige modus 30 fps	godot	godot/src/Gde.Game/Main.Options.cs	Engine.MaxFps in Game/Main.Options.cs	
-game/js/framesafe.js	Een fout in een systeem legt de rest niet stil	ontbreekt		Simulation.Tick vangt geen fouten per systeem (grootte S)	
-game/js/framesafetekst.js	Kaart als een systeem blijft falen	ontbreekt		Ontbreekt (grootte S)	
+game/js/framesafe.js	Een fout in een systeem legt de rest niet stil	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
+game/js/framesafetekst.js	Kaart als een systeem blijft falen	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framesystems.js	Vaste volgorde van systemen per beeld	csharp	godot/src/Gde.Game/GameSession.Modules.cs : GameSession		
 game/js/freeplayphone.js	Telefoontjes en appjes in vrij spel, niet tijdens actie	ontbreekt		Geen wachtrij met rustregels (grootte S)	
 game/js/freeswap.js	Vrij wisselen tussen Tammo en Tessa	csharp	godot/src/Gde.Simulation/Story/StoryMessages.cs : SwitchCharacter		

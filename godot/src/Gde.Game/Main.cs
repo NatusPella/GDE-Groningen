@@ -135,6 +135,7 @@ public partial class Main : Node3D
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
         _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
+        GuardSystems();
         Stamp(0.25f);
         _session.UseProps(data);
         _streamer.Hollows = [.. _session.InteriorSurroundings.Buildings.Halls.All.SelectMany(h => h.Rooms)
