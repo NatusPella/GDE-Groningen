@@ -52,8 +52,15 @@ public sealed record ItemDiscovered(PlayerId Player, string Set, string Item, in
 public sealed record AnimalPetted(PlayerId Player, EntityId Animal, int Health) : IEvent;
 
 /// <summary>What activities need to know of the world. The game supplies it; the default is a calm summer noon.</summary>
+/// <summary>The next movable bridge on a boat's course: metres to the deck, and the seconds until it is open.</summary>
+public readonly record struct BridgeAhead(double Metres, bool Open, double Seconds);
+
 public interface IActivityWorld
 {
+    /// <summary>The way a boat sails over water from one spot to another, or null when the world knows none.</summary>
+    IReadOnlyList<(double X, double Y)>? Waterway((double X, double Y) from, (double X, double Y) to) => null;
+    /// <summary>The bridge ahead of a racing boat; asking about a near one also asks it to open.</summary>
+    BridgeAhead? Bridge(int boat, double x, double y, double heading, double speed) => null;
     int Day => 1;
     double Hour => 12;
     bool Rain => false;

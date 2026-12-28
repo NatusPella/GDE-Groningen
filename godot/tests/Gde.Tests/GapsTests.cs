@@ -158,4 +158,19 @@ public static class GapsTests
         sim.Step();
         Check.That(shifts.Status(One) is { Of: 2 }, "back along the line");
     }
+
+    [Test]
+    public static void ABridgeAheadOpensForARacingBoat()
+    {
+        var bridges = new BridgeSystem([new BridgeSpan(1, 100, -10, 100, 10, 4)]);
+        var sim = new Simulation();
+        sim.Add(bridges);
+        Check.That(bridges.Ahead(0, 0, 0, 160) is { Open: false, Metres: > 90 and < 100 }, "shut ahead");
+        for (var i = 0; i < 30 / Simulation.TickSeconds; i++)
+        {
+            bridges.ReportBriefly(new BoatPose(-1000, 80, 0, 0, 1, 9, true));
+            sim.Step();
+        }
+        Check.That(bridges.Ahead(80, 0, 0, 160) is { Open: true }, "open for the boat that waits");
+    }
 }

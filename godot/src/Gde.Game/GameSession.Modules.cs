@@ -109,7 +109,8 @@ public sealed partial class GameSession
 
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,
-            player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips]));
+            player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips])
+            { Bridges = () => Bridges, WaterNet = Path.Combine(GameDirectory, "vaarnet.json") });
         // nobody walks across the kart track
         var clear = new Gde.Places.ClearZones();
         var kart = Activities.Data.Courses.Routes["kartbaan"];
