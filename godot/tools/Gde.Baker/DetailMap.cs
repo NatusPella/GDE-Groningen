@@ -22,7 +22,7 @@ internal sealed class DetailMap
         public double Width;
         public string Kind = "", Type = "", Name = "";
         /// <summary>The bridge of the data or of a dry deck (markDryRoad).</summary>
-        public bool Raised, Tunnel, Flat;
+        public bool Raised, Tunnel, Flat, BusOnly;
         public double[]? Z;
     }
 
@@ -177,6 +177,7 @@ internal sealed class DetailMap
                         shape.Kind = t.Text("cat", r);
                         shape.Type = t.Text("type", r);
                         shape.Name = t.Text("name", r);
+                        shape.BusOnly = Truthy(t.Get("busOnly", r));
                         shape.Raised = Truthy(t.Get("bridge", r));
                         shape.Tunnel = Truthy(t.Get("tunnel", r));
                         if (heights.TryGetValue(gid, out var z) && !BridgeFixes.Flattens(gid, points)) shape.Z = z;

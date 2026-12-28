@@ -1,5 +1,5 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): garages,
+// (format: Details.cs):
 // quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), airfields, ticket machines,
 // signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
@@ -8,7 +8,7 @@
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,6 @@ delete process.env.GDE_PREBUILT_WORLD;
 
 // several builders are private to their module: add an export while loading
 const OPENED = {
-  'garages.js': 'export { placeSite };',
   'padel.js': 'export { placeSite, buildCourt };',
   'railway3d.js': 'export { buildCrossingView };',
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
@@ -100,7 +99,7 @@ const { tileIndexOf, tileKey } = await js('gdt.js');
 (await js('countryfield.js')).setCountryBounds(map.meta.bounds);
 
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-const { initFacilities, initShopPlaces, facilitiesOf, countryFacilities } = await js('facilities.js');
+const { initFacilities, initShopPlaces } = await js('facilities.js');
 
 // everything is built on flat ground; the baker puts it on the terrain
 const flat = Object.create(map);
@@ -427,7 +426,6 @@ const { zetHorecazaken } = await js('horecazaken.js');
 const { WATER_Y } = await js('util.js');
 // the terraces of the atmosphere layer stand in front of the horeca businesses
 zetHorecazaken(json('horecazaken.json').zaken);
-const garages = await js('garages.js');
 const padel = await js('padel.js');
 const { padelDefs } = await js('echteplekken.js');
 const padelSpots = [...(map.meta?.padel || [])];
@@ -474,8 +472,8 @@ for (const t of Object.values(T.index.tiles)) {
   const key = `${Math.floor(t.i / BLOCK)},${Math.floor(t.j / BLOCK)}`;
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
-const waterDone = new Set(),
-  garagesDone = new Set();
+const waterDone = new Set();
+
 let done = 0;
 for (const [bi, bj] of blocks.values()) {
   const keys = [];
@@ -492,51 +490,6 @@ for (const [bi, bj] of blocks.values()) {
   const size = 1000 * BLOCK,
     cx = 330 + size * bi + size / 2,
     cy = 75 + size * bj + size / 2;
-
-  await part('garages', () => {
-    const chains = [
-      ['fuel', 'pomp'],
-      ['car_repair', 'garage'],
-      ['car', 'garage'],
-      ['tyres', 'garage'],
-    ];
-    const pois = chains.flatMap(([facility, kind]) =>
-      [...facilitiesOf(facility).filter((f) => f.city), ...countryFacilities([facility])].map((f) => ({
-        x: f.x,
-        y: f.y,
-        poly: f.poly,
-        kind,
-      })),
-    );
-    for (const poi of pois) {
-      const key = `${Math.round(poi.x)},${Math.round(poi.y)}`;
-      if (!inside(poi.x, poi.y) || garagesDone.has(key)) continue;
-      garagesDone.add(key);
-      const spot = garages.placeSite(flat, poi);
-      if (!spot) continue;
-      const mesh = garages.buildGarageMesh3D({ ...spot, kind: poi.kind, name: '' });
-      // the door stands open: the car drives in
-      mesh.userData.door.visible = false;
-      mesh.position.set(spot.x, 0, spot.y);
-      mesh.rotation.y = -spot.angle;
-      capture(mesh);
-      const nx = Math.cos(spot.angle),
-        ny = Math.sin(spot.angle),
-        half = garages.GARAGE_BAY_DEPTH / 2 + 0.2;
-      sign(
-        spot.x + nx * half,
-        spot.y + ny * half,
-        3.9,
-        nx,
-        ny,
-        0.42,
-        4.6,
-        0xf2e6b0,
-        poi.kind === 'pomp' ? 'TANKEN' : 'WERKPLAATS',
-      );
-      counts.garageSheds = (counts.garageSheds || 0) + 1;
-    }
-  });
 
   await part('padel', () => {
     for (const d of padelSpots) {

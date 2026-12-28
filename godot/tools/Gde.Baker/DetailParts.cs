@@ -102,6 +102,8 @@ internal sealed partial class DetailParts
             (x, y) => built.Contains(((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM))));
         var lots = Lots(facilities);
         var painted = new HashSet<Lot>(ReferenceEqualityComparer.Instance);
+        var garages = Garages(facilities);
+        var sheds = new HashSet<(double, double)>();
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
         {
@@ -119,6 +121,9 @@ internal sealed partial class DetailParts
                     if (Inside((lot.MinX + lot.MaxX) / 2, (lot.MinY + lot.MaxY) / 2) && painted.Add(lot)) Parking(map, lot);
                 }
             }
+            if (Wanted("garages"))
+                foreach (var garage in garages)
+                    if (Inside(garage.Place.X, garage.Place.Y) && sheds.Add((JsMath.Round(garage.Place.X), JsMath.Round(garage.Place.Y)))) Shed(map, garage);
             if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
             if (Wanted("landspots"))
                 foreach (var spot in landSpots)
