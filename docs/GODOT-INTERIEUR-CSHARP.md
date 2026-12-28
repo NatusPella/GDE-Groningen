@@ -65,7 +65,7 @@ Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 | P3 | Plekken: faciliteiten en winkels bij een pand | `facilities.js` (`initFacilities`, `initShopPlaces`), `shopspots.js`, `interiorspots.js`, `shopbind.js` | P2 | gedaan: `Spots.cs` (soort en plek; namen gebruikt de export niet), ook `shopTypeFor` en `placePointFor` voor P4 |
 | P4 | Voordeur en ramen uit de gevel (`b.entrance`) | `models3d_buildings.js` (977/1555, alleen wat de deur en de ramen beslist), `facadefront.js`, `buildingprofile.js`, `roofwings.js`, `buildingcap.js`, `worldpalette.js`, `gevelextras.js`, `churchplan.js` (`churchEntrance`), `landmarks/heroregistry.js` (heeft het pand een eigen model) | P3 | open; het moeilijkste pakket. Controle: `entrance` in de trace |
 | P5 | Indeling van de begane grond | `interiorlayout.js` (795/1142), `interiorgeom.js`, `interiorlook.js`, `winkelkit.js` (tabellen) | P2 | open. Controle: `plan.layout` |
-| P6 | Vrije zones en herstel | `interioraudit.js` (157/205) | P5 | open |
+| P6 | Vrije zones en herstel | `interioraudit.js` (157/205) | P5 | gedaan |
 | P7 | Kamers en grote hallen | `interiorrooms.js`, `interiorroomfill.js`, `interiorfill.js` | P5 | open |
 | P8 | Verdieping, flat, appartementen, hotelkamers | `interiorupper.js`, `interiorflat.js` | P5, P6, P7 | open. Controle: `plan.layout.upper`, record |
 | P9 | Meubels als dozen en het kleine spul | `interiorbuild3d.js` (`DRAW`, `shade`), `interiordressing.js` | P0 (losse functies per meubeltype) | gedaan: `Dressing.cs`, `Shapes.cs`. De vormen van hogere verdiepingen en hallen vallen onder de controle van P10 |
