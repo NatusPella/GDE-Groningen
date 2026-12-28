@@ -85,6 +85,8 @@ internal sealed partial class DetailParts
         FarProps(jsWorld);
         Frozen("shipyard");
         Frozen("skatepark");
+        if (Wanted("airfields"))
+            foreach (var strip in Runways(game)) Airfield(strip);
         var landSpots = Spots(game, "streekplekken.json");
         _sources["streekPlaces"] = landSpots.Count(p => Present(p.X, p.Y));
         var waterSpots = Spots(game, "waterplekken.json");

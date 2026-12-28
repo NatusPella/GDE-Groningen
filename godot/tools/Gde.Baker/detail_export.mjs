@@ -1,14 +1,14 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
 // (format: Details.cs):
 // quay furniture and houseboats, the city atmosphere layer (light
-// strings, ships, statue, bike parking, footbridge, bandstand), airfields, ticket machines,
+// strings, ships, statue, bike parking, footbridge, bandstand), ticket machines,
 // signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages, the street name plates and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages, the street name plates, the airfields and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,8 +31,6 @@ const OPENED = {
   'railway3d.js': 'export { buildCrossingView };',
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
   'discgolf.js': 'export { buildCourse };',
-  'planeflight.js':
-    'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
   'quaywalls.js': '',
   'boerderijwereld.js': 'export { bouwErf, vindErfPlek };',
   'carbid.js': 'export { FIELD };',
@@ -365,58 +363,6 @@ await part('discgolf', async () => {
   const course = buildCourse({ map: flat });
   for (const h of course.holes) h.group.visible = true;
   capture(course.root, { layer: DETAIL, colour: () => 0xf2f0e6 });
-});
-
-await part('airfields', async () => {
-  const A = await js('airfield.js');
-  const P = await js('planeflight.js');
-  const box = new THREE.BoxGeometry(1, 1, 1);
-  for (const veld of P.__fields(map, json('vliegplekken.json').velden)) {
-    if (!veld.strip) continue;
-    const ind = A.veldInrichting(veld.strip, veld);
-    if (!ind) continue;
-    const g = new THREE.Group();
-    const add = (colour, x, h, y, sx, sy, sz, turn = 0) => {
-      const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: colour }));
-      m.position.set(x, h, y);
-      m.scale.set(sx, sy, sz);
-      m.rotation.y = turn;
-      g.add(m);
-    };
-    const lamp = { wit: 0xfff4d0, groen: 0x3cff6a, rood: 0xff4030, geel: 0xffc020, blauw: 0x4a80ff };
-    for (const l of ind.lampen) add(lamp[l.kleur] ?? 0xfff4d0, l.x, 0.35, l.y, 0.45, 0.5, 0.45);
-    for (const s of ind.markering?.stukken ?? [])
-      add(0xeeeeee, (s.van.x + s.tot.x) / 2, 0.08, (s.van.y + s.tot.y) / 2, 12, 0.04, 0.5, -veld.strip.heading);
-    for (const k of ind.papi.kasten) {
-      add(0x9a9690, k.x, 0.7, k.y, 1, 0.9, 1.6, -veld.strip.heading);
-      add(0x555a60, k.x, 0.35, k.y, 0.2, 0.7, 0.2);
-    }
-    add(0xd8d8d0, ind.windzak.x, 3, ind.windzak.y, 0.14, 6, 0.14);
-    for (let i = 0; i < 4; i++)
-      add(
-        i % 2 ? 0xf6f4ee : 0xe8541c,
-        ind.windzak.x + 0.35 + i * 0.6,
-        6 - i * 0.12,
-        ind.windzak.y,
-        0.62,
-        0.7 - i * 0.1,
-        0.7 - i * 0.1,
-      );
-    for (const v of ind.vlaggen) {
-      add(0xcfd2d6, v.x, 3.5, v.y, 0.12, 7, 0.12);
-      add(
-        { rood: 0xc8322b, blauw: 0x2f5fa8, geel: 0xe8c02a, groen: 0x2e8a48 }[v.kleur] ?? 0xc8322b,
-        v.x + 1.65,
-        6.2,
-        v.y,
-        3.2,
-        1.2,
-        0.06,
-      );
-    }
-    capture(g, { layer: DETAIL });
-    counts.airfieldSpots = (counts.airfieldSpots || 0) + 1;
-  }
 });
 
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
