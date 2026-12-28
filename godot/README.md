@@ -75,8 +75,8 @@ wereld of de baker is gewijzigd.
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
 Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
-grondkleur uit de luchtfoto (BLOB `gk1`, afgeleid door `scripts/world/groundcolor_bake.mjs`; `world_export.mjs` vult
-hem aan voor de tegels die de JavaScript-bouw zonder laat).
+grondkleur uit de luchtfoto (BLOB `gk1`, afgeleid door `scripts/world/groundcolor_bake.mjs`; de eerste bakstap
+(`tools/Gde.Baker/GroundColourBake.cs`) vult hem aan voor de tegels die de JavaScript-bouw zonder laat).
 
 Gras, weides en akkers krijgen hun detail in de shader (`Nature/ground.gdshaderinc`: pollen en sprieten, sloten en
 trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen als planten, tot 280 m als bosjes

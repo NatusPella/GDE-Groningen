@@ -150,3 +150,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0109](0109-stemcatalogus-uit-de-javascript-game.md) | De gesproken regels van de Godot-port komen als catalogus uit de JavaScript-game | besloten |
 | [0110](0110-dedicated-server-is-het-spel-headless.md) | De dedicated server is het spel zelf, headless in Godot | voorgesteld |
 | [0111](0111-een-wereld.md) | Er is één wereld: de provincie; de stad is een plek daarin | besloten |
+| [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
