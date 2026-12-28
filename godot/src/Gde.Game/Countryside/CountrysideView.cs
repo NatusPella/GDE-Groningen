@@ -214,6 +214,9 @@ public partial class CountrysideView : Node3D
     /// <summary>A machine working a field: where, how high, which way, and whether it harvests.</summary>
     public Action<double, double, double, double, bool>? Dust { get; set; }
 
+    /// <summary>A machine that is ploughing at this spot: the gulls follow it.</summary>
+    public Action<double, double>? Ploughing { get; set; }
+
     // one that stands still raises nothing
     private bool MachineMoved(in FarmerView f)
     {
@@ -233,7 +236,11 @@ public partial class CountrysideView : Node3D
             if (f.Machine)
             {
                 _machines.SetInstanceTransform(machines++, transform);
-                if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+                if (MachineMoved(f))
+                {
+                    Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+                    if (f.Task == FieldTask.Plough) Ploughing?.Invoke(f.X, f.Y);
+                }
             }
             else _people.SetInstanceTransform(people++, transform);
         }

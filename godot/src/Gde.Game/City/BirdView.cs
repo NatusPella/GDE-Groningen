@@ -42,6 +42,11 @@ public partial class BirdView : Node3D
     private MultiMesh _pigeons = null!, _gullMesh = null!;
     private double _time, _look, _seaX, _seaY;
     private bool _sea;
+    // the gulls behind the plough (meeuwzwerm.js): they gather while it works and fly off a few seconds after
+    private const int Followers = 7;
+    private const double Gather = 0.35, LingerFor = 3, LeaveIn = 6, SeenFrom = 90;
+    private MultiMesh _followMesh = null!;
+    private double _ploughX, _ploughY, _idle = double.MaxValue, _flock;
 
     public BirdView() => throw new NotSupportedException();
 
@@ -58,6 +63,7 @@ public partial class BirdView : Node3D
         for (var i = 0; i < Storm; i++) _flocks.Add(new Flock(0, 0));
         _pigeons = Swarm(_flocks.Count * PerFlock, Body(0.33f, new(0.55f, 0.57f, 0.63f), new(0.36f, 0.38f, 0.45f)));
         _gullMesh = Swarm(Gulls, Body(0.7f, new(0.95f, 0.95f, 0.93f), new(0.62f, 0.65f, 0.7f)));
+        _followMesh = Swarm(Followers, Body(0.6f, new(0.95f, 0.95f, 0.93f), new(0.62f, 0.65f, 0.7f)));
         var random = new Random(7);
         for (var i = 0; i < Gulls; i++) _gulls[i] = new Bird { X = 6 + random.NextSingle() * 22, Y = random.NextSingle() * MathF.Tau, Z = 6 + random.NextSingle() * 12, Phase = random.NextSingle() * 6 };
     }
@@ -161,6 +167,36 @@ public partial class BirdView : Node3D
         }
         _pigeons.VisibleInstanceCount = shown;
         DrawGulls(delta, originX, originY, focus);
+        DrawFollowers(delta, originX, originY, focus);
+    }
+
+    /// <summary>A plough at work here; of several the nearest to the viewer keeps the gulls.</summary>
+    public void Plough(double x, double y) => (_ploughX, _ploughY, _idle) = (x, y, 0);
+
+    private void DrawFollowers(double delta, double originX, double originY, WorldPos focus)
+    {
+        _idle += delta;
+        _flock = _idle < LingerFor ? Math.Min(Followers, _flock + Gather * delta) : Math.Max(0, _flock - Followers / LeaveIn * delta);
+        var count = (int)_flock;
+        if (count == 0 || Math.Abs(focus.X - _ploughX) > SeenFrom || Math.Abs(focus.Y - _ploughY) > SeenFrom)
+        {
+            _followMesh.VisibleInstanceCount = 0;
+            return;
+        }
+        var ground = (float)_session.World.Terrain!.TerrainHeight(_ploughX, _ploughY);
+        for (var i = 0; i < count; i++)
+        {
+            // each on its own ring, every other one the other way, now and then low over the furrow
+            var turn = i % 2 == 0 ? 1 : -1;
+            float radius = 5 + i * 9 % 10, angle = i * 2.4f + turn * (float)_time * (0.35f + i % 3 * 0.12f);
+            var dive = MathF.Max(0, MathF.Sin((float)_time * 0.45f + i * 1.7f) - 0.8f) * 5;
+            var position = new Vector3((float)(_ploughX - originX) + MathF.Cos(angle) * radius, ground + 0.6f + (5 + i % 4 * 2) * (1 - dive),
+                (float)(_ploughY - originY) + MathF.Sin(angle) * radius);
+            var heading = MathF.Atan2(-MathF.Sin(angle) * turn, MathF.Cos(angle) * turn);
+            _followMesh.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, heading), position));
+            _followMesh.SetInstanceCustomData(i, new Color(0.35f, 9, i, 0));
+        }
+        _followMesh.VisibleInstanceCount = count;
     }
 
     private void Settle(Flock flock, int index)

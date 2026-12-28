@@ -87,6 +87,7 @@ public partial class Main
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
         _countrysideView.Dust = _effects.FarmDust;
+        _countrysideView.Ploughing = (x, y) => _explore?.Plough(x, y);
         AddChild(_countrysideView);
         AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
         if (_session.Outdoor is { } outdoor)
