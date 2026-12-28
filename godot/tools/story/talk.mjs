@@ -269,7 +269,9 @@ const parts = Object.entries(arc.PARTS).map(([id, p]) => ({
     text: key(`diary.part.${id}.recap${i}`, text),
     ...(after ? { after } : {}),
   })),
-  steps: godotOrder(arc.STEPS).filter((s) => s.part === id).map((s) => s.id),
+  steps: godotOrder(arc.STEPS)
+    .filter((s) => s.part === id)
+    .map((s) => s.id),
 }));
 
 // ---- the talk on the road

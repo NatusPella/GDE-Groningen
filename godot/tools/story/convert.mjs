@@ -190,7 +190,11 @@ function convertStep(s, order, sceneIds) {
   const mission = s.kind === 'mission';
   const out = { id: s.id, order, kind: s.kind, title: key(`story.${s.id}.title`, s.title) };
   const who = (w) => (w === 'T' ? 'Tammo' : w === 'A' ? 'Tessa' : w);
-  if (s.lead) Object.assign(out, { lead: key(`story.${s.id}.lead`, GODOT_LEADS[s.id] ?? s.lead[1]), leadSpeaker: speaker(who(s.lead[0])) });
+  if (s.lead)
+    Object.assign(out, {
+      lead: key(`story.${s.id}.lead`, GODOT_LEADS[s.id] ?? s.lead[1]),
+      leadSpeaker: speaker(who(s.lead[0])),
+    });
   if (s.done) out.done = key(`story.${s.id}.done`, s.done[1]);
   if (isChainStep(s.id) || electives.has(s.id)) out.optional = true;
   const reward = mission ? s.reward || 0 : (STEP_PAY[s.id] ?? s.pay ?? 0);
@@ -283,7 +287,8 @@ const write = (path, data) => fs.writeFileSync(new URL('godot/' + path, root), J
 const unrecorded = [];
 for (const [act, part] of Object.entries(ACTS)) {
   const sceneIds = new Set();
-  const steps = godotOrder(arc.STEPS).map((s, order) => [s, order])
+  const steps = godotOrder(arc.STEPS)
+    .map((s, order) => [s, order])
     .filter(([s]) => s.part === part)
     .map(([s, order]) => convertStep(s, order, sceneIds));
   // scenes of a step that nothing above plays (replays and in-mission chatter) stay available by id

@@ -1,6 +1,9 @@
 // Godot-only changes to the first hour (#1597, owner 28-12): Beppe's soup comes after 'Even pinnen' and J1, N2 and
 // W1 are one evening, at the hours the JavaScript home scenes play. convert.mjs and talk.mjs lay this over game/js.
-const ORDER = 'M00 h1x-flat h1-vismarkt M01 h1x-bakkie h1x-bakkierit N1 h1x-kopieer J1 N2 W1 h2-scooters h2x-slalom h2-bon h2x-stempel h2x-route M02 N3 h1x-verken N4'.split(' ');
+const ORDER =
+  'M00 h1x-flat h1-vismarkt M01 h1x-bakkie h1x-bakkierit N1 h1x-kopieer J1 N2 W1 h2-scooters h2x-slalom h2-bon h2x-stempel h2x-route M02 N3 h1x-verken N4'.split(
+    ' ',
+  );
 
 /** The steps in the order of the Godot game: the first hour as above, the rest as it was. */
 export function godotOrder(steps) {
