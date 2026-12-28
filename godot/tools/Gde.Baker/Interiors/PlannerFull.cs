@@ -36,10 +36,27 @@ internal static partial class Planner
             Look = look, Style = shell.Style, Info = !string.IsNullOrEmpty(shell.Info), OpenPlan = shell.OpenPlan, Profile = profile,
             Windows = en.Windows, DoorC = en.C,
         };
-        const bool liftCore = false;
+        var liftCore = !shell.OpenPlan && Flats.HasCoreFloors(kind, sub, profile.Area) && Math.Floor((double)(profile.Floors != 0 ? profile.Floors : floors)) >= Flats.MinFloors
+                       && floorH >= MinFloorH && Generator.LiftCoreOf(hall, shell.DoorWidth) is not null;
         Stair? stairs = null;
         Layout? layout = null;
         double height2 = 0;
+        if (!liftCore && floors >= 2 && HasUpper(kind, sub) && floorH >= MinFloorH)
+        {
+            stairs = MakeStairs(hall, shell.DoorWidth, new Mulberry32(seed ^ 0x2545f491), floorH);
+            if (stairs is not null)
+            {
+                layout = Generator.Generate(spec with { Stairs = stairs });
+                height2 = Math.Max(2.3, Math.Min(floorH - 0.15, (en.Depth != 0 ? en.Depth : floorH * 2) - floorH - 0.15));
+                var upper = layout is null ? null : Upper.Generate(kind, sub, seed, hall, shell.DoorWidth, shell.DoorHeight, height2, look, layout, stairs);
+                if (upper is null)
+                {
+                    stairs = null;
+                    layout = null;
+                }
+                else layout!.Upper = upper;
+            }
+        }
         layout ??= Generator.Generate(spec with { LiftCore = liftCore ? new LiftCore(true, false, null) : null });
         if (layout is null) return (null, "layout");
         return (new InteriorPlan
@@ -47,6 +64,7 @@ internal static partial class Planner
             Kind = kind, Sub = sub, Style = shell.Style, Seed = seed, Info = shell.Info, Frame = shell.Frame, Hall = hall,
             DoorWidth = shell.DoorWidth, DoorHeight = shell.DoorHeight, Height = shell.Height, Layout = layout, Label = shell.Label,
             DoorC = en.C, Windows = en.Windows, Stairs = stairs, FloorH = floorH, Height2 = height2, Era = profile.Era,
+            FlatFloors = layout.Use.Any(u => u.Id == "lift") ? Flats.FloorsOf(kind, sub, stairs is not null, liftCore, profile.Floors != 0 ? profile.Floors : floors) : 1,
             Look = look, Profile = profile, Core = liftCore, Shop = en.Shop, DoorColor = en.DoorColor, FrameColor = en.FrameColor,
         }, null);
     }

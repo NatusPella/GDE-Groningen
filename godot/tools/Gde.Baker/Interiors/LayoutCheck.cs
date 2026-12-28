@@ -28,6 +28,37 @@ internal static class LayoutCheck
         foreach (var p in head.EnumerateObject())
             if ((off = Difference(want.TryGetProperty(p.Name, out var o) ? o : default, p.Value, p.Name)) is not null) break;
         add("plan head", off is null, () => $"{where()}: {off}");
+        if (want.GetProperty("layout").TryGetProperty("upper", out var upper) && upper.ValueKind == JsonValueKind.Object)
+        {
+            add("upper floor there", plan.Layout.Upper is not null, where);
+            if (plan.Layout.Upper is { } up) Compare(add, "upper floor", upper, up, where);
+        }
+        else add("upper floor there", plan.Layout.Upper is null, where);
+        add("flat floor count", want.GetProperty("flatFloors").GetInt32() == plan.FlatFloors, () => $"{where()}: {want.GetProperty("flatFloors")} / {plan.FlatFloors}");
+        if (!root.TryGetProperty("floors", out var floors) || floors.ValueKind != JsonValueKind.Array) return;
+        var n = Math.Min(16, plan.FlatFloors);
+        var index = 0;
+        for (var f = 1; f < n; f++)
+        {
+            var up = Flats.FloorPlan(plan, f, n);
+            Level(add, "flat floor", floors[index++], up, where);
+            if (up?.Layout.Flat is not { } flat) continue;
+            foreach (var door in flat.Doors) Level(add, "apartment", floors[index++], Flats.Apartment(plan, f, door, flat.Doors.Count), where);
+        }
+        add("flat levels", index == floors.GetArrayLength(), () => $"{where()}: {floors.GetArrayLength()} / {index}");
+    }
+
+    private static void Level(Action<string, bool, Func<string>> add, string part, JsonElement want, InteriorPlan? got, Func<string> where)
+    {
+        if (want.ValueKind == JsonValueKind.Null || got is null)
+        {
+            add(part, want.ValueKind == JsonValueKind.Null && got is null, () => $"{where()}: {want.ValueKind} / {got is not null}");
+            return;
+        }
+        var height = want.GetProperty("height").GetDouble();
+        var seed = want.GetProperty("seed").GetUInt32();
+        add(part + " plan", height == got.Height && seed == got.Seed, () => $"{where()}: {height} {seed} / {got.Height} {got.Seed}");
+        Compare(add, part, want.GetProperty("layout"), got.Layout, where);
     }
 
     private static object Box_(Box b) => new { u0 = b.U0, u1 = b.U1, v0 = b.V0, v1 = b.V1 };

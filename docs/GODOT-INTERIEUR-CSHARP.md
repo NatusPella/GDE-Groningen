@@ -67,7 +67,7 @@ Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 | P5 | Indeling van de begane grond | `interiorlayout.js` (795/1142), `interiorgeom.js`, `interiorlook.js`, `winkelkit.js` (tabellen) | P2 | gedaan |
 | P6 | Vrije zones en herstel | `interioraudit.js` (157/205) | P5 | gedaan |
 | P7 | Kamers en grote hallen | `interiorrooms.js`, `interiorroomfill.js`, `interiorfill.js` | P5 | gedaan |
-| P8 | Verdieping, flat, appartementen, hotelkamers | `interiorupper.js`, `interiorflat.js` | P5, P6, P7 | open. Controle: `plan.layout.upper`, record |
+| P8 | Verdieping, flat, appartementen, hotelkamers | `interiorupper.js`, `interiorflat.js` | P5, P6, P7 | gedaan |
 | P9 | Meubels als dozen en het kleine spul | `interiorbuild3d.js` (`DRAW`, `shade`), `interiordressing.js` | P0 (losse functies per meubeltype) | gedaan: `Dressing.cs`, `Shapes.cs`. De vormen van hogere verdiepingen en hallen vallen onder de controle van P10 |
 | P10 | Record en tegellus: opdracht `Gde.Baker interiors <wereld> <uit>` | `building.mjs`, `bake.mjs` | P3 tot P9 | open. Controle: record per pand, bytes van de uitgepakte `.gin` |
 | P11 | Hallen en museum | `interieurplan.js`, `interieur3d.js`, `halldetail.mjs`, `museumplan.js`, `museum3d.js`, `GeoBuilder` uit `pixelart3d.js`, `halls.mjs` | P0 (verder los) | open. Controle: `halls.bin` van Node op de hoekpunten |

@@ -26,6 +26,7 @@ const frame = await at('game/js/interiorframe.js');
 const { dressLayout } = await at('game/js/interiordressing.js');
 const { facadeWindows } = await at('game/js/interiorgeom.js');
 const { shopTypeFor, placePointFor } = await at('game/js/shopspots.js');
+const flat = await at('game/js/interiorflat.js');
 
 const out = fs.openSync(arg('out'), 'w');
 const line = (o) => fs.writeSync(out, `${JSON.stringify(o)}\n`);
@@ -65,8 +66,22 @@ for (const key of arg('tiles').split(',')) {
       const ctx = { kind: plan.kind, sub: plan.sub, seed: plan.seed >>> 0, era: plan.era || 0, wins };
       dress = { wins, levels: ['laag', 'middel', 'hoog'].map((detail) => dressLayout(plan.layout, { ...ctx, detail })) };
     }
+    // the floors of a flat or an office and the homes behind their doors, in the order of building.mjs
+    let floors = null;
+    if (plan.ok && plan.flatFloors > 1) {
+      floors = [];
+      const n2 = Math.min(16, plan.flatFloors);
+      for (let f = 1; f < n2; f++) {
+        const up = flat.flatFloorPlan(plan, f, n2);
+        floors.push(up);
+        const doors = up?.layout.flat ? up.layout.flat.doors : [];
+        for (const door of doors) floors.push(flat.apartmentPlan(plan, f, door, doors.length));
+      }
+      floors = floors.map((p) => p && { height: p.height, seed: p.seed, layout: p.layout });
+    }
     line({
       b: row,
+      floors,
       dress,
       // what the facade builder asks of the places (shopspots.js)
       shop: shopTypeFor(b.pts, e ?? null), place: placePointFor(b.pts),
