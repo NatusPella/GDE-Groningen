@@ -8,8 +8,7 @@ namespace Gde.Game.Activities.Stage;
 internal sealed partial class RaceStage : ActivityStage
 {
     private static readonly Color Asphalt = new(0.22f, 0.22f, 0.24f), Red = new(0.85f, 0.18f, 0.15f), White = new(0.95f, 0.95f, 0.93f),
-        Pole = new(0.6f, 0.62f, 0.66f), Banner = new(0.15f, 0.3f, 0.65f), Next = new(1f, 0.78f, 0.1f), Tyre = new(0.06f, 0.06f, 0.07f),
-        Glass = new(0.35f, 0.5f, 0.65f);
+        Pole = new(0.6f, 0.62f, 0.66f), Banner = new(0.15f, 0.3f, 0.65f), Next = new(1f, 0.78f, 0.1f), Tyre = new(0.06f, 0.06f, 0.07f);
     private static readonly Color[] Paints = [new(0.12f, 0.37f, 0.75f), new(0.88f, 0.7f, 0f), new(0.12f, 0.48f, 0.24f)];
 
     private readonly List<MeshInstance3D> _banners = [];
@@ -112,27 +111,13 @@ internal sealed partial class RaceStage : ActivityStage
         }
     }
 
+    // the karts carry their driver; a road race is driven in the sports cars of the traffic
     private Node3D Car(int number)
     {
         var car = Model();
         var paint = Paints[number % Paints.Length];
-        var (length, width, wheel) = _karts ? (1.8f, 1.2f, 0.36f) : (4.2f, 1.85f, 0.66f);
-        if (_karts)
-        {
-            Kit.Box(car, new Vector3(0, 0.28f, 0), new Vector3(width * 0.75f, 0.16f, length), paint);
-            Kit.Box(car, new Vector3(0, 0.45f, length * 0.35f), new Vector3(width * 0.5f, 0.2f, 0.4f), paint);
-            Kit.Box(car, new Vector3(0, 0.75f, -0.25f), new Vector3(0.42f, 0.6f, 0.3f), paint.Darkened(0.3f));
-            Kit.Ball(car, new Vector3(0, 1.25f, -0.2f), 0.34f, White);
-        }
-        else
-        {
-            Kit.Box(car, new Vector3(0, 0.62f, 0), new Vector3(width, 0.55f, length), paint);
-            Kit.Box(car, new Vector3(0, 1.1f, -0.25f), new Vector3(width * 0.9f, 0.48f, length * 0.48f), Glass);
-            Kit.Box(car, new Vector3(0, 1.37f, -0.3f), new Vector3(width * 0.86f, 0.08f, length * 0.4f), paint);
-        }
-        foreach (var x in (ReadOnlySpan<float>)[-width / 2, width / 2])
-            foreach (var z in (ReadOnlySpan<float>)[-length * 0.33f, length * 0.33f])
-                Kit.Bar(car, new Vector3(x - wheel * 0.25f, wheel / 2, z), new Vector3(x + wheel * 0.25f, wheel / 2, z), wheel, Tyre);
+        car.AddChild(_karts ? ModelRegister.Node(ModelRegister.Kart(paint))
+            : ModelRegister.Vehicle(number % 2 == 0 ? "wervelwind" : "raket", paint));
         return car;
     }
 

@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Incidents;
+using Gde.Game.VehicleModels;
 using Godot;
 
 namespace Gde.Game.Incidents;
@@ -26,18 +27,20 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
         for (var i = 0; i < _ships.Length; i++)
         {
             var ship = _ships[i] = Add(new Node3D());
-            Box(ship, new Vector3(60, 5, 11), new Vector3(0, 2, 0), hulls[i % hulls.Length]);
-            Box(ship, new Vector3(10, 8, 9), new Vector3(-20, 8, 0), Colors.White);
+            // sixty metres of freighter, bow along +X
+            var hull = ModelRegister.Extra("boot-zeeVracht", hulls[i % hulls.Length]);
+            hull.Transform = new Transform3D(ModelRegister.AlongX.Scaled(Vector3.One * 0.7f), Vector3.Zero);
+            ship.AddChild(hull);
         }
         _helicopter = Add(new Node3D());
-        Box(_helicopter, new Vector3(6, 2, 2), Vector3.Zero, new Color(0.95f, 0.8f, 0.1f));
-        Box(_helicopter, new Vector3(5, 0.4f, 0.4f), new Vector3(-5, 0.3f, 0), new Color(0.95f, 0.8f, 0.1f));
-        Box(_helicopter, new Vector3(11, 0.1f, 0.4f), new Vector3(0, 1.4f, 0), Colors.DimGray).Name = "Rotor";
+        var heli = ModelRegister.Extra("wiekenwubbo", new Color(0.95f, 0.8f, 0.1f));
+        (heli.Name, heli.Rotation) = ("Body", new Vector3(0, Mathf.Pi / 2, 0));
+        _helicopter.AddChild(heli);
         _saucer = Add(new Node3D());
         _saucer.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 2.5f, BottomRadius = 6, Height = 1.6f }, MaterialOverride = Paint(Colors.Silver) });
         var beam = new StandardMaterial3D { AlbedoColor = new Color(0.6f, 1, 0.8f, 0.25f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _saucer.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 2.4f, BottomRadius = 4.4f, Height = 33 }, MaterialOverride = beam, Position = new Vector3(0, -17, 0) });
-        _saucer.AddChild(new MeshInstance3D { Name = "Sheep", Mesh = new BoxMesh { Size = new Vector3(1.2f, 0.9f, 0.8f) }, MaterialOverride = Paint(new Color(0.93f, 0.91f, 0.86f)) });
+        _saucer.AddChild(new MeshInstance3D { Name = "Sheep", Mesh = ModelRegister.Sheep });
         Color[] tops = [new(1, 0.48f, 0.24f), new(0.96f, 0.76f, 0.85f), new(0.79f, 0.6f, 0.9f)];
         _groups = new Node3D[Ambience.MaxGroups];
         for (var i = 0; i < _groups.Length; i++)
@@ -69,7 +72,7 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
         for (var i = 0; i < _ships.Length; i++) Show(_ships[i], Ambience.Ship(i, seconds), 0);
         if (Ambience.Helicopter(seconds) is { } heli)
         {
-            if (Show(_helicopter, heli, heli.Height)) _helicopter.GetNode<Node3D>("Rotor").RotationDegrees = new Vector3(0, (float)(seconds * 1400 % 360), 0);
+            if (Show(_helicopter, heli, heli.Height)) Models.Apply(_helicopter.GetNode<MeshInstance3D>("Body"), new Color(0.95f, 0.8f, 0.1f), spin: (float)(seconds * 24 % Math.Tau));
         }
         else _helicopter.Visible = false;
         var groups = Ambience.Groups(clock.Day, clock.Hour);

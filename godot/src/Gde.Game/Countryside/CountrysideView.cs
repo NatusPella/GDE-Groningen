@@ -61,11 +61,10 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        var tractor = new AnimalMeshes.Shapes().Box(0.2f, 1.1f, 0, 2.6f, 0.8f, 1.3f, 0x2f7d46).Box(-0.6f, 2.0f, 0, 1.2f, 1.1f, 1.3f, 0x22303a)
-            .Box(-0.9f, 0.75f, 0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b).Box(-0.9f, 0.75f, -0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b)
-            .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
-        _machines = Add(tractor, 32);
-        _decor = new FieldDecor(this, _height, tractor) { Bought = p => Bought?.Invoke(p) == true };
+        _machines = ModelRegister.Fleet("trekker", 32);
+        _machines.VisibleInstanceCount = 0;
+        AddChild(new MultiMeshInstance3D { Multimesh = _machines, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
+        _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         var farmer = new AnimalMeshes.Shapes().Box(0, 1.15f, 0, 0.28f, 0.7f, 0.5f, 0x5b6b3a).Box(0, 0.4f, 0, 0.24f, 0.8f, 0.36f, 0x4a3a2a)
             .Box(0, 1.65f, 0, 0.26f, 0.28f, 0.26f, 0xd9a577).Box(0.03f, 1.82f, 0, 0.32f, 0.08f, 0.28f, 0x2e4a34).Build(material);
         _people = Add(farmer, 32);
@@ -229,7 +228,7 @@ public partial class CountrysideView : Node3D
             var transform = new Transform3D(new Basis(Vector3.Up, (float)-f.Heading), Place(f.X, f.Y));
             if (f.Machine)
             {
-                _machines.SetInstanceTransform(machines++, transform);
+                _machines.SetInstanceTransform(machines++, new Transform3D(transform.Basis * ModelRegister.AlongX, transform.Origin));
                 if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
             }
             else _people.SetInstanceTransform(people++, transform);

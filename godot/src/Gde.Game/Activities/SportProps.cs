@@ -11,8 +11,7 @@ public sealed partial class SportProps : Node3D
     private readonly Dictionary<Color, StandardMaterial3D> _materials = [];
     private int _used;
     private double _originX, _originY;
-    private static readonly Color Buoy = new(1f, 0.5f, 0.05f),
-        CowWhite = new(0.95f, 0.94f, 0.9f), CowBlack = new(0.08f, 0.08f, 0.08f);
+    private static readonly Color Buoy = new(1f, 0.5f, 0.05f);
 
     public void Show(ActivityRun? run, double originX, double originY)
     {
@@ -20,13 +19,21 @@ public sealed partial class SportProps : Node3D
         switch (run)
         {
             case HerdRun herd:
-                Put(herd.CowX, herd.CowY, 1, new Vector3(0.9f, 1, 2.2f), 0, CowWhite);
-                Put(herd.CowX, herd.CowY + 0.3, 1.15, new Vector3(0.95f, 0.75f, 0.8f), 0, CowBlack);
-                Put(herd.CowX, herd.CowY + 1.3, 1.6, new Vector3(0.5f, 0.5f, 0.6f), 0, CowBlack);
+                Cow(herd.CowX, herd.CowY);
                 Put(herd.HomeX, herd.HomeY, 10, new Vector3(0.4f, 20, 0.4f), 0, Buoy);
                 break;
         }
         for (var i = _used; i < _pool.Count; i++) _pool[i].Visible = false;
+        if (_cow is not null) _cow.Visible = run is HerdRun;
+    }
+
+    private Node3D? _cow;
+
+    // head towards where it is being driven from: north on the map
+    private void Cow(double x, double y)
+    {
+        if (_cow is null) AddChild(_cow = ModelRegister.Animal(Gde.Countryside.AnimalKind.Cow));
+        _cow.Position = new Vector3((float)(x - _originX), 0, (float)(y - _originY));
     }
 
     // heading counts from east, counter-clockwise

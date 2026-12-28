@@ -21,8 +21,9 @@ internal static class EdgeProps
         // a boat lies across the channel, with a buoy on either side
         void Boat(Color hull)
         {
-            Box(-4, 1, 0, 4, 2, 14, hull);
-            Box(-4, 2.8f, 2, 3, 1.6f, 4, white);
+            var boat = ModelRegister.Extra("rondvaartboot", hull);
+            boat.Position = new Vector3(-4, 0.2f, 0);
+            node.AddChild(boat);
             Box(6, 0.8f, -12, 1, 1.6f, 1, red);
             Box(6, 0.8f, 12, 1, 1.6f, 1, red);
         }

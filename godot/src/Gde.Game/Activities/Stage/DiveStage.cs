@@ -12,7 +12,7 @@ internal sealed partial class DiveStage : ActivityStage
     private const float Below = -300;
     private static readonly Color Sand = new(0.42f, 0.38f, 0.26f), Weed = new(0.12f, 0.4f, 0.22f), Rust = new(0.35f, 0.22f, 0.14f),
         Suit = new(0.08f, 0.09f, 0.11f), Skin = new(0.85f, 0.65f, 0.5f), Tank = new(0.95f, 0.75f, 0.1f), Glass = new(0.55f, 0.85f, 0.95f),
-        Gold = new(1f, 0.82f, 0.25f), Fish = new(0.55f, 0.65f, 0.55f), Bubble = new(0.85f, 0.95f, 1f, 0.45f),
+        Gold = new(1f, 0.82f, 0.25f), Bubble = new(0.85f, 0.95f, 1f, 0.45f),
         Ceiling = new(0.45f, 0.75f, 0.8f, 0.35f);
 
     private readonly List<Node3D> _finds = [], _fish = [], _bubbles = [], _legs = [];
@@ -61,8 +61,10 @@ internal sealed partial class DiveStage : ActivityStage
         for (var i = 0; i < 18; i++)
         {
             var fish = Model();
-            Kit.Ball(fish, Vector3.Zero, 0.2f, Fish).Scale = new Vector3(0.08f, 0.14f, 0.34f);
-            Kit.Box(fish, new Vector3(0, 0, -0.2f), new Vector3(0.02f, 0.14f, 0.1f), Fish.Darkened(0.2f));
+            // the models look along +X, a heading of the stage along +Z
+            var model = ModelRegister.Node(ModelRegister.Fish(i));
+            (model.Rotation, model.Scale) = (new Vector3(0, -Mathf.Pi / 2, 0), Vector3.One * 1.6f);
+            fish.AddChild(model);
             _fish.Add(fish);
         }
         for (var i = 0; i < 12; i++)
