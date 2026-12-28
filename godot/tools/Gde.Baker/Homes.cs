@@ -51,9 +51,15 @@ internal sealed partial class TileBaker
             Geometry.Wall(h.Near, a, b, h.Ground + low, h.Ground + low, h.Ground + high, h.Ground + high, e.N, paint);
             if (far && h.Far is not null) Geometry.Wall(h.Far, a, b, h.Ground + low, h.Ground + low, h.Ground + high, h.Ground + high, e.N, paint);
         }
+        void Block(Vector2 at, float low, float high, float halfAlong, float halfOut, float yaw, int colour) =>
+            Geometry.Box(h.Near, at, h.Ground + low, h.Ground + high, halfAlong, halfOut, yaw, Paint3(colour));
+        var lit = false;
         foreach (var e in h.Open)
         {
             if (e.Length < 1.6f) continue;
+            var turn = MathF.Atan2(e.T.Y, e.T.X);
+            var bays = Math.Max(1, (int)MathF.Round(e.Length / 2.9f));
+            var bay = e.Length / bays;
             switch (kind)
             {
                 case HomeKind.Tower:
@@ -61,6 +67,25 @@ internal sealed partial class TileBaker
                     Band(e, Storey - 0.25f, Storey + 0.05f, 0.14f, Cement, false);
                     Band(e, h.Depth - 2 * Storey - 0.3f, h.Depth - 2 * Storey + 0.15f, 0.22f, Cement, true);
                     Band(e, h.Depth, h.Depth + 1, 0.05f, Cement, true);
+                    var storeys = (int)(h.Depth / Storey);
+                    for (var k = 1; k < storeys - 2; k++)
+                        for (var i = 0; i < bays; i++)
+                        {
+                            var mid = (i + 0.5f) * bay;
+                            var y = k * Storey;
+                            // real balconies on the lower floors of the long sides, French balustrades elsewhere
+                            if (k is >= 3 and <= 9 && e.Length > 18 && i % 3 == 1)
+                            {
+                                Block(e.At(mid, 0.72f), y - 0.05f, y + 0.17f, (bay - 0.25f) / 2, 0.72f, turn, Cement);
+                                Block(e.At(mid, 1.4f), y + 0.17f, y + 1.17f, (bay - 0.25f) / 2, 0.02f, turn, 0x2c2f33);
+                            }
+                            else if (i % 2 == 0)
+                            {
+                                Block(e.At(mid, 0.1f), y + 0.98f, y + 1.08f, 0.8f, 0.08f, turn, Cement);
+                                foreach (var post in (ReadOnlySpan<float>)[-0.55f, -0.18f, 0.18f, 0.55f])
+                                    Block(e.At(mid + post, 0.1f), y + 0.12f, y + 0.98f, 0.05f, 0.04f, turn, Cement);
+                            }
+                        }
                     // the open piers of the crown, taller on the corners
                     var piers = Math.Max(1, (int)MathF.Round(e.Length / 2.9f));
                     for (var i = 0; i <= piers; i++)
@@ -83,6 +108,20 @@ internal sealed partial class TileBaker
                     Band(e, h.Depth - 0.85f, h.Depth, 0.13f, StationGreen, true);
                     break;
                 default:
+                    // a wooden dormer per house on the slope of the long sides, one of them lit
+                    if (e.Length > 4)
+                        for (var i = 0; i < Math.Max(1, (int)MathF.Round(e.Length / 5.2f)); i++)
+                        {
+                            var houses = Math.Max(1, (int)MathF.Round(e.Length / 5.2f));
+                            var mid = (i + 0.5f) * e.Length / houses;
+                            var eave = MathF.Min(h.Depth, 5.5f);
+                            var window = !lit && i == houses / 2;
+                            lit |= window;
+                            var half = window ? 1f : 0.75f;
+                            Block(e.At(mid, -1.4f), eave + 0.3f, eave + 2.25f, half, 0.7f, turn, 0xefeae0);
+                            Block(e.At(mid, -1.45f), eave + 2.25f, eave + 2.37f, half + 0.12f, 0.82f, turn, 0x5b6166);
+                            Block(e.At(mid, -0.68f), eave + 0.95f, eave + 2.05f, half - 0.15f, 0.02f, turn, window ? 0xf6d38c : 0x2a3640);
+                        }
                     Band(e, 0, 0.55f, 0.05f, 0x4f2d24, false);
                     Band(e, 2.55f, 2.83f, 0.05f, 0xc9a06a, false);
                     Band(e, MathF.Min(h.Depth, 5.5f) - 0.3f, MathF.Min(h.Depth, 5.5f), 0.3f, 0xefeae0, false);

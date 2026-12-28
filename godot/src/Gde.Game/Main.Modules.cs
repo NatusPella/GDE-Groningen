@@ -51,6 +51,7 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private Kade.KadeController? _kade;
+    private Street.ForecourtView? _forecourt;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -476,6 +477,9 @@ public partial class Main
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
         _craft.Refresh(Focus, _originX, _originY);
+        if (_forecourt is null && _session.World.Terrain is { } ground)
+            AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
+        _forecourt?.Place(_originX, _originY);
         _kade!.Day = _session.Clock.Day;
         _kade.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
