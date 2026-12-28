@@ -51,6 +51,7 @@ public sealed partial class ActivitiesView : Node3D
     private ActivityFinished? _result;
     private readonly CardModel _card = new();
     private readonly CueState _cues = new();
+    private readonly GolfEtiquette _etiquette = new();
     private readonly List<CardRow> _board = [];
     private double _boardLeft;
     private readonly RestartHold _restart = new();
@@ -159,6 +160,7 @@ public sealed partial class ActivitiesView : Node3D
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
         }
         _toastLeft -= delta;
+        _etiquette.Tick(delta);
         _boardLeft -= delta;
         _resultLeft -= delta;
         if (_invite is { } invite) _invite = invite.Seconds > delta ? (invite.Activity, invite.Seconds - delta) : null;
@@ -227,6 +229,11 @@ public sealed partial class ActivitiesView : Node3D
                 _cues.Reset();
                 _board.Clear();
                 Say(started.Activity, "start");
+                if (_system.Data.Find(started.Activity)?.Rules == "pitchputt")
+                {
+                    _etiquette.Start();
+                    Toast(T($"activities.etiquette.hello.{_chatter.Next(2)}") + (_toastLeft > 0 ? "\n" + _toast : ""), 4);
+                }
                 _resultLeft = 0;
                 _ranking.Clear();
                 break;
@@ -290,6 +297,24 @@ public sealed partial class ActivitiesView : Node3D
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
         if (_system.Data.Find(cue.Activity) is { } def && ActivityBanter.MomentOf(def.Rules, name, cue.Value) is { } moment) Say(cue.Activity, moment);
+        Etiquette(cue.Activity, name, cue.Value);
+    }
+
+    // Wolfie and Sir Cedric on the pitch and putt course
+    private void Etiquette(string activity, string cue, double value)
+    {
+        if (_system.Data.Find(activity)?.Rules != "pitchputt") return;
+        var key = cue switch
+        {
+            "over_par" => _etiquette.AfterHole((int)value, _chatter.NextDouble()),
+            "ace" => _etiquette.AfterHole(-2, _chatter.NextDouble()),
+            "shot" => _etiquette.Stroke(_chatter.NextDouble()),
+            _ => null,
+        };
+        if (key is null) return;
+        var line = T($"activities.etiquette.{key}.{_chatter.Next(2)}");
+        // under the reaction of the caddie, when there is one
+        Toast(_toastLeft > 0 && cue != "shot" ? _toast + "\n" + line : line, 4);
     }
 
     // "goals:team|score|home scorers|away scorers"

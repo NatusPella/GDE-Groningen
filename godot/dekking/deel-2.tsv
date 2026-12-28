@@ -155,7 +155,7 @@ game/js/flavour.js	Wereldsmaak (Gerrit Krolbrug, billboards)	csharp	godot/src/Gd
 game/js/flavour3d.js	Billboards en omleiding in 3D	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor); godot/tools/Gde.Baker/DetailFlavour.cs		
 game/js/flavourlines.js	Teksten van de wereldsmaak	csharp	godot/data-src/audio/export_voices.mjs : flavourlines		
 game/js/fleetdata.js	Vlootverdeling als data	csharp	godot/src/Gde.Simulation/Vehicles/FleetData.g.cs		
-game/js/flightrules.js	Vliegers raken alleen objecten op hun hoogte	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/flightrules.js	Vliegers raken alleen objecten op hun hoogte	godot	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Tick.cs Obstacles (Top <= v.Z); godot/src/Gde.Game/Craft/PigeonSystem.cs		
 game/js/flightview.js	Zicht en mist bij hoog vliegen	csharp	godot/src/Gde.Game/Ui/Logic/FlightView.cs; godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/flitspaal.js	Flitspalen	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs : SpeedCamera; godot/src/Gde.Game/Effects/CameraPosts.cs : CameraPosts (branch godot/rest-decor)		
 game/js/flitspaalrules.js	Regels voor waarschuwing en boete	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : PoliceRules		
@@ -268,7 +268,7 @@ game/js/goalreach.js	Doel in een gebouw als bereikt tellen	csharp	godot/src/Gde.
 game/js/goaltext.js	Tekst van de doelbalk	csharp	godot/src/Gde.Game/Ui/Hud.Goal.cs : Hud; godot/src/Gde.Game/Ui/GoalBar.cs : GoalBar		
 game/js/gokdata.js	Kans- en prijstabellen kiosk	csharp	godot/data-src/home/export.mjs : gokdata; godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem		
 game/js/golfbeurt.js	Beurten bij pitch en putt met meer spelers	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfRuns.cs : GolfTurns		
-game/js/golfetiquette.js	Wolfie en Sir: etiquette op de golfbaan	ontbreekt		Ontbreekt (grootte S)	
+game/js/golfetiquette.js	Wolfie en Sir: etiquette op de golfbaan	csharp	godot/src/Gde.Simulation/Activities/GolfEtiquette.cs; godot/text/activities.etiquette.nl.json; godot/src/Gde.Game/Activities/ActivitiesView.cs		
 game/js/golfhud.js	HUD van het golf	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/golficons.js	SVG-iconen voor golf	niet-overgenomen		Vervangen door eigen tekeningen (SportPictures, Icons)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/golfphysics.js	Rollende golfbal	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfPhysics.cs : GolfPhysics		

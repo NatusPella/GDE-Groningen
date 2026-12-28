@@ -147,3 +147,16 @@ public static class PortRestGarageTests
         Check.That(!Gde.Ui.GarageGuide.Arrived(30, false) && Gde.Ui.GarageGuide.Arrived(8, false) && Gde.Ui.GarageGuide.Arrived(30, true), "stays on the box");
     }
 }
+
+public static class PortRestGolfTests
+{
+    [Test]
+    public static void SirCedricHasTheHonourUntilTheOtherDoesBetter()
+    {
+        var round = new Gde.Activities.GolfEtiquette();
+        Check.Equal("playerBetter", round.AfterHole(-1, 0.3));
+        Check.That(!round.SirHasHonour && round.Stroke(0) is null, "the player goes first");
+        Check.Equal("sirBetter", round.AfterHole(2, 0.3));
+        Check.That(round.Stroke(0) == "order" && round.Stroke(0) is null, "one remark when hitting too early");
+    }
+}
