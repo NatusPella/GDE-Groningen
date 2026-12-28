@@ -43,6 +43,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     private sealed class Person
     {
+        public float UntilStep;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -75,6 +76,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public Vector2 Blow;
         public RagdollKind BlowKind = RagdollKind.Collapse;
         public float BlowAge = 10, Using;
+        /// <summary>What this walker has on or with them for the weather.</summary>
+        public Gear Gear;
         public Company? Company;
     }
 
@@ -109,6 +112,27 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Streek "Kleine mensjes": the size of walkers, not of players.</summary>
     public float WalkerScale { get; set; } = 1;
 
+    /// <summary>Rain now 0..1: umbrellas of walkers who carry one are up.</summary>
+    public double Rain { get; set; }
+
+    /// <summary>
+    /// Dresses a walker (after <see cref="Set"/>) for the weather they came out in. Kept as long as they are there;
+    /// a role (club shirt, uniform) wins.
+    /// </summary>
+    public void Attire(long id, Gear gear)
+    {
+        if (!_walkers.TryGetValue(id, out var person) || person.Gear == gear) return;
+        person.Gear = gear;
+        if (person.Role is not null || person.Cast is not null || person.Style.Length > 0) return;
+        var (seed, age) = (person.Seed, person.Age);
+        if ((gear & Gear.Raincoat) != 0)
+        {
+            Wear(person, RoleOutfits.Rainwear(seed), seed);
+            (person.Seed, person.Age) = (seed, age);
+        }
+        else if ((gear & Gear.Light) != 0) person.Look = person.Look.Light(_rigs, seed);
+    }
+
     /// <summary>The hour of the game clock, for what walkers have in their hands.</summary>
     public double Hour { get; set; } = 12;
 
@@ -125,6 +149,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     }
     private CharacterRagdolls _ragdolls = null!;
     private HandItems _items = null!;
+    private Umbrellas _umbrellas = null!;
     private NearBodies _near = null!;
 
     /// <summary>The people posed by Godot close by, for measuring what they cost.</summary>
@@ -236,6 +261,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _ragdolls = new CharacterRagdolls(_rigs);
         _near = new NearBodies(this, _rigs, _ragdolls.Rows, CharacterRagdolls.Slots);
         _items = new HandItems(this);
+        _umbrellas = new Umbrellas(this);
         // both rigs have the same skeleton
         var names = _rigs[0].BoneNames;
         _hips = Array.IndexOf(names, "Hips");
@@ -390,6 +416,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     /// <summary>The figure of the story for a speaker ("sander-poelman"), or null.</summary>
     public static string? FigureOf(string speaker) => _figures?.FigureOf(speaker);
+
+    /// <summary>A foot of a nearby walker comes down: where and how fast it goes.</summary>
+    public Action<WorldPos, double>? Stepped { get; set; }
 
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
@@ -652,7 +681,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private void Ordinary(Person person, int seed, AgeGroup age)
     {
         (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
-        (person.Cast, person.Style, person.Role, person.Kit) = (null, "", null, null);
+        (person.Cast, person.Style, person.Role, person.Kit, person.Gear) = (null, "", null, null, Gear.None);
         person.Outfit = Street(_rigs, StreetOutfits.Choose(seed, age));
     }
 
@@ -661,6 +690,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         foreach (var batch in _outfits.Values) batch.Count = 0;
         _items.Begin();
+        _umbrellas.Begin();
         _near.Begin();
 
         // in the space of this node, which need not be the scene's
@@ -701,6 +731,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _near.End();
         _ragdolls.Upload();
         _items.End();
+        _umbrellas.End();
 
         foreach (var batch in _outfits.Values)
         {
@@ -905,6 +936,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             CharacterAction.Wave => UpperAction.Wave,
             _ => UpperAction.None,
         };
+        // one hand holds the umbrella in front of the chest
+        if (UmbrellaUp(person) && action is CharacterAction.Move or CharacterAction.Talk or CharacterAction.LookAround) upper = UpperAction.Phone;
         if (upper == UpperAction.None && person.Company is { } company && action is CharacterAction.Move or CharacterAction.Sit)
             upper = Habits.Of(person.Seed, Hour, company);
         // a lease: it runs out by itself when the reason is gone
@@ -1025,6 +1058,11 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             return;
         }
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
+        if (level == 0 && p.Speed > 0.6 && !p.Seated && !p.Knocked && !p.Airborne && (person.UntilStep -= step) <= 0)
+        {
+            person.UntilStep = p.Speed > 3 ? 0.3f : 0.48f;
+            Stepped?.Invoke(world, p.Speed);
+        }
 
         person.Mix = Mixed(person, rig, p);
         // far away one clip is all anyone can see
@@ -1085,7 +1123,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
         var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
         var live = _ragdolls.Rows[look.Rig];
-        if (level < 2 && !lying) Hold(person, rig, instance, live);
+        if (UmbrellaUp(person) && !lying && person.Anim.State != AnimState.Swim) HoldUmbrella(person, rig, instance, live);
+        else if (level < 2 && !lying) Hold(person, rig, instance, live);
     }
 
     private void Emit(Person person, int level, Vector3 at, float sin, float cos, float wide, float high, float rows0, float rows1, float shares, int extra)
@@ -1124,6 +1163,19 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         for (var i = 0; i < data.Positions.Length; i++)
             (positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]) = (data.Positions[i].X, data.Positions[i].Y, data.Positions[i].Z);
         return new FigureMesh(positions, data.Bones, data.Weights, data.Colors, data.Indices);
+    }
+
+    private bool UmbrellaUp(Person person) => (person.Gear & Gear.Umbrella) != 0 && Rain > WeatherDress.Raining && person.Role is null or RoleOutfits.Supporter;
+
+    private void HoldUmbrella(Person person, CharacterRig rig, Transform3D instance, float[] live)
+    {
+        int wrist = Array.IndexOf(rig.BoneNames, "WristR"), head = Array.IndexOf(rig.BoneNames, "Head");
+        Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];
+        var hand = At(wrist);
+        // above the head, a little to the side of the hand that holds it
+        var top = At(head);
+        top = new Vector3(top.X * 0.7f + hand.X * 0.3f, top.Y + 0.42f, top.Z * 0.7f + hand.Z * 0.3f);
+        _umbrellas.Add(instance * hand, instance * top, person.Look.Scale, person.Seed);
     }
 
     private void Hold(Person person, CharacterRig rig, Transform3D instance, float[] live)

@@ -43,6 +43,24 @@ public static class Summer
         return s;
     }
 
+    /// <summary>How parched the grass is 0..1: every hot day of the past week yellows it, a shower brings it back.</summary>
+    public static double Drought(int day, double hour)
+    {
+        double At(int d)
+        {
+            double sum = 0;
+            for (var back = 0; back < 6; back++)
+            {
+                var kind = KindOf(d - back);
+                sum += (1 - back / 6.0) * (kind == SummerKind.Hitte ? 0.55 : kind == SummerKind.Bui ? -0.6 : kind == SummerKind.Helder ? 0.12 : 0);
+            }
+            return Math.Clamp(sum, 0, 1);
+        }
+        // eased over midnight, so the colour never jumps
+        var t = DayClock.WrapHour(hour) / 24;
+        return At(day - 1) + (At(day) - At(day - 1)) * t;
+    }
+
     public static double Temperature(SummerKind kind, double hour)
     {
         var curve = 0.5 + 0.5 * Math.Cos((DayClock.WrapHour(hour) - 15) / 24 * Math.PI * 2);

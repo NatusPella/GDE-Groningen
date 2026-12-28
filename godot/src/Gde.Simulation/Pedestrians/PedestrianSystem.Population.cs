@@ -39,7 +39,7 @@ public sealed partial class PedestrianSystem
             time *= Profiles.Walkers(_environment.Hour, Gde.Environment.Calendar.WeekdayOf(_environment.Day), _environment.Day, _environment.Wetness);
         if (Skies is not null)
             place *= Gde.Leisure.Busyness.People(Gde.Leisure.Busyness.PlaceAt(x, y, Neighbourhoods, _net.LengthAround(x, y)), Skies(x, y));
-        return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
+        return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time * _environment.CrowdFactor + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }
 
     private void ManagePopulation(SimContext context)

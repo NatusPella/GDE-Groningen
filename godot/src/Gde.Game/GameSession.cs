@@ -230,7 +230,31 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
 
     double IPedestrianEnvironment.Hour => Clock.Hour;
     int IPedestrianEnvironment.Day => Clock.Day;
-    double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;
+    private WeatherSample _streetSky;
+    private long _streetSkyTick = -1;
+
+    // every walker asks several times a tick, so the sample is made once per tick
+    private WeatherSample StreetSky
+    {
+        get
+        {
+            if (_streetSkyTick != Simulation.TickCount) (_streetSky, _streetSkyTick) = (Weather.In(Region.Stad), Simulation.TickCount);
+            return _streetSky;
+        }
+    }
+
+    double IPedestrianEnvironment.Wetness => StreetSky.Wet;
+    double IPedestrianEnvironment.Rain => StreetSky.Rain;
+    double IPedestrianEnvironment.Overcast => StreetSky.Overcast;
+    double IPedestrianEnvironment.Heat => StreetSky.Summer.Heat;
+    double IPedestrianEnvironment.CrowdFactor => WeatherCrowd.Factor(StreetSky, Clock.Hour);
+    bool IPedestrianEnvironment.Cover(double x, double y, double reach, out double cx, out double cy)
+    {
+        // never a tree behind a wall: walking there is in a straight line
+        if (Breakables.Field.Cover(x, y, reach, out cx, out cy) && World.Terrain?.InBuilding((x + cx) / 2, (y + cy) / 2) != true) return true;
+        (cx, cy) = (x, y);
+        return false;
+    }
     SkyKind IPedestrianEnvironment.Sky => Weather.In(Region.Stad).Kind switch
     {
         WeatherKind.Mist => SkyKind.Fog,

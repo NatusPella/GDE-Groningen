@@ -1,3 +1,4 @@
+using Gde.Core;
 using System.Globalization;
 using Gde.Environment;
 using Gde.Saving;
@@ -29,6 +30,7 @@ public partial class Main
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double? _wantedHour;
+    private double _demoAfter;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
@@ -69,6 +71,8 @@ public partial class Main
             _cams = [.. cam.Split(';').Select(one => one.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray())];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
+        // --demo-after=seconds: throttle only from then on, so a press can first get into a car
+        if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
         _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
         if (args.TryGetValue("--shot-at", out var times))
@@ -96,6 +100,12 @@ public partial class Main
             _session.Clock.ImportDay(int.Parse(day, CultureInfo.InvariantCulture), new Gde.Core.SimContext(_session.Simulation));
         if (args.TryGetValue("--weather", out var sky))
             _session.Weather.Forced = Enum.Parse<WeatherKind>(sky, true);
+        // --soak=wet,pool holds the streets this wet
+        if (args.TryGetValue("--soak", out var soak))
+        {
+            var parts = soak.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            _session.Weather.Soaked = (parts[0], parts[1]);
+        }
         // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
         if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
         if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
@@ -167,6 +177,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = released, Keycode = released, Pressed = false });
             _releaseKey = null;
         }
+        _demo |= _demoAfter > 0 && _elapsed >= _demoAfter;
         if (_press < _presses.Count && _elapsed >= _presses[_press].At)
         {
             var key = _presses[_press++].Key;

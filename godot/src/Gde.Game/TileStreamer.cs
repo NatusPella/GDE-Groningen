@@ -1121,7 +1121,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         {
             if (!_furniture.TryGetValue(key, out var list)) continue;
             foreach (var s in list)
-                if (s.Cell == cell) _stood.Remove((s.Multi, s.Index));
+                if (s.Cell == cell && s.Multi is { } multi) _stood.Remove((multi, s.Index));
             var left = Array.FindAll(list, s => s.Cell != cell);
             if (left.Length == 0) _furniture.Remove(key);
             else _furniture[key] = left;

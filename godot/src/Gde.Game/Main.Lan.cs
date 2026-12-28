@@ -239,6 +239,7 @@ public partial class Main
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             MatchDay(w);
             _people.Casual(w.Id.Value, w.Role);
+            _people.Attire(w.Id.Value, w.Gear);
         }
         _street.FillActors(_people);
         _baskets?.Actors();

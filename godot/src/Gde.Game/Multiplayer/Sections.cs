@@ -79,6 +79,7 @@ internal sealed class WalkersSection(GameSession session, Interest interest) : I
             w.I32(p.LookSeed);
             w.String(p.Line?.Id ?? "");
             w.F32((float)Math.Round(p.Speed, 1));
+            w.Byte((byte)p.Gear);
         }
     }
 }

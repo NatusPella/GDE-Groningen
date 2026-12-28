@@ -15,7 +15,21 @@ public readonly record struct WeatherSample(
     Region Region, WeatherKind Kind, double Rain, double Overcast, double Mist, bool Thunder, double Wet,
     double WindAngle, double WindStrength, SummerLayer Summer)
 {
-    public TextKey Name => new("env.weather." + Kind.ToString().ToLowerInvariant());
+    /// <summary>Water standing in puddles 0..1: fills slower than the surface gets wet and drains much slower.</summary>
+    public double Pool { get; init; }
+
+    /// <summary>How parched the grass is 0..1 after hot days (<see cref="Summer.Drought"/>).</summary>
+    public double Drought { get; init; }
+
+    /// <summary>A downpour, with or without thunder.</summary>
+    public bool Heavy => Rain >= HeavyRain;
+
+    /// <summary>A hot, bright stretch of the day: heat above the road, light clothes, people looking for shade.</summary>
+    public bool Heatwave => Summer.Heat > 0.4 && Rain < 0.05 && Overcast < 0.5;
+
+    public const double HeavyRain = 0.7;
+
+    public TextKey Name => new("env.weather." + (Thunder ? "onweer" : Heavy ? "hoosbui" : Heatwave ? "hitte" : Kind.ToString().ToLowerInvariant()));
 }
 
 public sealed record WeatherChanged(Region Region, WeatherKind Kind) : IEvent;
@@ -28,6 +42,7 @@ public sealed class WeatherSystem : ISystem
 {
     private const double CityRadius = 4000;
     private const int RegionCount = 5;
+    private const double DownpourRain = 0.82;
     /// <summary>m/s at a wind strength of 1.</summary>
     public const double MaxWind = 4.6;
 
@@ -41,7 +56,7 @@ public sealed class WeatherSystem : ISystem
     private struct State
     {
         public WeatherKind Kind, Shown;
-        public double Age, Duration, Rain, Overcast, Mist, Wet;
+        public double Age, Duration, Rain, Overcast, Mist, Wet, Pool;
     }
 
     private readonly ClockSystem _clock;
@@ -119,6 +134,9 @@ public sealed class WeatherSystem : ISystem
 
     private static double Approach(double value, double target, double step) => target > value ? Math.Min(target, value + step) : Math.Max(target, value - step);
 
+    /// <summary>Holds how wet it is and how full the puddles stand; only for pictures of one moment.</summary>
+    public (double Wet, double Pool)? Soaked { get; set; }
+
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
@@ -138,13 +156,20 @@ public sealed class WeatherSystem : ISystem
                 r.Duration = Span((int)r.Kind);
             }
             var k = (int)r.Kind;
-            r.Rain = Approach(r.Rain, LookRain[k], dt / 9);
+            // one shower in three comes down hard; follows from how long it lasts, so a save needs nothing extra
+            var target = r.Kind == WeatherKind.Regenbui && Fract(r.Duration * 7.31) < 0.34 ? DownpourRain : LookRain[k];
+            r.Rain = Approach(r.Rain, target, dt / 9);
             r.Overcast = Approach(r.Overcast, LookOvercast[k], dt / 20);
             r.Mist = Approach(r.Mist, LookMist[k], dt / 25);
 
             var now = Combine(i, layer);
-            // the road gets wet in seconds and dries slowly
-            r.Wet += (now.Rain - r.Wet) * Math.Min(1, dt / (now.Rain > r.Wet ? 6 : 40));
+            // the road gets wet in seconds and dries slowly, much faster in the heat; puddles fill and drain slower still
+            var wetting = Math.Min(1, now.Rain * 1.4);
+            var drying = 110 - 75 * layer.Heat + 70 * now.Overcast;
+            r.Wet += (wetting - r.Wet) * Math.Min(1, dt / (wetting > r.Wet ? 7 : drying));
+            var filling = Math.Clamp((now.Rain - 0.15) * 1.6, 0, 1);
+            r.Pool += (filling - r.Pool) * Math.Min(1, dt / (filling > r.Pool ? 30 : drying * 2.5));
+            if (Soaked is { } soaked) (r.Wet, r.Pool) = soaked;
             if (now.Kind == r.Shown) continue;
             r.Shown = now.Kind;
             context.Publish(new WeatherChanged((Region)i, now.Kind));
@@ -163,7 +188,8 @@ public sealed class WeatherSystem : ISystem
         var thunder = rain >= 0.75 && (r.Kind == WeatherKind.Onweer || layer.Thunder);
         var kind = thunder ? WeatherKind.Onweer : rain > 0.45 ? WeatherKind.Regenbui : rain > 0.15 ? WeatherKind.Motregen
             : mist > 0.3 ? WeatherKind.Mist : overcast > 0.3 ? WeatherKind.Bewolkt : WeatherKind.Helder;
-        return new WeatherSample(region, kind, rain, overcast, mist, thunder, r.Wet, _windAngle, Math.Clamp(layer.Wind * coast, 0, 1), layer);
+        return new WeatherSample(region, kind, rain, overcast, mist, thunder, r.Wet, _windAngle, Math.Clamp(layer.Wind * coast, 0, 1), layer)
+        { Pool = r.Pool, Drought = Summer.Drought(_clock.Day, _clock.Hour) };
     }
 
     /// <summary>The weather where a player or camera is.</summary>
@@ -186,9 +212,10 @@ public sealed class WeatherSystem : ISystem
     /// <summary>Tyre grip 0..1: a wet road loses a little, standing water a lot (game/js/weather.js roadGrip).</summary>
     public double RoadGrip(double x, double y, Surface surface)
     {
-        var wet = _regions[(int)RegionAt(x, y)].Wet;
+        var region = _regions[(int)RegionAt(x, y)];
+        var wet = region.Wet;
         if (surface == Surface.Grass) return 0.85 - 0.2 * wet;
-        var grip = 1 - (surface == Surface.Klinkers ? 0.22 : 0.15) * wet - 0.55 * Puddle(x, y, wet);
+        var grip = 1 - (surface == Surface.Klinkers ? 0.22 : 0.15) * wet - 0.55 * Puddle(x, y, region.Pool);
         return Math.Clamp(grip, 0.3, 1);
     }
 
@@ -210,18 +237,21 @@ public sealed class WeatherSystem : ISystem
     }
 
     /// <summary>Same puddle noise as the ground shader, so the slippery spots are the ones you see.</summary>
-    public static double Puddle(double x, double y, double wet)
+    public static double Puddle(double x, double y, double wet, bool soft = false)
     {
         if (wet < 0.02) return 0;
+        // grass drinks the rain: only its low spots stand under water (gde_soft_level in the shader)
+        if (soft) wet = 0.18 * Math.Sqrt(wet);
         var p = Noise(x * 0.21, y * 0.21) * 0.7 + Noise(x * 0.83, y * 0.83) * 0.3;
-        return Sun.SmoothStep(0.74 - 0.12 * wet, 0.8 - 0.12 * wet, p) * wet;
+        var edge = 0.74 - 0.2 * wet;
+        return Sun.SmoothStep(edge, edge + 0.02, p) * Math.Min(1, wet * 5);
     }
 
     public JsonNode Save()
     {
         var regions = new JsonArray();
         foreach (var r in _regions)
-            regions.Add(new JsonArray((int)r.Kind, (int)r.Shown, r.Age, r.Duration, r.Rain, r.Overcast, r.Mist, r.Wet));
+            regions.Add(new JsonArray((int)r.Kind, (int)r.Shown, r.Age, r.Duration, r.Rain, r.Overcast, r.Mist, r.Wet, r.Pool));
         return new JsonObject { ["random"] = _random.State, ["front"] = _front, ["wind"] = _windAngle, ["regions"] = regions };
     }
 
@@ -239,6 +269,8 @@ public sealed class WeatherSystem : ISystem
             {
                 Kind = (WeatherKind)r.At(0).Int(), Shown = (WeatherKind)r.At(1).Int(),
                 Age = N(2), Duration = N(3), Rain = N(4), Overcast = N(5), Mist = N(6), Wet = N(7),
+                // a save from before the puddles: as full as the road was wet
+                Pool = r.AsArray().Count > 8 ? N(8) : N(7),
             };
         }
     }

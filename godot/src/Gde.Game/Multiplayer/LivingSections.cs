@@ -293,7 +293,8 @@ internal static class WalkerRecord
         var seed = r.I32();
         var line = r.String(128);
         double speed = r.F32();
+        var gear = (Gear)r.Byte();
         return new PedestrianView(new EntityId(id), at.X, at.Y, heading, speed, mood, pose, Role.Walker, age, seed,
-            line.Length == 0 ? null : new TextKey(line));
+            line.Length == 0 ? null : new TextKey(line), gear);
     }
 }
