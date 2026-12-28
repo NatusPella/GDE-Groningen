@@ -67,6 +67,20 @@ public partial class CutsceneView : Node3D
         }
     }
 
+    private List<(double X, double Y)>? _walked;
+
+    /// <summary>Where the actors are over the whole film, in world metres.</summary>
+    public IReadOnlyList<(double X, double Y)> Walked()
+    {
+        if (_walked is not null) return _walked;
+        _walked = [];
+        for (var i = 0; i < _def.Actors.Length; i++)
+            for (var t = 0.0; t <= _def.Duration; t += 0.25)
+                if (_choreography.Actor(i, t) is { Visible: true } pose && (_walked.Count == 0 || _walked[^1] != World(pose.At)))
+                    _walked.Add(World(pose.At));
+        return _walked;
+    }
+
     /// <summary>The line this actor speaks sets their face until a moment after it (cutface.js).</summary>
     public void Say(string? actor, string text, double until)
     {

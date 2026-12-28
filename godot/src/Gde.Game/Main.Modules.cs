@@ -305,6 +305,7 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             _fleet.Filming = filming;
+            _fleet.Actors = filming ? _director.Walked : [];
             // the other players are no extras in this one
             if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;

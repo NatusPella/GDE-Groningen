@@ -108,7 +108,7 @@ run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 run mkdir -p "$pack/game/img"
 run cp -R "$REPO_DIR/game/img/laad" "$pack/game/img/"
 run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/game/models/"
-run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
+run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/vaarnet_fixes.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
 # the parking bays and the real bus timetable: without them the game silently has no parking rules and no real buses
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$REPO_DIR/game/data/dienstregeling_groningen.json" "$pack/game/data/"
 # how busy it is, what the neighbourhoods are like and when businesses open
@@ -132,7 +132,7 @@ if [ "$DRY_RUN" != 1 ]; then
         game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md licenses/GODOT-COPYRIGHT.txt VERSION data-src text data/wereld/index.json data/wereld/manifest.json data/wereld/facilities.json data/wereld/interiors/shapes.bin \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
-        game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz game/data/drukte_profielen.json game/data/buurtprofielen.json game/data/openingstijden.json \
+        game/sluizen.json game/vaarnet.json game/vaarnet_fixes.json game/trainschedule.json game/data/parkeren_groningen.json.gz game/data/drukte_profielen.json game/data/buurtprofielen.json game/data/openingstijden.json \
         game/data/dienstregeling_groningen.json; do
         [ -e "$pack/$need" ] || { echo "Ontbreekt in het pakket: $need" >&2; missing=1; }
     done
