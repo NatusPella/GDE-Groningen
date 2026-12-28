@@ -10,11 +10,13 @@ return args switch
     ["verify-features", var province, var pack, var reference, "--real", var world, var brp] => Verify.Features(province, pack, reference, false, (world, brp)),
     ["verify-terrain", var ahn, var pack, var reference] => Verify.Terrain(ahn, pack, reference),
     ["verify-water", var province, var pack, var reference] => VerifyWater.Run(province, pack, reference),
+    ["verify-canopy", var chm, var reference] => VerifyTrees.Canopy(chm, reference),
+    ["verify-trees", var game, var chm, var pack, var reference] => VerifyTrees.Hook(game, chm, pack, reference),
     _ => Usage(),
 };
 
 static int Usage()
 {
-    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference>");
+    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference> | verify-canopy <ahn_chm> <reference> | verify-trees <game> <ahn_chm> <pack.json.gz> <reference>");
     return 2;
 }
