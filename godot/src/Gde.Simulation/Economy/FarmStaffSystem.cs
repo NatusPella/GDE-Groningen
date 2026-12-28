@@ -75,7 +75,7 @@ public sealed class FarmStaffSystem(PropertySystem property, FarmSystem farm, Wa
                 else s.Workers.Add(new FarmWorker(s.Next++, hire.Skill));
                 break;
             case FireWorkerCommand fire:
-                if (_staff.TryGetValue(fire.Player, out var from)) from.Workers.RemoveAll(w => w.Id == fire.Worker);
+                Dismiss(fire);
                 break;
             case AssignParcelCommand assign when property.OwnsParcel(assign.Player, assign.Parcel):
                 if (assign.Staff) Get(assign.Player).Parcels.Add(assign.Parcel);
@@ -91,11 +91,19 @@ public sealed class FarmStaffSystem(PropertySystem property, FarmSystem farm, Wa
         }
     }
 
+    // apart, so that the lambda allocates only when somebody is dismissed
+    private void Dismiss(FireWorkerCommand fire)
+    {
+        if (_staff.TryGetValue(fire.Player, out var from)) from.Workers.RemoveAll(w => w.Id == fire.Worker);
+    }
+
     public void Tick(SimContext context)
     {
         if (context.Clock is not null) return;
-        foreach (var player in context.Players)
-            if (player.Connected && _staff.TryGetValue(player.Id, out var s) && ++s.Ticks >= EconomyMath.DayTicks)
+        // by index: a foreach over the list boxes its enumerator every tick
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i] is var player && player.Connected && _staff.TryGetValue(player.Id, out var s) && ++s.Ticks >= EconomyMath.DayTicks)
             {
                 s.Ticks = 0;
                 Day(player.Id, s, context);

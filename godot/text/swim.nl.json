@@ -1,10 +1,10 @@
 {
-  "swim.hello.0": "Moi!",
-  "swim.hello.1": "Kom d'r ook in!",
-  "swim.hello.2": "Lekker fris!",
-  "swim.hello.3": "Heerlijk weer, hè!",
-  "swim.hello.4": "Hoi!",
-  "swim.careful.0": "Kiek uut, man!",
-  "swim.careful.1": "Hé, rustig an!",
-  "swim.careful.2": "Pas op, jong!"
+  "swimmers.hello.0": "Moi!",
+  "swimmers.hello.1": "Kom d'r ook in!",
+  "swimmers.hello.2": "Lekker fris!",
+  "swimmers.hello.3": "Heerlijk weer, hè!",
+  "swimmers.hello.4": "Hoi!",
+  "swimmers.careful.0": "Kiek uut, man!",
+  "swimmers.careful.1": "Hé, rustig an!",
+  "swimmers.careful.2": "Pas op, jong!"
 }

@@ -208,5 +208,19 @@
   "businessui.rival.weiger": "Weigeren",
   "businessui.rival.bondgenoten": "Bondgenoten om steun vragen",
   "businessui.rival.beroep": "In beroep gaan",
-  "businessui.rival.betaal": "De leges betalen"
+  "businessui.rival.betaal": "De leges betalen",
+  "businessui.neighbours.first": "De buren hebben iets gezien. Ze fluisteren achter de gordijnen.",
+  "businessui.neighbours.again": "De buren herkennen je al: dit is de {0}e keer in deze buurt. Je naam heeft er een deuk bij.",
+  "businessui.care.all": "Alle percelen tonen",
+  "businessui.care.damaged": "Alleen percelen met schade",
+  "businessui.care.usual_order": "Gewone volgorde",
+  "businessui.care.worst_first": "Meeste schade eerst",
+  "businessui.shop.own_harvest": "Je snackwagen kan je eigen oogst gebruiken.",
+  "businessui.shop.bring": "Breng {0} kg naar de wagen",
+  "businessui.work.too_fast": "te snel",
+  "businessui.work.half": "telt half",
+  "businessui.work.go": "rij",
+  "businessui.work.good": "goed tempo",
+  "businessui.work.lift": "hef omlaag",
+  "businessui.work.pto": "aftakas aan"
 }

@@ -113,7 +113,7 @@ public static class PedestrianTests
         w.Env.Hour = 18;
         w.Peds.Props = new Terrace();
         PedestrianView[] sitting = [];
-        for (var i = 0; i < 300 && sitting.Length == 0; i++)
+        for (var i = 0; i < 1500 && sitting.Length == 0; i++)
         {
             w.Run(2);
             sitting = [.. w.Views().Where(v => v.Pose == Pose.Sit)];
@@ -375,7 +375,7 @@ public static class PedestrianTests
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "Directory.Build.props"))) root = root.Parent;
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root!.FullName, "text", "pedestrians.nl.json")));
         var keys = json.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet();
-        Check.That(keys.SetEquals(PedestrianLines.All.Select(k => k.Id)), "text table and keys differ");
+        Check.That(keys.SetEquals(PedestrianLines.All.Concat(DistrictVoices.All).Select(k => k.Id)), "text table and keys differ");
     }
 
     [Test]

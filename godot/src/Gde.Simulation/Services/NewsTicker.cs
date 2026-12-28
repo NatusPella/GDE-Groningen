@@ -1,6 +1,6 @@
 namespace Gde.Services;
 
-public enum NewsKind { Overval, Brug, Achtervolging }
+public enum NewsKind { Overval, Bridge, Achtervolging }
 
 /// <summary>A headline: the text key, who reads it and the place it is about.</summary>
 public readonly record struct NewsLine(string Key, string Reader, string Place);
@@ -20,9 +20,9 @@ public sealed class NewsTicker
     private int _told;
     private NewsKind _newest;
 
-    private static double Rest(NewsKind kind) => kind switch { NewsKind.Overval => 90, NewsKind.Brug => 150, _ => 120 };
+    private static double Rest(NewsKind kind) => kind switch { NewsKind.Overval => 90, NewsKind.Bridge => 150, _ => 120 };
 
-    public static int Lines(NewsKind kind) => kind switch { NewsKind.Brug => 2, _ => 3 };
+    public static int Lines(NewsKind kind) => kind switch { NewsKind.Bridge => 2, _ => 3 };
 
     public NewsLine? Report(NewsKind kind, string place, double now)
     {

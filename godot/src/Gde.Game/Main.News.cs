@@ -23,7 +23,7 @@ public partial class Main
             case BridgeChanged { State: BridgeState.Opening } changed when _session.Bridges is { } bridges:
                 for (var i = 0; i < bridges.Count; i++)
                     if (bridges.View(i).Span is var span && span.Id == changed.Bridge && new WorldPos((span.Ax + span.Bx) / 2, (span.Ay + span.By) / 2) is var at && at.DistanceTo(Focus) < BridgeEarshot)
-                        Report(NewsKind.Brug, at);
+                        Report(NewsKind.Bridge, at);
                 break;
         }
     }

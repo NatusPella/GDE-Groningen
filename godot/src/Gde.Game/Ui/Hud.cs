@@ -98,7 +98,7 @@ public partial class Hud : CanvasLayer
         _settings.Failed += () => Say(Gde.Saving.SavingTexts.SettingsFailed.Id);
         // a first start says which picture was chosen for this graphics card (gfxprofile.js)
         if (!File.Exists(ProjectSettings.GlobalizePath("user://settings.json")))
-            _firstStartAdvice = $"Je videokaart is {RenderingServer.GetVideoAdapterName()}. Het beeld staat op de stand die daarbij past; aanpassen kan bij Instellingen, Beeld.";
+            _firstStartAdvice = string.Format(Gde.Core.DutchCulture.Culture, _texts[new TextKey("ui.advice.video")], RenderingServer.GetVideoAdapterName());
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

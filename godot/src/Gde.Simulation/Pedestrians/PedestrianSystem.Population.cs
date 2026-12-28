@@ -203,7 +203,11 @@ public sealed partial class PedestrianSystem
         var mix = Neighbourhoods?.At(x, y);
         var (s, a, e) = mix is null ? (0.2, 0.64, 0.16) : (mix.Student, mix.Adult, mix.Elderly);
         var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
-        var night = h is >= 22 or < 5 && NightSpots.Any(n => Sq(x - n.X) + Sq(y - n.Y) < n.R * n.R);
+        var night = false;
+        // a plain loop: a lambda over the spot would allocate for every walker who is dressed
+        if (h is >= 22 or < 5)
+            foreach (var n in NightSpots)
+                night |= Sq(x - n.X) + Sq(y - n.Y) < n.R * n.R;
         var place = night ? AgePlace.Nightlife : mix is { Student: > 0.45 } ? AgePlace.StudentQuarter : centre ? AgePlace.Centre : AgePlace.Standard;
         var (student, _, elderly) = AgeMix.Shares(s, a, e, h, Rhythm.EffectiveWeekday(h, _environment.Day), place);
         // a sunny day brings the students into town

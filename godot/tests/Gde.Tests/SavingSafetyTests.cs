@@ -149,6 +149,8 @@ public static class SavingSafetyTests
             "kade", "police.cashvan",
             // what was done together is of the session it happened in
             "town.evening",
+            // the round, and the boats of the world
+            "contest", "pleasure", "sailing",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)

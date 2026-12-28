@@ -62,7 +62,7 @@ public sealed class FurnitureModel
         }
         if (high > 0) (x, z) = (x / high, z / high);
         if (Math.Max(Math.Abs(x), Math.Abs(z)) < 0.08) return _depth > _width ? 1 : 0;
-        return Math.Abs(z) >= Math.Abs(x) ? (z < 0 ? 0 : 2) : x < 0 ? 3 : 1;
+        return Math.Abs(z) >= Math.Abs(x) ? (z < 0 ? 0 : 2) : x < 0 ? 1 : 3;
     }
 
     /// <summary>A corner in an item of this width, height and depth: (across, up, towards the front) and its colour.</summary>

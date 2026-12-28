@@ -130,11 +130,11 @@ public partial class Main
         var line = $"\n{task}: {work.Share * 100:0}%";
         if (MyVehicle is not { } v || v.Spec.Family != VehicleFamily.Tractor) return line;
         var speed = Math.Abs(v.Speed);
-        var pace = speed > Gde.Economy.FarmDriveSystem.MaxSpeed ? "te snel" : speed > Gde.Economy.FarmDriveSystem.GoodSpeed ? "telt half" : speed < Gde.Economy.FarmDriveSystem.MinSpeed ? "rij" : "goed tempo";
+        var pace = T("businessui.work." + (speed > Gde.Economy.FarmDriveSystem.MaxSpeed ? "too_fast" : speed > Gde.Economy.FarmDriveSystem.GoodSpeed ? "half" : speed < Gde.Economy.FarmDriveSystem.MinSpeed ? "go" : "good"));
         line += $" · {speed * 3.6:0} km/u ({pace}, tot {Gde.Economy.FarmDriveSystem.GoodSpeed * 3.6:0})";
         var (lift, pto) = Gde.Economy.FarmDriveSystem.Needs(work.Task);
-        if (lift && !v.Lowered) line += " · hef omlaag";
-        if (pto && !v.Pto) line += " · aftakas aan";
+        if (lift && !v.Lowered) line += " · " + T("businessui.work.lift");
+        if (pto && !v.Pto) line += " · " + T("businessui.work.pto");
         if (v.Spec.TankLitres > 0) line += $" · diesel {v.Fuel:0} l";
         return line;
     }

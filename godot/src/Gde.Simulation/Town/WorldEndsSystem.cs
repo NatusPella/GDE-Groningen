@@ -39,8 +39,11 @@ public sealed class WorldEndsSystem(Func<PlayerId, IReadOnlyCollection<string>> 
     public void Tick(SimContext context)
     {
         if (_spots.Length == 0) return;
-        foreach (var player in context.Players)
+        // by index: a foreach over the list boxes its enumerator every tick
+        var players = context.Players;
+        for (var p = 0; p < players.Count; p++)
         {
+            var player = players[p];
             if (!player.Connected) continue;
             var fast = speed(player.Id);
             for (var i = 0; i < _spots.Length; i++)

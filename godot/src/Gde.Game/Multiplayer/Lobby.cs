@@ -79,16 +79,15 @@ public sealed class LobbySystem : ISystem
                 else _ready.Remove(ready.Player);
                 return;
             case StartGameCommand start when Open && _starter is null && context.Find(start.Player) is { Connected: true }:
-                // pressing start is being ready; the others have to say so themselves
-                _ready.Add(start.Player);
                 var present = 0;
                 for (var i = 0; i < context.Players.Count; i++)
-                {
-                    if (!context.Players[i].Connected) continue;
-                    if (!_ready.Contains(context.Players[i].Id)) return;
-                    present++;
-                }
+                    if (context.Players[i].Connected) present++;
+                // alone there is nothing to start, and pressing it then says nothing about being ready
                 if (present < MinPlayers) return;
+                // pressing start is being ready; the others have to say so themselves
+                _ready.Add(start.Player);
+                for (var i = 0; i < context.Players.Count; i++)
+                    if (context.Players[i].Connected && !_ready.Contains(context.Players[i].Id)) return;
                 _starter = start.Player;
                 _deadline = context.Tick + (long)(LoadWaitSeconds / Simulation.TickSeconds);
                 return;

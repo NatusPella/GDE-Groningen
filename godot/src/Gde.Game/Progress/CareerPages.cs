@@ -123,7 +123,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
             if (share.Percent >= FootballCareerSystem.StandMinPercent)
                 for (var i = 0; i < FootballCareerSystem.Stands.Length; i++)
                     if ((share.Built & 1 << i) == 0)
-                        choices.Add(new Choice(F("football.ui.stand" + i, FootballCareerSystem.Stands[i].Price), new BuildClubStand(Me, club, i)));
+                        choices.Add(new Choice(F($"football.ui.stand{i}", FootballCareerSystem.Stands[i].Price), new BuildClubStand(Me, club, i)));
             sheet.Line(F("football.ui.share_line", Club(club), share.Percent), [.. choices]);
         }
         foreach (var row in FootballCareerSystem.Ranking(career))

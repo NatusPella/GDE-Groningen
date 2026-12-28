@@ -139,7 +139,7 @@ public static partial class SettingsPage
                 list.AddChild(UiKit.Knob("camera", "Technische gegevens kopiëren", () =>
                 {
                     DisplayServer.ClipboardSet(Diagnostics());
-                    help.Text = "Gekopieerd. Plak het in je bericht over het probleem.";
+                    help.Text = texts[new Gde.Core.TextKey("ui.diagnostics.copied")];
                 }));
             if (group == "sound")
             {

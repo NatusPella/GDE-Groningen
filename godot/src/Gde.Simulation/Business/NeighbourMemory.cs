@@ -2,6 +2,9 @@ using Gde.Core;
 
 namespace Gde.Business;
 
+/// <summary>The neighbours saw a break-in; <paramref name="Times"/> counts the houses in this corner.</summary>
+public sealed record NeighboursNoticed(PlayerId Player, int Times) : IEvent;
+
 /// <summary>
 /// The neighbours recognise you (inbraakburen.js): being heard breaking in more often in one neighbourhood costs a
 /// deeper dent in your name. Per player and not saved; a house counts once.
@@ -18,15 +21,13 @@ public sealed class NeighbourMemory
 
     private readonly Dictionary<(PlayerId, int, int), Spot> _spots = [];
 
-    public (double Delta, string Line)? Note(PlayerId player, WorldPos door, double now)
+    public (double Delta, int Times)? Note(PlayerId player, WorldPos door, double now)
     {
         var key = (player, (int)Math.Floor(door.X / Cell), (int)Math.Floor(door.Y / Cell));
         if (!_spots.TryGetValue(key, out var spot) || now - spot.At > Remembers) _spots[key] = spot = new Spot { At = now };
         if (!spot.Houses.Add(((int)Math.Round(door.X), (int)Math.Round(door.Y)))) return null;
         spot.At = now;
         var times = spot.Houses.Count;
-        var line = times <= 1 ? "De buren hebben iets gezien. Ze fluisteren achter de gordijnen."
-            : $"De buren herkennen je al: dit is de {times}e keer in deze buurt. Je naam heeft er een deuk bij.";
-        return (Math.Max(Deepest, -times), line);
+        return (Math.Max(Deepest, -times), times);
     }
 }

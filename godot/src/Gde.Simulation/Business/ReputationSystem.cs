@@ -113,7 +113,7 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
             case ReputationDeed d: Adjust(d.Player, d.Delta, context); break;
             case BurglaryNoise n when _neighbours.Note(n.Player, n.Where, context.Tick * context.Delta) is { } seen:
                 Adjust(n.Player, seen.Delta, context);
-                context.Publish(new Told(n.Player, seen.Line));
+                context.Publish(new NeighboursNoticed(n.Player, seen.Times));
                 break;
             case PlayerArrested a: Adjust(a.Player, _rules.Arrest, context); break;
             case WantedChanged w:

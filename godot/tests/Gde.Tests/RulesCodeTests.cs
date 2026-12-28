@@ -39,6 +39,19 @@ public static class RulesCodeTests
         ["tools/Gde.Baker/Interiors/Places.cs"] = 25,
         ["tools/Gde.Baker/models/Kits/LandmarkParams.Church.cs"] = 2,
         ["tools/Gde.Baker/models/Markets/MarketModels.cs"] = 1,
+        // names on signs in the world and of places
+        ["src/Gde.Game/Cutscenes/CutsceneView.cs"] = 1,
+        ["src/Gde.Game/Decor/MarktSigns.cs"] = 1,
+        ["src/Gde.Game/Decor/PancakeBoat.cs"] = 1,
+        ["src/Gde.Game/Living/OpenAirPool.cs"] = 1,
+        ["src/Gde.Game/Living/TaxiRanks.cs"] = 1,
+        ["src/Gde.Simulation/Pedestrians/DistrictVoices.cs"] = 2,
+        // bynames of made-up farm hands
+        ["src/Gde.Simulation/Economy/FarmStaffSystem.cs"] = 6,
+        // a pattern over goal texts, not a text itself
+        ["src/Gde.Game/Ui/Logic/GoalPlace.cs"] = 1,
+        // told when the game itself is broken, the text tables maybe with it
+        ["src/Gde.Core/FrameGuard.cs"] = 16,
     };
 
     private static IEnumerable<string> DutchParts(string name) =>

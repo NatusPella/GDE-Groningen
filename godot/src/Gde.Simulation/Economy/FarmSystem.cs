@@ -195,6 +195,9 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         return hire + material;
     }
 
+    // apart, so that the lambda allocates only for this command
+    private void TakeBack(TakeBackMachineCommand c) => _shares.RemoveAll(s => s.Owner == c.Player && s.Machine == c.Machine);
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)
@@ -203,7 +206,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             case BuyMachineCommand c: BuyMachine(c, context); break;
             case OfferMachineCommand c: OfferMachine(c, context); break;
             case AnswerMachineCommand c: AnswerMachine(c, context); break;
-            case TakeBackMachineCommand c: _shares.RemoveAll(s => s.Owner == c.Player && s.Machine == c.Machine); break;
+            case TakeBackMachineCommand c: TakeBack(c); break;
             case AcceptContractCommand c: Accept(c, context); break;
             case SellAtFarmShopCommand c: SellAtShop(c, context); break;
             case SupplyWagonCommand c: Supply(c, context); break;

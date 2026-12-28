@@ -50,6 +50,7 @@ public sealed class Vehicle
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
         Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = InDitch = false;
         (SailTrim, Capsized) = (0.6, 0);
+        (Flare, FlareUsed) = (0, false);
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
         Indicator = 0;
         (Work, Load, ImplementBroken) = (0, 0, false);

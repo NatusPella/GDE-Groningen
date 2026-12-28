@@ -36,6 +36,9 @@ public partial class CutsceneView : Node3D
     private Node3D? _room;
     private BakedSet? _set;
     private readonly Func<double, double, double>? _ground;
+    private readonly Func<double, double, double?>? _platform;
+    // how far the staging stands above the ground, when it is on a station platform
+    private double _raised;
     private bool _grounded;
 
     public Camera3D Camera { get; } = new() { Far = 3000 };
@@ -48,9 +51,10 @@ public partial class CutsceneView : Node3D
 
     /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
     /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
-    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model, Func<double, double, double>? ground = null)
+    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model, Func<double, double, double>? ground = null, Func<double, double, double?>? platform = null)
     {
         _ground = ground;
+        _platform = platform;
         (_def, _spot, _people) = (def, spot, people);
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
         _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
@@ -210,7 +214,10 @@ public partial class CutsceneView : Node3D
         // asked at the first picture: by then the world around a far place has been loaded
         if (!_grounded)
         {
-            _base = FilmRules.Base(_def.Set is not null && !_spot.Grounded, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
+            var set = _def.Set is not null && !_spot.Grounded;
+            var ground = _ground?.Invoke(_spot.X, _spot.Y) ?? 0;
+            _base = FilmRules.Base(set, InteriorHeight, ground);
+            if (!set && _platform?.Invoke(_spot.X, _spot.Y) is { } top && top > ground) (_base, _raised) = (top, top - ground);
             _grounded = true;
         }
         for (var i = 0; i < _props.Length; i++)
@@ -218,6 +225,8 @@ public partial class CutsceneView : Node3D
             var pose = _choreography.Prop(i, t);
             _props[i].Visible = pose.Visible;
             _props[i].Position = Place(pose.At, originX, originY);
+            // a train or a bus stays on the rails and the road beside the platform
+            if (_raised > 0 && FilmVehicles.Size(_def.Props[i].Kind) is not null) _props[i].Position -= new Vector3(0, (float)_raised, 0);
             _props[i].Rotation = new Vector3(0, Yaw(pose.Facing), 0);
             _props[i].Scale = Vector3.One;
             if (_wings[i] is { } wings) wings.Visible = pose.At.H > 0.25 && _choreography.Prop(i, t + 0.05).At != pose.At;

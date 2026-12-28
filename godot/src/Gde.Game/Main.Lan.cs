@@ -302,6 +302,7 @@ public partial class Main
             });
         }
         var at = Focus;
+        if (TicketAction(at) is { } ticket) return ticket;
         if (_session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
@@ -327,6 +328,11 @@ public partial class Main
             });
         if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
+        // at the sign without a bus: pick a destination on the map (fasttravellive.js)
+        if (status.Stars == 0 && _nav is not null && _session.Buses is { } lines)
+            foreach (var stop in lines.Stops)
+                if (at.DistanceTo(stop.Position) < 3)
+                    return (T("ui.transit.from_stop"), () => _nav!.OpenMap());
         return null;
     }
 

@@ -67,8 +67,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         if (parcels.Count == 0) sheet.Line(T("businessui.care.none"));
         // a long list can be narrowed to what asks for attention (holdingsmodel.js)
         if (parcels.Count > 1)
-            sheet.Line("", new Choice(_attentionOnly ? "Alle percelen tonen" : "Alleen percelen met schade", Local: () => _attentionOnly = !_attentionOnly),
-                new Choice(_worstFirst ? "Gewone volgorde" : "Meeste schade eerst", Local: () => _worstFirst = !_worstFirst));
+            sheet.Line("", new Choice(T(_attentionOnly ? "businessui.care.all" : "businessui.care.damaged"), Local: () => _attentionOnly = !_attentionOnly),
+                new Choice(T(_worstFirst ? "businessui.care.usual_order" : "businessui.care.worst_first"), Local: () => _worstFirst = !_worstFirst));
         var order = Enumerable.Range(0, parcels.Count).Where(i => !_attentionOnly || care.Yield(Me, parcels[i].Id) < 0.995);
         if (_worstFirst) order = order.OrderBy(i => care.Yield(Me, parcels[i].Id));
         foreach (var i in order.ToList())
@@ -102,7 +102,7 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         if (farm.ShedCrop(Me) is { } own && business.Wagons.FarmRoom(Me, own) is > 0 and var space)
         {
             var load = (int)Math.Min(farm.ShedKg(Me), space);
-            sheet.Line("Je snackwagen kan je eigen oogst gebruiken.", new Choice($"Breng {load} kg naar de wagen", new SupplyWagonCommand(Me), load > 0));
+            sheet.Line(T("businessui.shop.own_harvest"), new Choice(F("businessui.shop.bring", load), new SupplyWagonCommand(Me), load > 0));
         }
         if (!farm.ShopOpen(Me) || !farm.ShopSells(farm.ShedCrop(Me)))
         {

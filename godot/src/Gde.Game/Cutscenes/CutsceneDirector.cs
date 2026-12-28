@@ -100,6 +100,8 @@ public partial class CutsceneDirector : Node3D
     public Func<double, double, double, double, bool>? Clear { get; set; }
     /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
     public Func<double, double, double>? Ground { get; set; }
+    /// <summary>The top of a station platform at a spot, null beside it.</summary>
+    public Func<double, double, double?>? Platform { get; set; }
     /// <summary>Is this spot inside a building?</summary>
     public Func<double, double, bool>? Inside { get; set; }
 
@@ -350,7 +352,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground);
+        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground, Platform);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

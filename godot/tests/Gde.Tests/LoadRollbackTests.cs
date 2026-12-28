@@ -11,7 +11,7 @@ public static class LoadRollbackTests
         var sim = new Simulation(1);
         var good = sim.Save().ToJsonString();
         var broken = JsonNode.Parse(good)!.AsObject();
-        broken["tick"] = 999;
+        broken["tick"] = 999L;
         broken.Remove("players");
         var threw = false;
         try { sim.Load(broken); }

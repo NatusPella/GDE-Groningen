@@ -100,34 +100,57 @@ public sealed class BakedStore
     public BakedInterior? Get(long building) =>
         _records.TryGetValue(building, out var at) ? Decode(new Reader(Tile(at.File), at.Offset)) : null;
 
-    // the fronts asked for, and the buffers they are read with: a collision may not unpack a whole tile
+    // the fronts asked for; a collision may not unpack a tile once per building around it
     private readonly Dictionary<long, BakedFront> _fronts = [];
-    private byte[] _head = [], _skip = [];
-    private const int HeadBytes = 8192;
+    private readonly HashSet<int> _fronted = [];
 
-    /// <summary>Only the frame and the windows of a building, without unpacking its tile or decoding its rooms.</summary>
+    /// <summary>
+    /// Only the frame and the windows of a building, without decoding its rooms. The first one asked of a tile reads
+    /// all of that tile in one pass, so the rest costs nothing.
+    /// </summary>
     public BakedFront? Front(long building)
     {
         if (_fronts.TryGetValue(building, out var known)) return known;
-        if (!_records.TryGetValue(building, out var at)) return null;
-        foreach (var (file, data) in _recent)
-            if (file == at.File) return _fronts[building] = Head(new Reader(data, at.Offset));
-        if (_head.Length == 0) (_head, _skip) = (new byte[HeadBytes], new byte[HeadBytes * 8]);
-        using var zipped = new GZipStream(File.OpenRead(_files[at.File]), CompressionMode.Decompress);
-        for (var left = at.Offset; left > 0;)
+        if (_records.TryGetValue(building, out var at) && _fronted.Add(at.File)) ReadFronts(at.File);
+        return _fronts.GetValueOrDefault(building);
+    }
+
+    // one pass through a small window: unpacking a whole tile would cost megabytes in the middle of a collision
+    private const int HeadBytes = 8192;
+    private byte[] _window = [];
+
+    private void ReadFronts(int file)
+    {
+        var records = new List<(int Offset, long Id)>();
+        foreach (var (id, record) in _records)
+            if (record.File == file) records.Add((record.Offset, id));
+        records.Sort();
+        if (_window.Length == 0) _window = new byte[HeadBytes * 8];
+        using var zipped = new GZipStream(File.OpenRead(_files[file]), CompressionMode.Decompress);
+        // the window holds the bytes from start to start + length of the unpacked file
+        int start = 0, length = 0;
+        foreach (var (offset, id) in records)
         {
-            var read = zipped.Read(_skip, 0, Math.Min(left, _skip.Length));
-            if (read == 0) throw new InvalidDataException(_files[at.File]);
-            left -= read;
+            if (offset + HeadBytes > start + length)
+            {
+                var keep = Math.Max(0, start + length - offset);
+                if (keep > 0) Buffer.BlockCopy(_window, offset - start, _window, 0, keep);
+                for (var skip = offset - (start + length); skip > 0;)
+                {
+                    var read = zipped.Read(_window, 0, Math.Min(skip, _window.Length));
+                    if (read == 0) throw new InvalidDataException(_files[file]);
+                    skip -= read;
+                }
+                (start, length) = (offset, keep + zipped.ReadAtLeast(_window.AsSpan(keep), _window.Length - keep, throwOnEndOfStream: false));
+            }
+            _fronts[id] = Head(new Reader(_window, offset - start));
         }
-        zipped.ReadAtLeast(_head, _head.Length, throwOnEndOfStream: false);
-        return _fronts[building] = Head(new Reader(_head, 0));
     }
 
     private static BakedFront Head(Reader r)
     {
         // kind, sub, label and info, then the seed; the frame and the windows follow
-        for (var i = 0; i < 4; i++) r.Str();
+        for (var i = 0; i < 4; i++) r.Skip(r.U16());
         r.U32();
         var frame = new DoorFrame(r.F64(), r.F64(), r.F64(), r.F64(), r.F64(), r.F64());
         r.M();

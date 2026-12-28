@@ -115,7 +115,8 @@ public sealed class PleasureBoatSystem(VehicleSystem vehicles, PleasureRoutes ro
         var now = context.Tick * Simulation.TickSeconds;
         for (var route = 0; route < routes.Count && _sailors.Count < Most; route++)
         {
-            if (_sailors.Exists(s => s.Route == route)) continue;
+            // a plain loop: a lambda on the loop variable would allocate for every stretch of water
+            if (HasBoat(route)) continue;
             var clock = (now + route * 97.0) % routes.Period(route);
             var (at, heading) = routes.At(route, clock);
             // not out of nothing right beside somebody
@@ -126,10 +127,19 @@ public sealed class PleasureBoatSystem(VehicleSystem vehicles, PleasureRoutes ro
         }
     }
 
+    private bool HasBoat(int route)
+    {
+        foreach (var sailor in _sailors)
+            if (sailor.Route == route) return true;
+        return false;
+    }
+
     private static bool Close(SimContext context, double x, double y, double reach)
     {
-        foreach (var p in context.Players)
-            if (p.Connected && (p.Position.X - x) * (p.Position.X - x) + (p.Position.Y - y) * (p.Position.Y - y) < reach * reach)
+        // by index: asked for every stretch of water, and a foreach would box an enumerator each time
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i] is var p && p.Connected && (p.Position.X - x) * (p.Position.X - x) + (p.Position.Y - y) * (p.Position.Y - y) < reach * reach)
                 return true;
         return false;
     }

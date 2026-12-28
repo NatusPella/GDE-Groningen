@@ -67,7 +67,7 @@ public sealed partial class SwimmersView(
                 if (_random.NextDouble() < (fast ? 0.8 : 0.4))
                 {
                     s.Until = _time + 2.2;
-                    _calls[i].Text = words(fast ? $"swim.careful.{_random.Next(3)}" : $"swim.hello.{_random.Next(5)}");
+                    _calls[i].Text = words(fast ? $"swimmers.careful.{_random.Next(3)}" : $"swimmers.hello.{_random.Next(5)}");
                 }
             }
             var heading = s.Sits ? s.Facing : s.Until > _time ? Math.Atan2(fy - at.Y, fx - at.X) : a + Math.PI / 2;

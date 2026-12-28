@@ -167,7 +167,7 @@ public partial class Main
             if (_session.Police.Status(Me).Stars == 0 && _nav is not null)
                 foreach (var stop in buses.Stops)
                     if (at.DistanceTo(stop.Position) < 3)
-                        return ("Reis vanaf deze halte", () => _nav!.OpenMap());
+                        return (T("ui.transit.from_stop"), () => _nav!.OpenMap());
         }
         return null;
     }

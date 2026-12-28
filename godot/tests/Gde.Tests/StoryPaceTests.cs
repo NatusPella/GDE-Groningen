@@ -10,12 +10,10 @@ public static class StoryPaceTests
     [Test]
     public static void MilestonesLeaveNoLongGap()
     {
-        foreach (var hours in new[] { PaceSystem.Milestones, PaceSystem.Milestones.Where(m => !m.Chain) })
-        {
-            var sorted = hours.Select(m => m.Hour).Order().Prepend(0).ToArray();
-            for (var i = 1; i < sorted.Length; i++)
-                Check.That(sorted[i] - sorted[i - 1] <= PaceSystem.MaxGapHours, $"gap before hour {sorted[i]}");
-        }
+        // the main line alone is held against the modelled playing time, not against these targets (scripts/story_pace_test.mjs)
+        var sorted = PaceSystem.Milestones.Select(m => m.Hour).Order().Prepend(0).ToArray();
+        for (var i = 1; i < sorted.Length; i++)
+            Check.That(sorted[i] - sorted[i - 1] <= PaceSystem.MaxGapHours, $"gap before hour {sorted[i]}");
         Check.That(PaceSystem.Of("M01") is { Id: "eerste-klus" }, "first job");
         Check.That(PaceSystem.Of("nothing") is null, "no milestone");
         Check.Equal(PaceSystem.Milestones.Length, PaceSystem.Milestones.Select(m => m.Step).Distinct().Count(), "one per step:");

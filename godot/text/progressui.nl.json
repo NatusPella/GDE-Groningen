@@ -78,5 +78,7 @@
   "progressui.areas.title.neighbourhood": "Buurtheld van {0}",
   "progressui.areas.done": "{0}! (+ €{1})",
   "progressui.kiss": "Kusje voor {0}! ♥",
-  "progressui.highfive": "High five met {0}!"
+  "progressui.highfive": "High five met {0}!",
+  "progressui.photos": "Je foto's: {0}",
+  "progressui.photos.view": "Bekijken"
 }

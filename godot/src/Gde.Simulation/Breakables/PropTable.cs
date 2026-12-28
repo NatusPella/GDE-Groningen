@@ -76,6 +76,8 @@ public static class PropTable
         ["paaltje"] = null, ["hond"] = null, ["ambulance"] = null, ["fire"] = null, ["tent"] = null, ["kanon"] = null, ["vaandel"] = null,
         ["tractor"] = null, ["baal"] = null, ["ton"] = null, ["bank"] = null, ["jurytafel"] = null, ["perronbord"] = null,
         ["spandoek"] = null, ["bloemkraam"] = null, ["deken"] = null, ["vlag"] = null, ["bezitpaal"] = null, ["veldvlag"] = null,
+        ["pinautomaat"] = null, ["barbecue"] = null, ["brievenbus"] = null, ["koe"] = null, ["persoon"] = null, ["plant"] = null,
+        ["rolkoffer"] = null, ["terrastafel"] = null, ["vitrine"] = null,
     };
 
     /// <summary>A full grown tree stands: nothing snaps a trunk above this height (game/js/treeprops.js).</summary>

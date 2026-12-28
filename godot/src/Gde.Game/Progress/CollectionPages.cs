@@ -30,7 +30,7 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
         // the pictures taken in photo mode (fotomodusui.js): they are ordinary files, the system shows them
         var folder = Gde.Game.Photo.PhotoMode.Folder;
         var photos = Directory.Exists(folder) ? Directory.GetFiles(folder, "gde-*.png").Length : 0;
-        if (photos > 0) sheet.Line($"Je foto's: {photos}", new Choice("Bekijken", Local: () => Godot.OS.ShellOpen(folder)));
+        if (photos > 0) sheet.Line(F("progressui.photos", photos), new Choice(T("progressui.photos.view"), Local: () => Godot.OS.ShellOpen(folder)));
         switch (tab)
         {
             case 0: Album(sheet, at); break;
