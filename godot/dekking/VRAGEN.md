@@ -185,3 +185,11 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja, later, als de vrachtketen tussen spelers er is.
 - **Bij ja:** Eerst de keten over de weg en het water (M).
 - **Bij nee:** Handel tussen spelers blijft beperkt tot oogst en snacks.
+
+## 21. Mag de teller van ontdekte voertuigen in de garage vervallen?
+
+- **Gaat over** (1 registerregel): de garage die in JavaScript alleen bekende voertuigen toont, met "x van y ontdekt".
+- **Modules:** garageknown.js.
+- **Aanbeveling:** Ja; de Godot-garage toont alleen eigen voertuigen, dus er lekt niets vooraf.
+- **Bij ja:** Er is geen verzameldoel voor voertuigen.
+- **Bij nee:** Een ontdektlijst per speler met teller wordt gebouwd (S).

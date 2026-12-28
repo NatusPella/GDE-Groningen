@@ -53,7 +53,7 @@ public partial class MapScreen
         AddChild(_rounds);
 
         _cardBody = UiTheme.Column(15);
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _cardBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(_cardBody);
         _card = Plate(scroll, 21);

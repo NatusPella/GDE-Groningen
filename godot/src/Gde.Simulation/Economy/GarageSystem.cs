@@ -170,10 +170,14 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         context.Publish(new VehicleDeliveryPaid(c.Player, c.Vehicle));
     }
 
+    /// <summary>A player who is handy pays less for a repair.</summary>
+    public Func<PlayerId, double>? RepairScale { get; set; }
+
     public long RepairCost(PlayerId player, string id)
     {
         if (Find(player, id) is not { Lost: false } v || !catalog.Vehicles.TryGetValue(id, out var def)) return 0;
-        return EconomyMath.RepairCost(catalog.Rules.Garage, v.Health, v.Dents, v.FlatTyre, def.Kind is "bike" or "scooter", career.Mastered(player, "vervoer"));
+        var cost = EconomyMath.RepairCost(catalog.Rules.Garage, v.Health, v.Dents, v.FlatTyre, def.Kind is "bike" or "scooter", career.Mastered(player, "vervoer"));
+        return EconomyMath.Round(cost * (RepairScale?.Invoke(player) ?? 1));
     }
 
     private void Repair(RepairVehicleCommand c, SimContext context)

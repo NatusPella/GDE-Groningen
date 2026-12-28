@@ -122,6 +122,12 @@ public partial class NavigationUi : CanvasLayer
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
+        _map.TeleportChosen += (x, y) =>
+        {
+            // the simulation refuses the jump for whoever does not have the streek
+            Command?.Invoke(new SetWaypoint(_state.Me, x, y));
+            Command?.Invoke(new CheatCommand(_state.Me, Cheats.Teleport));
+        };
         _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         _map.ShareAsked += () => Command?.Invoke(new ShareMap(_state.Me));
         _phone.Command += command => Command?.Invoke(command);

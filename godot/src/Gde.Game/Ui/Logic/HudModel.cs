@@ -21,6 +21,8 @@ public struct HudInput
     public string? Weapon;
     public int Rounds;
     public double? ClockMinutes;
+    /// <summary>The name of a special day, shown beside the clock; the player never sees a date (#1396).</summary>
+    public string? Day;
     public int? Kmh;
     public TextKey? Objective;
     public TextKey? Prompt;

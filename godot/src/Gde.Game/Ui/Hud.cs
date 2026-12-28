@@ -70,6 +70,9 @@ public partial class Hud : CanvasLayer
 
     public Hud(Texts texts) => _texts = texts;
 
+    /// <summary>The player asked for reading time without a timer.</summary>
+    public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
+
     public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
@@ -355,7 +358,7 @@ public partial class Hud : CanvasLayer
     private void ShowTogether()
     {
         var sheet = new TitleSheet(_texts[new("ui.title.together")], () => _closeSheet?.Invoke());
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var page = _systems?.Pages.TryGetValue("samen", out var own) == true ? own() : Text("ui.not_yet");
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(page);
@@ -520,6 +523,7 @@ public partial class Hud : CanvasLayer
     {
         var input = _systems is { } s ? HudReadout.From(s.Player, s.Wallet, s.Police, s.Story, s.Vehicles) : default;
         input.ClockMinutes = _systems?.ClockMinutes?.Invoke();
+        input.Day = _systems?.DayName?.Invoke();
         input.Health = _systems?.Health?.Invoke();
         input.Armor = _systems?.Armor?.Invoke();
         if (_systems?.Weapon?.Invoke() is { } weapon) (input.Weapon, input.Rounds) = (weapon.Name, weapon.Rounds);

@@ -58,14 +58,18 @@ public sealed record ActivityDefinition
 
     public int MedalFor(double score, Difficulty difficulty) => MedalFor(score, Difficulties.Target(difficulty));
 
+    /// <summary>The score a medal asks for at this level.</summary>
+    public double Threshold(int medal, double factor) =>
+        // a negative golf threshold moves towards zero when the difficulty relaxes
+        LowerIsBetter ? (Medals![medal] < 0 ? Medals[medal] / factor : Medals[medal] * factor) : Medals![medal] / factor;
+
     public int MedalFor(double score, double factor)
     {
         if (Medals is null) return 0;
         var medal = 0;
         for (var i = 0; i < Medals.Length; i++)
         {
-            // a negative golf threshold moves towards zero when the difficulty relaxes
-            var at = LowerIsBetter ? (Medals[i] < 0 ? Medals[i] / factor : Medals[i] * factor) : Medals[i] / factor;
+            var at = Threshold(i, factor);
             if (LowerIsBetter ? score <= at + 1e-9 : score >= at - 1e-9) medal = i + 1;
         }
         return medal;

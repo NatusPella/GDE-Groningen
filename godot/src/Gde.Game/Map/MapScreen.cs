@@ -215,6 +215,18 @@ public partial class MapScreen : Control
         HideBar();
     }
 
+    // the view stays on the province: nothing to pan to beyond the edge of the drawn map
+    private void Keep()
+    {
+        if (_state.Map?.Province.Pyramid is not { } frame || Size.X <= 0) return;
+        _x = Within(_x, frame.X0, frame.Width, Size.X / 2 / _scale);
+        _y = Within(_y, frame.Y0, frame.Height, Size.Y / 2 / _scale);
+        static double Within(double at, double from, double length, double half) => length <= 2 * half ? from + length / 2 : Math.Clamp(at, from + half, from + length - half);
+    }
+
+    /// <summary>Shift+click: the streek that brings a player anywhere takes them there, when it is theirs (kaartteleport.js).</summary>
+    public event Action<double, double>? TeleportChosen;
+
     private bool OnWaypoint(double x, double y) =>
         _state.Waypoint is { } w && Math.Sqrt((w.X - x) * (w.X - x) + (w.Y - y) * (w.Y - y)) <= Math.Max(30, SnapPx / _scale);
 
@@ -311,7 +323,13 @@ public partial class MapScreen : Control
                 else if (_pressed)
                 {
                     _pressed = false;
-                    if (!_dragged) Pick(button.Position);
+                    if (_dragged) break;
+                    if (button.ShiftPressed)
+                    {
+                        var (tx, ty) = View.ToWorld(button.Position);
+                        TeleportChosen?.Invoke(tx, ty);
+                    }
+                    else Pick(button.Position);
                 }
                 break;
             case InputEventMouseMotion motion when _pressed:
@@ -361,6 +379,7 @@ public partial class MapScreen : Control
         }
         var zoom = GameInput.Shared.RightStick().Y;
         if (Math.Abs(zoom) > 0.2f) Zoom((float)Math.Exp(-zoom * delta * 1.5), Size / 2);
+        Keep();
         Redraw(delta);
     }
 

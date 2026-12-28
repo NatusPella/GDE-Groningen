@@ -328,7 +328,14 @@ public sealed partial class ActivitiesView : Node3D
         else if (run is not null && _system.Data.Find(_running) is { } def)
         {
             Head(def);
-            if (def.Medals is not null) _card.Medals = _system.Record(_me, def.Id, _runningDifficulty, _runningOption)?.Medal ?? 0;
+            if (def.Medals is not null)
+            {
+                var medal = _system.Record(_me, def.Id, _runningDifficulty, _runningOption)?.Medal ?? 0;
+                _card.Medals = medal;
+                // what the next medal asks, scaled to the level (difficulty_medals.js)
+                if (medal < def.Medals.Length)
+                    _card.Rows.Add(new CardRow(F("activitiesui.next_medal", ActivityFormat.Score(def, def.Threshold(medal, _system.TargetFor(_me, _runningDifficulty)))), "trophy"));
+            }
             if (run is CheckpointRun { Time: > 0 } race) _card.Clock = ActivityFormat.Time(race.Time);
             // a game on a field counts in its own status line
             if (_frame.Kind == SceneKind.None) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));

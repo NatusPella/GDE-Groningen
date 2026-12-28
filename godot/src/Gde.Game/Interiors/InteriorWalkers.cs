@@ -27,10 +27,11 @@ public sealed class InteriorWalkers
 
     public IReadOnlyList<Walker> All { get; }
 
-    public InteriorWalkers(Layout layout, ulong seed)
+    /// <param name="crowd">How busy it is, see <see cref="Crowd"/>; 1 is everybody.</param>
+    public InteriorWalkers(Layout layout, ulong seed, double crowd = 1)
     {
         (_layout, _random, _grid) = (layout, new DeterministicRandom(seed ^ 0x2545f4914f6cdd1d), layout.Grid());
-        All = [.. layout.People.Select(p =>
+        All = [.. layout.People.Where((p, i) => Crowd.Present(p, seed, i, crowd)).Select(p =>
         {
             var (du, dv) = p.Face switch { Face.Door => (0.0, -1.0), Face.Back => (0.0, 1.0), Face.East => (1.0, 0.0), _ => (-1.0, 0.0) };
             var chair = p.Staff ? null : layout.Items.FirstOrDefault(i => i.Type == "chair" && Math.Abs(i.U - p.U) < 0.7 && Math.Abs(i.V - p.V) < 0.7);

@@ -94,9 +94,9 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
                 return 0;
             }
         }
-        if (input.Jump && !stance.Airborne)
+        if (input.Jump)
         {
-            if (RoofAhead(input, vehicles)) return 0;
+            if (!stance.Airborne && RoofAhead(input, vehicles)) return 0;
             stance.Jump();
         }
         // standing still too: a car may stop on top of somebody, and they step out of it

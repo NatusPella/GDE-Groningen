@@ -130,6 +130,7 @@ public partial class Main
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
         _interiors.Ground = _session.World.GroundHeight;
+        _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
@@ -153,7 +154,7 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
 
@@ -187,6 +188,7 @@ public partial class Main
             Here = () => (_session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y)
                 ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Town, Focus.X, Focus.Y)) is { } area ? T(area.Name) : null,
             ClockMinutes = () => _session.Clock.Hour * 60,
+            DayName = DayName,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             HintChoice = () => _session.Profile.Options(Me).Hints,
@@ -288,6 +290,7 @@ public partial class Main
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
+        _director.WaitsForKey = () => _hud!.Untimed;
         _director.Finished += scene =>
         {
             if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));

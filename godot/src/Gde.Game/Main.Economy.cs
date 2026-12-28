@@ -20,9 +20,38 @@ public partial class Main
         hud.AddMenu("eco.menu.freight", () => Open(freight));
         hud.AddMenu("eco.menu.trade", () => Open(trade));
         SetupFeedback(hud);
+        WatchHarvest(hud);
         AddChild(new FarmFieldView(session, me, () => (_originX, _originY), () => (FocusX, FocusY)) { Words = Translate });
+        AddChild(new Countryside.HerdView(session, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(new CareerFilms(session, me, Send, _hud!, Translate, () => (_originX, _originY), () => (Focus.X, Focus.Y, _heading),
             () => _ready && !_driving && !(_hud?.MenuOpen ?? false) && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false),
             _camera));
+    }
+
+    private int _namedDay = -1;
+    private string? _dayName;
+
+    // asked every frame: the list of special days is only walked when the day changes
+    private string? DayName()
+    {
+        if (_namedDay == _session.Clock.Day) return _dayName;
+        _namedDay = _session.Clock.Day;
+        return _dayName = Gde.Environment.Calendar.SpecialsOn(_namedDay).FirstOrDefault() is { } special ? Translate(special.Name) : null;
+    }
+
+    // a ripe field says so once; a few seconds late does not matter, crops never rot
+    private void WatchHarvest(Hud hud)
+    {
+        var watch = new Gde.Game.Feedback.HarvestWatch(_session.Economy.Farm, _session.Economy.Property, _session.Economy.Catalog.Farm.StartField.Id, Me);
+        var timer = new Godot.Timer { WaitTime = 3, Autostart = true };
+        timer.Timeout += () =>
+        {
+            if (!_ready) return;
+            var ripe = watch.Look(_session.Simulation.TickCount);
+            if (ripe.Count == 1)
+                hud.SayText(string.Format(Translate(new("economy.farm.ripe.one")), Translate(new(_session.Economy.Catalog.Farm.Crops.First(c => c.Id == ripe[0]).Name))));
+            else if (ripe.Count > 1) hud.SayText(string.Format(Translate(new("economy.farm.ripe.many")), ripe.Count));
+        };
+        AddChild(timer);
     }
 }

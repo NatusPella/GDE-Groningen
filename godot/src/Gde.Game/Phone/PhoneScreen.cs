@@ -110,7 +110,7 @@ public partial class PhoneScreen : Control
 
         var columns = UiTheme.Row(UiKit.ColumnGap);
         columns.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _scroll = new ScrollContainer { CustomMinimumSize = new Vector2(ListWide, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, CustomMinimumSize = new Vector2(ListWide, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _list = UiTheme.Column(12);
         _list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         // room round the list, so the focus ring is not cut off
@@ -119,7 +119,7 @@ public partial class PhoneScreen : Control
         room.AddChild(_list);
         _scroll.AddChild(room);
         columns.AddChild(_scroll);
-        _right = new ScrollContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _right = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _detail = UiTheme.Column(18);
         _detail.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _right.AddChild(_detail);

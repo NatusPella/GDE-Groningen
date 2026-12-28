@@ -275,7 +275,7 @@ public partial class CutsceneDirector : Node3D
         }
         else
         {
-            _time += delta;
+            Advance(delta);
         }
 
         if (_time >= _film!.Duration)
@@ -314,6 +314,7 @@ public partial class CutsceneDirector : Node3D
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        _confirmed = -1;
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -327,6 +328,27 @@ public partial class CutsceneDirector : Node3D
         // no empty plate before the first line is spoken
         _hud.Subtitle("");
         FilmingChanged?.Invoke(true);
+    }
+
+    /// <summary>Reading time "no timer": a line without a voice stays until a key says go on (gesprekspoort.js).</summary>
+    public Func<bool>? WaitsForKey { get; set; }
+
+    private int _confirmed = -1;
+
+    private void Advance(double delta)
+    {
+        var lines = _film!.Lines;
+        if (_subtitled >= 0 && _subtitled != _confirmed && WaitsForKey?.Invoke() == true)
+        {
+            var cue = lines[_subtitled];
+            var spoken = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            if (spoken.Clip is null && cue.Dur >= 0.8 && _time + delta >= cue.At + cue.Dur)
+            {
+                if (!Input.IsActionJustPressed("ui_accept") && !Input.IsMouseButtonPressed(MouseButton.Left)) return;
+                _confirmed = _subtitled;
+            }
+        }
+        _time += delta;
     }
 
     private void Speak()

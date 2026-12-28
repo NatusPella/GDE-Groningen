@@ -239,7 +239,11 @@ internal sealed partial class FootballStage : ActivityStage
 
         var goals = frame.ScoreA + frame.ScoreB;
         // the home goal brings the whole ground up, one of the visitors only their own corner (arenalive.js)
-        if (_goals >= 0 && goals > _goals) (_cheer, _jumping) = (4, frame.ScoreA > _homeGoals ? 1 : 6);
+        if (_goals >= 0 && goals > _goals)
+        {
+            (_cheer, _jumping) = (4, frame.ScoreA > _homeGoals ? 1 : 6);
+            Confetti(ball);
+        }
         (_goals, _homeGoals) = (goals, frame.ScoreA);
         // a close match in a full stadium starts a wave of its own now and then
         if (!_village && _cheer <= -0.1 && Math.Abs(frame.ScoreA - frame.ScoreB) <= 1 && _clock % 45 > 37) Wave();
@@ -263,6 +267,27 @@ internal sealed partial class FootballStage : ActivityStage
         _target = _target.Lerp(look, glide);
         (_shot, _placed) = (Director.Shot, true);
     }
+
+    // a burst above where the ball went in; the particles clean themselves up (footballfx3d.js)
+    private void Confetti(Vector3 at)
+    {
+        var burst = new CpuParticles3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(0.14f, 0.14f), Material = _confetti },
+            Position = at + Vector3.Up * 1.5f, Amount = 90, Lifetime = 3, OneShot = true, Explosiveness = 0.95f,
+            Direction = Vector3.Up, Spread = 60, InitialVelocityMin = 4, InitialVelocityMax = 9, Gravity = new Vector3(0, -4, 0),
+            DampingMin = 1, DampingMax = 2, HueVariationMin = -0.5f, HueVariationMax = 0.5f,
+        };
+        burst.Finished += burst.QueueFree;
+        AddChild(burst);
+        burst.Emitting = true;
+    }
+
+    private readonly StandardMaterial3D _confetti = new()
+    {
+        AlbedoColor = new Color("f2c14e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+    };
 
     private void Record(SceneFrame frame)
     {
