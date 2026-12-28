@@ -10,6 +10,10 @@ shader_type spatial;
 // boats under way: east and south in render space, heading, speed
 // how far the tide lifts the sea (TideView)
 global uniform float gde_tide;
+// seconds of the swell, the same clock as VehicleModels/Swell.cs
+global uniform float gde_wave_time;
+// strength of the light pattern on the bottom: none at night, under cloud or on the lowest level
+global uniform float gde_caustics;
 global uniform vec4 gde_wake0;
 global uniform vec4 gde_wake1;
 global uniform vec4 gde_wake2;
@@ -33,12 +37,19 @@ void vertex() {
         float shore = COLOR.b * 10.0;
         float room = smoothstep(0.5, 2.0, shore) * (1.0 - smoothstep(6.0, 9.0, shore));
         float high = (0.06 + 0.04 * min(gde_rain, 1.0)) * room;
-        VERTEX.y += (sin(dot(world, vec2(0.55, 0.3)) + TIME * 1.4) + sin(dot(world, vec2(-0.25, 0.7)) + TIME * 1.1)) * 0.5 * high;
+        VERTEX.y += (sin(dot(world, vec2(0.55, 0.3)) + gde_wave_time * 1.4) + sin(dot(world, vec2(-0.25, 0.7)) + gde_wave_time * 1.1)) * 0.5 * high;
     }
 }
 
 vec2 slope(vec2 p, vec2 direction, float frequency, float speed) {
     return direction * cos(dot(p, direction) * frequency + TIME * speed);
+}
+
+// the net of bright lines that the ripples focus on a shallow bottom
+float caustics(vec2 p) {
+    float a = gde_noise(p * 1.7 + vec2(TIME * 0.35, TIME * 0.2));
+    float b = gde_noise(p * 1.9 - vec2(TIME * 0.25, TIME * 0.3) + 11.0);
+    return pow(1.0 - abs(a - b), 9.0);
 }
 
 vec2 rings(vec2 p) {
@@ -105,6 +116,9 @@ void fragment() {
     // the bottom shimmers through where it is shallow
     float shallow = 1.0 - smoothstep(0.2, 2.5, shore);
     colour = mix(colour, vec3(0.07, 0.075, 0.035) * (0.6 + 0.8 * gde_noise(world * 2.3)), shallow * 0.55 * calm);
+    if (gde_caustics > 0.01 && shallow > 0.0 && calm > 0.0) {
+        colour += vec3(0.16, 0.17, 0.09) * caustics(world) * shallow * calm * gde_caustics * gde_cloud_shade(world);
+    }
     float glow = 0.0;
     vec3 lamp = vec3(0.0);
     if (quay) {

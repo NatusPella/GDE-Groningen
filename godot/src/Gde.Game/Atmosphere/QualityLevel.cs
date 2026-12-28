@@ -18,6 +18,10 @@ public sealed record QualityLevel(
     public float ShrubRadius { get; init; }
     /// <summary>Soft GPUParticles3D for dust, smoke and spray instead of the plain quads.</summary>
     public bool GpuParticles { get; init; }
+    /// <summary>A second layer of thin clouds, and light along the edges of the clouds.</summary>
+    public bool RichSky { get; init; }
+    /// <summary>Fluff and petals on the wind at most (SummerDrift).</summary>
+    public int Motes { get; init; }
     /// <summary>Morning mist as volumetric fog; the size of its grid, 0 without.</summary>
     public int MistGrid { get; init; }
     /// <summary>A reflection probe for windows and car paint.</summary>
@@ -30,13 +34,13 @@ public sealed record QualityLevel(
             0.75f, 1800, 0, 0, 0),
         QualityName.Middel => new(true, 140, 2048, DirectionalLight3D.ShadowMode.Parallel2Splits, RenderingServer.ShadowQuality.SoftLow,
             true, true, true, false, false, false, true,
-            1, 3000, 8, 0.4f, 3) { GrassDensity = 0.45f, GrassMost = 2.5f, GrassRadius = 34, ShrubRadius = 50, GpuParticles = true, MistGrid = 48 },
+            1, 3000, 8, 0.4f, 3) { GrassDensity = 0.45f, GrassMost = 2.5f, GrassRadius = 34, ShrubRadius = 50, GpuParticles = true, MistGrid = 48, Motes = 60 },
         QualityName.Hoog => new(true, 250, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftMedium,
             true, true, true, true, false, true, true,
-            1, 4000, 16, 0.55f, 6) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 64, Probe = true },
+            1, 4000, 16, 0.55f, 6) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 64, Probe = true, RichSky = true, Motes = 130 },
         _ => new(true, 400, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftHigh,
             true, true, true, true, true, true, true,
-            1, 6000, 32, 0.55f, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true },
+            1, 6000, 32, 0.55f, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true, RichSky = true, Motes = 200 },
     };
 
     /// <summary>The level to start with on this machine; the choice in the settings wins.</summary>

@@ -6,11 +6,13 @@ internal static class Flight
     private const double Stall = 22, Cruise = 48, ClimbMax = 0.55, RollMax = 0.8, RudderRate = 0.225, Liftoff = 30, Rotate = 26,
         LandSink = 4, CrashSink = 9, Ceiling = 600, FlapStep = 2, FlapDrag = 0.18, FlapMax = 58, GearDrag = 0.12, Drag = 0.0035,
         Energy = 0.5, GroundEffectHeight = 5.3, GroundSink = 0.55;
+    // light: half of the wind that blows across the nose carries the craft along (at most about 2 m/s)
+    private const double CrosswindShare = 0.5;
 
     public enum Outcome { None, SoftLanding, HardLanding, Crash }
 
     /// <summary>The relaxed mode (Assist) never crashes: it bounces back up off anything that is not a runway.</summary>
-    public static Outcome Plane(Vehicle v, double dt, IVehicleWorld world)
+    public static Outcome Plane(Vehicle v, double dt, IVehicleWorld world, (double X, double Y) wind = default)
     {
         var spec = v.Spec;
         var input = v.Input;
@@ -82,6 +84,7 @@ internal static class Flight
         var ground = Math.Cos(v.Pitch) * v.Speed * dt;
         v.X += Math.Cos(v.Heading) * ground;
         v.Y += Math.Sin(v.Heading) * ground;
+        if (!v.OnGround && !assist) Crosswind(v, dt, wind);
         var g = world.GroundHeight(v.X, v.Y);
         if (v.OnGround) { v.Z = g; return Outcome.None; }
         if (v.Z > g) return Outcome.None;
@@ -121,7 +124,7 @@ internal static class Flight
         VerticalAccel = 12, YawAcc = 6, SoftHeight = 100, MaxHeight = 125, CrashVz = 11, LandVz = 4.5;
 
     /// <summary>Returns the downward speed of a touchdown, or 0. Horizontal velocity lives in DriftX/DriftY.</summary>
-    public static double Helicopter(Vehicle v, double dt, IVehicleWorld world, bool manned)
+    public static double Helicopter(Vehicle v, double dt, IVehicleWorld world, bool manned, (double X, double Y) wind = default)
     {
         var input = v.Input;
         var dead = v.Disabled || v.Wrecked;
@@ -157,6 +160,7 @@ internal static class Flight
 
         v.X += v.DriftX * dt;
         v.Y += v.DriftY * dt;
+        if (!v.OnGround && !input.Assist) Crosswind(v, dt, wind);
         v.Speed = v.DriftX * c + v.DriftY * s;
         v.Pitch = -Math.Clamp(v.Speed / 40, -0.3, 0.3);
         if (v.OnGround) { v.Z = world.GroundHeight(v.X, v.Y); v.VerticalSpeed = 0; return 0; }
@@ -169,6 +173,15 @@ internal static class Flight
         v.OnGround = true;
         v.DriftX = v.DriftY = v.Speed = 0;
         return impact;
+    }
+
+    // only the part across the heading: head and tail wind would change the speed the pilot reads
+    private static void Crosswind(Vehicle v, double dt, (double X, double Y) wind)
+    {
+        double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading);
+        var across = (wind.Y * c - wind.X * s) * CrosswindShare * dt;
+        v.X -= s * across;
+        v.Y += c * across;
     }
 
     public static double LandingDamage(double sink) => sink >= CrashVz ? 1000 : sink > LandVz ? (sink - LandVz) * 8 : 0;

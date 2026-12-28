@@ -5,13 +5,19 @@ namespace Gde.Game;
 
 public partial class Main
 {
-    /// <summary>Tells the grass what presses it down: the walker and the vehicles close by (game/js/grass.js updatePushers).</summary>
+    /// <summary>Tells the grass what presses it down: the walkers and the vehicles close by (game/js/grass.js updatePushers).</summary>
     private void PushGrass()
     {
         _streamer.FocusHeight = (float)Grounded(new Gde.Core.WorldPos(FocusX, FocusY, FocusZ)).Height;
         var n = 0;
         if (!_driving) Push(n++, _walkX, _walkY, 0.75);
         else Push(n++, _x, _y, 2.8);
+        Span<(double X, double Y, double Far)> others = stackalloc (double, double, double)[3];
+        var walking = 0;
+        foreach (var p in _session.Simulation.Players)
+            if (p.Id != Me && p.Connected && _session.Vehicles.VehicleOf(p.Id) is null)
+                walking = Nature.NearWalkers.Add(others, walking, p.Position.X, p.Position.Y, FocusX, FocusY);
+        for (var i = 0; i < walking; i++) Push(n++, others[i].X, others[i].Y, 0.75);
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (n >= 4) break;

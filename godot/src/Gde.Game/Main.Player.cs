@@ -202,7 +202,42 @@ public partial class Main
 
     private Vector3 Scene(double x, double y, double height) => new((float)(x - _originX), (float)height, (float)(y - _originY));
 
+    private readonly Driving.CameraBlend _blend = new();
+    private Transform3D _rawCamera, _shownCamera;
+
+    // getting in or out and another view ease over instead of jumping
     private void PlaceCamera(double delta)
+    {
+        // the follow camera eases from where it stood itself, not from the blend that was shown
+        if (_blend.Running && _camera.Transform == _shownCamera) _camera.Transform = _rawCamera;
+        PlaceStand(delta);
+        if ((_director?.Filming ?? false) || TrailerCamera() || TestCamera())
+        {
+            _blend.Reset();
+            return;
+        }
+        _rawCamera = _camera.Transform;
+        var at = _camera.Position;
+        var turn = _camera.Quaternion;
+        var (to, look, fov) = _blend.Step(Stand(), new System.Numerics.Vector3(at.X, at.Y, at.Z),
+            new System.Numerics.Quaternion(turn.X, turn.Y, turn.Z, turn.W), _camera.Fov, delta, !_options.ReduceMotion);
+        if (!_blend.Running) return;
+        _camera.Transform = _shownCamera = new Transform3D(new Basis(new Quaternion(look.X, look.Y, look.Z, look.W).Normalized()), new Vector3(to.X, to.Y, to.Z));
+        _camera.Fov = fov;
+    }
+
+    private void ShiftCameraBlend(Vector3 shift)
+    {
+        _blend.Shift(new System.Numerics.Vector3(shift.X, shift.Y, shift.Z));
+        _rawCamera.Origin += shift;
+        _shownCamera.Origin += shift;
+    }
+
+    // on foot, at the wheel (per vehicle), through your own eyes, in the cabin or carried
+    private long Stand() => (long)(MyVehicle?.Id.Value ?? 0) * 16
+        + (_driving ? 1 : 0) + (InCabin || FirstPerson ? 2 : 0) + (OnTrain || OnBus || OnJourney ? 4 : 0);
+
+    private void PlaceStand(double delta)
     {
         _car.Position = Scene(_x, _y, _z);
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);

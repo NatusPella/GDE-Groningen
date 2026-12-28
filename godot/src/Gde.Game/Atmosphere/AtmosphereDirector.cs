@@ -39,6 +39,10 @@ public partial class AtmosphereDirector : Node3D
     private GpuParticles3D _rain = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
+    private Effects.SummerDrift _drift = null!;
+
+    /// <summary>The camera is inside a building: nothing drifts past on the wind there.</summary>
+    public bool Indoors { get; set; }
     private MistView _mist = null!;
     private SkyProbe _probe = null!;
     private readonly ColorGrade _grade = new();
@@ -70,6 +74,8 @@ public partial class AtmosphereDirector : Node3D
         _level = QualityLevel.Of(quality);
     }
 
+    public double WaveTime { get; private set; }
+
     public static void RegisterShaderGlobals()
     {
         if (_registered) return;
@@ -77,7 +83,9 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -178,6 +186,7 @@ public partial class AtmosphereDirector : Node3D
         };
         AddChild(_rain);
 
+        AddChild(_drift = new Effects.SummerDrift());
         _lamps = new LampField();
         AddChild(_lamps);
         AddChild(_mist = new MistView());
@@ -376,9 +385,14 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("night", night);
             _skyMaterial.SetShaderParameter("cover", overcast);
             _skyMaterial.SetShaderParameter("clouds_on", _level.Clouds ? 1f : 0f);
+            _skyMaterial.SetShaderParameter("cloud_detail", _level.RichSky ? 1f : 0f);
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
             _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
         }
+
+        // the waves of the water and the boats on them keep one clock
+        WaveTime = (WaveTime + delta) % VehicleModels.Swell.Period;
+        RenderingServer.GlobalShaderParameterSet("gde_wave_time", (float)WaveTime);
 
         var eye = camera.GlobalPosition;
         var ground = (float)(GroundHeight?.Invoke(originX + eye.X, originY + eye.Z) ?? 0);
@@ -390,10 +404,14 @@ public partial class AtmosphereDirector : Node3D
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
+        _drift.Update(_picture.Particles && !Indoors ? _level.Motes : 0, Effects.SummerDrift.Share(night, weather.Rain, weather.WindStrength),
+            camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        // light on the bottom of shallow water takes the sun
+        RenderingServer.GlobalShaderParameterSet("gde_caustics", _level.SurfaceDetail ? (1 - night) * (1 - 0.85f * overcast) * (1 - rain) : 0);
         RenderingServer.GlobalShaderParameterSet("gde_origin", new Vector2((float)originX, (float)originY));
         // game/js/treewind.js and grass.js: a breeze on a quiet day, more in rain, most in a storm
         var storm = (float)Math.Clamp(weather.Rain, 0, 1);

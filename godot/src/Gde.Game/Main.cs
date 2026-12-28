@@ -9,6 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench),
 /// --stand (stay at --at instead of driving the route), --occlusion=on|off (skip what buildings hide or draw it, to compare), --report=file, --speed=m/s,
+/// --car-debug (handling readout),
 /// --quality=laag|middel|hoog|ultra, --effects=particles,mist,reflections,taa,fsr1,fsr2|none, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text, --trailer=shots.json (Main.Trailer.cs). With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
@@ -137,6 +138,7 @@ public partial class Main : Node3D
             .Select(r => new Gde.World.Occluders.Hollow((float)r.X, (float)r.Y, (float)r.Ux, (float)r.Uy, (float)r.HalfLength, (float)r.HalfWidth))];
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
+        _carDebugOn = args.ContainsKey("--car-debug");
         SetupPlayer(x, y, args, atHome);
         SetupModules();
         Stamp(0.4f);
@@ -233,6 +235,7 @@ public partial class Main : Node3D
             (_originX, _originY) = (focusX, focusY);
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
+            ShiftCameraBlend(shift);
         }
         CullHidden();
         PushGrass();

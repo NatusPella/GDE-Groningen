@@ -227,9 +227,11 @@ public partial class Main
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
         LeanCamera(delta);
+        ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Film = _director?.Light;
+        _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
         Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
@@ -244,6 +246,7 @@ public partial class Main
         DrawSky(eye, delta);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
+        _fleet.Waves(_atmosphere.WaveTime, weather.Rain);
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);

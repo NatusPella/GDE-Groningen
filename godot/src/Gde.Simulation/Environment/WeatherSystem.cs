@@ -28,6 +28,8 @@ public sealed class WeatherSystem : ISystem
 {
     private const double CityRadius = 4000;
     private const int RegionCount = 5;
+    /// <summary>m/s at a wind strength of 1.</summary>
+    public const double MaxWind = 4.6;
 
     private static readonly double[] LookRain = [0, 0, 0, 0.3, 0.6, 0.85];
     private static readonly double[] LookOvercast = [0, 0.4, 0.3, 0.55, 0.75, 0.95];
@@ -168,6 +170,18 @@ public sealed class WeatherSystem : ISystem
     public WeatherSample At(double x, double y) => In(RegionAt(x, y));
 
     public WeatherSample In(Region region) => Combine((int)region, Summer.Layer(_clock.Day, _clock.Hour, Calendar.SunDeclinationDegrees(_clock.Day)));
+
+    /// <summary>
+    /// The wind in m/s where the flying is done, with gusts that follow from the clock, so host, server and a
+    /// loaded game all feel the same one.
+    /// </summary>
+    public (double X, double Y) WindVelocity(double x, double y)
+    {
+        var now = At(x, y);
+        var t = DayClock.ToDaySeconds(_clock.Hour);
+        var speed = now.WindStrength * MaxWind * (1 + 0.3 * Math.Sin(t * 0.37) * Math.Sin(t * 0.11) + 0.15 * Math.Sin(t * 0.9));
+        return (Math.Cos(now.WindAngle) * speed, Math.Sin(now.WindAngle) * speed);
+    }
 
     /// <summary>Tyre grip 0..1: a wet road loses a little, standing water a lot (game/js/weather.js roadGrip).</summary>
     public double RoadGrip(double x, double y, Surface surface)
