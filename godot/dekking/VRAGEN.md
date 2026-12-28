@@ -132,3 +132,19 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; de Godot-port heeft eigen tests en opdrachtregelopties.
 - **Bij ja:** Sommige controles (invarianten, ingangen, hoogte) draaien alleen nog op de JavaScript-wereld; fouten in de Godot-versie vangen ze niet.
 - **Bij nee:** De gewenste controles worden in C# herbouwd (M tot L).
+
+## 16. Mag de mijlpalentabel van de speelduurtest vervallen?
+
+- **Gaat over** (1 registerregel): data per hoofdstuk die alleen een test van de speelduur gebruikt.
+- **Modules:** chaptermilestones.js.
+- **Aanbeveling:** Ja; de speler merkt er niets van.
+- **Bij ja:** Niets verandert in het spel.
+- **Bij nee:** De tabel en de test komen in C# (S).
+
+## 17. Mag het wachtscherm bij wegvallen vervallen?
+
+- **Gaat over** (2 registerregels): het scherm en de pauze als een medespeler wegvalt.
+- **Modules:** coophold.js, coopoverlay.js.
+- **Aanbeveling:** Ja; een gast verbindt vanzelf opnieuw en de wereld loopt door.
+- **Bij ja:** Niemand wacht op een scherm als iemand wegvalt.
+- **Bij nee:** Er komt een wachtscherm met een groepskeuze om te pauzeren (M).
