@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Wardrobe;
 using Gde.Linked.Multiplayer;
 using Gde.Net;
 using Gde.Story;
@@ -30,6 +31,7 @@ public static class GuestStoryTests
             {
                 if (step.Id == id)
                 {
+                    if (id == HeistPlan.Mission) BuyBlack(Guest);
                     if (step.Optional) Table.Game.Story.Handle(new PickStoryStep(Guest, id), new SimContext(Table.Game.Simulation));
                     Table.Run(1.5);
                     return step;
@@ -37,6 +39,14 @@ public static class GuestStoryTests
                 Table.Game.Story.MarkDone(Guest, step.Id);
             }
             throw new Exception("no step " + id);
+        }
+
+        // the museum job asks for the incognito set (#1611)
+        public void BuyBlack(PlayerId player)
+        {
+            var wardrobe = Table.Game.Wardrobe;
+            foreach (var piece in wardrobe.Catalog.SetFor(wardrobe.HeroOf(player), "incognito")!.Pieces)
+                wardrobe.On(new PieceGranted(player, piece), new SimContext(Table.Game.Simulation));
         }
 
         public void Send(ICommand command, double seconds = 0.3)
@@ -222,6 +232,7 @@ public static class GuestStoryTests
         var game = new Game();
         var host = new PlayerId(1);
         var step = game.Reach("M06");
+        game.BuyBlack(host);
         game.Table.Game.Story.MarkDone(host, "h1x-flat");
         foreach (var earlier in game.Content.Steps)
         {

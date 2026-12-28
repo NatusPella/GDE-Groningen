@@ -14,6 +14,9 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
     /// <summary>"kleding", or "kleding:Wijk" so the shop sells in the style of the neighbourhood it stands in.</summary>
     public string Shop { get; set; } = "kleding";
 
+    /// <summary>The story waits for black clothes of one's own (storyshop.js): the shop says so and puts the set first.</summary>
+    public Func<bool> StoryWantsBlack { get; init; } = static () => false;
+
     // pieces tried on, per slot; nothing is bought by trying
     private readonly Dictionary<string, string> _trying = [];
     // set when a whole set was tried on: it is then sold as one, for the pieces still missing
@@ -38,7 +41,7 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
         _set = null;
     }
 
-    public override string Stamp() => base.Stamp() + $"|{string.Join(';', _trying.Values)}|{Left}";
+    public override string Stamp() => base.Stamp() + $"|{string.Join(';', _trying.Values)}|{Left}|{StoryWantsBlack()}";
 
     private int Left => (int)Math.Ceiling(Wardrobe.UndoSecondsLeft(Me, tick()));
 
@@ -91,7 +94,9 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
             _set = null;
             _trying.Remove(Catalog.SlotOf(p)!);
         })).ToList();
-        var note = unpaid.Count > 0 && money < price ? F("wardrobeui.save_up", price - money) : _trying.Count == 0 ? T("wardrobeui.try_freely") : "";
+        var note = unpaid.Count > 0 && money < price ? F("wardrobeui.save_up", price - money)
+            : _trying.Count > 0 ? ""
+            : T(StoryWantsBlack() ? "wardrobeui.story_black" : "wardrobeui.try_freely");
         return new Rack(cards, swatches, deeds, bons, note);
     }
 
@@ -112,11 +117,13 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
     private void Sets(List<Card> cards, IReadOnlyCollection<string> owned)
     {
         var hero = Wardrobe.HeroOf(Me).Id();
-        foreach (var set in Catalog.Data.Sets)
+        var wanted = StoryWantsBlack();
+        foreach (var set in Catalog.Data.Sets.OrderByDescending(s => wanted && s.Key == "incognito"))
         {
             if (set.Story || set.Price is null || set.Character is not null && set.Character != hero) continue;
             var have = set.Pieces.All(owned.Contains);
-            cards.Add(new Card("set:" + set.Id, T(set.Name), With(set.Pieces), Crop.Full, _set == set, () =>
+            var name = wanted && set.Key == "incognito" ? F("wardrobeui.story_needed", T(set.Name)) : T(set.Name);
+            cards.Add(new Card("set:" + set.Id, name, With(set.Pieces), Crop.Full, _set == set, () =>
             {
                 _trying.Clear();
                 foreach (var piece in set.Pieces) _trying[Catalog.SlotOf(piece)!] = piece;

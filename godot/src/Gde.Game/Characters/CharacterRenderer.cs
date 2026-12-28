@@ -19,6 +19,8 @@ public enum CharacterAction : byte
     Drive,
     /// <summary>A passenger sitting with the hands on the lap.</summary>
     Passenger,
+    /// <summary>Sitting on the ground: the feet of the figure stay where it is put.</summary>
+    SitGround,
 }
 
 /// <summary>
@@ -69,6 +71,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public float? Watch;
         /// <summary>The face of this moment; null is the face of the look.</summary>
         public Expression? Felt;
+        public UpperAction Doing;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
         public CharacterRagdolls.Body? Body;
@@ -87,6 +90,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public Posture Posture;
         public bool Down, Right;
         public float PickingUp;
+        public float Meal;
+        public UpperAction Food;
     }
 
     private readonly Dictionary<int, Cue> _cues = [];
@@ -140,7 +145,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     public void Casual(long id, Role role)
     {
         if (!_walkers.TryGetValue(id, out var person)) return;
-        person.Company = person.Action == CharacterAction.Sit ? Gde.Anim.Company.Sitting : role switch
+        person.Company = person.Action is CharacterAction.Sit or CharacterAction.SitGround ? Gde.Anim.Company.Sitting : role switch
         {
             Role.Companion => Gde.Anim.Company.Follower,
             Role.Group or Role.Nightlife => Gde.Anim.Company.Group,
@@ -429,6 +434,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
         person.Felt = null;
+        person.Doing = UpperAction.None;
         person.Floating = false;
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
         if (Lead(seed) is { } lead)
@@ -470,6 +476,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             _ => null,
         },
     };
+
+    /// <summary>What a walker (after <see cref="Set"/>) eats or drinks until it is set again.</summary>
+    public void Busy(long id, UpperAction what)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Doing = what;
+    }
 
     /// <summary>Turns a walker's head (radians, positive to the right) instead of what they would look at themselves.</summary>
     public void Watch(long id, float turn)
@@ -566,6 +578,11 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// </summary>
     public void Hear(IEvent happened)
     {
+        if (Meals.Of(happened) is var (eater, food))
+        {
+            var meal = CueOf(eater);
+            (meal.Food, meal.Meal) = (food, Meals.Seconds);
+        }
         switch (happened)
         {
             case MeleeSwung swung:
@@ -633,6 +650,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             Pose.Down => CharacterAction.Down,
             Pose.Crouch => CharacterAction.Crouch,
             Pose.Sit => CharacterAction.Sit,
+            Pose.SitGround => CharacterAction.SitGround,
             Pose.Wave or Pose.Frisbee => CharacterAction.Wave,
             Pose.Talk or Pose.Gesture or Pose.Angry or Pose.Sing or Pose.Vend => CharacterAction.Talk,
             Pose.Music => CharacterAction.Dance,
@@ -868,7 +886,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             Speed = (float)person.Speed / person.Look.Scale,
             Crouch = action == CharacterAction.Crouch,
-            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger,
+            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger or CharacterAction.SitGround,
             Talk = action is CharacterAction.Talk or CharacterAction.SitTalk,
             Knocked = action == CharacterAction.Down,
             Vehicle = action == CharacterAction.Drive ? VehicleSeat.Car : VehicleSeat.None,
@@ -935,11 +953,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             CharacterAction.Read => UpperAction.Read,
             CharacterAction.Talk => UpperAction.Talk,
             CharacterAction.Wave => UpperAction.Wave,
-            _ => UpperAction.None,
+            _ => person.Doing,
         };
-        // one hand holds the umbrella in front of the chest
-        if (UmbrellaUp(person) && action is CharacterAction.Move or CharacterAction.Talk or CharacterAction.LookAround) upper = UpperAction.Phone;
-        if (upper == UpperAction.None && person.Company is { } company && action is CharacterAction.Move or CharacterAction.Sit)
+        if (cue is { Meal: > 0 } && action is CharacterAction.Move or CharacterAction.Sit or CharacterAction.SitGround)
+        {
+            cue.Meal -= delta;
+            upper = cue.Food;
+        }
+        // one hand holds the umbrella up
+        if (UmbrellaUp(person) && action is CharacterAction.Move or CharacterAction.Talk or CharacterAction.LookAround) upper = UpperAction.Umbrella;
+        if (upper == UpperAction.None && person.Company is { } company && action is CharacterAction.Move or CharacterAction.Sit or CharacterAction.SitGround)
             upper = Habits.Of(person.Seed, Hour, company);
         // a lease: it runs out by itself when the reason is gone
         if (upper != UpperAction.None) person.Anim.Request(upper, 0.15f);
@@ -950,9 +973,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             CharacterAction.Dance => Gde.Anim.Clip.Dance,
             CharacterAction.Passenger => Gde.Anim.Clip.Passenger,
             CharacterAction.ReadProne => Gde.Anim.Clip.ReadProne,
+            CharacterAction.SitGround => (person.Id & 1) == 0 ? Gde.Anim.Clip.GroundLean : Gde.Anim.Clip.GroundHug,
             _ => (Gde.Anim.Clip?)null,
         };
         if (clip is { } wanted) person.OverrideClip = wanted;
+        // somebody who appears on the grass was not on a chair a moment before
+        if (delta == 0 && action == CharacterAction.SitGround) person.Override = 1;
         person.Override = Mathf.MoveToward(person.Override, clip is null ? 0 : 1, delta * 4);
         return p;
     }

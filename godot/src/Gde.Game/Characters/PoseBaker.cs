@@ -90,6 +90,19 @@ public static class PoseBaker
                 Both(s, 0.32f, 1.12f, 0.12f);
             }),
             Clip.ReadProne => Still(Prone),
+            // on the grass, not on a chair that is not there (picnicpeople.js SIT_GROUND): leaning back on the hands
+            // with the legs stretched, or the arms round the knees
+            Clip.Umbrella => Still(static s => Hand(s, "R", P(0.24f, 1.22f, 0.16f))),
+            Clip.GroundLean => Still(static s =>
+            {
+                OnGround(s, 0.3f, 0.72f);
+                Both(s, -0.36f, 0.06f, 0.24f);
+            }, Clip.Sit),
+            Clip.GroundHug => Still(static s =>
+            {
+                OnGround(s, -0.12f, 0.42f);
+                Both(s, 0.34f, 0.36f, 0.1f);
+            }, Clip.Sit),
             _ => throw new ArgumentOutOfRangeException(nameof(clip), clip, "not a baked pose"),
         };
     }
@@ -107,13 +120,7 @@ public static class PoseBaker
         {
             from(s, ride.Stands ? Clip.Idle : Clip.Sit, 0);
             Vector3 At(float x, float y, float z) => P(x / scale, y / scale, z / scale);
-            // the feet hang from the root: where each ankle sits on its shin, before the body moves away from them
-            var ankles = new Vector3[2];
-            for (var k = 0; k < 2; k++)
-            {
-                var side = k == 0 ? "L" : "R";
-                ankles[k] = s.World(s.Bone("LowerLeg" + side)).AffineInverse() * s.Position("Foot" + side);
-            }
+            var ankles = Ankles(s);
             // the legs hang from the body next to the hips, so the body is what moves
             var body = s.Bone("Body");
             s.MoveTo(body, s.Position(body) + At(ride.Hip.X, ride.Hip.Y, 0) - s.Position("Hips"));
@@ -131,16 +138,48 @@ public static class PoseBaker
                     var a = turn + k * MathF.PI;
                     (x, y) = (ride.Foot.X + RideSeats.Crank * MathF.Cos(a), ride.Foot.Y - RideSeats.Crank * MathF.Sin(a) + RideSeats.Ankle);
                 }
-                int up = s.Bone("UpperLeg" + side), lo = s.Bone("LowerLeg" + side), foot = s.Bone("Foot" + side);
-                var target = At(x, y, z);
-                var reached = s.Reach(up, lo, s.World(lo) * ankles[k], target);
-                s.Pole(up, lo, reached, P(1, 0.3f, k == 0 ? -ride.Knee : ride.Knee));
-                // put the foot where the shin ends
-                s.MoveTo(foot, reached);
+                Leg(s, side, ankles[k], At(x, y, z), P(1, 0.3f, k == 0 ? -ride.Knee : ride.Knee));
             }
             Hand(s, "L", At(ride.Grip.X, ride.Grip.Y, -ride.Grip.Z));
             Hand(s, "R", At(ride.Grip.X, ride.Grip.Y, ride.Grip.Z));
         });
+    }
+
+    /// <summary>How high the hips and the soles of somebody on the ground are.</summary>
+    private const float GroundHip = 0.14f, GroundSole = 0.08f;
+
+    // the hips just above the ground, the back leaning, the feet ahead with the knees up
+    private static void OnGround(PoseSkeleton s, float lean, float ahead)
+    {
+        var ankles = Ankles(s);
+        var body = s.Bone("Body");
+        s.MoveTo(body, s.Position(body) + P(0, GroundHip, 0) - s.Position("Hips"));
+        for (var it = 0; it < 3; it++) s.Point(s.Bone("Abdomen"), s.Bone("Hips"), s.Bone("Neck"), P(-MathF.Sin(lean), MathF.Cos(lean), 0));
+        s.Point(s.Bone("Neck"), s.Bone("Neck"), s.Bone("Head"), P(0.12f, 1, 0));
+        foreach (var (side, k) in (ReadOnlySpan<(string, int)>)[("L", 0), ("R", 1)])
+            Leg(s, side, ankles[k], P(ahead, GroundSole, k == 0 ? -0.12f : 0.12f), P(0, 1, 0));
+    }
+
+    // the feet hang from the root: where each ankle sits on its shin, before the body moves away from them
+    private static Vector3[] Ankles(PoseSkeleton s)
+    {
+        var ankles = new Vector3[2];
+        for (var k = 0; k < 2; k++)
+        {
+            var side = k == 0 ? "L" : "R";
+            ankles[k] = s.World(s.Bone("LowerLeg" + side)).AffineInverse() * s.Position("Foot" + side);
+        }
+        return ankles;
+    }
+
+    // one foot to a point, the knee towards a side
+    private static void Leg(PoseSkeleton s, string side, Vector3 ankle, Vector3 target, Vector3 knee)
+    {
+        int up = s.Bone("UpperLeg" + side), lo = s.Bone("LowerLeg" + side), foot = s.Bone("Foot" + side);
+        var reached = s.Reach(up, lo, s.World(lo) * ankle, target);
+        s.Pole(up, lo, reached, knee);
+        // put the foot where the shin ends
+        s.MoveTo(foot, reached);
     }
 
     /// <summary>One hand to a point in model space, the elbow down and out; the palm ends on the point.</summary>

@@ -13,7 +13,7 @@ public enum Mood : byte { Walk, Stand, Flee, Cower, Film, Gawk, Angry, Call, Dow
 public enum Pose : byte
 {
     None, Talk, Phone, Call, Drink, Eat, Wait, LookAround, Angry, Crouch, Wave, Down,
-    Sit, Music, Gesture, Photo, Clap, Vend, HandOver, Frisbee, Read, Sing, HandsUp, Watch, ReadProne,
+    Sit, Music, Gesture, Photo, Clap, Vend, HandOver, Frisbee, Read, Sing, HandsUp, Watch, ReadProne, SitGround,
 }
 
 /// <summary>Read-only picture of one walker, for presentation and networking.</summary>

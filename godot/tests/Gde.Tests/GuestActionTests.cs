@@ -223,6 +223,57 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestDrivesATrainFromTheCab()
+    {
+        var table = new Table();
+        var trains = table.Game.Trains!;
+                var found = false;
+        for (var i = 0; i < 2000 && !found; i++)
+        {
+            table.Run(1);
+            var list = trains.Trains.ToArray();
+            for (var k = 0; k < list.Length && !found; k++)
+            {
+                if (!list[k].Boardable || list[k].Ridden) continue;
+                table.Walk(list[k].Leg.Path.At(list[k].Along + list[k].Leg.HalfLength).Position);
+                found = trains.CabNear(table.Game.Simulation.Find(table.Guest)!.Position) is not null;
+            }
+        }
+        Check.That(found, "no cab to step into");
+        table.Client.Submit(new DriveTrainCommand(table.Guest, trains.CabNear(table.Game.Simulation.Find(table.Guest)!.Position)!.Value));
+        table.Run(1);
+        table.Client.Submit(new ThrottleCommand(table.Guest, 1));
+        table.Run(6);
+        Check.That(trains.Driving(table.Guest) is > 0, "the train does not move for the guest");
+        // what the cab's readout is made of, in the guest's own copy
+        var mine = table.Mine.Trains!;
+        Check.That(mine.Driving(table.Guest) is > 0 && mine.TryCab(table.Guest, out _, out _, out _), "the guest has no cab readout");
+    }
+
+    [Test]
+    public static void GuestTakesOverABusLine()
+    {
+        var table = new Table();
+        var buses = table.Game.Buses!;
+        var near = new BusView[64];
+        BusView? waiting = null;
+        for (var i = 0; i < 2000 && waiting is null; i++)
+        {
+            var count = buses.Near(new WorldPos(0, 0), 50_000, near);
+            for (var k = 0; k < count && waiting is null; k++)
+                if (near[k].AtStop && near[k].Stop > 0 && near[k].Stop < near[k].Line.Stops.Count - 1) waiting = near[k];
+            if (waiting is null) table.Run(1);
+        }
+        Check.That(waiting is not null, "no bus at a stop");
+        table.Walk(waiting!.Value.Position);
+        table.Client.Submit(new StartLineShift(table.Guest, waiting.Value.Id));
+        table.Run(1);
+        Check.That(table.Game.LineShifts!.Status(table.Guest) is not null, "the host gave the guest no run");
+        Check.That(table.Mine.LineShifts!.Status(table.Guest) is not null, "the guest does not know its own run");
+        Check.That(table.Mine.Buses!.Find(waiting.Value.Id) is null, "the guest still sees the bus that was taken over");
+    }
+
+    [Test]
     public static void GuestBoardsABusAtItsStopAndStaysAboard()
     {
         var table = new Table();

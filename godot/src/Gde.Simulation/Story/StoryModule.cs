@@ -12,6 +12,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
     public required StoryGroups Groups { get; init; }
     public SideSightings Sightings { get; init; } = null!;
     public SideFollowUps FollowUps { get; init; } = null!;
+    public StoryFacts Facts { get; init; } = null!;
 
     /// <summary>Add after the economy, the clock, the vehicles and the police.</summary>
     /// <param name="dataDirectory">The data-src directory.</param>
@@ -19,7 +20,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
     {
         var content = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         var clock = simulation.Clock ?? throw new InvalidOperationException("the story needs the clock");
-        var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police, vehicles));
+        var facts = new StoryFacts(economy.Catalog, economy.Garage, clock, police, vehicles);
+        var story = new StorySystem(content, economy.Wallet, facts);
         var groups = new StoryGroups(story);
         story.Together = groups.Together;
         story.StageClock = (hour, onlyIfDay, run, context) =>
@@ -53,6 +55,6 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         simulation.Add(sightings);
         var followUps = new SideFollowUps(world.Sides, content);
         simulation.Add(followUps);
-        return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings, FollowUps = followUps };
+        return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings, FollowUps = followUps, Facts = facts };
     }
 }

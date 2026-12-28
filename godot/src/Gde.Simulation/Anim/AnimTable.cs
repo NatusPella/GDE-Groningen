@@ -7,7 +7,7 @@ public enum AnimState : byte
     Cutscene, Crouch, Interact, PickUp, Push,
 }
 
-public enum UpperAction : byte { None, Carry, Phone, Talk, Gesture, Wave, Drink, Eat, Aim, Bag, Stick, Rollator, Photo, Clap, HandsUp, Read }
+public enum UpperAction : byte { None, Carry, Phone, Talk, Gesture, Wave, Drink, Eat, Aim, Bag, Stick, Rollator, Photo, Clap, HandsUp, Read, Umbrella }
 
 public enum VehicleSeat : byte { None, Car, Bike }
 
@@ -112,7 +112,7 @@ public static class AnimTable
         default, new(4, 0.4f, 0.4f, [.. Moving, AnimState.Sit]), new(2, 0.45f, 0.45f, Calm), new(0, 0.25f, 0.25f, null), new(1, 0.25f, 0.25f, null),
         new(3, 0.2f, 0.3f, Calm), new(3, 0.5f, 0.5f, Calm), new(3, 0.5f, 0.5f, Calm), new(5, 0.12f, 0.2f, Moving), new(1, 0.4f, 0.4f, Moving),
         new(2, 0.5f, 0.5f, Moving), new(4, 0.6f, 0.6f, Moving), new(3, 0.3f, 0.3f, Calm), new(3, 0.25f, 0.25f, Calm),
-        new(4, 0.25f, 0.25f, Calm), new(2, 0.4f, 0.4f, Calm),
+        new(4, 0.25f, 0.25f, Calm), new(2, 0.4f, 0.4f, Calm), new(1, 0.4f, 0.4f, Moving),
     ];
 
     public static bool Allows(UpperAction action, AnimState state) =>

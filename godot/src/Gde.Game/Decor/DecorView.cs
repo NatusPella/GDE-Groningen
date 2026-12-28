@@ -295,7 +295,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             var s = _picnic[i];
             if (Math.Abs(s.X - x) > PicnicReach || Math.Abs(s.Y - y) > PicnicReach) continue;
             seated++;
-            _figures.Add((new WorldPos(s.X, s.Y, Height(s.X, s.Y)), -s.Yaw, People + 5000 + i, CharacterAction.Sit));
+            _figures.Add((new WorldPos(s.X, s.Y, Height(s.X, s.Y)), -s.Yaw, People + 5000 + i, CharacterAction.SitGround));
         }
     }
 

@@ -1,3 +1,4 @@
+using Gde.Anim;
 using Gde.Core;
 using Gde.Countryside;
 using Gde.Game.Characters;
@@ -21,7 +22,6 @@ public partial class OutdoorView : Node3D
 {
     private const long First = 1L << 50;
     private const int MaxProps = 96, Outfits = 12;
-    private const float SitDrop = 0.14f;
 
     private readonly OutdoorLife _life;
     private readonly Func<double, double, Outing> _sky;
@@ -128,8 +128,9 @@ public partial class OutdoorView : Node3D
             var height = p.Doing == Doing.Swim ? _water(p.X, p.Y) : _ground(p.X, p.Y);
             var action = p.Doing switch
             {
-                Doing.Sit or Doing.Read or Doing.Drink => CharacterAction.Sit,
-                Doing.Talk => CharacterAction.SitTalk,
+                Doing.Eat or Doing.Drink or Doing.Sit or Doing.Talk when p.Seated => CharacterAction.SitGround,
+                Doing.Sit or Doing.Read => CharacterAction.SitGround,
+                Doing.Talk => CharacterAction.Talk,
                 Doing.Eat => CharacterAction.Eat,
                 Doing.Lie => CharacterAction.Down,
                 Doing.Cheer => CharacterAction.HandsUp,
@@ -140,12 +141,12 @@ public partial class OutdoorView : Node3D
             };
             var id = First + p.Id;
             var style = p.Wear switch { Wear.Swim => _swim[p.Seed % Outfits], Wear.Sport => _sport[p.Seed % Outfits], _ => null };
-            // sitting on the ground, not on a chair that is not there
-            if (action is CharacterAction.Sit or CharacterAction.SitTalk) height -= people.SeatContact(p.Seed, age) - SitDrop;
             people.Set(id, new WorldPos(p.X, p.Y, height), p.Heading, p.Speed, p.Seed, age, action);
             if (style is not null) people.Clothe(id, style);
+            if (p.Seated && p.Doing is Doing.Eat or Doing.Drink or Doing.Talk)
+                people.Busy(id, p.Doing == Doing.Eat ? UpperAction.Eat : p.Doing == Doing.Drink ? UpperAction.Drink : UpperAction.Talk);
             if (p.Doing == Doing.Swim) people.Afloat(id);
-            if (action is CharacterAction.Sit or CharacterAction.Move) people.Casual(id, Role.Group);
+            if (action is CharacterAction.SitGround or CharacterAction.Move) people.Casual(id, Role.Group);
         }
         foreach (var r in _tick.Riders)
         {
