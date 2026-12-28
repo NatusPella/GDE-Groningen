@@ -92,7 +92,7 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
 
     public int Stamps(PlayerId player) => _players.GetValueOrDefault(player)?.Stamps ?? 0;
 
-    public bool HasRentedBoat(PlayerId player) => _players.GetValueOrDefault(player)?.Boat is not null;
+    public EntityId? RentedBoat(PlayerId player) => _players.GetValueOrDefault(player)?.Boat;
 
     public Tackle TackleOf(PlayerId player) =>
         _players.GetValueOrDefault(player) is { } s ? new Tackle(s.Rod, s.Bait, s.Bites, s.Upgrades) : new Tackle("peur", null, 0, 0);
@@ -333,11 +333,13 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
         }
     }
 
-    // hired boats and tractors end with the game, as in the JavaScript game; the stamps and the tackle stay
+    // the stamps and the tackle stay; the hired boat is in here too, so that every screen knows who has one (the
+    // heist asks for it) and whoever takes over hosting still knows it. A hired tractor ends with the game.
     public JsonNode Save() => SaveJson.Players(_players, s =>
     {
         var o = new JsonObject { ["stamps"] = s.Stamps, ["rod"] = s.Rod, ["upgrades"] = s.Upgrades };
         if (s.Bait is not null) (o["bait"], o["bites"]) = (s.Bait, s.Bites);
+        if (s.Boat is { } boat) o["boat"] = boat.Value;
         return o;
     });
 
@@ -351,6 +353,7 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
             Rod = SaveJson.String(o["rod"]) is { } r && Rods.Any(x => x.Id == r) ? r : "peur",
             Upgrades = Math.Clamp(SaveJson.Int(o["upgrades"]), 0, LineUpgrades),
             Bait = bites > 0 ? bait : null, Bites = bait is null ? 0 : bites,
+            Boat = SaveJson.Long(o["boat"]) is > 0 and var boat ? new EntityId(boat) : null,
         };
     });
 }

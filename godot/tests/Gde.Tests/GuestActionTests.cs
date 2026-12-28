@@ -223,6 +223,27 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestKnowsItsRentedBoat()
+    {
+        var table = new Table();
+        var sites = table.Game.PlaceCatalog.Sites;
+        var hired = false;
+        for (var i = 0; !hired; i++)
+        {
+            var site = sites[i];
+            if (site.Kind is not (Gde.Places.SiteKind.BoatRental or Gde.Places.SiteKind.Marina)) continue;
+            table.Walk(new WorldPos(site.X, site.Y));
+            table.Client.Submit(new RentBoatCommand(table.Guest, "kano"));
+            table.Run(0.5);
+            hired = table.Game.Leisure.RentedBoat(table.Guest) is not null;
+        }
+        // the shared state goes out once a second
+        table.Run(2.5);
+        Check.That(table.Mine.Leisure.RentedBoat(table.Guest) == table.Game.Leisure.RentedBoat(table.Guest), "the guest does not know its boat");
+        Check.That(table.Mine.Vehicles.Find(table.Mine.Leisure.RentedBoat(table.Guest)!.Value) is not null, "the guest's screen does not see the boat");
+    }
+
+    [Test]
     public static void GuestDrivesATrainFromTheCab()
     {
         var table = new Table();

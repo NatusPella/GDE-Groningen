@@ -112,7 +112,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
         SideFollowUps = story.FollowUps;
-        story.Facts.HeistGear = player => Wardrobe.OwnsSet(player, "incognito") || Leisure.HasRentedBoat(player);
+        story.Facts.HeistGear = player => Wardrobe.OwnsSet(player, "incognito")
+            || Leisure.RentedBoat(player) is { } boat && Vehicles.Find(boat) is not null;
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.Indoors = p => Interiors.PlanOf(p) is { } plan ? (plan.Kind, plan.Variant) : null;
