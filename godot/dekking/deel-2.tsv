@@ -115,8 +115,8 @@ game/js/farmrankscenes.js	Verhaalmomenten per boerenrang	csharp	godot/src/Gde.Si
 game/js/farmshop.js	Hofwinkel van Hoeve Zeldenrust	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
 game/js/farmstaff.js	Landarbeiders en verpachten	csharp	godot/src/Gde.Game/Business/BusinessPages.cs		
 game/js/farmstatus.js	Stand van elk veld	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem		
-game/js/farmworkers.js	Zichtbare AI-werkers op percelen (regels)	ontbreekt		Alleen vaste boeren van het platteland, niet jouw personeel (grootte M)	
-game/js/farmworkers3d.js	Zichtbare AI-werkers op percelen (beeld)	ontbreekt		Ontbreekt (grootte M)	
+game/js/farmworkers.js	Zichtbare AI-werkers op percelen (regels)	csharp	godot/src/Gde.Game/Ui/Logic/FarmhandRules.cs; godot/src/Gde.Game/Main.Rest.cs Farmhands		
+game/js/farmworkers3d.js	Zichtbare AI-werkers op percelen (beeld)	csharp	godot/src/Gde.Game/Ui/Logic/FarmhandRules.cs; godot/src/Gde.Game/Main.Rest.cs Farmhands		
 game/js/farmyardwork.js	Van wie het erf is bij samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/farprops.js	Verre objecten en windmolenrotors	csharp	godot/src/Gde.Game/Effects/Rotors.cs : Rotors		
 game/js/fasttravel.js	Snelreizen met bus, trein en taxi	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs : TravelOptions; godot/src/Gde.Simulation/Transit/JourneySystem.cs : JourneySystem		

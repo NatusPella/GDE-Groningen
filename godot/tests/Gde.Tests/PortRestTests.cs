@@ -273,3 +273,17 @@ public static class PortRestBudgetTests
         Check.Equal(2, Gde.Ui.FrameBudget.Over("Net", new float[] { 0.1f, 1, 2 }));
     }
 }
+
+public static class PortRestFarmhandTests
+{
+    [Test]
+    public static void TheFarmhandStaysInTheField()
+    {
+        for (var s = 0.0; s < 4000; s += 37)
+        {
+            var (x, y, _) = Gde.Ui.FarmhandRules.At(100, 200, 2, s);
+            Check.That(Math.Abs(x - 100) <= 71 && Math.Abs(y - 200) <= 71, "inside the field");
+        }
+        Check.That(Gde.Ui.FarmhandRules.Works(9) && !Gde.Ui.FarmhandRules.Works(22), "works by day");
+    }
+}

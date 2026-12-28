@@ -197,6 +197,7 @@ public partial class Main
             MatchDay(w);
         }
         Travellers();
+        Farmhands();
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);

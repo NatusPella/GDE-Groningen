@@ -37,7 +37,23 @@ public partial class Main
         foreach (var (i, station, at) in _travellers)
         {
             var seed = 710_000 + i + station.Length * 10;
-            _people.Set(seed, at, i * 1.3, 0, seed, 30, CharacterRenderer.ActionOf(default));
+            _people.Set(seed, at, i * 1.3, 0, seed);
+        }
+    }
+
+    // on leased fields nearby somebody is at work
+    private void Farmhands()
+    {
+        if (!Gde.Ui.FarmhandRules.Works(_session.Clock.Hour)) return;
+        var property = _session.Economy.Property;
+        var shown = 0;
+        foreach (var parcel in _session.PlaceCatalog.Parcels)
+        {
+            if (Math.Abs(parcel.X - FocusX) > Gde.Ui.FarmhandRules.Near || Math.Abs(parcel.Y - FocusY) > Gde.Ui.FarmhandRules.Near) continue;
+            if (!property.OwnsParcel(Me, parcel.Id) || property.Field(Me, parcel.Id) is not null) continue;
+            var (x, y, heading) = Gde.Ui.FarmhandRules.At(parcel.X, parcel.Y, parcel.Ha, _elapsed);
+            _people.Set(720_000 + shown, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, 720_000 + shown);
+            if (++shown >= Gde.Ui.FarmhandRules.Max) return;
         }
     }
 
