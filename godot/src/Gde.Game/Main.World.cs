@@ -256,6 +256,15 @@ public partial class Main
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
         _fleet.Waves(_atmosphere.WaveTime, weather.Rain);
+        _fleet.Wakes.Clear();
+        foreach (var boat in _session.Vehicles.Vehicles)
+        {
+            if (_fleet.Wakes.Count == Gde.Ui.WakeField.Most) break;
+            if (boat.Spec.Family != VehicleFamily.Boat || Math.Abs(boat.Speed) < Gde.Ui.WakeField.MinSpeed || Math.Abs(boat.X - FocusX) + Math.Abs(boat.Y - FocusY) > 150) continue;
+            _fleet.Wakes.Add(new(boat.X, boat.Y, Math.Cos(boat.Heading), Math.Sin(boat.Heading), Gde.Ui.WakeField.Strength(Math.Abs(boat.Speed), boat.Spec.Length)));
+        }
+        var (windX, windY) = _session.Weather.WindVelocity(FocusX, FocusY);
+        _fleet.Wind = Math.Clamp(Math.Sqrt(windX * windX + windY * windY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1);
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
@@ -306,6 +315,7 @@ public partial class Main
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);
+        DrawRest(delta);
         FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);
         FrameProbe.Mark(FramePart.Modules);
