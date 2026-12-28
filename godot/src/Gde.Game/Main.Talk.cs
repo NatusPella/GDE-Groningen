@@ -1,12 +1,17 @@
 using System.Text.Json;
 using Gde.Activities;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
 using Gde.Game.Ui;
+using Gde.Pedestrians;
 using Gde.Places;
+using Gde.Police;
+using Gde.Progress;
 using Gde.SideJobs;
 using Gde.Story;
+using Gde.Transit;
 using Gde.Vehicles;
 using Godot;
 
@@ -74,6 +79,7 @@ public partial class Main
         _context.Tick(delta);
         _briefer.Tick(mission, delta, _speak);
         if (stars > 0 && _starsWas == 0) _context.Say("streetbarks.cop-lines", _speak);
+        if (stars == 0 && _starsWas > 0) _context.Card(0, _speak);
         _starsWas = stars;
         FarGoalHint(mission);
         Around(delta, speed);
@@ -141,6 +147,7 @@ public partial class Main
     {
         if (_talk is null) return;
         _briefer.On(happened, _speak);
+        if (CardFor(happened) is { } card) _context.Card(card, _speak);
         switch (happened)
         {
             case SpokenLine line when line.Player == Me && line.Kind == SpokenKind.Banter:
@@ -194,6 +201,24 @@ public partial class Main
                 break;
         }
     }
+
+    // which line of cardlines.js answers this
+    private int? CardFor(IEvent happened) => happened switch
+    {
+        PlayerFined e when e.Player == Me => 1,
+        WitnessReported e when e.Player == Me => 2,
+        SpeedCameraRecord e when e.Player == Me => 4,
+        VehicleDisabled e when _session.Vehicles.Find(e.Vehicle)?.Driver == Me => 5,
+        PlayerPlunged e when e.Player == Me => 6,
+        PlayerSwimming e when e.Player == Me && e.Exhausted => 7,
+        WeatherChanged { Kind: WeatherKind.Onweer } e when e.Region == WeatherSystem.RegionAt(Focus.X, Focus.Y) => 8,
+        ItemDiscovered { Set: "eierballen" } e when e.Player == Me => e.Found == e.Total ? 10 : 9,
+        UnlockEarned e when e.Player == Me => 11,
+        ResultRecorded e when e.Player == Me && e.Medal > 0 => 13,
+        TrainTaken e when e.Player == Me => 14,
+        SideJobRefused e when e.Player == Me => 15,
+        _ => null,
+    };
 
     private void SaveHeard()
     {
