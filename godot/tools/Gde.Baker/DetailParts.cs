@@ -7,7 +7,7 @@ namespace Gde.Baker;
 /// <summary>
 /// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields (soccerfieldgeo.js and
 /// soccerfieldmesh.js), the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with
-/// rotors.json), horeca fronts and water spots. The other parts still come from detail_export.mjs, in the
+/// rotors.json), horeca fronts, water spots and the models of DetailModels.cs. The other parts still come from detail_export.mjs, in the
 /// same format (GDC1). The bytes are those the script wrote for these parts.
 /// </summary>
 internal sealed partial class DetailParts
@@ -83,6 +83,8 @@ internal sealed partial class DetailParts
         _sources["barriers"] = Barriers.Count(b => Present(b.X, b.Y));
         if (Wanted("barriers")) RoadBarriers();
         FarProps(jsWorld);
+        Frozen("shipyard");
+        Frozen("skatepark");
         var landSpots = Spots(game, "streekplekken.json");
         var waterSpots = Spots(game, "waterplekken.json");
         _sources["waterSpots"] = waterSpots.Count(p => Present(p.X, p.Y));
@@ -143,12 +145,7 @@ internal sealed partial class DetailParts
             if (!double.IsFinite(p.X) || !double.IsFinite(p.Up) || !double.IsFinite(p.Y)) return;
         var bx = Math.Floor((a.X + b.X + c.X) / 3 / Bucket);
         var by = Math.Floor((a.Y + b.Y + c.Y) / 3 / Bucket);
-        if (!_buckets.TryGetValue((layer, mode, bx, by), out var bucket))
-        {
-            bucket = new Triangles { Layer = layer, Mode = mode, X = (bx + 0.5) * Bucket, Y = (by + 0.5) * Bucket };
-            _buckets[(layer, mode, bx, by)] = bucket;
-            _order.Add(bucket);
-        }
+        var bucket = BucketAt(layer, mode, bx, by);
         foreach (var p in corners)
         {
             bucket.Corners.Add((float)(p.X - bucket.X));
@@ -157,6 +154,15 @@ internal sealed partial class DetailParts
         }
         bucket.Colors.Add(colour);
         Count(_part);
+    }
+
+    private Triangles BucketAt(byte layer, byte mode, double bx, double by)
+    {
+        if (_buckets.TryGetValue((layer, mode, bx, by), out var bucket)) return bucket;
+        bucket = new Triangles { Layer = layer, Mode = mode, X = (bx + 0.5) * Bucket, Y = (by + 0.5) * Bucket };
+        _buckets[(layer, mode, bx, by)] = bucket;
+        _order.Add(bucket);
+        return bucket;
     }
 
     private void Quad(byte layer, byte mode, P a, P b, P c, P d, uint colour)

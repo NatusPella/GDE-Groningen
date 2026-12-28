@@ -1,14 +1,14 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): platforms, rail decks, parking lots, garages,
+// (format: Details.cs): platforms, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
-// strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
-// signals, padel courts, disc golf, skatepark and the Paddepoel roof; farm yards (boerderijwereld.js), the
+// strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, airfields, ticket machines,
+// signals, padel courts, disc golf and the Paddepoel roof; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts and water spots are C# already (DetailParts.cs).
+// fronts, water spots, the shipyard and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +32,6 @@ const OPENED = {
   'railway3d.js': 'export { buildCrossingView };',
   'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
   'discgolf.js': 'export { buildCourse };',
-  'skatepark.js': 'export { buildPark };',
   'planeflight.js':
     'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
   'quaywalls.js': '',
@@ -325,22 +324,9 @@ const scene3d = (await js('scene3d.js')).__stubScene();
 
 // level crossings are not baked: their lamps and booms move, so the game draws them (CrossingMeshes)
 
-await part('raildecks', async () => {
-  const { buildRailDecks } = await js('roadstructures3d.js');
-  capture(buildRailDecks(map), { mode: ABSOLUTE });
-  counts.cuts = map.elev?.cuts?.length || 0;
-});
-
 await part('paddepoel', async () => {
   const { buildPaddepoelRoof } = await js('paddepoel3d.js');
   capture(buildPaddepoelRoof(flat), { colour: (o, m) => m.color.getHex() });
-});
-
-await part('shipyard', async () => {
-  const { updateWerf3D } = await js('werf3d.js');
-  const scene = new THREE.Group();
-  updateWerf3D(scene, { zichtbaar: true, u: null, schipWeg: false }, () => 0);
-  capture(scene, { mode: ABSOLUTE });
 });
 
 await part('machines', async () => {
@@ -381,12 +367,6 @@ await part('discgolf', async () => {
   const course = buildCourse({ map: flat });
   for (const h of course.holes) h.group.visible = true;
   capture(course.root, { layer: DETAIL, colour: () => 0xf2f0e6 });
-});
-
-await part('skatepark', async () => {
-  const { buildPark } = await js('skatepark.js');
-  // the slab and the sign carry textures
-  capture(buildPark().park, { colour: (o) => ((o.geometry.parameters?.width ?? 0) > 8 ? 0x8d9094 : 0x2e5f8a) });
 });
 
 await part('airfields', async () => {

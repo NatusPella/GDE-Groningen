@@ -5,4 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="models/*.gdc.gz" LogicalName="models/$([System.String]::Copy('%(Filename)').Replace('.gdc', ''))" />
+  </ItemGroup>
 </Project>
