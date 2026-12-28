@@ -11,6 +11,7 @@ boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
 boot_splash/image="res://branding/splash.png"
 boot_splash/stretch_mode=0
 run/main_scene="res://Main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
 [audio]
@@ -21,6 +22,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [dotnet]
 project/assembly_name="Gde.Game"
@@ -28,6 +30,10 @@ project/assembly_name="Gde.Game"
 [gui]
 theme/custom="res://Ui/gde_theme.tres"
 theme/custom_font="res://fonts/AtkinsonHyperlegible-Regular.ttf"
+
+[input_devices]
+
+pointing/android/enable_pan_and_scale_gestures=true
 
 [physics]
 common/physics_ticks_per_second=60

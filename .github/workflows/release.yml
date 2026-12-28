@@ -1,4 +1,4 @@
-# Release van het JavaScript-spel (#1505). Sinds ADR 0112 is dit niet meer de releaselijn: een tag vX.Y.Z start
+# Release van het JavaScript-spel (#1505). Sinds ADR 0114 is dit niet meer de releaselijn: een tag vX.Y.Z start
 # godot-release.yml. Deze workflow start alleen nog met de hand (een bugfix 0.74.x); versies vanaf 0.75.0 weigert hij.
 #
 #   1. plan       tag en versies controleren (CHANGELOG-sectie, package-versies), vorige release, waar de wereld vandaan komt
@@ -109,7 +109,7 @@ jobs:
           done
           echo "vorige release: ${VORIGE:-geen}"
           if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" = "0.75.0" ]; then
-            echo "vanaf 0.75.0 is de release de Godot-game (godot-release.yml, ADR 0112)"; exit 1
+            echo "vanaf 0.75.0 is de release de Godot-game (godot-release.yml, ADR 0114)"; exit 1
           fi
           # de wereld: opnieuw bouwen alleen als de wereldbouw is aangeraakt sinds de vorige release (dezelfde paden als world-build.yml)
           BRON="${WERELD_BRON:-auto}"

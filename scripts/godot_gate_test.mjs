@@ -1,4 +1,4 @@
-// The Godot release gate (ADR 0112): the judgements are honest and its report passes the same verification as the
+// The Godot release gate (ADR 0114): the judgements are honest and its report passes the same verification as the
 // JavaScript gate only when every stage is green on this commit.
 //   node scripts/godot_gate_test.mjs
 import assert from 'node:assert/strict';

@@ -4,7 +4,7 @@
 
 Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De coördinator maakt hem; agents pushen, taggen en releasen niet.
 
-## Vanaf 0.75.0: de Godot-game (ADR 0112)
+## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
 Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android en de data-zips. De rest
 van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
@@ -24,7 +24,7 @@ controleren met `git merge-tree --write-tree origin/main origin/godot/main` (exi
    - `visual --beelden=<map>`: het artifact `godot-beelden` van **dezelfde commit** (push naar `ci/godot-beeld-*`);
    - `review` (pakket), de reviewers schrijven hun rapporten, daarna `review --finalize`. De eerste keer omvat de diff de
      hele port: laat hem per map beoordelen.
-3. Eigenaar-review (`release/owner-review.json`, 20 screenshots van dit spel).
+3. Eigenaar-review (`release/owner-review.json` met `"doel": "godot"`, 20 screenshots van dit spel).
 4. `node scripts/release/godot_gate.mjs --export`, `release/gate-bewijs.json` committen, pull request naar `main`.
 5. Droogloop: push naar `ci/godot-release-proef`. Daarna de tag `v0.75.0`; het environment `release` vraagt akkoord.
 
@@ -34,7 +34,8 @@ aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8
 **Updatemelding.** `update/latest.json` wijst voor Windows naar installer en zip, voor Android naar de APK en voor macOS
 en Linux naar de releasepagina (daar staan ook de data-zips). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
 
-**Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. "Alles
+**Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. Op Android
+moet dat vóór het installeren van de nieuwe APK: die vervangt de oude app. "Alles
 exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer laat de oude installatie en haar saves in
 `%APPDATA%` staan; verwijderen van het nieuwe spel ook.
 

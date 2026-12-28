@@ -1,4 +1,4 @@
-; Windows installer of the Godot game (ADR 0112). Compiled by godot-pakket.yml on a Windows runner; nothing is compiled
+; Windows installer of the Godot game (ADR 0114). Compiled by godot-pakket.yml on a Windows runner; nothing is compiled
 ; or downloaded on a developer PC. The program is inside the installer, the data (the world, > 2 GiB with the program,
 ; too big for one release file) comes from the data zips of the same release: taken from the folder of the installer
 ; when they are there, else downloaded and checked. Installs per user, no administrator rights.

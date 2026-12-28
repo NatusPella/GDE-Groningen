@@ -40,6 +40,7 @@ public partial class Main
 
     private void SetupScene(Dictionary<string, string> args)
     {
+        Gde.Settings.GameSettings.Phone = OS.HasFeature("mobile");
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();

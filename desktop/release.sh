@@ -21,10 +21,10 @@
 # Windows (and with --linux the Linux build) is built locally. macOS, Linux and Android can be added from
 # GitHub Actions afterwards: node ../scripts/release_builds.mjs (see ../docs/RELEASEN.md; needs --world).
 set -e
-# vanaf 0.75.0 is de release de Godot-game: een tag vX.Y.Z start godot-release.yml (ADR 0112); dit script brengt alleen 0.74.x uit
+# vanaf 0.75.0 is de release de Godot-game: een tag vX.Y.Z start godot-release.yml (ADR 0114); dit script brengt alleen 0.74.x uit
 case "$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$(dirname "$0")/package.json" | head -1):${1:-}" in
   0.[0-6]*:*|0.7[0-4].*:patch) ;;
-  *) echo "Vanaf 0.75.0 geen JavaScript-release meer (ADR 0112, docs/RELEASEN.md)."; exit 1 ;;
+  *) echo "Vanaf 0.75.0 geen JavaScript-release meer (ADR 0114, docs/RELEASEN.md)."; exit 1 ;;
 esac
 cd "$(dirname "$0")"
 # Windows (Git Bash, or npm's sh): gh is often not on PATH; look in the standard install folders (#141).

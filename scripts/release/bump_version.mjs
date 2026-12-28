@@ -1,4 +1,4 @@
-// Zet de versie van desktop/package.json (de bron) in de andere package-bestanden en in project.godot (ADR 0112):
+// Zet de versie van desktop/package.json (de bron) in de andere package-bestanden en in project.godot (ADR 0114):
 // de changelogsectie schrijf je zelf (`## [X.Y.Z] - datum`). Commit het resultaat en zet daarna de tag.
 //   node scripts/release/bump_version.mjs minor|patch|major|<X.Y.Z>    (zelfde als `npm version` in release.sh)
 import fs from 'node:fs';

@@ -22,7 +22,7 @@ const jobNames = [...jobsTxt.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)].map((m) =
 const jobBlock = (name) => (jobsTxt.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || '').split(/^ {2}[A-Za-z0-9_-]+:\n/m)[0];
 
 // ---- release.yml: triggers, rechten, guards
-ok(!/^ {4}tags:/m.test(code), 'geen start op een tag: die is van de Godot-release (ADR 0112)');
+ok(!/^ {4}tags:/m.test(code), 'geen start op een tag: die is van de Godot-release (ADR 0114)');
 ok(/godot-release\.yml/.test(wf) && /0\.75\.0/.test(code), 'versies vanaf 0.75.0 worden geweigerd');
 ok(/branches: \['ci\/release-proef'\]/.test(wf) && /workflow_dispatch:/.test(wf), 'droogloop op ci/release-proef en met de hand');
 ok(/^permissions:\n  contents: read\n/m.test(wf), 'rechten op topniveau: alleen lezen');

@@ -1,4 +1,4 @@
-# 0112 - De releaselijn is vanaf 0.75.0 de Godot-game
+# 0114 - De releaselijn is vanaf 0.75.0 de Godot-game
 
 - **Status:** voorgesteld (de eigenaar besloot op 28-12 dat 0.75.0 uit de Godot-port komt, met een installer en een zip
   voor Windows en zonder portable; de uitwerking hieronder wacht op zijn akkoord)
@@ -22,8 +22,8 @@ alleen via `update/latest.json`, en hun updatecontrole herkent gewone versienumm
 2. De versiebron blijft `desktop/package.json`; `bump_version.mjs` zet `android/` en `project.godot` gelijk.
 3. Windows: een installer (Inno Setup, per gebruiker, Nederlands) en een zip; geen portable (vervangt 0061 op dat punt).
    De installer bevat het programma; de gegevens haalt hij uit de data-zips van dezelfde release (naast de installer,
-   anders gedownload, met sha256). macOS en Linux: archief plus data-zips. Android: een APK als er een preset is; een
-   echte release zonder preset wordt geweigerd.
+   anders gedownload, met sha256). macOS en Linux: archief plus data-zips. Android: de APK en geluidszip van
+   [0113](0113-android-gegevens-als-eigen-zips.md); een echte release zonder preset of met een debug-APK wordt geweigerd.
 4. De wereld komt zoals voorheen uit `gde-world.tgz` van de vorige release of uit `world-build.yml`, en wordt in de
    run tot tegels gebakken. `gde-world.tgz` blijft als bijlage mee voor de release erna.
 5. De releasegate is `godot_gate.mjs`: statische controles, bouwen en testen met de wereld, snelheid (p50 16,7 ms, p99

@@ -8,7 +8,7 @@
 
 ## De Godot-release (vanaf 0.75.0)
 
-Voor de Godot-game is de gate `scripts/release/godot_gate.mjs` (ADR 0112); het draaiboek staat in
+Voor de Godot-game is de gate `scripts/release/godot_gate.mjs` (ADR 0114); het draaiboek staat in
 [RELEASEN.md](RELEASEN.md). De rest van dit document gaat over de gate van het JavaScript-spel.
 
 ## Waarom

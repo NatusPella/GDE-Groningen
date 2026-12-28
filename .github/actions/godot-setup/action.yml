@@ -48,7 +48,7 @@ runs:
           Windows) wanted='templates/windows_*x86_64*' ;;
           Linux) wanted='templates/linux_*x86_64*' ;;
           macOS) wanted='templates/macos.zip' ;;
-          Android) wanted='templates/android_*' ;;
+          Android) wanted='templates/android_*.apk' ;;
           *) echo "::error::onbekende sjablonen: $SJABLONEN"; exit 1 ;;
         esac
         fetch "${name}_export_templates.tpz" "$GODOT_SHA_TEMPLATES"

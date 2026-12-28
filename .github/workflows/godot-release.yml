@@ -1,4 +1,4 @@
-# De releaselijn vanaf 0.75.0 (ADR 0112): de Godot-game, op een tag vX.Y.Z. release.yml (JavaScript) start niet meer op een
+# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game, op een tag vX.Y.Z. release.yml (JavaScript) start niet meer op een
 # tag. Een gewone push publiceert niets.
 #
 #   echte release   tag vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json
@@ -89,7 +89,7 @@ jobs:
           [ "$PUBLICEREN" = "false" ] && SOORT_RUN=droog || SOORT_RUN="$SOORT"
           # een lagere versie dan 0.75.0 is het JavaScript-spel: dat brengt release.yml uit (met de hand)
           if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" != "0.75.0" ]; then
-            echo "versie $VERSIE is van voor de Godot-releaselijn (ADR 0112)"; exit 1
+            echo "versie $VERSIE is van voor de Godot-releaselijn (ADR 0114)"; exit 1
           fi
           # de vorige echte release: de nieuwste vX.Y.Z-tag met een lagere versie (wereld en regelscontrole)
           VORIGE=""
@@ -281,7 +281,7 @@ jobs:
       wereld_artifact: release-wereld
       bewaardagen: 14
       tag: ${{ needs.plan.outputs.volledige_tag }}
-      release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+      gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
     secrets: inherit
     permissions:
       contents: read
@@ -332,6 +332,8 @@ jobs:
             --rapport=rapport --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
             --out=uit/releasenotities.md --sums-uit=uit/SHA256SUMS.txt --log-uit=uit
           (cd bijlagen && sha256sum -c ../uit/SHA256SUMS.txt)
+          # een debug-APK kan de oude app niet vervangen: geen echte release zonder de vaste sleutel
+          if [ "$SOORT" = "echt" ] && ls bijlagen/*-android-debug.apk >/dev/null 2>&1; then echo "::error::de APK is niet met de release-sleutel getekend"; exit 1; fi
           # geen @-vermeldingen in de notities (die gaan alleen als comment op #116)
           if grep -nE '(^|[^A-Za-z0-9_`])@[A-Za-z0-9][A-Za-z0-9-]{0,38}' uit/releasenotities.md | grep -vE '@(types|users\.noreply)'; then echo "@-vermelding in de notities"; exit 1; fi
           cat uit/releasenotities.md >> "$GITHUB_STEP_SUMMARY"

@@ -76,7 +76,9 @@ public sealed record GameSettings
     /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
     public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
     public EdgeMode Edges { get; init; } = DefaultEdges;
-    public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
+    /// <summary>A phone starts lighter (other defaults only; every choice stays open).</summary>
+    public static bool Phone { get; set; }
+    public ViewDistance ViewDistance { get; init; } = Phone ? ViewDistance.Near : ViewDistance.Normal;
 
     public bool Subtitles { get; init; } = true;
     public SubtitleSize SubtitleSize { get; init; }
@@ -121,11 +123,11 @@ public sealed record GameSettings
     /// <summary>Off takes the shadows away at any graphics level; the same for the glow.</summary>
     public bool Shadows { get; init; } = true;
     public bool Bloom { get; init; } = true;
-    public double Resolution { get; init; } = 1;
+    public double Resolution { get; init; } = Phone ? 0.75 : 1;
     public bool AutoResolution { get; init; } = true;
     /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
     public bool Saver { get; init; }
-    public bool FarSkyline { get; init; } = true;
+    public bool FarSkyline { get; init; } = !Phone;
     public WorldColourMode WorldColour { get; init; } = WorldColourMode.Subtle;
 
     // ---- sound and subtitles

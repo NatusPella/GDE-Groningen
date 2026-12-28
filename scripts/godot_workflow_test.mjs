@@ -16,7 +16,7 @@ const code = (s) => s.replace(/^\s*#.*$/gm, '');
 const release = workflow('godot-release');
 assert.ok(
   release.includes("tags: ['v*.*.*']") && release.includes("branches: ['ci/godot-release-proef']"),
-  'release alleen op een versietag of de proefbranch (ADR 0112)',
+  'release alleen op een versietag of de proefbranch (ADR 0114)',
 );
 assert.ok(!/^ {4}tags:/m.test(code(workflow('release'))), 'het JavaScript-spel start niet op een tag');
 for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {
@@ -82,7 +82,7 @@ assert.deepEqual(Object.keys(manifest.downloads).sort(), ['windows', 'windows-zi
 const full = bouwManifest({
   tag: 'v1.2.3',
   datum: '2026-01-01',
-  assets: [...assets, 'GDE-Groningen-1.2.3-windows-setup.exe', 'GDE-Groningen-1.2.3-android-release.apk'],
+  assets: [...assets, 'GDE-Groningen-1.2.3-windows-setup.exe', 'GDE-Groningen-1.2.3-android.apk'],
 });
 assert.ok(full.downloads.windows.endsWith('-windows-setup.exe') && full.downloads.android.endsWith('.apk'));
 assert.ok(!full.downloads['windows-portable'], 'geen portable');
@@ -94,7 +94,7 @@ const both = bouwManifest({
 assert.ok(both.downloads.linux.endsWith('.AppImage'), 'de AppImage gaat voor');
 
 const { notes } = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
-assert.ok(notes.includes('mac.tar.gz') && notes.includes('windows-setup.exe') && notes.includes('Spel exporteren'), 'Godot-installatieregels');
+assert.ok(notes.includes('mac.tar.gz') && notes.includes('windows-setup.exe') && notes.includes('Spel exporteren') && notes.includes('exporteer eerst, installeer dan pas'), 'Godot-installatieregels');
 assert.ok(!notes.includes('portable') && !notes.includes('saves en instellingen blijven gewoon staan'), 'geen portable, eerlijk over saves');
 const served = buildNotes({
   godot: true,

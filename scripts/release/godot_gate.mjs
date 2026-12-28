@@ -1,4 +1,4 @@
-// The release gate of the Godot game (ADR 0112, on top of ADR 0034). Writes a report in the same shape as
+// The release gate of the Godot game (ADR 0114, on top of ADR 0034). Writes a report in the same shape as
 // release_gate.mjs, so `release_gate.mjs --verify --doel=godot` judges it, locally and in godot-release.yml.
 // Stages: static (repository checks), world (C# build and tests with the baked world), perf (bench runs of this commit),
 // visual (pictures of this commit from godot-beelden), review (AI code and picture review, findings.mjs).
