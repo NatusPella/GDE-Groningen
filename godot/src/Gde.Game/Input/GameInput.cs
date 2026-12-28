@@ -75,11 +75,14 @@ public partial class GameInput : Node
         Profile.Load(_file);
         Install();
         Input.Singleton.JoyConnectionChanged += OnPadChange;
+        // the window hears every event before any screen can swallow it, so the hints always follow the device
+        GetTree().Root.WindowInput += Track;
     }
 
     public override void _ExitTree()
     {
         Input.Singleton.JoyConnectionChanged -= OnPadChange;
+        GetTree().Root.WindowInput -= Track;
         Release();
     }
 
@@ -215,7 +218,6 @@ public partial class GameInput : Node
 
     public override void _Input(InputEvent happened)
     {
-        Track(happened);
         if (happened is InputEventJoypadMotion moved) Edge(moved);
         if (_capture is not null)
         {

@@ -1,4 +1,4 @@
-using Gde.Combat;
+﻿using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -61,7 +61,18 @@ public abstract partial class LanPage : VBoxContainer
             child.QueueFree();
         }
         Build();
-        if (focused is not null && FindChild(focused, true, false) is Control again) again.GrabFocus();
+        if (focused is null) return;
+        if (FindChild(focused, true, false) is Control again) again.GrabFocus();
+        // the button that was pressed is gone with its view: the first field or button of the new one takes over
+        else FirstChoice(this)?.GrabFocus();
+    }
+
+    // the first thing to type in or press; the arrow back only when there is nothing else
+    private static Control? FirstChoice(Node root)
+    {
+        var all = root.FindChildren("*", "", true, false).OfType<Control>()
+            .Where(c => c.FocusMode == FocusModeEnum.All && c is LineEdit or BaseButton { Disabled: false }).ToList();
+        return all.FirstOrDefault(c => c.Name != "back") ?? all.FirstOrDefault();
     }
 
     /// <summary>Opens another screen of the menu this page stands in.</summary>
@@ -195,6 +206,15 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     {
         // nobody looks at the list any more
         if (!Lan.Online) Lan.SetBrowsing(false);
+    }
+
+    // B steps back to the two tiles first, only then out of the screen
+    public override void _Input(InputEvent happened)
+    {
+        if (_view == View.Start || !IsVisibleInTree() || Touch.ScreenKeyboard.IsOpen || happened is not InputEventJoypadButton) return;
+        if (!Controls.GameInput.Shared.Pressed(happened, "menu_cancel")) return;
+        (_view, _afterConsent) = (View.Start, null);
+        GetViewport().SetInputAsHandled();
     }
 
     protected override void Build()

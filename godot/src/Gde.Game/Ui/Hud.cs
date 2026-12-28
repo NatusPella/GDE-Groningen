@@ -367,7 +367,10 @@ public partial class Hud : CanvasLayer
         scroll.AddChild(page);
         sheet.Body.AddChild(scroll);
         OverTitle(sheet);
-        sheet.FocusClose();
+        // the first choice in hand, not the cross
+        if (page.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => !b.Disabled) is { } first)
+            first.CallDeferred(Control.MethodName.GrabFocus);
+        else sheet.FocusClose();
     }
 
     // playing together is done with one's own game: what is earned there goes back into it
