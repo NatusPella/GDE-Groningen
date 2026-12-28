@@ -215,6 +215,8 @@ public static class GuestActionTests
     public static void GuestIsAskedToHelpWithAJobAndJoins()
     {
         var table = new Table();
+        table.Game.Gate.OpenEverything(new PlayerId(1));
+        table.Game.Gate.OpenEverything(table.Guest);
         var job = table.Game.Economy.Catalog.Jobs.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
         table.Game.Simulation.Enqueue(new StartJobCommand(new PlayerId(1), job));
         table.Run(1);
@@ -354,6 +356,7 @@ public static class GuestActionTests
     public static void GuestSeesTheirFreightRunTradeOfferAndSideJob()
     {
         var table = new Table();
+        table.Game.Gate.OpenEverything(table.Guest);
         var board = table.Game.Freight.Board(table.Guest);
         var open = Enumerable.Range(0, board.Count).Where(i => board[i].MinRank <= table.Game.Freight.Rank(table.Guest)).ToList();
         for (var tries = 0; open.Count == 0 && tries < 20; tries++)

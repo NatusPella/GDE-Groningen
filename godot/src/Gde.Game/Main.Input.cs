@@ -114,6 +114,7 @@ public partial class Main
     {
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
+        if (DrachtenAction() is { } ride) return ride;
         if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
@@ -137,6 +138,7 @@ public partial class Main
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (_session.Buses is { } buses)
@@ -153,6 +155,21 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    // at the front door of a waiting bus somebody can take the run over; boarding is at the other side
+    private (string Prompt, Action Do)? LineShiftAction(WorldPos at)
+    {
+        if (_session.LineShifts is not { } shifts || _session.Buses is not { } buses || shifts.Status(Me) is not null) return null;
+        var count = buses.Near(at, BusReachM, _busesNear);
+        for (var i = 0; i < count; i++)
+        {
+            var bus = _busesNear[i];
+            var front = new WorldPos(bus.Position.X + Math.Cos(bus.Heading) * 5, bus.Position.Y + Math.Sin(bus.Heading) * 5);
+            if (bus.AtStop && at.DistanceTo(front) < 3.5)
+                return (T("ui.bus.take_over"), () => Send(new StartLineShift(Me, bus.Id)));
+        }
+        return null;
+    }
 
     // a part of the home made car at your feet, or building it at a garage once you have all five
     private (string Prompt, Action Do)? PartsAction(WorldPos at)

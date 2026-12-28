@@ -185,6 +185,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     private static double Finite(double v) => double.IsFinite(v) ? v : 0;
 
+    /// <summary>The story gate: why the activity is not open to this player yet, or null.</summary>
+    public Func<PlayerId, string, TextKey?>? Locked { get; set; }
+
     private void Refuse(PlayerId player, string activity, string reason, SimContext context) =>
         context.Publish(new ActivityRefused(player, activity, new TextKey("activities.refused." + reason)));
 
@@ -215,6 +218,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             Refuse(player.Id, def.Id, "away", context);
             return;
         }
+        if (Locked?.Invoke(player.Id, def.Id) is { } later) { context.Publish(new ActivityRefused(player.Id, def.Id, later)); return; }
         if (!CanEnter(def, player, start.Difficulty, context)) return;
 
         var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };
@@ -235,6 +239,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     {
         if (Seat(answer.Player, out var session) is not { State: State.Invited } seat || context.Find(answer.Player) is not { } player) return;
         if (!answer.Join) session!.Players.Remove(seat);
+        else if (Locked?.Invoke(answer.Player, session!.Definition.Id) is { } later)
+        {
+            context.Publish(new ActivityRefused(answer.Player, session.Definition.Id, later));
+            session.Players.Remove(seat);
+        }
         else if (CanEnterInvited(session!.Definition, player, answer.Difficulty, context))
         {
             seat.State = State.Playing;
@@ -278,6 +287,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             Fixtures = Fixtures,
             Football = data.Football,
         };
+        if (session.Definition.Rules == "padel" && session.Option == 1) setup = setup with { Rival = Evening(session.Starter).Next };
         if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
         if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
         if (!shared) setup = Own(setup, setup.Starter);
@@ -378,6 +388,21 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         run.PendingXp = 0;
     }
 
+    public const string Combo = "skate-combo";
+    private static readonly double[] ComboMedals = [1200, 2000, 3200];
+
+    // after gold on the skate park the longest single chain has a record of its own (game/js/activiteitvariant.js)
+    private void KeepCombo(PlayerId player, double chain, int parkMedal, SimContext context)
+    {
+        var key = (player.Value, RecordKey(Combo, Difficulty.Normal, 0));
+        var old = _records.GetValueOrDefault(key);
+        if (parkMedal < 3 && old is null) return;
+        var better = old is null || chain > old.Best;
+        var medal = ComboMedals.Count(m => chain >= m);
+        _records[key] = new ActivityRecord(better ? chain : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
+        if (better && chain > 0) context.Publish(new Gde.Story.StoryNotice(player, new TextKey("activity.variant.combo")));
+    }
+
     private void Conclude(Session session, SimContext context)
     {
         var def = session.Definition;
@@ -406,6 +431,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
             if (better && p.Track is { Count: > 1 } track) _ghosts[key] = track;
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
+            if (run is SkateRun skate && def.Id == "skatepark") KeepCombo(p.Id, skate.BestChain, Math.Max(medal, old?.Medal ?? 0), context);
 
             var table = !contest && raced && def.RivalPrizes.Length > 0 ? def.RivalPrizes : def.PlacePrizes;
             var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, medal, old?.Medal ?? 0));
@@ -415,6 +441,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             var xp = def.XpByMedal.Length > 0 ? (int)At(def.XpByMedal, medal) : def.Xp;
             if (def.Trade is { } trade && xp > 0) context.Publish(new ActivityXp(p.Id, trade, xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
+            if (def.Rules == "padel" && session.Option == 1 && p.Id == session.Starter) BookEvening(p.Id, (int)run.Score, medal >= 2, context);
             // the lifetime record of this player, apart from the ghost records of this world
             if (run.Score > 0 || medal > 0)
                 context.Publish(new ResultRecorded(p.Id, RecordKey(def.Id, Difficulty.Normal, session.Option), run.Score, medal, def.LowerIsBetter,

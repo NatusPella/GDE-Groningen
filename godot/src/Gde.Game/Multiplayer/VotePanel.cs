@@ -101,6 +101,8 @@ public partial class VotePanel : CanvasLayer
                 {
                     VoteKind.Kick => string.Format(T("multiplayer.vote.kick"), PlayerName(v.Proposer), PlayerName(v.Target)),
                     VoteKind.Participation when Trip(v.Topic) is { } trip => TripQuestion(PlayerName(v.Proposer), trip),
+                    VoteKind.Participation when v.Topic.StartsWith(CrewSystem.Prefix, StringComparison.Ordinal) =>
+                        string.Format(T("multiplayer.crew.ask." + v.Topic[CrewSystem.Prefix.Length..]), PlayerName(v.Proposer)),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
                     _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),

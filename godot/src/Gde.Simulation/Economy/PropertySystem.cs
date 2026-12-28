@@ -67,6 +67,11 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         ? EconomyMath.HousePrice(catalog.Rules.Houses, level, _estates.TryGetValue(player, out var e) ? e.Progress.GetValueOrDefault(area) : 0)
         : 0;
 
+    public string DistrictOf(string parcel) => _parcels.TryGetValue(parcel, out var p) ? p.District : "overig";
+
+    /// <summary>The auction of the day in a district: 1, or less.</summary>
+    public Func<string, double>? DistrictScale { get; set; }
+
     /// <summary>Price for this player now: the more you own, the dearer the next one. 0 when it is not for sale.</summary>
     public long ParcelPrice(PlayerId player, string parcel)
     {
@@ -77,7 +82,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         var raw = p.Ha * perHa * r.District[district] * (0.7 + 0.6 * p.Soil) * access * size;
         var basis = Math.Max(r.MinPrice, EconomyMath.Round(raw / 50) * 50);
         var owned = _estates.TryGetValue(player, out var e) ? e.Parcels.Count : 0;
-        return EconomyMath.Round(basis * (1 + Math.Min(owned, r.ScaleCap) / 100.0) / 50) * 50;
+        return EconomyMath.Round(basis * (1 + Math.Min(owned, r.ScaleCap) / 100.0) * (DistrictScale?.Invoke(district) ?? 1) / 50) * 50;
     }
 
     /// <summary>What all leased land of a player brings per game day, softly capped.</summary>

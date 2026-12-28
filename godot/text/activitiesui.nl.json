@@ -246,5 +246,9 @@
   "activitiesui.place": "Plaats {0} van {1}",
   "activitiesui.stage.bumper": "BOTSAUTO'S",
   "activitiesui.stage.start": "Start",
-  "activitiesui.stage.finish": "FINISH"
+  "activitiesui.stage.finish": "FINISH",
+  "activitiesui.padel.0": "Losse wedstrijd",
+  "activitiesui.padel.1": "Clubavond: drie paren na elkaar",
+  "activitiesui.padel.next": "Clubavond {0} van {1}: je staat {2}e. Hierna tegen {3}.",
+  "activitiesui.padel.done": "De clubavond is klaar: je staat {0}e. De eerste ronde in de kantine is van de club."
 }

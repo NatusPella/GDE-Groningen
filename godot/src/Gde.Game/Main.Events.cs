@@ -75,6 +75,29 @@ public partial class Main
             case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
                 _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
                 break;
+            case Gde.CityLife.Recognised known when known.Player == Me:
+                _hud?.SayText($"{T("echo.passer")}: {T(known.Line.Id).Replace("{naam}", _session.Story.IsTessa(Me) ? "Tessa" : "Tammo")}");
+                break;
+            case Gde.CityLife.EchoNews news when news.Player == Me:
+                _audio?.Bulletin(news.Line);
+                break;
+            case LineShiftStarted shift:
+                _session.Buses?.Hide(shift.Bus);
+                if (shift.Player != Me) break;
+                Send(new EnterVehicle(Me, shift.Vehicle));
+                Send(new SetWaypoint(Me, shift.First.X, shift.First.Y));
+                _hud?.SayText(string.Format(T("transit.shift.started"), shift.Stops));
+                break;
+            case LineShiftStop stop when stop.Player == Me:
+                Send(new SetWaypoint(Me, stop.Next.X, stop.Next.Y));
+                _hud?.SayText(string.Format(T(stop.OnTime ? "transit.shift.stop" : "transit.shift.late"), stop.Done, stop.Of));
+                break;
+            case LineShiftEnded ended:
+                _session.Buses?.Show(ended.Bus);
+                if (ended.Player != Me) break;
+                Send(new ClearWaypoint(Me));
+                _hud?.SayText(string.Format(T(ended.Completed ? "transit.shift.done" : "transit.shift.broken"), ended.Done, ended.OnTime));
+                break;
             case GameStarted:
                 PlayOpening();
                 break;

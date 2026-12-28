@@ -21,11 +21,22 @@ public static class SessionWiringTests
     public static void SideJobGetsItsVehicle()
     {
         var session = Open();
+        session.Gate.OpenEverything(One);
         var job = session.SideJobs.Data.Jobs.Values.First(j => j.Vehicle is not null && session.SideJobs.Closed(One, j.Id) is null);
         session.Simulation.Enqueue(new MoveCommand(One, job.Start, 0));
         session.Simulation.Enqueue(new StartJobCommand(One, job.Id));
         for (var i = 0; i < 5; i++) session.Step();
         Check.That(session.Vehicles.Vehicles.Any(v => v.Spec.Id == job.Vehicle), $"no {job.Vehicle} for job {job.Id}");
+    }
+
+    [Test]
+    public static void ANewGameOpensWorldsWithTheStory()
+    {
+        var session = Open();
+        Check.That(!session.Gate.Open(One, "taxi") && session.Gate.Activity(One, "carbid") is null, "a new game starts closed, the free things open");
+        Check.That(session.SideJobs.Closed(One, "taxi")?.Id == "unlock.taxi", "the side job says who opens it");
+        session.Story.MarkDone(One, "M26");
+        Check.That(session.Gate.Open(One, "taxi") && session.Gate.Open(One, "lucht"), "the story opens them");
     }
 
     [Test]
@@ -73,6 +84,7 @@ public static class SessionWiringTests
     public static void AllPropertyOfTheWorldIsOffered()
     {
         var session = Open();
+        session.Gate.OpenEverything(One);
         if (session.Holdings.Parcels.Length == 0) return;
         session.Simulation.Publish(new SharedReward([One], 100_000_000, Gde.Economy.Texts.Sale));
         for (var i = 0; i < 3; i++) session.Step();

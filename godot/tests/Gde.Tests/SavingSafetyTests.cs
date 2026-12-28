@@ -147,6 +147,8 @@ public static class SavingSafetyTests
             "kade", "police.cashvan",
             // a partnership farms the land of the host's world, with the players who are in it
             "economy.partnership",
+            // what was done together is of the session it happened in
+            "town.evening",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)
@@ -158,6 +160,7 @@ public static class SavingSafetyTests
     public static void RunningJobsAreReportedAfterLoading()
     {
         var session = Joined(One);
+        session.Gate.OpenEverything(One);
         var job = session.Economy.Catalog.Jobs.Values.First();
         session.Simulation.Enqueue(new StartJobCommand(One, job.Id));
         // the longer runs need a higher rank: ask for other offers until there is one for this driver

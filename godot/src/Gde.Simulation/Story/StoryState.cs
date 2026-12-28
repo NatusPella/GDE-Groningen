@@ -7,7 +7,7 @@ using Gde.Core;
 namespace Gde.Story;
 
 /// <summary>A step being played: an activity of one player, or a mission shared by its members.</summary>
-public sealed class StoryRun
+public sealed partial class StoryRun
 {
     internal StoryRun(int id, StepDef step) => (Id, Step) = (id, step);
 

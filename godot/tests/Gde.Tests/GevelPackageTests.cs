@@ -87,7 +87,9 @@ public static class GevelPackageTests
             Check.Equal(door, homes.DoorOf(id, (x, _) => x > centre.X + 10)!.Value);
         }
         Check.That(homes.DoorOf(HomeSystem.Flat, (_, _) => true) is null, "the flat has its own door");
-        Check.That(File.Exists(Path.Combine(Root(), "data-src", "home", "models.bin.gz")), "the models of the insides");
+        var insides = HomeVisits.Load(Path.Combine(Root(), "data-src", "home"));
+        foreach (var id in new[] { HomeSystem.Farm, HomeSystem.Museum })
+            Check.That(insides.ContainsKey(HomeVisits.Of(id)!), "an inside behind the door");
     }
 
     [Test]

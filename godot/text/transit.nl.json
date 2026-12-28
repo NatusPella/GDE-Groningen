@@ -1,6 +1,10 @@
 {
   "transit.train.ticket": "Treinkaartje",
   "transit.train.hit": "Aangereden door de trein!",
+  "transit.train.check": "Kaartjes controleren",
+  "transit.train.conductor": "Controleloon",
+  "transit.train.role_conductor": "Je rijdt mee als conducteur.",
+  "transit.train.role_passenger": "Je rijdt mee als passagier.",
   "transit.train.gone": "De trein is al weg",
   "transit.train.not_that_way": "Deze trein stopt daar niet",
   "transit.train.no_money": "Niet genoeg geld voor een kaartje",
@@ -48,5 +52,12 @@
   "transit.board.real_bus": "{0}  bus {1} naar {2}",
   "transit.board.real_train": "{0}  trein {1} naar {2}",
   "transit.board.tomorrow": "(morgen)",
-  "transit.journey.started": "Onderweg! Sla over als je er al wilt zijn."
+  "transit.journey.started": "Onderweg! Sla over als je er al wilt zijn.",
+  "transit.shift.end_of_line": "Deze bus is bij zijn eindpunt: neem de volgende.",
+  "transit.shift.wage": "Lijndienst",
+  "transit.shift.started": "Jouw dienst: {0} haltes. Stop bij elke halte; de andere bussen rijden gewoon door.",
+  "transit.shift.stop": "Halte {0} van {1}, op tijd.",
+  "transit.shift.late": "Halte {0} van {1}, te laat.",
+  "transit.shift.done": "Dienst klaar: {0} haltes, {1} op tijd.",
+  "transit.shift.broken": "Dienst afgebroken na {0} haltes."
 }

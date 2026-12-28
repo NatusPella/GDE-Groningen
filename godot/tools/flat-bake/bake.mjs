@@ -162,6 +162,9 @@ const sets = {
   serverkamer: buildServerRoom,
   loket: buildLoket,
   woonkamer: (x, y, z) => buildRoom('woonkamer', x, y, z),
+  kroeg: (x, y, z) => buildRoom('kroeg', x, y, z),
+  garage: (x, y, z) => buildRoom('garage', x, y, z),
+  kruitkelder: (x, y, z) => buildRoom('kruitkelder', x, y, z),
 };
 for (const [name, build] of Object.entries(sets)) {
   const { group, reset } = build(0, 0, 0);
@@ -171,3 +174,76 @@ for (const [name, build] of Object.entries(sets)) {
   walk(group, name);
 }
 write('godot/data-src/cutscenes/sets.bin.gz');
+
+// The people and the size of the rooms a mission step is played in (game/js/stagesets.js setPeople and roomspec.js):
+// data-src/home/rooms.json. "player" is where the player stands from the middle of the room, facing +x; a person is
+// [who, x, z, the way he faces (0 = +x)].
+const { ROOMS } = await js('roomspec');
+const { SET_DIMS } = await js('binnenset');
+const { loketRij } = await js('akte1_plan');
+const { LOKET } = await js('loket3d');
+const { OMA_KEUKEN } = await js('omakeuken3d');
+const round = (v) => Math.round(v * 100) / 100;
+const hand = {
+  kantoor: { player: [-0.55, 0], people: [['accountmanager', 3.25, -0.4, Math.PI], ['student', 1.2, 2.4, (250 * Math.PI) / 180]] },
+  serverkamer: { player: [0, 0], people: [] },
+  loket: {
+    player: [-0.8, 0],
+    people: [['loketbediende', LOKET.clerkU, 0, Math.PI], ['student', -2.7, 2.5, 0.4], ...loketRij().map((q, i) => [`wachtende${i}`, q.u, q.v, q.face])],
+  },
+  omakeuken: { player: [-0.6, 0], people: [['trijntje', OMA_KEUKEN.stoveU - 0.85, 0.5, 0], ['mem', OMA_KEUKEN.tableU + 0.2, -1.75, -0.7]] },
+};
+const people = (list) => list.map((n) => [n.key, n.u, n.v, n.face]);
+for (const [name, room] of Object.entries(ROOMS)) {
+  hand[name] = { player: [room.player.u, room.player.v], people: people(room.npcs) };
+  for (const [variant, list] of Object.entries(room.varianten ?? {}))
+    hand[`${name}.${variant}`] = { player: [room.player.u, room.player.v], people: people(list) };
+}
+const rooms = Object.fromEntries(
+  Object.entries(hand).map(([name, r]) => {
+    const { w, d, h } = SET_DIMS[name.split('.')[0]];
+    return [name, { w, d, h, player: r.player, people: r.people.map(([who, x, z, face]) => [who, round(x), round(z), round(face)]) }];
+  }),
+);
+fs.writeFileSync(new URL('godot/data-src/home/rooms.json', root), `${JSON.stringify(rooms)}\n`);
+
+// The insides of the farm, the museum, Oma's house, the harbour office and the barn (game/js/homeplans.js): the shell
+// and furniture into godot/data-src/home/plans.bin.gz (the walls are built from the plan, they sink), the plans, who
+// lives there and where the front door outside is into plans.json.
+const { HOME_PLANS, PLAN_ENTRANCES, STORY_HOME_FROM, HOEVE_INTERIOR, MUSEUM_INTERIOR } = await js('homeplans');
+const { buildHomePlan3D } = await js('home3d');
+const { folkFor } = await js('homeplanfolk');
+const { wgsToWorld } = await js('rdnew');
+// landmarks of the map that the entrances name (as in tools/story/defs.mjs)
+const LANDMARKS = { 'Groninger Museum': [83.35, 802.56] };
+parts = new Map();
+const plans = {};
+for (const [id, make] of Object.entries(HOME_PLANS)) {
+  const p = make();
+  // the things that came with the story stand there: these homes open only when it has come that far
+  const items = [...p.dressing, ...Object.entries(p.growth).filter(([k]) => k !== 'foto-oogst').flatMap(([, v]) => v)];
+  const group = buildHomePlan3D({ ...p, walls: [] }, items);
+  group.updateMatrixWorld(true);
+  walk(group, id);
+  const entrance = PLAN_ENTRANCES[id];
+  const at = entrance.wgs ? wgsToWorld(...entrance.wgs) : LANDMARKS[entrance.landmark];
+  plans[id] = {
+    w: p.w,
+    d: p.d,
+    height: p.wallH,
+    walls: p.walls,
+    solids: p.solids,
+    lights: p.lights,
+    uses: Object.fromEntries(Object.entries(p.use).map(([k, v]) => [k, [v.x, v.z]])),
+    entry: p.entry,
+    folk: folkFor(id).map((f) => {
+      const r = p.rooms.find((x) => x.name === f.kamer);
+      return { id: f.id, room: [r.x0, r.z0, r.x1, r.z1], wait: f.wacht };
+    }),
+    x: round(at.x ?? at[0]),
+    y: round(at.y ?? at[1]),
+    from: STORY_HOME_FROM[id] ?? { [HOEVE_INTERIOR]: 'A1', [MUSEUM_INTERIOR]: 'F5' }[id],
+  };
+}
+write('godot/data-src/home/plans.bin.gz');
+fs.writeFileSync(new URL('godot/data-src/home/plans.json', root), `${JSON.stringify(plans)}\n`);

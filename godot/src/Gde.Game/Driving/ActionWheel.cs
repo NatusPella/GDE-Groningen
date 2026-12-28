@@ -20,7 +20,7 @@ public partial class ActionWheel : Control
     private static readonly (string Key, string Icon)[] Signs =
     [
         ("wheel.camera", "steering-wheel"), ("wheel.hold", "speedometer"), ("wheel.highbeam", "lightbulb"), ("wheel.hazards", "warning"),
-        ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
+        ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.kneel", "arrow-down"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
         ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
         ("wheel.eat", "fork-knife"), ("wheel.radio", "music-notes"), ("wheel.radio.off", "x-circle"),
     ];

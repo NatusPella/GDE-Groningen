@@ -19,12 +19,13 @@ public sealed record VigilanceBraked(PlayerId Player) : IEvent;
 
 /// <summary>
 /// The people who work a train that is ridden. The driver is whoever holds the lever (<see cref="TrainSystem"/>); the
-/// first other one aboard who checks a ticket is the conductor until he gets off. Nobody has rights because he hosts.
+/// first one aboard a train another player drives, or else the first who checks a ticket, is the conductor until he
+/// gets off. A finished round also pays the driver a share. Nobody has rights because he hosts.
 /// </summary>
 public sealed class TrainCrewSystem(TrainSystem trains, IWallet wallet) : ISystem
 {
     public const int Goal = 5;
-    public const long Pay = 45;
+    public const long Pay = 45, DriverShare = 8;
     public const double RestSeconds = 300, AskAfter = 35, Grace = 8, MovingFrom = 1.5;
 
     private sealed class Round
@@ -106,6 +107,7 @@ public sealed class TrainCrewSystem(TrainSystem trains, IWallet wallet) : ISyste
         round.Rest = RestSeconds;
         wallet.Earn(c.Player, Pay, new TextKey("folk.conductor.pay"), context);
         context.Publish(new TicketRoundPaid(c.Player, Pay));
+        if (trains.DriverOf(rider.Train) is { } driver) wallet.Earn(driver, DriverShare, new TextKey("transit.train.conductor"), context);
     }
 
     public void Tick(SimContext context)
@@ -153,6 +155,8 @@ public sealed class TrainCrewSystem(TrainSystem trains, IWallet wallet) : ISyste
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is TrainRole { Conductor: true } role && trains.Rider(role.Player) is { } rider && ConductorOf(rider.Train) is null)
+            _conductors[role.Player] = rider.Train;
         if (happened is not PlayerLeft left) return;
         _conductors.Remove(left.Player);
         _cabs.Remove(left.Player);

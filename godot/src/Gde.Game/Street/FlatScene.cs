@@ -25,8 +25,39 @@ public sealed partial class FlatScene : Node3D
     private readonly CharacterRenderer _people = CharacterRenderer.Create();
     private Node3D? _door;
     private int _doorWall = -1;
+    // the size of a home of the story
+    private readonly (float Width, float Depth)? _outer;
 
     public Camera3D Camera => _camera;
+
+    /// <summary>A home of the story: its baked inside, the walls of its plan and its own lamps; no tower around it.</summary>
+    public FlatScene(FlatVertex[] model, IReadOnlyList<float[]> walls, Color wall, double width, double depth, double hour, IReadOnlyList<float[]> lights)
+    {
+        AddChild(Mesh(model));
+        Walls(walls, wall, depth);
+        _outer = ((float)width, (float)depth);
+        Light(hour, lights);
+        AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(300, 300), Material = new StandardMaterial3D { AlbedoColor = new Color("6f8456"), Roughness = 1 } },
+            Position = new Vector3((float)width / 2, -0.08f, (float)depth / 2),
+        });
+        AddChild(_people);
+        AddChild(_camera);
+    }
+
+    private void Walls(IReadOnlyList<float[]> walls, Color colour, double depth)
+    {
+        for (var i = 0; i < walls.Count; i++)
+        {
+            var w = walls[i];
+            var mesh = Wall(w, colour);
+            AddChild(mesh);
+            float[] shown = [1];
+            _walls.Add((w, mesh, shown));
+            if (Math.Abs(w[1] - w[3]) < 0.01 && w[1] >= depth - 0.01) _doorWall = i;
+        }
+    }
 
     /// <param name="walls">The inner and outer walls of this flat's plan.</param>
     /// <param name="hour">The time of day, for the sun.</param>
@@ -40,16 +71,8 @@ public sealed partial class FlatScene : Node3D
             AddChild(part);
         }
         _door = _parts.GetValueOrDefault("door");
-        for (var i = 0; i < walls.Count; i++)
-        {
-            var w = walls[i];
-            var mesh = Wall(w, wall);
-            AddChild(mesh);
-            float[] shown = [1];
-            _walls.Add((w, mesh, shown));
-            if (Math.Abs(w[1] - w[3]) < 0.01 && w[1] >= depth - 0.01) _doorWall = i;
-        }
-        Light(hour);
+        Walls(walls, wall, depth);
+        Light(hour, [[3.4f, 2.3f, 2.6f, 6.9f], [8.9f, 2.3f, 2.2f, 6.2f], [7.2f, 2.3f, 7.3f, 6.9f], [1.7f, 2.3f, 8.4f, 3.1f]]);
         Around(width, depth);
         Signs(depth);
         AddChild(_people);
@@ -117,7 +140,7 @@ public sealed partial class FlatScene : Node3D
         wall.Position = new Vector3(wall.Position.X, height / 2, wall.Position.Z);
     }
 
-    private void Light(double hour)
+    private void Light(double hour, IReadOnlyList<float[]> lamps)
     {
         // full day from eight to eight, dark around midnight
         var day = (float)Math.Clamp(Math.Cos((hour - 13.5) / 24 * Math.Tau) * 1.4 + 0.55, 0, 1);
@@ -142,8 +165,8 @@ public sealed partial class FlatScene : Node3D
         });
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-52, 150, 0), LightEnergy = 0.75f * day, ShadowEnabled = true });
         var warm = new Color(1, 0.86f, 0.69f);
-        foreach (var (at, energy) in new[] { (new Vector3(3.4f, 2.3f, 2.6f), 0.9f), (new Vector3(8.9f, 2.3f, 2.2f), 0.8f), (new Vector3(7.2f, 2.3f, 7.3f), 0.9f), (new Vector3(1.7f, 2.3f, 8.4f), 0.4f) })
-            AddChild(new OmniLight3D { Position = at, LightColor = warm, LightEnergy = energy * (1 - 0.6f * day), OmniRange = 7.5f, OmniAttenuation = 1.5f });
+        foreach (var lamp in lamps)
+            AddChild(new OmniLight3D { Position = new Vector3(lamp[0], lamp[1], lamp[2]), LightColor = warm, LightEnergy = lamp[3] * 0.13f * (1 - 0.6f * day), OmniRange = 7.5f, OmniAttenuation = 1.5f });
     }
 
     // the tower below the flat and the ground it stands on: the flat is on the eleventh floor
@@ -191,7 +214,8 @@ public sealed partial class FlatScene : Node3D
     /// <summary>
     /// One frame: the camera behind the player at this yaw and pitch, the walls in its way down, the two of them drawn.
     /// </summary>
-    public void Frame(PlayerId me, double x, double z, double heading, double speed, PersonStyle style, int companion, double yaw, double pitch, double delta)
+    public void Frame(PlayerId me, double x, double z, double heading, double speed, PersonStyle style, int? companion, double yaw, double pitch, double delta,
+        IReadOnlyList<(int Seed, string Figure, double X, double Z, double Heading, double Speed)>? folk = null)
     {
         var pivot = new Vector3((float)x, 1.3f, (float)z);
         // the same signs as the camera outside: yaw 0 looks along +z, a higher pitch looks further down
@@ -206,6 +230,13 @@ public sealed partial class FlatScene : Node3D
             near.Y += (float)Math.Max(0, 1.6 - new Vector2(near.X - (float)x, near.Z - (float)z).Length()) * 0.6f;
             wanted = near;
         }
+        // a home of the story: the camera stays inside its walls (the front door leaf stands on the back one) and higher instead
+        if (_outer is var (width, depth))
+        {
+            var inside = new Vector3(Math.Clamp(wanted.X, 0.25f, width - 0.25f), wanted.Y, Math.Clamp(wanted.Z, 0.25f, depth - 0.35f));
+            inside.Y += new Vector2(wanted.X - inside.X, wanted.Z - inside.Z).Length() * 0.7f;
+            wanted = inside;
+        }
         _camera.Position = wanted;
         if (wanted.DistanceSquaredTo(pivot) > 0.01f) _camera.LookAt(pivot);
         for (var i = 0; i < _walls.Count; i++)
@@ -218,8 +249,14 @@ public sealed partial class FlatScene : Node3D
         }
         _people.Begin();
         _people.Show(me, new WorldPos(x, z, Floor), heading, speed, style, CharacterAction.Move);
-        _people.Set(Companion, new WorldPos(FlatModel.Couch.X, FlatModel.Couch.Z, Floor + FlatModel.CouchSeat - _people.SeatContact(companion)),
-            -Math.PI / 2, 0, companion, AgeGroup.Adult, CharacterAction.Sit);
+        if (companion is { } mate)
+            _people.Set(Companion, new WorldPos(FlatModel.Couch.X, FlatModel.Couch.Z, Floor + FlatModel.CouchSeat - _people.SeatContact(mate)),
+                -Math.PI / 2, 0, mate, AgeGroup.Adult, CharacterAction.Sit);
+        foreach (var person in folk ?? [])
+        {
+            _people.Set(Companion + 1 + person.Seed, new WorldPos(person.X, person.Z, Floor), person.Heading, person.Speed, person.Seed);
+            if (CharacterRenderer.FigureOf(person.Figure) is { } figure) _people.Portray(Companion + 1 + person.Seed, figure);
+        }
         _people.Draw(1, 0, 0, _camera, delta);
     }
 }

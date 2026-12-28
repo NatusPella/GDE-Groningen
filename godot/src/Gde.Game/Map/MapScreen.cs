@@ -133,9 +133,9 @@ public partial class MapScreen : Control
     private bool Listed(in MapPin pin, int tier) =>
         // zoomed out to the province only what is yours stays
         (tier >= 2 || pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer is "car" or "companion")
-        && On(pin.Layer) && (pin.Layer != "halte" || tier >= 3)
+        && On(MapIcons.Toggle(pin.Layer)) && (pin.Layer != "halte" || tier >= 3)
         // what is yours is important by itself
-        && (pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer == "companion" || MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk")))
+        && (pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer == "companion" || MapLegend.Shown(MapIcons.Toggle(pin.Layer), tier, On("alleenBelangrijk")))
         && (pin.Layer != "percelen" || !On("oogstklaarAlleen") || pin.Tone == PinTone.Ready);
 
     // pins keep their distance from each other, from the names and from you and your goal; false when the spot is taken
@@ -458,6 +458,7 @@ public partial class MapScreen : Control
         }
         if (_state.Home is { } home && On("home")) MapIcons.Draw(canvas, view.ToScreen(home.X, home.Y), "home");
         MapOverlay.MissionLine(canvas, view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Mission(canvas, view, _state.Mission, 48);
         MapOverlay.Units(canvas, view, _state.Units, 72);
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, view.ToScreen(objective.X, objective.Y));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));

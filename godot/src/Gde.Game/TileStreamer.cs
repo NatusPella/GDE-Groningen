@@ -615,6 +615,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
 
     /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
+    /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>
+    public void Bare(double x, double y, double halfWidth, double halfDepth) => _green.Hole(x, y, halfWidth, halfDepth);
+
     public void Cut(Vector4[] a, Vector4[] b, int count)
     {
         var surface = (ShaderMaterial)_surface;

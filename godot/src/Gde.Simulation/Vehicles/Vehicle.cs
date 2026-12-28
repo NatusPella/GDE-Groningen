@@ -47,7 +47,7 @@ public sealed class Vehicle
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
-        (Health, Fuel, Gear, Paint) = (100, spec.TankLitres, 1, 0);
+        (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
         Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = false;
         Indicator = 0;
@@ -76,6 +76,8 @@ public sealed class Vehicle
     public VehicleDents Dents;
     public BikeTricks Bike;
     public double BurnLeft;
+    /// <summary>Drops of water that hit the fire; not saved.</summary>
+    internal int Doused;
     public double Lever;
     public double Rotor;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;

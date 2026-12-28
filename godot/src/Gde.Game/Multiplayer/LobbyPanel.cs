@@ -13,8 +13,17 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
     private Control _root = null!;
     private string _built = "";
 
+    private Task<CheckMeasurement>? _measuring;
+    private string _check = "", _refused = "";
+
     public override void _Ready()
     {
+        lan.Happened += happened =>
+        {
+            if (happened is FigureRefused refused && refused.Player == lan.Me)
+                _refused = string.Format(T("multiplayer.lobby.figure_taken"), refused.Tessa ? "Tessa" : "Tammo",
+                    lan.NameOf(refused.Holder) is { Length: > 0 } name ? name : T("multiplayer.anonymous"));
+        };
         // over the HUD (8): nothing of the game shows through the waiting room
         Layer = 9;
         _root = new Control { Visible = false };
@@ -36,12 +45,38 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
             return;
         }
         Input.MouseMode = Input.MouseModeEnum.Visible;
+        Judge();
         lan.CopyPlayers(_players);
         var state = lan.RoomCode + string.Concat(_players.Select(p =>
-            $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}{lan.Session.Colours.Of(p.Id)}"));
+            $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}{lan.Session.Colours.Of(p.Id)}{lan.Lobby.FigureOf(p.Id)}")) + _check + _refused;
         if (state == _built) return;
         _built = state;
         Build();
+    }
+
+    private void Test()
+    {
+        // constitution 4a: nothing outside is contacted before the player agreed
+        if (!lan.Agreed)
+        {
+            _check = T("multiplayer.consent_needed");
+            return;
+        }
+        _check = T("net.check.busy");
+        _measuring = ConnectionCheck.Measure(lan.Config, TimeSpan.FromSeconds(6));
+    }
+
+    private void Judge()
+    {
+        if (_measuring is not { IsCompleted: true } done) return;
+        _measuring = null;
+        if (!done.IsCompletedSuccessfully)
+        {
+            _check = T("net.check.internet.bad");
+            return;
+        }
+        _check = string.Join('\n', ConnectionCheck.Judge(done.Result).Where(i => i.State != CheckState.Skipped)
+            .Select(i => string.Format(T($"net.check.{i.Id}.{i.Text}"), i.Reached, i.Total)));
     }
 
     // a photo of the game behind, one card at the bottom: who is here as their shape, and who is waited for as raster
@@ -94,8 +129,29 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         start.Disabled = !ready;
         row.AddChild(start);
 
+        // the steps of the waiting room: who you are, whether the line works, start
+        var figures = UiTheme.Row(27);
+        figures.AddChild(UiTheme.Label(T("multiplayer.lobby.step_figure"), UiTheme.TextSize, true));
+        var mine = lan.Lobby.FigureOf(lan.Me);
+        foreach (var tessa in (bool[])[false, true])
+        {
+            var figure = UiKit.Knob(mine == tessa ? "check" : "user", tessa ? "Tessa" : "Tammo",
+                () => { _refused = ""; lan.Submit(new ChooseFigureCommand(lan.Me, tessa)); });
+            figure.Disabled = present.Any(p => p.Id != lan.Me && lan.Lobby.FigureOf(p.Id) == tessa);
+            figures.AddChild(figure);
+        }
+        if (_refused.Length > 0) figures.AddChild(UiTheme.Label(_refused, UiTheme.HelpSize));
+
+        var link = UiTheme.Row(27);
+        link.AddChild(UiTheme.Label(T("multiplayer.lobby.step_link"), UiTheme.TextSize, true));
+        link.AddChild(UiKit.Knob("play", T("net.check.start"), Test));
+        if (_check.Length > 0) link.AddChild(UiTheme.Label(_check, UiTheme.HelpSize));
+
         var column = UiTheme.Column(21);
         column.AddChild(top);
+        column.AddChild(figures);
+        column.AddChild(link);
+        column.AddChild(UiTheme.Label(T("multiplayer.lobby.step_start"), UiTheme.TextSize, true));
         column.AddChild(row);
         var card = UiTheme.Card(column);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 8);

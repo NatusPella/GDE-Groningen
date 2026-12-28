@@ -90,9 +90,41 @@ public partial class Minimap : Control
 
     private bool Inside(Vector2 at) => at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side;
 
+    private readonly Gde.Ui.FieldPlan _plan = new();
+
+    // only the court, the pitch or the circuit, as large as the square allows
+    private void PaintPlan(MapCanvas canvas)
+    {
+        canvas.DrawRect(new Rect2(0, 0, Side, Side), MapStyle.Paper);
+        var scale = (Side / 2 - 12) / Math.Max(_plan.HalfWidth, _plan.HalfHeight);
+        var middle = new Vector2(Side / 2, Side / 2);
+        Vector2 At(float x, float y) => middle + new Vector2(x, y) * scale;
+        foreach (var (x1, y1, x2, y2) in _plan.Lines) canvas.DrawLine(At(x1, y1), At(x2, y2), MapStyle.Ink, 3, true);
+        if (_plan.Circle > 0) canvas.DrawArc(middle, _plan.Circle * scale, 0, MathF.Tau, 48, MapStyle.Ink, 3, true);
+        foreach (var (x, y, kind) in _plan.Dots)
+        {
+            var at = At(x, y);
+            var radius = kind == Gde.Ui.PlanDot.Ball ? 5f : kind == Gde.Ui.PlanDot.Me ? 10f : 8f;
+            canvas.DrawCircle(at, radius + 2.5f, MapStyle.Ink, true, -1, true);
+            canvas.DrawCircle(at, radius, kind switch
+            {
+                Gde.Ui.PlanDot.Me => UiTheme.Yellow,
+                Gde.Ui.PlanDot.Other => MapStyle.Police,
+                Gde.Ui.PlanDot.Ball => Colors.White,
+                _ => MapStyle.Player,
+            }, true, -1, true);
+            if (kind == Gde.Ui.PlanDot.Keeper) canvas.DrawCircle(at, 3, MapStyle.Ink, true, -1, true);
+        }
+    }
+
     private void Paint(MapCanvas canvas)
     {
         // the engine draws a minimap built during a film before its first _Process: there is no view yet
+        if (_plan.Build(_state.Field, _state.At.X, _state.At.Y))
+        {
+            PaintPlan(canvas);
+            return;
+        }
         if (_state.Map is not { } map || _view.Scale <= 0) return;
         // after a jump everything at once, else the map stays grey for seconds
         _state.Images?.Base(canvas, _view, Side, _state.Rush ? 8 : 1);
@@ -108,6 +140,7 @@ public partial class Minimap : Control
         PaintSites(canvas);
         if (_state.Layers.On("borders")) PaintBorders(canvas);
         MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Mission(canvas, _view, _state.Mission, 32);
         foreach (var (where, _) in _state.Markers)
         {
             if (!_state.Layers.On("bijbaan")) break;
@@ -204,7 +237,7 @@ public partial class Minimap : Control
             return true;
         }
         foreach (var pin in _state.Pins)
-            if (_state.Layers.On(pin.Layer) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
+            if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
         var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, Math.Max(3, MapIcons.Tier(_view.Scale)), _state.Layers.Test, false, _sites);

@@ -676,5 +676,6 @@
   "economy.machine.cultivator": "Cultivator",
   "economy.machine.spuit": "Veldspuit",
   "economy.reason.contract": "Contractbonus",
-  "economy.no.machine": "Dit kan alleen met je eigen werktuig"
+  "economy.no.machine": "Dit kan alleen met je eigen werktuig",
+  "economy.reason.freight": "Vracht"
 }

@@ -51,6 +51,9 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
     }
 
     /// <summary>Call every few frames with the position (world metres) and every frame with the floating origin.</summary>
+    /// <summary>Cuts again on the next update: somebody else set the cuts.</summary>
+    public void Recut() => _changed = true;
+
     public void Update(double x, double y, double originX, double originY)
     {
         foreach (var hall in halls.All)

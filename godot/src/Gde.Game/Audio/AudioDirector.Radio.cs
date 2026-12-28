@@ -15,6 +15,7 @@ public sealed partial class AudioDirector
     private readonly HashSet<string> _secrets = [];
     private readonly Queue<(TextKey Speaker, TextKey Line, string? Clip)> _talk = new();
     private RadioTalk _radioTalk = null!;
+    private readonly Queue<TextKey> _bulletins = new();
     private RadioData _radio = null!;
     private RadioFlow _flow = null!;
     private List<Track> _tracks = [];
@@ -169,12 +170,21 @@ public sealed partial class AudioDirector
         StartRecord(false);
     }
 
+    /// <summary>Something this player did: read out in the next break.</summary>
+    public void Bulletin(TextKey line)
+    {
+        _bulletins.Enqueue(line);
+        while (_bulletins.Count > 4) _bulletins.Dequeue();
+    }
+
     private void StartBreak()
     {
         _flow.NoteRecords(_records);
         _records = 0;
         var (news, spot) = _flow.Break(_channel.Id, _now);
-        if (news is not null)
+        if (_bulletins.TryDequeue(out var bulletin))
+            Queue("audio.speaker.1", bulletin.Id);
+        else if (news is not null)
             foreach (var item in news.Items) Queue(news.Speaker, "audio.news." + item.Id);
         else if (spot is not null)
             Queue(spot.Speaker, "audio.spot." + spot.Id);

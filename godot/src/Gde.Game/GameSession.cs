@@ -113,10 +113,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
+        AddProvince(dataDirectory);
         AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
         AddWork();
+        AddTown(dataDirectory);
+        AddStoryExtras();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));

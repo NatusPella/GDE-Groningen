@@ -81,6 +81,8 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The goal bar already shows the next corner.</summary>
     public bool TurnShownAbove { set => _state.TurnShownAbove = value; }
+    /// <summary>The running game, when there is one.</summary>
+    public Gde.Activities.SceneFrame? Field { set => _state.Field = value; }
 
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;
@@ -135,6 +137,17 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>Loads the map in the background from a built world (the directory with index.json).</summary>
     public void LoadWorld(string worldDirectory, NavGraph? roads = null) => (_world, _loading) = (worldDirectory, MapData.LoadAsync(worldDirectory, roads));
 
+    /// <summary>The spec id of the boat this player sails, or null.</summary>
+    public Func<string?>? Boat { get; set; }
+
+    private Task<VaarNet>? _water;
+
+    /// <summary>Reads the waterway network (game/vaarnet.json) in the background.</summary>
+    public void LoadWater(string path)
+    {
+        if (File.Exists(path)) _water = Task.Run(() => VaarNet.Load(path));
+    }
+
     public void Refresh(PlayerId me, IReadOnlyList<Player> players, double x, double y, double heading, double cameraYaw, double speed, TravelMode mode, bool wanted, double delta)
     {
         _clock += delta;
@@ -175,6 +188,13 @@ public partial class NavigationUi : CanvasLayer
             return;
         }
         if (_state.Tracker is not { } tracker || _arriving) return;
+        // getting into or out of a boat plans the way again
+        var boat = Boat?.Invoke();
+        if (_routes is not null && (_routes.Boat != boat || _routes.Water != _water))
+        {
+            (_routes.Boat, _routes.Water) = (boat, _water);
+            tracker.Clear();
+        }
         tracker.Head(new Gde.World.Point(goal.X, goal.Y));
         // arriving at the story's goal is the story's business
         if (!tracker.Update(_state.At, _map.Visible ? _map.PreferredMode ?? mode : mode, _clock) || _state.Waypoint is null) return;

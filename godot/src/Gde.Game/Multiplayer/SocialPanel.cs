@@ -51,6 +51,16 @@ public partial class SocialPanel : CanvasLayer
                 var format = said.Phrase >= Phrases.FirstEmote ? "multiplayer.emote.line" : "multiplayer.phrase.line";
                 Say(string.Format(T(format), NameOf(said.Player), T("multiplayer.phrase." + said.Phrase)));
                 break;
+            case CrewJoined crew when crew.Player == _lan.Me:
+                Say(crew.Owner == _lan.Me ? T("multiplayer.crew.started." + crew.Kind)
+                    : string.Format(T("multiplayer.crew.joined." + crew.Kind), NameOf(crew.Owner), T($"multiplayer.crew.role.{crew.Kind}.{crew.Role}")));
+                break;
+            case CrewLeft gone when gone.Player == _lan.Me:
+                Say(T("multiplayer.crew.ended"));
+                break;
+            case CrewBonus bonus when bonus.Player == _lan.Me:
+                Say(string.Format(T("multiplayer.crew.bonus." + bonus.Kind), bonus.Amount));
+                break;
             case Pinged ping when _lan.Inbox.Sees(ping.Player, _lan.NameOf(ping.Player)):
                 Say(string.Format(T("multiplayer.phrase.line"), NameOf(ping.Player), T("multiplayer.ping." + (int)ping.Kind)));
                 Beacon(ping);

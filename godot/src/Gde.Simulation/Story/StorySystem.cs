@@ -63,6 +63,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
+    public void SetTessa(PlayerId player, bool tessa) => State(player).Tessa = tessa;
 
     /// <summary>Whether the current step may be left behind: it failed once or holds somebody up, and it is not the opening or the end.</summary>
     public bool CanSkip(PlayerId player) => Find(player) is { Mission: null } p && CurrentStep(player) is { Built: true } step
@@ -435,6 +436,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         run.StageAge = 0;
         run.Seen.Clear();
         run.Watched.Clear();
+        run.Posts = null;
         var stage = run.Current;
         if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
         {
@@ -564,6 +566,11 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
         if (stage.Kind != StageKind.Scene) Beat(run, context);
+        if (stage.Posts is not null && (run.Posts is not null || run.MemberList.Count > 1))
+        {
+            ManPosts(run, context);
+            return;
+        }
         switch (stage.Kind)
         {
             case StageKind.Scene:

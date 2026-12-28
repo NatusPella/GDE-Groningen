@@ -27,6 +27,9 @@ public sealed partial class ActivitiesView : Node3D
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
     private readonly SceneFrame _frame = new();
+
+    /// <summary>What this player sees of a running game; Kind is None without one.</summary>
+    public SceneFrame Scene => _frame;
     private readonly Random _chatter = new();
     private ActivityPanel _panel = null!;
 
@@ -189,7 +192,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, _ => 1 };
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" => 2, _ => 1 };
 
     private string Prompt()
     {
@@ -200,7 +203,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" ? def.Rules : "tune")}.{_option % Options(def)}");
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" ? def.Rules : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
@@ -233,6 +236,10 @@ public sealed partial class ActivitiesView : Node3D
                 break;
             case ActivityCue cue when cue.Player == _me:
                 Cue(cue);
+                break;
+            case PadelEveningStanding standing when standing.Player == _me:
+                Toast(standing.Next.Length == 0 ? F("activitiesui.padel.done", standing.Rank)
+                    : F("activitiesui.padel.next", standing.Played, standing.Of, standing.Rank, T("activities.padel.pair." + standing.Next)), 9);
                 break;
             case ActivityFinished finished:
                 Finished(finished);

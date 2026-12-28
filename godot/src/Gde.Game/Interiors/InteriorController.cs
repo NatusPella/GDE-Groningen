@@ -469,4 +469,7 @@ public sealed partial class InteriorController : Node3D
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
         _noticeLeft = 4;
     }
+
+    /// <summary>Puts the cuts of the halls back.</summary>
+    public void Recut() => _halls?.Recut();
 }

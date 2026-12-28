@@ -84,6 +84,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadSpikes();
         ReadAir();
         ReadWork(me);
+        ReadTown(me);
         ReadCountryside();
         ReadServices();
         ReadBreakables();
@@ -193,6 +194,14 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             states = ((LiveState)r.Byte(), (LiveState)r.Byte());
         }
         session.MirroredLive = (states.Trains, states.Buses, _delays);
+    }
+
+    private void ReadTown(PlayerId me)
+    {
+        if (!view.TryLatest(TownSection.Key_, me.Value, out var data, out _)) return;
+        var r = new PacketReader(data);
+        if (System.Text.Json.Nodes.JsonNode.Parse(r.String(ushort.MaxValue)) is System.Text.Json.Nodes.JsonObject all)
+            TownSection.Apply(session, me, all);
     }
 
     private void ReadWork(PlayerId me)

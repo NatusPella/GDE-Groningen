@@ -28,6 +28,8 @@ namespace Gde.Game;
 /// <summary>The presentation of the other systems, and the screens.</summary>
 public partial class Main
 {
+    private Province.ProvinceView? _province;
+
     private Texts _texts = null!;
     private readonly List<Node> _screenNodes = [];
     private string _world = "";
@@ -99,6 +101,8 @@ public partial class Main
         AddChild(_nav);
         _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
         _nav.LoadWorld(world, _session.CoreRoads);
+        _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
+        _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);
@@ -131,6 +135,7 @@ public partial class Main
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
+        AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
@@ -392,6 +397,8 @@ public partial class Main
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
+        _storyRoom.Draw(_originX, _originY);
+        DrawDrachtenCones();
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         DrawFolk(delta, blocked);
         if (_director?.Filming ?? false) _homeMark.Visible = false;

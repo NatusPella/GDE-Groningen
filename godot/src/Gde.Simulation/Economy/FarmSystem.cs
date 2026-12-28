@@ -255,6 +255,9 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         }
     }
 
+    /// <summary>The regional market: what a delivery of this crop and weight by this player fetches, relative to the list price.</summary>
+    public Func<PlayerId, string, long, double>? MarketPrice { get; set; }
+
     private void Harvest(Farm farm, Field f, FieldDef land, double quality, long tick)
     {
         if (Crop(f.Crop) is not { } c) return;
@@ -275,7 +278,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     {
         if (!_farms.TryGetValue(d.Player, out var farm) || farm.ShedKg <= 0 || Crop(farm.ShedCrop) is not { } c) return;
         var quality = double.IsFinite(d.Quality) ? Math.Clamp(d.Quality, 0, 1) : 0;
-        var basis = EconomyMath.Round(farm.ShedKg * Price(c, context.Tick) * quality);
+        var basis = EconomyMath.Round(farm.ShedKg * Price(c, context.Tick) * quality * (MarketPrice?.Invoke(d.Player, c.Id, farm.ShedKg) ?? 1));
         var bonus = Fill(farm, c.Id, farm.ShedKg, context.Tick);
         (farm.ShedCrop, farm.ShedKg) = (null, 0);
         career.Earn(d.Player, "landbouw", Partners?.Split(d.Player, basis, context) ?? basis, Texts.Farm, context, xp: catalog.Rules.Jobs.RoundXp, count: 1);

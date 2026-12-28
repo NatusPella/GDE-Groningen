@@ -61,6 +61,9 @@ public partial class StoryGuideView : Node3D
         return false;
     }
 
+    /// <summary>What the running stage asks right now, for the maps; null when it asks nothing.</summary>
+    public StoryGuide? Guide => _active ? _guide : null;
+
     public void Update(WorldPos player, double originX, double originY)
     {
         _active = _session.StoryWorld.Describe(_me, _session.StoryWorld.Now(_session.Simulation.TickCount), _guide, player);

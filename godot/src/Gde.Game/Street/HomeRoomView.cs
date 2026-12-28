@@ -52,34 +52,62 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private bool _tessa;
     private int _companion;
 
+    private static IReadOnlyDictionary<string, VisitPlan>? _visits;
+    private static Dictionary<string, FlatVertex[]>? _plans;
+
+    /// <summary>The homes of the story with their own inside.</summary>
+    public static IReadOnlyDictionary<string, VisitPlan> Visits => _visits ??= HomeVisits.Load(GamePaths.DataSource("home"));
+
+    private sealed class Folk(VisitFolk who, int seed, string figure)
+    {
+        public readonly VisitFolk Who = who;
+        public readonly int Seed = seed;
+        public readonly string Figure = figure;
+        public double X, Z, Heading, Speed, Wait, ToX, ToZ;
+    }
+
+    private readonly List<Folk> _folk = [];
+    private VisitPlan? _visit;
+    private bool _own;
+
     public bool Open => _phase != Phase.Closed;
 
     /// <summary>What the key does here, for the HUD.</summary>
     public string Prompt { get; private set; } = "";
 
-    private static Dictionary<string, ArrayMesh>? _models;
-    private string? _own;
-
-    /// <summary>Walks in: through black, to the spot inside the front door or to a named place in the flat.
-    /// <paramref name="own"/>: the farm or the museum; null for behind the door of the flat.</summary>
-    public void Show(PlayerId me, string? spot = null, string? own = null)
+    /// <summary>
+    /// Walks in: through black, to the spot inside the front door or to a named place in the flat. Own: the farm or the
+    /// museum; null for behind the door of the flat.
+    /// </summary>
+    public void Show(PlayerId me, string? own = null, string? spot = null)
     {
         if (Open) return;
+        _visitId = null;
         _me = me;
+        _home = own;
         _spot = spot;
-        _own = own;
         _phase = Phase.Entering;
         _fade = 0;
         Visible = true;
         Black();
     }
 
-    private string? _spot;
+    private string? _spot, _visitId, _home;
+
+    /// <summary>Walks into a home of the story as a visitor (not the own home).</summary>
+    public void Visit(PlayerId me, string plan)
+    {
+        if (Open) return;
+        Show(me);
+        _visitId = plan;
+    }
 
     /// <summary>Stands the player at a named thing of the flat, for screenshots.</summary>
     public void Go(string spot)
     {
-        if (_walk is not null && Array.Find(FlatModel.Uses, u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
+        if (_walk is null) return;
+        if (_visit is not null && _visit.Uses.TryGetValue(spot, out var thing)) (_x, _z) = _walk.Entrance(thing.X, thing.Z);
+        else if (Array.Find(FlatModel.Uses, u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
     }
 
     private void Black()
@@ -96,12 +124,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private void Build()
     {
         var me = _me;
-        var (id, plan, palette) = Layout!(me, _own);
-        _models ??= HomeModels.Load(Path.Combine(GamePaths.DataSource("home"), "models.bin.gz"));
-        var model = _models.GetValueOrDefault(id);
+        var (id, plan, palette) = Layout!(me, _home);
+        var inside = _visitId ?? HomeVisits.Of(id);
+        _visit = inside is null ? null : Visits.GetValueOrDefault(inside);
+        _own = _visitId is null;
         float width = (float)plan.W, depth = (float)plan.D;
         Clear();
-        _tower = InTower(id);
+        _folk.Clear();
+        _tower = _visit is null && InTower(id);
         var screen = new SubViewportContainer { Stretch = true };
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(screen);
@@ -111,7 +141,13 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
         _flat = null;
         var wall = Hex(palette.Wall);
-        if (_tower)
+        if (_visit is not null)
+        {
+            (_style, _tessa) = Who!(me);
+            _plans ??= FlatModel.Load(GamePaths.DataSource("home", "plans.bin.gz"));
+            viewport.AddChild(_flat = new FlatScene(_plans[_visit.Id], _visit.Walls, wall, _visit.Width, _visit.Depth, Hour!(), _visit.Lights));
+        }
+        else if (_tower)
         {
             (_style, _tessa) = Who!(me);
             _companion = Gde.Cutscenes.FilmHeads.Seed(_tessa ? "speaker.tammo" : "speaker.tessa", !_tessa);
@@ -129,10 +165,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             });
             viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
             Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
-            // the farm and the museum come with their walls and furniture as a model
-            if (model is not null) viewport.AddChild(new MeshInstance3D { Mesh = model });
             // the plan leaves the window side open; here it is a wall as well
-            foreach (var w in (model is null ? plan.Walls : []).Append([0, 0, width, 0]))
+            foreach (var w in plan.Walls.Append([0, 0, width, 0]))
             {
                 var length = new Vector2(w[2] - w[0], w[3] - w[1]).Length();
                 Box(viewport, (w[0] + w[2]) / 2, Height / 2, (w[1] + w[3]) / 2, Math.Abs(w[2] - w[0]) > 0.01f ? length : 0.12f, Height,
@@ -141,12 +175,12 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         var pieces = new List<FloorBox>();
-        foreach (var s in plan.Solids)
+        foreach (var s in _visit?.Solids ?? plan.Solids)
         {
             var box = new FloorBox(s[0], s[1], s[2], s[3]);
             pieces.Add(box);
-            // the baked flat and the models have their own furniture on these spots
-            if (!_tower && model is null) Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
+            // the baked flat has its own furniture on these spots
+            if (_flat is null) Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
         }
         // bought furniture has its spots in the flats of the tower
         foreach (var piece in HomeSystem.Furniture)
@@ -166,16 +200,23 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             }
         }
 
-        _walk = new RoomWalk(plan.W, plan.D, plan.Walls, pieces);
-        var start = _tower ? FlatModel.Entry : (X: plan.W / 2, Z: 3.0);
+        _walk = _visit is null ? new RoomWalk(plan.W, plan.D, plan.Walls, pieces) : new RoomWalk(_visit.Width, _visit.Depth, _visit.Walls, pieces);
+        var start = _visit?.Entry ?? (_tower ? FlatModel.Entry : (X: plan.W / 2, Z: 3.0));
         if (_tower && _spot is not null && Array.Find(FlatModel.Uses, u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
-        // the farm and the museum have their front door at the back (homeplans.js use.door)
-        (_x, _z) = model is not null ? _walk.Entrance(1.7, plan.D - 0.9) : _walk!.Entrance(start.X, start.Z);
+        (_x, _z) = _walk!.Entrance(start.X, start.Z);
         // out of the lift you look towards the glass
-        (_yaw, _pitch) = _tower ? (Math.PI, 0.65) : (model is not null ? -0.55 : 0, -0.15);
+        (_yaw, _pitch) = _flat is not null ? (Math.PI, 0.65) : (0, -0.15);
         _heading = -Math.PI / 2;
         _speed = 0;
-        if (!_tower)
+        foreach (var who in _visit?.Folk ?? [])
+        {
+            var name = who.Id == "oma" ? "oma-trijntje" : who.Id;
+            var folk = new Folk(who, Gde.Cutscenes.FilmHeads.Seed("speaker." + name, who.Id == "oma"), name);
+            (folk.X, folk.Z) = _walk.Entrance((who.X0 + who.X1) / 2, (who.Z0 + who.Z1) / 2);
+            (folk.ToX, folk.ToZ, folk.Wait) = (folk.X, folk.Z, who.WaitMin);
+            _folk.Add(folk);
+        }
+        if (_flat is null)
         {
             viewport.AddChild(_camera = new Camera3D { Fov = 70, Current = true });
             var hint = UiTheme.Card(UiTheme.Label(texts(new TextKey("street.home.leave"))));
@@ -238,7 +279,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     private void Place(double delta)
     {
-        if (_flat is not null) _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _companion, _yaw, _pitch, delta);
+        if (_flat is not null)
+            _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null ? _companion : null, _yaw, _pitch, delta,
+                [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))]);
         else
         {
             _camera.Position = new Vector3((float)_x, Eye, (float)_z);
@@ -287,19 +330,49 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             var step = Speed * delta / Math.Max(1, length);
             double sin = Math.Sin(_yaw), cos = Math.Cos(_yaw);
-            if (_tower) _walk!.Move(ref _x, ref _z, (forward * sin - side * cos) * step, (forward * cos + side * sin) * step);
+            if (_flat is not null) _walk!.Move(ref _x, ref _z, (forward * sin - side * cos) * step, (forward * cos + side * sin) * step);
             else _walk!.Move(ref _x, ref _z, (side * cos - forward * sin) * step, (-side * sin - forward * cos) * step);
         }
         var moved = Math.Sqrt((_x - was) * (_x - was) + (_z - wasZ) * (_z - wasZ));
         _speed = delta > 0 ? moved / delta : 0;
         if (moved > 1e-4) _heading = Math.Atan2(_z - wasZ, _x - was);
-        Prompt = covered || !_tower ? "" : PromptFor(FlatModel.UseAt(_x, _z));
+        Prompt = covered || _flat is null ? "" : PromptFor(UseHere());
+        Wander(delta);
         Place(delta);
     }
 
     private string T(string key) => texts(new TextKey(key));
 
-    private bool OwnBed(string use) => use == (_tessa ? "bed2" : "bed");
+    private string? UseHere() => _visit is null ? FlatModel.UseAt(_x, _z) : _visit.UseAt(_x, _z);
+
+    // who lives here walks from spot to spot in his own room and stops now and then
+    private void Wander(double delta)
+    {
+        foreach (var f in _folk)
+        {
+            var (dx, dz) = (f.ToX - f.X, f.ToZ - f.Z);
+            var far = Math.Sqrt(dx * dx + dz * dz);
+            if (f.Wait > 0 || far < 0.15)
+            {
+                f.Speed = 0;
+                if ((f.Wait -= delta) > 0) continue;
+                (f.ToX, f.ToZ) = (f.Who.X0 + Random.Shared.NextDouble() * (f.Who.X1 - f.Who.X0), f.Who.Z0 + Random.Shared.NextDouble() * (f.Who.Z1 - f.Who.Z0));
+                f.Wait = 0;
+                continue;
+            }
+            var (x, z) = (f.X, f.Z);
+            var step = Math.Min(far, 0.8 * delta);
+            _walk!.Move(ref f.X, ref f.Z, dx / far * step, dz / far * step);
+            var moved = Math.Sqrt((f.X - x) * (f.X - x) + (f.Z - z) * (f.Z - z));
+            // stuck against the furniture: stay a while, then go elsewhere
+            if (moved < step / 4) (f.ToX, f.ToZ, f.Wait) = (f.X, f.Z, f.Who.WaitMin);
+            else (f.Heading, f.Speed) = (Math.Atan2(f.Z - z, f.X - x), moved / Math.Max(delta, 1e-6));
+            if (moved >= step / 4 && far - step < 0.15) f.Wait = f.Who.WaitMin + Random.Shared.NextDouble() * (f.Who.WaitMax - f.Who.WaitMin);
+        }
+    }
+
+    // a home with one bed of its own is for whoever lives there
+    private bool OwnBed(string use) => use == (_tessa && !(_own && _visit is not null && !_visit.Uses.ContainsKey("bed2")) ? "bed2" : "bed");
 
     private string PromptFor(string? use) => use switch
     {
@@ -307,8 +380,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         "bed" or "bed2" => T(OwnBed(use) ? "street.flat.bed" : _tessa ? "street.flat.bed.tammo" : "street.flat.bed.tessa"),
         "wardrobe" or "wardrobe2" => T("street.flat.closet"),
         "fridge" or "fryer" => T("street.flat.eierbal"),
-        "door" => T("street.flat.door"),
+        "door" => T(_visit is null ? "street.flat.door" : "street.visit.use.door"),
         "roof" => T("street.flat.roof"),
+        "stove" or "radio" or "bench" => T("street.visit.use." + use),
+        "desk" when !_own => T("street.visit.use.look"),
         _ => T("street.flat.desk"),
     };
 
@@ -326,7 +401,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             case "fridge" or "fryer": Command?.Invoke(new EatEierbalCommand(_me)); break;
             case "door": Close(); break;
             case "roof": Say?.Invoke("street.flat.roof.empty"); break;
+            case "desk" when !_own: Say?.Invoke("street.visit.desk"); break;
             case "desk": Desk?.Invoke(); break;
+            case "stove" or "radio" or "bench": Say?.Invoke("street.visit." + use); break;
         }
     }
 
@@ -351,9 +428,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         if (!Open || (Covered?.Invoke() ?? false)) return;
         if (input.Pressed(happened, "pause") || happened.IsActionPressed("ui_cancel")) Close();
-        else if (_phase == Phase.Inside && _tower && input.Pressed(happened, "foot_interact"))
+        else if (_phase == Phase.Inside && _flat is not null && input.Pressed(happened, "foot_interact"))
         {
-            if (FlatModel.UseAt(_x, _z) is { } use) Use(use);
+            if (UseHere() is { } use) Use(use);
         }
         else if (happened is InputEventMouseMotion motion)
         {

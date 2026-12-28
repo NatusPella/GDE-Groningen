@@ -41,7 +41,8 @@ public sealed partial class SnackWagonSystem
 
     /// <summary>Per player: what one takes over stays the rival's in the others' game.</summary>
     public bool RivalHolds(PlayerId player, string spot) =>
-        RivalOpening.Contains(spot) && (Of(player) is not { } b || !b.TakenOver.Contains(spot) && !Held(b, spot));
+        Of(player) is not { } b ? RivalOpening.Contains(spot)
+        : (RivalOpening.Contains(spot) || b.RivalGained.Contains(spot)) && !b.TakenOver.Contains(spot) && !Held(b, spot);
 
     /// <summary>2.4 times the permit at no reputation, 1.6 times at the best; the wagon keeps none yet, so the middle.</summary>
     public long TakeoverPrice(string spot) => EconomyMath.Round(PermitCost(spot, 0) * 2.0 / 50) * 50;
@@ -56,6 +57,9 @@ public sealed partial class SnackWagonSystem
             if (!Pay(player, price, Texts.Takeover, context)) return;
             var b = Get(player);
             b.TakenOver.Add(spot);
+            b.RivalGained.Remove(spot);
+            // he does not take that lightly
+            b.RivalMood = Math.Min(100, b.RivalMood + 25);
             b.Permits[spot] = new Permit { Until = b.Day + _rules.PermitDays - 1, Paid = price };
         }
     }

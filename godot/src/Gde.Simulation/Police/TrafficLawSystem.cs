@@ -34,6 +34,8 @@ public interface ILawSurroundings
     bool RoadAt(WorldPos where, double heading, out RoadUnder road);
     bool RanRed(WorldPos from, WorldPos to, double heading, VehicleKind kind);
     bool DarkOut { get; }
+    /// <summary>The speed on the matrix sign last passed, or 0.</summary>
+    double SignLimitKmh(WorldPos where, double heading) => 0;
 }
 
 /// <summary>The telephone came out; a fine when an officer sees it while riding or driving.</summary>
@@ -145,7 +147,10 @@ public sealed class TrafficLawSystem(IWallet wallet, PoliceSystem police, ILawSu
             }
         }
 
-        if (ride.Mode == RideMode.Car && file.HasRoad && file.Road.LimitKmh > 0 && speed * 3.6 > file.Road.LimitKmh + PoliceRules.SpeedMarginKmh) file.Fast += context.Delta;
+        // a matrix sign is binding on a fast road: it replaces the limit of the board beside it
+        var limit = file.HasRoad ? file.Road.LimitKmh : 0;
+        if (limit >= 70 && surroundings.SignLimitKmh(player.Position, ride.Heading) is > 0 and var shown) limit = shown;
+        if (ride.Mode == RideMode.Car && limit > 0 && speed * 3.6 > limit + PoliceRules.SpeedMarginKmh) file.Fast += context.Delta;
         else file.Fast = 0;
         if (file.Fast >= Rules.SpeedingSeconds)
         {

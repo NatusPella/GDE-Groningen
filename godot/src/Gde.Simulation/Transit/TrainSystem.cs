@@ -214,6 +214,11 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         TrainView? found = null;
         for (var i = 0; i < _count; i++)
             if (_trains[i].Id == command.Train) found = _trains[i];
+        if (found is { } theirs && RideOf(command.Train) is { Driver: not null } driven)
+        {
+            BoardDriven(driven, theirs, player, context);
+            return;
+        }
         if (found is not { Boardable: true, Free: false } train || !Reaches(train, player.Position))
         {
             context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
@@ -222,12 +227,6 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
 
         var leg = train.Leg;
         var ride = RideOf(train.Id);
-        // a taken train carries nobody along
-        if (ride?.Driver is not null)
-        {
-            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
-            return;
-        }
         var from = ride?.Call ?? train.Id.Call; // a train under way keeps the id of where it was first boarded
         var target = -1;
         for (var k = from + 1; k < leg.Calls.Length; k++)
@@ -260,6 +259,31 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         context.Publish(new TrainBoarded(command.Player, ride.Id));
         Carry(ride, context);
     }
+
+    // along on the train another player drives (the train roles of game/js): no ticket; the first one aboard is the conductor
+    private void BoardDriven(Ride ride, TrainView train, Player player, SimContext context)
+    {
+        if (train.Speed > ExitSpeed || !Reaches(train, player.Position))
+        {
+            context.Publish(new TransitRefused(player.Id, new TextKey("transit.train.gone")));
+            return;
+        }
+        ride.Aboard.Add(new Passenger(player.Id, -1));
+        context.Publish(new TrainBoarded(player.Id, ride.Id));
+        context.Publish(new TrainRole(player.Id, player.Id == ConductorOf(ride)));
+        Carry(ride, context);
+    }
+
+    private static PlayerId? ConductorOf(Ride ride)
+    {
+        if (ride.Driver is null) return null;
+        foreach (var p in ride.Aboard)
+            if (p.Player != ride.Driver) return p.Player;
+        return null;
+    }
+
+    /// <summary>Who holds the lever of this train, if a player does.</summary>
+    public PlayerId? DriverOf(TrainId train) => RideOf(train)?.Driver;
 
     private void Take(DriveTrainCommand command, SimContext context)
     {
@@ -305,6 +329,7 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power : ride.Lever > 0 ? -Drag : ride.Lever < 0 ? -Brake : -Drag;
         if (EmergencyBrake?.Invoke(ride.Driver!.Value) == true) push = -Brake;
         ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
+        Signal(ride, context);
         ride.Along = Math.Min(ride.Along + ride.Speed * dt, ride.Leg.Path.Length);
         if (ride.Along >= ride.Leg.Path.Length) ride.Speed = 0;
         while (NextStation(ride.Leg, ride.Call) is var next and >= 0 && ride.Along > ride.Leg.Calls[next].Along + StopWindow) ride.Call = next;
@@ -319,6 +344,52 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             context.Publish(new TrainArrived(ride.Id, ride.Leg.Calls[station].Station));
         }
         ride.Moving = ride.Speed >= 0.3 || !here;
+        if (ride.Moving || ride.Leg.Calls[ride.Call].Station < 0) return;
+        for (var i = ride.Aboard.Count - 1; i >= 0; i--)
+            if (ride.Aboard[i].GettingOff) Alight(ride, ride.Aboard[i], context);
+    }
+
+    /// <summary>Block signals (game/js/blokseinen.js): at the stops, and every 900 m on a long stretch.</summary>
+    public const double BlockLength = 900, BlockMargin = 30;
+
+    /// <summary>The first signal ahead of a train at this spot: the next stop, or the next whole step between two stops.</summary>
+    public static double NextSignal(IReadOnlyList<PlannedCall> calls, double length, double along)
+    {
+        double from = 0, to = length;
+        foreach (var call in calls)
+        {
+            if (call.Along <= along + 1) from = Math.Max(from, call.Along);
+            else to = Math.Min(to, call.Along);
+        }
+        var parts = (int)((to - from) / BlockLength) + 1;
+        for (var i = 1; i < parts; i++)
+            if (from + (to - from) * i / parts > along + 1) return from + (to - from) * i / parts;
+        return to;
+    }
+
+    // another train in the block behind the next signal holds this one in front of it
+    private void Signal(Ride ride, SimContext context)
+    {
+        var signal = NextSignal(ride.Leg.Calls, ride.Leg.Path.Length, ride.Along);
+        var gap = signal - ride.Along;
+        if (signal >= ride.Leg.Path.Length || gap > ride.Speed * ride.Speed / (2 * Brake) + 60) return;
+        var next = NextSignal(ride.Leg.Calls, ride.Leg.Path.Length, signal);
+        if (!BlockTaken(ride, signal, next)) return;
+        var allowed = Math.Sqrt(2 * Brake * Math.Max(0, gap - 2));
+        if (ride.Speed <= allowed) return;
+        ride.Speed = allowed;
+        if (context.Tick % 90 == 0 && ride.Driver is { } driver) context.Publish(new SignalHeld(driver));
+    }
+
+    private bool BlockTaken(Ride ride, double from, double to)
+    {
+        for (var along = from; along <= to + 10; along += 10)
+        {
+            var (at, _) = ride.Leg.Path.At(Math.Min(along, ride.Leg.Path.Length));
+            for (var i = 0; i < _count; i++)
+                if (_trains[i].Id != ride.Id && _trains[i].Position.DistanceTo(at) <= BlockMargin) return true;
+        }
+        return false;
     }
 
     private int IndexOf(TrainId id)

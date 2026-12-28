@@ -4,7 +4,8 @@ using Godot;
 namespace Gde.Game.Ui;
 
 /// <summary>What the goal bar says: the sign, a few words, dots per step. Direction and distance come apart.</summary>
-public readonly record struct GoalView(HudIcon Icon, string Title, string Sub = "", int Done = 0, int Total = 0);
+/// <summary><see cref="Mission"/> is the step of a running mission: its own sign stands in the bar.</summary>
+public readonly record struct GoalView(HudIcon Icon, string Title, string Sub = "", int Done = 0, int Total = 0, string? Mission = null);
 
 /// <summary>
 /// The one goal bar on top (hud_panel.js, version 2): a yellow sign (red for the police), two to four words,
@@ -141,6 +142,11 @@ public partial class GoalBar : PanelContainer
         _sign.DrawRect(new Rect2(_sign.Size.X - UiTheme.Edge, 0, UiTheme.Edge, _sign.Size.Y), UiTheme.Ink);
         if (_turnWay == 0)
         {
+            if (!police && _view.Mission is { } step && Gde.Game.Map.MapIcons.MissionLayer(step) is { } sign)
+            {
+                Gde.Game.Map.MapIcons.Sign(_sign, _sign.Size / 2, sign, 60, UiTheme.Ink);
+                return;
+            }
             HudIcons.Draw(_sign, police ? HudIcon.Run : _view.Icon, _sign.Size / 2, 63, UiTheme.Ink);
             return;
         }

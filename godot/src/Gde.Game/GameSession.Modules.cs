@@ -72,6 +72,7 @@ public sealed partial class GameSession
     public TrainSystem? Trains { get; private set; }
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
+    public LineShiftSystem? LineShifts { get; private set; }
     public BridgeSystem? Bridges { get; private set; }
     public JourneySystem Journeys { get; } = new();
     public LockSystem? Locks { get; private set; }
@@ -158,6 +159,11 @@ public sealed partial class GameSession
         ProgressCatalog = ProgressCatalog.Load(Data("progress"));
         Progress = new ProgressSystem(ProgressCatalog, Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
         Simulation.Add(Progress);
+        // the world knows you: recognised in the street after your own story and careers
+        Simulation.Add(new Gde.CityLife.RecognitionSystem(
+            Gde.CityLife.EchoData.Parse(File.ReadAllText(Data(Path.Combine("citylife", "echoes.json")))),
+            Story.IsDone, Economy.Career.JobLevel, Pedestrians.CopyTo,
+            player => Story.MissionOf(player) is not null || Police.Status(player).Stars > 0 || Activities.RunOf(player) is { Done: false }));
         PartsCar = new PartsCarSystem(Progress.Discovered, Vehicles);
         Simulation.Add(PartsCar);
         AddExploration();
@@ -170,6 +176,7 @@ public sealed partial class GameSession
 
         Votes = new VoteSystem();
         Simulation.Add(Votes);
+        Simulation.Add(new Multiplayer.CrewSystem(Economy.Wallet));
         Simulation.Add(new Gde.Anim.PostureSystem());
         Simulation.Add(Colours);
 
@@ -193,6 +200,7 @@ public sealed partial class GameSession
         AddHomes(dataDirectory);
         AddMuggings();
         AddProfile();
+        AddStoryGate(dataDirectory);
         AddOwnedVehicles();
         AddPoliceHooks();
         AddCityLife(dataDirectory);
@@ -227,6 +235,17 @@ public sealed partial class GameSession
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
         Simulation.Add(Machinist);
         Simulation.Add(Buses);
+        LineShifts = new LineShiftSystem(Buses, (at, heading) => Vehicles.Spawn("streekbus", at.X, at.Y, heading).Id,
+            id =>
+            {
+                if (Vehicles.Find(id) is not { } left) return true;
+                if (left.Driver is not null) return false;
+                Vehicles.Remove(id);
+                return true;
+            },
+            (player, vehicle) => Vehicles.Find(vehicle)?.Driver == player,
+            (player, wage, context) => Economy.Career.Earn(player, "bus", wage, new TextKey("transit.shift.wage"), context, xp: 8, count: 1));
+        Simulation.Add(LineShifts);
         Simulation.Add(Bridges);
         Simulation.Add(Locks);
         Simulation.Add(new TourBoatSystem(transit.Boat, Clock, Bridges));
