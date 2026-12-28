@@ -177,6 +177,21 @@ internal sealed partial class FootballStage : ActivityStage
         AddChild(new MultiMeshInstance3D { Multimesh = _crowd });
     }
 
+    private readonly Dictionary<int, Label3D> _numbers = [];
+
+    private void Number(int actor, int number, Vector3 at, double heading, bool down)
+    {
+        if (!_numbers.TryGetValue(actor, out var label))
+        {
+            AddChild(label = new Label3D { Text = number.ToString(), PixelSize = 0.006f, FontSize = 40, OutlineSize = 8, DoubleSided = false });
+            _numbers[actor] = label;
+        }
+        var back = -Forward(heading);
+        label.Visible = !down;
+        label.Position = at + back * 0.24f + Vector3.Up * 1.2f;
+        label.Rotation = new Vector3(0, Mathf.Atan2(back.X, back.Z), 0);
+    }
+
     private void Wave()
     {
         var front = _clock % 45 - 37;
@@ -210,6 +225,8 @@ internal sealed partial class FootballStage : ActivityStage
             Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
+            // above the street game the shirts carry a number (clothingkit.js)
+            if (!_village) Number(i, keeper ? 1 : i % 11 + 2, at, heading, (actor.Flags & SceneFlags.Down) != 0);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             mine = at;
             (ownX, ownY) = (x, y);
