@@ -30,7 +30,9 @@ public partial class TogetherPanel : CanvasLayer
     private PanelContainer _card = null!;
     private Label _question = null!, _line = null!;
     private double _lineLeft;
-    private Evening? _evening;
+    // "Jullie avond" as it was last seen, for after the session
+    private List<string> _overview = [];
+    private double _collect;
     // the station as it was last seen, so only a change of this player's own is sent
     private string _channel = "";
     // what the vehicle plays, until this player picks something else
@@ -86,7 +88,6 @@ public partial class TogetherPanel : CanvasLayer
 
     private void Observe(IEvent happened)
     {
-        _evening?.Observe(happened);
         var me = _lan.Me;
         switch (happened)
         {
@@ -146,17 +147,20 @@ public partial class TogetherPanel : CanvasLayer
 
     public override void _Process(double delta)
     {
-        if (_lan.Role is LanRole.Hosting or LanRole.Guest) (_evening ??= new Evening()).Pass(delta);
+        if (_lan.Role is LanRole.Hosting or LanRole.Guest)
+        {
+            if ((_collect -= delta) <= 0)
+            {
+                _collect = 1;
+                _overview = _lan.Session.Evening.Lines(T, Title);
+            }
+        }
         else if (_lan.Role == LanRole.Offline)
         {
             _offers.Clear();
             (_riding, _channel) = (false, "");
-            if (_evening is { } over)
-            {
-                _evening = null;
-                var lines = over.Lines(T, Title, NameOf);
-                if (lines.Count > 0) Say(string.Join('\n', lines), OverviewSeconds);
-            }
+            if (_overview.Count > 0) Say(string.Join('\n', _overview), OverviewSeconds);
+            _overview = [];
         }
         ShareRadio();
         for (var i = _offers.Count - 1; i >= 0; i--)
@@ -166,8 +170,13 @@ public partial class TogetherPanel : CanvasLayer
         if (_lineLeft > 0 && (_lineLeft -= delta) <= 0) _line.Text = "";
     }
 
-    private string Title(string activity) => activity.Length == 0 ? T("together.evening.friendly")
-        : _lan.Session.Activities.Data.Find(activity) is { } found ? _texts[found.Title] : activity;
+    private string Title(string entry) => entry switch
+    {
+        "job" => T("town.evening.job"),
+        "step" => T("town.evening.step"),
+        "friendly" => T("together.evening.friendly"),
+        _ => _lan.Session.Activities.Data.Find(entry["activity:".Length..]) is { } found ? _texts[found.Title] : entry["activity:".Length..],
+    };
 
     private void ShareRadio()
     {

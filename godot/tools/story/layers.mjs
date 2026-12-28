@@ -89,9 +89,15 @@ for (const step of steps) {
     if (index < 0) index = Math.min(mine.stages.length - 1, last);
     last = index;
     const stage = mine.stages[index];
-    const at = (Number.isFinite(s.dressingAt?.x) ? s.dressingAt : null) ?? pointOf(s.target) ?? stage.at ?? taskPoint(tasks[`${step.id}:${index}`]) ?? previous;
+    const at =
+      (Number.isFinite(s.dressingAt?.x) ? s.dressingAt : null) ??
+      pointOf(s.target) ??
+      stage.at ??
+      taskPoint(tasks[`${step.id}:${index}`]) ??
+      previous;
     // the plan looks the way somebody comes walking up
-    const facing = Math.hypot(at.x - previous.x, at.y - previous.y) > 3 ? Math.atan2(at.y - previous.y, at.x - previous.x) : 0;
+    const facing =
+      Math.hypot(at.x - previous.x, at.y - previous.y) > 3 ? Math.atan2(at.y - previous.y, at.x - previous.x) : 0;
     const turn = (item) => ({
       along: round(item.along * Math.cos(facing) - item.side * Math.sin(facing)),
       side: round(item.along * Math.sin(facing) + item.side * Math.cos(facing)),
@@ -120,7 +126,15 @@ for (const step of steps) {
       if (WAIT_PROPS.has(s.wacht.prop)) props.push({ kind: s.wacht.prop, ...turn({ along: 3.3, side: -4.2 }) });
     }
     if (!props.length && !people.length) return;
-    dressing.push({ mission: step.id, firstStage: index, lastStage: index, x: round(at.x), y: round(at.y), props, people });
+    dressing.push({
+      mission: step.id,
+      firstStage: index,
+      lastStage: index,
+      x: round(at.x),
+      y: round(at.y),
+      props,
+      people,
+    });
   });
 }
 

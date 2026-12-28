@@ -50,6 +50,7 @@ public sealed class TownPages(GameSession session, Func<TextKey, string> texts, 
     {
         "job" => T("town.evening.job"),
         "step" => T("town.evening.step"),
+        "friendly" => T("together.evening.friendly"),
         _ => T("activities." + name["activity:".Length..] + ".title"),
     };
 

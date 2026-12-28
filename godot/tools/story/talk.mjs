@@ -96,7 +96,8 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     if (kaart.afloop) s.outcome = key(`${k}.${index}.outcome`, kaart.afloop);
     // the rule rows of the card (regelkaart.js) become lines at their moment; rows that wait for an event (bij) do not
     (kaart.regels || []).forEach((r, i) => {
-      const text = r.tekst ?? (r.type === 'stappen' && `${r.inv.label}: ${r.inv.stappen.map((x) => x.label).join(', ')}.`);
+      const text =
+        r.tekst ?? (r.type === 'stappen' && `${r.inv.label}: ${r.inv.stappen.map((x) => x.label).join(', ')}.`);
       if (!text || !Number.isFinite(r.na) || r.bij) return;
       s.beats = [...(s.beats || []), { after: r.na, text: key(`${k}.${index}.rule${i}`, text) }];
     });

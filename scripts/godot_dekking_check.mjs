@@ -15,7 +15,8 @@ const BASES = ['', 'godot', 'godot/src'];
 
 const moduleName = (m) => (m.startsWith('game/') || !/^[^/]+\.m?js$|^(net|sfx)\//.test(m) ? m : `game/js/${m}`);
 
-const FILE = /\.(cs|csproj|sln|gd|gdshader|gdshaderinc|tscn|tres|godot|cfg|json|mjs|js|sh|ps1|py|md|txt|tsv|yml|yaml|xml|svg|png|csv)$/i;
+const FILE =
+  /\.(cs|csproj|sln|gd|gdshader|gdshaderinc|tscn|tres|godot|cfg|json|mjs|js|sh|ps1|py|md|txt|tsv|yml|yaml|xml|svg|png|csv)$/i;
 
 /**
  * The files named in a bewijs cell: separated by ; , or +, each may carry ":line", ":Symbol", "#anchor" or a
@@ -25,7 +26,14 @@ export function pathsIn(bewijs) {
   return bewijs
     .replace(/\btak (origin\/)?godot\/[\w-]+:/g, ';')
     .split(/[;,+]/)
-    .map((part) => part.trim().split(/\s+/)[0].replace(/[#([].*$/, '').replace(/:.*$/, '').replace(/[).]+$/, ''))
+    .map((part) =>
+      part
+        .trim()
+        .split(/\s+/)[0]
+        .replace(/[#([].*$/, '')
+        .replace(/:.*$/, '')
+        .replace(/[).]+$/, ''),
+    )
     .filter((p) => !p.includes('://') && (FILE.test(p) || (p.includes('/') && p.endsWith('/'))));
 }
 
@@ -41,7 +49,10 @@ function onBranch(root, branch, file) {
   return ['origin/godot/', 'godot/'].some((ref) =>
     BASES.some((base) => {
       try {
-        execFileSync('git', ['cat-file', '-e', `${ref}${branch}:${path.posix.join(base, file)}`], { cwd: root, stdio: 'ignore' });
+        execFileSync('git', ['cat-file', '-e', `${ref}${branch}:${path.posix.join(base, file)}`], {
+          cwd: root,
+          stdio: 'ignore',
+        });
         return true;
       } catch {
         return false;
@@ -71,7 +82,9 @@ export function check(root, { partial = false } = {}) {
     lines(file).forEach((line, i) => {
       if (!line.trim() || line.startsWith('#') || (i === 0 && line.startsWith('module\t'))) return;
       const at = `${file}:${i + 1}`;
-      const [module = '', feature = '', status = '', bewijs = '', reden = '', vraag = ''] = line.split('\t').map((c) => c.trim());
+      const [module = '', feature = '', status = '', bewijs = '', reden = '', vraag = ''] = line
+        .split('\t')
+        .map((c) => c.trim());
       if (!module || !feature) errors.push(`${at}: module of feature is leeg`);
       if (file !== EXTRA) seen.add(moduleName(module)); // overig.tsv is about features, it does not cover a module
       if (!STATUSES.includes(status)) {
@@ -88,12 +101,16 @@ export function check(root, { partial = false } = {}) {
           errors.push(`${at}: bewijs bestaat niet: ${p}`);
         }
       }
-      if (status === 'niet-overgenomen' && (!reden || !vraag)) errors.push(`${at}: niet-overgenomen zonder reden of vraag`);
+      if (status === 'niet-overgenomen' && (!reden || !vraag))
+        errors.push(`${at}: niet-overgenomen zonder reden of vraag`);
     });
   }
 
   let modules = [];
-  if (fs.existsSync(path.join(dir, 'modules.txt'))) modules = lines('modules.txt').map((l) => l.trim()).filter(Boolean);
+  if (fs.existsSync(path.join(dir, 'modules.txt')))
+    modules = lines('modules.txt')
+      .map((l) => l.trim())
+      .filter(Boolean);
   else errors.push('modules.txt ontbreekt');
   const open = modules.filter((m) => !seen.has(m));
   if (open.length && missingParts) warnings.push(`${open.length} modules zonder regel (--partial)`);

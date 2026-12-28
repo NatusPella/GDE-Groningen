@@ -93,18 +93,21 @@ public static class TogetherTests
     }
 
     [Test]
-    public static void TheEveningCountsWhatWasDoneTogether()
+    public static void TheEveningOverviewCountsFriendliesAndWinners()
     {
-        var evening = new Evening();
-        Check.Equal(0, evening.Lines(k => k, a => a, p => "?").Count, "an empty evening");
-        evening.Pass(600);
+        var sim = new Simulation(seed: 1);
+        var evening = new Gde.Linked.EveningSystem();
+        sim.Add(evening);
+        sim.Join(Host, "een");
+        sim.Join(new PlayerId(2), "twee");
+        Check.Equal(0, evening.Lines(k => k, a => a).Count, "an empty evening");
         // two players in one race: one time, one winner
-        evening.Observe(new ActivityFinished(Host, "race", 10, 1, 1, 0, false));
-        evening.Observe(new ActivityFinished(new PlayerId(2), "race", 12, 0, 2, 0, false));
-        evening.Observe(new FriendlyPlayed(Host, new PlayerId(2), 2, 0));
-        var lines = evening.Lines(k => k == "together.evening.time" ? "{0} min" : k == "together.evening.played" ? "{0}x{1}" : "{0}:{1}",
-            a => a, p => "p" + p.Value);
-        Check.Equal("10 min|x1|racex1|p1:2", string.Join('|', lines), "overview");
+        sim.Publish(new ActivityFinished(Host, "race", 10, 1, 1, 0, false));
+        sim.Publish(new ActivityFinished(new PlayerId(2), "race", 12, 0, 2, 0, false));
+        sim.Publish(new FriendlyPlayed(Host, new PlayerId(2), 2, 0));
+        for (var i = 0; i < 3; i++) sim.Step();
+        var lines = evening.Lines(k => k == "together.evening.time" ? "{0} min" : k == "together.evening.played" ? "{0}x{1}" : "{0}:{1}", a => a);
+        Check.Equal("1 min|activity:racex1|friendlyx1|een:2", string.Join('|', lines), "overview");
     }
 
     [Test]

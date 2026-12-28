@@ -32,11 +32,7 @@ const park = (c) => {
 };
 // the made-up clubs of before the parks stay known, so an older save still loads
 const retired = parks.fallbackIndex().clubs.map((c) => ({ ...c, division: 'talent', park: undefined }));
-const all = [
-  ...clubs.CLUBS,
-  ...local.map((c) => ({ ...c, division: 'talent', park: park(c) })),
-  ...clubs.EUROPE_CLUBS,
-];
+const all = [...clubs.CLUBS, ...local.map((c) => ({ ...c, division: 'talent', park: park(c) })), ...clubs.EUROPE_CLUBS];
 for (const c of [...all, ...retired]) texts[`football.club.${c.id}`] = c.naam;
 for (const [id, t] of Object.entries(players.TALENTS)) texts[`football.talent.${id}`] = t.naam;
 

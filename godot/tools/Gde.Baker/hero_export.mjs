@@ -92,7 +92,8 @@ function frameWindows(model) {
       extra.col.push(colour, colour);
     };
     // counter-clockwise seen from outside: side x up = n. The frame is one larger rectangle just behind the glass
-    const rect = (a0, a1, b0, b1, out, colour) => quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
+    const rect = (a0, a1, b0, b1, out, colour) =>
+      quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
     rect(u0 - 0.08, u1 + 0.08, y0 - 0.02, y1 + 0.08, -0.015, FRAME);
     if (u1 - u0 > 1.1) rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, y0, y1, 0.015, FRAME);
     rect(u0 - 0.1, u1 + 0.1, y0 - 0.1, y0 - 0.02, 0.05, SILL);
@@ -148,8 +149,8 @@ function hero(entry, P) {
       const model = fromBuilder(B);
       return add(framed ? frameWindows(model) : model);
     };
-    // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
-    cache.set(key, (hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) }));
+    hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) };
+    cache.set(key, hit);
   }
   return hit;
 }

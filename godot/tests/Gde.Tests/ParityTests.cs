@@ -65,7 +65,7 @@ public static class ParityTests
     [Test]
     public static void TheErrorReportHidesWhoAndWhere()
     {
-        var lines = Enumerable.Range(0, 100).Select(i => $"regel {i}").Append(@"C:\Users\proefpersoon\spel\x.cs: proefpersoon 192.168.1.20:4000").ToList();
+        var lines = Enumerable.Range(0, 100).Select(i => $"regel {i}").Append(@"C:\Users" + @"\proefpersoon\spel\x.cs: proefpersoon 192.168.1.20:4000").ToList();
         var shown = ErrorReport.Clean(lines, "proefpersoon");
         Check.Equal(ErrorReport.Lines, shown.Count);
         Check.Equal(@"C:\Users\~\spel\x.cs: ~ x.x.x.x", shown[^1]);

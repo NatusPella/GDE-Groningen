@@ -144,7 +144,11 @@ function write(file) {
   }
   const data = zlib.gzipSync(Buffer.concat(chunks), { level: 9 });
   fs.writeFileSync(new URL(file, root), data);
-  console.log(file, [...parts].map(([n, v]) => `${n}: ${v.length / 3}`).join(', '), `${Math.round(data.length / 1024)} kB`);
+  console.log(
+    file,
+    [...parts].map(([n, v]) => `${n}: ${v.length / 3}`).join(', '),
+    `${Math.round(data.length / 1024)} kB`,
+  );
 }
 
 write('godot/data-src/home/flat.bin.gz');
@@ -185,13 +189,29 @@ const { LOKET } = await js('loket3d');
 const { OMA_KEUKEN } = await js('omakeuken3d');
 const round = (v) => Math.round(v * 100) / 100;
 const hand = {
-  kantoor: { player: [-0.55, 0], people: [['accountmanager', 3.25, -0.4, Math.PI], ['student', 1.2, 2.4, (250 * Math.PI) / 180]] },
+  kantoor: {
+    player: [-0.55, 0],
+    people: [
+      ['accountmanager', 3.25, -0.4, Math.PI],
+      ['student', 1.2, 2.4, (250 * Math.PI) / 180],
+    ],
+  },
   serverkamer: { player: [0, 0], people: [] },
   loket: {
     player: [-0.8, 0],
-    people: [['loketbediende', LOKET.clerkU, 0, Math.PI], ['student', -2.7, 2.5, 0.4], ...loketRij().map((q, i) => [`wachtende${i}`, q.u, q.v, q.face])],
+    people: [
+      ['loketbediende', LOKET.clerkU, 0, Math.PI],
+      ['student', -2.7, 2.5, 0.4],
+      ...loketRij().map((q, i) => [`wachtende${i}`, q.u, q.v, q.face]),
+    ],
   },
-  omakeuken: { player: [-0.6, 0], people: [['trijntje', OMA_KEUKEN.stoveU - 0.85, 0.5, 0], ['mem', OMA_KEUKEN.tableU + 0.2, -1.75, -0.7]] },
+  omakeuken: {
+    player: [-0.6, 0],
+    people: [
+      ['trijntje', OMA_KEUKEN.stoveU - 0.85, 0.5, 0],
+      ['mem', OMA_KEUKEN.tableU + 0.2, -1.75, -0.7],
+    ],
+  },
 };
 const people = (list) => list.map((n) => [n.key, n.u, n.v, n.face]);
 for (const [name, room] of Object.entries(ROOMS)) {
@@ -202,7 +222,16 @@ for (const [name, room] of Object.entries(ROOMS)) {
 const rooms = Object.fromEntries(
   Object.entries(hand).map(([name, r]) => {
     const { w, d, h } = SET_DIMS[name.split('.')[0]];
-    return [name, { w, d, h, player: r.player, people: r.people.map(([who, x, z, face]) => [who, round(x), round(z), round(face)]) }];
+    return [
+      name,
+      {
+        w,
+        d,
+        h,
+        player: r.player,
+        people: r.people.map(([who, x, z, face]) => [who, round(x), round(z), round(face)]),
+      },
+    ];
   }),
 );
 fs.writeFileSync(new URL('godot/data-src/home/rooms.json', root), `${JSON.stringify(rooms)}\n`);
@@ -221,7 +250,12 @@ const plans = {};
 for (const [id, make] of Object.entries(HOME_PLANS)) {
   const p = make();
   // the things that came with the story stand there: these homes open only when it has come that far
-  const items = [...p.dressing, ...Object.entries(p.growth).filter(([k]) => k !== 'foto-oogst').flatMap(([, v]) => v)];
+  const items = [
+    ...p.dressing,
+    ...Object.entries(p.growth)
+      .filter(([k]) => k !== 'foto-oogst')
+      .flatMap(([, v]) => v),
+  ];
   const group = buildHomePlan3D({ ...p, walls: [] }, items);
   group.updateMatrixWorld(true);
   walk(group, id);

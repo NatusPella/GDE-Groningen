@@ -443,7 +443,9 @@ for (const [id, line] of Object.entries(cityLines)) {
   heroLandmark('building', keys.get(id), ...STAD2_SITES[id].cen, line);
 }
 // harbour and industry
-for (const id of source('heroprovincie_points').match(/const KEUZE = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)) {
+for (const id of source('heroprovincie_points')
+  .match(/const KEUZE = \[([\s\S]*?)\];/)[1]
+  .matchAll(/'([^']+)'/g)) {
   const s = HERO_PROV_SITES.find((q) => q.id === id[1]);
   if (s) heroLandmark('industry', s.name, s.x, s.y);
 }
@@ -456,8 +458,7 @@ for (const d of [...STEDEN].sort((a, b) => score(b) - score(a) || a.slug.localeC
 // the offices, with their invented names
 const officeNames = literal('stad3places', 'NAMES');
 const officeLines = literal('stad3places', 'LINES');
-for (const r of STAD3)
-  if (officeNames[r.id]) heroLandmark('office', officeNames[r.id], r.x, r.y, officeLines[r.id]);
+for (const r of STAD3) if (officeNames[r.id]) heroLandmark('office', officeNames[r.id], r.x, r.y, officeLines[r.id]);
 heroLandmark('office', officeNames.pensioenbureau, 1439.5, 884, officeLines.pensioenbureau);
 
 out('areas.json', `{\n"areas": ${byRow(areas)},\n"neighbours": ${byRow(neighbours)}\n}\n`);

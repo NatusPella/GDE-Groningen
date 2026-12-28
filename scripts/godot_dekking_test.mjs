@@ -14,7 +14,11 @@ try {
   write('modules.txt', ['game/js/a.js'], ['game/js/b.js']);
   write('overig.tsv', ['module', 'feature', 'status', 'bewijs', 'reden', 'vraag']);
   for (const part of PARTS) write(part);
-  write('deel-1.tsv', ['game/js/a.js', 'x', 'csharp', 'godot/dekking/modules.txt:1'], ['b.js', 'y', 'niet-overgenomen', '', 'reden', 'vraag?']);
+  write(
+    'deel-1.tsv',
+    ['game/js/a.js', 'x', 'csharp', 'godot/dekking/modules.txt:1'],
+    ['b.js', 'y', 'niet-overgenomen', '', 'reden', 'vraag?'],
+  );
   assert.deepEqual(check(temp).errors, []);
   assert.equal(check(temp).coverage, 50);
   assert.equal(check(temp).registered, 100);
@@ -42,5 +46,9 @@ try {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const real = check(root, { partial: process.argv.includes('--partial') });
-assert.equal(real.errors.length, 0, `register klopt niet (${real.errors.length}):\n${real.errors.slice(0, 20).join('\n')}`);
+assert.equal(
+  real.errors.length,
+  0,
+  `register klopt niet (${real.errors.length}):\n${real.errors.slice(0, 20).join('\n')}`,
+);
 console.log(`godot_dekking_test: ok (dekking ${real.coverage}%, ${real.modulesCovered} van ${real.modules} modules)`);

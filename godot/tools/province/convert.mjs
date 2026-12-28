@@ -12,13 +12,31 @@ const text = {};
 const round = (v) => Math.round(v * 10) / 10;
 
 const towns = TOWN_PROFILES.map((t) => {
-  const c = townCentre(t), w = winkelhart(t), key = `province.town.${t.id}`;
+  const c = townCentre(t),
+    w = winkelhart(t),
+    key = `province.town.${t.id}`;
   const lines = {};
   for (const [part, list] of Object.entries(t.sfeer)) {
-    lines[part] = list.map((line, i) => { text[`${key}.${part}.${i}`] = line; return `${key}.${part}.${i}`; });
+    lines[part] = list.map((line, i) => {
+      text[`${key}.${part}.${i}`] = line;
+      return `${key}.${part}.${i}`;
+    });
   }
-  const shops = t.shops.map((s, i) => { text[`${key}.shop.${i}`] = `${s.name}: ${s.line}`; return { kind: s.kind, text: `${key}.shop.${i}` }; });
-  return { id: t.id, x: round(c.x), y: round(c.y), shopX: round(w.x), shopY: round(w.y), reach: t.reach, props: t.props, lines, shops };
+  const shops = t.shops.map((s, i) => {
+    text[`${key}.shop.${i}`] = `${s.name}: ${s.line}`;
+    return { kind: s.kind, text: `${key}.shop.${i}` };
+  });
+  return {
+    id: t.id,
+    x: round(c.x),
+    y: round(c.y),
+    shopX: round(w.x),
+    shopY: round(w.y),
+    reach: t.reach,
+    props: t.props,
+    lines,
+    shops,
+  };
 });
 fs.writeFileSync(path.join(root, 'data-src/province/towns.json'), JSON.stringify(towns, null, 1) + '\n');
 

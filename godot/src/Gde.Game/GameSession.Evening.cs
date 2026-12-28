@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Gde.Activities;
 using Gde.Core;
+using Gde.Game.Multiplayer;
 using Gde.Net;
 using Gde.SideJobs;
 using Gde.Story;
@@ -56,6 +57,10 @@ public sealed class EveningSystem : ISystem, IPlayerState
                 // one line for a round, whoever finished
                 else if (finished.Place == 0 && _done.LastOrDefault().Name != name) Add(name, "");
                 break;
+            case FriendlyPlayed match:
+                var winner = match.For == match.Against ? default : match.For > match.Against ? match.Home : match.Away;
+                Add("friendly", match.For == match.Against ? "" : context.Find(winner)?.Name ?? "");
+                break;
             case SideJobShiftDone:
                 Add("job", "");
                 break;
@@ -73,6 +78,21 @@ public sealed class EveningSystem : ISystem, IPlayerState
     {
         _done.Add((name, winner));
         if (_done.Count > MostEntries) _done.RemoveAt(0);
+    }
+
+    /// <summary>The short overview shown after a session: at most six lines, none when nothing was done together.</summary>
+    /// <param name="title">The name of an entry of <see cref="Done"/>.</param>
+    public List<string> Lines(Func<string, string> text, Func<string, string> title)
+    {
+        var lines = new List<string>();
+        if (_done.Count == 0 && _yes == 0 && _no == 0) return lines;
+        lines.Add(string.Format(text("together.evening.time"), Math.Max(1, Minutes)));
+        foreach (var group in _done.GroupBy(d => d.Name).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Take(3))
+            lines.Add(string.Format(text("together.evening.played"), title(group.Key), group.Count()));
+        var best = _done.Where(d => d.Winner.Length > 0).GroupBy(d => d.Winner).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault();
+        if (best is not null) lines.Add(string.Format(text("together.evening.wins"), best.Key, best.Count()));
+        if (_yes + _no > 0) lines.Add(string.Format(text("together.evening.votes"), _yes, _no));
+        return lines;
     }
 
     public JsonNode Save() => new JsonObject();
