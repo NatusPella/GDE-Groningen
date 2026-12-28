@@ -132,7 +132,6 @@ public partial class Main : Node3D
         SetupMultiplayer(args);
         SetupStart(args);
         SetupBot(args);
-        SetupPlayBot(args);
         if (_bench > 0)
         {
             FrameProbe.Wrap(_session.Simulation);
@@ -142,6 +141,7 @@ public partial class Main : Node3D
             if (_bench > 0) FrameProbe.Mark(FramePart.Tick);
             WatchTrips(_session.Simulation.LastEvents);
         };
+        SetupPlayBot(args);
         _started = true;
     }
 

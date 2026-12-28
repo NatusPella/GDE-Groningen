@@ -19,7 +19,7 @@ namespace Gde.Game;
 /// missions, side jobs and activities, opens every screen, then does anything), watches for what goes wrong and writes
 /// a report in Dutch into the directory. --playbot-parts=walk,drive,story,jobs,activities,menus,fuzz chooses,
 /// --playbot-steps=n missions (0 is all), --playbot-trips=n walks and rides, --playbot-fuzz=seconds, --playbot-seconds=n
-/// the most it may take, --playbot-seed=n, --playbot-name=text, --playbot-shots adds a picture to each finding (only with
+/// the most it may take, --playbot-job=id,id picks side jobs, --playbot-seed=n, --playbot-name=text, --playbot-shots adds a picture to each finding (only with
 /// a window). With --host: --playbot-code=file writes the room code there and --playbot-guests=n waits for them.
 /// It saves into the report directory; the settings are those of the user directory, so give it one of its own.
 /// Run it with scripts/playbot.sh.
@@ -70,13 +70,14 @@ public partial class Main
         _botLogger = new BotLogger();
         OS.AddLogger(_botLogger);
         _noFilms = true;
-        var earlier = _session.Stepped;
-        _session.Stepped = () =>
+        _session.Stepped += () =>
         {
-            earlier?.Invoke();
             foreach (var e in _session.Simulation.LastEvents)
                 if (e is SideJobRefused refused && refused.Player == Me) _botEvents.Add(T(refused.Why));
                 else if (e is Refused denied && denied.Player == Me) _botEvents.Add(T(denied.Why));
+                else if (e is JobStarted begun && begun.Starter == Me) _botEvents.Add(nameof(JobStarted));
+                else if (e is JobEnded ended && ended.Members.Contains(Me)) _botEvents.Add(T(ended.Reason));
+                else if (e is JobFailed) _botEvents.Add(nameof(JobFailed));
                 else if (e is StoryNotice notice && notice.Player == Me) _botEvents.Add(T(notice.Text));
         };
         _chores = Chores().GetEnumerator();
@@ -257,7 +258,7 @@ public partial class Main
 
     private IEnumerable<bool> Meet(bool joining)
     {
-        _botActivity = "samen spelen";
+        _botActivity = T("playbot.done.multiplayer");
         var wanted = (int)Number(_botArgs, "--playbot-guests", 1) + 1;
         for (var until = _botClock + 150; _botClock < until;)
         {
@@ -289,7 +290,7 @@ public partial class Main
         for (var trip = 0; trip < (int)Number(_botArgs, "--playbot-trips", 8) && places.Count > 0; trip++)
         {
             var (name, to) = places[_botChoice.Next(places.Count)];
-            _botActivity = "lopen naar " + name;
+            _botActivity = T("playbot.activity.walk") + " " + name;
             // a guest may not jump: it walks to something near by
             if (Guest) to = new WorldPos(_walkX + _botChoice.Next(-60, 60), _walkY + _botChoice.Next(-60, 60));
             else
@@ -348,7 +349,7 @@ public partial class Main
         Release("foot_forward");
         Release("foot_run");
         var left = Math.Sqrt(Square(to.X - FocusX, to.Y - FocusY));
-        if (left > Math.Max(reach, 12)) Found(BotSeverity.Warning, bumps > 4 ? "stuck" : "unreachable", $"nog {left:0} m naar {to.X:0}, {to.Y:0}");
+        if (left > Math.Max(reach, 12)) Found(BotSeverity.Warning, bumps > 4 ? "stuck" : "unreachable", $"{T("playbot.detail.left")}: {left:0} m, {T("playbot.detail.goal")}: {to.X:0}, {to.Y:0}");
     }
 
     private static double Square(double x, double y) => x * x + y * y;
@@ -359,7 +360,7 @@ public partial class Main
         for (var trip = 0; trip < (int)Number(_botArgs, "--playbot-trips", 8) && places.Count > 0 && !Guest; trip++)
         {
             var (name, to) = places[_botChoice.Next(places.Count)];
-            _botActivity = "rijden naar " + name;
+            _botActivity = T("playbot.activity.drive") + " " + name;
             var angle = _botChoice.NextDouble() * Math.Tau;
             var distance = 300 + _botChoice.Next(700);
             var from = new WorldPos(to.X + Math.Cos(angle) * distance, to.Y + Math.Sin(angle) * distance);
@@ -369,7 +370,7 @@ public partial class Main
             foreach (var f in Route(new Point(road.X, road.Y), new Point(to.X, to.Y), TravelMode.Car, path)) yield return f;
             if (path.Count < 2)
             {
-                Found(BotSeverity.Note, "noroute", $"auto van {road.X:0}, {road.Y:0} naar {to.X:0}, {to.Y:0}");
+                Found(BotSeverity.Note, "noroute", $"{road.X:0}, {road.Y:0} > {to.X:0}, {to.Y:0}");
                 continue;
             }
             var first = path[Math.Min(2, path.Count - 1)];
@@ -422,7 +423,7 @@ public partial class Main
         ReleaseDriving();
         var left = Math.Sqrt(Square(goal.X - car.X, goal.Y - car.Y));
         // the bot cuts corners and does not pass traffic: a note, to look at the place
-        if (left > 15) Found(BotSeverity.Note, bumps > 5 ? "stuck" : "unreachable", $"auto, nog {left:0} m naar {goal.X:0}, {goal.Y:0}" + (TrafficAhead(car) ? ", verkeer ervoor" : ""));
+        if (left > 15) Found(BotSeverity.Note, bumps > 5 ? "stuck" : "unreachable", $"{T("playbot.detail.left")}: {left:0} m, {T("playbot.detail.goal")}: {goal.X:0}, {goal.Y:0}" + (TrafficAhead(car) ? ", " + T("playbot.detail.traffic") : ""));
     }
 
     private bool TrafficAhead(Vehicle car)
@@ -450,7 +451,7 @@ public partial class Main
         var guide = new StoryGuide();
         foreach (var step in chosen.OrderBy(s => s.Side).ThenBy(s => content.IndexOf(s.Id)))
         {
-            _botActivity = "missie " + step.Id;
+            _botActivity = T("playbot.activity.mission") + " " + step.Id;
             if (_session.Story.IsDone(Me, step.Id)) continue;
             // everything before it on the main line counts as played
             foreach (var earlier in content.Steps.Take(content.IndexOf(step.Id)))
@@ -493,19 +494,25 @@ public partial class Main
         if (Guest) yield break;
         // every job, also the ones the story opens later
         _session.Cheating.AllOpen = true;
+        var only = _botArgs.GetValueOrDefault("--playbot-job")?.Split(',');
         foreach (var (id, job) in _session.SideJobs.Data.Jobs)
         {
-            _botActivity = "bijbaan " + id;
+            if (only is not null && !only.Contains(id)) continue;
+            _botActivity = T("playbot.activity.job") + " " + id;
             if (job.Night) Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 23));
             else Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 11));
+            // random keys near a mission start take up a mission, and a mission stops every job
+            if (_session.Story.MissionOf(Me) is not null) Send(new LeaveMission(Me));
             foreach (var f in Jump(job.Start)) yield return f;
             _botEvents.Clear();
+            var before = _session.Simulation.TickCount;
             Send(new StartJobCommand(Me, id));
             foreach (var f in Wait(2)) yield return f;
             Done("jobs");
             if (_session.SideJobs.RunOf(Me) is null)
             {
-                Found(BotSeverity.Warning, "job", $"{id}: {string.Join("; ", _botEvents.Distinct())}");
+                Found(BotSeverity.Warning, "job",
+                    $"{id}: {string.Join("; ", _botEvents.Distinct())} stars={_session.Police.Status(Me).Stars} shift={_session.Economy.Jobs.JobOf(Me)} ticks={_session.Simulation.TickCount - before} title={_hud?.Title}");
                 continue;
             }
             foreach (var f in Mash(8)) yield return f;
@@ -522,12 +529,13 @@ public partial class Main
         Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 13));
         foreach (var activity in _session.Activities.Data.All)
         {
-            _botActivity = "activiteit " + activity.Id;
+            _botActivity = T("playbot.activity.outing") + " " + activity.Id;
             if (_activities?.SpotOf(activity.Id) is not { } spot)
             {
-                Found(BotSeverity.Note, "activity", activity.Id + ": geen plek");
+                Found(BotSeverity.Note, "activity", activity.Id + ": " + T("playbot.detail.nospot"));
                 continue;
             }
+            if (_session.Story.MissionOf(Me) is not null) Send(new LeaveMission(Me));
             foreach (var f in Jump(spot)) yield return f;
             _botEvents.Clear();
             _activities!.Start(activity.Id);
@@ -563,7 +571,7 @@ public partial class Main
         {
             // hosting and a vote are for the session runs; a mugging changes nothing to look at
             if (screen is "keep" or "mugging" || Guest && screen is "door" or "cyclist") continue;
-            _botActivity = "scherm " + screen;
+            _botActivity = T("playbot.activity.screen") + " " + screen;
             CloseScreens();
             if (!_ready) foreach (var f in Settle()) yield return f;
             OpenScreen(screen);
@@ -590,7 +598,7 @@ public partial class Main
     private IEnumerable<bool> Fuzz()
     {
         var seconds = Number(_botArgs, "--playbot-fuzz", 90);
-        _botActivity = "willekeurig spelen";
+        _botActivity = T("playbot.done.fuzz");
         _bot = new Random(_botChoice.Next());
         _botSeconds = double.MaxValue;
         // the random bot runs from _Process and names what it does in the log

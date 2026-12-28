@@ -247,6 +247,7 @@ public static class StoryPlaythroughTests
             if (To(_chaseAt) > 40 && Steer(v, _chase[_chaseAt].X, _chase[_chaseAt].Y, 5)) return;
             var (px, py) = _chase[_chaseAt];
             var angle = Math.IEEERemainder(Math.Atan2(py - v.Y, px - v.X) - v.Heading, Math.PI * 2);
+            var near = v.Position.DistanceTo(target) < task.Reach * 0.6 && !task.Race;
             if (_reversing > 0 || v.Speed < 0.5 && ++_stuck > 90)
             {
                 if (_reversing == 0) (_reversing, _stuck) = (45, 0);
@@ -259,7 +260,6 @@ public static class StoryPlaythroughTests
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
 
-        private double _hp = 100;
         private int _stuck, _reversing;
         private readonly Gde.Pedestrians.PedestrianView[] _walkers = new Gde.Pedestrians.PedestrianView[512];
 
