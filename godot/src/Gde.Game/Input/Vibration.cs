@@ -3,36 +3,58 @@ using System.Text.Json;
 namespace Gde.Game.Controls;
 
 /// <summary>
-/// Vibration mixer: one continuous layer with attack and release plus one event that fades out. The sum is capped,
-/// at most one effect starts per 100 ms and an effect is short, so it ends by itself when the source stops.
+/// Vibration mixer: one continuous layer with attack and release plus two events, each with the envelope of its
+/// profile (a fade without one). The sum is capped, at most one effect starts per 100 ms and an effect is short, so
+/// it ends by itself when the source stops.
 /// </summary>
 public sealed class Vibration
 {
-    private sealed record Profile(double[] Strong, double[] Weak, double[] Ms);
+    /// <param name="Curve">The strength over the length of the jolt, evenly spaced points; null fades out in a line.</param>
+    private sealed record Profile(double[] Strong, double[] Weak, double[] Ms, double[]? Curve = null);
     private sealed record Table(Dictionary<string, Profile> Events);
 
     private const double Cap = 0.6, Gap = 0.1, Hold = 0.16, Attack = 0.15, Release = 0.08, Step = 0.03;
 
     private readonly Dictionary<string, Profile> _profiles;
-    private double _strong, _weak, _eventStrong, _eventWeak, _eventEnd, _eventLength, _lastAt = double.NegativeInfinity, _sentStrong, _sentWeak, _beat;
+    private static readonly double[] Fade = [1, 0];
+
+    private record struct Jolt(Profile? Of, double Strong, double Weak, double End, double Length)
+    {
+        public readonly double Level(double now)
+        {
+            if (Of is null || End <= now || Length <= 0) return 0;
+            var curve = Of.Curve is { Length: > 1 } own ? own : Fade;
+            var at = Math.Clamp(1 - (End - now) / Length, 0, 1) * (curve.Length - 1);
+            var i = Math.Min((int)at, curve.Length - 2);
+            return curve[i] + (curve[i + 1] - curve[i]) * (at - i);
+        }
+
+        public readonly double Peak(double now) => Math.Max(Strong, Weak) * Level(now);
+    }
+
+    private Jolt _first, _second;
+    private double _strong, _weak, _lastAt = double.NegativeInfinity, _sentStrong, _sentWeak, _beat;
     private bool _playing;
 
     public Vibration(string json) =>
         _profiles = JsonSerializer.Deserialize<Table>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Events;
 
-    private double Level(double now) => _eventEnd > now && _eventLength > 0 ? (_eventEnd - now) / _eventLength : 0;
-
-    /// <summary>A named jolt, k from 0 to 1. A new one only counts when clearly stronger than what still sounds.</summary>
+    /// <summary>
+    /// A named jolt, k from 0 to 1. Two different ones add up; the same one again, or a third, only counts when
+    /// clearly stronger than what it replaces.
+    /// </summary>
     public bool Event(string name, double k, double now)
     {
         if (!_profiles.TryGetValue(name, out var p)) return false;
         k = Math.Clamp(k, 0, 1);
         double strong = p.Strong[0] + p.Strong[1] * k, weak = p.Weak[0] + p.Weak[1] * k;
-        var level = Level(now);
-        if (level > 0 && Math.Max(strong, weak) < Math.Max(_eventStrong, _eventWeak) * level + 0.1) return false;
-        (_eventStrong, _eventWeak) = (strong, weak);
-        _eventLength = Math.Clamp(p.Ms[0] + p.Ms[1] * k, 20, 600) / 1000;
-        _eventEnd = now + _eventLength;
+        var second = _second.Of == p && _second.End > now ? true
+            : _first.Of == p && _first.End > now ? false
+            : _first.End > now && (_second.End <= now || _second.Peak(now) < _first.Peak(now));
+        ref var slot = ref second ? ref _second : ref _first;
+        if (slot.End > now && Math.Max(strong, weak) < slot.Peak(now) + 0.1) return false;
+        var length = Math.Clamp(p.Ms[0] + p.Ms[1] * k, 20, 600) / 1000;
+        slot = new Jolt(p, strong, weak, now + length, length);
         return true;
     }
 
@@ -65,9 +87,9 @@ public sealed class Vibration
         var step = Math.Clamp(delta, 0, 0.1);
         _strong += (strong - _strong) * (1 - Math.Exp(-step / (strong > _strong ? Attack : Release)));
         _weak += (weak - _weak) * (1 - Math.Exp(-step / (weak > _weak ? Attack : Release)));
-        var level = Level(now);
-        double s = Math.Clamp(Math.Min(Cap, _strong + _eventStrong * level) * scale, 0, 1),
-            w = Math.Clamp(Math.Min(Cap, _weak + _eventWeak * level) * scale, 0, 1);
+        double one = _first.Level(now), two = _second.Level(now);
+        double s = Math.Clamp(Math.Min(Cap, _strong + _first.Strong * one + _second.Strong * two) * scale, 0, 1),
+            w = Math.Clamp(Math.Min(Cap, _weak + _first.Weak * one + _second.Weak * two) * scale, 0, 1);
         if (s < 0.01 && w < 0.01)
         {
             stop = _playing && Stop();
@@ -83,7 +105,8 @@ public sealed class Vibration
     public bool Stop()
     {
         var was = _playing;
-        _strong = _weak = _eventStrong = _eventWeak = _eventEnd = _sentStrong = _sentWeak = 0;
+        _strong = _weak = _sentStrong = _sentWeak = 0;
+        _first = _second = default;
         _playing = false;
         return was;
     }

@@ -135,11 +135,30 @@ public static class InputTests
     }
 
     [Test]
+    public static void VibrationFollowsTheCurveAndAddsTwoJolts()
+    {
+        double At(Vibration v, double now) => v.Update(0, 0, 1, 0.1, now, out _)?.Weak ?? 0;
+        var one = new Vibration(Data("haptics.json"));
+        one.Event("bite", 0, 0);
+        double start = At(one, 0), dip = At(one, 0.1);
+        Check.That(start > 0.5 && dip < start, "a bite dips");
+        var two = new Vibration(Data("haptics.json"));
+        two.Event("shot", 0, 0);
+        var alone = At(two, 0);
+        var both = new Vibration(Data("haptics.json"));
+        both.Event("shot", 0, 0);
+        both.Event("enter", 0, 0);
+        Check.That(At(both, 0) > alone && At(both, 0.2) == 0, "two add up under the cap and end");
+    }
+
+    [Test]
     public static void VibrationIsCappedEndsAndCanBeOff()
     {
         var v = new Vibration(Data("haptics.json"));
         Check.That(v.Event("impact", 1, 0), "event");
-        Check.That(!v.Event("shot", 0, 0.01), "weaker event during a hard hit");
+        Check.That(!v.Event("impact", 0, 0.01), "the same jolt again, weaker");
+        Check.That(v.Event("shot", 0, 0.01), "a second kind of jolt adds up");
+        Check.That(!v.Event("enter", 0, 0.01), "a third one weaker than both");
         var effect = v.Update(1, 1, 1, 0.1, 0.01, out _);
         Check.That(effect is { Strong: <= 0.6, Weak: <= 0.6 }, "cap");
         Check.That(v.Update(1, 1, 1, 0.01, 0.05, out _) is null, "gap");
