@@ -90,6 +90,9 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
         return n;
     }
 
+    /// <summary>Goes up when a tile comes or goes, so that whoever keeps a picture of the parcels knows it is out of date.</summary>
+    public int Revision { get; private set; }
+
     /// <summary>The parcels of the loaded tiles within <paramref name="radius"/> of a point, nearest tiles only.</summary>
     public void ParcelsNear(double x, double y, double radius, List<Parcel> into)
     {
@@ -106,6 +109,7 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
         if (!_mirroring)
         {
             _tiles.Clear();
+            Revision++;
             _empty.Clear();
             _reading.Clear();
             _ahead = null;
@@ -210,6 +214,7 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
                 var loaded = new LoadedTile { I = i, J = j, Tile = tile };
                 PlanHerds(loaded);
                 _tiles.Add(loaded);
+                Revision++;
                 return;
             }
         }
@@ -223,6 +228,7 @@ public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlaye
             if (needed) continue;
             foreach (var herd in tile.Herds) Dismiss(herd);
             _tiles.RemoveAt(t);
+            Revision++;
             return;
         }
     }
