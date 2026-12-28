@@ -54,7 +54,8 @@ public partial class Main
         AddChild(_stunt = new Story.StuntArenaView(
             () => _session.Story.MissionOf(Me) is { } run && run.Current.Signal == "stunt-points" ? (run.Current, run.Count) : null,
             _session.Vehicles.Vehicles, Origin, ground, key => _texts[key], Me));
-        AddChild(new Decor.SwimmersView((x, y) => _session.World.Terrain!.IsDeepWater(x, y) ? _session.World.Terrain.WaterLevel(x, y) : null, Origin, Around, SwimWeather, () => _session.Clock.Hour, _camera));
+        AddChild(new Decor.SwimmersView((x, y) => _session.World.Terrain!.IsDeepWater(x, y) ? _session.World.Terrain.WaterLevel(x, y) : null, ground, Origin, Around, _session.Vehicles.Vehicles, SwimWeather, () => _session.Clock.Hour,
+            key => _texts[new Gde.Core.TextKey(key)], _camera));
         AddChild(new Decor.TerraceView(_session.TerracePlaces, Origin, ground, Around,
             () => (_session.Clock.Hour, _session.Weather.At(FocusX, FocusY).Wet)));
     }
