@@ -109,6 +109,7 @@ internal sealed partial class DetailParts
         var sheds = new HashSet<(double, double)>();
         var padel = PadelDefs(map, game);
         var snacks = SnackSpots(map, game);
+        if (Wanted("atmosphere")) Atmosphere(map, businesses);
         if (Wanted("machines")) TicketMachines(Stations.Machines(map, jsWorld, (x, y, px, py) => Entrance(map, x, y, px, py)));
         if (Wanted("signals")) SignalPosts(Stations.Signals(map, jsWorld, map.RailHeight()));
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();

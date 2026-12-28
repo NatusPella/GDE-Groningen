@@ -439,7 +439,7 @@ await stub();
   take('statue', () => capture(mesh(A.witteHaardGeometrie()), { layer: NEAR }));
   take('bandstand', () => capture(mesh(A.muziektentGeometrie()), { layer: NEAR }));
   take('mast', () => capture(mesh(A.hogeMast(11)), { layer: DETAIL }));
-  take('bollard', () => capture(mesh(propGeometry('bolder')), { layer: DETAIL }));
+  take('bollard', () => capture(mesh(propGeometry('bolder')), { layer: NEAR }));
   writePieces('atmosphere');
 }
 

@@ -19,6 +19,8 @@ internal sealed class DetailMap
 
     internal sealed record Shape(Point[] Points, double MinX, double MinY, double MaxX, double MaxY)
     {
+        /// <summary>The eaves of a building as the game read them (hmax, eave or the storeys).</summary>
+        public double Height;
         public double Width;
         public string Kind = "", Type = "", Name = "";
         /// <summary>The bridge of the data or of a dry deck (markDryRoad).</summary>
@@ -238,8 +240,11 @@ internal sealed class DetailMap
                     else if (section == Gdt.Water)
                         shape.Flat = Truthy(t.Get("flat", r)) && t.Get("nav", r) is null;
                     else if (section == Gdt.Buildings)
+                    {
+                        shape.Height = t.Number("hmax", r, 0) is > 0 and var top ? top : t.Number("eave", r, 0) is > 0 and var eave ? eave : t.Number("h", r, 0);
                         _buildings[shape] = new Building(shape, gid, t.Text("type", r), Truthy(t.Get("name", r)) || Truthy(t.Get("landmark", r)),
                             t.Get("passages", r) is JsonElement { ValueKind: JsonValueKind.Array } p && p.GetArrayLength() > 0);
+                    }
                     grid.Add(shape);
                 }
             }
@@ -500,6 +505,16 @@ internal sealed class DetailMap
     {
         Load();
         return _roadGrid.Near(x - r, y - r, x + r, y + r);
+    }
+
+    /// <summary>The roads round a point in the order the game's grid answers: cell by cell, per cell as they arrived.</summary>
+    public List<Shape> RoadsInOrder(double x, double y, double r)
+    {
+        Roads();
+        return [.. RoadsNear(x, y, r)
+            .OrderBy(s => Math.Max(Math.Floor(s.MinX / 80), Math.Floor((x - r) / 80)))
+            .ThenBy(s => Math.Max(Math.Floor(s.MinY / 80), Math.Floor((y - r) / 80)))
+            .ThenBy(s => _roadOrder[s.Gid])];
     }
 
     public List<Shape> BuildingShapesNear(double x, double y, double r)
