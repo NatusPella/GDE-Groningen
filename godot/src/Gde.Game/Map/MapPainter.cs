@@ -83,7 +83,7 @@ public static class MapPainter
         _phases.Clear();
         for (var i = segment + 1; i < route.Points.Count; i++)
         {
-            var next = view.ToScreen(route.Points[i].X, route.Points[i].Y);
+            var next = KeptRight(view, route.Points, i);
             // points closer together than the eye can tell are one
             if (i + 1 < route.Points.Count && last.DistanceSquaredTo(next) < 4) continue;
             var shows = new Rect2(last, Vector2.Zero).Expand(next).Grow(1).Intersects(seen);
@@ -128,6 +128,18 @@ public static class MapPainter
     }
 
     private const float Dash = 18, Gap = 9;
+    private const float LaneMetres = 2.2f;
+
+    // traffic keeps right, and so does the drawn route (pathlane.js); only where the zoom can show the difference
+    private static Vector2 KeptRight(in MapView view, IReadOnlyList<Gde.World.Point> points, int i)
+    {
+        var at = view.ToScreen(points[i].X, points[i].Y);
+        var lane = view.ToScreen(points[i].X + LaneMetres, points[i].Y).DistanceTo(at);
+        if (lane < 3 || i + 1 >= points.Count) return at;
+        var (a, b) = (points[Math.Max(0, i - 1)], points[i + 1]);
+        var along = view.ToScreen(b.X, b.Y) - view.ToScreen(a.X, a.Y);
+        return along.LengthSquared() < 1 ? at : at + new Vector2(-along.Y, along.X).Normalized() * lane;
+    }
     private static readonly List<Vector2[]> _runs = [];
     private static readonly List<Vector2> _run = [];
     private static readonly List<float> _phases = [];
