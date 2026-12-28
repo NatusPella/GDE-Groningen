@@ -42,7 +42,7 @@ game/js/domupdate.js	Panelen bijwerken zonder focus te verliezen	godot	godot/src
 game/js/dorpsuitjes.js	Dorpsuitjes	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs : VillageSystem		
 game/js/downloadlink.js	Downloadlink in de webversie	niet-overgenomen		Er is geen webversie in Godot	Klopt het dat de Godot-versie geen webversie krijgt (en dus geen downloadlink)?
 game/js/dprwatch.js	Ander beeldscherm of schaalfactor	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	Godot schaalt het venster en 3D-beeld zelf (stretch en Scaling3DScale)	
-game/js/drachtenrit.js	Zijmissie De rit naar Tjalke (Drachten)	ontbreekt		Ontbreekt geheel (grootte M)	
+game/js/drachtenrit.js	Zijmissie De rit naar Tjalke (Drachten)	csharp	godot/src/Gde.Simulation/Story/DrachtenRide.cs		
 game/js/drawpool.js	Multi-draw pool en culling	godot	godot/src/Gde.Game/Actors.cs	Godot MultiMesh en frustum culling	
 game/js/drift.js	Driftscore met combo's	csharp	godot/src/Gde.Simulation/Activities/Rules/DriftRun.cs : DriftRun		
 game/js/driftrotondes.js	Driftzones op rotondes buiten de stad	csharp	godot/data-src/activities/activities.json : drift-midwolde (branch godot/issues-race)		
@@ -63,10 +63,10 @@ game/js/echtedienst.js	Echte dienstregeling offline	csharp	godot/src/Gde.Simulat
 game/js/echtedienstlijm.js	Echte dienstregeling gekoppeld aan bussen en haltes	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs : Real		
 game/js/echteplekken.js	Echte padel- en golfplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs : echteplekken		
 game/js/economy.js	Geldregels (reparatie, boetes, startgeld)	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : PoliceRules; godot/src/Gde.Simulation/Economy/GarageSystem.cs : RepairCost		
-game/js/edgeclasses.js	Randen rond percelen en weilanden	ontbreekt		Alleen hekken rond weides (FieldDecor); de klassentabel met sloten, hagen en muren met botsing ontbreekt (grootte M)	
+game/js/edgeclasses.js	Randen rond percelen en weilanden	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs		
 game/js/edgefade3d.js	Zacht uitdoven van bomen aan de tekenstraal	godot	godot/src/Gde.Game/TileStreamer.cs	visibility_range in Game/TileStreamer.cs	
-game/js/edgeguard.js	Rand van de wereld met grenspost en terugkeerscene	ontbreekt		Ontbreekt (grootte M)	
-game/js/edgescene.js	Terugkeerscenes aan de wereldrand	ontbreekt		Ontbreekt (grootte M)	
+game/js/edgeguard.js	Rand van de wereld met grenspost en terugkeerscene	csharp	godot/src/Gde.Simulation/Places/WorldEdge.cs		
+game/js/edgescene.js	Terugkeerscenes aan de wereldrand	csharp	godot/src/Gde.Game/Story/EdgeProps.cs		
 game/js/eerstekeer.js	Grapje bij de eerste keer	csharp	godot/src/Gde.Game/Feedback/FirstTimes.cs : FirstTimes		
 game/js/eggcrates3d.js	Zichtbare eierkratten in missie M09	ontbreekt		Geen kratten achter het voertuig (grootte S)	
 game/js/eggspeed.js	Snelheidsgrens van de eierrit	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : EggSpeed		
@@ -125,8 +125,8 @@ game/js/fatbikedodge.js	Fatbikes ontwijken (M08)	csharp	godot/src/Gde.Simulation
 game/js/fatbikeplanner.js	Fatbikes komen over de weg van de speler	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : Fatbike		
 game/js/fatbikerider.js	Fietser nooit in T-houding	godot	godot/src/Gde.Game/Characters/RideSeats.cs	Pose-textuur en RideSeats tekenen elke berijder in houding (Game/Characters)	
 game/js/fattrail3d.js	Vetspoor van de tankwagen	ontbreekt		Ontbreekt (grootte S)	
-game/js/faunagrid.js	Echte fauna per plek (GBIF-raster)	ontbreekt		Fauna.cs gebruikt het raster niet (grootte M)	
-game/js/faunainstances3d.js	Weidevogels, ooievaars, vlinders en vleermuizen	ontbreekt		Alleen water- en straatdieren plus boerderij- en wilde dieren (grootte M)	
+game/js/faunagrid.js	Echte fauna per plek (GBIF-raster)	csharp	godot/src/Gde.Simulation/Province/FaunaGrid.cs		
+game/js/faunainstances3d.js	Weidevogels, ooievaars, vlinders en vleermuizen	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
 game/js/featurereveal.js	Menu en kaart onthullen volgens het verhaal	ontbreekt		Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel (grootte M)	
 game/js/featurerevealrun.js	Melding Nieuw in je menu	ontbreekt		Ontbreekt (grootte S)	
 game/js/fieldmaplayer.js	Kaartlaag Land bij samen boeren	ontbreekt		Ontbreekt (grootte M)	
@@ -276,7 +276,7 @@ game/js/golfplekken.js	Driving ranges en midgetgolf	csharp	godot/src/Gde.Simulat
 game/js/golfplekkenlive.js	Ranges en midgetgolf in het spel	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs		
 game/js/golfslag.js	Vaardigheid bij de golfslag	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfStrike.cs		
 game/js/golven.js	Golven op zee en wiebelen van kleine boten	ontbreekt		Watershader heeft lichte deining; wind- en kielzogwiebel niet (grootte S)	
-game/js/goodwill.js	Goodwill en bondgenoten tegen Jelle's trucs	ontbreekt		Niet aangetroffen (grootte M)	
+game/js/goodwill.js	Goodwill en bondgenoten tegen Jelle's trucs	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.Goodwill.cs		
 game/js/gore3d.js	Bloed en uit elkaar spatten	csharp	godot/src/Gde.Simulation/Combat/CombatMath.cs : GorePlan; godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects		
 game/js/goresync.js	Gore voor iedereen zichtbaar	csharp	godot/src/Gde.Game/Combat/CombatView.cs : CombatView		
 game/js/gpudiag.js	Technische info over GPU kopieren	ontbreekt		Alleen benchmarkmetingen; geen kopieerbaar blok (grootte S)	
@@ -322,12 +322,12 @@ game/js/helicam.js	Vliegcamera	csharp	godot/src/Gde.Game/Craft/ChaseCamera.cs : 
 game/js/helictl.js	Vloeiende helibesturing	csharp	godot/src/Gde.Game/Craft/CraftInput.cs		
 game/js/heliflight.js	Eigen helikopter	csharp	godot/src/Gde.Simulation/Vehicles/Flight.cs		
 game/js/heligrade.js	Ringteller en landingshulp heli	ontbreekt		Alleen lesringen en instrumenten; landingshulp voor de helimissie niet (grootte S)	
-game/js/heliplan.js	Vluchtplan van de helimissie en ballonjacht	ontbreekt		Ballonjacht en heliroute niet aangetroffen (grootte M)	
-game/js/heliringrules.js	Heli-ringtocht tegen elkaar (regels)	ontbreekt		Ontbreekt (grootte M)	
-game/js/heliringwedstrijd.js	Heli-ringtocht wedstrijd	ontbreekt		Ontbreekt (grootte M)	
-game/js/helirun.js	Helimissie met medailles	ontbreekt		Alleen vliegles en dienstvluchten (grootte M)	
+game/js/heliplan.js	Vluchtplan van de helimissie en ballonjacht	csharp	godot/src/Gde.Simulation/Aviation/HeliPlan.cs		
+game/js/heliringrules.js	Heli-ringtocht tegen elkaar (regels)	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
+game/js/heliringwedstrijd.js	Heli-ringtocht wedstrijd	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
+game/js/helirun.js	Helimissie met medailles	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/helispawn.js	Vrije plek voor de missieheli	ontbreekt		Hoort bij de ontbrekende helimissie (grootte S)	
-game/js/heliwerk.js	Vijf soorten luchtwerk (ambulance, rondvlucht, foto, spandoek, proef)	ontbreekt		Alleen FlightDutySystem met haltes; de vijf aparte opdrachten niet (grootte M)	
+game/js/heliwerk.js	Vijf soorten luchtwerk (ambulance, rondvlucht, foto, spandoek, proef)	csharp	godot/src/Gde.Simulation/Aviation/HeliPlan.cs		
 game/js/helpoverview.js	Hulptabblad	csharp	godot/src/Gde.Game/Menu/HelpPages.cs : HelpPages		
 game/js/hengelanim.js	Hengel, lijn en dobber in beeld	ontbreekt		Alleen 2D-paneel en geluid (grootte S)	
 game/js/hengelen.js	Hengelen	csharp	godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs : FishingRun		
@@ -362,11 +362,11 @@ game/js/homebase.js	Thuisplek per verhaalstap	csharp	godot/src/Gde.Simulation/Ec
 game/js/homefootprint.js	Toren en plint van House of Groningen	csharp	godot/tools/Gde.Baker/Buildings.cs : Plinth		
 game/js/homegrowth.js	Thuis groeit mee met het verhaal	ontbreekt		Niet aangetroffen (grootte M)	
 game/js/homegrowthlive.js	Groeistand tijdens het spel	ontbreekt		Ontbreekt (grootte M)	
-game/js/homeplanfolk.js	Bewoners die in een thuisplan rondlopen	ontbreekt		Ontbreekt (grootte S)	
-game/js/homeplanfolk3d.js	Bewoners van een thuisplan in beeld	ontbreekt		Ontbreekt (grootte S)	
-game/js/homeplanlive.js	Hoeve en museum van binnen betreden	ontbreekt		Niet aangetroffen (grootte M)	
-game/js/homeplans.js	Plattegronden hoeve en museum als thuis	ontbreekt		Alleen als data in homeplans.json, betreden niet aangetroffen (grootte M)	
-game/js/homeplans_verhaal.js	Binnenkant van Oma, havenkantoor en schuur	ontbreekt		Niet aangetroffen als begaanbare ruimte (grootte M)	
+game/js/homeplanfolk.js	Bewoners die in een thuisplan rondlopen	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs		
+game/js/homeplanfolk3d.js	Bewoners van een thuisplan in beeld	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs		
+game/js/homeplanlive.js	Hoeve en museum van binnen betreden	csharp	godot/src/Gde.Game/Main.Street.cs		
+game/js/homeplans.js	Plattegronden hoeve en museum als thuis	csharp	godot/src/Gde.Simulation/Economy/HomeVisits.cs		
+game/js/homeplans_verhaal.js	Binnenkant van Oma, havenkantoor en schuur	csharp	godot/src/Gde.Simulation/Economy/HomeVisits.cs		
 game/js/homevoordeel.js	Voordeel per woning	csharp	godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs : homevoordeel		
 game/js/hoofdmenu.js	Hoofdmenu	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs : TitleScreen		
 game/js/horeca.js	Horeca gebruiken	csharp	godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem; godot/src/Gde.Simulation/CityLife/Nightlife.cs		
@@ -468,7 +468,7 @@ game/js/interiorupper.js	Tweede verdieping	csharp	godot/src/Gde.Game/Interiors/I
 game/js/interiorvolume.js	Register van binnenvolumes	godot	godot/src/Gde.Game/Interiors/InteriorView.cs	Niet nagekeken in beeld; kamers zijn eigen meshes (Game/Interiors/InteriorView.cs)	
 game/js/interiorwalk.js	Lopen met botsing binnen	csharp	godot/src/Gde.Simulation/Economy/RoomWalk.cs : RoomWalk; godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
 game/js/interiorwander.js	Rondlopende mensen binnen	csharp	godot/src/Gde.Game/Interiors/InteriorWalkers.cs		
-game/js/intochten.js	Intocht en thuiskomst na verovering	ontbreekt		Niet aangetroffen (grootte M)	
+game/js/intochten.js	Intocht en thuiskomst na verovering	csharp	godot/src/Gde.Simulation/Folk/Parades.cs		
 game/js/introkitchen3d.js	Tessa's keuken in de openingsfilm	csharp	godot/data-src/cutscenes/opening.mjs; godot/src/Gde.Game/Cutscenes/Shapes.cs		
 game/js/intromontage.js	Openingsfilm	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs : CutsceneDirector; godot/data-src/cutscenes/opening.mjs : intromontage		
 game/js/introwater.js	Boot in de opening op echt water leggen	niet-overgenomen		Fix in de JS-regie; opening is omgezet naar vaste data (niet in beeld bekeken)	Mag dit vervallen als de opening in beeld klopt?
@@ -477,7 +477,7 @@ game/js/invariants.js	Invarianten van de spelstand	niet-overgenomen		Ontwikkelco
 game/js/invariantslive.js	Invarianten live controleren	niet-overgenomen		Ontwikkelgereedschap	Zie invariants
 game/js/invariantswatch.js	Regels per beeld voor QA	niet-overgenomen		Ontwikkelgereedschap	Zie invariants
 game/js/itemthumbblank.js	Lege miniatuur herkennen	niet-overgenomen		Canvasdetail van de browser	Mag dit vervallen?
-game/js/jellebaas.js	Jelle als eindbaas met offerte en handlanger per akte	ontbreekt		Niet aangetroffen (grootte M)	
+game/js/jellebaas.js	Jelle als eindbaas met offerte en handlanger per akte	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.Rival.cs		
 game/js/jnvraag.js	Een J/N-druk beantwoordt een vraag	csharp	godot/src/Gde.Game/Multiplayer/VotePanel.cs : VotePanel		
 game/js/jobregels.js	Regelwidgets bij bijbanen	csharp	godot/src/Gde.Game/Activities/JobCard.cs : JobCard; godot/src/Gde.Game/SideJobs/SideJobsView.cs : JobCard		
 game/js/jsoncache.js	Cache voor JSON-bestanden	niet-overgenomen		Godot leest lokale bestanden direct	Mag dit vervallen?

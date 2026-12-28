@@ -30,7 +30,7 @@ game/js/planecockpit.js	Cockpitinstrumenten: horizon, snelheid, hoogte, gas	csha
 game/js/planecontrol.js	Besturing vliegtuig	csharp	godot/src/Gde.Game/Craft/CraftInput.cs: CraftInput		
 game/js/planeflight.js	Vliegen met Kist Kees vanaf Eelde	csharp	godot/src/Gde.Simulation/Vehicles/Flight.cs: Flight		
 game/js/planegear.js	Zichtbaar in- en uitklappend landingsgestel	ontbreekt		GearDown bestaat alleen als instrumentwaarde, het model beweegt niet (grootte S)	
-game/js/planestage.js	Missiestappen met klein vliegtuig (M15 laag over het graan)	ontbreekt		geen poorten-, instap- en bannerstappen voor de missie; StageKind kent ze niet (grootte M)	
+game/js/planestage.js	Missiestappen met klein vliegtuig (M15 laag over het graan)	csharp	godot/src/Gde.Simulation/Story/StoryCast.cs		
 game/js/platformnaam.js	Platform in foutrapport	ontbreekt		foutlog noemt geen platformfamilie zoals gevraagd; Android-uitleg samen spelen ontbreekt (grootte S)	
 game/js/player.js	Speler te voet: lopen, zwemmen, klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs: WalkerBody		
 game/js/playerapi.js	Spelbot-koppeling window.__bot	niet-overgenomen		testgereedschap van de webversie; de poort gebruikt Main.Test	Akkoord dat ontwikkel- en auditgereedschap (bot, sfxtest, controles, meetoverlays) niet in het spel meekomt?
@@ -100,7 +100,7 @@ game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/
 game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
 game/js/quickconsume.js	Snel eten uit de actiewaaier	csharp	godot/src/Gde.Game/Main.Extras.cs: EatSomething		
 game/js/quitconfirmui.js	'Weet je het zeker?' bij afsluiten	ontbreekt		geen bevestiging bij Afsluiten gevonden (grootte S)	
-game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	ontbreekt		alleen poorten in RaceStage (grootte S)	
+game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	csharp	godot/src/Gde.Simulation/Activities/RaceDressing.cs		
 game/js/racers.js	Tegenstanders bij races	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs: RivalSkill		
 game/js/radio.js	Radio met zenders	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs: SelectChannel		
 game/js/radioads.js	Radioreclames	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: SpotDef		
@@ -128,7 +128,7 @@ game/js/ragdollmodular.js	Ragdoll op modulaire mensen	csharp	godot/src/Gde.Game/
 game/js/ragdollrest.js	Liggend lichaam rust netjes op het oppervlak	ontbreekt		geen lichaamsdikte-correctie na het vallen gevonden (grootte S)	
 game/js/railbudget.js	Tijdsbudget spoorchunks	niet-overgenomen		webprestatie-truc	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
 game/js/railprofile.js	Hoogteprofiel van het spoor	csharp	godot/src/Gde.World/RoadHeights.cs: RoadHeights		
-game/js/railvalley.js	Doorlopend viaduct in spoorkuilen	ontbreekt		geen kuilvulling tot viaduct gevonden in de baker (grootte M)	
+game/js/railvalley.js	Doorlopend viaduct in spoorkuilen	csharp	godot/src/Gde.World/RailValleys.cs		
 game/js/railway.js	Treinen en overwegen	csharp	godot/src/Gde.Simulation/Transit/TrainSystem.cs: TrainSystem		
 game/js/railway3d.js	Spoorbed, overwegen en treinen in beeld	csharp	godot/src/Gde.Game/Transit/TrackMesh.cs: TrackMesh		
 game/js/rakelings.js	Rakelings-bonus en sprongbonus	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.Sources.cs: NearMiss		
@@ -150,7 +150,7 @@ game/js/regatta.js	Zeilregatta	csharp	godot/src/Gde.Simulation/Activities/Rules/
 game/js/regattabaan.js	Baan van de regatta	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs: Sailboat		
 game/js/regattabots.js	Computerzeilers	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs: BotSkill		
 game/js/regattaplas.js	Lange zeilwedstrijd op de Hoornse Plas	ontbreekt		alleen de gewone regatta; geen tweede baan met eigen prijs (grootte S)	
-game/js/regelkaart.js	Regelkaart per missiestap	ontbreekt		alleen regelkaart bij bijbanen (RuleCard), niet per verhaalstap (grootte M)	
+game/js/regelkaart.js	Regelkaart per missiestap	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/regelwidget.js	Live regelwidget met icoon (limiet, teller, voorraad)	ontbreekt		niet aanwezig (grootte M)	
 game/js/regioleven.js	Zomerevenementen, ontmoetingen en vondsten per streek	csharp	godot/src/Gde.Simulation/Pedestrians/RegionLife.cs: RegionLife		
 game/js/regiolevenrt.js	Ontmoetingen en vondsten in het spel	csharp	godot/src/Gde.Game/GameSession.Life.cs: RegionLifeSystem		
@@ -188,7 +188,7 @@ game/js/ritcabine.js	Binnenkant van taxi met meter, raamkader trein	ontbreekt		a
 game/js/ritcabine3d.js	Cabine in beeld	ontbreekt		niet aanwezig (grootte M)	
 game/js/ritpad.js	Echte rit door de wereld	csharp	godot/src/Gde.Simulation/Transit/JourneyPaths.cs: JourneyPaths		
 game/js/ritwarm.js	Rit voorverwarmen tegen haperen	niet-overgenomen		webprestatie-truc; TileStreamer	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
-game/js/rival.js	Concurrent Us Mem Snacks	ontbreekt		houdt vaste standplaatsen die je kunt overbieden; breidt niet uit en heeft geen eigen dynamiek (grootte M)	
+game/js/rival.js	Concurrent Us Mem Snacks	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.Rival.cs		
 game/js/rng.js	Hash- en ruishulpen	csharp	godot/src/Gde.Simulation/Business/BusinessMath.cs: BusinessMath		
 game/js/roadaccess.js	Wat per vervoerwijze mag op de kaart	csharp	godot/src/Gde.World/Routing.cs: TravelMode		
 game/js/roadbudget.js	Budget voor wegbouw	niet-overgenomen		webprestatie-truc; wegen zijn gebakken	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
@@ -204,8 +204,8 @@ game/js/roadrules.js	Wegregels	csharp	godot/src/Gde.World/RoadRules.cs: RoadRule
 game/js/roadshards.js	Glas en spijkers: lekke banden en spijkermatten	ontbreekt		lekke band bestaat (FlatTyre); geen strooiveld glasscherven na total loss (grootte S)	
 game/js/roadsigns/catalog.js	Catalogus verkeersborden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: signById		
 game/js/roadsigns/draw.js	Borden tekenen	csharp	godot/tools/Gde.Baker/sign_faces.mjs: draw		
-game/js/roadsigns/msi.js	Matrixborden met snelheid per regime (regen, file)	ontbreekt		alleen statisch portaal; geen wisselende beelden (grootte M)	
-game/js/roadsigns/msi3d.js	Matrixportalen op echte plekken met LED-beeld	ontbreekt		niet aanwezig; alleen blauwe gantry uit street_export (grootte M)	
+game/js/roadsigns/msi.js	Matrixborden met snelheid per regime (regen, file)	csharp	godot/src/Gde.Simulation/Province/Msi.cs		
+game/js/roadsigns/msi3d.js	Matrixportalen op echte plekken met LED-beeld	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
 game/js/roadsigns/placement.js	Plaatsing borden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: roadSignsForMapSteps		
 game/js/roadsigns/signfont.js	Lettertype borden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: signTextWidth		
 game/js/roadsigns/signs3d.js	Borden in 3D	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs: TileBaker		
@@ -236,7 +236,7 @@ game/js/samenkamerui.js	Tabbladen Uitnodigen en Sessie	csharp	godot/src/Gde.Game
 game/js/samenoverzicht.js	Overzicht wie speelt wat	ontbreekt		StoryGroups bestaat; geen overzichtsregels per speler (grootte S)	
 game/js/samenpanel.js	Samen spelen in pauzemenu en wachtkamer	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs: LobbyPanel		
 game/js/samenplan.js	Eén keer uitleggen wat samen wel kan	ontbreekt		niet aanwezig (grootte S)	
-game/js/samenposten.js	Posten die tegelijk bezet moeten zijn (proefbeleg)	ontbreekt		leden gelden voor de missie; verdeelde posten niet teruggevonden (grootte M)	
+game/js/samenposten.js	Posten die tegelijk bezet moeten zijn (proefbeleg)	csharp	godot/src/Gde.Simulation/Story/StoryData.cs		
 game/js/samensignaal.js	Verbinding in gewone woorden (Goed, Matig, Slecht, Weg)	ontbreekt		niet aanwezig (grootte S)	
 game/js/samenspelers.js	Tab Spelers	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs: PlayersPage		
 game/js/savebewaard.js	Bewaarde stand terugzetten	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs: SaveStore		
@@ -482,8 +482,8 @@ game/js/snackrules.js	Regels snackbarketen	csharp	godot/src/Gde.Simulation/Busin
 game/js/snackstory.js	Verhaalvlaggen sturen wagen en bord	ontbreekt		koppeling verhaal naar wagenfasen niet teruggevonden (grootte S)	
 game/js/snackui.js	Tabblad Snackwagen	csharp	godot/src/Gde.Game/Business/BusinessPages.cs: BusinessPages		
 game/js/snackvan.js	Snackwagen als bedrijf	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.cs: SnackWagonSystem		
-game/js/snackvanplan.js	Welke wagens zichtbaar in de wereld	ontbreekt		geen wagens op standplaatsen (grootte M)	
-game/js/snackvans3d.js	Snackwagens geparkeerd op standplaats	ontbreekt		niet in de wereld (alleen als filmrekwisiet) (grootte M)	
+game/js/snackvanplan.js	Welke wagens zichtbaar in de wereld	csharp	godot/src/Gde.Simulation/Province/SnackVanPlan.cs		
+game/js/snackvans3d.js	Snackwagens geparkeerd op standplaats	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
 game/js/snelheidhouden.js	Snelheid vasthouden	csharp	godot/src/Gde.Simulation/Vehicles/SpeedHold.cs: SpeedHold		
 game/js/snelladen.js	F9 snel laden	ontbreekt		geen snelladen of snelopslaan-toets (grootte S)	
 game/js/snelladenregels.js	Regels snel laden (twee keer drukken)	ontbreekt		niet aanwezig (grootte S)	
@@ -492,7 +492,7 @@ game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/detail_expor
 game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
 game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
 game/js/soepstatus.js	Soepkoerier met zichtbare kwaliteitsmaat	ontbreekt		SoupRules bestaat; gedeelde maat-HUD met oordeel niet teruggevonden (grootte S)	
-game/js/softlock.js	Vangnet: geen verhaalstap houdt de speler vast	ontbreekt		stap overslaan kan; automatische hint, hulp en forceren na stilstand ontbreken (grootte M)	
+game/js/softlock.js	Vangnet: geen verhaalstap houdt de speler vast	csharp	godot/src/Gde.Simulation/Story/Softlock.cs		
 game/js/soundcaptions.js	Geluidsondertitels	csharp	godot/src/Gde.Game/Ui/Logic/Captions.cs: Captions		
 game/js/souvenirs.js	Aandenken bij een verhaalstap	ontbreekt		alleen import van aandenken uit zijverhaal; geen verzameling per scènestap (grootte S)	
 game/js/spaardoel.js	Spaardoel	csharp	godot/src/Gde.Simulation/Economy/SavingsGoal.cs: SavingsGoal		
@@ -524,12 +524,12 @@ game/js/spullenraster.js	Maten, focus en wachtrij van de galerij	godot	godot/src
 game/js/spullenthumbs.js	3D-plaatjes van tegels	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs: VehiclePreviewView		
 game/js/stadmissies.js	Acht zijmissies	csharp	godot/src/Gde.Simulation/SideJobs/RuleRun.cs: RuleRun		
 game/js/stadsleven.js	Profielsteden komen tot leven	ontbreekt		niet aanwezig (issues-straat heeft alleen buurten en drukte) (grootte M)	
-game/js/stadsplan.js	Props en winkels van een stadsprofiel plaatsen	ontbreekt		niet aanwezig (grootte M)	
-game/js/stadsprofielen.js	Profielen Delfzijl, Veendam, Winschoten enz.	ontbreekt		niet aanwezig (grootte M)	
+game/js/stadsplan.js	Props en winkels van een stadsprofiel plaatsen	csharp	godot/src/Gde.Game/Province/ProvinceMeshes.cs		
+game/js/stadsprofielen.js	Profielen Delfzijl, Veendam, Winschoten enz.	csharp	godot/src/Gde.Simulation/Province/Towns.cs		
 game/js/stagechoice.js	Keuzegesprek in een missie	csharp	godot/src/Gde.Simulation/Story/StoryData.cs: Choice		
 game/js/stagegroep.js	Verhaalstap met meespelers	csharp	godot/src/Gde.Simulation/Story/StoryState.cs: Members		
 game/js/stagerit.js	Museumstoomtrein rijden	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs: RailAccel		
-game/js/stagesets.js	Echte kamer rond de speler bij binnenstap	ontbreekt		kamers alleen in cutscenes, niet tijdens de speelstap (grootte M)	
+game/js/stagesets.js	Echte kamer rond de speler bij binnenstap	csharp	godot/src/Gde.Game/Story/StoryRoomView.cs		
 game/js/stagetiming.js	Timingstap	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs: TimingRules		
 game/js/standactivity.js	Minigame op een plek	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs: ActivitySpots		
 game/js/stappenklok.js	Meten hoe lang een verhaalstap duurt	niet-overgenomen		meting voor pacingbesluiten, geen spelfunctie	Akkoord dat ontwikkel- en auditgereedschap (bot, sfxtest, controles, meetoverlays) niet in het spel meekomt?

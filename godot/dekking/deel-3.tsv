@@ -74,7 +74,7 @@ game/js/landmarks/herosteden_hallen.js	Gebouwen in de steden buiten Groningen	cs
 game/js/landmarks/herosteden_historisch.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/herosteden_kit.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/herosteden_look.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
-game/js/landmarks/herosteden_markers.js	Kaartpunten gebouwen in de dorpen en steden	ontbreekt		herostedenMarkers niet in godot/data-src/places/points.json (omvang S)	
+game/js/landmarks/herosteden_markers.js	Kaartpunten gebouwen in de dorpen en steden	csharp	godot/data-src/places/export.mjs		
 game/js/landmarks/herosteden_ortho.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/herosteden_palet.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/herosteden_publiek.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
@@ -91,7 +91,7 @@ game/js/landmarks/stad3data.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Ba
 game/js/landmarks/stad3generic.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/stad3kit.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/stad3offices.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
-game/js/landmarks/stad3places.js	Kaartplekken kantoorgebouwen met verzonnen namen	ontbreekt		STAD3_ALL_PLACES niet in godot/data-src/places/points.json, niet in snelreizen (omvang S)	
+game/js/landmarks/stad3places.js	Kaartplekken kantoorgebouwen met verzonnen namen	csharp	godot/data-src/places/export.mjs		
 game/js/landmarks/stad3registry.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/stad3volumes.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
 game/js/landmarks/stationkit.js	Onderdelen stationsmodellen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
@@ -108,7 +108,7 @@ game/js/launchcompile.js	Shaders vooraf compileren	csharp	godot/src/Gde.Game/Pre
 game/js/leakwatch.js	Lektellers voor ontwikkeling	niet-overgenomen		dev-hulp; godot/src/Gde.Game/FrameStats.cs meet frames	Mogen de meet- en controlemodules voor ontwikkelaars vervallen?
 game/js/leeftijd.js	Leeftijdsgroepen volwassenen	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs PickAge		
 game/js/leeftijdkleding.js	Kleding passend bij leeftijd	ontbreekt		geen koppeling leeftijd-kleding in de port (omvang S)	
-game/js/leeftijdverdeling.js	Leeftijdsmix per buurt, dag en plek	ontbreekt		PickAge kent alleen het uur (omvang M)	
+game/js/leeftijdverdeling.js	Leeftijdsmix per buurt, dag en plek	csharp	godot/src/Gde.Simulation/CityLife/Neighbourhoods.cs		
 game/js/legacysave.js	Kaart Nieuw verhaal bij oude save	ontbreekt		godot/src/Gde.Simulation/Saving/JsImporter.cs meldt alleen; keuzekaart ontbreekt (omvang S)	
 game/js/legacysavecardui.js	Scherm voor oude save	ontbreekt		geen kaart in de UI (omvang S)	
 game/js/lichtreactie.js	Verkeer en voetgangers reageren op richtingaanwijzer	ontbreekt		alleen knippergeluid (omvang M)	
@@ -118,7 +118,7 @@ game/js/liftportaal3d.js	Bewegende liftdeuren en display	ontbreekt		niet gevonde
 game/js/lightcurve.js	Lichtcurve over de dag	csharp	godot/src/Gde.Game/Atmosphere/LightMood.cs		
 game/js/lightpatch.js	Shaderoptimalisatie three.js	niet-overgenomen		niet van toepassing in Godot	Mag web-, DOM- en three.js-techniek zonder tegenhanger in Godot vervallen?
 game/js/lightphase.js	Fase verkeerslichten per plek	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs PlaceHash		
-game/js/lijnbussen.js	Speler rijdt mee als echte lijndienst tussen AI-verkeer	ontbreekt		BusSystem en de bijbaan staan los van het lijnenverkeer (omvang L)	
+game/js/lijnbussen.js	Speler rijdt mee als echte lijndienst tussen AI-verkeer	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs		
 game/js/lijnloon.js	Loon buschauffeur	csharp	godot/src/Gde.Simulation/SideJobs/TimetableRun.cs		
 game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)	
 game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
@@ -128,7 +128,7 @@ game/js/litpanes.js	Patroon van verlichte ramen	ontbreekt		godot/src/Gde.Game/bu
 game/js/livebussen.js	Live buslocaties	csharp	godot/src/Gde.Simulation/Transit/Live/LiveBuses.cs		
 game/js/livestock.js	Vee houden en verkopen	ontbreekt		godot/src/Gde.Simulation/Business/HerdSystem.cs heeft soorten en prijzen; zichtbare dieren en voerbonus uit klussen ontbreken (omvang S)	
 game/js/livetrains.js	Live treinvertraging en uitval	csharp	godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs		
-game/js/livingworld.js	Wereld herkent je daden (mensen, radionieuws, buurtkrant)	ontbreekt		geen herkenning, radionieuws over daden of buurtkrantje (omvang M)	
+game/js/livingworld.js	Wereld herkent je daden (mensen, radionieuws, buurtkrant)	csharp	godot/src/Gde.Simulation/CityLife/RecognitionSystem.cs		
 game/js/loaderror.js	Foutscherm bij laden	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
 game/js/loadgate.js	Doorlopende laadbalk	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
 game/js/loadlogic.js	Laadvarianten en stappen per sprong	csharp	godot/src/Gde.Game/Ui/Logic/LoadTrips.cs		
@@ -139,9 +139,9 @@ game/js/loadwait.js	Meldingen uitstellen tot na laden	ontbreekt		niet gevonden (
 game/js/lobby.js	Lobby, code en openbare lijst	ontbreekt		godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wachtwoord naast de code, uitnodigen en verbindingstest ontbreken (omvang S)	
 game/js/lobby_door.js	Deur heeft voorrang op voertuig	ontbreekt		voorrangsregel niet gevonden (omvang S)	
 game/js/lobbyui.js	Lobbyscherm	ontbreekt		godot/src/Gde.Game/Multiplayer/LobbyPanel.cs is eenvoudiger: geen kleur- of figuurkeuze, geen verbindingstest (omvang M)	
-game/js/localmap.js	Plattegrond bij voetbal, padel en kart	ontbreekt		geen lokale minimap (omvang M)	
-game/js/localmapdraw.js	Tekenen van die plattegrond	ontbreekt		ontbreekt (omvang M)	
-game/js/localmapvelden.js	Drie veldkaarten	ontbreekt		ontbreekt (omvang S)	
+game/js/localmap.js	Plattegrond bij voetbal, padel en kart	csharp	godot/src/Gde.Game/Ui/Logic/FieldPlan.cs		
+game/js/localmapdraw.js	Tekenen van die plattegrond	csharp	godot/src/Gde.Game/Map/Minimap.cs		
+game/js/localmapvelden.js	Drie veldkaarten	csharp	godot/src/Gde.Game/Ui/Logic/FieldPlan.cs		
 game/js/locks.js	Sluizen	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs		
 game/js/lod3d.js	Detailniveaus	godot	Godot mesh-LOD en VisibilityRange; godot/src/Gde.Game/TileStreamer.cs		
 game/js/lodkit3d.js	LOD-hulpjes three.js	niet-overgenomen		niet nodig in Godot	Mag web-, DOM- en three.js-techniek zonder tegenhanger in Godot vervallen?
@@ -164,7 +164,7 @@ game/js/loopbaanhandelboerui.js	Blok Erf en opslag	csharp	godot/src/Gde.Game/Eco
 game/js/loopbaanhandelnet.js	Netwerkberichten handel	niet-overgenomen		vervangen door de authoritative simulatie (commando's TradeSystem)	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/loopbaankaarten.js	Loopbaankaart bij de verhaalstap	csharp	godot/src/Gde.Game/Menu/CareerCardPages.cs		
 game/js/loopbaanlive.js	Werk telt mee voor de loopbaan	csharp	godot/src/Gde.Simulation/Economy/CareerSystem.cs Earn; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
-game/js/loopbaansamen.js	Samen werken als ploeg met teambonus	ontbreekt		geen ploeg, uitnodiging of bonus (omvang L)	
+game/js/loopbaansamen.js	Samen werken als ploeg met teambonus	csharp	godot/src/Gde.Game/Multiplayer/Crew.cs		
 game/js/loopbaansamennet.js	Berichten en schermen ploegspel	ontbreekt		ontbreekt (omvang M)	
 game/js/loopbaanui.js	Detailpaneel per vak	ontbreekt		godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt (omvang S)	
 game/js/losbudget.js	Prestatiebudget losse voorwerpen	niet-overgenomen		JS-prestatiehulp	Mogen de meet- en controlemodules voor ontwikkelaars vervallen?
@@ -210,7 +210,7 @@ game/js/meldingsdoel.js	Kiezen bij welke melding je hoort	csharp	godot/src/Gde.S
 game/js/meleecombo.js	Combo's met slaan	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs Swing		
 game/js/meleecrime.js	Slaan als vergrijp	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs		
 game/js/memwatch.js	Geheugenmeting	niet-overgenomen		dev-hulp	Mogen de meet- en controlemodules voor ontwikkelaars vervallen?
-game/js/menigtopkijken.js	Publiek kijkt op bij een knal	ontbreekt		niet gevonden (omvang S)	
+game/js/menigtopkijken.js	Publiek kijkt op bij een knal	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
 game/js/menuachtergrond.js	Levende achtergrond titelscherm	csharp	godot/src/Gde.Game/Main.Title.cs (draait rond de Martinitoren)		
 game/js/menugate.js	Menu wacht op meldingen	ontbreekt		geen meldingkaart boven open menu of kaart (omvang S)	
 game/js/menumelding.js	Melding binnen het menu	ontbreekt		ontbreekt (omvang S)	
@@ -246,11 +246,11 @@ game/js/missioncheckpoint.js	Herstarten bij checkpoint	ontbreekt		godot/src/Gde.
 game/js/missioncurve.js	Controle moeilijkheidscurve	niet-overgenomen		ontwikkelaudit	Mogen de meet- en controlemodules voor ontwikkelaars vervallen?
 game/js/missionduo.js	Missies buiten volgorde met z'n tweeen	niet-overgenomen		kan in de port niet voorkomen	Mag de regeling voor missies buiten volgorde vervallen?
 game/js/missiongates.js	Voorwaarden om te starten met uitleg	ontbreekt		godot/src/Gde.Simulation/Story/StoryFacts.cs; uitleg waar je iets haalt beperkt (omvang S)	
-game/js/missionicons.js	Pictogram per missie (30)	ontbreekt		geen missie-iconen op kaart, telefoon of HUD (omvang M)	
+game/js/missionicons.js	Pictogram per missie (30)	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
 game/js/missionlanes.js	Fatbikes, kroegpubliek en andere gevaren	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs		
-game/js/missionmap.js	Kaartlagen van de lopende missie	ontbreekt		godot/src/Gde.Game/Map/MapState.Overlay.cs zet alleen punten; lijnen en gebieden ontbreken (omvang M)	
-game/js/missionmapdraw.js	Tekenen van lijnen en gebieden	ontbreekt		ontbreekt (omvang S)	
-game/js/missionmaplive.js	Live stand op die lagen	ontbreekt		alleen punten (omvang S)	
+game/js/missionmap.js	Kaartlagen van de lopende missie	csharp	godot/src/Gde.Simulation/Story/MissionMap.cs		
+game/js/missionmapdraw.js	Tekenen van lijnen en gebieden	csharp	godot/src/Gde.Game/Map/MapPins.cs		
+game/js/missionmaplive.js	Live stand op die lagen	csharp	godot/src/Gde.Game/Map/MapState.Overlay.cs		
 game/js/missionmarker3d.js	Markervormen en waypointstippen	ontbreekt		gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs) (omvang S)	
 game/js/missionplace.js	Plek zoeken voor rekwisieten	niet-overgenomen		vaste coordinaten in godot/data-src/story/world.json	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/missionposts.js	M30: drie bolwerken verdelen	ontbreekt		posten per speler ontbreken (omvang S)	
@@ -258,9 +258,9 @@ game/js/missionquery.js	Doorgeefluik voor missievragen	niet-overgenomen		StorySy
 game/js/missionrequirements.js	Eisen als boot, wapen, racewagen	ontbreekt		godot/src/Gde.Simulation/Story/StoryFacts.cs kent een deel; melding verkeerd voertuig beperkt (omvang S)	
 game/js/missionrules.js	Wachttijden, vastlopen en opnieuw spawnen	ontbreekt		godot/src/Gde.Simulation/Story/StoryWorld.cs; vastloopdetectie en dijketappes beperkt (omvang S)	
 game/js/missions.js	Missiemotor	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs		
-game/js/missions_akte12.js	Aankleding start- en doelplekken akte 1 en 2	ontbreekt		godot/src/Gde.Simulation/Places/Dressing.cs alleen enkele missies (omvang M)	
+game/js/missions_akte12.js	Aankleding start- en doelplekken akte 1 en 2	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missions_akte2.js	Missies akte 2	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
-game/js/missions_akte3.js	Extra laag M12 tot M16 (regelkaarten, wachtfiguren, decor)	ontbreekt		godot/tools/story/defs.mjs importeert deze laag niet (omvang M)	
+game/js/missions_akte3.js	Extra laag M12 tot M16 (regelkaarten, wachtfiguren, decor)	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missions_akte4.js	Missies akte 4	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missions_akte45.js	Extra laag M17 tot M26	ontbreekt		godot/tools/story/defs.mjs importeert deze laag niet (omvang M)	
 game/js/missions_akte5.js	Missies akte 5	csharp	godot/tools/story/defs.mjs		
@@ -271,11 +271,11 @@ game/js/missionsdata_zij.js	Zijmissies eerste reeks	csharp	godot/src/Gde.Simulat
 game/js/missionsdata_zij2.js	Zijmissies tweede reeks	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
 game/js/missionsdata_zij_gebied2.js	Zijmissies per gebied	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
 game/js/missionstats.js	Cijfers op de uitslagkaart	ontbreekt		tijd, schade en stuntregels ontbreken; alleen medailles (omvang S)	
-game/js/missionstory.js	Figuranten: faalregels, houding, oogcontact	ontbreekt		cutscenes-export geeft alleen naam en shirtkleur (omvang M)	
-game/js/missionstory_akte2.js	Figuur, pose en faalregel per missie akte 2	ontbreekt		niet overgezet (omvang M)	
-game/js/missionstory_akte4.js	Figuur, pose en faalregel akte 4	ontbreekt		niet overgezet (omvang M)	
-game/js/missionstory_akte5.js	Figuur, pose en faalregel akte 5	ontbreekt		niet overgezet (omvang M)	
-game/js/missionstory_akte6.js	Figuur, pose en faalregel akte 6	ontbreekt		niet overgezet (omvang M)	
+game/js/missionstory.js	Figuranten: faalregels, houding, oogcontact	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte2.js	Figuur, pose en faalregel per missie akte 2	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte4.js	Figuur, pose en faalregel akte 4	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte5.js	Figuur, pose en faalregel akte 5	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte6.js	Figuur, pose en faalregel akte 6	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missiontarget.js	Doel op winkel, weg of verhuur bepalen tijdens spelen	ontbreekt		godot/tools/story/defs.mjs place() legt vaste coordinaten vast (omvang S)	
 game/js/missionvehicleguard.js	Missievoertuig blijft instapbaar	ontbreekt		godot/src/Gde.Simulation/Story/StoryWorld.cs Guard; na herhaald doodgaan faalt de missie (omvang S)	
 game/js/missionwindow.js	Tijdvensters in missies	csharp	godot/src/Gde.Simulation/Story/StoryData.cs WindowDef		
@@ -312,7 +312,7 @@ game/js/multiplayerbussen.js	Live bussen samen	csharp	godot/src/Gde.Game/Multipl
 game/js/multiplayerdressing.js	Stadsaankleding van de opener bij de gast	ontbreekt		niet gevonden (omvang S)	
 game/js/multiplayerdrivebuttons.js	Claxon en sirene van de bestuurder	csharp	godot/src/Gde.Game/Main.Actions.cs	SoundHornCommand	
 game/js/multiplayerfeel.js	Speelgevoel per speler (schud, trilling)	ontbreekt		niet als eigen regel nagebouwd (omvang S)	
-game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	ontbreekt		alleen LanGame.PlayAs na laden (omvang M)	
+game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs		
 game/js/multiplayergelijken.js	Moi-toets en reizen naar een medespeler	ontbreekt		alleen PingCommand (omvang S)	
 game/js/multiplayergoal.js	Doel delen met J of N	ontbreekt		niet gevonden (omvang S)	
 game/js/multiplayerhostwisselui.js	Scherm bij hostwissel	ontbreekt		alleen meldingen; overdrachtsscherm ontbreekt (omvang S)	
@@ -351,8 +351,8 @@ game/js/navtarget.js	Soorten doelen met voorrang en kleur	ontbreekt		MapState al
 game/js/net/brokers.js	Openbare brokers	csharp	godot/src/Gde.Net/Online/BrokerPool.cs		
 game/js/net/codec.js	Berichtformaat	csharp	godot/src/Gde.Net/Wire.cs		
 game/js/net/desync.js	Controle op uit de pas lopen	ontbreekt		geen desync-hash (omvang S)	
-game/js/net/diagnose.js	Verbinding testen	ontbreekt		ontbreekt (omvang M)	
-game/js/net/diagnoseenv.js	Metingen voor die test	ontbreekt		ontbreekt (omvang S)	
+game/js/net/diagnose.js	Verbinding testen	csharp	godot/src/Gde.Net/Online/ConnectionCheck.cs		
+game/js/net/diagnoseenv.js	Metingen voor die test	csharp	godot/src/Gde.Net/Online/ConnectionCheck.cs		
 game/js/net/hub.js	Host verdeelt berichten	csharp	godot/src/Gde.Net/HostSession.cs		
 game/js/net/interp.js	Interpolatie	csharp	godot/src/Gde.Net/SnapshotView.cs InterpolationDelay		
 game/js/net/ipctransport.js	Electron-IPC-transport	niet-overgenomen		geen Electron meer; godot/src/Gde.Game/Multiplayer/EnetLink.cs	Mag web-, DOM- en three.js-techniek zonder tegenhanger in Godot vervallen?
@@ -384,7 +384,7 @@ game/js/notifyqueue.js	Wachtrij van meldingen	csharp	godot/src/Gde.Game/Progress
 game/js/npcinstap.js	Passagier stapt zichtbaar in en uit	csharp	godot/src/Gde.Game/Main.Boarding.cs; godot/src/Gde.Game/VehicleModels/VehicleDoorView.cs (branch godot/issues-zitten)		
 game/js/nutab.js	Nu-tab	csharp	godot/src/Gde.Game/Main.Spelen.cs		
 game/js/occlusionraster.js	Occlusie	godot	godot/src/Gde.Game/TileStreamer.cs	Godot occlusion culling / zichtbaarheid (niet apart ingesteld nodig)	
-game/js/occupants.js	Passagiers en wachtenden in auto's	ontbreekt		niet gevonden (omvang M)	
+game/js/occupants.js	Passagiers en wachtenden in auto's	csharp	godot/src/Gde.Simulation/Traffic/Occupants.cs		
 game/js/ochtendkaart.js	Ochtendkaart	ontbreekt		ontbreekt (omvang S)	
 game/js/offences.js	Verkeersovertredingen	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
 game/js/office3d.js	Kantoor Wiebelwerk	ontbreekt		Shapes-set kantoor is eenvoudig (omvang S)	
@@ -441,11 +441,11 @@ game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/Trave
 game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
 game/js/padcombo.js	Controllercombinaties	ontbreekt		herhaal en voertuigwissel ontbreken (omvang S)	
 game/js/paddepoel3d.js	Dak winkelcentrum Paddepoel	csharp	godot/tools/Gde.Baker/detail_export.mjs buildPaddepoelRoof		
-game/js/padel.js	Padelbanen met vaste paren en publiek	ontbreekt		godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs op 1 baan; meer banen, vaste paren en ballonnen ontbreken (omvang M)	
-game/js/padelclubavond.js	Clubavond met halve competitie	ontbreekt		ontbreekt (omvang M)	
+game/js/padel.js	Padelbanen met vaste paren en publiek	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
+game/js/padelclubavond.js	Clubavond met halve competitie	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
 game/js/padellines.js	Teksten van het padelpaar	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs padellines		
 game/js/padelmatch.js	Padelwedstrijd met slagsoorten en prijzen	ontbreekt		godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs; lob, slagkwaliteit en prijzen ontbreken (omvang S)	
-game/js/padelprofielen.js	Zes paren met stijl en niveau	ontbreekt		alleen moeilijkheid (omvang M)	
+game/js/padelprofielen.js	Zes paren met stijl en niveau	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
 game/js/padelrules.js	Padelregels	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs		
 game/js/padelstatus.js	Stappen en serveertimer	ontbreekt		alleen stand en punten (omvang S)	
 game/js/padlogic.js	Controllerlogica	csharp	godot/src/Gde.Game/Input/GameInput.cs		
@@ -459,7 +459,7 @@ game/js/pannenkoek.js	Pannenkoekenspel	ontbreekt		godot/src/Gde.Simulation/Activ
 game/js/pannenkoekenschip.js	Model restaurantschip	ontbreekt		niet gevonden (omvang S)	
 game/js/pannenkoekrules.js	Regels pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs		
 game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (branch godot/issues-klein)		
-game/js/parcelambience.js	Aankleding akkers en kavels	ontbreekt		godot/src/Gde.Game/Countryside/FieldDecor.cs en gewasrijen; kavelstroken, rollen en 10 diersoorten beperkt (omvang M)	
+game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelambience3d.js	Bermstroken en gewasvormen	ontbreekt		deels (omvang S)	
 game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	ontbreekt		niet bevestigd (omvang S)	
 game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	ontbreekt		ontbreekt (omvang M)	
