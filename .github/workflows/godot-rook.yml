@@ -147,9 +147,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          game="$RUNNER_TEMP/spel"
-          mkdir -p "$game" "$RUNNER_TEMP/starter"
-          tar xzf launcher/launcher.tar.gz -C "$RUNNER_TEMP/starter"
+          # tar reads the backslashes of a Windows path as escapes
+          tmp="$RUNNER_TEMP"
+          [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
+          game="$tmp/spel"
+          mkdir -p "$game" "$tmp/starter"
+          tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
           if [ "$VORM" = installer ]; then
             mv delen/*.zip in/
             setup="$(ls in/*-windows-setup.exe)"
@@ -165,11 +168,11 @@ jobs:
           fi
           rm -rf in
           case "$PRESET" in
-            Windows) echo "SPEL=$game/GDE Groningen.exe"; echo "STARTER=$RUNNER_TEMP/starter/GDE Groningen Launcher.exe" ;;
-            Linux) echo "SPEL=$game/gde-groningen"; echo "STARTER=$RUNNER_TEMP/starter/gde-groningen-launcher" ;;
+            Windows) echo "SPEL=$game/GDE Groningen.exe"; echo "STARTER=$tmp/starter/GDE Groningen Launcher.exe" ;;
+            Linux) echo "SPEL=$game/gde-groningen"; echo "STARTER=$tmp/starter/gde-groningen-launcher" ;;
             macOS)
               echo "SPEL=$game/GDE Groningen.app/Contents/MacOS/GDE Groningen"
-              echo "STARTER=$RUNNER_TEMP/starter/GDE Groningen Launcher.app/Contents/MacOS/GDE Groningen Launcher" ;;
+              echo "STARTER=$tmp/starter/GDE Groningen Launcher.app/Contents/MacOS/GDE Groningen Launcher" ;;
           esac >> "$GITHUB_ENV"
 
       - name: Spel starten

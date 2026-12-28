@@ -17,7 +17,8 @@ public partial class Main
         if (_warm <= 0) return false;
         if (--_warm == WarmFrames - CollectAt)
         {
-            GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+            // not on a phone: its runtime does not have these GC settings (see Main._Ready)
+            if (!Godot.OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
         if (_warm > 0) return true;
