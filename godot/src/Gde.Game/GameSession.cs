@@ -107,6 +107,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
+        StoryWorld.Indoors = p => Interiors.PlanOf(p) is { } plan ? (plan.Kind, plan.Variant) : null;
+        StoryWorld.ByItem = (p, type, radius) => Simulation.Find(p) is { } who && Interiors.ByItem(p, who.Position, type, radius);
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
             ? routes.Result.Find(new Point(from.X, from.Y), new Point(to.X, to.Y), TravelMode.Car)?.Points.Select(p => new PointDef(p.X, p.Y)).ToArray()
             : null;

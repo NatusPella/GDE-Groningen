@@ -106,6 +106,19 @@ public sealed partial class InteriorSystem : ISystem
         else _doorsOpen.Remove(player.Value);
     }
 
+    /// <summary>The plan of the building somebody is in.</summary>
+    public InteriorPlan? PlanOf(PlayerId player) => InsideOf(player) is var building and not 0 ? _surroundings.Plan(building) : null;
+
+    /// <summary>Whether somebody stands within <paramref name="radius"/> of a piece of furnishing of this kind.</summary>
+    public bool ByItem(PlayerId player, WorldPos at, string type, double radius)
+    {
+        if (PlanOf(player) is not { } plan) return false;
+        foreach (var item in plan.Layout.Items)
+            if (item.Type == type && plan.Frame.ToWorld(item.U + item.W / 2, item.V + item.D / 2).DistanceTo(at) <= radius + Math.Max(item.W, item.D) / 2)
+                return true;
+        return false;
+    }
+
     /// <summary>The floor level somebody is drawn on; 0 downstairs and outside.</summary>
     public int LevelOf(PlayerId player) => _visitors.TryGetValue(player.Value, out var v) && v.Inside != 0 ? v.Level : 0;
 

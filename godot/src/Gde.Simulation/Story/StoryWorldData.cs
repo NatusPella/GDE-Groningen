@@ -21,6 +21,8 @@ public enum TaskKind
     Rail,
     /// <summary>Side missions: a press per round, or lines spread over a hold.</summary>
     Rounds, Ticks,
+    /// <summary>Something inside a building of a kind (see <see cref="BuildingVisit"/>).</summary>
+    Visit,
 }
 
 /// <summary><see cref="High"/> above 0: a gate in the air, flown through between Low and High metres above the ground.</summary>
@@ -86,6 +88,14 @@ public sealed record TaskDef
     public PointDef[] Crowds { get; init; } = [];
     /// <summary>For a whole step: stacks that block sight and the way.</summary>
     public BlockDef[] Blocks { get; init; } = [];
+    /// <summary>For <see cref="TaskKind.Visit"/>: the kind of building and its variant; empty is any.</summary>
+    public string? Building { get; init; }
+    public string? Variant { get; init; }
+    public VisitAim Aim { get; init; }
+    /// <summary>The piece of furnishing to stand by with <see cref="VisitAim.Near"/>.</summary>
+    public string? Item { get; init; }
+    /// <summary>The task is only done once the player is outside again.</summary>
+    public bool Leave { get; init; }
     /// <summary>An instruction shown while this stage runs.</summary>
     public string? Help { get; init; }
     /// <summary>Said when somebody takes the wheel of the chased vehicle.</summary>
