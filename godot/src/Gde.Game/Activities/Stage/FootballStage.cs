@@ -27,6 +27,10 @@ internal sealed partial class FootballStage : ActivityStage
     private Shot _shot;
     private bool _placed, _village;
     private Label3D _replayLabel = null!;
+    private const int Referee = 100;
+    private Node3D _card = null!;
+    private MeshInstance3D _yellowCard = null!, _redCard = null!;
+    private double _refX, _refY;
 
     public Director Director { get; } = new();
 
@@ -74,11 +78,47 @@ internal sealed partial class FootballStage : ActivityStage
         _score = Kit.Text(this, board, "0 - 0", 2.2f, Accent, false);
         _replayLabel = Kit.Text(this, board + new Vector3(0, 3, 0), text("football.replay"), 1.6f, White, false);
         _replayLabel.Visible = false;
+        _card = Model();
+        _yellowCard = Card(Accent);
+        _redCard = Card(Away);
         _ball = Model();
         Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
         _marker = Model();
         Kit.Post(_marker, new Vector3(0, 0.03f, 0), 1.4f, 0.02f, new Color(Accent, 0.6f), true);
         Kit.Ball(_marker, new Vector3(0, 2.4f, 0), 0.3f, Accent, true);
+    }
+
+    private MeshInstance3D Card(Color colour)
+    {
+        var card = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.16f, 0.22f, 0.02f) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+        };
+        _card.AddChild(card);
+        return card;
+    }
+
+    // the referee keeps a few metres from the ball and holds up the card (#1179); only presentation, so every screen draws its own
+    private void DrawReferee(double ballX, double ballY, double delta)
+    {
+        var side = ballX > 0 ? -5.0 : 5.0;
+        var (dx, dy) = (ballX + side - _refX, ballY - 3 - _refY);
+        var far = Math.Sqrt(dx * dx + dy * dy);
+        var card = Director.CardSeconds > 0;
+        if (!card && far > 1.5)
+        {
+            var step = Math.Min(far, (far > 12 ? 6.5 : 3.5) * delta);
+            (_refX, _refY) = (_refX + dx / far * step, _refY + dy / far * step);
+        }
+        var (at, heading, speed) = Smooth(Referee, Field.Offset(_refX, _refY), Field.Heading(Math.Atan2(ballY - _refY, ballX - _refX)), delta);
+        Person(Referee, at, heading, speed, card ? CharacterAction.HandsUp : CharacterAction.Move);
+        Dress(Referee, Dark, Dark);
+        _card.Visible = card;
+        _card.Position = at + Vector3.Up * 2.15f;
+        _card.Rotation = new Vector3(0, Mathf.Atan2(Forward(heading).X, Forward(heading).Z), 0);
+        _redCard.Visible = Director.RedCard;
+        _yellowCard.Visible = !Director.RedCard;
     }
 
     private void Plane(double x0, double y0, double x1, double y1, double height, Color colour) =>
@@ -222,7 +262,10 @@ internal sealed partial class FootballStage : ActivityStage
                 ? (replay.Players[i * 3], replay.Players[i * 3 + 1], replay.Players[i * 3 + 2])
                 : (actor.X, actor.Y, actor.Heading);
             var (at, heading, speed) = Smooth(i, Field.Offset(x, y), Field.Heading(facing), delta);
-            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
+            // the scorers throw their arms up while they stand, the others carry on
+            var happy = replay is null && _cheer > 0 && speed < 1.5 && (actor.Team == 0) == (_jumping == 1);
+            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
+                : happy ? CharacterAction.HandsUp : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
             // above the street game the shirts carry a number (clothingkit.js)
@@ -236,6 +279,7 @@ internal sealed partial class FootballStage : ActivityStage
         var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
         _ball.Position = ball;
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
+        DrawReferee(bx, by, delta);
 
         var goals = frame.ScoreA + frame.ScoreB;
         // the home goal brings the whole ground up, one of the visitors only their own corner (arenalive.js)

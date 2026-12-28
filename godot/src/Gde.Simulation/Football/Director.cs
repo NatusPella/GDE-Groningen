@@ -32,6 +32,10 @@ public sealed class Director
     public Shot Shot { get; private set; }
     public bool Replaying => _replay is not null;
 
+    /// <summary>Seconds the referee still holds up a card, and whether it is the red one.</summary>
+    public double CardSeconds { get; private set; }
+    public bool RedCard { get; private set; }
+
     public void NextMode() => Mode = (DirectorMode)(((int)Mode + 1) % 4);
 
     private void Force(Shot shot, double seconds) => (_forced, _hold) = (shot, seconds);
@@ -39,6 +43,7 @@ public sealed class Director
     /// <summary>A call of the match, as in the activity cues (goal, penalty, corner, kickoff, halftime, fulltime).</summary>
     public void On(string call)
     {
+        if (call is "yellow" or "red") (CardSeconds, RedCard) = (2.5, call == "red");
         if (Cuts == CameraCuts.Off || Mode == DirectorMode.Player && call != "goal") return;
         switch (call)
         {
@@ -68,6 +73,7 @@ public sealed class Director
     {
         _time += dt;
         _hold -= dt;
+        CardSeconds = Math.Max(0, CardSeconds - dt);
         if (_replay is null && _time >= _replayAt)
         {
             var from = _replayAt - AfterGoal - BeforeGoal;

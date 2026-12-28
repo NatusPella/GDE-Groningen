@@ -81,6 +81,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             RaceAi = own.Options.RaceAi,
             FootballAi = own.Options.FootballAi,
             FootballDuration = own.Options.FootballDuration,
+            FootballOffside = own.Options.FootballOffside,
         };
     }
 
