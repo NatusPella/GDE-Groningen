@@ -44,7 +44,6 @@ public partial class Main
             var parts = new List<Control> { UiKit.Caption(icon, heading), UiTheme.Label(Said("ui.i.money", value), UiTheme.HeadingSize, true) };
             if (minus is { } spent) parts.Add(Menu.Kit.Fact("arrow-up", Said("ui.i.money", spent)));
             var card = Menu.Kit.Card(UiTheme.Paper, [.. parts]);
-            card.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             return card;
         }
         var sums = UiTheme.Row(18);
@@ -52,17 +51,50 @@ public partial class Main
         sums.AddChild(Sum("calendar-blank", Word("ui.i.ledger.today"), day.In, day.Out));
         sums.AddChild(Sum("chart-line-up", Word("ui.i.ledger.week"), week.In, week.Out));
         page.AddChild(sums);
-        if (_session.SavingsGoalOf(Me) is { } goal)
+        if (GoalCard(money) is { } card) page.AddChild(card);
+        return page;
+    }
+
+    private Control? GoalCard(long money)
+    {
+        if (_session.SavingsGoalOf(Me) is not { } goal) return null;
+        var row = UiTheme.Row(33);
+        row.AddChild(Menu.Kit.Ringed(goal.Share(money), 96, "coins"));
+        var words = UiTheme.Column(6);
+        words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        words.AddChild(UiKit.Caption("flag", Word("savings.title")));
+        words.AddChild(UiTheme.Label(Said("savings.line", Word(goal.Name.Id), goal.Price, goal.Missing(money)), UiTheme.TextSize));
+        row.AddChild(words);
+        return Menu.Kit.Card(UiTheme.Paper, row);
+    }
+
+    // the unlock of each act as a card: bought, for sale or still to come, under what to save for
+    private Control PerkView()
+    {
+        var page = UiTheme.Column(18);
+        var perks = _session.Perks;
+        var money = _session.Economy.Wallet.Balance(Me);
+        if (GoalCard(money) is { } goal) page.AddChild(goal);
+        var cards = ActPerkSystem.All.Select(perk =>
         {
-            var row = UiTheme.Row(33);
-            row.AddChild(Menu.Kit.Ringed(goal.Share(money), 96, "coins"));
-            var words = UiTheme.Column(6);
-            words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            words.AddChild(UiKit.Caption("flag", Word("savings.title")));
-            words.AddChild(UiTheme.Label(Said("savings.line", Word(goal.Name.Id), goal.Price, goal.Missing(money)), UiTheme.TextSize));
-            row.AddChild(words);
-            page.AddChild(Menu.Kit.Card(UiTheme.Paper, row));
-        }
+            var owned = perks.Has(Me, perk.Id);
+            var open = perks.Act(Me) >= perk.Act;
+            var head = Said("perk.act", perk.Act) + " \u00b7 " + (owned ? Word("perk.owned") : Said("perk.price", perk.Price));
+            var parts = new List<Control>
+            {
+                UiKit.Caption(owned ? "check" : open ? "coins" : "clock", head),
+                Menu.Kit.Words(Word(perk.Name.Id), UiTheme.TileSize, true),
+                Menu.Kit.Words(Word(perk.Effect.Id), UiTheme.HelpSize),
+            };
+            // no button that cannot be pressed: the card says what is still missing
+            if (!owned && open)
+                parts.Add(money >= perk.Price
+                    ? Small("coins", Said("perk.buy", perk.Price), new BuyActPerkCommand(Me, perk.Id))
+                    : Menu.Kit.Fact("coins", Said("perk.short", perk.Price - money), UiTheme.HelpSize));
+            var card = Menu.Kit.Card(owned ? UiTheme.Selected : UiTheme.Paper, [.. parts]);
+            return (Control)card;
+        });
+        page.AddChild(Menu.Kit.Grid(3, cards));
         return page;
     }
 

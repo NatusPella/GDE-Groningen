@@ -10,7 +10,7 @@ namespace Gde.Game.Multiplayer;
 /// The work one player has under way: these systems do not save it, so it does not come with the shared save.
 /// </summary>
 public sealed record WorkState(FreightState? Freight, TradeOffer[] Offers, FieldWork? Field, int? Shift, string? Job, SideJobView? View, ServiceView? Service = null,
-    string? Trucker = null, PlayerId[][]? Convoys = null, int Parts = 0, FreightChain[]? Chains = null)
+    string? Trucker = null, PlayerId[][]? Convoys = null, int Parts = 0, FreightChain[]? Chains = null, int Perks = 0, string[]? Houses = null)
 {
     public static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 }
@@ -50,7 +50,9 @@ internal sealed class WorkSection(GameSession session) : ISnapshotSection
         var convoys = session.Freight.Convoys.Select(c => c.Members.Select(m => m.Player).ToArray()).ToArray();
         var parts = session.PartsCar.Mask(id);
         var chains = session.FreightChains.Chains.Where(c => FreightChainSystem.Part(c, id)).ToArray();
-        if (parts == 0 && run is null && work is null && shift is null && !described && service is null && offers.Length == 0
+        var perks = session.Perks.Mask(id);
+        var houses = session.Economy.Property.HousesOf(id).Order(StringComparer.Ordinal).ToArray();
+        if (houses.Length == 0 && perks == 0 && parts == 0 && run is null && work is null && shift is null && !described && service is null && offers.Length == 0
             && trucker is null && convoys.Length == 0 && chains.Length == 0) return null;
         // rounded, so that a record is not sent again for every hundredth of a second
         if (described) (_view.TimeLeft, _view.ShiftLeft) = (Round(_view.TimeLeft), Round(_view.ShiftLeft));
@@ -59,7 +61,8 @@ internal sealed class WorkSection(GameSession session) : ISnapshotSection
                 Math.Floor(run.Elapsed), run.Damage, run.PriceLeft),
             offers,
             work is null ? null : new FieldWork(work.Field, work.Task, work.Rows, string.Concat(work.Cells.Select(c => c ? '1' : '0')), work.Count, work.Quality),
-            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service, trucker, convoys.Length > 0 ? convoys : null, parts, chains.Length > 0 ? chains : null);
+            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service, trucker, convoys.Length > 0 ? convoys : null, parts, chains.Length > 0 ? chains : null, perks,
+            houses.Length > 0 ? houses : null);
     }
 
     private static double? Round(double? seconds) => seconds is { } s ? Math.Ceiling(s) : null;

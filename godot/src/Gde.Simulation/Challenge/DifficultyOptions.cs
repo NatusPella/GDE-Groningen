@@ -61,7 +61,7 @@ public sealed record DifficultyOptions
         Def("footballAi", "voetbal", false, ["volg", "ontspannen", "standaard", "uitdagend"], ["volg", "volg", "volg"]),
         Def("footballDuration", "voetbal", false, ["eigen", "kort", "normaal"], ["eigen", "eigen", "eigen"]),
         Def("footballOffside", "voetbal", false, ["uit", "aan"], ["uit", "uit", "uit"]),
-        Def("income", "geld", false, ["0.75", "0.9", "1", "1.15", "1.25"], ["1.15", "1", "0.9"]),
+        Def("income", "geld", false, ["0.75", "0.9", "1", "1.15", "1.25"], ["1.15", "1", "1"]),
         Def("fines", "geld", false, ["0.5", "0.75", "1", "1.5"], ["0.5", "1", "1.5"]),
         Def("hints", "hulp", false, ["eigen", "aan", "uit"], ["aan", "eigen", "eigen"]),
         Def("storyMode", "hulp", false, ["uit", "aan"], ["uit", "uit", "uit"]),

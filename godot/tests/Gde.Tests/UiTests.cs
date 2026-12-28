@@ -223,9 +223,9 @@ public static class UiTests
         Check.Equal(7, menu.VisibleTabs.Count);
         Check.Equal("nu", menu.Part.Id);
         menu.Select("bedrijven");
-        Check.Equal("tekoop", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        Check.Equal("tekoop,voordelen", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
         menu.SetOwned(["boerderij"]);
-        Check.Equal("overzicht,boerderij,tekoop", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        Check.Equal("overzicht,boerderij,tekoop,voordelen", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
         menu.StepTab(-4);
         Check.Equal("systeem", menu.Tab.Id);
         menu.StepTab(1);

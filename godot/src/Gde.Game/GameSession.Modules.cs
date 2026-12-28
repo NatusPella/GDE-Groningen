@@ -224,6 +224,7 @@ public sealed partial class GameSession
         AddMuggings();
         AddProfile();
         AddStoryGate(dataDirectory);
+        AddActPerks();
         AddOwnedVehicles();
         AddPoliceHooks();
         AddCityLife(dataDirectory);

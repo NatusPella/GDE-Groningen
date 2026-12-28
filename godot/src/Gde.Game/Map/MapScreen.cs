@@ -289,6 +289,14 @@ public partial class MapScreen : Control
         ShowCard(title, Router.Distance(_state.At, new Gde.World.Point(x, y)), signs);
     }
 
+    /// <summary>Opens the card of a trip to a spot, as if it was the picked waypoint.</summary>
+    public void OfferTripTo(double x, double y)
+    {
+        _picked = (x, y);
+        _travelTopic = MapSystem.TravelToSpotTopic(x, y);
+        ShowCard(T("map.pick.waypoint"), Router.Distance(_state.At, new Gde.World.Point(x, y)), []);
+    }
+
     /// <summary>The ways from here to a place; null leaves the group trip without a price.</summary>
     public Func<WorldPos, WorldPos, IReadOnlyList<TravelOption>>? Rides { get; set; }
 
