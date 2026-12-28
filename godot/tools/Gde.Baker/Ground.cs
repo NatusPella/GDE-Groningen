@@ -144,9 +144,13 @@ internal sealed partial class TileBaker
 
     private static readonly uint CityPaving = Style.Rgb(0x8a7a6b, (byte)(Gde.World.Surface.Paving | RoadStyle));
 
+    // open country that no parcel or green area covers grows grass too, instead of lying bare (#1884)
+    private static readonly uint RuralLand = Style.Rgb(GreenKinds.PastureColour, Gde.World.Surface.Grass);
+
     private void Ground()
     {
         const float size = BakedTileFile.CellSize;
+        var land = _roads.Any(r => r.BuiltUp) ? Land : RuralLand;
         for (var cx = 0; cx < 1000 / BakedTileFile.CellSize; cx++)
         for (var cy = 0; cy < 1000 / BakedTileFile.CellSize; cy++)
         {
@@ -161,7 +165,7 @@ internal sealed partial class TileBaker
                 Vector2 o = corner + new Vector2(x, y) * step;
                 var paved = InOldCity(originX + o.X + step / 2, originY + o.Y + step / 2);
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
-                    Fan(mesh, part, -0.04f, paved ? CityPaving : Land, true);
+                    Fan(mesh, part, -0.04f, paved ? CityPaving : land, true);
             }
         }
     }
