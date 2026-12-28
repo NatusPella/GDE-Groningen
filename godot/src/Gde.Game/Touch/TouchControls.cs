@@ -26,6 +26,19 @@ public partial class TouchControls : Control
     ];
 
     private readonly Dictionary<int, string> _held = [];
+    // every other action of the moment, on the sheet behind the "Meer" button (nothing needs a keyboard)
+    private const float CellWidth = 250, CellHeight = 76;
+    private const int CellColumns = 6;
+    private static readonly (string Context, string Up, string Down, string Left, string Right)[] Sticks =
+    [
+        ("foot", "foot_forward", "foot_back", "foot_left", "foot_right"),
+        ("vehicle", "", "", "vehicle_left", "vehicle_right"),
+        ("craft", "craft_up", "craft_down", "craft_left", "craft_right"),
+        ("air", "air_forward", "air_back", "air_left", "air_right"),
+        ("minigame", "minigame_up", "minigame_down", "minigame_left", "minigame_right"),
+    ];
+    private IReadOnlyList<(string Action, string Label)> _sheet = [];
+    private bool _sheetOpen;
     private Func<string, string> _text = null!;
     private int _stickFinger = -1, _lookFinger = -1, _wheelFinger = -1;
     private Vector2 _stickAt, _stick;
@@ -35,6 +48,11 @@ public partial class TouchControls : Control
     public event Action<Vector2>? Looked;
     /// <summary>A finger dragged while it holds the wheel button.</summary>
     public event Action<Vector2>? Pointed;
+
+    /// <summary>The contexts of the actions that do something right now (actions.json); the stick drives these too.</summary>
+    public Func<IReadOnlyList<string>> Contexts { get; set; } = static () => [];
+    /// <summary>What goes on the sheet for those contexts, with its label.</summary>
+    public Func<IReadOnlyList<string>, IReadOnlyList<(string Action, string Label)>> Sheet { get; set; } = static _ => [];
 
     public static TouchControls Create(Func<string, string> text) => new() { _text = text };
 
@@ -59,6 +77,7 @@ public partial class TouchControls : Control
     {
         if (shown == Visible && driving == _driving) return;
         ReleaseAll();
+        _sheetOpen = false;
         (Visible, _driving) = (shown, driving);
         // a tap on the world must not count as a mouse click there; menus do need it
         Godot.Input.EmulateMouseFromTouch = !shown;
@@ -68,6 +87,7 @@ public partial class TouchControls : Control
     private Spot[] Spots => _driving ? Driving : OnFoot;
     private Vector2 Centre(Spot spot) => Size + spot.FromCorner * _scale;
     private Vector2 MenuSpot => new(Size.X - 60, 60);
+    private Vector2 MoreSpot => new(Size.X - 180, 60);
     private Vector2 StickHome => new(190, Size.Y - 460);
 
     public override void _Input(InputEvent happened)
@@ -88,8 +108,38 @@ public partial class TouchControls : Control
         }
     }
 
+    private Rect2 Cell(int index)
+    {
+        var columns = Math.Min(CellColumns, Math.Max(1, _sheet.Count));
+        var left = (Size.X - columns * CellWidth) / 2;
+        return new Rect2(left + index % columns * CellWidth, 130 + index / columns * CellHeight, CellWidth - 8, CellHeight - 8);
+    }
+
+    private void OpenSheet(bool open)
+    {
+        _sheetOpen = open;
+        _sheet = open ? Sheet(Contexts()) : [];
+        QueueRedraw();
+    }
+
     private void Down(int finger, Vector2 at)
     {
+        if (at.DistanceTo(MoreSpot) < Button)
+        {
+            OpenSheet(!_sheetOpen);
+            return;
+        }
+        if (_sheetOpen)
+        {
+            for (var i = 0; i < _sheet.Count; i++)
+            {
+                if (!Cell(i).HasPoint(at)) continue;
+                _held[finger] = _sheet[i].Action;
+                Press(_sheet[i].Action, 1);
+                QueueRedraw();
+                return;
+            }
+        }
         if (at.DistanceTo(MenuSpot) < Button)
         {
             Press("pause", 1);
@@ -115,7 +165,12 @@ public partial class TouchControls : Control
 
     private void Up(int finger)
     {
-        if (_held.Remove(finger, out var action)) Press(action, 0);
+        if (_held.Remove(finger, out var action))
+        {
+            Press(action, 0);
+            // one tap, one action: the sheet goes away again
+            if (_sheetOpen && _sheet.Any(cell => cell.Action == action)) OpenSheet(false);
+        }
         if (finger == _stickFinger)
         {
             _stickFinger = -1;
@@ -131,13 +186,17 @@ public partial class TouchControls : Control
     private void Push(Vector2 stick)
     {
         _stick = stick;
-        var prefix = _driving ? "vehicle_" : "foot_";
-        Press(prefix + "left", -stick.X);
-        Press(prefix + "right", stick.X);
-        if (!_driving)
+        var live = Contexts();
+        var own = _driving ? "vehicle" : "foot";
+        foreach (var s in Sticks)
         {
-            Press("foot_forward", -stick.Y);
-            Press("foot_back", stick.Y);
+            // a released stick lets go of everything it may have held
+            if (stick != Vector2.Zero && s.Context != own && !live.Contains(s.Context)) continue;
+            Press(s.Left, -stick.X);
+            Press(s.Right, stick.X);
+            if (s.Up.Length == 0) continue;
+            Press(s.Up, -stick.Y);
+            Press(s.Down, stick.Y);
         }
         QueueRedraw();
     }
@@ -163,6 +222,17 @@ public partial class TouchControls : Control
         DrawCircle(home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero), 36, new Color(1, 1, 1, 0.45f));
         foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
         Knob(font, MenuSpot, _text("touch.menu"), false);
+        Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
+        if (!_sheetOpen) return;
+        for (var i = 0; i < _sheet.Count; i++)
+        {
+            var cell = Cell(i);
+            var down = _held.ContainsValue(_sheet[i].Action);
+            DrawRect(cell, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.7f));
+            DrawRect(cell, new Color(1, 1, 1, 0.6f), false, 2);
+            DrawString(font, cell.Position + new Vector2(10, cell.Size.Y / 2 + 6), _sheet[i].Label, HorizontalAlignment.Center,
+                cell.Size.X - 20, 17, down ? Colors.Black : Colors.White);
+        }
     }
 
     private void Knob(Font font, Vector2 at, string text, bool down)

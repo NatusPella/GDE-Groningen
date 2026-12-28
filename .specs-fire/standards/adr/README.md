@@ -45,7 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
-| 0100–0119 | Godot-port (`godot/main`); 0100–0111 gebruikt | port-docs |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0112 gebruikt | port-docs |
 
 ## Lijst
 
@@ -150,3 +150,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0109](0109-stemcatalogus-uit-de-javascript-game.md) | De gesproken regels van de Godot-port komen als catalogus uit de JavaScript-game | besloten |
 | [0110](0110-dedicated-server-is-het-spel-headless.md) | De dedicated server is het spel zelf, headless in Godot | voorgesteld |
 | [0111](0111-een-wereld.md) | Er is één wereld: de provincie; de stad is een plek daarin | besloten |
+| [0112](0112-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |

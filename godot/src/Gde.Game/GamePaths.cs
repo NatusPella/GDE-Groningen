@@ -4,7 +4,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// Where the loose data is. In a package: a folder "gde" next to the program (on macOS in Contents/Resources), or
-/// the folder named by GDE_PACKAGE. In the repository: godot/ and the assets of the JavaScript game.
+/// the folder named by GDE_PACKAGE. On Android: user://gde. In the repository: godot/ and the assets of the JavaScript game.
 /// </summary>
 public static class GamePaths
 {
@@ -52,6 +52,12 @@ public static class GamePaths
 
     private static string Find()
     {
+        // a phone has nothing next to the program: Mobile/DataInstall.cs fills the own storage of the app
+        if (OS.HasFeature("android"))
+        {
+            Packaged = true;
+            return ProjectSettings.GlobalizePath("user://gde");
+        }
         var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
         string?[] packages = [System.Environment.GetEnvironmentVariable("GDE_PACKAGE"), Path.Combine(program, "gde"), Path.Combine(program, "..", "Resources", "gde")];
         foreach (var package in packages)

@@ -13,6 +13,8 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 2. Mag de Android-app voorlopig wachten?
 
+**Beantwoord (28-12): nee. De Android-app wordt nu gebouwd en zit in de volgende Godot-release (ADR 0112).**
+
 - **Gaat over** (geen "niet-overgenomen"-regels): APK bouwen, volledig scherm, terugknop, save als bestand. Er is nog geen Android-exportpreset. Dit staat nu als "ontbreekt", niet als "niet overgenomen". Aanraakbediening en schermtoetsenbord zijn er deels al.
 - **Aanbeveling:** Ja, eerst de desktopversie af; Android daarna als eigen pakket (omvang L).
 - **Bij ja:** De volgende Godot-release heeft geen APK. De huidige Android-gebruikers houden de oude versie.

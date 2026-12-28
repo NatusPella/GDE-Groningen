@@ -4,7 +4,7 @@ name: godot-setup
 description: Godot (.NET) en zo nodig de exportsjablonen ophalen, controleren en als GODOT klaarzetten
 inputs:
   sjablonen:
-    description: 'Exportsjablonen voor Windows, Linux of macOS; leeg = alleen de editor'
+    description: 'Exportsjablonen voor Windows, Linux, macOS of Android; leeg = alleen de editor'
     required: false
     default: ''
 runs:
@@ -48,6 +48,7 @@ runs:
           Windows) wanted='templates/windows_*x86_64*' ;;
           Linux) wanted='templates/linux_*x86_64*' ;;
           macOS) wanted='templates/macos.zip' ;;
+          Android) wanted='templates/android_*.apk' ;;
           *) echo "::error::onbekende sjablonen: $SJABLONEN"; exit 1 ;;
         esac
         fetch "${name}_export_templates.tpz" "$GODOT_SHA_TEMPLATES"

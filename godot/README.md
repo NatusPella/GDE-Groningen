@@ -171,8 +171,24 @@ op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op ee
 "Godot-port".
 
 Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
-Er is geen ondertekening of notarisatie, geen installer, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
+Er is geen ondertekening of notarisatie (behalve de Android-APK), geen installer en geen Steam. Uitgeven gebeurt alleen door
 de coördinator en de eigenaar.
+
+## Android
+
+`godot/scripts/package.sh --preset=Android <map>` levert een APK (arm64, `nl.natuspella.gde.groningen`, hetzelfde
+versienummer als de JavaScript-app), een `android-audio.zip` en de `data`-zips (ADR 0112). Op de telefoon kiest de
+speler die zips bij de eerste start. Tekenen gaat met de sleutel van de JavaScript-app uit
+`GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` en `_PASSWORD` (Godot kent een wachtwoord voor kluis en sleutel samen);
+zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
+
+- Android SDK: `cmdline-tools`, `platform-tools` en `build-tools;36.1.0`, met het pad in Godot onder Editor Settings,
+  Export > Android (daar ook het Java-pad, JDK 17 of nieuwer);
+- het .NET-runtimepakket `microsoft.netcore.app.runtime.mono.android-arm64` (van nuget.org);
+- `zip` en Node.
+
+Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
+Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.
 
 ## Saves en samen spelen
 

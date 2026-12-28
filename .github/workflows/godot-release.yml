@@ -5,8 +5,8 @@
 #   proef           tag godot-vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): alles tot en met de notities
 #
-# Versie: desktop/package.json, zoals het JavaScript-spel. Geen Pages en geen Android. Uitleg: docs/ACTIONS.md, "Godot-port".
-# Geheimen: alleen de standaard GITHUB_TOKEN. Geen code signing (macOS alleen ad hoc).
+# Versie: desktop/package.json, zoals het JavaScript-spel. Geen Pages. Uitleg: docs/ACTIONS.md, "Godot-port".
+# Geheimen: de standaard GITHUB_TOKEN en, voor de APK, de Android-sleutel van environment release. Geen code signing (macOS alleen ad hoc).
 name: Godot-release
 
 on:
@@ -269,7 +269,7 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  # Windows, Linux en macOS; er is geen Android-versie van de port
+  # Windows, Linux, macOS en Android
   pakket:
     name: Pakketten
     needs: [plan, wereld]
@@ -279,6 +279,8 @@ jobs:
     with:
       wereld_artifact: release-wereld
       bewaardagen: 14
+      gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+    secrets: inherit
     permissions:
       contents: read
 
