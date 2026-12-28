@@ -34,6 +34,20 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
     public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
+    /// <summary>The lift, PTO and implement of the tractor this player drives, for the hint on the field.</summary>
+    public (bool Lowered, bool Pto, bool Broken)? Implement(PlayerId player)
+    {
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out _, out var to, out _)) continue;
+            var record = VehicleRecord.Read(to);
+            if (record.SeatOf(player) == 0 && vehicles.Catalog[record.Spec].HasImplements)
+                return ((record.Lamps & 1024) != 0, (record.Lamps & 2048) != 0, Gde.Vehicles.VehicleWear.Implement(record.Arm).Broken);
+        }
+        return null;
+    }
+
     /// <summary>Where the burnt out vehicles of the host stand, for the matrix signs.</summary>
     public void Wrecks(List<(double X, double Y)> into)
     {

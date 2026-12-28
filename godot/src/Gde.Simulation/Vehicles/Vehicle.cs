@@ -110,9 +110,9 @@ public sealed class Vehicle
     public bool Manual, HighBeam, Hazards, Boosting;
     /// <summary>A tractor: the lift is down, the PTO runs.</summary>
     public bool Lowered, Pto;
-    /// <summary>What hangs behind a tractor while it works: 0 the bare lift, else 1 + the number of the farm task. Not saved.</summary>
+    /// <summary>What hangs behind a tractor while it works: 0 the bare lift, else 1 + the number of the farm task.</summary>
     public byte Work;
-    /// <summary>How full the implement is, 0 to 1: seed, manure and spray run out, the harvest piles up. Not saved.</summary>
+    /// <summary>How full the implement is, 0 to 1: seed, manure and spray run out, the harvest piles up.</summary>
     public float Load;
     /// <summary>The implement broke and works again once repaired (#1885).</summary>
     public bool ImplementBroken;

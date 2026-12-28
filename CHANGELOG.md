@@ -8,6 +8,9 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): einde-fietspadborden, onderborden "uitgezonderd fietsers" en bij een afbuigende voorrangsweg, en matrixborden met een rood kruis en pijlen bij een wrak, knipperlampen en tekstpanelen. Samen spelen: iedereen ziet dezelfde borden en beelden.
+- Godot-versie (in aanbouw, nog niet uitgegeven): geen talud meer dwars over de weg onder een laag spoorviaduct. Samen spelen: van de wereld.
+- Godot-versie (in aanbouw, nog niet uitgegeven): het type en vulniveau van een werktuig blijven bewaard, en ook een medespeler krijgt de meldingen over hef, aftakas en een kapot werktuig. Samen spelen: per speler de eigen trekker.
 - Godot-versie (in aanbouw, nog niet uitgegeven): geen plotselinge sprong meer in het land waar twee kaartdelen elkaar raken, en garageloodsen blijven heel op een helling. Samen spelen: de wereld is voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): parkeerborden bij parkeerterreinen en een bus op het haltebord. Samen spelen: van de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het platteland krijgt erfsingels om boerderijen, boomgroepen op leeg land en gras in plaats van kale grond. Samen spelen: van de wereld, iedereen ziet hetzelfde.
