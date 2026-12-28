@@ -26,6 +26,7 @@ public partial class Main
     private Gde.Cutscenes.CutsceneDef? _madeFilm;
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
+    private double? _wantedHour;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
@@ -81,8 +82,8 @@ public partial class Main
     private void SetupStart(Dictionary<string, string> args)
     {
         if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
-        if (args.TryGetValue("--hour", out var hour))
-            _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
+        // asked for now, proposed once somebody is in the game to say yes (RunTest)
+        if (args.TryGetValue("--hour", out var hour)) _wantedHour = double.Parse(hour, CultureInfo.InvariantCulture);
         // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
         if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
         if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
@@ -100,6 +101,11 @@ public partial class Main
 
     private void RunTest()
     {
+        if (_wantedHour is { } wanted && _elapsed >= 1)
+        {
+            _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, wanted));
+            _wantedHour = null;
+        }
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });

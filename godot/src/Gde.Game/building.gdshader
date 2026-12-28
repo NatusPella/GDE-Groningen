@@ -5,6 +5,7 @@ shader_type spatial;
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/ground.gdshaderinc"
 #include "res://Nature/ground_cover.gdshaderinc"
+#include "res://interior.gdshaderinc"
 
 // 0 on the lowest level: flat colours, no relief
 global uniform float gde_detail;
@@ -48,35 +49,6 @@ const vec3 FRAMES[12] = {
 
 float hash21(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-// A fake room behind a pane (interiorglass.js): the view ray against a box, at is the point on the pane in metres
-// within a room of size; seed picks the colours and what hangs in it.
-vec3 room(vec3 ray, vec3 normal, vec2 at, vec2 size, float seed, bool shop) {
-    vec3 along = normalize(cross(normal, vec3(0.0, 1.0, 0.0)));
-    vec3 d = vec3(dot(ray, along), ray.y, max(-dot(ray, normal), 0.02));
-    float depth = shop ? 4.5 : 3.0;
-    float tx = (d.x > 0.0 ? size.x - at.x : -at.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x);
-    float ty = (d.y > 0.0 ? size.y - at.y : -at.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y);
-    float tz = depth / d.z;
-    float t = min(tz, min(tx, ty));
-    vec3 hit = vec3(at, 0.0) + d * t;
-    float tone = hash21(vec2(seed, 3.1));
-    vec3 wall = tone < 0.33 ? vec3(0.55, 0.47, 0.36) : tone < 0.66 ? vec3(0.38, 0.45, 0.46) : vec3(0.6, 0.56, 0.5);
-    vec3 colour;
-    if (t == tz) {
-        colour = wall;
-        // furniture against the back wall, shelves with goods in a shop
-        vec2 q = vec2(hit.x / size.x, hit.y / size.y);
-        float shelf = shop ? step(fract(q.y * 4.0), 0.6) * step(q.y, 0.75) : step(q.y, 0.34) * step(abs(q.x - 0.2 - 0.6 * hash21(vec2(seed, 7.7))), 0.22);
-        vec3 goods = vec3(hash21(floor(hit.xy * 4.0) + seed), hash21(floor(hit.xy * 4.0) + seed + 5.0), 0.35) * 0.7;
-        colour = mix(colour, shop ? goods : wall * 0.35, shelf);
-    } else if (t == ty) {
-        colour = d.y > 0.0 ? vec3(0.75, 0.73, 0.68) : vec3(0.24, 0.16, 0.1);
-    } else {
-        colour = wall * 0.75;
-    }
-    return colour * (1.0 - 0.4 * hit.z / depth);
 }
 
 // covered share of a pixel of width w at x by the lines [n, n + part) repeating every 1
@@ -150,26 +122,60 @@ void fragment() {
 
     int trim = int(round(trim_value));
     vec3 ray = normalize(render_position - CAMERA_POSITION_WORLD);
+    // the frame behind a window (interior.gdshaderinc): x the way UV.x runs, y up, z into the house
+    vec2 uv_x = vec2(dFdx(UV.x), dFdy(UV.x));
+    vec2 uv_y = vec2(dFdx(UV.y), dFdy(UV.y));
+    vec2 along_px = vec2(dFdx(u), dFdy(u));
+    float flip = dot(along_px, uv_x) < 0.0 ? -1.0 : 1.0;
+    float cos_view = dot(ray, n);
+    vec3 room_ray = vec3(dot(ray, tangent) * flip, ray.y, abs(cos_view));
+    // metres per step of UV.x and UV.y
+    vec2 uv_metres = vec2(length(along_px) / max(length(uv_x), 1e-6), length(vec2(dFdx(p.y), dFdy(p.y))) / max(length(uv_y), 1e-6));
+    // the glass mirrors more and shows less at a grazing angle
+    float through = 0.96 - 0.96 * pow(1.0 - clamp(abs(cos_view), 0.0, 1.0), 5.0);
+    // 1 while the things in a room can be told apart, 0 where a room is a handful of pixels
+    float room_detail = clamp((0.22 - max(fu, fy)) / 0.14, 0.0, 1.0);
+    // which wall of the tile this is, a whole number that does not move
+    float plane = floor(dot(p, n) * 2.0 + 0.31);
     if (surface == 15) {
-        // glass of a landmark model: the sky in it, darker looking down, and lit here and there at night
+        // glass of a landmark model: the sky in it, darker looking down, and halls and offices behind it
         vec3 mirrored = reflect(ray, n);
         float sky = smoothstep(-0.3, 0.7, mirrored.y);
         vec2 id = floor(p.xz * 0.45) + floor(p.y * 0.34);
         colour = mix(vec3(0.03, 0.045, 0.06), vec3(0.2, 0.29, 0.38), sky) + colour * 0.5 + 0.05 * noise(p.xz * 0.6 + p.y);
-        glow = gde_window_light(id, COLOR.r) * step(hash21(id), 0.45);
+        vec2 size = vec2(3.6, 3.2);
+        vec2 grid = vec2(u, p.y) / size;
+        float room_seed = mod(floor(grid.x) * 13.0 + floor(grid.y) * 157.0 + plane * 59.0, 8192.0);
+        if (detailed > 0.5 && level > 0.7) {
+            vec3 look = vec3(dot(ray, tangent), ray.y, abs(cos_view));
+            glow = room_light(look, fract(grid) * size, size, vec2(0.25, fract(grid.y)), size, room_seed,
+                    ROOM_OFFICE, room_detail, gde_night) * through * 0.8;
+            colour *= mix(1.0, 0.45, through);
+        } else if (level > 0.7) {
+            glow = room_lamp(room_seed, ROOM_OFFICE) * room_lit(room_seed, ROOM_OFFICE, gde_night) * 0.5;
+        } else {
+            glow = gde_window_light(id, COLOR.r) * step(hash21(id), 0.45);
+        }
         rough = 0.08;
     } else if (surface == 13 || surface == 14) {
         // glass of a modelled window: the UVs are metres on the pane
-        float near_by = clamp(2.0 - length(fwidth(UV)) * 4.0, 0.0, 1.0);
-        vec2 id = floor(render_position.xz * 0.6) + floor(render_position.y * 0.33);
         bool shop_glass = surface == 14;
-        vec3 inside = room(ray, n, vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9)), shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8), hash21(id), shop_glass);
-        colour = mix(colour, pow(inside, vec3(2.2)) * 0.45, near_by * 0.85);
-        glow = gde_window_light(id, COLOR.r) * (shop_glass ? 0.6 : 1.0) * mix(vec3(1.0), inside * 1.6, near_by);
-        if (shop_glass) {
-            glow = max(glow, vec3(1.0, 0.85, 0.6) * smoothstep(0.2, 0.6, gde_night) * step(hash21(id + 4.0), 0.7) * mix(vec3(0.6), inside, near_by));
+        // the lower left corner of this pane: the same for every pixel of it
+        vec2 corner = p.xz - tangent.xz * flip * UV.x;
+        vec2 key = floor(corner * 2.0 + 0.21);
+        float room_seed = mod(key.x * 17.0 + key.y * 131.0 + floor((p.y - UV.y) * 2.0 + 0.3) * 7.0, 8192.0);
+        // one front is one business: a shop or, now and then, a cafe
+        int kind = !shop_glass ? ROOM_HOME : room_hash(mod(plane, 8192.0), 30.0) < 0.3 ? ROOM_CAFE : ROOM_SHOP;
+        if (detailed > 0.5) {
+            vec2 size = shop_glass ? vec2(4.8, 3.1) : vec2(3.2, 2.8);
+            vec2 at = min(UV + vec2(shop_glass ? 1.4 : 0.7, shop_glass ? 0.47 : 0.9), size - 0.05);
+            glow = room_light(room_ray, at, size, vec2(0.25, UV.y / (shop_glass ? 2.4 : 1.3)), vec2(1.2, shop_glass ? 2.4 : 1.3),
+                    room_seed, kind, room_detail, gde_night) * through;
+            colour = vec3(0.012, 0.017, 0.024);
+        } else {
+            glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, gde_night) * 0.5;
         }
-        rough = 0.12;
+        rough = 0.07;
     } else if (trim > 0 && (surface == 1 || surface == 4)) {
         float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
         vec2 cell = fract(UV);
@@ -208,18 +214,24 @@ void fragment() {
         frame *= above;
         vec3 frame_colour = pow(FRAMES[min((trim >> 8) & 15, 11)], vec3(2.2));
         colour = mix(colour, mix(colour * 0.62, frame_colour, detail), frame * max(detail, 0.3));
+        // the relief of the bricks ends at the frame: on glass it mirrored the street in a brick pattern
+        bump *= 1.0 - clamp(pane + frame, 0.0, 1.0);
         vec3 glass = vec3(0.035, 0.055, 0.085);
-        if (pane > 0.0 && detail > 0.0) {
-            float pane_seed = hash21(floor(UV) + float(building) * 3.7 + floor(p.xz * 0.2));
-            vec3 inside = room(ray, n, vec2(cell.x * 2.6, cell.y * 3.0), vec2(2.6, 3.0), pane_seed, false);
-            // curtains at the sides of some windows
-            float curtain = step(wide * 0.5 - q.x, wide * 0.14) * step(pane_seed, 0.6);
-            inside = mix(inside, vec3(0.72, 0.66, 0.55) * (0.6 + 0.4 * hash21(vec2(pane_seed, 1.0))), curtain);
-            glass = mix(glass, pow(inside, vec3(2.2)) * 0.4, detail * 0.85);
+        vec3 room_glow = vec3(0.0);
+        float room_seed = mod(floor(UV.x) * 13.0 + floor(UV.y) * 157.0 + float(building) * 389.0 + plane * 59.0, 8192.0);
+        int kind = surface == 4 ? ROOM_OFFICE : ROOM_HOME;
+        if (pane > 0.0 && detailed > 0.5) {
+            vec2 room_size = clamp(floor(uv_metres * 20.0 + 0.5) / 20.0, vec2(1.4, 2.2), vec2(6.0, 5.0));
+            vec2 pane_q = vec2((cell.x - 0.5) / wide + 0.5, (cell.y - sill_at) / max(top_at - sill_at, 0.05));
+            room_glow = room_light(room_ray, cell * room_size, room_size, pane_q, vec2(wide, top_at - sill_at) * room_size,
+                    room_seed, kind, min(room_detail, detail), gde_night) * through;
+            glass = vec3(0.012, 0.017, 0.024);
+        } else if (pane > 0.0) {
+            room_glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, gde_night) * 0.5;
         }
         colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
         rough = mix(rough, 0.07, pane);
-        glow = gde_window_light(floor(UV), COLOR.r + float(building) * 0.07) * pane;
+        glow = room_glow * pane * mix(0.6, 1.0, detail);
     } else if (surface >= 1 && surface <= 4) {
         float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
         vec2 cell = fract(UV);
@@ -330,7 +342,19 @@ void fragment() {
         colour = mix(colour, glass, pane * mix(0.75, 1.0, detail));
         rough = mix(rough, 0.07, pane);
         occlusion = mix(occlusion, 1.0, pane);
-        glow = gde_window_light(floor(UV), seed) * pane;
+        float office_seed = mod(floor(UV.x) * 13.0 + floor(UV.y) * 157.0 + plane * 59.0 + floor(seed * 255.0 + 0.5) * 389.0, 8192.0);
+        if (surface == 3 && detailed > 0.5 && pane > 0.0) {
+            // glass fronts: offices behind them
+            vec2 room_size = clamp(floor(uv_metres * 20.0 + 0.5) / 20.0, vec2(1.4, 2.2), vec2(6.0, 5.0));
+            glow = room_light(room_ray, cell * room_size, room_size, cell, room_size, office_seed, ROOM_OFFICE,
+                    min(room_detail, detail), gde_night) * through * pane;
+            colour *= mix(1.0, 0.4, pane * through);
+            metal = 0.0;
+        } else if (surface == 3) {
+            glow = room_lamp(office_seed, ROOM_OFFICE) * room_lit(office_seed, ROOM_OFFICE, gde_night) * 0.5 * pane;
+        } else {
+            glow = gde_window_light(floor(UV), seed) * pane;
+        }
     } else if (surface == 5) {
         if (detailed > 0.5) {
             // rows of pantiles, counted down the slope
