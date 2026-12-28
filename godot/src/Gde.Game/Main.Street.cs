@@ -160,6 +160,7 @@ public partial class Main
     private void HandleStreet(IEvent happened)
     {
         _street.Handle(happened);
+        FinishCamOn(happened);
         HandleLiving(happened);
         _cityLife?.Handle(happened);
         switch (happened)
