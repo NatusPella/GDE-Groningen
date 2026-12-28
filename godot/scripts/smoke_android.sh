@@ -89,6 +89,32 @@ play() {
     note "$name: drie keer Enter zonder crash; of het nieuwe spel loopt, staat alleen in de beelden"
 }
 
+# Who called exit()? The log only shows the static destructors running on some thread. A second start under the NDK
+# debugger stops at exit or at the crash and writes the stack. Evidence only: it never changes the verdict.
+trace_exit() {
+    local ndk="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}" server pid
+    local lldb="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/lldb.sh"
+    server="$(find "$ndk/toolchains" -path '*x86_64*' -name lldb-server 2>/dev/null | head -n 1)"
+    [ -x "$lldb" ] && [ -n "$server" ] || { note "geen NDK-debugger op de runner"; return 0; }
+    adb shell am force-stop "$pkg"
+    adb push "$server" /data/local/tmp/lldb-server > /dev/null && adb shell chmod 755 /data/local/tmp/lldb-server || return 0
+    launch
+    sleep 5
+    pid="$(adb shell pidof "$pkg" | tr -d '\r' || true)"
+    [ -n "$pid" ] || return 0
+    adb shell "/data/local/tmp/lldb-server gdbserver 127.0.0.1:5039 --attach $pid" > "$out/$renderer-lldb-server.log" 2>&1 &
+    adb forward tcp:5039 tcp:5039 > /dev/null
+    sleep 5
+    # the runtimes use these signals themselves; passing them on keeps the game running
+    timeout 900 "$lldb" --batch \
+        -o "gdb-remote 127.0.0.1:5039" \
+        -o "process handle -p true -s false -n false SIGSEGV SIGBUS SIGILL SIGFPE SIGPWR SIGXCPU SIGPIPE SIGQUIT SIG33 SIG34 SIG35 SIG36 SIG37 SIG38" \
+        -o "breakpoint set -n exit -n _exit" \
+        -o "continue" -o "thread info" -o "bt" -o "thread backtrace all" -o "kill" \
+        -k "bt" -k "thread backtrace all" -k "kill" > "$out/$renderer-exit-stack.txt" 2>&1 || true
+    grep -m 30 -A 30 'stop reason = [^s]' "$out/$renderer-exit-stack.txt" | head -n 80 || true
+}
+
 adb install -r "$apk"
 
 # first start without data: unpacks base.zip from the APK and asks for the zips
@@ -117,5 +143,12 @@ adb shell test -f "$files/data/wereld/manifest.json"
 
 if play; then exit 0; fi
 evidence "$renderer"
+trace_exit || true
+# the software Vulkan of the emulator only reports; OpenGL judges
+if [ "$renderer" = vulkan ]; then
+    echo "::warning::het spel haalde de rooktest niet op de software-Vulkan van de emulator; zie het oordeel van OpenGL"
+    note "**vulkan**: niet gehaald (software-Vulkan, telt niet mee)"
+    exit 0
+fi
 echo "::error::het spel haalde de rooktest niet op $renderer (emulator, zonder GPU)"
 exit 1

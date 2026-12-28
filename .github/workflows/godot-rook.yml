@@ -207,15 +207,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-  # OpenGL judges. The Vulkan of the emulator is software (SwiftShader) behind a translation layer; the game stopped
-  # there while loading, so that leg only reports and does not say what a phone with a graphics chip does.
+  # OpenGL judges. The Vulkan of the emulator is software (SwiftShader) behind a translation layer, so that leg only
+  # warns. Neither says what a phone with a graphics chip does.
   android:
     name: Rooktest Android (emulator, ${{ matrix.renderer }})
     needs: pakket
     if: ${{ !cancelled() && github.actor == github.repository_owner }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    continue-on-error: ${{ matrix.renderer == 'vulkan' }}
     strategy:
       fail-fast: false
       matrix:
