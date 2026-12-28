@@ -240,6 +240,12 @@ public partial class Minimap : Control
     {
         _taken.Clear();
         _taken.Add(_view.Centre);
+        foreach (var (ring, own) in _state.Parcels)
+            for (var i = 0; i < ring.Length; i++)
+            {
+                Vector2 a = _view.ToScreen(ring[i].X, ring[i].Y), b = _view.ToScreen(ring[(i + 1) % ring.Length].X, ring[(i + 1) % ring.Length].Y);
+                if (Inside(a) && Inside(b)) canvas.DrawLine(a, b, own ? UiTheme.Yellow : new Color("4a8ee0"), 2.5f, true);
+            }
         foreach (var pin in _state.Pins)
             if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;

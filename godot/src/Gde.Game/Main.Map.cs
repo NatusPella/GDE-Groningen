@@ -43,6 +43,7 @@ public partial class Main
         BoatPins(map.Pins);
         OwnPins(map.Pins);
         TownPins(map.Pins);
+        _session.CopyParcelOutlines(Me, map.Parcels);
         map.Version++;
     }
 

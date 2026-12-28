@@ -4,6 +4,7 @@ namespace Gde.Game.Map;
 public sealed partial class MapState
 {
     public readonly List<MapPin> Pins = [];
+    public readonly List<(Gde.World.Point[] Ring, bool Own)> Parcels = [];
     public readonly List<MapArea> Areas = [];
     public readonly List<MapUnit> Units = [];
     /// <summary>The police have lost this player and are searching: the minimap shows where they look.</summary>

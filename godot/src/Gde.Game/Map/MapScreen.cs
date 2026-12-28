@@ -88,6 +88,14 @@ public partial class MapScreen : Control
     private void PaintSites(MapCanvas canvas, in MapView view)
     {
         var tier = MapIcons.Tier(_scale);
+        // the borders of the land: yours in yellow, that of the others in blue
+        foreach (var (ring, own) in _state.Parcels)
+        {
+            var points = new Vector2[ring.Length + 1];
+            for (var i = 0; i < points.Length; i++) points[i] = view.ToScreen(ring[i % ring.Length].X, ring[i % ring.Length].Y);
+            canvas.DrawPolyline(points, MapStyle.Ink, 5, true);
+            canvas.DrawPolyline(points, own ? UiTheme.Yellow : new Color("4a8ee0"), 2.5f, true);
+        }
         // what the game knows goes first: it may not be covered by a shop
         PaintPins(canvas, view);
         if (_state.Sites is not { } sites) return;
