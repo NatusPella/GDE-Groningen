@@ -31,13 +31,13 @@ game/js/planecontrol.js	Besturing vliegtuig	csharp	godot/src/Gde.Game/Craft/Craf
 game/js/planeflight.js	Vliegen met Kist Kees vanaf Eelde	csharp	godot/src/Gde.Simulation/Vehicles/Flight.cs: Flight		
 game/js/planegear.js	Zichtbaar in- en uitklappend landingsgestel	ontbreekt		GearDown bestaat alleen als instrumentwaarde, het model beweegt niet (grootte S)	
 game/js/planestage.js	Missiestappen met klein vliegtuig (M15 laag over het graan)	csharp	godot/src/Gde.Simulation/Story/StoryCast.cs		
-game/js/platformnaam.js	Platform in foutrapport	ontbreekt		foutlog noemt geen platformfamilie zoals gevraagd; Android-uitleg samen spelen ontbreekt (grootte S)	
+game/js/platformnaam.js	Platform in foutrapport	csharp	godot/src/Gde.Game/Menu/HelpScreenPages.cs	Besturingssysteem bovenaan het foutrapport; samen spelen op Android bestaat in Godot niet als aparte uitleg	
 game/js/player.js	Speler te voet: lopen, zwemmen, klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs: WalkerBody		
 game/js/playerapi.js	Spelbot-koppeling window.__bot	niet-overgenomen		testgereedschap van de webversie; de poort gebruikt Main.Test	Akkoord dat ontwikkel- en auditgereedschap (bot, sfxtest, controles, meetoverlays) niet in het spel meekomt?
 game/js/playergate.js	Eén slot: nooit twee activiteiten tegelijk over de speler	ontbreekt		alleen losse controles (ActivitySystem.IsBusy, banen Busy); geen gezamenlijk slot voor missie, baan, dienst en minigame (grootte M)	
 game/js/playerreach.js	Wereld bestaat rond elke speler (samen)	csharp	godot/src/Gde.Simulation/Wildlife/Movers.cs: MoverTracker		
 game/js/players.js	Spelers opvragen zonder hoofdspeler-aanname	csharp	godot/src/Gde.Net/Players.cs: Players		
-game/js/playerstatus.js	Spelersmenu: status per speler in woorden en richting	ontbreekt		PlayersPage toont spelers; status-woord, richting en versieregel niet volledig (grootte S)	
+game/js/playerstatus.js	Spelersmenu: status per speler in woorden en richting	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs	Kaart per speler met afstand, windrichting, voertuig, verhaalstap en verbinding	
 game/js/playui.js	Spelen-blad met tegels	csharp	godot/src/Gde.Game/Main.Spelen.cs: SpelenPages		
 game/js/plekkleding.js	Kledingstijl per wijk en complimenten	ontbreekt		Compliment bestaat; winkelaanbod volgt de wijkstijl niet (grootte S)	
 game/js/poisections.js	Vaste punten van de kaart (winkels, horeca, zorg)	csharp	godot/src/Gde.Simulation/Places/Sites.cs: Site		
@@ -52,7 +52,7 @@ game/js/police/zoekcirkel3d.js	Zoekcirkel in beeld	csharp	godot/src/Gde.Game/Pol
 game/js/policecones.js	Zichtkegels van de politie op de minikaart	csharp	tak origin/godot/issues-kaart: godot/src/Gde.Game/Map/SightCones.cs (ook issues-klein: Simulation/Police/VisionCones.cs)		
 game/js/policedrop.js	Neergeslagen agent laat dienstpistool vallen	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.Attacks.cs: policedrop		
 game/js/policemounts.js	Politie op motor en te paard	csharp	godot/src/Gde.Simulation/Police/PoliceUnits.cs: policemounts		
-game/js/policetips.js	Uitleg over kwijtraken van politie, één keer	ontbreekt		geen eenmalige uitlegkaart gevonden (grootte S)	
+game/js/policetips.js	Uitleg over kwijtraken van politie, één keer	csharp	godot/src/Gde.Game/Ui/Hud.cs		
 game/js/polsstok.js	Polsstoksprong over sloot	csharp	godot/src/Gde.Simulation/Player/PoleVault.cs: PoleVault		
 game/js/polygon.js	Punt in polygoon	csharp	godot/src/Gde.World/Polygons.cs: Polygons		
 game/js/poolwater.js	Mooi zwembadwater	ontbreekt		zwembadactiviteit bestaat; geen eigen watershader met lichtkringen en banen (grootte S)	
@@ -141,11 +141,11 @@ game/js/readysensors.js	Definitie 'tegel klaar' voor cutscenes en streaming	niet
 game/js/realsetrun.js	Scène speelt in een echt pand	ontbreekt		geen koppeling scène naar echt pand; cutscenes gebruiken gebouwde filmsets (grootte M)	
 game/js/realsets.js	Echte-wereld-sets (wens eigenaar)	ontbreekt		niet aanwezig (grootte M)	
 game/js/rebuildgate.js	Herbouw binnen framebudget	niet-overgenomen		webprestatie-truc; MultiMesh/threads in Godot	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
-game/js/recapcard.js	Kaart 'Waar waren we?' na Doorgaan	ontbreekt		dagboek heeft een samenvatting per deel; geen kaart bij terugkomst (grootte S)	
-game/js/recapcardrun.js	'Waar waren we?' tonen op een rustig moment	ontbreekt		niet aanwezig (grootte S)	
-game/js/recapstate.js	Stand van de recapkaart	ontbreekt		niet aanwezig (grootte S)	
+game/js/recapcard.js	Kaart 'Waar waren we?' na Doorgaan	csharp	godot/src/Gde.Game/Ui/Hud.cs	Bij Doorgaan een kaart met de stap en het doel van nu	
+game/js/recapcardrun.js	'Waar waren we?' tonen op een rustig moment	csharp	godot/src/Gde.Game/Ui/Logic/BigMoments.cs	De kaart wacht in de rij van grote momenten tot het scherm vrij is	
+game/js/recapstate.js	Stand van de recapkaart	niet-overgenomen		De kaart pauzeert de wereld niet, dus er is geen open/dicht-stand die menu en telefoon moeten opvragen	Mag de herinneringskaart de wereld laten doorlopen?
 game/js/recentplay.js	'Laatst gespeeld' op Nu-blad	ontbreekt		niet aanwezig (grootte S)	
-game/js/recordsbord.js	Records van medespelers naast je eigen	ontbreekt		niet aanwezig (grootte S)	
+game/js/recordsbord.js	Records van medespelers naast je eigen	csharp	godot/src/Gde.Game/Multiplayer/PeerRecords.cs		
 game/js/regatta.js	Zeilregatta	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs: RegattaArena		
 game/js/regattabaan.js	Baan van de regatta	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs: Sailboat		
 game/js/regattabots.js	Computerzeilers	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs: BotSkill		
@@ -237,11 +237,11 @@ game/js/samenoverzicht.js	Overzicht wie speelt wat	ontbreekt		StoryGroups bestaa
 game/js/samenpanel.js	Samen spelen in pauzemenu en wachtkamer	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs: LobbyPanel		
 game/js/samenplan.js	Eén keer uitleggen wat samen wel kan	ontbreekt		niet aanwezig (grootte S)	
 game/js/samenposten.js	Posten die tegelijk bezet moeten zijn (proefbeleg)	csharp	godot/src/Gde.Simulation/Story/StoryData.cs		
-game/js/samensignaal.js	Verbinding in gewone woorden (Goed, Matig, Slecht, Weg)	ontbreekt		niet aanwezig (grootte S)	
+game/js/samensignaal.js	Verbinding in gewone woorden (Goed, Matig, Slecht, Weg)	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs	Verbinding matig of weg in woorden bij de speler die de wereld draait	
 game/js/samenspelers.js	Tab Spelers	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs: PlayersPage		
 game/js/savebewaard.js	Bewaarde stand terugzetten	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs: SaveStore		
 game/js/savecheck.js	Wijzigingsdetectie autosave in stukjes	niet-overgenomen		webprestatie-truc; Godot slaat op gebeurtenissen op (Autosave)	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
-game/js/savediag.js	Opslaggegevens in foutrapport	ontbreekt		ErrorLog noemt geen saveplekken of opslagfouten (grootte S)	
+game/js/savediag.js	Opslaggegevens in foutrapport	csharp	godot/src/Gde.Game/Main.cs	Opslagfouten met plek en oorzaak komen in fouten.log	
 game/js/saveexport.js	Spel exporteren	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs: ui.save.export		
 game/js/savegame.js	Opslaan en laden	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs: SaveStore		
 game/js/savehook.js	Opslaan aanvragen vanuit modules	csharp	godot/src/Gde.Game/Ui/Logic/Autosave.cs: Autosave		
@@ -416,7 +416,7 @@ game/js/sidejobwereld.js	Baan voor host en gast	csharp	godot/src/Gde.Game/Multip
 game/js/sightingnotice.js	Eén ontdekkingsmelding bovenin (wijk, plaats, uitzicht)	ontbreekt		losse meldingen en stemregel; geen gezamenlijke ontdekkingsregel voor alle soorten (grootte S)	
 game/js/sightline.js	Zichtlijn van de filmcamera	csharp	godot/src/Gde.Game/Cutscenes/FilmSight.cs: FilmSight		
 game/js/signalcheck.js	Richtingaanwijzer en alarmlichten tellen in het verkeer	ontbreekt		lampen gaan aan; verkeer reageert er niet op (grootte S)	
-game/js/signalement.js	Signalement: politie weet welk voertuig en kleur, wisselen helpt	ontbreekt		niet aanwezig (grootte M)	
+game/js/signalement.js	Signalement: politie weet welk voertuig en kleur, wisselen helpt	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs	Politie onthoudt uiterlijk en voertuig; wisselen kost een ster of houdt de zoekactie op	
 game/js/sikkomfeed.js	Kiekdoar reageert op wat je deed	csharp	godot/src/Gde.Game/Audio/AudioDirector.Chatter.cs: Kiekdoar		
 game/js/sim/animals.js	Dierenvlucht op typed arrays	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.Wild.cs: CountrysideSystem		
 game/js/sim/collide.js	Botsing met gebouwen	csharp	godot/src/Gde.Game/GameWorld.cs: GameWorld		
