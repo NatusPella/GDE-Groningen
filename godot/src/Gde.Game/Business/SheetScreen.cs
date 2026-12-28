@@ -14,6 +14,9 @@ public interface IPictured
 {
     /// <summary>A map or plan above the rows of a tab, or null.</summary>
     Control? Picture(int tab);
+
+    /// <summary>A picture that never changes is made once per tab.</summary>
+    bool Still => false;
 }
 
 public sealed partial class SheetScreen : Control
@@ -135,7 +138,7 @@ public sealed partial class SheetScreen : Control
     // the plan and the map follow what was chosen and where the player is
     public override void _Process(double delta)
     {
-        if (Visible && _pages is IPictured && (_wait -= delta) <= 0) DrawPicture();
+        if (Visible && _pages is IPictured { Still: false } && (_wait -= delta) <= 0) DrawPicture();
     }
 
     public void Close()

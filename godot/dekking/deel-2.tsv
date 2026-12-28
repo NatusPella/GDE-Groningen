@@ -106,11 +106,11 @@ game/js/farmdelivery.js	Boerderijproducten van schuur naar snackwagen	csharp	god
 game/js/farmhud.js	HUD-strook tijdens machinewerk	csharp	godot/src/Gde.Game/Main.Hud.cs FarmStrip		
 game/js/farmmarker3d.js	Veldmarkering met vlag	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor)		
 game/js/farmmodel.js	Overzicht per veld met stand en volgende stap	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem; godot/src/Gde.Game/Business/FarmPages.cs : FarmPages		
-game/js/farmmodels3d.js	3D-previewmodellen op de boerderijschermen	ontbreekt		FarmPages heeft geen modelplaatjes (grootte S)	
+game/js/farmmodels3d.js	3D-previewmodellen op de boerderijschermen	csharp	godot/src/Gde.Game/Business/FarmPreview.cs; godot/src/Gde.Game/Business/FarmPages.cs Picture		
 game/js/farmmultiplayer.js	Samen boeren: maatschap, gedeeld veld, gedeelde machines	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/farmmultiplayerlive.js	Koppeling van samen boeren aan de eigen boerderij	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
-game/js/farmpics.js	3D-plaatjes bij boerderijkaarten	ontbreekt		Ontbreekt (grootte S)	
-game/js/farmpicshtml.js	Plaatsvakken en iconen van boerderijplaatjes	ontbreekt		Ontbreekt, zie farmpics (grootte S)	
+game/js/farmpics.js	3D-plaatjes bij boerderijkaarten	csharp	godot/src/Gde.Game/Business/FarmPreview.cs; godot/src/Gde.Game/Business/FarmPages.cs Picture		
+game/js/farmpicshtml.js	Plaatsvakken en iconen van boerderijplaatjes	csharp	godot/src/Gde.Game/Business/FarmPreview.cs; godot/src/Gde.Game/Business/FarmPages.cs Picture		
 game/js/farmrankscenes.js	Verhaalmomenten per boerenrang	csharp	godot/src/Gde.Simulation/Economy/CareerMomentSystem.cs : CareerMomentSystem		
 game/js/farmshop.js	Hofwinkel van Hoeve Zeldenrust	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
 game/js/farmstaff.js	Landarbeiders en verpachten	csharp	godot/src/Gde.Game/Business/BusinessPages.cs		
@@ -291,7 +291,7 @@ game/js/grenzen.js	Echte grenzen en punt-in-polygoon	csharp	godot/src/Gde.Simula
 game/js/groepinvoer.js	Invoer van een gast in zijn eigen opdracht	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : StorySystem		
 game/js/groepsbonus.js	Groepsbonus	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs : GroupBonusPerPlayer; godot/src/Gde.Simulation/Economy/EconomyMath.cs : GroupBonus		
 game/js/groepwarp.js	Gasten mee als het verhaal de speler verplaatst	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs StoryCarried
-game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	niet-overgenomen	godot/src/Gde.Game/Living/LookPages.cs	De Godot-werkplaats hangt niet aan een garage met een niveau (zie tuningoffer.js), dus er is geen slot waar een wegwijzer bij hoort	Moeten garageniveaus met een slot op dure onderdelen er toch komen?
 game/js/groundcolor.js	Grondkleur uit de luchtfoto	csharp	godot/src/Gde.World/GroundCover.cs		
 game/js/groupclock.js	Klok bij groepen met verschillende plannen	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs InScene; godot/src/Gde.Simulation/Story/StoryModule.cs (groepsklok)		
 game/js/groupscene.js	Scenes en missies per groep	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs		

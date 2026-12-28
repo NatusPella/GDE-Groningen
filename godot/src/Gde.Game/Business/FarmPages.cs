@@ -12,8 +12,26 @@ namespace Gde.Game.Business;
 /// which publishes FarmWorkDone and CropDelivered.
 /// </summary>
 public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, BusinessModule business, Func<long> tick,
-    Func<TextKey, string> texts) : Pages(texts)
+    Func<TextKey, string> texts) : Pages(texts), IPictured
 {
+    public bool Still => true;
+
+    /// <summary>A row of stills above the fields, machines and herds (farmpics.js).</summary>
+    public Godot.Control? Picture(int tab)
+    {
+        IEnumerable<string>? keys = tab switch
+        {
+            0 => catalog.Farm.Crops.Select(c => c.Id),
+            1 => catalog.Farm.Machines.Select(m => m.Id),
+            2 => business.Catalog.Herds.Species.Select(s => s.Id),
+            _ => null,
+        };
+        if (keys is null) return null;
+        var row = new Godot.HBoxContainer { Alignment = Godot.BoxContainer.AlignmentMode.Center };
+        foreach (var key in keys) row.AddChild(new FarmPreview(key));
+        return row;
+    }
+
     public string? Parcel { get; set; }
 
     /// <summary>Who plays along, to farm together with.</summary>
