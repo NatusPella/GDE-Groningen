@@ -73,6 +73,7 @@ public sealed partial class GameSession
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
     public TrainSystem? Trains { get; private set; }
+    public PlatformRoundSystem? Tickets { get; private set; }
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public LineShiftSystem? LineShifts { get; private set; }
@@ -257,6 +258,8 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
+        Simulation.Add(Tickets = new PlatformRoundSystem(Economy.Career, name => plan.Stations.FirstOrDefault(s => s.Name == name && s.InWorld) is { InWorld: true } s
+            ? (s.Position.X, s.Position.Y) : null));
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;
         World.Trains = Trains;

@@ -153,6 +153,7 @@ public partial class Main
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
+        if (TicketAction(at) is { } ticket) return ticket;
         if (_session.Buses is { } buses)
         {
             var count = buses.Near(at, BusReachM, _busesNear);

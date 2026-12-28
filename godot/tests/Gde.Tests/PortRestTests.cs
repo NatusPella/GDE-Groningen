@@ -182,3 +182,13 @@ public static class PortRestFairTests
         Check.That(!Gde.Ui.FairCrowd.Reaction(0).Cheer, "no medal, a shrug");
     }
 }
+
+public static class PortRestPlatformTests
+{
+    [Test]
+    public static void TravellersStandRoundTheStationInTheSameSpots()
+    {
+        Check.Equal(Gde.Transit.PlatformRoundSystem.Spot("Zuidhorn", 2, 0, 0), Gde.Transit.PlatformRoundSystem.Spot("Zuidhorn", 2, 0, 0));
+        Check.That(Gde.Transit.PlatformRoundSystem.Answer("Zuidhorn", 0) is "ok" or "search" or "machine", "a known answer");
+    }
+}

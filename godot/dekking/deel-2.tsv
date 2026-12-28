@@ -484,7 +484,7 @@ game/js/jsoncache.js	Cache voor JSON-bestanden	niet-overgenomen		Godot leest lok
 game/js/junctions.js	Kruispuntanalyse	csharp	godot/src/Gde.Simulation/Traffic/TrafficMap.cs : junctions		
 game/js/kaartactie.js	Actiebalk bij klik op de kaart	csharp	godot/src/Gde.Game/Map/MapScreen.cs : WaypointChosen		
 game/js/kaartactieui.js	Opmaak van de actiebalk en reiskeuze	csharp	godot/src/Gde.Game/Map/MapScreen.cs : TravelTopic		
-game/js/kaartjescontrole.js	Kaartjesknipper op het perron	ontbreekt		Ontbreekt (grootte S)	
+game/js/kaartjescontrole.js	Kaartjesknipper op het perron	csharp	godot/src/Gde.Simulation/Transit/PlatformRoundSystem.cs; godot/src/Gde.Game/Main.Rest.cs Travellers		
 game/js/kaartkader.js	Kaart niet buiten het kader pannen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/kaartkleuren.js	Kaartkleuren	csharp	godot/src/Gde.Game/Map/MapStyle.cs : MapStyle		
 game/js/kaartontdekking.js	Onbezochte gebieden grijs	csharp	godot/src/Gde.Game/Map/FogMask.cs : FogMask		

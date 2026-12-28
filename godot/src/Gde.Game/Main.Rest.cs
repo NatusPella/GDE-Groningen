@@ -1,6 +1,8 @@
 using Gde.Core;
 using Gde.Game.Extras;
+using Gde.Game.Characters;
 using Gde.Pedestrians;
+using Gde.Transit;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -14,6 +16,38 @@ public partial class Main
     private double _cheerLeft;
     private bool _cheer;
     private double _cheerShare;
+
+    private readonly List<(int Index, string Station, WorldPos At)> _travellers = [];
+
+    // the travellers of a ticket round stand on the platform of the station you are at
+    private void Travellers()
+    {
+        _travellers.Clear();
+        if (_session is not { Tickets: { } tickets, Trains: { } trains }) return;
+        foreach (var station in trains.Plan.Stations)
+        {
+            if (!station.InWorld || Math.Abs(station.Position.X - FocusX) > 60 || Math.Abs(station.Position.Y - FocusY) > 60) continue;
+            for (var i = 0; i < PlatformRoundSystem.Goal; i++)
+            {
+                if (!tickets.Open(Me, station.Name, i)) continue;
+                var (x, y) = PlatformRoundSystem.Spot(station.Name, i, station.Position.X, station.Position.Y);
+                _travellers.Add((i, station.Name, Grounded(new WorldPos(x, y))));
+            }
+        }
+        foreach (var (i, station, at) in _travellers)
+        {
+            var seed = 710_000 + i + station.Length * 10;
+            _people.Set(seed, at, i * 1.3, 0, seed, 30, CharacterRenderer.ActionOf(default));
+        }
+    }
+
+    private (string, Action)? TicketAction(WorldPos at)
+    {
+        foreach (var t in _travellers)
+            if (at.DistanceTo(t.At) < PlatformRoundSystem.Reach)
+                return (T("transit.platform.check"), () => Send(new CheckPlatformTicket(Me, t.Station, t.Index)));
+        return null;
+    }
 
     private void CrowdReacts(double delta)
     {
