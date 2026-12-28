@@ -1,6 +1,6 @@
-// Runs the JavaScript game's own rules for what stands along the roads and water and writes the result for the baker
-// (format: Scenery.cs): the shops and their invented names, traffic signs, place name boards, signposts, marinas and
-// the decor of the fortress town. Shop names are the invented ones of the game; names in the map data are never read.
+// Runs the JavaScript game's own rules for what stands along the roads and writes the result for the baker (format:
+// Scenery.cs): traffic signs, place name boards, the decor of the fortress town and the street furniture. The shops,
+// sign faces, signposts and marinas the baker makes itself (SceneryExport.cs).
 //   node scenery_export.mjs <built world directory> <output file>
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
@@ -15,7 +15,6 @@ delete process.env.GDE_GAME_DIR;
 delete process.env.GDE_PREBUILT_WORLD;
 
 const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
-const json = (file) => JSON.parse(fs.readFileSync(new URL(`../../../game/${file}`, import.meta.url), 'utf8'));
 const { loadGameWorld } = await import('../../../scripts/worldload.mjs');
 const T = await loadGameWorld();
 if (!T) throw new Error(`no province world in ${world}`);
@@ -23,29 +22,14 @@ const map = T.world.map || T.world;
 
 const { tileIndexOf, tileKey } = await js('gdt.js');
 const { gridItems } = await js('spatialgrid.js');
-const { initFacilities, initShopPlaces, FAC } = await js('facilities.js');
-const { spotsFrom } = await js('shopspots.js');
-const { WINKEL, SHOP_KINDS } = await js('winkelkit.js');
 const { roadSignsForMapSteps } = await js('roadsigns/placement.js');
 const { signById } = await js('roadsigns/catalog.js');
-const { decodeWayfinding } = await js('roadsigns/wayfinding.js');
 const { placeSignItemsSteps, entryOf } = await js('placesigns.js');
 const { worldTownSigns } = await js('worldplaces.js');
 const { monumentDecorItems, fitMonumentDecor } = await js('monumentdecor.js');
 const { onCarriageway } = await js('roadsigns/placement.js');
 const { buildIndex, mergeSignsSteps } = await js('mapillarysigns.js');
 const { streetLayout } = await import('./street_export.mjs');
-const { signCommands, layoutBoard } = await js('roadsigns/draw.js');
-const { signTextWidth } = await js('roadsigns/signfont.js');
-const { flatten } = await import('./sign_faces.mjs');
-const { ShapeUtils, Vector2 } = await import('three');
-const triangulate = (outer, holes) =>
-  ShapeUtils.triangulateShape(
-    outer.map((p) => new Vector2(...p)),
-    holes.map((h) => h.map((p) => new Vector2(...p))),
-  );
-const faces = (cmds, width, vh) => flatten(cmds, width, vh, triangulate, signTextWidth);
-
 const drain = (g) => {
   let r = g.next();
   while (!r.done) r = g.next();
@@ -53,13 +37,6 @@ const drain = (g) => {
 };
 const round = (v) => Math.round(v * 100) / 100;
 
-initFacilities(map, json('facilities.json'));
-initShopPlaces(map, json('shopplaces.json'));
-const shops = spotsFrom(FAC.all)
-  .filter((s) => s.type)
-  .map((s) => [round(s.x), round(s.y), s.type, s.name]);
-
-const catalog = {};
 const signs = [];
 const places = [];
 const decor = [];
@@ -100,14 +77,9 @@ for (const [bi, bj] of blocks.values()) {
     : planned;
   for (const s of merged) {
     if (!inside(s.x, s.y)) continue;
-    const c = signById(s.id);
-    if (!c) continue;
+    if (!signById(s.id)) continue;
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
-    if (!catalog[s.id]) {
-      const { vh, cmds } = signCommands(c);
-      catalog[s.id] = { shape: c.shape || '', w: c.w, h: c.h, ...faces(cmds, c.w / 1000, vh) };
-    }
   }
   const x0 = 330 + 1000 * BLOCK * bi,
     y0 = 75 + 1000 * BLOCK * bj,
@@ -135,40 +107,14 @@ for (const [bi, bj] of blocks.values()) {
   if (++done % 20 === 0) console.error(`scenery export: ${done}/${blocks.size} blocks, ${signs.length} signs`);
 }
 
-const boardsFile = path.join(world, 'wegwijzers.json.gz');
-const boards = !fs.existsSync(boardsFile)
-  ? []
-  : decodeWayfinding(JSON.parse(zlib.gunzipSync(fs.readFileSync(boardsFile)))).map((b) => {
-      const L = layoutBoard(b);
-      return { x: b.x, y: b.y, a: b.a, w: L.w / 1000, h: ((L.w / 1000) * L.vh) / 100, ...faces(L.g, L.w / 1000, L.vh) };
-    });
-
-const marinas = json('marinas.json').marinas.map((m) => ({
-  name: m.name,
-  fingers: m.fingers,
-  berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]),
-}));
-
-const kinds = SHOP_KINDS.map((k) => ({
-  kind: k,
-  sign: WINKEL[k].sign,
-  awning: WINKEL[k].awning,
-  outside: WINKEL[k].buiten,
-  names: WINKEL[k].names,
-}));
 const laid = street.finish();
 // the street records can run into millions: a binary file beside the JSON
 fs.writeFileSync(`${output}.street`, laid.data);
 fs.writeFileSync(
   output,
   JSON.stringify({
-    kinds,
-    shops,
-    catalog,
     signs,
     places,
-    boards,
-    marinas,
     decor,
     streetKinds: laid.kinds,
     works: laid.works,
@@ -176,12 +122,9 @@ fs.writeFileSync(
 );
 console.log(
   JSON.stringify({
-    shops: shops.length,
     signs: signs.length,
     realSigns,
     placeSigns: places.length,
-    signposts: boards.length,
-    marinas: marinas.length,
     decor: decor.length,
     street: laid.counts,
   }),
