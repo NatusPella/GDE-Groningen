@@ -121,7 +121,7 @@ public sealed partial class LanGame
                 });
             _hostSignal?.Poll(delta);
             _guestSignal?.Poll(delta);
-            _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), _maxPlayers);
+            _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), _maxPlayers, BusyWord());
         }
         Punch(delta);
         // also a guest whose host moved: the new one answers over the internet
@@ -196,6 +196,27 @@ public sealed partial class LanGame
         _listing = new ListingHost(_pool, _listedAs, RoomCode, Info.Version);
         Message = new TextKey("multiplayer.listed");
         return true;
+    }
+
+    /// <summary>The setting "Openbare activiteit" of who opened the session.</summary>
+    public bool ListActivity { get; set; }
+
+    private string? BusyWord()
+    {
+        if (!ListActivity) return null;
+        int story = 0, together = 0, activities = 0, riding = 0;
+        foreach (var player in _session.Simulation.Players)
+        {
+            if (!player.Connected) continue;
+            if (_session.Story.MissionOf(player.Id) is not null) story++;
+            else if (_session.Activities.ActivityOf(player.Id) is not null) activities++;
+            else if (_session.Vehicles.VehicleOf(player.Id) is { } v)
+            {
+                if (v.Occupants.Count(o => o is not null) > 1) together++;
+                else riding++;
+            }
+        }
+        return ListedBusy.Of(story, together, activities, riding);
     }
 
     private void ChangeInternetCode()

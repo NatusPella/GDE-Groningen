@@ -33,6 +33,50 @@ public partial class Main
         AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
     }
 
+    // game/js/cinematics.js CAM_MODES: outside views of the own vehicle
+    private static readonly string[] FilmCameras = ["off", "bumper", "side", "heli", "tele"];
+    private int _filmCamera;
+
+    /// <summary>A ride one does not steer: a taxi or train, seen as the setting "Ritcamera" says.</summary>
+    private bool Riding => OnTrain || OnBus || OnJourney;
+
+    /// <summary>Where the film camera or the ride camera stands, false for the ordinary camera.</summary>
+    private bool DirectorCamera()
+    {
+        var yaw = (float)ViewYaw;
+        var forward = new Vector3(Mathf.Sin(yaw), 0, Mathf.Cos(yaw));
+        var side = new Vector3(forward.Z, 0, -forward.X);
+        Vector3 eye, target;
+        if (_driving && _filmCamera > 0 && MyVehicle is { } mine)
+        {
+            var at = _car.Position;
+            var nose = new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading));
+            var across = new Vector3(nose.Z, 0, -nose.X);
+            var half = (float)mine.Spec.Length / 2;
+            (eye, target) = FilmCameras[_filmCamera] switch
+            {
+                "bumper" => (at + nose * (half + 0.3f) + Vector3.Up * 0.6f, at + nose * 20 + Vector3.Up * 0.6f),
+                "side" => (at + across * 7 + Vector3.Up * 1.6f, at + Vector3.Up),
+                "heli" => (at - nose * 18 + Vector3.Up * 28, at + nose * 6),
+                _ => (at - nose * 45 + across * 12 + Vector3.Up * 7, at + Vector3.Up),
+            };
+        }
+        else if (!_driving && Riding && _options.RideCamera != Gde.Settings.RideCamera.Behind)
+        {
+            var at = _walker.Position;
+            (eye, target) = _options.RideCamera switch
+            {
+                Gde.Settings.RideCamera.Cab => (at + Vector3.Up * 1.5f, at + Vector3.Up * 1.5f + forward * 10),
+                Gde.Settings.RideCamera.Side => (at + side * 14 + Vector3.Up * 3, at + Vector3.Up * 1.2f),
+                _ => (at - forward * 6 + Vector3.Up * 40, at),
+            };
+        }
+        else return false;
+        _camera.Position = eye;
+        _camera.LookAt(target);
+        return true;
+    }
+
     private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
     // a boat or aircraft has a cabin too; only the balloon and the flying school's menu keep the camera outside
     private bool InCabin => _driving && _cabinCamera && MyVehicle is { } v
@@ -53,7 +97,13 @@ public partial class Main
         }
         if (_driving && MyVehicle is { } mine && !(_craft?.Active ?? false))
         {
-            if (Is("vehicle_camera")) _cabinCamera = !_cabinCamera;
+            if (Is("vehicle_camera")) (_cabinCamera, _filmCamera) = (!_cabinCamera, 0);
+            // the film camera has the siren's key: a vehicle with a siren keeps that
+            else if (Is("vehicle_siren") && !_session.Services.Surroundings.SirenVehicle(Me))
+            {
+                (_filmCamera, _cabinCamera) = ((_filmCamera + 1) % FilmCameras.Length, false);
+                _hud?.Say("vehicle.filmcam." + FilmCameras[_filmCamera]);
+            }
             else if (Is("vehicle_hold"))
             {
                 if (!_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
@@ -63,14 +113,32 @@ public partial class Main
             else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));
             else if (Is("vehicle_indicator_left")) Send(new ToggleIndicator(Me, -1));
             else if (Is("vehicle_indicator_right")) Send(new ToggleIndicator(Me, 1));
+            // with a clutch the gearbox key is the pedal: a shift needs it held
+            else if (_options.Gears == Gde.Settings.GearMode.Clutch && mine.Manual && (Is("vehicle_gear_up") || Is("vehicle_gear_down")) && !Held("vehicle_gearbox"))
+                _hud?.Say("vehicle.msg.clutch");
             else if (Is("vehicle_gearbox") && Gearbox.Tops(mine.Spec) is not null)
             {
+                if (_options.Gears == Gde.Settings.GearMode.Clutch && mine.Manual) return true;
                 Send(new SetGearbox(Me, !mine.Manual));
                 _hud?.Say(mine.Manual ? "vehicle.msg.gear_auto" : "vehicle.msg.gear_manual");
             }
             else if (Is("vehicle_gear_up")) Send(new ShiftGear(Me, 1));
             else if (Is("vehicle_gear_down")) Send(new ShiftGear(Me, -1));
             else return false;
+            return true;
+        }
+        if (Carried && !_driving && Riding && (Is("foot_camera") || Is("vehicle_camera")))
+        {
+            var next = (Gde.Settings.RideCamera)(((int)_options.RideCamera + 1) % 4);
+            _hud?.Change(s => s with { RideCamera = next });
+            _hud?.Say("vehicle.ridecam." + next.ToString().ToLowerInvariant());
+            return true;
+        }
+        if (!_driving && Is("foot_mute"))
+        {
+            var muted = !_options.Muted;
+            _hud?.Change(s => s with { Muted = muted });
+            _hud?.Say(muted ? "vehicle.msg.sound_off" : "vehicle.msg.sound_on");
             return true;
         }
         if (_driving || Carried) return false;

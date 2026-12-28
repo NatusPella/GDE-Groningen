@@ -55,6 +55,7 @@
     {"id": "vehicle_interact", "context": "vehicle", "group": "action", "keys": ["key:E"], "pad": ["pad:y"]},
     {"id": "vehicle_use", "context": "vehicle", "group": "action", "keys": ["key:F"], "pad": ["pad:up"]},
     {"id": "foot_pole", "context": "foot", "group": "movement", "keys": ["key:X"], "pad": []},
+    {"id": "foot_mute", "context": "foot", "group": "action", "keys": ["key:U"], "pad": []},
     {"id": "vehicle_trick", "context": "vehicle", "group": "action", "keys": ["key:Ctrl"], "pad": []},
     {"id": "vehicle_horn", "context": "vehicle", "group": "action", "keys": ["key:H"], "pad": ["pad:x"]},
     {"id": "vehicle_siren", "context": "vehicle", "group": "action", "keys": ["key:V"], "pad": ["pad:b"]},

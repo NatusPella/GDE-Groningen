@@ -43,6 +43,7 @@ public partial class Main
     {
         Consent = new OnlineConsent(ProjectSettings.GlobalizePath("user://online-akkoord")),
         Seats = new SeatStore(ProjectSettings.GlobalizePath("user://gde-seats.json")),
+        ListActivity = _options.ListActivity,
     };
 
     private void SetupMultiplayer(Dictionary<string, string> args)

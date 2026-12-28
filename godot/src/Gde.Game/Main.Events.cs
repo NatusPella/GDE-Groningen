@@ -22,6 +22,7 @@ public partial class Main
 
     private void AfterTick()
     {
+        WakeInside();
         if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         FillActors();
         _counter?.OnEvents(_session.Simulation.LastEvents);
@@ -121,6 +122,7 @@ public partial class Main
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
+                _wakeInside = true;
                 break;
             case Gde.Activities.ActivityRestarted again when again.Player == Me && MyVehicle is null:
                 Relocate(again.At);

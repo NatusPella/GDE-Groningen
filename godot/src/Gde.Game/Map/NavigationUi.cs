@@ -122,6 +122,7 @@ public partial class NavigationUi : CanvasLayer
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
+        _map.JumpAsked += JumpTo;
         _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         _map.ShareAsked += () => Command?.Invoke(new ShareMap(_state.Me));
         _phone.Command += command => Command?.Invoke(command);
@@ -235,10 +236,23 @@ public partial class NavigationUi : CanvasLayer
         (_state.Sites, _state.Layers) = (sites, layers);
     }
 
+    /// <summary>The setting "Nieuws in beeld".</summary>
+    public bool NewsCards { set => _card.News = value; }
+
+    /// <summary>The setting "Kaartsprong".</summary>
+    public bool ShiftJumps { set => _map.ShiftJumps = value; }
+
+    private void JumpTo(double x, double y)
+    {
+        _map.Close();
+        Command?.Invoke(new JumpToPointCommand(_state.Me, x, y));
+    }
+
     /// <summary>The map as a page of the menu, on the same state: a new one each time.</summary>
     public MapScreen EmbeddedMap()
     {
-        var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides };
+        var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides, ShiftJumps = _map.ShiftJumps };
+        map.JumpAsked += JumpTo;
         map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
         map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));

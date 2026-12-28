@@ -226,7 +226,8 @@ public partial class CutsceneDirector : Node3D
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
         if (_film is null || paused) _hold.Reset();
-        else if (_hold.Step(GameInput.Shared?.Held("dialogue_skip") == true, delta))
+        // on a pad the confirm button skips too: during a film nothing else listens to it
+        else if (_hold.Step(GameInput.Shared is { } input && (input.Held("dialogue_skip") || input.Held("menu_accept")), delta))
         {
             Skip();
             return;

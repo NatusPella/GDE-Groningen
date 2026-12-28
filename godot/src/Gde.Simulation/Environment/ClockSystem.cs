@@ -9,6 +9,8 @@ public enum SkipKind : byte { Sleep, Wait }
 /// <summary>Sleep or move time forward to the next time the clock reads <paramref name="Hour"/>. The group decides.</summary>
 public sealed record ProposeTimeSkipCommand(PlayerId Player, SkipKind Kind, double Hour) : ICommand;
 
+/// <summary>Sitting and waiting: this tick the clock runs faster. Only alone, time is everybody's.</summary>
+public sealed record HurryTimeCommand(PlayerId Player) : ICommand;
 public sealed record AnswerTimeSkipCommand(PlayerId Player, int Proposal, bool Yes) : ICommand;
 
 public sealed record TimeSkipProposed(int Proposal, PlayerId Proposer, SkipKind Kind, double Hour, double Seconds) : IEvent;
@@ -84,6 +86,9 @@ public sealed class ClockSystem : ISystem, IClock
         Day = day;
     }
 
+    /// <summary>How much faster the clock runs while waiting on a seat (game/js/sitspots.js SIT_WARP).</summary>
+    public const double HurryFactor = 20;
+
     /// <summary>Time that passed on a journey; midnight is handled by the next tick.</summary>
     public void Travel(double seconds) => _daySeconds += Math.Clamp(seconds, 0, 6 * 3600);
 
@@ -91,6 +96,9 @@ public sealed class ClockSystem : ISystem, IClock
     {
         switch (command)
         {
+            case HurryTimeCommand when Held is null && context.Players.Count(p => p.Connected) == 1:
+                _daySeconds += context.Delta * Speed * (HurryFactor - 1);
+                break;
             case ProposeTimeSkipCommand c:
                 if (!double.IsFinite(c.Hour) || c.Hour is < 0 or >= 24 || !Enum.IsDefined(c.Kind)) return;
                 if (_proposal != 0) { context.Publish(new TimeSkipRefused(c.Player, new TextKey("env.skip.refused_busy"))); return; }

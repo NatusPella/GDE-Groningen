@@ -30,13 +30,13 @@ public partial class Main
 
     // no pulling away while somebody is still getting in by a door
     private double DoorsShut(long vehicle, double throttle, double speed) =>
-        Math.Abs(speed) <= Boarding.GrabSpeed && Boarders.Watch.Holds(vehicle, Time.GetTicksMsec() / 1000.0) ? 0 : throttle;
+        _options.BoardAnimation && Math.Abs(speed) <= Boarding.GrabSpeed && Boarders.Watch.Holds(vehicle, Time.GetTicksMsec() / 1000.0) ? 0 : throttle;
 
     private BoardPose? OwnBoarding()
     {
         var now = Time.GetTicksMsec() / 1000.0;
         var seat = SeatOf(Me);
         Boarders.Watch.Observe(Me.Value, seat?.Vehicle, seat?.Seat ?? 0, new WorldPos(_walkX, _walkY, _walkZ), now);
-        return Boarders.Watch.TryPose(Me.Value, now, out var pose) ? pose : null;
+        return _options.BoardAnimation && Boarders.Watch.TryPose(Me.Value, now, out var pose) ? pose : null;
     }
 }

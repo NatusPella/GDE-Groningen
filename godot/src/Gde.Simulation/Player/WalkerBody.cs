@@ -9,7 +9,7 @@ public enum WaterState { Dry, Falling, Swimming, Climbing }
 /// What a player on foot wants this step. <paramref name="Angle"/> is 0 to the north and grows to the east;
 /// <paramref name="Pace"/> is the speed on land in m/s, 0 when standing; <paramref name="Open"/> ignores walls.
 /// </summary>
-public readonly record struct WalkInput(double Angle, double Pace, bool Sprint, bool Crouch, bool Jump, bool Open, double Pole = 0);
+public readonly record struct WalkInput(double Angle, double Pace, bool Sprint, bool Crouch, bool Jump, bool Open, double Pole = 0, bool Glide = false);
 
 /// <summary>
 /// The body of one player on foot, from game/js/player.js: walking, falling off things, deep water, climbing
@@ -22,6 +22,13 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     private const double ClimbReach = 1.3, ClimbLand = 0.4, ClimbScan = 0.15, ClimbGrace = 0.7, SwimClear = 0.6;
     private const double VaultReach = 1.05, VaultRunReach = 0.45, ThrownSpeed = 18, HopSpeed = 1.5, Ledge = 0.4;
     private const int ClimbDirections = 16;
+
+    /// <summary>game/js/zweefstand.js: from this height on, at these speeds down and forward.</summary>
+    public const double GlideFrom = 4, GlideSink = 2.2, GlideSpeed = 7, GlideTurn = 1.6, GlideSeconds = 25;
+
+    private double _glide, _glideAngle;
+    /// <summary>Holding jump after a fall, sinking softly.</summary>
+    public bool Gliding { get; private set; }
 
     private double _waterAngle, _vx, _vy, _climbTime, _fromX, _fromY, _fromZ, _toX, _toY, _toZ, _scan, _grace;
     private bool _spot;
@@ -63,6 +70,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         (X, Y, Z) = (x, y, z);
         (Water, _roof, _climbing, _spot, _vx, _vy, _grace, Speed) = (WaterState.Dry, null, null, false, 0, 0, 0, 0);
         (_poleSeconds, _poleCool) = (0, 0);
+        (Gliding, _glide) = (false, 0);
         stance.Reset();
     }
 
@@ -94,6 +102,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
                 return 0;
             }
         }
+        if (Glide(delta, input, solids)) return 0;
         if (input.Jump && !stance.Airborne)
         {
             if (RoofAhead(input, vehicles)) return 0;
@@ -102,6 +111,27 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         // standing still too: a car may stop on top of somebody, and they step out of it
         if (input.Pace > 0 || !solids.IsEmpty) Walk(delta, input, solids);
         return Water == WaterState.Dry ? stance.Step(delta, input.Crouch) : 0;
+    }
+
+    // one glide per fall: letting go is an ordinary fall from there
+    private bool Glide(double delta, in WalkInput input, ReadOnlySpan<Solid> solids)
+    {
+        if (!stance.Airborne) _glide = 0;
+        if (!input.Glide || !stance.Airborne || !Gliding && (stance.Height < GlideFrom || _glide > 0))
+        {
+            Gliding = false;
+            return false;
+        }
+        if (!Gliding) (Gliding, _glideAngle) = (true, Facing);
+        if ((_glide += delta) >= GlideSeconds) { Gliding = false; return false; }
+        if (input.Pace > 0)
+            _glideAngle += Math.Clamp(Math.IEEERemainder(input.Angle - _glideAngle, Math.Tau), -GlideTurn * delta, GlideTurn * delta);
+        Facing = _glideAngle;
+        Walk(delta, input with { Angle = _glideAngle, Pace = GlideSpeed }, solids);
+        // into deep water: the water takes it from here
+        if (Water == WaterState.Dry) stance.Sink(GlideSink * delta);
+        if (!stance.Airborne) Gliding = false;
+        return true;
     }
 
     private void Vault(double delta)

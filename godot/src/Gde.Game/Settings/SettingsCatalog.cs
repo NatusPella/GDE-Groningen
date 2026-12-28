@@ -151,7 +151,14 @@ public static class SettingsCatalog
         Toggle("careerfilms", "camera", s => s.CareerFilms, (s, v) => s with { CareerFilms = v }, words: "filmmomenten loopbaan filmpjes");
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
             s => s.Rage, (s, v) => s with { Rage = v }, words: "ruzie boze bestuurder");
-        Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak");
+        Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual, GearMode.Clutch], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak koppeling");
+        Toggle("glide", "vliegtuig", s => s.Glide, (s, v) => s with { Glide = v }, words: "zweven val vallen");
+        Toggle("boardanimation", "auto", s => s.BoardAnimation, (s, v) => s with { BoardAnimation = v }, words: "instappen animatie deur");
+        Toggle("returnscene", "herstart", s => s.ReturnScene, (s, v) => s with { ReturnScene = v }, words: "terugkeer terugblik waar waren we");
+        Toggle("startinside", "thuis", s => s.StartInside, (s, v) => s with { StartInside = v }, words: "binnen starten flat woning");
+        Toggle("newscards", "nieuws", s => s.NewsCards, (s, v) => s with { NewsCards = v }, words: "nieuws kiekdoar kaartje");
+        Toggle("listactivity", "samen", s => s.ListActivity, (s, v) => s with { ListActivity = v }, words: "sessielijst lobby activiteit");
+        Toggle("mapteleport", "kaart", s => s.MapTeleport, (s, v) => s with { MapTeleport = v }, words: "kaartsprong shift klik verplaatsen");
         Toggle("gore", "waarschuwing", s => s.Gore, (s, v) => s with { Gore = v }, words: "bloed geweld ragdoll letsel gore");
         Choice("drunkfx", "waarschuwing", [DrunkEffects.On, DrunkEffects.Mild, DrunkEffects.Off], s => s.DrunkFx, (s, v) => s with { DrunkFx = v },
             words: "dronken effecten wiebelen bier");
@@ -218,6 +225,8 @@ public static class SettingsCatalog
         Slider("cameradistance", "plek", GameSettings.MinCameraDistance, GameSettings.MaxCameraDistance, s => s.CameraDistance,
             (s, v) => s with { CameraDistance = v }, s => s.FirstPerson ? "ui.why.first_person" : null, unit: SliderUnit.Times, words: "camera afstand");
 
+        Choice("ridecamera", "trein", [RideCamera.Cab, RideCamera.Behind, RideCamera.Side, RideCamera.Above], s => s.RideCamera, (s, v) => s with { RideCamera = v },
+            words: "ritcamera taxi trein");
         Toggle("autoaim", "doel", s => s.AutoAim, (s, v) => s with { AutoAim = v }, words: "richthulp richten mikken aim");
 
         group = "screen";

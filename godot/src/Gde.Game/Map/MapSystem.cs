@@ -18,6 +18,9 @@ public sealed record MapShared(PlayerId Player) : IEvent;
 /// <summary>"Naar huis": to the front door of the home this player chose (home.js goHome). Only that player travels.</summary>
 public sealed record GoHomeCommand(PlayerId Player) : ICommand;
 
+/// <summary>Shift and click on the map with "Kaartsprong" on (kaartteleport.js): free and at once, alone only.</summary>
+public sealed record JumpToPointCommand(PlayerId Player, double X, double Y) : ICommand;
+
 public sealed record WaypointReached(PlayerId Player) : IEvent;
 
 /// <summary>Sent by the client that sees its player arrive.</summary>
@@ -100,6 +103,9 @@ public sealed class MapSystem : ISystem
     /// <summary>A travel vote is opened: a slow planner of rides may start loading.</summary>
     public Action? Planning { get; set; }
 
+    /// <summary>Why this player cannot jump over the map now, or null.</summary>
+    public Func<PlayerId, TextKey?>? JumpBlock { get; set; }
+
     /// <summary>Moves the clock on by the travel time; only used when one player is in the game.</summary>
     public Action<double>? PassTime { get; set; }
 
@@ -137,6 +143,17 @@ public sealed class MapSystem : ISystem
                     var from = player.Position;
                     player.Position = home;
                     context.Publish(new Travelled(go.Player, home, from));
+                }
+                break;
+            case JumpToPointCommand jump when context.Find(jump.Player) is { Connected: true } player && OnTheMap(new WorldPos(jump.X, jump.Y)):
+                var others = context.Players.Count(o => o.Connected) > 1;
+                if (others) context.Publish(new TravelRefused(jump.Player, new TextKey("map.travel.jump_together")));
+                else if ((JumpBlock?.Invoke(jump.Player) ?? TravelBlock?.Invoke(jump.Player)) is { } held) context.Publish(new TravelRefused(jump.Player, held));
+                else
+                {
+                    var was = player.Position;
+                    player.Position = new WorldPos(jump.X, jump.Y);
+                    context.Publish(new Travelled(jump.Player, player.Position, was));
                 }
                 break;
             case ArriveAtWaypoint arrive:

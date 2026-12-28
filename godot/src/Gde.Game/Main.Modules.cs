@@ -89,7 +89,11 @@ public partial class Main
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
-        _audio = new AudioDirector { Persist = _shots is null && !_demo && _presses.Count == 0 };
+        _audio = new AudioDirector
+        {
+            Persist = _shots is null && !_demo && _presses.Count == 0,
+            Noise = NoiseMap.Load(Path.Combine(_session.GameDirectory, "data", "geluid_lden.bin")),
+        };
         AddChild(_audio);
         _audio.Attach(Me, new AudioPlaces(this));
         _audio.NowPlaying += ShowNowPlaying;
@@ -321,7 +325,7 @@ public partial class Main
 
     private void ShowRecap()
     {
-        if (!Online && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
+        if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
             Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }
 

@@ -13,7 +13,8 @@ public sealed partial class GameSession
 
     private void AddStreet(ParkingBays bays)
     {
-        var bayMap = ParkingMap.Load(Path.Combine(GameDirectory, "data", "parkeren_groningen.json.gz"));
+        string Data(string name) => Path.Combine(GameDirectory, "data", name);
+        var bayMap = ParkingMap.Load(Data("parkeren_groningen.json.gz"), Data("parkeren_osm.json.gz"), Data("parkeren_bgt.json.gz"));
         Vehicles.PoliceNear = OfficerNear;
         Parking = new ParkingSystem(bayMap, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
         Simulation.Add(Parking);

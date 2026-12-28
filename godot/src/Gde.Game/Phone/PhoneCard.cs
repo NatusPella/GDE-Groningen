@@ -23,6 +23,9 @@ public partial class PhoneCard : PanelContainer
 
     public PhoneCard(PhoneSystem phone, Texts texts) => (_phone, _texts) = (phone, texts);
 
+    /// <summary>The setting "Nieuws in beeld": off, a headline stays in the phone.</summary>
+    public bool News { get; set; }
+
     public override void _Ready()
     {
         Visible = false;
@@ -61,7 +64,7 @@ public partial class PhoneCard : PanelContainer
         if (_lastPlayer != Me) (_lastPlayer, _last, _seen) = (Me, newest, _phone.Version);
         if (_seen == _phone.Version) return;
         _seen = _phone.Version;
-        if (newest is null || ReferenceEquals(newest, _last) || newest.Read)
+        if (newest is null || ReferenceEquals(newest, _last) || newest.Read || newest.App == PhoneApp.Feed && !News)
         {
             _last = newest;
             return;

@@ -126,6 +126,7 @@ public partial class Main
             case SatDown s when s.Player == Me:
                 _stoodAt = (_walkX, _walkY);
                 (_sitting, _seat) = (true, _asked);
+                if (_session.Simulation.Players.Count(p => p.Connected) == 1) _hud?.Say("living.sit.wait");
                 (_walkX, _walkY, _walkSpeed) = (s.X, s.Y, 0);
                 if (_seat is { } seat)
                 {
