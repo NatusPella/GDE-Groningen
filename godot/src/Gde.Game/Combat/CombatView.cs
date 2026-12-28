@@ -69,6 +69,8 @@ public partial class CombatView : Node
         AddChild(_effects = new CombatEffects());
         AddChild(_hud = new CombatHud(_texts));
         _hud.Chosen(_options);
+        _hud.Cue += (key, gain) => Cue?.Invoke(key, gain);
+        _hud.NoFlashes = NoFlashes;
         _hud.DifficultyChosen += difficulty =>
         {
             _options.Difficulty = difficulty;
@@ -86,6 +88,18 @@ public partial class CombatView : Node
         _options.Difficulty = difficulty;
         _hud.Chosen(_options);
         ChangedSettings();
+    }
+
+    public event Action<string, double>? Cue;
+
+    public bool NoFlashes
+    {
+        get;
+        set
+        {
+            field = value;
+            if (_hud is not null) _hud.NoFlashes = value;
+        }
     }
 
     private void ChangedSettings()

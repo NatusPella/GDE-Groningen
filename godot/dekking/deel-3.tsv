@@ -168,8 +168,8 @@ game/js/loopbaansamen.js	Samen werken als ploeg met teambonus	csharp	godot/src/G
 game/js/loopbaansamennet.js	Berichten en schermen ploegspel	ontbreekt		ontbreekt (omvang M)	
 game/js/loopbaanui.js	Detailpaneel per vak	ontbreekt		godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt (omvang S)	
 game/js/losbudget.js	Prestatiebudget losse voorwerpen	niet-overgenomen		JS-prestatiehulp	Mogen de meet- en controlemodules voor ontwikkelaars vervallen?
-game/js/lowhealth.js	Beeld bij weinig leven	ontbreekt		rode rand, ontkleuren en hartslag ontbreken; godot/src/Gde.Game/Ui/Logic/HudModel.cs toont alleen de balk (omvang S)	
-game/js/lowhealthrules.js	Regels bij weinig leven	ontbreekt		alleen trager lopen (godot/src/Gde.Game/Combat/CombatView.cs) (omvang S)	
+game/js/lowhealth.js	Beeld bij weinig leven	csharp	godot/src/Gde.Game/Combat/CombatHud.cs; godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs		
+game/js/lowhealthrules.js	Regels bij weinig leven	csharp	godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs; godot/src/Gde.Simulation/Combat/CombatMath.cs		
 game/js/lrucache.js	Cache-hulpklasse	niet-overgenomen		.NET-collecties volstaan	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/luchtverkeer.js	Parodie op het torenbord	ontbreekt		AtcSystem heeft andere teksten; torenbord-regels ontbreken (omvang S)	
 game/js/machines.js	Landbouwmachines huren en kopen	ontbreekt		godot/data-src/economy/farm.json heeft 5 van 11 machines; diesel en slijtage ontbreken (omvang M)	
@@ -196,7 +196,7 @@ game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs 
 game/js/mapview.js	Grote kaart met lagen, zoeken en doelen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
 game/js/marinas3d.js	Steigers en boten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs Jetties		
-game/js/markerlook.js	Vorm van het doelbaken	ontbreekt		godot/src/Gde.Game/Main.Hud.cs Beacon is een gele cilinder; icoon en afstandsschaal ontbreken (omvang S)	
+game/js/markerlook.js	Vorm van het doelbaken	csharp	godot/src/Gde.Game/Ui/Logic/MarkerLook.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/Props.Street.cs		
 game/js/marktfiets.js	Borden van de markt	ontbreekt		niet gevonden in de bake of in Gde.Game (omvang S)	
 game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
@@ -371,7 +371,7 @@ game/js/net/snaprem.js	Trage gast minder vaak bijwerken	ontbreekt		godot/src/Gde
 game/js/net/speelklok.js	Gedeelde klok	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs		
 game/js/net/upnp.js	Poort openen met UPnP	csharp	godot/src/Gde.Game/Server/ServerNode.cs Upnp		
 game/js/net/voorspelling.js	Voertuig voorspellen	csharp	godot/src/Gde.Simulation/Vehicles/DrivePrediction.cs		
-game/js/net/wachtwoordrem.js	Rem op raden van wachtwoord	ontbreekt		godot/src/Gde.Net/Protocol.cs GuessBrake heeft alleen een totaalplafond; blok per aanvrager ontbreekt (omvang S)	
+game/js/net/wachtwoordrem.js	Rem op raden van wachtwoord	csharp	godot/src/Gde.Net/Protocol.cs GuessBrake remt per aanvrager		
 game/js/newgamesetupui.js	Scherm nieuw spel	ontbreekt		godot/src/Gde.Game/Ui/NewGameScreen.cs: deel van uiterlijk; kledingkeuze, 3D-voorbeeld en losse moeilijkheid ontbreken (omvang S)	
 game/js/nieuwslink.js	Nieuws na beroving, achtervolging, brug	ontbreekt		ontbreekt (omvang S)	
 game/js/nieuwsticker.js	Reagerend nieuws op de radio	ontbreekt		RadioTalk.Headline is vast nieuws (omvang M)	
@@ -385,7 +385,7 @@ game/js/npcinstap.js	Passagier stapt zichtbaar in en uit	csharp	godot/src/Gde.Ga
 game/js/nutab.js	Nu-tab	csharp	godot/src/Gde.Game/Main.Spelen.cs		
 game/js/occlusionraster.js	Occlusie	godot	godot/src/Gde.Game/TileStreamer.cs	Godot occlusion culling / zichtbaarheid (niet apart ingesteld nodig)	
 game/js/occupants.js	Passagiers en wachtenden in auto's	csharp	godot/src/Gde.Simulation/Traffic/Occupants.cs		
-game/js/ochtendkaart.js	Ochtendkaart	ontbreekt		ontbreekt (omvang S)	
+game/js/ochtendkaart.js	Ochtendkaart	csharp	godot/src/Gde.Game/Progress/Notices.cs; godot/src/Gde.Simulation/Incidents/IncidentSystem.cs		
 game/js/offences.js	Verkeersovertredingen	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
 game/js/office3d.js	Kantoor Wiebelwerk	ontbreekt		Shapes-set kantoor is eenvoudig (omvang S)	
 game/js/offstagerun.js	Tegenstander rijdt door buiten beeld	ontbreekt		niet gevonden (omvang S)	

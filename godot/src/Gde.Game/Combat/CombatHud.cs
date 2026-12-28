@@ -16,6 +16,26 @@ public partial class CombatHud : CanvasLayer
     private Overlay _overlay = null!;
     private double _noticeTime, _downTime, _downSeconds;
     private bool _downFree;
+    private readonly LowHealthPulse _pulse = new();
+    private ColorRect _drain = null!;
+    private ShaderMaterial _drainMaterial = null!;
+
+    // badly hurt the colours drain out of the picture
+    private const string DrainShader = """
+        shader_type canvas_item;
+        uniform sampler2D screen : hint_screen_texture, filter_nearest;
+        uniform float amount;
+        void fragment() {
+            vec3 c = texture(screen, SCREEN_UV).rgb;
+            COLOR = vec4(mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), amount), 1.0);
+        }
+        """;
+
+    /// <summary>A sound of this player's own body, by its key in Synth, and how loud.</summary>
+    public event Action<string, double>? Cue;
+
+    /// <summary>No throbbing edge and no flash after a blow; the steady red edge stays.</summary>
+    public bool NoFlashes { get; set; }
 
     private Difficulty _chosen = Difficulty.Standaard;
 
@@ -52,6 +72,10 @@ public partial class CombatHud : CanvasLayer
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
+        _drainMaterial = new ShaderMaterial { Shader = new Shader { Code = DrainShader } };
+        _drain = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore, Material = _drainMaterial, Visible = false };
+        _drain.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_drain);
         _overlay = new Overlay { MouseFilter = Control.MouseFilterEnum.Ignore };
         _overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(_overlay);
@@ -111,6 +135,14 @@ public partial class CombatHud : CanvasLayer
         _passive.Text = InSession ? T(view.Passive ? "combatui.passive" : "combatui.pvp") : "";
         _overlay.Crosshair = visible && crosshair;
         _overlay.Scoped = visible && scoped;
+        // nothing throbs or thumps over a film, a menu or the hospital screen
+        var (heart, breath) = _pulse.Step(visible ? view.Health : LowHealthPulse.Threshold, delta);
+        _drain.Visible = visible && _pulse.Level > 0;
+        if (_drain.Visible) _drainMaterial.SetShaderParameter("amount", (float)(0.55 * _pulse.Level));
+        if (heart) Cue?.Invoke("synth_heartbeat", 0.6 + 0.4 * _pulse.Level);
+        if (breath) Cue?.Invoke("synth_breath", 0.6 + 0.4 * _pulse.Level);
+        _overlay.NoFlashes = NoFlashes;
+        _overlay.Throb = NoFlashes ? 0 : _pulse.Throb * _pulse.Level;
         _overlay.Step(view.Health, delta);
         if (_noticeTime > 0 && (_noticeTime -= delta) <= 0) _notice.Text = "";
         if (_downTime > 0 && (_downTime -= delta) <= 0) _down?.Leave();
@@ -161,7 +193,8 @@ public partial class CombatHud : CanvasLayer
     {
         private const double HitSeconds = 0.22;
         private double _low, _flash, _health = -1, _mark;
-        public bool Crosshair, Scoped;
+        public bool Crosshair, Scoped, NoFlashes;
+        public double Throb;
 
         public void HitMark() => _mark = HitSeconds;
 
@@ -170,7 +203,7 @@ public partial class CombatHud : CanvasLayer
             if (_health >= 0 && _health - health > 8) _flash = Math.Max(_flash, Math.Min(1, (_health - health) / 40));
             _health = health;
             _low = health >= 25 ? 0 : Math.Min(1, 1 - health / 25);
-            _flash = UiTheme.ReducedMotion ? 0 : Math.Max(0, _flash - delta * 2.2);
+            _flash = NoFlashes || UiTheme.ReducedMotion ? 0 : Math.Max(0, _flash - delta * 2.2);
             _mark = Math.Max(0, _mark - delta);
             QueueRedraw();
         }
@@ -179,7 +212,7 @@ public partial class CombatHud : CanvasLayer
         {
             var size = Size;
             var middle = size / 2;
-            var red = (float)Math.Max(_low > 0 ? 0.35 + 0.4 * _low : 0, _flash * 0.6);
+            var red = (float)Math.Max(_low > 0 ? 0.35 + 0.4 * _low + 0.25 * Throb : 0, _flash * 0.6);
             if (red > 0.01f) Edge(size, new Color(0.45f, 0, 0, red), size.Y * 0.18f);
             if (Scoped)
             {

@@ -2,6 +2,7 @@ using Gde.Activities;
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Environment;
 using Gde.Football;
 using Gde.Progress;
 using Gde.Wardrobe;
@@ -103,6 +104,15 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
         var line = F("incidents.morning", card.Day);
         if (card.Earned > 0) line += " " + F("incidents.morning.earned", card.Earned);
         if (card.Party) line += " " + T(new TextKey("incidents.morning.party"));
+        // what the day brings and what is coming (game/js/ochtendkaart.js)
+        var today = Calendar.Special(card.Day);
+        if (today is not null) line += " " + F("incidents.morning.today", T(today.Name));
+        foreach (var next in Calendar.Upcoming(card.Day + 1, 2))
+            if (next.Id != today?.Id)
+            {
+                line += " " + F("incidents.morning.coming", T(next.Name));
+                break;
+            }
         return line;
     }
 

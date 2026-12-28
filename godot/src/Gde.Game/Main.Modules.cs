@@ -112,6 +112,7 @@ public partial class Main
         _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
         _combat.Command += Send;
         _combat.Relocate += Relocate;
+        _combat.Cue += (key, gain) => _audio?.PlaySfx(key, gain: gain);
         AddChild(_combat);
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
