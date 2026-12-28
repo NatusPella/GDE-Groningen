@@ -13,6 +13,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
     public int Trees_ { get; private set; }
     public Viaducts? Decks { get; init; }
+    public IReadOnlyList<WaterPatch> Patches { get; init; } = [];
 
     public void Bake(Dictionary<int, Table> tables)
     {
@@ -20,6 +21,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         // water and cuttings first: they are the holes in everything that lies flat
         if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
         ReadSea();
+        ReadPatches();
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
         Ground();
         Water();

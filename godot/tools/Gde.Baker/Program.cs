@@ -25,6 +25,9 @@ if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.S
 var (heights, rasters) = source.Heights(source.Tiles);
 var viaducts = Viaducts.Fill(source, heights);
 var rules = new BuildingRules(game);
+// the water the built world misses, as the game lays it at run time (WaterFixes)
+var fixes = game is null ? null : Path.Combine(game, "vaarnet_fixes.json");
+var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) : [];
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, jsWorld, output);
@@ -47,7 +50,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 

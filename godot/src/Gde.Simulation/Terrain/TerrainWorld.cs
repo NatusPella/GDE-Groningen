@@ -314,7 +314,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
             if (!tile.Bodies[n].Shallow) return tile.Bodies[n];
             shallow = tile.Bodies[n];
         }
-        return shallow;
+        return PatchAt(x, y) ?? shallow;
     }
 
     private bool IsGreen(double x, double y)

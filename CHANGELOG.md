@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): het water dat de kaart mist onder bruggen, in sluizen en in ontbrekende stukken vaarweg is er weer, zodat een boot niet op de eigen vaarroute aan de grond loopt. Zichtbaar na een nieuwe wereldbouw. Samen spelen: het water is voor iedereen gelijk.
+- Godot-versie (in aanbouw, nog niet uitgegeven): sorry zeggen tegen een bellende getuige kan van een paar meter afstand (2 tot 6 m); de getuige rent pas weg als je er bovenop staat. Samen spelen: elke speler betaalt en praat voor zichzelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het naambordje van de flat van Tammo en Tessa hangt vlak op de gevel naast de voordeur, de voordeur en de ramen van die gevel zijn weer te zien (het flatmodel stond over de garage en de deur heen) en de zwarte deurblokken van scholen en andere modelgebouwen hebben een kozijn, deurbladen met ruit en greep en een stoep. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): veel vlotter beeld met de minikaart in beeld, vooral onderweg, en geen stilstand meer van enkele seconden bij de eerste keer dat de kaart tekent. Samen spelen: per speler, er verandert niets aan de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): ramen van modelgebouwen liggen nu verdiept in een kozijn met een schaduwrand; ook silhouetten van herkenbare panden en de scholen en boerderijen uit de streek hebben kozijnen. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
