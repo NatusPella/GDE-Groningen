@@ -20,14 +20,18 @@ assert.ok(
 );
 assert.ok(!/^ {4}tags:/m.test(code(workflow('release'))), 'het JavaScript-spel start niet op een tag');
 for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {
-  if (n !== 'godot-release.yml') assert.ok(!/^ {4}tags:/m.test(code(workflow(n.replace(/\.yml$/, '')))), `${n} start op een tag`);
+  if (n !== 'godot-release.yml')
+    assert.ok(!/^ {4}tags:/m.test(code(workflow(n.replace(/\.yml$/, '')))), `${n} start op een tag`);
 }
 assert.equal((code(release).match(/contents: write/g) || []).length, 1, 'alleen publiceren mag schrijven');
 assert.ok(
   release.includes("needs.plan.outputs.publiceren == 'true'") && release.includes('--prerelease'),
   'publiceren alleen op een tag, als pre-release',
 );
-assert.ok(release.includes('release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit --doel=godot'), 'zelfde releasegate');
+assert.ok(
+  release.includes('release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit --doel=godot'),
+  'zelfde releasegate',
+);
 assert.ok(release.includes("vars.GDE_UPDATE_UIT != 'true'"), 'update/latest.json is uit te zetten');
 for (const n of ['godot', 'godot-beelden', 'godot-pakket']) {
   assert.ok(!/contents: write|gh release (create|upload|edit)/.test(code(workflow(n))), `${n} publiceert niets`);
@@ -94,8 +98,17 @@ const both = bouwManifest({
 assert.ok(both.downloads.linux.endsWith('.AppImage'), 'de AppImage gaat voor');
 
 const { notes } = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
-assert.ok(notes.includes('mac.tar.gz') && notes.includes('windows-setup.exe') && notes.includes('Spel exporteren') && notes.includes('exporteer eerst, installeer dan pas'), 'Godot-installatieregels');
-assert.ok(!notes.includes('portable') && !notes.includes('saves en instellingen blijven gewoon staan'), 'geen portable, eerlijk over saves');
+assert.ok(
+  notes.includes('mac.tar.gz') &&
+    notes.includes('windows-setup.exe') &&
+    notes.includes('Spel exporteren') &&
+    notes.includes('exporteer eerst, installeer dan pas'),
+  'Godot-installatieregels',
+);
+assert.ok(
+  !notes.includes('portable') && !notes.includes('saves en instellingen blijven gewoon staan'),
+  'geen portable, eerlijk over saves',
+);
 const served = buildNotes({
   godot: true,
   tag: 'godot-v1.2.3',
@@ -114,18 +127,37 @@ assert.ok(
   'het pakket neemt de dienstregeling mee (#1731)',
 );
 const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
-assert.ok(data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"), 'datalijst van de installer');
+assert.ok(
+  data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),
+  'datalijst van de installer',
+);
 assert.throws(() => dataScript([]), 'zonder data geen installer');
 assert.throws(() => dataScript([{ name: "x'.zip", sha256: 'a'.repeat(64) }]), 'geen vreemde namen in Pascal');
 const installer = read('godot/installer/gde.iss');
-assert.ok(installer.includes('PrivilegesRequired=lowest') && installer.includes('Languages\\Dutch.isl'), 'per gebruiker, Nederlands');
+assert.ok(
+  installer.includes('PrivilegesRequired=lowest') && installer.includes('Languages\\Dutch.isl'),
+  'per gebruiker, Nederlands',
+);
 assert.ok(!/userappdata/i.test(installer), 'de installer raakt %APPDATA% niet');
 assert.ok(workflow('godot-pakket').includes('godot/installer/gde.iss'), 'de pakketworkflow bouwt de installer');
 
-const base = { tag: 'v1.2.3', desktop: { version: '1.2.3' }, android: { version: '1.2.3' }, changelog: '## [1.2.3]\n- x\n' };
+const base = {
+  tag: 'v1.2.3',
+  desktop: { version: '1.2.3' },
+  android: { version: '1.2.3' },
+  changelog: '## [1.2.3]\n- x\n',
+};
 const project = 'config/version="1.2.3"\n';
 assert.equal(checkRelease({ ...base, project, presets: 'platform="Android"\n' }).length, 0);
-assert.equal(checkRelease({ ...base, project, presets: 'platform="Linux"\n' }).length, 1, 'echte release zonder Android');
-assert.equal(checkRelease({ ...base, tag: 'v1.2.3-droog', project, presets: '' }).length, 0, 'droogloop mag zonder Android');
+assert.equal(
+  checkRelease({ ...base, project, presets: 'platform="Linux"\n' }).length,
+  1,
+  'echte release zonder Android',
+);
+assert.equal(
+  checkRelease({ ...base, tag: 'v1.2.3-droog', project, presets: '' }).length,
+  0,
+  'droogloop mag zonder Android',
+);
 assert.equal(checkRelease({ ...base, project: 'config/version="1.0.0"\n', presets: 'platform="Android"\n' }).length, 1);
 console.log('godot_workflow_test: ok');

@@ -28,15 +28,34 @@ assert.equal(downloadKnoppen(html, 'kapot'), html);
 assert.match(html, /href="play\/">Speel de oude webversie</);
 assert.ok(!/goatcounter|web\.js/.test(html), 'the download page does not count');
 assert.match(read('web/build.mjs'), /kort === 'true' && !noemtGodotRelease\(manifest\)/);
-for (const [tag, godot] of [['v0.75.0', true], ['v1.0.0', true], ['godot-v0.74.1', true], ['v0.74.0', false]]) assert.equal(noemtGodotRelease(JSON.stringify({ tag })), godot, tag);
+for (const [tag, godot] of [
+  ['v0.75.0', true],
+  ['v1.0.0', true],
+  ['godot-v0.74.1', true],
+  ['v0.74.0', false],
+])
+  assert.equal(noemtGodotRelease(JSON.stringify({ tag })), godot, tag);
 assert.equal(noemtGodotRelease('kapot'), false);
 // the release line itself: installer, zip, data zips and Android as godot-release.yml names them
-const echt = ['windows-setup.exe', 'windows.zip', 'data-1.zip', 'data-2.zip', 'mac.tar.gz', 'linux.tar.gz', 'android.apk', 'android-audio.zip', 'server-windows.zip'].map((n) => `GDE-Groningen-0.75.0-${n}`);
+const echt = [
+  'windows-setup.exe',
+  'windows.zip',
+  'data-1.zip',
+  'data-2.zip',
+  'mac.tar.gz',
+  'linux.tar.gz',
+  'android.apk',
+  'android-audio.zip',
+  'server-windows.zip',
+].map((n) => `GDE-Groningen-0.75.0-${n}`);
 const rel = bouwManifest({ tag: 'v0.75.0', datum: '2027-01-01', assets: echt });
 const pag = downloadKnoppen(html, JSON.stringify(rel));
 assert.match(link('windows-setup', pag), /v0\.75\.0\/GDE-Groningen-0\.75\.0-windows-setup\.exe$/);
 assert.match(link('windows-zip', pag), /-0\.75\.0-windows\.zip$/);
 assert.match(link('android', pag), /-android\.apk$/);
 assert.equal(link('linux', pag), rel.pagina);
-assert.match(read('.github/workflows/pages-deploy.yml'), /GDE_PAGES_DOWNLOADPAGINA: \$\{\{ vars\.GDE_PAGES_DOWNLOADPAGINA \}\}/);
+assert.match(
+  read('.github/workflows/pages-deploy.yml'),
+  /GDE_PAGES_DOWNLOADPAGINA: \$\{\{ vars\.GDE_PAGES_DOWNLOADPAGINA \}\}/,
+);
 console.log('pages_downloadpagina_test: ok');
