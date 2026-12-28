@@ -225,12 +225,13 @@ public partial class CutsceneDirector : Node3D
         if (_film is not null) _audio.SpeechPaused = paused;
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
-        if (_hold.Step(delta, _film is not null && GameInput.Shared?.Held("dialogue_skip") == true))
+        if (_film is null || paused) _hold.Reset();
+        else if (_hold.Step(GameInput.Shared?.Held("dialogue_skip") == true, delta))
         {
             Skip();
             return;
         }
-        _plates.Holding(_hold.Share);
+        _plates.Hold(_hold.Progress);
         if (paused)
         {
             // the world around the film is still loading: a picture, never a black screen
@@ -269,7 +270,10 @@ public partial class CutsceneDirector : Node3D
                 return;
             }
         }
-        else _time += delta;
+        else
+        {
+            _time += delta;
+        }
 
         if (_time >= _film!.Duration)
         {
@@ -307,6 +311,7 @@ public partial class CutsceneDirector : Node3D
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(film, here, _people, _models.Build, Ground);

@@ -24,7 +24,7 @@ public partial class Main
     {
         if (_hud is null || !_ready) return;
         _combat?.Release(happened);
-        // a film or the waiting room has the screen: nothing but skipping and the pause menu
+        // a film or the waiting room has the screen: nothing but the pause menu; skipping is held, the director reads that
         var filming = _director?.Filming ?? false;
         if (filming || (_lan?.InLobby ?? false))
         {

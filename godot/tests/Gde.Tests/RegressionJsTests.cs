@@ -14,13 +14,13 @@ public static class RegressionJsTests
     public static void Issue1551SkippingAFilmTakesHolding()
     {
         var hold = new SkipHold();
-        Check.That(!hold.Step(1, true), "held without a fresh press");
+        Check.That(!hold.Step(true, 1), "held without a fresh press");
         hold.Press();
-        Check.That(!hold.Step(0.1, true) && !hold.Step(0.1, false) && !hold.Step(0.25, true), "a tap skips nothing");
+        Check.That(!hold.Step(true, 0.1) && !hold.Step(false, 0.1) && !hold.Step(true, 0.25), "a tap skips nothing");
         hold.Press();
         var skips = 0;
         for (var i = 0; i < 90; i++)
-            if (hold.Step(1 / 30.0, true)) skips++;
+            if (hold.Step(true, 1 / 30.0)) skips++;
         Check.Equal(1, skips, "one press skips one film, however long it is held");
     }
 

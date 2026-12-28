@@ -49,7 +49,7 @@ public partial class Main
         _remote = new RemotePlayers(_texts)
         {
             Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours, Boarding = Boarders,
-            Seated = SeatOf,
+            Seated = SeatOf, Held = id => _session.Combat.View(id) is { Downed: false } view ? view.Weapon : null,
         };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;

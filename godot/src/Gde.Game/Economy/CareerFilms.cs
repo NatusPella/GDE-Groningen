@@ -32,6 +32,8 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
     private int _line;
     private (double X, double Y, double Height) _anchor;
 
+    private readonly SkipHold _hold = new();
+
     public bool Playing => _moment is not null;
 
     public override void _Ready()
@@ -52,6 +54,11 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
             return;
         }
         _time += delta;
+        if (_hold.Step(GameInput.Shared.Held("dialogue_skip"), delta))
+        {
+            End();
+            return;
+        }
         var (ox, oy) = origin();
         _stage!.Position = new Vector3((float)(_anchor.X - ox), (float)_anchor.Height, (float)(_anchor.Y - oy));
         var turn = (float)(_time * 0.08);
@@ -85,6 +92,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
             return;
         }
         (_moment, _script, _time, _line, _lineAt, _lineFor) = (moment, script, 0, 0, 0, 0.8);
+        _hold.Reset();
         var (x, y, heading) = player();
         var (ax, ay) = (x + Math.Sin(heading) * Ahead, y + Math.Cos(heading) * Ahead);
         _anchor = (ax, ay, session.World.Terrain!.TerrainHeight(ax, ay));
@@ -127,12 +135,5 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
     public override void _ExitTree()
     {
         if (_moment is not null) hud.Dashboard(true);
-    }
-
-    public override void _UnhandledInput(InputEvent happened)
-    {
-        if (_moment is null || !GameInput.Shared.Pressed(happened, "dialogue_skip")) return;
-        GetViewport().SetInputAsHandled();
-        End();
     }
 }
