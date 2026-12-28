@@ -122,6 +122,22 @@ public static class StoryGroupTests
     }
 
     [Test]
+    public static void WhoLeftARunningMissionMayComeBackToIt()
+    {
+        var game = new Game(One, Two);
+        game.SkipTo(One, "M01");
+        game.SkipTo(Two, "M01");
+        var run = game.Start(One, "M01");
+        game.Do(new JoinMission(Two, run.Id, true));
+        game.Do(new GoOwnStory(Two));
+        Check.That(game.Story.MissionOf(Two) is { } own && own != run, "no run of their own");
+        // long after the moment in which a late yes counts
+        game.Step((int)(StorySystem.JoinWindow / Simulation.TickSeconds) + 10);
+        game.Join(One, Two);
+        Check.That(game.Story.MissionOf(Two) == run && run.Members.Contains(Two), "left without a mission");
+    }
+
+    [Test]
     public static void SamenMetAsksAndNoAnswerIsNo()
     {
         var game = new Game(One, Two);

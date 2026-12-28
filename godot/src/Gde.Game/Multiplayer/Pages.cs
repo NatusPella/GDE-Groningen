@@ -405,7 +405,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         foreach (var p in present) cards.AddChild(Card(p));
         var invite = Named(UiKit.Tile("plus", T("multiplayer.invite"), () => GoTo("samen", "uitnodigen")), "invite");
         invite.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        invite.CustomMinimumSize = new Vector2(0, CardHeight);
+        invite.CustomMinimumSize = new Vector2(270, CardHeight);
         cards.AddChild(invite);
 
         var left = UiTheme.Column(18);
@@ -442,6 +442,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
+        if (!Lan.Session.Groups.Alone(Lan.Me))
+            right.AddChild(Named(UiKit.Knob("book-open", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         right.AddChild(Named(UiKit.Knob("sign-out", T("multiplayer.leave"), Lan.Leave), "leave"));
 
         var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -457,7 +459,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         var mine = p.Id == Lan.Me;
         var name = mine ? T("multiplayer.you") : NameOf(p.Id);
-        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, CardHeight), Name = "player" + p.Id.Value };
+        // wide enough for a mission title and "in jouw groep"
+        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(270, CardHeight), Name = "player" + p.Id.Value };
         var box = !mine && p.Id == _chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
         button.AddThemeStyleboxOverride("normal", box);
         button.AddThemeStyleboxOverride("pressed", box);
@@ -545,6 +548,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         Add("remove", "x", "multiplayer.page.remove", () => Lan.Submit(new ProposeKickCommand(Lan.Me, id)));
         into.AddChild(row);
         into.AddChild(_says);
+        if (!Lan.Session.Groups.Together(Lan.Me, id))
+            into.AddChild(Named(UiKit.Knob("handshake", T("multiplayer.groups.ask"), () => Lan.Submit(new Gde.Story.InviteToGroup(Lan.Me, id))), "ask"));
     }
 }
 

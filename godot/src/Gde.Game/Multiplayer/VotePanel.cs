@@ -32,7 +32,7 @@ public partial class VotePanel : CanvasLayer
     private readonly LanGame _lan;
     private readonly Texts _texts;
     private readonly List<Question> _open = [];
-    private const int Wide = 1100;
+    private const int Wide = 900;
     private PanelContainer _card = null!;
     private Label _question = null!, _seconds = null!;
     private HBoxContainer _dots = null!, _keys = null!;
@@ -179,7 +179,8 @@ public partial class VotePanel : CanvasLayer
         {
             _question.Text = q.Text;
             // a long question wraps; a short one keeps the line as narrow as its words
-            var wide = UiTheme.Condensed.GetStringSize(q.Text, HorizontalAlignment.Left, -1, 36).X;
+            // the label's own font: it is wider than the plain condensed one
+            var wide = _question.GetThemeFont("font").GetStringSize(q.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
             _question.AutowrapMode = wide > Wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
             _question.CustomMinimumSize = new Vector2(wide > Wide ? Wide : 0, 0);
             _card.ResetSize();

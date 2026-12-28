@@ -259,6 +259,13 @@ public partial class LanTest : Node
                 Check(guest.TryGetStatus(out var status) && status.Money > 0 && status.Title.Length > 0, "status replicated");
                 if (!Check(guest.TryGetVehicleNear(me.Position.X + 2.5, me.Position.Y, out var near), "car for the newcomer")) return;
                 Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
+                // the name above the other player is in their colour, not in the number of that colour (black on black)
+                var others = new RemotePlayers { Colours = _session.Colours };
+                AddChild(others);
+                others.Show(_lan, 0, 0);
+                var name = others.GetChildren().OfType<Label3D>().FirstOrDefault();
+                if (!Check(name is not null && name.Modulate == PlayerShapes.Colour(_session.Colours, new PlayerId(1)), "name in the player's colour")) return;
+                others.QueueFree();
                 var services = _lan.Session.Services;
                 var walking = new Gde.Pedestrians.PedestrianView[512];
                 var drawn = guest.CopyWalkers(walking);

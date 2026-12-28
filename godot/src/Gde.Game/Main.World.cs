@@ -187,6 +187,12 @@ public partial class Main
 
         var downed = _combat?.Downed ?? false;
         var boarding = OwnBoarding();
+        // a guest gets its seat after the first frames, and gives it back on leaving: no figure stays under the old number
+        if (_ownFigure != Me)
+        {
+            if (_ownFigure.Value != 0) _people.Hide(_ownFigure);
+            _ownFigure = Me;
+        }
         // during a film the player is one of its figures
         if (boarding is { } pose && !FirstPerson && !(_director?.Filming ?? false))
         {
@@ -230,6 +236,7 @@ public partial class Main
     }
 
     private Gde.Anim.Posture _posture;
+    private PlayerId _ownFigure;
 
     // the only thing about a figure that others cannot tell from where it is
     private void SharePosture(Gde.Anim.Posture posture)
