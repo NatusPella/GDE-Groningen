@@ -2,8 +2,11 @@
 
 Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 2 en 11 komen niet uit zulke regels maar uit ontbrekende onderdelen en de bouwstap.
 
+**Beantwoord door de eigenaar op 28-12.** Bij elke vraag staat het antwoord. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
+
 ## 1. Mag de webversie (spelen in de browser) vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, de webversie vervalt TIJDELIJK; de webversie wijst binnenkort naar de nieuwste downloads.
 - **Gaat over** (12 registerregels): Spelen via GitHub Pages, offline spelen, "op het beginscherm zetten", de downloadlink, de webteller en de losse projectwebsite. Godot met C# kan niet naar het web.
 - **Voorbeelden:** Tip op telefoon om de webversie beeldvullend te zetten; Downloadlink in de webversie; Anonieme teller voor de webversie; speelbare webversie op GitHub Pages.
 - **Modules:** beginschermwenk.js, downloadlink.js, game/manifest.webmanifest, web/build.mjs, web/retire-sw.js, web/seo.mjs, web/start/index.html, web/sw.js, web/web.js, webcount.js, website.
@@ -13,8 +16,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 2. Mag de Android-app voorlopig wachten?
 
-**Beantwoord (28-12): nee. De Android-app wordt nu gebouwd en zit in de volgende Godot-release (ADR 0113).**
-
+ - **Antwoord eigenaar (28-12):** Nee, de Android-app mag niet wachten: Android wordt nu gebouwd (ADR 0113).
 - **Gaat over** (geen "niet-overgenomen"-regels): APK bouwen, volledig scherm, terugknop, save als bestand. Er is nog geen Android-exportpreset. Dit staat nu als "ontbreekt", niet als "niet overgenomen". Aanraakbediening en schermtoetsenbord zijn er deels al.
 - **Aanbeveling:** Ja, eerst de desktopversie af; Android daarna als eigen pakket (omvang L).
 - **Bij ja:** De volgende Godot-release heeft geen APK. De huidige Android-gebruikers houden de oude versie.
@@ -22,6 +24,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 3. Mag lokaal samen spelen op één scherm en toetsenbord vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, lokaal samen spelen op één scherm vervalt.
 - **Gaat over** (1 registerregels): Speler 2 op hetzelfde toetsenbord. Godot speelt samen over het netwerk.
 - **Voorbeelden:** Speler 2 lokaal op hetzelfde toetsenbord.
 - **Modules:** coop.js.
@@ -31,6 +34,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 4. Is verbinden met adres plus kamercode genoeg?
 
+- **Antwoord eigenaar (28-12):** Ja.
 - **Gaat over** (4 registerregels): Vervangt WebRTC, de lange GDE2-koppelcode en het aparte startscherm "Alleen of Samen". Verbinden gaat via ENet met STUN; "Samen spelen" staat op het titelscherm.
 - **Voorbeelden:** Startkeuze Alleen of Samen; Scherm Hoe wil je spelen; Koppelcode GDE2 met sleutel; WebRTC-kamer.
 - **Modules:** launchchoice.js, launchchoiceui.js, net/pairing.js, net/rtcroom.js.
@@ -40,6 +44,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 5. Is het genoeg dat oude saves alleen geïmporteerd worden, zonder exportknop?
 
+- **Antwoord eigenaar (28-12):** Nee: er moet een exportknop komen.
 - **Gaat over** (5 registerregels): Browseropslag (localStorage en IndexedDB), oude sleutelnamen en "alles exporteren". Godot bewaart gewone bestanden en leest de JavaScript-export in.
 - **Voorbeelden:** Alles exporteren naar een JSON-bestand; Werksleutels van de browser activeren bij boot; IndexedDB-opslag; IndexedDB-slotopslag.
 - **Modules:** exportalles.js, savescopeactivate.js, savestoreidb.js, slotstore.js, storagekeys.js.
@@ -49,6 +54,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 6. Mogen oude of verborgen verhaalonderdelen vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, vervallen.
 - **Gaat over** (4 registerregels): Het oude contactsysteem (Jelle en Durk), de oude EIKEA-stap, de reisbeats achter ?reizen (standaard uit) en de regeling voor missies buiten volgorde.
 - **Voorbeelden:** Missies buiten volgorde met z'n tweeen; Contactmomenten van Jelle en Durk (telefoon, livestream, kaart); Flat inrichten via EIKEA-laadperron (oude stap k-eikea); Reisbeats onderweg (achter ?reizen, standaard uit).
 - **Modules:** missionduo.js, storycontact.js, storyeikea.js, storytravel.js.
@@ -58,6 +64,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 7. Mag de automatische doorspeeltest van het hele verhaal later komen?
 
+- **Antwoord eigenaar (28-12):** Nee, niet later: de automatische doorspeeltest wordt vóór de release gebouwd.
 - **Gaat over** (2 registerregels): De verhaaltest en ketentest van de webversie. Godot heeft nu eigen tests per onderdeel.
 - **Voorbeelden:** Geautomatiseerde verhaaltest.
 - **Modules:** storyketentest.js, storytest.js.
@@ -67,6 +74,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 8. Mag de benchmark voor spelers vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, de benchmark voor spelers vervalt.
 - **Gaat over** (5 registerregels): De benchmarkschermen, vaste route, rapport en kwaliteitsadvies. Godot stelt de resolutie zelf bij.
 - **Voorbeelden:** Benchmark-keuzes en rapportmodel; Benchmark raakt je opslag niet; Benchmarkschermen; Benchmark start pas als de wereld geladen is.
 - **Modules:** benchmarkmodel.js, benchmarkreturn.js, benchmarkui.js, benchsettle.js, benchstats.js.
@@ -76,6 +84,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 9. Mogen kleine vangnetten en visuele correcties van de oude versie vervallen tot iemand het in beeld mist?
 
+- **Antwoord eigenaar (28-12):** Ja, met een beeldronde.
 - **Gaat over** (11 registerregels): Boot in de opening op het water, doorsteken in interieurs, gebaren die een keer spelen, golficonen, rompvorm, geluidsniveaus per muziekstuk, dubbel water, opruimen van dubbele voertuigen en kapotte posities. Een deel is nog niet in beeld bekeken.
 - **Voorbeelden:** Dubbele voertuigen periodiek opruimen; Grens op diermodelschaal uit netwerkberichten; Verre eigen voertuigen laten inslapen; NaN-posities uit lijsten opruimen.
 - **Modules:** dedupeguard.js, dierschaal.js, eigenslaap.js, finitesweep.js, gestureonce.js, golficons.js, interiorcutshader.js, introwater.js, scenariolevels.js, torsoshape.js, waterdupes.js.
@@ -85,6 +94,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 10. Mag de eis van een LOD-register per model vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja, het LOD-register vervalt.
 - **Gaat over** (1 registerregels): Het register met 2 tot 3 detailniveaus per model. Godot en de baker regelen detail op afstand zelf.
 - **Voorbeelden:** Register van LOD-niveaus per model.
 - **Modules:** lodregistry.js.
@@ -94,6 +104,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 11. Mag de baker voorlopig JavaScript uit game/js blijven draaien?
 
+- **Antwoord eigenaar (28-12):** Nee: de bouwstap wordt omgezet, weg van game/js.
 - **Gaat over** (geen "niet-overgenomen"-regels): De bouwstap die de Godot-wereld, voertuigen, kleding, interieurs, verhaal en iconen maakt, laadt modules uit game/js via Node. Dit is geen registerregel maar geldt voor het bouwen (scenery_export, detail_export, hero_export, kit_export, godot/tools/*-bake, story). De speler merkt er niets van.
 - **Aanbeveling:** Ja, voorlopig; game/js niet verwijderen. Later per exporter omzetten of de uitvoer als vaste data bewaren.
 - **Bij ja:** Node en game/js blijven nodig om te bouwen. Een wijziging in game/js kan de Godot-wereld veranderen.
@@ -101,6 +112,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 12. Mag de trailermontage vervallen in Godot?
 
+- **Antwoord eigenaar (28-12):** Nee: de trailertooling wordt nu gebouwd.
 - **Gaat over** (4 registerregels): Het opnamegereedschap voor trailer en opening. De opening zelf is een film in het spel.
 - **Voorbeelden:** Trailer- en openingsmontage voor promotie.
 - **Modules:** trailer.js, trailerplan.js, trailerprops.js, trailerstate.js.
@@ -110,6 +122,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 13. Mag techniek die alleen bij de browser of de JavaScript-code hoort vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja.
 - **Gaat over** (70 registerregels): Prestatietrucs voor three.js, workers, WebGL, HTML en DOM, browsercaches en interne hulpcode. Godot en C# regelen dit zelf.
 - **Voorbeelden:** Ongebruikte gemeenschappelijke statemachinevorm; Wachtrij voor tegeldecodering als de webworker wegvalt; Teller van contextverlies; Wanneer de routegraaf opnieuw gebouwd mag worden.
 - **Modules:** bewegingmachines.js, decodequeue.js, gpuherstelinfo.js, graphgate.js, htmlescape.js, hudcache.js, interiorportals.js, itemthumbblank.js, jsoncache.js, latehooks.js, lifecycle.js, lightpatch.js, linkpoll.js, lodkit3d.js, lodsimplify.js, lookseed.js, loopbaanhandelnet.js, lrucache.js, mapcache.js, minimapcadence.js, missiestart.js, missionplace.js, missionquery.js, multiplayervoorspel.js, net/ipctransport.js, opslaglezen.js, overlayhold.js, paneuv.js, parkedfade.js, parkedprebuild.js, parkedsyncguard.js, pathribbonwatch.js, pedconst.js, pedgeom.js, pghost.js, placementurgency.js, popstagger.js, programwatch.js, prompttick.js, pubstatic.js, railbudget.js, readysensors.js, rebuildgate.js, ritwarm.js, roadbudget.js, savecheck.js, scene/raychunks.js, scene3d/statichold3d.js, scene3d/variantcatalog3d.js, scenerest.js, setlights.js, sim/transfer.js, sim/worker.js, sim/workerhost.js, simambient.js, simbridge.js, simcontract.js, simhandover.js, simhost.js, simkernel.js, simkernelbridge.js, simworker.js, simworld.js, statemachine.js, stopconventie.js, tegelsplit.js, tickbudget.js, ttlcache.js, util.js, worldscale.js.
@@ -119,6 +132,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 14. Mogen de onderdelen van de oude desktopschil (Electron) vervallen?
 
+- **Antwoord eigenaar (28-12):** Ja.
 - **Gaat over** (10 registerregels): Beveiligingsbeleid van de webpagina, app-server, cache, berichtenbewaking en opstartschakelaars.
 - **Voorbeelden:** beveiligingsbeleid voor de webpagina (CSP); bewaking van berichten tussen pagina en app; cache van de app-server; foutmeldingen van de app-server.
 - **Modules:** desktop/args.cjs, desktop/csp.cjs, desktop/externurl.cjs, desktop/gpuevents.cjs, desktop/gpuflags.cjs, desktop/httpcache.cjs, desktop/ipcguard.cjs, desktop/preload.js, desktop/servefout.cjs, desktop/steamflags.cjs.
@@ -128,6 +142,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 
 ## 15. Mag ontwikkel- en controlegereedschap van de JavaScript-versie achterblijven?
 
+- **Antwoord eigenaar (28-12):** Ja, het oude gereedschap mag achterblijven, maar een bot die het hele spel speelt en problemen zoekt is verplicht.
 - **Gaat over** (48 registerregels): Spelbot, audits, meet- en diagnosepanelen, testmenu, previews en designgalerij.
 - **Voorbeelden:** Register van ruisgeluiden; Geluidsdiagnose voor foutmeldingen; Testcontrole op zwarte beelden; Geluidsmeting voor de spelbot.
 - **Modules:** audio/ruisbronnen.js, audiodiag.js, blackframe.js, botaudio.js, botlogic.js, camjumplog.js, coopstatus.js, cutpreview.js, cutpreviewui.js, desktop/devtools.js, desktop/testvisible.cjs, ds-galerij.js, entrancecheck.js, game/cutpreview.html, game/ds-galerij.html, interioraudit.js, interiorcensus.js, interiorminimum.js, invariantpanel.js, invariants.js, invariantslive.js, invariantswatch.js, leakwatch.js, losbudget.js, memwatch.js, missioncurve.js, modelquality.js, multiplayerlaunchtiming.js, padscreens.js, passagecheck.js, pathbudget.js, playerapi.js, profileoverlay.js, randaudit.js, ringcheck.js, runsummary.js, scene3d/census3d.js, sfx/sfxlist.js, sfx/sfxtest.js, spotcheck.js, stappenklok.js, storydev.js, storyjump.js, streekaudit.js, terrainaudit.js, testmenu.js, testmenulogic.js, underpasswatch.js.

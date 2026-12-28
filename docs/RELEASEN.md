@@ -39,6 +39,22 @@ moet dat vóór het installeren van de nieuwe APK: die vervangt de oude app. "Al
 exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer laat de oude installatie en haar saves in
 `%APPDATA%` staan; verwijderen van het nieuwe spel ook.
 
+### Downloadpagina aanzetten
+
+De root van de Pages-site kan een downloadpagina voor de nieuwste versie tonen; de oude webversie blijft op `play/`
+(zie [PAGES-WORKFLOW-21-11.md](PAGES-WORKFLOW-21-11.md)). Standaard uit. De knoppen komen uit `update/latest.json`:
+`-windows-setup.exe` (hoofdknop), `-windows.zip` en `-android.apk`; macOS en Linux wijzen naar de uitgavepagina, omdat
+daar de data-zips bij horen.
+
+1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met installer en zip.
+2. `gh variable set GDE_PAGES_DOWNLOADPAGINA --body true`
+3. `gh workflow run pages-deploy.yml -f ref=main` (de wereld komt uit `gde-world.tgz` van de nieuwste release), en keur
+   het environment `github-pages` goed.
+
+De pagina verandert alleen bij een Pages-deploy: herhaal stap 3 na elke release. Terug:
+`gh variable delete GDE_PAGES_DOWNLOADPAGINA` en opnieuw deployen. Noemt het manifest geen Godot-release, dan stopt de
+bouw en wordt er niets gepubliceerd.
+
 ## Release in Actions (#1505)
 
 De gewone route is sinds #1505 een tag: `release.yml` controleert, test, bouwt de wereld (of hergebruikt die van de vorige release), bouwt Windows, macOS, Linux en Android parallel, maakt de pre-release met de volledige changelog in de notities en zet Pages en `update/latest.json`. De AI-review en het bewijs (`release/gate-bewijs.json`) blijven lokaal. Alles staat in [ACTIONS.md](ACTIONS.md), "Release". Wat hieronder staat (`release.sh`, `release_builds.mjs`) is de terugval, en beschrijft de onderdelen die `release.yml` hergebruikt.
