@@ -89,6 +89,11 @@ public partial class CutsceneDirector : Node3D
     /// <summary>While true the film and its voice stand still (menu open).</summary>
     public Func<bool>? Paused { get; set; }
 
+    /// <summary>A real building for a film with a set, as near as it happens; the city is cut away inside it.</summary>
+    public Func<CutsceneDef, CutsceneSpot, CutsceneSpot?>? RealSet { get; set; }
+    /// <summary>The film in a real building is over: give the city back.</summary>
+    public Action? RealSetDone { get; set; }
+
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
     /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
@@ -229,7 +234,8 @@ public partial class CutsceneDirector : Node3D
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
         if (_film is null || paused) _hold.Reset();
-        else if (_hold.Step(GameInput.Shared?.Held("dialogue_skip") == true, delta))
+        // on a pad the confirm button skips too: during a film nothing else listens to it
+        else if (_hold.Step(GameInput.Shared is { } input && (input.Held("dialogue_skip") || input.Held("menu_accept")), delta))
         {
             Skip();
             return;
@@ -275,7 +281,7 @@ public partial class CutsceneDirector : Node3D
         }
         else
         {
-            _time += delta;
+            Advance(delta);
         }
 
         if (_time >= _film!.Duration)
@@ -313,7 +319,9 @@ public partial class CutsceneDirector : Node3D
         if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
+        if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        _confirmed = -1;
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -327,6 +335,27 @@ public partial class CutsceneDirector : Node3D
         // no empty plate before the first line is spoken
         _hud.Subtitle("");
         FilmingChanged?.Invoke(true);
+    }
+
+    /// <summary>Reading time "no timer": a line without a voice stays until a key says go on (gesprekspoort.js).</summary>
+    public Func<bool>? WaitsForKey { get; set; }
+
+    private int _confirmed = -1;
+
+    private void Advance(double delta)
+    {
+        var lines = _film!.Lines;
+        if (_subtitled >= 0 && _subtitled != _confirmed && WaitsForKey?.Invoke() == true)
+        {
+            var cue = lines[_subtitled];
+            var spoken = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            if (spoken.Clip is null && cue.Dur >= 0.8 && _time + delta >= cue.At + cue.Dur)
+            {
+                if (!Input.IsActionJustPressed("ui_accept") && !Input.IsMouseButtonPressed(MouseButton.Left)) return;
+                _confirmed = _subtitled;
+            }
+        }
+        _time += delta;
     }
 
     private void Speak()
@@ -359,6 +388,7 @@ public partial class CutsceneDirector : Node3D
         _view!.Strike();
         _view.QueueFree();
         _view = null;
+        RealSetDone?.Invoke();
         _film = null;
         _previousCamera?.MakeCurrent();
         FilmingChanged?.Invoke(false);

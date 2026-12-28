@@ -34,7 +34,7 @@ public partial class TitleSheet : PanelContainer
         title.ThemeTypeVariation = UiTheme.Misprint;
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         head.AddChild(title);
-        _close = new Button { CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _close = new Button { CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter, AccessibilityName = Texts.Load()[new("ui.a11y.close")] };
         var round = UiTheme.Sheet(UiTheme.Paper, 5);
         round.SetCornerRadiusAll(36);
         foreach (var state in new[] { "normal", "hover", "pressed" }) _close.AddThemeStyleboxOverride(state, round);

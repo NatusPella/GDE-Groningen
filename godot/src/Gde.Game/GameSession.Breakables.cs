@@ -15,6 +15,7 @@ public sealed partial class GameSession
     {
         var field = new PropField();
         Simulation.Add(Breakables = new BreakableSystem(Vehicles, field) { Traffic = Traffic });
+        Simulation.Add(new KnockOverPay(Economy.Wallet));
         Pedestrians.Props = Breakables;
         Traffic.Standing = Vehicles;
         AddClosureBars(field);

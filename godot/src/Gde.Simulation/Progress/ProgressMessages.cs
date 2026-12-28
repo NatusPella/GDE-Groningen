@@ -20,6 +20,8 @@ public sealed record ResultRecorded(PlayerId Player, string Record, double Value
 public sealed record AchievementUnlocked(PlayerId Player, string Id) : IEvent;
 
 /// <summary>Half or all of a category: the clothing piece that goes into this player's wardrobe.</summary>
+public sealed record TallyReached(PlayerId Player, string Stat, int Total) : IEvent;
+
 public sealed record MilestoneReached(PlayerId Player, string Category, bool Full, string Piece) : IEvent;
 
 /// <summary>The player has looked at the achievements list.</summary>
@@ -52,6 +54,8 @@ public interface IProgressSurroundings
     /// <summary>The neighbourhood the position is inside, never merely the nearest.</summary>
     string? District(WorldPos position) => null;
     string? Landmark(WorldPos position) => null;
+    /// <summary>The area id of a neighbourhood by the name it had in the old game, or null.</summary>
+    string? DistrictNamed(string name) => null;
     bool InOmmeland(WorldPos position) => false;
     bool Thunder(WorldPos position) => false;
     double SunElevation => 0;

@@ -1,9 +1,18 @@
 using Gde.Cutscenes;
 using Gde.Environment;
+using Gde.Settings;
 using Gde.World;
 using Godot;
 
 namespace Gde.Game.Atmosphere;
+
+/// <summary>The player's own picture settings on top of the graphics level.</summary>
+public readonly record struct PictureChoice(
+    float Brightness = 1, bool Shadows = true, bool Bloom = true, float Resolution = 1,
+    bool Particles = true, bool Mist = true, bool Reflections = true, Upscaler Upscaling = Upscaler.Off, bool Taa = false)
+{
+    public PictureChoice() : this(1) { }
+}
 
 /// <summary>
 /// Sky, sun and moon, fog, rain, lightning, street lighting and post processing, driven by the shared clock and weather.
@@ -30,6 +39,8 @@ public partial class AtmosphereDirector : Node3D
     private GpuParticles3D _rain = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
+    private MistView _mist = null!;
+    private SkyProbe _probe = null!;
     private readonly ColorGrade _grade = new();
     private Vector2 _cloudOffset, _shadowDrift;
     private QualityLevel _level;
@@ -38,6 +49,9 @@ public partial class AtmosphereDirector : Node3D
     public event Action<double>? Thunder;
 
     public QualityName Quality { get; private set; }
+
+    /// <summary>Height of the ground at a world position, for the mist and the reflections.</summary>
+    public Func<double, double, double>? GroundHeight { get; set; }
 
     /// <summary>Lightning is heard but does not light up (reduce motion).</summary>
     public bool NoFlashes { get; set; }
@@ -66,6 +80,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
@@ -129,6 +144,9 @@ public partial class AtmosphereDirector : Node3D
             SsaoLightAffect = 0.15f,
             SsilRadius = 4,
             SsilIntensity = 0.9f,
+            // only the mist volume (MistView) has a density; the light of the sun gathers in it
+            VolumetricFogDensity = 0, VolumetricFogAlbedo = Colors.White, VolumetricFogLength = 220, VolumetricFogDetailSpread = 2.5f,
+            VolumetricFogAnisotropy = 0.55f, VolumetricFogAmbientInject = 0.6f, VolumetricFogSkyAffect = 0.6f, VolumetricFogGIInject = 0,
         };
         AddChild(new WorldEnvironment { Environment = _environment });
         _light = new DirectionalLight3D
@@ -162,6 +180,8 @@ public partial class AtmosphereDirector : Node3D
 
         _lamps = new LampField();
         AddChild(_lamps);
+        AddChild(_mist = new MistView());
+        AddChild(_probe = new SkyProbe());
 
         _vignette = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/vignette.gdshader") };
         // below the HUD, above the world
@@ -194,6 +214,13 @@ public partial class AtmosphereDirector : Node3D
         _lamps.SetLightCount(q.LampLights);
         _overlay.Visible = q.Vignette;
         var viewport = GetViewport();
+        // the simple renderer of a phone has none of these
+        var rich = RenderingServer.GetCurrentRenderingMethod() == "forward_plus" && !OS.HasFeature("android");
+        RenderEffects.GpuParticles = rich && q.GpuParticles && _picture.Particles;
+        RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
+        RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;
+        RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
+        EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
         viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
@@ -215,7 +242,7 @@ public partial class AtmosphereDirector : Node3D
     public double WorldColour { get; set; } = 1;
 
     /// <summary>The player's own picture settings on top of the graphics level.</summary>
-    public (float Brightness, bool Shadows, bool Bloom, float Resolution) Picture
+    public PictureChoice Picture
     {
         get => _picture;
         set
@@ -226,7 +253,7 @@ public partial class AtmosphereDirector : Node3D
         }
     }
 
-    private (float Brightness, bool Shadows, bool Bloom, float Resolution) _picture = (1, true, true, 1);
+    private PictureChoice _picture = new();
     private float _autoScale = 1;
 
     /// <summary>What "Zelf bijstellen" takes off the resolution while the machine cannot keep up.</summary>
@@ -351,6 +378,12 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
             _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
         }
+
+        var eye = camera.GlobalPosition;
+        var ground = (float)(GroundHeight?.Invoke(originX + eye.X, originY + eye.Z) ?? 0);
+        _mist.Update(_environment, MorningMist.Strength(clock.Hour, clock.Day, weather.WindStrength, weather.Rain, weather.Mist),
+            camera, ground, wind, delta);
+        _probe.Update(camera, ground, originX, originY, clock.Hour, delta);
 
         _rain.Emitting = rain > 0.05f;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);

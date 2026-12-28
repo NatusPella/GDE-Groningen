@@ -1,12 +1,17 @@
 using System.Text.Json;
 using Gde.Activities;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
 using Gde.Game.Ui;
+using Gde.Pedestrians;
 using Gde.Places;
+using Gde.Police;
+using Gde.Progress;
 using Gde.SideJobs;
 using Gde.Story;
+using Gde.Transit;
 using Gde.Vehicles;
 using Godot;
 
@@ -42,6 +47,18 @@ public partial class Main
         MakeTalk();
     }
 
+    // the same dictionary stays: the banter holds it
+    private void ReloadHeard()
+    {
+        try
+        {
+            var read = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(HeardPath)) ?? [];
+            _heard.Clear();
+            foreach (var (key, value) in read) _heard[key] = value;
+        }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
+    }
+
     // one of each for the player of this screen; a guest is told who that is after joining
     private void MakeTalk()
     {
@@ -74,6 +91,7 @@ public partial class Main
         _context.Tick(delta);
         _briefer.Tick(mission, delta, _speak);
         if (stars > 0 && _starsWas == 0) _context.Say("streetbarks.cop-lines", _speak);
+        if (stars == 0 && _starsWas > 0) _context.Card(0, _speak);
         _starsWas = stars;
         FarGoalHint(mission);
         Around(delta, speed);
@@ -114,6 +132,7 @@ public partial class Main
 
         if ((_nearCheck -= delta) > 0 || _nav?.Places is not { } places) return;
         _nearCheck = 2;
+        LiveBusHint();
         foreach (var place in places)
         {
             if (place.Kind != Gde.Game.Map.PlaceKind.Landmark) continue;
@@ -129,6 +148,25 @@ public partial class Main
         }
     }
 
+    private readonly Gde.Transit.BusView[] _liveNear = new Gde.Transit.BusView[8];
+
+    // once ever: a bus that drives on its live position is close by (busmelding.js)
+    private void LiveBusHint()
+    {
+        const string key = "hint:livebus";
+        if (_heard.ContainsKey(key) || _session.Buses is not { Live: not null } buses) return;
+        var count = buses.Near(Focus, 300, _liveNear);
+        for (var i = 0; i < count; i++)
+        {
+            if (_liveNear[i].Id.Run >= 0) continue;
+            _hud?.SayText(T("ui.bus.live_near"));
+            _heard[key] = 1;
+            _talked = true;
+            SaveHeard();
+            return;
+        }
+    }
+
     private static string Slug(string name)
     {
         var plain = name.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD)
@@ -141,6 +179,7 @@ public partial class Main
     {
         if (_talk is null) return;
         _briefer.On(happened, _speak);
+        if (CardFor(happened) is { } card) _context.Card(card, _speak);
         switch (happened)
         {
             case SpokenLine line when line.Player == Me && line.Kind == SpokenKind.Banter:
@@ -194,6 +233,24 @@ public partial class Main
                 break;
         }
     }
+
+    // which line of cardlines.js answers this
+    private int? CardFor(IEvent happened) => happened switch
+    {
+        PlayerFined e when e.Player == Me => 1,
+        WitnessReported e when e.Player == Me => 2,
+        SpeedCameraRecord e when e.Player == Me => 4,
+        VehicleDisabled e when _session.Vehicles.Find(e.Vehicle)?.Driver == Me => 5,
+        PlayerPlunged e when e.Player == Me => 6,
+        PlayerSwimming e when e.Player == Me && e.Exhausted => 7,
+        WeatherChanged { Kind: WeatherKind.Onweer } e when e.Region == WeatherSystem.RegionAt(Focus.X, Focus.Y) => 8,
+        ItemDiscovered { Set: "eierballen" } e when e.Player == Me => e.Found == e.Total ? 10 : 9,
+        UnlockEarned e when e.Player == Me => 11,
+        ResultRecorded e when e.Player == Me && e.Medal > 0 => 13,
+        TrainTaken e when e.Player == Me => 14,
+        SideJobRefused e when e.Player == Me => 15,
+        _ => null,
+    };
 
     private void SaveHeard()
     {

@@ -89,9 +89,14 @@ public partial class Main
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
-        _audio = new AudioDirector { Persist = _shots is null && !_demo && _presses.Count == 0 };
+        _audio = new AudioDirector
+        {
+            Persist = _shots is null && !_demo && _presses.Count == 0,
+            Noise = NoiseMap.Load(Path.Combine(_session.GameDirectory, "data", "geluid_lden.bin")),
+        };
         AddChild(_audio);
         _audio.Attach(Me, new AudioPlaces(this));
+        _audio.Raced = id => _session.Activities.Data.All.Any(a => a.Id == id && a.Rules == "race");
         _audio.NowPlaying += ShowNowPlaying;
         _audio.Tuned += ShowRadioCard;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
@@ -113,6 +118,7 @@ public partial class Main
         _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
         _combat.Command += Send;
         _combat.Relocate += Relocate;
+        _combat.Cue += (key, gain) => _audio?.PlaySfx(key, gain: gain);
         AddChild(_combat);
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
@@ -130,6 +136,7 @@ public partial class Main
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
         _interiors.Ground = _session.World.GroundHeight;
+        _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
@@ -153,8 +160,8 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
-        _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
+        _counter.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_counter);
 
         ConnectHud();
@@ -187,11 +194,18 @@ public partial class Main
             Here = () => (_session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y)
                 ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Town, Focus.X, Focus.Y)) is { } area ? T(area.Name) : null,
             ClockMinutes = () => _session.Clock.Hour * 60,
+            DayName = DayName,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             HintChoice = () => _session.Profile.Options(Me).Hints,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
+            ReloadChoices = () =>
+            {
+                _audio?.Reload();
+                Map.MapLayers.Reload();
+                ReloadHeard();
+            },
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
             AreaName = id => _session.PlaceCatalog.Area(id) is { } area ? T(area.Name) : null,
@@ -246,10 +260,10 @@ public partial class Main
         {
             _rebind = null;
             layer.QueueFree();
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            MouseGrab.Capture();
         };
         layer.AddChild(screen);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     private void OpenCounter(string? shop)
@@ -258,7 +272,7 @@ public partial class Main
         else _counter.OpenShop(shop);
         if (shop is not null) FirstTime(Feedback.FirstTimes.ForShop(shop));
         _audio?.PlaySfx("shop_door_chime");
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     // clothes in the style of the neighbourhood get a word now and then (#1671)
@@ -286,8 +300,11 @@ public partial class Main
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
+        _director.RealSet = FilmBuilding;
+        _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
+        _director.WaitsForKey = () => _hud!.Untimed;
         _director.Finished += scene =>
         {
             if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));
@@ -323,15 +340,46 @@ public partial class Main
     private string? AreaTitle(string id) => _session.PlaceCatalog.Area(id) is { } area
         ? string.Format(T("progressui.areas.title." + area.Level.ToString().ToLowerInvariant()), T(area.Name)) : null;
 
+    private readonly List<long> _filmNear = [];
+    private bool _filmCut;
+
+    // a film with a room of its own plays in a real building near where it happens: the city is cut away inside it
+    private CutsceneSpot? FilmBuilding(CutsceneDef film, CutsceneSpot here)
+    {
+        var buildings = _session.InteriorSurroundings.Buildings;
+        buildings.Near(here.X, here.Y, _filmNear);
+        var near = _filmNear.Select(buildings.Info).OfType<Gde.Interiors.BuildingInfo>();
+        if (Gde.Interiors.RealSets.Pick(here.X, here.Y, near, 6, 5, 2.8) is not { } set) return null;
+        var ground = (float)_session.World.Terrain!.GroundHeight(set.X, set.Y);
+        _streamer.Cut([new Vector4((float)(set.X - _originX), (float)(set.Y - _originY), (float)Math.Cos(set.Facing), (float)Math.Sin(set.Facing))],
+            [new Vector4((float)set.Depth / 2, (float)set.Width / 2, ground + (float)set.Height + 0.3f, ground - 1)], 1);
+        _filmCut = true;
+        return new CutsceneSpot(set.X, set.Y, set.Facing, true);
+    }
+
+    private Business.BakeRound? _bake;
+
+    private void StartBaking()
+    {
+        if (_bake is null)
+        {
+            AddChild(_bake = new Business.BakeRound { Line = (beat, of) => string.Format(T(new TextKey("business.bake.beat")), beat, of) });
+            _bake.Finished += score => Send(new Gde.Business.BakeRoundCommand(Me, score));
+        }
+        _sheet?.Close();
+        _bake.Start();
+    }
+
     private void ShowRecap()
     {
-        if (!Online && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
+        if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
             Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }
 
     private void SetupSheets()
     {
-        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
+        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me, OtherOwner = OtherOwnerOf, StepDone = _session.Story.IsDone,
+            Rivals = () => _session.Simulation.Players.Where(p => p.Connected).Select(p => (p.Id, p.Name)), Bake = StartBaking };
         _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me, Players = () => _session.Simulation.Players };
         _closetPages = new ClosetPages(_session.Wardrobe, Translate)
         {
@@ -369,11 +417,11 @@ public partial class Main
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
         _sheet.Command += Send;
-        _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _sheet.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_sheet);
         Wardrobe.FigurePreview.Attach(_sheet, pages);
         _sheet.Open();
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     private void DrawModules(double delta, float blend)
@@ -413,7 +461,8 @@ public partial class Main
             _sideStories.CopyMarkers(_nav.Markers, Translate);
         }
         MapPins(delta);
-        _craft!.Refresh(Focus, _originX, _originY);
+        _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
+        _craft.Refresh(Focus, _originX, _originY);
         _kade!.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
@@ -431,5 +480,6 @@ public partial class Main
         _cameraYaw += _combat.CameraPull;
         if (_inRoom) _roomCurtain.Hold();
         KleinFrame();
+        NudgeFrame(delta);
     }
 }

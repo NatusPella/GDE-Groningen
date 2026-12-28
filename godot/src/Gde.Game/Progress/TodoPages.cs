@@ -35,6 +35,9 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
         if (session.Story.CurrentStep(Me) is { } step) sheet.Line(T(step.Title));
         else sheet.Line(T("story.ui.end"));
 
+        Fields(sheet);
+        Events(sheet, at);
+
         sheet.Heading(T("progressui.todo.near"));
         foreach (var task in Nearest(session, Me, at, Shown))
             sheet.Line(F("progressui.todo.task", Label(task), Distance(at, task.X, task.Y)),
@@ -47,6 +50,51 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
         var all = _activities.Build(0);
         foreach (var row in all.Rows) sheet.Line(row.Text, [.. row.Choices]);
         return sheet;
+    }
+
+    // the own land that asks for something (todoakker.js): ripe fields, a full shed and a contract running out
+    private void Fields(Sheet sheet)
+    {
+        var farm = session.Economy.Farm;
+        var tick = session.Simulation.TickCount;
+        var rows = new List<(string Text, string? Parcel)>();
+        foreach (var parcel in session.Economy.Property.ParcelsOf(Me).Prepend(session.Economy.Catalog.Farm.StartField.Id))
+            if (farm.Phase(Me, parcel, tick) == Gde.Economy.FieldPhase.Ripe && farm.CropOn(Me, parcel) is { } crop)
+                rows.Add((F("nudges.todo.ripe", Crop(crop)), parcel));
+        if (farm.ShedKg(Me) > 0 && farm.ShedCrop(Me) is { } stored) rows.Add((F("nudges.todo.shed", farm.ShedKg(Me), Crop(stored)), null));
+        foreach (var c in farm.Contracts(Me, tick))
+        {
+            var hours = (c.Deadline - tick) / Gde.Economy.EconomyMath.HourTicks + 1;
+            if (hours <= 24 && c.Kg > c.Delivered) rows.Add((F("nudges.todo.contract", Crop(c.Crop), hours, c.Kg - c.Delivered), null));
+        }
+        if (rows.Count == 0) return;
+        sheet.Heading(T("nudges.todo.land"));
+        foreach (var (text, parcel) in rows)
+        {
+            var spot = parcel is null ? default : Array.Find(session.Holdings.Parcels, p => p.Id == parcel);
+            if (spot.Id is null) sheet.Line(text);
+            else sheet.Line(text, new Choice(T("menu.mark"), new SetWaypoint(Me, spot.X, spot.Y), Local: marked));
+        }
+    }
+
+    private string Crop(string id) => T(session.Economy.Catalog.Farm.Crops.First(c => c.Id == id).Name);
+
+    // what runs in the city right now, with the hours that are left (todotijd.js)
+    private void Events(Sheet sheet, WorldPos at)
+    {
+        var events = session.Services.Catalog.Events;
+        var headed = false;
+        for (var i = 0; i < events.Count; i++)
+        {
+            if (!session.Services.Agenda.IsRunning(i)) continue;
+            if (!headed) sheet.Heading(T("nudges.todo.now"));
+            headed = true;
+            var e = events[i];
+            var left = (e.End - session.Clock.Hour + 24) % 24;
+            var time = left >= 1 ? F("nudges.todo.hours", (int)Math.Round(left)) : F("nudges.todo.minutes", Math.Max(1, (int)Math.Round(left * 60)));
+            sheet.Line(F("nudges.todo.event", T(e.Name), time, Distance(at, e.Where.X, e.Where.Y)),
+                new Choice(T("menu.mark"), new SetWaypoint(Me, e.Where.X, e.Where.Y), Local: marked));
+        }
     }
 
     private string Label(AreaTask task) => task.Kind == AreaTaskKind.Secret ? T("progressui.todo.secret") : T(task.Name);

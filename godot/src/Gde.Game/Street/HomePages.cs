@@ -30,6 +30,9 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>Walks into the own flat (null) or into the farm or museum (its id).</summary>
     public Action<string?>? Inside { get; init; }
 
+    /// <summary>The own vehicles that can be brought to this door, with what that costs.</summary>
+    public Func<PlayerId, IReadOnlyList<(string Id, string Name, long Fee, bool Lost)>>? Cars { get; set; }
+
     /// <summary>The farm and the museum: which the story opened for this player and where their doors are.</summary>
     public HomeSystem? Homes { get; init; }
     public Func<string, WorldPos?>? DoorOf { get; init; }
@@ -77,7 +80,14 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
         if ((IsFlat || home.Own is not null) && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(home.Own)));
         if (IsFlat && Extras is { } extras) sheet.Line(T("living.home.open"), new Choice(T("street.home.open"), Local: extras));
         if (Board is { } board) sheet.Line(T("living.board.open"), new Choice(T("street.home.open"), Local: board));
+        if (Cars?.Invoke(Me) is { Count: > 0 } cars)
+        {
+            sheet.Heading(T("street.home.cars"));
+            foreach (var (id, name, fee, lost) in cars)
+                sheet.Line(T(name), new Choice(F("street.home.bring", fee), new DeliverVehicleCommand(Me, id), !lost && wallet.Balance(Me) >= fee));
+        }
         sheet.Heading(T("street.home.bed"));
+        sheet.Line(T("street.home.hide"));
         sheet.Line(T("street.home.sleep"),
             [.. Waking.Select(w => new Choice(T("street.home.wake." + w.Key), new ProposeTimeSkipCommand(Me, SkipKind.Sleep, w.Hour)))]);
         sheet.Line(T("street.home.closet"), new Choice(T("street.home.open"), Local: closet));

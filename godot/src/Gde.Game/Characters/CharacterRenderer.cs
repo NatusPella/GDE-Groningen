@@ -122,12 +122,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     }
     private CharacterRagdolls _ragdolls = null!;
     private HandItems _items = null!;
+    private NearBodies _near = null!;
+
+    /// <summary>The people posed by Godot close by, for measuring what they cost.</summary>
+    public NearBodies Near3D => _near;
     private int _upperMask, _hips;
 
     /// <summary>Ground height and water under a point, for jumping, swimming and falling; without it everyone stands on their feet.</summary>
     public Func<WorldPos, (double Ground, bool Water)>? Surface { get; set; }
 
-    private static readonly string[] UpperBones =
+    internal static readonly string[] UpperBones =
         ["Abdomen", "Torso", "Chest", "Neck", "Head", "ShoulderL", "UpperArmL", "LowerArmL", "WristL", "ShoulderR", "UpperArmR", "LowerArmR", "WristR"];
 
     private CharacterRig[] _rigs = [];
@@ -194,6 +198,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _batches = new Batch[_rigs.Length][][][];
         _materials = new Material[_rigs.Length];
         _ragdolls = new CharacterRagdolls(_rigs);
+        _near = new NearBodies(this, _rigs, _ragdolls.Rows, CharacterRagdolls.Slots);
         _items = new HandItems(this);
         // both rigs have the same skeleton
         var names = _rigs[0].BoneNames;
@@ -603,6 +608,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
                     foreach (var batch in part) { if (batch is not null) batch.Count = 0; }
         foreach (var batch in _outfits.Values) batch.Count = 0;
         _items.Begin();
+        _near.Begin();
 
         // in the space of this node, which need not be the scene's
         var view = IsInsideTree() ? GlobalTransform.AffineInverse() * camera.GlobalTransform : camera.Transform;
@@ -627,6 +633,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         // whoever got off or rode out of sight is forgotten now and then
         if (_riders.Count > _riding.Count * 2 + 32) _riders.Clear();
         _riding.Clear();
+        _near.End();
         _ragdolls.Upload();
         _items.End();
 
@@ -952,6 +959,26 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2 - heading));
         var look = person.Look;
+        // close by, Godot mixes the clips and puts the feet on the ground
+        if (!lying && level == 0 && distance < NearBodies.Range && person.Anim.State != AnimState.Swim)
+        {
+            var tall = look.Scale * (person.Player ? 1 : WalkerScale);
+            var turned = new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(new Vector3(tall * look.Width, tall, tall * look.Width));
+            Func<Vector3, float>? lift = null;
+            if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
+                lift = foot =>
+                {
+                    var offset = turned * foot;
+                    var there = surface(new WorldPos(world.X + offset.X, world.Y + offset.Z, world.Height));
+                    return there.Water ? 0 : (float)(there.Ground - world.Height) / tall;
+                };
+            var row = _near.Pose(person.Id * 2 + (person.Player ? 1 : 0), look.Rig, person.Mix, lift, step);
+            if (row >= 0)
+            {
+                person.Mix = new PoseMix { Row0 = PoseMix.Live + row };
+                _ragdolls.Changed(look.Rig);
+            }
+        }
         var shrink = person.Player ? 1 : WalkerScale;
         float wide = look.Scale * look.Width * shrink, high = look.Scale * shrink;
         // the swimming clips are measured at the origin: under way the body rides higher than treading water

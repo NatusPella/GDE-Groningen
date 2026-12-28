@@ -96,6 +96,9 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         var members = group.Members(Me);
         if (members.Count == 0)
         {
+            // a share brought along from another game, or left from a partnership of then
+            if (group.Share(Me) > 0)
+                sheet.Line(F("businessui.together.own", group.Share(Me)), new Choice(T("businessui.together.take"), new PartnershipFundCommand(Me, long.MinValue)));
             sheet.Line(T("businessui.together.explain"), new Choice(T("businessui.together.found"), new FoundPartnershipCommand(Me)));
             return;
         }

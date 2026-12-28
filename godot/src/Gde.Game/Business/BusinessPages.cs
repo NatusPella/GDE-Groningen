@@ -12,6 +12,38 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 {
     public long? Building { get; set; }
     public string? Bar { get; set; }
+    /// <summary>Opens the baking round over the screen.</summary>
+    public Action? Bake { get; set; }
+    /// <summary>The players in the game by name, for the standing of the wagons.</summary>
+    public Func<IEnumerable<(PlayerId Id, string Name)>>? Rivals { get; set; }
+
+    // whose wagon took in most yesterday (game/js/snackhandel.js)
+    private void Contest(Sheet sheet)
+    {
+        var standing = (Rivals?.Invoke() ?? [])
+            .Select(p => (p.Name, Takings: business.Wagons.Of(p.Id)?.Yesterday.Sum(d => d.Revenue) ?? 0))
+            .Where(p => p.Takings > 0).OrderByDescending(p => p.Takings).ToList();
+        if (standing.Count < 2) return;
+        sheet.Heading(T("business.contest"));
+        for (var i = 0; i < standing.Count; i++) sheet.Line(F("business.contest.line", i + 1, standing[i].Name, standing[i].Takings));
+    }
+    /// <summary>Is this story step behind the player? The wagon grows with the story.</summary>
+    public Func<PlayerId, string, bool>? StepDone { get; set; }
+
+    // the story moments of the wagon (game/js/storymilestones.js, snackstory.js)
+    private static readonly (string Flag, string Step)[] Milestones =
+        [("idee", "M00"), ("menu", "M08"), ("stek", "M13"), ("team", "M20"), ("naam", "M22"), ("standplaats", "M26"), ("gerda", "F4"), ("keten", "M30")];
+
+    private void StoryOfTheWagon(Sheet sheet)
+    {
+        if (StepDone is null) return;
+        var reached = Array.FindLastIndex(Milestones, m => StepDone(Me, m.Step));
+        if (reached >= 0) sheet.Line(T($"business.story.{Milestones[reached].Flag}"));
+        if (reached >= 0 && reached + 1 < Milestones.Length) sheet.Line(F("business.story.next", T($"business.story.{Milestones[reached + 1].Flag}")));
+    }
+
+    /// <summary>The name of another player who owns a building, or null.</summary>
+    public Func<long, string?>? OtherOwner { get; set; }
 
     public override string Icon => "briefcase";
     public override string Title => T("businessui.title");
@@ -26,7 +58,13 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         {
             case 0: Buildings(sheet); break;
             case 1: Bars(sheet); break;
-            case 2: Wagon(sheet); break;
+            case 2:
+                StoryOfTheWagon(sheet);
+                Wagon(sheet);
+                if (business.Wagons.Of(Me) is { Bake: var baked } && Bake is not null)
+                    sheet.Line(F("business.bake", Math.Round(baked * 100)), new Choice(T("business.bake.start"), Local: Bake));
+                Contest(sheet);
+                break;
             default: Loan(sheet); break;
         }
         return sheet;
@@ -56,15 +94,17 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         State(sheet);
         sheet.Heading(T("businessui.tab.buildings"));
         var premises = business.Premises;
-        if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
+        if (Building is { } there && OtherOwner?.Invoke(there) is { } owner) sheet.Line(F("businessui.building.theirs", owner));
+        else if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
             sheet.Line(T("businessui.building.here"), Pay("businessui.buy", price, new BuyBuildingCommand(Me, here)));
         var owned = premises.Owned(Me);
         if (owned.Count == 0) sheet.Line(T("businessui.building.none"));
-        foreach (var p in owned)
+        // the one you stand in comes first, to manage it from inside
+        foreach (var p in owned.OrderBy(o => o.Id == Building ? 0 : 1))
         {
             var type = business.Catalog.Premises.Types.FirstOrDefault(t => t.Id == p.Type);
             var name = type is null ? T($"business.kind.{p.Type}") : T(type.Name);
-            sheet.Heading(F("businessui.building.name", name, p.Town));
+            sheet.Heading(F(p.Id == Building ? "businessui.building.inside" : "businessui.building.name", name, p.Town));
             sheet.Meter(p.Condition / 100, F("businessui.building.state", Math.Round(p.M2)));
             foreach (var day in premises.LastDay(Me))
                 if (day.Building == p.Id) sheet.Line(F("businessui.building.day", day.Net, T(day.Reason)));

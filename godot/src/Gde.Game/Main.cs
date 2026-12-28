@@ -8,7 +8,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
-/// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
+/// --quality=laag|middel|hoog|ultra, --effects=particles,mist,reflections,taa,fsr1,fsr2|none, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text, --trailer=shots.json (Main.Trailer.cs). With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
@@ -41,6 +41,7 @@ public partial class Main : Node3D
             AddChild(new Server.ServerNode(args));
             return;
         }
+        MouseGrab.Install(this);
         if (!PhoneData())
         {
             SetProcess(false);
@@ -56,6 +57,7 @@ public partial class Main : Node3D
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
         SetupTrailer(args);
+        AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -118,7 +120,7 @@ public partial class Main : Node3D
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         Stamp(0.1f);
-        _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
+        _session = new GameSession(world, GamePaths.DataSource(), args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves") : ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);
         _session.UseProps(data);
@@ -151,6 +153,7 @@ public partial class Main : Node3D
             if (_bench > 0) FrameProbe.Mark(FramePart.Tick);
             WatchTrips(_session.Simulation.LastEvents);
         };
+        SetupPlayBot(args);
         _started = true;
     }
 
@@ -175,6 +178,8 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (!_started) return;
+        PlayBotFrame(delta);
+        if (_botFinished) return;
         FrameProbe.Begin();
         UpdateMultiplayer(delta);
         FrameProbe.Mark(FramePart.Net);
@@ -220,16 +225,17 @@ public partial class Main : Node3D
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0)
             {
-                _stats = new FrameStats(GetViewport().GetViewportRid());
                 // the settings of the player have applied themselves by now
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
-                FrameProbe.Start();
             }
-            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
+            _warm = WarmFrames;
+            if (_manual && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
 
+        if (_warm > 0) return;
+        HoldRide(delta);
         ShowHud(delta);
         FrameProbe.Mark(FramePart.Hud);
         Sound(delta);
@@ -273,7 +279,7 @@ public partial class Main : Node3D
     private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
-    private bool TestRun => _bench != 0 || _trailer is not null || _shots is not null || _demo || _presses.Count > 0;
+    private bool TestRun => _bench != 0 || _trailer is not null || _shots is not null || _demo || _presses.Count > 0 || _findings is not null;
 
     private void SaveNow()
     {

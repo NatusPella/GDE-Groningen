@@ -16,6 +16,9 @@ public sealed record UnlockData(GateWorld[] Worlds, Dictionary<string, string> A
         JsonSerializer.Deserialize<UnlockData>(json, Options) ?? throw new InvalidDataException("unlock.json: empty");
 }
 
+/// <summary>Start farming or football already, from the desk in the city on (career_early.js). Per player.</summary>
+public sealed record StartEarlyCommand(PlayerId Player, string Offer) : ICommand;
+
 /// <summary>
 /// The one rule for what is playable (#1537): a world (a trade, the farm, property, football) opens when the own story
 /// reaches its step, and everything that belongs to it opens with it. Nothing is stored but the imported old games, which
@@ -36,6 +39,9 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     /// <summary>Whether the player already played something of this world; that never closes again.</summary>
     public Func<PlayerId, string, bool>? Begun { get; set; }
 
+    /// <summary>A job the step in hand asks for is open for that step, whatever its world says (story.js proeverijOpen).</summary>
+    public Func<PlayerId, string, bool>? Trial { get; set; }
+
     /// <summary>The cheat that opens everything.</summary>
     public Func<bool>? AllOpen { get; set; }
 
@@ -43,8 +49,37 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     public void OpenEverything(PlayerId player) => _everything.Add(player.Value);
 
     public bool Open(PlayerId player, string world) =>
-        !_steps.TryGetValue(world, out var step) || AllOpen?.Invoke() == true || _everything.Contains(player.Value)
-        || Reached(player) >= step || Begun?.Invoke(player, world) == true;
+        Naturally(player, world) || Early(player, world) || Begun?.Invoke(player, world) == true;
+
+    /// <summary>Open because the own story got there.</summary>
+    public bool Naturally(PlayerId player, string world) =>
+        !_steps.TryGetValue(world, out var step) || AllOpen?.Invoke() == true || _everything.Contains(player.Value) || Reached(player) >= step;
+
+    /// <summary>The two things that can be taken up early, with the worlds each opens.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> EarlyOffers = new Dictionary<string, string[]>
+    {
+        ["boer"] = ["landbouw", "farm"],
+        ["voetbal"] = ["voetbal"],
+    };
+
+    /// <summary>The order of the story step from which an early start is offered.</summary>
+    public int EarlyFrom { get; set; } = int.MaxValue;
+    private readonly HashSet<(int Player, string Offer)> _early = [];
+
+    public bool CanStartEarly(PlayerId player, string offer) =>
+        EarlyOffers.TryGetValue(offer, out var worlds) && Reached(player) >= EarlyFrom && !worlds.All(w => Open(player, w));
+
+    public bool Early(PlayerId player, string world)
+    {
+        foreach (var (offer, worlds) in EarlyOffers)
+            if (worlds.Contains(world) && _early.Contains((player.Value, offer))) return true;
+        return false;
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is StartEarlyCommand start && CanStartEarly(start.Player, start.Offer)) _early.Add((start.Player.Value, start.Offer));
+    }
 
     /// <summary>The line of whoever introduces the world, or null when it is open.</summary>
     public TextKey? Locked(PlayerId player, string world) => Open(player, world) ? null : new TextKey("unlock." + world);
@@ -52,18 +87,23 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     public TextKey? Activity(PlayerId player, string activity) =>
         data.Activities.TryGetValue(activity, out var world) ? Locked(player, world) : null;
 
-    public TextKey? Job(PlayerId player, string job) => data.Jobs.TryGetValue(job, out var world) ? Locked(player, world) : null;
+    public TextKey? Job(PlayerId player, string job) =>
+        data.Jobs.TryGetValue(job, out var world) && Trial?.Invoke(player, job) != true ? Locked(player, world) : null;
 
     public void Tick(SimContext context) { }
 
     // by player id, so that a guest brings their own along
-    public JsonNode Save() => new JsonObject(_everything.Order().Select(p => KeyValuePair.Create(p.ToString(), (JsonNode?)true)));
+    public JsonNode Save() => new JsonObject(_everything.Order().Select(p => p.ToString())
+        .Concat(_early.Select(e => $"{e.Player}:{e.Offer}").Order(StringComparer.Ordinal))
+        .Select(key => KeyValuePair.Create(key, (JsonNode?)true)));
 
     public void Load(JsonNode node)
     {
         _everything.Clear();
+        _early.Clear();
         if (node is JsonObject all)
-            foreach (var (player, _) in all)
-                if (int.TryParse(player, out var id)) _everything.Add(id);
+            foreach (var (key, _) in all)
+                if (int.TryParse(key, out var id)) _everything.Add(id);
+                else if (key.Split(':') is [var who, var offer] && int.TryParse(who, out var player)) _early.Add((player, offer));
     }
 }

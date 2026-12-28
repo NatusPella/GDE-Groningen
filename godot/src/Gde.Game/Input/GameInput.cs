@@ -83,6 +83,15 @@ public partial class GameInput : Node
         Release();
     }
 
+    /// <summary>The file was replaced by an import.</summary>
+    public void Reload()
+    {
+        Profile.Load(_file);
+        Install();
+        Release();
+        Changed?.Invoke();
+    }
+
     /// <summary>Call after changing bindings or options.</summary>
     public void Apply()
     {

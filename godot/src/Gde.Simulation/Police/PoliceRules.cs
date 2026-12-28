@@ -57,6 +57,8 @@ public static class PoliceRules
     };
 
     public const double CopBumpEvery = 2, CopContact = 2.6, CopClosing = 1.5, KnownSeconds = 480, KnownFactor = 1.25;
+    /// <summary>Money from a crime stays loot the police can seize this long (gepaktinzet.js).</summary>
+    public const double LootSeconds = 900;
     public const double GunfireEvery = 1.5, SecondShotAfter = 4, SecondShotPause = 20;
 
     /// <summary>Heat of an offence and the most stars it can bring on its own (crime.js, gunfirerules.js).</summary>

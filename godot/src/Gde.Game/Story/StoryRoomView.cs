@@ -88,16 +88,48 @@ public sealed partial class StoryRoomView : Node3D
         var x = Math.Clamp(player.X - fx * CameraBack - fz * 0.7, _place.X - halfW, _place.X + halfW);
         var y = Math.Clamp(player.Y - fz * CameraBack + fx * 0.7, _place.Y - halfD, _place.Y + halfD);
         camera.Fov = 62;
-        camera.Position = new Vector3((float)(x - originX), (float)(_floor + CameraHigh), (float)(y - originY));
+        var (px, pz) = ((float)(player.X - _place.X), (float)(player.Y - _place.Y));
+        var seen = Clear(new Vector3(px, Head, pz), new Vector3((float)(x - _place.X), (float)CameraHigh, (float)(y - _place.Y)), (float)_place.Room.Height);
+        camera.Position = _set.Position + seen;
         camera.LookAt(new Vector3((float)(player.X + fx * 2 - originX), (float)(_floor + 1.25), (float)(player.Y + fz * 2 - originY)));
         return true;
     }
+
+    private const float Head = 1.55f, Chest = 0.9f, Clearance = 0.25f, Nearest = 0.6f;
+    private Vector3[]? _faces;
+
+    // the camera must not end up inside a server rack or a cupboard: first over it, else closer to the player
+    private Vector3 Clear(Vector3 head, Vector3 wanted, float height)
+    {
+        _faces ??= [.. Meshes(_set!).SelectMany(m => m.Mesh.GetFaces())];
+        if (Reach(head, wanted) >= 1) return wanted;
+        var over = wanted with { Y = Math.Max(wanted.Y, height - Clearance) };
+        if (Reach(head, over) >= 1 && Reach(head with { Y = Chest }, over) >= 1) return over;
+        var line = wanted - head;
+        var length = line.Length();
+        return head + line * Math.Clamp(Reach(head, wanted) - Clearance / length, Math.Min(1, Nearest / length), 1);
+    }
+
+    // the share of the line that is free of the room's furniture
+    private float Reach(Vector3 from, Vector3 to)
+    {
+        var best = 1f;
+        var length = from.DistanceTo(to);
+        for (var i = 0; i + 2 < _faces!.Length; i += 3)
+            if (Geometry3D.SegmentIntersectsTriangle(from, to, _faces[i], _faces[i + 1], _faces[i + 2]) is { VariantType: Variant.Type.Vector3 } hit)
+                best = Math.Min(best, from.DistanceTo(hit.AsVector3()) / length);
+        return best;
+    }
+
+    private static IEnumerable<MeshInstance3D> Meshes(Node node) =>
+        node.GetChildren().SelectMany(child => child is MeshInstance3D mesh ? Meshes(child).Prepend(mesh) : Meshes(child));
 
     private void Close()
     {
         if (_set is null) return;
         _set.QueueFree();
         _set = null;
+        _faces = null;
         Cut?.Invoke(_cutA, _cutB, 0);
         Bare?.Invoke(0, 0, 0, 0);
         Closed?.Invoke();

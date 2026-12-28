@@ -43,6 +43,26 @@ public static class SavingRestTests
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
 
     [Test]
+    public static void NeighboursAndNeighbourhoodsAreUsed()
+    {
+        var names = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+            System.IO.File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "../../../../../text/places.nl.json")))!;
+        var district = Open().PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Neighbourhood)[0];
+        var session = Import(Json($$$"""
+            {"buren":[["3,-4",2,60,[1,2]],["9,9",1,999999,[]],["kapot",1,1,[]]],
+             "wijken":["{{{names[district.Name.Id]}}}","Verdwenen Wijk"],"visitedLandmarks":["Martinitoren"],
+             "prestaties":{"unlocked":[],"wijken":["{{{names[district.Name.Id]}}}"]}}
+            """));
+        session.Simulation.Step();
+        Check.Equal(2, session.Interiors.NeighboursRemember(One, 3, -4));
+        // forgotten long ago
+        Check.Equal(0, session.Interiors.NeighboursRemember(One, 9, 9));
+        var progress = session.Progress.Save().ToJsonString();
+        Check.That(progress.Contains($"\"{district.Id}\"") && progress.Contains("Verdwenen Wijk") && progress.Contains("Martinitoren"), "places");
+        Check.That(!progress.Contains($"\"{names[district.Name.Id]}\""), "a neighbourhood counts once, by its area");
+    }
+
+    [Test]
     public static void OldRecordIdsAreRead()
     {
         Check.Equal(("range-glimmen", "standaard"), OldRecords.Split("golf-range-glimmen"));

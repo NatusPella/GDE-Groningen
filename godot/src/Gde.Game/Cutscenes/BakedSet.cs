@@ -18,6 +18,7 @@ public sealed partial class BakedSet : Node3D
     private static Dictionary<string, FlatVertex[]>? _sets, _flat;
 
     private readonly List<(float[] Line, MeshInstance3D Mesh)> _walls = [];
+    private Node3D? _roofDoor, _roofSign;
 
     /// <summary>The set the films call this way, or null where there is no model of it.</summary>
     public static BakedSet? Of(string name)
@@ -34,6 +35,10 @@ public sealed partial class BakedSet : Node3D
                 flat.AddChild(wall);
                 room._walls.Add((line, wall));
             }
+            // the bake leaves the roof door out: the flat builds its own, and so do the films
+            flat.AddChild(room._roofDoor = new Node3D());
+            flat.AddChild(room._roofSign = new Node3D());
+            FlatScene.RoofDoor(room._roofDoor, room._roofSign);
             room.AddChild(flat);
         }
         else if ((_sets ??= FlatModel.Load(GamePaths.DataSource("cutscenes", "sets.bin.gz"))).TryGetValue(name, out var vertices))
@@ -61,7 +66,15 @@ public sealed partial class BakedSet : Node3D
     public void Sink(Vector3 camera, Vector3 look)
     {
         foreach (var (line, mesh) in _walls)
-            FlatScene.Raise(mesh, FlatModel.Blocks(line, camera.X + FlatAnchor.X, camera.Z + FlatAnchor.Z, look.X + FlatAnchor.X, look.Z + FlatAnchor.Z)
-                ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1);
+        {
+            var share = FlatModel.Blocks(line, camera.X + FlatAnchor.X, camera.Z + FlatAnchor.Z, look.X + FlatAnchor.X, look.Z + FlatAnchor.Z)
+                ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
+            FlatScene.Raise(mesh, share);
+            // the wall the roof door stands in takes it along
+            if (_roofDoor is null || Math.Abs(line[0]) > 0.1f || Math.Abs(line[2]) > 0.1f
+                || Math.Min(line[1], line[3]) > FlatScene.RoofDoorZ || Math.Max(line[1], line[3]) < FlatScene.RoofDoorZ) continue;
+            _roofDoor.Scale = new Vector3(1, share, 1);
+            _roofSign!.Visible = share > 0.97f;
+        }
     }
 }

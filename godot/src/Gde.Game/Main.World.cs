@@ -17,6 +17,8 @@ namespace Gde.Game;
 /// <summary>Sky and weather, and everything that moves in the world.</summary>
 public partial class Main
 {
+    private static bool GearUp(Gde.Vehicles.Vehicle v) => v.Spec.Family == Gde.Vehicles.VehicleFamily.Plane && !v.OnGround && !v.Input.GearDown;
+
     private readonly TrafficRigDraw _rigs = new();
     private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = Gde.Police.PoliceIds.First, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
@@ -43,12 +45,19 @@ public partial class Main
         Gde.Settings.GameSettings.Phone = OS.HasFeature("mobile");
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
+        // Steam sets this for a game on the Steam Deck: a small screen at arm's length needs larger text
+        if (System.Environment.GetEnvironmentVariable("SteamDeck") == "1") Gde.Settings.GameSettings.DefaultTextSize = Gde.Settings.TextSize.Large;
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
         _fixedEdges = Enum.TryParse<Gde.Settings.EdgeMode>(args.GetValueOrDefault("--edges"), true, out var edges);
         EdgeSmoothing.Use(_fixedEdges ? edges : Gde.Settings.GameSettings.DefaultEdges, GetViewport());
         GetTree().NodeAdded += EdgeSmoothing.Prepare;
         // before anything loads a shader that reads the weather
         _atmosphere = new AtmosphereDirector(quality);
+        _effectsOnly = args.GetValueOrDefault("--effects")?.Split(',');
+        if (_effectsOnly is { } only)
+            _atmosphere.Picture = new PictureChoice(Particles: only.Contains("particles"), Mist: only.Contains("mist"), Reflections: only.Contains("reflections"),
+                Upscaling: only.Contains("fsr2") ? Gde.Settings.Upscaler.Fsr2 : Gde.Settings.Upscaler.Off, Taa: only.Contains("taa"));
+        _atmosphere.GroundHeight = (x, y) => _session?.World.Terrain?.TerrainHeight(x, y) ?? 0;
         AddChild(_atmosphere);
         _atmosphere.Thunder += seconds => (_thunderIn, _thunderDistance) = (seconds, seconds * 343);
         _camera = new Camera3D { Far = FarPlane, Fov = 70 };
@@ -73,14 +82,44 @@ public partial class Main
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         _countrysideView.Bought = _session.ParcelBought;
+        _countrysideView.Dust = _effects.FarmDust;
         AddChild(_countrysideView);
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), Locks = _session.Locks };
     }
 
     // what moves by itself knows no height: it stands on the terrain
     private WorldPos Grounded(WorldPos at) =>
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
             ? floor : _session.World.Terrain!.TerrainHeight(at.X, at.Y));
+
+    /// <summary>A coach cycles along the bank beside a rowing eight (game/js/roeicoach.js).</summary>
+    private void RowingCoaches()
+    {
+        foreach (var player in _session.Simulation.Players)
+        {
+            if (!player.Connected || _session.Vehicles.VehicleOf(player.Id) is not { Spec.Id: "boot-acht" } boat) continue;
+            var at = new WorldPos(boat.X, boat.Y);
+            if (at.DistanceTo(Focus) > 160) continue;
+            var heading = boat.Heading;
+            if (Bank(at.X + Math.Cos(heading) * 18, at.Y + Math.Sin(heading) * 18, heading) is { } bank && !InFilm(bank, 4))
+                _rigs.Set(_fleet, -4000 - player.Id.Value, true, player.Id.Value, Grounded(bank), heading, Math.Abs(boat.Speed));
+        }
+    }
+
+    // the nearest paved or unpaved way beside the water: 22 metres, else 45
+    private WorldPos? Bank(double x, double y, double heading)
+    {
+        var terrain = _session.World.Terrain!;
+        for (var away = 6.0; away <= 45; away += 2)
+            foreach (var side in (ReadOnlySpan<int>)[1, -1])
+            {
+                double px = x - Math.Sin(heading) * away * side, py = y + Math.Cos(heading) * away * side;
+                if (terrain.KindAt(px, py) is Gde.Terrain.GroundKind.Paving or Gde.Terrain.GroundKind.Unpaved or Gde.Terrain.GroundKind.Asphalt
+                    && terrain.SurfaceAt(px, py) is not (Gde.Vehicles.Surface.Water or Gde.Vehicles.Surface.OpenWater)) return new WorldPos(px, py);
+            }
+        return null;
+    }
 
     private bool InFilm(WorldPos at, double reach) => (_director?.Blocks(at, reach) ?? false) || (_storyRoom?.Blocks(at) ?? false);
 
@@ -95,6 +134,8 @@ public partial class Main
         foreach (var v in _session.Traffic.Vehicles)
             if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
                 _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+        _audio?.BikeSpeakers(_session.Traffic.Vehicles);
+        RowingCoaches();
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -133,11 +174,11 @@ public partial class Main
                 ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
-                (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
+                (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
                 (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at));
+                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -152,6 +193,8 @@ public partial class Main
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);
         _street.FillActors(_people);
+        if (_sideJobs?.Controller is { Working: true } harvest)
+            Gde.Game.SideJobs.HarvestCrowd.Fill(_people, harvest.View, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _decor?.Actors();
         _servicesView?.OnTick();
         StoryTick();

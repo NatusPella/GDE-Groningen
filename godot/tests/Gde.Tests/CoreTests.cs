@@ -39,7 +39,7 @@ public static class RulesTests
         Check.That(root is not null, "godot root not found");
         var offenders = Directory.EnumerateFiles(Path.Combine(root!.FullName, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Where(f => File.ReadAllText(f).Contains("coop", StringComparison.OrdinalIgnoreCase))
+            .Where(f => File.ReadAllText(f).Replace("bioscoop", "").Contains("coop", StringComparison.OrdinalIgnoreCase))
             .ToList();
         Check.That(offenders.Count == 0, "say multiplayer: " + string.Join(", ", offenders));
     }

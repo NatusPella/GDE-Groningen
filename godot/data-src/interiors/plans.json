@@ -1326,7 +1326,7 @@
    ],
    "npc": [
     {
-     "role": "leerling",
+     "role": "cursist",
      "count": 4,
      "chance": 0.8
     }

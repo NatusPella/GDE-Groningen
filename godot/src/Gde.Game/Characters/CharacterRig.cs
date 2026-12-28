@@ -103,6 +103,7 @@ public sealed class CharacterRig
         var restRotations = bones.Select(b => Rotation(Floats(b.GetProperty("quat")), 0)).ToArray();
         var inverses = bones.Select(b => Matrix(Floats(b.GetProperty("inv")))).ToArray();
         var armature = Matrix(Floats(man.GetProperty("armature")));
+        RelaxHands(man, blob, positions, positionScale, names, inverses);
 
         var clips = new Dictionary<string, Source>();
         foreach (var c in man.GetProperty("clips").EnumerateArray())
@@ -233,6 +234,46 @@ public sealed class CharacterRig
             BoneNames = names,
             Heads = heads,
         };
+    }
+
+    /// <summary>How far an idle hand is curled towards the grip of the pack, and how large it is (also in wardrobe-bake).</summary>
+    public const float HandCurl = 0.6f, HandSize = 0.86f;
+
+    /// <summary>
+    /// The pack's open hands are flat, spread and large: they read as claws. The fingers are curled part of the way to
+    /// the grip the pack also has, and the whole hand is drawn a little smaller round the wrist.
+    /// </summary>
+    private static void RelaxHands(JsonElement man, byte[] blob, Vector3[] positions, float scale, string[] bones, Transform3D[] inverses)
+    {
+        var offsets = man.GetProperty("offsets");
+        var count = man.TryGetProperty("grip", out var grip) ? grip.GetInt32() : 0;
+        if (count > 0)
+        {
+            var at = MemoryMarshal.Cast<byte, uint>(blob.AsSpan(offsets.GetProperty("gripIdx").GetInt32(), count * 4));
+            var to = MemoryMarshal.Cast<byte, short>(blob.AsSpan(offsets.GetProperty("gripPos").GetInt32(), count * 6));
+            for (var i = 0; i < count; i++)
+            {
+                var v = (int)at[i];
+                positions[v] = positions[v].Lerp(new Vector3(to[i * 3], to[i * 3 + 1], to[i * 3 + 2]) * scale, HandCurl);
+            }
+        }
+        var palette = man.GetProperty("palette").EnumerateArray().Select(p => p.GetProperty("mat").GetString()!).ToArray();
+        var colorAt = offsets.GetProperty("col").GetInt32();
+        var boneAt = offsets.GetProperty("si").GetInt32();
+        var weightAt = offsets.GetProperty("sw").GetInt32();
+        foreach (var side in (string[])["WristL", "WristR"])
+        {
+            var bone = Array.IndexOf(bones, side);
+            var wrist = inverses[bone].AffineInverse().Origin;
+            for (var v = 0; v < positions.Length; v++)
+            {
+                if (!palette[blob[colorAt + v]].StartsWith("Skin", StringComparison.OrdinalIgnoreCase)) continue;
+                var (heaviest, weight) = (0, -1);
+                for (var k = 0; k < 4; k++)
+                    if (blob[weightAt + v * 4 + k] > weight) (heaviest, weight) = (blob[boneAt + v * 4 + k], blob[weightAt + v * 4 + k]);
+                if (heaviest == bone) positions[v] = wrist.Lerp(positions[v], HandSize);
+            }
+        }
     }
 
     /// <summary>Iris colour of the near heads; <see cref="FigurePack"/> swaps it for the eye colour of the appearance.</summary>
@@ -574,6 +615,7 @@ public sealed class CharacterRig
                     if (kind == 1) colors[v * 4 + 1] = 0;
                     colors[v * 4 + 3] = kind;
                 }
+                if (slot == PartSlot.Legs) SlimAnkles(vertices, colors);
                 var indices = new int[level.GetProperty("iCount").GetInt32()];
                 var from = level.GetProperty("iStart").GetInt32();
                 for (var i = 0; i < indices.Length; i++)
@@ -603,6 +645,28 @@ public sealed class CharacterRig
             slots[(int)slot].Add(new Part(id, slot, meshes, eyes));
         }
         return slots.Select(s => s.ToArray()).ToArray();
+    }
+
+    /// <summary>
+    /// The bare ankle of some legs is as wide as the collar of a shoe and came through it in black teeth: drawn in
+    /// round its own middle where a shoe covers it.
+    /// </summary>
+    private static void SlimAnkles(Vector3[] vertices, float[] colors)
+    {
+        const float Top = 0.23f, Full = 0.175f, Slim = 0.72f;
+        foreach (var side in (bool[])[false, true])
+        {
+            var ankle = Enumerable.Range(0, vertices.Length)
+                .Where(v => vertices[v].Y < Top && colors[v * 4 + 3] == 1 && vertices[v].Z < 0 == side).ToList();
+            if (ankle.Count == 0) continue;
+            var middle = new Vector2((ankle.Min(v => vertices[v].X) + ankle.Max(v => vertices[v].X)) / 2,
+                (ankle.Min(v => vertices[v].Z) + ankle.Max(v => vertices[v].Z)) / 2);
+            foreach (var v in ankle)
+            {
+                var k = Mathf.Lerp(1, Slim, Math.Clamp((Top - vertices[v].Y) / (Top - Full), 0, 1));
+                vertices[v] = new Vector3(middle.X + (vertices[v].X - middle.X) * k, vertices[v].Y, middle.Y + (vertices[v].Z - middle.Y) * k);
+            }
+        }
     }
 
     private static bool IsBody(string material) =>

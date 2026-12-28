@@ -48,7 +48,7 @@ public partial class Main
         _hud?.Area(_nav is { MinimapShown: false } ? _nav.AreaName : "");
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
-        if (_hud is not null) _hud.Indoors = _inRoom;
+        if (_hud is not null) _hud.Indoors = UnderRoof;
         if (Guest)
         {
             ShowGuestHud();
@@ -77,7 +77,7 @@ public partial class Main
             wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (wheel && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
-        _hud.Turn(_inRoom ? null : _nav?.Turn);
+        _hud.Turn(UnderRoof ? null : _nav?.Turn);
         if (_nav is not null) (_nav.TurnShownAbove, _nav.Field) = (_hud.ShowsTurn, _activities?.Scene);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
@@ -163,14 +163,18 @@ public partial class Main
         {
             _beacon = new MeshInstance3D
             {
-                Mesh = new CylinderMesh { TopRadius = 2, BottomRadius = 2, Height = 60, RadialSegments = 12 },
+                Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 12 },
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.75f, 0.1f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             };
             AddChild(_beacon);
         }
         // no goal marker in the picture of a film
         _beacon.Visible = at is not null && !(_director?.Filming ?? false);
-        if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
+        if (at is not { } target) return;
+        var far = target.DistanceTo(Focus);
+        var (width, height) = ((float)Gde.Ui.MarkerLook.Width(far), (float)Gde.Ui.MarkerLook.Height(far));
+        _beacon.Scale = new Vector3(width, height, width);
+        _beacon.Position = Scene(target.X, target.Y, height / 2);
     }
 
     // whoever is carried faces as the train, bus or balloon does; the figure itself is not turned then
@@ -197,6 +201,10 @@ public partial class Main
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
+        SkySounds();
+        CabinFrame();
+        AdTaxiFrame(delta, !(_director?.Filming ?? false));
+        if (_guide is { } guide) guide.Speed = _speed;
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
@@ -205,6 +213,7 @@ public partial class Main
         var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+            Room = _interiors?.RoomKind,
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;

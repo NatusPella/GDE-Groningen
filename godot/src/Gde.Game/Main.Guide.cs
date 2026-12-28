@@ -17,7 +17,7 @@ public partial class Main
         var boat = _driving && MyVehicle is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed : null;
         // from a helm the arrows are bigger and farther apart, and they lie on the water
         var (first, step, size) = boat is null ? (FirstChevron, ChevronStep, 1f) : (12.0, 9.0, 2.4f);
-        var route = show && (!_driving || boat is not null) && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
+        var route = show && (!_driving || boat is not null) && !UnderRoof && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
         _chevrons ??= MakeGuide();
         var shown = 0;
         if (route.Points is { } points)

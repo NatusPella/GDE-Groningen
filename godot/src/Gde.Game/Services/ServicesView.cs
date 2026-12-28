@@ -134,6 +134,7 @@ public sealed partial class ServicesView : Node3D
         UpdateTourists();
         _people.Draw(1, originX, originY, camera, delta);
         UpdateEmergency(blend);
+        SprayHoses(delta);
         UpdateIncidents(delta);
 
         _noticeLeft -= delta;

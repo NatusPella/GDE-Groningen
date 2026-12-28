@@ -20,7 +20,8 @@ internal sealed partial class FootballStage : ActivityStage
     private Label3D _score = null!;
     private MultiMesh _crowd = null!;
     private Transform3D[] _seats = [];
-    private double _width, _length, _cheer, _clock;
+    private double _width, _length, _cheer, _clock, _fill;
+    private int _homeGoals, _jumping = 1;
     private int _goals = -1;
     private Vector3 _eye, _target;
     private Shot _shot;
@@ -153,6 +154,12 @@ internal sealed partial class FootballStage : ActivityStage
             var roof = axisX ? Field.Offset(side * (back - 1.5), 0, 5.6) : Field.Offset(0, side * (back - 1.5), 5.6);
             Kit.Box(this, roof, axisX ? new Vector3(4, 0.25f, (float)length) : new Vector3((float)length, 0.25f, 4), Roof);
         }
+        // how many came differs per match (arenacrowd.js): the filled seats are spread over all stands
+        var draw = new Random();
+        var order = Enumerable.Range(0, seats.Count).OrderBy(_ => draw.NextDouble()).ToArray();
+        seats = [.. order.Select(i => seats[i])];
+        colours = [.. order.Select(i => colours[i])];
+        _fill = _village ? 0.2 + 0.3 * draw.NextDouble() : 0.5 + 0.5 * draw.NextDouble();
         _seats = [.. seats];
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
         _crowd = new MultiMesh
@@ -166,7 +173,37 @@ internal sealed partial class FootballStage : ActivityStage
             _crowd.SetInstanceTransform(i, _seats[i]);
             _crowd.SetInstanceColor(i, colours[i]);
         }
+        _crowd.VisibleInstanceCount = (int)(_seats.Length * _fill);
         AddChild(new MultiMeshInstance3D { Multimesh = _crowd });
+    }
+
+    private readonly Dictionary<int, Label3D> _numbers = [];
+
+    private void Number(int actor, int number, Vector3 at, double heading, bool down)
+    {
+        if (!_numbers.TryGetValue(actor, out var label))
+        {
+            AddChild(label = new Label3D { Text = number.ToString(), PixelSize = 0.006f, FontSize = 40, OutlineSize = 8, DoubleSided = false });
+            _numbers[actor] = label;
+        }
+        var back = -Forward(heading);
+        label.Visible = !down;
+        label.Position = at + back * 0.24f + Vector3.Up * 1.2f;
+        label.Rotation = new Vector3(0, Mathf.Atan2(back.X, back.Z), 0);
+    }
+
+    private void Wave()
+    {
+        var front = _clock % 45 - 37;
+        for (var i = 0; i < _seats.Length; i++)
+        {
+            var seat = _seats[i];
+            // the crest travels round the ground by the angle of the seat
+            var turn = (Math.Atan2(seat.Origin.Z, seat.Origin.X) / Math.Tau + 1) % 1;
+            var near = Math.Max(0, 1 - Math.Abs(front / 7 * 1.2 - 0.1 - turn) * 9);
+            seat.Origin.Y += 0.55f * (float)near;
+            _crowd.SetInstanceTransform(i, seat);
+        }
     }
 
     public override void Update(SceneFrame frame, double delta)
@@ -188,6 +225,8 @@ internal sealed partial class FootballStage : ActivityStage
             Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
+            // above the street game the shirts carry a number (clothingkit.js)
+            if (!_village) Number(i, keeper ? 1 : i % 11 + 2, at, heading, (actor.Flags & SceneFlags.Down) != 0);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             mine = at;
             (ownX, ownY) = (x, y);
@@ -199,15 +238,22 @@ internal sealed partial class FootballStage : ActivityStage
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 
         var goals = frame.ScoreA + frame.ScoreB;
-        if (_goals >= 0 && goals > _goals) _cheer = 4;
-        _goals = goals;
+        // the home goal brings the whole ground up, one of the visitors only their own corner (arenalive.js)
+        if (_goals >= 0 && goals > _goals)
+        {
+            (_cheer, _jumping) = (4, frame.ScoreA > _homeGoals ? 1 : 6);
+            Confetti(ball);
+        }
+        (_goals, _homeGoals) = (goals, frame.ScoreA);
+        // a close match in a full stadium starts a wave of its own now and then
+        if (!_village && _cheer <= -0.1 && Math.Abs(frame.ScoreA - frame.ScoreB) <= 1 && _clock % 45 > 37) Wave();
         if (_cheer > -0.1)
         {
             _cheer -= delta;
             for (var i = 0; i < _seats.Length; i++)
             {
                 var seat = _seats[i];
-                if (_cheer > 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
+                if (_cheer > 0 && i % _jumping == 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
                 _crowd.SetInstanceTransform(i, seat);
             }
         }
@@ -221,6 +267,27 @@ internal sealed partial class FootballStage : ActivityStage
         _target = _target.Lerp(look, glide);
         (_shot, _placed) = (Director.Shot, true);
     }
+
+    // a burst above where the ball went in; the particles clean themselves up (footballfx3d.js)
+    private void Confetti(Vector3 at)
+    {
+        var burst = new CpuParticles3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(0.14f, 0.14f), Material = _confetti },
+            Position = at + Vector3.Up * 1.5f, Amount = 90, Lifetime = 3, OneShot = true, Explosiveness = 0.95f,
+            Direction = Vector3.Up, Spread = 60, InitialVelocityMin = 4, InitialVelocityMax = 9, Gravity = new Vector3(0, -4, 0),
+            DampingMin = 1, DampingMax = 2, HueVariationMin = -0.5f, HueVariationMax = 0.5f,
+        };
+        burst.Finished += burst.QueueFree;
+        AddChild(burst);
+        burst.Emitting = true;
+    }
+
+    private readonly StandardMaterial3D _confetti = new()
+    {
+        AlbedoColor = new Color("f2c14e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+    };
 
     private void Record(SceneFrame frame)
     {

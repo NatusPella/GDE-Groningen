@@ -1,4 +1,5 @@
 {
+  "economy.reason.undo": "Teruggedraaid",
   "economy.stars.reason": "Sterren op je auto",
   "economy.stars.earned": "Je auto valt op: {0}. Een opsteker van {1}.",
   "economy.stars.2": "2 sterren",
@@ -677,5 +678,7 @@
   "economy.machine.spuit": "Veldspuit",
   "economy.reason.contract": "Contractbonus",
   "economy.no.machine": "Dit kan alleen met je eigen werktuig",
-  "economy.reason.freight": "Vracht"
+  "economy.reason.freight": "Vracht",
+  "economy.farm.ripe.one": "{0}: oogstklaar. Zoek je akker en oogst.",
+  "economy.farm.ripe.many": "{0} velden zijn oogstklaar."
 }

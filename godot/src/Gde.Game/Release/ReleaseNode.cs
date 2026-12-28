@@ -42,6 +42,9 @@ public partial class ReleaseNode : Node
         }
     }
 
+    /// <summary>The file was replaced by an import.</summary>
+    public static void Reload() => _choices = null;
+
     /// <summary>The refusals of the JavaScript game, from an imported export.</summary>
     public static void TakeOver(IReadOnlyDictionary<string, string> localStorage) =>
         Store(Gde.Settings.JsSettings.Release(Choices, localStorage));

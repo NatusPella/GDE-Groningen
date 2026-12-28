@@ -264,8 +264,10 @@ public sealed class PadelArena : ActivityArena
                 var aim = h.AxisX * (p.Team == 0 ? 1 : -1) * 3.5;
                 var sloppy = Math.Sqrt(du * du + dv * dv) / Reach;
                 aim += (_random.NextDouble() - 0.5) * 2.5 * sloppy * sloppy;
+                var smashed = !lob && _ball.Z > 1.8;
                 Return(p, aim, target * (lob ? 8.5 : 6), lob ? 2.0 : _ball.Z > 1.8 ? 0.8 : p.Team == 1 ? _rivalPace : _pace);
-                h.Say(lob ? "lob" : "hit");
+                // how clean the hit was goes along (balgevoel.js)
+                h.Say(smashed ? "smash" : "pala", Math.Clamp(1 - sloppy, 0, 1));
             }
             else
             {

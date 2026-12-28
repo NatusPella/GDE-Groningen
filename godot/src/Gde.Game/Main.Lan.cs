@@ -43,6 +43,7 @@ public partial class Main
     {
         Consent = new OnlineConsent(ProjectSettings.GlobalizePath("user://online-akkoord")),
         Seats = new SeatStore(ProjectSettings.GlobalizePath("user://gde-seats.json")),
+        ListActivity = _options.ListActivity,
     };
 
     private void SetupMultiplayer(Dictionary<string, string> args)
@@ -57,7 +58,8 @@ public partial class Main
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
-        AddChild(_social = new SocialPanel(_lan!, _texts));
+        AddChild(_social = new SocialPanel(_lan!, _texts) { MyGoal = () => _session.Map.Waypoint(Me), Asking = () => _asking });
+        _social.Follow += goal => Send(new Gde.Atlas.SetWaypoint(Me, goal.X, goal.Y));
         AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
@@ -75,9 +77,42 @@ public partial class Main
         _hud?.Say("multiplayer.visible");
     }
 
+    // null until it is clear whether there is anything to do; then the seconds spent looking at the public list
+    private double? _joinLook;
+    private bool _joinTried;
+
+    /// <summary>
+    /// "Meedoen bij het starten" (game/js/sessionboot.js): only with the consent already given. A session made here is
+    /// private; nothing is put on the public list without the player choosing it.
+    /// </summary>
+    private void BootSession(double delta)
+    {
+        if (_joinTried || _hud is null) return;
+        if (_joinLook is null)
+        {
+            if (!_hud.Settings.JoinAtStart || !_lan!.Agreed || _lan.Role != LanRole.Offline) { _joinTried = true; return; }
+            _joinTried = !_lan.SetBrowsing(true);
+            _joinLook = 0;
+            return;
+        }
+        // the player chose something else in the meantime
+        if (_lan!.Role != LanRole.Offline) { _joinTried = true; return; }
+        _joinLook += delta;
+        if (_joinLook < 5) return;
+        _joinTried = true;
+        var best = _lan.Sessions.Where(row => !row.Full && row.Version == _lan.Version).OrderByDescending(row => row.Players).ThenBy(row => row.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (best is not null) _lan.JoinListed(best, T("multiplayer.player"));
+        else
+        {
+            _lan.SetBrowsing(false);
+            _lan.HostOnline(T("multiplayer.player"));
+        }
+    }
+
     private void UpdateMultiplayer(double delta)
     {
         if (_lan is null) return;
+        BootSession(delta);
         _lan.Update(delta);
         // these enqueue into the local simulation, which a guest never steps: send them over the session instead
         if (_interiors is not null) _interiors.Send ??= Send;
@@ -233,14 +268,14 @@ public partial class Main
         if (_craft?.Active ?? false) return null;
         if (!guest.TryGetStatus(out var status)) return null;
         var near = status.Near;
-        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (OnJourney) return RideSkip();
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
-            if (status.Stars > 0 && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
+            if ((status.Stars > 0 || _session.Story.WaitsForRespray(Me)) && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
             {
                 Send(new ExitVehicle(Me));
@@ -254,6 +289,7 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        if (UnderRoof) return null;
         if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
             return (T("ui.enter"), () =>
             {

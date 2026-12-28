@@ -206,6 +206,19 @@ public partial class CountrysideView : Node3D
         if (fresh) figure.Player.Seek(a.Id % 7 * 0.4, true);
     }
 
+    private readonly Dictionary<long, (double X, double Y)> _machineAt = [];
+
+    /// <summary>A machine working a field: where, how high, which way, and whether it harvests.</summary>
+    public Action<double, double, double, double, bool>? Dust { get; set; }
+
+    // one that stands still raises nothing
+    private bool MachineMoved(in FarmerView f)
+    {
+        var moved = _machineAt.TryGetValue(f.Parcel, out var was) && (Math.Abs(f.X - was.X) > 0.001 || Math.Abs(f.Y - was.Y) > 0.001);
+        _machineAt[f.Parcel] = (f.X, f.Y);
+        return moved;
+    }
+
     private void DrawFarmers(double focusX, double focusY)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
@@ -214,7 +227,11 @@ public partial class CountrysideView : Node3D
         {
             var f = _farmers[i];
             var transform = new Transform3D(new Basis(Vector3.Up, (float)-f.Heading), Place(f.X, f.Y));
-            if (f.Machine) _machines.SetInstanceTransform(machines++, transform);
+            if (f.Machine)
+            {
+                _machines.SetInstanceTransform(machines++, transform);
+                if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+            }
             else _people.SetInstanceTransform(people++, transform);
         }
         _machines.VisibleInstanceCount = machines;

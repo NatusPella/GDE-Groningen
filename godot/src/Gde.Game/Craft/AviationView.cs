@@ -32,6 +32,7 @@ public partial class AviationView : Node3D
         public readonly MeshInstance3D[] Lamps = new MeshInstance3D[AviationView.Lamps.Length];
         public CpuParticles3D? Smoke;
         public MeshInstance3D? Flame;
+        public Dictionary<AirZone, MeshInstance3D>? Scars;
         public bool Used;
     }
 
@@ -123,6 +124,7 @@ public partial class AviationView : Node3D
             }
 
             var zones = craft.Aviation.ZonesOf(v.Id);
+            Scars(set, zones, heli, World, forward, up, right);
             var smoking = zones is not null && !input.Wrecked && zones.Smoking(v.Health, v.Disabled);
             var burning = smoking && zones!.Burning(v.Health, v.Disabled);
             if (smoking && set.Smoke is null) AddFire(set);
@@ -141,6 +143,49 @@ public partial class AviationView : Node3D
             set.Root.QueueFree();
             _sets.Remove(id);
         }
+    }
+
+    private static readonly BoxMesh Plate = new() { Size = Vector3.One };
+    private static readonly StandardMaterial3D Scorched = new() { AlbedoColor = new Color(0.12f, 0.1f, 0.09f), Roughness = 1 };
+
+    // what shows of the damage from outside (aircraftfx3d.js): a scorched plate on a zone in the red, and a part that
+    // hangs down and sways where it has broken off
+    private void Scars(Rigging set, AirZones? zones, bool heli, Func<Vector3, Vector3> world, Vector3 forward, Vector3 up, Vector3 right)
+    {
+        if (zones is null || (set.Scars is null && !zones.Any)) return;
+        set.Scars ??= [];
+        foreach (var zone in zones.Zones)
+        {
+            var state = AirZones.StateOf(zones[zone]);
+            var shown = state is ZoneState.Red or ZoneState.Gone;
+            if (!set.Scars.TryGetValue(zone, out var scar))
+            {
+                if (!shown) continue;
+                set.Scars[zone] = scar = new MeshInstance3D { Mesh = Plate, MaterialOverride = Scorched };
+                set.Root.AddChild(scar);
+            }
+            scar.Visible = shown;
+            if (!shown) continue;
+            var (x, height, side) = AirZones.Anchor(zone, heli);
+            var gone = state == ZoneState.Gone;
+            var hang = gone ? (float)(1.1 + 0.15 * Math.Sin(_time * 7 + (int)zone)) : 0.12f;
+            var basis = new Basis(forward, up, right) * new Basis(Vector3.Right, side < 0 ? -hang : hang);
+            var size = gone ? new Vector3(1.4f, 0.14f, 2.2f) : new Vector3(0.9f, 0.1f, 0.9f);
+            var at = world(new Vector3((float)x, (float)(height - (gone ? 0.6 : 0)), (float)side));
+            scar.Transform = new Transform3D(basis * Basis.FromScale(size), at);
+        }
+    }
+
+    private (long Cell, double Height) _cruise;
+
+    // the usual height, higher where buildings along the next piece of the route ask for it; looked at once per 100 m flown
+    private double SafeCruise(CraftModule craft, Vehicle flown, WorldPos goal)
+    {
+        var cell = (long)Math.Floor(flown.X / 100) * 100_000 + (long)Math.Floor(flown.Y / 100) + (long)goal.X * 7_919;
+        if (cell != _cruise.Cell)
+            _cruise = (cell, Math.Max(CruiseHeight, AirProfile.Safe(craft.World, flown.X, flown.Y, goal.X, goal.Y, 0, 1500,
+                flown.Spec.Family == VehicleFamily.Plane)));
+        return _cruise.Height;
     }
 
     private Rigging Build()
@@ -173,7 +218,7 @@ public partial class AviationView : Node3D
         if (flown is not null && goal is { } to)
         {
             n = AirGuide.Rings(flown.X, flown.Y, to.X, to.Y, found);
-            var height = leg is { Height: > 0 } ? leg.Height : CruiseHeight;
+            var height = leg is { Height: > 0 } ? leg.Height : SafeCruise(craft, flown, to);
             double dx = to.X - flown.X, dy = to.Y - flown.Y, distance = Math.Sqrt(dx * dx + dy * dy);
             var share = distance > 1 ? Math.Min(distance, AirGuide.LineAhead) / distance : 0;
             var from = at(flown.X, flown.Y, flown.Z - 4);

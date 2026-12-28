@@ -18,6 +18,7 @@ public sealed partial class ServicesView
     {
         public required Node3D Root;
         public readonly List<Node3D> Carousels = [];
+        public bool Lit;
         public readonly List<(WorldPos Where, double Heading, int Seed, CharacterAction Action)> Crowd = [];
     }
 
@@ -70,6 +71,11 @@ public sealed partial class ServicesView
             scene.Root.AddChild(node);
             EventPropBuilt?.Invoke(spot.Prop, node, centre.X + spot.Dx, centre.Y + spot.Dy, (float)centre.Height);
             if (spot.Prop == "draaimolen") scene.Carousels.Add(node);
+            if (spot.Prop == "podium" && e.Kind.Id == "concert" && !scene.Lit)
+            {
+                scene.Lit = true;
+                node.AddChild(new ConcertLight());
+            }
         }
         var crowd = EventLayout.Crowd(e);
         for (var k = 0; k < Math.Min(crowd.Length, EventLayout.CrowdCount(e)); k++)

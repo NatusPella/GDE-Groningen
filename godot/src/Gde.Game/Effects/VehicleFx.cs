@@ -16,14 +16,15 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     private sealed class Track
     {
         public double X, Y, Up, VelX, VelY, SkidX, SkidY, SkidUp;
-        public bool Skidding, Seen;
+        public bool Skidding, Seen, Wake, InWater;
+        public double WakeX, WakeY;
         public float Puff, Exhaust, Wreck, Crash;
     }
 
     private readonly Dictionary<long, Track> _tracks = [];
     private readonly List<long> _gone = [];
     private ParticlePool _smoke = null!, _sparks = null!;
-    private SkidMarks _skids = null!;
+    private SkidMarks _skids = null!, _foam = null!;
     private double _delta, _cameraX, _cameraY;
     private float _wet;
 
@@ -35,6 +36,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         AddChild(_smoke = new ParticlePool(700, false));
         AddChild(_sparks = new ParticlePool(180, true));
         AddChild(_skids = new SkidMarks());
+        AddChild(_foam = new SkidMarks(new Color(0.86f, 0.93f, 0.96f), 2.5f, 0.45f));
     }
 
     /// <summary>Before the fleet shows its vehicles. originX and originY: world position of the scene origin.</summary>
@@ -47,6 +49,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         _smoke.Advance(delta, originX, originY);
         _sparks.Advance(delta, originX, originY);
         _skids.Advance(delta, originX, originY);
+        _foam.Advance(delta, originX, originY);
         foreach (var track in _tracks.Values) track.Seen = false;
     }
 
@@ -58,6 +61,32 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         foreach (var id in _gone) _tracks.Remove(id);
     }
 
+    private static Color Dust(float alpha) => new(0.62f, 0.52f, 0.36f, alpha);
+
+    private void Splash(double x, double y, double up, float strength)
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            var round = Rnd(0, Mathf.Tau);
+            var out_ = new Vector3(Mathf.Cos(round), 0, Mathf.Sin(round)) * Rnd(1, 4.5f) * (0.5f + strength);
+            _smoke.Emit(x + out_.X * 0.3, y + out_.Z * 0.3, up + 0.1, out_ + Vector3.Up * Rnd(2, 6.5f) * (0.5f + strength), Rnd(0.6f, 1.3f), 0.12f, 0.08f,
+                new Color(0.86f, 0.93f, 0.97f, 0.85f), 0.2f, 0, 9.8f, 0.12f, floor: up);
+        }
+        for (var i = 0; i < 14; i++)
+            _smoke.Emit(x + Rnd(-1.2f, 1.2f), y + Rnd(-1.2f, 1.2f), up + 0.3, Spread(1.5f, 0.4f, 2), Rnd(0.8f, 1.6f), 0.6f, 2.6f, new Color(0.84f, 0.9f, 0.94f, 0.5f * strength + 0.2f), 1.4f, 0, 2);
+    }
+
+    /// <summary>Dust and chaff behind a farm machine that works a field; heading as on the map.</summary>
+    public void FieldDust(double x, double y, double up, double heading, bool chaff)
+    {
+        if (_wet > 0.25f || Math.Abs(x - _cameraX) > Range * 2 || Math.Abs(y - _cameraY) > Range * 2) return;
+        double bx = x - Math.Cos(heading) * 2, by = y - Math.Sin(heading) * 2;
+        _smoke.Emit(bx + Rnd(-1f, 1f), by + Rnd(-1f, 1f), up + 0.3, Spread(0.7f, 0.4f, 1.3f), Rnd(2f, 3.6f), 0.7f, 3.8f, Dust(0.24f), 1f, 0.3f);
+        if (chaff)
+            _smoke.Emit(bx + Rnd(-0.5f, 0.5f), by + Rnd(-0.5f, 0.5f), up + 1.6, Spread(1.4f, 0.8f, 2), Rnd(0.7f, 1.4f), 0.09f, 0.09f,
+                new Color(0.86f, 0.72f, 0.32f, 0.9f), 0.8f, 0, 4, floor: up + 0.05);
+    }
+
     private static float Rnd(float from, float to) => from + GD.Randf() * (to - from);
 
     private static Vector3 Spread(float side, float up0, float up1) => new(Rnd(-side, side), Rnd(up0, up1), Rnd(-side, side));
@@ -65,7 +94,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     public void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights)
     {
         if (Math.Abs(x - _cameraX) > Range || Math.Abs(y - _cameraY) > Range || _delta <= 0) return;
-        if (!_tracks.TryGetValue(id, out var t)) _tracks[id] = t = new Track { X = x, Y = y, Up = up };
+        if (!_tracks.TryGetValue(id, out var t)) _tracks[id] = t = new Track { X = x, Y = y, Up = up, InWater = true };
         t.Seen = true;
         var delta = (float)_delta;
         double vx = (x - t.X) / _delta, vy = (y - t.Y) / _delta;
@@ -110,6 +139,22 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         }
         t.Skidding = slide;
 
+        // the foam trail of a boat starts behind the stern, outside the hull, and widens
+        if (spec.Family == VehicleFamily.Boat && speed > 1.2)
+        {
+            double sternX = x - fx * length * 0.56, sternY = y - fy * length * 0.56;
+            double dx = sternX - t.WakeX, dy = sternY - t.WakeY, d = dx * dx + dy * dy;
+            if (t.Wake && d is > 0.8 and < 60)
+                _foam.Segment(t.WakeX, t.WakeY, up + 0.05, sternX, sternY, up + 0.05, (float)spec.Width * 0.55f, (float)Math.Min(0.6, 0.12 + speed / 25));
+            if (!t.Wake || d > 0.8) (t.WakeX, t.WakeY, t.Wake) = (sternX, sternY, true);
+        }
+        else t.Wake = false;
+
+        // driving into the water: a crown of drops and a cloud of spray
+        var swimming = onWater && spec.Family != VehicleFamily.Boat && !spec.Flies;
+        if (swimming && !t.InWater && speed > 2) Splash(x, y, up, (float)Math.Min(1, speed / 15));
+        t.InWater = swimming;
+
         t.Puff -= delta;
         if (t.Puff <= 0 && speed > 3)
         {
@@ -118,11 +163,24 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             {
                 t.Puff = 0.06f;
                 _smoke.Emit(rearX, rearY, up + 0.2, back + Spread(1.2f, 0.6f, 1.8f), Rnd(0.4f, 0.8f), 0.3f, 1.2f, new Color(0.82f, 0.9f, 0.95f, 0.55f), 1.5f, 0, 6);
+                // the bow wave, thrown out beside the stem
+                for (var side = -1; side <= 1; side += 2)
+                {
+                    double bowX = x + fx * length * 0.42 - fy * spec.Width * 0.55 * side, bowY = y + fy * length * 0.42 + fx * spec.Width * 0.55 * side;
+                    _smoke.Emit(bowX, bowY, up + 0.1, back + new Vector3((float)(-fy * side * 1.6), Rnd(0.5f, 1.4f), (float)(fx * side * 1.6)), Rnd(0.3f, 0.6f), 0.2f, 0.8f,
+                        new Color(0.88f, 0.94f, 0.97f, 0.6f), 1.2f, 0, 6);
+                }
             }
             else if (motor && slide)
             {
                 t.Puff = 0.04f;
                 _smoke.Emit(rearX + Rnd(-0.7f, 0.7f), rearY + Rnd(-0.7f, 0.7f), up + 0.15, back + Spread(0.4f, 0.2f, 0.7f), Rnd(0.8f, 1.4f), 0.4f, 1.9f, new Color(0.78f, 0.77f, 0.76f, 0.45f));
+            }
+            else if (spec.Family == VehicleFamily.Tractor && _wet < 0.25f && !onWater)
+            {
+                // a tractor raises dust behind its big wheels on any dry ground
+                t.Puff = 0.06f;
+                _smoke.Emit(rearX + Rnd(-1f, 1f), rearY + Rnd(-1f, 1f), up + 0.3, back + Spread(0.6f, 0.4f, 1.1f), Rnd(1.6f, 3f), 0.6f, 3.2f, Dust(0.34f), 1.2f, 0.25f);
             }
             else if (surface == Surface.Grass && speed > 4 && !spec.Flies)
             {
@@ -164,7 +222,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             t.Crash = 0.5f;
             double nx = x + fx * length * 0.5, ny = y + fy * length * 0.5;
             for (var i = 0; i < 24; i++)
-                _sparks.Emit(nx, ny, up + Rnd(0.3f, 0.9f), Spread(4, 1, 5), Rnd(0.25f, 0.7f), 0.07f, 0.03f, new Color(1f, Rnd(0.5f, 0.85f), 0.2f, 1), 0.5f, 0, 9.8f, 0.6f);
+                _sparks.Emit(nx, ny, up + Rnd(0.3f, 0.9f), Spread(4, 1, 5), Rnd(0.25f, 0.9f), 0.07f, 0.03f, new Color(1f, Rnd(0.5f, 0.85f), 0.2f, 1), 0.5f, 0, 9.8f, 0.6f, floor: up + 0.03);
             for (var i = 0; i < 6; i++)
                 _smoke.Emit(nx, ny, up + 0.4, Spread(2, 0.2f, 1.2f), Rnd(0.5f, 1.1f), 0.3f, 1.4f, new Color(0.6f, 0.56f, 0.48f, 0.5f));
         }

@@ -149,6 +149,13 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         Vehicles.VehicleOf(player) is null && Simulation.Find(player) is { } p && World.Terrain!.IsWater(p.Position.X, p.Position.Y);
 
     string? IProgressSurroundings.District(WorldPos position) => PlaceCatalog.AreaAt(AreaLevel.Neighbourhood, position.X, position.Y)?.Id;
+    string? IProgressSurroundings.DistrictNamed(string name)
+    {
+        foreach (var area in PlaceCatalog.AreasOf(AreaLevel.Neighbourhood))
+            if (PlaceName(area.Name) == name) return area.Id;
+        return null;
+    }
+
     bool IProgressSurroundings.InOmmeland(WorldPos position) => position.X * position.X + position.Y * position.Y > OutsideTheCity * OutsideTheCity;
     bool IProgressSurroundings.Thunder(WorldPos position) => Weather.At(position.X, position.Y).Thunder;
     double IProgressSurroundings.SunElevation => Clock.SunElevation;

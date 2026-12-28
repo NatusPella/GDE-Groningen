@@ -40,6 +40,7 @@ public partial class Main
         var map = _nav.Overlay;
         map.Pins.Clear();
         SpotPins(map.Pins);
+        BoatPins(map.Pins);
         OwnPins(map.Pins);
         TownPins(map.Pins);
         map.Version++;
@@ -77,7 +78,13 @@ public partial class Main
                 map.MissionFrom = Math.Min(run.Count, stage.Points.Length);
             }
         }
-        if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
+        if (!ReferenceEquals(run?.Current, _mapStage))
+        {
+            (_mapStage, _pinTimer) = (run?.Current, 0);
+            // a step far off: say that the map takes you there (game/js/reispanel.js)
+            if (run?.Current?.At is { } far && new WorldPos(far.X, far.Y).DistanceTo(Focus) is > 1500 and var metres)
+                _hud?.SayText(Fill("map.travel.far", Math.Round(metres / 100) / 10));
+        }
         if (_garages is not { Length: > 0 }) _garages = [.. map.Map?.Places.Where(p => p.Kind == PlaceKind.Garage).Select(p => new PointDef(p.X, p.Y)) ?? []];
         map.Mission.Build(run?.Current, _guide?.Guide, run is null ? null : _session.StoryWorld.RoadOf(run), _garages, FocusX, FocusY);
         changed += map.Mission.Marks.Count + map.Mission.Danger.Count;
@@ -91,15 +98,36 @@ public partial class Main
         _ => PoliceRules.SeeRangeCar,
     };
 
+    // on the water: the movable bridges ahead within reach, with how they stand now (boatahead.js)
+    private void BoatPins(List<MapPin> pins)
+    {
+        if (!_driving || MyVehicle?.Spec.Family != Gde.Vehicles.VehicleFamily.Boat || _session.Bridges is not { } bridges) return;
+        var last = new List<(double X, double Y)>();
+        for (var i = 0; i < bridges.Count; i++)
+        {
+            var view = bridges.View(i);
+            double x = (view.Span.Ax + view.Span.Bx) / 2, y = (view.Span.Ay + view.Span.By) / 2, dx = x - _x, dy = y - _y;
+            // behind you or too far does not count; twin bridges side by side are one sign
+            if (dx * dx + dy * dy > 600 * 600 || dx * Math.Cos(_heading) + dy * Math.Sin(_heading) < 0) continue;
+            if (last.Any(o => (o.X - x) * (o.X - x) + (o.Y - y) * (o.Y - y) < 30 * 30)) continue;
+            last.Add((x, y));
+            var open = view.State is Gde.Transit.BridgeState.Open or Gde.Transit.BridgeState.Up;
+            var key = open ? "map.pin.bridge_open" : view.State == Gde.Transit.BridgeState.Closed ? "map.pin.bridge_closed" : "map.pin.bridge_moving";
+            pins.Add(new MapPin("water", x, y, T(key), open ? PinTone.Ready : PinTone.Plain));
+        }
+    }
+
     // places that stand still: minigames, viewpoints, stops, cameras, things for sale
     private void SpotPins(List<MapPin> pins)
     {
         _cityLife?.Pins(pins);
         _spots ??= ActivitySpots.All(_session.Activities.Data);
-        foreach (var spot in _spots) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
+        foreach (var spot in _spots.Where(s => !s.Definition.AfterStory || _session.StoryCompleted(Me))) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
         if (_session.Activities.Data.Collections.TryGetValue("uitkijkpunten", out var viewpoints))
             foreach (var item in viewpoints.Items)
                 if (item is { X: { } x, Y: { } y }) pins.Add(new MapPin("uitkijkpunt", x, y));
+        foreach (var (key, x, y) in SportPlaces()) pins.Add(new MapPin("padel", x, y, T(key)));
+        foreach (var (x, y) in Craft.PigeonSystem.Spots) pins.Add(new MapPin("duif", x, y, T("map.pin.pigeon")));
         foreach (var camera in _session.Police.Cameras)
             pins.Add(new MapPin("flitspaal", camera.Position.X, camera.Position.Y, Fill("map.pin.camera", Math.Round(camera.LimitKmh))));
         if (_session.Buses is { } buses)
@@ -107,23 +135,41 @@ public partial class Main
         foreach (var spot in _session.Business.Catalog.Wagon.Spots)
         {
             var at = Gde.Terrain.FuelStations.ToWorld(spot.Lat, spot.Lon);
-            var (tone, label) = SpotHeld(spot.Id) switch
+            var wagons = _session.Business.Wagons;
+            var (tone, label) = SpotHeld(spot.Id, out var holder) switch
             {
                 true => (PinTone.Own, Fill("map.pin.spot_own", spot.Name)),
-                false => (PinTone.Taken, Fill("map.pin.spot_taken", spot.Name)),
-                null => (PinTone.Sale, spot.Name),
+                false => (PinTone.Taken, Fill("map.pin.spot_taken", spot.Name, holder)),
+                null when wagons.RivalHolds(Me, spot.Id) => (PinTone.Taken, Fill("map.pin.spot_rival", spot.Name)),
+                null => (PinTone.Sale, Fill("map.pin.spot_free", spot.Name, wagons.PermitPrice(Me, spot.Id), Math.Round(spot.Foot * 100))),
             };
             pins.Add(new MapPin("standplaats", at.X, at.Y, label, tone));
         }
     }
 
     // true: held by this player, false: by another one, null: free
-    private bool? SpotHeld(string spot)
+    private bool? SpotHeld(string spot, out string holder)
     {
+        holder = "";
         foreach (var player in _session.Simulation.Players)
             if (player.Connected && _session.Business.Wagons.Of(player.Id) is { } wagon && wagon.Spots.TryGetValue(spot, out var permit) && permit.Until >= wagon.Day)
+            {
+                holder = player.Name;
                 return player.Id == Me;
+            }
         return null;
+    }
+
+    private (string Key, double X, double Y)[]? _sportPlaces;
+
+    // the real courts, courses and tracks of the province (data-src/sportplekken.json, from OpenStreetMap)
+    private (string Key, double X, double Y)[] SportPlaces()
+    {
+        if (_sportPlaces is not null) return _sportPlaces;
+        using var data = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllBytes(GamePaths.DataSource("sportplekken.json")));
+        return _sportPlaces = new[] { ("padel", "map.pin.padel"), ("golf", "map.pin.golf"), ("circuits", "map.pin.circuit") }
+            .SelectMany(kind => data.RootElement.GetProperty(kind.Item1).EnumerateArray()
+                .Select(at => (kind.Item2, at.GetProperty("x").GetDouble(), at.GetProperty("y").GetDouble()))).ToArray();
     }
 
     private void OwnPins(List<MapPin> pins)
@@ -149,6 +195,10 @@ public partial class Main
             else if (economy.Property.HousePrice(Me, house.Area) is var price and > 0)
                 pins.Add(new MapPin("woningen", house.X, house.Y, Fill("map.pin.sale", T(house.Name.Id), UiFormat.Money(price)), PinTone.Sale));
         }
+        // the homes of your own from the housing market; the main home is marked as such
+        foreach (var (key, home) in _session.Housing.Of(Me))
+            pins.Add(new MapPin("woningen", home.X, home.Y,
+                T(key == _session.Housing.MainHome(Me) ? "nudges.pin.main" : home.Rented ? "nudges.pin.rented" : "nudges.pin.owned"), PinTone.Own));
         foreach (var area in _session.Exploration.ConqueredBy(Me))
             if (_session.PlaceCatalog.Area(area) is { } conquered) pins.Add(new MapPin("veroverd", conquered.X, conquered.Y, T(conquered.Name.Id), PinTone.Own));
         foreach (var step in _session.StoryContent.Steps)

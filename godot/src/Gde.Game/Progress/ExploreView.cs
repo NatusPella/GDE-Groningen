@@ -20,6 +20,7 @@ public partial class ExploreView : Node3D
     private WildlifeView _wildlife = null!;
     private CollectiblesView _finds = null!;
     private VendingView _machines = null!;
+    private PoolView _pool = null!;
     private Label3D _heart = null!;
     private WorldPos _focus, _partner;
     private double _originX, _originY, _heartLeft;
@@ -40,6 +41,7 @@ public partial class ExploreView : Node3D
         AddChild(_wildlife = new WildlifeView(_session, _sound) { Me = _me });
         AddChild(_finds = new CollectiblesView(_session, _me));
         AddChild(_machines = new VendingView(_session));
+        AddChild(_pool = new PoolView());
         AddChild(_heart = new Label3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.008f, FontSize = 72, OutlineSize = 16, Visible = false,
@@ -56,6 +58,7 @@ public partial class ExploreView : Node3D
         _birds.UpdateFrame(delta, originX, originY, focus);
         _wildlife.UpdateFrame(delta, originX, originY, focus);
         _finds.UpdateFrame(delta, originX, originY, focus);
+        _pool.UpdateFrame(originX, originY, focus, _session.World.Terrain!.GroundHeight);
         // only for whoever is on foot: nothing tinkles in a car or behind a menu
         var distance = double.PositiveInfinity;
         var egg = default(WorldPos);

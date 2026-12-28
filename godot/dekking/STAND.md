@@ -1,13 +1,13 @@
 # Stand van de dekking
 
-Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien"; niets is hiervoor gebouwd of bekeken. Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Na samenvoegronde 10 zijn de tellingen in de tabel hieronder bijgewerkt; de lijsten per gebied niet.
+Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 11 opnieuw uit het register gemaakt.
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 2860 | 73,8% | 1813 | 1047 |
-| godot | 125 | 3,2% | 114 | 11 |
-| niet-overgenomen | 175 | 4,5% | 152 | 23 |
-| ontbreekt | 717 | 18,5% | 637 | 80 |
+| csharp | 3178 | 82,0% | 2071 | 1107 |
+| godot | 134 | 3,5% | 123 | 11 |
+| niet-overgenomen | 195 | 5,0% | 156 | 39 |
+| ontbreekt | 370 | 9,5% | 366 | 4 |
 | totaal | 3877 | 100% | 2716 | 1161 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -18,286 +18,24 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 
 | Gebied | S | M | L | ? | Totaal |
 | --- | --- | --- | --- | --- | --- |
-| Wereld, gebouwen en sfeer | 131 | 12 | 0 | 1 | 144 |
-| Voertuigen, verkeer en vervoer | 99 | 15 | 0 | 10 | 124 |
-| Activiteiten, sport en bijbanen | 100 | 17 | 0 | 4 | 121 |
-| Verhaal, missies en films | 50 | 14 | 0 | 2 | 66 |
-| Samen spelen en server | 51 | 17 | 4 | 4 | 76 |
-| Economie, bedrijven en bezit | 44 | 6 | 0 | 3 | 53 |
-| Geluid, muziek en stemmen | 52 | 3 | 0 | 2 | 57 |
-| HUD, menu's, instellingen en bediening | 28 | 5 | 0 | 19 | 52 |
-| Kaart, navigatie en ontdekken | 43 | 2 | 0 | 1 | 46 |
-| Opslag en saves | 5 | 1 | 0 | 21 | 27 |
-| Personen en dieren | 12 | 3 | 0 | 2 | 17 |
-| Android, aanraken en platform | 4 | 0 | 0 | 8 | 12 |
-| Politie, gevecht en letsel | 7 | 2 | 0 | 1 | 10 |
-| Voortgang, album en prestaties | 7 | 1 | 0 | 0 | 8 |
-| totaal | 633 | 98 | 4 | 78 | 813 |
+| Activiteiten, sport en bijbanen | 57 | 8 | 0 | 1 | 66 |
+| Wereld, gebouwen en sfeer | 57 | 5 | 1 | 0 | 63 |
+| Voertuigen, verkeer en vervoer | 51 | 7 | 0 | 0 | 58 |
+| Samen spelen en server | 25 | 10 | 4 | 0 | 39 |
+| Verhaal, missies en films | 27 | 9 | 0 | 0 | 36 |
+| Economie, bedrijven en bezit | 29 | 1 | 0 | 0 | 30 |
+| Kaart, navigatie en ontdekken | 24 | 2 | 0 | 0 | 26 |
+| HUD, menu's, instellingen en bediening | 18 | 2 | 0 | 0 | 20 |
+| Geluid, muziek en stemmen | 10 | 1 | 0 | 0 | 11 |
+| Personen en dieren | 5 | 0 | 0 | 0 | 5 |
+| Politie, gevecht en letsel | 4 | 1 | 0 | 0 | 5 |
+| Opslag en saves | 3 | 0 | 0 | 1 | 4 |
+| Voortgang, album en prestaties | 4 | 0 | 0 | 0 | 4 |
+| Android, aanraken en platform | 3 | 0 | 0 | 0 | 3 |
+| totaal | 317 | 46 | 5 | 2 | 370 |
 
-## Wereld, gebouwen en sfeer (144)
+## Activiteiten, sport en bijbanen (66)
 
-- [M] Stadsreacties bij dagwissel (cityday.js): Stadsstand en reacties op je daden niet gevonden
-- [M] Stadsveranderingen in beeld (citydressing3d.js): Niet gevonden
-- [M] Gedeeld goederen- en leveringenmodel tussen loopbanen (deliveries.js): Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden
-- [M] Klok bij groepen met verschillende plannen (groupclock.js): Alleen stemming over tijd overslaan; missieklok per groep niet
-- [M] Landbouwmachines huren en kopen (machines.js): godot/data-src/economy/farm.json heeft 5 van 11 machines; diesel en slijtage ontbreken
-- [M] Inrichting museum van binnen (museum3d.js): geen museuminterieur met zalen en vitrines gevonden
-- [M] Scene op de begraafplaats met camera's (oudwoudescene.js): cutscene h16-oudwoude speelt zonder decor bij de flat
-- [M] Speelbare duif (pigeonmode.js): vliegen, scoren, meeuw en rustplekken bestaan; lopen en landen, voer pikken, klodders op de grond, duiventil en botsen ontbreken
-- [M] Scène speelt in een echt pand (realsetrun.js): geen koppeling scène naar echt pand; cutscenes gebruiken gebouwde filmsets
-- [M] Echte-wereld-sets (wens eigenaar) (realsets.js): niet aanwezig
-- [M] Cabine in beeld (ritcabine3d.js): niet aanwezig
-- [M] Profielsteden komen tot leven (stadsleven.js): niet aanwezig (issues-straat heeft alleen buurten en drukte)
-- [S] Graskant en hekpalen rond je eigen akker (akkerrand.js): Rand van de eigen akker niet gevonden in FarmFieldView
-- [S] Regels van het akte 1-spektakel (akte1_plan.js): Zie akte1_aaa
-- [S] Spektakel van akte 2 en de bietencampagne (akte2_plan.js): Specifieke opstellingen (weegbrug, plannen) niet gevonden
-- [S] Sfeer per zone in de wereld (rekwisieten en leven) (ambience3d.js): Sfeerlaag is stilstaand meegebakken (detail_export.mjs); bewegende en tijdgebonden delen ontbreken deels
-- [S] Hulp voor wie vastloopt: meer tijd en minder schade (assist.js): Alleen een hulpaanbod (GameSettings.HelpOffer, Retry); ruimere tijd/poorten/minder schade ontbreken
-- [S] Contacten noemen eerst wat er speelt als je belt (bellenreactie.js): PhoneDesk heeft diensten maar geen reactie op actuele zaken
-- [S] Pand beheren vanuit het interieur (bezitbeheer.js): Beheerpaneel in het pand niet gevonden
-- [S] Bezit schaalt mee met de moeilijkheid (bezitdifficulty.js): Koppeling moeilijkheid aan bezitsprijzen/opbrengst niet gevonden
-- [S] Bezit-takken gaan per akte open (bezitgate.js): Ontgrendeling per akte niet gevonden
-- [S] Eigenaarschap zichtbaar in interieurs (bezitinterior.js): Interieurhaken voor eigenaar niet gevonden
-- [S] Strook 'Nu te doen' voor je bezit (bezitklussen.js): Alleen Holdings-aandachtspunten; klussenstrook niet gevonden
-- [S] Waardeplaatjes in de kop (bezitplaat.js): Zie bezitframe
-- [S] Totaalwaarden in de kop (bezitwaarden.js): Zie bezitframe
-- [S] Open overkappingen in plaats van blokken (canopies3d.js): Gebouwen met building=roof als open luifel niet gevonden in de bakker
-- [S] Carrièretour als tijdlijn (careertimeline.js): Tijdlijnroute niet gevonden
-- [S] Mijlpaal per hoofdstuk (chaptermilestones.js): Hoofdstukmijlpalen als data niet gevonden
-- [S] Concertlicht met lichtkegels en rook (concertlight3d.js): Concertlicht niet gevonden
-- [S] Containerterminal in de Eemshaven (containerterminal.js): Containers als rekwisieten niet gevonden
-- [S] Heggen en hekken als lage muurtjes (countrywalls.js): Botsing en beeld van veldheggen niet gevonden
-- [S] Poorten voor losse regiemomenten (cutgates.js): Landmark-orbit en losse regiemomenten niet gevonden
-- [S] Dagtotalen bij het bed (dagmetingbron.js): Dagmeting niet gevonden
-- [S] Dagstaat en sparen voor het safehouse (dagstaatbed.js): Dagstaat bij het bed niet gevonden (wel SavingsGoal)
-- [S] Steam Deck-profiel (deck.js): Geen herkenning van de Deck en geen eigen standaardinstellingen; alleen Deck-knoptekens
-- [S] Vervagende rand bij scrollbare lijsten (dsscroll.js): Geen scrollaanwijzing
-- [S] Adem- en dieptemeter met waarschuwingen bij duiken (duikstatus.js): Geen adem- of dieptemeter met drempels aangetroffen
-- [S] Decorstukken tegen de dichtstbijzijnde gevel zetten (facadesnap.js): Niet aangetroffen in Dressing of DecorView
-- [S] Lekke band: zichtbaar ingezakt wiel (flatlook.js): Niet aangetroffen
-- [S] Zacht optrekken en uitlopen te voet (footfeel.js): WalkerBody heeft geen versnelling
-- [S] Bekende fouten in gewoon Nederlands met advies (foutvertaling.js): Ontbreekt
-- [S] Tijdsbudget per deelsysteem (framebudget.js): Alleen TileStreamer heeft een budget
-- [S] Een fout in een systeem legt de rest niet stil (framesafe.js): Simulation.Tick vangt geen fouten per systeem
-- [S] Voetcontacten, leunen in bochten en blik (gait.js): CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen
-- [S] Snelheids-FOV, tijddip, sprongbuffer, Rakelings (gamefeel.js): Alleen snelheids-FOV en camlean
-- [S] Pijl naar de garagedeur (garageguide.js): Niet aangetroffen
-- [S] Elk gerecht een eigen effect en eigen verkoper met uren (gerechten.js): Niet aangetroffen
-- [S] Golven op zee en wiebelen van kleine boten (golven.js): Watershader heeft lichte deining; wind- en kielzogwiebel niet
-- [S] Technische info over GPU kopieren (gpudiag.js): Alleen benchmarkmetingen; geen kopieerbaar blok
-- [S] Slotje wijst naar dichtstbijzijnde grote garage (grotegarage.js): Niet aangetroffen
-- [S] Gezien-meter van bewakers (heistzicht.js): Niet aangetroffen dat de meter geleidelijk vult; direct terugsturen
-- [S] Ringteller en landingshulp heli (heligrade.js): Alleen lesringen en instrumenten; landingshulp voor de helimissie niet
-- [S] Hengel, lijn en dobber in beeld (hengelanim.js): Alleen 2D-paneel en geluid
-- [S] Houding van de hengel per fase (hengelpose.js): Ontbreekt
-- [S] Dagelijkse verzorging van de hoevekudde (herdchores.js): Geen klusjes per dag
-- [S] Beheerlijst percelen met sorteren en filteren (holdingsmodel.js): FarmPages en ForSalePages tonen lijsten zonder sorteren en filteren op aandacht
-- [S] Wachtgebaren (horloge, koffie, lezen) (idleclips.js): Alleen wisselende idle-clip
-- [S] Richtingaanwijzers en alarmlichten (indicators.js): Alleen omgevingsgeluid; geen bediening of knipperlicht
-- [S] Volgcamera binnen met kortere arm (interiorcam.js): Geen eigen binnencameraregel aangetroffen; niet in beeld bekeken
-- [S] Klanten in eigen zaak volgens omzet (interiorcustomers.js): Niet aangetroffen
-- [S] CC0-meubeldata van Quaternius (interiorprops_data.js): InteriorFurnishing bouwt eigen vormen per soort; de modeldata wordt niet gebruikt (niet in beeld vergeleken)
-- [S] Alleen zichtbaar wat door het raam te zien is (interiorsight.js): Niet aangetroffen; ramen tonen schijnkamers
-- [S] Verzonnen kentekens (kenteken.js): Ontbreekt
-- [S] Stofwolk en sterretjes bij niet-dodelijke val (knockfx3d.js): Ragdoll is er, sterren niet
-- [S] Schuine strooklijnen bij strookwissel (lanetaper.js): geen taper in Gde.Baker of Gde.World
-- [S] Bezig met-woord in de openbare lijst (lijstbezig.js): godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet
-- [S] Patroon van verlichte ramen (litpanes.js): godot/src/Gde.Game/building.gdshader licht ramen met een eenvoudiger patroon
-- [S] Wachtkamer van het Loket (loket3d.js): Shapes-set loket heeft alleen balie, bank en lijsten; nummerautomaat en inrichting beperkt
-- [S] Beeld bij weinig leven (lowhealth.js): rode rand, ontkleuren en hartslag ontbreken; godot/src/Gde.Game/Ui/Logic/HudModel.cs toont alleen de balk
-- [S] Meeuwen boven de ploeg (meeuwzwerm.js): alleen watermeeuwen (BirdView)
-- [S] Tekenen van die zwerm (meeuwzwerm3d.js): ontbreekt
-- [S] Historische figuranten en brandende lantaarns (monumentdecor3d.js): godot/tools/Gde.Baker/SceneryMeshes.cs heeft het vaste decor; figuranten en vlammen niet gevonden
-- [S] Zalen, deuren en vitrine voor de roof (museumplan.js): godot/src/Gde.Simulation/Story/HeistPlan.cs gebruikt alleen het roofplan; kamerteksten ontbreken
-- [S] Echte openingstijden per pand (openingreal.js): godot/src/Gde.Simulation/CityLife/OpeningHours.cs gebruikt algemene tijden
-- [S] Begraafplaats Oudwoude (oudwoude.js): geen begraafplaatsdecor
-- [S] Wachtronde met bonus (overlastronde.js): godot/src/Gde.Game/Phone/PhoneServices.cs WatchRound; bonus, 12 meldingen en boekje-artikelen ontbreken
-- [S] Wachtronde in de wereld (overlastrondelive.js): PhoneDesk; alleen melding plek n
-- [S] Bermstroken en gewasvormen (parcelambience3d.js): deels
-- [S] Regels voor eigen percelen en randen (parcelambiencelive.js): niet bevestigd
-- [S] Voorbijgangers overeind helpen (passanthulp.js): godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; omverduwen, dagplafond en bedanktekst beperkt
-- [S] Hulp in de wereld (passanthulplive.js): zelfde beperkingen als passanthulp
-- [S] Gevoel van gas, rem en stuur (pedalfeel.js): analoge curven niet gevonden
-- [S] In- en uitfaden (pedfade.js): niet gevonden
-- [S] Reactie op claxon (pedhorn.js): opzij en mopperen; kegel en eigen regels beperkt
-- [S] Leeftijd per plek en weekdag (pedleeftijd.js): PickAge alleen op uur
-- [S] Kleur- en huidpaletten (pedlooks.js): niet 1-op-1
-- [S] Stappenstrook penalty (penaltystatus.js): alleen ActivityPanel
-- [S] Percelen en erven (percelen.js): godot/src/Gde.Simulation/Economy/PropertySystem.cs; machinecatalogus, bodemnamen en opslagregels deels
-- [S] Perrons beloopbaar op hoogte (perrons.js): godot/src/Gde.Game/Transit/TransitScene.cs Platforms is alleen beeld
-- [S] Fierljeppen (pg_fierljep.js): FierljepRun; schansen en teksten beperkt
-- [S] Stappenstrook fierljeppen (pg_fierljep_stappen.js): ontbreekt
-- [S] Picknickers in het Noorderplantsoen op vaste plekken (picnicpeople.js): alleen losse straatvignet picnic_guitar en decor; geen groep zittende picknickers in het park
-- [S] Omver te tikken pionnen bij afzetting A7 (pionnen3d.js): geen pionnen in de Tjalke-rit
-- [S] Zichtbaar in- en uitklappend landingsgestel (planegear.js): GearDown bestaat alleen als instrumentwaarde, het model beweegt niet
-- [S] Plaatsing van wereldprompts (promptplace.js): prompt staat vast in de HUD; geen chips bij het object met ontwijken
-- [S] Stadswal op volle hoogte waar data ontbreekt (rampartsynth.js): geen synthese van de wal in de baker
-- [S] 'Waar waren we?' tonen op een rustig moment (recapcardrun.js): niet aanwezig
-- [S] 'Laatst gespeeld' op Nu-blad (recentplay.js): niet aanwezig
-- [S] Kamertje onder de Martinitoren sluit na maximumtijd (roomclock.js): niet aanwezig
-- [S] Safehouses kopen en gebruiken (safehuizen.js): kopen en slapen kan; reizen naar huis en voertuig laten brengen ontbreken
-- [S] Scrollstand blijft na hertekenen (scrollbehoud.js): niet teruggevonden bij hertekende pagina's
-- [S] Seinpalen en stopmarkers langs het spoor (seinpalen3d.js): gebakken door detail_export, maar geen wisselende seinkleur uit bloktoestand
-- [S] Scène overslaan door vast te houden (skiphold.js): overslaan gaat bij één druk
-- [S] Helipad en heli in beeld (skyprops3d.js): niet aanwezig
-- [S] F9 snel laden (snelladen.js): geen snelladen of snelopslaan-toets
-- [S] Regels snel laden (twee keer drukken) (snelladenregels.js): niet aanwezig
-- [S] Sponsorpand bij een contract (sponsorpanden.js): sponsorcontract bestaat, geen pand
-- [S] Deelnemerswagens stilhouden tijdens aftellen (startlock.js): Aftellen bestaat, geen blokkade van de wagens van de deelnemers gevonden
-- [S] Stationsomroep (stationlife.js): Geen omroep bij station gevonden
-- [S] Perronvloer met materiaal (stationperronmateriaal.js): Alleen effen perron in TransitScene, geen perrontextuur
-- [S] Een zin per nieuwe streek (streekfrasen.js): Geen zin bij eerste keer een streek gevonden
-- [S] Perrons, schoorstenen, masten, monumenten en parken op het land (streekplekken.js, streekplekken3d.js): Alleen markers en kunstwerken, geen landplekken als 3D-kit
-- [S] Krantenverkoper, muntje vragen, Bernhard met kar en dragers (streetlife.js, streetlife3d.js, streetlifedata.js): Ambient straatfiguren met draagspullen en acties niet gevonden
-- [S] Wolkjes boven de thermiek (thermiek3d.js): Geen cumuluswolkjes gevonden
-- [S] Waarschuwing 30 en 10 seconden voor tijd op (timewarn.js): Geen waarschuwing gevonden
-- [S] Ruimere timingbalken op ontspannen stand (timingassist.js): Geen timinghulp voor de balken gevonden
-- [S] Akker en contract in Te doen (todoakker.js): Geen akkerrijen in Te doen
-- [S] Onbekende streken niet tonen in Te doen en zoeker (todofilter.js): Geen filter op bekende streken gevonden
-- [S] Tijdstreep bij lopende evenementen (todotijd.js): Geen tijdbalk bij evenementen in Te doen
-- [S] Extra detail van de dichtstbijzijnde panden (top5000near.js): Alles is gebakken op één niveau, geen nabije detaillaag
-- [S] Wind in de boomkronen (treewind.js, treewind3d.js): Alleen gras en water bewegen, bomen niet gevonden
-- [S] Wisselend aanbod en korting per garage per dag (tuningoffer.js): Geen dagaanbod gevonden
-- [S] Schotel en straal boven Zernike (ufo3d.js): Alleen vindplek en radiozender, geen 3D-schotel
-- [S] Korte onthullingsscène bij uitjes (uitjescene.js): Geen onthulling gevonden
-- [S] Alle vignet-props in beeld (vignetprops3d.js, vignetten3d.js): Props (kleed, barbecue, rolkoffer) niet aangetoond in de view
-- [S] Droogvallende zandplaten (wadplaten.js, wadplaten3d.js): Alleen het getij, geen platen
-- [S] Uitleg bij wachtstappen met overslaan tot donker (waitstep.js): Niet gevonden
-- [S] Gebouwen die in het water staan uitsnijden (water3d.js): Geen masker voor gebouwvoeten
-- [S] Zachte overgang van weer en licht (weersmooth.js): Niet aangetoond
-- [S] Scheepswerf met tewaterlating in beeld (werf.js, werf3d.js, werflive.js): Alleen het evenement in de agenda, geen schip
-- [S] Overige wereldgebeurtenissen van worldevents.js (worldevents.js): Alleen agenda, straatscènes en incidenten aangetoond
-- [S] Zeeschepen op Wad en Eems (zeeschepen.js, zeeschip3d.js): Alleen een bootmodel in de vloot, geen varend verkeer
-- [S] Zomerse spoorstoringen (zomerstoringen.js): Niet gevonden
-- [S] Zweven vanaf een hoge plek met zweefdoek (zweefstand.js): Alleen het zweefvliegtuig
-- [?] drukte per plek en uur (game/data/drukte_profielen.json): Geen lezer van dit bestand gevonden in godot/.
-
-## Voertuigen, verkeer en vervoer (124)
-
-- [M] Busbediening in de HUD (busbestuurhud.js): Zie busbestuur
-- [M] Cabine van voertuigen van buiten zichtbaar (cabin3d.js): Cabines alleen in eigen cockpit; verkeer en machines zonder interieur
-- [M] Vrij duiken in elk water (zakken en stijgen) (dive.js): Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns)
-- [M] Parkeergarages met plattegrond (garageplan.js): Alleen kaartmarkering en betaald parkeren; geen begaanbare garage
-- [M] Verkeer en voetgangers reageren op richtingaanwijzer (lichtreactie.js): alleen knippergeluid
-- [M] Bewegende liftdeuren en display (liftportaal3d.js): niet gevonden in Gde.Game/Interiors
-- [M] Machines uitlenen en meerijden (machineshare.js): ontbreekt
-- [M] Reisscene als je meerijdt (meerijden.js): godot/src/Gde.Game/Transit/RideCard.cs toont alleen een lijnplaatje
-- [M] Stortbuiverzekering en plaagbestrijding (parcelcare.js): ontbreekt
-- [M] Automatisch kwaliteit bijsturen voor stabiel 60 fps (qualitygovernor.js): vaste kwaliteitsniveaus, geen adaptieve regelaar
-- [M] Binnenkant van taxi met meter, raamkader trein (ritcabine.js): alleen ritkaart, geen cabine
-- [M] Simulatordienst trein, bus, vliegtuig, schip met medaille (simdienst.js): trein, bus en vlucht hebben eigen systemen; scheepsdienst en gedeelde medaillelaag ontbreken
-- [M] Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie (vaarload.js, vaarnet.js, vaarnetworker.js): Alleen de rondvaartlijn gebruikt het net (Kadedienst op branch pariteit-politie)
-- [S] Zichtbare vliegtuigschade (afgebroken delen, rook) (aircraftfx3d.js): Alleen rook en vlammen (AviationView); doorgebogen en afgebroken delen ontbreken
-- [S] Schade-silhouet per zone in de vlieg-HUD (aircrafthud.js): CraftHud toont alleen schadetekst, geen silhouet
-- [S] Hoogteprofiel van de luchtroute boven de gebouwen (airprofile.js): Veilige hoogte boven gebouwen langs de route niet gevonden
-- [S] Stuur dat meedraait, zichtbaar door de ruit (autointerieur.js): Alleen het stuur in de eigen cockpit; niet van buiten bij verkeer
-- [S] Inzittenden in de mand en ballon-HUD (balloonride3d.js): Passagiers in de mand niet gevonden
-- [S] Waar je staat in de ballonmand (basketrider.js): Zie balloonride3d
-- [S] Bruggen op je vaarkoers op de kaart (boatahead.js): Brughoogte vooruit op de kaart niet gevonden
-- [S] Schuimspoor achter boten (boatwake3d.js): Boegschuim niet gevonden in Effects
-- [S] Schuim blijft buiten de romp (boatwakemask.js): Zie boatwake3d
-- [S] Indeling van stuurhut van boten (bootinterieur.js): Bootinterieurs niet gevonden
-- [S] Botsreactie van boot tegen kade (bootstoot.js): Bootstoot-regels niet gevonden
-- [S] LED-bord op de bus in beeld (busboard3d.js): Zie busboard
-- [S] Dienstplanner bij de halte (busdienstplan.js): Kiezen uit diensten met vooruitzicht niet gevonden
-- [S] Melding bij de eerste live bus (busmelding.js): Eenmalige melding niet gevonden
-- [S] Bestuurder reageert boos na autodiefstal (carjackvictim.js): Reactie van de bestolen bestuurder niet gevonden
-- [S] Zones zonder voetgangers en verkeer (bijv. kartbaan) (clearzone.js): Vrije zones niet gevonden
-- [S] Vrije zones leeg houden (clearzonesweep.js): Zie clearzone
-- [S] Metgezel loopt om het voertuig heen en stapt in (companionboard.js): Instapanimatie via het portier niet gevonden
-- [S] Automatische gebaren bij een gesproken regel (cuegestures.js): Gebaren komen uit de scènedata; automatische keuze niet gevonden
-- [S] Tijdlijn van eerstvolgende treinen op het vertrekbord (departuretimeline.js): BoardPanel toont alleen regels, geen tijdas
-- [S] Sputterende motor bij beschadigd voertuig (enginesputter.js): Alleen vliegtuigen sputteren (AircraftDamage), auto's niet
-- [S] Evenementen in de wereld met afsluitingen en vrijgemaakte straat (evenementenlive.js): Agenda, melding en kramen zijn er; verkeer weghalen en botsing van het terrein niet aangetroffen
-- [S] Snelreizen vanaf halte en taxistandplaats (fasttravellive.js): Alleen via de kaart en telefoon, niet door bij halte of standplaats in te stappen
-- [S] Vetspoor van de tankwagen (fattrail3d.js): Ontbreekt
-- [S] Zicht en mist bij hoog vliegen (flightview.js): Geen aparte zichtregels voor hoogte aangetroffen
-- [S] Fotomodus met weer, tijd en galerij (fotomodusui.js): PhotoMode heeft vrije camera en filter; galerij in het menu niet aangetroffen
-- [S] Garage toont alleen ontdekte voertuigen (garageknown.js): Niet aangetroffen
-- [S] Extra kapsels als schalen (hairshells.js): Niet aangetroffen in wardrobe-bake of FigurePack
-- [S] Vluchtboot met vrije vaarrichting (heistboot.js): Geen keuze van vrij water voor de vluchtboot aangetroffen; niet nagespeeld
-- [S] Autorotatie bij motorstoring (heliauto.js): Niet aangetroffen
-- [S] Kentekenplaten op auto's (kenteken3d.js): Ontbreekt
-- [S] Stof en veren bij landen en wegrijden (landfeel.js): godot/src/Gde.Game/Effects/VehicleFx.cs geeft bandenstof; stof bij landen te voet en opvliegende veren niet gevonden
-- [S] Parodie op het torenbord (luchtverkeer.js): AtcSystem heeft andere teksten; torenbord-regels ontbreken
-- [S] Borden van de markt (marktfiets.js): niet gevonden in de bake of in Gde.Game
-- [S] Aanrijregel voor je metgezel (metgezelregels.js): PedestrianSystem heeft metgezellen; de eigen regel niet gevonden
-- [S] Prompt, bord, tekstballon bij minigames (minigamekit.js): godot/src/Gde.Game/Activities/ActivityPanel.cs; NPC-ballonnen, windtekst, standtabel en stopvraag beperkt
-- [S] Motoren en brommers in het verkeer (motortraffic.js): soorten per plek en snelheid beperkt in de verkeersprofielen
-- [S] Nieuws na beroving, achtervolging, brug (nieuwslink.js): ontbreekt
-- [S] Tegenstander rijdt door buiten beeld (offstagerun.js): niet gevonden
-- [S] Keuken van oma Trijntje (omakeuken3d.js): set omakeuken is vrijwel kaal
-- [S] Binnenplaatsen tellen als buiten (openair.js): niet gevonden
-- [S] Padelwedstrijd met slagsoorten en prijzen (padelmatch.js): godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs; lob, slagkwaliteit en prijzen ontbreken
-- [S] Drukte op parkeerplekken per tijd (parkeerbezetting.js): geen bezettingsregel in ParkingBays
-- [S] Route rechts van de weg tekenen (pathlane.js): rechts houden niet bevestigd
-- [S] Diensten bellen en voertuig laten brengen (phonediensten.js): godot/src/Gde.Game/Phone/PhoneServices.cs en godot/src/Gde.Simulation/Economy/GarageSystem.cs DeliveryFee; boottoeslag en steigercontrole ontbreken
-- [S] Ontspannen vliegmodus per moeilijkheidsstand (planeassist.js): CraftInput heeft een Assist-vlag en instelling flight; keuze van stand per moeilijkheid en de eerste lessen niet teruggevonden als geheel
-- [S] Zachte en harde rand van de wereld bij vliegen (planebounds.js): geen randbegrenzing voor het vliegtuig gevonden
-- [S] Gegarandeerd vrije aanloop bij vliegtuigstart (planeclear.js): geen controle op obstakels en sloten voor de startbaan
-- [S] Teksten en status rond reizen (HUD-regel onderweg) (reisview.js): alleen ritkaart en overslaan; briefingregel en HUD-regel bij reizen ontbreken
-- [S] Reclametaxi met dakbord en deuntje (reklametaxi.js): niet aanwezig
-- [S] Reclametaxi in de wereld (reklametaxi3d.js): niet aanwezig
-- [S] Geparkeerde fiets of scooter van straat meenemen (rideprops.js): straatfietsen zijn alleen decor
-- [S] Glas en spijkers: lekke banden en spijkermatten (roadshards.js): lekke band bestaat (FlatTyre); geen strooiveld glasscherven na total loss
-- [S] Coach op de fiets langs de roeiboot (roeicoach.js): niet aanwezig
-- [S] Door rood: kruisend verkeer remt, toetert, roept (roodgevolg.js): alleen boete bij getuige (RanRed)
-- [S] Vaarroutelijn op het water (sailline.js): route over het vaarnet wordt niet als waterlijn getekend
-- [S] Boten deinen met de golven (scene3d/boatbuoy3d.js): geen dobberanimatie van rompen gevonden
-- [S] Vaarroutelijn in de wereld (scene3d/sailline3d.js): niet aanwezig
-- [S] Na een scène sta je weer in je eigen voertuig (scenevehicle.js): geen herstelregel gevonden
-- [S] Richtingaanwijzer en alarmlichten tellen in het verkeer (signalcheck.js): lampen gaan aan; verkeer reageert er niet op
-- [S] Traumaheli op het UMCG en heteluchtballonnen in de lucht (skyprops.js): eigen ballon en vliegtuigen bestaan; decoratieve traumaheli en ballonnen niet
-- [S] Sluisdeuren en seinlichten bewegen (sluizen3d.js): alleen statisch gebakken deuren
-- [S] Oude studentenfietsen met afwijkingen (studentenfiets.js): Geen variatie voor barrelfietsen gevonden
-- [S] Vloeiende overgang tussen wegdekken (surfaceblend.js): Geen overgang in de baker gevonden
-- [S] Centrale biedt drie klanten aan, geen dode minuten (taxiklanten.js, taxiplanner.js): TaxiRun kiest zelf de klant
-- [S] Binnendoor-bonus (taximijlpalen.js): Geen binnendoorbonus gevonden
-- [S] Taxistandplaatsen met snelreizen (taxirank.js): Geen paal of prompt op standplaatsen
-- [S] Kaartautomaten in de wereld (ticketmachines3d.js): Geen automaten op stations gevonden
-- [S] Bomen en heggen van de rijbaan houden (tilegreenery.js, treeclear.js): Geen opschoning van groen op de weg gevonden in de baker
-- [S] Auto's stoppen voor voetgangers op het zebrapad (trafficyield.js): Verkeer remt alleen voor spelers en lichten
-- [S] Een stilstaande trein stelen en zelf rijden (traindrive.js): Alleen rijden als bijbaan, niet stelen
-- [S] Machinistencabine met tractiehendel en dodemansknop (treincabine.js): Geen cabinebord voor de machinist
-- [S] Binnenkant van de trein met stoelen en deuren (treininterieur.js, treinlayout.js): Geen treininterieur gevonden
-- [S] Pijlen op de weg zelf (turnarrows.js): Alleen op de minikaart
-- [S] Computerboten die over het water varen en aanleggen (vehicle/boatwater.js): Geen bootverkeer behalve rondvaart
-- [S] Sloot als val voor auto's (vehicle/ditchsweep.js): Geen aparte slootcontrole bij hoge snelheid
-- [S] Hoekhaken rond het voertuig dat je pakt (vehicle/entermarker.js): Alleen een tekstprompt
-- [S] Zware tankwagen rijdt zwaar (vehicle/heavyload.js): Geen lading-factoren voor de vettruck gevonden
-- [S] Knipperlichten op de juiste plek (vehicle/indicatoranchors.js): Geen knipperende richtingaanwijzers gevonden
-- [S] Verkeer mijdt te smalle wegen en water (vehicle/roadfit.js): Geen passingscontrole gevonden
-- [S] Vloeiende bochtbogen voor AI (vehicle/turnarcs.js): Geen voorberekende bochtbogen gevonden
-- [S] Belettering op voertuigen (vehicle_lettering.js): Geen blokletters op de flank gevonden
-- [S] Herkenbare onderdelen per catalogusmodel (vehicle_traits.js): Niet aangetoond in de modelbouw, alleen wat in de gebakken modellen zit
-- [S] Alle uiterlijke onderdelen zichtbaar op het model (vehiclelook3d.js): TuningKit toont minder dan de JS-versie
-- [S] Loopbaan bus, taxi en trein bij Noorderspoor (vervoer.js): Losse bijbanen wel, geen doorlopende loopbaan vervoer
-- [S] Kaart volgt wat je bestuurt (duif, trein, boot) (viewanchor.js): Niet aangetoond dat de kaart de duif volgt
-- [S] Stuur, ploeg en aftakas zichtbaar bedienen (voertuigbediening.js): Geen meedraaiend stuur of werktuigbediening
-- [S] Doorzichtige autoruiten (voertuigglas.js): Geen doorzichtig voertuigglas gevonden
-- [S] Snel wisselen van voertuig met de controller (voertuigwissel.js): Niet gevonden
-- [S] Kade houdt een langzame auto tegen (wateredge.js): Niet gevonden
-- [S] Sluizen, brugtorens, havens en vuurtorens als 3D (waterplekken.js, waterplekken3d.js): Alleen kaartmarkers
-- [S] Oogstwedstrijd tegen elkaar (wedstrijdnet.js): Niet gevonden
-- [S] Controle of een punt op de rijbaan ligt (incl. kruisingsmidden) (wegvlak.js): Niet gevonden
-- [S] Einde van de wereld: verrassingen aan twaalf wegeinden (worldends.js): Niet gevonden
-- [S] Loodsen van zeeschepen als loopbaan (zeeschipvaart.js): Niet aangetoond als eigen loopbaan
-- [?] instelling: luchtverkeersleiding (settings.js): Schakelaar voor luchtverkeersleiding niet gevonden.
-- [?] instelling: parkeerbeleid (settings.js): Schakelaar parkeerbeleid niet gevonden in de instellingen.
-- [?] toets j: Rijden, handmatig met koppeling: koppeling indrukken (controls.js): Koppeling indrukken ontbreekt (Gearbox.cs: zonder koppeling); J wisselt alleen automaat en handbak.
-- [?] toets 5: Routepunt naar je eigen doel (nog eens: weg) (controls.js): Sneltoets routepunt naar eigen doel niet gevonden; routepunt zet je op de kaart.
-- [?] controllerindeling: train (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] controllerindeling: trekker (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] correcties op het vaarnet bij het laden (game/vaarnet_fixes.json): Godot leest vaarnet.json; deze aanvulling wordt nergens gelezen.
-- [?] matrixborden boven de snelweg (game/data/msi_groningen.json): Geen lezer van dit bestand gevonden in godot/.
-- [?] parkeervakken uit de BGT (game/data/parkeren_bgt.json.gz): Geen lezer van dit bestand gevonden in godot/.
-- [?] parkeerplaatsen uit OSM (game/data/parkeren_osm.json.gz): Geen lezer van dit bestand gevonden in godot/.
-
-## Activiteiten, sport en bijbanen (121)
-
-- [M] Aanhanger aankoppelen in het spel (aanhangerlive.js): Zie aanhangerkoppel: geen bediening en beeld
-- [M] Netwerktransport van bezitclaims (bezitnet.js): Zie bezitcoop
-- [M] Vrachtketen over water met medespeler (binnenvaartketen.js): Keten van wegvracht naar binnenvaart niet gevonden
 - [M] Zichtbare AI-werkers op percelen (regels) (farmworkers.js): Alleen vaste boeren van het platteland, niet jouw personeel
 - [M] Zichtbare AI-werkers op percelen (beeld) (farmworkers3d.js): Ontbreekt
 - [M] Voetbalhoudingen (schot, tackle, juichen) (footballpose.js): Geen eigen voetbalposes in het stadion
@@ -305,27 +43,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [M] Goederen tussen loopbanen en spelers (freightchain.js): Alleen handel in oogst en snacks (TradeSystem); geen vrachtketen met schip of truck
 - [M] Vrachtketen in het spel (freightlive.js): Zie freightchain
 - [M] Groeistand tijdens het spel (homegrowthlive.js): Ontbreekt
-- [M] Aanhanger los- en aankoppelen door de speler (koppelen.js): Alleen de vrachtoplegger in de klus; eigen aanhanger koppelen niet
-- [M] Eén slot: nooit twee activiteiten tegelijk over de speler (playergate.js): alleen losse controles (ActivitySystem.IsBusy, banen Busy); geen gezamenlijk slot voor missie, baan, dienst en minigame
-- [M] Zes ritbanen met rekwisieten in de wereld (sidejob_rideworld.js): regels en markers bestaan; hooiwagen, balen en andere rekwisieten ontbreken
-- [M] Ingrediëntenhandel tussen spelers en kermiswedstrijd wagens (snackhandel.js): alleen algemene TradeSystem voor oogst en snacks; wedstrijd ontbreekt
 - [M] Vrij gooien van carbidbus, waterpistool en vuurpijlen (throwables.js): Alleen als minigame en wapen-catalogus, niet als los te gooien dingen
-- [M] Dorpsvoetbalparken met lokale clubs (voetbalparken.js, voetbalparkendata.js): Niet gevonden
-- [S] Pauzemenu Prestaties met tabbladen Alles, Bijna binnen, Behaald (achievementsui.js): Tabs 'Bijna binnen' en 'Behaald' niet gevonden
-- [S] Eigen sfeer (kleur, motief) per activiteit (activiteitensfeer.js): Sfeerthema per activiteit niet gevonden
-- [S] Vormen per activiteitsoort achter het kaarticoon (activityshapes.js): MapIcons tekent alleen ruit/vierkant en tekens, niet de vaste vorm per soort
-- [S] Vaste beeldtaal (vorm, kleur, teken) per activiteitsoort op de kaart (activitytypes.js): Vorm per soort ontbreekt; alleen kleur en teken in MapIcons/MapPins
-- [S] Stadion reageert op de wedstrijd (juichen, golf) (arenalive.js): Publieksreacties in beeld niet volledig gevonden (alleen juichteller)
-- [S] Hulpopties toepassen in het spel (assistlive.js): Zie assist
-- [S] Hooibalen als obstakels op het land (bales.js): FieldDecor tekent hooi; botsing met balen niet gevonden
-- [S] Wat een bezoek aan de plek is (beppe_rules.js): Telling van bezoeken niet gevonden
-- [S] Meespeler helpt bij vijf bijbanen (helperrol) (bijbaanhulp.js): Alleen het meegrappen bij cabaret (RhythmRun); de andere helperrollen ontbreken
-- [S] Meer tijd bij bijbaanklokken als hulpoptie (bijbaanklok.js): Hulpoptie voor de klok niet gevonden
-- [S] Vroeg kiezen voor boeren of voetbal vanaf het Loket (career_early.js): Vroege start vanaf M03 niet gevonden
-- [S] Voetbaltenues per niveau (clothingkit.js): Tenue-niveautabel niet gevonden
-- [S] Club-kaarten met tenue en voetbalcarrière (clubui.js): Clubscherm met tenue als eigen kaart niet gevonden (alleen CareerPages)
-- [S] Besturingspagina met acht tegels (controlstiles.js): Tegelpagina met huidige toets niet gevonden (wel RebindScreen)
-- [S] Eigen identiteit voor golf en boeren (ctxidentiteit.js): Niet gevonden
 - [S] Figuren op een boot verbergen als de boot zinkt (decorrules.js): Geen regel die opvarenden bij zinken verbergt
 - [S] Bijbaandoel met plaatsnaam (doelplek.js): Bijbaandoelen tonen geen plaatsnaam
 - [S] HUD-strook tijdens machinewerk (farmhud.js): Klus, snelheidsband, diesel en lading niet als eigen strook
@@ -333,8 +51,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] 3D-modellen van de vissen uit het visboek (fishmodels.js): Alleen algemene vis in FaunaMeshes
 - [S] Vliegers raken alleen objecten op hun hoogte (flightrules.js): Niet aangetroffen
 - [S] Voetbal met patroon en rollen (footballball3d.js): Eenvoudige bal zonder patroon en spoor
-- [S] Stof, gras en confetti (footballfx.js): Ontbreekt
-- [S] Deeltjes van voetbal in beeld (footballfx3d.js): Ontbreekt
 - [S] Doelpuntenmakers en banner Doelpunt! (footballhud.js): Alleen commentaar en scorebord; geen lijst met minuten en banner aangetroffen
 - [S] Clubtenue aan en uit rond een wedstrijd (footballkitlive.js): Ontbreekt
 - [S] Aanwijzingen op het veld en muur bij vrije trap (footballmarks3d.js): Ontbreekt
@@ -342,57 +58,31 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Wolfie en Sir: etiquette op de golfbaan (golfetiquette.js): Ontbreekt
 - [S] Publiek reageert op de medaille (kermis_uitslag.js): Publiek staat er (Crowds), reactie op de uitslag niet aangetroffen
 - [S] Kielzog als golfveld dat het water optilt (kielzogveld.js): Alleen shaderstrepen bij de vier naaste boten
-- [S] Kunstwerken plaatsen en draaien (kunst/kunstplan.js): godot/tools/Gde.Baker/hero_export.mjs zet kunst op de echte plek, zonder het van de weg schuiven en naar de weg draaien van kunstplan.js
-- [S] Regels bij weinig leven (lowhealthrules.js): alleen trager lopen (godot/src/Gde.Game/Combat/CombatView.cs)
-- [S] Kaart opent met speler en doel in beeld (mapopenview.js): godot/src/Gde.Game/Map/MapScreen.cs ToSelf toont alleen de speler
-- [S] Uitleg wat een medaille oplevert (medalrules.js): drempels in godot/data-src/activities/activities.json; uitlegteksten ontbreken
-- [S] Scherm nieuw spel (newgamesetupui.js): godot/src/Gde.Game/Ui/NewGameScreen.cs: deel van uiterlijk; kledingkeuze, 3D-voorbeeld en losse moeilijkheid ontbreken
-- [S] Ramen en licht per uur en soort pand, maanfase (nightrules.js): godot/src/Gde.Game/Atmosphere/atmosphere.gdshaderinc met vaste kans; uurcurven per soort pand ontbreken
-- [S] Kantoor Wiebelwerk (office3d.js): Shapes-set kantoor is eenvoudig
-- [S] Teksten dorpen, wereldeindes en quiz (ommelandlines.js): VoiceTriggers meldt geen wereldeindes; een deel van de teksten ontbreekt
-- [S] Puntenregels omver rijden (omverrules.js): ontbreekt
-- [S] Lessen voor nieuwe spelers (onboarding.js): godot/src/Gde.Game/Ui/Logic/Lessons.cs heeft 8 lessen; tedoen en eerstedag ontbreken
-- [S] Voorrang tussen kaarten en panelen (overlayrules.js): godot/src/Gde.Game/Progress/Notices.cs; rangorde niet 1-op-1
-- [S] Pannenkoekenspel (pannenkoek.js): godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs; bediening, scene en teksten beperkt, geen boot
-- [S] Pijl, status en roepen van medespeler (partnerhud.js): pijl en naam; status en roepen ontbreken
-- [S] Penaltyspel met teksten (penalty.js): godot/src/Gde.Simulation/Activities/Rules/PenaltyRun.cs; teksten ontbreken
-- [S] Foodtruck-spel (pg_foodtruck.js): godot/src/Gde.Simulation/Activities/Rules/FjordRun.cs; het grootste deel van het verhaal en de teksten ontbreekt
-- [S] Skutsjesprint met brug (pg_skutsje.js): regatta met boeien in plaats van sprint
-- [S] Brugstrook in de sprint (pg_skutsje_brug.js): ontbreekt
-- [S] Kaartlaag Standplaatsen met stand van jou, rivaal, medespeler (pitchmap.js): alleen spelden 'standplaats'; geen aparte laag met drukte, medespelers en prijs
-- [S] Spelersmenu: status per speler in woorden en richting (playerstatus.js): PlayersPage toont spelers; status-woord, richting en versieregel niet volledig
-- [S] Mooi zwembadwater (poolwater.js): zwembadactiviteit bestaat; geen eigen watershader met lichtkringen en banen
-- [S] Instelling Quicktime: normaal, makkelijk, overslaan per speler (qte.js): QteMode zit in de moeilijkheidsopties van de save; geen apparaatinstelling Quicktime-events
-- [S] Moment afspelen op een rustig ogenblik (rankmomentsrun.js): films voor debuut en eerste stap; momenten bij latere rangen en rustregels niet volledig
-- [S] Records van medespelers naast je eigen (recordsbord.js): niet aanwezig
-- [S] Lange zeilwedstrijd op de Hoornse Plas (regattaplas.js): alleen de gewone regatta; geen tweede baan met eigen prijs
-- [S] Rit van twee rondes in de gondel (reuzenradrules.js): alleen een startplek; geen gondelrit met instapmoment in Gde.Simulation/Activities
-- [S] Showroom van de werkplaats (camera, draaitafel, sfeer) (showroomplan.js): alleen draaiend voorbeeld (VehiclePreviewView); geen showroom met sferen en camerastanden
-- [S] Binnenvaartschip De Drie Zusters (sidejob_binnenvaart.js): de klus is speelbaar als vaarrit met een kajuitboot; eigen schip, kades en ankeren ontbreken
-- [S] Zeeschip bij Lauwersoog en Eemshaven (sidejob_zeeschip.js): de klus is speelbaar als vaarrit met een kajuitboot; kustvaarder en kades ontbreken
-- [S] Begin- en eindritueel, klantpraatje, zichtbare reeks (sidejobbeats.js): introteksten en reeksteller; ritueel en klantpraat per ronde niet volledig
-- [S] Tempobonus en reeks na tegenslag (sidejobfeel.js): reeks wordt geteld; tempobonus niet teruggevonden
-- [S] Profiel per bijbaan (vak, sfeer, dienst of kantoor) (sidejobprofiel.js): vakken bestaan in loopbanen; sfeer per baan niet als profiel
-- [S] Rekwisieten van de zes ritten (sidejobprops3d.js): niet aanwezig
-- [S] HUD fietsronde skatepark (skatebikehud.js): algemene scoreregels; medaillestrook met hints niet
-- [S] Echte speluren tellen zonder slapen en reizen (speeltijd.js): geen speeltijdteller gevonden buiten de savekaart
-- [S] Bevestigingskaart met wat verloren gaat (spelbevestig.js): vasthoudknop (HoldButton) zonder uitleg wat verandert en blijft
-- [S] Status in Spel-menu: aandacht, verlies bij terugzetten (spelstatus.js): niet aanwezig
-- [S] Echte sportplekken uit OSM (sportplekken.js): sportplekken.json wordt niet gebruikt
+- [S] Kunstwerken plaatsen en draaien (kunstplan.js): godot/tools/Gde.Baker/hero_export.mjs zet kunst op de echte plek, zonder het van de weg schuiven en naar de weg draaien van kunstplan.js (omvang S)
+- [S] Uitleg wat een medaille oplevert (medalrules.js): drempels in godot/data-src/activities/activities.json; uitlegteksten ontbreken (omvang S)
+- [S] Scherm nieuw spel (newgamesetupui.js): godot/src/Gde.Game/Ui/NewGameScreen.cs: deel van uiterlijk; kledingkeuze, 3D-voorbeeld en losse moeilijkheid ontbreken (omvang S)
+- [S] Ramen en licht per uur en soort pand, maanfase (nightrules.js): godot/src/Gde.Game/Atmosphere/atmosphere.gdshaderinc met vaste kans; uurcurven per soort pand ontbreken (omvang S)
+- [S] Teksten dorpen, wereldeindes en quiz (ommelandlines.js): VoiceTriggers meldt geen wereldeindes; een deel van de teksten ontbreekt (omvang S)
+- [S] Voorrang tussen kaarten en panelen (overlayrules.js): godot/src/Gde.Game/Progress/Notices.cs; rangorde niet 1-op-1 (omvang S)
+- [S] Pannenkoekenspel (pannenkoek.js): godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs; bediening, scene en teksten beperkt, geen boot (omvang S)
+- [S] Pijl, status en roepen van medespeler (partnerhud.js): pijl en naam; status en roepen ontbreken (omvang S)
+- [S] Penaltyspel met teksten (penalty.js): godot/src/Gde.Simulation/Activities/Rules/PenaltyRun.cs; teksten ontbreken (omvang S)
+- [S] Foodtruck-spel (pg_foodtruck.js): godot/src/Gde.Simulation/Activities/Rules/FjordRun.cs; het grootste deel van het verhaal en de teksten ontbreekt (omvang S)
+- [S] Skutsjesprint met brug (pg_skutsje.js): regatta met boeien in plaats van sprint (omvang S)
+- [S] Brugstrook in de sprint (pg_skutsje_brug.js): ontbreekt (omvang S)
 - [S] Puntentelling met combo's en omverrijden van rekwisieten (stuntavond.js, stuntscore.js): Alleen punten uit schade en snelheid, geen stuntrekwisieten
 - [S] Scorepaneel en uitleg van de stuntavond (stunthud.js): Geen eigen stuntpaneel, alleen de doelbalk
 - [S] Volgcamera voor wie zwemt (swimcam.js): Geen aparte zwemcamera gevonden
 - [S] Zwemmers langs de gracht op warme dagen (swimmers3d.js): Geen zwemmende mensen gevonden
 - [S] Voorbijgangers gaan op terrasstoelen zitten (terraceseats.js): Geen terrasstoelen als zitplek voor NPC's
-- [S] Themanummer bij start van het spel (theme.js): Geen themamuziek gevonden
 - [S] Getunede auto vereist voor races, meer fooi (tuningpurpose.js): Alleen de eis in de raceladder, geen fooi- of respectbonus
 - [S] Clubbezit als tak van Bezit met opbrengst (voetbalbezit.js, voetbalclub_bezit.js): Eigendom van club niet gekoppeld aan bedrijven
 - [S] Bod van hogere club als scène met keuze (voetbalbod.js): Alleen een aanbod in het menu
 - [S] Alle clubvoorstellen met accepteren en overdracht (voetbalclubnet.js): Alleen ruil van spelers gevonden
-- [S] Wissels en optioneel buitenspel (voetbalextrarules.js): Geen wissels of buitenspel
+- [S] Kaarten, strafschoppen en blessures (voetbalextrarules.js): Wissels zijn er, optioneel buitenspel niet
+- [S] Wissels en optioneel buitenspel (voetbalextrarules.js): Wissels zijn er, optioneel buitenspel niet
 - [S] Publiek en trainende ploegen bij dorpsparken (voetbalfiguren.js, voetbalpubliek.js): Geen dorpsparken met mensen
 - [S] Tv-presentatie met opstellingen en veldradar (voetbalpresentatie.js, voetbaltvlayer.js): Alleen commentaarregels en scorebord
-- [S] Uitwedstrijd als reis (voetbalreis.js): Niet gevonden
 - [S] Rest van het seizoen uitrekenen (voetbalseizoensim.js): Niet gevonden
 - [S] Sponsorpanden in de wereld (voetbalsponsors.js): Niet gevonden
 - [S] 3D-props van de training op het veld (voetbaltraining3d.js): Alleen 2D-tekening
@@ -406,186 +96,226 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Zeilen op de wind in de open wereld (zeilvaren.js): Alleen in de regatta
 - [S] Vlagen op het water en straf voor te vroeg starten (zeilwedstrijd.js): Niet gevonden
 - [S] Zwembad als plek in de wereld (zwembad.js): Niet aangetoond, alleen startplek
-- [?] instelling: voetbalIndeling (settings.js): Keuze voetbalindeling standaard/klassiek niet gevonden.
-- [?] instelling: lijstActiviteit (settings.js): Woord over de bezigheid in de openbare lijst als keuze niet gevonden.
-- [?] toets z: Skûtsje: zeil vieren (controls.js): Zeil vieren met Z niet als actie gevonden.
-- [?] sportplekken (game/data/sportplekken.json): Geen lezer van dit bestand gevonden in godot/.
+- [?] sportplekken (sportplekken.json): Geen lezer van dit bestand gevonden in godot/.
 
-## Verhaal, missies en films (66)
+## Wereld, gebouwen en sfeer (63)
 
-- [M] Gesprekspaneel met Beppe (beppe_gesprek.js): Zie beppe_boog
-- [M] Menu en kaart onthullen volgens het verhaal (featurereveal.js): Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel
-- [M] Tammo en Tessa altijd herkenbaar in de opstelling, arbiters (footballroster.js): Geen eigen uiterlijk, nummer of assistenten in FootballStage
-- [M] Verhaalclubs en rolverdeling van de voetbalcarriere (footballstory.js): Alleen verzonnen clubs en rangmomenten; De Hoekers en verhaalcast niet aangetroffen
-- [M] Thuis groeit mee met het verhaal (homegrowth.js): Niet aangetroffen
-- [M] Aankleding van missieplekken (missiedecor.js): godot/src/Gde.Simulation/Places/Dressing.cs dekt M01, M13, M19, M20, M22 en M26; overige plekken niet
-- [M] Extra laag M17 tot M26 (missions_akte45.js): godot/tools/story/defs.mjs importeert deze laag niet
-- [M] Bus- of treindienst starten bij elke halte en elk station (ovmissie.js): MachinistSystem.StartService; starten bij de halte ontbreekt
-- [M] Missiestap binnen in een pand (pandopdracht.js): godot/src/Gde.Simulation/Story/StoryData.cs kent geen pand-stap
-- [M] Koe terugbrengen met verhaalfasen (pg_koe.js): HerdRun alleen het drijven
-- [M] Missie 8: rondvaart met achtervolgende Wiebe (rondvaartchase.js): rondvaartboot en achtervolgingsgevaren bestaan generiek; de ronde met sloep-achtervolging niet teruggevonden als missiespel
-- [M] Ontgrendelen van werelden en voertuigen op verhaalvoortgang (unlockbase.js, unlockgate.js, unlockrule.js): Geen centrale poort, alleen enkele voertuigontgrendelingen
-- [S] Extra spektakel in de missies van akte 1 (akte1_aaa.js): Regie-laag (startsein, finish, publiek) niet volledig overgezet; alleen Dressing en missiebeats
-- [S] Binnensets voor missiestappen (binnenset.js): Eigen binnensets per missiestap niet gevonden (alleen Dressing en interieurs)
-- [S] Introscène van het carbidschieten (carbidintro.js): Eigen intro niet gevonden
-- [S] Startsein en finishfilmpje bij races (cinetemplates.js): Finish-cinematic bij races niet gevonden
-- [S] Overlap, onderbreking en stilte in gesprekken (dialogueform.js): Geen ov/cut/pause-tags in Dialogue of CutsceneDirector
-- [S] Zichtbare eierkratten in missie M09 (eggcrates3d.js): Geen kratten achter het voertuig
-- [S] Clubtenue van Tammo en Tessa (footballkit.js): Geen clubtenue per carriere
-- [S] Zonder timer wacht een regel op een toets (gesprekspoort.js): Leestijd Geen timer bestaat voor meldingen; in gesprekken niet aangetroffen
-- [S] Vrije plek voor de missieheli (helispawn.js): Hoort bij de ontbrekende helimissie
-- [S] Eigen bonus per personage (Tessa van het platteland) (karakterbonus.js): Niet aangetroffen
-- [S] Voortgang, wachtreden en tijd bij een missie (missiefeedback.js): godot/src/Gde.Game/Main.Hud.cs toont titel, vraag en meters; teller en resterende tijd beperkt
-- [S] Missievoertuig is geen diefstal (missievoertuig.js): uitzondering niet gevonden
-- [S] Herstarten bij checkpoint (missioncheckpoint.js): godot/src/Gde.Simulation/Story/StorySystem.cs Checkpoint; momentopname van voertuig en wereld beperkt
-- [S] Voorwaarden om te starten met uitleg (missiongates.js): godot/src/Gde.Simulation/Story/StoryFacts.cs; uitleg waar je iets haalt beperkt
-- [S] Markervormen en waypointstippen (missionmarker3d.js): gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs)
-- [S] M30: drie bolwerken verdelen (missionposts.js): posten per speler ontbreken
-- [S] Eisen als boot, wapen, racewagen (missionrequirements.js): godot/src/Gde.Simulation/Story/StoryFacts.cs kent een deel; melding verkeerd voertuig beperkt
-- [S] Wachttijden, vastlopen en opnieuw spawnen (missionrules.js): godot/src/Gde.Simulation/Story/StoryWorld.cs; vastloopdetectie en dijketappes beperkt
-- [S] Cijfers op de uitslagkaart (missionstats.js): tijd, schade en stuntregels ontbreken; alleen medailles
-- [S] Doel op winkel, weg of verhuur bepalen tijdens spelen (missiontarget.js): godot/tools/story/defs.mjs place() legt vaste coordinaten vast
-- [S] Missievoertuig blijft instapbaar (missionvehicleguard.js): godot/src/Gde.Simulation/Story/StoryWorld.cs Guard; na herhaald doodgaan faalt de missie
-- [S] Centrale planner van verhaalmomenten (narrative.js): godot/src/Gde.Simulation/Services/StreetSceneSystem.cs MayStart regelt een deel
-- [S] Ingesproken ballonnen bij uitjes en kaartrand (ommelandtalk.js): wereldeindes ontbreken
-- [S] Duifmissie: doelen en richting in de wereld zichtbaar (pigeonguide.js): alleen HUD-regel met score en hoogte, geen wereldmarkeringen of richtingaanwijzer
-- [S] Duifmissie: richtingwoord, afstand en voortgang (pigeonguidelogic.js): niet aanwezig
-- [S] Duifmissie: toetsregels per stand (pigeonhints.js): een vaste melding craft.pigeon.keys, niet per stand
-- [S] Plakjesbord: welke stukken Grunn Jelle al heeft (plakjes.js): alleen dialoog en dagboekaanwijzing, geen bord met stand
-- [S] Uitdagingen na het verhaal met kaartpictogrammen (postgame.js): bruggenrace, fjord, fierljep-duel en koe staan in de data; geen poortwachter of overzicht 'na het verhaal' en onderdelen als collectie van 6 uitdagingen niet volledig geverifieerd
-- [S] Reisprompt bij een verhaalstap (reispanel.js): reizen kan vanaf de kaart; geen automatisch keuzepaneel bij de stap met briefingregel
-- [S] Tempo van de romantiek per verhaalstap (romancepace.js): kus en high five bestaan zonder stappenpoort
-- [S] Vangnet 'Vastgelopen?' en 'Missie stoppen' plus waakhonden (safety.js): Unstuck bestaat; missie stoppen en waakhonden voor hangende vlaggen niet teruggevonden
-- [S] Bijbanen pas vrij op het juiste verhaalmoment (sidejobgate.js): geen verhaalpoort voor het starten van banen gevonden
-- [S] Kort gesprek per rang (snackrankscenes.js): alleen een melding met de rangnaam
-- [S] Verhaalvlaggen sturen wagen en bord (snackstory.js): koppeling verhaal naar wagenfasen niet teruggevonden
-- [S] Aandenken bij een verhaalstap (souvenirs.js): alleen import van aandenken uit zijverhaal; geen verzameling per scènestap
-- [S] Mijlpaalritme met beloning elke 2 tot 3 uur (story_pace.js): Geen mijlpaalritme van het verhaal gevonden
-- [S] Vier verhaalgebieden (storyareas.js): Geen gebiedsindeling van het verhaal gevonden
-- [S] Overgangsscènes tussen missies (storybridge.js, storybridgerun.js): Geen overgangspraat in converter of verhaalsysteem gevonden
-- [S] Snackwagen-mijlpalen in het verhaal (storymilestones.js): Geen mijlpaalmeldingen van de snackwagen gevonden
-- [S] Appje als een doel blijft liggen (storyremind.js): Alleen de stemcategorie bestaat, geen timer
-- [S] Winkel markeert wat het verhaal wil dat je koopt (storyshop.js): Aankoopstap telt via aankomst, geen banner in de winkel
-- [S] Gesprek met eigen paneel houdt verhaalpraat vast (talkhold.js): Geen blokkade voor een gesprek met paneel (Beppe) gevonden
-- [S] Boerenregels van Tessa bij mijlpalen (tessarules.js): Geen regels bij eerste perceel of oogst
-- [S] Eigen uiterlijk van de twee woningen van Tammo en Tessa (thuis3d.js): Geen woninggevels voor de startflats gevonden
-- [S] Pinautomaat-aanhanger achter de missiewagen (towkinematics.js, towtrailer.js): Geen aanhanger bij de missie 'Even pinnen' (alleen vrachtopleggers)
-- [S] Personages met draaiend model (verhaalui.js): Geen personagealbum gevonden
-- [S] Wedstrijd als uitzending kijken (voetbalkijken.js): Geen kijkstand zonder spelen
-- [S] Carrière pas open na verhaalvoortgang (voetbalpoort.js): Geen ontgrendelpoort voor voetbal
-- [?] toets v: Filmcamera (controls.js): Filmcamera niet gevonden.
-- [?] controllerindeling: film (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
+- [L] Bouwstap zonder game/js (tools): Eigenaar 28-12 (vraag 11): de baker en de andere bouwers mogen niet op game/js blijven draaien; omzetten naar C# of vaste databestanden.
+- [M] Gedeeld goederen- en leveringenmodel tussen loopbanen (deliveries.js): Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden
+- [M] Klok bij groepen met verschillende plannen (groupclock.js): Alleen stemming over tijd overslaan; missieklok per groep niet
+- [M] Landbouwmachines huren en kopen (machines.js): godot/data-src/economy/farm.json heeft 5 van 11 machines; diesel en slijtage ontbreken (omvang M)
+- [M] Scene op de begraafplaats met camera's (oudwoudescene.js): cutscene h16-oudwoude speelt zonder decor bij de flat (omvang M)
+- [M] Beeldronde langs de vervallen vangnetten en visuele correcties (VRAGEN.md): Eigenaar 28-12 (vraag 9): vervallen mag, met een beeldronde; wat fout oogt wordt een bug.
+- [S] Decorstukken tegen de dichtstbijzijnde gevel zetten (facadesnap.js): Niet aangetroffen in Dressing of DecorView
+- [S] Bekende fouten in gewoon Nederlands met advies (foutvertaling.js): Ontbreekt
+- [S] Tijdsbudget per deelsysteem (framebudget.js): Alleen TileStreamer heeft een budget
+- [S] Een fout in een systeem legt de rest niet stil (framesafe.js): Simulation.Tick vangt geen fouten per systeem
+- [S] Voetcontacten, leunen in bochten en blik (gait.js): CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen
+- [S] Pijl naar de garagedeur (garageguide.js): Niet aangetroffen
+- [S] Golven op zee en wiebelen van kleine boten (golven.js): Watershader heeft lichte deining; wind- en kielzogwiebel niet
+- [S] Technische info over GPU kopieren (gpudiag.js): Alleen benchmarkmetingen; geen kopieerbaar blok
+- [S] Slotje wijst naar dichtstbijzijnde grote garage (grotegarage.js): Niet aangetroffen
+- [S] Gezien-meter van bewakers (heistzicht.js): Niet aangetroffen dat de meter geleidelijk vult; direct terugsturen
+- [S] Ringteller en landingshulp heli (heligrade.js): Alleen lesringen en instrumenten; landingshulp voor de helimissie niet
+- [S] Hengel, lijn en dobber in beeld (hengelanim.js): Alleen 2D-paneel en geluid
+- [S] Houding van de hengel per fase (hengelpose.js): Ontbreekt
+- [S] Beheerlijst percelen met sorteren en filteren (holdingsmodel.js): FarmPages en ForSalePages tonen lijsten zonder sorteren en filteren op aandacht
+- [S] Wachtgebaren (horloge, koffie, lezen) (idleclips.js): Alleen wisselende idle-clip
+- [S] Klanten in eigen zaak volgens omzet (interiorcustomers.js): Niet aangetroffen
+- [S] CC0-meubeldata van Quaternius (interiorprops_data.js): InteriorFurnishing bouwt eigen vormen per soort; de modeldata wordt niet gebruikt (niet in beeld vergeleken)
+- [S] Alleen zichtbaar wat door het raam te zien is (interiorsight.js): Niet aangetroffen; ramen tonen schijnkamers
+- [S] Stofwolk en sterretjes bij niet-dodelijke val (knockfx3d.js): Ragdoll is er, sterren niet
+- [S] Schuine strooklijnen bij strookwissel (lanetaper.js): geen taper in Gde.Baker of Gde.World (omvang S)
+- [S] Bezig met-woord in de openbare lijst (lijstbezig.js): godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)
+- [S] Patroon van verlichte ramen (litpanes.js): godot/src/Gde.Game/building.gdshader licht ramen met een eenvoudiger patroon (omvang S)
+- [S] Meeuwen boven de ploeg (meeuwzwerm.js): alleen watermeeuwen (BirdView) (omvang S)
+- [S] Tekenen van die zwerm (meeuwzwerm3d.js): ontbreekt (omvang S)
+- [S] Historische figuranten en brandende lantaarns (monumentdecor3d.js): godot/tools/Gde.Baker/SceneryMeshes.cs heeft het vaste decor; figuranten en vlammen niet gevonden (omvang S)
+- [S] Zalen, deuren en vitrine voor de roof (museumplan.js): godot/src/Gde.Simulation/Story/HeistPlan.cs gebruikt alleen het roofplan; kamerteksten ontbreken (omvang S)
+- [S] Echte openingstijden per pand (openingreal.js): godot/src/Gde.Simulation/CityLife/OpeningHours.cs gebruikt algemene tijden (omvang S)
+- [S] Begraafplaats Oudwoude (oudwoude.js): geen begraafplaatsdecor (omvang S)
+- [S] Wachtronde met bonus (overlastronde.js): godot/src/Gde.Game/Phone/PhoneServices.cs WatchRound; bonus, 12 meldingen en boekje-artikelen ontbreken (omvang S)
+- [S] Wachtronde in de wereld (overlastrondelive.js): PhoneDesk; alleen melding plek n (omvang S)
+- [S] Bermstroken en gewasvormen (parcelambience3d.js): deels (omvang S)
+- [S] Regels voor eigen percelen en randen (parcelambiencelive.js): niet bevestigd (omvang S)
+- [S] Voorbijgangers overeind helpen (passanthulp.js): godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; omverduwen, dagplafond en bedanktekst beperkt (omvang S)
+- [S] Hulp in de wereld (passanthulplive.js): zelfde beperkingen als passanthulp (omvang S)
+- [S] Gevoel van gas, rem en stuur (pedalfeel.js): analoge curven niet gevonden (omvang S)
+- [S] In- en uitfaden (pedfade.js): niet gevonden (omvang S)
+- [S] Reactie op claxon (pedhorn.js): opzij en mopperen; kegel en eigen regels beperkt (omvang S)
+- [S] Leeftijd per plek en weekdag (pedleeftijd.js): PickAge alleen op uur (omvang S)
+- [S] Kleur- en huidpaletten (pedlooks.js): niet 1-op-1 (omvang S)
+- [S] Stappenstrook penalty (penaltystatus.js): alleen ActivityPanel (omvang S)
+- [S] Percelen en erven (percelen.js): godot/src/Gde.Simulation/Economy/PropertySystem.cs; machinecatalogus, bodemnamen en opslagregels deels (omvang S)
+- [S] Perrons beloopbaar op hoogte (perrons.js): godot/src/Gde.Game/Transit/TransitScene.cs Platforms is alleen beeld (omvang S)
+- [S] Fierljeppen (pg_fierljep.js): FierljepRun; schansen en teksten beperkt (omvang S)
+- [S] Stappenstrook fierljeppen (pg_fierljep_stappen.js): ontbreekt (omvang S)
+- [S] Deelnemerswagens stilhouden tijdens aftellen (startlock.js): Aftellen bestaat, geen blokkade van de wagens van de deelnemers gevonden
+- [S] Stationsomroep (stationlife.js): Geen omroep bij station gevonden
+- [S] Perronvloer met materiaal (stationperronmateriaal.js): Alleen effen perron in TransitScene, geen perrontextuur
+- [S] Onbekende streken niet tonen in Te doen en zoeker (todofilter.js): Geen filter op bekende streken gevonden
+- [S] Extra detail van de dichtstbijzijnde panden (top5000near.js): Alles is gebakken op één niveau, geen nabije detaillaag
+- [S] Schotel en straal boven Zernike (ufo3d.js): Alleen vindplek en radiozender, geen 3D-schotel
+- [S] Korte onthullingsscène bij uitjes (uitjescene.js): Geen onthulling gevonden
+- [S] Alle vignet-props in beeld (vignetprops3d.js, vignetten3d.js): Props (kleed, barbecue, rolkoffer) niet aangetoond in de view
+- [S] Uitleg bij wachtstappen met overslaan tot donker (waitstep.js): Niet gevonden
+- [S] Gebouwen die in het water staan uitsnijden (water3d.js): Geen masker voor gebouwvoeten
+- [S] Overige wereldgebeurtenissen van worldevents.js (worldevents.js): Alleen agenda, straatscènes en incidenten aangetoond
+- [S] Zweven vanaf een hoge plek met zweefdoek (zweefstand.js): Alleen het zweefvliegtuig
 
-## Samen spelen en server (76)
+## Voertuigen, verkeer en vervoer (58)
+
+- [M] Vrij duiken in elk water (zakken en stijgen) (dive.js): Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns)
+- [M] Parkeergarages met plattegrond (garageplan.js): Alleen kaartmarkering en betaald parkeren; geen begaanbare garage
+- [M] Verkeer en voetgangers reageren op richtingaanwijzer (lichtreactie.js): alleen knippergeluid (omvang M)
+- [M] Bewegende liftdeuren en display (liftportaal3d.js): niet gevonden in Gde.Game/Interiors (omvang M)
+- [M] Machines uitlenen en meerijden (machineshare.js): ontbreekt (omvang M)
+- [M] Reisscene als je meerijdt (meerijden.js): godot/src/Gde.Game/Transit/RideCard.cs toont alleen een lijnplaatje (omvang M)
+- [M] Stortbuiverzekering en plaagbestrijding (parcelcare.js): ontbreekt (omvang M)
+- [S] Tijdlijn van eerstvolgende treinen op het vertrekbord (departuretimeline.js): BoardPanel toont alleen regels, geen tijdas
+- [S] Sputterende motor bij beschadigd voertuig (enginesputter.js): Alleen vliegtuigen sputteren (AircraftDamage), auto's niet
+- [S] Evenementen in de wereld met afsluitingen en vrijgemaakte straat (evenementenlive.js): Agenda, melding en kramen zijn er; verkeer weghalen en botsing van het terrein niet aangetroffen
+- [S] Snelreizen vanaf halte en taxistandplaats (fasttravellive.js): Alleen via de kaart en telefoon, niet door bij halte of standplaats in te stappen
+- [S] Vetspoor van de tankwagen (fattrail3d.js): Ontbreekt
+- [S] Zicht en mist bij hoog vliegen (flightview.js): Geen aparte zichtregels voor hoogte aangetroffen
+- [S] Fotomodus met weer, tijd en galerij (fotomodusui.js): PhotoMode heeft vrije camera en filter; galerij in het menu niet aangetroffen
+- [S] Extra kapsels als schalen (hairshells.js): Niet aangetroffen in wardrobe-bake of FigurePack
+- [S] Vluchtboot met vrije vaarrichting (heistboot.js): Geen keuze van vrij water voor de vluchtboot aangetroffen; niet nagespeeld
+- [S] Autorotatie bij motorstoring (heliauto.js): Niet aangetroffen
+- [S] Stof en veren bij landen en wegrijden (landfeel.js): godot/src/Gde.Game/Effects/VehicleFx.cs geeft bandenstof; stof bij landen te voet en opvliegende veren niet gevonden (omvang S)
+- [S] Parodie op het torenbord (luchtverkeer.js): AtcSystem heeft andere teksten; torenbord-regels ontbreken (omvang S)
+- [S] Borden van de markt (marktfiets.js): niet gevonden in de bake of in Gde.Game (omvang S)
+- [S] Aanrijregel voor je metgezel (metgezelregels.js): PedestrianSystem heeft metgezellen; de eigen regel niet gevonden (omvang S)
+- [S] Prompt, bord, tekstballon bij minigames (minigamekit.js): godot/src/Gde.Game/Activities/ActivityPanel.cs; NPC-ballonnen, windtekst, standtabel en stopvraag beperkt (omvang S)
+- [S] Motoren en brommers in het verkeer (motortraffic.js): soorten per plek en snelheid beperkt in de verkeersprofielen (omvang S)
+- [S] Nieuws na beroving, achtervolging, brug (nieuwslink.js): ontbreekt (omvang S)
+- [S] Tegenstander rijdt door buiten beeld (offstagerun.js): niet gevonden (omvang S)
+- [S] Binnenplaatsen tellen als buiten (openair.js): niet gevonden (omvang S)
+- [S] Padelwedstrijd met slagsoorten en prijzen (padelmatch.js): godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs; lob, slagkwaliteit en prijzen ontbreken (omvang S)
+- [S] Drukte op parkeerplekken per tijd (parkeerbezetting.js): geen bezettingsregel in ParkingBays (omvang S)
+- [S] Route rechts van de weg tekenen (pathlane.js): rechts houden niet bevestigd (omvang S)
+- [S] Oude studentenfietsen met afwijkingen (studentenfiets.js): Geen variatie voor barrelfietsen gevonden
+- [S] Vloeiende overgang tussen wegdekken (surfaceblend.js): Geen overgang in de baker gevonden
+- [S] Centrale biedt drie klanten aan, geen dode minuten (taxiklanten.js, taxiplanner.js): TaxiRun kiest zelf de klant
+- [S] Binnendoor-bonus (taximijlpalen.js): Geen binnendoorbonus gevonden
+- [S] Taxistandplaatsen met snelreizen (taxirank.js): Geen paal of prompt op standplaatsen
+- [S] Bomen en heggen van de rijbaan houden (tilegreenery.js, treeclear.js): Geen opschoning van groen op de weg gevonden in de baker
+- [S] Uitwijken voor sirenes (trafficyield.js): Uitwijken voor sirenes is er, stoppen voor voetgangers op een zebrapad zonder lichten niet
+- [S] Auto's stoppen voor voetgangers op het zebrapad (trafficyield.js): Uitwijken voor sirenes is er, stoppen voor voetgangers op een zebrapad zonder lichten niet
+- [S] Machinistencabine met tractiehendel en dodemansknop (treincabine.js): Geen cabinebord voor de machinist
+- [S] Binnenkant van de trein met stoelen en deuren (treininterieur.js): Geen treininterieur gevonden
+- [S] Computerboten die over het water varen en aanleggen (boatwater.js): Geen bootverkeer behalve rondvaart
+- [S] Sloot als val voor auto's (ditchsweep.js): Geen aparte slootcontrole bij hoge snelheid
+- [S] Zware tankwagen rijdt zwaar (heavyload.js): Geen lading-factoren voor de vettruck gevonden
+- [S] Verkeer mijdt te smalle wegen en water (roadfit.js): Geen passingscontrole gevonden
+- [S] Vloeiende bochtbogen voor AI (turnarcs.js): Geen voorberekende bochtbogen gevonden
+- [S] Belettering op voertuigen (vehicle_lettering.js): Geen blokletters op de flank gevonden
+- [S] Herkenbare onderdelen per catalogusmodel (vehicle_traits.js): Niet aangetoond in de modelbouw, alleen wat in de gebakken modellen zit
+- [S] Alle uiterlijke onderdelen zichtbaar op het model (vehiclelook3d.js): TuningKit toont minder dan de JS-versie
+- [S] Loopbaan bus, taxi en trein bij Noorderspoor (vervoer.js): Losse bijbanen wel, geen doorlopende loopbaan vervoer
+- [S] Kaart volgt wat je bestuurt (duif, trein, boot) (viewanchor.js): Niet aangetoond dat de kaart de duif volgt
+- [S] Stuur, ploeg en aftakas zichtbaar bedienen (voertuigbediening.js): Geen meedraaiend stuur of werktuigbediening
+- [S] Snel wisselen van voertuig met de controller (voertuigwissel.js): Niet gevonden
+- [S] Kade houdt een langzame auto tegen (wateredge.js): Niet gevonden
+- [S] Oogstwedstrijd tegen elkaar (wedstrijdnet.js): Niet gevonden
+- [S] Controle of een punt op de rijbaan ligt (incl. kruisingsmidden) (wegvlak.js): Niet gevonden
+- [S] Einde van de wereld: verrassingen aan twaalf wegeinden (worldends.js): Niet gevonden
+- [S] Loodsen van zeeschepen als loopbaan (zeeschipvaart.js): Niet aangetoond als eigen loopbaan
+
+## Samen spelen en server (39)
 
 - [L] Samen boeren: maatschap, gedeeld veld, gedeelde machines (farmmultiplayer.js): Ontbreekt
 - [L] Koppeling van samen boeren aan de eigen boerderij (farmmultiplayerlive.js): Ontbreekt
 - [L] Samen werken aan een veld in vakken (fieldwork.js): Ontbreekt
-- [L] Maatschap: samen boeren (partnership.js): ontbreekt
-- [M] Bezit in Samen spelen: claims op percelen (bezitcoop.js): Zachte claim per speler tussen spelers niet gevonden
-- [M] Samen stemmen bij meerkeuze-bijbanen (bijbaanstem.js): Meestemmen door medespelers in bijbanen niet gevonden
-- [M] Samen oogsten of wedstrijd bij loopbanen (careercrewround.js): Gezelschapsronde bij loopbanen niet gevonden
-- [M] Bijbanen samen doen (coopbijbaan.js): Geen gezamenlijk bijbaankader gevonden
-- [M] Wie aan boord van de bus is (coopbus.js): Zie buscoop
-- [M] Duels van Jelle in Samen spelen (coopduel.js): Niet gevonden
-- [M] Boot of brommer van de ander bij duels (coopduelvoertuig.js): Zie coopduel
+- [L] Maatschap: samen boeren (partnership.js): ontbreekt (omvang L)
 - [M] Kaartlaag Land bij samen boeren (fieldmaplayer.js): Ontbreekt
 - [M] Stappenflow voor de aftrap met Aanpassen (footballkickoffflow.js): Geen wedstrijdkaart en keuzeschermen
 - [M] Schermen van de voetbalstart en aftellen (footballkickoffui.js): Ontbreekt
-- [M] Lobbyscherm (lobbyui.js): godot/src/Gde.Game/Multiplayer/LobbyPanel.cs is eenvoudiger: geen kleur- of figuurkeuze, geen verbindingstest
-- [M] Berichten en schermen ploegspel (loopbaansamennet.js): ontbreekt
-- [M] Wachtkamer voor het laden (multiplayerprelobby.js): godot/src/Gde.Game/Multiplayer/Lobby.cs komt pas na het laden van de wereld
-- [M] Hosten en meedoen zonder wereld (multiplayerprelobbyflow.js): ontbreekt
-- [M] Meedoen aan wedstrijd, rematch, AI-aanvulling (multiplayerwedstrijd.js): godot/src/Gde.Simulation/Activities/ActivitySystem.cs; geen 10 s-uitnodiging, rematch of aanvulling
-- [M] Stappen voor hosten en meedoen (multiplayerwizard.js): geen wizard
-- [M] Schermen van die wizard (multiplayerwizardui.js): ontbreekt
-- [S] Schatting opbrengst en terugverdientijd van een koop (bezitrendement.js): Terugverdientijd niet gevonden
-- [S] Zien dat een ander bezig is met een activiteit (coopbezig.js): Status 'bezig' van medespelers niet gevonden
-- [S] Medespeler met hengel of pan in beeld (coopbezig3d.js): Zie coopbezig
-- [S] Cutscenes samen bekijken (coopcut.js): Gezamenlijk starten en overslaan met stemming niet gevonden; ieder eigen regisseur
-- [S] Scherm als een speler wegvalt (wachten) (coophold.js): Wachtscherm bij wegvallen niet gevonden
-- [S] Op bezoek in het veilige huis van een medespeler (coophuizen.js): Bezoek aan andermans huis niet gevonden
-- [S] Overlayschermen bij wachten en wegvallen (coopoverlay.js): Zie coophold
-- [S] Plafond op wat een gast verdient (coopplafond.js): Begrenzing van gastbeloningen niet gevonden
-- [S] Gast ziet filmpje, gesproken regel en keuze van de host (coopscene.js): Meekijken met scène en gesprekskeuze niet gevonden
-- [S] Punten- en beurtwedstrijden samen (coopwedstrijdpunt.js): Gezamenlijke scorelijst voor skate en hengelen niet gevonden
-- [S] Ieder eigen ronde golf, samen uitslag (coopwedstrijdscore.js): Gezamenlijke uitslag golf niet gevonden
-- [S] Tijdwedstrijd klimtoren samen (coopwedstrijdtijd.js): Gezamenlijke tijdlijst niet gevonden
+- [M] Lobbyscherm (lobbyui.js): godot/src/Gde.Game/Multiplayer/LobbyPanel.cs is eenvoudiger: geen kleur- of figuurkeuze, geen verbindingstest (omvang M)
+- [M] Berichten en schermen ploegspel (loopbaansamennet.js): ontbreekt (omvang M)
+- [M] Wachtkamer voor het laden (multiplayerprelobby.js): godot/src/Gde.Game/Multiplayer/Lobby.cs komt pas na het laden van de wereld (omvang M)
+- [M] Hosten en meedoen zonder wereld (multiplayerprelobbyflow.js): ontbreekt (omvang M)
+- [M] Meedoen aan wedstrijd, rematch, AI-aanvulling (multiplayerwedstrijd.js): godot/src/Gde.Simulation/Activities/ActivitySystem.cs; geen 10 s-uitnodiging, rematch of aanvulling (omvang M)
+- [M] Stappen voor hosten en meedoen (multiplayerwizard.js): geen wizard (omvang M)
+- [M] Schermen van die wizard (multiplayerwizardui.js): ontbreekt (omvang M)
 - [S] Van wie het erf is bij samen boeren (farmyardwork.js): Ontbreekt
 - [S] Cabine-HUD voor een gast als machinist (gastcabine.js): Niet aangetroffen
 - [S] Sterren door een gast tellen voor de reputatie van de host (gastnaam.js): Niet aangetroffen
 - [S] Gasten mee als het verhaal de speler verplaatst (groepwarp.js): Niet aangetroffen
 - [S] Gast kiest eigen spuitkleur (guestpaint.js): Niet aangetroffen
-- [S] Lobby, code en openbare lijst (lobby.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wachtwoord naast de code, uitnodigen en verbindingstest ontbreken
-- [S] Deur heeft voorrang op voertuig (lobby_door.js): voorrangsregel niet gevonden
-- [S] Stadsaankleding van de opener bij de gast (multiplayerdressing.js): niet gevonden
-- [S] Speelgevoel per speler (schud, trilling) (multiplayerfeel.js): niet als eigen regel nagebouwd
-- [S] Moi-toets en reizen naar een medespeler (multiplayergelijken.js): alleen PingCommand
-- [S] Doel delen met J of N (multiplayergoal.js): niet gevonden
-- [S] Scherm bij hostwissel (multiplayerhostwisselui.js): alleen meldingen; overdrachtsscherm ontbreekt
-- [S] Naamlabels verkleinen en afkorten (multiplayerlabels.js): RemotePlayers gebruikt Label3D zonder deze regels
-- [S] Wie is klaar met laden (multiplayerloadsync.js): geen voortgang per speler
-- [S] Wiel voor zinnen (multiplayerphrasesradial.js): zinnen staan als knoppen in SocialPanel; wiel ontbreekt
-- [S] Voorlaadscherm lobby (multiplayerprelobbyui.js): godot/src/Gde.Game/Multiplayer/LobbyPanel.cs alleen na laden
-- [S] PvP in de open wereld (multiplayerpvpwereld.js): CombatSystem.PvpHit; aanrijden en schieten uit voertuig niet nagegaan of afwezig
-- [S] Ieder kiest zelf zijn reis (multiplayerreis.js): reizen is een groepsvoorstel in plaats van een eigen keuze
-- [S] Kamer en verdieping van medespelers in flats (multiplayerroom.js): niet gevonden
-- [S] Sorry-zeggen tegen een getuige (multiplayersorry.js): niet gevonden
-- [S] Hostwissel met aftelling (multiplayersuccession.js): godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt
-- [S] Gezocht per speler, vermommen als gast (multiplayerwanted.js): PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd
-- [S] Controle op uit de pas lopen (net/desync.js): geen desync-hash
-- [S] STUN, brokers en terugval (net/netconfig.js): godot/src/Gde.Net/Online/OnlineConfig.cs: STUN en MQTT; BitTorrent-trackers en PeerJS ontbreken
-- [S] Openbare lijst met favorieten en sortering (net/serverlijst.js): godot/src/Gde.Net/Online/PublicList.cs, godot/src/Gde.Net/NameFilter.cs; favorieten, verbergen, sorteren en activiteitswoord ontbreken
-- [S] Trage gast minder vaak bijwerken (net/snaprem.js): godot/src/Gde.Net/HostSession.cs slaat over bij volle wachtrij; halvering ontbreekt
-- [S] Rem op raden van wachtwoord (net/wachtwoordrem.js): godot/src/Gde.Net/Protocol.cs GuessBrake heeft alleen een totaalplafond; blok per aanvrager ontbreekt
-- [S] Gezamenlijke beloningskaart (samenbeloning.js): alleen ranglijst in de activiteitskaart
-- [S] Overzicht wie speelt wat (samenoverzicht.js): StoryGroups bestaat; geen overzichtsregels per speler
-- [S] Eén keer uitleggen wat samen wel kan (samenplan.js): niet aanwezig
-- [S] Verbinding in gewone woorden (Goed, Matig, Slecht, Weg) (samensignaal.js): niet aanwezig
-- [S] Automatisch meedoen, hosten of besloten bij start (sessiekeuze.js): handmatig via menu; geen bootkeuze
-- [S] Sessiebord per activiteit (sessionboard.js): niet aanwezig
-- [S] Sessie starten zodra de wereld speelbaar is (sessionboot.js): alleen via --host/--join of menu
-- [S] Eén startkaart: doel, medaille-eisen, beloning, samen, record (startkaart.js): JobCard toont tijd en medailles; geen startkaart vooraf voor alle activiteiten
-- [S] Conducteursronde en rollen Samen met de trein (treincontrole.js, treincoop.js): Alleen de ene conducteursvraag, geen rollen voor gasten
+- [S] Lobby, code en openbare lijst (lobby.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wachtwoord naast de code, uitnodigen en verbindingstest ontbreken (omvang S)
+- [S] Deur heeft voorrang op voertuig (lobby_door.js): voorrangsregel niet gevonden (omvang S)
+- [S] Stadsaankleding van de opener bij de gast (multiplayerdressing.js): niet gevonden (omvang S)
+- [S] Speelgevoel per speler (schud, trilling) (multiplayerfeel.js): niet als eigen regel nagebouwd (omvang S)
+- [S] Moi-toets en reizen naar een medespeler (multiplayergelijken.js): alleen PingCommand (omvang S)
+- [S] Scherm bij hostwissel (multiplayerhostwisselui.js): alleen meldingen; overdrachtsscherm ontbreekt (omvang S)
+- [S] Wie is klaar met laden (multiplayerloadsync.js): geen voortgang per speler (omvang S)
+- [S] Wiel voor zinnen (multiplayerphrasesradial.js): zinnen staan als knoppen in SocialPanel; wiel ontbreekt (omvang S)
+- [S] Voorlaadscherm lobby (multiplayerprelobbyui.js): godot/src/Gde.Game/Multiplayer/LobbyPanel.cs alleen na laden (omvang S)
+- [S] PvP in de open wereld (multiplayerpvpwereld.js): CombatSystem.PvpHit; aanrijden en schieten uit voertuig niet nagegaan of afwezig (omvang S)
+- [S] Ieder kiest zelf zijn reis (multiplayerreis.js): reizen is een groepsvoorstel in plaats van een eigen keuze (omvang S)
+- [S] Kamer en verdieping van medespelers in flats (multiplayerroom.js): niet gevonden (omvang S)
+- [S] Hostwissel met aftelling (multiplayersuccession.js): godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt (omvang S)
+- [S] Gezocht per speler, vermommen als gast (multiplayerwanted.js): PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd (omvang S)
+- [S] Controle op uit de pas lopen (desync.js): geen desync-hash (omvang S)
+- [S] STUN, brokers en terugval (netconfig.js): godot/src/Gde.Net/Online/OnlineConfig.cs: STUN en MQTT; BitTorrent-trackers en PeerJS ontbreken (omvang S)
+- [S] Openbare lijst met favorieten en sortering (serverlijst.js): godot/src/Gde.Net/Online/PublicList.cs, godot/src/Gde.Net/NameFilter.cs; favorieten, verbergen, sorteren en activiteitswoord ontbreken (omvang S)
+- [S] Trage gast minder vaak bijwerken (snaprem.js): godot/src/Gde.Net/HostSession.cs slaat over bij volle wachtrij; halvering ontbreekt (omvang S)
 - [S] Alle clubvoorstellen met accepteren en overdracht (voetbalclubsamen.js, voetbalclubsessie.js): Alleen ruil van spelers gevonden
-- [?] instelling: samenRol (settings.js): Voorselectie laatste rol bij Samen spelen niet gevonden.
-- [?] controllerindeling: coopvraag (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] saveveld coopGebeurtenissen (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] dienst installeren, systemd, launchd en Docker-voorbeeld (server/pakket): Geen dienstbestanden voor de Godot-server gevonden.
 
-## Economie, bedrijven en bezit (53)
+## Verhaal, missies en films (36)
 
-- [M] Ketenwagens in de wereld (chaintrucks3d.js): Zie chaintrucks
-- [M] Hofwinkel van Hoeve Zeldenrust (farmshop.js): Ontbreekt (alleen tellerpagina van een boerderijwinkel om te kopen)
-- [M] Landarbeiders en verpachten (farmstaff.js): Geen personeel op de akker
-- [M] Handel uit eigen oogst en goederen (loopbaanhandel.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs doet oogst en snacks; zaaigoed, mest en overige goederen ontbreken
-- [M] Ritje naar ziekenhuis of politiebureau na flauwvallen/oppakken (respawn.js): alleen laadscherm en verplaatsing; geen scène naar de echte voorziening
-- [M] Verschijnen binnen in de woning (spawnbinnen.js): nieuw spel begint buiten voor de flat (HomeStart)
-- [S] Afleveroverzicht na een vracht op één kaart (afleverstaat.js): Afrekenkaart met regels na het lossen niet gevonden
-- [S] Kaartlabels van winkelcentra op de juiste plek (ankerpunten.js): Correctietabel voor ankerpunten niet gevonden
-- [S] Bankjesboek: rusten op bankjes levert iets op (bankjesboek.js): Alleen zitten (BenchIndex); boek met beloning ontbreekt
-- [S] Kop met geld, waarde en aandacht bij Land en bedrijf (bezitframe.js): BusinessPages zonder vaste kopband met vier waarden
-- [S] Boerderij Velden en Team met veldenkaart (bezitvelden.js): FarmPages zonder kaart met kleurtaal van de velden
+- [M] Menu en kaart onthullen volgens het verhaal (featurereveal.js): Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel
+- [M] Tammo en Tessa altijd herkenbaar in de opstelling, arbiters (footballroster.js): Geen eigen uiterlijk, nummer of assistenten in FootballStage
+- [M] Verhaalclubs en rolverdeling van de voetbalcarriere (footballstory.js): Alleen verzonnen clubs en rangmomenten; De Hoekers en verhaalcast niet aangetroffen
+- [M] Thuis groeit mee met het verhaal (homegrowth.js): Niet aangetroffen
+- [M] Aankleding van missieplekken (missiedecor.js): godot/src/Gde.Simulation/Places/Dressing.cs dekt M01, M13, M19, M20, M22 en M26; overige plekken niet (omvang M)
+- [M] Extra laag M17 tot M26 (missions_akte45.js): godot/tools/story/defs.mjs importeert deze laag niet (omvang M)
+- [M] Bus- of treindienst starten bij elke halte en elk station (ovmissie.js): MachinistSystem.StartService; starten bij de halte ontbreekt (omvang M)
+- [M] Missiestap binnen in een pand (pandopdracht.js): godot/src/Gde.Simulation/Story/StoryData.cs kent geen pand-stap (omvang M)
+- [M] Koe terugbrengen met verhaalfasen (pg_koe.js): HerdRun alleen het drijven (omvang M)
+- [S] Overlap, onderbreking en stilte in gesprekken (dialogueform.js): Geen ov/cut/pause-tags in Dialogue of CutsceneDirector
+- [S] Zichtbare eierkratten in missie M09 (eggcrates3d.js): Geen kratten achter het voertuig
+- [S] Clubtenue van Tammo en Tessa (footballkit.js): Geen clubtenue per carriere
+- [S] Vrije plek voor de missieheli (helispawn.js): Hoort bij de ontbrekende helimissie
+- [S] Voortgang, wachtreden en tijd bij een missie (missiefeedback.js): godot/src/Gde.Game/Main.Hud.cs toont titel, vraag en meters; teller en resterende tijd beperkt (omvang S)
+- [S] Missievoertuig is geen diefstal (missievoertuig.js): uitzondering niet gevonden (omvang S)
+- [S] Herstarten bij checkpoint (missioncheckpoint.js): godot/src/Gde.Simulation/Story/StorySystem.cs Checkpoint; momentopname van voertuig en wereld beperkt (omvang S)
+- [S] Voorwaarden om te starten met uitleg (missiongates.js): godot/src/Gde.Simulation/Story/StoryFacts.cs; uitleg waar je iets haalt beperkt (omvang S)
+- [S] Markervormen en waypointstippen (missionmarker3d.js): gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs) (omvang S)
+- [S] Eisen als boot, wapen, racewagen (missionrequirements.js): godot/src/Gde.Simulation/Story/StoryFacts.cs kent een deel; melding verkeerd voertuig beperkt (omvang S)
+- [S] Wachttijden, vastlopen en opnieuw spawnen (missionrules.js): godot/src/Gde.Simulation/Story/StoryWorld.cs; vastloopdetectie en dijketappes beperkt (omvang S)
+- [S] Cijfers op de uitslagkaart (missionstats.js): tijd, schade en stuntregels ontbreken; alleen medailles (omvang S)
+- [S] Doel op winkel, weg of verhuur bepalen tijdens spelen (missiontarget.js): godot/tools/story/defs.mjs place() legt vaste coordinaten vast (omvang S)
+- [S] Missievoertuig blijft instapbaar (missionvehicleguard.js): godot/src/Gde.Simulation/Story/StoryWorld.cs Guard; na herhaald doodgaan faalt de missie (omvang S)
+- [S] Centrale planner van verhaalmomenten (narrative.js): godot/src/Gde.Simulation/Services/StreetSceneSystem.cs MayStart regelt een deel (omvang S)
+- [S] Ingesproken ballonnen bij uitjes en kaartrand (ommelandtalk.js): wereldeindes ontbreken (omvang S)
+- [S] Mijlpaalritme met beloning elke 2 tot 3 uur (story_pace.js): Geen mijlpaalritme van het verhaal gevonden
+- [S] Vier verhaalgebieden (storyareas.js): Geen gebiedsindeling van het verhaal gevonden
+- [S] Winkel markeert wat het verhaal wil dat je koopt (storyshop.js): Aankoopstap telt via aankomst, geen banner in de winkel
+- [S] Gesprek met eigen paneel houdt verhaalpraat vast (talkhold.js): Geen blokkade voor een gesprek met paneel (Beppe) gevonden
+- [S] Eigen uiterlijk van de twee woningen van Tammo en Tessa (thuis3d.js): Geen woninggevels voor de startflats gevonden
+- [S] Pinautomaat-aanhanger achter de missiewagen (towkinematics.js, towtrailer.js): Geen aanhanger bij de missie 'Even pinnen' (alleen vrachtopleggers)
+- [S] Trailer- en openingsmontage voor promotie (trailerprops.js): Rekwisieten van de oude montage (vitrinekamer, pinautomaat, vlaggen) niet gebouwd
+- [S] Personages met draaiend model (verhaalui.js): Geen personagealbum gevonden
+- [S] Wedstrijd als uitzending kijken (voetbalkijken.js): Geen kijkstand zonder spelen
+- [S] Carrière pas open na verhaalvoortgang (voetbalpoort.js): Geen ontgrendelpoort voor voetbal
+
+## Economie, bedrijven en bezit (30)
+
+- [M] Handel uit eigen oogst en goederen (loopbaanhandel.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs doet oogst en snacks; zaaigoed, mest en overige goederen ontbreken (omvang M)
 - [S] Boerderijproducten van schuur naar snackwagen (farmdelivery.js): Geen pad van eigen oogst naar de wagen
 - [S] 3D-previewmodellen op de boerderijschermen (farmmodels3d.js): FarmPages heeft geen modelplaatjes
 - [S] 3D-plaatjes bij boerderijkaarten (farmpics.js): Ontbreekt
 - [S] Plaatsvakken en iconen van boerderijplaatjes (farmpicshtml.js): Ontbreekt, zie farmpics
 - [S] Urgentie en etappes van de vrachtrit (freighthud.js): Alleen urgentietekst bij de opdracht; etappestand onderweg niet
-- [S] Dagprijs per gewas (gewasmarkt.js): Niet aangetroffen
 - [S] Kast toont wat een outfit aan de politie verandert (kledingkeuze.js): Niet aangetroffen
-- [S] Kleding passend bij leeftijd (leeftijdkleding.js): geen koppeling leeftijd-kleding in de port
-- [S] Partijen verkopen als boer (loopbaanhandelboer.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs; partijen van 10 kg en eerlijke prijs uit de vrachtketen niet gevonden
-- [S] Modellen in de Spullen-viewer (models3d_spullen.js): godot/src/Gde.Game/Menu/BagViews.cs toont figuur en voertuig; kleine spullen als model niet gevonden
-- [S] Geld voor omver rijden met limiet (omverrijden.js): sterren bij omver rijden bestaan (branch godot/rest-decor), de geldregeling niet
-- [S] Mensen reageren op je kleding (outfitreact.js): godot/src/Gde.Simulation/Wardrobe/ClothingRules.cs compliment; setreacties en incognito ontbreken
-- [S] Banken en bakken in bekende parken (parkplekken.js): bake gebruikt alleen OSM-banken
-- [S] Percelen op de kaart met koop en huur (perceelmap.js): godot/src/Gde.Game/Ui/Logic/MapLegend.cs percelen en tekoop; kleuren per eigendom niet gevonden
-- [S] Kledingstijl per wijk en complimenten (plekkleding.js): Compliment bestaat; winkelaanbod volgt de wijkstijl niet
-- [S] Aankoop terugdraaien (purchaseundo.js): alleen kleding en kapper (UndoPurchaseCommand); werkplaats en spuitcabine niet
-- [S] Bon met wat een keuze kost en alternatief (shopbon.js): prijs en reden bij weigeren; geen bon met alternatief en risico
-- [S] 3D-productmodellen in de winkel (shopmodels3d.js): tegels met plaatjes, geen productmodellen
-- [S] Bakronde op de maat in het wagenscherm (snackbakronde.js): niet aanwezig
-- [S] 3D-model per ding in Spullen (spullen3d.js): tegels met plaatjes; alleen voertuigen als model
+- [S] Kleding passend bij leeftijd (leeftijdkleding.js): geen koppeling leeftijd-kleding in de port (omvang S)
+- [S] Partijen verkopen als boer (loopbaanhandelboer.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs; partijen van 10 kg en eerlijke prijs uit de vrachtketen niet gevonden (omvang S)
+- [S] Modellen in de Spullen-viewer (models3d_spullen.js): godot/src/Gde.Game/Menu/BagViews.cs toont figuur en voertuig; kleine spullen als model niet gevonden (omvang S)
+- [S] Mensen reageren op je kleding (outfitreact.js): godot/src/Gde.Simulation/Wardrobe/ClothingRules.cs compliment; setreacties en incognito ontbreken (omvang S)
+- [S] Banken en bakken in bekende parken (parkplekken.js): bake gebruikt alleen OSM-banken (omvang S)
+- [S] Percelen op de kaart met koop en huur (perceelmap.js): godot/src/Gde.Game/Ui/Logic/MapLegend.cs percelen en tekoop; kleuren per eigendom niet gevonden (omvang S)
 - [S] Routebegeleiding van de vrachtrit (truckpathing.js, vrachtnav.js): Geen eigen afslagbegeleiding over de weg voor de vrachtrit (alleen kaartroute)
 - [S] Paneel voor uitjes (snackketen, veilige huizen) (uitjepaneel.js): Geen eigen presentatie voor deze uitjes, wel gewone pagina's
 - [S] Vrachtcontracten op het water (De Drie Zusters) (vaarvracht.js): Geen watervracht gevonden
@@ -594,138 +324,16 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Rondslingerende spullen en bekleding in voertuigen (voertuigbekleding.js): Niet gevonden
 - [S] Kleding met volume (3D-stukken) (volumebody.js, volumedefs.js): Geen volumemodellen gevonden
 - [S] Zichtbare laadruimte van busjes, vrachtwagens en kofferbak (vrachtruimte.js, vrachtruimte3d.js): Alleen lading op aanhangers
-- [S] Donkere rand bij vermoeidheid (vrachtschermen.js): Alleen een meter
 - [S] Wachtkring met voortgangsring en spullen (wachtkring.js, wachtprops.js): Niet gevonden
-- [S] Kaartlaag Woningen (woningkaart.js, woningkaartdraw.js): Geen woningmarkers op de kaart
+- [S] Kaartlaag Woningen (woningkaartdraw.js): Geen woningmarkers op de kaart
 - [S] Gehuurde of gekochte woning als hoofdthuis (woonthuis.js): Niet aangetoond
 - [S] Kraampjes en aankleding van dagevenementen (worldlife.js, worldlife3d.js): Alleen figuren, aankleding niet aangetoond
-- [?] instelling: truckRealistic (settings.js): Keuze realistische rijtijden truck niet gevonden.
-- [?] toets 6: Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame (controls.js): Sneltoets andere outfit niet gevonden; wel via de kast.
-- [?] controllerindeling: foodtruck (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
 
-## Geluid, muziek en stemmen (57)
-
-- [M] Gezichtsstemming per regel in cutscenes (cutface.js): Gezichtsuitdrukkingen niet gevonden
-- [M] Reagerend nieuws op de radio (nieuwsticker.js): RadioTalk.Headline is vast nieuws
-- [M] Voetstappen, wapens, voertuigdetails, politieradio (sfx/foley.js): voetstappen en torenradio bestaan; wapenhandling, portieren en detailklanken niet volledig
-- [S] Eigen geluidje per prestatie (achievementgeluid.js): Alleen twee algemene clips (ui_achievement_0/1 in AudioCues); geen geluid per categorie
-- [S] Prestatie als moment: stempel die inslaat (achievementunlock.js): Alleen een gewone melding in NoticeView; stempelanimatie ontbreekt
-- [S] Gevoel van balsporten (klap, geluid) (balgevoel.js): Slaggevoel-regels niet gevonden
-- [S] Fietsers met een speakertje met muziek (bikespeaker.js): Alleen barktekst; geen muziek uit een fiets gevonden
-- [S] Lijnnummer en bestemming op de bus (busboard.js): Bestemmingsbord op bussen niet gevonden
-- [S] Embleem per radiozender (channelemblems.js): Zenderemblemen niet gevonden
-- [S] Geluiden bij aankleden (rits, gordijn) (clothingsfx.js): Alleen tasritsel in de winkel
-- [S] Geluid in de flat boven in de toren (flatgeluid.js): Ontbreekt
-- [S] Draaiende deur met veer en geluid (interiordoor.js): Deurblad is een blok zonder zwaaibeweging
-- [S] Muziekkeuze per programma (musicpick.js): godot/src/Gde.Game/Audio/RadioModel.cs; artiestrem en lenen uit andere pool ontbreken
-- [S] Toestemming voor online (onlineconsent.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; een deel van de teksten en de naamcontrole ontbreekt
-- [S] Scherm toestemming (onlineconsentui.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wie ziet wat en schakelaar niet gevonden
-- [S] OV-lijn op de kaart bij bestemmingskeuze (ovkaart.js): godot/src/Gde.Simulation/Transit/TravelOptions.cs toont alleen opties
-- [S] Zenderkaart: regels (radiocard.js): bij wisselen is er geen zenderkaart
-- [S] Zenderkaart in beeld (radiocardui.js): niet aanwezig (owner-wens 'premium' zenderwissel)
-- [S] Radio bedienen: N kort volgende, lang uit/wiel (radiocontrol.js): StepChannel en wielmenu bestaan; kort/lang-gedrag van de N-toets niet
-- [S] Zender delen in een gedeeld voertuig (radiogroup.js): niet aanwezig, ook niet in Samen spelen
-- [S] Zenderkiezer bij Instellingen > Geluid (radiokeuze.js): geen zenderrij in de instellingen
-- [S] Vloeiende zenderwissel met fade en afstemgeluid (radioswitch.js): geen fade- of wachtregels bij wisselen
-- [S] Zender per voertuigtype bij instappen (radiovehicle.js): niet aanwezig
-- [S] HUD-hint hoe je het radiowiel opent (radiowielhint.js): niet aanwezig
-- [S] Stadiongeluiden (sfx/arenabank.js): fluit, gezang en 'oh' bestaan; de volle bank (balklanken, fluitvarianten) niet
-- [S] Regels stadiongeluid (sfx/arenasound.js): alleen enkele gebeurtenissen; publieksniveau en stemlimiet ontbreken
-- [S] Kamertoon per soort pand (sfx/binnenklank.js): alleen ruimte_binnen als algemene laag
-- [S] Muziekstand tijdens scène uitvoeren (sfx/cutmusic.js): data wordt gelezen; aanvallen/loslaten en duck niet als geheel teruggevonden
-- [S] Voertuiggeluid stil tijdens cutscene (sfx/cutstil.js): geen regel gevonden
-- [S] Extra eenmalige klanken (carbidknal, winkelbel, brug) (sfx/fxbank.js): deels via opnames in SoundTriggers; geen volledige bank
-- [S] Geluidslagen per omgeving met haven, spoor, verkeer, occlusie (sfx/lagenplan.js): haven- en verkeerslaag en binnen-occlusie ontbreken
-- [S] Foley voor discgolf, skatepark, klimtoren (sfx/minigamefoley.js): geen eigen klanken teruggevonden
-- [S] Missie-stings (start, stap, bijna mislukt, medailles) (sfx/missiebank.js): geroepen regels en een winst-sting; geen volledige stingset
-- [S] Omgevingsgeluid uit echte geluidskaarten (Lden) (sfx/omgevingsgeluid.js): geluid_lden.bin wordt niet gelezen
-- [S] Afstemgeluid tussen zenders (sfx/radiotune.js): niet aanwezig
-- [S] Remgeluid volgt de rem (sfx/remgeluid.js): piepklank is er; envelop die de rem volgt niet
-- [S] Gelijkgetrokken niveau per opname (sfx/sampletrim.js): trim-tabel niet overgenomen
-- [S] Mix volgt plek, uur en gesprek (sfx/sfxfeel.js): briesregels en spraakhold niet teruggevonden
-- [S] Geluid traumaheli en luchtballonbranders (sfx/sky.js): geen rondvliegende heli en ballongeluid
-- [S] API voor missie-stings (sfx/stingen.js): zie missiebank
-- [S] Geluidslaag per streek (sfx/streekklank.js): alleen water/groen uit GroundSound, niet per streek
-- [S] UI-geluidstaal (weigeren, toast, ontdekking, rang) (sfx/uibank.js): knop-, schakel- en bladklanken; overige klanken niet volledig
-- [S] Regels welk geluid bij welke melding (sfx/uitaal.js): niet als geheel aanwezig
-- [S] Eigen dagritme van geluid per wijk (sfx/wijkklank.js): niet aanwezig
-- [S] Foley hengelen, uit water klimmen, hapje, lagen per streek (sfx/worldbank.js): niet volledig
-- [S] Sprekerkleuren in ondertitels (speakers.js): geen kleur per personage gevonden
-- [S] Korte geluidjes bij aftellen, finish, Meedoen en trein (stings.js): Alleen voetbal- en UI-geluiden gevonden
-- [S] Verhaalmoment vraagt een bepaalde plaat op de radio (storyradio.js): Radio heeft geen verzoek vanuit het verhaal
-- [S] Geluid in werkplaats en bij de kapper (tuningsfx.js): Geen eigen werkplaatsgeluiden
-- [S] Stemmen vooraf laden (voiceprewarm.js): Clips laden bij eerste gebruik
-- [S] Scèneduur oprekken tot de stem klaar is (voicetiming.js): Niet aangetoond voor films
-- [S] Wandeling Winsum met stempelposten (wandeling.js, wandelrules.js, wandelstatus.js): Route staat in de data, geen activiteit aangetoond
-- [S] Wijken met een eigen groet (wijkstem.js): Niet gevonden
-- [?] toets u: Geluid aan of uit (controls.js): Toets geluid aan of uit niet gevonden; wel een instelling.
-- [?] omgevingsgeluid volgens de RIVM-kaart (game/data/geluid_lden.bin): Geen lezer van dit bestand gevonden in godot/.
-
-## HUD, menu's, instellingen en bediening (52)
-
-- [M] Scherm voor goederen tussen loopbanen (freightui.js): Zie freightchain
-- [M] Scherm maatschap (partnershipui.js): ontbreekt
-- [M] Pauzemenu met instellingen (pausemenu.js): godot/src/Gde.Game/Ui/PauseMenu.cs, SettingsPage; veel JS-instellingen ontbreken (drukte, resolutie, helderheid e.a.)
-- [M] Toetsprompts in de wereld met leerbeheer (prompts.js): een HUD-promptregel; geen zwevende chips per doel en geen 'al geleerd'-onderdrukking
-- [M] Live regelwidget met icoon (limiet, teller, voorraad) (regelwidget.js): niet aanwezig
-- [S] Eigen kleur en icoon per loopbaan (carrieresfeer.js): Sfeerthema per loopbaan niet gevonden
-- [S] Jouw cijfers in de aftiteling (creditsstats.js): Spelerscijfers in CreditsRoll niet gevonden
-- [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
-- [S] Melding oogstklaar (harvestnotice.js): Niet aangetroffen
-- [S] Koptelefoons op hoofden (headphones.js): Niet aangetroffen
-- [S] Datum en dagmarkering op de HUD (hudcalendar.js): Geen datumchip in HudModel aangetroffen
-- [S] Iets kopen aan de balie van een interieur zonder eigen menu (interiorbuy.js): Niet aangetroffen
-- [S] Kiekdoar-nieuwsmeldingen op de telefoon (kiekdoarregels.js): Alleen radiostem breekt in; telefoonkoppen niet aangetroffen
-- [S] Meldingen uitstellen tot na laden (loadwait.js): niet gevonden
-- [S] Detailpaneel per vak (loopbaanui.js): godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt
-- [S] Menu wacht op meldingen (menugate.js): geen meldingkaart boven open menu of kaart
-- [S] Melding binnen het menu (menumelding.js): ontbreekt
-- [S] Twee focusniveaus in menu's (menuniveau.js): niet gevonden
-- [S] Lijst standpunten voor de titelachtergrond (menuplekken.js): godot/src/Gde.Game/Main.Title.cs kent alleen de toren of de eigen plek
-- [S] Menu pas tonen als het klaar is (menuready.js): Hud.MenuOpen; meldingkaart ontbreekt
-- [S] Regie zolderraam, kiosk en telefoon (openingraam.js): niet gevonden buiten de gewone cutscene
-- [S] Controllercombinaties (padcombo.js): herhaal en voertuigwissel ontbreken
-- [S] Scherm Controller testen (padtest.js): ontbreekt
-- [S] Pauzetoestand bij meldingen (pausestate.js): Hud.MenuOpen; meldingkaart over menu ontbreekt
-- [S] Teksten minigames (pg_lines.js): data van verhaal en voortgang; intro's en ballonnen deels
-- [S] Telefoon en contacten (phone.js): godot/src/Gde.Game/Phone/PhoneScreen.cs, godot/src/Gde.Game/Phone/PhoneServices.cs; klussen van Berend en garagebel beperkt
-- [S] Telefoonapps (phoneapp.js): godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs heeft 5 van 8 apps
-- [S] 'Weet je het zeker?' bij afsluiten (quitconfirmui.js): geen bevestiging bij Afsluiten gevonden
-- [S] HUD van het reuzenrad (reuzenradstatus.js): niet aanwezig
-- [S] Schuiven die het menu verschalen pas bij loslaten toepassen (schuiflogica.js): niet teruggevonden
-- [S] Spontane tellers met melding bij ronde stand (spontaantellers.js): niet aanwezig
-- [S] Stappen met iconen en animatie (uitleg.js, uitlegdata.js): Alleen tekstkaarten, geen geanimeerde stappen
-- [?] instelling: ritCamera (settings.js): Ritcamera in taxi en trein (cabine, achter, zij, boven) als keuze niet gevonden in GameSettings.
-- [?] instelling: zweven (settings.js): Keuze zweven na een val niet gevonden.
-- [?] instelling: levendeVignetten (settings.js): Schakelaar voor levende vignetten niet gevonden.
-- [?] instelling: gebakkenLicht (settings.js): Geen schakelaar; de grondschaduw wordt altijd gebakken (Gde.Baker).
-- [?] instelling: startBinnen (settings.js): Instelling Start binnen (thuis) niet gevonden.
-- [?] instelling: nieuwsInBeeld (settings.js): Schakelaar nieuws als kaart in de HUD niet gevonden (notices dekt alleen meldingsniveau).
-- [?] instelling: qteStand (settings.js): Keuze quicktime-events (normaal, makkelijk, overslaan) niet gevonden in de instellingen.
-- [?] instelling: stapAnimatie (settings.js): Schakelaar instapanimatie niet gevonden.
-- [?] instelling: terugkeerScene (settings.js): Schakelaar terugkeerscene niet gevonden.
-- [?] instelling: interieurDetail (settings.js): Keuze interieurdetail niet gevonden.
-- [?] instelling: drunkFx (settings.js): Keuze dronken-effect niet gevonden.
-- [?] instelling: startKeuze (settings.js): Voorselectie Alleen of Samen niet gevonden.
-- [?] toets [: Richtingaanwijzer links (nog eens: uit) (controls.js): Richtingaanwijzer links niet gevonden.
-- [?] toets ]: Richtingaanwijzer rechts (nog eens: uit) (controls.js): Richtingaanwijzer rechts niet gevonden.
-- [?] toets r: Lak of garagemenu (controls.js): Sneltoets voor lak- of garagemenu niet gevonden.
-- [?] controllerindeling: skutsje (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] controllerindeling: heli (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] controllerindeling: zit (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-- [?] controllerindeling: hengelen (controls.js): Geen eigen controllercontext in actions.json gevonden voor deze situatie.
-
-## Kaart, navigatie en ontdekken (46)
+## Kaart, navigatie en ontdekken (26)
 
 - [M] Kaartlaag Veroverd met grenzen en vlaggen (gebiedenkaart.js): Overzicht is er (CollectionPages), de laag op de kaart niet
-- [M] Signalen op de kaart (randpuls, pling, legenda) (mapsignals.js): geen signalenregister
-- [S] Kaartminiatuur van je perceel (bezitkaart.js): Niet gevonden
-- [S] Buurdorpen buiten de provincie op de kaart (borderplaces.js): Buurplaatsen buiten de provincie niet gevonden
-- [S] Hoofdpersoon zegt iets bij een HUD-kaart (cardlines.js): Alleen barkteksten geladen; koppeling aan kaarten niet gevonden
-- [S] Achtervolgers met eigen uiterlijk en kaartmarkering (chaserlook.js): RoadChaser rijdt wel; eigen uiterlijk en markering niet gevonden
-- [S] Eindeloos land voorbij de kaartrand (countryfield.js): Alleen Horizon; verzonnen percelen voorbij de rand niet gevonden
+- [M] Signalen op de kaart (randpuls, pling, legenda) (mapsignals.js): geen signalenregister (omvang M)
 - [S] Tijdlijn tekenen op het vertrekbord (departuretimelineui.js): Zie departuretimeline
-- [S] Medaille-eisen op de startkaart geschaald naar stand (difficulty_medals.js): Records zijn per stand, maar de geschaalde eisteksten zijn niet aantoonbaar overgenomen
 - [S] Foutmelding van het beeld als kaart (fouttoast.js): Alleen logbestand, geen melding aan de speler
 - [S] Kaart als een systeem blijft falen (framesafetekst.js): Ontbreekt
 - [S] Vier toestanden van een gebied op de kaart (gebiedtoestand.js): Ontbreekt met de kaartlaag
@@ -733,121 +341,91 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Waypoint naar de balie binnen (interior_counter_goal.js): Niet aangetroffen
 - [S] Kaartlaag Betreedbaar (interiormap.js): Niet aangetroffen in MapLegend of MapGroups
 - [S] Kaartjesknipper op het perron (kaartjescontrole.js): Ontbreekt
-- [S] Kaart niet buiten het kader pannen (kaartkader.js): Geen klem op de pan aangetroffen
-- [S] Shift-klik op de kaart teleporteert (kaartteleport.js): Alleen de teleportcheat zelf; shift-klik niet aangetroffen
 - [S] Ideale lijn op de kaart (kartline.js): Niet aangetroffen
-- [S] Boekje van de Kunstroute (kunst/artbooklet.js): Alleen algemene collectie kunstwerken
-- [S] Ontdekpunten hero-gebouwen stad (landmarks/herocity2_points.js): godot/data-src/places/export.mjs neemt alleen stad.landmarks en landmarkkits; de punten van herocity2 ontbreken op de kaart
-- [S] Ontdekpunten haven en industrie met melding (landmarks/heroprovincie_points.js): HERO_PROV_PUNTEN niet in de port (0 industrie- punten in godot/data-src/places/points.json, geen melding)
-- [S] Kaartpunten uit elkaar houden (mapdeclutter.js): godot/src/Gde.Game/Map/MapScreen.cs houdt afstand; clusteren en maximum per zoomniveau beperkt
-- [S] Kaartrand en buurstreken (mapedge.js): geen namen van buurstreken
-- [S] Eigen doel kiezen (mapgoal.js): godot/src/Gde.Game/Map/MapScreen.cs snapt op plek of station; afzetten op de dichtstbijzijnde weg ontbreekt
-- [S] Aanklikken van kaartpunten (mapiconhit.js): godot/src/Gde.Game/Map/MapScreen.cs snapt 36 px; prioriteit en klikken op de minimap ontbreken
-- [S] Kaartstijl (mapstyle.js): godot/src/Gde.Game/Map/MapStyle.cs; wegnadruk en zoomregels voor namen beperkt
-- [S] Ochtendkaart (ochtendkaart.js): ontbreekt
-- [S] Kaart met naam en stand bij die tip (ovhintlive.js): alleen de gesproken regel
-- [S] Randen van eigen percelen op de kaart (parceloutline.js): niet gevonden
-- [S] Telefoonmeldingen en oproepkaarten in de HUD (phonefeed.js): PhoneCard toont alleen de nieuwste kaart met teller; geen binnenkomende oproep om aan te nemen of weg te drukken, geen verhaalkaarten die bij overslaan vervallen
-- [S] Duivenplekken in de wereld en op de kaart (pigeonspots.js): twee startplekken in PigeonSystem.Spots; voerplekduiven en kaartpictogrammen ontbreken
-- [S] Eindbord 'Grunn is van jou' met alle verzamelingen (prestige.js): alleen de regel in de aftiteling
-- [S] Wereldlabels niet over HUD-kaarten (promptclear.js): geen ontwijkregel gevonden
-- [S] Kaart 'Waar waren we?' na Doorgaan (recapcard.js): dagboek heeft een samenvatting per deel; geen kaart bij terugkomst
-- [S] Stand van de recapkaart (recapstate.js): niet aanwezig
-- [S] Eén ontdekkingsmelding bovenin (wijk, plaats, uitzicht) (sightingnotice.js): losse meldingen en stemregel; geen gezamenlijke ontdekkingsregel voor alle soorten
-- [S] Eén toets zet of wist routepunt op eigen doel (snelwaypoint.js): alleen via de kaart
-- [S] Maximumsnelheidsbordje bij de snelheidsmeter (speedlimit.js): marge voor agent en flitser bestaat; geen bordje in de HUD
+- [S] Boekje van de Kunstroute (artbooklet.js): Alleen algemene collectie kunstwerken
+- [S] Ontdekpunten hero-gebouwen stad (herocity2_points.js): godot/data-src/places/export.mjs neemt alleen stad.landmarks en landmarkkits; de punten van herocity2 ontbreken op de kaart (omvang S)
+- [S] Ontdekpunten haven en industrie met melding (heroprovincie_points.js): HERO_PROV_PUNTEN niet in de port (0 industrie- punten in godot/data-src/places/points.json, geen melding) (omvang S)
+- [S] Kaartpunten uit elkaar houden (mapdeclutter.js): godot/src/Gde.Game/Map/MapScreen.cs houdt afstand; clusteren en maximum per zoomniveau beperkt (omvang S)
+- [S] Kaartrand en buurstreken (mapedge.js): geen namen van buurstreken (omvang S)
+- [S] Eigen doel kiezen (mapgoal.js): godot/src/Gde.Game/Map/MapScreen.cs snapt op plek of station; afzetten op de dichtstbijzijnde weg ontbreekt (omvang S)
+- [S] Aanklikken van kaartpunten (mapiconhit.js): godot/src/Gde.Game/Map/MapScreen.cs snapt 36 px; prioriteit en klikken op de minimap ontbreken (omvang S)
+- [S] Kaartstijl (mapstyle.js): godot/src/Gde.Game/Map/MapStyle.cs; wegnadruk en zoomregels voor namen beperkt (omvang S)
+- [S] Kaart met naam en stand bij die tip (ovhintlive.js): alleen de gesproken regel (omvang S)
+- [S] Randen van eigen percelen op de kaart (parceloutline.js): niet gevonden (omvang S)
 - [S] Fysiek bord in de wereld met tijden (stationbord3d.js): Alleen een schermpaneel, geen bord bij de abri gevonden
-- [S] Straatnaamborden aan het begin en eind van straten (streetsigns.js): Alleen namen op de kaart, geen borden in de wereld
 - [S] Stappen met iconen en animatie (uitlegkaarten.js): Alleen tekstkaarten, geen geanimeerde stappen
 - [S] Schrikkende voetganger vlucht via de stoep (vluchtroute.js): Niet aangetoond in de reacties
 - [S] Markeringen van de actieve route per vervoerswijze (waymarkers3d.js): Geen luchtringen of stationsbord van de route
 - [S] Klussenbord per wijk (wijkklussen.js): Niet gevonden
-- [?] instelling: mapShiftTeleport (settings.js): Instelling shift+klik verplaatsen op de kaart niet gevonden.
 
-## Opslag en saves (27)
+## HUD, menu's, instellingen en bediening (20)
 
-- [M] Drie automatische en eigen standen per spel met miniatuurbeeld (savestore.js): geen reeks automatische standen en geen schermafdruk per stand gevonden
-- [S] Kaart Nieuw verhaal bij oude save (legacysave.js): godot/src/Gde.Simulation/Saving/JsImporter.cs meldt alleen; keuzekaart ontbreekt
-- [S] Scherm voor oude save (legacysavecardui.js): geen kaart in de UI
-- [S] Heel oude saves omzetten (oudmigratie.js): godot/src/Gde.Simulation/Saving/JsImporter.cs; v1-migratie niet bevestigd
-- [S] Opslaggegevens in foutrapport (savediag.js): ErrorLog noemt geen saveplekken of opslagfouten
-- [S] Plaatsnaam op de savekaart (saveplek.js): savekaart toont speeltijd, geld en personage, geen plaats
-- [?] saveveld honger (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld buren (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld straatVervolg (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld plek (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld ctx (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld duif (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld bijbaan (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld postgame (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld financien (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld vracht (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld thuis (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld startwoning (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld thuisstand (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld woningmarkt (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld stad (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld dagen (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld doel (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld streken (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld moeilijkheid (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld kaart (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
-- [?] saveveld legacyCardSeen (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
+- [M] Scherm voor goederen tussen loopbanen (freightui.js): Zie freightchain
+- [M] Scherm maatschap (partnershipui.js): ontbreekt (omvang M)
+- [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
+- [S] Koptelefoons op hoofden (headphones.js): Niet aangetroffen
+- [S] Meldingen uitstellen tot na laden (loadwait.js): niet gevonden (omvang S)
+- [S] Detailpaneel per vak (loopbaanui.js): godot/src/Gde.Game/Menu/WorkPages.cs toont de vakken; bereikt, volgend doel en bezigheden met stand beperkt (omvang S)
+- [S] Menu wacht op meldingen (menugate.js): geen meldingkaart boven open menu of kaart (omvang S)
+- [S] Melding binnen het menu (menumelding.js): ontbreekt (omvang S)
+- [S] Twee focusniveaus in menu's (menuniveau.js): niet gevonden (omvang S)
+- [S] Lijst standpunten voor de titelachtergrond (menuplekken.js): godot/src/Gde.Game/Main.Title.cs kent alleen de toren of de eigen plek (omvang S)
+- [S] Menu pas tonen als het klaar is (menuready.js): Hud.MenuOpen; meldingkaart ontbreekt (omvang S)
+- [S] Regie zolderraam, kiosk en telefoon (openingraam.js): niet gevonden buiten de gewone cutscene (omvang S)
+- [S] Controllercombinaties (padcombo.js): herhaal en voertuigwissel ontbreken (omvang S)
+- [S] Scherm Controller testen (padtest.js): ontbreekt (omvang S)
+- [S] Pauzetoestand bij meldingen (pausestate.js): Hud.MenuOpen; meldingkaart over menu ontbreekt (omvang S)
+- [S] Teksten minigames (pg_lines.js): data van verhaal en voortgang; intro's en ballonnen deels (omvang S)
+- [S] Telefoon en contacten (phone.js): godot/src/Gde.Game/Phone/PhoneScreen.cs, godot/src/Gde.Game/Phone/PhoneServices.cs; klussen van Berend en garagebel beperkt (omvang S)
+- [S] Telefoonapps (phoneapp.js): godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs heeft 5 van 8 apps (omvang S)
+- [S] Stappen met iconen en animatie (uitleg.js, uitlegdata.js): Alleen tekstkaarten, geen geanimeerde stappen
 
-## Personen en dieren (17)
+## Geluid, muziek en stemmen (11)
 
-- [M] Levende mensen: kijkrichting, lipsync, IK en overgangen (actorlife.js): Animator mengt clips, maar lipsync en kijken-met-hoofd (gaze) niet gevonden
-- [M] Stad verandert zichtbaar (poster, kraam, buurtfeest) (citydressing.js): Niet gevonden
-- [M] Dossier per personage (personagedossier.js): godot/src/Gde.Game/Story/JournalPages.cs heeft geen dossier
-- [S] Publiek in de Euroborg (wie zit waar, hoeveel) (arenacrowd.js): FootballStage heeft vaste publieksstippen; opkomst per wedstrijd ontbreekt
-- [S] Eigen vee zichtbaar op gekochte weides (herdview3d.js): Alleen wereldkuddes worden getekend
-- [S] Drukte binnen volgens het uur (interiorcrowd.js): Niet aangetroffen
-- [S] Vee houden en verkopen (livestock.js): godot/src/Gde.Simulation/Business/HerdSystem.cs heeft soorten en prijzen; zichtbare dieren en voerbonus uit klussen ontbreken
-- [S] Terugdraaien van half geladen toestand (loadrollback.js): godot/src/Gde.Simulation/Saving/SaveStore.cs heeft alleen een .bak
-- [S] Stappen en serveertimer (padelstatus.js): alleen stand en punten
-- [S] Model restaurantschip (pannenkoekenschip.js): niet gevonden
-- [S] Voetgangers (pedestrians.js): Gde.Simulation/Pedestrians godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; aanrijden en enkele reacties beperkt
-- [S] Voetgangers vloeiend verschijnen en verdwijnen (scene3d/pedfade3d.js): geen dither-fade bij voetgangers
-- [S] Nachtelijke schaapontvoering door schotel (schaapontvoering.js): niet aanwezig
-- [S] Schaapontvoering in de wereld (schaapontvoeringrt.js): niet aanwezig
-- [S] Soepkoerier met zichtbare kwaliteitsmaat (soepstatus.js): SoupRules bestaat; gedeelde maat-HUD met oordeel niet teruggevonden
-- [?] buurtprofielen: wie er in welke buurt loopt (game/data/buurtprofielen.json): Geen lezer van dit bestand gevonden in godot/.
-- [?] welke dieren waar voorkomen (game/data/fauna_grid.json): Geen lezer van dit bestand gevonden in godot/.
+- [M] Reagerend nieuws op de radio (nieuwsticker.js): RadioTalk.Headline is vast nieuws (omvang M)
+- [S] Geluid in de flat boven in de toren (flatgeluid.js): Ontbreekt
+- [S] Muziekkeuze per programma (musicpick.js): godot/src/Gde.Game/Audio/RadioModel.cs; artiestrem en lenen uit andere pool ontbreken (omvang S)
+- [S] Toestemming voor online (onlineconsent.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; een deel van de teksten en de naamcontrole ontbreekt (omvang S)
+- [S] Scherm toestemming (onlineconsentui.js): godot/src/Gde.Game/Multiplayer/LanGame.Online.cs; wie ziet wat en schakelaar niet gevonden (omvang S)
+- [S] OV-lijn op de kaart bij bestemmingskeuze (ovkaart.js): godot/src/Gde.Simulation/Transit/TravelOptions.cs toont alleen opties (omvang S)
+- [S] Verhaalmoment vraagt een bepaalde plaat op de radio (storyradio.js): Radio heeft geen verzoek vanuit het verhaal
+- [S] Geluid in werkplaats en bij de kapper (tuningsfx.js): Geen eigen werkplaatsgeluiden
+- [S] Stemmen vooraf laden (voiceprewarm.js): Clips laden bij eerste gebruik
+- [S] Scèneduur oprekken tot de stem klaar is (voicetiming.js): Niet aangetoond voor films
+- [S] Wijken met een eigen groet (wijkstem.js): Niet gevonden
 
-## Android, aanraken en platform (12)
+## Personen en dieren (5)
 
-- [S] Schermtoetsenbord (onscreenkeyboard.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; veldtypes, suggesties en controle per veld beperkt
-- [S] Indelingen schermtoetsenbord (oskmodel.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; indeling per veldtype ontbreekt
-- [S] Weergave schermtoetsenbord (oskview.js): kop, voorbeeld en suggesties ontbreken
-- [S] Platform in foutrapport (platformnaam.js): foutlog noemt geen platformfamilie zoals gevraagd; Android-uitleg samen spelen ontbreekt
-- [?] Windows-installer (desktop/windistro.cjs): Alleen een exportpreset; geen installer gevonden.
-- [?] fotomap in Afbeeldingen en openen vanuit het spel (desktop/fotomap.cjs): Fotos staan in de gebruikersmap van het spel.
-- [?] uitnodigingslink gde:// opent het spel (desktop/deeplink.cjs): Geen afhandeling van gde:// gevonden.
+- [S] Vee houden en verkopen (livestock.js): godot/src/Gde.Simulation/Business/HerdSystem.cs heeft soorten en prijzen; zichtbare dieren en voerbonus uit klussen ontbreken (omvang S)
+- [S] Terugdraaien van half geladen toestand (loadrollback.js): godot/src/Gde.Simulation/Saving/SaveStore.cs heeft alleen een .bak (omvang S)
+- [S] Stappen en serveertimer (padelstatus.js): alleen stand en punten (omvang S)
+- [S] Model restaurantschip (pannenkoekenschip.js): niet gevonden (omvang S)
+- [S] Voetgangers (pedestrians.js): Gde.Simulation/Pedestrians godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; aanrijden en enkele reacties beperkt (omvang S)
 
-- [?] Steam-bestanden en builds (steam/make-build-vdf.mjs): Scripts verpakken de Electron-build.
-- [?] Steam Input-actiebestand (steam/steam_input/game_actions_APP_ID.vdf): Niet vergeleken met de acties van Godot.
-- [?] prestaties doorgeven aan Steam (steam/achievements.json): Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.
-
-## Politie, gevecht en letsel (10)
+## Politie, gevecht en letsel (5)
 
 - [M] Handen en wapen in eerste persoon (firstpersonhands.js): Geen viewmodel
-- [M] Signalement: politie weet welk voertuig en kleur, wisselen helpt (signalement.js): niet aanwezig
-- [S] Buit kwijt en bekend bij de politie na arrestatie (gepaktinzet.js): Niet aangetroffen
 - [S] Buren herkennen je na herhaald inbreken (inbraakburen.js): Buren horen wel; geheugen per buurt ontbreekt
 - [S] Meter van wat de bewoner ziet (inbraakmeter.js): Niet aangetroffen
 - [S] Tekening van de bewonersmeter (inbraakmeterui.js): Niet aangetroffen
-- [S] Uitleg over kwijtraken van politie, één keer (policetips.js): geen eenmalige uitlegkaart gevonden
-- [S] Liggend lichaam rust netjes op het oppervlak (ragdollrest.js): geen lichaamsdikte-correctie na het vallen gevonden
 - [S] Icoon dat de reden van de ster toont (wantedwhyicon.js): Alleen tekst
-- [?] instelling: gore (settings.js): Uitzetter voor bloed en ragdolls (constitution 6b) niet gevonden in GameSettings.
 
-## Voortgang, album en prestaties (8)
+## Opslag en saves (4)
 
-- [M] Album Buurten: buurten als pins met voortgang (areasoverview.js): Buurtenoverzicht in het album niet gevonden
-- [S] Album: ringen per soort en stickertegels van prestaties (achievementsoverview.js): AchievementPages is een platte lijst per categorie; ringen, stickers en 'Nog niet' ontbreken
-- [S] Hoogtemarkering bij ringen en doelen in de lucht (altmarker.js): Hoogtelijn onder luchtdoelen niet gevonden
+- [S] Kaart Nieuw verhaal bij oude save (legacysave.js): godot/src/Gde.Simulation/Saving/JsImporter.cs meldt alleen; keuzekaart ontbreekt (omvang S)
+- [S] Scherm voor oude save (legacysavecardui.js): geen kaart in de UI (omvang S)
+- [S] Heel oude saves omzetten (oudmigratie.js): godot/src/Gde.Simulation/Saving/JsImporter.cs; v1-migratie niet bevestigd (omvang S)
+- [?] saveveld postgame (overnemen uit de JavaScript-save) (savegame.js): Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.
+
+## Voortgang, album en prestaties (4)
+
 - [S] Doel in een gebouw als bereikt tellen (goalreach.js): Niet aangetroffen
-- [S] Vorm van het doelbaken (markerlook.js): godot/src/Gde.Game/Main.Hud.cs Beacon is een gele cilinder; icoon en afstandsschaal ontbreken
-- [S] Lijsten garage en prestaties (menumodels.js): godot/src/Gde.Game/Menu/TransportPages.cs; filteren en sorteren ontbreken
-- [S] Soorten doelen met voorrang en kleur (navtarget.js): MapState alleen missie- en eigen doel
+- [S] Lijsten garage en prestaties (menumodels.js): godot/src/Gde.Game/Menu/TransportPages.cs; filteren en sorteren ontbreken (omvang S)
+- [S] Soorten doelen met voorrang en kleur (navtarget.js): MapState alleen missie- en eigen doel (omvang S)
 - [S] Prestatie voor het zien van de evenementen (worldlifeachievement.js): Niet gevonden
+
+## Android, aanraken en platform (3)
+
+- [S] Schermtoetsenbord (onscreenkeyboard.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; veldtypes, suggesties en controle per veld beperkt (omvang S)
+- [S] Indelingen schermtoetsenbord (oskmodel.js): godot/src/Gde.Game/Touch/ScreenKeyboard.cs; indeling per veldtype ontbreekt (omvang S)
+- [S] Weergave schermtoetsenbord (oskview.js): kop, voorbeeld en suggesties ontbreken (omvang S)

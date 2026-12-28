@@ -1,4 +1,5 @@
 {
+  "saving.settings.failed": "Je instellingen konden niet worden bewaard. Ze gelden nu wel, maar niet na afsluiten.",
   "saving.load.recovered": "Je opgeslagen spel was beschadigd. We hebben de vorige goede versie hersteld.",
   "saving.load.broken": "Kapot: kan niet geladen worden",
   "saving.load.newer": "Gemaakt met een nieuwere versie van het spel",
@@ -11,6 +12,7 @@
   "saving.import.notASave": "Dit bestand is geen GDE-savegame.",
   "saving.import.newer": "Deze savegame komt uit een nieuwere versie van het spel.",
   "saving.import.oldApp": "De oude desktopversie heeft op deze computer gegevens staan. Kies daarin bij Opgeslagen spellen voor ‘Spel exporteren’ en lees dat bestand hier in.",
+  "saving.export.all.done": "Alle spellen en instellingen staan in één bestand. Foto's en je plek in een sessie zitten er niet in.",
   "saving.import.all.done":"Alles is ingelezen. Elk opgeslagen spel staat op een eigen plek.",
   "saving.import.all.partly": "Niet elk spel kon een eigen plek krijgen. Het hele bestand is wel bewaard.",
   "saving.import.all.noGame": "Er zat geen spel in dat geladen kan worden. Het hele bestand is wel bewaard.",

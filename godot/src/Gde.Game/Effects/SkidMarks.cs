@@ -12,8 +12,13 @@ public partial class SkidMarks : Node3D
     private double _anchorX, _anchorY, _originX, _originY, _now;
     private bool _anchored;
 
-    public SkidMarks()
+    /// <param name="seconds">How long a mark stays at full before fading; it fades as long again.</param>
+    /// <param name="spread">How much wider a mark grows per second, as foam does.</param>
+    public SkidMarks(Color? colour = null, float seconds = 45, float spread = 0)
     {
+        if (colour is { } c) _material.SetShaderParameter("colour", new Vector3(c.R, c.G, c.B));
+        _material.SetShaderParameter("seconds", seconds);
+        _material.SetShaderParameter("spread", spread);
         _mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,

@@ -58,9 +58,10 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
         {
             if (session.FarmDrive.Spot(field) is not { } spot) continue;
             var working = work?.Field == field ? work : null;
+            if (Math.Abs(spot.X - x) > Reach || Math.Abs(spot.Y - y) > Reach) continue;
+            Edge(spot);
             var phase = farm.Phase(me, field, session.Simulation.TickCount);
             if (working is null && phase == FieldPhase.Fallow) continue;
-            if (Math.Abs(spot.X - x) > Reach || Math.Abs(spot.Y - y) > Reach) continue;
             Field(spot, phase, farm.Grown(me, field, session.Simulation.TickCount), working);
             if (working is null) continue;
             var machine = FarmDriveSystem.Machine(working.Task, farm.CropOn(me, field)) == FarmDriveSystem.Combine ? "eco.farm.combine" : "eco.farm.tractor";
@@ -73,6 +74,30 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
             _cells.SetInstanceTransform(i, _draw[i].At);
             _cells.SetInstanceColor(i, _draw[i].Colour);
         }
+    }
+
+    private const double VergeWide = 2.4, PostGap = 12;
+    private static readonly Color Verge = new(0.3f, 0.5f, 0.2f), Post = new(0.42f, 0.32f, 0.22f);
+
+    // your own land has a grass verge all round and low posts along the two sides the rows run (akkerrand.js)
+    private void Edge(FieldSpot spot)
+    {
+        var half = spot.Side / 2;
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Block(spot.X, spot.Y + side * (half + VergeWide / 2), spot.Side + 2 * VergeWide, VergeWide, 0.07, Verge);
+            Block(spot.X + side * (half + VergeWide / 2), spot.Y, VergeWide, spot.Side, 0.07, Verge);
+            var posts = Math.Max(1, (int)(spot.Side / PostGap));
+            for (var i = 0; i <= posts; i++)
+                Block(spot.X - half + spot.Side * i / posts, spot.Y + side * (half + VergeWide + 0.2), 0.14, 0.14, 0.9, Post);
+        }
+    }
+
+    private void Block(double wx, double wy, double width, double depth, double height, Color colour)
+    {
+        var ground = session.World.Terrain!.TerrainHeight(wx, wy);
+        var basis = new Basis(new Vector3((float)width, 0, 0), new Vector3(0, (float)height, 0), new Vector3(0, 0, (float)depth));
+        _draw.Add((new Transform3D(basis, new Vector3((float)(wx - _anchor.X), (float)(ground + height / 2), (float)(wy - _anchor.Y))), colour));
     }
 
     private void Field(FieldSpot spot, FieldPhase phase, double grown, FarmDriveSystem.Work? work)

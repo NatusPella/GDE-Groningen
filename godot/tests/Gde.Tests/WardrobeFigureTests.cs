@@ -175,6 +175,92 @@ public static class WardrobeFigureTests
         Check.That(dressed < bare, $"{dressed} < {bare}");
     }
 
+    // worn on bare legs
+    private static readonly string[] Swimwear = ["slip", "bikini", "badpak", "hipster", "brief", "boxer", "string"];
+
+    // Looks at the hips from the front and from behind, standing and in mid stride: the first thing a ray meets may not
+    // be the figure's own skin. Returns the number of rays that do.
+    private static int SkinAtTheHips(Figure figure, bool female, float stride)
+    {
+        var mesh = figure.Mesh;
+        var joint = female ? 1f : 0.936f;
+        var vertices = mesh.Positions.Length / 3;
+        var at = new (float X, float Y, float Z)[vertices];
+        var trunk = new bool[vertices];
+        for (var v = 0; v < vertices; v++)
+        {
+            float x = mesh.Positions[v * 3], y = mesh.Positions[v * 3 + 1], px = x, py = y;
+            var heaviest = 0;
+            for (var k = 0; k < 4; k++)
+            {
+                var (bone, weight) = ((int)mesh.Bones[v * 4 + k], mesh.Weights[v * 4 + k]);
+                if (weight > mesh.Weights[v * 4 + heaviest]) heaviest = k;
+                if (bone is < 16 or > 19 || weight <= 0) continue;
+                // the thigh swings about the hip, one leg ahead and one behind
+                var (sin, cos) = MathF.SinCos(bone < 18 ? stride : -stride);
+                px += weight * (x * cos - (y - joint) * sin - x);
+                py += weight * (x * sin + (y - joint) * cos + joint - y);
+            }
+            at[v] = (px, py, mesh.Positions[v * 3 + 2]);
+            trunk[v] = (int)mesh.Bones[v * 4 + heaviest] is 1 or 2 or 3 or >= 16 and <= 19;
+        }
+
+        const float Step = 0.006f, Half = 0.12f;
+        float low = joint - 0.12f, high = joint + 0.03f;
+        int wide = (int)(2 * Half / Step) + 1, tall = (int)((high - low) / Step) + 1;
+        var front = new (float Depth, bool Skin)[wide * tall];
+        var back = new (float Depth, bool Skin)[wide * tall];
+        Array.Fill(front, (float.MinValue, false));
+        Array.Fill(back, (float.MinValue, false));
+        for (var t = 0; t + 2 < mesh.Indices.Length; t += 3)
+        {
+            int i = mesh.Indices[t], j = mesh.Indices[t + 1], k = mesh.Indices[t + 2];
+            if (!trunk[i] || !trunk[j] || !trunk[k]) continue;
+            var (a, b, c) = (at[i], at[j], at[k]);
+            var area = (b.Z - a.Z) * (c.Y - a.Y) - (c.Z - a.Z) * (b.Y - a.Y);
+            if (MathF.Abs(area) < 1e-9f) continue;
+            var skin = (int)mesh.Colors[i * 4 + 3] == 1;
+            var row = Math.Max(0, (int)MathF.Ceiling((MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) - low) / Step));
+            for (; row < tall && low + row * Step <= MathF.Max(a.Y, MathF.Max(b.Y, c.Y)); row++)
+                for (var column = Math.Max(0, (int)MathF.Ceiling((MathF.Min(a.Z, MathF.Min(b.Z, c.Z)) + Half) / Step));
+                     column < wide && column * Step - Half <= MathF.Max(a.Z, MathF.Max(b.Z, c.Z)); column++)
+                {
+                    float z = column * Step - Half, y = low + row * Step;
+                    var u = ((z - a.Z) * (c.Y - a.Y) - (c.Z - a.Z) * (y - a.Y)) / area;
+                    var w = ((b.Z - a.Z) * (y - a.Y) - (z - a.Z) * (b.Y - a.Y)) / area;
+                    if (u < 0 || w < 0 || u + w > 1) continue;
+                    var x = a.X + u * (b.X - a.X) + w * (c.X - a.X);
+                    var cell = row * wide + column;
+                    if (x > front[cell].Depth) front[cell] = (x, skin);
+                    if (-x > back[cell].Depth) back[cell] = (-x, skin);
+                }
+        }
+        return front.Count(hit => hit.Skin) + back.Count(hit => hit.Skin);
+    }
+
+    [Test]
+    public static void NoSkinShowsBetweenTopAndTrousers()
+    {
+        var pack = Pack.Value;
+        var bare = new List<string>();
+        foreach (var stride in (float[])[0, 0.5f])
+        {
+            foreach (var name in pack.Figures)
+                for (var level = 0; level < FigurePack.Levels; level++)
+                {
+                    var seen = SkinAtTheHips(pack.CastDressed(name, Head, level), pack.Cast(name).Female, stride);
+                    if (seen > 0) bare.Add($"{name}/{level}/{stride} {seen}");
+                }
+            foreach (var female in (bool[])[false, true])
+                foreach (var item in Data.Value.Data.Items.Where(i => i.Slot == "bottom" && !Swimwear.Any(i.Id.Contains)))
+                {
+                    var seen = SkinAtTheHips(Wear(female, 0, "trui.blauw", $"{item.Id}.{item.Colors[0]}"), female, stride);
+                    if (seen > 0) bare.Add($"{item.Id} {(female ? "vrouw" : "man")} {stride} {seen}");
+                }
+        }
+        Check.That(bare.Count == 0, $"skin at the hips ({bare.Count}): {string.Join(", ", bare.Take(150))}");
+    }
+
     [Test]
     public static void ThePeopleOfTheStoryAndThePoliceHaveTheirClothes()
     {

@@ -1,11 +1,11 @@
 // Puts the game data of a package (gde/data) in zip files that each fit as an attachment of a GitHub release
 // (below 2 GiB). Every player unpacks all of them into the folder of the game. The world index is in the first
 // part and the manifest of the tiles in the last, so the game says that data is missing when a part is left out.
-// Needs `zip`. Usage: node data_parts.mjs <package folder> <output folder> <version>
-import { spawnSync } from 'node:child_process';
+// Zips with zip.mjs. Usage: node data_parts.mjs <package folder> <output folder> <version>
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { listFiles, zipFiles } from './zip.mjs';
 
 export const PART_BYTES = 1_800_000_000;
 
@@ -30,23 +30,12 @@ export function planParts(files, limit = PART_BYTES) {
 
 function main([from, to, version]) {
   if (!from || !to || !version) throw new Error('usage: data_parts.mjs <package folder> <output folder> <version>');
-  const files = fs
-    .readdirSync(path.join(from, 'gde/data'), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => {
-      const full = path.join(entry.parentPath, entry.name);
-      return { file: path.relative(from, full).replaceAll('\\', '/'), bytes: fs.statSync(full).size };
-    });
+  const files = listFiles(from, 'gde/data').map((file) => ({ file, bytes: fs.statSync(path.join(from, file)).size }));
   fs.mkdirSync(to, { recursive: true });
   for (const [i, part] of planParts(files).entries()) {
     const target = path.resolve(to, `GDE-Groningen-${version}-data-${i + 1}.zip`);
-    // -1: the tiles are compressed already
-    const run = spawnSync('zip', ['-q', '-1', target, '-@'], {
-      cwd: from,
-      input: `${part.join('\n')}\n`,
-      stdio: ['pipe', 'inherit', 'inherit'],
-    });
-    if (run.status !== 0) throw new Error(`zip failed for ${target}`);
+    // level 1: the tiles are compressed already
+    zipFiles(from, target, part, 1);
     console.log(`${path.basename(target)}: ${part.length} files, ${fs.statSync(target).size} bytes`);
   }
 }

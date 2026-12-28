@@ -194,6 +194,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return count;
     }
 
+    /// <summary>The cars of the traffic as this guest sees them.</summary>
+    public void CopyCars(List<(long Id, WorldPos Position, double Heading)> into)
+    {
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+            if (TryPose(SectionKeys.Traffic, id, out var pose, out var rest) && (Gde.Traffic.VehicleKind)rest.Byte() != Gde.Traffic.VehicleKind.Bike)
+                into.Add((id, pose.Position, pose.Heading));
+    }
+
     /// <summary>The police units that are after <paramref name="target"/>, for the map.</summary>
     public void CopyPursuit(PlayerId target, List<Gde.Game.Map.MapUnit> into)
     {
@@ -273,7 +282,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0, flat: (b.Lamps & 512) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
                 wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,

@@ -10,12 +10,16 @@ public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum DrunkEffects { On, Mild, Off }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
+/// <summary>How a picture drawn smaller is brought to the size of the screen.</summary>
+public enum Upscaler { Off, Fsr1, Fsr2 }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
 public enum ViewDistance { Near, Normal, Far }
 public enum WorldColourMode { Off, Subtle, Print }
-public enum GearMode { Automatic, Manual }
+public enum GearMode { Automatic, Manual, Clutch }
+/// <summary>The camera of a ride in a taxi or train (game/js/ritpad.js): in the cab, behind, beside or above.</summary>
+public enum RideCamera { Cab, Behind, Side, Above }
 public enum FlightMode { Follow, Relaxed, Sharp }
 public enum RecenterSpeed { Normal, Fast, Slow, Off }
 public enum HeliStick { Soft, Linear, Sharp }
@@ -79,6 +83,8 @@ public sealed record GameSettings
     /// <summary>A phone starts lighter (other defaults only; every choice stays open).</summary>
     public static bool Phone { get; set; }
     public ViewDistance ViewDistance { get; init; } = Phone ? ViewDistance.Near : ViewDistance.Normal;
+    /// <summary>What a fresh install starts with on a small handheld screen (deck.js); a player's own choice always wins.</summary>
+    public static TextSize DefaultTextSize { get; set; }
 
     public bool Subtitles { get; init; } = true;
     public SubtitleSize SubtitleSize { get; init; }
@@ -110,12 +116,30 @@ public sealed record GameSettings
     /// <summary>J K L in a football match, beside the usual buttons.</summary>
     public bool ClassicFootball { get; init; }
 
+    /// <summary>Holding jump after a fall of at least four metres glides down softly (game/js/zweefstand.js).</summary>
+    public bool Glide { get; init; } = true;
+    /// <summary>Off: one sits at once, without a door and a step.</summary>
+    public bool BoardAnimation { get; init; } = true;
+    /// <summary>The look back and the short scene in the flat when a game is taken up again.</summary>
+    public bool ReturnScene { get; init; } = true;
+    /// <summary>A game loaded at home, or "Naar huis", starts inside the flat.</summary>
+    public bool StartInside { get; init; } = true;
+    /// <summary>The headlines of Kiekdoar also show as a notice; off, they are only in the phone.</summary>
+    public bool NewsCards { get; init; }
+    /// <summary>One word about what the group does beside an open session (constitution 4b); off by default.</summary>
+    public bool ListActivity { get; init; }
+    /// <summary>Shift and click on the map puts you there at once.</summary>
+    public bool MapTeleport { get; init; }
+    public RideCamera RideCamera { get; init; }
+
     public ColorMode Colors { get; init; }
     /// <summary>No shaking and no flashes.</summary>
     public bool ReduceMotion { get; init; }
     public ShakeMode Shake { get; init; }
     /// <summary>Read notices, prompts and menu choices aloud with the voice of the computer.</summary>
     public bool Narration { get; init; }
+    /// <summary>A screen reader also speaks messages and subtitles.</summary>
+    public bool Announce { get; init; } = true;
 
     // ---- picture
     public const double MinBrightness = 0.6, MaxBrightness = 1.4, MinResolution = 0.5;
@@ -125,6 +149,14 @@ public sealed record GameSettings
     public bool Bloom { get; init; } = true;
     public double Resolution { get; init; } = Phone ? 0.75 : 1;
     public bool AutoResolution { get; init; } = true;
+    /// <summary>Soft dust, smoke, spray and water from the graphics card.</summary>
+    public bool Particles { get; init; } = true;
+    /// <summary>Mist over fields and water on summer mornings.</summary>
+    public bool MorningMist { get; init; } = true;
+    /// <summary>The street mirrored in windows and car paint.</summary>
+    public bool Reflections { get; init; } = true;
+    public Upscaler Upscaling { get; init; }
+    public bool TemporalSmoothing { get; init; }
     /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
     public bool Saver { get; init; }
     public bool FarSkyline { get; init; } = !Phone;
@@ -176,12 +208,14 @@ public sealed record GameSettings
     public bool MinimapRoute { get; init; } = true;
     public bool WholeMap { get; init; }
     public bool KeyHints { get; init; } = true;
+    /// <summary>At the start of the game: join the busiest public session, or else play a private one that friends can enter.</summary>
+    public bool JoinAtStart { get; init; }
     public bool LessonIcons { get; init; } = true;
     public ReadingTime ReadingTime { get; init; }
     public double ReadingFactor => ReadingTime == ReadingTime.Long ? 1.8 : 1;
 
     // ---- access
-    public TextSize TextSize { get; init; }
+    public TextSize TextSize { get; init; } = DefaultTextSize;
     public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, TextSize.Double => 2, _ => 1 };
     public bool MarkerShapes { get; init; }
     public bool CalmPrint { get; init; }
@@ -209,6 +243,7 @@ public sealed record GameSettings
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
         Edges = Known(Edges, DefaultEdges),
+        Upscaling = Known(Upscaling, Upscaler.Off),
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,
@@ -224,6 +259,7 @@ public sealed record GameSettings
         MinimapZoom = Clamp(MinimapZoom, MinMapZoom, MaxMapZoom, 1),
         WorldColour = Known(WorldColour, WorldColourMode.Subtle),
         Gears = Known(Gears, GearMode.Automatic),
+        RideCamera = Known(RideCamera, RideCamera.Cab),
         Flight = Known(Flight, FlightMode.Follow),
         CameraBack = Known(CameraBack, RecenterSpeed.Normal),
         HeliStick = Known(HeliStick, HeliStick.Soft),

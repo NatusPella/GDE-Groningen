@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
 
@@ -21,6 +22,9 @@ public partial class StoryGuideView : Node3D
     private bool _active;
     private readonly List<MeshInstance3D> _movers = [];
     private readonly Label _status = new() { HorizontalAlignment = HorizontalAlignment.Center };
+
+    /// <summary>How fast this player goes, in metres per second, for the rule that shows it.</summary>
+    public double Speed { get; set; }
 
     public StoryGuideView() => throw new NotSupportedException();
 
@@ -115,8 +119,16 @@ public partial class StoryGuideView : Node3D
         for (var i = 0; i < _movers.Count; i++)
         {
             _movers[i].Visible = i < count;
+            if (i < _cars.Count) _cars[i].Visible = false;
             if (i >= count) continue;
             var m = _guide.Movers[i];
+            // whoever chases or drives away is a real car, the stretched limousine, and not a block (chaserlook.js)
+            if (m.Kind is MoverKind.Pursuer or MoverKind.Limo)
+            {
+                _movers[i].Visible = false;
+                Car(i, m, originX, originY);
+                continue;
+            }
             var (size, colour) = Look(m.Kind);
             var material = (StandardMaterial3D)_movers[i].MaterialOverride;
             material.AlbedoColor = colour;
@@ -128,11 +140,42 @@ public partial class StoryGuideView : Node3D
             _movers[i].Rotation = new Vector3(0, m.Kind is MoverKind.Shell or MoverKind.Swarm ? 0 : -(float)m.Angle, 0);
         }
 
-        var status = _active && _guide.Eggs is { } eggs ? $"{eggs.Whole}/{eggs.Total}" : "";
+        for (var i = _movers.Count; i < _cars.Count; i++) _cars[i].Visible = false;
+
+        // the rule of the stage as a widget, not a sentence (game/js/regelwidget.js): the load in stock and the speed against its limit
+        var status = "";
+        var rough = false;
+        if (_active && _guide.Eggs is { } eggs)
+        {
+            status = string.Format(_text("story.rule.eggs"), Gde.Ui.HudText.BlockText((double)eggs.Whole / Math.Max(1, eggs.Total)), eggs.Whole, eggs.Total);
+            if (_session.Story.CurrentStep(_me)?.Eggs is { RoughSpeed: > 0 and var limit })
+            {
+                rough = Math.Abs(Speed) > limit;
+                status += "\n" + string.Format(_text("story.rule.speed"), Math.Round(Math.Abs(Speed) * 3.6), Math.Round(limit * 3.6));
+            }
+        }
+        _status.Modulate = rough ? UiTheme.Alert : Colors.White;
         if (_active && _guide.Alert > 0) status += $"  ! {Gde.Ui.HudText.BlockText(_guide.Alert)}";
         if (_active && _guide.TargetHeight > 0) status += $"  ↑ {(int)_guide.TargetHeight} m";
         if (_active && _guide.Help is { } help) status += "\n" + _text(help);
         _status.Text = status;
+    }
+
+    private readonly List<MeshInstance3D> _cars = [];
+
+    private void Car(int slot, Mover m, double originX, double originY)
+    {
+        while (_cars.Count <= slot)
+        {
+            var node = new MeshInstance3D { Mesh = Gde.Game.VehicleModels.Models.Mesh(_session.VehicleCatalog["trekkerlimo"]), Visible = false };
+            Gde.Game.VehicleModels.Models.Apply(node, new Color("1b1c1f"));
+            AddChild(node);
+            _cars.Add(node);
+        }
+        var car = _cars[slot];
+        car.Visible = true;
+        Place(car, m.X, m.Y, 0, originX, originY);
+        car.Rotation = new Vector3(0, (float)(Math.PI / 2 - m.Angle), 0);
     }
 
     private static (Vector3 Size, Color Colour) Look(MoverKind kind) => kind switch

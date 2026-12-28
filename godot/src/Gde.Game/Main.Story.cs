@@ -70,7 +70,7 @@ public partial class Main
     private void StoryMenu(Ui.Hud hud)
     {
         hud.AddMenu("story.ui.journal", () => Open(_journal));
-        hud.AddMenu("story.ui.skip", () => Send(new SkipStoryStep(Me)), () => Guest || _session.Story.CanSkip(Me));
+        hud.AddMenu("story.ui.skip", () => { Send(new SkipStoryStep(Me)); _nav?.DropCard(); }, () => Guest || _session.Story.CanSkip(Me));
         hud.AddMenu("story.ui.credits", () => _credits.Play(CreditNumbers()), () => _session.Story.IsDone(Me, "E"));
         hud.AddMenu("story.ui.switch", () => Send(new SwitchCharacter(Me)));
     }
@@ -129,7 +129,7 @@ public partial class Main
     private void ReturnTick(double seconds)
     {
         if (_returnWait <= 0) return;
-        if (_director is null || Guest || _lan is { Online: true } || (_returnWait += seconds) > Gde.Story.ReturnScenes.GiveUp)
+        if (_director is null || Guest || !_options.ReturnScene || _lan is { Online: true } || (_returnWait += seconds) > Gde.Story.ReturnScenes.GiveUp)
         {
             _returnWait = 0;
             return;

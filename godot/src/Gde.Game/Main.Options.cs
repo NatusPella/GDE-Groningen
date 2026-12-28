@@ -16,6 +16,8 @@ public partial class Main
 {
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
+    // --effects=particles,mist,reflections,taa,fsr2 (or none) for measuring and screenshots: it wins over the settings
+    private string[]? _effectsOnly;
     private LoadingScreen? _loading, _joining;
     private readonly TripWatch _trips = new();
     private (double X, double Y) _stood;
@@ -85,14 +87,25 @@ public partial class Main
         // --edges, like --quality, is for measuring and screenshots
         if (!_fixedEdges) EdgeSmoothing.Use(settings.Edges, GetViewport());
         _atmosphere.NoFlashes = settings.NoFlashes;
+        if (_combat is not null) _combat.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
-        _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
+        var picture = new PictureChoice((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution,
+            settings.Particles, settings.MorningMist, settings.Reflections, settings.Upscaling, settings.TemporalSmoothing);
+        _atmosphere.Picture = _effectsOnly is { } only
+            ? picture with
+            {
+                Particles = only.Contains("particles"), Mist = only.Contains("mist"), Reflections = only.Contains("reflections"),
+                Upscaling = only.Contains("fsr2") ? Upscaler.Fsr2 : only.Contains("fsr1") ? Upscaler.Fsr1 : Upscaler.Off, Taa = only.Contains("taa"),
+            }
+            : picture;
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
         _saver = settings.Saver;
         CapFrames();
         _streamer.Skyline = settings.FarSkyline;
         if (_audio is not null) (_audio.Mono, _audio.Ambience, _audio.Tower) = (settings.Mono, settings.Ambience, settings.TowerRadio);
         _session.Pedestrians.LivingScenes = settings.LivingScenes;
+        if (_nav is not null) (_nav.ShiftJumps, _nav.NewsCards) = (settings.MapTeleport, settings.NewsCards);
+        if (_lan is not null) _lan.ListActivity = settings.ListActivity;
         if (_combat is not null) _combat.ShowGore = settings.Gore;
         _drunkShare = settings.DrunkFx switch { DrunkEffects.Mild => 0.45, DrunkEffects.Off => 0, _ => 1 };
         if (_interiors is not null) _interiors.Detail = settings.InteriorDetail;
@@ -150,7 +163,7 @@ public partial class Main
         if (_geared == wanted || Gde.Vehicles.Gearbox.Tops(mine.Spec) is null) return;
         var first = _geared?.Vehicle != mine.Id;
         _geared = wanted;
-        var manual = _options.Gears == GearMode.Manual;
+        var manual = _options.Gears != GearMode.Automatic;
         // a vehicle that was left in manual stays so when the setting is the default
         if (mine.Manual != manual && (manual || !first)) Send(new Gde.Vehicles.SetGearbox(Me, manual));
     }
@@ -195,7 +208,36 @@ public partial class Main
     private static double Now => Time.GetTicksMsec() / 1000.0;
 
     /// <summary>What just happened to this player, for the picture of the next wait.</summary>
-    private void WatchTrips(IReadOnlyList<IEvent> events) => _trips.Observe(events, Me, Now);
+    private void WatchTrips(IReadOnlyList<IEvent> events)
+    {
+        _trips.Observe(events, Me, Now);
+        // dropped at the hospital or the station: the camera comes down there once the screens are gone
+        foreach (var happened in events)
+            if (happened is PlayerArrested a && a.Player == Me || happened is Gde.Combat.PlayerRevived { Move: true } r && r.Player == Me)
+                _arrivalAt = Now + 3.8;
+    }
+
+    private bool _startedOut;
+
+    /// <summary>Whoever starts at the own front door starts inside, upstairs (game/js/spawnbinnen.js).</summary>
+    private void StartIndoors(double x, double y)
+    {
+        if (_startedOut || _noFilms || _hud is null || _hud.Title is not null || _hud.MenuOpen || (_director?.Playing ?? false) || _room is null) return;
+        _startedOut = true;
+        var flat = Gde.Game.Street.HomePages.Flat;
+        if (!_driving && Math.Abs(x - flat.X) < 6 && Math.Abs(y - flat.Y) < 6 && _session.Police.Status(Me).Stars == 0) _room.Show(Me);
+    }
+
+    private City.ArrivalShot? _arrival;
+    private double _arrivalAt = double.PositiveInfinity;
+
+    private void Arrive(double x, double y)
+    {
+        if (Now < _arrivalAt || _hud is null || _hud.MenuOpen) return;
+        _arrivalAt = double.PositiveInfinity;
+        if (_arrival is null) AddChild(_arrival = new City.ArrivalShot());
+        _arrival.Start(new Vector3((float)(x - _originX), (float)_session.World.Terrain!.GroundHeight(x, y), (float)(y - _originY)), (float)_heading);
+    }
 
     private void UpdateLoading(double x, double y)
     {
@@ -205,10 +247,13 @@ public partial class Main
         if (slept is not null && _ready && _hud is { MenuOpen: false }) AddChild(new LoadingScreen(_texts, Quit) { Trip = slept, Runs = 2.4, Ends = true });
         if (_ready)
         {
+            if (Warming()) return;
             _stood = (x, y);
             _booted = true;
             _loading?.Leave();
             _loading = null;
+            Arrive(x, y);
+            StartIndoors(x, y);
             return;
         }
         // the title screen has its own picture

@@ -61,6 +61,7 @@ public partial class Main
         var crouch = !Capturing && Held("foot_sneak");
         var sprint = Held("foot_run");
         var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * _session.CollectionRewards.Pace(Me) * length;
+        (angle, pace) = EasePace(angle, pace, delta);
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
@@ -84,7 +85,7 @@ public partial class Main
         body.BreathUse = _session.CollectionRewards.BreathUse(Me);
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
-        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
+        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole, _options.Glide && !frozen && Held("foot_jump")), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
         if (body.VaultRefused) _hud?.Say("moves.pole.short");
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
@@ -93,6 +94,20 @@ public partial class Main
 
     // the vehicles as drawn: the same for host and guest, parked, driving and police alike
     private ReadOnlySpan<Solid> Solids(double x, double y) => _solids.AsSpan(0, _fleet.CopySolids(_solids, x, y));
+
+    private double _paceX, _paceY;
+
+    // getting going and coming to a halt take a moment (footfeel.js): stopping quicker than starting, so it is never ice
+    private (double Angle, double Pace) EasePace(double angle, double pace, double delta)
+    {
+        const double Start = 14, Stop = 20, Still = 0.12;
+        var k = 1 - Math.Exp(-(pace == 0 ? Stop : Start) * delta);
+        _paceX += (Math.Sin(angle) * pace - _paceX) * k;
+        _paceY += (Math.Cos(angle) * pace - _paceY) * k;
+        var eased = Math.Sqrt(_paceX * _paceX + _paceY * _paceY);
+        if (pace == 0 && eased < Still) (_paceX, _paceY, eased) = (0, 0, 0);
+        return eased == 0 ? (angle, 0) : (Math.Atan2(_paceX, _paceY), eased);
+    }
 
     private void Face(double angle, double speed)
     {

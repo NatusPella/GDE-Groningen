@@ -1,4 +1,12 @@
 {
+  "shops.ui.left": "Na deze koop houd je {0} over.",
+  "shops.ui.instead": "Wel te betalen: {0} voor {1}.",
+  "shops.ui.risk": "Dit verkoop je niet zomaar terug: houd de knop ingedrukt.",
+  "shops.action.undo": "Terugdraaien",
+  "shops.section.undo": "Toch niet?",
+  "shops.item.undo": "Laatste klus terugdraaien",
+  "shops.undo.desc": "Binnen een minuut krijg je het hele bedrag terug.",
+  "shops.done.undone": "Teruggedraaid.",
   "shops.action.buy": "Kopen voor {0}",
   "shops.action.deliver": "Laten brengen voor {0}",
   "shops.action.deliverFree": "Laten brengen",
@@ -98,5 +106,13 @@
   "shops.paint.wadgrijs": "Wadgrijs",
   "shops.section.stolen": "Gejat verkopen",
   "shops.pawn.stolen": "Staat voor de deur, wordt vannacht omgekat",
-  "shops.why.sameColour": "Heeft deze kleur al"
+  "shops.why.sameColour": "Heeft deze kleur al",
+  "shops.advice.krentenbol": "De verkoper stelt een krentenbol voor, nog warm van vanochtend.",
+  "shops.advice.koffie": "De verkoper raadt een koude koffie aan voor de middagdip.",
+  "shops.advice.drop": "De verkoper schuift een zak drop over de toonbank: voor bij de avond.",
+  "shops.advice.energie": "De verkoper kijkt je aan: een blikje Grunn Bull, voor wie nog niet slaapt.",
+  "shops.advice.kroket": "De verkoper pakt alvast een kroket: het is lunchtijd.",
+  "shops.advice.frikandel": "De verkoper tipt een frikandel speciaal voor de borrel.",
+  "shops.advice.kapsalon": "De verkoper noemt de kapsalon: dat is wat je na het stappen wilt.",
+  "shops.advice.oorlog": "De verkoper vraagt of het een patatje oorlog mag zijn. Het mag."
 }

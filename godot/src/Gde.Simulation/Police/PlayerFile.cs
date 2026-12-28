@@ -39,6 +39,9 @@ internal sealed class PlayerFile
     public int CallAppearance;
 
     public double KnownUntil;
+    // fresh money from a crime; not saved, like the loot of a session that ended
+    public long Loot;
+    public double LootAt;
     public double GunAt = Never, FirstShotAt = Never, SecondShotAt = Never;
 
     public double Breath = PoliceRules.BreathMax, GrabReadyAt;

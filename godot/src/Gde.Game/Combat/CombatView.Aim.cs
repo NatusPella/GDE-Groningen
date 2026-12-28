@@ -44,7 +44,7 @@ public partial class CombatView
 
     public override void _Input(InputEvent happened)
     {
-        if (_block && happened is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (_block && happened is InputEventMouseMotion motion && MouseGrab.Looking)
             _mouse += motion.Relative.X;
     }
 

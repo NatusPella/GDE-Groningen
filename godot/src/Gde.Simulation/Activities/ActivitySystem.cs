@@ -67,7 +67,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     }
 
     // difficulty.js difficultyFactors: the own changes count for the saved level, another level is as it comes
-    private double TargetFor(PlayerId player, Difficulty level) =>
+    public double TargetFor(PlayerId player, Difficulty level) =>
         Tuning?.Invoke(player) is { } own && own.Level == level ? own.Options.TargetFactor : Difficulties.Target(level);
 
     private RunSetup Own(RunSetup setup, PlayerId player)

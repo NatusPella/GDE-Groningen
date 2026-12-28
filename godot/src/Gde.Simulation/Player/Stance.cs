@@ -8,6 +8,9 @@ public sealed class Stance
     public const double WalkSpeed = 3.0, RunSpeed = 6.8;
 
     private double _rising;
+    // a jump pressed just before landing or just after walking off an edge still counts (gamefeel.js)
+    private const double JumpBuffer = 0.1, Coyote = 0.08;
+    private double _wanted, _footing;
 
     /// <summary>Below 1 for a high and slow jump.</summary>
     public double GravityFactor { get; set; } = 1;
@@ -21,8 +24,12 @@ public sealed class Stance
 
     public bool Jump()
     {
-        if (Airborne) return false;
-        (_rising, Crouching) = (JumpSpeed, false);
+        if (Airborne && !(_footing > 0 && _rising <= 0))
+        {
+            _wanted = JumpBuffer;
+            return false;
+        }
+        (_rising, Crouching, _wanted, _footing) = (JumpSpeed, false, 0, 0);
         return true;
     }
 
@@ -30,6 +37,8 @@ public sealed class Stance
     public double Step(double delta, bool crouch)
     {
         var impact = 0.0;
+        _footing = Math.Max(0, _footing - delta);
+        _wanted = Math.Max(0, _wanted - delta);
         if (Airborne)
         {
             _rising -= Gravity * GravityFactor * delta;
@@ -38,6 +47,7 @@ public sealed class Stance
             {
                 impact = Math.Max(0, -_rising);
                 (Height, _rising) = (0, 0);
+                if (_wanted > 0) (_rising, _wanted) = (JumpSpeed, 0);
             }
         }
         Crouching = crouch && !Airborne;
@@ -45,13 +55,21 @@ public sealed class Stance
     }
 
     /// <summary>The ground fell away: the same spot is now this much higher above it.</summary>
-    public void Drop(double metres) => Height += Math.Max(0, metres);
+    public void Drop(double metres)
+    {
+        if (metres <= 0) return;
+        if (!Airborne) _footing = Coyote;
+        Height += metres;
+    }
+
+    /// <summary>Comes down this far without speeding up, so it lands softly.</summary>
+    public void Sink(double metres) => (_rising, Height) = (0, Math.Max(0, Height - Math.Max(0, metres)));
 
     /// <summary>A small hop off a roof or ledge.</summary>
-    public void Hop(double speed) => (_rising, Crouching) = (speed, false);
+    public void Hop(double speed) => (_rising, Crouching, _footing) = (speed, false, 0);
 
     /// <summary>Stands still at this height, on something that carries the player.</summary>
-    public void Perch(double height) => (_rising, Height, Crouching) = (0, height, false);
+    public void Perch(double height) => (_rising, Height, Crouching, _wanted, _footing) = (0, height, false, 0, 0);
 
-    public void Reset() => (_rising, Height, Crouching) = (0, 0, false);
+    public void Reset() => (_rising, Height, Crouching, _wanted, _footing) = (0, 0, false, 0, 0);
 }

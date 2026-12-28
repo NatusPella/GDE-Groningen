@@ -8,6 +8,12 @@ public readonly record struct Obstacle(double Ax, double Ay, double Bx, double B
     public static Obstacle Circle(double x, double y, double radius, double top = double.PositiveInfinity) => new(x, y, x, y, radius, top);
 }
 
+/// <summary>Low obstacles of a system on top of the terrain. Must not allocate once a spot has been seen.</summary>
+public interface IWallSource
+{
+    int Walls(double x, double y, double radius, Span<Obstacle> found);
+}
+
 /// <summary>What vehicles need to know about the world. Implementations must not allocate.</summary>
 public interface IVehicleWorld
 {

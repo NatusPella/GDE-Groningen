@@ -79,7 +79,7 @@ public partial class Main
         if (PressFolk(happened)) return true;
         if ((OnTrain || OnJourney) && Is("dialogue_skip") && !(_director?.Filming ?? false))
         {
-            Send(new SkipRideCommand(Me));
+            _rideHold.Press();
             return true;
         }
         if (PressMoves(happened)) return true;

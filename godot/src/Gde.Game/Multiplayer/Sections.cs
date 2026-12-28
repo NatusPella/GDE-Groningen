@@ -30,8 +30,8 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
-            w.U16((ushort)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8) | (v.Bike.Pitch > 0.15 ? 16 : v.Bike.Pitch < -0.1 ? 32 : 0) | (v.Driver is { } by && session.SideJobs.BusDoorsOpen(by) ? 64 : 0)
-                | (v.Indicator < 0 ? 128 : v.Indicator > 0 ? 256 : 0)));
+            w.U16((ushort)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null && !(v.Spec.Family == Gde.Vehicles.VehicleFamily.Plane && !v.OnGround && !v.Input.GearDown) ? 0 : 8) | (v.Bike.Pitch > 0.15 ? 16 : v.Bike.Pitch < -0.1 ? 32 : 0) | (v.Driver is { } by && session.SideJobs.BusDoorsOpen(by) ? 64 : 0)
+                | (v.Indicator < 0 ? 128 : v.Indicator > 0 ? 256 : 0) | (v.FlatTyre ? 512 : 0)));
             // what it looks like: paint, upgrades, damage, where it came from and the arm of the loader
             w.Byte((byte)v.Paint);
             w.Byte((byte)v.Tuning);
@@ -310,6 +310,7 @@ internal sealed class SpikesSection(GameSession session) : ISnapshotSection
             w.Position(new WorldPos(strips[i].X, strips[i].Y));
             w.F32((float)strips[i].Angle);
             w.F32((float)strips[i].Left);
+            w.Bool(strips[i].Glass);
         }
     }
 }

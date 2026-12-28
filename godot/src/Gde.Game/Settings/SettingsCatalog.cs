@@ -98,6 +98,7 @@ public static class SettingsCatalog
             });
 
         static string? Low(GameSettings s) => s.Graphics == GraphicsLevel.Laag ? "ui.why.low_graphics" : null;
+        static string? Simple(GameSettings s) => s.Graphics is GraphicsLevel.Laag or GraphicsLevel.Middel ? "ui.why.needs_high" : null;
         static string? NoSubtitles(GameSettings s) => s.Subtitles ? null : "ui.why.subtitles_off";
         static string? NoMinimap(GameSettings s) => s.Minimap ? null : "ui.why.minimap_off";
         static string? Still(GameSettings s) => s.ReduceMotion ? "ui.why.reduce_motion" : null;
@@ -117,6 +118,13 @@ public static class SettingsCatalog
         Toggle("bloom", "energie", s => s.Bloom, (s, v) => s with { Bloom = v }, Low, "gloed");
         Slider("resolution", "vraag", GameSettings.MinResolution, 1, s => s.Resolution, (s, v) => s with { Resolution = v }, words: "scherpte snelheid");
         Toggle("autoresolution", "tijd", s => s.AutoResolution, (s, v) => s with { AutoResolution = v }, words: "haperen fps");
+        Toggle("particles", "energie", s => s.Particles, (s, v) => s with { Particles = v }, Low, "stof rook water vonken deeltjes uitlaat");
+        Toggle("morningmist", "maan", s => s.MorningMist, (s, v) => s with { MorningMist = v }, Low, "mist nevel ochtend velden");
+        Toggle("reflections", "zon", s => s.Reflections, (s, v) => s with { Reflections = v }, Simple, "ramen lak weerspiegeling spiegeling glans");
+        Choice("upscaling", "zoek", [Upscaler.Off, Upscaler.Fsr1, Upscaler.Fsr2],
+            s => s.Upscaling, (s, v) => s with { Upscaling = v }, words: "fsr amd scherpte opschalen");
+        Toggle("taa", "tijd", s => s.TemporalSmoothing, (s, v) => s with { TemporalSmoothing = v },
+            s => s.Upscaling == Upscaler.Fsr2 ? "ui.why.fsr2" : null, "temporeel anti-aliasing flikkeren kartels");
         Toggle("saver", "blad", s => s.Saver, (s, v) => s with { Saver = v }, words: "zuinig accu batterij warmte 30");
         Toggle("farskyline", "gebouw", s => s.FarSkyline, (s, v) => s with { FarSkyline = v }, words: "horizon verte");
 
@@ -151,7 +159,14 @@ public static class SettingsCatalog
         Toggle("careerfilms", "camera", s => s.CareerFilms, (s, v) => s with { CareerFilms = v }, words: "filmmomenten loopbaan filmpjes");
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
             s => s.Rage, (s, v) => s with { Rage = v }, words: "ruzie boze bestuurder");
-        Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak");
+        Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual, GearMode.Clutch], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak koppeling");
+        Toggle("glide", "vliegtuig", s => s.Glide, (s, v) => s with { Glide = v }, words: "zweven val vallen");
+        Toggle("boardanimation", "auto", s => s.BoardAnimation, (s, v) => s with { BoardAnimation = v }, words: "instappen animatie deur");
+        Toggle("returnscene", "herstart", s => s.ReturnScene, (s, v) => s with { ReturnScene = v }, words: "terugkeer terugblik waar waren we");
+        Toggle("startinside", "thuis", s => s.StartInside, (s, v) => s with { StartInside = v }, words: "binnen starten flat woning");
+        Toggle("newscards", "nieuws", s => s.NewsCards, (s, v) => s with { NewsCards = v }, words: "nieuws kiekdoar kaartje");
+        Toggle("listactivity", "samen", s => s.ListActivity, (s, v) => s with { ListActivity = v }, words: "sessielijst lobby activiteit");
+        Toggle("mapteleport", "kaart", s => s.MapTeleport, (s, v) => s with { MapTeleport = v }, words: "kaartsprong shift klik verplaatsen");
         Toggle("gore", "waarschuwing", s => s.Gore, (s, v) => s with { Gore = v }, words: "bloed geweld ragdoll letsel gore");
         Choice("drunkfx", "waarschuwing", [DrunkEffects.On, DrunkEffects.Mild, DrunkEffects.Off], s => s.DrunkFx, (s, v) => s with { DrunkFx = v },
             words: "dronken effecten wiebelen bier");
@@ -218,6 +233,8 @@ public static class SettingsCatalog
         Slider("cameradistance", "plek", GameSettings.MinCameraDistance, GameSettings.MaxCameraDistance, s => s.CameraDistance,
             (s, v) => s with { CameraDistance = v }, s => s.FirstPerson ? "ui.why.first_person" : null, unit: SliderUnit.Times, words: "camera afstand");
 
+        Choice("ridecamera", "trein", [RideCamera.Cab, RideCamera.Behind, RideCamera.Side, RideCamera.Above], s => s.RideCamera, (s, v) => s with { RideCamera = v },
+            words: "ritcamera taxi trein");
         Toggle("autoaim", "doel", s => s.AutoAim, (s, v) => s with { AutoAim = v }, words: "richthulp richten mikken aim");
 
         group = "screen";
@@ -229,6 +246,7 @@ public static class SettingsCatalog
         Toggle("maproute", "route", s => s.MinimapRoute, (s, v) => s with { MinimapRoute = v }, NoMinimap, "routelijn");
         Choice("mapnorth", "kompas", [NorthUp.Never, NorthUp.InTheAir, NorthUp.Always], s => s.MinimapNorth, (s, v) => s with { MinimapNorth = v }, NoMinimap, "noord boven");
         Toggle("wholemap", "kaart", s => s.WholeMap, (s, v) => s with { WholeMap = v }, words: "hele kaart ontdekken mist");
+        Toggle("joinstart", "spelers", s => s.JoinAtStart, (s, v) => s with { JoinAtStart = v }, words: "samen spelen meedoen start");
         Toggle("keyhints", "info", s => s.KeyHints, (s, v) => s with { KeyHints = v }, words: "toetshints uitleg onderin");
         Toggle("lessons", "hulp", s => s.Lessons, (s, v) => s with { Lessons = v }, words: "beginnerstips");
         Toggle("lessonicons", "ster", s => s.LessonIcons, (s, v) => s with { LessonIcons = v }, s => s.Lessons ? null : "ui.why.lessons_off", "uitlegplaatjes");
@@ -253,6 +271,7 @@ public static class SettingsCatalog
         Toggle("centredot", "doel", s => s.CentreDot, (s, v) => s with { CentreDot = v }, words: "middenstip");
         Toggle("reduceflash", "zon", s => s.ReduceFlash, (s, v) => s with { ReduceFlash = v }, Still, "flitsen");
         Toggle("narration", "geluid", s => s.Narration, (s, v) => s with { Narration = v }, words: "voorlezen blind");
+        Toggle("announce", "nieuws", s => s.Announce, (s, v) => s with { Announce = v }, words: "schermlezer screenreader ondertitels meldingen blind");
         return rows;
     }
 }

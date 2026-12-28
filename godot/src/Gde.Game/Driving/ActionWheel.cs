@@ -50,11 +50,28 @@ public partial class ActionWheel : Control
             var texts = Texts.Load();
             _byWord = Signs.ToDictionary(s => texts[new TextKey(s.Key)], s => s.Icon);
         }
-        (_items, _aim, Selected, Visible) = (items, Vector2.Zero, -1, true);
+        (_items, _aim, Selected, Visible, _backs) = (items, Vector2.Zero, -1, true, []);
         _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, unknown)))];
+        AccessibilityName = string.Join(", ", items.Select(i => i.Label));
+        Accessibility.Announce(AccessibilityName);
         // nothing else on screen while the wheel is open
         Uncover();
         Collect(GetTree().Root);
+        QueueRedraw();
+    }
+
+    private Color?[] _backs = [];
+
+    /// <summary>A sign and a colour of its own for the first buttons of the wheel that is open (channelemblems.js).</summary>
+    public void Emblems(IReadOnlyList<(string Icon, Color Back, Color Ink)> emblems)
+    {
+        _backs = new Color?[_items.Count];
+        for (var i = 0; i < emblems.Count && i < _items.Count; i++)
+        {
+            var (icon, back, ink) = emblems[i];
+            if (Icons.Has(icon)) _icons[i] = (Icons.Get(icon, Sign, ink), Colors.White);
+            _backs[i] = back;
+        }
         QueueRedraw();
     }
 
@@ -118,6 +135,8 @@ public partial class ActionWheel : Control
         var chosen = aim.Length() < Dead ? -1 : Segment(aim, _items.Count);
         if (chosen == Selected) return;
         Selected = chosen;
+        // drawn by hand: the screen reader hears the word of the button pointed at
+        if (chosen >= 0) Accessibility.Announce(_items[chosen].Label);
         QueueRedraw();
     }
 
@@ -150,6 +169,7 @@ public partial class ActionWheel : Control
             if (!UiTheme.Calm) DrawCircle(at + new Vector2(6, 6), Button * scale, UiTheme.Ink, true, -1, true);
             DrawCircle(at, Button * scale, UiTheme.Ink, true, -1, true);
             DrawCircle(at, Button * scale - 5, chosen ? UiTheme.Yellow : UiTheme.Paper, true, -1, true);
+            if (i < _backs.Length && _backs[i] is { } back) DrawCircle(at, Button * scale - (chosen ? 16 : 5), back, true, -1, true);
             var side = new Vector2(Sign, Sign) * scale;
             if (_icons[i] is ({ } icon, var tint)) DrawTextureRect(icon, new Rect2(at - side / 2, side), false, tint);
         }

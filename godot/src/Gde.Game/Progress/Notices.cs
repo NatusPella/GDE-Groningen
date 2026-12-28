@@ -2,6 +2,7 @@ using Gde.Activities;
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Environment;
 using Gde.Football;
 using Gde.Progress;
 using Gde.Wardrobe;
@@ -53,11 +54,27 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
                 foreach (var line in up.Lines) Add(T(line));
             return;
         }
+        // a short talk with every new rank of the wagon (game/js/snackrankscenes.js)
+        if (happened is BusinessNotice rank && rank.Player == Me && rank.Text.Id.StartsWith("business.snack.rank.", StringComparison.Ordinal) && int.TryParse(rank.Text.Id.AsSpan(20), out var reached) && reached is >= 2 and <= 6)
+        {
+            Add(T(rank.Text));
+            for (var i = 0; i < 4; i++)
+            {
+                var line = new TextKey($"business.talk.{reached}.{i}");
+                if (T(line) is var said && said != line.Id && said.Length > 0) Add(said);
+            }
+            return;
+        }
         var text = happened switch
         {
             Gde.Wildlife.WildlifeSeen e when e.Player == Me => F("wildlife.seen", T(e.Name)),
             Gde.Activities.AnimalPetted e when e.Player == Me => ++_stroked % 10 == 0 ? T(new TextKey("wildlife.friend")) : F("wildlife.petted", e.Health),
             AchievementUnlocked e when e.Player == Me && catalog.Find(e.Id) is { } a => F("progressui.unlocked", T(new TextKey("progress.toast.one")), T(a.Title)),
+            TallyReached e when e.Player == Me => F("progressui.tally." + e.Stat, e.Total),
+            Gde.Police.RedLightRun e when e.Player == Me => T(new TextKey(e.Line < 0 ? "law.red.nobody" : $"law.red.{e.Line}")),
+            // a ritual at both ends of a shift and a word from the customer (game/js/sidejobbeats.js)
+            JobStarted e when e.Starter == Me => T(new TextKey("sidejobs.ritual.start")),
+            JobRoundCompleted e when e.Aboard?.Contains(Me) == true => F(e.Flawless ? "sidejobs.ritual.happy" : "sidejobs.ritual.done", T(new TextKey($"sidejobs.ritual.customer.{(e.Base + e.Tip) % 4}"))),
             MilestoneReached e when e.Player == Me => T(new TextKey(e.Full ? "progress.milestone.full" : "progress.milestone.half"))
                 .Replace("{category}", T(new TextKey("progress.category." + e.Category))),
             AreaCompleted e when e.Player == Me && areaTitle?.Invoke(e.Area) is { } area => F("progressui.areas.done", area, e.Reward),
@@ -103,8 +120,20 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
         var line = F("incidents.morning", card.Day);
         if (card.Earned > 0) line += " " + F("incidents.morning.earned", card.Earned);
         if (card.Party) line += " " + T(new TextKey("incidents.morning.party"));
+        // what the day brings and what is coming (game/js/ochtendkaart.js)
+        var today = Calendar.Special(card.Day);
+        if (today is not null) line += " " + F("incidents.morning.today", T(today.Name));
+        foreach (var next in Calendar.Upcoming(card.Day + 1, 2))
+            if (next.Id != today?.Id)
+            {
+                line += " " + F("incidents.morning.coming", T(next.Name));
+                break;
+            }
         return line;
     }
+
+    /// <summary>A line of the game itself, without an event behind it.</summary>
+    public void Say(string text) => Add(text);
 
     private void Add(string text)
     {

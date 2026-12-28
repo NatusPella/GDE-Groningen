@@ -45,6 +45,8 @@ public sealed partial class GameSession
     public InteriorContent InteriorContent { get; private set; } = null!;
     public InteriorSurroundings InteriorSurroundings { get; private set; } = null!;
     public InteriorSystem Interiors { get; private set; } = null!;
+    /// <summary>Who is inside which home, for drawing each other there.</summary>
+    public HomePresenceSystem Homes { get; private set; } = null!;
     public SideJobSystem SideJobs { get; private set; } = null!;
     public CraftData CraftData { get; private set; } = null!;
     public CraftModule Craft { get; private set; } = null!;
@@ -107,6 +109,11 @@ public sealed partial class GameSession
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,
             player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips]));
+        // nobody walks across the kart track
+        var clear = new Gde.Places.ClearZones();
+        var kart = Activities.Data.Courses.Routes["kartbaan"];
+        clear.Add([.. kart.Points.Select(p => (p.X, p.Y))], kart.Radius);
+        Pedestrians.Cleared = clear;
         Football = new FootballCareerSystem(FootballData.Load(Data("football")), Economy.Wallet);
         Activities.Fixtures = Football;
         Simulation.Add(Activities);
@@ -129,6 +136,7 @@ public sealed partial class GameSession
         Simulation.Add(ShopWindows);
         Interiors = new InteriorSystem(interiorContent, Economy.Wallet, InteriorSurroundings);
         Simulation.Add(Interiors);
+        Simulation.Add(Homes = new HomePresenceSystem());
 
         SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
             new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
@@ -152,6 +160,7 @@ public sealed partial class GameSession
         Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
         Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
+            neighbourhoodOf: shop => shop.IndexOf(':') is var at && at > 0 ? shop[(at + 1)..] : null,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);
 
@@ -171,6 +180,13 @@ public sealed partial class GameSession
         CountrysideData = CountrysideData.Load(Data("countryside"));
         Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
         Simulation.Add(Countryside);
+        World.Terrain!.LowWalls.Add(new Gde.Places.ContainerYard(World.Terrain.TerrainHeight));
+        // hedges, fences and bales stop cars and walkers as they are drawn
+        World.Terrain!.LowWalls.Add(new FieldWalls(Countryside.ParcelsNear, () => Clock.Day, World.Terrain.TerrainHeight)
+        {
+            Bought = ParcelBought,
+            Stamp = () => Economy.Property.OwnedCount(Simulation.Players),
+        });
 
         AddWildlife();
 
@@ -213,6 +229,7 @@ public sealed partial class GameSession
             ? new TextKey("map.travel.riding")
             : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
+        Map.JumpBlock = player => Story.MissionOf(player) is not null ? new TextKey("map.travel.jump_mission") : null;
     }
 
     private TransitData LoadTransit() => TransitData.Load(WorldDirectory, GameDirectory);

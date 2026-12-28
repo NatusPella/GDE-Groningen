@@ -19,6 +19,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private const double AreaShow = 4;
     // below this width (a small window or a large interface scale) the corners move out of the way of the middle
     private const float Narrow = 1150;
+    private bool _narrow;
 
     /// <summary>Another simulation or player: the plates stay, with what others put between them.</summary>
     public void Use(HudModel next)
@@ -49,6 +50,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Tween? _counting;
 
     public bool KeyHints { get; set; } = true;
+
+    /// <summary>The lessons seen, to tell which keys are still new, and how a use is kept.</summary>
+    public Func<string> Seen = () => "";
+    public Action<string>? KeyUsed;
+    private readonly List<string> _hintKeys = [];
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key || _hintKeys.Count == 0 || !_promptCard.IsVisibleInTree()) return;
+        var name = OS.GetKeycodeString(key.Keycode);
+        foreach (var hint in _hintKeys)
+            if (string.Equals(hint, name, StringComparison.OrdinalIgnoreCase)) KeyUsed?.Invoke(hint);
+    }
     public bool LessonIcons { get; set; } = true;
     private HudInput _shown;
     private long _shownDelta;
@@ -90,7 +104,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
-        _wanted = new WantedView();
+        _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
         money.AddChild(Icons.Picture("coins", HudStyle.StatusIcon));
@@ -153,8 +167,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Screen().AddChild(_beside);
         var you = Zone(_beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         var blocks = UiTheme.Column(12);
-        blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green));
-        blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink));
+        blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
+        blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);
@@ -163,7 +177,13 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // narrow: the cards join the middle column under the goal, the right column starts under it
         void Fit()
         {
-            var narrow = Size.X < Narrow;
+            // cards that would run under the goal bar go below it as well, also on a screen that is not narrow
+            var goal = 0f;
+            foreach (var child in top.GetChildren())
+                if (child != topLeft && child is Control { Visible: true } part) goal = Math.Max(goal, part.GetCombinedMinimumSize().X);
+            var narrow = Size.X < Narrow || HudModel.CardsUnderGoal(Size.X, goal, topLeft.GetCombinedMinimumSize().X,
+                SafeArea.Margins(Inset.Edge).Left, HudStyle.Gap);
+            _narrow = narrow;
             var into = narrow ? (Container)top : cards;
             if (topLeft.GetParent() != into)
             {
@@ -181,6 +201,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Resized += () => Callable.From(Fit).CallDeferred();
         top.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
         topRight.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
+        topLeft.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
         Callable.From(Fit).CallDeferred();
 
         // other views ask for the top or the top right; route B keeps the goal and the status alone there, so their
@@ -282,7 +303,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         ShowArea(delta);
         PlacePrompt();
-        _cards.Modulate = Size.X < Narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
     }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);
@@ -316,8 +337,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _delta.Text = _shownDelta == 0 ? "" : (_shownDelta > 0 ? "+" : "") + UiFormat.Money(_shownDelta);
             _delta.AddThemeColorOverride("font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
         }
-        if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes)
-            _clock.Text = input.ClockMinutes is { } c ? UiFormat.Clock(c) : "";
+        if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes || input.Day != _shown.Day)
+            _clock.Text = input.ClockMinutes is { } c ? input.Day is { } day ? $"{UiFormat.Clock(c)}  ·  {day}" : UiFormat.Clock(c) : "";
         if (everything) _wanted.QueueRedraw();
         _wanted.Show(input.Stars, input.Phase == PolicePhase.Search);
         if (!everything && input.Stars != _shown.Stars) UiMotion.Bump(_wantedCard);
@@ -333,7 +354,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _shownKeys = KeyHints;
             var hints = HudText.Prompts(input.PromptText ?? (input.Prompt is { } p ? texts[p] : ""));
             // "Toetshints" off: the words stay, the keys go
-            HudStyle.Fill(_prompt, KeyHints ? hints : [.. hints.Select(h => new KeyHint("", h.Word))], PromptText);
+            _hintKeys.Clear();
+            _hintKeys.AddRange(hints.Select(h => h.Keys).Where(k => k.Length > 0));
+            // a key that is still new is shown bigger
+            var seen = Seen();
+            HudStyle.Fill(_prompt, KeyHints ? hints : [.. hints.Select(h => new KeyHint("", h.Word))],
+                _hintKeys.Any(k => KeyLearning.Fresh(seen, k)) ? PromptText + 5 : PromptText);
         }
         _shown = input;
 

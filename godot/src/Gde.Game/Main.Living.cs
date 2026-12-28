@@ -102,7 +102,7 @@ public partial class Main
         _counterPages.Shop = shop;
         _counter.Open(_counterPages.Build, _counterPages.Icon, _counterPages.Hear);
         _audio?.PlaySfx("shop_door_chime");
-        Godot.Input.MouseMode = Godot.Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     /// <summary>How high above the floor the figure is drawn, so that it sits on the seat and not through it.</summary>
@@ -134,6 +134,7 @@ public partial class Main
             case SatDown s when s.Player == Me:
                 _stoodAt = (_walkX, _walkY);
                 (_sitting, _seat) = (true, _asked);
+                if (_session.Simulation.Players.Count(p => p.Connected) == 1) _hud?.Say("living.sit.wait");
                 (_walkX, _walkY, _walkSpeed) = (s.X, s.Y, 0);
                 if (_seat is { } seat)
                 {

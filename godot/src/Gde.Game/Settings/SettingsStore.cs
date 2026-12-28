@@ -22,6 +22,19 @@ public sealed class SettingsStore(string path)
 
     public event Action<GameSettings>? Changed;
 
+    /// <summary>The file was replaced from outside: read it again and apply it.</summary>
+    public void Reload()
+    {
+        _current = null;
+        _unread.Clear();
+        Changed?.Invoke(Current);
+    }
+
+    /// <summary>A change could not be kept (#1612): told once, not at every notch of a slider.</summary>
+    public event Action? Failed;
+
+    private bool _failed;
+
     /// <summary>Applies the change at once; false when it could not be written.</summary>
     public bool Set(Func<GameSettings, GameSettings> change)
     {
@@ -31,10 +44,13 @@ public sealed class SettingsStore(string path)
         {
             if (Path.GetDirectoryName(path) is { Length: > 0 } directory) Directory.CreateDirectory(directory);
             AtomicFile.Write(path, System.Text.Encoding.UTF8.GetBytes(Written(_current)));
+            _failed = false;
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            if (!_failed) Failed?.Invoke();
+            _failed = true;
             return false;
         }
     }

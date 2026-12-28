@@ -101,6 +101,31 @@ public partial class Main
         _driving && !_session.Drachten.Done(Me) && _session.Drachten.PhaseOf(Me) is null && Focus.DistanceTo(DrachtenRide.Start) <= DrachtenRide.StartReach
             && Math.Abs(_speed) < 1.5 ? (T("ui.drachten.start"), () => Send(new StartDrachtenRide(Me))) : null;
 
+    private readonly Gde.Moves.Solid[] _coneHits = new Gde.Moves.Solid[16];
+
+    private void TipCones()
+    {
+        var i = 0;
+        foreach (var cone in DrachtenRide.Cones)
+        {
+            var mesh = _cones!.GetChild<MeshInstance3D>(i++);
+            if (mesh.Rotation != Vector3.Zero) continue;
+            var count = _fleet.CopySolids(_coneHits, cone.X, cone.Y, 8);
+            for (var v = 0; v < count; v++)
+            {
+                var car = _coneHits[v];
+                var (dx, dy) = (cone.X - car.X, cone.Y - car.Y);
+                var along = dx * Math.Cos(car.Heading) + dy * Math.Sin(car.Heading);
+                var side = -dx * Math.Sin(car.Heading) + dy * Math.Cos(car.Heading);
+                if (Math.Abs(along) > car.HalfLength + 0.2 || Math.Abs(side) > car.HalfWidth + 0.2) continue;
+                // flat on the road, pointing the way the car went
+                mesh.Basis = new Basis(Vector3.Up, (float)(Math.PI / 2 - car.Heading)) * new Basis(Vector3.Right, Mathf.Pi / 2);
+                mesh.Position += new Vector3(0, -0.15f, 0);
+                break;
+            }
+        }
+    }
+
     private void DrawDrachtenCones()
     {
         var near = Focus.DistanceTo(DrachtenRide.Slalom) < DrachtenRide.SlalomSight && !_session.Drachten.Done(Me);
@@ -117,6 +142,9 @@ public partial class Main
                 });
         }
         if (_cones is null) return;
+        // a car that drives into one knocks it over; the vehicles are the same on every screen, and so are the cones
+        if (near) TipCones();
+        else foreach (var child in _cones.GetChildren().OfType<MeshInstance3D>()) child.Rotation = Vector3.Zero;
         _cones.Visible = near;
         _cones.Position = new Vector3((float)(DrachtenRide.Slalom.X - _originX), 0, (float)(DrachtenRide.Slalom.Y - _originY));
     }

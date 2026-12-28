@@ -43,6 +43,13 @@ public static class ShopArt
         return picture;
     }
 
+    /// <summary>The large picture of one article: a turning thing where there is a drawing of it.</summary>
+    public static Control Product(string key, Vector2 size, ShopBook? vehicles = null)
+    {
+        if (!key.StartsWith("item:", StringComparison.Ordinal) || !ResourceLoader.Exists($"{Folder}{key[5..]}.webp")) return Picture(key, size, vehicles);
+        return new ItemPreviewView(GD.Load<Texture2D>($"{Folder}{key[5..]}.webp")) { CustomMinimumSize = size };
+    }
+
     public static Control Swatch(Color colour, int size)
     {
         var dot = new Control { CustomMinimumSize = new Vector2(size, size), MouseFilter = Control.MouseFilterEnum.Ignore };

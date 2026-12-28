@@ -141,6 +141,7 @@ public partial class CraftHud : CanvasLayer
         _horizon.Visible = false;
         _panel.Text = string.Join("\n", Format("craft.hud.altitude", Math.Round(b.Altitude)), Format("craft.hud.climb", b.Vz.ToString("+0.0;-0.0;0.0")),
             Format("craft.hud.speed", Math.Round(Math.Sqrt(b.Vx * b.Vx + b.Vy * b.Vy) * 3.6)), Format("craft.hud.fuel", HudText.BlockText(b.Fuel)));
+        if (b.Passenger is not null) _panel.Text += "\n" + this[new TextKey("craft.hud.passenger")];
         _warning.Text = b.Fuel < 0.15 ? this[new TextKey("craft.warn.fuel")] : "";
         _help.Text = this[new TextKey("craft.balloon.keys")];
     }

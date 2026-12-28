@@ -1,6 +1,17 @@
 {
+  "activitiesui.medals": "Brons {0} · zilver {1} · goud {2}",
+  "activitiesui.skatebike.hint.jump": "Spring van de schansen voor punten",
+  "activitiesui.skatebike.hint.grab": "Grijp je fiets in de lucht voor meer punten",
+  "activitiesui.skatebike.hint.combo": "Rijg trucs aan elkaar zonder te vallen",
+  "activitiesui.wheel.height": "Ronde {0} van 2 · {1} m hoog",
   "activitiesui.start": "{action:foot_use}: {0}",
   "activitiesui.fee": "Inleg €{0}",
+ "activitiesui.card.medal": "{0}: {1}",
+ "activitiesui.card.medal.0": "Brons",
+ "activitiesui.card.medal.1": "Zilver",
+ "activitiesui.card.medal.2": "Goud",
+ "activitiesui.card.together": "Samen te doen met hooguit {0} spelers",
+ "activitiesui.card.record": "Jouw record: {0}",
   "activitiesui.difficulty": "{action:activity_difficulty}: niveau {0}",
   "activitiesui.difficulty.Relaxed": "rustig",
   "activitiesui.difficulty.Normal": "normaal",
@@ -250,5 +261,6 @@
   "activitiesui.padel.0": "Losse wedstrijd",
   "activitiesui.padel.1": "Clubavond: drie paren na elkaar",
   "activitiesui.padel.next": "Clubavond {0} van {1}: je staat {2}e. Hierna tegen {3}.",
-  "activitiesui.padel.done": "De clubavond is klaar: je staat {0}e. De eerste ronde in de kantine is van de club."
+  "activitiesui.padel.done": "De clubavond is klaar: je staat {0}e. De eerste ronde in de kantine is van de club.",
+  "activitiesui.next_medal": "Volgende medaille: {0}"
 }

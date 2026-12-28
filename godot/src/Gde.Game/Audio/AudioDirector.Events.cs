@@ -26,13 +26,14 @@ public sealed partial class AudioDirector
         _tracker.Note(happened, _places);
         Chatter(happened);
         Stadium(happened);
+        Jingle(happened);
         News(happened);
         _cues.Clear();
         AudioCues.For(happened, _me, _places, _cues);
         foreach (var cue in _cues)
         {
             if (cue.Delay > 0) _delayed.Add((_now + cue.Delay, cue.Key, cue.At, cue.Gain));
-            else PlaySfx(cue.Key, cue.At, cue.Gain);
+            else PlaySfx(cue.Key, cue.At, cue.Gain, cue.Pitch);
         }
         // the saucer over Zernike puts its station on the radio
         if (happened is Gde.Activities.ItemDiscovered { Item: "ufo" } found && found.Player == _me) UnlockSecret("ufo");

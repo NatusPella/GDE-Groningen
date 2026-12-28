@@ -424,6 +424,11 @@ public sealed partial class TrafficSystem
         return true;
     }
 
+    private const double HazardRoom = 5;
+
+    /// <summary>Is this player sitting in a vehicle with its hazard lights on?</summary>
+    public Func<PlayerId, bool>? HazardsOn { get; set; }
+
     /// <summary>Distance along the route to the first connected player standing in the way.</summary>
     private double PlayerAhead(int v, IReadOnlyList<Player> players, double lookahead, double time)
     {
@@ -449,7 +454,9 @@ public sealed partial class TrafficSystem
                 var side = (py - from.Y) * dx - (px - from.X) * dy - me.Lateral;
                 if (along >= 0 && along <= edge.Length && Math.Abs(side) < width && start + along > 0)
                 {
-                    best = Math.Min(best, start + along);
+                    // hazard lights on: more room behind (game/js/signalcheck.js)
+                    var room = p < players.Count && (HazardsOn?.Invoke(players[p].Id) ?? false) ? Math.Max(0.5, start + along - HazardRoom) : start + along;
+                    best = Math.Min(best, room);
                     break;
                 }
                 start += edge.Length;

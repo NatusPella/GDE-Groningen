@@ -133,9 +133,22 @@ public sealed partial class ProgressSystem
 
     private void Set(PlayerId player, State state, string stat, double value, SimContext context)
     {
+        var before = state.Stats.GetValueOrDefault(stat);
         state.Stats[stat] = value;
+        // a round number is worth a word (game/js/spontaantellers.js)
+        if (Counted.Contains(stat) && RoundPassed(before, value) is > 0 and var round) context.Publish(new TallyReached(player, stat, round));
         foreach (var a in catalog.ForStat(stat))
             if (value >= a.Goal) Unlock(player, a.Id, context);
+    }
+
+    private static readonly HashSet<string> Counted = ["kisses", "nearMiss", "slept", "purchases", "wrecks", "stolen", "visVangsten"];
+
+    /// <summary>10, 25, 50 and every hundred, when this step passed it; else 0.</summary>
+    public static int RoundPassed(double before, double after)
+    {
+        for (var n = (long)after; n > (long)before && n >= 10; n--)
+            if (n is 10 or 25 or 50 || n % 100 == 0) return (int)n;
+        return 0;
     }
 
     private bool Find(PlayerId player, string set, string value, SimContext context)
@@ -234,7 +247,8 @@ public sealed partial class ProgressSystem
                 continue;
             }
             if (!state.Sets.TryGetValue(key, out var found)) state.Sets[key] = found = new(StringComparer.Ordinal);
-            found.UnionWith(values);
+            // the old game kept neighbourhoods by name, this one by area
+            found.UnionWith(key == "wijken" ? values.Select(n => _world.DistrictNamed(n) ?? n) : values);
         }
         foreach (var (key, r) in old.Missions)
         {
@@ -249,6 +263,20 @@ public sealed partial class ProgressSystem
         foreach (var a in catalog.Achievements)
             if (a.Kind != GoalKind.Once && Current(state, a) >= a.Goal) Unlock(player, a.Id, context);
         HandOutPieces(player, state, context);
+    }
+
+    /// <summary>The neighbourhoods (by name) and sights a JavaScript save says were seen.</summary>
+    public void ImportPlaces(PlayerId player, IEnumerable<string> districts, IEnumerable<string> landmarks, SimContext context)
+    {
+        foreach (var name in districts)
+        {
+            var id = _world.DistrictNamed(name);
+            // a district this world does not have is still counted as seen
+            var sets = Get(player).Sets;
+            if (id is not null && sets.TryGetValue("wijken", out var known)) known.Remove(name);
+            Find(player, "wijken", id ?? name, context);
+        }
+        foreach (var landmark in landmarks) Find(player, "landmarks", landmark, context);
     }
 
     /// <summary>The counters of a JavaScript save (save.stats): the higher number stays.</summary>

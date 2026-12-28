@@ -22,6 +22,7 @@ public partial class Main
 
     private void AfterTick()
     {
+        WakeInside();
         if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         FillActors();
         _counter?.OnEvents(_session.Simulation.LastEvents);
@@ -67,11 +68,20 @@ public partial class Main
         HandlePolice(happened);
         LifeEvent(happened);
         KleinEvent(happened);
+        NudgeEvent(happened);
         HandleFolk(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case Gde.Interiors.BuildingEntered entered when entered.Player == Me:
+                if (_session.Business.Premises.Find(Me, entered.Building) is not null) _hud?.Say("businessui.building.yours");
+                else if (OtherOwnerOf(entered.Building) is { } owner)
+                    _hud?.SayText(string.Format(Translate(new TextKey("businessui.building.theirs")), owner));
+                break;
+            case GateRefused refused when refused.Player == Me:
+                _hud?.Say(refused.Why.Id);
+                break;
             case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
                 _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
                 break;
@@ -97,6 +107,9 @@ public partial class Main
                 if (ended.Player != Me) break;
                 Send(new ClearWaypoint(Me));
                 _hud?.SayText(string.Format(T(ended.Completed ? "transit.shift.done" : "transit.shift.broken"), ended.Done, ended.OnTime));
+                // the same medals as the duty on the water (game/js/simdienst.js)
+                if (ended.Completed && Gde.Kade.KadeSystem.Medal(Gde.Kade.KadeSystem.Points(ended.Done, ended.Done, ended.OnTime, 0, 1)) is > 0 and var medal)
+                    _hud?.SayText(string.Format(T("transit.shift.medal"), T("transit.medal." + medal)));
                 break;
             case GameStarted:
                 PlayOpening();
@@ -121,6 +134,7 @@ public partial class Main
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
+                _wakeInside = true;
                 break;
             case Gde.Activities.ActivityRestarted again when again.Player == Me && MyVehicle is null:
                 Relocate(again.At);
@@ -156,6 +170,14 @@ public partial class Main
     private bool _asking;
 
     // what takes the screen: the big moments wait for it
+    // whose building it is, when it is not yours: everybody in the game sees the same
+    private string? OtherOwnerOf(long building)
+    {
+        foreach (var player in _session.Simulation.Players)
+            if (player.Id != Me && _session.Business.Premises.Find(player.Id, building) is not null) return player.Name;
+        return null;
+    }
+
     private void Interruption(IEvent happened)
     {
         switch (happened)

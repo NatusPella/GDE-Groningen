@@ -15,6 +15,7 @@ public sealed partial class ServicesView
         public WorldPos Position, Previous;
         public double Heading, PreviousHeading;
         public bool Siren, Seen, OnScene;
+        public WorldPos Target;
         public ServiceKind Kind;
     }
 
@@ -25,8 +26,36 @@ public sealed partial class ServicesView
     private Mesh _lamp = null!;
     private StandardMaterial3D _lampOn = null!, _lampOff = null!;
 
+    private Effects.ParticlePool _hose = null!;
+    private double _spray;
+
+    // the engine on scene puts the water on what it was called for
+    private void SprayHoses(double delta)
+    {
+        _spray -= delta;
+        var now = _spray <= 0;
+        if (now) _spray = 0.012;
+        foreach (var node in _units.Values)
+        {
+            if (!now || !node.OnScene || node.Kind != ServiceKind.Fire || FromFocus(node.Position) > 150) continue;
+            var (sin, cos) = Math.SinCos(node.Heading);
+            var from = new WorldPos(node.Position.X + cos * 1.5, node.Position.Y + sin * 1.5, node.Position.Height + 2.9);
+            var at = node.Target.DistanceTo(node.Position) is > 3 and < 25 ? node.Target : new WorldPos(node.Position.X + cos * 11, node.Position.Y + sin * 11, node.Position.Height);
+            const float flight = 0.9f;
+            var velocity = new Vector3((float)(at.X - from.X) / flight, (float)(node.Position.Height + 0.6 - from.Height) / flight + 4.9f * flight,
+                (float)(at.Y - from.Y) / flight) + new Vector3((float)GD.RandRange(-0.4, 0.4), (float)GD.RandRange(-0.4, 0.4), (float)GD.RandRange(-0.4, 0.4));
+            _hose.Emit(from.X, from.Y, from.Height, velocity, flight + 0.05f, 0.16f, 0.34f, new Color(0.84f, 0.92f, 0.98f, 0.8f), 0, 0, 9.8f, 0.1f,
+                floor: node.Position.Height);
+            if (GD.Randf() < 0.25f)
+                _hose.Emit(at.X, at.Y, node.Position.Height + 0.5, new Vector3((float)GD.RandRange(-1.5, 1.5), (float)GD.RandRange(0.5, 2), (float)GD.RandRange(-1.5, 1.5)),
+                    1.1f, 0.5f, 2, new Color(0.86f, 0.9f, 0.94f, 0.4f), 1.5f, 0, 2);
+        }
+        _hose.Advance(delta, _originX, _originY);
+    }
+
     private void ReadyEmergency()
     {
+        AddChild(_hose = new Effects.ParticlePool(400, false));
         _lamp = new BoxMesh { Size = new Vector3(0.35f, 0.18f, 0.45f) };
         _lampOff = new StandardMaterial3D { AlbedoColor = new Color(0.04f, 0.08f, 0.3f) };
         _lampOn = new StandardMaterial3D
@@ -68,7 +97,7 @@ public sealed partial class ServicesView
             }
             (node.Previous, node.PreviousHeading) = (node.Position, node.Heading);
             (node.Position, node.Heading, node.Siren, node.Seen) = (unit.Position, unit.Heading, unit.Siren, true);
-            (node.Kind, node.OnScene) = (unit.Kind, unit.State == UnitState.OnScene);
+            (node.Kind, node.OnScene, node.Target) = (unit.Kind, unit.State == UnitState.OnScene, unit.Target);
             // a roaming vehicle that reappears elsewhere must not glide there
             if (node.Position.DistanceTo(node.Previous) > 30) node.Previous = node.Position;
         }

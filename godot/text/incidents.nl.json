@@ -1,6 +1,8 @@
 {
  "incidents.morning": "Goedemorgen, dag {0}.",
  "incidents.morning.earned": "Gisteren verdiende je €{0}.",
+ "incidents.morning.today": "Vandaag: {0}.",
+ "incidents.morning.coming": "Straks: {0}.",
  "incidents.morning.party": "Vanavond lopen er vrijgezellen door de Stad.",
  "incidents.bench.0": "In het gastenboek: \"Hier zat ik toen de fiets het opgaf. Het bankje deed dat niet.\"",
  "incidents.bench.1": "In het gastenboek: \"Drie duiven, één boterham. De duiven wonnen. Eerlijk is eerlijk.\"",

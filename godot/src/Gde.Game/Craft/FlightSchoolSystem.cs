@@ -40,6 +40,9 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
 
     public string Key => "craft.school";
 
+    /// <summary>The level of a player: an easier one gets wider gates.</summary>
+    public Func<PlayerId, Gde.Challenge.DifficultyOptions>? Options { get; set; }
+
     public Lesson? LessonOf(PlayerId player) => Find(player)?.Lesson;
 
     public EntityId? VehicleOf(PlayerId player) => Find(player)?.Vehicle;
@@ -79,7 +82,7 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
             context.Publish(new LessonSaid(player.Id, new TextKey("craft.school.busy"), 0));
             return;
         }
-        if (data.Lesson(command.Lesson) is not { } def || Lesson.Build(def, data, world.GroundHeight) is not { } lesson)
+        if (data.Lesson(command.Lesson) is not { } def || Lesson.Build(def, data, world.GroundHeight, Math.Max(1, Options?.Invoke(command.Player).TargetFactor ?? 1)) is not { } lesson)
         {
             context.Publish(new LessonSaid(player.Id, new TextKey("craft.school.unavailable"), 0));
             return;

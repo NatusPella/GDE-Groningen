@@ -284,6 +284,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         var bring = UiKit.Knob("download-simple", T("ui.e.save.import"), PickImport);
         bring.TooltipText = T("ui.save.import");
         _actions.AddChild(bring);
+        _actions.AddChild(UiKit.Knob("upload-simple", T("ui.save.export_all"), PickExportAll));
     }
 
     private void Load(int slot)
@@ -420,24 +421,40 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
             Filters = ["*.json"],
             CurrentFile = $"gde-opslag-{row.Slot}.json",
         };
-        dialog.FileSelected += path => { Report(ExportTo(saves, row.Slot, path)); dialog.QueueFree(); };
+        dialog.FileSelected += path => { Report(ExportTo(file => saves.Export(row.Slot, file), path)); dialog.QueueFree(); };
         dialog.Canceled += dialog.QueueFree;
         AddChild(dialog);
         dialog.PopupCentered(new Vector2I(800, 600));
     }
 
     // a content:// address (Android): write beside the saves first, then copy through Godot
-    private static SaveResult ExportTo(SaveMenu saves, int slot, string path)
+    private static SaveResult ExportTo(Func<string, SaveResult> export, string path)
     {
-        if (!path.StartsWith("content://", StringComparison.Ordinal)) return saves.Export(slot, path);
+        if (!path.StartsWith("content://", StringComparison.Ordinal)) return export(path);
         var temp = ProjectSettings.GlobalizePath("user://export.json");
-        var result = saves.Export(slot, temp);
+        var result = export(temp);
         if (!result.Ok) return result;
         using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write);
         if (file is null) return new SaveResult(false, Gde.Saving.SavingTexts.WriteFailed);
         file.StoreBuffer(File.ReadAllBytes(temp));
         File.Delete(temp);
         return result;
+    }
+
+    private void PickExportAll()
+    {
+        var dialog = new FileDialog
+        {
+            FileMode = FileDialog.FileModeEnum.SaveFile,
+            Access = FileDialog.AccessEnum.Filesystem,
+            UseNativeDialog = true,
+            Filters = ["*.json"],
+            CurrentFile = $"gde-alles-{DateTime.Now:yyyy-MM-dd}.json",
+        };
+        dialog.FileSelected += path => { Report(ExportTo(saves.ExportAll, path)); dialog.QueueFree(); };
+        dialog.Canceled += dialog.QueueFree;
+        AddChild(dialog);
+        dialog.PopupCentered(new Vector2I(800, 600));
     }
 
     private void PickImport()

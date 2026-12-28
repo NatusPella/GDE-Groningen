@@ -41,6 +41,38 @@ public static class WorldTests
     }
 
     [Test]
+    public static void RecycledTileMeshesReadTheSameAgain()
+    {
+        var mesh = new BakedMesh { Kind = MeshKind.BuildingDetail };
+        foreach (var p in (Vector3[])[new(0, 0, 0), new(1, 0, 0), new(1, 1, 0)])
+        {
+            mesh.Positions.Add(p);
+            mesh.Normals.Add(Vector3.UnitZ);
+            mesh.Colors.Add(7);
+            mesh.Uvs.Add(Vector2.One);
+            mesh.Trims.Add(FacadeTrim.Pack(0.5f, 0.5f, 1, 2));
+        }
+        var plain = new BakedMesh { Kind = MeshKind.Collision };
+        plain.Positions.AddRange(mesh.Positions);
+        var path = Path.GetTempFileName();
+        try
+        {
+            BakedTileFile.Write(path, [new BakedCell { Meshes = [mesh, plain] }]);
+            for (var time = 0; time < 3; time++)
+            {
+                var cells = BakedTileFile.Read(path);
+                var (first, second) = (cells[0].Meshes[0], cells[0].Meshes[1]);
+                Check.Equal(MeshKind.BuildingDetail, first.Kind);
+                Check.Equal((3, 3, 3, 3, 3, 3), (first.Positions.Count, first.Normals.Count, first.Colors.Count, first.Uvs.Count, first.Trims.Count, first.Indices.Count));
+                Check.Equal(MeshKind.Collision, second.Kind);
+                Check.Equal((3, 0, 0, 0), (second.Positions.Count, second.Normals.Count, second.Colors.Count, second.Trims.Count));
+                BakedTileFile.Recycle(cells);
+            }
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Test]
     public static void BakedTileRoundTripKeepsFacadeTrim()
     {
         var trim = FacadeTrim.Pack(0.5f, 0.5625f, 3, 9);

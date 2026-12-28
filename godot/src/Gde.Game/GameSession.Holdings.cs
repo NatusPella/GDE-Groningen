@@ -90,7 +90,7 @@ public sealed partial class GameSession
         }
     }
 
-    private FieldSpot? HoldingSpot(string parcel) => _holdingSpots.TryGetValue(parcel, out var spot) ? spot : null;
+    public FieldSpot? HoldingSpot(string parcel) => _holdingSpots.TryGetValue(parcel, out var spot) ? spot : null;
 
     private BuildingDef? IndexedBuilding(long osm)
     {

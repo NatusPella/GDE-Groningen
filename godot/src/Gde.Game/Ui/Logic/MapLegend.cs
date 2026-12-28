@@ -26,7 +26,7 @@ public static class MapLegend
         new("padel", LegendGroup.ToDo), new("bijbaan", LegendGroup.ToDo), new("klussen", LegendGroup.ToDo, false),
         new("percelen", LegendGroup.ToDo), new("oogstklaarAlleen", LegendGroup.ToDo, false), new("tekoop", LegendGroup.ToDo),
         new("woningen", LegendGroup.ToDo), new("standplaats", LegendGroup.ToDo), new("safehuis", LegendGroup.ToDo),
-        new("uitkijkpunt", LegendGroup.ToDo), new("veroverd", LegendGroup.ToDo),
+        new("uitkijkpunt", LegendGroup.ToDo), new("veroverd", LegendGroup.ToDo), new("duif", LegendGroup.ToDo),
 
         new("home", LegendGroup.Services), new("car", LegendGroup.Services), new("garage", LegendGroup.Services),
         new("brandstof", LegendGroup.Services), new("zorg", LegendGroup.Services), new("politiebureau", LegendGroup.Services),

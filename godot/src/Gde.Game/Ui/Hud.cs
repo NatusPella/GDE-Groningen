@@ -70,6 +70,9 @@ public partial class Hud : CanvasLayer
 
     public Hud(Texts texts) => _texts = texts;
 
+    /// <summary>The player asked for reading time without a timer.</summary>
+    public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
+
     public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
@@ -83,11 +86,18 @@ public partial class Hud : CanvasLayer
         // over every other layer: the menu and the title screen cover what the game shows
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
+        _settings.Failed += () => Say(Gde.Saving.SavingTexts.SettingsFailed.Id);
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
-        _view = new HudView(_model, _texts);
+        _view = new HudView(_model, _texts)
+        {
+            Seen = () => _settings.Current.SeenLessons,
+            KeyUsed = key => _settings.Set(s => s with { SeenLessons = KeyLearning.Used(s.SeenLessons, key) }),
+        };
+        _hurt = HurtEdge();
+        _root.AddChild(_hurt);
         _root.AddChild(_view);
         _root.AddChild(_moment = new BigMomentView(_moments, _texts));
         // under the menu: subtitles of films and talk
@@ -132,6 +142,15 @@ public partial class Hud : CanvasLayer
                 if (GameInput.Shared is not { } input) return;
                 Controls.JsInput.Apply(input.Profile.Options, old);
                 input.Apply();
+            },
+            ChoiceFolder = ProjectSettings.GlobalizePath("user://"),
+            ChoicesRestored = files =>
+            {
+                Combat.CombatOptions.Reload();
+                Release.ReleaseNode.Reload();
+                GameInput.Shared?.Reload();
+                systems.ReloadChoices?.Invoke();
+                if (files.Contains("settings.json")) _settings.Reload();
             },
             Applied = systems.ApplySave,
             Wrote = Photograph,
@@ -217,7 +236,7 @@ public partial class Hud : CanvasLayer
         var open = MenuOpen;
         ShowView();
         _subtitle.Visible = !open;
-        Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        MouseGrab.Set(!open);
         if (!_menuModel.IsOpen) _title?.Focus();
     }
 
@@ -355,7 +374,7 @@ public partial class Hud : CanvasLayer
     private void ShowTogether()
     {
         var sheet = new TitleSheet(_texts[new("ui.title.together")], () => _closeSheet?.Invoke());
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var page = _systems?.Pages.TryGetValue("samen", out var own) == true ? own() : Text("ui.not_yet");
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(page);
@@ -468,6 +487,10 @@ public partial class Hud : CanvasLayer
             AchievementUnlocked e when e.Player == me && _systems?.AchievementName?.Invoke(e.Id) is { } name => BigMoment.Of(MomentKind.Milestone, name),
             AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } e when e.Player == me && _moments.FirstVisit(area)
                 && _systems?.AreaName?.Invoke(area) is { } place => BigMoment.Of(MomentKind.NewArea, place),
+            // a sight or viewpoint arrives in the same spot as a new district (game/js/sightingnotice.js)
+            Gde.Activities.ItemDiscovered { Set: "herkenningspunten" or "uitkijkpunten" } e when e.Player == me
+                && _texts[new TextKey($"activities.item.{e.Set}.{e.Item}")] is var sight && !sight.StartsWith("activities.", StringComparison.Ordinal)
+                => BigMoment.Of(MomentKind.NewArea, sight),
             _ => null,
         };
     }
@@ -501,6 +524,21 @@ public partial class Hud : CanvasLayer
 
     private void ShowView() => _view.Visible = _dashboard && !_covered && !MenuOpen;
 
+    // badly hurt: the edges go red (#436)
+    private TextureRect _hurt = null!;
+
+    private static TextureRect HurtEdge()
+    {
+        var fade = new Gradient { Offsets = [0.38f, 0.78f, 1], Colors = [new(0.47f, 0, 0, 0), new(0.47f, 0, 0, 0.55f), new(0.27f, 0, 0, 0.85f)] };
+        var edge = new TextureRect
+        {
+            Texture = new GradientTexture2D { Gradient = fade, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new(0.5f, 0.5f), FillTo = new(1, 1), Width = 256, Height = 256 },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false,
+        };
+        edge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        return edge;
+    }
+
     /// <summary>An extra line on the first menu page. Choosing it closes the menu.</summary>
     /// <param name="when">Leaves the line out while it could do nothing.</param>
     public void AddMenu(string key, Action chosen, Func<bool>? when = null) => _extra.Add((key, chosen, when));
@@ -520,6 +558,7 @@ public partial class Hud : CanvasLayer
     {
         var input = _systems is { } s ? HudReadout.From(s.Player, s.Wallet, s.Police, s.Story, s.Vehicles) : default;
         input.ClockMinutes = _systems?.ClockMinutes?.Invoke();
+        input.Day = _systems?.DayName?.Invoke();
         input.Health = _systems?.Health?.Invoke();
         input.Armor = _systems?.Armor?.Invoke();
         if (_systems?.Weapon?.Invoke() is { } weapon) (input.Weapon, input.Rounds) = (weapon.Name, weapon.Rounds);
@@ -531,6 +570,9 @@ public partial class Hud : CanvasLayer
         if (_status is { } status) (input.Money, input.Stars, input.ClockMinutes) = (status.Money, status.Stars, status.Minutes);
         _model.Update(input, delta, MenuOpen);
         FollowSession();
+        var hurt = HudModel.HurtLevel(input.Health);
+        _hurt.Visible = hurt > 0 && _view.Visible;
+        _hurt.Modulate = new Color(1, 1, 1, (float)Math.Min(1, 0.5 + 0.5 * hurt));
         _view.Refresh();
         ShowGoal(input);
         SaveByItself(delta);

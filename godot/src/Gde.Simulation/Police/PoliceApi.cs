@@ -86,7 +86,7 @@ public readonly record struct PoliceUnitView(int Id, PoliceUnitKind Kind, Player
 public static class PoliceText
 {
     public static readonly TextKey
-        WhyCollision = new("police.why.collision"), WhyTheft = new("police.why.theft"), WhyAssault = new("police.why.assault"),
+        NoSignal = new("police.noSignal"), WhyCollision = new("police.why.collision"), WhyTheft = new("police.why.theft"), WhyAssault = new("police.why.assault"),
         WhyBurglary = new("police.why.burglary"), WhyRampage = new("police.why.rampage"), WhyWitness = new("police.why.witness"),
         HintRespray = new("police.hint.respray"), HintRun = new("police.hint.run"), HintSearch = new("police.hint.search"),
         HintOtherVehicle = new("police.hint.otherVehicle"), HintOnFoot = new("police.hint.onFoot"), HintOutfit = new("police.hint.outfit"),
@@ -105,5 +105,5 @@ public static class PoliceText
         WhyCamera = new("police.why.camera"), WhyTrafficLight = new("police.why.trafficLight"),
         WhyCashVan = new("police.why.cashVan"), WhyMoped = new("police.why.moped"), TunedMoped = new("police.moped.tuned"),
         CashVanOpen = new("police.cashVan.open"), CashVanTaken = new("police.cashVan.taken"), CashVanFull = new("police.cashVan.full"),
-        CashVanLootReason = new("police.cashVan.reason");
+        CashVanLootReason = new("police.cashVan.reason"), LootSeized = new("police.loot.seized");
 }

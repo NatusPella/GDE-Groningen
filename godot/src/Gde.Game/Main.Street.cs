@@ -49,7 +49,7 @@ public partial class Main
         {
             Layer = 0, Visible = false,
             Who = _ => (OwnStyle(), _session.Story.IsTessa(Me)), Hour = () => _session.Clock.Hour, Command = Send,
-            Backdrop = FlatSurroundings,
+            Backdrop = FlatSurroundings, Others = OthersInRoom,
             Say = key => _hud?.Say(key), Closet = () => Open(_closetPages),
             Desk = () =>
             {
@@ -62,6 +62,8 @@ public partial class Main
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,
+            Cars = id => [.. _session.Economy.Catalog.Vehicles.Values.Where(def => _session.Economy.Garage.Find(id, def.Id) is not null && _session.Simulation.Find(id) is not null)
+                .Select(def => (def.Id, def.Name, _session.Economy.Garage.DeliveryFee(_session.Simulation.Find(id)!, def.Id), _session.Economy.Garage.Find(id, def.Id)!.Lost))],
             Inside = own =>
             {
                 _sheet?.Close();
@@ -73,6 +75,26 @@ public partial class Main
         };
         SetupLiving();
         SetupCityLife();
+    }
+
+    private readonly List<Gde.Net.PlayerView> _inRoomPlayers = [];
+    private readonly List<Street.RoomGuest> _roomGuests = [];
+
+    // the other players who stand in the same home as this one
+    private IReadOnlyList<Street.RoomGuest> OthersInRoom(string room)
+    {
+        _roomGuests.Clear();
+        if (_lan is not { Online: true }) return _roomGuests;
+        _lan.CopyPlayers(_inRoomPlayers);
+        foreach (var p in _inRoomPlayers)
+        {
+            if (p.Id == Me || !p.Connected || !_lan.TryGetHome(p.Id, out var at) || at.Room != room) continue;
+            var name = _lan.NameOf(p.Id);
+            _roomGuests.Add(new Street.RoomGuest(p.Id, name.Length > 0 ? name : T("multiplayer.anonymous"),
+                Gde.Game.Multiplayer.PlayerShapes.Colour(_session.Colours, p.Id), _session.Story.IsTessa(p.Id), Characters.PersonStyle.Of(_session.Wardrobe, p.Id),
+                at.X, at.Z, at.Heading, at.Speed));
+        }
+        return _roomGuests;
     }
 
     private Street.FlatBackdrop? _backdrop;
@@ -176,6 +198,8 @@ public partial class Main
     private void HandleStreet(IEvent happened)
     {
         _street.Handle(happened);
+        FinishCamOn(happened);
+        CarbidIntroOn(happened);
         HandleLiving(happened);
         _cityLife?.Handle(happened);
         switch (happened)
@@ -183,16 +207,34 @@ public partial class Main
             case TrafficCarTaken taken when taken.Player == Me:
                 _hud?.Say("street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
                 break;
+            case Gde.Story.StepCompleted done when done.Player == Me:
+                _day.Mission();
+                break;
+            case Gde.Progress.AchievementEarned earned when earned.Player == Me:
+                _day.Achievement();
+                break;
             case TimeSkipped { Kind: SkipKind.Sleep }:
                 _sheet?.Close();
                 _room?.Slept();
-                _hud?.Say("street.home.awake");
+                if (_day.Close(_session.Economy.Wallet.Balance(Me), Travelled()) is { } day)
+                    _hud?.SayText(string.Format(T("street.home.day"), day.Money, day.Missions, day.Achievements, Math.Round(day.Km, 1)));
+                else _hud?.Say("street.home.awake");
                 break;
         }
     }
 
+    private readonly Gde.Ui.DayTotals _day = new();
+    private bool _dayBegun;
+
+    private double Travelled() => _session.Progress.Stat(Me, "driven") + _session.Progress.Stat(Me, "walked") + _session.Progress.Stat(Me, "sailed");
+
     private void DrawStreet()
     {
+        if (!_dayBegun)
+        {
+            _dayBegun = true;
+            _day.Begin(_session.Economy.Wallet.Balance(Me), Travelled());
+        }
         _homeMark.Visible = Math.Abs(HomeStart.DoorX - FocusX) < HomeMarkRange && Math.Abs(HomeStart.DoorY - FocusY) < HomeMarkRange;
         // close by, the word would fill the screen or be cut off above it; the prompt at the door says it then
         _homeMark.GetChild<Label3D>(1).Visible = Math.Abs(HomeStart.DoorX - FocusX) + Math.Abs(HomeStart.DoorY - FocusY) > HomeWordRange;

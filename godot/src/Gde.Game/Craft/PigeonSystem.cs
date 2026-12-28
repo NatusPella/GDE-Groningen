@@ -18,6 +18,15 @@ public sealed class Pigeon
     public int Score;
     /// <summary>Seconds a gull is still after the fries, and seconds it has been outdived.</summary>
     public double Chased, Outran;
+    /// <summary>On its feet: it walks and pecks instead of flying.</summary>
+    public bool Grounded;
+    /// <summary>Fries pecked up on this flight.</summary>
+    public int Fries;
+    /// <summary>Droppings let go on this flight and where the last one landed, so every screen can draw it.</summary>
+    public int Drops;
+    public double DropX, DropY;
+    /// <summary>How long the bird has been at each target.</summary>
+    public readonly Dictionary<string, double> Hold = [];
     /// <summary>The perch achievements already announced on this flight, one bit each.</summary>
     public int Seen;
 }
@@ -31,8 +40,20 @@ public sealed class PigeonSystem : ISystem
     public const double SpotReach = 4, MaxAltitude = 120;
     private const double DropEvery = 0.6, Cruise = 11, Range = 600;
 
-    /// <summary>The pigeon spots of game/js/pigeonspots.js that stand in the city.</summary>
-    public static readonly (double X, double Y)[] Spots = [(-46.3, 899), (1036.85, 1530.47)];
+    /// <summary>The pigeon spots of game/js/pigeonspots.js: Vismarkt (where the fries are fed), Grote Markt, Martinitoren,
+    /// Noorderplantsoen, the station and the loft of the allotments.</summary>
+    public static readonly (double X, double Y)[] Spots =
+        [(0.29, 233.33), (213.81, 9.9), (205.43, 49.3), (-511.17, -570.16), (-46.3, 899), (1036.85, 1530.47)];
+    /// <summary>The loft stands at the last spot.</summary>
+    public static (double X, double Y) Loft => Spots[^1];
+    /// <summary>The spot with the fries.</summary>
+    public static (double X, double Y) Feeder => Spots[0];
+    private const double LandHeight = 1.3, WalkSpeed = 1.6, PeckReach = 8, BumpHeight = 10, SpotHold = 0.6;
+    /// <summary>Whether a building stands here.</summary>
+    public Func<double, double, bool> Blocked { get; set; } = (_, _) => false;
+
+    /// <summary>The targets of the story stage this player is on, and the signal reaching one sends.</summary>
+    public Func<PlayerId, (string Signal, IReadOnlyList<PigeonTarget> Targets)?> Targets { get; set; } = _ => null;
 
     private readonly List<Pigeon> _pigeons = [];
 
@@ -89,9 +110,21 @@ public sealed class PigeonSystem : ISystem
                 (flying.Turn, flying.Climb) = (Math.Clamp(c.Turn, -1, 1), Math.Clamp(c.Climb, -1, 1));
                 if (!c.Drop || flying.Cooldown > 0) return;
                 flying.Cooldown = DropEvery;
+                // on its feet the same key pecks
+                if (flying.Grounded)
+                {
+                    if (Math.Abs(flying.X - Feeder.X) > PeckReach || Math.Abs(flying.Y - Feeder.Y) > PeckReach) return;
+                    flying.Fries++;
+                    context.Publish(new CraftNotice(c.Player, new TextKey("craft.pigeon.peck"), flying.Fries));
+                    return;
+                }
                 // what falls keeps the speed of the bird
                 var ahead = flying.Speed * Math.Sqrt(2 * flying.Altitude / 9.8);
-                if (flying.Altitude > 40 || !Hits(flying.X + Math.Cos(flying.Heading) * ahead, flying.Y + Math.Sin(flying.Heading) * ahead)) return;
+                if (flying.Altitude > 40) return;
+                var (lx, ly) = (flying.X + Math.Cos(flying.Heading) * ahead, flying.Y + Math.Sin(flying.Heading) * ahead);
+                (flying.DropX, flying.DropY) = (lx, ly);
+                flying.Drops++;
+                if (!Hits(lx, ly)) return;
                 flying.Score += 10;
                 context.Publish(new CraftNotice(c.Player, new TextKey("craft.pigeon.hit"), flying.Score));
                 break;
@@ -105,17 +138,43 @@ public sealed class PigeonSystem : ISystem
         {
             bird.Cooldown = Math.Max(0, bird.Cooldown - dt);
             bird.Heading += bird.Turn * 1.8 * dt;
-            // diving gathers speed
-            bird.Speed += ((bird.Climb < 0 ? 22 : bird.Climb > 0 ? 9 : Cruise) - bird.Speed) * Math.Min(1, dt * 0.9);
-            bird.Altitude = Math.Clamp(bird.Altitude + bird.Climb * (bird.Climb > 0 ? 5 : 11) * dt, 1.2, MaxAltitude);
-            bird.X += Math.Cos(bird.Heading) * bird.Speed * dt;
-            bird.Y += Math.Sin(bird.Heading) * bird.Speed * dt;
+            if (bird.Grounded && bird.Climb > 0) (bird.Grounded, bird.Speed) = (false, Cruise);
+            // diving gathers speed; a bird on its feet walks while the climb key is down the other way
+            bird.Speed = bird.Grounded ? bird.Climb < 0 ? WalkSpeed : 0
+                : bird.Speed + ((bird.Climb < 0 ? 22 : bird.Climb > 0 ? 9 : Cruise) - bird.Speed) * Math.Min(1, dt * 0.9);
+            if (!bird.Grounded) bird.Altitude = Math.Clamp(bird.Altitude + bird.Climb * (bird.Climb > 0 ? 5 : 11) * dt, 1.2, MaxAltitude);
+            // diving all the way down is landing
+            if (!bird.Grounded && bird.Climb < 0 && bird.Altitude <= LandHeight && !Blocked(bird.X, bird.Y))
+                (bird.Grounded, bird.Speed, bird.Altitude) = (true, 0, 1.2);
+            var (nx, ny) = (bird.X + Math.Cos(bird.Heading) * bird.Speed * dt, bird.Y + Math.Sin(bird.Heading) * bird.Speed * dt);
+            // a low pigeon bumps off a wall and turns round
+            if (bird.Speed > 0 && bird.Altitude < BumpHeight && Blocked(nx, ny))
+            {
+                bird.Heading += Math.PI;
+                if (!bird.Grounded) context.Publish(new CraftNotice(bird.Player, new TextKey("craft.pigeon.bonk")));
+            }
+            else (bird.X, bird.Y) = (nx, ny);
+            Spot(bird, context);
             // a pigeon stays near home: the world is only loaded round whoever whistled
             var (hx, hy) = (bird.X - bird.HomeX, bird.Y - bird.HomeY);
             Watch(bird, context);
             if (hx * hx + hy * hy <= Range * Range) continue;
             var far = Range / Math.Sqrt(hx * hx + hy * hy);
             (bird.X, bird.Y, bird.Heading) = (bird.HomeX + hx * far, bird.HomeY + hy * far, Math.Atan2(-hy, -hx));
+        }
+    }
+
+    // hanging at a target of the story for a moment counts as reaching it
+    private void Spot(Pigeon bird, SimContext context)
+    {
+        if (Targets(bird.Player) is not { } job) return;
+        foreach (var t in job.Targets)
+        {
+            var near = Math.Abs(bird.X - t.X) <= t.Reach && Math.Abs(bird.Y - t.Y) <= t.Reach && bird.Altitude >= t.Low && bird.Altitude <= t.High;
+            var held = near ? bird.Hold.GetValueOrDefault(t.Id) + context.Delta : 0;
+            bird.Hold[t.Id] = held;
+            if (held < SpotHold || held - context.Delta >= SpotHold) continue;
+            context.Publish(new Gde.Story.StorySignal(bird.Player, job.Signal, 1, t.Id, new WorldPos(t.X, t.Y)));
         }
     }
 
@@ -167,5 +226,8 @@ public sealed class PigeonSystem : ISystem
     // a flight is not kept: after loading you stand where you whistled
     public JsonNode Save() => new JsonObject();
 
-    public void Load(JsonNode data) => _pigeons.Clear();
+    public void Load(JsonNode data)
+    {
+        _pigeons.Clear();
+    }
 }

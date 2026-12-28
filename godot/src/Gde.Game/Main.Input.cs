@@ -37,7 +37,7 @@ public partial class Main
         if (happened is not InputEventKey { Echo: true } && (_wheel.Open || !(_activities?.CapturesMovement ?? false)) && ExtraInput(happened)) return;
         if (happened is InputEventMouseMotion motion)
         {
-            if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
+            if (!MouseGrab.Looking) return;
             var (yaw, pitch) = _input.Look(motion);
             _cameraYaw += yaw;
             _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
@@ -111,6 +111,12 @@ public partial class Main
     private bool MapKeysTaken(InputEvent happened) =>
         (_director?.Filming ?? false) || (_lan?.InLobby ?? false) || ChoiceOf(happened) >= 0 || (_activities?.CapturesMovement ?? false);
 
+    /// <summary>
+    /// On foot inside: a home, a shop, a hall or the room of a mission step. What stands or drives behind the walls is
+    /// then not offered, and there is no car HUD or route on the floor.
+    /// </summary>
+    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY));
+
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
@@ -120,7 +126,7 @@ public partial class Main
         if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
-        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (OnJourney) return RideSkip();
         if (FolkAction() is { } folk) return folk;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
@@ -129,7 +135,7 @@ public partial class Main
         {
             if (Math.Abs(_speed) >= 1.5) return null;
             // wanted at the paint shop: E sprays the car instead of getting out
-            if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
+            if ((_session.Police.Status(Me).Stars > 0 || _session.Story.WaitsForRespray(Me)) && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
@@ -139,7 +145,11 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        // the cars, trains and buses outside are not offered through a wall
+        if (UnderRoof) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (!Carried && _streamer.StandsNear(Gde.World.InstanceKind.BikeRack, at.X, at.Y, 1.8))
+            return (T("ui.bike.borrow"), () => Send(new BorrowRackBike(Me, at)));
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
@@ -158,6 +168,23 @@ public partial class Main
 
     private void Act() => Action()?.Do();
 
+    private readonly Gde.Cutscenes.SkipHold _rideHold = new();
+
+    // the key only starts the hold; the bar fills behind the prompt while it stays down
+    private (string Prompt, Action Do) RideSkip()
+    {
+        var filled = (int)(_rideHold.Progress * 10);
+        var bar = filled == 0 ? "" : " " + new string('▮', filled) + new string('▯', 10 - filled);
+        return (T("ui.journey.skip") + bar, _rideHold.Press);
+    }
+
+    private void HoldRide(double delta)
+    {
+        var riding = (OnTrain || OnJourney) && !(_director?.Filming ?? false) && !(_hud?.MenuOpen ?? false);
+        var down = _input.Held("dialogue_skip") || OnJourney && (_input.Held("foot_interact") || _input.Held("vehicle_interact"));
+        if (_rideHold.StepRide(riding, down, delta)) Send(new SkipRideCommand(Me));
+    }
+
     // at the front door of a waiting bus somebody can take the run over; boarding is at the other side
     private (string Prompt, Action Do)? LineShiftAction(WorldPos at)
     {
@@ -168,7 +195,14 @@ public partial class Main
             var bus = _busesNear[i];
             var front = new WorldPos(bus.Position.X + Math.Cos(bus.Heading) * 5, bus.Position.Y + Math.Sin(bus.Heading) * 5);
             if (bus.AtStop && at.DistanceTo(front) < 3.5)
-                return (T("ui.bus.take_over"), () => Send(new StartLineShift(Me, bus.Id)));
+            {
+                // what the run is worth and how busy it is now (busdienstplan.js)
+                var stops = bus.Id.Direction < 0 ? bus.Stop : bus.Line.Stops.Count - 1 - bus.Stop;
+                var hour = _session.Clock.Hour;
+                var busy = hour is >= 6.5 and < 9 or >= 15 and < 18.5 ? "spits" : hour < 6.5 ? "nacht" : hour >= 19 ? "rustig" : "gewoon";
+                var prompt = string.Format(T("ui.bus.take_over"), stops, stops * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), T("ui.bus.busy." + busy));
+                return (prompt, () => Send(new StartLineShift(Me, bus.Id)));
+            }
         }
         return null;
     }
@@ -231,7 +265,11 @@ public partial class Main
         Action open = shop switch
         {
             "kapper" => () => Open(_barberPages),
-            "kleding" => () => Open(_clothesPages),
+            "kleding" => () =>
+            {
+                _clothesPages.Shop = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y) is { } hood ? "kleding:" + T(hood.Name) : "kleding";
+                Open(_clothesPages);
+            },
             _ => () => OpenCounter(shop),
         };
         // the counter rings its own door bell; the other two are shops too

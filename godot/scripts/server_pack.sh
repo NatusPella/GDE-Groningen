@@ -33,10 +33,13 @@ if [ "$program" = "GDE Groningen.exe" ]; then
     printf '%s\r\n' '@echo off' 'cd /d "%~dp0"' 'set "GDE=GDE Groningen.console.exe"' \
         'if not exist "%GDE%" set "GDE=GDE Groningen.exe"' '"%GDE%" --headless -- --server --config=server.config.json %*' \
         'pause' > "$out/start-server.cmd"
+    cp "$GODOT_DIR/scripts/server/dienst-installeren.cmd" "$out/"
 else
     printf '%s\n' '#!/usr/bin/env bash' 'cd "$(dirname "$0")"' \
         "exec \"./$program\" --headless -- --server --config=server.config.json \"\$@\"" > "$out/start-server.sh"
     chmod +x "$out/start-server.sh"
+    if [ -d "$out/GDE Groningen.app" ]; then cp "$GODOT_DIR/scripts/server/nl.gde.server.plist" "$out/"
+    else cp "$GODOT_DIR/scripts/server/gde-server.service" "$GODOT_DIR/scripts/server/Dockerfile.voorbeeld" "$out/"; fi
 fi
 cat > "$out/server.config.json" <<'JSON'
 {

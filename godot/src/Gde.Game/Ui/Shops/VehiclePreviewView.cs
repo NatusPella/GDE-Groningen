@@ -13,6 +13,10 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
     private readonly Node3D _turntable = new();
     private double _turn = -0.65;
     private SubViewport _viewport = null!;
+    private Camera3D _camera = null!;
+    private double _zoom = 1, _resting;
+    private float _reach;
+    private bool _dragging;
 
     public override void _Ready()
     {
@@ -31,9 +35,11 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
         _turntable.AddChild(Instance(Models.Mesh(spec), paint));
         if (parts != TuningParts.None) _turntable.AddChild(Instance(Models.Kit(spec, parts), paint));
         var reach = (float)Math.Max(spec.Length, 2) * (still ? 1.2f : 1.15f);
-        var camera = new Camera3D { Fov = 40, Position = new Vector3(0, reach * 0.42f, reach) };
-        _viewport.AddChild(camera);
-        camera.LookAtFromPosition(camera.Position, new Vector3(0, 0.55f, 0));
+        _reach = reach;
+        _camera = new Camera3D { Fov = 40, Position = new Vector3(0, reach * 0.42f, reach) };
+        _viewport.AddChild(_camera);
+        _camera.LookAtFromPosition(_camera.Position, new Vector3(0, 0.55f, 0));
+        if (!still) Floor((float)Math.Max(spec.Length, 2) * 0.62f);
         _viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-50, 35, 0) });
         _viewport.AddChild(new WorldEnvironment
         {
@@ -54,9 +60,46 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
         return new MultiMeshInstance3D { Multimesh = multi };
     }
 
+    // the turntable of the showroom with a lit ring around it (game/js/showroomplan.js)
+    private void Floor(float radius)
+    {
+        _viewport.AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = 0.12f, RadialSegments = 48 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("1f3a28"), Roughness = 0.6f },
+            Position = new Vector3(0, -0.07f, 0),
+        });
+        _viewport.AddChild(new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = radius + 0.04f, OuterRadius = radius + 0.12f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("f9c80e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+        });
+    }
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (still) return;
+        if (@event is InputEventMouseButton button)
+        {
+            if (button.ButtonIndex == MouseButton.Left) _dragging = button.Pressed;
+            else if (button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+            {
+                _zoom = Math.Clamp(_zoom * (button.ButtonIndex == MouseButton.WheelUp ? 0.9 : 1.1), 0.55, 1.8);
+                _camera.Position = new Vector3(0, _reach * 0.42f, _reach) * (float)_zoom;
+            }
+            else return;
+        }
+        else if (@event is InputEventMouseMotion motion && _dragging) _turn += motion.Relative.X * 0.01;
+        else return;
+        // it turns by itself again after three seconds without a hand on it
+        _resting = 3;
+        _turntable.Rotation = new Vector3(0, (float)_turn, 0);
+        AcceptEvent();
+    }
+
     public override void _Process(double delta)
     {
-        _turn += delta * 0.6;
+        if ((_resting -= delta) <= 0 && !_dragging) _turn += delta * 0.28;
         _turntable.Rotation = new Vector3(0, (float)_turn, 0);
     }
 }

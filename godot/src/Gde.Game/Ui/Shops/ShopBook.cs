@@ -15,6 +15,16 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
     /// <summary>For the screen that draws the preview.</summary>
     public VehicleSystem? Vehicles => vehicles;
 
+    /// <summary>The hour of the day, for what the person behind the counter suggests (gerechten.js).</summary>
+    public Func<double>? Hour { get; init; }
+
+    private static string? Advice(string shop, double hour) => shop switch
+    {
+        "super" => hour switch { >= 5 and < 11 => "krentenbol", >= 11 and < 17 => "koffie", >= 17 and < 23 => "drop", _ => "energie" },
+        "snack" => hour switch { >= 11 and < 15 => "kroket", >= 15 and < 20 => "frikandel", >= 20 or < 3 => "kapsalon", _ => "oorlog" },
+        _ => null,
+    };
+
     private static readonly string[] Workshops = ["tuning", "fietsenmaker", "boot"];
     private static readonly string[] Dealers = ["auto", "fietsen", "boot", "heli"];
 
@@ -42,6 +52,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             if (shop == "spuit") Paint(player, money, sections);
             if (sections.Count == 0) note = Line.Of(shop == "pand" ? "shops.note.nothingToSell" : "shops.note.nothingHere");
         }
+        if (note is null && Hour is { } now && Advice(shop, now()) is { } advice) note = Line.Of("shops.advice." + advice);
         return new Screen(new Line(def.Name), new Line(def.Tagline), money, sections, note);
     }
 
@@ -259,6 +270,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             sections.Add(new Section(Line.Of("shops.section.onYour", new Line(def.Name)), entries));
         }
         if (!any) sections.Add(new Section(Line.Of("shops.section.workshop"), [], Line.Of("shops.note.nothingToTune")));
+        UndoWork(player, sections);
     }
 
     // --- paint shop ------------------------------------------------------------------------------
@@ -279,6 +291,14 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 stars > 0 ? Line.Of("shops.respray.wanted") : null, Picture: $"paint:{TrafficLooks.Colour(TrafficLooks.ShopPaint(p.Id)):x6}");
         }).ToList();
         Add(sections, "shops.section.paint", entries);
+        UndoWork(player, sections);
+    }
+
+    private void UndoWork(PlayerId player, List<Section> sections)
+    {
+        if (!economy.Garage.CanUndo(player, simulation.TickCount)) return;
+        var undo = new EntryAction("undo", Line.Of("shops.action.undo"), new UndoWorkCommand(player));
+        sections.Add(new Section(Line.Of("shops.section.undo"), [new Entry("undo", Line.Of("shops.item.undo"), Line.Of("shops.undo.desc"), EntryStatus.Available, null, [undo], [], Picture: "wrench")]));
     }
 
     private VehiclePreview? Preview(string vehicle, IEnumerable<string> upgrades)

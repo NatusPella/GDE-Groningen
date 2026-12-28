@@ -16,7 +16,11 @@ public sealed partial class GameSession
             Reached = ReachedInStory,
             Begun = BegunWorld,
             AllOpen = () => Cheating.AllOpen,
+            EarlyFrom = StoryContent.Steps[StoryContent.IndexOf("M03")].Order,
+            // or a story step that asks for a shift in a world that opens later could never be done
+            Trial = (player, job) => Story.StepAsks(player, "sidejob:" + job),
         };
+        Economy.Career.EarlyScale = (player, trade) => trade == "landbouw" && !Gate.Naturally(player, "landbouw") ? 0.75 : 1;
         Simulation.Add(Gate);
         Economy.Jobs.Locked = Gate.Job;
         SideJobs.Locked = Gate.Job;
@@ -24,7 +28,7 @@ public sealed partial class GameSession
         Football.Locked = player => Gate.Locked(player, "voetbal");
         Business.Premises.Locked = player => Gate.Locked(player, "bezit");
         Business.Wagons.Locked = player => Gate.Locked(player, "snackwagen");
-        var heli = new Gde.Aviation.HeliRunSystem(Vehicles, World.GroundHeight)
+        var heli = Heli = new Gde.Aviation.HeliRunSystem(Vehicles, World.GroundHeight)
         {
             Step = player => Story.CurrentStep(player)?.Id,
             // the balloon hunt is free for whoever finds the pad; the aerial work is a job of the trade
@@ -33,6 +37,8 @@ public sealed partial class GameSession
         };
         Simulation.Add(heli);
     }
+
+    public Gde.Aviation.HeliRunSystem Heli { get; private set; } = null!;
 
     // the furthest step passed or in hand; side stories do not move the story on
     private int ReachedInStory(PlayerId player)

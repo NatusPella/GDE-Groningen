@@ -17,16 +17,16 @@
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Activities/CardModel.cs;../../src/Gde.Game/Activities/MatchBoard.cs;../../src/Gde.Game/Menu/PausedChoices.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
     <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs;../../src/Gde.Game/SideJobs/SideJobController.cs" />
-    <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />
-    <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/AtcSystem.cs;../../src/Gde.Game/Craft/FlightDutySystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Business/EstateChores.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />
+    <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/PigeonGuide.cs;../../src/Gde.Game/Craft/AtcSystem.cs;../../src/Gde.Game/Craft/FlightDutySystem.cs" />
     <GameSource Include="../../src/Gde.Game/Kade/KadeController.cs" />
-    <GameSource Include="../../src/Gde.Game/Menu/HelpPages.cs;../../src/Gde.Game/Menu/KeyOverview.cs;../../src/Gde.Game/Menu/ErrorReport.cs;../../src/Gde.Game/Map/PoliceCones.cs;../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Menu/HelpPages.cs;../../src/Gde.Game/Menu/KeyOverview.cs;../../src/Gde.Game/Menu/ErrorReport.cs;../../src/Gde.Game/Map/PoliceCones.cs;../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs;../../src/Gde.Game/Menu/RecentPlay.cs;../../src/Gde.Game/Menu/OverviewPages.cs" />
     <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/HostRules.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/InteriorSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs;../../src/Gde.Game/Multiplayer/PlayerMark.cs;../../src/Gde.Game/Multiplayer/BreakableSection.cs;../../src/Gde.Game/Multiplayer/Together.cs;../../src/Gde.Game/Multiplayer/PeerRecords.cs;../../src/Gde.Game/Multiplayer/TownSection.cs;../../src/Gde.Game/Multiplayer/Crew.cs" />
     <GameSource Include="../../src/Gde.Game/Cutscenes/FilmLook.cs;../../src/Gde.Game/Cutscenes/FilmClear.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/RadioCard.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Characters/RoleOutfits.cs;../../src/Gde.Game/Characters/FigurePack.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/BakedBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
     <GameSource Include="../../src/Gde.Game/Settings/SettingsCatalog.cs;../../src/Gde.Game/Settings/Handling.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Effects/SkyTraffic.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Effects/SkyTraffic.cs;../../src/Gde.Game/Atmosphere/MorningMist.cs" />
     <GameSource Include="../../src/Gde.Game/Mobile/DataInstall.cs" />
     <GameSource Include="../../src/Gde.Game/Feedback/*.cs;../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <!-- the engine-free parts of input -->
@@ -72,7 +72,7 @@
   <ItemGroup>
     <!-- the reader of the baked vehicle models -->
     <Compile Include="../../src/Gde.Game/VehicleModels/ModelPack.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/PlateText.cs;../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->

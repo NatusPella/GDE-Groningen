@@ -141,7 +141,28 @@ bouwt en test `godot/main` en pull requests naar `main` en `godot/main`, zonder 
 draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de plaatjes in `reports/visual`.
 Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
+Toegankelijkheid: met `GDE_GODOT` (het console-programma van Godot) en `GDE_WORLD` loopt de test
+`Accessibility` het spel headless door alle schermen en faalt bij een focusbaar element zonder naam, een scherm
+zonder focus of een element waar toetsen en controller niet bij komen. Zonder die twee wordt hij overgeslagen.
+
 Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
+
+## Verhaaltest en speelbot
+
+```bash
+godot/scripts/test.sh StoryPlaythroughTests   # het hele verhaal met alle zijmissies, zonder wereld, ca. 15 s
+GDE_STORY_REAL=1 godot/scripts/test.sh TheWholeStoryCanBePlayedInTheRealWorld   # in de gebakken wereld, lang
+godot/scripts/playbot.sh                      # de bot speelt het echte spel, zonder venster
+godot/scripts/playbot.sh --players=3          # een gastheer en twee gasten op deze computer
+```
+
+De verhaaltest faalt op elke stap die niet afgaat. `GDE_STORY_ONLY=id,id` speelt alleen die stappen,
+`GDE_STORY_LOG=1` drukt de duur per stap af. De speelbot (`Main.PlayBot.cs`) loopt en rijdt routes, start missies,
+bijbanen en activiteiten, opent alle schermen en speelt daarna willekeurig. Hij schrijft `speelbot-<naam>.md` in de
+uitvoermap (`godot/reports/speelbot`, of `--out=`): fouten in het log, NaN, door de wereld zakken, vastlopen,
+onbereikbare doelen en haperingen, met de plek erbij. Met `--window` komt er bij elke bevinding een beeld bij; niet
+op een pc waar iemand werkt. Keuzes: `--playbot-parts=walk,drive,story,jobs,activities,menus,fuzz`,
+`--playbot-steps=` (aantal missies, 0 is alle), `--playbot-trips=`, `--playbot-seconds=`, `--playbot-seed=`.
 
 ## Dedicated server
 
@@ -196,13 +217,14 @@ speler die zips bij de eerste start. Tekenen gaat met de sleutel van de JavaScri
 `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` en `_PASSWORD` (Godot kent een wachtwoord voor kluis en sleutel samen);
 zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 
-- Android SDK: `cmdline-tools`, `platform-tools` en `build-tools;36.1.0`, met het pad in Godot onder Editor Settings,
+- Android SDK: `cmdline-tools`, `platform-tools`, `build-tools;36.1.0` en een map `platforms/android-36` (Godot
+  controleert die; zonder Gradle wordt er niets uit gebruikt, een lege map volstaat lokaal), met het pad in Godot onder Editor Settings,
   Export > Android (daar ook het Java-pad, JDK 17 of nieuwer);
 - het .NET-runtimepakket `microsoft.netcore.app.runtime.mono.android-arm64` (van nuget.org);
-- `zip` en Node.
+- Node, en `zip` (op Windows zonder `zip` neemt `scripts/zip.mjs` de `tar` van Windows).
 
 Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
-Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.
+Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een toestel gestart.
 
 ## Saves en samen spelen
 

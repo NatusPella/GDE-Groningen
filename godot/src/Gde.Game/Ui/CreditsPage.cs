@@ -28,6 +28,7 @@ public static class CreditsPage
         {
             Text = text,
             FocusMode = Control.FocusModeEnum.All,
+            AccessibilityName = texts[new TextKey("ui.a11y.credits")],
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
         };

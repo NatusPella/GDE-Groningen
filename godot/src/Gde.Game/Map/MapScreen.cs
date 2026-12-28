@@ -42,6 +42,9 @@ public partial class MapScreen : Control
 
     public event Action<double, double>? WaypointChosen;
     public event Action? WaypointCleared;
+    /// <summary>"Kaartsprong" is on: shift and click goes there at once.</summary>
+    public bool ShiftJumps { get; set; }
+    public event Action<double, double>? JumpAsked;
     public event Action? Closed;
 
     /// <summary>"Kaart delen" with the others in the game.</summary>
@@ -61,6 +64,8 @@ public partial class MapScreen : Control
         Visible = false;
         MouseFilter = MouseFilterEnum.Stop;
         FocusMode = FocusModeEnum.All;
+        AccessibilityName = T("ui.a11y.map");
+        AccessibilityDescription = T("ui.a11y.map.help");
         ClipContents = true;
         SetAnchorsPreset(LayoutPreset.FullRect);
         _canvas = new MapCanvas(Paint);
@@ -163,6 +168,7 @@ public partial class MapScreen : Control
     {
         PreferredMode = null;
         ToSelf();
+        ShowGoal();
         HideBar();
         CloseFlyout();
         CloseSearch();
@@ -192,6 +198,15 @@ public partial class MapScreen : Control
         if (_scale < Stops[2]) _scale = Stops[1];
     }
 
+    // the goal in the same picture, so it does not lie under the keys or off the screen
+    private void ShowGoal()
+    {
+        if (Size.X <= 0 || (_state.Waypoint ?? _state.Objective) is not { } goal) return;
+        if (Math.Abs(goal.X - _state.At.X) + Math.Abs(goal.Y - _state.At.Y) < 50) return;
+        var (x, y, scale) = Gde.Ui.MapOpenView.Fit(_state.At.X, _state.At.Y, goal.X, goal.Y, Size.X, Size.Y, _scale, MinScale);
+        (_x, _y, _scale) = (x, y, (float)scale);
+    }
+
     public void ShowProvince()
     {
         // before the first layout the size is not known yet
@@ -215,8 +230,26 @@ public partial class MapScreen : Control
         HideBar();
     }
 
+    // the view stays on the province: nothing to pan to beyond the edge of the drawn map
+    private void Keep()
+    {
+        if (_state.Map?.Province.Pyramid is not { } frame || Size.X <= 0) return;
+        _x = Within(_x, frame.X0, frame.Width, Size.X / 2 / _scale);
+        _y = Within(_y, frame.Y0, frame.Height, Size.Y / 2 / _scale);
+        static double Within(double at, double from, double length, double half) => length <= 2 * half ? from + length / 2 : Math.Clamp(at, from + half, from + length - half);
+    }
+
+    /// <summary>Shift+click: the streek that brings a player anywhere takes them there, when it is theirs (kaartteleport.js).</summary>
+    public event Action<double, double>? TeleportChosen;
+
     private bool OnWaypoint(double x, double y) =>
         _state.Waypoint is { } w && Math.Sqrt((w.X - x) * (w.X - x) + (w.Y - y) * (w.Y - y)) <= Math.Max(30, SnapPx / _scale);
+
+    private void Jump(Vector2 screen)
+    {
+        var (x, y) = View.ToWorld(screen);
+        JumpAsked?.Invoke(x, y);
+    }
 
     private void Pick(Vector2 screen)
     {
@@ -282,6 +315,12 @@ public partial class MapScreen : Control
         HideBar();
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationAccessibilityUpdate && GetAccessibilityElement() is { IsValid: true } element)
+            AccessibilityServer.UpdateSetRole(element, AccessibilityServer.AccessibilityRole.Region);
+    }
+
     public override void _GuiInput(InputEvent happened)
     {
         if (happened is InputEventMouseButton { Pressed: true })
@@ -311,7 +350,14 @@ public partial class MapScreen : Control
                 else if (_pressed)
                 {
                     _pressed = false;
-                    if (!_dragged) Pick(button.Position);
+                    if (_dragged) break;
+                    if (button.ShiftPressed && ShiftJumps) Jump(button.Position);
+                    else if (button.ShiftPressed)
+                    {
+                        var (tx, ty) = View.ToWorld(button.Position);
+                        TeleportChosen?.Invoke(tx, ty);
+                    }
+                    else Pick(button.Position);
                 }
                 break;
             case InputEventMouseMotion motion when _pressed:
@@ -361,6 +407,7 @@ public partial class MapScreen : Control
         }
         var zoom = GameInput.Shared.RightStick().Y;
         if (Math.Abs(zoom) > 0.2f) Zoom((float)Math.Exp(-zoom * delta * 1.5), Size / 2);
+        Keep();
         Redraw(delta);
     }
 

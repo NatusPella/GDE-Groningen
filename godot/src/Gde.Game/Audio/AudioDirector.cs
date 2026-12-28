@@ -170,7 +170,10 @@ public sealed partial class AudioDirector : Node
         if (muffled && !_menuOpen) PlaySfx("ui_popup_open_0");
         _menuOpen = muffled;
         AudioServer.SetBusEffectEnabled(_worldBus, 0, muffled);
-        AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled);
+        // indoors the music goes dull as well, as far as the room asks (binnenklank.js)
+        var room = _environment.Indoors ? Soundscape.RoomTone(_environment.Room).MusicHz : 0;
+        if (AudioServer.GetBusEffect(_musicBus, 0) is AudioEffectLowPassFilter low) low.CutoffHz = muffled || room == 0 ? 1400 : (float)room;
+        AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled || room > 0);
     }
 
     /// <summary>Where the camera is and where it looks (same heading as the game: atan2(east, south)).</summary>
@@ -189,9 +192,9 @@ public sealed partial class AudioDirector : Node
     /// Plays a one-shot from game/audio/sfx by its key (data-src/audio/sfx.json). Without a position it is heard flat.
     /// False when the key is unknown, out of range or still cooling down.
     /// </summary>
-    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1) => Sound(key, position, gain, false);
+    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1, double pitch = 1) => Sound(key, position, gain, false, pitch);
 
-    private bool Sound(string key, WorldPos? position, double gain, bool arrived)
+    private bool Sound(string key, WorldPos? position, double gain, bool arrived, double pitch = 1)
     {
         var synthetic = key.StartsWith("synth_", StringComparison.Ordinal);
         if (!synthetic && !_sfx.ContainsKey(key)) key = Variant(key);
@@ -209,13 +212,14 @@ public sealed partial class AudioDirector : Node
             _delayed.Add((_now + late, key, position, -gain));
             return true;
         }
-        if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
+        var gap = Math.Max(info.Gap, Soundscape.Cooldown(key));
+        if (gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < gap) return false;
         if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
         Sounded?.Invoke(key, position);
         // a little variation each time: pitch 4 percent, level 1.5 dB
-        var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
-        var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
+        var rate = (float)((1 + (_random.NextDouble() * 2 - 1) * 0.04) * pitch);
+        var level = gain * info.Gain * SampleTrim.Of(key) * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
         if (position is { } source)
         {
             if (Voice(info.Category) is not { } player) return false;
@@ -296,6 +300,9 @@ public sealed partial class AudioDirector : Node
         using var file = Godot.FileAccess.Open(Memory, Godot.FileAccess.ModeFlags.Write);
         file?.StoreString(Save().ToJsonString());
     }
+
+    /// <summary>The file was replaced by an import.</summary>
+    public void Reload() => Recall();
 
     private void Recall()
     {
