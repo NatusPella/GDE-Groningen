@@ -4,7 +4,8 @@ using Gde.Economy;
 
 namespace Gde.Game.Multiplayer;
 
-public enum PingKind { Here, Help, Look }
+/// <summary>Goal shares the own waypoint: the others choose for themselves whether to follow it (game/js/multiplayergoal.js).</summary>
+public enum PingKind { Here, Help, Look, Goal }
 
 /// <summary>One of the fixed sentences or emotes; only its number crosses the network, never free text.</summary>
 public sealed record SayCommand(PlayerId Player, int Phrase) : ICommand;

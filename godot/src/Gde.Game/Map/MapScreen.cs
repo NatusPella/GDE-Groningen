@@ -163,6 +163,7 @@ public partial class MapScreen : Control
     {
         PreferredMode = null;
         ToSelf();
+        ShowGoal();
         HideBar();
         CloseFlyout();
         CloseSearch();
@@ -190,6 +191,15 @@ public partial class MapScreen : Control
         (_x, _y, _province) = (_state.At.X, _state.At.Y, false);
         // far out, "naar mij" is also back to the street
         if (_scale < Stops[2]) _scale = Stops[1];
+    }
+
+    // the goal in the same picture, so it does not lie under the keys or off the screen
+    private void ShowGoal()
+    {
+        if (Size.X <= 0 || (_state.Waypoint ?? _state.Objective) is not { } goal) return;
+        if (Math.Abs(goal.X - _state.At.X) + Math.Abs(goal.Y - _state.At.Y) < 50) return;
+        var (x, y, scale) = Gde.Ui.MapOpenView.Fit(_state.At.X, _state.At.Y, goal.X, goal.Y, Size.X, Size.Y, _scale, MinScale);
+        (_x, _y, _scale) = (x, y, (float)scale);
     }
 
     public void ShowProvince()

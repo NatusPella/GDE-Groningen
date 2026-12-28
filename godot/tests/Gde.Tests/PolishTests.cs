@@ -46,4 +46,30 @@ public static class PolishTests
         var line = notices.Lines.Single();
         Check.That(line.Contains("vandaag env.day.") && line.Contains("straks env.day."), line);
     }
+
+    [Test]
+    public static void TheMapOpensWithYouAndYourGoalInView()
+    {
+        var (x, y, scale) = MapOpenView.Fit(0, 0, 4000, 1000, 1920, 1080, 2, 0.01);
+        foreach (var (px, py) in new[] { (0.0, 0.0), (4000.0, 1000.0) })
+        {
+            var (sx, sy) = (960 + (px - x) * scale, 540 + (py - y) * scale);
+            Check.That(sx is > 40 and < 1880 && sy is > 110 and < 990, $"{px},{py} lands on {sx:0},{sy:0}");
+        }
+        Check.Equal(2.0, MapOpenView.Fit(0, 0, 60, 0, 1920, 1080, 2, 0.01).Scale, "a near goal does not zoom out");
+    }
+
+    [Test]
+    public static void KnockingThingsOverPaysALittleAndNeverMoreThanTheCeiling()
+    {
+        Check.Equal(3L, Gde.Breakables.KnockOverPay.Worth(Gde.World.InstanceKind.Bench));
+        Check.Equal(0L, Gde.Breakables.KnockOverPay.Worth(Gde.World.InstanceKind.Tree), "a tree pays nothing");
+        var table = new GuestActionTests.Table();
+        var wallet = table.Game.Economy.Wallet;
+        var before = wallet.Balance(table.Guest);
+        for (var i = 0; i < 20; i++)
+            table.Game.Simulation.Publish(new Gde.Breakables.PropBroken(i, default, 5, Gde.World.InstanceKind.Bench, table.Guest));
+        table.Run(1);
+        Check.Equal(before + Gde.Breakables.KnockOverPay.Ceiling, wallet.Balance(table.Guest), "a ceiling per player");
+    }
 }

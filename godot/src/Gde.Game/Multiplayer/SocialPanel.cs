@@ -7,12 +7,12 @@ namespace Gde.Game.Multiplayer;
 
 /// <summary>
 /// Calls of the others on screen: a short line, and a beacon in the world for a ping. Three keys (7, 8 and 9 unless rebound) call "come
-/// here", "help" and "look there", as in the JavaScript game.
+/// here", "help" and "look there"; 0 shares the own goal, which each other player takes (J) or leaves (N).
 /// </summary>
 public partial class SocialPanel : CanvasLayer
 {
-    private const double LineSeconds = 4, BeaconSeconds = 8, LookAhead = 25;
-    private static readonly Color[] Colours = [new("2f8f4e"), new("d8231f"), new("1c5fd6")];
+    private const double LineSeconds = 4, BeaconSeconds = 8, LookAhead = 25, ProposalSeconds = 20;
+    private static readonly Color[] Colours = [new("2f8f4e"), new("d8231f"), new("1c5fd6"), new("d08a00")];
 
     private readonly LanGame _lan;
     private readonly Texts _texts;
@@ -20,6 +20,17 @@ public partial class SocialPanel : CanvasLayer
     private readonly List<(MeshInstance3D Node, WorldPos At, double Left, string Label)> _beacons = [];
     private readonly Node3D _world = new() { Name = "Pings" };
     private VBoxContainer _column = null!;
+    private WorldPos? _proposal;
+    private double _proposalLeft;
+
+    /// <summary>The own goal on the map; null when there is none.</summary>
+    public Func<WorldPos?>? MyGoal { get; set; }
+
+    /// <summary>A shared goal of somebody else was taken over.</summary>
+    public event Action<WorldPos>? Follow;
+
+    /// <summary>A vote is being asked: J and N are for that.</summary>
+    public Func<bool>? Asking { get; set; }
 
     public SocialPanel(LanGame lan, Texts texts) => (_lan, _texts) = (lan, texts);
 
@@ -62,7 +73,16 @@ public partial class SocialPanel : CanvasLayer
                 Say(string.Format(T("multiplayer.crew.bonus." + bonus.Kind), bonus.Amount));
                 break;
             case Pinged ping when _lan.Inbox.Sees(ping.Player, _lan.NameOf(ping.Player)):
-                Say(string.Format(T("multiplayer.phrase.line"), NameOf(ping.Player), T("multiplayer.ping." + (int)ping.Kind)));
+                if (ping.Kind == PingKind.Goal)
+                {
+                    if (ping.Player == _lan.Me) Say(T("multiplayer.goal.sent"));
+                    else
+                    {
+                        (_proposal, _proposalLeft) = (ping.Where, ProposalSeconds);
+                        Say(string.Format(T("multiplayer.goal.offer"), NameOf(ping.Player)));
+                    }
+                }
+                else Say(string.Format(T("multiplayer.phrase.line"), NameOf(ping.Player), T("multiplayer.ping." + (int)ping.Kind)));
                 Beacon(ping);
                 break;
             case Gde.Story.GroupAnswered answer when answer.Player == _lan.Me:
@@ -119,6 +139,7 @@ public partial class SocialPanel : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_proposal is not null && ((_proposalLeft -= delta) <= 0 || !_lan.Online)) _proposal = null;
         for (var i = _lines.Count - 1; i >= 0; i--)
         {
             var (label, left) = _lines[i];
@@ -142,6 +163,23 @@ public partial class SocialPanel : CanvasLayer
     {
         if (!_lan.Online || happened is InputEventKey { Echo: true }) return;
         var input = GameInput.Shared;
+        if (_proposal is { } goal && Asking?.Invoke() != true)
+        {
+            var yes = input.Pressed(happened, "activity_yes");
+            if (yes || input.Pressed(happened, "activity_no"))
+            {
+                _proposal = null;
+                if (yes) Follow?.Invoke(goal);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+        }
+        if (input.Pressed(happened, "share_goal") && _lan.Session.Simulation.Find(_lan.Me) is not null)
+        {
+            if (MyGoal?.Invoke() is { } mine) _lan.Submit(new PingCommand(_lan.Me, PingKind.Goal, mine));
+            else Say(T("multiplayer.goal.none"));
+            return;
+        }
         PingKind? kind = input.Pressed(happened, "ping_here") ? PingKind.Here : input.Pressed(happened, "ping_help") ? PingKind.Help
             : input.Pressed(happened, "ping_look") ? PingKind.Look : null;
         if (kind is not { } wanted || _lan.Session.Simulation.Find(_lan.Me) is null) return;

@@ -189,7 +189,7 @@ game/js/mapiconhit.js	Aanklikken van kaartpunten	ontbreekt		godot/src/Gde.Game/M
 game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
 game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/mapmarkers.js	Markeringen op de kaart	csharp	godot/src/Gde.Game/Map/MapPins.cs		
-game/js/mapopenview.js	Kaart opent met speler en doel in beeld	ontbreekt		godot/src/Gde.Game/Map/MapScreen.cs ToSelf toont alleen de speler (omvang S)	
+game/js/mapopenview.js	Kaart opent met speler en doel in beeld	csharp	godot/src/Gde.Game/Ui/Logic/MapOpenView.cs; godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	ontbreekt		geen signalenregister (omvang M)	
 game/js/mapstyle.js	Kaartstijl	ontbreekt		godot/src/Gde.Game/Map/MapStyle.cs; wegnadruk en zoomregels voor namen beperkt (omvang S)	
 game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs Tier		
@@ -253,7 +253,7 @@ game/js/missionmapdraw.js	Tekenen van lijnen en gebieden	csharp	godot/src/Gde.Ga
 game/js/missionmaplive.js	Live stand op die lagen	csharp	godot/src/Gde.Game/Map/MapState.Overlay.cs		
 game/js/missionmarker3d.js	Markervormen en waypointstippen	ontbreekt		gele cilinder en ringen (godot/src/Gde.Game/Story/StoryGuideView.cs) (omvang S)	
 game/js/missionplace.js	Plek zoeken voor rekwisieten	niet-overgenomen		vaste coordinaten in godot/data-src/story/world.json	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
-game/js/missionposts.js	M30: drie bolwerken verdelen	ontbreekt		posten per speler ontbreken (omvang S)	
+game/js/missionposts.js	M30: drie bolwerken verdelen	csharp	godot/src/Gde.Simulation/Story/StorySystem.Posts.cs		
 game/js/missionquery.js	Doorgeefluik voor missievragen	niet-overgenomen		StorySystem en StoryFacts doen dit direct	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/missionrequirements.js	Eisen als boot, wapen, racewagen	ontbreekt		godot/src/Gde.Simulation/Story/StoryFacts.cs kent een deel; melding verkeerd voertuig beperkt (omvang S)	
 game/js/missionrules.js	Wachttijden, vastlopen en opnieuw spawnen	ontbreekt		godot/src/Gde.Simulation/Story/StoryWorld.cs; vastloopdetectie en dijketappes beperkt (omvang S)	
@@ -314,7 +314,7 @@ game/js/multiplayerdrivebuttons.js	Claxon en sirene van de bestuurder	csharp	god
 game/js/multiplayerfeel.js	Speelgevoel per speler (schud, trilling)	ontbreekt		niet als eigen regel nagebouwd (omvang S)	
 game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs		
 game/js/multiplayergelijken.js	Moi-toets en reizen naar een medespeler	ontbreekt		alleen PingCommand (omvang S)	
-game/js/multiplayergoal.js	Doel delen met J of N	ontbreekt		niet gevonden (omvang S)	
+game/js/multiplayergoal.js	Doel delen met J of N	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/src/Gde.Game/Multiplayer/Social.cs		
 game/js/multiplayerhostwisselui.js	Scherm bij hostwissel	ontbreekt		alleen meldingen; overdrachtsscherm ontbreekt (omvang S)	
 game/js/multiplayerinbraak.js	Opengebroken woning voor iedereen	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs		
 game/js/multiplayerkick.js	Stemmen over verwijderen	csharp	godot/src/Gde.Net/Voting.cs		
@@ -331,7 +331,7 @@ game/js/multiplayerprelobbyui.js	Voorlaadscherm lobby	ontbreekt		godot/src/Gde.G
 game/js/multiplayerpvpwereld.js	PvP in de open wereld	ontbreekt		CombatSystem.PvpHit; aanrijden en schieten uit voertuig niet nagegaan of afwezig (omvang S)	
 game/js/multiplayerreis.js	Ieder kiest zelf zijn reis	ontbreekt		reizen is een groepsvoorstel in plaats van een eigen keuze (omvang S)	
 game/js/multiplayerroom.js	Kamer en verdieping van medespelers in flats	ontbreekt		niet gevonden (omvang S)	
-game/js/multiplayersorry.js	Sorry-zeggen tegen een getuige	ontbreekt		niet gevonden (omvang S)	
+game/js/multiplayersorry.js	Sorry-zeggen tegen een getuige	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs (eigen commando per speler, ook voor een gast)		
 game/js/multiplayersuccession.js	Hostwissel met aftelling	ontbreekt		godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt (omvang S)	
 game/js/multiplayervoorspel.js	Voorspelling bij de gast	niet-overgenomen		de gast loopt lokaal met eigen positie	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	ontbreekt		PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd (omvang S)	
@@ -398,8 +398,8 @@ game/js/ommelandpaspoort.js	Ommeland-paspoort	csharp	godot/src/Gde.Simulation/Ci
 game/js/ommelandplace.js	Plekken van de extra's	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs		
 game/js/ommelandprops3d.js	Spullen bij de uitjes	csharp	godot/src/Gde.Game/CityLife/OutingProps.cs		
 game/js/ommelandtalk.js	Ingesproken ballonnen bij uitjes en kaartrand	ontbreekt		wereldeindes ontbreken (omvang S)	
-game/js/omverrijden.js	Geld voor omver rijden met limiet	ontbreekt		sterren bij omver rijden bestaan (branch godot/rest-decor), de geldregeling niet (omvang S)	
-game/js/omverrules.js	Puntenregels omver rijden	ontbreekt		ontbreekt (omvang S)	
+game/js/omverrijden.js	Geld voor omver rijden met limiet	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs; godot/src/Gde.Game/GameSession.Breakables.cs		
+game/js/omverrules.js	Puntenregels omver rijden	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs (bak, fietsenrek en bank; stuntpunten niet)		
 game/js/onboarding.js	Lessen voor nieuwe spelers	ontbreekt		godot/src/Gde.Game/Ui/Logic/Lessons.cs heeft 8 lessen; tedoen en eerstedag ontbreken (omvang S)	
 game/js/onboardinglogic.js	Logica van de lessen	csharp	godot/src/Gde.Game/Ui/Logic/Lessons.cs		
 game/js/onderdelen.js	Onderdelen en Knutselwagen	csharp	godot/src/Gde.Simulation/Progress/PartsCar.cs		
@@ -533,4 +533,4 @@ game/js/pg_skutsje_brug.js	Brugstrook in de sprint	ontbreekt		ontbreekt (omvang 
 game/js/pghost.js	Koppeling minigamemodules	niet-overgenomen		modulelijm	Mag de interne JS-lijmcode vervallen nu C# dit anders oplost?
 game/js/phone.js	Telefoon en contacten	ontbreekt		godot/src/Gde.Game/Phone/PhoneScreen.cs, godot/src/Gde.Game/Phone/PhoneServices.cs; klussen van Berend en garagebel beperkt (omvang S)	
 game/js/phoneapp.js	Telefoonapps	ontbreekt		godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs heeft 5 van 8 apps (omvang S)	
-game/js/phonediensten.js	Diensten bellen en voertuig laten brengen	ontbreekt		godot/src/Gde.Game/Phone/PhoneServices.cs en godot/src/Gde.Simulation/Economy/GarageSystem.cs DeliveryFee; boottoeslag en steigercontrole ontbreken (omvang S)	
+game/js/phonediensten.js	Diensten bellen en voertuig laten brengen	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs; godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/GameSession.Delivery.cs		
