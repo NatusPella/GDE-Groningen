@@ -17,7 +17,8 @@ public partial class Main
         {
             var layer = new CanvasLayer { Layer = 90 };
             AddChild(layer);
-            layer.AddChild(_carDebug = new Label { Position = new Vector2(16, 220) });
+            layer.AddChild(_carDebug = new Label { Position = new Vector2(16, 390) });
+            _carDebug.AddThemeColorOverride("font_color", Colors.White);
             _carDebug.AddThemeColorOverride("font_outline_color", Colors.Black);
             _carDebug.AddThemeConstantOverride("outline_size", 6);
         }
