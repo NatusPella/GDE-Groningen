@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen telt de huurboot van een meespeler nu ook voor de kraak. Samen spelen: per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): voorbijgangers gaan op terrasstoelen zitten, sommige ouderen lopen met een stok of een echte rollator (en rusten er soms op), honden buiten de stad lopen aan de riem en in filmpjes komen de handen beter op wat iemand draagt. Samen spelen: iedereen ziet dit in zijn eigen spel; voorbijgangers zijn niet overal dezelfde.
 - Godot-versie (in aanbouw, nog niet uitgegeven): voor de kraak in het Groninger Museum heb je nu eerst zwart incognito of een huurboot nodig; de missie zegt waarom je nog niet kunt beginnen en de kledingwinkel wijst je de set. Samen spelen: wie met je meedoet, doet mee op jouw uitrusting.
 - Godot-versie (in aanbouw, nog niet uitgegeven): je ziet jezelf en anderen eten en drinken, picknickers zitten echt op de grond en bij regen lopen er mensen met een paraplu. Samen spelen: eten is per speler en iedereen ziet het; de rest volgt uit wereld en weer.
 - Godot-versie (in aanbouw, nog niet uitgegeven): als meespeler kun je nu ook een fiets uit een rek lenen en de dienst van een lijnbus overnemen, en die dienst blijft lopen als iemand anders het spel gaat hosten. Samen spelen: per speler, niets is alleen voor de host.
