@@ -32,6 +32,12 @@ internal sealed class ModelRegistry
 
     public void Add(string key, Func<JsonElement, Framing.Model> builder) => _builders.Add(key, builder);
 
+    /// <summary>A builder for every key of a family whose keys are names, such as markt:&lt;name&gt; (the key is then "markt:*").</summary>
+    public void Family(string family, Func<JsonElement, Framing.Model> builder) => _builders.Add(family + ":*", builder);
+
+    private Func<JsonElement, Framing.Model>? Find(string key) =>
+        _builders.GetValueOrDefault(key) ?? _builders.GetValueOrDefault(key[..(key.IndexOf(':') + 1)] + "*");
+
     /// <summary>A hero model: the near builder and the far silhouette of one registry entry of the game.</summary>
     public void Hero(string key, Action<HeroBuilder, HeroInput> build, Action<HeroBuilder, HeroInput> far) =>
         Add(key, input =>
@@ -42,9 +48,9 @@ internal sealed class ModelRegistry
             return builder.Model();
         });
 
-    public bool Has(string key) => _builders.ContainsKey(key);
+    public bool Has(string key) => Find(key) is not null;
 
-    public Framing.Model Build(string key, JsonElement input) => _builders[key](input);
+    public Framing.Model Build(string key, JsonElement input) => Find(key)!(input);
 
     /// <summary>
     /// The key of a frozen model's input: hero:&lt;id&gt;, hero:fam:&lt;family&gt; (province), kit:&lt;kind&gt;, art:&lt;kind&gt;,
