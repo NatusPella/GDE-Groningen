@@ -48,4 +48,12 @@ public static class PortRestTests
         Check.Equal("Werk bij de bakker", GoalPlace.With("Werk bij de bakker", "Warffum"));
         Check.Equal("Rij in Warffum", GoalPlace.With("Rij in Warffum", "Warffum"));
     }
+
+    [Test]
+    public static void TheFacadeCountsForAGoalInsideABuilding()
+    {
+        static bool House(double x, double y) => x is > 10 and < 40 && y is > -5 and < 5;
+        Check.That(Gde.Story.GoalReach.AtFacade(3, 0, 25, 0, House), "seven metres from the wall");
+        Check.That(!Gde.Story.GoalReach.AtFacade(-10, 0, 25, 0, House), "too far from the wall");
+    }
 }

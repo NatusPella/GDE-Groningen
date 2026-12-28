@@ -264,7 +264,7 @@ game/js/glider3d.js	Model van het zweefvliegtuig	csharp	godot/src/Gde.Game/Vehic
 game/js/glyphs.js	Toetstekens volgen de bediening	csharp	godot/src/Gde.Game/Input/Glyphs.cs		
 game/js/goal.js	Eigen doel op kaart	csharp	godot/src/Gde.Game/Map/MapSystem.cs : SetWaypoint; godot/src/Gde.Game/Ui/UiSystems.cs : UiSystems		
 game/js/goal_compass.js	Kompas naar het doel	csharp	godot/src/Gde.Game/Ui/Logic/Bearing.cs : Bearing		
-game/js/goalreach.js	Doel in een gebouw als bereikt tellen	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/goalreach.js	Doel in een gebouw als bereikt tellen	csharp	godot/src/Gde.Simulation/Story/GoalReach.cs; godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/goaltext.js	Tekst van de doelbalk	csharp	godot/src/Gde.Game/Ui/Hud.Goal.cs : Hud; godot/src/Gde.Game/Ui/GoalBar.cs : GoalBar		
 game/js/gokdata.js	Kans- en prijstabellen kiosk	csharp	godot/data-src/home/export.mjs : gokdata; godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem		
 game/js/golfbeurt.js	Beurten bij pitch en putt met meer spelers	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfRuns.cs : GolfTurns		
@@ -296,7 +296,7 @@ game/js/groundcolor.js	Grondkleur uit de luchtfoto	csharp	godot/src/Gde.World/Gr
 game/js/groupclock.js	Klok bij groepen met verschillende plannen	ontbreekt		Alleen stemming over tijd overslaan; missieklok per groep niet (grootte M)	
 game/js/groupscene.js	Scenes en missies per groep	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs		
 game/js/gtfsfetch.js	Live GTFS ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs : HttpLiveSource		
-game/js/guestpaint.js	Gast kiest eigen spuitkleur	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/guestpaint.js	Gast kiest eigen spuitkleur	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs ResprayCommand met kleur per speler		
 game/js/guestsave.js	Verdiensten van een gast bewaren	csharp	godot/src/Gde.Game/Multiplayer/GuestEarnings.cs : GuestEarnings		
 game/js/gunfirerules.js	Schieten levert sneller sterren op	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : Gunfire		
 game/js/gunfx3d.js	Schoteffecten en kogelgaten	csharp	godot/src/Gde.Game/Combat/CombatEffects.cs : CombatEffects		
@@ -353,7 +353,7 @@ game/js/hlodblocks.js	HLOD voor verre gebouwen	godot	godot/src/Gde.Game/TileStre
 game/js/hogeplekken.js	Hoge plekken in het land	csharp	godot/src/Gde.Simulation/Activities/Discovery.cs : high (branch godot/issues-klein)		
 game/js/holdingcards.js	Kaarten voor land en bedrijf	csharp	godot/src/Gde.Game/Business/BusinessPages.cs : BusinessPages		
 game/js/holdingreport.js	Dagrapport van bezit	csharp	godot/src/Gde.Simulation/Business/DailyIncomeSystem.cs : DayReport; godot/src/Gde.Game/Progress/Notices.cs : DailyTakings		
-game/js/holdingsmodel.js	Beheerlijst percelen met sorteren en filteren	ontbreekt		FarmPages en ForSalePages tonen lijsten zonder sorteren en filteren op aandacht (grootte S)	
+game/js/holdingsmodel.js	Beheerlijst percelen met sorteren en filteren	csharp	godot/src/Gde.Game/Business/FarmPages.cs		
 game/js/holdlatch.js	Tik in plaats van vasthouden	csharp	godot/src/Gde.Game/Input/Feel.cs		
 game/js/holds.js	Gedeelde pauzevlaggen	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs : Paused		
 game/js/home.js	Thuis in Paddepoel met garage	csharp	godot/src/Gde.Game/HomeStart.cs : HomeStart; godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs : HomeLifeSystem; godot/src/Gde.Game/Street/HomePages.cs : HomePages		

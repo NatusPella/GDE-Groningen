@@ -39,13 +39,21 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         return sheet;
     }
 
+    private bool _attentionOnly, _worstFirst;
+
     private void Care(Sheet sheet)
     {
         var care = economy.Care;
         sheet.Heading(T("businessui.care.parcels"));
         var parcels = Parcels();
         if (parcels.Count == 0) sheet.Line(T("businessui.care.none"));
-        for (var i = 0; i < parcels.Count; i++)
+        // a long list can be narrowed to what asks for attention (holdingsmodel.js)
+        if (parcels.Count > 1)
+            sheet.Line("", new Choice(_attentionOnly ? "Alle percelen tonen" : "Alleen percelen met schade", Local: () => _attentionOnly = !_attentionOnly),
+                new Choice(_worstFirst ? "Gewone volgorde" : "Meeste schade eerst", Local: () => _worstFirst = !_worstFirst));
+        var order = Enumerable.Range(0, parcels.Count).Where(i => !_attentionOnly || care.Yield(Me, parcels[i].Id) < 0.995);
+        if (_worstFirst) order = order.OrderBy(i => care.Yield(Me, parcels[i].Id));
+        foreach (var i in order.ToList())
         {
             var p = parcels[i];
             var insured = care.Insured(Me, p.Id);
