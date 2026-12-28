@@ -196,6 +196,8 @@ public sealed class FigurePack
         }
         // the builders of the JavaScript game lay the shoe nearly two centimetres round the foot: clogs on these legs
         into.TrimShoes([.. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
+        foreach (var trousers in worn.Where(w => w.Item.Slot == "bottom" && !w.Id.Contains("rok")))
+            into.AnklesInside(trousers.Id, ["body", .. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
         return into.Build();
     }
 
@@ -401,12 +403,44 @@ public sealed class FigurePack
             float low = float.MaxValue, high = float.MinValue;
             for (var v = over.FirstVertex; v < over.FirstVertex + over.Vertices; v++)
                 (low, high) = (MathF.Min(low, At(v).Y), MathF.Max(high, At(v).Y));
-            bool Covered(int v) => Heaviest(v) is 2 or >= 16 and <= 19 && At(v).Y > low + 0.02f && At(v).Y < high - 0.02f;
+            bool Covered(int v) => Heaviest(v) is 2 or 3 or >= 16 and <= 19 && At(v).Y > low + 0.02f && At(v).Y < high - 0.01f;
             for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
                 // a triangle without area instead of a removed one: the runs of the chunks stay as they are
                 if (Covered(_indices[i]) && Covered(_indices[i + 1]) && Covered(_indices[i + 2]))
                     _indices[i + 1] = _indices[i + 2] = _indices[i];
         }
+
+        /// <summary>Keeps ankle and shoe collar inside the hem of a long trouser leg.</summary>
+        public void AnklesInside(string trousers, IEnumerable<string> inner)
+        {
+            if (Chunk(trousers) is not { } legs) return;
+            foreach (var bone in (int[])[17, 19])
+            {
+                var leg = Enumerable.Range(legs.FirstVertex, legs.Vertices).Where(v => Heaviest(v) == bone).ToList();
+                if (leg.Count == 0) continue;
+                var low = leg.Min(v => At(v).Y);
+                if (low > 0.2f) continue; // short trousers
+                var hem = leg.Where(v => At(v).Y < low + 0.05f).ToList();
+                var middle = new Vector3((hem.Min(v => At(v).X) + hem.Max(v => At(v).X)) / 2, 0, (hem.Min(v => At(v).Z) + hem.Max(v => At(v).Z)) / 2);
+                var most = 0.8f * hem.Min(v => Flat(At(v) - middle));
+                foreach (var source in inner)
+                {
+                    // the shaft of a boot goes round the trousers and stays
+                    if (Chunk(source) is not { } chunk || (source != "body" && Tall(chunk))) continue;
+                    for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    {
+                        if (Heaviest(v) != bone || At(v).Y < low - 0.015f || At(v).Y > low + 0.12f) continue;
+                        var radius = Flat(At(v) - middle);
+                        if (radius <= most) continue;
+                        (_positions[v * 3], _positions[v * 3 + 2]) = (middle.X + (At(v).X - middle.X) * most / radius, middle.Z + (At(v).Z - middle.Z) * most / radius);
+                    }
+                }
+            }
+        }
+
+        private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
+
+        private bool Tall(FigureChunk chunk) => Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Any(v => At(v).Y > 0.2f);
 
         private int Heaviest(int v) => (int)(_weights[v * 4] >= _weights[v * 4 + 1] ? _bones[v * 4] : _bones[v * 4 + 1]);
 
@@ -421,7 +455,7 @@ public sealed class FigurePack
                 if (Chunk(shoe) is not { } chunk) continue;
                 var all = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).ToList();
                 // the shaft of a boot goes round the trousers and stays
-                if (all.Any(v => At(v).Y > 0.2f)) continue;
+                if (Tall(chunk)) continue;
                 foreach (var shin in (int[])[17, 19])
                 {
                     var on = all.Where(v => Heaviest(v) == shin).ToList();
