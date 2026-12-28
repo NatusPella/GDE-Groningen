@@ -434,9 +434,9 @@ game/js/overlayhold.js	DOM-overlays vasthouden	niet-overgenomen		DOM-specifiek	B
 game/js/overlayrules.js	Voorrang tussen kaarten en panelen	csharp	godot/src/Gde.Game/Ui/Logic/BigMoments.cs; godot/src/Gde.Game/Ui/Logic/Notices.cs		
 game/js/ovhint.js	Tip van de ander bij een ver doel	csharp	godot/src/Gde.Game/Main.Talk.cs FarGoalHint		
 game/js/ovhintlines.js	Regels van die tip	csharp	godot/data-src/talk/lines.json		
-game/js/ovhintlive.js	Kaart met naam en stand bij die tip	ontbreekt		alleen de gesproken regel (omvang S)	
+game/js/ovhintlive.js	Kaart met naam en stand bij die tip	csharp	godot/src/Gde.Game/Main.Talk.cs; godot/text/barks.nl.json	de ander zegt bij een ver doel dat het met taxi of bus kan, met grenzen aan hoe vaak; de kaartkeuze staat op de kaart zelf	
 game/js/ovkaart.js	OV-lijn op de kaart bij bestemmingskeuze	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/NavigationUi.cs	lijnen van trein en bus bij de gekozen bestemming, met de prijzen op de kaart	
-game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	ontbreekt		MachinistSystem.StartService; starten bij de halte ontbreekt (omvang M)	
+game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs; godot/src/Gde.Game/Main.Input.cs; godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs	busdienst bij elke halte (overnemen of zelf starten, kijkrichting kiest lijn en kant); treindienst vanuit de cabine	
 game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs		
 game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
 game/js/padcombo.js	Controllercombinaties	csharp	godot/src/Gde.Game/Main.PadCombo.cs	LT met A herhaalt, LT met Y wisselt van voertuig	
