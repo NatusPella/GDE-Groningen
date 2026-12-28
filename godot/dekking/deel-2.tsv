@@ -332,7 +332,7 @@ game/js/helpoverview.js	Hulptabblad	csharp	godot/src/Gde.Game/Menu/HelpPages.cs 
 game/js/hengelanim.js	Hengel, lijn en dobber in beeld	csharp	godot/src/Gde.Game/Extras/WorldExtras.cs Rod; godot/src/Gde.Game/Main.Rest.cs FishingGear		
 game/js/hengelen.js	Hengelen	csharp	godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs : FishingRun		
 game/js/hengelplek.js	Watertype per hengelplek	csharp	godot/src/Gde.Simulation/Terrain/WaterTypes.cs : WaterTypes		
-game/js/hengelpose.js	Houding van de hengel per fase	ontbreekt		Ontbreekt (grootte S)	
+game/js/hengelpose.js	Houding van de hengel per fase	csharp	godot/src/Gde.Game/Main.World.cs; godot/src/Gde.Game/Extras/WorldExtras.cs Rod		
 game/js/hengelrules.js	Regels van het hengelen	csharp	godot/src/Gde.Simulation/Activities/Rules/FishingRun.cs : FishingRun		
 game/js/hengelstatus.js	HUD van het hengelen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : FishingRun		
 game/js/hengeltuig.js	Hengels, aas en lijn	csharp	godot/src/Gde.Simulation/Activities/FishingTackle.cs		
