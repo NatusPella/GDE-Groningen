@@ -21,8 +21,9 @@ internal sealed partial class TileBaker
     private const float DoorMargin = 0.08f, DropLimit = 1.5f;
 
     // the sill: the ground just outside the door against the ground the building stands on
-    private float Sill(House h, Edge e, float c, float height) =>
-        h.Wet ? 0 : Math.Clamp(Terrain(e.At(c, 0.3f)) - h.Ground, -DropLimit, MathF.Max(0, h.Depth - height - 0.15f));
+    // (a door over water keeps the floor of its building)
+    private float Sill(House h, Edge e, float c, float height) => _water.Contains(e.At(c, 0.3f)) ? 0
+        : Math.Clamp(Terrain(e.At(c, 0.05f)) - h.Ground, -DropLimit, MathF.Max(0, h.Depth - height - 0.15f));
 
     // wide enough, on the wall, not in a passage and with nothing built against it
     private static bool Free(Edge e, float c, float w, Dictionary<(int, int), List<Neighbour>> grid, int row)
@@ -31,7 +32,8 @@ internal sealed partial class TileBaker
         float from = c - w / 2 - DoorMargin, to = c + w / 2 + DoorMargin;
         if (e.Gaps is not null && e.Gaps.Exists(g => g.From < to && g.To > from)) return false;
         foreach (var s in (ReadOnlySpan<float>)[c - w / 2, c, c + w / 2])
-            if (BuildingAt(grid, e.At(s, 0.4f), row) is not null) return false;
+        foreach (var d in (ReadOnlySpan<float>)[0.2f, 0.4f, 0.9f])
+            if (BuildingAt(grid, e.At(s, d), row) is not null) return false;
         return true;
     }
 
@@ -52,6 +54,7 @@ internal sealed partial class TileBaker
 
     private void Record(House h, Front? f, double floorHeight, int floors, int doorColour, int frameColour, IReadOnlyList<FacadeWindow> windows, string? shopKind)
     {
+        if (h.Hidden) return;
         if (f is null)
         {
             Doors.Add((h.Id, null));
@@ -103,10 +106,20 @@ internal sealed partial class TileBaker
         foreach (var (h, t, row, id) in _modelDoors)
         {
             var b = FacadeDoor.Cap(InteriorBake.Read(t, row));
-            if (PlannedDoor(h, t, row, null) is not { } f) continue;
+            h.Hidden = false;
+            if (PlannedDoor(h, t, row, null) is not { } f)
+            {
+                Record(h, null, 0, 0, 0, 0, [], null);
+                continue;
+            }
             var e = f.E;
             var edge = new Interiors.Edge(originX + e.A.X, originY + e.A.Y, e.T.X, e.T.Y, e.N.X, e.N.Y, e.Length);
-            if (Kinds.Of(b, Spots?.SpotFor(b.Pts, edge)) is not { } kind || !Planner.SynthKinds.Contains(kind.Id)) continue;
+            // nothing to go into: no door either
+            if (Kinds.Of(b, Spots?.SpotFor(b.Pts, edge)) is null)
+            {
+                Record(h, null, 0, 0, 0, 0, [], null);
+                continue;
+            }
             var meshes = _cells.Values.SelectMany(c => c.Meshes).Where(m => m.Kind == MeshKind.BuildingNear).ToList();
             var y = h.Ground + f.Base + 1.1f;
             float? offset = null;

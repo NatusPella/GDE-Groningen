@@ -17,6 +17,8 @@ namespace Gde.Baker;
 internal static class DoorAudit
 {
     private const double GroundSlack = 0.3;
+    // the rays start a metre out: what stands further in front, across an alley, does not cover the door
+    private const float Out = 1;
 
     private sealed record Door(ulong Id, double X, double Y, double Nx, double Ny, double W, double H, bool Entered, bool Drawn);
 
@@ -43,12 +45,14 @@ internal static class DoorAudit
         double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
         if (!source.Read(tile, out _).TryGetValue(Gdt.Buildings, out var table)) return;
         var rings = new Dictionary<ulong, Point[]>();
+        var types = new Dictionary<ulong, string>();
         for (var row = 0; row < table.Rows; row++)
         {
             var pts = table.Points("pts", row);
             // only the tile of the first point draws a building
             if (pts.Length < 3 || pts[0].X < originX || pts[0].X >= originX + 1000 || pts[0].Y < originY || pts[0].Y >= originY + 1000) continue;
-            rings.TryAdd(DoorFile.IdOf(pts[0]), pts);
+            var key = DoorFile.IdOf(pts[0]);
+            if (rings.TryAdd(key, pts)) types[key] = $"{table.Text("type", row)}/{table.Text("landmark", row)}";
         }
 
         var doors = new Dictionary<ulong, Door>();
@@ -57,10 +61,11 @@ internal static class DoorAudit
             foreach (var door in Interiors_(interiors))
                 if (rings.ContainsKey(door.Id)) doors[door.Id] = door;
         var hung = Path.Combine(world, "doors", tile.Key + ".bin");
+        var seen_ = new HashSet<ulong>();
         if (File.Exists(hung))
             foreach (var (id, d) in DoorFile.Read(hung))
             {
-                if (d is null) continue;
+                if (!seen_.Add(id) || d is null) continue;
                 double x = d.Edge.Ax + d.Edge.Tx * d.C, y = d.Edge.Ay + d.Edge.Ty * d.C;
                 if (!doors.TryGetValue(id, out var entered)) doors[id] = new Door(id, x, y, d.Edge.Nx, d.Edge.Ny, d.W, d.H, false, true);
                 else
@@ -106,15 +111,15 @@ internal static class DoorAudit
             var seen = new List<string>();
             foreach (var side in (ReadOnlySpan<float>)[-half, 0.02f, half])
             {
-                var hit = mesh.First(at + t * side + new Vector3(0, ground + high, 0) + n * 3, -n, 4);
-                var depth = hit is { } h ? 3 - h.Depth : float.NaN;
+                var hit = mesh.First(at + t * side + new Vector3(0, ground + high, 0) + n * Out, -n, Out + 1);
+                var depth = hit is { } h ? Out - h.Depth : float.NaN;
                 if (depth is >= 0.04f and <= 0.135f) found++;
                 seen.Add(float.IsNaN(depth) ? "none" : depth.ToString("F2", CultureInfo.InvariantCulture));
             }
             if (found < 2)
             {
-                var middle = mesh.First(at + new Vector3(0, ground + high, 0) + n * 3, -n, 4);
-                var depth = middle is { } m ? 3 - m.Depth : -99;
+                var middle = mesh.First(at + new Vector3(0, ground + high, 0) + n * Out, -n, Out + 1);
+                var depth = middle is { } m ? Out - m.Depth : -99;
                 var fault = depth > 0.135f ? "behind something" : depth is > -0.03f and < 0.04f ? "no opening in the wall" : "floats or sunk";
                 Bad(fault, string.Join(' ', seen));
             }
@@ -123,13 +128,13 @@ internal static class DoorAudit
                 // the lowest height at which the door is seen
                 float? foot = null;
                 for (var y = -1.6f; y < 1.4f && foot is null; y += 0.05f)
-                    if (mesh.First(at + new Vector3(0, ground + y, 0) + n * 3, -n, 4) is { } h && 3 - h.Depth is >= 0.045f and <= 0.135f) foot = y;
+                    if (mesh.First(at + new Vector3(0, ground + y, 0) + n * Out, -n, Out + 1) is { } h && Out - h.Depth is >= 0.045f and <= 0.135f) foot = y;
                 if (foot is null || foot < -GroundSlack || foot > GroundSlack + 0.15f) Bad("wrong height against the ground", foot?.ToString("F2", CultureInfo.InvariantCulture) ?? "none");
                 // facade windows that the door covers
                 var covered = false;
                 foreach (var side in (ReadOnlySpan<float>)[-half, 0.02f, half])
                 foreach (var up in (ReadOnlySpan<float>)[0.6f, 1.1f, 1.6f, 1.95f])
-                    covered |= mesh.Window(at + t * side + new Vector3(0, ground + up, 0) + n * 3, -n, 4);
+                    covered |= mesh.Window(at + t * side + new Vector3(0, ground + up, 0) + n * Out, -n, Out + 1);
                 if (covered) Bad("over a window", "");
             }
             if (ok) counts.AddOrUpdate($"good ({kind})", 1, (_, c) => c + 1);
@@ -138,7 +143,7 @@ internal static class DoorAudit
         void Fault(string fault, string kind, Door d, string detail)
         {
             counts.AddOrUpdate($"fault: {fault} ({kind})", 1, (_, c) => c + 1);
-            rows.Add(FormattableString.Invariant($"{fault}\t{kind}\t{tile.Key}\t{d.X:F2}\t{d.Y:F2}\t{d.Nx:F3}\t{d.Ny:F3}\t{d.W:F2}\t{detail}"));
+            rows.Add(FormattableString.Invariant($"{fault}\t{kind}\t{tile.Key}\t{d.X:F2}\t{d.Y:F2}\t{d.Nx:F3}\t{d.Ny:F3}\t{d.W:F2}\t{detail}\t{types.GetValueOrDefault(d.Id)}"));
         }
     }
 
@@ -262,7 +267,7 @@ internal static class DoorAudit
             {
                 var hit = Read(h.U, h.V, h.Index, h.T);
                 // the wall itself, not another building behind
-                if (hit.Trim == 0 || hit.Surface is not (Surface.Facade or Surface.Industrial) || MathF.Abs(h.T - 3) > 0.02f) continue;
+                if (hit.Trim == 0 || hit.Surface is not (Surface.Facade or Surface.Industrial) || MathF.Abs(h.T - reach + 1) > 0.02f) continue;
                 if (hit.Uv.X <= 0.001f || hit.Uv.Y <= 0.001f) continue;
                 float wide = (hit.Trim & 15) / 16f, tall = ((hit.Trim >> 4) & 15) / 16f;
                 float low = MathF.Max(0.18f, (1 - tall) * 0.55f), top = MathF.Min(low + tall, 0.9f);

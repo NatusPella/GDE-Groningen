@@ -28,6 +28,8 @@ internal sealed partial class TileBaker
     private sealed class House
     {
         public ulong Id;
+        /// <summary>A model stands here: what the facades draw is only seen far away, so its door is the one on the model.</summary>
+        public bool Hidden;
         public required BakedCell Cell;
         public required BakedMesh Near, Detail;
         public required BakedMesh? Far;
@@ -200,6 +202,7 @@ internal sealed partial class TileBaker
         var h = new House
         {
             Id = id,
+            Hidden = !own,
             Cell = cell,
             Near = own ? Mesh(cell, MeshKind.BuildingNear) : new BakedMesh { Kind = MeshKind.BuildingNear },
             Detail = own ? Mesh(cell, MeshKind.BuildingDetail) : new BakedMesh { Kind = MeshKind.BuildingDetail },
@@ -215,17 +218,21 @@ internal sealed partial class TileBaker
         if (!own && !site) _modelDoors.Add((h, t, row, id));
         if (!own && h.Far is null) return;
 
-        if (own && !site && (houseboat || archetype == Archetype.Church || landmark || profile.Kind == "molen"))
+        if (own && !site && !houseboat && (archetype == Archetype.Church || landmark || profile.Kind == "molen"))
         {
             var front = PlannedDoor(h, t, row, neighbours);
-            if (houseboat) Houseboat(h);
-            else if (archetype == Archetype.Church) Church(h, t, row, front);
+            if (archetype == Archetype.Church) Church(h, t, row, front);
             else if (landmark) LandmarkMassing(h, t.Text("landmarkKind", row));
             else Mill(h);
             if (front is not null) Hang(h, front, 0x4a3322);
             Record(h, front, h.Depth, 1, 0x4a3322, 0x3a2a1c, [], null);
         }
-        else if (houseboat) Houseboat(h);
+        else if (houseboat)
+        {
+            // nobody goes into a houseboat
+            Houseboat(h);
+            Record(h, null, 0, 0, 0, 0, [], null);
+        }
         else if (archetype == Archetype.Church) Church(h, t, row, null);
         else if (landmark) LandmarkMassing(h, t.Text("landmarkKind", row));
         else if (profile.Kind == "molen") Mill(h);

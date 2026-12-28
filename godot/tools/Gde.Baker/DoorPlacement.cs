@@ -72,7 +72,8 @@ internal static class DoorFile
         if (!Directory.Exists(directory)) throw new DirectoryNotFoundException($"no doors in {world}: bake the tiles first (bake.sh)");
         var all = new Dictionary<ulong, DrawnDoor?>();
         foreach (var file in Directory.EnumerateFiles(directory, "*.bin"))
-            foreach (var (id, door) in Read(file)) all[id] = door;
+            // two footprints with the same first corner share an id (as in the game): the first row has the room
+            foreach (var (id, door) in Read(file)) all.TryAdd(id, door);
         return all;
     }
 
