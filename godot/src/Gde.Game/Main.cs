@@ -8,7 +8,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench),
-/// --stand (stay at --at instead of driving the route), --occlusion=off (draw what buildings hide, to compare), --report=file, --speed=m/s,
+/// --stand (stay at --at instead of driving the route), --occlusion=on|off (skip what buildings hide or draw it, to compare), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text. With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
@@ -25,7 +25,9 @@ public partial class Main : Node3D
     private FrameStats? _stats;
     private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
     private string? _report;
-    private bool _ready, _manual, _benchVsync, _started, _stand, _occlusion;
+    private bool _ready, _manual, _benchVsync, _started, _stand;
+    // null: by the graphics level
+    private bool? _occlusion;
 
     public override async void _Ready()
     {
@@ -106,7 +108,7 @@ public partial class Main : Node3D
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
-        _occlusion = args.GetValueOrDefault("--occlusion") != "off";
+        if (args.TryGetValue("--occlusion", out var occlusion)) _occlusion = occlusion != "off";
         _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
         _ground = new Nature.GroundCoverWindow(data, manifest);
@@ -150,11 +152,12 @@ public partial class Main : Node3D
         _started = true;
     }
 
-    // What a building hides is not drawn. Off where the camera may look at a wall from a side that is not drawn, so
+    // What a building hides is not drawn. Not on Ultra, where the test on the processor cost more than the graphics
+    // card saved. Off where the camera may look at a wall from a side that is not drawn, so
     // that the wall would hide what shows through it: cut away rooms, and the free cameras of films and photos.
     private void CullHidden()
     {
-        var cull = _occlusion && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_director?.Filming ?? false);
+        var cull = (_occlusion ?? _atmosphere.Quality != Atmosphere.QualityName.Ultra) && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_director?.Filming ?? false);
         var viewport = GetViewport();
         if (viewport.UseOcclusionCulling != cull) viewport.UseOcclusionCulling = cull;
     }
