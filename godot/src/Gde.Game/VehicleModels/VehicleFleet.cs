@@ -53,7 +53,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Dictionary<long, float> _spin = [], _spinNext = [];
     private Dictionary<long, float> _ajar = [], _ajarNext = [];
     private const float DoorSeconds = 0.8f;
-    private double _swell;
+    private double _swell, _waveTime, _rain;
+
+    /// <summary>The clock of the swell and the rain, as the water is drawn with them this frame.</summary>
+    public void Waves(double time, double rain) => (_waveTime, _rain) = (time, rain);
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
@@ -164,8 +167,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (spec.Family == VehicleFamily.Boat)
             {
                 var phase = (float)(_swell * 1.3 + id * 1.7);
-                pose.Origin.Y += 0.05f * MathF.Sin(phase);
-                pose.Basis *= new Basis(Vector3.Back, 0.025f * MathF.Sin(phase * 0.8f)) * new Basis(Vector3.Right, 0.012f * MathF.Sin(phase * 1.2f));
+                var afloat = Swell.Under(x + originX, y + originY, heading, spec.Length * 0.4 * now.Size, spec.Radius * now.Size, _waveTime, _rain);
+                // a little roll of its own, also where the water lies flat
+                pose.Origin.Y += afloat.Heave;
+                pose.Basis *= new Basis(Vector3.Back, afloat.Roll + 0.012f * MathF.Sin(phase * 0.8f)) * new Basis(Vector3.Right, -afloat.Pitch);
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)

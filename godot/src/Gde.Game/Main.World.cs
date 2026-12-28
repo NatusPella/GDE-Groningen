@@ -206,6 +206,7 @@ public partial class Main
         DrawSky(eye, delta);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
+        _fleet.Waves(_atmosphere.WaveTime, weather.Rain);
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);

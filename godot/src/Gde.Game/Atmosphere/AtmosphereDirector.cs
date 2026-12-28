@@ -70,6 +70,8 @@ public partial class AtmosphereDirector : Node3D
         _level = QualityLevel.Of(quality);
     }
 
+    public double WaveTime { get; private set; }
+
     public static void RegisterShaderGlobals()
     {
         if (_registered) return;
@@ -78,6 +80,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -378,6 +381,10 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
             _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
         }
+
+        // the waves of the water and the boats on them keep one clock
+        WaveTime = (WaveTime + delta) % VehicleModels.Swell.Period;
+        RenderingServer.GlobalShaderParameterSet("gde_wave_time", (float)WaveTime);
 
         var eye = camera.GlobalPosition;
         var ground = (float)(GroundHeight?.Invoke(originX + eye.X, originY + eye.Z) ?? 0);

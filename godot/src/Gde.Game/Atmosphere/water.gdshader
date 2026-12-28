@@ -10,6 +10,8 @@ shader_type spatial;
 // boats under way: east and south in render space, heading, speed
 // how far the tide lifts the sea (TideView)
 global uniform float gde_tide;
+// seconds of the swell, the same clock as VehicleModels/Swell.cs
+global uniform float gde_wave_time;
 global uniform vec4 gde_wake0;
 global uniform vec4 gde_wake1;
 global uniform vec4 gde_wake2;
@@ -33,7 +35,7 @@ void vertex() {
         float shore = COLOR.b * 10.0;
         float room = smoothstep(0.5, 2.0, shore) * (1.0 - smoothstep(6.0, 9.0, shore));
         float high = (0.06 + 0.04 * min(gde_rain, 1.0)) * room;
-        VERTEX.y += (sin(dot(world, vec2(0.55, 0.3)) + TIME * 1.4) + sin(dot(world, vec2(-0.25, 0.7)) + TIME * 1.1)) * 0.5 * high;
+        VERTEX.y += (sin(dot(world, vec2(0.55, 0.3)) + gde_wave_time * 1.4) + sin(dot(world, vec2(-0.25, 0.7)) + gde_wave_time * 1.1)) * 0.5 * high;
     }
 }
 
