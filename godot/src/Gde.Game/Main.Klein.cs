@@ -69,7 +69,10 @@ public partial class Main
             // once, when there is somebody to do things with (game/js/samenplan.js)
             case PlayerJoined when _session.Simulation.Players.Count(p => p.Connected) > 1: FirstTime("samen"); break;
             case Gde.Activities.ActivityFinished e: SharedReward(e); break;
-            case Gde.Pedestrians.RegionFound e when e.Player == Me: FirstTime("kaartsignaal-streek"); break;
+            case Gde.Pedestrians.RegionFound e when e.Player == Me:
+                if (_nav is not null) _nav.Overlay.DiscoveredUntil = Time.GetTicksMsec() + 4000;
+                FirstTime("kaartsignaal-streek");
+                break;
             // on the way the step is told again (game/js/reisview.js)
             case Gde.Transit.JourneyStarted e when e.Player == Me && _session.Story.CurrentStep(Me) is { Lead: { } lead }:
                 _hud?.SayText(string.Format(T(new TextKey("klein.travel.brief")), T(new TextKey(lead))));

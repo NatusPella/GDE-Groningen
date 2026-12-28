@@ -30,6 +30,7 @@ public static partial class AudioCues
         switch (happened)
         {
             case Pinged e when e.Player == me: Add("ui_map_pin"); break;
+            case Gde.Pedestrians.RegionFound e when e.Player == me: Add("synth_ui_discover"); break;
             case Travelled e when e.Player == me: Add("ui_travel_whoosh"); break;
 
             case ItemBought e when e.Player == me:

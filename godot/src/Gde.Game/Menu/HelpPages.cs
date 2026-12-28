@@ -16,6 +16,9 @@ public class HelpPages(Func<TextKey, string> texts) : Pages(texts)
         ("opslaan", 1), ("toetsen", 1), ("geluid", 1),
     ];
 
+    /// <summary>Everything that rings, glows or draws on the maps (game/js/mapsignals.js), explained in text/help.nl.json.</summary>
+    public static readonly string[] Signals = ["streek", "uitkijk", "route", "wanted", "achtervolging", "brug", "perceelrand", "partner"];
+
     /// <summary>Every situation with its keys.</summary>
     public Func<List<(string Title, List<(string Name, string Sign)> Actions)>>? Keys { get; set; }
     /// <summary>The cleaned up lines of the error file.</summary>
@@ -32,7 +35,7 @@ public class HelpPages(Func<TextKey, string> texts) : Pages(texts)
 
     private List<string> Ids()
     {
-        var ids = new List<string> { "help" };
+        var ids = new List<string> { "help", "signals" };
         if (Keys is not null) ids.Add("keys");
         if (Errors is not null) ids.Add("errors");
         if (Pad is not null) ids.Add("pad");
@@ -49,6 +52,13 @@ public class HelpPages(Func<TextKey, string> texts) : Pages(texts)
         var ids = Ids();
         switch (ids[Math.Clamp(tab, 0, ids.Count - 1)])
         {
+            case "signals":
+                foreach (var id in Signals)
+                {
+                    sheet.Heading(T($"help.signal.{id}.title"));
+                    sheet.Line(T($"help.signal.{id}"));
+                }
+                break;
             case "keys":
                 foreach (var (title, actions) in Keys!())
                 {

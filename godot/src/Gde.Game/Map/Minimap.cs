@@ -300,8 +300,11 @@ public partial class Minimap : Control
     {
         var font = UiTheme.Condensed;
         var wanted = _state.Wanted;
-        _ring.BorderColor = wanted ? MapStyle.Police : MapStyle.Ink;
-        (_ring.ShadowColor, _ring.ShadowSize, _ring.ShadowOffset) = (wanted ? MapStyle.Police : MapStyle.Ink, 1, new Vector2(6, 6));
+        // what the rim says (game/js/mapsignals.js): pink while they search, red and beating in a chase, yellow for a new region
+        var rim = wanted ? _state.Searching ? new Color("e56aa6") : new Color("d8342c").Lerp(MapStyle.Ink, 0.25f + 0.25f * MathF.Sin(Time.GetTicksMsec() / 220f))
+            : Time.GetTicksMsec() < _state.DiscoveredUntil ? UiTheme.Yellow : MapStyle.Ink;
+        _ring.BorderColor = rim;
+        (_ring.ShadowColor, _ring.ShadowSize, _ring.ShadowOffset) = (rim, 1, new Vector2(6, 6));
         canvas.DrawStyleBox(_ring, new Rect2(0, 0, Side, Side));
 
         var north = new Vector2(0, -1).Rotated(_rotation);
