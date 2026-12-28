@@ -213,7 +213,7 @@ public partial class Main
         WhereYouStand();
         _farmPages.Me = Me;
         var farm = _session.Economy.Farm;
-        return Framed(p => { _farmPart = p; redraw(); }, PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
+        var menu = Framed(p => { _farmPart = p; redraw(); }, PartMenu(_farmPart, p => { _farmPart = p; redraw(); },
         [
             ("verder", "play", Word("ui.i.carry_on"), false), ("velden", "plant", Word("businessui.farm.tab.fields"), false),
             ("machines", "tractor", Word("businessui.farm.tab.machines"), false), ("vee", "cow", Word("businessui.farm.tab.herds"), false),
@@ -228,6 +228,15 @@ public partial class Main
             "kas" => LedgerView(redraw),
             _ => Verder(),
         }));
+        // the farm has a face of its own: a straw yellow band with its stamp (ctxidentiteit.js)
+        var stamped = UiTheme.Column(8);
+        var band = new PanelContainer();
+        band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Yellow, ContentMarginLeft = 14, ContentMarginTop = 4, ContentMarginBottom = 4 });
+        band.AddChild(UiTheme.Label(Word("businessui.farm.stamp"), UiTheme.ButtonSize, true));
+        stamped.AddChild(band);
+        menu.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        stamped.AddChild(menu);
+        return stamped;
 
         Control Verder()
         {

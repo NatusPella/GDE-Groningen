@@ -129,13 +129,28 @@ public partial class Main
     private void ShowRadioWheel()
     {
         if (_audio is not { } audio) return;
-        var items = audio.Channels.Take(13)
+        var channels = audio.Channels.Take(13).ToList();
+        var items = channels
             .Select(c => (T(c.Name), (Action)(() => { if (audio.SelectChannel(c.Id)) audio.RadioWanted = true; })))
             .ToList();
         items.Add((T("wheel.radio.off"), () => audio.RadioWanted = false));
         _radioWheel = true;
         // a station has no word of its own here
         _wheel.Show(items, "music-notes");
+        _wheel.Emblems([.. channels.Select(c => Emblem(c.Id))]);
+    }
+
+    private static (string Icon, Color Back, Color Ink) Emblem(string channel)
+    {
+        var (icon, back, ink) = channel switch
+        {
+            "gmusic" => ("waveform", "0e6b3c", "f3ead3"), "nachtstreek" => ("moon", "1f2a3a", "f3ead3"),
+            "nachtjazz" => ("star", "1b1d22", "c9a0e0"), "wierde" => ("tree", "5a8445", "f3ead3"),
+            "tokkie" => ("lightning", "ff5fb4", "1d1b17"), "ruis" => ("broadcast", "55524c", "d8d4c8"),
+            "noordkust" => ("anchor", "2c7790", "f3ead3"), "stadion" => ("soccer-ball", "f9c80e", "1d1b17"),
+            "veenvuur" => ("fire", "1d1b17", "f9c80e"), _ => ("music-notes", "4d483c", "d8d4c8"),
+        };
+        return (icon, new Color(back), new Color(ink));
     }
 
     private List<(string, Action)> WheelItems()
