@@ -11,6 +11,11 @@ public sealed record ToggleHighBeam(PlayerId Player) : ICommand;
 
 public sealed record ToggleHazards(PlayerId Player) : ICommand;
 
+/// <summary>The driver of a tractor switches the PTO, or else moves the lift (game/js/werktuigen.js).</summary>
+public sealed record ToggleImplement(PlayerId Player, bool Pto) : ICommand;
+
+public sealed record ImplementToggled(PlayerId Player, bool Pto, bool On) : IEvent;
+
 /// <summary>-1 for left, 1 for right; the same side again puts it off.</summary>
 public sealed record ToggleIndicator(PlayerId Player, int Side) : ICommand;
 
@@ -55,7 +60,7 @@ public sealed partial class VehicleSystem
 
     private bool HandleControls(ICommand command, SimContext context)
     {
-        if (command is not (SetGearbox or ShiftGear or ToggleHighBeam or ToggleHazards or ToggleIndicator)) return false;
+        if (command is not (SetGearbox or ShiftGear or ToggleHighBeam or ToggleHazards or ToggleIndicator or ToggleImplement)) return false;
         if (VehicleOf(command.Player) is not { Wrecked: false } v || v.Driver != command.Player) return true;
         switch (command)
         {
@@ -70,6 +75,10 @@ public sealed partial class VehicleSystem
                 break;
             case ToggleHighBeam when !v.Spec.Flies && v.Spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer):
                 v.HighBeam = !v.HighBeam;
+                break;
+            case ToggleImplement lever when v.Spec.HasImplements:
+                var on = lever.Pto ? v.Pto = !v.Pto : v.Lowered = !v.Lowered;
+                context.Publish(new ImplementToggled(lever.Player, lever.Pto, on));
                 break;
             case ToggleHazards when v.Spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer or VehicleFamily.Bicycle) && !v.Spec.Flies:
                 v.Hazards = !v.Hazards;

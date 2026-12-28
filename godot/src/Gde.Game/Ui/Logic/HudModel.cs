@@ -141,6 +141,10 @@ public sealed class HudModel(PlayerId player)
                 case Gde.Racing.CarMeetSaid m when m.Player == Player: Add(new(m.Text), length); break;
                 case VehicleRefused r when r.Player == Player: Add(new(r.Reason), length); break;
                 case Refused r when r.Player == Player: Add(new(r.Why), length); break;
+                case Gde.Vehicles.ImplementToggled gear when gear.Player == Player:
+                Add(new(new(gear.Pto ? gear.On ? "ui.notice.pto_on" : "ui.notice.pto_off" : gear.On ? "ui.notice.lift_down" : "ui.notice.lift_up")), length);
+                break;
+            case Gde.Economy.VehicleDiscovered v when v.Player == Player: Add(new(new("ui.notice.vehicle_discovered")), length); break;
                 case JobAborted j when j.Player == Player: Add(new(new("ui.notice.job_aborted"), Priority: Notice.Mission), length); break;
                 case GameImportFailed f when f.Player == Player: Add(new(f.Reason), length); break;
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;

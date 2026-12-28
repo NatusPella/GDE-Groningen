@@ -137,6 +137,8 @@
  "eco.freight.depot": "Depot",
  "eco.farm.label": "Akker klaar {0}",
  "eco.farm.drive": "Rijd in banen over je akker met de {0}",
+ "eco.farm.need_lift": "Zet eerst de hef omlaag (toets of actiewiel)",
+ "eco.farm.need_pto": "Zet eerst de aftakas aan (toets of actiewiel)",
  "eco.farm.tractor": "trekker",
  "eco.farm.combine": "maaidorser",
  "eco.career.debut.landbouw.0": "Hier. De akte. Met stempel en al.",

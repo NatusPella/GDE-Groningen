@@ -55,6 +55,7 @@ public partial class Main
     private IReadOnlyList<string> TouchContexts()
     {
         var live = new List<string> { _driving ? "vehicle" : "foot", "global" };
+        if (_driving && MyVehicle is { Spec.HasImplements: true }) live.Add("tractor");
         if (_craft?.Active ?? false) live.AddRange(["craft", "air"]);
         if (_sideJobs?.Controller.Busy ?? false) live.Add("service");
         if (_activities?.CapturesMovement ?? false) live.AddRange(["activity", "minigame", "football", "carillon", "pancake"]);

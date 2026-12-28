@@ -66,6 +66,12 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
             if (working is null) continue;
             var machine = FarmDriveSystem.Machine(working.Task, farm.CropOn(me, field)) == FarmDriveSystem.Combine ? "eco.farm.combine" : "eco.farm.tractor";
             _hint.Text = Text("eco.farm.drive", Text(machine)) + "\n" + Text("eco.farm.label", Gde.Ui.HudText.BlockText(working.Share));
+            var (lift, pto) = FarmDriveSystem.Needs(working.Task);
+            if (session.Vehicles.VehicleOf(me) is { Spec.HasImplements: true } own)
+            {
+                if (lift && !own.Lowered) _hint.Text += "\n" + Text("eco.farm.need_lift");
+                if (pto && !own.Pto) _hint.Text += "\n" + Text("eco.farm.need_pto");
+            }
         }
         _node.Position = new Vector3((float)(_anchor.X - origin().X), 0, (float)(_anchor.Y - origin().Y));
         _cells.InstanceCount = _draw.Count;

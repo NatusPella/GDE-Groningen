@@ -236,7 +236,7 @@ game/js/controls.js	controllerindeling: zit	csharp	godot/src/Gde.Game/Main.Playe
 game/js/controls.js	controllerindeling: coopvraag	csharp	godot/src/Gde.Game/Multiplayer/TogetherPanel.cs	A is ja, B is nee.	
 game/js/controls.js	controllerindeling: zinnenwiel	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: hengelen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Input.cs	X begint, zoals in de oude indeling.	
-game/js/controls.js	controllerindeling: trekker	niet-overgenomen	godot/src/Gde.Game/Main.Extras.cs	Aftakas, hef en tanken zijn in Godot geen aparte handelingen; koppelen staat in het actiewiel.	Mogen de aparte trekkerknoppen (aftakas, hef, tanken) vervallen? (vraag 29)
+game/js/controls.js	controllerindeling: trekker	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs; godot/data-src/input/actions.json; godot/src/Gde.Game/Driving/TractorGearView.cs	Aftakas, hef en tanken met eigen toetsen, controllerknoppen en beweging.	Beslist door de eigenaar op 28-12 (vraag 29), gebouwd
 game/js/controls.js	controllerindeling: klokken	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: pannenkoek	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: klimtoren	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	

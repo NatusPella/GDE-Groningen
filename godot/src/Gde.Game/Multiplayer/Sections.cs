@@ -31,7 +31,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
             w.U16((ushort)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null && !(v.Spec.Family == Gde.Vehicles.VehicleFamily.Plane && !v.OnGround && !v.Input.GearDown) ? 0 : 8) | (v.Bike.Pitch > 0.15 ? 16 : v.Bike.Pitch < -0.1 ? 32 : 0) | (v.Driver is { } by && session.SideJobs.BusDoorsOpen(by) ? 64 : 0)
-                | (v.Indicator < 0 ? 128 : v.Indicator > 0 ? 256 : 0) | (v.FlatTyre ? 512 : 0)));
+                | (v.Indicator < 0 ? 128 : v.Indicator > 0 ? 256 : 0) | (v.FlatTyre ? 512 : 0) | (v.Lowered ? 1024 : 0) | (v.Pto ? 2048 : 0)));
             // what it looks like: paint, upgrades, damage, where it came from and the arm of the loader
             w.Byte((byte)v.Paint);
             w.Byte((byte)v.Tuning);

@@ -86,6 +86,19 @@ public partial class Main
         if (_arena!.Press(happened, !_driving && !Carried)) return true;
         if (_driving && MyVehicle is { } mine)
         {
+            if (mine.Spec.HasImplements && mine.Driver == Me)
+            {
+                if (Is("tractor_pto") || Is("tractor_lift"))
+                {
+                    Send(new ToggleImplement(Me, Is("tractor_pto")));
+                    return true;
+                }
+                if (Is("tractor_refuel"))
+                {
+                    Send(new Refuel(Me));
+                    return true;
+                }
+            }
             if (Is("vehicle_trailer"))
             {
                 Send(new ToggleTrailer(Me));
