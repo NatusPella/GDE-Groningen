@@ -13,8 +13,10 @@ internal sealed partial class FootballStage : ActivityStage
 {
     private static readonly Color Grass = new(0.2f, 0.45f, 0.2f), Stripe = new(0.24f, 0.5f, 0.23f), White = new(0.95f, 0.95f, 0.95f),
         Concrete = new(0.5f, 0.51f, 0.54f), Roof = new(0.2f, 0.22f, 0.28f), Home = new(0.1f, 0.55f, 0.25f), Away = new(0.85f, 0.2f, 0.15f),
-        Keeper = new(0.95f, 0.75f, 0.1f), Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
+        Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
     private static readonly string[] Boards = ["football.board.wiebelwerk", "football.board.delfstof", "football.board.grunn", "football.board.summer"];
+
+    private static Color Rgb(int value) => new((uint)value << 8 | 0xff);
 
     private Node3D _ball = null!, _marker = null!;
     private Label3D _score = null!;
@@ -228,9 +230,10 @@ internal sealed partial class FootballStage : ActivityStage
             var (at, heading, speed) = Smooth(i, Field.Offset(x, y), Field.Heading(facing), delta);
             Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
                 : replay is not null ? CharacterAction.Move
-                : (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp : actor.Tilt > 0.5f ? CharacterAction.Crouch : CharacterAction.Move);
+                : (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp : actor.Tilt > 0.5f ? CharacterAction.Crouch : actor.Tilt < -0.5f ? CharacterAction.Kick : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
-            Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
+            var kit = actor.Team == 0 ? frame.HomeKit : frame.AwayKit;
+            Dress(i, Rgb(keeper ? kit.Keeper : kit.Shirt), Rgb(kit.Shorts));
             // above the street game the shirts carry a number (clothingkit.js)
             if (!_village) Number(i, keeper ? 1 : i % 11 + 2, at, heading, (actor.Flags & SceneFlags.Down) != 0);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;

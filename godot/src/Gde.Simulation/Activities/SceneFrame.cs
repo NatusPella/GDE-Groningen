@@ -28,6 +28,8 @@ public sealed class SceneFrame
 
     public SceneKind Kind;
     public string Activity = "";
+    /// <summary>The colours of the two football sides.</summary>
+    public (int Shirt, int Shorts, int Keeper) HomeKit, AwayKit;
     public readonly List<SceneActor> Actors = new(24);
     public readonly List<SceneMark> Marks = new(16);
     public float BallX, BallY, BallZ;
@@ -80,12 +82,15 @@ public sealed class SceneFrame
             if (p.SentOff) flags |= SceneFlags.Hidden;
             if (p.Stun > 0) flags |= SceneFlags.Down;
             if (p.Role == Role.Keeper) flags |= SceneFlags.Special;
-            // the side that does not kick off again has just scored and celebrates; the tilt tells a tackle
+            // the side that does not kick off again has just scored and celebrates
             if (match.Phase == MatchPhase.Goal && p.Team != match.RestartTeam) flags |= SceneFlags.Action;
-            Actors.Add(Actor(p.X, p.Y, 0, p.Heading, p.Tackling ? 1 : 0, p.Team, flags));
+            // the tilt tells a tackle (1) or a shot (-1)
+            Actors.Add(Actor(p.X, p.Y, 0, p.Heading, p.Tackling ? 1 : p.Kicking > 0 ? -1 : 0, p.Team, flags));
         }
         Ball(match.Ball.X, match.Ball.Y, match.Ball.Z);
         (ScoreA, ScoreB, Time, Value) = (match.Score[0], match.Score[1], (float)match.TimeLeft, match.Half);
+        var arena = (FootballArena)run.Arena!;
+        (HomeKit, AwayKit) = (arena.HomeKit, arena.AwayKit);
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
         // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium

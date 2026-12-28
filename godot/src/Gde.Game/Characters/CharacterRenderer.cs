@@ -18,6 +18,8 @@ public enum CharacterAction : byte
     Drive,
     /// <summary>A passenger sitting with the hands on the lap.</summary>
     Passenger,
+    /// <summary>Swinging the leg at a ball.</summary>
+    Kick,
 }
 
 /// <summary>
@@ -831,6 +833,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             person.Fresh = false;
         }
         person.Anim.Step(p, delta, rig.Times);
+        // one swing per kick, over the whole body
+        if (action == CharacterAction.Kick && !person.Anim.Striking) person.Anim.Strike(Gde.Anim.Clip.Kick, 0.5f);
 
         var upper = action switch
         {

@@ -28,6 +28,8 @@ public sealed class Footballer
     public IMatchControls? Human;
     internal bool Shooting, Passing, Longing, Tackling, Switching;
     internal double Charge;
+    /// <summary>Seconds left of the swing of the leg after a kick.</summary>
+    public double Kicking { get; internal set; }
 }
 
 public interface IMatchControls
@@ -282,6 +284,7 @@ public sealed class Match
             if (p.SentOff) continue;
             p.Stun = Math.Max(0, p.Stun - dt);
             p.TackleWait = Math.Max(0, p.TackleWait - dt);
+            p.Kicking = Math.Max(0, p.Kicking - dt);
             p.Decide = Math.Max(0, p.Decide - dt);
             p.Held = Owner == i ? p.Held + dt : 0;
             if (p.Stun > 0) continue;
@@ -423,6 +426,7 @@ public sealed class Match
     private void Kick(int from, KickKind kind, double dx, double dy, double power)
     {
         var p = Players[from];
+        p.Kicking = 0.4;
         var length = Math.Sqrt(dx * dx + dy * dy);
         if (length < 1e-6) (dx, dy, length) = (0, Forward(p.Team), 1);
         var spread = (kind == KickKind.Shot ? 0.09 / p.Factors.Shot : 0.05 / p.Factors.Control) * (_random.NextDouble() * 2 - 1);
