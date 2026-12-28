@@ -5,7 +5,17 @@
 // Unchanged clips keep what the baseline says about them; only a repair or a new take may rewrite the baseline
 // (node scripts/audio_quality.mjs --write-baseline).
 import fs from 'node:fs';
-import { BASELINE, hasFfmpeg, judge, measure, measureSound, measureSpeech, sha, shippedClips, voiceTexts } from './audio_quality_lib.mjs';
+import {
+  BASELINE,
+  hasFfmpeg,
+  judge,
+  measure,
+  measureSound,
+  measureSpeech,
+  sha,
+  shippedClips,
+  voiceTexts,
+} from './audio_quality_lib.mjs';
 
 let failed = 0;
 const ok = (condition, name, extra = '') => {
@@ -50,8 +60,17 @@ has(join(noise(0.05, 0.4), silence(0.4), noise(0.05, 0.4), silence(0.4), voice(0
 const loud = voice(1, 2);
 for (let i = 0; i < loud.length; i++) loud[i] = Math.max(-1, Math.min(1, loud[i]));
 has(join(loud, silence(0.1)), 'clipping');
-has(join(voice(1).map((v) => v + 0.03), silence(0.1)), 'dc');
-ok(judge('sfx/x.ogg', measureSound(new Float32Array(44100))).some((f) => f.code === 'leeg'), 'leeg wordt herkend');
+has(
+  join(
+    voice(1).map((v) => v + 0.03),
+    silence(0.1),
+  ),
+  'dc',
+);
+ok(
+  judge('sfx/x.ogg', measureSound(new Float32Array(44100))).some((f) => f.code === 'leeg'),
+  'leeg wordt herkend',
+);
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const changed = shippedClips().filter((f) => baseline[f]?.[0] !== sha(f));
@@ -70,7 +89,11 @@ if (changed.length && !hasFfmpeg()) {
       }
     }),
   );
-  ok(!bad.length, `${bad.length} nieuwe of gewijzigde opnamen met ruis of schade`, '\n  ' + bad.sort().slice(0, 20).join('\n  '));
+  ok(
+    !bad.length,
+    `${bad.length} nieuwe of gewijzigde opnamen met ruis of schade`,
+    '\n  ' + bad.sort().slice(0, 20).join('\n  '),
+  );
 }
 // the known ones may only get fewer
 const known = Object.values(baseline).filter((e) => e.length > 1).length;

@@ -19,7 +19,8 @@ export function fade(y, end, length) {
 
 /** Takes a constant offset out (a high-pass at 19 Hz); digital silence stays silent. */
 export function blockDc(y) {
-  let from = 0, to = 0;
+  let from = 0,
+    to = 0;
   for (let i = 0; i < y.length; i++) {
     const x = y[i];
     to = x - from + 0.995 * to;
@@ -98,7 +99,8 @@ function findTrain(y) {
     else parts.push([f, f]);
   });
   const blip = ([a, b]) => b - a < 13;
-  let from = 0, to = y.length;
+  let from = 0,
+    to = y.length;
   const mute = [];
   for (let i = 0; i < parts.length; ) {
     let j = i;
@@ -106,7 +108,8 @@ function findTrain(y) {
     if (j - i >= 3) {
       // one longer sound at the very edge (a blip with a tail) belongs to the train
       if (i <= 1 && j < parts.length) from = Math.max(0, parts[j][0] - 8, parts[j - 1][1] + 3) * FRAME;
-      else if (j >= parts.length - 1 && i > 0) to = Math.min(y.length, Math.min(parts[i - 1][1] + 15, parts[i][0] - 3) * FRAME);
+      else if (j >= parts.length - 1 && i > 0)
+        to = Math.min(y.length, Math.min(parts[i - 1][1] + 15, parts[i][0] - 3) * FRAME);
       else for (const [a, b] of parts.slice(i, j)) mute.push([Math.max(0, a - 3) * FRAME, (b + 6) * FRAME]);
     }
     i = j + 1;
@@ -129,11 +132,14 @@ function findPhraseBlips(y) {
   const long = phrases.map(([a, b], i) => (b - a >= 44 ? i : -1)).filter((i) => i >= 0);
   if (!long.length) return null;
   const short = ([a, b]) => b - a < 20;
-  const first = long[0], last = long.at(-1);
-  const head = phrases.slice(0, first), tail = phrases.slice(last + 1);
-  let from = 0, to = y.length;
+  const first = long[0],
+    last = long.at(-1);
+  const head = phrases.slice(0, first),
+    tail = phrases.slice(last + 1);
+  let from = 0,
+    to = y.length;
   const mute = [];
-  if (head.filter(short).length >= 2) from = Math.max(0, (Math.max(phrases[first][0] - 15, head.at(-1)[1] + 8)) * FRAME);
+  if (head.filter(short).length >= 2) from = Math.max(0, Math.max(phrases[first][0] - 15, head.at(-1)[1] + 8) * FRAME);
   if (tail.filter(short).length >= 2) to = Math.min(y.length, Math.min(phrases[last][1] + 20, tail[0][0] - 3) * FRAME);
   for (let k = 0; k + 1 < long.length; k++) {
     const between = phrases.slice(long[k] + 1, long[k + 1]).filter(short);

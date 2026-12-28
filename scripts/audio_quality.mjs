@@ -24,7 +24,8 @@ export async function scan(files) {
 }
 
 if (!isMainThread) {
-  const texts = voiceTexts(), out = [];
+  const texts = voiceTexts(),
+    out = [];
   for (const file of workerData) {
     const m = await measure(file, texts);
     out.push({ file, hash: sha(file), ...texts.get(file), m, flags: judge(file, m) });
@@ -41,7 +42,9 @@ if (!isMainThread) {
   const out = process.argv.find((a) => a.startsWith('--out='))?.slice(6);
   if (out) fs.writeFileSync(out, JSON.stringify(all));
   if (process.argv.includes('--write-baseline')) {
-    const lines = all.map((c) => `  ${JSON.stringify(c.file)}: ${JSON.stringify([c.hash, ...new Set(c.flags.map((f) => f.code))])}`);
+    const lines = all.map(
+      (c) => `  ${JSON.stringify(c.file)}: ${JSON.stringify([c.hash, ...new Set(c.flags.map((f) => f.code))])}`,
+    );
     fs.writeFileSync(BASELINE, `{\n${lines.join(',\n')}\n}\n`);
   }
 }

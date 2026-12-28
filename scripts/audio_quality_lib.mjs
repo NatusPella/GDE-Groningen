@@ -29,7 +29,11 @@ export function shippedClips() {
     .sort();
 }
 
-export const sha = (file) => createHash('sha1').update(fs.readFileSync(path.join(AUDIO, file))).digest('hex').slice(0, 16);
+export const sha = (file) =>
+  createHash('sha1')
+    .update(fs.readFileSync(path.join(AUDIO, file)))
+    .digest('hex')
+    .slice(0, 16);
 
 export const isSpeech = (file) => /^(voicelines|npc|police|nieuws)\//.test(file);
 
@@ -68,7 +72,19 @@ export async function decode(file, rate, channels) {
 
 function decodeOnce(file, rate, channels) {
   return new Promise((resolve, reject) => {
-    const args = ['-v', 'error', '-i', path.join(AUDIO, file), '-f', 'f32le', '-ac', String(channels), '-ar', String(rate), '-'];
+    const args = [
+      '-v',
+      'error',
+      '-i',
+      path.join(AUDIO, file),
+      '-f',
+      'f32le',
+      '-ac',
+      String(channels),
+      '-ar',
+      String(rate),
+      '-',
+    ];
     const p = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'ignore'] });
     const chunks = [];
     p.stdout.on('data', (d) => chunks.push(d));
@@ -94,7 +110,9 @@ function levels(x, size) {
 
 /** Longest run of frames for which test(frame) holds, as [first, length]. */
 function longest(n, test) {
-  let best = 0, at = 0, run = 0;
+  let best = 0,
+    at = 0,
+    run = 0;
   for (let f = 0; f < n; f++) {
     run = test(f) ? run + 1 : 0;
     if (run > best) [best, at] = [run, f - run + 1];
@@ -104,11 +122,16 @@ function longest(n, test) {
 
 /** Peak, DC and runs of samples stuck at full scale, over interleaved channels. */
 function damage(x, channels) {
-  let peak = 0, sum = 0, runs = 0, clipped = 0;
+  let peak = 0,
+    sum = 0,
+    runs = 0,
+    clipped = 0;
   for (let c = 0; c < channels; c++) {
-    let run = 0, sign = 0;
+    let run = 0,
+      sign = 0;
     for (let i = c; i < x.length; i += channels) {
-      const v = x[i], a = Math.abs(v);
+      const v = x[i],
+        a = Math.abs(v);
       sum += v;
       if (a > peak) peak = a;
       if (a >= 0.999 && Math.sign(v) === sign) run++;
@@ -133,7 +156,8 @@ export function measureSpeech(x, text) {
   m.endAmp = tail.endAmp;
   m.burstAfterSilence = tail.burstFrames * 10;
   const lv = levels(x, BLOCK);
-  const flat = new Float64Array(lv.length).fill(0), hf = new Float64Array(lv.length).fill(0);
+  const flat = new Float64Array(lv.length).fill(0),
+    hf = new Float64Array(lv.length).fill(0);
   for (let f = 0; f < lv.length; f++) {
     if (lv[f] < -55) continue;
     const s = spectrum(pcm, f * BLOCK, f * BLOCK + 512);
@@ -153,13 +177,24 @@ export function measureSpeech(x, text) {
   if (loud.length) {
     const inner = Array.from(lv.slice(loud[0], loud.at(-1) + 1)).sort((a, b) => a - b);
     m.floorDb = +inner[Math.floor(inner.length * 0.05)].toFixed(1);
-    m.speechDb = +Array.from(lv).sort((a, b) => a - b)[Math.floor(lv.length * 0.9)].toFixed(1);
+    m.speechDb = +Array.from(lv)
+      .sort((a, b) => a - b)
+      [Math.floor(lv.length * 0.9)].toFixed(1);
     m.spanMs = inner.length * 20;
     // how noise-like the quietest frames are: voiced speech is not flat, a noise floor is
-    const quiet = [...lv.keys()].slice(loud[0], loud.at(-1) + 1).filter((f) => lv[f] > -55 && lv[f] <= inner[Math.floor(inner.length * 0.15)]);
-    m.floorFlat = quiet.length ? +quiet.map((f) => flat[f]).sort((a, b) => a - b)[quiet.length >> 1].toFixed(2) : 0;
+    const quiet = [...lv.keys()]
+      .slice(loud[0], loud.at(-1) + 1)
+      .filter((f) => lv[f] > -55 && lv[f] <= inner[Math.floor(inner.length * 0.15)]);
+    m.floorFlat = quiet.length
+      ? +quiet
+          .map((f) => flat[f])
+          .sort((a, b) => a - b)
+          [quiet.length >> 1].toFixed(2)
+      : 0;
     // the quiet frames between words that are hiss: audible, flat
-    const hiss = [...lv.keys()].filter((f) => f > loud[0] && f < loud.at(-1) && lv[f] > -48 && lv[f] < -32 && flat[f] > 0.35);
+    const hiss = [...lv.keys()].filter(
+      (f) => f > loud[0] && f < loud.at(-1) && lv[f] > -48 && lv[f] < -32 && flat[f] > 0.35,
+    );
     m.hissInsideMs = hiss.length * 20;
   }
   // a hard start: the recording begins in the middle of a sound
@@ -206,7 +241,8 @@ export function measureSound(x) {
   m.startAmp = edge(0);
   m.endAmp = edge(Math.max(0, mono.length - 44));
   // the seam of a loop: the step from the last sample to the first, against the steps around it
-  let around = 1e-9, n = 0;
+  let around = 1e-9,
+    n = 0;
   for (let i = 1; i < Math.min(2000, mono.length); i++, n += 2)
     around += (mono[i] - mono[i - 1]) ** 2 + (mono[mono.length - i] - mono[mono.length - i - 1]) ** 2;
   m.seam = +(Math.abs(mono[0] - mono.at(-1)) / Math.sqrt(around / Math.max(1, n))).toFixed(1);
@@ -230,11 +266,15 @@ export function judge(file, m) {
     if (m.blast) add('ruisknal', 14, 'luide ruisknal aan het einde');
     if (m.blips) add('blips', 9, 'reeks korte stootjes rond of tussen de woorden');
     if (m.screechMs >= 400) add('gil', 5 + m.screechMs / 100, `${m.screechMs} ms schelle hoge toon`);
-    if (m.floorDb > -40 && m.floorFlat > 0.25 && m.spanMs > 1200) add('ruisvloer', 4 + (m.floorDb + 38), `ruisvloer ${m.floorDb} dBFS tussen de woorden`);
+    if (m.floorDb > -40 && m.floorFlat > 0.25 && m.spanMs > 1200)
+      add('ruisvloer', 4 + (m.floorDb + 38), `ruisvloer ${m.floorDb} dBFS tussen de woorden`);
     if (m.hissInsideMs >= 500) add('sis', 2 + m.hissInsideMs / 250, `${m.hissInsideMs} ms sis tussen de woorden`);
-    if (m.startAmp > 0.1) add('harde-start', 2, `begint middenin een klank (${(m.startAmp * 100).toFixed(0)}% van vol)`);
-    if (m.letters >= 12 && m.cps < 5.5) add('brabbel', 3 + (5.5 - m.cps) * 2, `veel te lang voor de tekst (${m.cps} tekens/s, ${m.dur} s)`);
-    if (m.letters >= 12 && m.cps > 27) add('afgekapt', 3 + (m.cps - 27) / 3, `veel te kort voor de tekst (${m.cps} tekens/s, ${m.dur} s)`);
+    if (m.startAmp > 0.1)
+      add('harde-start', 2, `begint middenin een klank (${(m.startAmp * 100).toFixed(0)}% van vol)`);
+    if (m.letters >= 12 && m.cps < 5.5)
+      add('brabbel', 3 + (5.5 - m.cps) * 2, `veel te lang voor de tekst (${m.cps} tekens/s, ${m.dur} s)`);
+    if (m.letters >= 12 && m.cps > 27)
+      add('afgekapt', 3 + (m.cps - 27) / 3, `veel te kort voor de tekst (${m.cps} tekens/s, ${m.dur} s)`);
   } else if (/^sfx\//.test(file)) {
     if (m.endAmp > 0.1 && m.seam > 8) add('lusklik', 3, `sprong van einde naar begin (${m.seam}x de omgeving)`);
   }

@@ -7,7 +7,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const { INTERIOR_PROP_DATA } = await import(pathToFileURL(path.join(ROOT, 'game/js/interiorprops_data.js')).href);
 // the kinds of the Godot planner that have a model
-const KINDS = { table: 'keukentafel', chair: 'keukenstoel', sofa: 'zitbank', bed: 'bed', fridge: 'koelkast', wardrobe: 'kledingkast', plant: 'kamerplant', desk: 'bureau' };
+const KINDS = {
+  table: 'keukentafel',
+  chair: 'keukenstoel',
+  sofa: 'zitbank',
+  bed: 'bed',
+  fridge: 'koelkast',
+  wardrobe: 'kledingkast',
+  plant: 'kamerplant',
+  desk: 'bureau',
+};
 const out = {};
 for (const [kind, name] of Object.entries(KINDS)) {
   const { palet, box, lod } = INTERIOR_PROP_DATA[name];

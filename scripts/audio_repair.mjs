@@ -39,7 +39,11 @@ const runOnce = (cmd, cmdArgs, input) =>
 const raw = ['-f', 's16le', '-ar', String(SR), '-ac', '1', '-i', 'pipe:0'];
 
 async function loudness(inputArgs, input) {
-  const { err } = await run('ffmpeg', ['-hide_banner', '-nostats', ...inputArgs, '-af', 'ebur128', '-f', 'null', '-'], input);
+  const { err } = await run(
+    'ffmpeg',
+    ['-hide_banner', '-nostats', ...inputArgs, '-af', 'ebur128', '-f', 'null', '-'],
+    input,
+  );
   return Number(/I:\s+(-?[\d.]+) LUFS/.exec(err.slice(err.lastIndexOf('Summary:')))?.[1] ?? NaN);
 }
 
@@ -48,7 +52,11 @@ async function encode(y, file) {
   const codec = file.endsWith('.ogg')
     ? ['-c:a', 'libvorbis', '-q:a', '4']
     : ['-af', 'asetnsamples=n=1152:p=0', '-b:a', '48k'];
-  const r = await run('ffmpeg', ['-v', 'error', '-y', ...raw, ...codec, '-ac', '1', '-ar', String(SR), '-map_metadata', '-1', tmp], y);
+  const r = await run(
+    'ffmpeg',
+    ['-v', 'error', '-y', ...raw, ...codec, '-ac', '1', '-ar', String(SR), '-map_metadata', '-1', tmp],
+    y,
+  );
   if (r.code !== 0) throw new Error(`ffmpeg ${file}: ${r.err}`);
   fs.renameSync(tmp, file);
 }
@@ -89,7 +97,8 @@ export async function repair(file, letters) {
   }
   if (!done.length) return null;
   // the cut may not have taken words along: more than 18 letters a second is not speech
-  if (letters >= 12 && letters / (y.length / SR - 0.16) > 18 && x.length / SR > y.length / SR + 0.3) return { rejected: done };
+  if (letters >= 12 && letters / (y.length / SR - 0.16) > 18 && x.length / SR > y.length / SR + 0.3)
+    return { rejected: done };
   return { y, done, before: x.length / SR, after: y.length / SR };
 }
 
@@ -103,7 +112,8 @@ export async function write(file, result) {
   await encode(usable ? gained(result.y, 10 ** ((wanted - own) / 20)) : result.y, full);
   if (usable) {
     const got = await loudness(['-i', full]);
-    if (Math.abs(wanted - got) > 0.1 && Math.abs(wanted - got) < 2) await encode(gained(result.y, 10 ** ((2 * wanted - own - got) / 20)), full);
+    if (Math.abs(wanted - got) > 0.1 && Math.abs(wanted - got) < 2)
+      await encode(gained(result.y, 10 ** ((2 * wanted - own - got) / 20)), full);
   }
 }
 
@@ -124,7 +134,9 @@ export function updateManifests(durations) {
 }
 
 if (process.argv[1]?.endsWith('audio_repair.mjs')) {
-  const texts = voiceTexts(), log = [], durations = new Map();
+  const texts = voiceTexts(),
+    log = [],
+    durations = new Map();
   const files = named.length ? named : shippedClips().filter(isSpeech);
   let k = 0;
   await Promise.all(

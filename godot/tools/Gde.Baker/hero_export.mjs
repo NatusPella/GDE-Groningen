@@ -411,7 +411,8 @@ function gatherArt(blob, ox, oy) {
     for (const row of blob.sections.find((s) => s.type === type)?.rows ?? []) {
       if (!row.pts?.length) continue;
       for (const w of here)
-        if (row.pts.some((p) => Math.abs(p[0] - w.x) < 120 && Math.abs(p[1] - w.y) < 120)) artAround.get(w)[key].push(row);
+        if (row.pts.some((p) => Math.abs(p[0] - w.x) < 120 && Math.abs(p[1] - w.y) < 120))
+          artAround.get(w)[key].push(row);
     }
 }
 
@@ -448,10 +449,20 @@ function nearestRoad(roads, x, y) {
 function artSpot(work) {
   const around = artAround.get(work);
   const reach = Math.max(0.5, Math.min(2.5, work.b * 0.45));
-  const blocked = (x, y) => around.buildings.some((b) => inside(b.pts, x, y)) || around.water.some((w) => inside(w.pts, x, y));
+  const blocked = (x, y) =>
+    around.buildings.some((b) => inside(b.pts, x, y)) || around.water.some((w) => inside(w.pts, x, y));
   const free = (x, y) => {
     const road = nearestRoad(around.roads, x, y);
-    return road.d >= road.half && [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]].every(([dx, dy]) => !blocked(x + dx, y + dy));
+    return (
+      road.d >= road.half &&
+      [
+        [0, 0],
+        [reach, 0],
+        [-reach, 0],
+        [0, reach],
+        [0, -reach],
+      ].every(([dx, dy]) => !blocked(x + dx, y + dy))
+    );
   };
   const seed = [...String(work.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   let { x, y } = work;

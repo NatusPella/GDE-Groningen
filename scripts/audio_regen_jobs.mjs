@@ -11,7 +11,8 @@ import { AUDIO } from './audio_quality_lib.mjs';
 const scan = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 // only faults that stay audible: a lone click or a slow but clean delivery is for a listener to judge
 const REGEN = new Set(['ruisknal', 'blips', 'brabbel', 'afgekapt', 'ruisstoot', 'gil', 'leeg']);
-const jobs = [], others = [];
+const jobs = [],
+  others = [];
 for (const clip of scan.filter((c) => c.flags.some((f) => REGEN.has(f.code)))) {
   const [root, bank, ...rest] = clip.file.split('/');
   const src = rest.join('/');
@@ -23,10 +24,19 @@ for (const clip of scan.filter((c) => c.flags.some((f) => REGEN.has(f.code)))) {
     continue;
   }
   const at = key.indexOf('|');
-  const speaker = key.slice(0, at), text = key.slice(at + 1);
+  const speaker = key.slice(0, at),
+    text = key.slice(at + 1);
   const own = entry.lang === 'own' || entry.lang === 'nl';
   jobs.push({
-    key, speaker, text, out: bank, file: src, lang: entry.lang, voice: entry.voice, style: entry.style, tag: '',
+    key,
+    speaker,
+    text,
+    out: bank,
+    file: src,
+    lang: entry.lang,
+    voice: entry.voice,
+    style: entry.style,
+    tag: '',
     ...(own && entry.input !== text ? { say: entry.input } : {}),
   });
 }
