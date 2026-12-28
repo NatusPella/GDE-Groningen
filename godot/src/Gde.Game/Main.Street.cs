@@ -49,6 +49,7 @@ public partial class Main
         {
             Layer = 0, Visible = false,
             Who = _ => (OwnStyle(), _session.Story.IsTessa(Me)), Hour = () => _session.Clock.Hour, Command = Send,
+            Backdrop = FlatSurroundings,
             Say = key => _hud?.Say(key), Closet = () => Open(_closetPages),
             Desk = () =>
             {
@@ -72,6 +73,21 @@ public partial class Main
         };
         SetupLiving();
         SetupCityLife();
+    }
+
+    private Street.FlatBackdrop? _backdrop;
+
+    // built on the first visit and kept: the city does not move
+    private Node3D FlatSurroundings()
+    {
+        if (_backdrop is null)
+        {
+            var buildings = _session.InteriorSurroundings.Buildings;
+            buildings.Near(Street.FlatBackdrop.CentreX, Street.FlatBackdrop.CentreY, []);
+            var terrain = _session.World.Terrain!;
+            _backdrop = Street.FlatBackdrop.Build(buildings.All.Select(b => (b.Ring, b.Height)), _session.CoreRoads, terrain.IsWater);
+        }
+        return _backdrop.Node();
     }
 
     // the screens of the street make room for the room, as for a film

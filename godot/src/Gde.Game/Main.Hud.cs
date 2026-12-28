@@ -34,6 +34,7 @@ public partial class Main
         _hud?.Area(_nav is { MinimapShown: false } ? _nav.AreaName : "");
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
+        if (_hud is not null) _hud.Indoors = _inRoom;
         if (Guest)
         {
             ShowGuestHud();
@@ -56,11 +57,13 @@ public partial class Main
 
         var flying = _craft?.Active ?? false;
         var riding = _driving && MyVehicle is { } seat && seat.Driver != Me;
-        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot",
-            _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
-        if (_driving && !flying && MyVehicle is { } car)
+        // indoors there is no car: no dial, no driving help and no turn on the way
+        var wheel = _driving && !_inRoom;
+        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding && !_inRoom ? "ui.help_ride" : wheel ? "ui.help_drive" : "ui.help_foot",
+            wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (wheel && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
-        _hud.Turn(_nav?.Turn);
+        _hud.Turn(_inRoom ? null : _nav?.Turn);
         if (_nav is not null) (_nav.TurnShownAbove, _nav.Field) = (_hud.ShowsTurn, _activities?.Scene);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
