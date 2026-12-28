@@ -153,6 +153,8 @@ public partial class Main
         _cityView?.AddActors(_people, Grounded);
         _province?.AddActors(_people);
         _street.FillActors(_people);
+        if (_sideJobs?.Controller is { Working: true } harvest)
+            Gde.Game.SideJobs.HarvestCrowd.Fill(_people, harvest.View, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _decor?.Actors();
         _servicesView?.OnTick();
         StoryTick();
