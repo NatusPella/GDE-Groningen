@@ -84,6 +84,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         Missions(x, y);
         Summer(x, y);
         Parks(x, y);
+        Heritage(x, y);
         foreach (var (key, group) in _groups)
         {
             if (_wanted.Contains(key)) continue;
@@ -317,6 +318,23 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                     if (spot.Bin && Free(bx, by)) Prop(root, "ton", new Vector3((float)(bx - park.X), Height(bx, by), (float)(by - park.Y)), 0);
                 }
             });
+        }
+    }
+
+    // the people in old clothes in the fortress (game/js/monumentdecor.js); the guns, trees and lanterns are baked
+    private static readonly (double X, double Y, double Facing, bool Talks)[] Costumed =
+        [(42462, 22810, 0.4, true), (42464, 22812, 3.6, true), (42485, 22796, 1.2, false), (42496, 22878, 2.2, false),
+            (42502, 22734, -1, false), (42446, 22710, 0.9, true), (42448, 22712, 4, false)];
+
+    private void Heritage(double x, double y)
+    {
+        var hour = session.Clock.Hour;
+        if (hour is < 9 or > 21) return;
+        for (var i = 0; i < Costumed.Length; i++)
+        {
+            var c = Costumed[i];
+            if (Math.Abs(c.X - x) > 150 || Math.Abs(c.Y - y) > 150 || !Free(c.X, c.Y)) continue;
+            _figures.Add((new WorldPos(c.X, c.Y, Height(c.X, c.Y)), c.Facing, People + 6000 + i, c.Talks ? CharacterAction.Talk : CharacterAction.Move));
         }
     }
 

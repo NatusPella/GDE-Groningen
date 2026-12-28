@@ -4,7 +4,7 @@ namespace Gde.Game.Audio;
 
 // The radio's rules (radiochannels.js, musicpick.js, radioflow.js, radiolevel.js), pure: no Godot, no files.
 
-public sealed record Track(string File, string Id, string[] Stations, string Time, double Weight, bool Nieuw, double Lufs, double Peak, double Start, double End);
+public sealed record Track(string File, string Id, string[] Stations, string Time, double Weight, bool Nieuw, double Lufs, double Peak, double Start, double End, string Artist = "");
 
 public sealed record ProgrammeDef(string Id, int From, int To, string Music, bool Jingles, int Every, string[] Talk);
 
@@ -32,7 +32,8 @@ public sealed record RadioData(int MinPool, Dictionary<string, string[]> Styles,
             var time = entry.TryGetProperty("time", out var t) ? t.GetString()! : "any";
             var nieuw = entry.TryGetProperty("nieuw", out var n) && n.GetBoolean();
             tracks.Add(new Track(file, Path.GetFileNameWithoutExtension(file), stations, time, Number("weight", 1), nieuw,
-                Number("lufs", double.NaN), Number("peak", double.NaN), Number("start", 0), Number("end", 0)));
+                Number("lufs", double.NaN), Number("peak", double.NaN), Number("start", 0), Number("end", 0),
+                entry.TryGetProperty("artist", out var a) ? a.GetString() ?? "" : ""));
         }
         return tracks;
     }
@@ -53,7 +54,9 @@ public sealed record RadioData(int MinPool, Dictionary<string, string[]> Styles,
         if (!channel.Schedule)
             return tracks.Where(t => channel.ManifestStation is { } m ? t.Stations.Contains(m) : Styles.GetValueOrDefault(t.Id)?.Intersect(channel.Styles!).Any() ?? false).ToList();
         var own = tracks.Where(t => t.Stations.Contains(programme.Music)).ToList();
-        return own.Count >= MinPool ? own : tracks.Where(t => !t.Stations.Contains("veenvuur")).ToList();
+        if (own.Count >= MinPool) return own;
+        // too few of its own: the rest is borrowed and comes by less often (musicpick.js)
+        return [.. own, .. tracks.Except(own).Where(t => !t.Stations.Contains("veenvuur")).Select(t => t with { Weight = t.Weight * 0.35 })];
     }
 }
 
@@ -96,6 +99,8 @@ public static class RadioRules
             var w = t.Weight;
             if (t.Nieuw && own.Count(id => id == t.Id) < 3) w *= 8;
             if (t.Time != "any") w *= (t.Time == "night") == IsNight(hour) ? 2 : 0.5;
+            // the same act as just now less often
+            if (t.Artist.Length > 0 && own.Count > 0 && pool.FirstOrDefault(p => p.Id == own[^1])?.Artist == t.Artist) w *= 0.3;
             total += weights[i] = w * (1 + Math.Min(ago, pool.Count) / (double)pool.Count);
         }
         var r = random() * total;
