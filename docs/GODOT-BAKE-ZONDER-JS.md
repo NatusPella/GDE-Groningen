@@ -50,3 +50,7 @@ Stap 2 tot en met 5 is veel werk: de importgraaf van elke exporter loopt door ho
 Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
 vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
 anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
+
+Het straatmeubilair uit `scenery_export.mjs` is niet van run tot run gelijk: twee runs van hetzelfde script op dezelfde
+wereld verschillen in ongeveer 90 van de 424.000 stukken (containers, peuken, banken) en in de volgorde van borden.
+Een port hiervan is dus alleen op aantallen en op de plek binnen die marge te vergelijken.

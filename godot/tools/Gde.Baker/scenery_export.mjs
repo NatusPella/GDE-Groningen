@@ -21,6 +21,7 @@ if (!T) throw new Error(`no province world in ${world}`);
 const map = T.world.map || T.world;
 
 const { tileIndexOf, tileKey } = await js('gdt.js');
+const { initFacilities, initShopPlaces } = await js('facilities.js');
 const { gridItems } = await js('spatialgrid.js');
 const { roadSignsForMapSteps } = await js('roadsigns/placement.js');
 const { signById } = await js('roadsigns/catalog.js');
@@ -30,6 +31,11 @@ const { monumentDecorItems, fitMonumentDecor } = await js('monumentdecor.js');
 const { onCarriageway } = await js('roadsigns/placement.js');
 const { buildIndex, mergeSignsSteps } = await js('mapillarysigns.js');
 const { streetLayout } = await import('./street_export.mjs');
+const json = (file) => JSON.parse(fs.readFileSync(new URL(`../../../game/${file}`, import.meta.url), 'utf8'));
+// the street furniture looks at the shops and other facilities (containers, bike racks): they have to be loaded
+initFacilities(map, json('facilities.json'));
+initShopPlaces(map, json('shopplaces.json'));
+
 const drain = (g) => {
   let r = g.next();
   while (!r.done) r = g.next();
