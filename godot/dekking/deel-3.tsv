@@ -203,8 +203,8 @@ game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.
 game/js/medalrules.js	Uitleg wat een medaille oplevert	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs; godot/src/Gde.Game/Activities/ActivitiesView.cs	medailles en wat de volgende vraagt	
 game/js/meerijden.js	Reisscene als je meerijdt	ontbreekt		godot/src/Gde.Game/Transit/RideCard.cs toont alleen een lijnplaatje (omvang M)	
 game/js/meerijhost.js	Stoelen voor meerijders	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
-game/js/meeuwzwerm.js	Meeuwen boven de ploeg	ontbreekt		alleen watermeeuwen (BirdView) (omvang S)	
-game/js/meeuwzwerm3d.js	Tekenen van die zwerm	ontbreekt		ontbreekt (omvang S)	
+game/js/meeuwzwerm.js	Meeuwen boven de ploeg	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	meeuwen verzamelen achter de ploeg en vliegen weg	
+game/js/meeuwzwerm3d.js	Tekenen van die zwerm	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	eigen multimesh met duikvlucht	
 game/js/melding.js	Meldingenbalk	csharp	godot/src/Gde.Game/Ui/HudView.cs		
 game/js/meldingsdoel.js	Kiezen bij welke melding je hoort	csharp	godot/src/Gde.Simulation/Services/EmergencyRules.cs		
 game/js/meleecombo.js	Combo's met slaan	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs Swing		
@@ -428,8 +428,8 @@ game/js/outfitgenerator.js	Kleding voor voorbijgangers	csharp	godot/src/Gde.Game
 game/js/outfitreact.js	Mensen reageren op je kleding	csharp	godot/src/Gde.Simulation/Wardrobe/ClothingRules.cs; godot/text/outfit.nl.json		
 game/js/outfitrol.js	Kleding die het beroep toont	csharp	godot/src/Gde.Game/Characters/RoleOutfits.cs (branch godot/issues-klein)		
 game/js/over.js	Wat is er nieuw	csharp	godot/src/Gde.Game/Ui/Logic/WhatsNew.cs		
-game/js/overlastronde.js	Wachtronde met bonus	ontbreekt		godot/src/Gde.Game/Phone/PhoneServices.cs WatchRound; bonus, 12 meldingen en boekje-artikelen ontbreken (omvang S)	
-game/js/overlastrondelive.js	Wachtronde in de wereld	ontbreekt		PhoneDesk; alleen melding plek n (omvang S)	
+game/js/overlastronde.js	Wachtronde met bonus	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs	twaalf meldingen, boekje en bonus	
+game/js/overlastrondelive.js	Wachtronde in de wereld	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs	melding per plek in de wereld	
 game/js/overlayhold.js	DOM-overlays vasthouden	niet-overgenomen		DOM-specifiek	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/overlayrules.js	Voorrang tussen kaarten en panelen	csharp	godot/src/Gde.Game/Ui/Logic/BigMoments.cs; godot/src/Gde.Game/Ui/Logic/Notices.cs		
 game/js/ovhint.js	Tip van de ander bij een ver doel	csharp	godot/src/Gde.Game/Main.Talk.cs FarGoalHint		
@@ -439,7 +439,7 @@ game/js/ovkaart.js	OV-lijn op de kaart bij bestemmingskeuze	ontbreekt		godot/src
 game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	ontbreekt		MachinistSystem.StartService; starten bij de halte ontbreekt (omvang M)	
 game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs		
 game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
-game/js/padcombo.js	Controllercombinaties	ontbreekt		herhaal en voertuigwissel ontbreken (omvang S)	
+game/js/padcombo.js	Controllercombinaties	csharp	godot/src/Gde.Game/Main.PadCombo.cs	LT met A herhaalt, LT met Y wisselt van voertuig	
 game/js/paddepoel3d.js	Dak winkelcentrum Paddepoel	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/padel.js	Padelbanen met vaste paren en publiek	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
 game/js/padelclubavond.js	Clubavond met halve competitie	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
@@ -493,7 +493,7 @@ game/js/passanthulp.js	Voorbijgangers overeind helpen	csharp	godot/src/Gde.Simul
 game/js/passanthulplive.js	Hulp in de wereld	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs		
 game/js/pathbudget.js	Rekenbudget routes	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/pathgraphbuild.js	Routegraaf opbouwen	csharp	godot/src/Gde.World/NavStreaming.cs		
-game/js/pathlane.js	Route rechts van de weg tekenen	ontbreekt		rechts houden niet bevestigd (omvang S)	
+game/js/pathlane.js	Route rechts van de weg tekenen	csharp	godot/src/Gde.Game/Map/MapPainter.cs	route rechts van het midden getekend	
 game/js/pathribbonwatch.js	Waakhond routelint	niet-overgenomen		three.js	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/pausemenu.js	Pauzemenu met instellingen	csharp	godot/src/Gde.Game/Ui/SettingsPage.cs; godot/src/Gde.Game/Settings/GameSettings.cs (drukte, resolutie, helderheid, tekst en ondertitels)		
 game/js/pausesearch.js	Zoeken in het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuSearch.cs		
