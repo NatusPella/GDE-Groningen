@@ -12,7 +12,7 @@ public sealed record ResumeWorldCommand(PlayerId Player) : ICommand;
 public sealed record WorldHeld(PlayerId Player, bool Held) : IEvent;
 
 /// <summary>
-/// Waiting for somebody who fell away (game/js/coophold.js). Nothing pauses by itself: the players who are still
+/// Waiting for somebody who fell away (the wait screen of the JavaScript game). Nothing pauses by itself: the players who are still
 /// there vote for it (topic "wait:&lt;player&gt;"), and while it holds only the votes and this go on. It ends when the
 /// player is back, when anybody says so, or after five minutes.
 /// </summary>
