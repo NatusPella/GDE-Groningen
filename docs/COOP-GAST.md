@@ -660,6 +660,17 @@ Van wie: de wereld van wie het spel opende (de bussen en het verkeer zijn van de
 
 Waar een boot ligt of vaart bepaalt de wereld van wie het spel opende, deterministisch (kaart, vaarnet, ankers; zelfde seed, zelfde plekken); een gast ziet de boten via de snapshot en rekent zelf geen spawns uit. Een bijbaan- of missieboot schuift zo nodig naar de dichtstbijzijnde geldige plek (docs/BOOT-SPAWN-21-11.md).
 
+## Binnen samen zijn (Godot-versie)
+
+Wie ziet wie is op de host en bij een gast gelijk (`GameSession.SameSpace`); niets is alleen van de host.
+
+- **Verdiepingen en appartementen.** Je verdieping gaat als gewone toestand mee (`SetFloor`, snapshotsectie `game.interiors`). Boven de begane grond zie je een ander alleen in hetzelfde pand op dezelfde verdieping of in hetzelfde appartement: figuur, naam en wat hij vasthoudt. De begane grond en de straat zijn één ruimte (de muren doen de rest), zoals de kamercode van de JavaScript-versie. Spelers tegen elkaar (slaan, schieten) raakt niemand in een andere ruimte. Lift, trap, aanbellen, deuren, sloten en balies werken voor elke speler zelf; een opengebroken deur, de bewoner en de weggenomen buit zijn voor iedereen gelijk. Wat iemand op een andere verdieping doet, telt niet voor de bewoner of de buit beneden.
+- **Missiekamers.** Wie in jouw groep zit en in een missiekamer staat, zie je daar: de kamer van een teamgenoot gaat ook voor jou open als je op die plek staat, met dezelfde mensen.
+- **Thuis op bezoek.** Bij Samen spelen, Spelers, nodig je iemand thuis uit; de ander krijgt een regel op het scherm en de knop "Op bezoek". Je komt in de woning waar de uitnodiger staat, anders in zijn huurwoning, met zijn meubels. Als bezoeker kun je alleen weer naar buiten; bed, kast, koelkast en laptop zijn van de bewoner. In een huis uit het verhaal (Oma, de haven, de schuur) zijn alle bezoekers in dezelfde kamer. Wie in een woning is, staat voor de anderen niet op straat.
+- **Later aansluiten en weggaan.** De toestand staat in de momentopname, dus een laatkomer ziet meteen wie waar is. Gaat de uitnodiger weg, dan sta je weer buiten; uitnodigingen gelden alleen voor deze sessie en staan niet in de save. Geen beloning en geen voortgang.
+- **Beeld van de eigen speler.** De bezoekers in de verhaalwoningen lopen en de mensen achter een balie bewegen per scherm; wie ze zijn en hoe ze eruitzien is overal gelijk.
+- Tests: `GuestActionTests` (verdiepingen, thuisbezoek), `CombatTests.NothingReachesAnotherRoom`.
+
 ## Niet gedaan
 
 Een voertuig kopen of laten bezorgen, een helikopter of vliegtuig besturen (als passagier meerijden kan wel, #492), gesprekken met voorbijgangers, minigames die je lichaam of een voertuig verplaatsen en het stuur met een controller (Y heeft geen knop op een pad). Dat blijven aparte wensen.

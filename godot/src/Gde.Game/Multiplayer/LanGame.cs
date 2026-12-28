@@ -91,6 +91,8 @@ public sealed partial class LanGame
 
     /// <summary>Whom this player wants to hear.</summary>
     public SocialInbox Inbox { get; } = new();
+    /// <summary>Walks this screen into the home of a player who asked it in; the game sets this.</summary>
+    public Action<PlayerId>? Visit { get; set; }
     public LanRole Role { get; private set; }
     public bool Online => Role != LanRole.Offline;
     public PlayerId Me { get; private set; }

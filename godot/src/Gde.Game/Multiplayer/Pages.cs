@@ -368,7 +368,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         Lan.CopyPlayers(_players);
         return base.State() + Lan.Session.Groups.Save().ToJsonString() + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
-            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}{Lan.Session.Story.CurrentStep(p.Id)?.Id}"));
+            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}{Lan.Session.Story.CurrentStep(p.Id)?.Id}{Lan.Session.HomeRooms.MayEnter(Lan.Me, p.Id.Value)}"));
     }
 
     public override void _Process(double delta)
@@ -554,6 +554,13 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             if (Lan.Session.Map.Waypoint(Lan.Me) is not null) _says!.Text = T("together.goal.sent");
         });
         Add("give", "hand-coins", "multiplayer.page.give_short", () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift)));
+        Add("home", "house-simple", "multiplayer.home.invite", () =>
+        {
+            Lan.Submit(new InviteHomeCommand(Lan.Me, id));
+            _says!.Text = T("multiplayer.home.asked");
+        });
+        if (Lan.Session.HomeRooms.MayEnter(Lan.Me, id.Value))
+            Add("visit", "house-line", "multiplayer.home.visit", () => Lan.Visit?.Invoke(id));
         var muted = Lan.Inbox.IsMuted(id, name);
         Add("mute", muted ? "speaker-x" : "speaker-high", muted ? "multiplayer.page.unmute" : "multiplayer.page.mute", () =>
         {

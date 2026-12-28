@@ -51,7 +51,7 @@ public sealed partial class InteriorSystem
         for (var p = 0; p < context.Players.Count; p++)
         {
             var player = context.Players[p];
-            if (!player.Connected || !_visitors.TryGetValue(player.Id.Value, out var v) || v.Inside != home.Building || v.Flat != home.Flat) continue;
+            if (!player.Connected || !_visitors.TryGetValue(player.Id.Value, out var v) || !InRoom(v, home)) continue;
             if (home.Appeased.Contains(v.Id) || _surroundings.Owns(player.Id, home.Building)) continue;
             var (u, w) = home.Plan.Frame.ToLocal(player.Position.X, player.Position.Y);
             var d = Math.Sqrt((u - home.Spot.U) * (u - home.Spot.U) + (w - home.Spot.V) * (w - home.Spot.V));

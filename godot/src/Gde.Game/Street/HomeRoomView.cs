@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Game.Controls;
+using Gde.Game.Multiplayer;
 using Gde.Rooms;
 using Gde.Game.Ui;
 using Godot;
@@ -11,7 +12,8 @@ namespace Gde.Game.Street;
 /// <summary>
 /// The own home from inside: a small world of its own over the screen, entered and left through a fade. The tower flat
 /// is the one of the JavaScript game (FlatScene) with its bed, closet, fridge, laptop and front door; the other homes
-/// show their floor plan. Local to the player; the street goes on meanwhile.
+/// show their floor plan. The street goes on meanwhile. Others in the same room (a home of the story, or the home
+/// of somebody who invited them) are drawn too.
 /// </summary>
 public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<TextKey, string> texts) : CanvasLayer
 {
@@ -81,6 +83,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     public bool Open => _phase != Phase.Closed;
 
+    /// <summary>May this screen still be in the home of that player (of the player, the owner).</summary>
+    public Func<PlayerId, PlayerId, bool>? Welcome { get; set; }
+
+    // whose home it is: another one than the player only when invited
+    private PlayerId _owner;
+
+    private bool Guesting => _owner != _me;
+
     /// <summary>What the key does here, for the HUD.</summary>
     public string Prompt { get; private set; } = "";
 
@@ -92,7 +102,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         if (Open) return;
         _visitId = null;
-        _me = me;
+        _me = _owner = me;
         _home = own;
         _spot = spot;
         _phase = Phase.Entering;
@@ -102,6 +112,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     }
 
     private string? _spot, _visitId, _home;
+
+    /// <summary>Walks into the home of another player, who asked.</summary>
+    public void VisitFriend(PlayerId me, PlayerId owner, string home)
+    {
+        if (Open) return;
+        Show(me, home == HomeSystem.Flat ? null : home);
+        _owner = owner;
+    }
 
     /// <summary>Walks into a home of the story as a visitor (not the own home).</summary>
     public void Visit(PlayerId me, string plan)
@@ -138,10 +156,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private void Build()
     {
         var me = _me;
-        var (id, plan, palette) = Layout!(me, _home);
+        var (id, plan, palette) = Layout!(_owner, _home);
         var inside = _visitId ?? HomeVisits.Of(id);
         _visit = inside is null ? null : Visits.GetValueOrDefault(inside);
-        _own = _visitId is null;
+        _own = _visitId is null && !Guesting;
         float width = (float)plan.W, depth = (float)plan.D;
         Clear();
         _folk.Clear();
@@ -203,7 +221,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         // bought furniture has its spots in the flats of the tower
         foreach (var piece in HomeSystem.Furniture)
         {
-            if (!InTower(id) || home.SpotOf(me, piece.Id) is not { } spot) continue;
+            if (!InTower(id) || home.SpotOf(_owner, piece.Id) is not { } spot) continue;
             var (tall, colour) = Look(piece.Id);
             _flat?.Replace(piece.Id);
             foreach (var box in HomeSystem.Boxes(spot))
@@ -278,6 +296,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         foreach (var child in GetChildren())
             if (child != _black) child.QueueFree();
         (_flat, _walk) = (null, null);
+        _names.Clear();
     }
 
     private static (float Height, Color Colour) Look(string piece) => piece switch
@@ -366,6 +385,12 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             (_phase, Visible) = (Phase.Closed, false);
             return;
         }
+        // the host of this visit is gone: out again
+        if (Guesting && !(Welcome?.Invoke(_me, _owner) ?? true))
+        {
+            Close();
+            return;
+        }
         var covered = Covered?.Invoke() ?? false;
         var (side, forward) = covered ? default : input.Move();
         var (turn, look) = covered ? default : input.Look(delta);
@@ -438,6 +463,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private string PromptFor(string? use) => use switch
     {
         null => "",
+        // at somebody else's only the way out is for a visitor
+        _ when Guesting && use != "door" => "",
         "bed" or "bed2" => T(OwnBed(use) ? "street.flat.bed" : _tessa ? "street.flat.bed.tammo" : "street.flat.bed.tessa"),
         "wardrobe" or "wardrobe2" => T("street.flat.closet"),
         "fridge" or "fryer" => T("street.flat.eierbal"),
@@ -450,6 +477,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     private void Use(string use)
     {
+        if (Guesting && use != "door") return;
         switch (use)
         {
             // by day the page asks until when; at night you just sleep till morning
@@ -472,7 +500,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public void Slept()
     {
         if (_phase != Phase.Inside) return;
-        _spot = "bed" + (_tessa ? "2" : "");
+        if (!Guesting) _spot = "bed" + (_tessa ? "2" : "");
         (_fade, _phase) = (1, Phase.Entering);
         Black();
         Build();
