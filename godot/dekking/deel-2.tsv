@@ -196,7 +196,7 @@ game/js/forsalemap.js	Kaartlaag Te koop	csharp	godot/src/Gde.Game/Economy/ForSal
 game/js/fotodoel.js	Wat een foto vertelt	csharp	godot/src/Gde.Simulation/Activities/ActivitySystem.Photo.cs : photo (branch godot/issues-verhaal)		
 game/js/fotodoellive.js	Foto als speldoel	csharp	godot/src/Gde.Game/Main.Photo.cs : Photo (branch godot/issues-verhaal)		
 game/js/fotomodus.js	Fotomodus regels	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs : PhotoMode		
-game/js/fotomodusui.js	Fotomodus met weer, tijd en galerij	ontbreekt		PhotoMode heeft vrije camera en filter; galerij in het menu niet aangetroffen (grootte S)	
+game/js/fotomodusui.js	Fotomodus met weer, tijd en galerij	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs; godot/src/Gde.Game/Progress/CollectionPages.cs		
 game/js/fouttoast.js	Foutmelding van het beeld als kaart	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/foutvertaling.js	Bekende fouten in gewoon Nederlands met advies	csharp	godot/src/Gde.Core/FrameGuard.cs; godot/src/Gde.Game/Main.Guard.cs
 game/js/framebudget.js	Tijdsbudget per deelsysteem	ontbreekt		Alleen TileStreamer heeft een budget (grootte S)	
@@ -528,7 +528,7 @@ game/js/knockfx3d.js	Stofwolk en sterretjes bij niet-dodelijke val	ontbreekt		Ra
 game/js/koppelen.js	Aanhanger los- en aankoppelen door de speler	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
 game/js/krantenrules.js	Krantenwijk regels	csharp	godot/src/Gde.Simulation/SideJobs/PaperRun.cs : PaperRun		
 game/js/krantenstatus.js	HUD van de krantenwijk	csharp	godot/src/Gde.Game/Activities/JobCard.cs : JobCard		
-game/js/kunst/artbooklet.js	Boekje van de Kunstroute	ontbreekt		Alleen algemene collectie kunstwerken (grootte S)	
+game/js/kunst/artbooklet.js	Boekje van de Kunstroute	csharp	godot/src/Gde.Game/Progress/CollectionPages.cs		
 game/js/kunst/artwalk.js	Ontdekte kunstwerken verzamelen	csharp	godot/src/Gde.Simulation/Activities/Discovery.cs : artworks; godot/src/Gde.Game/City/CollectiblesView.cs : kunstwerken		
 game/js/kunst/artworks.js	Top 100 kunstwerken	csharp	godot/tools/Gde.Baker/hero_export.mjs : artworks		
 game/js/kunst/kunst3d.js	Kunstwerken in de wereld	csharp	godot/tools/Gde.Baker/hero_export.mjs		
