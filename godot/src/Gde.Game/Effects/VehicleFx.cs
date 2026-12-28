@@ -87,6 +87,15 @@ public partial class VehicleFx : Node3D, IFleetWatcher
                 new Color(0.86f, 0.72f, 0.32f, 0.9f), 0.8f, 0, 4, floor: up + 0.05);
     }
 
+    /// <summary>Small clouds under somebody's feet; grey on paving, brown on grass and soil.</summary>
+    public void FootDust(double x, double y, double up, int puffs, bool paved)
+    {
+        if (_wet > 0.25f) return;
+        var colour = paved ? new Color(0.72f, 0.7f, 0.66f, 0.22f) : new Color(0.46f, 0.42f, 0.28f, 0.34f);
+        for (var i = 0; i < puffs; i++)
+            _smoke.Emit(x + Rnd(-0.2f, 0.2f), y + Rnd(-0.2f, 0.2f), up + 0.08, Spread(1f, 0.1f, 0.5f), Rnd(0.4f, 0.8f), 0.2f, 0.6f, colour, 1.4f, 0.1f);
+    }
+
     private static float Rnd(float from, float to) => from + GD.Randf() * (to - from);
 
     private static Vector3 Spread(float side, float up0, float up1) => new(Rnd(-side, side), Rnd(up0, up1), Rnd(-side, side));

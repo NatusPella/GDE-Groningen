@@ -22,6 +22,7 @@ public sealed partial class GameSession
         Street.Use(bays);
         Street.Reserved = StoryWorld.KeepClear;
         Street.Indoors = InHall;
+        Street.Taken = bay => ParkingFill.Taken(bay.Key, Clock.Day, Clock.Hour, Clock.Weekday is 0 or 6);
         Simulation.Add(Street);
         AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
