@@ -45,7 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
-| 0100–0119 | Godot-port (`godot/main`); 0100–0114 en 0117 gebruikt, 0115 op `godot/launcher`, 0116 op `godot/modellen-cs` | port-docs |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0119 gebruikt (0115: zie godot/shaders en godot/launcher) | port-docs |
 
 ## Lijst
 
@@ -156,3 +156,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0116](0116-modelbouwers-in-csharp.md) | De modelbouwers van herkenningspunten en regio-kits worden in C# herschreven | geaccepteerd |
 | [0117](0117-figuren-dichtbij-animationtree-en-ik.md) | Figuren dichtbij: AnimationTree en TwoBoneIK3D, het resultaat in de posetextuur | besloten |
 | [0118](0118-herkenningspunten-bevroren.md) | De herkenningspunten van de Godot-wereld staan bevroren in git | vervangen door 0116 |
+| [0119](0119-wereldbouwer-in-csharp.md) | De wereldbouwer wordt C#; `game/js` bevriest met de webversie | besloten |
