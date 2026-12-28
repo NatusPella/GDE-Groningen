@@ -23,7 +23,7 @@ public partial class Main
     private void Travellers()
     {
         _travellers.Clear();
-        if (_session is not { Tickets: { } tickets, Trains: { } trains }) return;
+        if (_session is not { PlatformRounds: { } tickets, Trains: { } trains }) return;
         foreach (var station in trains.Plan.Stations)
         {
             if (!station.InWorld || Math.Abs(station.Position.X - FocusX) > 60 || Math.Abs(station.Position.Y - FocusY) > 60) continue;
