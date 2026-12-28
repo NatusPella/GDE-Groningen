@@ -171,3 +171,14 @@ public static class PortRestKartTests
         Check.That(line.Length == 4 && line[0].X > 0 && line[0].Y > 0 && line[2].X < 10, "moved inwards");
     }
 }
+
+public static class PortRestFairTests
+{
+    [Test]
+    public static void AGoldRideGetsEverybodyCheering()
+    {
+        var gold = Gde.Ui.FairCrowd.Reaction(3);
+        Check.That(gold.Seconds == 7 && gold.Cheer && Enumerable.Range(0, 50).All(i => Gde.Ui.FairCrowd.Joins(i, gold.Share)), "everyone");
+        Check.That(!Gde.Ui.FairCrowd.Reaction(0).Cheer, "no medal, a shrug");
+    }
+}

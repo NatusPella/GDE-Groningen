@@ -98,6 +98,9 @@ public sealed partial class ActivitiesView : Node3D
     public bool HidesPlayer => _scene.HidesPlayer;
 
     /// <summary>Where an activity starts, to try it out.</summary>
+    /// <summary>Set after a ride on the fair, for the crowd to take.</summary>
+    public (WorldPos? At, int Medal)? Applause;
+
     public WorldPos? SpotOf(string activity) => _spots.Find(s => s.Definition.Id == activity) is { } spot ? new WorldPos(spot.X, spot.Y) : null;
 
     /// <summary>Starts an activity as the start prompt would (for tests from the command line).</summary>
@@ -347,6 +350,7 @@ public sealed partial class ActivitiesView : Node3D
         _result = finished;
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
+        if (def.Rules == "bumper") Applause = (SpotOf(finished.Activity), finished.Medal);
     }
 
     // one start card for every activity (game/js/startkaart.js): the goal, what a medal asks, who can join and the record

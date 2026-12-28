@@ -10,6 +10,25 @@ public partial class Main
 {
     private WorldExtras? _extras;
     private FlatSound? _flatSound;
+    private WorldPos _cheerAt;
+    private double _cheerLeft;
+    private bool _cheer;
+    private double _cheerShare;
+
+    private void CrowdReacts(double delta)
+    {
+        if (_activities?.Applause is { At: { } at, Medal: var medal })
+        {
+            (_cheerLeft, _cheer, _cheerShare) = Gde.Ui.FairCrowd.Reaction(medal);
+            _cheerAt = at;
+            _activities.Applause = null;
+        }
+        _cheerLeft -= delta;
+    }
+
+    private PedestrianView Cheering(PedestrianView w) =>
+        _cheerLeft > 0 && Math.Abs(w.X - _cheerAt.X) < 25 && Math.Abs(w.Y - _cheerAt.Y) < 25 && w.Pose != Pose.Down
+        && Gde.Ui.FairCrowd.Joins((int)w.Id.Value, _cheerShare) ? w with { Pose = _cheer ? Pose.Clap : Pose.Wave, Speed = 0 } : w;
     private WorldPos _garage;
     private bool _atGarage;
 
@@ -38,6 +57,7 @@ public partial class Main
                 _extras.Leak(mine.X - Math.Cos(mine.Heading) * mine.Spec.Length * 0.45, mine.Y - Math.Sin(mine.Heading) * mine.Spec.Length * 0.45, ground);
         }
         _extras.End();
+        CrowdReacts(delta);
         // indoors, several floors above the street
         if (_flatSound is null) AddChild(_flatSound = new FlatSound());
         _flatSound.Update(_inRoom && !_driving && FocusZ - _session.World.Terrain!.TerrainHeight(FocusX, FocusY) > 8, delta);

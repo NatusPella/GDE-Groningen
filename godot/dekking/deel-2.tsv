@@ -511,7 +511,7 @@ game/js/kennissen.js	Kennissen met standen	csharp	godot/src/Gde.Simulation/Pedes
 game/js/kenteken.js	Verzonnen kentekens	csharp	godot/src/Gde.Game/VehicleModels/PlateText.cs		
 game/js/kenteken3d.js	Kentekenplaten op auto's	csharp	godot/src/Gde.Game/VehicleModels/PlateDraw.cs		
 game/js/kermis.js	Kermis met botsauto's en rad	csharp	godot/src/Gde.Simulation/Activities/Rules/BumperArena.cs : BumperArena; godot/src/Gde.Game/Activities/Stage/BumperStage.cs : BumperStage		
-game/js/kermis_uitslag.js	Publiek reageert op de medaille	ontbreekt		Publiek staat er (Crowds), reactie op de uitslag niet aangetroffen (grootte S)	
+game/js/kermis_uitslag.js	Publiek reageert op de medaille	csharp	godot/src/Gde.Game/Ui/Logic/FairCrowd.cs; godot/src/Gde.Game/Main.Rest.cs		
 game/js/kermisstatus.js	HUD van de botsauto's	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
 game/js/keuzewerk.js	Loket, StudieStaat, Vigilantia	csharp	godot/src/Gde.Simulation/SideJobs/DeskRun.cs : DeskRun; godot/data-src/sidejobs/questions.json		
 game/js/keycap.js	Toets als keycap	csharp	godot/src/Gde.Game/Input/KeyCap.cs : KeyCap		
