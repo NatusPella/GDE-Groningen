@@ -1,6 +1,7 @@
 using Gde.Activities;
 using Gde.Core;
 using Gde.Progress;
+using Gde.Game.VehicleModels;
 using Godot;
 
 namespace Gde.Game.City;
@@ -126,8 +127,18 @@ public partial class CollectiblesView : Node3D
             spot.Height = terrain.TerrainHeight(spot.X, spot.Y) + height;
         }
         else spot.Height = terrain.TerrainHeight(spot.X, spot.Y);
-        if (!_meshes.TryGetValue(kind, out var mesh)) _meshes[kind] = mesh = Shape(kind);
-        node.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = kind is "eierballen" or "peerd" or "jelle" ? _gold : _paint });
+        // the bike in the tree is a real one, hung up by its axles
+        if (kind == "fiets")
+        {
+            var bike = BikeModels.Node("omafiets", new Color(0.18f, 0.44f, 0.82f));
+            bike.Transform = new Transform3D(new Basis(Vector3.Back, 0.25f) * new Basis(Vector3.Up, Mathf.Pi / 2), new Vector3(0, -0.34f, 0));
+            node.AddChild(bike);
+        }
+        else
+        {
+            if (!_meshes.TryGetValue(kind, out var mesh)) _meshes[kind] = mesh = Shape(kind);
+            node.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = kind is "eierballen" or "peerd" or "jelle" ? _gold : _paint });
+        }
         if (id == "automaat") node.AddChild(Board(_texts[new("city.board.automat")], new Vector3(0, 1.75f, 0.2f), 0.004f));
         if (id == "bankje") node.AddChild(Board(_texts[new("city.board.bench")], new Vector3(0, 0.7f, -0.2f), 0.0016f));
         if (id == "eendjes") node.AddChild(Board(_texts[new("city.board.ducks")], new Vector3(29.8f, 3.5f, -16), 0.004f));
@@ -238,12 +249,6 @@ public partial class CollectiblesView : Node3D
                 }
                 foreach (var z in (ReadOnlySpan<float>)[-7, 7]) b.Tube(-1, 0.15f, z, 0.25f, 0.3f, 0.5f, red).Tube(92, 0.15f, z, 0.25f, 0.3f, 0.5f, white);
                 b.Tube(29.8f, 2.9f, -16, 0.05f, 0.05f, 1.1f, wood);
-                break;
-            default: // the bike in the tree
-                foreach (var x in (ReadOnlySpan<float>)[-0.55f, 0.55f])
-                    b.Part(new TorusMesh { InnerRadius = 0.3f, OuterRadius = 0.37f, Rings = 18, RingSegments = 6 }, new Vector3(x, 0, 0), metal, new Basis(Vector3.Right, MathF.PI / 2));
-                b.Box(-0.3f, 0, 0, 0.5f, 0.045f, 0.045f, blue).Box(0.12f, 0.42f, 0, 0.62f, 0.045f, 0.045f, blue).Box(-0.11f, 0.23f, 0, 0.045f, 0.48f, 0.045f, blue, new Basis(Vector3.Back, 0.27f))
-                    .Box(0.19f, 0.21f, 0, 0.045f, 0.63f, 0.045f, blue, new Basis(Vector3.Back, -0.84f)).Box(-0.2f, 0.52f, 0, 0.22f, 0.05f, 0.1f, metal).Box(0.38f, 0.64f, 0, 0.04f, 0.04f, 0.5f, metal);
                 break;
         }
         return b.Build();

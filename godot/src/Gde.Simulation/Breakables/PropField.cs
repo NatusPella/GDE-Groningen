@@ -132,6 +132,7 @@ public sealed class PropField
         foreach (var (kind, items) in cell.Instances)
         foreach (var item in items)
         {
+            if (Clearance.Blocks(kind, originX + item.X, originY + item.Z)) continue;
             if (kind is InstanceKind.CafeTable or InstanceKind.Parasol) furniture.Add(new Point(originX + item.X, originY + item.Z));
             if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
         }

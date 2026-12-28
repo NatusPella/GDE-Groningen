@@ -1,4 +1,6 @@
 using Gde.Interiors;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Game.Interiors;
@@ -67,6 +69,7 @@ public sealed partial class InteriorView : Node3D
             _rooms[_level] = mesh;
             _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level, Gde.Interiors.Crowd.At(Plan.Kind, Plan.Variant, Hour));
             NamePlates(mesh);
+            Bicycles(mesh);
             // a baked room has its own stairs and lift
             if (Floors.Way != WayUp.None && Plan.Baked is null) mesh.AddChild(WayMesh());
         }
@@ -102,6 +105,20 @@ public sealed partial class InteriorView : Node3D
             if (near <= far && near > 0.01f) best = near;
         }
         return best;
+    }
+
+    // a bicycle stands along its long side, turned as its face says; which one follows from the house and the spot
+    private void Bicycles(Node3D room)
+    {
+        foreach (var item in Layout.Items)
+        {
+            if (item.Type != "bike") continue;
+            var bike = StandingBikes.At(Plan.Frame.Ox + item.U, Plan.Frame.Oy + item.V);
+            var node = BikeModels.Node(bike.Model, BikeModels.Paint(bike.Paint));
+            node.Position = new Vector3((float)item.U, (float)item.Y0, (float)item.V);
+            if (item.Face is Face.East or Face.West) node.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
+            room.AddChild(node);
+        }
     }
 
     // the number and name on the plate beside every front door of a gallery (interiorflat.js deurplaat)

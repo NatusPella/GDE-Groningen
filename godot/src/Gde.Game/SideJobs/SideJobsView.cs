@@ -67,8 +67,9 @@ public sealed partial class SideJobsView : Node3D
     {
         void Make(SideJobPropKind kind, Vector3 size, Color colour, float lift) =>
             _propMeshes[(int)kind] = (new BoxMesh { Size = size, Material = new StandardMaterial3D { AlbedoColor = colour } }, lift);
+        // a bicycle is the fleet's own, painted by where it stands (below)
+        _propMeshes[(int)SideJobPropKind.Bike] = (BikeModels.Mesh("stadsfiets", BikeDetail.Near), 0);
         Make(SideJobPropKind.Trailer, new Vector3(13, 2.6f, 2.55f), new Color(0.87f, 0.9f, 0.92f), 2.3f);
-        Make(SideJobPropKind.Bike, new Vector3(1.8f, 1, 0.2f), new Color(0.75f, 0.2f, 0.15f), 0.5f);
         Make(SideJobPropKind.Thing, new Vector3(0.55f, 0.55f, 0.55f), new Color(0.72f, 0.57f, 0.37f), 0.28f);
         Make(SideJobPropKind.Letterbox, new Vector3(0.3f, 1.1f, 0.4f), new Color(0.8f, 0.3f, 0.1f), 0.55f);
         Make(SideJobPropKind.PaperBin, new Vector3(1.4f, 1.4f, 1.4f), new Color(0.15f, 0.35f, 0.6f), 0.7f);
@@ -235,11 +236,16 @@ public sealed partial class SideJobsView : Node3D
             if (!on) continue;
             var prop = view.Props[i];
             var (mesh, lift) = _propMeshes[(int)prop.Kind];
-            if (_props[i].Mesh != mesh) _props[i].Mesh = mesh;
+            if (prop.Kind != SideJobPropKind.Bike && _props[i].Mesh != mesh) _props[i].Mesh = mesh;
             // without a height of its own a prop stands on the ground the player is on
             var ground = prop.Where.Height != 0 ? prop.Where.Height : _controller.Pose.Position.Height;
             Put(_props[i], true, prop.Where.X, prop.Where.Y, (float)ground + lift);
             _props[i].Rotation = new Vector3(0, (float)-prop.Heading, 0);
+            if (prop.Kind != SideJobPropKind.Bike) continue;
+            var bike = StandingBikes.At(prop.Where.X, prop.Where.Y);
+            _props[i].Mesh = BikeModels.Mesh(bike.Model, BikeDetail.Near);
+            Models.Apply(_props[i], BikeModels.Paint(bike.Paint), VehicleLights.Off);
+            _props[i].Rotation += new Vector3(0, Mathf.Pi / 2, 0);
         }
 
         RideProps(working ? view.Job : "", view.Quality, originX, originY);
