@@ -37,6 +37,25 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
     public int SeatOf(PlayerId player) => Array.IndexOf(Occupants, player);
 }
 
+/// <summary>A car or bike of the traffic; the speed is in whole m/s, for the matrix signs of a guest.</summary>
+internal readonly record struct TrafficRecord(WorldPos Position, double Heading, byte Kind, int Variant, byte Speed)
+{
+    public static void Write(PacketWriter w, WorldPos position, double heading, byte kind, int variant, double speed)
+    {
+        w.Position(position);
+        w.F32((float)heading);
+        w.Byte(kind);
+        w.I32(variant);
+        w.Byte((byte)Math.Clamp(Math.Round(Math.Abs(speed)), 0, 255));
+    }
+
+    public static TrafficRecord Read(ReadOnlySpan<byte> data)
+    {
+        var r = new PacketReader(data);
+        return new TrafficRecord(r.Position(), r.F32(), r.Byte(), r.I32(), r.Byte());
+    }
+}
+
 /// <summary>Position and heading lead every moving record, so they interpolate the same way.</summary>
 internal readonly record struct Pose2(WorldPos Position, double Heading)
 {

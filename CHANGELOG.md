@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): matrixborden tonen 50 of 70 als er verderop langzaam verkeer staat. Samen spelen: een medespeler ziet hetzelfde; speel met dezelfde versie (protocol 18).
 - Godot-versie (in aanbouw, nog niet uitgegeven): einde-fietspadborden, onderborden "uitgezonderd fietsers" en bij een afbuigende voorrangsweg, en matrixborden met een rood kruis en pijlen bij een wrak, knipperlampen en tekstpanelen. Samen spelen: iedereen ziet dezelfde borden en beelden.
 - Godot-versie (in aanbouw, nog niet uitgegeven): geen talud meer dwars over de weg onder een laag spoorviaduct. Samen spelen: van de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het type en vulniveau van een werktuig blijven bewaard, en ook een medespeler krijgt de meldingen over hef, aftakas en een kapot werktuig. Samen spelen: per speler de eigen trekker.

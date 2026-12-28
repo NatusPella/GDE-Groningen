@@ -48,15 +48,24 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return null;
     }
 
-    /// <summary>Where the burnt out vehicles of the host stand, for the matrix signs.</summary>
-    public void Wrecks(List<(double X, double Y)> into)
+    /// <summary>The wrecks and the crawling cars of the host, for the matrix signs.</summary>
+    public void RoadState(List<(double X, double Y)> wrecks, List<(double X, double Y)> slow)
     {
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Traffic, id, out _, out var to, out _)) continue;
+            var car = TrafficRecord.Read(to);
+            if ((Gde.Traffic.VehicleKind)car.Kind != Gde.Traffic.VehicleKind.Bike && Gde.Province.MsiNetwork.Crawls(car.Speed))
+                slow.Add((car.Position.X, car.Position.Y));
+        }
         client.View.Ids(SectionKeys.Vehicles, _ids);
         foreach (var id in _ids)
         {
             if (!client.View.TrySample(SectionKeys.Vehicles, id, out _, out var to, out _)) continue;
             var record = VehicleRecord.Read(to);
-            if ((record.Looks & 7) == 7) into.Add((record.Position.X, record.Position.Y));
+            if ((record.Looks & 7) == 7) wrecks.Add((record.Position.X, record.Position.Y));
+            else if (Gde.Province.MsiNetwork.Crawls(record.Speed)) slow.Add((record.Position.X, record.Position.Y));
         }
     }
 

@@ -48,8 +48,9 @@ public sealed partial class ProvinceView : Node3D
     private readonly Dictionary<MsiDrip, Node3D> _drips = [];
     private readonly List<(double X, double Y)> _wrecks = [];
     private readonly HashSet<MsiPortal> _warning = [];
-    /// <summary>Fills in where burnt out vehicles stand, on host and guest, for the matrix signs.</summary>
-    public Action<List<(double X, double Y)>>? Wrecks { get; set; }
+    /// <summary>Fills in where burnt out and where crawling vehicles are, on host and guest, for the matrix signs.</summary>
+    public Action<List<(double X, double Y)>, List<(double X, double Y)>>? RoadState { get; set; }
+    private readonly List<(double X, double Y)> _slow = [];
     /// <summary>The flashers stay on instead of blinking.</summary>
     public Func<bool>? Calm { get; set; }
     private readonly List<VillagePark> _near = [];
@@ -276,7 +277,8 @@ public sealed partial class ProvinceView : Node3D
         }
         UpdateDrips(signs);
         _wrecks.Clear();
-        Wrecks?.Invoke(_wrecks);
+        _slow.Clear();
+        RoadState?.Invoke(_wrecks, _slow);
         var wet = _session.Weather.In(Gde.Environment.Region.Stad).Wet;
         foreach (var portal in _portals)
         {
@@ -286,7 +288,7 @@ public sealed partial class ProvinceView : Node3D
                 _gantries[portal] = gantry = Gantry(portal);
             }
             var incident = MsiNetwork.Incident(portal, _wrecks);
-            var shown = MsiNetwork.Show(portal, wet, incident?.Distance);
+            var shown = MsiNetwork.Show(portal, wet, incident?.Distance, MsiNetwork.Jam(portal, _slow));
             var speed = shown.Kmh > 0 ? shown.Kmh.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
             for (var i = 0; i < gantry.Lanes.Length; i++)
             {

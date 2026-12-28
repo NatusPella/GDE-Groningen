@@ -92,6 +92,31 @@ public sealed class MsiNetwork
         return best;
     }
 
+    private const double JamNear = 30, JamReach = 2000;
+    private const int JamCars = 3;
+
+    /// <summary>Under 30 km/h; whole m/s, so that a guest with the rounded speed decides the same.</summary>
+    public static bool Crawls(double speed) => Math.Round(Math.Abs(speed)) <= 8;
+
+    /// <summary>
+    /// Metres to the nearest of the crawling cars downstream on this carriageway, or null when there are fewer than
+    /// three (game/js/roadsigns/msi3d.js). The cars are those that <see cref="Crawls"/>.
+    /// </summary>
+    public static double? Jam(MsiPortal portal, IReadOnlyList<(double X, double Y)> slow)
+    {
+        var (count, nearest) = (0, double.MaxValue);
+        var half = portal.Lanes * LaneWidth / 2;
+        for (var i = 0; i < slow.Count; i++)
+        {
+            double dx = slow[i].X - portal.X, dy = slow[i].Y - portal.Y;
+            var ahead = dx * portal.Ux + dy * portal.Uy;
+            if (ahead < JamNear || ahead > JamReach || Math.Abs(dy * portal.Ux - dx * portal.Uy) > half + 1) continue;
+            count++;
+            nearest = Math.Min(nearest, ahead);
+        }
+        return count >= JamCars ? nearest : null;
+    }
+
     /// <summary>Per lane what the gantry shows for an incident: a cross over its lane and arrows beside it, within 500 m.</summary>
     public static MsiLane LaneImage(int lane, (double Distance, int Lane)? incident) =>
         incident is not { Distance: <= CrossReach } at ? MsiLane.Speed

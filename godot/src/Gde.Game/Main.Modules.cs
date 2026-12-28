@@ -148,12 +148,16 @@ public partial class Main
         AddChild(_cityView);
         AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
         _province.Calm = () => _options.NoFlashes;
-        _province.Wrecks = into =>
+        _province.RoadState = (wrecks, slow) =>
         {
-            if (Guest) { _lan!.Guest!.Wrecks(into); return; }
+            if (Guest) { _lan!.Guest!.RoadState(wrecks, slow); return; }
+            foreach (var car in _session.Traffic.Vehicles)
+                if (car.Kind != Gde.Traffic.VehicleKind.Bike && Gde.Province.MsiNetwork.Crawls(car.Speed))
+                    slow.Add((car.Position.X, car.Position.Y));
             var all = _session.Vehicles.Vehicles;
             for (var i = 0; i < all.Count; i++)
-                if (all[i].Wrecked) into.Add((all[i].X, all[i].Y));
+                if (all[i].Wrecked) wrecks.Add((all[i].X, all[i].Y));
+                else if (Gde.Province.MsiNetwork.Crawls(all[i].Speed)) slow.Add((all[i].X, all[i].Y));
         };
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
