@@ -224,7 +224,7 @@ game/js/garageplan.js	Parkeergarages met plattegrond	ontbreekt		Alleen kaartmark
 game/js/garages.js	Spuit- en tuninggarages	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs : GarageSystem; godot/src/Gde.Simulation/Places/PlaceCatalog.cs : PlaceCatalog		
 game/js/garagetoestand.js	Toestand van eigen voertuig	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs : RepairCost		
 game/js/garageui.js	Garagemenu met voertuigkaarten	csharp	godot/src/Gde.Game/Menu/BagViews.cs : BagHead		
-game/js/gastcabine.js	Cabine-HUD voor een gast als machinist	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/gastcabine.js	Cabine-HUD voor een gast als machinist	csharp	godot/src/Gde.Game/Transit/PlayViews.cs; godot/src/Gde.Game/Multiplayer/WorkSection.cs; godot/src/Gde.Game/Multiplayer/GuestMirror.cs		
 game/js/gastinteractie.js	E-routes van een gast	csharp	godot/src/Gde.Game/Main.Input.cs : Guest		
 game/js/gastnaam.js	Sterren door een gast tellen voor de reputatie van de host	niet-overgenomen		Reputatie is in de Godot-port van iedere speler zelf (ADR 0069): de sterren van een gast tellen voor zijn eigen naam, niet voor die van wie het spel opende.	Mag het meetellen van sterren van een gast bij de host vervallen?
 game/js/gastreset.js	Gaststand opruimen bij einde sessie	csharp	godot/src/Gde.Game/Main.Lan.cs : Guest		
