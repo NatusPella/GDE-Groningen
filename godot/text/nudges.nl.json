@@ -24,5 +24,13 @@
   "first.streek-hogeland": "Ver kijken, zacht praten, en de wierde is het hoogste wat je hier ooit nodig hebt.",
   "first.streek-westerwolde": "Beken, bos en zo veel stilte dat je er vanzelf zachter gaat lopen.",
   "first.streek-lauwerskust": "Riet, ganzen en een horizon die elke keer een laagje groter blijkt dan je dacht.",
-  "first.streek-hunsingo": "Kerkjes op hun eigen heuvel, en het land is zo plat dat je een dag vooruit kunt kijken."
+  "first.streek-hunsingo": "Kerkjes op hun eigen heuvel, en het land is zo plat dat je een dag vooruit kunt kijken.",
+  "nudges.todo.land": "Je land",
+  "nudges.todo.ripe": "Oogstklaar: {0}",
+  "nudges.todo.shed": "De schuur is vol: {0} kg {1}, eerst afleveren",
+  "nudges.todo.contract": "Contract {0} loopt over {1} uur af: nog {2} kg leveren",
+  "nudges.todo.now": "Nu te doen in de stad",
+  "nudges.todo.event": "{0}: {1}, {2}",
+  "nudges.todo.hours": "nog {0} uur",
+  "nudges.todo.minutes": "nog {0} min"
 }

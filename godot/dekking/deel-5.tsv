@@ -176,11 +176,11 @@ game/js/tileworld.js	Vragen over wat waar staat in de wereld	csharp	godot/src/Gd
 game/js/timewarn.js	Waarschuwing 30 en 10 seconden voor tijd op	csharp	godot/src/Gde.Game/Feedback/Nudges.cs	Melding zonder piep	
 game/js/timingassist.js	Ruimere timingbalken op ontspannen stand	ontbreekt	godot/src/Gde.Simulation/Story/StoryHazards.cs	Geen timinghulp voor de balken gevonden (S)	
 game/js/todo.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
-game/js/todoakker.js	Akker en contract in Te doen	ontbreekt	godot/src/Gde.Game/Progress/TodoPages.cs	Geen akkerrijen in Te doen (S)	
+game/js/todoakker.js	Akker en contract in Te doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs		
 game/js/todobegin.js	Begin hier-selectie	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
 game/js/todofilter.js	Onbekende streken niet tonen in Te doen en zoeker	ontbreekt		Geen filter op bekende streken gevonden (S)	
 game/js/todokan.js	Optionele stappen herkenbaar	csharp	godot/src/Gde.Game/Story/ErrandPages.cs:ErrandPages		
-game/js/todotijd.js	Tijdstreep bij lopende evenementen	ontbreekt		Geen tijdbalk bij evenementen in Te doen (S)	
+game/js/todotijd.js	Tijdstreep bij lopende evenementen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs	Resttijd als tekst bij de lopende evenementen, zonder streepje	
 game/js/todoui.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
 game/js/top5000.js	Herkenbare gebouwen met typologieën	csharp	godot/tools/Gde.Baker/Heroes.cs		
 game/js/top5000near.js	Extra detail van de dichtstbijzijnde panden	ontbreekt		Alles is gebakken op één niveau, geen nabije detaillaag (S)	
