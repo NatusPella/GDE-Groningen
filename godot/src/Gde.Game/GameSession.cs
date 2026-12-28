@@ -100,6 +100,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Polder = new PolderSystem(Vehicles, Clock);
         Simulation.Add(Polder);
         Pedestrians.Walls = World.Terrain!.Clear;
+        Traffic.Walkers = CrossingWalkers;
         Simulation.Add(new RunOverSystem(Pedestrians, Vehicles));
         Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
         Simulation.Add(Police);

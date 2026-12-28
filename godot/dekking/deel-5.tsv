@@ -27,7 +27,7 @@ game/js/stopconventie.js	Eén stoptoets voor alle activiteiten	niet-overgenomen	
 game/js/stoplichtsprint.js	Stoplichtsprint tegen een rivaal	csharp	godot/src/Gde.Simulation/Racing/StoplightSprint.cs:StoplightSprint		
 game/js/storagekeys.js	Opslagsleutels localStorage en migratie gte naar gde	niet-overgenomen	godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter	Godot bewaart in eigen bestanden, oude saves gaan via import	Bevestigd door de eigenaar op 28-12 (vraag 5)
 game/js/story.js	Verhaalregie: stappen, doelen en beloning	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem godot/src/Gde.Simulation/Story/StoryModule.cs:StoryModule		
-game/js/story_pace.js	Mijlpaalritme met beloning elke 2 tot 3 uur	ontbreekt		Geen mijlpaalritme van het verhaal gevonden (S)	
+game/js/story_pace.js	Mijlpaalritme met beloning elke 2 tot 3 uur	csharp	godot/src/Gde.Simulation/Story/PaceSystem.cs:PaceSystem		
 game/js/story_pay.js	Betaling van verhaalactiviteiten	csharp	godot/tools/story/convert.mjs:STEP_PAY godot/data-src/story		
 game/js/storyarc.js	Verhaalstappen en missies als data	csharp	godot/tools/story/convert.mjs godot/data-src/story godot/src/Gde.Simulation/Story/StoryData.cs		
 game/js/storyarc_basis.js	Vaste cast en oude stap-id's	csharp	godot/src/Gde.Simulation/Story/StoryCast.cs:StoryCast godot/src/Gde.Simulation/Saving/JsImporter.cs:JsImporter		
@@ -38,7 +38,7 @@ game/js/storyarc_loopbanen.js	Verhaalstappen en missies als data	csharp	godot/to
 game/js/storyarc_nieuw.js	Verhaalstappen en missies als data	csharp	godot/tools/story/convert.mjs godot/data-src/story godot/src/Gde.Simulation/Story/StoryData.cs		
 game/js/storyarc_u40_h4h11h12.js	Verhaalstappen en missies als data	csharp	godot/tools/story/convert.mjs godot/data-src/story godot/src/Gde.Simulation/Story/StoryData.cs		
 game/js/storyarc_u40_h5h9h15.js	Verhaalstappen en missies als data	csharp	godot/tools/story/convert.mjs godot/data-src/story godot/src/Gde.Simulation/Story/StoryData.cs		
-game/js/storyareas.js	Vier verhaalgebieden	ontbreekt		Geen gebiedsindeling van het verhaal gevonden (S)	
+game/js/storyareas.js	Vier verhaalgebieden	csharp	godot/src/Gde.Simulation/Story/StoryRegions.cs:RegionAt		
 game/js/storybase.js	Voortgang van herhaalde stappen	csharp	godot/src/Gde.Simulation/Story/StoryState.cs		
 game/js/storybridge.js	Overgangsscènes tussen missies	csharp	godot/src/Gde.Game/Feedback/Bridges.cs	Twaalf overgangsscènes na hun missie; niet bewaard als het spel eerst stopt	
 game/js/storybridgerun.js	Overgangsscènes tussen missies	csharp	godot/src/Gde.Game/Main.Nudges.cs	Speelt na 2,5 s rust als ondertitelpraat	
@@ -60,11 +60,11 @@ game/js/storymultiplayer.js	Samen-regel per verhaalstap	csharp	godot/src/Gde.Sim
 game/js/storyprops.js	Voorwerpen in filmscènes	csharp	godot/src/Gde.Game/Cutscenes/Shapes.cs godot/src/Gde.Game/Cutscenes/FilmModels.cs:FilmModels		
 game/js/storyprops3d.js	Voorwerpen die missies in de wereld zetten	csharp	godot/src/Gde.Game/Story/StoryProps.cs:StoryProps		
 game/js/storyquery.js	Vragen over verhaalstand	csharp	godot/src/Gde.Simulation/Story/StoryFacts.cs		
-game/js/storyradio.js	Verhaalmoment vraagt een bepaalde plaat op de radio	ontbreekt	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs	Radio heeft geen verzoek vanuit het verhaal (S)	
+game/js/storyradio.js	Verhaalmoment vraagt een bepaalde plaat op de radio	csharp	godot/src/Gde.Game/Audio/AudioDirector.Story.cs:CueStoryRecord		
 game/js/storyrecap.js	Terugblik per mijlpaal in het dagboek	csharp	godot/src/Gde.Simulation/Story/Talk/Diary.cs godot/src/Gde.Game/Story/JournalPages.cs		
 game/js/storyreis.js	Reisstap: op de bestemming zijn	csharp	godot/tools/story/convert.mjs godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
 game/js/storyremind.js	Appje als een doel blijft liggen	csharp	godot/src/Gde.Game/Feedback/Nudges.cs		
-game/js/storyshop.js	Winkel markeert wat het verhaal wil dat je koopt	ontbreekt		Aankoopstap telt via aankomst, geen banner in de winkel (S)	
+game/js/storyshop.js	Winkel markeert wat het verhaal wil dat je koopt	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.Story.cs:MarkStory		
 game/js/storyskip.js	Stap overslaan bij vastlopen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:CanSkip godot/src/Gde.Game/Main.Story.cs		
 game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storysteps_depth_city_air.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
@@ -122,7 +122,7 @@ game/js/swimcam.js	Volgcamera voor wie zwemt	ontbreekt		Geen aparte zwemcamera g
 game/js/swimmers3d.js	Zwemmers langs de gracht op warme dagen	ontbreekt		Geen zwemmende mensen gevonden (S)	
 game/js/swimrules.js	Zwemwedstrijd	csharp	godot/src/Gde.Simulation/Activities/Rules/SwimRun.cs:SwimRun		
 game/js/systemregistry.js	Register van systemen per beeld	csharp	godot/src/Gde.Game/GameSession.Modules.cs		
-game/js/talkhold.js	Gesprek met eigen paneel houdt verhaalpraat vast	ontbreekt		Geen blokkade voor een gesprek met paneel (Beppe) gevonden (S)	
+game/js/talkhold.js	Gesprek met eigen paneel houdt verhaalpraat vast	csharp	godot/src/Gde.Game/Dialogue.cs:Held		
 game/js/taxibord.js	Taxibord op het dak	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs:TaxiSign		
 game/js/taxiklanten.js	Centrale biedt drie klanten aan, geen dode minuten	ontbreekt	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs	TaxiRun kiest zelf de klant (S)	
 game/js/taximijlpalen.js	Mijlpalen van de taxi	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs:MilestoneRounds		
@@ -178,7 +178,7 @@ game/js/timingassist.js	Ruimere timingbalken op ontspannen stand	csharp	godot/sr
 game/js/todo.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
 game/js/todoakker.js	Akker en contract in Te doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs		
 game/js/todobegin.js	Begin hier-selectie	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
-game/js/todofilter.js	Onbekende streken niet tonen in Te doen en zoeker	ontbreekt		Geen filter op bekende streken gevonden (S)	
+game/js/todofilter.js	Onbekende streken niet tonen in Te doen en zoeker	csharp	godot/src/Gde.Game/Map/TodoFilter.cs:Shows		
 game/js/todokan.js	Optionele stappen herkenbaar	csharp	godot/src/Gde.Game/Story/ErrandPages.cs:ErrandPages		
 game/js/todotijd.js	Tijdstreep bij lopende evenementen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs	Resttijd als tekst bij de lopende evenementen, zonder streepje	
 game/js/todoui.js	Te doen: wat kan ik doen	csharp	godot/src/Gde.Game/Progress/TodoPages.cs:TodoPages		
@@ -197,8 +197,8 @@ game/js/trafficlights.js	Verkeerslichten	csharp	godot/src/Gde.Simulation/Traffic
 game/js/trafficreact.js	Voetgangers schrikken van auto's	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
 game/js/trafficreact.js	Toeter, uitwijken en boos gebaar van bestuurders	csharp	godot/src/Gde.Simulation/Traffic/TrafficReactSystem.cs		
 game/js/trafficrhythm.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
-game/js/trafficyield.js	Uitwijken voor sirenes	ontbreekt	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs	Uitwijken voor sirenes is er, stoppen voor voetgangers op een zebrapad zonder lichten niet (S)	
-game/js/trafficyield.js	Auto's stoppen voor voetgangers op het zebrapad	ontbreekt	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs	Uitwijken voor sirenes is er, stoppen voor voetgangers op een zebrapad zonder lichten niet (S)	
+game/js/trafficyield.js	Uitwijken voor sirenes	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:MakeWay godot/src/Gde.Simulation/Traffic/TrafficSystem.Walkers.cs:WalkerLimit		
+game/js/trafficyield.js	Auto's stoppen voor voetgangers op het zebrapad	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:MakeWay godot/src/Gde.Simulation/Traffic/TrafficSystem.Walkers.cs:WalkerLimit		
 game/js/trailer.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs: RunTrailer	Opname met opnamelijst, camerabanen, onderschriften, titelkaart en stemmen (Movie Maker); nog niet: geënsceneerde shots met figuren, filmfragmenten, geluidseffecten, verticale uitsnede	
 game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Simulation/Trailer/TrailerPlan.cs: TrailerPlan	Eigen opnamelijst in data-src/trailer; de montages teaser, hoofd en ontdek zijn nog niet overgezet (alleen een proefmontage)	
 game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	ontbreekt		Rekwisieten van de oude montage (vitrinekamer, pinautomaat, vlaggen) niet gebouwd (S)	
@@ -272,7 +272,7 @@ game/js/vaarnetworker.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Si
 game/js/vaarnetworker.js	Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie	csharp	godot/src/Gde.World/VaarNet.cs		
 game/js/vaarvracht.js	Vrachtcontracten op het water (De Drie Zusters)	ontbreekt		Geen watervracht gevonden (S)	
 game/js/validity.js	Verlopen verhaalberichten niet bezorgen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
-game/js/validity.js	Wachtrij van telefoonberichten met geldigheid	ontbreekt		Geen geldigheidscontrole op berichten gevonden (S)	
+game/js/validity.js	Wachtrij van telefoonberichten met geldigheid	niet-overgenomen		De Godot-port bezorgt verhaalberichten direct op de telefoon; er is geen wachtrij waarin een bericht kan verouderen.	Moeten berichten toch wachten tot de speler vrij is?
 game/js/vastlopen.js	Voertuig losmaken als het klem zit	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs:StuckNet		
 game/js/vaultkit.js	Springen, hek over en klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs:VaultReach		
 game/js/vaultpose.js	Springen, hek over en klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs:VaultReach		
@@ -283,7 +283,7 @@ game/js/vehicle/boatwater.js	Varen	csharp	godot/src/Gde.Simulation/Vehicles/Vehi
 game/js/vehicle/boatwater.js	Computerboten die over het water varen en aanleggen	ontbreekt		Geen bootverkeer behalve rondvaart (S)	
 game/js/vehicle/buspop.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs:BusSystem		
 game/js/vehicle/busstopai.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs:BusSystem		
-game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	ontbreekt		Geen aparte slootcontrole bij hoge snelheid (S)	
+game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Ditch.cs:Ditch		
 game/js/vehicle/enter.js	Instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/VehicleSystem.Leaving.cs		
 game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	csharp	godot/src/Gde.Game/Driving/EnterMarker.cs		
 game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	ontbreekt		Geen lading-factoren voor de vettruck gevonden (S)	

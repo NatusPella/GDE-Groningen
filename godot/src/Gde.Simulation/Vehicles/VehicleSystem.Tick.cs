@@ -108,7 +108,11 @@ public sealed partial class VehicleSystem
         Booms(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, context);
-            else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
+            else if (!spec.Flies || v.OnGround)
+            {
+                Ditch(v, h);
+                StayDry(v, fromX, fromY, context);
+            }
             if (v.Sink != SinkPhase.None) return;
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);

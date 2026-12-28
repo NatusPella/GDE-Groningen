@@ -77,6 +77,7 @@ public sealed class GameWorld : IVehicleWorld
 
     public bool Floatable(double x, double y) => Terrain?.Floatable(x, y) ?? false;
     public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
+    public bool Wades(double x, double y) => Terrain?.Wades(x, y) ?? false;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double WaterLevel(double x, double y) => Terrain?.WaterLevel(x, y) ?? -2.3;
     public double? FloatHeight(double x, double y) => Terrain?.FloatHeight(x, y);

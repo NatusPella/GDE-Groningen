@@ -113,6 +113,7 @@ public partial class Main
         _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
+        _dialogue.Held = () => _sheetPages is Town.BeppePages && _sheet is not null && Godot.GodotObject.IsInstanceValid(_sheet) && _sheet.IsInsideTree();
         AddChild(_dialogue);
         AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
         SetupCutscenes();
@@ -163,7 +164,7 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour, StoryNeed = p => Gde.Story.StoryShopNeed.For(_session.Story, p) }, Me, Translate, Send);
         _counter.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_counter);
 
@@ -414,11 +415,14 @@ public partial class Main
         _farmPages.Parcel = _session.ParcelAt(Focus.X, Focus.Y);
     }
 
+    private Pages? _sheetPages;
+
     private void Open(Pages pages)
     {
         _sheet?.QueueFree();
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
+        _sheetPages = pages;
         _sheet.Command += Send;
         _sheet.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_sheet);

@@ -75,6 +75,9 @@ public sealed partial class AudioDirector
             case Gde.Combat.WeaponPickedUp e when e.Player == _me: Shout("wapen_opgepakt"); break;
             case MoneyChanged e when e.Player == _me && e.Delta >= 100: Shout("geld_opgepakt", 0.4); break;
             case CrimeCommitted e when e.Player == _me && e.Kind == CrimeKind.Theft: Shout("auto_gejat", 0.6); break;
+            case Gde.Story.SceneCued e when e.Player == _me:
+                CueStoryRecord(e.Scene);
+                break;
             case StageStarted e when e.Player == _me:
                 if (e.Stage == 0) Shout("missie_gestart", 0.5);
                 // the companion reads the goal of the stage
