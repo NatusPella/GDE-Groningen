@@ -32,6 +32,9 @@ internal static class Colour
 
     public static uint Pack(Lin c, int group) => (uint)(ToByte(c.R) | (ToByte(c.G) << 8) | (ToByte(c.B) << 16)) | (Surface[group] << 24);
 
+    /// <summary>A colour after a game geometry kept it as linear bytes (GeoBuilder.build), as hero_export.mjs read it back.</summary>
+    public static Lin Stored(Lin c) => new(Jm.Round(c.R * 255) / 255, Jm.Round(c.G * 255) / 255, Jm.Round(c.B * 255) / 255);
+
     // --- worldpalette.js -------------------------------------------------------------------------------------------------
 
     private const int Paper = 0xf3ead3, Ink = 0x1d1b17, Yellow = 0xf9c80e, Pink = 0xe8505b, BoardSoft = 0x5e9771, Water = 0x1f4654;

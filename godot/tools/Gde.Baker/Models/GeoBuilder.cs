@@ -12,6 +12,9 @@ internal class GeoBuilder(int groupCount = 1)
 
     public int TriangleCount => _groups.Sum(g => g.Count);
 
+    /// <summary>The corners and the linear colour of every triangle of a group, in the order they were added.</summary>
+    public IEnumerable<(V3 A, V3 B, V3 C, Lin Colour)> Triangles(int group) => _groups[group].Select(t => (t.A, t.B, t.C, t.Colour));
+
     protected void Push(int group, V3 a, V3 b, V3 c, Lin colour) => _groups[group].Add(new(a, b, c, colour));
 
     public void Tri(V3 a, V3 b, V3 c, int colour, int group = 0) => Push(group, a, b, c, Colour.Linear(colour));

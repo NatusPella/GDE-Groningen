@@ -66,7 +66,7 @@ internal sealed class ModelRegistry
         {
             "hero" => Text(input, "fam") is { Length: > 0 } fam ? "hero:fam:" + fam : "hero:" + Text(input, "id"),
             "kit" => "kit:" + Of("p", "kind", "type"),
-            "art" => "art:" + Of("work", "kind", "type", "model"),
+            "art" => "art:" + Of("work", "soort"),
             "top5000" => "top5000:" + Of("top", "type"),
             _ => family + ":" + Of("b", "landmark", "name", "model", "type"),
         };
