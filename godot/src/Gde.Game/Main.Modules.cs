@@ -266,9 +266,10 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || (_lan?.InLobby ?? false) || !Online && (_hud?.MenuOpen ?? false)
+            Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
+            Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
@@ -294,6 +295,8 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             _fleet.Filming = filming;
+            // the other players are no extras in this one
+            if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;

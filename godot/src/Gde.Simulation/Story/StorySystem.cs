@@ -47,6 +47,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     public bool IsDone(PlayerId player, string step) => Find(player)?.Done.Contains(step) == true;
     public StepDef? CurrentStep(PlayerId player) => Find(player) is { } p && Next(p) is var i && i >= 0 && i < content.Steps.Length ? content.Steps[i] : null;
+    /// <summary>What the next mission still asks of this player ("owns:bike"), or null.</summary>
+    public string? Missing(PlayerId player) => CurrentStep(player) is { Kind: StepKind.Mission } step ? Unmet(step, player) : null;
+
     public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
     public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
 

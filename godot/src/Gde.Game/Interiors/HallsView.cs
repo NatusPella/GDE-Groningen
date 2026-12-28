@@ -128,6 +128,7 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 PixelSize = (float)sign.Width / 600,
                 FontSize = 48,
                 OutlineSize = 8,
+                DoubleSided = false,
             });
         }
         return node;

@@ -26,9 +26,11 @@ public partial class CutsceneView : Node3D
     private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
     private readonly List<(double X, double Y)> _targets = [];
-    private readonly double _base;
+    private double _base;
     private Node3D? _room;
     private BakedSet? _set;
+    private readonly Func<double, double, double>? _ground;
+    private bool _grounded;
 
     public Camera3D Camera { get; } = new() { Far = 3000 };
 
@@ -40,10 +42,10 @@ public partial class CutsceneView : Node3D
 
     /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
     /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
-    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model)
+    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model, Func<double, double, double>? ground = null)
     {
+        _ground = ground;
         (_def, _spot, _people) = (def, spot, people);
-        _base = def.Set is null ? 0 : InteriorHeight;
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
         _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
         _stood = new (double, double)[def.Actors.Length];
@@ -164,6 +166,12 @@ public partial class CutsceneView : Node3D
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
+        // asked at the first picture: by then the world around a far place has been loaded
+        if (!_grounded)
+        {
+            _base = FilmRules.Base(_def.Set is not null, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
+            _grounded = true;
+        }
         for (var i = 0; i < _props.Length; i++)
         {
             var pose = _choreography.Prop(i, t);
