@@ -1,0 +1,13 @@
+{
+  "mobile.data.broken": "Het spel kon zijn gegevens niet uitpakken. Maak ruimte vrij en start opnieuw.",
+  "mobile.data.title": "Nog even de spelgegevens",
+  "mobile.data.why": "De wereld en het geluid zijn te groot voor de app zelf. Download op de releasepagina de zips met \"data\" en \"audio\" in de naam, van dezelfde versie, en kies ze hieronder allemaal tegelijk of een voor een. Houd ruim 6 GB vrij; daarna mag je de gedownloade zips weggooien.",
+  "mobile.data.pick": "Zips kiezen",
+  "mobile.data.missing": "Nog nodig: {0}.",
+  "mobile.data.world": "de wereld",
+  "mobile.data.audio": "het geluid",
+  "mobile.data.busy": "Bezig met uitpakken. Laat de app open staan.",
+  "mobile.data.space": "Te weinig ruimte: nodig {0} GB, vrij {1} GB. Maak ruimte vrij en kies opnieuw.",
+  "mobile.data.wrong": "Dit is geen zip met spelgegevens.",
+  "mobile.data.failed": "Uitpakken is niet gelukt. Probeer het opnieuw."
+}

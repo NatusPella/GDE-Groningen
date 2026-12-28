@@ -48,7 +48,30 @@ public partial class Main
             _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
         };
         _touch.Pointed += drag => { if (_wheel.Open) _wheel.Point(drag); };
+        _touch.Contexts = TouchContexts;
+        _touch.Sheet = TouchSheet;
     }
+
+    private IReadOnlyList<string> TouchContexts()
+    {
+        var live = new List<string> { _driving ? "vehicle" : "foot", "global" };
+        if (_craft?.Active ?? false) live.AddRange(["craft", "air"]);
+        if (_sideJobs?.Controller.Busy ?? false) live.Add("service");
+        if (_activities?.CapturesMovement ?? false) live.AddRange(["activity", "minigame", "football", "carillon", "pancake"]);
+        else if (_session.Activities.RunOf(Me) is { Done: false }) live.Add("activity");
+        if (Choices > 0) live.Add("choice");
+        if (_director?.Filming ?? false) live.Add("dialogue");
+        return live;
+    }
+
+    // the stick and the buttons in view cover the rest
+    private IReadOnlyList<(string Action, string Label)> TouchSheet(IReadOnlyList<string> live) =>
+        [.. _input.Profile.Bindings.Catalog.Actions
+            .Where(a => a.Group != "movement" && a.Id is not ("pause" or "map_self" or "foot_interact" or "vehicle_interact" or "foot_attack" or "foot_wheel" or "vehicle_wheel" or "vehicle_horn"))
+            // talking, answering and a choice may come at any time
+            .Where(a => live.Contains(a.Context) || a.Context == "dialogue")
+            .Where(a => a.Context != "choice" || a.Id[^1] - '0' <= Choices)
+            .Select(a => (a.Id, T(a.LabelKey)))];
 
     private void TakePhoto()
     {

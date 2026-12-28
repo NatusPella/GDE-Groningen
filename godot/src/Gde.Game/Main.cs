@@ -41,6 +41,14 @@ public partial class Main : Node3D
             AddChild(new Server.ServerNode(args));
             return;
         }
+        if (!PhoneData())
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            return;
+        }
         // the one world folder of the bake (ADR 0111): the world itself and its baked tiles
         var data = args.GetValueOrDefault("--data") ?? GamePaths.Data("wereld");
         _bench = Number(args, "--bench", 0);
@@ -245,6 +253,12 @@ public partial class Main : Node3D
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) LeaveAndSave();
+        else if (what == NotificationWMGoBackRequest) GoBack();
+        // Android may end an app in the background without asking
+        else if (what == NotificationApplicationPaused)
+        {
+            if (!Guest) SaveNow();
+        }
         // minimising takes the focus away; the window mode has changed a moment later
         else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn) Callable.From(CapFrames).CallDeferred();
     }
