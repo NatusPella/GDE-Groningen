@@ -20,7 +20,8 @@ internal sealed partial class FootballStage : ActivityStage
     private Label3D _score = null!;
     private MultiMesh _crowd = null!;
     private Transform3D[] _seats = [];
-    private double _width, _length, _cheer, _clock;
+    private double _width, _length, _cheer, _clock, _fill;
+    private int _homeGoals, _jumping = 1;
     private int _goals = -1;
     private Vector3 _eye, _target;
     private Shot _shot;
@@ -153,6 +154,12 @@ internal sealed partial class FootballStage : ActivityStage
             var roof = axisX ? Field.Offset(side * (back - 1.5), 0, 5.6) : Field.Offset(0, side * (back - 1.5), 5.6);
             Kit.Box(this, roof, axisX ? new Vector3(4, 0.25f, (float)length) : new Vector3((float)length, 0.25f, 4), Roof);
         }
+        // how many came differs per match (arenacrowd.js): the filled seats are spread over all stands
+        var draw = new Random();
+        var order = Enumerable.Range(0, seats.Count).OrderBy(_ => draw.NextDouble()).ToArray();
+        seats = [.. order.Select(i => seats[i])];
+        colours = [.. order.Select(i => colours[i])];
+        _fill = _village ? 0.2 + 0.3 * draw.NextDouble() : 0.5 + 0.5 * draw.NextDouble();
         _seats = [.. seats];
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
         _crowd = new MultiMesh
@@ -166,7 +173,22 @@ internal sealed partial class FootballStage : ActivityStage
             _crowd.SetInstanceTransform(i, _seats[i]);
             _crowd.SetInstanceColor(i, colours[i]);
         }
+        _crowd.VisibleInstanceCount = (int)(_seats.Length * _fill);
         AddChild(new MultiMeshInstance3D { Multimesh = _crowd });
+    }
+
+    private void Wave()
+    {
+        var front = _clock % 45 - 37;
+        for (var i = 0; i < _seats.Length; i++)
+        {
+            var seat = _seats[i];
+            // the crest travels round the ground by the angle of the seat
+            var turn = (Math.Atan2(seat.Origin.Z, seat.Origin.X) / Math.Tau + 1) % 1;
+            var near = Math.Max(0, 1 - Math.Abs(front / 7 * 1.2 - 0.1 - turn) * 9);
+            seat.Origin.Y += 0.55f * (float)near;
+            _crowd.SetInstanceTransform(i, seat);
+        }
     }
 
     public override void Update(SceneFrame frame, double delta)
@@ -199,15 +221,18 @@ internal sealed partial class FootballStage : ActivityStage
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 
         var goals = frame.ScoreA + frame.ScoreB;
-        if (_goals >= 0 && goals > _goals) _cheer = 4;
-        _goals = goals;
+        // the home goal brings the whole ground up, one of the visitors only their own corner (arenalive.js)
+        if (_goals >= 0 && goals > _goals) (_cheer, _jumping) = (4, frame.ScoreA > _homeGoals ? 1 : 6);
+        (_goals, _homeGoals) = (goals, frame.ScoreA);
+        // a close match in a full stadium starts a wave of its own now and then
+        if (!_village && _cheer <= -0.1 && Math.Abs(frame.ScoreA - frame.ScoreB) <= 1 && _clock % 45 > 37) Wave();
         if (_cheer > -0.1)
         {
             _cheer -= delta;
             for (var i = 0; i < _seats.Length; i++)
             {
                 var seat = _seats[i];
-                if (_cheer > 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
+                if (_cheer > 0 && i % _jumping == 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
                 _crowd.SetInstanceTransform(i, seat);
             }
         }
