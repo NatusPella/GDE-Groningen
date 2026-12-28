@@ -102,7 +102,7 @@ public partial class Main
         _counterPages.Shop = shop;
         _counter.Open(_counterPages.Build, _counterPages.Icon, _counterPages.Hear);
         _audio?.PlaySfx("shop_door_chime");
-        Godot.Input.MouseMode = Godot.Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     /// <summary>How high above the floor the figure is drawn, so that it sits on the seat and not through it.</summary>

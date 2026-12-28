@@ -37,14 +37,14 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
     {
         var open = lan.InLobby;
         if (open && !_root.Visible) shown();
-        else if (!open && _root.Visible) Gde.Game.Controls.MouseCapture.Take();
+        else if (!open && _root.Visible) MouseGrab.Capture();
         _root.Visible = open;
         if (!open)
         {
             _built = "";
             return;
         }
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
         Judge();
         lan.CopyPlayers(_players);
         var state = lan.RoomCode + string.Concat(_players.Select(p =>

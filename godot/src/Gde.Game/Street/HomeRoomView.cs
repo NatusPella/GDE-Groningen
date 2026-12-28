@@ -235,7 +235,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
         Place(0);
         Black();
-        Gde.Game.Controls.MouseCapture.Take();
+        MouseGrab.Capture();
     }
 
     private static bool InTower(string plan) => plan is "toren" or "galerij" or "hoek" or "dak";

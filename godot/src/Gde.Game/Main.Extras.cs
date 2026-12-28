@@ -78,7 +78,7 @@ public partial class Main
         _audio?.PlaySfx("camera_sluiter");
         _hud?.SetMenu(false);
         _wheel.Cancel();
-        Gde.Game.Controls.MouseCapture.Take();
+        MouseGrab.Capture();
         _photo.Enter(_camera);
     }
 

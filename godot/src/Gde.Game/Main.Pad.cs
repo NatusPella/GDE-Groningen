@@ -15,7 +15,6 @@ public partial class Main
     private void SetupPad(Dictionary<string, string> args)
     {
         if (!args.TryGetValue("--pad", out var file)) return;
-        Gde.Game.Controls.MouseCapture.Off = true;
         AddChild(new PadScript(this, File.ReadAllLines(file), args.GetValueOrDefault("--pad-shots")));
     }
 
