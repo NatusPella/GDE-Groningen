@@ -8,7 +8,7 @@ import { launcherManifest } from '../godot/scripts/launcher_manifest.mjs';
 import { dataScript } from '../godot/scripts/installer_data.mjs';
 import { checkRelease } from './release/ci_checks.mjs';
 import { bouwManifest } from './update_manifest.mjs';
-import { buildNotes } from './release/release_notes.mjs';
+import { buildNotes, main as notities } from './release/release_notes.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const workflow = (n) => read(`.github/workflows/${n}.yml`);
@@ -156,6 +156,10 @@ assert.ok(
   read('godot/scripts/package.sh').includes('dienstregeling_groningen.json" "$pack/game/data/"'),
   'het pakket neemt de dienstregeling mee (#1731)',
 );
+// godot-release.yml geeft de tag vX.Y.Z door (ADR 0114), ook die van een proef of droogloop
+const pkg = JSON.parse(read('desktop/package.json'));
+for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version}-droog`, `godot-v${pkg.version}`])
+  assert.equal(notities(['--godot', `--tag=${tag}`, `--out=${process.platform === 'win32' ? 'NUL' : '/dev/null'}`]), 0, tag);
 const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
 assert.ok(
   data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),
