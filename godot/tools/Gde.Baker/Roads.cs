@@ -82,6 +82,8 @@ internal sealed partial class TileBaker
                         _ => Pavement.KlinkerGrey,
                     },
                 };
+            if (road.Name == "Korenbloemstraat")
+                for (var i = 1; i < points.Length; i++) _terraceStreet.Add((points[i - 1], points[i]));
             _roads.Add(road);
             IndexNodes(road);
             _byGid[(long)t.Number("gid", row, -1)] = road;

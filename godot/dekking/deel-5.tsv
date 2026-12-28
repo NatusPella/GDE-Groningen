@@ -154,7 +154,7 @@ game/js/thermiek.js	Thermiekbellen	csharp	godot/src/Gde.Game/Craft/GliderSystem.
 game/js/thermiek3d.js	Wolkjes boven de thermiek	csharp	godot/src/Gde.Game/Craft/CraftView.cs	Wolkjes boven de thermiek zolang iemand zweeft	
 game/js/throwables.js	Carbidbus en vuurwerk	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs:CarbidRun godot/src/Gde.Game/Services/ServicesView.Incidents.cs		
 game/js/throwables.js	Vrij gooien van carbidbus, waterpistool en vuurpijlen	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.Attacks.cs:Burst godot/src/Gde.Game/Combat/CombatView.cs:ShowThrown		
-game/js/thuis3d.js	Eigen uiterlijk van de twee woningen van Tammo en Tessa	ontbreekt	godot/src/Gde.Game/Street/HomePages.cs	Geen woninggevels voor de startflats gevonden (S)	
+game/js/thuis3d.js	Eigen uiterlijk van de twee woningen van Tammo en Tessa	csharp	godot/tools/Gde.Baker/Homes.cs:HomeTrim		
 game/js/thuiskeuze.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		
 game/js/thuisscherm.js	Thuiskeuzescherm	csharp	godot/src/Gde.Game/Economy/HomeDesignPages.cs:HomeDesignPages		
 game/js/thuisstand.js	Keuze van je thuis en bewaren daarvan	csharp	godot/src/Gde.Simulation/Economy/HomeSystem.cs:ChooseHomeCommand		

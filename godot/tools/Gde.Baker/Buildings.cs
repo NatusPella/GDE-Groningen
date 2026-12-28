@@ -191,6 +191,9 @@ internal sealed partial class TileBaker
                 Rhythm = listed.Rhythm,
             };
 
+        var home = HomeAt(centre, wx, wy, type, t.Text("name", row));
+        if (home is { } own_) profile = HomeColours(profile, own_);
+
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));
         if (houseboat) (ground, wet) = (WaterLevelAt(centre, ground - 2.3f) - 0.45f, false);
@@ -246,6 +249,7 @@ internal sealed partial class TileBaker
         else if (profile.Kind == "molen") Mill(h);
         else if (site) BuildingSite(h);
         else Facades(h, t, row, neighbours, listed);
+        if (own && home is { } look) HomeTrim(h, look);
     }
 
     private const float CanopyHeight = 4.6f, CanopySlab = 0.3f, PostGap = 7, PostInset = 0.5f;
