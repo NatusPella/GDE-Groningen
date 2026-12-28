@@ -13,7 +13,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
 | Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
 | Borden, winkels, straatmeubilair | `scenery_export.mjs`, `street_export.mjs`, `sign_faces.mjs` | `roadsigns/`, `facilities.js`, `winkelkit.js`, three.js | JSON en een binair straatbestand (hangt van de wereld af) | open |
-| Details | `detail_export.mjs`, `DetailParts.cs` | ruim twintig systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | deels om: voetbalvelden, plein van Bourtange, zee en zandplaten, wegafzettingen, windmolens en masten (met `rotors.json`), horecapuien en waterplekken in C#; de rest open |
+| Details | `detail_export.mjs`, `Detail*.cs` | ruim tien systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | grotendeels om (zie stap 3); de rest open |
 | Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
@@ -50,6 +50,32 @@ rooster van `spatialgrid.js`, droge kruisingen (`markDryRoad`), dubbel ingeteken
 slootlinten. Een volgend systeem vraagt de kaart daar.
 
 Stap 2 tot en met 5 is veel werk: de importgraaf van elke exporter loopt door honderden modules van `game/js`.
+
+## Bewijs per stap
+
+Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
+vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
+anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
+
+Stap 3, derde deel. Vergeleken met de delen uit een hele run van het script (per deel weggeschreven), alle byte-gelijk:
+landplekken en perrons (`DetailPlatforms.cs`; de perrons van de landhaltes, die `stationtravel.js` aan de kaart
+toevoegt, maakt `DetailStations.cs`), parkeerterreinen (`DetailParking.cs`, met de oorknipper van three.js in
+`Earcut.cs` en `facilities.json` in `DetailFacilities.cs`), garages (`DetailGarages.cs`), sluizen
+(`DetailSluices.cs`), vliegvelden (`DetailAirfields.cs`), en de scheepswerf en het skatepark als bevroren model
+(`DetailModels.cs`, `models/*.gdc.gz`: ze kijken niet naar de kaart). De spoordekken gaven geen driehoeken en zijn
+uit het script.
+
+Niet byte-gelijk: de straatnaambordjes (`DetailStreetNames.cs`). Het script gaf per run andere bordjes (de volgorde
+waarin de tegels binnenkwamen; twee runs verschillen ongeveer 20 bordjes), dus vergeleken als verzameling: 8750 tegen
+8757 bordjes, waarvan ongeveer 640 op een andere hoek van dezelfde straat.
+
+Nog in het script: kades (`quays`), sfeerlaag (`atmosphere`), carbidveld, boerenerven, discgolf, padel, seinpalen,
+kaartautomaten, dak van Paddepoel, weegbrug (`beethall`), reclameborden met plaquette en Peerd (`flavour`) en
+snackautomaten. De seinpalen, kaartautomaten en snackautomaten hangen aan spelregels die nog niet om zijn (blokseinen en
+spoorhoogte; de loopbaarheid met doorgangen; het plaatsen van de winkels). Daarna pas `detail_export.mjs` weg.
+
+Let bij elk volgend systeem op bijwerkingen van het script op de kaart (zoals de perrons van de landhaltes):
+vergelijk met een hele run, niet alleen met `--only`.
 
 ## Bewijs per stap
 

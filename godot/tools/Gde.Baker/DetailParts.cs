@@ -5,10 +5,11 @@ using System.Text.Json.Nodes;
 namespace Gde.Baker;
 
 /// <summary>
-/// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields (soccerfieldgeo.js and
-/// soccerfieldmesh.js), the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with
-/// rotors.json), horeca fronts, water spots and the models of DetailModels.cs. The other parts still come from detail_export.mjs, in the
-/// same format (GDC1). The bytes are those the script wrote for these parts.
+/// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields, the cobbled square of
+/// Bourtange, the sea with its sand flats, road barriers, windmills and masts (with rotors.json), horeca fronts, water and land
+/// spots, platforms, parking lots, garages, sluice gates, street name plates, airfields and the frozen models of
+/// DetailModels.cs. The other parts still come from detail_export.mjs, in the same format (GDC1). The bytes are those the script
+/// wrote for these parts, except for the street name plates (DetailStreetNames.cs).
 /// </summary>
 internal sealed partial class DetailParts
 {

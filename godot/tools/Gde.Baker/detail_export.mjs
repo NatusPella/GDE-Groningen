@@ -8,7 +8,9 @@
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages, the street name plates, the airfields and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages,
+// the street name plates, the airfields and the skate park are C# already (DetailParts.cs). The rail decks give no
+// triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -682,10 +684,8 @@ for (const b of buckets.values()) {
 for (const r of records) fs.writeSync(out, r);
 fs.closeSync(out);
 const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
-// what the JavaScript game has, so the tests of the port can compare
-const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
-totals.source = {
-};
+// the numbers of what the JavaScript game has, for the tests of the port: DetailParts.cs fills them
+totals.source = {};
 fs.writeFileSync(
   process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,
   `${JSON.stringify(totals, null, 1)}\n`,
