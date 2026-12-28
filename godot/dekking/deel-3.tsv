@@ -460,8 +460,8 @@ game/js/pannenkoekenschip.js	Model restaurantschip	csharp	godot/src/Gde.Game/Dec
 game/js/pannenkoekrules.js	Regels pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs		
 game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (branch godot/issues-klein)		
 game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
-game/js/parcelambience3d.js	Bermstroken en gewasvormen	ontbreekt		deels (omvang S)	
-game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	ontbreekt		niet bevestigd (omvang S)	
+game/js/parcelambience3d.js	Bermstroken en gewasvormen	csharp	godot/src/Gde.Game/Countryside/CountrysideView.cs; godot/src/Gde.Game/Countryside/FieldDecor.cs	gewassen per perceel, boeren aan het werk, hekken, balen en geparkeerde trekker; gekocht land blijft leeg	
+game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	csharp	godot/src/Gde.Game/GameSession.Holdings.cs; godot/src/Gde.Game/Countryside/FieldDecor.cs	puur uit perceel, dag en uur; gekocht land van elke speler krijgt geen decor	
 game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	ontbreekt		ontbreekt (omvang M)	
 game/js/parcelfarm.js	Gewas op percelen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
 game/js/parcelfield.js	Hekken, drinkbakken, silo's, schuren op kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
@@ -529,7 +529,7 @@ game/js/pg_foodtruck.js	Foodtruck-spel	csharp	godot/src/Gde.Simulation/Activitie
 game/js/pg_koe.js	Koe terugbrengen met verhaalfasen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs; godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
 game/js/pg_lines.js	Teksten minigames	csharp	godot/text/activitiesui.nl.json; godot/src/Gde.Simulation/Activities/ActivityBanter.cs		
 game/js/pg_skutsje.js	Skutsjesprint met brug	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs		
-game/js/pg_skutsje_brug.js	Brugstrook in de sprint	ontbreekt		ontbreekt (omvang S)	
+game/js/pg_skutsje_brug.js	Brugstrook in de sprint	niet-overgenomen	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs	de Godot-sprint is een boeienbaan op vrij water zonder brug die open moet, dus er valt niets te melden	
 game/js/pghost.js	Koppeling minigamemodules	niet-overgenomen		modulelijm	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/phone.js	Telefoon en contacten	csharp	godot/src/Gde.Game/Phone/PhoneScreen.cs; godot/src/Gde.Game/Phone/PhoneServices.cs		
 game/js/phoneapp.js	Telefoonapps	csharp	godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs; godot/src/Gde.Game/Phone/PhoneScreen.cs	bellen en berichten zijn eigen tabbladen, vijf apps ernaast; de live-app had geen bron van berichten	
