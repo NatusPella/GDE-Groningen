@@ -3,7 +3,7 @@ game/js/dayroutine.js	Dagdelen en flashbacks van gewone dagen	csharp	godot/src/G
 game/js/deck.js	Steam Deck-profiel	csharp	godot/src/Gde.Game/Main.World.cs		
 game/js/deckterrain.js	Hoogte onder bruggen en tunnels	csharp	godot/src/Gde.World/RoadHeights.cs : RoadHeights		
 game/js/decodequeue.js	Wachtrij voor tegeldecodering als de webworker wegvalt	niet-overgenomen		Browsernoodpad; TileStreamer decodeert op een eigen thread	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	ontbreekt		Geen regel die opvarenden bij zinken verbergt (grootte S)	
+game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	csharp	godot/src/Gde.Game/Main.World.cs; godot/src/Gde.Game/VehicleModels/VehicleFleet.cs (only two-wheelers carry a drawn rider, so no figure goes under with a boat)		
 game/js/dedupeguard.js	Dubbele voertuigen periodiek opruimen	niet-overgenomen		Vangnet voor de JS-voertuiglijst; VehicleSystem houdt voertuigen op id	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/deliveries.js	Gedeeld goederen- en leveringenmodel tussen loopbanen	ontbreekt		Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden (grootte M)	
 game/js/deliveryteam.js	Samen bezorgen met verdeelde adressen	csharp	godot/src/Gde.Simulation/SideJobs/DeliveryRun.cs : DeliveryRun		
