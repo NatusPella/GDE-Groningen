@@ -178,7 +178,8 @@ public sealed partial class SideJobsView : Node3D
             _shipJob = job;
             float length = barge ? 38 : 60, width = barge ? 5.2f : 10;
             Part(_ship, new BoxMesh { Size = new Vector3(length, 1.3f, width) }, new Color(barge ? "1f4f3a" : "6b2a24"), new Vector3(0, 0.45f, 0));
-            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.6f, barge ? 0.5f : 2.4f, width * 0.75f) }, new Color(barge ? "4a4d52" : "b4682a"), new Vector3(length * 0.08f, barge ? 1.35f : 2.3f, 0));
+            // the hatches stay low: the camera behind the helm looks over them
+            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.6f, barge ? 0.5f : 0.9f, width * 0.75f) }, new Color(barge ? "4a4d52" : "b4682a"), new Vector3(length * 0.08f, barge ? 1.35f : 1.55f, 0));
             Part(_ship, new BoxMesh { Size = new Vector3(length * 0.12f, 2.6f, width * 0.7f) }, new Color("e8e4d8"), new Vector3(-length * 0.38f, 2.4f, 0));
         }
         if (_ship is not null && (_ship.Visible = sails))

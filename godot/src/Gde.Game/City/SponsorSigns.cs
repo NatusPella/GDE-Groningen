@@ -38,7 +38,7 @@ public partial class SponsorSigns(GameSession session, PlayerId me, Func<TextKey
             var site = session.PlaceCatalog.Sites[found];
             var sign = new Label3D
             {
-                Text = $"{texts(new TextKey($"football.sponsor.{sponsor.Sort}.a{sponsor.First}"))} {texts(new TextKey($"football.sponsor.{sponsor.Sort}.b{sponsor.Second}"))}",
+                Text = string.Join(" ", new[] { "a" + sponsor.First, "b" + sponsor.Second }.Select(part => texts(new TextKey($"football.sponsor.{sponsor.Sort}.{part}")))),
                 FontSize = 64, PixelSize = 0.012f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
             };
             AddChild(sign);
