@@ -70,9 +70,9 @@ Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 | P8 | Verdieping, flat, appartementen, hotelkamers | `interiorupper.js`, `interiorflat.js` | P5, P6, P7 | gedaan |
 | P9 | Meubels als dozen en het kleine spul | `interiorbuild3d.js` (`DRAW`, `shade`), `interiordressing.js` | P0 (losse functies per meubeltype) | gedaan: `Dressing.cs`, `Shapes.cs`. De vormen van hogere verdiepingen en hallen vallen onder de controle van P10 |
 | P10 | Record en tegellus: opdracht `Gde.Baker interiors <wereld> <uit>` | `building.mjs`, `bake.mjs` | P3 tot P9 | open. Controle: record per pand, bytes van de uitgepakte `.gin` |
-| P11 | Hallen en museum | `interieurplan.js`, `interieur3d.js`, `halldetail.mjs`, `museumplan.js`, `museum3d.js`, `GeoBuilder` uit `pixelart3d.js`, `halls.mjs` | P0 (verder los) | open. Controle: `halls.bin` van Node op de hoekpunten |
-| P12 | De flat van Tammo en Tessa | `home.js` (`getHome`), `home3d.js` (`buildHomeExterior3D`), `places.mjs` | P11 (meshschrijver) | open; basis is de stand van `godot/binnen-2` (5eae49163), in deze branch samengevoegd |
-| P13 | Het huis van Beppe | `beppe_garden.js` (`ensureSite` en de vier bouwers), dat de tegels, hoogte en het wegennet leest | P11 | open |
+| P11 | Hallen en museum | `interieurplan.js`, `interieur3d.js`, `halldetail.mjs`, `museumplan.js`, `museum3d.js`, `GeoBuilder` uit `pixelart3d.js`, `halls.mjs` | P0 (verder los) | gedaan: `Halls/`. Controle: `halls.bin` van Node, byte voor byte |
+| P12 | De flat van Tammo en Tessa | `home.js` (`getHome`), `home3d.js` (`buildHomeExterior3D`), `places.mjs` | P11 (meshschrijver) | gedaan: `Halls/Home.cs`; gelijk aan Node |
+| P13 | Het huis van Beppe | `beppe_garden.js` (`ensureSite` en de vier bouwers), dat de tegels, hoogte en het wegennet leest | P11 | gedaan: `Halls/Beppe*.cs`, `Ground.cs`, `Regions.cs`; `halls.bin` is in zijn geheel byte voor byte gelijk |
 
 Parallel te doen nu: P4, P5, P11 en P12. P4 kan ook: P3 is er.
 
@@ -81,5 +81,7 @@ Tot dat moment blijft het script de bake doen.
 
 ## Opgemerkt
 
-- `places.mjs` vangt een mislukte Beppe op en bakt door (`beppe not baked`): na het overzetten hoort dat een fout te zijn.
+- `places.mjs` vangt een mislukte Beppe op en bakt door (`beppe not baked`); in C# is dat een fout.
+- `halls.bin` op zichzelf: `dotnet run --project tools/Gde.Baker -- halls <de ene wereld> <uit> [halls.bin van Node]`; die laatste komt uit `tools/interior-bake/halls-ref.mjs` en het verschil geeft exitcode 1.
+- De plek van Beppe (`Ground.cs`) leest alleen wat de keuze nodig heeft. Niet overgezet: de terugval op het wereldeinde, `dropNeedlessDeck`, `bridge_fixes.json`, de reparatie van strikken in sloten, dubbele meren en verkeerd geplaatste gebouwen. Met de huidige wereld is de uitkomst gelijk; wijkt ze na een nieuwe wereld af, dan hier zoeken.
 - De JavaScript-bake is traag: 67 tegels duren met één proces ongeveer 100 seconden.
