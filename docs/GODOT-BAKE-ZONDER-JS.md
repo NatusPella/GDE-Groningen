@@ -13,7 +13,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
 | Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
 | Borden, winkels, straatmeubilair | `scenery_export.mjs`, `street_export.mjs`, `sign_faces.mjs` | `roadsigns/`, `facilities.js`, `winkelkit.js`, three.js | JSON en een binair straatbestand (hangt van de wereld af) | open |
-| Details | `detail_export.mjs`, `Detail*.cs` | ruim tien systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | grotendeels om (zie stap 3); de rest open |
+| Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
 | Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
@@ -35,7 +35,7 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
 
 1. Wereld samenvoegen en grondkleur (gedaan).
 2. `sign_faces.mjs` en `street_export.mjs` met `scenery_export.mjs`: regels over kaartgegevens, weinig 3D.
-3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen.
+3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen (gedaan, het script is weg).
 4. `hero_export.mjs` en `kit_export.mjs`: de modelbouwers. Vaste modellen (die niet van de plek afhangen) kunnen als
    bevroren meshbestand in git als ze klein zijn; de plaatsing wordt C#.
 5. Interieurs.
@@ -76,28 +76,26 @@ De vaste vormen staan per onderdeel in `models/*.gdm.gz` (een keer met de bouwer
 onderdelen er staan en waar, beslist C# op de kaart (`DetailPlaces.cs`, `DetailSport.cs`). Gelijk aan een hele run van
 het script (hoekpunten op twee decimalen en kleuren).
 
-Nog in het script, met wat ervoor nodig is:
+Stap 3, laatste deel. `detail_export.mjs` is weg.
 
-- kades (`quays`, veruit het meeste): `quaywalls.js` met `waterindex.js`, de oevers van `waterlevels.js`, het groen van
-  de kaart en de brugdekken;
-- sfeerlaag (`atmosphere`): `ambience3d.js` met zijn plaatsingsplan;
-- seinpalen: de routes, blokken en spoorhoogte van `railway.js`;
-- kaartautomaten: de plaatsing en loopbaarheid van `stationtravel.js`;
-- snackautomaten: het plaatsen van de winkels (`shops.js`);
-- reclameborden, plaquette en Peerd (`flavour`): de bomen van de kaart met hun opruimregel en `offStreetLevel`.
+- Reclameborden, plaquette en Peerd (`DetailFlavour.cs`): gelijk aan het script.
+- Kaartautomaten en seinpalen (`DetailRail.cs`): gelijk, behalve 26 palen die het script op de dubbele reliëfhoogte
+  zette (0,1 tot 1,5 m).
+- Sfeerlaag (`DetailAtmosphere.cs`, `DetailModelBuilder.cs`): alle driehoeken van het script, plus de blauwe
+  voetbrug (H.N. Werkmanbrug), die het script wel plande maar nooit wegschreef.
+- Kades (`DetailQuays.cs`): kademeubilair, riet en woonboten. Ongeveer 1 tot 2% van de driehoeken wijkt af: bij water
+  dat zowel vast als gestreamd in de kaart staat, kiest C# op een paar plekken een andere oeverindeling. Muren,
+  oevervlakken en brugdekken zaten niet in de uitvoer van het script.
+- Snackautomaten: nu op de eigen plekken van het spel (de snackrijen van `data-src/places/points.json` en de
+  stadsstations), 99 in plaats van de 10 van het script.
 
-Daarna pas `detail_export.mjs` weg.
+Nog niet bekeken in beeld. Het Godot-spel tekent snack- en kaartautomaten ook zelf (`VendingView.cs`,
+`FolkView.cs`); of de gebakken exemplaren blijven, is nog te beslissen.
 
-Let bij elk volgend systeem op bijwerkingen van het script op de kaart (zoals de perrons van de landhaltes):
-vergelijk met een hele run, niet alleen met `--only`.
+De vaste vormen in `models/` maak je opnieuw met `node tools/Gde.Baker/models_export.mjs <gebouwde wereld>`.
 
 ## Bewijs per stap
 
 Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
 vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
 anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
-
-Landplekken (`landspots`) staan in C# (byte-gelijk met `--only=landspots`), maar zitten nog niet in de bake: in de hele
-bake voegt `stationtravel.js` bij de kaartjesautomaten eerst de perrons van de landhaltes aan de kaart toe, en daarop
-vervallen perronkits (834 plekken tegen 861). Ze gaan om zodra de landhaltes in C# zijn. Let bij elk volgend systeem op
-zulke bijwerkingen: vergelijk ook de hele bake, niet alleen `--only`.

@@ -1054,21 +1054,21 @@ game/js/savestore.js	bestaande voortgang van de oude desktop-app vinden	csharp	g
 game/borderplaces.json	plaatsen aan de grens	csharp	godot/data-src/places/export.mjs		
 game/bridge_fixes.json	brugcorrecties	csharp	godot/src/Gde.World/BridgeFixes.cs		
 game/duikplekken.json	duikplekken	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs		
-game/echteplekken.json	echte plekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/echteplekken.json	echte plekken	csharp	godot/tools/Gde.Baker/DetailSport.cs		
 game/facilities.json	voorzieningen en tankstations	csharp	godot/src/Gde.Simulation/Terrain/FuelStations.cs		
 game/grenzen.json	gebiedsgrenzen en plaatsnamen	csharp	godot/src/Gde.Simulation/Places/Areas.cs		
-game/horecazaken.json	horecazaken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/horecazaken.json	horecazaken	csharp	godot/tools/Gde.Baker/DetailSpots.cs		
 game/landmarkkits.json	herkenningspunten	csharp	godot/tools/Gde.Baker/kit_export.mjs		
 game/marinas.json	jachthavens	csharp	godot/tools/Gde.Baker/Scenery.cs		
-game/shopplaces.json	winkelplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/shopplaces.json	winkelplekken	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
 game/sluizen.json	sluizen	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs		
 game/stad.json	stadsgegevens voor filmpjes en geluid	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs	gebruik niet volledig nagegaan	
-game/streekplekken.json	streekplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/streekplekken.json	streekplekken	csharp	godot/tools/Gde.Baker/DetailKits.cs		
 game/trainschedule.json	treindienstregeling	csharp	godot/src/Gde.Simulation/Transit/TrainTimetable.cs		
 game/vaarnet.json	vaarnet	csharp	godot/src/Gde.Simulation/Transit/TourBoat.cs		
 game/vliegplekken.json	vliegvelden	csharp	godot/src/Gde.Game/Transit/AirTraffic.cs		
-game/voetbalvelden.json	voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs		
-game/waterplekken.json	waterplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/voetbalvelden.json	voetbalvelden	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
+game/waterplekken.json	waterplekken	csharp	godot/tools/Gde.Baker/DetailKits.cs		
 game/mapextras.json	kaartaanvullingen (gaan bij de wereldbouw de wereld in)	csharp	godot/tools/Gde.Baker/Source.cs	via de gebouwde wereld; niet apart gecontroleerd	
 game/vaarnet_fixes.json	correcties op het vaarnet bij het laden	ontbreekt		Godot leest vaarnet.json; deze aanvulling wordt nergens gelezen.	
 game/data/dienstregeling_groningen.json	busdienstregeling	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs		

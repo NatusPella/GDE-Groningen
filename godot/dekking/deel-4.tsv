@@ -81,7 +81,7 @@ game/js/promptplace.js	Plaatsing van wereldprompts	ontbreekt		prompt staat vast 
 game/js/prompts.js	Toetsprompts in de wereld met leerbeheer	ontbreekt		een HUD-promptregel; geen zwevende chips per doel en geen 'al geleerd'-onderdrukking (grootte M)	
 game/js/prompttick.js	Promptzoeker op lage frequentie	niet-overgenomen		webprestatie-truc	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
 game/js/propclear.js	Losse props niet op de weg	csharp	godot/tools/Gde.Baker/Furniture.cs: Furniture		
-game/js/propfilter.js	Wegcheck voor kit-props bij het bakken	csharp	godot/tools/Gde.Baker/detail_export.mjs: propfilter		
+game/js/propfilter.js	Wegcheck voor kit-props bij het bakken	csharp	godot/tools/Gde.Baker/DetailMap.cs		
 game/js/propgrips.js	Voorwerpen in de hand	csharp	godot/src/Gde.Game/Characters/HandItems.cs: HandItems		
 game/js/propmodels3d.js	Modellen straatmeubilair	csharp	godot/src/Gde.Game/Props.Street.cs: Props		
 game/js/propregister.js	Eén register van props	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs: PropShapes		
@@ -97,7 +97,7 @@ game/js/pvparena.js	PvP-arena	csharp	godot/src/Gde.Simulation/Combat/ArenaSystem
 game/js/qte.js	Instelling Quicktime: normaal, makkelijk, overslaan per speler	ontbreekt		QteMode zit in de moeilijkheidsopties van de save; geen apparaatinstelling Quicktime-events (grootte S)	
 game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	ontbreekt		vaste kwaliteitsniveaus, geen adaptieve regelaar (grootte M)	
 game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs: QualityLevel		
-game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
+game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/DetailQuays.cs		
 game/js/quickconsume.js	Snel eten uit de actiewaaier	csharp	godot/src/Gde.Game/Main.Extras.cs: EatSomething		
 game/js/quitconfirmui.js	'Weet je het zeker?' bij afsluiten	ontbreekt		geen bevestiging bij Afsluiten gevonden (grootte S)	
 game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	csharp	godot/src/Gde.Simulation/Activities/RaceDressing.cs		
@@ -259,7 +259,7 @@ game/js/scenariomusic.js	Scenariomuziek bij race, achtervolging en sport	csharp	
 game/js/scene/blobschaduw.js	Blobschaduwen	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	Godot echte schaduwen (instelling shadows)	
 game/js/scene/camraycast.js	Camera-raycast	godot	godot/src/Gde.Game/Main.Body.cs en Godot physics/eigen wandraster		
 game/js/scene/raychunks.js	Raycast-chunks camera-occlusie	niet-overgenomen		webprestatie-truc	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
-game/js/scene/shoreitems.js	Oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: shoreParts		
+game/js/scene/shoreitems.js	Oevers	csharp	godot/tools/Gde.Baker/DetailQuays.cs		
 game/js/scene/waterbatch.js	Water samenvoegen per cel	godot	godot/src/Gde.Game/TileStreamer.cs	gebakken tegels en Godot-batching	
 game/js/scene3d.js	Hoofdscène en weergave	csharp	godot/src/Gde.Game/Main.World.cs: Main		
 game/js/scene3d/airline3d.js	Luchtlijn naar doel	csharp	godot/src/Gde.Game/Craft/AviationView.cs: AirGuide		
@@ -292,7 +292,7 @@ game/js/seatiles.js	Open zee als water	csharp	godot/tools/Gde.Baker/Details.cs: 
 game/js/seating3d.js	Zitten op fiets en in voertuig	csharp	godot/src/Gde.Game/Characters/RideSeats.cs: RideSeats		
 game/js/seawater.js	Zee bevaarbaar voor boten	csharp	godot/src/Gde.Simulation/Terrain/WaterTypes.cs: WaterTypes		
 game/js/seededrandom.js	Gezaaide willekeur	csharp	godot/src/Gde.Simulation/Wardrobe/ShopStock.cs: mulberry32		
-game/js/seinpalen3d.js	Seinpalen en stopmarkers langs het spoor	ontbreekt		gebakken door detail_export, maar geen wisselende seinkleur uit bloktoestand (grootte S)	
+game/js/seinpalen3d.js	Seinpalen en stopmarkers langs het spoor	ontbreekt		gebakken door Gde.Baker (DetailRail.cs), maar geen wisselende seinkleur uit bloktoestand (grootte S)	
 game/js/semitrailer.js	Vrachtwagen met oplegger	csharp	godot/src/Gde.Simulation/Vehicles/TrafficRigs.cs: TrafficRigs		
 game/js/serverbrowser.js	Serverbrowser	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs: TogetherPage		
 game/js/serverbrowserbron.js	Openbare sessielijst lezen	csharp	godot/src/Gde.Net/Online/PublicList.cs: ListedSession		
@@ -488,9 +488,9 @@ game/js/snelheidhouden.js	Snelheid vasthouden	csharp	godot/src/Gde.Simulation/Ve
 game/js/snelladen.js	F9 snel laden	ontbreekt		geen snelladen of snelopslaan-toets (grootte S)	
 game/js/snelladenregels.js	Regels snel laden (twee keer drukken)	ontbreekt		niet aanwezig (grootte S)	
 game/js/snelwaypoint.js	Eén toets zet of wist routepunt op eigen doel	ontbreekt		alleen via de kaart (grootte S)	
-game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs: soccerFields		
-game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
-game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
+game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
+game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
+game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
 game/js/soepstatus.js	Soepkoerier met zichtbare kwaliteitsmaat	ontbreekt		SoupRules bestaat; gedeelde maat-HUD met oordeel niet teruggevonden (grootte S)	
 game/js/softlock.js	Vangnet: geen verhaalstap houdt de speler vast	csharp	godot/src/Gde.Simulation/Story/Softlock.cs		
 game/js/soundcaptions.js	Geluidsondertitels	csharp	godot/src/Gde.Game/Ui/Logic/Captions.cs: Captions		

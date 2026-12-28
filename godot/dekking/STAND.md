@@ -51,7 +51,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Graskant en hekpalen rond je eigen akker (akkerrand.js): Rand van de eigen akker niet gevonden in FarmFieldView
 - [S] Regels van het akte 1-spektakel (akte1_plan.js): Zie akte1_aaa
 - [S] Spektakel van akte 2 en de bietencampagne (akte2_plan.js): Specifieke opstellingen (weegbrug, plannen) niet gevonden
-- [S] Sfeer per zone in de wereld (rekwisieten en leven) (ambience3d.js): Sfeerlaag is stilstaand meegebakken (detail_export.mjs); bewegende en tijdgebonden delen ontbreken deels
+- [S] Sfeer per zone in de wereld (rekwisieten en leven) (ambience3d.js): Sfeerlaag is stilstaand meegebakken (DetailAtmosphere.cs); bewegende en tijdgebonden delen ontbreken deels
 - [S] Hulp voor wie vastloopt: meer tijd en minder schade (assist.js): Alleen een hulpaanbod (GameSettings.HelpOffer, Retry); ruimere tijd/poorten/minder schade ontbreken
 - [S] Contacten noemen eerst wat er speelt als je belt (bellenreactie.js): PhoneDesk heeft diensten maar geen reactie op actuele zaken
 - [S] Pand beheren vanuit het interieur (bezitbeheer.js): Beheerpaneel in het pand niet gevonden
@@ -137,7 +137,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Kamertje onder de Martinitoren sluit na maximumtijd (roomclock.js): niet aanwezig
 - [S] Safehouses kopen en gebruiken (safehuizen.js): kopen en slapen kan; reizen naar huis en voertuig laten brengen ontbreken
 - [S] Scrollstand blijft na hertekenen (scrollbehoud.js): niet teruggevonden bij hertekende pagina's
-- [S] Seinpalen en stopmarkers langs het spoor (seinpalen3d.js): gebakken door detail_export, maar geen wisselende seinkleur uit bloktoestand
+- [S] Seinpalen en stopmarkers langs het spoor (seinpalen3d.js): gebakken door Gde.Baker (DetailRail.cs), maar geen wisselende seinkleur uit bloktoestand
 - [S] Scène overslaan door vast te houden (skiphold.js): overslaan gaat bij één druk
 - [S] Helipad en heli in beeld (skyprops3d.js): niet aanwezig
 - [S] F9 snel laden (snelladen.js): geen snelladen of snelopslaan-toets

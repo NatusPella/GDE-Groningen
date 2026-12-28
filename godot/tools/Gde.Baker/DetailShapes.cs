@@ -5,7 +5,8 @@ namespace Gde.Baker;
 /// <summary>
 /// The few things of three.js the details need (ADR 0112): its box and cylinder, a placement matrix and the turning of a
 /// mesh into triangles, with the same order of corners and the same arithmetic (positions as floats, matrices in doubles),
-/// so the bytes are those detail_export.mjs wrote. Also the sign and instance records of the detail file.
+/// so the bytes are those the
+/// JavaScript builders wrote. Also the sign and instance records of the detail file.
 /// </summary>
 internal sealed partial class DetailParts
 {

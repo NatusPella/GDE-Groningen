@@ -61,10 +61,10 @@
  },
  "andersGedekt": {
   "marketprops.js": "Props.Street.cs (terrasstoelen en -tafels, parasols en kramen uit street_export)",
-  "airfield3d.js": "detail_export (vliegvelden, vereenvoudigd tot blokken)",
-  "ambiencemodels.js": "detail_export (sfeerlaag)",
+  "airfield3d.js": "Gde.Baker (vliegvelden, vereenvoudigd tot blokken)",
+  "ambiencemodels.js": "Gde.Baker (sfeerlaag)",
   "canopies3d.js": "Gde.Baker (luifels uit de tegels)",
-  "eatery3d.js": "detail_export via eaterymesh.js",
+  "eatery3d.js": "Gde.Baker (horecagevels)",
   "farlod.js": "Gde.Baker (verre cellen)",
   "horizon3d.js": "Gde.Baker/Horizon.cs",
   "landmarkmodels.js": "hero_export",

@@ -21,6 +21,9 @@ internal sealed class DetailMap
     {
         /// <summary>The eaves of a building as the game read them (hmax, eave or the storeys).</summary>
         public double Height;
+        /// <summary>Of water: what its shore is (a province row) and the height of its surface.</summary>
+        public string? Bank;
+        public double? Level;
         public double Width;
         public string Kind = "", Type = "", Name = "";
         /// <summary>The bridge of the data or of a dry deck (markDryRoad).</summary>
@@ -73,7 +76,7 @@ internal sealed class DetailMap
 
     private readonly Dictionary<(int, int), Entry> _entries = [];
     private readonly Dictionary<(int, int), Tile> _tiles = [];
-    private Grid _roadGrid = new(80), _waterGrid = new(160), _railGrid = new(160), _buildingGrid = new(80);
+    private Grid _roadGrid = new(80), _waterGrid = new(160), _railGrid = new(160), _buildingGrid = new(80), _greenGrid = new(64);
     private List<Point> _trees = [];
     private readonly Dictionary<Shape, Building> _buildings = new(ReferenceEqualityComparer.Instance);
     private (int I, int J, int Size) _block;
@@ -180,6 +183,7 @@ internal sealed class DetailMap
         _waterGrid = new(160);
         _railGrid = new(160);
         _buildingGrid = new(80);
+        _greenGrid = new(64);
         _buildings.Clear();
         _trees = [];
         var tiles = new List<Tile>();
@@ -190,7 +194,7 @@ internal sealed class DetailMap
                 if (!_tiles.TryGetValue((i, j), out var tile))
                 {
                     var tables = Gdt.ReadTile(Read(entry), out _,
-                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection) | Gdt.Section(Gdt.Trees));
+                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection) | Gdt.Section(Gdt.Trees) | Gdt.Section(Gdt.Green));
                     // the pinned city keeps the water mapped twice, the streamed province leaves the twin out
                     _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank,
                         _stubs.GetValueOrDefault(entry.Key, _stubs.Count + entry.Rank));
@@ -208,7 +212,7 @@ internal sealed class DetailMap
         var roads = _roads = [];
         foreach (var tile in tiles)
         {
-            foreach (var (section, grid) in new[] { (Gdt.Roads, _roadGrid), (Gdt.Water, _waterGrid), (RailSection, _railGrid), (Gdt.Buildings, _buildingGrid) })
+            foreach (var (section, grid) in new[] { (Gdt.Roads, _roadGrid), (Gdt.Water, _waterGrid), (RailSection, _railGrid), (Gdt.Buildings, _buildingGrid), (Gdt.Green, _greenGrid) })
             {
                 if (!tile.Tables.TryGetValue(section, out var t)) continue;
                 for (var r = 0; r < t.Rows; r++)
@@ -238,7 +242,7 @@ internal sealed class DetailMap
                         roads.Add(shape);
                     }
                     else if (section == Gdt.Water)
-                        shape.Flat = Truthy(t.Get("flat", r)) && t.Get("nav", r) is null;
+                        Water(shape, t, r, gid, tile.Rank);
                     else if (section == Gdt.Buildings)
                     {
                         shape.Height = t.Number("hmax", r, 0) is > 0 and var top ? top : t.Number("eave", r, 0) is > 0 and var eave ? eave : t.Number("h", r, 0);
@@ -257,7 +261,7 @@ internal sealed class DetailMap
     }
 
     // waterdupes.js: a row another row of the same kind and level covers for the most part, and of about its size
-    private static HashSet<int> Twins(Table t)
+    private static HashSet<int> Twins(Table t, long below = long.MaxValue)
     {
         const double cover = 0.9, ratio = 0.6;
         const int grid = 9;
@@ -265,7 +269,7 @@ internal sealed class DetailMap
         for (var r = 0; r < t.Rows; r++)
         {
             var points = t.Points("pts", r);
-            if (points.Length <= 3) continue;
+            if (points.Length <= 3 || t.Number("gid", r, -1) >= below) continue;
             double area = 0;
             for (int i = 0, j = points.Length - 1; i < points.Length; j = i++) area += (points[j].X + points[i].X) * (points[j].Y - points[i].Y);
             rows.Add((r, Outline(points), Math.Abs(area / 2)));
@@ -515,6 +519,64 @@ internal sealed class DetailMap
             .OrderBy(s => Math.Max(Math.Floor(s.MinX / 80), Math.Floor((x - r) / 80)))
             .ThenBy(s => Math.Max(Math.Floor(s.MinY / 80), Math.Floor((y - r) / 80)))
             .ThenBy(s => _roadOrder[s.Gid])];
+    }
+
+    private static void Water(Shape shape, Table t, int r, long gid, int rank)
+    {
+        shape.Flat = Truthy(t.Get("flat", r)) && t.Get("nav", r) is null;
+        shape.Kind = t.Text("kind", r);
+        shape.Name = t.Text("name", r);
+        shape.Bank = t.Get("bank", r) is null ? null : t.Text("bank", r);
+        shape.Level = t.Get("lv", r) is double level ? level : null;
+        shape.Gid = gid;
+        // the overlay rows came in like the streamed ones, also in a built-up tile
+        shape.Rank = gid >= OverlayGid ? int.MaxValue : rank;
+    }
+
+    /// <summary>The built-up tiles of the JavaScript game (cityTiles).</summary>
+    public IEnumerable<(int I, int J)> PinnedTiles() =>
+        _entries.Where(e => e.Value.Rank != int.MaxValue).OrderBy(e => e.Value.Rank).Select(e => e.Key);
+
+    /// <summary>All water of those tiles; the game held it whole.</summary>
+    public WaterRows PinnedWater()
+    {
+        var grid = new Grid(160);
+        var seen = new HashSet<long>();
+        var twins = new HashSet<long>();
+        foreach (var entry in _entries.Values.Where(e => e.Rank != int.MaxValue).OrderBy(e => e.Rank))
+        {
+            if (!Gdt.ReadTile(Read(entry), out _, Gdt.Section(Gdt.Water)).TryGetValue(Gdt.Water, out var t)) continue;
+            // the same water mapped twice (waterdupes.js): the second one gets nothing on its shore
+            foreach (var r in Twins(t, OverlayGid)) twins.Add((long)t.Number("gid", r, -1));
+            // an overlay row that only repeats a city row was not loaded at all
+            foreach (var r in Twins(t))
+                if (t.Number("gid", r, -1) >= OverlayGid) twins.Add((long)t.Number("gid", r, -1));
+            for (var r = 0; r < t.Rows; r++)
+            {
+                var gid = (long)t.Number("gid", r, -1);
+                if (gid >= OverlayGid || (gid >= 0 && !seen.Add(gid)) || t.Points("pts", r) is not { Length: > 0 } points) continue;
+                var shape = Outline(points);
+                Water(shape, t, r, gid, entry.Rank);
+                grid.Add(shape);
+            }
+        }
+        return new(grid.Near, twins);
+    }
+
+    internal sealed record WaterRows(Func<double, double, double, double, List<Shape>> Near, HashSet<long> Twins);
+
+    public List<Shape> WaterNear(double x, double y, double r)
+    {
+        Load();
+        return _waterGrid.Near(x - r, y - r, x + r, y + r);
+    }
+
+    public bool InGreen(double x, double y)
+    {
+        Load();
+        foreach (var g in _greenGrid.Near(x - 1, y - 1, x + 1, y + 1))
+            if (x >= g.MinX && x <= g.MaxX && y >= g.MinY && y <= g.MaxY && Inside(x, y, g.Points)) return true;
+        return false;
     }
 
     public List<Shape> BuildingShapesNear(double x, double y, double r)

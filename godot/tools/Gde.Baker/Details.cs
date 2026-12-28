@@ -14,7 +14,7 @@ internal sealed record DetailSign(double X, double Y, float Height, float Normal
 /// <summary>The sea in one tile (seatiles.js): the map has only the coast line.</summary>
 internal sealed record SeaPolygon(float Level, Point[] Ring);
 
-/// <summary>What detail_export.mjs writes, findable per tile: the parts of the JavaScript game's world that no table of the tiles holds.</summary>
+/// <summary>The detail file of <see cref="DetailParts"/>, findable per tile: what no table of the tiles holds.</summary>
 internal sealed class Details
 {
     public static readonly Details None = new();
@@ -27,7 +27,7 @@ internal sealed class Details
 
     private static ILookup<(int, int), T> Empty<T>() => Array.Empty<T>().ToLookup(_ => (0, 0));
 
-    /// <summary>The records of all the files together: the one of the script and the one of <see cref="DetailParts"/>.</summary>
+    /// <summary>The records of all the files together.</summary>
     public static Details Load(params string[] paths)
     {
         var triangles = new List<DetailTriangles>();

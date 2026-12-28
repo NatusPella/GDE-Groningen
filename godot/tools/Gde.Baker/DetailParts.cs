@@ -5,11 +5,10 @@ using System.Text.Json.Nodes;
 namespace Gde.Baker;
 
 /// <summary>
-/// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields, the cobbled square of
-/// Bourtange, the sea with its sand flats, road barriers, windmills and masts (with rotors.json), horeca fronts, water and land
-/// spots, platforms, parking lots, garages, sluice gates, street name plates, airfields and the frozen models of
-/// DetailModels.cs. The other parts still come from detail_export.mjs, in the same format (GDC1). The bytes are those the script
-/// wrote for these parts, except for the street name plates (DetailStreetNames.cs).
+/// The detail file (GDC1): what no table of the tiles holds, all of it world content and the same for every player. The football
+/// fields, the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with rotors.json),
+/// horeca fronts, water and land spots, platforms, parking lots, garages, sluice gates, street name plates, airfields, the frozen
+/// models of DetailModels.cs, billboards, the atmosphere layer, the quays, ticket and snack machines and the signals.
 /// </summary>
 internal sealed partial class DetailParts
 {
@@ -109,6 +108,7 @@ internal sealed partial class DetailParts
         var sheds = new HashSet<(double, double)>();
         var padel = PadelDefs(map, game);
         var snacks = SnackSpots(map, game);
+        if (Wanted("quays")) Waterside(map);
         if (Wanted("atmosphere")) Atmosphere(map, businesses);
         if (Wanted("machines")) TicketMachines(Stations.Machines(map, jsWorld, (x, y, px, py) => Entrance(map, x, y, px, py)));
         if (Wanted("signals")) SignalPosts(Stations.Signals(map, jsWorld, map.RailHeight()));
@@ -175,15 +175,14 @@ internal sealed partial class DetailParts
         }
     }
 
-    /// <summary>Adds these numbers to the counts file of the script.</summary>
-    public void AddCounts(string file)
+    /// <summary>The numbers of the parts and of their sources (details.counts.json).</summary>
+    public void WriteCounts(string file)
     {
-        if (!File.Exists(file)) return;
-        var counts = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
-        foreach (var (name, value) in Counts)
-            counts[name] = (name is "triangles" or "records" ? counts[name]?.GetValue<long>() ?? 0 : 0) + value;
-        if (counts["source"] is JsonObject source)
-            foreach (var (name, value) in _sources) source[name] = value;
+        var counts = new JsonObject();
+        foreach (var (name, value) in Counts) counts[name] = value;
+        var source = new JsonObject();
+        foreach (var (name, value) in _sources) source[name] = value;
+        counts["source"] = source;
         File.WriteAllText(file, counts.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
     }
 

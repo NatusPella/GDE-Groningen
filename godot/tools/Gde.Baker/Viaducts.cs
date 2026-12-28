@@ -4,7 +4,7 @@ namespace Gde.Baker;
 
 /// <summary>
 /// The continuous viaduct (<see cref="RailValleys"/>): the track of all tiles is one network, so the heights are worked out
-/// before the tiles are baked. The pillars and decks of detail_export.mjs come from the game's own map, which does the same.
+/// before the tiles are baked. The pillars and decks of the game's own map do the same.
 /// </summary>
 internal sealed class Viaducts
 {

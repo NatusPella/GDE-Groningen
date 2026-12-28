@@ -440,7 +440,7 @@ game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	on
 game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs		
 game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
 game/js/padcombo.js	Controllercombinaties	ontbreekt		herhaal en voertuigwissel ontbreken (omvang S)	
-game/js/paddepoel3d.js	Dak winkelcentrum Paddepoel	csharp	godot/tools/Gde.Baker/detail_export.mjs buildPaddepoelRoof		
+game/js/paddepoel3d.js	Dak winkelcentrum Paddepoel	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/padel.js	Padelbanen met vaste paren en publiek	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
 game/js/padelclubavond.js	Clubavond met halve competitie	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
 game/js/padellines.js	Teksten van het padelpaar	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs padellines		
@@ -481,8 +481,8 @@ game/js/parkeergarage.js	Parkeergarages	csharp	godot/src/Gde.Simulation/Economy/
 game/js/parkeerpaal.js	Betalen bij de parkeerpaal	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
 game/js/parkeerwacht.js	Parkeerwachter	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
 game/js/parkeerwacht3d.js	Parkeerwachter in beeld	csharp	godot/src/Gde.Game/Main.World.cs Parking.Walking		
-game/js/parkinglots.js	Parkeerterreinen	csharp	godot/tools/Gde.Baker/detail_export.mjs; godot/tools/Gde.Baker/Details.cs		
-game/js/parkinglots3d.js	Parkeerterreinen in beeld	csharp	godot/tools/Gde.Baker/detail_export.mjs; godot/tools/Gde.Baker/Details.cs		
+game/js/parkinglots.js	Parkeerterreinen	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
+game/js/parkinglots3d.js	Parkeerterreinen in beeld	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
 game/js/parkplekken.js	Banken en bakken in bekende parken	ontbreekt		bake gebruikt alleen OSM-banken (omvang S)	
 game/js/partnerhud.js	Pijl, status en roepen van medespeler	ontbreekt		pijl en naam; status en roepen ontbreken (omvang S)	
 game/js/partnership.js	Maatschap: samen boeren	ontbreekt		ontbreekt (omvang L)	
@@ -517,7 +517,7 @@ game/js/penaltystatus.js	Stappenstrook penalty	ontbreekt		alleen ActivityPanel (
 game/js/perceelmap.js	Percelen op de kaart met koop en huur	ontbreekt		godot/src/Gde.Game/Ui/Logic/MapLegend.cs percelen en tekoop; kleuren per eigendom niet gevonden (omvang S)	
 game/js/percelen.js	Percelen en erven	ontbreekt		godot/src/Gde.Simulation/Economy/PropertySystem.cs; machinecatalogus, bodemnamen en opslagregels deels (omvang S)	
 game/js/perrons.js	Perrons beloopbaar op hoogte	ontbreekt		godot/src/Gde.Game/Transit/TransitScene.cs Platforms is alleen beeld (omvang S)	
-game/js/perrons3d.js	Perrons in beeld	csharp	godot/tools/Gde.Baker/detail_export.mjs buildPerrons3D; godot/tools/Gde.Baker/Details.cs		
+game/js/perrons3d.js	Perrons in beeld	csharp	godot/tools/Gde.Baker/DetailPlatforms.cs; godot/tools/Gde.Baker/Details.cs		
 game/js/personagedossier.js	Dossier per personage	ontbreekt		godot/src/Gde.Game/Story/JournalPages.cs heeft geen dossier (omvang M)	
 game/js/personlod.js	Lichtere figuren op afstand	godot	Godot mesh-LOD; godot/src/Gde.Game/Characters/CharacterRenderer.cs		
 game/js/petfollow.js	Huisdier volgt	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.cs Pets		
