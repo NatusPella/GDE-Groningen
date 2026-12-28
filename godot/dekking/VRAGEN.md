@@ -148,3 +148,19 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; een gast verbindt vanzelf opnieuw en de wereld loopt door.
 - **Bij ja:** Niemand wacht op een scherm als iemand wegvalt.
 - **Bij nee:** Er komt een wachtscherm met een groepskeuze om te pauzeren (M).
+
+## 30. Mag op bezoek in het safehuis van een medespeler vervallen?
+
+- **Gaat over** (1 registerregel): Samen spelen, langsgaan in het veilige huis van een ander.
+- **Modules:** coophuizen.js.
+- **Aanbeveling:** Ja; safehuizen hebben in de Godot-versie geen binnenkant.
+- **Bij ja:** Spelers zien elkaar buiten en in de gedeelde plekken; er is geen huisbezoek.
+- **Bij nee:** Safehuizen krijgen eerst een eigen kamer, daarna bezoek (M).
+
+## 31. Komt de vrachtketen over water later?
+
+- **Gaat over** (1 registerregel): een lading van een medespeler zelf over water varen.
+- **Modules:** binnenvaartketen.js.
+- **Aanbeveling:** Ja, later, als de vrachtketen tussen spelers er is.
+- **Bij ja:** Eerst de keten over de weg en het water (M).
+- **Bij nee:** Handel tussen spelers blijft beperkt tot oogst en snacks.
