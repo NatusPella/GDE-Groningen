@@ -162,6 +162,11 @@ public partial class Main
                     var id = _busesNear[i].Id;
                     return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, id)));
                 }
+            // at the sign without a bus: pick a destination on the map and ride there (fasttravellive.js)
+            if (_session.Police.Status(Me).Stars == 0 && _nav is not null)
+                foreach (var stop in buses.Stops)
+                    if (at.DistanceTo(stop.Position) < 3)
+                        return ("Reis vanaf deze halte", () => _nav!.OpenMap());
         }
         return null;
     }

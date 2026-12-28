@@ -120,7 +120,7 @@ game/js/farmworkers3d.js	Zichtbare AI-werkers op percelen (beeld)	ontbreekt		Ont
 game/js/farmyardwork.js	Van wie het erf is bij samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/farprops.js	Verre objecten en windmolenrotors	csharp	godot/src/Gde.Game/Effects/Rotors.cs : Rotors		
 game/js/fasttravel.js	Snelreizen met bus, trein en taxi	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs : TravelOptions; godot/src/Gde.Simulation/Transit/JourneySystem.cs : JourneySystem		
-game/js/fasttravellive.js	Snelreizen vanaf halte en taxistandplaats	ontbreekt		Alleen via de kaart en telefoon, niet door bij halte of standplaats in te stappen (grootte S)	
+game/js/fasttravellive.js	Snelreizen vanaf halte en taxistandplaats	csharp	godot/src/Gde.Game/Main.Input.cs; godot/src/Gde.Game/Map/NavigationUi.cs		
 game/js/fatbikedodge.js	Fatbikes ontwijken (M08)	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : Fatbike		
 game/js/fatbikeplanner.js	Fatbikes komen over de weg van de speler	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : Fatbike		
 game/js/fatbikerider.js	Fietser nooit in T-houding	godot	godot/src/Gde.Game/Characters/RideSeats.cs	Pose-textuur en RideSeats tekenen elke berijder in houding (Game/Characters)	
