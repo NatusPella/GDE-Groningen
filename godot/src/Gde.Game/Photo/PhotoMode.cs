@@ -18,7 +18,7 @@ public partial class PhotoMode : Node
     [
         ("walk", "{WASD}", "lstick"), ("look", "{MOUSE}", "rstick"), ("up", "{SPATIE}", ""), ("down", "input.key.ctrl", ""),
         ("faster", "input.key.shift", ""), ("zoom", "{WHEEL}", ""), ("shot", "{LMB}", "a"), ("filter", "F", "x"), ("hide", "B", "y"),
-        ("home", "H", ""), ("stop", "{ESC}", "b"),
+        ("home", "H", ""), ("folder", "O", "view"), ("stop", "{ESC}", "b"),
     ];
 
     private static readonly (string Name, float Saturation, float Contrast, float Brightness, float Sepia, float Hue)[] Filters =
@@ -224,6 +224,11 @@ public partial class PhotoMode : Node
         else if (key == Key.Enter || pad == JoyButton.A) Shoot();
         else if (key == Key.B || pad == JoyButton.Y) _help.Visible = !_help.Visible;
         else if (key == Key.H) _at = _home;
+        else if (key == Key.O || pad == JoyButton.Back)
+        {
+            DirAccess.MakeDirRecursiveAbsolute(Folder);
+            OS.ShellOpen(Folder);
+        }
         return false;
     }
 
@@ -242,6 +247,11 @@ public partial class PhotoMode : Node
         (_note.Text, _note.Visible, _noteLeft) = (text, true, 2.5);
     }
 
+    // a fixed folder in the Pictures of the computer, as in the desktop app (desktop/fotomap.cjs)
+    private static string Folder => OS.GetSystemDir(OS.SystemDir.Pictures) is { Length: > 0 } pictures
+        ? pictures + "/GDE Groningen"
+        : ProjectSettings.GlobalizePath("user://fotos");
+
     // the text of the mode is not part of the picture: it is taken one frame later
     private async void Shoot()
     {
@@ -254,9 +264,9 @@ public partial class PhotoMode : Node
         var image = GetViewport().GetTexture().GetImage();
         _help.Visible = help;
         _note.Visible = note;
-        DirAccess.MakeDirRecursiveAbsolute("user://fotos");
+        DirAccess.MakeDirRecursiveAbsolute(Folder);
         Shot?.Invoke(_camera, (float)image.GetWidth() / image.GetHeight());
-        var file = $"user://fotos/gde-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png";
+        var file = $"{Folder}/gde-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png";
         Say(image.SavePng(file) == Error.Ok ? _text("photo.saved") : _text("photo.failed"));
     }
 
