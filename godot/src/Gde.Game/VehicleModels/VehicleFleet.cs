@@ -53,6 +53,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Dictionary<long, float> _spin = [], _spinNext = [];
     private Dictionary<long, float> _ajar = [], _ajarNext = [];
     private const float DoorSeconds = 0.8f;
+    private double _swell;
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
@@ -119,6 +120,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _loads.Values) batch.Count = 0;
         _spinNext.Clear();
         _ajarNext.Clear();
+        _swell = (_swell + delta) % (200 * Math.Tau);
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
         foreach (var (id, now) in _current)
         {
@@ -157,6 +159,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 var pivot = new Vector3(0, 0.33f, now.Tilt > 0 ? -0.55f : 0.55f);
                 pose *= new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -now.Tilt), Vector3.Zero)
                     * new Transform3D(Basis.Identity, -pivot);
+            }
+            // a boat rides the little waves: only what is drawn, never where the simulation has it
+            if (spec.Family == VehicleFamily.Boat)
+            {
+                var phase = (float)(_swell * 1.3 + id * 1.7);
+                pose.Origin.Y += 0.05f * MathF.Sin(phase);
+                pose.Basis *= new Basis(Vector3.Back, 0.025f * MathF.Sin(phase * 0.8f)) * new Basis(Vector3.Right, 0.012f * MathF.Sin(phase * 1.2f));
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)

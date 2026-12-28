@@ -2,7 +2,7 @@
 
 Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 2 en 11 komen niet uit zulke regels maar uit ontbrekende onderdelen en de bouwstap.
 
-**Beantwoord door de eigenaar op 28-12.** Bij elke vraag staat het antwoord. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
+**Beantwoord door de eigenaar op 28-12.** Bij vraag 1 tot en met 15 staat het antwoord; vraag 16 tot en met 18 staan nog open. Bevestigde regels staan in het register met "Bevestigd door de eigenaar op 28-12"; wat is afgewezen staat op "ontbreekt".
 
 ## 1. Mag de webversie (spelen in de browser) vervallen?
 
@@ -161,3 +161,11 @@ nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en tr
 - **Aanbeveling:** Ja; een gast verbindt vanzelf opnieuw en de wereld loopt door.
 - **Bij ja:** Niemand wacht op een scherm als iemand wegvalt.
 - **Bij nee:** Er komt een wachtscherm met een groepskeuze om te pauzeren (M).
+
+## 18. Mogen de zenderrij bij Instellingen en de open/dicht-stand van de herinneringskaart vervallen? (deel 4)
+
+- **Gaat over** (2 registerregels): de zenderkiezer bij Instellingen > Geluid en de stand die menu en telefoon opvragen terwijl de kaart "Waar waren we?" openstaat.
+- **Modules:** radiokeuze.js, recapstate.js.
+- **Aanbeveling:** Ja; de zender kies je in het voertuig (toetsen, wiel, zenderkaart) en de kaart laat de wereld doorlopen.
+- **Bij ja:** Buiten een voertuig kun je geen zender vooraf kiezen.
+- **Bij nee:** Een zenderrij bij Instellingen en een kaart die de wereld pauzeert worden gebouwd (S).

@@ -597,5 +597,8 @@
  "audio.bark.30": "Ik ga een rondje hardlopen langs het Noord-Willemskanaal.",
  "audio.bark.31": "Kom, we pakken de fiets.",
  "audio.bark.32": "Het park is vandaag heerlijk rustig.",
- "audio.bark.33": "Het is hier altijd gezellig, hoor."
+ "audio.bark.33": "Het is hier altijd gezellig, hoor.",
+ "audio.card.radio": "Radio",
+ "audio.card.off": "Radio uit",
+ "audio.card.hint": "Houd {action:vehicle_radio_next} vast voor het zenderwiel"
 }

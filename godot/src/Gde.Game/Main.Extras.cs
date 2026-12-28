@@ -88,7 +88,8 @@ public partial class Main
         if (_wheel.Open)
         {
             if (happened is InputEventMouseMotion motion) _wheel.Point(motion.Relative);
-            else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")) _wheel.Release();
+            else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")
+                || _radioWheel && _input.Released(happened, "vehicle_radio_next")) _wheel.Release();
             else if (_input.Pressed(happened, "pause")) _wheel.Cancel();
             // the stations came from a choice on the wheel: no key is held, so a click chooses
             else if (_radioWheel && (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } || happened.IsActionPressed("ui_accept"))) _wheel.Release();
@@ -109,6 +110,7 @@ public partial class Main
     private void UpdateExtras(double delta)
     {
         if (_hud is null) return;
+        UpdateRadioKey(delta);
         var playing = _ready && !_hud.MenuOpen && !_photo.Active && !(_nav?.Capturing ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen
             && !(_director?.Filming ?? false);
         // "Aan" also gives a screen without fingers the buttons
@@ -147,6 +149,23 @@ public partial class Main
     }
 
     private bool _radioWheel;
+    private double _radioKey = -1;
+
+    // a tap on the radio key tunes on, holding it opens the station wheel
+    private void UpdateRadioKey(double delta)
+    {
+        if (_radioKey < 0) return;
+        if (!Held("vehicle_radio_next"))
+        {
+            _radioKey = -1;
+            _audio?.StepChannel(1);
+        }
+        else if ((_radioKey += delta) >= Audio.RadioCards.WheelHoldSeconds)
+        {
+            _radioKey = -1;
+            ShowRadioWheel();
+        }
+    }
 
     // the stations on a wheel of their own, the last wedge is off; only this player hears it
     private void ShowRadioWheel()
@@ -157,6 +176,8 @@ public partial class Main
             .ToList();
         items.Add((T("wheel.radio.off"), () => audio.RadioWanted = false));
         _radioWheel = true;
+        if (_hud is { } hud && !hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal))
+            hud.Change(s => s with { SeenLessons = s.SeenLessons + WheelLesson });
         // a station has no word of its own here
         _wheel.Show(items, "music-notes");
     }
