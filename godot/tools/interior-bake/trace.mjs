@@ -25,9 +25,12 @@ const bake = await (await at('godot/tools/interior-bake/building.mjs')).create(R
 const frame = await at('game/js/interiorframe.js');
 const { dressLayout } = await at('game/js/interiordressing.js');
 const { facadeWindows } = await at('game/js/interiorgeom.js');
+const { shopTypeFor, placePointFor } = await at('game/js/shopspots.js');
 
 const out = fs.openSync(arg('out'), 'w');
 const line = (o) => fs.writeSync(out, `${JSON.stringify(o)}\n`);
+// the world for the places: where the data files are and which tiles are built from OSM
+line({ game: path.join(ROOT, 'game'), built: Object.entries(INDEX.tiles).filter(([, t]) => t.flags & 4).map(([k]) => k) });
 
 // the arithmetic first: sin, cos, atan2 and String(number), over the sizes the interiors use
 let s = 1;
@@ -65,6 +68,8 @@ for (const key of arg('tiles').split(',')) {
     line({
       b: row,
       dress,
+      // what the facade builder asks of the places (shopspots.js)
+      shop: shopTypeFor(b.pts, e ?? null), place: placePointFor(b.pts),
       // false: the facade builder never ran (undefined); null: it drew no door
       entrance: e === undefined ? false : e,
       spot: spot ? { kind: spot.kind, sub: spot.sub ?? null } : null,

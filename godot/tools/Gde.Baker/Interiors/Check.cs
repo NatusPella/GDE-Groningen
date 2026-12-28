@@ -36,15 +36,19 @@ internal static class Check
     {
         var tally = new Tally();
         var shapes = new Shapes();
+        Spots? spots = null;
         foreach (var text in File.ReadLines(file))
         {
             using var json = JsonDocument.Parse(text);
             var root = json.RootElement;
             if (root.TryGetProperty("math", out var math)) Math_(tally, math);
+            else if (root.TryGetProperty("built", out var built))
+                spots = new Spots(root.GetProperty("game").GetString()!, built.EnumerateArray().Select(t => t.GetString()!).ToHashSet(StringComparer.Ordinal));
             else if (root.TryGetProperty("shapes", out var all)) Shapes_(tally, all, shapes);
             else
             {
                 Building_(tally, root);
+                if (spots is not null) Spots_(tally, root, spots);
                 if (Has(root, "record", out var record)) Records_(tally, Convert.FromBase64String(record.GetString()!), root.GetProperty("plan"), shapes);
             }
         }
@@ -220,6 +224,23 @@ internal static class Check
             var got = parts.Select(p => (Cm(p.A0), Cm(p.A1), Cm(p.C0), Cm(p.C1), Cm(p.Y0), Cm(p.Y1), p.Color, p.Group));
             tally.Add("shape boxes", want.SequenceEqual(got), () => $"shape {id}: {pair[1]} / {string.Join(' ', parts)}");
         }
+    }
+
+    // the places of a building: asked again here instead of taken from the trace
+    private static void Spots_(Tally tally, JsonElement root, Spots spots)
+    {
+        var b = ReadBuilding(root.GetProperty("b"));
+        var where = () => $"gid {b.Gid} ({b.Type})";
+        var entrance = Has(root, "entrance", out var e) && e.ValueKind == JsonValueKind.Object ? ReadEntrance(e) : null;
+        var want = Has(root, "spot", out var s) ? new Kind(Text(s, "kind")!, Text(s, "sub")) : (Kind?)null;
+        var got = entrance is null ? null : spots.SpotFor(b.Pts, entrance.Edge);
+        tally.Add("spot", want == got, () => $"{where()}: {want} / {got}");
+        var shop = Text(root, "shop");
+        var type = spots.ShopTypeFor(b.Pts, entrance is not null);
+        tally.Add("shop type of the facade", shop == type, () => $"{where()}: {shop} / {type}");
+        Pt? point = Has(root, "place", out var p) ? new Pt(Num(p, "x"), Num(p, "y")) : null;
+        var mine = spots.PlacePointFor(b.Pts);
+        tally.Add("place point of the facade", point == mine, () => $"{where()}: {point} / {mine}");
     }
 
     private static void Building_(Tally tally, JsonElement root)

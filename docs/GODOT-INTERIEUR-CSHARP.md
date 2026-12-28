@@ -41,7 +41,8 @@ in `shapes.bin`).
 
 Gemeten op 28-12, 33 tegels met 2.946 panden (1.887 betreedbaar): alles gelijk voor de rekenkunde, deur en hal, het
 plan tot aan de indeling, de hoge ramen van hallen, het kleine spul (drie detailniveaus), 37.616 vorm-id's van
-begane grond en etage en 7.530 vormen. De indeling zelf komt daarbij nog uit de trace.
+begane grond en etage en 7.530 vormen. Ook gelijk voor alle 2.946 panden: de plek van het pand, en het winkeltype en punt
+dat de gevel opvraagt. De indeling zelf komt daarbij nog uit de trace.
 
 Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 
@@ -61,7 +62,7 @@ Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 | P0 | Fundament: rekenkunde, generator, invoertypen, recordschrijver, trace en controle | `rng.js`, `format.mjs` | - | gedaan |
 | P1 | Hal en deurframe, gemaakte voordeur | `interiorframe.js` (107/133) | P0 | gedaan: `Hall.cs` |
 | P2 | Soort, naam, teksten, seed, plafond, profiel, trap: het plan tot aan de indeling | `interiorkinds.js`, `interiorplaces.js`, `interiorprofile.js`, `interiorrules.js`, `makeStairs` uit `interiorupper.js` | P1 | gedaan: `Kinds.cs`, `Places.cs`, `Planner.cs` |
-| P3 | Plekken: faciliteiten en winkels bij een pand | `facilities.js` (`initFacilities`, `initShopPlaces`), `shopspots.js`, `interiorspots.js`, `shopbind.js` | P2 | open; `Kinds.OfFacility` is er al. Controle: `spot` in de trace |
+| P3 | Plekken: faciliteiten en winkels bij een pand | `facilities.js` (`initFacilities`, `initShopPlaces`), `shopspots.js`, `interiorspots.js`, `shopbind.js` | P2 | gedaan: `Spots.cs` (soort en plek; namen gebruikt de export niet), ook `shopTypeFor` en `placePointFor` voor P4 |
 | P4 | Voordeur en ramen uit de gevel (`b.entrance`) | `models3d_buildings.js` (977/1555, alleen wat de deur en de ramen beslist), `facadefront.js`, `buildingprofile.js`, `roofwings.js`, `buildingcap.js`, `worldpalette.js`, `gevelextras.js`, `churchplan.js` (`churchEntrance`), `landmarks/heroregistry.js` (heeft het pand een eigen model) | P3 | open; het moeilijkste pakket. Controle: `entrance` in de trace |
 | P5 | Indeling van de begane grond | `interiorlayout.js` (795/1142), `interiorgeom.js`, `interiorlook.js`, `winkelkit.js` (tabellen) | P2 | open. Controle: `plan.layout` |
 | P6 | Vrije zones en herstel | `interioraudit.js` (157/205) | P5 | open |
@@ -73,7 +74,7 @@ Regels voor wie overzet (`godot/tools/Gde.Baker/Interiors/`):
 | P12 | De flat van Tammo en Tessa | `home.js` (`getHome`), `home3d.js` (`buildHomeExterior3D`), `places.mjs` | P11 (meshschrijver) | open; basis is de stand van `godot/binnen-2` (5eae49163), in deze branch samengevoegd |
 | P13 | Het huis van Beppe | `beppe_garden.js` (`ensureSite` en de vier bouwers), dat de tegels, hoogte en het wegennet leest | P11 | open |
 
-Parallel te doen nu: P3, P5, P11 en P12. P4 kan los zodra P3 er is (tot dan de `spot` uit de trace).
+Parallel te doen nu: P4, P5, P11 en P12. P4 kan ook: P3 is er.
 
 Als alles om is: `bake_interiors.sh` roept de C#-opdracht aan, de `.mjs`-bestanden in `tools/interior-bake` gaan weg.
 Tot dat moment blijft het script de bake doen.
