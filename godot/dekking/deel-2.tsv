@@ -173,8 +173,8 @@ game/js/footballcam.js	Uitzendcamera	csharp	godot/src/Gde.Simulation/Football/Di
 game/js/footballfx.js	Stof, gras en confetti	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballfx3d.js	Deeltjes van voetbal in beeld	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballhud.js	Doelpuntenmakers en banner Doelpunt!	csharp	godot/src/Gde.Simulation/Football/Match.cs Scorers; godot/src/Gde.Game/Activities/ActivitiesView.cs GoalBanner
-game/js/footballkickoffflow.js	Stappenflow voor de aftrap met Aanpassen	ontbreekt		Geen wedstrijdkaart en keuzeschermen (grootte M)	
-game/js/footballkickoffui.js	Schermen van de voetbalstart en aftellen	ontbreekt		Ontbreekt (grootte M)	
+game/js/footballkickoffflow.js	Stappenflow voor de aftrap met Aanpassen	niet-overgenomen	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs	De JS-stappenflow moest een onduidelijk startmenu oplossen; in Godot start de wedstrijd met een druk en staan duur en tegenstand bij de instellingen	Moeten vorm, speelstijl en camera per wedstrijd te kiezen zijn?
+game/js/footballkickoffui.js	Schermen van de voetbalstart en aftellen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs Countdown		
 game/js/footballkit.js	Clubtenue van Tammo en Tessa	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs Dress		
 game/js/footballkitlive.js	Clubtenue aan en uit rond een wedstrijd	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs Dress		
 game/js/footballmarks3d.js	Aanwijzingen op het veld en muur bij vrije trap	csharp	godot/src/Gde.Simulation/Football/Match.cs Wall; godot/src/Gde.Game/Activities/Stage/FootballStage.cs _marker		
