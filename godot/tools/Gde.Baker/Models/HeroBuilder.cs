@@ -26,6 +26,9 @@ internal sealed class HeroBuilder(int lod = 0) : GeoBuilder(GroupCount)
     /// <summary>A part placed on the plan: turned by yaw about y (cosine C, sine S), then moved.</summary>
     public (double Cx, double Cz, double C, double S)? Xf { get; set; }
 
+    /// <summary>The triangle range of each closed solid inside its group.</summary>
+    public List<(int Group, int From, int To)> Solids { get; } = [];
+
     /// <summary>Sides of a round part: full at the hero level, about half at the mass level.</summary>
     public int Sides(int n) => Lod == 0 ? n : (int)Math.Max(6, Math.Ceiling(n / 2.2));
 
@@ -41,11 +44,13 @@ internal sealed class HeroBuilder(int lod = 0) : GeoBuilder(GroupCount)
         double volume = 0;
         for (var i = 0; i + 2 < corners.Count; i += 3) volume += V3.Dot(corners[i], V3.Cross(corners[i + 1], corners[i + 2]));
         var flip = volume < 0;
+        var from = Count(group);
         for (var i = 0; i + 2 < corners.Count; i += 3)
         {
             if (flip) Push(group, corners[i], corners[i + 2], corners[i + 1], colour);
             else Push(group, corners[i], corners[i + 1], corners[i + 2], colour);
         }
+        Solids.Add((group, from, Count(group)));
     }
 
     /// <summary>_rgb: the colour of a hex, varied by at most amt/2 by a hash of the key.</summary>
