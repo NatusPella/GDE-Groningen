@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): op Pittig verdien je niet meer minder en levert elke missie durfgeld op, ligt de volgende stap 3 km of verder dan kun je vanaf het verhaalscherm de reis kiezen, bij Werk staat wat een volgend niveau brengt, een nieuw vak meldt zich met een bericht en een gast ziet zijn eigen schuilplaatsen. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het eerste uur loopt anders: de soep bij Beppe komt na het pinnen en de eerste nacht thuis is één avond. Een bestaande opslag verliest of herhaalt geen stappen. Samen spelen: ieder volgt zijn eigen verhaal.
 - Godot-versie (in aanbouw, nog niet uitgegeven): onder Bedrijven, Voordelen koop je per akte een blijvend voordeel (goedkoper repareren en reizen, een extra schuilplaats, korting op land en panden, beter betaalde bijbanen). Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de radiozender kies je altijd, ook te voet (in het wiel en bij Instellingen, Geluid). Samen spelen: iedereen kiest voor zichzelf.

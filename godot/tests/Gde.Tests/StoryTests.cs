@@ -614,6 +614,21 @@ public static class StoryTests
         _ => null,
     };
 
+    // #1597: Pittig pays a share of a mission on top, to that player only
+    [Test]
+    public static void PittigPaysItsOwnRewardOnTop()
+    {
+        var game = new Game(players: One);
+        game.Story.BraveShare = player => player == One ? 0.2 : 0;
+        game.SkipTo(One, "M02");
+        game.Start(One, "M02");
+        game.Finish(One, "M02");
+        var brave = game.Wallet.Log.Where(l => l.Reason == "story.brave.reason").ToArray();
+        Check.Equal(1, brave.Length);
+        var mission = game.Wallet.Log.First(l => l.Reason == game.Content.Steps[game.Content.IndexOf("M02")].Title).Amount;
+        Check.Equal((long)Math.Round(mission * 0.2, MidpointRounding.AwayFromZero), brave[0].Amount);
+    }
+
     [Test]
     public static void TickingDoesNotAllocate()
     {

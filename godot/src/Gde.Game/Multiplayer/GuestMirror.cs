@@ -228,6 +228,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Economy.Jobs.Mirror(me, work?.Shift, work?.Job);
         session.PartsCar.Mirror(me, work?.Parts ?? 0);
         session.Perks.Mirror(me, work?.Perks ?? 0);
+        session.Economy.Property.MirrorHouses(me, work?.Houses ?? []);
         _job = work?.View;
         session.SideJobs.Remote ??= Describe;
         _service = work?.Service;

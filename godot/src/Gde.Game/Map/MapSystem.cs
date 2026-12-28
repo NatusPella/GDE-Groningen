@@ -97,6 +97,11 @@ public sealed class MapSystem : ISystem
 
     public IWallet? Wallet { get; set; }
 
+    /// <summary>From this far the story page offers to travel to the next step (#1597).</summary>
+    public const double StoryTripFrom = 3000;
+
+    public static bool OffersStoryTrip(WorldPos from, double x, double y) => from.DistanceTo(new WorldPos(x, y)) >= StoryTripFrom;
+
     /// <summary>What a ticket of this price costs this player (a travel card in Bezit); unset is the full price.</summary>
     public Func<PlayerId, long, long>? Fare { get; set; }
 

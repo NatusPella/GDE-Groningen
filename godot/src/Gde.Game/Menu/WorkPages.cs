@@ -54,6 +54,7 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
                 else if (level < thresholds.Length)
                     sheet.Meter((double)(xp - from) / Math.Max(1, thresholds[level] - from), F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level));
                 else sheet.Meter(1, F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
+                if (xp > 0 && level < thresholds.Length) sheet.Line(NextLevel(catalog.Career, trade, level));
             }
         }
         // the tour along all trades (careertimeline.js): where you have been, what comes now and what is still shut
@@ -69,5 +70,13 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
             sheet.Line(F("menu.work.tour." + state, ++number, free ? T(trade.Name) : "?"));
         }
         return sheet;
+    }
+
+    // what a level brings (#1597): its title, its pay and, where the game holds something back until then, that
+    private string NextLevel(CareerDef career, TradeDef trade, int level)
+    {
+        var next = level + 1;
+        var line = F("menu.work.next", T(trade.Titles[next - 1]), (int)Math.Round((career.PayFactors[next - 1] - 1) * 100));
+        return CareerGains.Of(trade.Id, next) is { } gain ? line + " " + T(gain) : line;
     }
 }

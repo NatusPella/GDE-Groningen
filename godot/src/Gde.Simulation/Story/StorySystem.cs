@@ -9,6 +9,9 @@ using Gde.Progress;
 
 namespace Gde.Story;
 
+/// <summary>The extra pay of a mission finished on Pittig.</summary>
+public sealed record BravePaid(PlayerId Player, long Amount) : IEvent;
+
 /// <summary>
 /// The story. Progress is per player. Activities run for each player on their own; a mission is started by
 /// one player and shared by those who accept, without extra rights for anyone. Every member who finishes
@@ -24,6 +27,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public const double ResumeSeconds = 45;
     /// <summary>Each player's own share of a mission reward (difficulty); unset is all of it.</summary>
     public Func<PlayerId, double>? RewardScale { get; set; }
+
+    /// <summary>The share of a mission reward paid on top to a player who plays on Pittig.</summary>
+    public Func<PlayerId, double>? BraveShare { get; set; }
     /// <summary>A run takes the time and quicktime options of whoever started it.</summary>
     public Func<PlayerId, DifficultyOptions>? Options { get; set; }
     /// <summary>Each player's own difficulty; unset is the standard one.</summary>
@@ -516,6 +522,13 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             var paid = p.Done.Add(step.Id) ? (long)Math.Round(reward * (RewardScale?.Invoke(id) ?? 1), MidpointRounding.AwayFromZero) : 0;
             p.Next = -1;
             if (paid > 0) wallet.Earn(id, paid, new TextKey(step.Title), context);
+            // Pittig has a reward of its own (#1597): a share on top of what a mission pays this player
+            var brave = step.Kind == StepKind.Mission ? (long)Math.Round(paid * (BraveShare?.Invoke(id) ?? 0), MidpointRounding.AwayFromZero) : 0;
+            if (brave > 0)
+            {
+                wallet.Earn(id, brave, new TextKey("story.brave.reason"), context);
+                context.Publish(new BravePaid(id, brave));
+            }
             context.Publish(new StepCompleted(id, step.Id, paid, step.Done is { } done ? new TextKey(done) : null,
                 step.HandBack is { } back ? new TextKey(back) : null));
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));

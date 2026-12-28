@@ -150,6 +150,16 @@ public partial class Main
         ? $"{Math.Round(metres / 10) * 10:0} m"
         : (metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + " km";
 
+    // the map with the card of the trip open: taxi, train or bus to the next step
+    private Control? TripKnob(double x, double y) =>
+        !Gde.Atlas.MapSystem.OffersStoryTrip(_session.Simulation.Find(Me)?.Position ?? default, x, y) ? null
+        : UiKit.Knob("map-trifold", Word("ui.story.travel"), () =>
+        {
+            Mark(x, y);
+            _hud!.OpenMenu("kaart");
+            _nav?.Map.OfferTripTo(x, y);
+        });
+
     private void Mark(double x, double y)
     {
         Choose(new SetWaypoint(Me, x, y));
