@@ -41,7 +41,7 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 
 8359 bevroren modellen. Regels zijn JavaScript-regels onder `game/js`, inclusief gegevenstabellen.
 
-### In C#, gelijk bewezen (2713 modellen, 1.978.147 driehoeken)
+### In C#, gelijk bewezen (7342 modellen, 2.729.319 driehoeken)
 
 | Onderdeel | Map | Bron | Modellen |
 |---|---|---|---|
@@ -49,11 +49,21 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 | Regio-kits, alle soorten in de wereld | `Models/Kits` | `landmarkkit.js`, `provincekits.js` | 1284 |
 | Kitgebouwen op kaartpanden (school, fabriek, flat, boerderij, silo, museum, kroeg, gemaal, sporthal) | `Models/Kits` (`TileKits`, `LandmarkParams`) | `landmarks3d.js` (`kitBuilder`), `landmarkParams` | 1003 |
 | Kunstroute | `Models/Art` | `kunst/kunstmodels.js` | 100 |
+| Stad 2 | `Models/City2` | `landmarks/herocity2_*.js` | 438 |
+| Stations | `Models/Stations` | `landmarks/herostations_*.js`, `stationkit.js` | 38 |
+| Stad 3 (vijf kantoorgebouwen) | `Models/Stad3` | `landmarks/stad3*.js` | 10 |
+| Markten | `Models/Markets` | `marktgebouwen.js` | 139 |
+| Lijst van vijfduizend (silhouet) | `Models/Top5000` | `top5000.js` (laag `basis`) | 4004 |
+
+Stad 2, stad 3 en de lijst van vijfduizend hebben eigen gegevens als ingebouwd `*.json.gz`; het `export.mjs` in dezelfde map
+maakt ze opnieuw. Bij de lijst van vijfduizend staat alleen de bouwer van het silhouet in C#: wat `buildDetailGeometry` over
+elk pand beslist (hoofdgevel, deur, dak, lagen, hoogte, kleuren) legt `Models/Top5000/export.mjs <wereld>` uit het spel vast.
+Dat nog in C# uitrekenen is open; `models` bewijst het dus niet.
 
 Niet meegenomen, omdat de bake ze niet vraagt: het skylineniveau van de kits, de lagere niveaus van de kunst, de
 draaiende delen van kinetische kunst en de soort `opvang` (vraagt een capsulevorm).
 
-### Nog uit het bevroren bestand (5646 modellen)
+### Nog uit het bevroren bestand (1017 modellen)
 
 Onafhankelijke pakketten die naast elkaar kunnen (elk een eigen map onder `Models/`):
 
@@ -62,9 +72,5 @@ Onafhankelijke pakketten die naast elkaar kunnen (elk een eigen map onder `Model
 | P1 | Stadshart | `martinitoren`, `martinichurch`, `goudkantoor`, `townhall`, `railterminal`, `euroborg`, `museum`, `forum`, `academiegebouw`, `deraachurch`, `prinsenhof`, `provincehouse`, `peperbus`, `warehouse`, `theatre`, `herooutline` en de tabel in `heroregistry` | ~1700 | `hero:<18 id's>` | 38 | handwerk per gebouw; `fitPlan` uit `herooutline.js` |
 | P2 | Erfgoed | `landmarks/heroerfgoed_*.js` | ~1400 | `hero:<254 id's>` | 508 | eerst `heroerfgoed_lib` en de gegevenstabel |
 | P3 | Steden buiten de stad | `landmarks/herosteden_*.js` | ~1260 | `hero:steden-*` | 428 | gegevensgedreven |
-| P4 | Stad 2 | `landmarks/herocity2_*.js` | ~1030 | `hero:s2_*` | 438 | gegevensgedreven |
-| P5 | Stad 3 en stations | `landmarks/stad3*.js`, `landmarks/herostations_*.js`, `stationkit.js` | ~1350 | `hero:stn-*`, stad3 | 48 | |
 | P6 | Kerken op kaartpanden | `churchplan.js`, `churchParams` | ~350 | `landmark3d:kit:church`, `landmark3d:kit:chapel` | 25 | de meetkunde staat er al (`Churches.cs`); alleen de parameters uit de omtrek |
 | P7 | Losse grote modellen | `landmarks3d.js`, `paddepoel3d.js`, `museum3d.js`, `landmarkmodels.js` | ~2000 | `landmark3d:<naam>` | 18 | handwerk per gebouw |
-| P8 | Markten | `marktgebouwen.js` | ~970 | `markt:*` | 139 | `ring` en `b` in de invoer; randen volgens `edgesOf` in `hero_export.mjs` |
-| P9 | Lijst van vijfduizend | `models3d_buildings.js`, `top5000*.js` | ~3100 | `top5000:*` | 4004 | grootste en meest verweven; alleen de tak `top5000Basis` is nodig |
