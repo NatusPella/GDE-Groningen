@@ -9,7 +9,7 @@ internal sealed record Blob(string Pack, long Offset, int Length);
 /// <summary>A tile to bake.</summary>
 internal sealed record TileInfo(string Key, int I, int J, Blob Main);
 
-/// <summary>The world: its one index.json (world_export.mjs) and the .gdp packs with the tile blobs.</summary>
+/// <summary>The world: its one index.json (WorldExport.cs) and the .gdp packs with the tile blobs.</summary>
 internal sealed class Source
 {
     private readonly string _directory;

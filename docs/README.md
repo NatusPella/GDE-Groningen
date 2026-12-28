@@ -40,6 +40,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 
 | Document | Waar het over gaat |
 |---|---|
+| [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
 | [GODOT-PORT-PLAN.md](<GODOT-PORT-PLAN.md>) | Concept 26-12: plan om het spel naar Godot (C#) te porten; na akkoord gaan de besluiten naar ADR's en de fasen naar GitHub. |
 | [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |

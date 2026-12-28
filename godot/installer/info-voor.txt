@@ -1,0 +1,12 @@
+GDE Groningen - Zomer vol misdaad
+
+Het spel wordt alleen voor jou geinstalleerd; beheerdersrechten zijn niet nodig.
+De wereld is groot: houd ongeveer 8 GB vrij. Staan de data-bestanden niet naast dit
+programma, dan worden ze tijdens de installatie van GitHub gedownload (ongeveer 2,5 GB).
+
+Had je de vorige versie (0.74 of ouder)? Die blijft staan en houdt haar saves.
+Die saves komen niet vanzelf mee. Start de oude versie, kies bij Opgeslagen spellen
+voor "Spel exporteren" en lees dat bestand in het nieuwe spel in. Verwijder de oude
+versie pas als je dat hebt gedaan.
+
+Verwijderen van dit spel laat je saves en instellingen staan.

@@ -26,7 +26,7 @@ export function platformVanBijlage(naam) {
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
   if (/-mac\.tar\.gz$/.test(naam)) return 'mac'; // Godot-port (godot-release.yml)
-  if (/-android-debug\.apk$/.test(naam)) return 'android';
+  if (/-android(-debug)?\.apk$/.test(naam)) return 'android';
   return null;
 }
 
@@ -43,9 +43,11 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
     const p = platformVanBijlage(a);
     if (p && !downloads[p]) downloads[p] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
+  // with the data in separate zips (Godot), the archive for macOS or Linux alone is not the game: then the release page
+  if (assets.some((a) => /-data-\d+\.zip$/.test(a))) delete downloads.mac;
   // de Godot-port heeft voor Linux alleen een tar.gz; het JavaScript-spel wijst liever naar de AppImage
   const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a));
-  if (!downloads.linux && tar) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
+  if (!downloads.linux && tar && !assets.some((a) => /-data-\d+\.zip$/.test(a))) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
   return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads };

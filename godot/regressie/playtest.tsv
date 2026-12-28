@@ -7,7 +7,7 @@ Doel is een titel in plaats van een opdracht; doel of marker ontbreekt	#120 #536
 Missiedoel niet te zien of niet leesbaar	#515	at risk	HUD-doelbalk en UI-schaal bestaan; tekst tot 200% staat op godot/issues-kaart; niet in beeld bekeken.
 Pop-in en haperingen bij laden in de stad	#1008 #1016 #534 #1354	at risk	StreamingTests en BudgetTests dekken budgetten; pop-in en fps niet gemeten in deze ronde.
 Enorme hangs van seconden, geheugen	#1534 #1713	at risk	FrameProbe aanwezig; niet gemeten.
-Z-fighting, flikkerende gebouwen	#917 #82	at risk	Meshes gebakken (ADR 0104); niet in beeld bekeken. Collisies/wereld bij andere agent.
+Z-fighting, flikkerende gebouwen	#917 #82	at risk	CoplanarFaces in de bouwer (CoplanarFaceTests); zichtbaar na nieuwe wereldbouw, niet in beeld bekeken
 Cutscene: camera in muur of figuur, spreker niet in beeld, figuren in voertuigen	#149 #261 #861	at risk	FilmSight, CutsceneFit en FilmFramingTests groen; contactvellen niet bekeken. godot/films-3 (nog niet samengevoegd) herwerkt de films: opnieuw controleren na de merge, ook SkipHold in CutsceneDirector.
 Cutscene start terwijl je nog niet bij het doel bent	#1523	at risk	Stralen komen uit de verhaaldata; niet gespeeld.
 Escape werkt niet tijdens een film; twee keer Escape na vensterwissel	#1530 #1526	solved	Main.Input: pauze opent het menu ook tijdens een film; GameInput laat bij focusverlies alleen los, opent geen menu.
@@ -40,7 +40,7 @@ Katten en honden niet te aaien	#438	solved	GuestStrokesAnAnimalAtTheirFeet.
 Doodgaan zonder visuele feedback	#436	at risk	Neer- en arrestatiescherm aanwezig; rode rand en zwaar ademen niet aangetoond.
 Sms'jes komen veel te laat	#171	not applicable	Berichten worden direct door gebeurtenissen gepubliceerd; geen vertraagde wachtrij met verouderde meldingen gevonden.
 Reis overslaan met een enkele druk	#1551	at risk	Main.Actions: meerijden slaat bij een druk over (geen missieverlies); niet aangepast.
-Ondertitelscene zonder film gaat in een druk helemaal weg	#1341	at risk	Dialogue.Skip beeindigt de hele scene bij een druk op Enter; niet aangepast, keuze voor eigenaar (per regel of vasthouden).
+Ondertitelscene zonder film gaat in een druk helemaal weg	#1341	solved	Een druk gaat een regel verder (SpokenLines, SpokenLinesTests)
 Menu of kaart van een speler bevriest de anderen	#388 #434	solved	Main.Modules: pauze alleen als niet Online.
 Gast kan niet in een voertuig stappen of wordt meegesleept	#388 #434	solved	EnterVehicle met stoel over het net; GuestTakesACarFromTheTraffic.
 Gast ziet geen missie, filmpje of marker en kan niets starten	#434 #279 #368	solved	StorySection, SceneCued per speler, StoryGroupTests en GuestStoryTests; niet met twee vensters bekeken.

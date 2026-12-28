@@ -189,6 +189,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         else
         {
             facts.AddChild(Fact("clock", Played(row.PlaySeconds)));
+            if (row.Place is { } place) facts.AddChild(Fact("map-pin", place));
             if (row.Money is { } money) facts.AddChild(Fact("coins", UiFormat.Money(money)));
         }
         column.AddChild(facts);
@@ -419,10 +420,24 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
             Filters = ["*.json"],
             CurrentFile = $"gde-opslag-{row.Slot}.json",
         };
-        dialog.FileSelected += path => { Report(saves.Export(row.Slot, path)); dialog.QueueFree(); };
+        dialog.FileSelected += path => { Report(ExportTo(saves, row.Slot, path)); dialog.QueueFree(); };
         dialog.Canceled += dialog.QueueFree;
         AddChild(dialog);
         dialog.PopupCentered(new Vector2I(800, 600));
+    }
+
+    // a content:// address (Android): write beside the saves first, then copy through Godot
+    private static SaveResult ExportTo(SaveMenu saves, int slot, string path)
+    {
+        if (!path.StartsWith("content://", StringComparison.Ordinal)) return saves.Export(slot, path);
+        var temp = ProjectSettings.GlobalizePath("user://export.json");
+        var result = saves.Export(slot, temp);
+        if (!result.Ok) return result;
+        using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write);
+        if (file is null) return new SaveResult(false, Gde.Saving.SavingTexts.WriteFailed);
+        file.StoreBuffer(File.ReadAllBytes(temp));
+        File.Delete(temp);
+        return result;
     }
 
     private void PickImport()
@@ -436,10 +451,11 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         };
         dialog.FileSelected += path =>
         {
-            var info = new FileInfo(path);
+            // through Godot: Android hands out a content:// address that System.IO cannot open
+            using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
             // the importer refuses large files too; this avoids reading one first
-            Report(info.Exists && info.Length <= 2L * Gde.Saving.JsExportAll.MaxChars
-                ? saves.Import(File.ReadAllText(path))
+            Report(file is not null && file.GetLength() <= 2L * Gde.Saving.JsExportAll.MaxChars
+                ? saves.Import(file.GetAsText())
                 : new SaveResult(false, Gde.Saving.SavingTexts.ImportTooLarge));
             dialog.QueueFree();
         };

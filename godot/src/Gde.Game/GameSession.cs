@@ -62,6 +62,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         WorldDirectory = worldDirectory;
         GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
+        var fixes = Path.Combine(GameDirectory, "vaarnet_fixes.json");
+        if (File.Exists(fixes)) World.Terrain.AddWaterFixes(WaterFixes.Read(fixes));
         // the same sea for every player: day and hour decide (TideView draws it)
         World.Terrain.SeaLift = (x, y) => Tide.Lift(Tide.Level(Tide.Nearest(x, y), Clock.Day, Clock.Hour));
         var graph = CoreRoads = NavGraph.Load(worldDirectory);

@@ -93,6 +93,7 @@ public partial class Main
         AddChild(_audio);
         _audio.Attach(Me, new AudioPlaces(this));
         _audio.NowPlaying += ShowNowPlaying;
+        _audio.Tuned += ShowRadioCard;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;
@@ -183,6 +184,8 @@ public partial class Main
             DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
+            Here = () => (_session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y)
+                ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Town, Focus.X, Focus.Y)) is { } area ? T(area.Name) : null,
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
@@ -305,6 +308,7 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             _fleet.Filming = filming;
+            _fleet.Actors = filming ? _director.Walked : [];
             // the other players are no extras in this one
             if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;

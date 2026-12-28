@@ -59,6 +59,8 @@ public sealed class RunContext
     public readonly List<PlayerId> Members = [];
     public PlayerId Leader => Members.Count > 0 ? Members[0] : default;
     public int Level = 1, Streak, Round;
+    /// <summary>The leader's own more-time option (game/js/bijbaanklok.js): the clock runs this much slower; infinite stops it.</summary>
+    public double TimeFactor = 1;
     /// <summary>Motion of the leader, sampled a few times a second.</summary>
     public double Speed, Brake, Turn, Bump;
 
@@ -126,7 +128,7 @@ public abstract class JobRun(SideJobDef def)
         Tick(c);
         if (Outcome is not null || TimeLeft is not { } left) return;
         TimeBudget = Math.Max(TimeBudget, left);
-        TimeLeft = left - c.Delta;
+        TimeLeft = left - (c.TimeFactor > 1 ? c.Delta / c.TimeFactor : c.Delta);
         if (TimeLeft <= 0) Fail(Texts.TimeUp);
     }
 

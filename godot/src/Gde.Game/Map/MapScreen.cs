@@ -291,6 +291,10 @@ public partial class MapScreen : Control
         }
         switch (happened)
         {
+            // two fingers on a phone (project setting enable_pan_and_scale_gestures)
+            case InputEventMagnifyGesture pinch:
+                Zoom(pinch.Factor, pinch.Position);
+                break;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } wheel:
                 Zoom(1.2f, wheel.Position);
                 break;

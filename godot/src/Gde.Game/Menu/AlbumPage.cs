@@ -18,6 +18,10 @@ public partial class Main
     private static readonly string[] Pictures = ["vismarkt", "duif", "kermis", "rondvaart", "luchtfoto", "ringrace", "achtervolging"];
     private int _albumTab, _journalTab = -1;
     private string? _category;
+    // Alles, Bijna binnen, Behaald (game/js/achievementsui.js)
+    private int _achievementFilter;
+    private static readonly string[] Filters = ["all", "near", "done"];
+    private const double Near = 0.5;
 
     private Control AlbumView(Action redraw)
     {
@@ -73,10 +77,20 @@ public partial class Main
             if (mine.Any(a => a.Fresh)) UiKit.Pin(button, UiKit.Dot(21), 21, -3);
             rings.AddChild(button);
         }
-        column.AddChild(rings);
+        var filters = UiTheme.Row(18);
+        for (var i = 0; i < Filters.Length; i++)
+        {
+            var wanted = i;
+            var knob = UiKit.Knob(i == _achievementFilter ? "check" : "list", Word("progressui.filter." + Filters[i]), () => { _achievementFilter = wanted; redraw(); });
+            filters.AddChild(knob);
+        }
+        column.AddChild(filters);
+        // the rings choose a category; the other two filters look across all of them
+        if (_achievementFilter == 0) column.AddChild(rings);
 
+        static double Ratio(AchievementStatus a) => a.Goal > 0 ? a.Current / a.Goal : 0;
         var cards = new List<Control>();
-        foreach (var a in all.Where(a => a.Definition.Category == open).OrderByDescending(a => a.Fresh).ThenByDescending(a => a.Unlocked)
+        foreach (var a in all.Where(a => _achievementFilter switch { 1 => !a.Unlocked && !a.Definition.Hidden && a.Goal > 1 && Ratio(a) >= Near, 2 => a.Unlocked, _ => a.Definition.Category == open }).OrderByDescending(a => a.Fresh).ThenByDescending(a => a.Unlocked)
                      .ThenByDescending(a => a.Goal > 0 ? a.Current / a.Goal : 0).Take(CardsShown))
         {
             var def = a.Definition;
