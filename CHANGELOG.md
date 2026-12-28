@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): lange jassen en rokken buigen mee bij het zitten, lang haar heeft volume, de sjaal is een zachte rol, laarzen en enkels zijn netjes en de mensen uit het verhaal lijken minder op elkaar. Samen spelen: alleen beeld, iedereen ziet het in het eigen spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): mensen zien er beter uit: ontspannen handen in plaats van platte klauwen, knotjes die op het hoofd zitten, lang haar dat niet meer als een plank afhangt en rustigere schouders, kragen en ritsen. Dichtbij staan de voeten nu op trappen en hellingen. Samen spelen: alleen beeld, iedereen ziet het in het eigen spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het naambordje van de flat van Tammo en Tessa hangt vlak op de gevel naast de voordeur, de voordeur en de ramen van die gevel zijn weer te zien (het flatmodel stond over de garage en de deur heen) en de zwarte deurblokken van scholen en andere modelgebouwen hebben een kozijn, deurbladen met ruit en greep en een stoep. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): veel vlotter beeld met de minikaart in beeld, vooral onderweg, en geen stilstand meer van enkele seconden bij de eerste keer dat de kaart tekent. Samen spelen: per speler, er verandert niets aan de wereld.

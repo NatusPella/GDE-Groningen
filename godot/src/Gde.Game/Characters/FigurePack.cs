@@ -188,16 +188,23 @@ public sealed class FigurePack
             // hair stays inside a hat, trousers inside the shirt, both inside the coat over them
             if (item.Slot == "hat" && frame != default) into.HairUnder(id, new Vector3(frame.X, frame.Y, frame.Z));
             // the knees bend another way than the trousers round them: no skin under a trouser leg
-            if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id);
+            // under a coat the underwear above the waist goes too: it stood out where the coat pulls the trousers in
+            if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id, worn.Any(w => w.Item.Slot == "outer") ? 0.06f : 0);
             if (item.Slot == "top")
                 foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
             if (item.Slot == "outer")
+            {
                 foreach (var under in worn.Where(w => w.Item.Slot is "top" or "bottom")) into.Tuck(under.Id, id);
+                // the skin of a shoulder came through the coat in pale specks
+                into.Tuck("body", id);
+            }
         }
         // the builders of the JavaScript game lay the shoe nearly two centimetres round the foot: clogs on these legs
         into.TrimShoes([.. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
         foreach (var trousers in worn.Where(w => w.Item.Slot == "bottom" && !w.Id.Contains("rok")))
             into.AnklesInside(trousers.Id, ["body", .. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
+        // last: the steps above read which bone carries a vertex
+        into.Drape([.. worn.Where(w => w.Item.Slot is "outer" or "top" or "bottom").Select(w => w.Id)], female);
         return into.Build();
     }
 
@@ -225,6 +232,7 @@ public sealed class FigurePack
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
         into.TrimShoes([]);
         if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
+        into.Drape(["body"], who.Female);
         return into.Build();
     }
 
@@ -397,13 +405,13 @@ public sealed class FigurePack
         }
 
         /// <summary>Leaves out the skin of the legs between the hem and the waist of the trousers.</summary>
-        public void HideLegs(string trousers)
+        public void HideLegs(string trousers, float above)
         {
             if (Chunk(trousers) is not { } over || Chunk("body") is not { } body) return;
             float low = float.MaxValue, high = float.MinValue;
             for (var v = over.FirstVertex; v < over.FirstVertex + over.Vertices; v++)
                 (low, high) = (MathF.Min(low, At(v).Y), MathF.Max(high, At(v).Y));
-            bool Covered(int v) => Heaviest(v) is 2 or 3 or >= 16 and <= 19 && At(v).Y > low + 0.02f && At(v).Y < high - 0.01f;
+            bool Covered(int v) => Heaviest(v) is 2 or 3 or >= 16 and <= 19 && At(v).Y > low + 0.02f && At(v).Y < high + (Heaviest(v) is 2 or 3 ? above : 0);
             for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
                 // a triangle without area instead of a removed one: the runs of the chunks stay as they are
                 if (Covered(_indices[i]) && Covered(_indices[i + 1]) && Covered(_indices[i + 2]))
@@ -436,6 +444,30 @@ public sealed class FigurePack
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Lets the tail of a long coat, a dress or a skirt go with the legs: the bake hangs it on the hips, so that it
+        /// stood under the seat as a block. In the middle it follows both legs by half (walking they cancel out,
+        /// sitting it folds over the lap), towards a side the leg of that side.
+        /// </summary>
+        public void Drape(IReadOnlyList<string> sources, bool female)
+        {
+            // the height of the hip joints of the two rigs, in bind space
+            var joint = female ? 1f : 0.936f;
+            foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                {
+                    if (Heaviest(v) is < 1 or > 3) continue;
+                    var down = Math.Clamp((joint - 0.01f - _positions[v * 3 + 1]) / 0.16f, 0, 1);
+                    if (down <= 0) continue;
+                    // the front goes less far than the back: turned all the way it stood up over the lap as a blade
+                    var share = down * down * (3 - 2 * down) * Math.Clamp(0.95f - (_positions[v * 3] - 0.04f) * 3, 0.68f, 0.95f);
+                    // wide across: walking, the sides then spread only a little
+                    var left = Math.Clamp(0.5f - _positions[v * 3 + 2] / 0.32f, 0, 1);
+                    (_bones[v * 4], _bones[v * 4 + 1], _bones[v * 4 + 2]) = (2, 16, 18);
+                    (_weights[v * 4], _weights[v * 4 + 1], _weights[v * 4 + 2]) = (1 - share, share * left, share * (1 - left));
+                }
         }
 
         private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);

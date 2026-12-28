@@ -63,7 +63,7 @@ public partial class Catalogue(string output, string only) : Node3D
         _label = new Label { Position = new Vector2(4, 2) };
         _label.AddThemeColorOverride("font_color", Colors.Black);
         _view.AddChild(_label);
-        _close = only.Split(',').Contains("portret") || only.Split(',').Contains("lijf");
+        _close = only.Split(',').Any(p => p is "portret" or "lijf" or "naden");
         _view.Size = new Vector2I(Wide, High);
         Fill();
         // a slow or covered window must not hold the run up
@@ -227,7 +227,7 @@ public partial class Catalogue(string output, string only) : Node3D
         }
         foreach (var (name, put) in people.Where(p => p.Name is "tammo" or "tessa" or "aukje" or "zaad 6"))
         {
-            body.Add(Full($"{name} stil voor", put(90, 0, CharacterAction.Move), 30));
+            body.Add(Full($"{name} voor", put(90, 0, CharacterAction.Move), 30));
             body.Add(Full($"{name} stil zij", put(5, 0, CharacterAction.Move), 30));
             body.Add(Full($"{name} loopt schuin", put(50, 1.4, CharacterAction.Move), 30));
             body.Add(Full($"{name} loopt zij", put(5, 1.4, CharacterAction.Move), 41));
@@ -269,6 +269,16 @@ public partial class Catalogue(string output, string only) : Node3D
         _pages.Add(("trap", stairs));
         _pages.Add(("portret", portrait));
         _pages.Add(("lijf", body));
+        // close on the places where parts of a figure meet: ankles and hips
+        var seams = new List<Cell>();
+        foreach (var (name, put) in people.Where(p => p.Name is "zaad 3" or "zaad 6" or "zaad 17" or "tessa" or "aukje" or "mem"))
+        {
+            seams.Add(new Cell($"{name} enkel", put(75, 0, CharacterAction.Move), 0.35f, 1.3f, 30, 30));
+            seams.Add(new Cell($"{name} enkel loopt", put(5, 1.4, CharacterAction.Move), 0.35f, 1.6f, 36, 41));
+            seams.Add(new Cell($"{name} heup zij", put(0, 0, CharacterAction.Move), 0.95f, 1.6f, 30, 30));
+            seams.Add(new Cell($"{name} heup achter", put(235, 0, CharacterAction.Move), 0.95f, 1.6f, 30, 30));
+        }
+        _pages.Add(("naden", seams));
 
         var levels = new List<Cell>();
         foreach (var (label, far) in ((string, float)[])[("dichtbij", 6), ("midden", 25), ("ver", 60)])

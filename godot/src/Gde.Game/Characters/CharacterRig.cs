@@ -615,6 +615,7 @@ public sealed class CharacterRig
                     if (kind == 1) colors[v * 4 + 1] = 0;
                     colors[v * 4 + 3] = kind;
                 }
+                if (slot == PartSlot.Legs) SlimAnkles(vertices, colors);
                 var indices = new int[level.GetProperty("iCount").GetInt32()];
                 var from = level.GetProperty("iStart").GetInt32();
                 for (var i = 0; i < indices.Length; i++)
@@ -644,6 +645,28 @@ public sealed class CharacterRig
             slots[(int)slot].Add(new Part(id, slot, meshes, eyes));
         }
         return slots.Select(s => s.ToArray()).ToArray();
+    }
+
+    /// <summary>
+    /// The bare ankle of some legs is as wide as the collar of a shoe and came through it in black teeth: drawn in
+    /// round its own middle where a shoe covers it.
+    /// </summary>
+    private static void SlimAnkles(Vector3[] vertices, float[] colors)
+    {
+        const float Top = 0.23f, Full = 0.175f, Slim = 0.72f;
+        foreach (var side in (bool[])[false, true])
+        {
+            var ankle = Enumerable.Range(0, vertices.Length)
+                .Where(v => vertices[v].Y < Top && colors[v * 4 + 3] == 1 && vertices[v].Z < 0 == side).ToList();
+            if (ankle.Count == 0) continue;
+            var middle = new Vector2((ankle.Min(v => vertices[v].X) + ankle.Max(v => vertices[v].X)) / 2,
+                (ankle.Min(v => vertices[v].Z) + ankle.Max(v => vertices[v].Z)) / 2);
+            foreach (var v in ankle)
+            {
+                var k = Mathf.Lerp(1, Slim, Math.Clamp((Top - vertices[v].Y) / (Top - Full), 0, 1));
+                vertices[v] = new Vector3(middle.X + (vertices[v].X - middle.X) * k, vertices[v].Y, middle.Y + (vertices[v].Z - middle.Y) * k);
+            }
+        }
     }
 
     private static bool IsBody(string material) =>
