@@ -135,6 +135,7 @@ public partial class Main
     }
 
     private Gde.Game.Places.ContainerTerminal? _terminal;
+    private Gde.Game.Places.TowerLights? _towers;
 
     private void DrawTerminal()
     {
@@ -147,6 +148,8 @@ public partial class Main
     {
         if (_dressing is not null) DrawLorries();
         DrawTerminal();
+        if (_towers is null) AddChild(_towers = new Gde.Game.Places.TowerLights());
+        _towers.Update(_originX, _originY, _session.World.Terrain!.TerrainHeight);
         if (_dressing is null || (_dressAgain -= delta) > 0) return;
         _dressAgain = 1;
         var things = _session.CityState.Dressing(Me).ToList();
