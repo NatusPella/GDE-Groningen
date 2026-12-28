@@ -207,6 +207,7 @@ public partial class Main
         _baskets?.Actors();
         _servicesView?.OnTick();
         StoryTick();
+        TrailerActors();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 

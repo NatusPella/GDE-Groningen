@@ -1,0 +1,72 @@
+# Trailer van de Godot-versie (28-12)
+
+Een trailer van 75 seconden, 1920x1080 op 60 fps: de beelden komen uit het spel zelf (Godot), de montage en de
+export uit FilmCraft. Video's staan niet in git.
+
+## Wat beter moest dan de vorige trailers
+
+De gameplay- en de verhaaltrailer (beide van de JavaScript-versie, `docs/TRAILER-*.md`):
+
+- openen traag (een torenshot; twintig seconden zittende pratende hoofden), dus geen haak in de eerste drie seconden;
+- tonen veel menuschermen (ongeveer een vijfde van de gameplaytrailer) en kleine, stilstaande figuren;
+- zijn donker en vlak, met kleine tussentitels;
+- snijden niet op de maat van de muziek.
+
+## Script
+
+Muziek: `game/audio/scenario/missie_caper.mp3` (instrumentaal, 120 BPM, een maat is twee seconden). Stemmen,
+effecten en muziek komen uit de repo; er is geen nieuwe TTS en niets gedownload.
+
+| Tijd | Beeld | Titel | Geluid |
+|---|---|---|---|
+| 0-4 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op tel 2) | Tessa: er komt een politieauto aan |
+| 4-14 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
+| 14-30 | Twee stukken uit de openingsfilms | TWEE VRIENDEN. NUL BANEN. | De films zelf |
+| 30-50 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Spelgeluid |
+| 50-54 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder |
+| 54-60 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
+| 60-68 | Bourtange, Winsum, Appingedam, Zoutkamp, Lauwersoog | HEEL GRONINGEN. | Muziek |
+| 68-75 | De stad in de avond, eindkaart | Logo, slogan, 18+, NatusPella | Tammo: kon minder |
+
+Bewust niet in de trailer: de frietwagen als doel, de kraak, de kus en de finale (canon 21-11 en 23-11), geen
+menuschermen, geen minderjarigen en geen getoond geweld.
+
+## Opnieuw maken
+
+Vanuit de repo, met een gebouwd en geïmporteerd spel (`dotnet build -m:1` in `godot/src/Gde.Game`, daarna
+`--headless --import`):
+
+```
+node godot/tools/trailer/record.mjs --out=<map> --godot=<console-exe> --data=<gebakken wereld> city province films road work samen
+node godot/tools/trailer/cards.mjs <map>/cards
+node godot/tools/trailer/edit.mjs --clips=<map>/clips --cards=<map>/cards --out=<map>/GDE-trailer-v1.mp4
+```
+
+- `record.mjs` opent één spelvenster (op een gedeelde machine starten via `slot.sh game node ...`), neemt op onder Movie Maker (vaste 60 fps, met
+  geluid) en laat per shot één mp4 achter. Een los shot neem je op met zijn naam (`record.mjs ... martini`).
+- De shots staan in `godot/tools/trailer/shots.mjs`, de montage in `godot/tools/trailer/edit.mjs`. `edit.mjs`
+  schrijft naast de video het volledige FilmCraft-script (`.jsonl`) en het project (`.fcproj`).
+- Het spel kreeg hiervoor in het trailerplan (`TrailerPlan`): weer, voertuigen en mensen op een vast pad of een
+  route, een volgcamera en een stuk uit een tussenfilm. Verkeer uitzetten in een shot vraagt `--cheats`.
+
+## Later opnieuw opnemen
+
+Na het mergen van meer werk zijn deze shots het eerst aan de beurt:
+
+| Wat verandert | Shots |
+|---|---|
+| Nieuwe herkenningspunten | `martini`, `grotemarkt`, `forum`, `vismarkt`, `museum`, `bourtange`, `appingedam` |
+| Plassen en weer | `nachtrit`, `onweer` |
+| Fietsen | `fietsers` |
+| Modellen (voertuigen, mensen) | `chase`, `auto`, `bus`, `motor`, `scooters`, `plein`, de films |
+
+## Stand op 28-12
+
+Nog niets is in beeld opgenomen: de shots, hun coördinaten en de tussenfilmtijden zijn niet gecontroleerd en de
+opname-uitbreiding van het spel is alleen gebouwd (geen waarschuwingen), niet gedraaid. De `TrailerPlanTests` zijn na
+de wijziging nog niet gedraaid. De montage is beproefd als animatic met vlakken per shot
+(`node godot/tools/trailer/placeholders.mjs <map>/clips`).
+
+Bij de eerste opname per shot nakijken: camera niet in een gebouw of onder water, voertuigen op weg of water, de
+route van `chase`, `auto`, `bus` en `fietsers`, de naamlabels in `scooters` en `plein`, geen HUD of routepijlen, en
+of de ondertitels van de films niet onder een titelkaart vallen.
