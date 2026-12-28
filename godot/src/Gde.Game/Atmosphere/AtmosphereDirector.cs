@@ -80,6 +80,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
@@ -402,6 +403,8 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        // light on the bottom of shallow water takes the sun
+        RenderingServer.GlobalShaderParameterSet("gde_caustics", _level.SurfaceDetail ? (1 - night) * (1 - 0.85f * overcast) * (1 - rain) : 0);
         RenderingServer.GlobalShaderParameterSet("gde_origin", new Vector2((float)originX, (float)originY));
         // game/js/treewind.js and grass.js: a breeze on a quiet day, more in rain, most in a storm
         var storm = (float)Math.Clamp(weather.Rain, 0, 1);
