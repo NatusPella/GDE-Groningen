@@ -63,7 +63,7 @@ public partial class Main
         if (PressExtra(happened)) return;
         if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
-        if (!_driving && !Carried && _interiors!.Press(happened)) return;
+        if (!_driving && !Carried && (ForumPress(happened) || _interiors!.Press(happened))) return;
         if (WeaponsReady && _combat!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
