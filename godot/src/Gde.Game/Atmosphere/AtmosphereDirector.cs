@@ -39,6 +39,7 @@ public partial class AtmosphereDirector : Node3D
     private GpuParticles3D _rain = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
+
     private MistView _mist = null!;
     private SkyProbe _probe = null!;
     private readonly ColorGrade _grade = new();
@@ -378,6 +379,7 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("night", night);
             _skyMaterial.SetShaderParameter("cover", overcast);
             _skyMaterial.SetShaderParameter("clouds_on", _level.Clouds ? 1f : 0f);
+            _skyMaterial.SetShaderParameter("cloud_detail", _level.RichSky ? 1f : 0f);
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
             _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
         }
