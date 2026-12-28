@@ -101,7 +101,7 @@ public static class StreetOutfits
             "breton_shirt.rood korte_broek.marine canvas_sneakers.wit",
             "zomerjurkje_bloem.geel ribbelsandaal.wit",
             "blouse_bloem.roze lichte_broek.creme espadrilles.creme",
-            "tshirt.wit wijde_broek.olijf sportsandaal.olijf zonnebril.zwart",
+            "tshirt.wit wijde_broek.olijf sportsandaal.olijf",
             "jurk.zeeblauw slides.wit tote.olijf",
             "polo.wit rok.jeans canvas_sneakers.marine",
             "halter_bloem.koraal jeans.jeans slipons.creme",
