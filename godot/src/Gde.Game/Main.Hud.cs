@@ -64,6 +64,7 @@ public partial class Main
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
+        if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;

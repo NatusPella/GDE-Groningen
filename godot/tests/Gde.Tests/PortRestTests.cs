@@ -137,3 +137,13 @@ public static class PortRestCounterTests
         Check.That(Gde.Ui.CounterGoal.AtDesk(20, true, false), "inside");
     }
 }
+
+public static class PortRestGarageTests
+{
+    [Test]
+    public static void TheGarageArrowGoesToTheDoorFirst()
+    {
+        Check.Equal((5.5, 0.0), Gde.Ui.GarageGuide.Door(0, 0, 20, 0));
+        Check.That(!Gde.Ui.GarageGuide.Arrived(30, false) && Gde.Ui.GarageGuide.Arrived(8, false) && Gde.Ui.GarageGuide.Arrived(30, true), "stays on the box");
+    }
+}

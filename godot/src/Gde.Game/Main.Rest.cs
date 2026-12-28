@@ -9,6 +9,17 @@ namespace Gde.Game;
 public partial class Main
 {
     private WorldExtras? _extras;
+    private WorldPos _garage;
+    private bool _atGarage;
+
+    private WorldPos ViaDoor(WorldPos box)
+    {
+        if (box != _garage) (_garage, _atGarage) = (box, false);
+        if (_session.World.Terrain?.NearestRoad(box.X, box.Y, out var road, out _) != true) return box;
+        var (x, y) = Gde.Ui.GarageGuide.Door(box.X, box.Y, road.X, road.Y);
+        _atGarage = Gde.Ui.GarageGuide.Arrived(Math.Sqrt((x - Focus.X) * (x - Focus.X) + (y - Focus.Y) * (y - Focus.Y)), _atGarage);
+        return _atGarage ? box : new WorldPos(x, y);
+    }
 
     private void DrawRest(double delta)
     {

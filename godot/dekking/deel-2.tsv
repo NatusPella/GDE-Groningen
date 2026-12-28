@@ -217,7 +217,7 @@ game/js/fx3d.js	Deeltjeseffecten en explosies	csharp	godot/src/Gde.Game/Combat/C
 game/js/gait.js	Voetcontacten, leunen in bochten en blik	ontbreekt		CharacterRenderer mengt clips; bochtlean en kijken niet aangetroffen (grootte S)	
 game/js/gamefeel.js	Snelheids-FOV, tijddip, sprongbuffer, Rakelings	csharp	godot/src/Gde.Simulation/Player/Stance.cs		
 game/js/gamepad.js	Controllerondersteuning	godot	godot/src/Gde.Game/Input/GameInput.cs	Godot Input en Game/Input/GameInput.cs	
-game/js/garageguide.js	Pijl naar de garagedeur	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/garageguide.js	Pijl naar de garagedeur	csharp	godot/src/Gde.Game/Ui/Logic/GarageGuide.cs; godot/src/Gde.Game/Main.Rest.cs ViaDoor		
 game/js/garageknown.js	Garage toont alleen ontdekte voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/Ui/Shops/ShopBook.cs	Ontdekt ter x van y in de garage, per speler.	Beslist door de eigenaar op 28-12 (vraag 21), gebouwd
 game/js/garagepics.js	Voertuigplaatjes in de garage	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs : VehiclePreviewView		
 game/js/garageplan.js	Parkeergarages met plattegrond	ontbreekt		Alleen kaartmarkering en betaald parkeren; geen begaanbare garage (grootte M)	
