@@ -1,57 +1,57 @@
 module	feature	status	bewijs	reden	vraag
-game/index.html	scherm: laadscherm met logo, balk, leeftijd en versie	csharp	godot/src/Gde.Game/UI/LoadingScreen.cs		
-game/index.html	scherm: titelscherm	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/startkaart.js	scherm: nieuw spel / startkaart	csharp	godot/src/Gde.Game/UI/NewGameScreen.cs		
-game/js/pausemenu.js	scherm: pauzemenu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/saveslotsui.js	scherm: opgeslagen spellen	csharp	godot/src/Gde.Game/UI/SaveScreen.cs		
-game/js/settingsui.js	scherm: instellingen	csharp	godot/src/Gde.Game/UI/SettingsPage.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Doorgaan	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Nieuw spel	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Spellen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Samen spelen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Instellingen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
-game/js/hoofdmenu.js	menu-item titelscherm: Afsluiten	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/index.html	scherm: laadscherm met logo, balk, leeftijd en versie	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
+game/index.html	scherm: titelscherm	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/startkaart.js	scherm: nieuw spel / startkaart	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs		
+game/js/pausemenu.js	scherm: pauzemenu	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/saveslotsui.js	scherm: opgeslagen spellen	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs		
+game/js/settingsui.js	scherm: instellingen	csharp	godot/src/Gde.Game/Ui/SettingsPage.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Doorgaan	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Nieuw spel	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Spellen	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Samen spelen	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Instellingen	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Afsluiten	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs		
 game/js/hoofdmenu.js	menu-item titelscherm: Nieuwe versie	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs	melding in het spel; geen aparte knop op het titelscherm gecontroleerd	
-game/js/menutabs.js	menutab: Nu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Kaart	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Spelen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Bedrijven	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Spullen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Samen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menutab: Systeem	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
-game/js/menutabs.js	menu-onderdeel: nu/Nu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: kaart/Kaart	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Alles	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Verhaal	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Vervoer	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Werk	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Sport	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: spelen/Album	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Overzicht	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Boerderij	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Snackwagen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Winkels	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Woningen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Club	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bedrijven/Te koop	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bezit/Bij je	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bezit/Kleding	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: bezit/Garage	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: samen/Samen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: samen/Spelers	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: samen/Uitnodigen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: samen/Sessie	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: systeem/Opslaan	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: systeem/Instellingen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: systeem/Besturing	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: systeem/Cheats	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/js/menutabs.js	menu-onderdeel: systeem/Over	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menutab: Nu	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Kaart	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Spelen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Bedrijven	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Spullen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Samen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menutab: Systeem	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menutabs.js	menu-onderdeel: nu/Nu	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: kaart/Kaart	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Alles	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Verhaal	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Vervoer	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Werk	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Sport	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Album	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Overzicht	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Boerderij	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Snackwagen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Winkels	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Woningen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Club	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Te koop	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Bij je	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Kleding	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Garage	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Samen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Spelers	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Uitnodigen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Sessie	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Opslaan	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Instellingen	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Besturing	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Cheats	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Over	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
 game/ds-galerij.html	ontwikkelpagina: galerij van het designsysteem	niet-overgenomen		Alleen voor ontwikkeling; een speler ziet dit niet.	Akkoord dat de HTML-designgalerij niet terugkomt?
 game/cutpreview.html	ontwikkelpagina: filmpjes bekijken	niet-overgenomen		Alleen voor ontwikkeling.	Akkoord dat deze previewpagina niet terugkomt?
-game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	godot/src/Gde.Game/UI/UiTheme.cs	CSS vervangen door Godot Theme en C#	
+game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	godot/src/Gde.Game/Ui/UiTheme.cs	CSS vervangen door Godot Theme en C#	
 game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts/		
 game/js/inputglyphs.js	knop- en toetsplaatjes (lettertypen Xbox, PS, Deck, toetsen)	csharp	godot/src/Gde.Game/Input/KenneyFonts.cs		
-game/js/menuicons	iconen in menu en HUD	csharp	godot/src/Gde.Game/UI/Icons.cs		
+game/js/menuicons	iconen in menu en HUD	csharp	godot/src/Gde.Game/Ui/Icons.cs		
 game/js/settings.js	instelling: ritCamera	ontbreekt		Ritcamera in taxi en trein (cabine, achter, zij, boven) als keuze niet gevonden in GameSettings.	
 game/js/settings.js	instelling: masterVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: musicVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
@@ -1049,7 +1049,7 @@ game/js/savegame.js	saveveld kaart (overnemen uit de JavaScript-save)	ontbreekt	
 game/js/savegame.js	saveveld coopGebeurtenissen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
 game/js/savegame.js	saveveld legacyCardSeen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
 game/js/savescope.js	persoonlijke gegevens per speler (gebieden, boerderij, loopbaan, bezit)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
-game/js/saveexport.js	save exporteren en importeren als bestand	csharp	godot/src/Gde.Game/UI/SaveScreen.cs		
+game/js/saveexport.js	save exporteren en importeren als bestand	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs		
 game/js/savestore.js	bestaande voortgang van de oude desktop-app vinden	csharp	godot/src/Gde.Simulation/Saving/OldDesktopApp.cs		
 game/borderplaces.json	plaatsen aan de grens	csharp	godot/data-src/places/export.mjs		
 game/bridge_fixes.json	brugcorrecties	csharp	godot/src/Gde.World/BridgeFixes.cs		
@@ -1097,7 +1097,7 @@ game/models/dieren	dierenmodellen	csharp	godot/src/Gde.Game/Countryside/AnimalMe
 game/audio/voicelines	ingesproken stemmen	csharp	godot/src/Gde.Game/Audio/AudioDirector.Voice.cs		
 game/audio	radio en muziek	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs		
 game/audio/sfx	geluidseffecten	csharp	godot/src/Gde.Game/Audio/AudioDirector.OneShots.cs		
-game/js/credits.js	credits en licentievermeldingen	csharp	godot/src/Gde.Game/UI/CreditsPage.cs		
+game/js/credits.js	credits en licentievermeldingen	csharp	godot/src/Gde.Game/Ui/CreditsPage.cs		
 NOTICE.md	licenties van de engine in het pakket	godot	godot/scripts/godot_notices.gd		
 desktop/main.js	venster, volledig scherm en app starten	godot	godot/src/Gde.Game/Settings/SettingsApplier.cs		
 desktop/build.mjs	downloadbare app voor macOS, Windows en Linux	godot	godot/src/Gde.Game/export_presets.cfg		

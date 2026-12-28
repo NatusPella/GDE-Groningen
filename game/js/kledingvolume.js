@@ -143,7 +143,7 @@ function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
 
 // Een rij stations langs een lid: [{ c, a, r[n], f }] op de afstanden fs (0..1) langs de polylijn path.
 // only the bake for the Godot port sets this: a sleeve or trouser leg is nowhere wider near its end than higher up (the slice at the ankle or wrist takes in the foot or hand: a bell at the hem)
-export const bakeStyle = { straight: false };
+const straightBake = () => globalThis.gdeStraightBake === true;   // a global, not an export: the game itself never uses it
 function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
   const l1 = len(sub(path[1], path[0])), l2 = len(sub(path[2], path[1])), tot = l1 + l2, joint = l1 / tot;
   const pts = bodyPoints(ctx, slots, only);
@@ -154,7 +154,7 @@ function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
     const c0 = at(f)[0], a = norm(add(norm(sub(path[1], path[0])), norm(sub(path[2], path[1]))));
     const s = sliceOf(pts, c0, a, n, thick, extra.fallback ?? 0.05, 0.2);
     let radii = s.r;
-    if (bakeStyle.straight && extra.straight) for (const cap of [0.6, 0.75]) if (f > cap) { const above = sliceOf(pts, at(cap)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, above[i])); }
+    if (straightBake() && extra.straight) for (const cap of [0.6, 0.75]) if (f > cap) { const above = sliceOf(pts, at(cap)[0], a, n, thick, extra.fallback ?? 0.05, 0.2).r; radii = radii.map((r, i) => Math.min(r, above[i])); }
     return { c: s.c, a, r: ctx.shape ? radii.map((r) => Math.max(0.02, r - BODY_SHIFT)) : radii, f, joint, count: s.count };
   });
 }
@@ -519,11 +519,11 @@ const LEG_END = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1
 const LEG_EASE = { skinny: 0.012, recht: 0.02, wijd: 0.045 };
 function bottomGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x2f3b52, col2 = p.color2 ?? shadeHex(col, 0.78);
-  const e0 = Math.max(MIN_EASE, p.ease ?? (bakeStyle.straight && p.wide === 'wijd' ? 0.027 : LEG_EASE[p.wide ?? 'recht']) ?? 0.02) + (ctx.shape ? 0 : BODY_SHIFT), waistY = F.at(p.waist ?? 0.2), n = o.nT;
+  const e0 = Math.max(MIN_EASE, p.ease ?? (straightBake() && p.wide === 'wijd' ? 0.027 : LEG_EASE[p.wide ?? 'recht']) ?? 0.02) + (ctx.shape ? 0 : BODY_SHIFT), waistY = F.at(p.waist ?? 0.2), n = o.nT;
   // de romp van de heup: van de tailleband tot de kruis (een koker om beide benen)
   const bcut = p.brief && p.cut ? p.cut : 0;   // slip, bikinibroekje: geen pijpen, de onderrand zakt voor en achter naar het kruis en ligt aan de zijkant hoog (p.cut meter): de beenopening loopt schuin omhoog
   const sts = torsoStations(ctx, F, F.crotch + 0.01 + bcut, waistY, n, bcut ? 0.025 : o.level ? 0.06 : 0.14, bcut ? 0.025 : undefined);
-  const trunkEase = MIN_EASE + 0.001 + (bakeStyle.straight ? 0.004 : 0);   // the bake: 4 mm more, or specks of skin show at the hips   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
+  const trunkEase = MIN_EASE + 0.001 + (straightBake() ? 0.004 : 0);   // the bake: 4 mm more, or specks of skin show at the hips   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
   const lin = (st, hidden = false) => ({ pts: ringPts(st, trunkEase), c: st.c, color: col, hidden, bone: st.bone });
   const rings = sts.map((st, k) => lin(st, k === 0 && !bcut));
   if (bcut) rings.unshift({ ...rings[0], pts: rings[0].pts.map((q, i) => [q[0], q[1] - bcut * Math.pow(Math.cos((i / n) * TAU), 2), q[2]]), c: [rings[0].c[0], rings[0].c[1] - bcut * 0.5, rings[0].c[2]] });
@@ -548,7 +548,7 @@ function bottomGarment(ctx, p, level) {
     const slim = !p.flare, stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07, straight: slim });
     // een strakke pijp wordt onder de kuit nooit weer wijder (de meting bij de enkel pakt de voet mee: een bel aan de zoom)
     if (p.wide === 'skinny') for (let k = 1; k < stl.length; k++) if (stl[k].f > 0.5) stl[k].r = stl[k].r.map((r, i) => Math.min(r, stl[k - 1].r[i] + 0.002));
-    const flare = (f) => (p.flare ?? (p.wide === 'wijd' && !bakeStyle.straight ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
+    const flare = (f) => (p.flare ?? (p.wide === 'wijd' && !straightBake() ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
     const colors = (f) => Array.from({ length: o.nL }, (_, i) => (p.stripe != null && Math.min(Math.abs(i - outerIdx), o.nL - Math.abs(i - outerIdx)) < 0.6 ? p.stripe : col));
@@ -671,7 +671,7 @@ function shoeGarment(ctx, p, level) {
       const fAt = (y) => clamp(joint + (1 - joint) * ((yK - y) / (yK - yA)), joint + 0.05, 1.12);
       const yTop = Math.min(yK - 0.05, yA + shaft), fs = (o.level ? [yA, yA + (yTop - yA) * 0.5, yTop] : [yA, yTop]).map(fAt), stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
       const lb = ctx.bone('LowerLeg' + L.sd).i;
-      const over = bakeStyle.straight ? 0.014 : 0;   // the straight trouser legs of the bake lie a little wider than the leg at some heights
+      const over = straightBake() ? 0.014 : 0;   // the straight trouser legs of the bake lie a little wider than the leg at some heights
       const lr = stl.map((s, k) => ({ pts: ringPts(s, over + 0.03 - (k === 0 ? 0.008 : 0) + (k === stl.length - 1 ? 0 : 0.002)),   // buiten een broekspijp (recht 2 cm, wijd 4,5 cm tot de enkel): de laars hoort om de spijp
    c: s.c, color: col, bone: [lb, -1, 0] }));
       tube(B, lr);
