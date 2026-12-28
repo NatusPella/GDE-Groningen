@@ -62,7 +62,7 @@ internal sealed partial class TileBaker
         }
     }
 
-    private void Church(House h, Table t, int row)
+    private void Church(House h, Table t, int row, Front? door)
     {
         var profile = h.Profile;
         var wall = Style.WithSurface(Style.Rgb(profile.Wall), Surface.TallWindows | ((int)profile.Style << 4));
@@ -75,7 +75,18 @@ internal sealed partial class TileBaker
             // the church windows are placed by the height in metres and every other bay
             var bays = e.Length < 1.4f ? 0 : MathF.Max(1, MathF.Round(e.Length / 3));
             foreach (var mesh in (ReadOnlySpan<BakedMesh?>)[h.Near, h.Far])
-                if (mesh is not null) Geometry.Wall(mesh, e.A, e.B, h.Ground, h.Ground, h.Ground + h.Depth, h.Ground + h.Depth, e.N, wall, 0, bays, 0, h.Depth);
+            {
+                if (mesh is null) continue;
+                if (door?.E != e) Geometry.Wall(mesh, e.A, e.B, h.Ground, h.Ground, h.Ground + h.Depth, h.Ground + h.Depth, e.N, wall, 0, bays, 0, h.Depth);
+                else
+                {
+                    // no tall window behind the door
+                    float s0 = MathF.Max(0, door.C - door.W / 2 - 0.5f), s1 = MathF.Min(e.Length, door.C + door.W / 2 + 0.5f);
+                    foreach (var (from, to, paint) in (ReadOnlySpan<(float, float, uint)>)[(0, s0, wall), (s0, s1, masonry), (s1, e.Length, wall)])
+                        if (to - from > 0.01f)
+                            Geometry.Wall(mesh, e.At(from), e.At(to), h.Ground, h.Ground, h.Ground + h.Depth, h.Ground + h.Depth, e.N, paint, bays * from / e.Length, bays * to / e.Length, 0, h.Depth);
+                }
+            }
         }
         FlatCap(h, Style.Rgb(profile.FlatRoof ?? 0x747478, Surface.FlatRoof));
 

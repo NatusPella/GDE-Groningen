@@ -35,6 +35,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
         if (tables.TryGetValue(canopies, out var canopy)) Canopies(canopy);
         Landmarks(Heroes.Tile(originX, originY).I, Heroes.Tile(originX, originY).J);
+        ModelDoors();
         if (tables.TryGetValue(Gdt.Trees, out var trees)) Trees(trees);
         if (tables.TryGetValue(Gdt.Furniture, out var furniture)) Furniture(furniture);
         Scenery();

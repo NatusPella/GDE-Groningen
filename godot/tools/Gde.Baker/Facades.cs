@@ -1,4 +1,5 @@
 using System.Numerics;
+using Gde.Baker.Interiors;
 using Gde.World;
 
 namespace Gde.Baker;
@@ -146,43 +147,71 @@ internal sealed partial class TileBaker
 
     // --- doors and shop fronts ------------------------------------------------------------------------------------------
 
-    private static void Door(House h, Edge e, float c, float w, float height, bool transom, bool canopy, int door)
+    private static void Door(House h, Edge e, float c, float w, float height, bool transom, bool canopy, int door, float sill = 0)
     {
         const float f = 0.08f;
         (h.DoorWall, h.DoorAt) = (e, c);
-        WallBox(h.Near, h, e, c - w / 2 - f, c + w / 2 + f, 0.12f, height + (transom ? 0.5f : 0) + f, 0, 0.05f, Paint3(h.Profile.Frame), Faces.Front | Faces.Sides | Faces.Top);
-        WallQuad(h.Near, h, e, c - w / 2, c + w / 2, 0.15f, height, 0.065f, Paint3(door));
-        if (w > 1.3f) WallQuad(h.Detail, h, e, c - 0.025f, c + 0.025f, 0.15f, height, 0.08f, Paint3(Shade(door, 0.7f)));
-        if (transom) WallQuad(h.Near, h, e, c - w / 2, c + w / 2, height + 0.08f, height + 0.5f, 0.065f, Style.Rgb(0x2c3a44, Surface.Pane));
-        WallBox(h.Detail, h, e, c - w / 2 - 0.2f, c + w / 2 + 0.2f, 0, 0.15f, 0, 0.4f, Paint3(CopingStone), Faces.Front | Faces.Top | Faces.Sides);
-        if (canopy) WallBox(h.Detail, h, e, c - w / 2 - 0.35f, c + w / 2 + 0.35f, height + 0.6f, height + 0.7f, 0, 0.9f, Paint3(TrimDark));
+        // below the floor of the building the wall goes down with the door
+        if (sill < -0.05f) WallBox(h.Near, h, e, c - w / 2 - 0.2f, c + w / 2 + 0.2f, sill - 0.1f, 0.12f, 0, 0.02f, Masonry(h.Profile.Wall), Faces.Front | Faces.Sides);
+        var top = height + sill;
+        WallBox(h.Near, h, e, c - w / 2 - f, c + w / 2 + f, sill + 0.12f, top + (transom ? 0.5f : 0) + f, 0, 0.05f, Paint3(h.Profile.Frame), Faces.Front | Faces.Sides | Faces.Top);
+        WallQuad(h.Near, h, e, c - w / 2, c + w / 2, sill + 0.15f, top, 0.065f, Paint3(door));
+        if (w > 1.3f) WallQuad(h.Detail, h, e, c - 0.025f, c + 0.025f, sill + 0.15f, top, 0.08f, Paint3(Shade(door, 0.7f)));
+        if (transom) WallQuad(h.Near, h, e, c - w / 2, c + w / 2, top + 0.08f, top + 0.5f, 0.065f, Style.Rgb(0x2c3a44, Surface.Pane));
+        WallBox(h.Detail, h, e, c - w / 2 - 0.2f, c + w / 2 + 0.2f, sill - 0.05f, sill + 0.15f, 0, 0.4f, Paint3(CopingStone), Faces.Front | Faces.Top | Faces.Sides);
+        if (canopy) WallBox(h.Detail, h, e, c - w / 2 - 0.35f, c + w / 2 + 0.35f, top + 0.6f, top + 0.7f, 0, 0.9f, Paint3(TrimDark));
     }
 
     private static readonly int[] GlassTones = [0x26323a, 0x2c3a44, 0x34434d, 0x4b5b64, 0x5a4a3a, 0x2c3a44];
     private static readonly int[] SignColours = [0x2f4a3a, 0x5a1f22, 0x1f2a3a, 0x232323, 0xd6cab0, 0x7a5a2a];
 
-    private void ShopFront(House h, Edge e, float s0, float s1, float top, ShopLook look, bool noAwning, float? wanted, string? name)
+    // the bay of a shop front its door is in, and the height of that door
+    private (int Count, float Bay, int Door, float High) ShopDoor(House h, float s0, float s1, float top, float? wanted)
     {
         var span = s1 - s0;
-        var frame = h.R(5) < 0.5f ? 0x2a2b2d : FrameWhite;
-        WallBox(h.Near, h, e, s0, s1, 0, 0.4f, 0, 0.075f, Paint3(Hardstone), Faces.Front | Faces.Top | Faces.Sides);
-        WallBox(h.Near, h, e, s0, s1, 0.4f, top, 0, 0.04f, Paint3(frame), Faces.Front | Faces.Sides);
         var n = Math.Max(1, (int)MathF.Round(span / 1.9f));
         var bay = span / n;
         var doorBay = wanted is { } c ? Math.Clamp((int)MathF.Floor((c - s0) / bay), 0, n - 1) : (int)(h.R(2) * n);
-        var doorHigh = MathF.Min(2.3f, MathF.Max(top - 0.55f, MathF.Min(DoorHeight, top - 0.3f)));
+        return (n, bay, doorBay, MathF.Min(2.3f, MathF.Max(top - 0.55f, MathF.Min(DoorHeight, top - 0.3f))));
+    }
+
+    private void ShopFront(House h, Edge e, float s0, float s1, float top, ShopLook look, bool noAwning, float? wanted, string? name, Front? front, List<FacadeWindow> panes)
+    {
+        var span = s1 - s0;
+        var frame = h.R(5) < 0.5f ? 0x2a2b2d : FrameWhite;
+        var (n, bay, doorBay, doorHigh) = ShopDoor(h, s0, s1, top, wanted);
+        var sill = 0f;
+        // the door may have moved off a passage or a neighbour: take the bay it is in now
+        if (front is not null)
+        {
+            doorBay = Math.Clamp((int)MathF.Floor((front.C - s0) / bay), 0, n - 1);
+            sill = front.Base;
+        }
+        var dc = front?.C ?? s0 + (doorBay + 0.5f) * bay;
+        var half = front is null ? 0 : front.W / 2 + 0.02f;
+        foreach (var (a, b) in (ReadOnlySpan<(float, float)>)[(s0, front is null ? s1 : dc - half), (front is null ? s1 : dc + half, s1)])
+            if (b - a > 0.02f) WallBox(h.Near, h, e, a, b, MathF.Min(0, sill), 0.4f, 0, 0.075f, Paint3(Hardstone), Faces.Front | Faces.Top | Faces.Sides);
+        WallBox(h.Near, h, e, s0, s1, 0.4f, top, 0, 0.04f, Paint3(frame), Faces.Front | Faces.Sides);
+        if (front is not null)
+        {
+            (h.DoorWall, h.DoorAt) = (e, dc);
+            WallBox(h.Near, h, e, dc - half, dc + half, MathF.Min(0, sill) - 0.05f, 0.4f, 0, 0.03f, Paint3(frame), Faces.Front);
+            WallBox(h.Detail, h, e, dc - half - 0.1f, dc + half + 0.1f, sill - 0.1f, sill + 0.05f, 0, 0.35f, Paint3(CopingStone), Faces.Front | Faces.Top | Faces.Sides);
+        }
         void Pane(float a, float b, float y0, float y1, int tone)
         {
-            if (b - a > 0.05f && y1 - y0 > 0.05f) WallQuad(h.Near, h, e, a, b, y0, y1, 0.055f, Style.Rgb(GlassTones[tone % 4 + 1], Surface.ShopPane));
+            if (b - a <= 0.05f || y1 - y0 <= 0.05f) return;
+            WallQuad(h.Near, h, e, a, b, y0, y1, 0.055f, Style.Rgb(GlassTones[tone % 4 + 1], Surface.ShopPane));
+            panes.Add(new FacadeWindow((a + b) / 2, b - a, y0 - sill, y1 - sill));
         }
         for (var i = 0; i < n; i++)
         {
             float a = s0 + i * bay + 0.07f, b = s0 + (i + 1) * bay - 0.07f;
-            if (i == doorBay && bay > 1.1f)
+            if (i == doorBay && front is not null)
             {
-                var dc = (a + b) / 2;
-                Pane(dc - 0.5f, dc + 0.5f, 0.05f, doorHigh, i);
-                Pane(dc - 0.5f, dc + 0.5f, doorHigh + 0.07f, top - 0.07f, i);
+                var head = MathF.Min(doorHigh + sill, top - 0.1f);
+                Pane(dc - 0.5f, dc + 0.5f, 0.05f + sill, head, i);
+                Pane(dc - 0.5f, dc + 0.5f, head + 0.07f, top - 0.07f, i);
                 Pane(a, dc - 0.57f, 0.47f, top - 0.07f, i + 3);
                 Pane(dc + 0.57f, b, 0.47f, top - 0.07f, i + 5);
             }
@@ -194,8 +223,7 @@ internal sealed partial class TileBaker
 
         if (look.Kind == "kermiskraam")
         {
-            var dc = s0 + (doorBay + 0.5f) * bay;
-            Stall(h, e, MathF.Max(s0, dc - 3), MathF.Min(s1, dc + 3), top);
+            Stall(h, e, MathF.Max(s0, dc - 3), MathF.Min(s1, dc + 3), top, front is null ? null : dc);
             return;
         }
         ShopProps(h, e, s0, s1, bay, doorBay, look.Outside);
@@ -216,7 +244,7 @@ internal sealed partial class TileBaker
     }
 
     // the fairground stall against the facade: a counter with a checked apron, a striped canvas, posts and lamps
-    private void Stall(House h, Edge e, float s0, float s1, float top)
+    private void Stall(House h, Edge e, float s0, float s1, float top, float? door)
     {
         const int red = 0xd04a3a, cream = 0xf2ead2, wood = 0x7a5436;
         float a0 = s0 + 0.1f, a1 = s1 - 0.1f;
@@ -224,11 +252,16 @@ internal sealed partial class TileBaker
         const float depth = 1.7f;
         float high = top - 0.12f, low = MathF.Min(2.45f, top - 0.6f);
         const Faces faces = Faces.Front | Faces.Top | Faces.Sides;
-        WallBox(h.Near, h, e, a0, a1, 0, 1, 0.1f, 0.75f, Paint3(wood), faces);
-        WallBox(h.Near, h, e, a0 - 0.05f, a1 + 0.05f, 1, 1.06f, 0.05f, 0.85f, Paint3(0xb08a5c), faces);
-        var boards = Math.Max(2, (int)MathF.Round((a1 - a0) / 0.3f));
-        var board = (a1 - a0) / boards;
-        for (var i = 0; i < boards; i++) WallQuad(h.Near, h, e, a0 + i * board, a0 + (i + 1) * board, 0.05f, 0.9f, 0.78f, Paint3(i % 2 == 1 ? cream : red));
+        // the counter leaves the way to the door open
+        foreach (var (c0, c1) in (ReadOnlySpan<(float, float)>)[(a0, door is { } d0 ? d0 - 0.7f : a1), (door is { } d1 ? d1 + 0.7f : a1, a1)])
+        {
+            if (c1 - c0 < 0.3f) continue;
+            WallBox(h.Near, h, e, c0, c1, 0, 1, 0.1f, 0.75f, Paint3(wood), faces);
+            WallBox(h.Near, h, e, c0 - 0.05f, c1 + 0.05f, 1, 1.06f, 0.05f, 0.85f, Paint3(0xb08a5c), faces);
+            var boards = Math.Max(1, (int)MathF.Round((c1 - c0) / 0.3f));
+            var board = (c1 - c0) / boards;
+            for (var i = 0; i < boards; i++) WallQuad(h.Near, h, e, c0 + i * board, c0 + (i + 1) * board, 0.05f, 0.9f, 0.78f, Paint3(i % 2 == 1 ? cream : red));
+        }
         var strips = Math.Max(2, (int)MathF.Round((a1 - a0) / 0.4f));
         var width = (a1 - a0) / strips;
         var up = Vector3.Normalize(new Vector3(e.N.X * 0.5f, 1, e.N.Y * 0.5f));
@@ -381,28 +414,104 @@ internal sealed partial class TileBaker
         var frameIndex = Math.Max(0, Array.IndexOf(FacadeTrim.Frames, profile.Frame));
         var seed = (int)(h.R(1) * 16);
 
-        foreach (var e in h.Edges)
+        // the windows of a wall: how many bays, how wide a bay and a window, how high a window
+        (int Count, float Bay, float Width, float Height) BaysOf(Edge e)
         {
-            Foundation(h, e);
             var endWall = postWar && e != main && e.Length < longest * 0.6f;
             var glassWall = glassHall && e.Length >= 20;
             var bayWidth = glassWall ? 3.6f : plan.Bay;
-            var n = e.Party || e.Length < 1.6f || endWall ? 0 : Math.Max(1, (int)((e.Length - 0.4f) / bayWidth));
-            var bay = n > 0 ? e.Length / n : 0;
+            var count = e.Party || e.Length < 1.6f || endWall ? 0 : Math.Max(1, (int)((e.Length - 0.4f) / bayWidth));
+            var bay = count > 0 ? e.Length / count : 0;
             var width = MathF.Min(glassWall ? 1.7f : plan.Width, bay - 0.55f);
-            if (width < 0.45f) n = 0;
-            var winHeight = MathF.Min(glassWall ? 2.3f : 1.9f, MathF.Max(0.8f, floorHeight * (glassWall ? 0.66f : plan.Height)));
+            if (width < 0.45f) count = 0;
+            return (count, bay, width, MathF.Min(glassWall ? 2.3f : 1.9f, MathF.Max(0.8f, floorHeight * (glassWall ? 0.66f : plan.Height))));
+        }
+
+        // the front door: in the shop front, in a bay of the street wall, the gate of a shed, or wherever else a door fits
+        var front = DecideDoor();
+        Front? DecideDoor()
+        {
+            Front? at = null;
+            if (shopEdge is not null)
+            {
+                float from = 0.15f, to = shopEdge.Length - 0.15f;
+                var (count, bay, door, high) = ShopDoor(h, from, to, shopTop, wantedAt);
+                // the wanted bay first, then the nearest one that is free
+                foreach (var i in Enumerable.Range(0, count).OrderBy(i => Math.Abs(i - door)))
+                {
+                    var c = from + (i + 0.5f) * bay;
+                    var w = MathF.Min(1.1f, bay - 0.15f);
+                    if (w >= 0.7f && Free(shopEdge, c, w, neighbours, row)) return new Front(shopEdge, c, w, high, Sill(h, shopEdge, c, high), true);
+                }
+            }
+            else if (main is { Party: false, Length: >= 1.6f } && industrial)
+            {
+                if (main.Length > 4)
+                {
+                    var w = MathF.Min(3.5f, main.Length * 0.4f);
+                    var c = main.Length * (0.3f + 0.4f * h.R(14));
+                    var high = MathF.Min(3.2f, h.Depth - 0.5f);
+                    if (high >= 1.8f && Free(main, c, w, neighbours, row)) at = new Front(main, c, w, high, Sill(h, main, c, high));
+                }
+                else
+                {
+                    var w = MathF.Min(1, main.Length - 0.6f);
+                    var high = MathF.Max(MathF.Min(DoorHeight, h.Depth - 0.2f), MathF.Min(2.1f, h.Depth - 0.3f));
+                    if (w > 0.5f && Free(main, main.Length / 2, w, neighbours, row)) at = new Front(main, main.Length / 2, w, high, Sill(h, main, main.Length / 2, high));
+                }
+            }
+            else if (main is { Party: false, Length: >= 1.6f })
+            {
+                var (count, bay, _, _) = BaysOf(main);
+                if (count > 0)
+                {
+                    var door = wantedAt is { } wanted ? Math.Clamp((int)(wanted / bay), 0, count - 1) : doorWide ? count / 2 : h.R(13) < 0.5f ? 0 : count - 1;
+                    var w = MathF.Min(doorWide ? 1.7f : 1, bay - 0.4f);
+                    var high = MathF.Min(2.25f, MathF.Max(DoorHeight, floorHeight - 0.65f));
+                    if (w > 0.7f)
+                        foreach (var i in Enumerable.Range(0, count).OrderBy(i => Math.Abs(i - door)))
+                        {
+                            var c = (i + 0.5f) * bay;
+                            if (Free(main, c, w, neighbours, row)) return new Front(main, c, w, MathF.Min(high, h.Depth - 0.15f), Sill(h, main, c, high));
+                        }
+                }
+            }
+            IEnumerable<Edge> order = doors.OrderByDescending(e => e.Length).Concat(h.Edges.OrderByDescending(e => e.Length));
+            if (main is not null) order = order.Prepend(main);
+            return at ?? Fallback(h, order, neighbours, row);
+        }
+
+        void DrawDoor(Edge e)
+        {
+            if (industrial && front!.W > 1.2f)
+            {
+                Gate(h, front);
+                return;
+            }
+            var (c, w, high, sill) = (front!.C, front.W, front.H, front.Base);
+            var transom = !industrial && high + sill + 0.6f <= floorHeight;
+            Door(h, e, c, w, high, transom, archetype == Archetype.Apartments && high + sill + 0.74f < floorHeight, profile.Door, sill);
+        }
+
+        List<FacadeWindow> glass = [];
+        foreach (var e in h.Edges)
+        {
+            Foundation(h, e);
+            var (n, bay, width, winHeight) = BaysOf(e);
             h.Near.Trim = n == 0 ? (ushort)0 : industrial ? FacadeTrim.Pack(MathF.Min(0.9f, 2 * width / bay), 0.7f / floorHeight, frameIndex, seed)
                 : FacadeTrim.Pack(width / bay, winHeight / floorHeight, frameIndex, seed);
             if (h.Far is not null) h.Far.Trim = h.Near.Trim;
 
-            var doorHere = e == main && shopEdge is null;
-            var doorBay = e == main && wantedAt is { } c && n > 0 ? Math.Clamp((int)(c / bay), 0, n - 1) : doorWide ? n / 2 : h.R(13) < 0.5f ? 0 : Math.Max(0, n - 1);
+            var doorHere = front is not null && !front.Shop && front.E == e;
+            // the bays the door takes; there is no window behind a door
+            int first = 0, last = -1;
+            if (doorHere && n > 0)
+                (first, last) = (Math.Clamp((int)((front!.C - front.W / 2 - 0.15f) / bay), 0, n - 1), Math.Clamp((int)((front.C + front.W / 2 + 0.15f) / bay), 0, n - 1));
 
-            // what the ground storey leaves out: the shop front, or the bay of the front door
+            // what the ground storey leaves out: the shop front, or the bays of the front door
             float blankFrom = 0, blankTo = 0;
             if (e == shopEdge) (blankFrom, blankTo) = (0, e.Length);
-            else if (doorHere && n > 0 && !industrial && MathF.Min(doorWide ? 1.7f : 1, bay - 0.4f) > 0.7f) (blankFrom, blankTo) = (doorBay * bay, (doorBay + 1) * bay);
+            else if (last >= first) (blankFrom, blankTo) = (first * bay, (last + 1) * bay);
 
             var (u, lowest) = (bay > 0 ? e.Length / bay : 0, 0f);
             // halls only have their strip of windows on the top storey
@@ -420,10 +529,20 @@ internal sealed partial class TileBaker
                 Panel(h.Near, h, e, blankFrom, blankTo, 0, lowest, wall, 0, 0);
                 Panel(h.Near, h, e, blankTo, e.Length, 0, lowest, wall, cut1, u);
             }
+            // the glass of the street wall, as building.gdshader draws it from the trim, for the rooms behind it
+            if (front is not null && !front.Shop && front.E == e && !industrial && n > 0 && h.Near.Trim != 0)
+            {
+                float wide = (h.Near.Trim & 15) / 16f, high = ((h.Near.Trim >> 4) & 15) / 16f;
+                var from = MathF.Max(0.18f, (1 - high) * 0.55f);
+                for (var i = 0; i < n; i++)
+                    if (i < first || i > last)
+                        glass.Add(new FacadeWindow((i + 0.5f) * bay, wide * bay, from * floorHeight - front.Base, MathF.Min(from + high, 0.9f) * floorHeight - front.Base));
+            }
             Panel(h.Near, h, e, 0, e.Length, lowest, depth, wall, 0, u);
             if (h.Far is not null) Panel(h.Far, h, e, 0, e.Length, 0, depth, wall, 0, u);
             h.Near.Trim = 0;
             if (h.Far is not null) h.Far.Trim = 0;
+            if (doorHere) DrawDoor(e);
             if (e.Party || e.Length < 1.6f) continue;
 
             // the plinth along the foot of the wall
@@ -438,41 +557,39 @@ internal sealed partial class TileBaker
                     for (var i = 0; i < count; i++)
                     {
                         var at = e.Length * (i + 0.5f) / count;
-                        if (!(doorHere && MathF.Abs(at - (doorBay + 0.5f) * bay) < 1.45f)) places.Add(at);
+                        if (!(doorHere && MathF.Abs(at - front!.C) < front.W / 2 + 0.6f)) places.Add(at);
                     }
                 }
             }
 
-            if (n > 0 && doorHere && !industrial)
-            {
-                var dw = MathF.Min(doorWide ? 1.7f : 1, bay - 0.4f);
-                if (dw > 0.7f)
-                {
-                    var dh = MathF.Min(2.25f, MathF.Max(DoorHeight, floorHeight - 0.65f));
-                    Door(h, e, (doorBay + 0.5f) * bay, dw, dh, dh + 0.6f <= floorHeight, archetype == Archetype.Apartments && dh + 0.74f < floorHeight, profile.Door);
-                }
-            }
             // a bay window in the street front of a house from before 1945
             if (e == main && shopEdge is null && n >= 3 && floorHeight >= 2.6f && floors <= 3 && archetype is Archetype.House or Archetype.Apartments
                 && (historic || profile.Era is Era.Historic or Era.Prewar) && h.R(45) <= (historic ? 0.5f : 0.35f))
             {
-                var at = Enumerable.Range(0, n).Where(i => i != doorBay).MinBy(i => MathF.Abs(i - (n - 1) / 2f));
+                var at = Enumerable.Range(0, n).Where(i => i < first || i > last).DefaultIfEmpty(-1).MinBy(i => MathF.Abs(i - (n - 1) / 2f));
                 var half = MathF.Min(1.3f, bay / 2 - 0.12f);
-                if (half >= width / 2 + 0.2f)
+                if (at >= 0 && half >= width / 2 + 0.2f)
                 {
                     var y0 = MathF.Max(0.55f, (floorHeight - winHeight) * 0.55f);
                     Erker(h, e, (at + 0.5f) * bay, half, y0, MathF.Min(y0 + winHeight, floorHeight - 0.3f), profile.Wall);
                 }
             }
-            if (industrial && e == main) HallDoor(h, e, profile);
         }
 
+        string? drawnShop = null;
         if (shopEdge is not null)
         {
             var look = story ? scenery.Look("elektronica") with { Sign = 0x1e9e56 } : shop is not null ? scenery.Look(shop.Kind) : scenery.RandomLook(h.R(14));
+            var panes = new List<FacadeWindow>();
+            var shopDoor = front is { Shop: true } ? front : null;
             ShopFront(h, shopEdge, 0.15f, shopEdge.Length - 0.15f, shopTop, look, historic && h.Monument!.NoAwnings || listed is { NoAwning: true },
-                wantedAt, story ? "Wiebelwerk" : shop?.Name);
+                wantedAt, story ? "Wiebelwerk" : shop?.Name, shopDoor, panes);
+            if (shopDoor is not null) glass = panes;
+            drawnShop = look.Kind;
         }
+        // a shop front without room for its door has one elsewhere, drawn here
+        if (shopEdge is not null && front is { Shop: false } && front.E == shopEdge) DrawDoor(shopEdge);
+        Record(h, front, floorHeight, floors, profile.Door, profile.Frame, glass, drawnShop);
 
         var block = t.Text("bk", row);
         if (!industrial && archetype != Archetype.House && floors >= 3 && (block is "gallery" or "tower" || h.R(15) < (profile.Bands ?? 0.45f)))
@@ -500,23 +617,14 @@ internal sealed partial class TileBaker
         Extras(h, main, shopEdge, plan, roof);
     }
 
-    private void HallDoor(House h, Edge e, BuildingProfile profile)
+    // the shed gets a gate with slats, everything else a door with a frame and a step
+    private void Gate(House h, Front f)
     {
-        if (e.Length > 4)
-        {
-            var width = MathF.Min(3.5f, e.Length * 0.4f);
-            var c = e.Length * (0.3f + 0.4f * h.R(14));
-            var height = MathF.Min(3.2f, h.Depth - 0.5f);
-            if (height < 1.8f) return;
-            WallBox(h.Near, h, e, c - width / 2 - 0.1f, c + width / 2 + 0.1f, 0, height + 0.1f, 0, 0.09f, Paint3(0x3a3c3e), Faces.Front | Faces.Sides | Faces.Top);
-            WallQuad(h.Near, h, e, c - width / 2, c + width / 2, 0, height, 0.11f, Paint3(0x8a8c8e));
-            for (var k = 1; k < 6; k++) WallQuad(h.Detail, h, e, c - width / 2, c + width / 2, height * k / 6 - 0.02f, height * k / 6 + 0.02f, 0.13f, Paint3(0x6a6c6e));
-        }
-        else
-        {
-            var width = MathF.Min(1, e.Length - 0.6f);
-            var height = MathF.Max(MathF.Min(DoorHeight, h.Depth - 0.2f), MathF.Min(2.1f, h.Depth - 0.3f));
-            if (width > 0.5f) Door(h, e, e.Length / 2, width, height, height + 0.6f <= h.Depth, false, profile.Door);
-        }
+        var (e, c, width, height, sill) = (f.E, f.C, f.W, f.H, f.Base);
+        (h.DoorWall, h.DoorAt) = (e, c);
+        WallBox(h.Near, h, e, c - width / 2 - 0.1f, c + width / 2 + 0.1f, sill, sill + height + 0.1f, 0, 0.09f, Paint3(0x3a3c3e), Faces.Front | Faces.Sides | Faces.Top);
+        WallQuad(h.Near, h, e, c - width / 2, c + width / 2, sill, sill + height, 0.11f, Paint3(0x8a8c8e));
+        for (var k = 1; k < 6; k++)
+            WallQuad(h.Detail, h, e, c - width / 2, c + width / 2, sill + height * k / 6 - 0.02f, sill + height * k / 6 + 0.02f, 0.13f, Paint3(0x6a6c6e));
     }
 }

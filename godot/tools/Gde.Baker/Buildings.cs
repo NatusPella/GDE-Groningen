@@ -27,6 +27,7 @@ internal sealed partial class TileBaker
     /// <summary>One building while it is drawn: where it stands, its colours, the meshes and its own dice.</summary>
     private sealed class House
     {
+        public ulong Id;
         public required BakedCell Cell;
         public required BakedMesh Near, Detail;
         public required BakedMesh? Far;
@@ -85,7 +86,7 @@ internal sealed partial class TileBaker
             // a shape is written into every tile it touches; only the tile of its first point draws it
             if (Inside(first)) rows.Add((row, ring, points[0]));
         }
-        foreach (var (row, ring, first) in rows) Building(t, row, ring, heroes.At(first), heroes.ListedAt(first), neighbours);
+        foreach (var (row, ring, first) in rows) Building(t, row, ring, heroes.At(first), heroes.ListedAt(first), neighbours, DoorFile.IdOf(first));
     }
 
     // near-duplicate points and points on a straight wall go (sanitizeFootprint)
@@ -152,7 +153,7 @@ internal sealed partial class TileBaker
         }
     }
 
-    private void Building(Table t, int row, List<Vector2> ring, Replaced replaced, Listed? listed, Dictionary<(int, int), List<Neighbour>> neighbours)
+    private void Building(Table t, int row, List<Vector2> ring, Replaced replaced, Listed? listed, Dictionary<(int, int), List<Neighbour>> neighbours, ulong id)
     {
         var area = Polygons.Area(ring);
         var centre = Centre(ring);
@@ -198,6 +199,7 @@ internal sealed partial class TileBaker
         var edges = EdgesOf(ring);
         var h = new House
         {
+            Id = id,
             Cell = cell,
             Near = own ? Mesh(cell, MeshKind.BuildingNear) : new BakedMesh { Kind = MeshKind.BuildingNear },
             Detail = own ? Mesh(cell, MeshKind.BuildingDetail) : new BakedMesh { Kind = MeshKind.BuildingDetail },
@@ -210,10 +212,21 @@ internal sealed partial class TileBaker
         if (own) OpenPassages(h);
         var horizon = area >= HorizonArea && replaced != Replaced.Everything ? _far : null;
         if (horizon is not null) Coarse(h, horizon, wall: depth);
+        if (!own && !site) _modelDoors.Add((h, t, row, id));
         if (!own && h.Far is null) return;
 
-        if (houseboat) Houseboat(h);
-        else if (archetype == Archetype.Church) Church(h, t, row);
+        if (own && !site && (houseboat || archetype == Archetype.Church || landmark || profile.Kind == "molen"))
+        {
+            var front = PlannedDoor(h, t, row, neighbours);
+            if (houseboat) Houseboat(h);
+            else if (archetype == Archetype.Church) Church(h, t, row, front);
+            else if (landmark) LandmarkMassing(h, t.Text("landmarkKind", row));
+            else Mill(h);
+            if (front is not null) Hang(h, front, 0x4a3322);
+            Record(h, front, h.Depth, 1, 0x4a3322, 0x3a2a1c, [], null);
+        }
+        else if (houseboat) Houseboat(h);
+        else if (archetype == Archetype.Church) Church(h, t, row, null);
         else if (landmark) LandmarkMassing(h, t.Text("landmarkKind", row));
         else if (profile.Kind == "molen") Mill(h);
         else if (site) BuildingSite(h);

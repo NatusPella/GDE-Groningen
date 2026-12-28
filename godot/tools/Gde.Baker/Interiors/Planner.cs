@@ -52,7 +52,7 @@ internal static partial class Planner
 {
     public const double MinCeiling = 2.1, DoorGap = 1.2, DoorClear = 0.7, HomeUntypedW = 3.4, HomeUntypedD = 4.5;
 
-    private static readonly HashSet<string> SynthKinds = ["kerk", "publiek", "garage", "station"];
+    internal static readonly HashSet<string> SynthKinds = ["kerk", "publiek", "garage", "station"];
 
     /// <summary>The stable seed of a building, the same on every client.</summary>
     public static uint Seed(Building b)

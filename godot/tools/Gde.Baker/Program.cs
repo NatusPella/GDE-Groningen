@@ -21,6 +21,10 @@ if (args is ["detail-parts", var world, var file])
 
 // the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
 if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+// every door against the meshes on screen (DoorAudit.cs)
+if (args is ["door-audit", var auditWorld, .. var auditOptions])
+    return DoorAudit.Run(auditWorld, auditOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
+        auditOptions.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal));
 // the interiors of the one world: every building, shapes.bin and halls.bin
 if (args is ["interiors", var interiorWorld, var interiorOut, .. var area])
     return Gde.Baker.Interiors.InteriorBake.Run(interiorWorld, interiorOut, FindGame() ?? throw new InvalidOperationException("game directory not found"),
@@ -65,6 +69,14 @@ var routeRoads = new List<(string, Point[][])>();
 var photos = new ConcurrentDictionary<(int, int), byte[]>();
 var shade = new ConcurrentDictionary<(int, int), List<(Point[] Ring, double Height)>>();
 var sync = new Lock();
+Directory.CreateDirectory(Path.Combine(output, "doors"));
+Gde.Baker.Interiors.Spots? spots = null;
+if (game is not null)
+{
+    using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(input, "index.json")));
+    spots = new(game, index.RootElement.GetProperty("tiles").EnumerateObject()
+        .Where(t => t.Value.TryGetProperty("flags", out var flags) && (flags.GetInt32() & 4) != 0).Select(t => t.Name).ToHashSet(StringComparer.Ordinal));
+}
 
 Parallel.ForEach(tiles, tile =>
 {
@@ -75,7 +87,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -83,6 +95,7 @@ Parallel.ForEach(tiles, tile =>
     BakedTileFile.Write(path, baker.Cells);
     var farPath = Path.Combine(far, tile.Key + ".gtl");
     BakedTileFile.Write(farPath, [baker.Far()]);
+    DoorFile.Write(Path.Combine(output, "doors", tile.Key + ".bin"), baker.Doors);
 
     // the drive test stays round the middle, where the route has to start
     var drivable = new List<Point[]>();
