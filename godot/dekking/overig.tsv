@@ -52,11 +52,11 @@ game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	go
 game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts/		
 game/js/inputglyphs.js	knop- en toetsplaatjes (lettertypen Xbox, PS, Deck, toetsen)	csharp	godot/src/Gde.Game/Input/KenneyFonts.cs		
 game/js/menuicons	iconen in menu en HUD	csharp	godot/src/Gde.Game/Ui/Icons.cs		
-game/js/settings.js	instelling: ritCamera	ontbreekt		Ritcamera in taxi en trein (cabine, achter, zij, boven) als keuze niet gevonden in GameSettings.	
+game/js/settings.js	instelling: ritCamera	csharp	godot/src/Gde.Game/Main.Moves.cs	Instelling ridecamera; wisselt met de cameratoets tijdens de rit.	
 game/js/settings.js	instelling: masterVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: musicVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: polsstokToets	csharp	godot/src/Gde.Game/Input/RebindScreen.cs	via toetsen herindelen (foot_pole)	
-game/js/settings.js	instelling: zweven	ontbreekt		Keuze zweven na een val niet gevonden.	
+game/js/settings.js	instelling: zweven	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs	Glide, met test GlidingLandsSoftlyAndGoesForward.	
 game/js/settings.js	instelling: voetbalIndeling	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling classicfootball, overgenomen uit de oude keuze (JsSettings).	
 game/js/settings.js	instelling: footballCameraCuts	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: sfxVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
@@ -70,20 +70,20 @@ game/js/settings.js	instelling: cameraDistance	csharp	godot/src/Gde.Game/Setting
 game/js/settings.js	instelling: showMinimap	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: minimapRoute	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: routeArrows	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: mapShiftTeleport	ontbreekt		Instelling shift+klik verplaatsen op de kaart niet gevonden.	
+game/js/settings.js	instelling: mapShiftTeleport	csharp	godot/src/Gde.Game/Map/MapSystem.cs	JumpToPointCommand; niet in Samen spelen, niet tijdens missie of achtervolging.	
 game/js/settings.js	instelling: showHints	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	keyhints	
 game/js/settings.js	instelling: liveBussen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: liveTreinen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: levendeVignetten	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling livingscenes.	
 game/js/settings.js	instelling: verreSkyline	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: gebakkenLicht	ontbreekt		Geen schakelaar; de grondschaduw wordt altijd gebakken (Gde.Baker).	Akkoord dat gebakken licht altijd aan staat zonder schakelaar?
+game/js/settings.js	instelling: gebakkenLicht	niet-overgenomen		De proef stond standaard uit; Godot bakt de grondschaduw altijd mee (Gde.Baker).	Akkoord dat de schakelaar voor de lichtproef vervalt?
 game/js/settings.js	instelling: luchtverkeersleiding	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling towerradio.	
 game/js/settings.js	instelling: vliegstand	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: webTelling	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs	als apptelling; de webversie zelf vervalt	
 game/js/settings.js	instelling: updateControle	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs		
 game/js/settings.js	instelling: haperlog	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: startBinnen	ontbreekt		Instelling Start binnen (thuis) niet gevonden.	
-game/js/settings.js	instelling: lijstActiviteit	ontbreekt		Woord over de bezigheid in de openbare lijst als keuze niet gevonden.	
+game/js/settings.js	instelling: startBinnen	csharp	godot/src/Gde.Game/Main.Player.cs	WakeInside na laden en Naar huis.	
+game/js/settings.js	instelling: lijstActiviteit	csharp	godot/src/Gde.Net/Online/PublicList.cs	ListedBusy, een woord uit een vaste lijst, standaard uit.	
 game/js/settings.js	instelling: winkelsAltijdOpen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: alleDeurenOpen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: hintSource	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
@@ -91,7 +91,7 @@ game/js/settings.js	instelling: touchControls	csharp	godot/src/Gde.Game/Settings
 game/js/settings.js	instelling: touchGrootte	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: touchDoorzicht	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: hudMode	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: nieuwsInBeeld	ontbreekt		Schakelaar nieuws als kaart in de HUD niet gevonden (notices dekt alleen meldingsniveau).	
+game/js/settings.js	instelling: nieuwsInBeeld	csharp	godot/src/Gde.Game/Phone/PhoneCard.cs	Koppen van Kiekdoar alleen als kaart met de instelling aan.	
 game/js/settings.js	instelling: minimapZoom	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: minimapNorth	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: parkeerbeleid	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling paidparking.	
@@ -103,11 +103,11 @@ game/js/settings.js	instelling: notifyLevel	csharp	godot/src/Gde.Game/Settings/S
 game/js/settings.js	instelling: reduceMotion	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: rustigDrukwerk	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: worldColor	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
-game/js/settings.js	instelling: stapAnimatie	ontbreekt		Schakelaar instapanimatie niet gevonden.	
+game/js/settings.js	instelling: stapAnimatie	csharp	godot/src/Gde.Game/Main.Boarding.cs	Instelling boardanimation.	
 game/js/settings.js	instelling: showFog	csharp	godot/src/Gde.Game/Settings/GameSettings.cs	vervangen door hele kaart tonen	
 game/js/settings.js	instelling: heleKaart	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: cinematicMoments	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	careerfilms	
-game/js/settings.js	instelling: terugkeerScene	ontbreekt		Schakelaar terugkeerscene niet gevonden.	
+game/js/settings.js	instelling: terugkeerScene	csharp	godot/src/Gde.Game/Main.Story.cs	Instelling returnscene, ook voor de terugblikkaart.	
 game/js/settings.js	instelling: gore	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	Instelling gore, een geweigerde keuze blijft uit.	
 game/js/settings.js	instelling: drawDistance	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
 game/js/settings.js	instelling: gfxAuto	csharp	godot/src/Gde.Game/Settings/GameSettings.cs	DefaultGraphics volgt de videokaart, zonder meting	
@@ -173,8 +173,8 @@ game/js/settings.js	instelling: onlineKleur	csharp	godot/src/Gde.Game/Multiplaye
 game/js/settings.js	instelling: onlineFiguur	csharp	godot/src/Gde.Game/Wardrobe/FigurePages.cs		
 game/js/settings.js	instelling: onlineMeedoen	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs		
 game/js/settings.js	instelling: samenZinnen	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
-game/js/settings.js	instelling: startKeuze	ontbreekt		Voorselectie Alleen of Samen niet gevonden.	
-game/js/settings.js	instelling: samenRol	ontbreekt		Voorselectie laatste rol bij Samen spelen niet gevonden.	
+game/js/settings.js	instelling: startKeuze	niet-overgenomen		Godot heeft geen aparte startkaart Alleen of Samen; het titelscherm biedt Doorgaan en Samen spelen als eigen knoppen.	Akkoord dat de voorselectie van de startkaart en van de rol vervalt?
+game/js/settings.js	instelling: samenRol	niet-overgenomen		Het scherm Samen spelen toont hosten, meedoen en de lijst naast elkaar; een voorselectie heeft daar geen plek.	Akkoord dat de voorselectie van de startkaart en van de rol vervalt?
 game/js/settings.js	instelling: multiplayerConsentRemembered	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs	niet gecontroleerd of Niet meer vragen onthouden wordt	
 game/js/controls.js	toets w: Vooruit, gas geven; heli: vooruit; vliegtuig: gas; trein: gas	csharp	godot/data-src/input/actions.json	foot_forward, vehicle_gas	
 game/js/controls.js	toets s: Achteruit, remmen; heli: remmen, achteruit; vliegtuig: gas terug; trein: rem	csharp	godot/data-src/input/actions.json	foot_back, vehicle_brake	
@@ -185,7 +185,7 @@ game/js/controls.js	toets shift: Rennen, versnelling, duiken; heli: sneller; vli
 game/js/controls.js	toets control: Bukken; duif: pikken en landen; heli: omlaag; vliegtuig: neus omlaag (ook het pijltje omlaag)	csharp	godot/data-src/input/actions.json	foot_sneak	
 game/js/controls.js	toets .: Rijden, handmatig schakelen: een versnelling hoger	csharp	godot/data-src/input/actions.json	vehicle_gear_up	
 game/js/controls.js	toets ,: Rijden, handmatig schakelen: een versnelling lager	csharp	godot/data-src/input/actions.json	vehicle_gear_down	
-game/js/controls.js	toets j: Rijden, handmatig met koppeling: koppeling indrukken	ontbreekt		Koppeling indrukken ontbreekt (Gearbox.cs: zonder koppeling); J wisselt alleen automaat en handbak.	
+game/js/controls.js	toets j: Rijden, handmatig met koppeling: koppeling indrukken	csharp	godot/src/Gde.Game/Main.Moves.cs	Schakelstand Met koppeling: J ingedrukt houden bij het schakelen.	
 game/js/controls.js	toets e: Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten op een bankje of stoel en weer opstaan; duif: pikken; vliegtuig: roer rechts	csharp	godot/data-src/input/actions.json	foot_interact, vehicle_interact	
 game/js/controls.js	toets f: Instappen (tweede toets); duif: poepen	csharp	godot/data-src/input/actions.json	foot_use, vehicle_use	
 game/js/controls.js	toets k: Kusje	csharp	godot/data-src/input/actions.json	foot_kiss	
@@ -205,7 +205,7 @@ game/js/controls.js	toets l: Zwaailicht en sirene	csharp	godot/data-src/input/ac
 game/js/controls.js	toets [: Richtingaanwijzer links (nog eens: uit)	csharp	godot/src/Gde.Game/Main.Moves.cs	Actie vehicle_indicator_left.	
 game/js/controls.js	toets ]: Richtingaanwijzer rechts (nog eens: uit)	csharp	godot/src/Gde.Game/Main.Moves.cs	Actie vehicle_indicator_right.	
 game/js/controls.js	toets p: Alarmlichten aan of uit	csharp	godot/data-src/input/actions.json	vehicle_hazards	
-game/js/controls.js	toets v: Filmcamera	ontbreekt		Filmcamera niet gevonden.	
+game/js/controls.js	toets v: Filmcamera	csharp	godot/src/Gde.Game/Main.Moves.cs	Filmcamera (bumper, zijkant, helikopter, telelens) in een voertuig zonder sirene.	
 game/js/controls.js	toets r: Lak of garagemenu	csharp	godot/src/Gde.Game/Main.Input.cs	Het garage- en lakmenu opent met de gebruikstoets bij de garage of spuiterij.	
 game/js/controls.js	toets c: Eerste persoon aan of uit (in de browser {G}); duif: koeren	csharp	godot/data-src/input/actions.json	foot_camera, vehicle_camera	
 game/js/controls.js	toets x: Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand); trekker of quad buiten het boerenwerk: een aanhanger koppelen of ontkoppelen (stilstaand); te voet: polsstok (vasthouden laadt, loslaten springt; de toets kies je in Instellingen)	csharp	godot/data-src/input/actions.json	foot_pole, vehicle_trailer	
@@ -220,31 +220,31 @@ game/js/controls.js	toets 5: Routepunt naar je eigen doel (nog eens: weg)	csharp
 game/js/controls.js	toets m: Kaart	csharp	godot/data-src/input/actions.json	map_toggle	
 game/js/controls.js	toets o: Verhaalstap overslaan	csharp	godot/src/Gde.Game/Main.Story.cs	via menuknop, niet als toets	
 game/js/controls.js	toets n: Volgende zender (ook te voet; staat de radio uit, dan gaat hij aan); vasthouden: het zenderwiel; met Shift ingedrukt: radio aan of uit, met Alt: de vorige zender	csharp	godot/data-src/input/actions.json	vehicle_radio_next, vehicle_radio_prev	
-game/js/controls.js	toets u: Geluid aan of uit	ontbreekt		Toets geluid aan of uit niet gevonden; wel een instelling.	
+game/js/controls.js	toets u: Geluid aan of uit	csharp	godot/src/Gde.Game/Main.Moves.cs	Actie foot_mute te voet; in een voertuig is U achterom kijken.	
 game/js/controls.js	toets backspace: Minigame stoppen	csharp	godot/data-src/input/actions.json	minigame_quit	
 game/js/controls.js	controllerindeling: foot	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: vehicle	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: bus	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: vehicleManual	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: skutsje	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
-game/js/controls.js	controllerindeling: heli	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: skutsje	csharp	godot/src/Gde.Game/Craft/CraftController.cs	Varen met de trekkers en de linkerstick.	
+game/js/controls.js	controllerindeling: heli	csharp	godot/src/Gde.Game/Craft/CraftController.cs	Vliegen met de linkerstick en de knoppen van het voertuig.	
 game/js/controls.js	controllerindeling: plane	csharp	godot/src/Gde.Game/Craft/	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: pigeon	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: train	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: train	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	Hendel op de trekkers, uitstappen met de actieknop.	
 game/js/controls.js	controllerindeling: minigame	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: zit	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
-game/js/controls.js	controllerindeling: coopvraag	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: zit	csharp	godot/src/Gde.Game/Main.Player.cs	Rennen of de vorige-wapenknop vasthouden laat de tijd sneller gaan, alleen als je alleen speelt.	
+game/js/controls.js	controllerindeling: coopvraag	csharp	godot/src/Gde.Game/Multiplayer/TogetherPanel.cs	A is ja, B is nee.	
 game/js/controls.js	controllerindeling: zinnenwiel	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: hengelen	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
-game/js/controls.js	controllerindeling: trekker	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: hengelen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Input.cs	X begint, zoals in de oude indeling.	
+game/js/controls.js	controllerindeling: trekker	niet-overgenomen	godot/src/Gde.Game/Main.Extras.cs	Aftakas, hef en tanken zijn in Godot geen aparte handelingen; koppelen staat in het actiewiel.	Mogen de aparte trekkerknoppen (aftakas, hef, tanken) vervallen? (vraag 22)
 game/js/controls.js	controllerindeling: klokken	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: pannenkoek	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: klimtoren	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: voetbal	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: foodtruck	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: foodtruck	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Input.cs	Zes keuzes op de schouderknoppen, de rechtertrekker en de D-pad.	
 game/js/controls.js	controllerindeling: vliegschool	csharp	godot/src/Gde.Game/Craft/	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: osk	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs	knoppen per situatie niet een voor een vergeleken	
-game/js/controls.js	controllerindeling: film	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: film	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	De bevestigknop vasthouden slaat over.	
 game/js/controls.js	controllerindeling: menu	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllertype: xbox	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
 game/js/controls.js	controllertype: ps	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
@@ -1013,14 +1013,14 @@ game/js/savegame.js	saveveld armorBag (overnemen uit de JavaScript-save)	csharp	
 game/js/savegame.js	saveveld weapon (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld ammo (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld eten (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
-game/js/savegame.js	saveveld honger (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld honger (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Combat.ImportHunger.	
 game/js/savegame.js	saveveld stats (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
-game/js/savegame.js	saveveld buren (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld straatVervolg (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld buren (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.Save.cs	ImportNeighbours.	
+game/js/savegame.js	saveveld straatVervolg (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Services/StreetDeeds.cs	ImportEchoes, vanaf morgen.	
 game/js/savegame.js	saveveld character (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld pos (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
-game/js/savegame.js	saveveld plek (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
-game/js/savegame.js	saveveld ctx (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
+game/js/savegame.js	saveveld plek (overnemen uit de JavaScript-save)	niet-overgenomen		Alleen de plaatsnaam op de kaart van een opslagplek; Godot leidt die zelf af.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld ctx (overnemen uit de JavaScript-save)	niet-overgenomen		Vertelde alleen of de save thuis of bezig was; Godot gebruikt de bewaarde positie.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
 game/js/savegame.js	saveveld missions (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld story (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld visitedLandmarks (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
@@ -1028,26 +1028,26 @@ game/js/savegame.js	saveveld wijken (overnemen uit de JavaScript-save)	csharp	go
 game/js/savegame.js	saveveld evenementen (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
 game/js/savegame.js	saveveld shops (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
 game/js/savegame.js	saveveld prestaties (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
-game/js/savegame.js	saveveld duif (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld bijbaan (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld duif (overnemen uit de JavaScript-save)	niet-overgenomen		Godot houdt geen duifrecords bij; de duifprestaties komen uit de prestatielijst.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld bijbaan (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	SideJobs.Import.	
 game/js/savegame.js	saveveld postgame (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
 game/js/savegame.js	saveveld meubels (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
-game/js/savegame.js	saveveld financien (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld vracht (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld thuis (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld startwoning (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld thuisstand (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld woningmarkt (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld stad (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld dagen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld doel (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld financien (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Ledger.Import.	
+game/js/savegame.js	saveveld vracht (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Freight.Import.	
+game/js/savegame.js	saveveld thuis (overnemen uit de JavaScript-save)	niet-overgenomen		Volgorde van auto's in de garage en de vlag binnen; Godot bewaart de garage en de positie zelf.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld startwoning (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Profile.Import.	
+game/js/savegame.js	saveveld thuisstand (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Home.ImportActive.	
+game/js/savegame.js	saveveld woningmarkt (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Housing.Import.	
+game/js/savegame.js	saveveld stad (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Town/CityStateSystem.cs	CityState.Import.	
+game/js/savegame.js	saveveld dagen (overnemen uit de JavaScript-save)	niet-overgenomen		Welke korte dagfragmenten al klonken; Godot onthoudt dat per sessie, dus een fragment kan een keer terugkomen.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld doel (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Eigen routepunt.	
 game/js/savegame.js	saveveld radio (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs		
-game/js/savegame.js	saveveld streken (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld streken (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Cheating.Import.	
 game/js/savegame.js	saveveld kalender (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
-game/js/savegame.js	saveveld moeilijkheid (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld kaart (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld coopGebeurtenissen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
-game/js/savegame.js	saveveld legacyCardSeen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
+game/js/savegame.js	saveveld moeilijkheid (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	ImportDifficulty.	
+game/js/savegame.js	saveveld kaart (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.ImportRest.cs	Map.Import.	
+game/js/savegame.js	saveveld coopGebeurtenissen (overnemen uit de JavaScript-save)	niet-overgenomen		Bescherming tegen dubbele beloning in het oude netwerkspel; in Godot kent de simulatie een beloning een keer toe.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
+game/js/savegame.js	saveveld legacyCardSeen (overnemen uit de JavaScript-save)	niet-overgenomen		Vlag van de kaart Nieuw verhaal; Godot meldt een oud verhaal als waarschuwing bij het importeren.	Akkoord dat deze kleine onderdelen van een oude save niet meegaan?
 game/js/savescope.js	persoonlijke gegevens per speler (gebieden, boerderij, loopbaan, bezit)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
 game/js/saveexport.js	save exporteren en importeren als bestand	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs		
 game/js/savestore.js	bestaande voortgang van de oude desktop-app vinden	csharp	godot/src/Gde.Simulation/Saving/OldDesktopApp.cs		
@@ -1070,7 +1070,7 @@ game/vliegplekken.json	vliegvelden	csharp	godot/src/Gde.Game/Transit/AirTraffic.
 game/voetbalvelden.json	voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs		
 game/waterplekken.json	waterplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
 game/mapextras.json	kaartaanvullingen (gaan bij de wereldbouw de wereld in)	csharp	godot/tools/Gde.Baker/Source.cs	via de gebouwde wereld; niet apart gecontroleerd	
-game/vaarnet_fixes.json	correcties op het vaarnet bij het laden	ontbreekt		Godot leest vaarnet.json; deze aanvulling wordt nergens gelezen.	
+game/vaarnet_fixes.json	correcties op het vaarnet bij het laden	csharp	godot/src/Gde.World/VaarNet.cs	De ontbrekende stukken water zitten al in de gebakken tegels (scripts/world/build_province.mjs).	
 game/data/dienstregeling_groningen.json	busdienstregeling	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs		
 game/data/openingstijden.json	openingstijden van zaken	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs	regels in C#; echte openingstijden uit het bestand worden niet gelezen	
 game/data/gevelkleuren_buurten.json	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
@@ -1083,13 +1083,13 @@ game/data/stadsmeubilair_groningen.json.gz	straatmeubilair van de gemeente	cshar
 game/data/top5000.json.gz	echte hoogte en vorm van 5000 panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
 game/data/top5000_straatbeeld.json	straatbeeld van die panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
 game/data/parkeren_groningen.json.gz	betaald parkeren (zones)	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
-game/data/buurtprofielen.json	buurtprofielen: wie er in welke buurt loopt	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/drukte_profielen.json	drukte per plek en uur	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/fauna_grid.json	welke dieren waar voorkomen	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/geluid_lden.bin	omgevingsgeluid volgens de RIVM-kaart	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/msi_groningen.json	matrixborden boven de snelweg	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/parkeren_bgt.json.gz	parkeervakken uit de BGT	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
-game/data/parkeren_osm.json.gz	parkeerplaatsen uit OSM	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/buurtprofielen.json	buurtprofielen: wie er in welke buurt loopt	csharp	godot/src/Gde.Simulation/CityLife/Neighbourhoods.cs		
+game/data/drukte_profielen.json	drukte per plek en uur	csharp	godot/src/Gde.Simulation/Traffic/TrafficProfiles.cs		
+game/data/fauna_grid.json	welke dieren waar voorkomen	csharp	godot/src/Gde.Simulation/Province/FaunaGrid.cs	Ook in het pakket opgenomen (package.sh).	
+game/data/geluid_lden.bin	omgevingsgeluid volgens de RIVM-kaart	csharp	godot/src/Gde.Game/Audio/Pure/NoiseMap.cs	Valt onder de instelling Echte omgeving; nog niet beluisterd.	
+game/data/msi_groningen.json	matrixborden boven de snelweg	csharp	godot/src/Gde.Simulation/Province/Msi.cs	Ook in het pakket opgenomen (package.sh).	
+game/data/parkeren_bgt.json.gz	parkeervakken uit de BGT	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
+game/data/parkeren_osm.json.gz	parkeerplaatsen uit OSM	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs	Alleen de vakken; terreinen, fietsstallingen en verboden leest Godot niet.	
 game/data/sportplekken.json	sportplekken	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
 game/storydata/script.json	verhaalteksten en dialogen	csharp	godot/tools/story/convert.mjs		
 game/storydata/humor.json	grappen per akte (humor*.json, samengevoegd in script.json)	csharp	godot/tools/story/convert.mjs	via script.json	
@@ -1102,16 +1102,16 @@ NOTICE.md	licenties van de engine in het pakket	godot	godot/scripts/godot_notice
 desktop/main.js	venster, volledig scherm en app starten	godot	godot/src/Gde.Game/Settings/SettingsApplier.cs		
 desktop/build.mjs	downloadbare app voor macOS, Windows en Linux	godot	godot/src/Gde.Game/export_presets.cfg		
 desktop/windistro.cjs	drie Windows-varianten: installer, zip en portable	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs	alleen de updatemelding; installer en portable niet gecontroleerd	
-desktop/windistro.cjs	Windows-installer	ontbreekt		Alleen een exportpreset; geen installer gevonden.	Wil je voor de Godot-versie weer een installer, of is een zip genoeg?
+desktop/windistro.cjs	Windows-installer	niet-overgenomen	godot/scripts/package.sh	Een installer vraagt NSIS of Inno Setup (een download); het pakket is een uitpakbare map en Steam installeert zelf.	Mag de eigen Windows-installer vervallen? (vraag 19)
 desktop/appcount.cjs	anonieme apptelling	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
 desktop/updatecheck.cjs	nieuwe versie melden	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
 desktop/livebussen.cjs	live bussen ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs		
 desktop/livetrains.cjs	live treinen ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs		
 desktop/fotomap.cjs	foto bewaren in een vaste map	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs	bewaart in user://fotos, niet in Afbeeldingen	
-desktop/fotomap.cjs	fotomap in Afbeeldingen en openen vanuit het spel	ontbreekt		Fotos staan in de gebruikersmap van het spel.	
+desktop/fotomap.cjs	fotomap in Afbeeldingen en openen vanuit het spel	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs	Nog niet in beeld bekeken.	
 desktop/coopcore.cjs	Samen spelen over het netwerk	godot	godot/src/Gde.Game/Multiplayer/EnetLink.cs		
 desktop/coopcore.cjs	poort openen met UPnP bij hosten in de app	csharp	godot/src/Gde.Game/Server/ServerNode.cs	gevonden bij de dedicated server; bij hosten in het spel niet gecontroleerd	
-desktop/deeplink.cjs	uitnodigingslink gde:// opent het spel	ontbreekt		Geen afhandeling van gde:// gevonden.	Wil je uitnodigingslinks houden, of is de code genoeg?
+desktop/deeplink.cjs	uitnodigingslink gde:// opent het spel	niet-overgenomen	godot/src/Gde.Game/Multiplayer/Pages.cs	De link werkt pas na registratie in het besturingssysteem, die bij een installer hoort; de code plakken bij Meedoen doet hetzelfde.	Mag de uitnodigingslink gde:// vervallen? (vraag 20)
 desktop/userdata.js	waar saves en instellingen staan	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs		
 desktop/envcompat.js	oude GTE-namen blijven werken	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs	alleen voor saves; de oude GTE_-omgevingsvariabelen zijn niet van toepassing	
 desktop/guards.cjs	toetscombinaties van de schil (volledig scherm, afsluiten)	godot	godot/src/Gde.Game/Main.cs	niet toets voor toets gecontroleerd	
@@ -1129,20 +1129,20 @@ desktop/preload.js	brug tussen pagina en app	niet-overgenomen		Hoort bij Electro
 desktop/args.cjs	opdrachtregelschakelaars van de Electron-schil	niet-overgenomen		Godot heeft eigen argumenten (Main.cs) voor meten en testen.	Akkoord dat de Electron-schakelaars niet een op een terugkomen?
 desktop/devtools.js	testgereedschap van de app (benchmark, rooktest)	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
 desktop/testvisible.cjs	zichtbare testrun	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
-desktop/clipvideo.js	opnamestand voor trailerclips	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
-desktop/trailervideo.js	trailer als video opnemen	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
+desktop/clipvideo.js	opnamestand voor trailerclips	godot	godot/src/Gde.Game/project.godot	Godot Movie Maker (--write-movie) neemt beeld en geluid op, samen met --demo of --shots; nog niet geprobeerd.	
+desktop/trailervideo.js	trailer als video opnemen	godot	godot/src/Gde.Game/project.godot	Godot Movie Maker (--write-movie) schrijft het videobestand zelf; nog niet geprobeerd.	
 server/gde-server.mjs	dedicated server	csharp	godot/src/Gde.Game/Server/DedicatedServer.cs		
 server/config.mjs	serverinstellingen (server.config.json)	csharp	godot/src/Gde.Game/Server/ServerConfig.cs		
 server/log.mjs	serverlog zonder adressen en namen	csharp	godot/src/Gde.Game/Server/ServerConsole.cs		
 server/pakket	serverpakket met startscripts en dienstbestanden	csharp	godot/scripts/server_test.sh	server draait uit het spel; dienstbestanden niet gecontroleerd	
-server/pakket	dienst installeren, systemd, launchd en Docker-voorbeeld	ontbreekt		Geen dienstbestanden voor de Godot-server gevonden.	Zijn de dienstbestanden nog nodig?
+server/pakket	dienst installeren, systemd, launchd en Docker-voorbeeld	csharp	godot/scripts/server_pack.sh	Bestanden in godot/scripts/server, mee in het serverpakket; niet op een server geprobeerd.	
 game/js/net	openbare sessielijst	csharp	godot/src/Gde.Net/Online/PublicList.cs		
 game/js/net	verbinden met code via STUN en brokers, versleuteld	csharp	godot/src/Gde.Net/Online/Signalling.cs		
 game/js/net	kicken door stemming	csharp	godot/src/Gde.Net/Voting.cs		
-android/scripts/build.mjs	Android-app (APK)	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java	Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java	Android: save opslaan als bestand	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/scripts/android-bridge.js	Android: brug tussen spel en toestel	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
+android/scripts/build.mjs	Android-app (APK)	niet-overgenomen	godot/scripts/package.sh	Een Android-export met C# vraagt de Android SDK en exportsjablonen, die niet gedownload en niet op een toestel getest kunnen worden.	Mag de Android-app voorlopig wachten? (vraag 2)
+android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java	Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze	niet-overgenomen	godot/scripts/package.sh	Hoort bij de Android-app, die nog niet gebouwd wordt.	Mag de Android-app voorlopig wachten? (vraag 2)
+android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java	Android: save opslaan als bestand	niet-overgenomen	godot/scripts/package.sh	Hoort bij de Android-app, die nog niet gebouwd wordt.	Mag de Android-app voorlopig wachten? (vraag 2)
+android/scripts/android-bridge.js	Android: brug tussen spel en toestel	niet-overgenomen	godot/scripts/package.sh	Een brug tussen webpagina en toestel bestaat in Godot niet.	Mag de Android-app voorlopig wachten? (vraag 2)
 web/build.mjs	speelbare webversie op GitHub Pages	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
 web/sw.js	offline spelen in de browser (service worker)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
 web/retire-sw.js	opruimen van de oude service worker	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
@@ -1152,7 +1152,7 @@ web/seo.mjs	vindbaarheid van de webversie	niet-overgenomen		Godot 4 met C# heeft
 web/start/index.html	startpagina van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
 game/js/webcount.js	anoniem bezoek tellen (webversie)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
 website	projectwebsite met uitleg en beelden	niet-overgenomen		Losse site, geen onderdeel van het spel; blijft zoals hij is.	Akkoord dat de website buiten de port valt?
-steam/make-build-vdf.mjs	Steam-bestanden en builds	ontbreekt		Scripts verpakken de Electron-build.	Moeten de Steam-scripts nu al op de Godot-build worden aangepast?
-steam/steam_input/game_actions_APP_ID.vdf	Steam Input-actiebestand	ontbreekt		Niet vergeleken met de acties van Godot.	
-steam/achievements.json	prestaties doorgeven aan Steam	ontbreekt		Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.	Wil je Steam-prestaties echt koppelen in de Godot-versie?
+steam/make-build-vdf.mjs	Steam-bestanden en builds	niet-overgenomen	steam/make-build-vdf.mjs	Het bestaande script blijft bruikbaar voor het Godot-pakket (GDE_STEAM_CONTENT wijst de inhoud aan).	Blijven de Steam-bestanden bij het bestaande script? (vraag 21)
+steam/steam_input/game_actions_APP_ID.vdf	Steam Input-actiebestand	niet-overgenomen	steam/steam_input/game_actions_APP_ID.vdf	Godot leest de controller zelf en heeft geen Steamworks, dus Steam Input-acties worden niet gebruikt.	Blijven de Steam-bestanden bij het bestaande script? (vraag 21)
+steam/achievements.json	prestaties doorgeven aan Steam	niet-overgenomen	steam/achievements.json	Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen bestaat.	Blijven de Steam-bestanden bij het bestaande script? (vraag 21)
 update/latest.json	updatebestand met versie en downloadlinks	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
