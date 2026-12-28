@@ -61,6 +61,9 @@ Gemeten op 28-12, overal 0 verschillen: rekenfuncties (200.000 invoeren); tegelf
 rijen uit OSM op alle 95 pakketten van provincie en Drenthe (754.125 rijen, verzonnen bronnen) en op `c0_0` en
 `c-1_0` met de echte bronnen; terrein en reliëf op 2.978 rasters, het masker op 62 rasters met verzonnen perrons,
 overwegen en hoogteprofielen.
+Water (P6) en bomen (P9, met de echte vrij te houden plekken en het echte kroonmodel; het bedekte deel van de stad is
+verzonnen) op alle 88 provinciepakketten, de kronen op alle 2.979 tegels van het model. `verify-water`, `verify-canopy`
+en `verify-trees` horen bij `reference/water.mjs` en `reference/trees.mjs`.
 
 P5 (afleiden per pak) vergelijkt de invoer en de uitvoer van `deriveFeatures`, de spannen over de pakranden,
 `clearPackTrees` en `dropStaleBoxes` (map per pak, met de 3D BAG van deze repo):
@@ -99,10 +102,10 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P3 | rijen uit OSM: wegen, dubbelbaan, gebouwen, water, spoor, groen, percelen, kaartmeubilair, water bij kruisingen, buren | `worldbuilder.js`, `buildingheights.js` (zonder `pitchedFits`), `buildingcap.js`, `buildingtype.js`, `roadrules.js` (parsers), `streetfurniture.js` (`mappedFrom*`) | P2 | om (`Build/`) |
 | P4 | BAG, monumenten, dakkleur, BRP | `bag3d.mjs`, `brp_gewas.mjs` | P2 | om (`Sources/`) |
 | P5 | afleiden per pak: voetafdrukken van de weg, overkappingen, dakstappen, doorgangen, versmallen, waterwegen en sloten, bomen van de baan | `derive_tiles.mjs`, `derive.js`, `passages.js`, `road_facades.mjs`, `road_streetspace.mjs`, `building_clearance.mjs`, `placement_audit.mjs` (`waterIndex`, `wetFraction`), `tegel_schoon.mjs`, `treeclear.js`, `spatialgrid.js`, `util.js`, `polygon.js` | P3 | om (`Derive/`) |
-| P6 | waterpeilen en soorten | `waterlevels.js`, `waterindex.js` | P3 | open |
+| P6 | waterpeilen en soorten: het deel dat de bouw gebruikt (lichamen, soort, peil, diepte, vaarklasse, slootlinten, randindex) | `waterlevels.js`, `waterindex.js` | P3 | om (`Water/`); vragen van het spel (boten, vrije ruimte, vaarpunten) blijven buiten de bouw |
 | P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | open |
 | P8 | terrein: AHN-rasters en masker | `terrain.mjs`, `relief.mjs`, `reliefmask.mjs`, `terrainraster.js` | P2 | om (`Terrain/`) |
-| P9 | bomen en straatmeubilair volgens regels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `tilegreenery.js`, `tileplace.js`, `streetfurniture.js` (rest), `placesigns.js`, `edgeclasses.js`, `heritagearea.js`, `greenery.mjs` | P3, P6 | open |
+| P9 | bomen volgens regels; meubilair volgens regels maakt het spel zelf en staat niet in de tegels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `greenery.mjs` (`gameplayClearings`) | P3 | om (`Trees/`); zonder de meetvariant `--bomen-oud` |
 | P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | open |
 | P11 | tegels en de provincie samenstellen, `index*.json`, `verify-world` | `build_corridor.mjs`, `build_province.mjs`, `merge_overlays.mjs`, `poilagen.mjs`, `poisections.js`, `bezit_index.mjs`, `bakedao.js` | P4-P10 | open |
 | P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | open |
