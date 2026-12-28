@@ -180,7 +180,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         if (menu is not null) row.AddChild(menu);
         var stop = UiKit.Knob("power", T("ui.quit"), quit, menu is null);
         row.AddChild(stop);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
         (menu ?? stop).CallDeferred(Control.MethodName.GrabFocus);
         return row;
     }
@@ -264,7 +264,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         stop.AddThemeFontSizeOverride("font_size", (int)(22 * _s));
         column.AddChild(stop);
         Strip(_back, column, _s);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
         stop.CallDeferred(Control.MethodName.GrabFocus);
     }
 
@@ -300,7 +300,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         _back.AddChild(centre);
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         centre.AddChild(TitleArt.Plate(column, (int)(36 * _s), (int)(28 * _s), (int)(7 * _s)));
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
         again.CallDeferred(Control.MethodName.GrabFocus);
     }
 

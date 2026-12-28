@@ -153,7 +153,7 @@ public partial class Main
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
         _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
-        _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _counter.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_counter);
 
         ConnectHud();
@@ -243,10 +243,10 @@ public partial class Main
         {
             _rebind = null;
             layer.QueueFree();
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            MouseGrab.Capture();
         };
         layer.AddChild(screen);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     private void OpenCounter(string? shop)
@@ -255,7 +255,7 @@ public partial class Main
         else _counter.OpenShop(shop);
         if (shop is not null) FirstTime(Feedback.FirstTimes.ForShop(shop));
         _audio?.PlaySfx("shop_door_chime");
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     // clothes in the style of the neighbourhood get a word now and then (#1671)
@@ -365,11 +365,11 @@ public partial class Main
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
         _sheet.Command += Send;
-        _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _sheet.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_sheet);
         Wardrobe.FigurePreview.Attach(_sheet, pages);
         _sheet.Open();
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
     }
 
     private void DrawModules(double delta, float blend)
