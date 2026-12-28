@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): na Doorgaan vertelt een kaart waar het verhaal stond, bij je eerste gezochte ster staat er uitleg over kwijtraken en op de spelerskaart zie je windrichting en een slechte verbinding in woorden. Samen spelen: alles is per speler; het verbindingswoord ziet wie de wereld draait.
 - Godot-versie (in aanbouw, nog niet uitgegeven): F5 slaat snel op en F9 twee keer drukken laadt je laatste stand, de savekaart toont waar je was, naast de snelheidsmeter staat de maximumsnelheid en elk personage heeft zijn eigen naamkleur in de ondertitels. Samen spelen: alles per speler; laden blijft een keuze van de groep.
 - Godot-versie (in aanbouw, nog niet uitgegeven): wisselen van radiozender toont een zenderkaart met naam, frequentie en wat er speelt, met afstemgeluid; de radiotoets vasthouden opent het zenderwiel. Samen spelen: kaart en geluid zijn per speler, de zender van de bestuurder wordt zoals eerder gedeeld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het naambordje van de flat van Tammo en Tessa hangt vlak op de gevel naast de voordeur, de voordeur en de ramen van die gevel zijn weer te zien (het flatmodel stond over de garage en de deur heen) en de zwarte deurblokken van scholen en andere modelgebouwen hebben een kozijn, deurbladen met ruit en greep en een stoep. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.

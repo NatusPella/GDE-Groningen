@@ -64,6 +64,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         column.MouseFilter = MouseFilterEnum.Ignore;
         var head = moment.Title ?? texts[moment.Head];
         // the line says what happened; after a failure or a shift why it did
+        var recap = moment.Kind == MomentKind.Recap;
         var line = moment.Kind is MomentKind.Failed or MomentKind.ShiftDone ? texts[moment.Line] : texts[moment.Small];
         // a long name gets smaller letters rather than a broken word
         var big = UiTheme.Label(head, head.Length > 20 ? 96 : 132, true, UiTheme.Ink);
@@ -74,6 +75,14 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         {
             label.HorizontalAlignment = HorizontalAlignment.Center;
             column.AddChild(label);
+        }
+        if (recap)
+        {
+            var goal = UiTheme.Label(texts[moment.Line], UiTheme.TextSize, color: UiTheme.Ink);
+            goal.HorizontalAlignment = HorizontalAlignment.Center;
+            goal.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            goal.CustomMinimumSize = new Vector2(820, 0);
+            column.AddChild(goal);
         }
         if (moment.Reward > 0)
         {

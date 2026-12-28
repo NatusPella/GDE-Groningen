@@ -248,6 +248,7 @@ public partial class Hud : CanvasLayer
         if (result.Ok)
         {
             OnLoaded(result.Message);
+            Recap();
             Continued?.Invoke();
         }
         else Say(result.Message.Id);
@@ -269,6 +270,13 @@ public partial class Hud : CanvasLayer
         if (_saves.Latest is null) Say(SaveMenu.Empty.Id);
         else if (_quickLoad.Press(Time.GetTicksMsec() / 1000.0)) Continue();
         else Say("ui.quick.again");
+    }
+
+    // back in a saved game: what the story was about and what the goal is now; only for whoever continues
+    private void Recap()
+    {
+        if (_systems?.Story?.CurrentStep(_systems.Player) is not { Lead: { } lead } step) return;
+        _moments.Add(BigMoment.Of(MomentKind.Recap, _texts[new TextKey(step.Title)]) with { Line = new TextKey(lead) });
     }
 
     private void ShowNewGame()
@@ -431,9 +439,18 @@ public partial class Hud : CanvasLayer
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
         if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
         if (Moment(happened) is { } moment) _moments.Add(moment);
+        // how to shake off the police, told once, the first time they are after this player
+        if (happened is WantedChanged wanted && wanted.Player == _model.Player && wanted.Stars > wanted.Previous && _settings.Current.Lessons
+            && !_settings.Current.SeenLessons.Contains(PoliceLesson, StringComparison.Ordinal))
+        {
+            _settings.Set(s => s with { SeenLessons = s.SeenLessons + PoliceLesson });
+            Say("ui.police.tip");
+        }
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
     }
+
+    private const string PoliceLesson = "police.lose;";
 
     // only what happened to this player
     private BigMoment? Moment(IEvent happened)

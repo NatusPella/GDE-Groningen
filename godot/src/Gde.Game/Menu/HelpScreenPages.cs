@@ -15,7 +15,10 @@ public sealed class HelpScreenPages : HelpPages
             var path = ProjectSettings.GlobalizePath("user://fouten.log");
             try
             {
-                return File.Exists(path) ? ErrorReport.Clean(File.ReadAllLines(path), System.Environment.UserName) : [];
+                var lines = File.Exists(path) ? ErrorReport.Clean(File.ReadAllLines(path), System.Environment.UserName) : [];
+                // which computer family a report comes from, nothing more
+                if (lines.Count > 0) lines.Insert(0, $"{OS.GetName()} {OS.GetVersion()} · {Engine.GetArchitectureName()}");
+                return lines;
             }
             catch (IOException)
             {
