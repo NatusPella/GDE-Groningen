@@ -536,6 +536,35 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void CrosswindCarriesAFlyingPlaneSidewaysButNotInRelaxedMode()
+    {
+        (double X, double Y) Fly(bool assist, double windX, double windY)
+        {
+            var (sim, vehicles) = New(new TestWorld { AllRunway = true });
+            vehicles.Wind = (_, _) => (windX, windY);
+            var v = Drive(sim, vehicles, "kist");
+            sim.Enqueue(new DriveCommand(One, Throttle: 1, Assist: true));
+            Run(sim, 15);
+            sim.Enqueue(new DriveCommand(One, Throttle: 1, Assist: assist));
+            var (x, y) = (v.X, v.Y);
+            Run(sim, 4);
+            return (v.X - x, v.Y - y);
+        }
+
+        var still = Fly(false, 0, 0);
+        var length = Math.Sqrt(still.X * still.X + still.Y * still.Y);
+        var (ax, ay) = (still.X / length, still.Y / length);
+        // 2 m/s straight across: after 4 s about 4 m beside the still air track
+        var across = Fly(false, -ay * 2, ax * 2);
+        var side = (across.Y - still.Y) * ax - (across.X - still.X) * ay;
+        Check.That(side > 3 && side < 5, $"sideways {side:0.0} m");
+        var tail = Fly(false, ax * 2, ay * 2);
+        Check.That(Math.Abs(tail.X - still.X) + Math.Abs(tail.Y - still.Y) < 0.5, "a tail wind changes nothing");
+        Check.Equal(Fly(true, -ay * 2, ax * 2), Fly(true, 0, 0));
+        Check.Equal(across, Fly(false, -ay * 2, ax * 2));
+    }
+
+    [Test]
     public static void SaveAndLoadContinueIdentically()
     {
         var (a, vehiclesA) = New();

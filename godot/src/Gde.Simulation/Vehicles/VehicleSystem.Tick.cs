@@ -85,7 +85,7 @@ public sealed partial class VehicleSystem
             {
                 case VehicleFamily.Plane:
                     double sinking = -v.VerticalSpeed, roll = v.Roll, pitch = v.Pitch;
-                    var outcome = Flight.Plane(v, h, world);
+                    var outcome = Flight.Plane(v, h, world, Wind?.Invoke(v.X, v.Y) ?? default);
                     if (outcome is Flight.Outcome.SoftLanding or Flight.Outcome.HardLanding)
                         context.Publish(new AircraftLanded(v.Id, outcome == Flight.Outcome.HardLanding, sinking, v.Speed, v.X, v.Y));
                     else if (outcome == Flight.Outcome.Crash)
@@ -95,7 +95,7 @@ public sealed partial class VehicleSystem
                     }
                     break;
                 case VehicleFamily.Helicopter:
-                    var sink = Flight.Helicopter(v, h, world, manned);
+                    var sink = Flight.Helicopter(v, h, world, manned, Wind?.Invoke(v.X, v.Y) ?? default);
                     if (sink > 0) Damage(v, Flight.LandingDamage(sink), context);
                     break;
                 default:
@@ -156,6 +156,8 @@ public sealed partial class VehicleSystem
     /// <summary>Per vehicle, 1 is ordinary (the streken).</summary>
     public Func<Vehicle, double>? GripFactor { get; set; }
     public Func<Vehicle, double>? PowerFactor { get; set; }
+    /// <summary>The wind at a spot in m/s (x east, y south): it pushes a flying craft sideways. Null is a still day.</summary>
+    public Func<double, double, (double X, double Y)>? Wind { get; set; }
 
     private double Top(Vehicle v)
     {
