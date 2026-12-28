@@ -8,7 +8,7 @@
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
 // The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
+// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages, the street name plates and the skate park are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,6 @@ const OPENED = {
   'planeflight.js':
     'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
   'quaywalls.js': '',
-  'streetsigns.js': 'export { buildSignIndex };',
   'boerderijwereld.js': 'export { bouwErf, vindErfPlek };',
   'carbid.js': 'export { FIELD };',
   'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
@@ -434,8 +433,6 @@ for (const d of padelDefs(json('echteplekken.json')))
 const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
-const { buildSignIndex } = await js('streetsigns.js');
-const platesDone = new Set();
 
 // yards, the carbide field, the beet hall, squares and street decor
 const PC = await js('percelen.js');
@@ -561,28 +558,6 @@ for (const [bi, bj] of blocks.values()) {
         });
       }
       counts.zones = (counts.zones || 0) + 1;
-    }
-  });
-
-  // street name plates on the corner facades; the names painted on the road where no facade stands are not exported
-  await part('streetnames', () => {
-    for (const s of buildSignIndex(map)) {
-      if (s.kind !== 'facade' || !inside(s.x, s.y)) continue;
-      const key = `${s.name}|${Math.round(s.x / 5)}|${Math.round(s.y / 5)}`;
-      if (platesDone.has(key)) continue;
-      platesDone.add(key);
-      const width = Math.min(4.5, 0.21 * s.name.length + 0.35),
-        tx = -s.ny,
-        ty = s.nx;
-      const at = (side, z) => [
-        s.x + s.nx * 0.05 + tx * side * (width / 2),
-        z,
-        s.y + s.ny * 0.05 + ty * side * (width / 2),
-      ];
-      // wound so that the face looks away from the wall
-      quad(DETAIL, GROUND, at(1, 2.65), at(-1, 2.65), at(-1, 3.15), at(1, 3.15), 0x1f3f8f);
-      sign(s.x + s.nx * 0.07, s.y + s.ny * 0.07, 2.9, s.nx, s.ny, 0.3, width - 0.15, 0xffffff, s.name);
-      counts.streetPlates = (counts.streetPlates || 0) + 1;
     }
   });
 

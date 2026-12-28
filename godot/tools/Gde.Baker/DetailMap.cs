@@ -15,7 +15,7 @@ internal sealed class DetailMap
     private const int RailSection = 6, HeightSection = 10;
     private const long OverlayGid = 20_000_000;
 
-    private sealed record Entry(string File, long Offset, int Length, bool Streamed = false);
+    private sealed record Entry(string File, long Offset, int Length, bool Streamed = false, int Rank = int.MaxValue);
 
     internal sealed record Shape(Point[] Points, double MinX, double MinY, double MaxX, double MaxY)
     {
@@ -24,6 +24,8 @@ internal sealed class DetailMap
         /// <summary>The bridge of the data or of a dry deck (markDryRoad).</summary>
         public bool Raised, Tunnel, Flat, BusOnly;
         public double[]? Z;
+        /// <summary>The place of its tile among the pinned ones; the streamed tiles come after.</summary>
+        public int Rank = int.MaxValue;
     }
 
     private sealed record Building(Shape Outline, long Gid, string Type, bool Kept, bool Passages)
@@ -31,7 +33,7 @@ internal sealed class DetailMap
         public bool? Dropped;
     }
 
-    private sealed record Tile(Dictionary<int, Table> Tables, HashSet<int> Twins);
+    private sealed record Tile(Dictionary<int, Table> Tables, HashSet<int> Twins, int Rank);
 
     /// <summary>spatialgrid.js: a question gets everything of the cells it touches, also what lies just outside it; some rules
     /// count on that (a wide road reaches further than the question).</summary>
@@ -70,6 +72,7 @@ internal sealed class DetailMap
     private readonly Dictionary<Shape, Building> _buildings = new(ReferenceEqualityComparer.Instance);
     private (int I, int J, int Size) _block;
     private bool _loaded;
+    private List<Shape> _roads = [];
 
     /// <summary>The bounds of the world (meta.bounds) and the station platforms (meta.perrons).</summary>
     public double[] Bounds { get; } = [0, 0, 0, 0];
@@ -84,13 +87,16 @@ internal sealed class DetailMap
             using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jsWorld, name)));
             var root = index.RootElement;
             var packs = root.GetProperty("packs");
+            var pinned = root.TryGetProperty("cityTiles", out var city)
+                ? city.EnumerateArray().Select((k, at) => (Key: k.ToString(), at)).ToDictionary(k => k.Key, k => k.at)
+                : [];
             foreach (var t in root.GetProperty("tiles").EnumerateObject())
             {
                 var v = t.Value;
                 if (name != "index.json" && v.TryGetProperty("in", out var into) && into.ValueKind != JsonValueKind.Null) continue;
                 _entries.TryAdd((v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32()), new Entry(
                     Path.Combine(jsWorld, packs.GetProperty(v.GetProperty("pack").GetString()!).GetProperty("file").GetString()!),
-                    v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(), name != "index.json"));
+                    v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(), name != "index.json", pinned.GetValueOrDefault(t.Name, int.MaxValue)));
             }
             if (name != "index.json") continue;
             var global = root.GetProperty("global");
@@ -143,7 +149,7 @@ internal sealed class DetailMap
                     var tables = Gdt.ReadTile(Read(entry), out _,
                         Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection));
                     // the pinned city keeps the water mapped twice, the streamed province leaves the twin out
-                    _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : []);
+                    _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank);
                 }
                 tiles.Add(tile);
             }
@@ -155,7 +161,7 @@ internal sealed class DetailMap
                     if (t.Get("z", r) is double[] z) heights.TryAdd((long)t.Number("gid", r, -1), z);
 
         var seen = new HashSet<(int, long)>();
-        var roads = new List<Shape>();
+        var roads = _roads = [];
         foreach (var tile in tiles)
         {
             foreach (var (section, grid) in new[] { (Gdt.Roads, _roadGrid), (Gdt.Water, _waterGrid), (RailSection, _railGrid), (Gdt.Buildings, _buildingGrid) })
@@ -174,6 +180,7 @@ internal sealed class DetailMap
                     if (section == Gdt.Roads)
                     {
                         shape.Width = t.Number("width", r, 0);
+                        shape.Rank = tile.Rank;
                         shape.Kind = t.Text("cat", r);
                         shape.Type = t.Text("type", r);
                         shape.Name = t.Text("name", r);
@@ -386,13 +393,30 @@ internal sealed class DetailMap
 
     // ---------------------------------------------------------------- questions
 
+    /// <summary>All roads of the block and the ring round it, as gridItems gives them: cell by cell, the cells in the order the
+    /// roads of the pinned tiles and then of the other tiles first touched them.</summary>
+    public IReadOnlyList<Shape> Roads()
+    {
+        Load();
+        var cells = new Dictionary<(int, int), List<Shape>>();
+        foreach (var road in _roads.OrderBy(r => r.Rank))
+            for (var x = (int)Math.Floor(road.MinX / 80); x <= (int)Math.Floor(road.MaxX / 80); x++)
+                for (var y = (int)Math.Floor(road.MinY / 80); y <= (int)Math.Floor(road.MaxY / 80); y++)
+                {
+                    if (!cells.TryGetValue((x, y), out var list)) cells[(x, y)] = list = [];
+                    list.Add(road);
+                }
+        var seen = new HashSet<Shape>(ReferenceEqualityComparer.Instance);
+        return cells.Values.SelectMany(list => list).Where(seen.Add).ToList();
+    }
+
     public List<Shape> RoadsNear(double x, double y, double r)
     {
         Load();
         return _roadGrid.Near(x - r, y - r, x + r, y + r);
     }
 
-    private List<Shape> BuildingShapesNear(double x, double y, double r)
+    public List<Shape> BuildingShapesNear(double x, double y, double r)
     {
         Load();
         var list = _buildingGrid.Near(x - r, y - r, x + r, y + r);

@@ -124,6 +124,7 @@ internal sealed partial class DetailParts
             if (Wanted("garages"))
                 foreach (var garage in garages)
                     if (Inside(garage.Place.X, garage.Place.Y) && sheds.Add((JsMath.Round(garage.Place.X), JsMath.Round(garage.Place.Y)))) Shed(map, garage);
+            if (Wanted("streetnames")) StreetNames(map, Inside);
             if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
             if (Wanted("landspots"))
                 foreach (var spot in landSpots)
