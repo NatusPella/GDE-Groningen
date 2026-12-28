@@ -24,7 +24,7 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 | `perf-metingen.yml` | push naar `ci/**` die de workflow of `scripts/perf/metingen_alles.txt` raakt; met de hand | prestatiemetingen (`soak`, `haperen`, `shaders`, `popin`, `verkeer`, `bench`) in Electron onder Xvfb, niet-blokkerend (exit 1), artifacts `perf-metingen-*` | nog niet gemeten |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
 | `windows-build.yml`, `mac-build.yml`, `linux-build.yml`, `android-build.yml` | alleen aangeroepen (`workflow_call`) | de platformbouw zonder schrijfrechten | zie "Release" |
-| `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
+| `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS, Android) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
 | `world-publish.yml` | met de hand (eigenaar) | `gde-world.tgz` aan een bestaande release hangen | zie "Wereld bouwen" |
 | `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
 
@@ -109,12 +109,23 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 
 Elke push naar zo'n branch start ook `test.yml` en `klein.yml`.
 
-**Release.** Zelfde poorten als `release.yml`: versie uit `desktop/package.json` (en gelijk in `android/`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`, `release/gate-bewijs.json` en de eigenaar-review, de volledige suite en de Godot-tests. Daarna: wereld, drie pakketten, Nederlandse notities (`release_notes.mjs --godot`), `SHA256SUMS.txt`, pre-release met `gde-world.tgz` erbij, comment op #116. Publiceren kan alleen op een tag `godot-vX.Y.Z` (environment `release`); `release.yml` start daar niet op.
+**Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`; `release.yml` start niet meer op een tag. Poorten:
+versie uit `desktop/package.json` (gelijk in `android/` en `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
+een Android-preset, `release/gate-bewijs.json` van `scripts/release/godot_gate.mjs` en de eigenaar-review, de suite en de
+Godot-tests. Daarna: wereld, pakketten, Windows-installer, APK, Nederlandse notities (`release_notes.mjs --godot`),
+`SHA256SUMS.txt`, pre-release met `gde-world.tgz`, `update/latest.json`, comment op #116. Draaiboek:
+[RELEASEN.md](RELEASEN.md).
 
-- **`update/latest.json`** leest ook het JavaScript-spel. De run werkt het alleen bij als de repovariabele `GDE_GODOT_UPDATE` op `true` staat (besluit eigenaar); tot dan krijgt niemand een melding over een Godot-release. `update_manifest.mjs` op `main` moet dan de Godot-bestandsnamen kennen.
-- **Bestanden:** `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz` en de gegevens in `-data-1.zip` en `-data-2.zip` (voor elk systeem gelijk; de speler pakt ze uit in de map van het spel, op macOS naast de `.app`). Geen installer, niet ondertekend (macOS ad hoc), geen Pages, **geen Android** (de port heeft geen Android-preset).
-- **Grootte:** met de gegevens erin is een pakket ca. 3,1 GB (27-12) en GitHub weigert een bijlage vanaf 2 GiB. De gebakken tegels zijn alleen al ca. 2,2 GB en al gecomprimeerd: harder inpakken of alleen de wereld afsplitsen helpt niet. Daarom zet `godot/scripts/data_parts.mjs` de gegevens in zips van hooguit 1,8 GB (artifact `build-godot-data`); de programmapakketten zijn dan ca. 0,65 GB en de gegevens 1,76 + 0,69 GB (gemeten 27-12). Afgewezen: het hele archief in stukken knippen (samenvoegen kan alleen op de opdrachtregel) en de gegevens bij de eerste start ophalen (het spel haalt niets op, constitutie 4).
-- **Releasegate:** de fasen `perf` en `visual` meten het JavaScript-spel; er is nog geen Godot-meting in de gate.
+- **Bestanden:** `GDE-Groningen-X.Y.Z-windows-setup.exe` en `-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`, `-android.apk`
+  en `-android-audio.zip`, de serverzips en de gegevens in `-data-1.zip` en `-data-2.zip` (voor elk systeem gelijk). Geen
+  portable, geen Pages, niet ondertekend (macOS ad hoc), behalve de APK.
+- **Installer:** Inno Setup op de Windows-runner (`godot/installer/gde.iss`; ontbreekt Inno, dan via Chocolatey), met een
+  stille installatie en verwijdering als rookproef.
+- **Android (ADR 0113):** `package.sh --preset=Android`. De sleutel komt uit environment `release` (dezelfde geheimen als
+  de JavaScript-APK); zonder sleutel een debug-APK, en die weigert een echte release.
+- **Grootte:** met de gegevens erin is een pakket ca. 3,1 GB (27-12) en GitHub weigert een bijlage vanaf 2 GiB. Daarom
+  zet `godot/scripts/data_parts.mjs` de gegevens in zips van hooguit 1,8 GB; de programmapakketten zijn dan ca. 0,65 GB.
+  Afgewezen: het archief in stukken knippen en de gegevens door het spel zelf laten ophalen (constitutie 4).
 
 ## Zware audits (`zware-audits.yml`)
 

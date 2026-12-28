@@ -116,4 +116,17 @@ internal static class CarriedProgressTests
         Check.Equal(2, home.Craft.School.Medal(self, "les"));
         Check.Equal(3, home.Craft.School.Medal(self, "verder"));
     }
+
+    [Test]
+    public static void Carried_AVisitBringsHomeNoMoreThanTheCeiling()
+    {
+        var (self, guest) = (new PlayerId(1), new PlayerId(2));
+        static JsonObject State(long money) => new()
+        {
+            ["systems"] = new JsonObject { ["economy.wallet"] = new JsonObject { ["2"] = new JsonObject { ["money"] = money, ["stars"] = 0 } } },
+        };
+        var own = new JsonObject { ["systems"] = new JsonObject { ["economy.wallet"] = new JsonObject { ["1"] = new JsonObject { ["money"] = 100, ["stars"] = 0 } } } };
+        var home = GuestEarnings.Merge(own, State(0), State(5000), guest, self, 0, maxGain: 1000);
+        Check.Equal(1100L, home["systems"]!["economy.wallet"]!["1"]!["money"]!.GetValue<long>());
+    }
 }

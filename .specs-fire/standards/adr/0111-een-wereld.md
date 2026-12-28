@@ -2,7 +2,7 @@
 
 - **Status:** besloten (eigenaar, 27-12: "Er is 1 wereld, de provincie")
 - **Datum:** 2026-12-27
-- **Spec:** `godot/tools/Gde.Baker/world_export.mjs`, `godot/src/Gde.World/NavStreaming.cs`,
+- **Spec:** `godot/tools/Gde.Baker/WorldExport.cs`, `godot/src/Gde.World/NavStreaming.cs`,
   `godot/src/Gde.World/WorldData.cs`, `godot/tests/Gde.Tests/OneWorldTests.cs`
 - **Gerelateerd:** [0104](0104-gebakken-tegels-gtl.md), [0110](0110-dedicated-server-is-het-spel-headless.md)
 
@@ -17,7 +17,7 @@ stadstegels zonder grondkleur uit de luchtfoto.
 
 - De bake schrijft altijd alles naar `godot/data/wereld`: de wereld met één `index.json`, de gebakken tegels en de
   interieurs. Het spel, de server, de tests, het pakket en CI lezen alleen die map.
-- De eerste bakstap (`world_export.mjs`) voegt de twee indices van de JavaScript-bouw samen en geeft de tegels zonder
+- De eerste bakstap (`WorldExport.cs`, zie [0112](0112-bake-zonder-javascript.md)) voegt de twee indices van de JavaScript-bouw samen en geeft de tegels zonder
   grondkleur dezelfde afleiding als alle andere, op de kopie. De bronwereld wordt alleen gelezen.
 - Tegels hebben geen soort. Wat bij het begin in het geheugen staat (wegennet, kaart, panden, water) is een afstand tot
   de Grote Markt (`WorldIndex.CoreM`), geen lijst stadstegels.

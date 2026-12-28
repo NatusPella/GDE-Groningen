@@ -2,9 +2,9 @@ module	feature	status	bewijs	reden	vraag
 game/js/dayroutine.js	Dagdelen en flashbacks van gewone dagen	csharp	godot/src/Gde.Game/Audio/Pure/DayRoutine.cs : DayRoutine		
 game/js/deck.js	Steam Deck-profiel	ontbreekt		Geen herkenning van de Deck en geen eigen standaardinstellingen; alleen Deck-knoptekens (grootte S)	
 game/js/deckterrain.js	Hoogte onder bruggen en tunnels	csharp	godot/src/Gde.World/RoadHeights.cs : RoadHeights		
-game/js/decodequeue.js	Wachtrij voor tegeldecodering als de webworker wegvalt	niet-overgenomen		Browsernoodpad; TileStreamer decodeert op een eigen thread	Mag dit browsernoodpad vervallen?
+game/js/decodequeue.js	Wachtrij voor tegeldecodering als de webworker wegvalt	niet-overgenomen		Browsernoodpad; TileStreamer decodeert op een eigen thread	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	ontbreekt		Geen regel die opvarenden bij zinken verbergt (grootte S)	
-game/js/dedupeguard.js	Dubbele voertuigen periodiek opruimen	niet-overgenomen		Vangnet voor de JS-voertuiglijst; VehicleSystem houdt voertuigen op id	Mag het vangnet tegen dubbele voertuigen vervallen?
+game/js/dedupeguard.js	Dubbele voertuigen periodiek opruimen	niet-overgenomen		Vangnet voor de JS-voertuiglijst; VehicleSystem houdt voertuigen op id	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/deliveries.js	Gedeeld goederen- en leveringenmodel tussen loopbanen	ontbreekt		Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden (grootte M)	
 game/js/deliveryteam.js	Samen bezorgen met verdeelde adressen	csharp	godot/src/Gde.Simulation/SideJobs/DeliveryRun.cs : DeliveryRun		
 game/js/departuretimeline.js	Tijdlijn van eerstvolgende treinen op het vertrekbord	ontbreekt		BoardPanel toont alleen regels, geen tijdas (grootte S)	
@@ -20,7 +20,7 @@ game/js/dierenbezit.js	Huisdieren kopen en verzorgen	csharp	godot/src/Gde.Simula
 game/js/dierenhoek.js	Dierenhoek van de avondwinkel	csharp	godot/src/Gde.Game/Menu/PetPages.cs : PetPages		
 game/js/dierenplan.js	Dieren per streek en hun gedrag	csharp	godot/src/Gde.Simulation/Countryside/CountrysideData.cs : CountrysideData; godot/src/Gde.Simulation/Wildlife/Fauna.cs : Fauna		
 game/js/dierenregister.js	Register met definities per dier	csharp	godot/src/Gde.Simulation/Countryside/CountrysideData.cs : CountrysideData		
-game/js/dierschaal.js	Grens op diermodelschaal uit netwerkberichten	niet-overgenomen		JS-specifieke bescherming; schaal komt in C# niet over het net zo binnen (nog niet nagemeten)	Mag deze schaalbegrenzing vervallen?
+game/js/dierschaal.js	Grens op diermodelschaal uit netwerkberichten	niet-overgenomen		JS-specifieke bescherming; schaal komt in C# niet over het net zo binnen (nog niet nagemeten)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/difficulty.js	Drie moeilijkheidsstanden per save	csharp	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs : DifficultyOptions; godot/src/Gde.Game/Menu/DifficultyPages.cs : DifficultyPages		
 game/js/difficulty_medals.js	Medaille-eisen op de startkaart geschaald naar stand	ontbreekt		Records zijn per stand, maar de geschaalde eisteksten zijn niet aantoonbaar overgenomen (grootte S)	
 game/js/difficultycard.js	Keuzekaart moeilijkheid bij nieuw spel	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs : NewGame; godot/src/Gde.Game/Ui/NewGameScreen.cs : NewGameScreen		
@@ -40,7 +40,7 @@ game/js/divespots.js	Gemeten duikplekken met vondsten	csharp	godot/src/Gde.Game/
 game/js/doelplek.js	Bijbaandoel met plaatsnaam	ontbreekt		Bijbaandoelen tonen geen plaatsnaam (grootte S)	
 game/js/domupdate.js	Panelen bijwerken zonder focus te verliezen	godot	godot/src/Gde.Game/Business/SheetList.cs	Godot Control-knopen blijven bestaan	
 game/js/dorpsuitjes.js	Dorpsuitjes	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs : VillageSystem		
-game/js/downloadlink.js	Downloadlink in de webversie	niet-overgenomen		Er is geen webversie in Godot	Klopt het dat de Godot-versie geen webversie krijgt (en dus geen downloadlink)?
+game/js/downloadlink.js	Downloadlink in de webversie	niet-overgenomen		Er is geen webversie in Godot	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
 game/js/dprwatch.js	Ander beeldscherm of schaalfactor	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	Godot schaalt het venster en 3D-beeld zelf (stretch en Scaling3DScale)	
 game/js/drachtenrit.js	Zijmissie De rit naar Tjalke (Drachten)	csharp	godot/src/Gde.Simulation/Story/DrachtenRide.cs		
 game/js/drawpool.js	Multi-draw pool en culling	godot	godot/src/Gde.Game/Actors.cs	Godot MultiMesh en frustum culling	
@@ -50,7 +50,7 @@ game/js/driftzone.js	Driftzones op grote rotondes	csharp	godot/src/Gde.Simulatio
 game/js/driverrule.js	Bestuurder zichtbaar in open NPC-voertuigen	csharp	godot/src/Gde.Game/VehicleModels/VehicleFleet.cs : Rider		
 game/js/drukte.js	Echte drukte per uur en weg	csharp	godot/src/Gde.Simulation/Traffic/TrafficProfiles.cs : TrafficProfiles (branch godot/issues-straat)		
 game/js/drunk.js	Aangeschoten na de kroegentocht	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : DrunkOf; godot/src/Gde.Game/Main.Player.cs : Drunk		
-game/js/ds-galerij.js	Ontwikkelgalerij van het designsysteem	niet-overgenomen		Ontwikkelpagina in HTML	Mag de HTML-designgalerij vervallen?
+game/js/ds-galerij.js	Ontwikkelgalerij van het designsysteem	niet-overgenomen		Ontwikkelpagina in HTML	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/dsbutton.js	Toetsteken in de knop	csharp	godot/src/Gde.Game/Input/KeyCap.cs : KeyCap		
 game/js/dsmicro.js	Microanimaties van de interface	csharp	godot/src/Gde.Game/Ui/UiMotion.cs : UiMotion		
 game/js/dsscroll.js	Vervagende rand bij scrollbare lijsten	ontbreekt		Geen scrollaanwijzing (grootte S)	
@@ -71,13 +71,13 @@ game/js/eerstekeer.js	Grapje bij de eerste keer	csharp	godot/src/Gde.Game/Feedba
 game/js/eggcrates3d.js	Zichtbare eierkratten in missie M09	ontbreekt		Geen kratten achter het voertuig (grootte S)	
 game/js/eggspeed.js	Snelheidsgrens van de eierrit	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs : EggSpeed		
 game/js/eierbal_rules.js	Eierbal uit de koelkast	csharp	godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs : HomeLifeSystem		
-game/js/eigenslaap.js	Verre eigen voertuigen laten inslapen	niet-overgenomen		Prestatietruc van de JS-voertuiglijst	Mag dit vervallen zolang de C#-voertuigsimulatie snel genoeg is?
+game/js/eigenslaap.js	Verre eigen voertuigen laten inslapen	niet-overgenomen		Prestatietruc van de JS-voertuiglijst	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/elevation.js	Weghoogtes van ring en knooppunten	csharp	godot/src/Gde.Simulation/Terrain/TerrainWorld.cs : TerrainWorld; godot/src/Gde.World/RoadHeights.cs : RoadHeights		
 game/js/emergency.js	Ambulances en sirenes	csharp	godot/src/Gde.Simulation/Services/EmergencySystem.cs : ToggleSirenCommand		
 game/js/endcardimpact.js	Eindkaart na missie met impact	csharp	godot/src/Gde.Game/Ui/BigMomentView.cs : BigMomentView		
 game/js/ending.js	Slot van het spel en aftiteling	csharp	godot/src/Gde.Game/Story/CreditsRoll.cs : CreditsRoll		
 game/js/enginesputter.js	Sputterende motor bij beschadigd voertuig	ontbreekt		Alleen vliegtuigen sputteren (AircraftDamage), auto's niet (grootte S)	
-game/js/entrancecheck.js	Controle van ingangen van panden	niet-overgenomen		Ontwikkelaudit	Mag de ingangenaudit uit de Godot-versie blijven?
+game/js/entrancecheck.js	Controle van ingangen van panden	niet-overgenomen		Ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/erfgebouwen3d.js	Gronings erf: kop-hals-romp en wagens	csharp	godot/tools/Gde.Baker/detail_export.mjs : erfgebouwen		
 game/js/errorlog.js	Lokaal foutrapport	csharp	godot/src/Gde.Game/ErrorLog.cs : ErrorLog		
 game/js/etalage.js	Brekende etalageruit	csharp	godot/src/Gde.Simulation/Interiors/ShopWindows.cs : ShopWindow		
@@ -91,7 +91,7 @@ game/js/evenementtaken.js	Gezamenlijke evenementtaken per loopbaan	csharp	godot/
 game/js/eventrules.js	Aardbeving, blauwalg, vuurwerk, toeristen	csharp	godot/src/Gde.Simulation/Services/IncidentRules.cs : IncidentRules		
 game/js/examenvlucht.js	Examenvlucht	csharp	godot/src/Gde.Simulation/Aviation/ExamFlight.cs : ExamFlight		
 game/js/explorationlive.js	Ontdekkingen per speler	csharp	godot/src/Gde.Simulation/Progress/ExplorationSystem.cs : ExplorationSystem		
-game/js/exportalles.js	Alles exporteren naar een JSON-bestand	niet-overgenomen		Godot leest de JS-export in (JsImporter) maar heeft zelf geen exportknop	Is zelf alles exporteren in de Godot-versie nodig (saves zijn gewone bestanden)?
+game/js/exportalles.js	Alles exporteren naar een JSON-bestand	ontbreekt		Eigenaar 28-12 (vraag 5): een exportknop is nodig; Godot exporteert al per spel (SaveScreen), alles in één keer exporteren ontbreekt nog.	
 game/js/facadecolour.js	Echte gevelkleur van herkenbare gebouwen	csharp	godot/tools/Gde.Baker/BuildingRules.cs : gevelkleur		
 game/js/facadefront.js	Straatzijde van een pand	csharp	godot/tools/Gde.Baker/Facades.cs : Facades		
 game/js/facadesnap.js	Decorstukken tegen de dichtstbijzijnde gevel zetten	ontbreekt		Niet aangetroffen in Dressing of DecorView (grootte S)	
@@ -134,7 +134,7 @@ game/js/fieldsite.js	Keuren van een vrije akkerplek voor bietenwerk	ontbreekt		G
 game/js/fieldwork.js	Samen werken aan een veld in vakken	ontbreekt		Ontbreekt (grootte L)	
 game/js/fierljep.js	Fierljeppen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs : FierljepRun; godot/src/Gde.Simulation/Player/PoleVault.cs : PoleVault		
 game/js/finance.js	Kasboek van inkomsten en uitgaven	csharp	godot/src/Gde.Simulation/Economy/LedgerSystem.cs : LedgerSystem		
-game/js/finitesweep.js	NaN-posities uit lijsten opruimen	niet-overgenomen		JS-vangnet; C# controleert invoer met IsFinite	Mag het opruimvangnet vervallen?
+game/js/finitesweep.js	NaN-posities uit lijsten opruimen	niet-overgenomen		JS-vangnet; C# controleert invoer met IsFinite	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/first_days_data.js	Extra stappen van de eerste verhaaldagen	csharp	godot/data-src/story/act1.json : h1x-		
 game/js/firstperson.js	Eerste persoon	csharp	godot/src/Gde.Game/Main.Moves.cs : _firstPerson		
 game/js/firstpersoncam.js	Eerstepersoonscamera	csharp	godot/src/Gde.Game/Main.Moves.cs : _firstPerson		
@@ -249,7 +249,7 @@ game/js/geoworker.js	Geometrieworker	godot	godot/src/Gde.Game/TileStreamer.cs	Wo
 game/js/gepaktinzet.js	Buit kwijt en bekend bij de politie na arrestatie	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	ontbreekt		Leestijd Geen timer bestaat voor meldingen; in gesprekken niet aangetroffen (grootte S)	
-game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Mag dit als animatiedetail vervallen tot het in beeld opvalt?
+game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/getij.js	Getij op de Waddenkust	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/src/Gde.Game/Atmosphere/TideView.cs : TideView		
 game/js/getij_constanten.js	Getijconstanten per station	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/tools/Gde.Baker/detail_export.mjs : getij		
 game/js/getij_harmonisch.js	Hoeksnelheden van getijcomponenten	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide		
@@ -270,7 +270,7 @@ game/js/gokdata.js	Kans- en prijstabellen kiosk	csharp	godot/data-src/home/expor
 game/js/golfbeurt.js	Beurten bij pitch en putt met meer spelers	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfRuns.cs : GolfTurns		
 game/js/golfetiquette.js	Wolfie en Sir: etiquette op de golfbaan	ontbreekt		Ontbreekt (grootte S)	
 game/js/golfhud.js	HUD van het golf	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs : ActivitiesView		
-game/js/golficons.js	SVG-iconen voor golf	niet-overgenomen		Vervangen door eigen tekeningen (SportPictures, Icons)	Mogen de aparte golficonen vervallen?
+game/js/golficons.js	SVG-iconen voor golf	niet-overgenomen		Vervangen door eigen tekeningen (SportPictures, Icons)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/golfphysics.js	Rollende golfbal	csharp	godot/src/Gde.Simulation/Activities/Rules/GolfPhysics.cs : GolfPhysics		
 game/js/golfplekken.js	Driving ranges en midgetgolf	csharp	godot/src/Gde.Simulation/Activities/Rules/MidgetRun.cs : MidgetRun; godot/src/Gde.Simulation/Activities/Rules/RangeRun.cs : RangeRun		
 game/js/golfplekkenlive.js	Ranges en midgetgolf in het spel	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs		
@@ -281,9 +281,9 @@ game/js/gore3d.js	Bloed en uit elkaar spatten	csharp	godot/src/Gde.Simulation/Co
 game/js/goresync.js	Gore voor iedereen zichtbaar	csharp	godot/src/Gde.Game/Combat/CombatView.cs : CombatView		
 game/js/gpudiag.js	Technische info over GPU kopieren	ontbreekt		Alleen benchmarkmetingen; geen kopieerbaar blok (grootte S)	
 game/js/gpuherstel.js	Herstel na verloren beeldcontext	godot	godot/src/Gde.Game/project.godot	Godot beheert de renderer; WebGL-context bestaat niet	
-game/js/gpuherstelinfo.js	Teller van contextverlies	niet-overgenomen		Hoort bij WebGL	Mag dit WebGL-onderdeel vervallen?
+game/js/gpuherstelinfo.js	Teller van contextverlies	niet-overgenomen		Hoort bij WebGL	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/gputimer.js	GPU-tijd per beeld	godot	godot/src/Gde.Game/FrameStats.cs	RenderingServer-metingen in Game/FrameStats.cs	
-game/js/graphgate.js	Wanneer de routegraaf opnieuw gebouwd mag worden	niet-overgenomen		NavStreaming bouwt per tegel; JS-hersteldetail	Mag dit vervallen?
+game/js/graphgate.js	Wanneer de routegraaf opnieuw gebouwd mag worden	niet-overgenomen		NavStreaming bouwt per tegel; JS-hersteldetail	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/grass.js	Gras en struiken	csharp	godot/src/Gde.Game/Nature/GreenField.cs : GreenField		
 game/js/greenery.js	Bomen en groen met soorten	csharp	godot/src/Gde.Game/Nature/TreeMeshes.cs : TreeMeshes; godot/src/Gde.World/TreeSpecies.cs		
 game/js/greenwater.js	Water en verharding boven groen	csharp	godot/src/Gde.World/GreenKinds.cs		
@@ -376,10 +376,10 @@ game/js/horizon3d.js	Verre bebouwing als silhouet	godot	godot/src/Gde.Game/horiz
 game/js/horizonplan.js	Plan van verre blokken	csharp	godot/src/Gde.Game/TileStreamer.cs : orizon		
 game/js/hornreact.js	Straat reageert op claxon	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs : Horn		
 game/js/housing.js	Woningen kopen en verhuren	csharp	godot/src/Gde.Simulation/Economy/HousingSystem.cs : HousingSystem		
-game/js/htmlescape.js	HTML escapen	niet-overgenomen		Geen HTML-interface	Mag dit vervallen (geen HTML in Godot)?
+game/js/htmlescape.js	HTML escapen	niet-overgenomen		Geen HTML-interface	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/hud_panel.js	HUD	csharp	godot/src/Gde.Game/Ui/Hud.cs : Hud; godot/src/Gde.Game/Ui/HudView.cs : HudView		
 game/js/hudbus.js	Een planner voor meldingen en spraak	csharp	godot/src/Gde.Game/Audio/SpeechChannel.cs; godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs		
-game/js/hudcache.js	Cache voor een dure straatnaamopzoeking	niet-overgenomen		Uitvoeringsdetail van de DOM-HUD	Mag dit vervallen?
+game/js/hudcache.js	Cache voor een dure straatnaamopzoeking	niet-overgenomen		Uitvoeringsdetail van de DOM-HUD	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/hudcalendar.js	Datum en dagmarkering op de HUD	ontbreekt		Geen datumchip in HudModel aangetroffen (grootte S)	
 game/js/hudcards.js	Korte meldingskaarten	csharp	godot/src/Gde.Game/Progress/Notices.cs; godot/src/Gde.Game/Ui/Logic/Notices.cs		
 game/js/hudgate.js	Verborgen HUD niet doorrekenen	godot	godot/src/Gde.Game/Ui/Hud.cs	Godot tekent verborgen Controls niet	
@@ -424,15 +424,15 @@ game/js/interior_door_cue.js	Deur laat zien dat je naar binnen kunt	csharp	godot
 game/js/interior_door_cue3d.js	Tekening van de deurcue	csharp	godot/src/Gde.Game/Decor/DecorView.cs : enterable (branch godot/rest-decor)		
 game/js/interioraccess.js	Deuren die altijd open moeten	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs : SetAccess		
 game/js/interioractivity.js	Wat mensen binnen doen	csharp	godot/src/Gde.Game/Interiors/InteriorWalkers.cs		
-game/js/interioraudit.js	Loopbaarheidsaudit van interieurs	niet-overgenomen		Ontwikkelcontrole op de gedeelde JS-generator	Mag de interieuraudit in de JS-toolchain blijven?
+game/js/interioraudit.js	Loopbaarheidsaudit van interieurs	niet-overgenomen		Ontwikkelcontrole op de gedeelde JS-generator	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/interiorbuild3d.js	Een interieur opbouwen	csharp	godot/src/Gde.Game/Interiors/InteriorMesh.cs : InteriorMesh; godot/src/Gde.Game/Interiors/InteriorBoxes.cs		
 game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen menu	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/interiorcam.js	Volgcamera binnen met kortere arm	ontbreekt		Geen eigen binnencameraregel aangetroffen; niet in beeld bekeken (grootte S)	
-game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Mag deze meting vervallen?
+game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/interiorcrowd.js	Drukte binnen volgens het uur	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/interiorcustomers.js	Klanten in eigen zaak volgens omzet	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/interiorcut3d.js	Wereld niet door interieurs heen	godot	godot/src/Gde.Game/Interiors/InteriorView.cs	Niet nagekeken in beeld; Godot-kamers zijn eigen meshes (Game/Interiors/InteriorView.cs)	
-game/js/interiorcutshader.js	Shadersnede tegen doorsteken	niet-overgenomen		WebGL-specifieke oplossing; niet in beeld nagekeken	Mag dit vervallen tot er in beeld doorsteken te zien is?
+game/js/interiorcutshader.js	Shadersnede tegen doorsteken	niet-overgenomen		WebGL-specifieke oplossing; niet in beeld nagekeken	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/interiordoor.js	Draaiende deur met veer en geluid	ontbreekt		Deurblad is een blok zonder zwaaibeweging (grootte S)	
 game/js/interiordressing.js	Kleine aankleding van kamers	csharp	godot/src/Gde.Game/Interiors/InteriorFurnishing.cs : InteriorFurnishing		
 game/js/interiorfill.js	Grote hallen vullen	csharp	godot/tools/interior-bake/building.mjs : interior; godot/src/Gde.Simulation/Interiors/LayoutGenerator.cs : LayoutGenerator		
@@ -447,12 +447,12 @@ game/js/interiorlayout.js	Indelingsgenerator	csharp	godot/src/Gde.Simulation/Int
 game/js/interiorload.js	Wanneer een interieur gebouwd wordt	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
 game/js/interiorlook.js	Kamerkleuren buiten en binnen gelijk	csharp	godot/src/Gde.Game/building.gdshader : room		
 game/js/interiormap.js	Kaartlaag Betreedbaar	ontbreekt		Niet aangetroffen in MapLegend of MapGroups (grootte S)	
-game/js/interiorminimum.js	Minimum inrichting per zaak (controle)	niet-overgenomen		Testregel op de generator	Mag deze controle in de JS-toolchain blijven?
+game/js/interiorminimum.js	Minimum inrichting per zaak (controle)	niet-overgenomen		Testregel op de generator	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/interiornpc.js	Uiterlijk van mensen binnen	csharp	godot/src/Gde.Game/Interiors/InteriorView.cs : InteriorView		
 game/js/interioropening.js	Openingstijden	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs : OpeningHours		
 game/js/interiorplaces.js	Bekende gebouwen betreden	csharp	godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner; godot/src/Gde.Simulation/Interiors/Halls.cs		
 game/js/interiorplanner.js	Welke interieurs leven	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
-game/js/interiorportals.js	Portals voor renderculling	niet-overgenomen		Optimalisatie van de webrenderer	Mag dit vervallen (Godot culling)?
+game/js/interiorportals.js	Portals voor renderculling	niet-overgenomen		Optimalisatie van de webrenderer	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/interiorprofile.js	Gebouwprofiel voor interieurs	csharp	godot/tools/interior-bake/building.mjs : interior; godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner		
 game/js/interiorprops3d.js	Meubelmodellen	csharp	godot/src/Gde.Game/Interiors/InteriorFurnishing.cs : InteriorFurnishing		
 game/js/interiorprops_data.js	CC0-meubeldata van Quaternius	ontbreekt		InteriorFurnishing bouwt eigen vormen per soort; de modeldata wordt niet gebruikt (niet in beeld vergeleken) (grootte S)	
@@ -471,16 +471,16 @@ game/js/interiorwander.js	Rondlopende mensen binnen	csharp	godot/src/Gde.Game/In
 game/js/intochten.js	Intocht en thuiskomst na verovering	csharp	godot/src/Gde.Simulation/Folk/Parades.cs		
 game/js/introkitchen3d.js	Tessa's keuken in de openingsfilm	csharp	godot/data-src/cutscenes/opening.mjs; godot/src/Gde.Game/Cutscenes/Shapes.cs		
 game/js/intromontage.js	Openingsfilm	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs : CutsceneDirector; godot/data-src/cutscenes/opening.mjs : intromontage		
-game/js/introwater.js	Boot in de opening op echt water leggen	niet-overgenomen		Fix in de JS-regie; opening is omgezet naar vaste data (niet in beeld bekeken)	Mag dit vervallen als de opening in beeld klopt?
-game/js/invariantpanel.js	Ontwikkelpaneel met invarianten	niet-overgenomen		Ontwikkelgereedschap	Is het invariantenpaneel nodig in Godot?
-game/js/invariants.js	Invarianten van de spelstand	niet-overgenomen		Ontwikkelcontrole; C# heeft eigen tests	Mag de invariantencontrole vervallen of moet die als C#-test terugkomen?
-game/js/invariantslive.js	Invarianten live controleren	niet-overgenomen		Ontwikkelgereedschap	Zie invariants
-game/js/invariantswatch.js	Regels per beeld voor QA	niet-overgenomen		Ontwikkelgereedschap	Zie invariants
-game/js/itemthumbblank.js	Lege miniatuur herkennen	niet-overgenomen		Canvasdetail van de browser	Mag dit vervallen?
+game/js/introwater.js	Boot in de opening op echt water leggen	niet-overgenomen		Fix in de JS-regie; opening is omgezet naar vaste data (niet in beeld bekeken)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
+game/js/invariantpanel.js	Ontwikkelpaneel met invarianten	niet-overgenomen		Ontwikkelgereedschap	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/invariants.js	Invarianten van de spelstand	niet-overgenomen		Ontwikkelcontrole; C# heeft eigen tests	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/invariantslive.js	Invarianten live controleren	niet-overgenomen		Ontwikkelgereedschap	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/invariantswatch.js	Regels per beeld voor QA	niet-overgenomen		Ontwikkelgereedschap	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/itemthumbblank.js	Lege miniatuur herkennen	niet-overgenomen		Canvasdetail van de browser	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/jellebaas.js	Jelle als eindbaas met offerte en handlanger per akte	csharp	godot/src/Gde.Simulation/Business/SnackWagonSystem.Rival.cs		
 game/js/jnvraag.js	Een J/N-druk beantwoordt een vraag	csharp	godot/src/Gde.Game/Multiplayer/VotePanel.cs : VotePanel		
 game/js/jobregels.js	Regelwidgets bij bijbanen	csharp	godot/src/Gde.Game/Activities/JobCard.cs : JobCard; godot/src/Gde.Game/SideJobs/SideJobsView.cs : JobCard		
-game/js/jsoncache.js	Cache voor JSON-bestanden	niet-overgenomen		Godot leest lokale bestanden direct	Mag dit vervallen?
+game/js/jsoncache.js	Cache voor JSON-bestanden	niet-overgenomen		Godot leest lokale bestanden direct	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/junctions.js	Kruispuntanalyse	csharp	godot/src/Gde.Simulation/Traffic/TrafficMap.cs : junctions		
 game/js/kaartactie.js	Actiebalk bij klik op de kaart	csharp	godot/src/Gde.Game/Map/MapScreen.cs : WaypointChosen		
 game/js/kaartactieui.js	Opmaak van de actiebalk en reiskeuze	csharp	godot/src/Gde.Game/Map/MapScreen.cs : TravelTopic		

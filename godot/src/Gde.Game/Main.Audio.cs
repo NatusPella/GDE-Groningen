@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Audio;
+using Gde.Game.Ui;
 using Gde.Places;
 using Gde.Terrain;
 using Gde.Vehicles;
@@ -176,5 +177,28 @@ public partial class Main
         return GroundSound.Feet(kind);
     }
 
-    private void ShowNowPlaying(TextKey channel, string title) => _hud?.SayText($"{T(channel)} · {title}");
+    private void ShowNowPlaying(TextKey channel, string title)
+    {
+        if (_radioCard?.NowPlaying(title) != true) _hud?.SayText($"{T(channel)} · {title}");
+    }
+
+    private RadioCardView? _radioCard;
+
+    private void ShowRadioCard()
+    {
+        if (_hud is null || _audio is not { } audio) return;
+        if (_radioCard is null || !IsInstanceValid(_radioCard)) _hud.AddChild(_radioCard = new RadioCardView());
+        var on = audio.RadioWanted ? audio.Channel : null;
+        var open = audio.Channels.ToList();
+        var model = RadioCards.Model(on, open.Select(c => (c.Id, c.Frequency)));
+        var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : T("audio.card.hint");
+        if (on is null) _radioCard.Show(model, T("audio.card.radio"), T("audio.card.off"), "", hint);
+        else
+        {
+            var station = open.First(c => c.Id == on);
+            _radioCard.Show(model, $"{station.Frequency} FM", T(station.Name), T(new TextKey($"audio.channel.{on}.sub")), hint);
+        }
+    }
+
+    private const string WheelLesson = "radio.wheel;";
 }

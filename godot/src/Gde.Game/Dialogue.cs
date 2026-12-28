@@ -1,3 +1,4 @@
+using Gde.Cutscenes;
 using Gde.Game.Audio;
 using Gde.Game.Ui;
 using Gde.Story;
@@ -13,8 +14,7 @@ public partial class Dialogue : Node
     private Texts _texts = null!;
     private Hud _hud = null!;
     private SceneDef? _scene;
-    private int _line;
-    private double _left;
+    private SpokenLines _at;
 
     public event Action<string>? Finished;
 
@@ -31,7 +31,7 @@ public partial class Dialogue : Node
     {
         if (_scene is null) return;
         _audio.StopSpeech();
-        End();
+        _at.Hurry();
     }
 
     /// <summary>Another game: what was still to be said goes, without counting as heard.</summary>
@@ -57,17 +57,17 @@ public partial class Dialogue : Node
         if (_scene is null)
         {
             if (!_scenes.TryDequeue(out _scene)) return;
-            (_line, _left) = (-1, 0);
+            _at = SpokenLines.Start();
         }
-        _left -= delta;
-        if (_left > 0) return;
-        if (++_line >= _scene.Lines.Length)
+        var lines = _scene.Lines;
+        var up = _at.Step(delta, lines.Length, i => lines[i].Seconds + 0.25);
+        if (up < 0) return;
+        if (up == lines.Length)
         {
             End();
             return;
         }
-        var line = _scene.Lines[_line];
-        _left = line.Seconds + 0.25;
+        var line = lines[up];
         var spoken = _texts[new(line.Text)];
         _hud.Subtitle($"{_texts[new(line.Speaker)]}: {(Restyle is { } restyle ? restyle(spoken) : spoken)}");
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio

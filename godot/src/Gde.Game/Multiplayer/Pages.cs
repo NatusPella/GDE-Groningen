@@ -379,7 +379,11 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         foreach (var (id, distance, hearts) in _live)
         {
             var at = _players.FirstOrDefault(p => p.Id == id).Position;
-            var text = id == Lan.Me || at == default || me == default ? " " : PlayerMark.Distance(me.DistanceTo(at));
+            var text = id == Lan.Me || at == default || me == default ? " "
+                : $"{PlayerMark.Distance(me.DistanceTo(at))} {T("multiplayer.compass." + PlayerMark.Compass(at.X - me.X, at.Y - me.Y))}";
+            // the connection in plain words, only known to whoever runs the world
+            if (id != Lan.Me && Lan.Hosted?.TryStatus(id, out var link) == true && link != LinkStatus.Ok)
+                text = T(link == LinkStatus.Lag ? "multiplayer.link.poor" : "multiplayer.link.gone");
             if (distance.Text != text) distance.Text = text;
             var blocks = (int)Math.Ceiling(Lan.Session.Combat.View(id).Health / Lan.Session.CombatCatalog.Rules.MaxHealth * 5);
             if (hearts.HasMeta("blocks") && hearts.GetMeta("blocks").AsInt32() == blocks) continue;

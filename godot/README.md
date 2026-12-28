@@ -75,8 +75,8 @@ wereld of de baker is gewijzigd.
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
 Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
-grondkleur uit de luchtfoto (BLOB `gk1`, afgeleid door `scripts/world/groundcolor_bake.mjs`; `world_export.mjs` vult
-hem aan voor de tegels die de JavaScript-bouw zonder laat).
+grondkleur uit de luchtfoto (BLOB `gk1`, afgeleid door `scripts/world/groundcolor_bake.mjs`; de eerste bakstap
+(`tools/Gde.Baker/GroundColourBake.cs`) vult hem aan voor de tegels die de JavaScript-bouw zonder laat).
 
 Gras, weides en akkers krijgen hun detail in de shader (`Nature/ground.gdshaderinc`: pollen en sprieten, sloten en
 trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen als planten, tot 280 m als bosjes
@@ -114,6 +114,19 @@ Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eig
 | Q / E, PageUp / PageDown | in het menu: vorig of volgend tabblad en onderdeel (pad: LB/RB en LT/RT) |
 
 Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
+
+## Trailer opnemen
+
+```bash
+godot/scripts/trailer.sh [--plan=godot/data-src/trailer/test.json] [--quality=ultra] [uitvoermap]
+```
+
+Speelt een opnamelijst zonder HUD onder Godots Movie Maker (`--write-movie`, vaste tijdstap) en schrijft
+`trailer.avi` (1920x1080, MJPEG en PCM) met stills in de uitvoermap (standaard `reports/trailer`). Per shot: camerapunten
+(x, y en hoogte boven de grond), uur, onderschriften (sleutels uit `text/trailer.nl.json`), ingesproken regels en
+een eventuele titelkaart; de muziek staat bovenin de lijst. Beelden waarin de wereld nog laadt en de aanloop van
+elke shot (`warmup`) knipt `tools/trailer/trim.mjs` eruit. Lokaal gereedschap: niets wordt geüpload, en bij
+Samen spelen speelt het geen rol.
 
 ## Testen
 
@@ -167,12 +180,29 @@ Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftitel
 
 In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS, met een rookproef zonder venster
 op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op een pc waar iemand werkt) en
-`godot-release.yml` brengt een pre-release uit op een tag `godot-vX.Y.Z`. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
+`godot-release.yml` brengt een pre-release uit op een tag `vX.Y.Z` (ADR 0114), met voor Windows een installer
+(`installer/gde.iss`) en een zip. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
 "Godot-port".
 
 Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
-Er is geen ondertekening of notarisatie, geen installer, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
+Er is geen ondertekening of notarisatie (behalve de Android-APK) en geen Steam. Uitgeven gebeurt alleen door
 de coördinator en de eigenaar.
+
+## Android
+
+`godot/scripts/package.sh --preset=Android <map>` levert een APK (arm64, `nl.natuspella.gde.groningen`, hetzelfde
+versienummer als de JavaScript-app), een `android-audio.zip` en de `data`-zips (ADR 0113). Op de telefoon kiest de
+speler die zips bij de eerste start. Tekenen gaat met de sleutel van de JavaScript-app uit
+`GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` en `_PASSWORD` (Godot kent een wachtwoord voor kluis en sleutel samen);
+zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
+
+- Android SDK: `cmdline-tools`, `platform-tools` en `build-tools;36.1.0`, met het pad in Godot onder Editor Settings,
+  Export > Android (daar ook het Java-pad, JDK 17 of nieuwer);
+- het .NET-runtimepakket `microsoft.netcore.app.runtime.mono.android-arm64` (van nuget.org);
+- `zip` en Node.
+
+Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
+Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.
 
 ## Saves en samen spelen
 

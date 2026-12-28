@@ -1,4 +1,4 @@
-// Zet de versie in de vier package-bestanden die release.yml controleert (#1505) en verplaatst NIETS anders:
+// Zet de versie van desktop/package.json (de bron) in de andere package-bestanden en in project.godot (ADR 0114):
 // de changelogsectie schrijf je zelf (`## [X.Y.Z] - datum`). Commit het resultaat en zet daarna de tag.
 //   node scripts/release/bump_version.mjs minor|patch|major|<X.Y.Z>    (zelfde als `npm version` in release.sh)
 import fs from 'node:fs';
@@ -7,6 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FILES = ['desktop/package.json', 'desktop/package-lock.json', 'android/package.json', 'android/package-lock.json'];
+
+const PROJECT = 'godot/src/Gde.Game/project.godot';
 
 export function nextVersion(current, how) {
   if (/^\d+\.\d+\.\d+$/.test(how)) return how;
@@ -28,7 +30,9 @@ export function main(argv = process.argv.slice(2)) {
     if (j.packages && j.packages['']) j.packages[''].version = next;
     fs.writeFileSync(p, JSON.stringify(j, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
   }
-  console.log(`versie ${cur} -> ${next} in ${FILES.length} bestanden; schrijf nu de sectie "## [${next}] - datum" in CHANGELOG.md, commit en tag v${next}.`);
+  const project = path.join(ROOT, PROJECT);
+  if (fs.existsSync(project)) fs.writeFileSync(project, fs.readFileSync(project, 'utf8').replace(/^config\/version="[^"]*"/m, `config/version="${next}"`));
+  console.log(`versie ${cur} -> ${next} in ${FILES.length + 1} bestanden; schrijf nu de sectie "## [${next}] - datum" in CHANGELOG.md, commit en tag v${next}.`);
   return 0;
 }
 

@@ -13,6 +13,8 @@ public readonly record struct SaveRow(int Slot, string Name, DateTimeOffset Save
     public long? Money { get; init; }
     public bool Tessa { get; init; }
     public string? Game { get; init; }
+    /// <summary>Where this player stood, in words.</summary>
+    public string? Place { get; init; }
 }
 
 public readonly record struct SaveResult(bool Ok, TextKey Message);
@@ -62,6 +64,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>A loaded game is played by another seat than before.</summary>
     public Action<PlayerId>? Seated { get; set; }
 
+    /// <summary>The name of where this side's player is now, for the card of the slot.</summary>
+    public Func<string?>? Here { get; set; }
+
     public bool Alone => simulation.Players.All(p => !p.Connected || p.Id == player);
 
     public List<SaveRow> Rows()
@@ -109,6 +114,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         return row with
         {
             PlaySeconds = seconds,
+            Place = state["place"] is JsonValue place && place.TryGetValue(out string? name) ? name : null,
             Money = money is not null && long.TryParse(money.ToJsonString(), out var amount) ? amount : null,
             Tessa = state["systems"]?["wardrobe"]?[seat]?["hero"]?.ToString() == "anita",
         };
@@ -159,6 +165,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
             return new(false, SavingTexts.WriteFailed);
         }
         state["local"] = player.Value;
+        if (Here?.Invoke() is { } here) state["place"] = here;
         return Write(slot, state, name);
     }
 

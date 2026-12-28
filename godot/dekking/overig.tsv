@@ -46,8 +46,8 @@ game/js/menutabs.js	menu-onderdeel: systeem/Instellingen	csharp	godot/src/Gde.Ga
 game/js/menutabs.js	menu-onderdeel: systeem/Besturing	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
 game/js/menutabs.js	menu-onderdeel: systeem/Cheats	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
 game/js/menutabs.js	menu-onderdeel: systeem/Over	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs	paginanamen niet in beeld vergeleken	
-game/ds-galerij.html	ontwikkelpagina: galerij van het designsysteem	niet-overgenomen		Alleen voor ontwikkeling; een speler ziet dit niet.	Akkoord dat de HTML-designgalerij niet terugkomt?
-game/cutpreview.html	ontwikkelpagina: filmpjes bekijken	niet-overgenomen		Alleen voor ontwikkeling.	Akkoord dat deze previewpagina niet terugkomt?
+game/ds-galerij.html	ontwikkelpagina: galerij van het designsysteem	niet-overgenomen		Alleen voor ontwikkeling; een speler ziet dit niet.	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/cutpreview.html	ontwikkelpagina: filmpjes bekijken	niet-overgenomen		Alleen voor ontwikkeling.	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	godot/src/Gde.Game/Ui/UiTheme.cs	CSS vervangen door Godot Theme en C#	
 game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts/		
 game/js/inputglyphs.js	knop- en toetsplaatjes (lettertypen Xbox, PS, Deck, toetsen)	csharp	godot/src/Gde.Game/Input/KenneyFonts.cs		
@@ -253,7 +253,7 @@ game/js/controls.js	controllertype: deck	csharp	godot/src/Gde.Game/Input/InputOp
 game/js/actionradial.js	actiewiel (toets vasthouden, muis of stick)	csharp	godot/src/Gde.Game/Driving/ActionWheel.cs	niet elk onderdeel van het wiel vergeleken	
 game/js/muisbinds.js	muisknoppen voor schieten, richten en achterom kijken	csharp	godot/data-src/input/actions.json		
 game/js/gamepad.js	controller en trillen	csharp	godot/src/Gde.Game/Input/Vibration.cs		
-game/js/touchlogic.js	aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs	zonder Android-bouw alleen op aanraakschermen van desktop	
+game/js/touchlogic.js	aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs	met knop Meer voor alle andere acties; nog niet op een toestel getest	
 game/js/storyarc.js	verhaalstap M00 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
 game/js/storyarc.js	verhaalstap h1x-flat (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
 game/js/storyarc.js	verhaalstap h1-vismarkt (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
@@ -1117,20 +1117,20 @@ desktop/envcompat.js	oude GTE-namen blijven werken	csharp	godot/src/Gde.Simulati
 desktop/guards.cjs	toetscombinaties van de schil (volledig scherm, afsluiten)	godot	godot/src/Gde.Game/Main.cs	niet toets voor toets gecontroleerd	
 desktop/gpuinfo.cjs	technische info over de videokaart	csharp	godot/src/Gde.Game/FrameProbe.cs	niet gecontroleerd of de speler dit kan zien	
 game/js/errorlog.js	foutlogboek	csharp	godot/src/Gde.Game/ErrorLog.cs		
-desktop/csp.cjs	beveiligingsbeleid voor de webpagina (CSP)	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/ipcguard.cjs	bewaking van berichten tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/httpcache.cjs	cache van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/servefout.cjs	foutmeldingen van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/externurl.cjs	controle van adressen die de pagina opent	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/gpuflags.cjs	Chromium-instellingen voor de GPU	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/gpuevents.cjs	afhandeling van een weggevallen GPU-proces van Chromium	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/steamflags.cjs	Chromium-instellingen bij starten via Steam	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/preload.js	brug tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
-desktop/args.cjs	opdrachtregelschakelaars van de Electron-schil	niet-overgenomen		Godot heeft eigen argumenten (Main.cs) voor meten en testen.	Akkoord dat de Electron-schakelaars niet een op een terugkomen?
-desktop/devtools.js	testgereedschap van de app (benchmark, rooktest)	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
-desktop/testvisible.cjs	zichtbare testrun	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
-desktop/clipvideo.js	opnamestand voor trailerclips	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
-desktop/trailervideo.js	trailer als video opnemen	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
+desktop/csp.cjs	beveiligingsbeleid voor de webpagina (CSP)	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/ipcguard.cjs	bewaking van berichten tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/httpcache.cjs	cache van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/servefout.cjs	foutmeldingen van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/externurl.cjs	controle van adressen die de pagina opent	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/gpuflags.cjs	Chromium-instellingen voor de GPU	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/gpuevents.cjs	afhandeling van een weggevallen GPU-proces van Chromium	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/steamflags.cjs	Chromium-instellingen bij starten via Steam	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/preload.js	brug tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/args.cjs	opdrachtregelschakelaars van de Electron-schil	niet-overgenomen		Godot heeft eigen argumenten (Main.cs) voor meten en testen.	Bevestigd door de eigenaar op 28-12 (vraag 14)
+desktop/devtools.js	testgereedschap van de app (benchmark, rooktest)	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Bevestigd door de eigenaar op 28-12 (vraag 15)
+desktop/testvisible.cjs	zichtbare testrun	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Bevestigd door de eigenaar op 28-12 (vraag 15)
+desktop/clipvideo.js	opnamestand voor trailerclips	godot	godot/scripts/trailer.sh	Movie Maker (--write-movie) met vaste tijdstap; wacht op tegels, geen beeld tijdens laden	
+desktop/trailervideo.js	trailer als video opnemen	godot	godot/tools/trailer/trim.mjs	Movie Maker schrijft AVI (MJPEG en PCM); trim.mjs knipt het laden eruit, zonder ffmpeg, dus geen mp4	
 server/gde-server.mjs	dedicated server	csharp	godot/src/Gde.Game/Server/DedicatedServer.cs		
 server/config.mjs	serverinstellingen (server.config.json)	csharp	godot/src/Gde.Game/Server/ServerConfig.cs		
 server/log.mjs	serverlog zonder adressen en namen	csharp	godot/src/Gde.Game/Server/ServerConsole.cs		
@@ -1139,20 +1139,24 @@ server/pakket	dienst installeren, systemd, launchd en Docker-voorbeeld	ontbreekt
 game/js/net	openbare sessielijst	csharp	godot/src/Gde.Net/Online/PublicList.cs		
 game/js/net	verbinden met code via STUN en brokers, versleuteld	csharp	godot/src/Gde.Net/Online/Signalling.cs		
 game/js/net	kicken door stemming	csharp	godot/src/Gde.Net/Voting.cs		
-android/scripts/build.mjs	Android-app (APK)	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java	Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java	Android: save opslaan als bestand	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-android/scripts/android-bridge.js	Android: brug tussen spel en toestel	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
-web/build.mjs	speelbare webversie op GitHub Pages	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-web/sw.js	offline spelen in de browser (service worker)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-web/retire-sw.js	opruimen van de oude service worker	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-web/web.js	laden in de browser	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-game/manifest.webmanifest	spel op het beginscherm zetten (webapp)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-web/seo.mjs	vindbaarheid van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-web/start/index.html	startpagina van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-game/js/webcount.js	anoniem bezoek tellen (webversie)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
-website	projectwebsite met uitleg en beelden	niet-overgenomen		Losse site, geen onderdeel van het spel; blijft zoals hij is.	Akkoord dat de website buiten de port valt?
+android/scripts/build.mjs	Android-app (APK)	csharp	godot/src/Gde.Game/export_presets.cfg	preset en package.sh --preset=Android (ADR 0113); nog niet gebouwd (Android SDK ontbreekt)	
+android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java	Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze	godot	godot/src/Gde.Game/Main.Android.cs	immersive, sensor landscape, scherm aan en terugknop; nog niet op een toestel getest	
+android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java	Android: save opslaan als bestand	godot	godot/src/Gde.Game/Ui/SaveScreen.cs	systeemkiezer voor exporteren en importeren; nog niet op een toestel getest	
+android/scripts/android-bridge.js	Android: brug tussen spel en toestel	csharp	godot/src/Gde.Game/Main.Android.cs	terugknop, pauzeren en gegevens; nog niet op een toestel getest	
+web/build.mjs	speelbare webversie op GitHub Pages	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+web/sw.js	offline spelen in de browser (service worker)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+web/retire-sw.js	opruimen van de oude service worker	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+web/web.js	laden in de browser	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+game/manifest.webmanifest	spel op het beginscherm zetten (webapp)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+web/seo.mjs	vindbaarheid van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+web/start/index.html	startpagina van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+game/js/webcount.js	anoniem bezoek tellen (webversie)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
+website	projectwebsite met uitleg en beelden	niet-overgenomen		Losse site, geen onderdeel van het spel; blijft zoals hij is.	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
 steam/make-build-vdf.mjs	Steam-bestanden en builds	ontbreekt		Scripts verpakken de Electron-build.	Moeten de Steam-scripts nu al op de Godot-build worden aangepast?
 steam/steam_input/game_actions_APP_ID.vdf	Steam Input-actiebestand	ontbreekt		Niet vergeleken met de acties van Godot.	
 steam/achievements.json	prestaties doorgeven aan Steam	ontbreekt		Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.	Wil je Steam-prestaties echt koppelen in de Godot-versie?
 update/latest.json	updatebestand met versie en downloadlinks	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
+.github/workflows	Android-build van de Godot-port (APK)	ontbreekt		Eigenaar 28-12 (vraag 2): Android mag niet wachten en wordt nu gebouwd.	
+godot/tools	Bouwstap zonder game/js	ontbreekt		Eigenaar 28-12 (vraag 11): de baker en de andere bouwers mogen niet op game/js blijven draaien; omzetten naar C# of vaste databestanden.	
+game/js/spelbot	Bot die het hele spel doorspeelt en problemen zoekt	ontbreekt		Eigenaar 28-12 (vraag 15): oud gereedschap mag achterblijven, maar zo een bot is verplicht.	
+godot/dekking/VRAGEN.md	Beeldronde langs de vervallen vangnetten en visuele correcties	ontbreekt		Eigenaar 28-12 (vraag 9): vervallen mag, met een beeldronde; wat fout oogt wordt een bug.	

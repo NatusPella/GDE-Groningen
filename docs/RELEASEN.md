@@ -4,6 +4,57 @@
 
 Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De coördinator maakt hem; agents pushen, taggen en releasen niet.
 
+## Vanaf 0.75.0: de Godot-game (ADR 0114)
+
+Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android en de data-zips. De rest
+van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
+
+**Eenmalig: godot/main naar main.** Stand 28-12: `godot/main` loopt ruim 1000 commits voor, `main` 7 (Alles exporteren
+en het updatebestand van 0.74.1), en `git merge-tree` meldt geen conflicten. Eén pull request van `godot/main` naar
+`main` met een merge-commit (niet squashen: de geschiedenis en de tags blijven dan kloppen). Vlak ervoor opnieuw
+controleren met `git merge-tree --write-tree origin/main origin/godot/main` (exitcode 0 = schoon). Daarna geldt `main`.
+
+**Draaiboek** (de coördinator; `GODOT` wijst naar Godot 4.8 .NET):
+
+1. `node scripts/release/bump_version.mjs 0.75.0`, `[Unreleased]` in `CHANGELOG.md` hernoemen naar
+   `## [0.75.0] - datum`, commit.
+2. Wereld bakken (`godot/scripts/bake.sh`), dan per fase `node scripts/release/godot_gate.mjs --stage=<fase> --from=v0.74.1`:
+   - `static` en `world`;
+   - `perf --venster`: opent spelvensters, alleen als niemand op de pc speelt;
+   - `visual --beelden=<map>`: het artifact `godot-beelden` van **dezelfde commit** (push naar `ci/godot-beeld-*`);
+   - `review` (pakket), de reviewers schrijven hun rapporten, daarna `review --finalize`. De eerste keer omvat de diff de
+     hele port: laat hem per map beoordelen.
+3. Eigenaar-review (`release/owner-review.json` met `"doel": "godot"`, 20 screenshots van dit spel).
+4. `node scripts/release/godot_gate.mjs --export`, `release/gate-bewijs.json` committen, pull request naar `main`.
+5. Droogloop: push naar `ci/godot-release-proef`. Daarna de tag `v0.75.0`; het environment `release` vraagt akkoord.
+
+**Wereld.** `gde-world.tgz` van de vorige release (nu 0.74.x), of opnieuw uit `world-build.yml` als de wereldbouw is
+aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8 GB.
+
+**Updatemelding.** `update/latest.json` wijst voor Windows naar installer en zip, voor Android naar de APK en voor macOS
+en Linux naar de releasepagina (daar staan ook de data-zips). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
+
+**Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. Op Android
+moet dat vóór het installeren van de nieuwe APK: die vervangt de oude app. "Alles
+exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer laat de oude installatie en haar saves in
+`%APPDATA%` staan; verwijderen van het nieuwe spel ook.
+
+### Downloadpagina aanzetten
+
+De root van de Pages-site kan een downloadpagina voor de nieuwste versie tonen; de oude webversie blijft op `play/`
+(zie [PAGES-WORKFLOW-21-11.md](PAGES-WORKFLOW-21-11.md)). Standaard uit. De knoppen komen uit `update/latest.json`:
+`-windows-setup.exe` (hoofdknop), `-windows.zip` en `-android.apk`; macOS en Linux wijzen naar de uitgavepagina, omdat
+daar de data-zips bij horen.
+
+1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met installer en zip.
+2. `gh variable set GDE_PAGES_DOWNLOADPAGINA --body true`
+3. `gh workflow run pages-deploy.yml -f ref=main` (de wereld komt uit `gde-world.tgz` van de nieuwste release), en keur
+   het environment `github-pages` goed.
+
+De pagina verandert alleen bij een Pages-deploy: herhaal stap 3 na elke release. Terug:
+`gh variable delete GDE_PAGES_DOWNLOADPAGINA` en opnieuw deployen. Noemt het manifest geen Godot-release, dan stopt de
+bouw en wordt er niets gepubliceerd.
+
 ## Release in Actions (#1505)
 
 De gewone route is sinds #1505 een tag: `release.yml` controleert, test, bouwt de wereld (of hergebruikt die van de vorige release), bouwt Windows, macOS, Linux en Android parallel, maakt de pre-release met de volledige changelog in de notities en zet Pages en `update/latest.json`. De AI-review en het bewijs (`release/gate-bewijs.json`) blijven lokaal. Alles staat in [ACTIONS.md](ACTIONS.md), "Release". Wat hieronder staat (`release.sh`, `release_builds.mjs`) is de terugval, en beschrijft de onderdelen die `release.yml` hergebruikt.

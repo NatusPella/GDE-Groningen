@@ -142,5 +142,7 @@ done
     echo '</html>'
 } > "$out/index.html"
 printf '%s\n' "${results[@]}" > "$out/uitslag.txt"
+# the release gate only takes pictures of the commit it judges
+git -C "$REPO_DIR" rev-parse HEAD > "$out/commit.txt"
 echo "$good van ${#selected[@]} scenes met beeld: $out/index.html"
 [ "$good" -gt 0 ] || die "geen enkele scene gaf een beeld."

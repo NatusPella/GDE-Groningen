@@ -14,7 +14,7 @@ public static class OneWorldTests
 
     private static readonly Dictionary<string, string> Allowed = new()
     {
-        ["tools/Gde.Baker/world_export.mjs"] = "merges the two into one",
+        ["tools/Gde.Baker/WorldExport.cs"] = "merges the two into one",
         ["tools/Gde.Baker/hero_export.mjs"] = "runs on the build of the JavaScript game",
         ["tools/Gde.Baker/detail_export.mjs"] = "quay walls along the built-up water",
         ["tools/interior-bake/places.mjs"] = "loads the build of the JavaScript game",

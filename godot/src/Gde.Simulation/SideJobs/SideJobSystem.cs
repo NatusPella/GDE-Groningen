@@ -79,6 +79,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
     public bool BusDoorsOpen(PlayerId driver) => Of(driver) is { Closing: false, Run: TimetableRun { DoorsOpen: true } } s && s.Context.Leader == driver;
     /// <summary>The story gate.</summary>
     public Func<PlayerId, string, TextKey?>? Locked { get; set; }
+    public Func<PlayerId, double>? TimeFactor { get; set; }
 
     /// <summary>Why this player cannot start the job at this moment, on top of the economy's own rules; null when open.</summary>
     public TextKey? Closed(PlayerId player, string job)
@@ -270,6 +271,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
                 continue;
             }
             if (Abandoned(s, context)) continue;
+            s.Context.TimeFactor = TimeFactor?.Invoke(s.Context.Leader) ?? 1;
             s.Run.Step(s.Context);
             s.Context.Bump = 0;
             if (s.Run.Outcome is { } outcome) Report(s, outcome, context);

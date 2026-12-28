@@ -142,7 +142,7 @@ public static partial class AudioCues
             case VehicleRefused e when e.Player == me: Add("ui_fout"); break;
             case VehicleAlarm e: At("car_horn_short_1", e.Where); break;
             case ActivityRefused e when e.Player == me: Add("ui_fout"); break;
-            case AchievementUnlocked e when e.Player == me: Add("ui_achievement_0"); break;
+            case AchievementUnlocked e when e.Player == me: Add(e.Id.Contains("goud", StringComparison.Ordinal) ? "ui_achievement_1" : "ui_achievement_0"); break;
             case UnlockEarned e when e.Player == me: Add("ui_achievement_1"); break;
             case CareerLevelUp e when e.Player == me: Add("ui_achievement_1"); break;
             case WantedChanged e when e.Player == me && e.Stars > e.Previous: Add("cutscene_hit_0", gain: 0.6); break;

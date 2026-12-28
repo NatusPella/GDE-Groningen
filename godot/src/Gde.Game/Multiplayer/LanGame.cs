@@ -58,6 +58,9 @@ public sealed partial class LanGame
     private JsonObject? _own;
     /// <summary>The host's state as a guest first and last saw it.</summary>
     private JsonObject? _joined, _left;
+    private long _joinedAt;
+    private const long GainPerWindow = 1_500_000;
+    private const double GainWindowMinutes = 10;
     private bool _sentOwn;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
@@ -354,6 +357,7 @@ public sealed partial class LanGame
         // what was earned is counted from the moment the own progress is in the seat there
         if (shared["systems"]?[_rules.Key]?[HostRules.Brought] is JsonArray brought && brought.Any(id => id!.GetValue<int>() == Me.Value))
         {
+            if (_joined is null) _joinedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             _joined ??= (JsonObject)shared.DeepClone();
             _left = (JsonObject)shared.DeepClone();
         }
@@ -377,7 +381,8 @@ public sealed partial class LanGame
     {
         if (_own is null) return null;
         var own = _joined is null || _left is null ? _own
-            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney, LowerIsBetter);
+            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney, LowerIsBetter,
+                GainPerWindow * (1 + (long)(System.Diagnostics.Stopwatch.GetElapsedTime(_joinedAt).TotalMinutes / GainWindowMinutes)));
         own["local"] = _offlinePlayer.Value;
         return own;
     }
@@ -509,6 +514,21 @@ public sealed partial class LanGame
     }
 
     public string NameOf(PlayerId player) => _client?.View.PlayerName(player) ?? _session.Simulation.Find(player)?.Name ?? "";
+
+    /// <summary>The activity somebody else is busy with, or null; a guest reads it from the snapshot.</summary>
+    public string? BusyWith(PlayerId player)
+    {
+        if (_client is not { } client) return _session.Activities.ActivityOf(player);
+        if (!client.View.TryLatest(Activities.ActivityRunSection.Key_, player.Value, out var data, out _)) return null;
+        if (!_busyData.TryGetValue(player, out var seen) || !data.SequenceEqual(seen.Data))
+        {
+            using var reader = new BinaryReader(new MemoryStream(data.ToArray()));
+            _busyData[player] = (data.ToArray(), reader.ReadString());
+        }
+        return _busyData[player].Activity;
+    }
+
+    private readonly Dictionary<PlayerId, (byte[] Data, string Activity)> _busyData = [];
 
     public bool InVehicle(PlayerId player) => Guest?.InVehicle(player) ?? _session.Vehicles.VehicleOf(player) is not null;
 

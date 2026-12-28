@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts the game with all its data in one folder that runs without the repository. Run bake.sh first.
-# Usage: package.sh [--dry-run] [--preset=macOS|Windows|Linux] [output directory]
+# Usage: package.sh [--dry-run] [--preset=macOS|Windows|Linux|Android] [output directory]
 # Without --preset: the built project with a start script for Godot (.NET). With --preset: an exported program,
 # which needs the export templates of Godot (Editor > Manage Export Templates); this script downloads nothing.
 set -euo pipefail
@@ -30,8 +30,13 @@ mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
 # The project and the presets carry the version too where they have such a line; put back afterwards.
+# the same number as the JavaScript app (android/scripts/version.mjs), so this APK updates it
+IFS=. read -r major minor patch <<<"$version"
+code=$((major * 10000 + minor * 100 + patch))
+
 stamped=""
 restore() {
+    rm -rf "${GAME_DIR:?}/apk"
     [ -n "$stamped" ] || return 0
     cp "$stamped/project.godot" "$stamped/export_presets.cfg" "$GAME_DIR/"
     rm -rf "$stamped"
@@ -44,6 +49,7 @@ else
     trap restore EXIT
     for file in project.godot export_presets.cfg; do
         sed -E "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
+            -e "s#^version/name=\".*\"#version/name=\"$version\"#" -e "s#^version/code=.*#version/code=$code#" \
             "$stamped/$file" > "$GAME_DIR/$file"
     done
 fi
@@ -56,6 +62,8 @@ case "$preset" in
     "") pack="$out/gde" ;;
     macOS) pack="$out/GDE Groningen.app/Contents/Resources/gde" ;;
     Windows|Linux) pack="$out/gde" ;;
+    # an APK holds no loose files: the data is gathered here and then split over the APK and the zips
+    Android) pack="$out/stage/gde" ;;
     *) die "onbekende preset: $preset" ;;
 esac
 
@@ -75,7 +83,7 @@ START
         printf '%s\r\n' '@echo off' 'set "GDE_PACKAGE=%~dp0gde"' 'if not defined GODOT set "GODOT=godot"' \
             '"%GODOT%" --path "%~dp0project" %*' > "$out/start.cmd"
     fi
-else
+elif [ "$preset" != Android ]; then
     case "$preset" in
         macOS) target="$out/GDE Groningen.app" ;;
         Windows) target="$out/GDE Groningen.exe" ;;
@@ -100,7 +108,7 @@ run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 run mkdir -p "$pack/game/img"
 run cp -R "$REPO_DIR/game/img/laad" "$pack/game/img/"
 run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/game/models/"
-run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
+run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/vaarnet_fixes.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
 # the parking bays and the real bus timetable: without them the game silently has no parking rules and no real buses
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$REPO_DIR/game/data/dienstregeling_groningen.json" "$pack/game/data/"
 # how busy it is, what the neighbourhoods are like and when businesses open
@@ -124,11 +132,29 @@ if [ "$DRY_RUN" != 1 ]; then
         game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md licenses/GODOT-COPYRIGHT.txt VERSION data-src text data/wereld/index.json data/wereld/manifest.json data/wereld/facilities.json data/wereld/interiors/shapes.bin \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
-        game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz game/data/drukte_profielen.json game/data/buurtprofielen.json game/data/openingstijden.json \
+        game/sluizen.json game/vaarnet.json game/vaarnet_fixes.json game/trainschedule.json game/data/parkeren_groningen.json.gz game/data/drukte_profielen.json game/data/buurtprofielen.json game/data/openingstijden.json \
         game/data/dienstregeling_groningen.json; do
         [ -e "$pack/$need" ] || { echo "Ontbreekt in het pakket: $need" >&2; missing=1; }
     done
     [ "$missing" = 0 ] || die "het pakket is niet compleet."
+fi
+# Android: the small part goes inside the APK, the world and the audio are zips the player adds in the game.
+# Signed with the key in GODOT_ANDROID_KEYSTORE_RELEASE_{PATH,USER,PASSWORD} (the key of the JavaScript app);
+# without it a debug APK is made, which does not update an installed release.
+if [ "$preset" = Android ]; then
+    apk="$out/GDE-Groningen-$version-android.apk"
+    kind=release
+    if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then kind=debug; apk="$out/GDE-Groningen-$version-android-debug.apk"; fi
+    command -v zip >/dev/null 2>&1 || die "zip ontbreekt."
+    command -v node >/dev/null 2>&1 || die "node ontbreekt."
+    run mkdir -p "$GAME_DIR/apk"
+    run bash -c 'cd "$1/stage" && zip -q -r "$2" gde -x "gde/data/*" "gde/game/audio/*"' _ "$out" "$GAME_DIR/apk/base.zip"
+    run bash -c 'cd "$1/stage" && zip -q -r -1 "$2" gde/game/audio' _ "$out" "$out/GDE-Groningen-$version-android-audio.zip"
+    run node "$GODOT_DIR/scripts/data_parts.mjs" "$out/stage" "$out" "$version"
+    run "$GODOT" --headless --path "$GAME_DIR" --import
+    run "$GODOT" --headless --path "$GAME_DIR" "--export-$kind" Android "$apk"
+    [ "$DRY_RUN" = 1 ] || [ -s "$apk" ] || die "export mislukt; staan de Android-SDK en export templates er (godot/README.md)?"
+    run rm -rf "${out:?}/stage"
 fi
 # files added to the .app break the signature of the export; sign it again, locally (ad hoc, not notarised)
 if [ "$preset" = macOS ]; then run codesign --force --deep --sign - "$out/GDE Groningen.app"; fi

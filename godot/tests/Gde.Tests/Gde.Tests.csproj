@@ -23,10 +23,11 @@
     <GameSource Include="../../src/Gde.Game/Menu/HelpPages.cs;../../src/Gde.Game/Menu/KeyOverview.cs;../../src/Gde.Game/Menu/ErrorReport.cs;../../src/Gde.Game/Map/PoliceCones.cs;../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/HostRules.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/InteriorSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs;../../src/Gde.Game/Multiplayer/PlayerMark.cs;../../src/Gde.Game/Multiplayer/BreakableSection.cs;../../src/Gde.Game/Multiplayer/Together.cs;../../src/Gde.Game/Multiplayer/PeerRecords.cs;../../src/Gde.Game/Multiplayer/TownSection.cs;../../src/Gde.Game/Multiplayer/Crew.cs" />
     <GameSource Include="../../src/Gde.Game/Cutscenes/FilmLook.cs;../../src/Gde.Game/Cutscenes/FilmClear.cs" />
-    <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
+    <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/RadioCard.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Characters/RoleOutfits.cs;../../src/Gde.Game/Characters/FigurePack.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/BakedBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
     <GameSource Include="../../src/Gde.Game/Settings/SettingsCatalog.cs;../../src/Gde.Game/Settings/Handling.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Atmosphere/MorningMist.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/InstanceBuffer.cs;../../src/Gde.Game/Atmosphere/MorningMist.cs;../../src/Gde.Game/Effects/SkyTraffic.cs" />
+    <GameSource Include="../../src/Gde.Game/Mobile/DataInstall.cs" />
     <GameSource Include="../../src/Gde.Game/Feedback/*.cs;../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
@@ -76,7 +77,7 @@
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
-    <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
+    <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Cutscenes/SpokenLines.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
     <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />

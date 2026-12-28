@@ -101,6 +101,26 @@ internal sealed partial class TileBaker
         }
     }
 
+    private void ReadPatches()
+    {
+        foreach (var patch in Patches)
+        {
+            if (patch.Ring.Max(p => p.X) < originX || patch.Ring.Min(p => p.X) > originX + 1000
+                || patch.Ring.Max(p => p.Y) < originY || patch.Ring.Min(p => p.Y) > originY + 1000) continue;
+            var ring = Ring(patch.Ring);
+            if (ring.Count < 3) continue;
+            if (Polygons.Area(ring) < 0) ring.Reverse();
+            var triangles = Polygons.Triangulate(ring);
+            foreach (var (a, b, c) in triangles)
+            {
+                _water.Add(a, b, c);
+                _holes.Add(a, b, c);
+            }
+            if (patch.Sea) _seas.Add(ring);
+            _waters.Add((ring, (float)WaterFixes.Level, false, false, triangles));
+        }
+    }
+
     private void DrawDetails()
     {
         var tile = Heroes.Tile(originX + 500, originY + 500);

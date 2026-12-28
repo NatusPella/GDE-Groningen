@@ -13,6 +13,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
     public int Trees_ { get; private set; }
     public Viaducts? Decks { get; init; }
+    public IReadOnlyList<WaterPatch> Patches { get; init; } = [];
 
     public void Bake(Dictionary<int, Table> tables)
     {
@@ -20,6 +21,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         // water and cuttings first: they are the holes in everything that lies flat
         if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
         ReadSea();
+        ReadPatches();
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
         Ground();
         Water();
@@ -44,7 +46,11 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         RoadNames(tables.GetValueOrDefault(Gdt.Buildings));
         Verges();
         DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
-        foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
+        foreach (var cell in _cells.Values)
+        {
+            CoplanarFaces.Separate(cell.Meshes.Where(m => m.Kind is MeshKind.BuildingNear or MeshKind.BuildingDetail));
+            cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
+        }
     }
 
     /// <summary>A triangle of a coarse mesh, cut to the tile: an area is stored in every tile it touches.</summary>

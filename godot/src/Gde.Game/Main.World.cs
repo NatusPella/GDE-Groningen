@@ -40,6 +40,7 @@ public partial class Main
 
     private void SetupScene(Dictionary<string, string> args)
     {
+        Gde.Settings.GameSettings.Phone = OS.HasFeature("mobile");
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
@@ -171,6 +172,18 @@ public partial class Main
         if (Characters.RoleOutfits.IsSupporter(w.LookSeed, share)) _people.Clothe(w.Id.Value, Characters.RoleOutfits.Supporter);
     }
 
+    private Effects.SkyTrafficView? _sky;
+
+    private void DrawSky(Camera3D eye, double delta)
+    {
+        if (_session.World.Terrain is not { } terrain) return;
+        if (_sky is null) AddChild(_sky = new Effects.SkyTrafficView());
+        _sky.Update(_session.Simulation.TickCount * Simulation.TickSeconds, _session.VehicleCatalog, _originX, _originY, eye, delta,
+            _groundAt ??= (x, y) => terrain.TerrainHeight(x, y));
+    }
+
+    private Func<double, double, double>? _groundAt;
+
     private void Draw(double delta)
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
@@ -190,6 +203,7 @@ public partial class Main
             _province?.AddActors(_people);
         }
         var eye = GetViewport().GetCamera3D();
+        DrawSky(eye, delta);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
@@ -210,7 +224,7 @@ public partial class Main
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
         }
-        else if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        else if (_trailer is not null || FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
