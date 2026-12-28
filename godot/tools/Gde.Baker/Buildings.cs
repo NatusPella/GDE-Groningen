@@ -67,6 +67,9 @@ internal sealed partial class TileBaker
 
     private static bool IsBrick(int hex) => (hex >> 16 & 255) * 5 > (hex & 255) * 7;
 
+    // every footprint of the tile, for what has to keep out of the buildings or hang on them
+    private readonly List<List<Vector2>> _footprints = [];
+
     private void Buildings(Table t)
     {
         var neighbours = new Dictionary<(int, int), List<Neighbour>>();
@@ -76,6 +79,11 @@ internal sealed partial class TileBaker
             if (t.Points("pts", row) is not [var first, ..] points) continue;
             var ring = Clean(Ring(points));
             if (ring.Count < 3) continue;
+            // the flat of the story is its tower alone: the plinth is the garage the halls draw, and a row over both
+            // would stand right through it at a distance and wall it off (homefootprint.js reshapeHomeTowerRow, #1556)
+            if (t.Number("h", row, 0) >= 12 && Contains(ring, new Vector2((float)(Halls.Home.Probe.X - originX), (float)(Halls.Home.Probe.Y - originY))))
+                ring = Clean([.. Halls.Home.Tower.Select(p => new Vector2((float)(p.X - originX), (float)(p.Y - originY)))]);
+            _footprints.Add(ring);
             var (min, max) = Bounds(ring);
             var top = t.Text("landmark", row) != "" ? float.MaxValue : MathF.Max(2.4f, (float)t.Number("h", row, 2) * Storey) + (float)t.Number("lift", row, 0);
             var neighbour = new Neighbour(row, ring, min, max, top);
@@ -244,6 +252,7 @@ internal sealed partial class TileBaker
         else if (profile.Kind == "molen") Mill(h);
         else if (site) BuildingSite(h);
         else Facades(h, t, row, neighbours, listed);
+        if (h.DoorWall is { } doorWall) _doorsteps.Add(doorWall.At(h.DoorAt, 0.5f));
     }
 
     private const float CanopyHeight = 4.6f, CanopySlab = 0.3f, PostGap = 7, PostInset = 0.5f;

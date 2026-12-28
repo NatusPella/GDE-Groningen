@@ -1620,3 +1620,11 @@ Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste p
 - **Ontdekte voertuigen, radiozender, kleine onderdelen van oude saves**: per speler.
 - **Trekker**: de bestuurder bedient aftakas en hef; de stand staat op het voertuig en iedereen ziet hem.
 - **Uitnodigingslink**: vult alleen de code in; meedoen is een eigen druk op de knop.
+
+## Gebouwen rond de Grote Markt en de Vismarkt (Godot, 28-12)
+
+Martinitoren, Martinikerk, Stadhuis, Goudkantoor, Korenbeurs en Der Aa-kerk komen uit vaste gegevens (`Gde.Markt.MarktData`) en de gedeelde spelklok (wijzers), en zijn bij host en gast gelijk. Er gaat niets extra over het netwerk, er is geen beloning en geen stemming; botsingen komen uit de wereldtegels en de zalen blijven zoals ze waren.
+
+## Station, museum, Academiegebouw en Euroborg (Godot, 28-12)
+
+De vier gebouwen en de zalen van station en museum komen uit vaste gegevens (`Gde.Game/Landmarks`) en zijn bij host en gast gelijk. Er zijn geen beweegbare delen en er gaat niets extra over het netwerk; lopen in de zalen gaat als voorheen via de hal-rechthoeken. Geen beloning of voortgang; wie later aansluit of wegvalt verandert niets.

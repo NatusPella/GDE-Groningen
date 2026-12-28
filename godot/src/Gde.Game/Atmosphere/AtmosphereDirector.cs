@@ -21,7 +21,6 @@ public readonly record struct PictureChoice(
 /// </summary>
 public partial class AtmosphereDirector : Node3D
 {
-    private const double Latitude = 53.2 * Math.PI / 180;
     /// <summary>
     /// Below Ultra the sky material is only written this often. Every write makes the engine filter the reflections of the
     /// sky anew, and in Incremental mode it starts over each time, so writing every frame would never finish them. The
@@ -29,6 +28,7 @@ public partial class AtmosphereDirector : Node3D
     /// </summary>
     private const double SkyInterval = 0.5;
     private double _skyWait;
+    private bool _cloudNoise;
 
     private readonly LightMood _mood = new();
     private readonly Storm _storm = new();
@@ -37,6 +37,8 @@ public partial class AtmosphereDirector : Node3D
     private CanvasLayer _overlay = null!;
     private DirectionalLight3D _light = null!;
     private GpuParticles3D _rain = null!;
+    private MeshInstance3D _haze = null!;
+    private ShaderMaterial _hazeMaterial = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
     private Effects.SummerDrift _drift = null!;
@@ -84,9 +86,12 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        foreach (var weather in (ReadOnlySpan<string>)["gde_pool", "gde_heat", "gde_drought", "gde_soak"])
+            Add(weather, RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_mirror", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
@@ -186,6 +191,17 @@ public partial class AtmosphereDirector : Node3D
         };
         AddChild(_rain);
 
+        _hazeMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/heat_haze.gdshader"), RenderPriority = -100 };
+        _haze = new MeshInstance3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = _hazeMaterial },
+            Visible = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            // drawn over the whole screen wherever the camera is
+            CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)),
+        };
+        AddChild(_haze);
+
         AddChild(_drift = new Effects.SummerDrift());
         _lamps = new LampField();
         AddChild(_lamps);
@@ -208,6 +224,15 @@ public partial class AtmosphereDirector : Node3D
         Quality = quality;
         var q = _level = QualityLevel.Of(quality);
         if (!IsNodeReady()) return;
+        if (q.CloudSteps > 0 && !_cloudNoise)
+        {
+            _cloudNoise = true;
+            _skyMaterial.SetShaderParameter("cloud_noise", new NoiseTexture3D
+            {
+                Width = 64, Height = 64, Depth = 64, Seamless = true,
+                Noise = new FastNoiseLite { Seed = 7, NoiseType = FastNoiseLite.NoiseTypeEnum.Perlin, Frequency = 0.08f, FractalOctaves = 3 },
+            });
+        }
         _environment.Sky.ProcessMode = quality == QualityName.Ultra ? Sky.ProcessModeEnum.Realtime : Sky.ProcessModeEnum.Incremental;
         _skyWait = 0;
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
@@ -234,18 +259,18 @@ public partial class AtmosphereDirector : Node3D
         EdgeSmoothing.Apply(viewport);
         viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
     /// <summary>
-    /// Direction to the sun in scene space (x east, z south). Height as in Gde.Environment.Sun, bearing from the same
-    /// solar hour, so it rises in the north east and sets in the north west in summer.
+    /// Direction to the sun in scene space (x east, z south). Height and bearing from the same solar hour
+    /// (Gde.Environment.Sun), so it rises in the north east and sets in the north west in summer.
     /// </summary>
-    private static Vector3 Direction(double hourAngle, double declination, double elevationDegrees, double turn = 0)
+    private static Vector3 Direction(double hourAngle, double declinationDegrees, double elevationDegrees, double turn = 0)
     {
-        var azimuth = Math.Atan2(Math.Sin(hourAngle), Math.Cos(hourAngle) * Math.Sin(Latitude) - Math.Tan(declination) * Math.Cos(Latitude)) + turn;
-        var elevation = elevationDegrees * Math.PI / 180;
-        return new Vector3((float)(-Math.Sin(azimuth) * Math.Cos(elevation)), (float)Math.Sin(elevation), (float)(Math.Cos(azimuth) * Math.Cos(elevation)));
+        var (x, y, z) = Sun.Towards(Sun.BearingDegrees(hourAngle, declinationDegrees) + turn, elevationDegrees);
+        return new Vector3((float)x, (float)y, (float)z);
     }
 
     /// <summary>The screen print grade: 0 off, 1 subtle (the default), 1.8 print.</summary>
@@ -286,6 +311,9 @@ public partial class AtmosphereDirector : Node3D
     /// <summary>Real head lights on the nearest vehicles at this level.</summary>
     public int HeadLights => _level.HeadLights;
 
+    /// <summary>How far the camera is above the ground, for what lies on it.</summary>
+    public float CameraHeight { get; set; } = 3;
+
     /// <summary>Call every frame. originX and originY: the world position of the scene origin.</summary>
     public void Update(ClockSystem clock, in WeatherSample weather, Camera3D camera, double originX, double originY, double delta)
     {
@@ -298,9 +326,9 @@ public partial class AtmosphereDirector : Node3D
         mood.At(elevation);
 
         var hourAngle = Sun.HourAngle(Sun.SolarHour(clock.Hour));
-        var declination = Calendar.SunDeclinationDegrees(clock.Day) * Math.PI / 180;
+        var declination = Calendar.SunDeclinationDegrees(clock.Day);
         var sun = Direction(hourAngle, declination, elevation);
-        var moon = Direction(hourAngle, declination, Math.Clamp(-elevation * 1.4 + 8, 12, 48), Math.PI * 0.92);
+        var moon = Direction(hourAngle, declination, Math.Clamp(-elevation * 1.4 + 8, 12, 48), 166);
         // below -3 degrees the one shadow light is the moon; the sun's light stays just above the horizon until then
         var shine = elevation < -3 ? moon : Direction(hourAngle, declination, Math.Max(elevation, 2.5));
         _light.Basis = Basis.LookingAt(-shine, Vector3.Up);
@@ -312,11 +340,13 @@ public partial class AtmosphereDirector : Node3D
         if (_storm.Step(delta, weather.Thunder ? rain : 0) is { } thunderDelay) Thunder?.Invoke(thunderDelay);
         flash = NoFlashes ? 0 : _storm.Flash;
 
-        _light.LightColor = mood.Sun;
-        _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f);
+        // a heatwave has a harsh, bleached sun: brighter, whiter and with hard contrast
+        var heat = (float)weather.Summer.Heat * (1 - Math.Clamp(overcast * 2, 0, 1));
+        _light.LightColor = mood.Sun.Lerp(new Color(1, 0.97f, 0.88f), heat * 0.6f);
+        _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f) * (1 + 0.3f * heat);
         _environment.AmbientLightColor = mood.AmbientGround.Lerp(mood.AmbientSky, 0.7f).Lerp(Colors.White, flash * 0.6f);
         _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.7f * (1 + overcast * 0.2f * day) + flash;
-        _environment.TonemapExposure = mood.Exposure;
+        _environment.TonemapExposure = mood.Exposure * (1 + 0.07f * heat);
 
         if (Film is { } film) Grade(film, camera, elevation);
 
@@ -332,9 +362,11 @@ public partial class AtmosphereDirector : Node3D
         glow = Math.Min(1, glow * (float)area.Glow);
         // the low sun lights more dust, and a hot afternoon is hazier
         var lowSun = (float)Looks.LowSun(elevation, night);
-        var haze = 0.00035f * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
+        var haze = 0.00035f * HazeShare * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         _environment.FogLightColor = fog;
-        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f;
+        // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
+        haze = MorningMist.FromAbove(haze, high, mist);
+        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f + Math.Max(0, rain - 0.6f) * 0.012f;
         // mist lies low over the fields, the tops stand out of it
         _environment.FogHeight = 9;
         _environment.FogHeightDensity = mist * 0.014f;
@@ -351,11 +383,11 @@ public partial class AtmosphereDirector : Node3D
         var mix = (float)Math.Min(1, strength);
         _environment.AdjustmentSaturation = mood.Saturation * (1 - 0.12f * overcast) * Mathf.Lerp(1, (float)grade.SatMul, mix);
         if (Film?.Saturation is { } saturation) _environment.AdjustmentSaturation *= (float)saturation;
-        _environment.AdjustmentContrast = mood.Contrast * Mathf.Lerp(1, (float)grade.ConMul, mix);
+        _environment.AdjustmentContrast = mood.Contrast * Mathf.Lerp(1, (float)grade.ConMul, mix) * (1 + 0.06f * heat);
         _environment.AdjustmentColorCorrection = _grade.At(elevation, grade, rain, strength);
         _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
         _vignette.SetShaderParameter("raster", (float)(grade.Halftone * strength));
-        _environment.SsrEnabled = _level.Ssr && weather.Wet > 0.15;
+        _environment.SsrEnabled = _level.Ssr && (weather.Wet > 0.15 || weather.Pool > 0.03);
         _vignette.SetShaderParameter("strength", mood.Vignette);
 
         var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
@@ -384,6 +416,8 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("moon_direction", moon);
             _skyMaterial.SetShaderParameter("night", night);
             _skyMaterial.SetShaderParameter("cover", overcast);
+            _skyMaterial.SetShaderParameter("storm", Math.Clamp((rain - 0.2f) * 1.6f, 0, 1));
+            _skyMaterial.SetShaderParameter("volume_steps", _level.Clouds ? _level.CloudSteps : 0);
             _skyMaterial.SetShaderParameter("clouds_on", _level.Clouds ? 1f : 0f);
             _skyMaterial.SetShaderParameter("cloud_detail", _level.RichSky ? 1f : 0f);
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
@@ -408,8 +442,19 @@ public partial class AtmosphereDirector : Node3D
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
+        RenderingServer.GlobalShaderParameterSet("gde_mirror", _level.Ssr ? 1f : Mathf.Lerp(0.45f, 0.15f, night));
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);
+        RenderingServer.GlobalShaderParameterSet("gde_heat", heat);
+        RenderingServer.GlobalShaderParameterSet("gde_drought", (float)weather.Drought);
+        RenderingServer.GlobalShaderParameterSet("gde_soak", Indoors ? 0f : (float)weather.Wet);
+        _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors;
+        if (_haze.Visible)
+        {
+            _hazeMaterial.SetShaderParameter("heat", heat);
+            _hazeMaterial.SetShaderParameter("ground", camera.GlobalPosition.Y - CameraHeight);
+        }
         // light on the bottom of shallow water takes the sun
         RenderingServer.GlobalShaderParameterSet("gde_caustics", _level.SurfaceDetail ? (1 - night) * (1 - 0.85f * overcast) * (1 - rain) : 0);
         RenderingServer.GlobalShaderParameterSet("gde_origin", new Vector2((float)originX, (float)originY));
@@ -462,6 +507,8 @@ public partial class AtmosphereDirector : Node3D
     public Color SkylineFog { get; private set; }
 
     public float SkylineFogDensity { get; private set; }
+    /// <summary>Factor on the haze of a clear day, lower with a wider view distance (ViewRange).</summary>
+    public float HazeShare { get; set; } = 1;
 
     private static Color Grey(Color c)
     {

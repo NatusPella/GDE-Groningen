@@ -46,6 +46,17 @@ public static class CutsceneFit
                 if (inside(cx, cy)) score += 3;
                 else if (!clear(lx, ly, cx, cy)) score++;
             }
+            // vehicles of a film without a place of its own stay out of the houses too
+            for (var i = 0; i < def.Props.Length; i++)
+            {
+                if (FilmVehicles.Size(def.Props[i].Kind) is not { } size) continue;
+                var prop = film.Prop(i, t);
+                if (!prop.Visible) continue;
+                var (px, py) = World(prop.At);
+                var (uy, ux) = Math.SinCos(spot.Facing + prop.Facing);
+                foreach (var end in (ReadOnlySpan<double>)[-0.5, 0, 0.5])
+                    if (inside(px + ux * size.Long * end, py + uy * size.Long * end)) score++;
+            }
             for (var i = 0; i < def.Actors.Length; i++)
             {
                 var actor = film.Actor(i, t);

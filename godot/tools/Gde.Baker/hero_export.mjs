@@ -328,6 +328,14 @@ function top5000(b, ring) {
 const siteList = PROV_SITES_ACTIEF.map((site) => ({ site, entry: provEntry(site.model) })).filter((s) => s.entry);
 let nearSites = [];
 
+// the ids of the landmark models the game draws itself now, only on their own spot round the two markets
+const OWN_MARKT = ['martinitoren', 'martinikerk', 'stadhuis', 'goudkantoor', 'korenbeurs', 'deraakerk'];
+function ownMarkt(b, entry) {
+  const [x, y] = b.pts[0];
+  if (Math.hypot(x, y - 180) > 500) return false;
+  return OWN_MARKT.includes(entry?.id) || b.name === 'Korenbeurs' || OWN_MARKT.includes(b.landmark?.toLowerCase());
+}
+
 function building(b) {
   const first = b.pts[0];
   const xs = b.pts.map((p) => p[0]),
@@ -352,8 +360,13 @@ function building(b) {
   if (ring.length < 3) return;
   // a building with its own older model keeps it; a hero matched only by place and size gives way (landmarks3d.js heroOf)
   const entry = heroEntryFor(b);
-  // the Forum is built by the game itself (Gde.Forum): only its walls to bump into stay
-  if (entry?.id === 'forum') {
+  // the landmarks round the Grote Markt and the Vismarkt are built by the game itself (Gde.Markt), as the Forum
+  if (ownMarkt(b, entry)) {
+    skip(2);
+    return;
+  }
+  // built by the game itself (Gde.Forum, Gde.Game/Landmarks): only their walls to bump into stay
+  if (['forum', 'hoofdstation', 'museum', 'euroborg', 'academiegebouw'].includes(entry?.id)) {
     skip(2);
     return;
   }

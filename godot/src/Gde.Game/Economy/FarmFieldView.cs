@@ -10,6 +10,9 @@ namespace Gde.Game.Livelihood;
 /// </summary>
 public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func<(double X, double Y)> origin, Func<(double X, double Y)> focus) : Node3D
 {
+    /// <summary>On a guest: the tractor this player drives, as the host has it.</summary>
+    public Func<(bool Lowered, bool Pto, bool Broken)?>? Remote { get; set; }
+
     private const double Reach = 500, RedrawSeconds = 0.3;
     private static readonly Color Soil = new(0.36f, 0.24f, 0.13f), Sown = new(0.45f, 0.34f, 0.2f), Leaf = new(0.25f, 0.55f, 0.18f),
         Straw = new(0.72f, 0.62f, 0.3f), Ripe = new(0.86f, 0.68f, 0.18f);
@@ -67,10 +70,13 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
             var machine = FarmDriveSystem.Machine(working.Task, farm.CropOn(me, field)) == FarmDriveSystem.Combine ? "eco.farm.combine" : "eco.farm.tractor";
             _hint.Text = Text("eco.farm.drive", Text(machine)) + "\n" + Text("eco.farm.label", Gde.Ui.HudText.BlockText(working.Share));
             var (lift, pto) = FarmDriveSystem.Needs(working.Task);
-            if (session.Vehicles.VehicleOf(me) is { Spec.HasImplements: true } own)
+            var gear = Remote?.Invoke() ?? (session.Vehicles.VehicleOf(me) is { Spec.HasImplements: true } v
+                ? (v.Lowered, v.Pto, v.ImplementBroken) : ((bool Lowered, bool Pto, bool Broken)?)null);
+            if (gear is { } own)
             {
                 if (lift && !own.Lowered) _hint.Text += "\n" + Text("eco.farm.need_lift");
                 if (pto && !own.Pto) _hint.Text += "\n" + Text("eco.farm.need_pto");
+                if (own.Broken) _hint.Text += "\n" + Text("eco.farm.broken");
             }
         }
         _node.Position = new Vector3((float)(_anchor.X - origin().X), 0, (float)(_anchor.Y - origin().Y));

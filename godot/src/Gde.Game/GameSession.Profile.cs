@@ -7,6 +7,9 @@ namespace Gde.Game;
 /// <summary>How hard this save is, and what that changes in the systems.</summary>
 public sealed partial class GameSession
 {
+    /// <summary>What Pittig pays on top of a mission.</summary>
+    public const double BraveMissionShare = 0.2;
+
     private const double TammoCare = 0.85, TessaYield = 1.05;
     public ProfileSystem Profile { get; } = new();
 
@@ -38,6 +41,7 @@ public sealed partial class GameSession
         Vehicles.DriverAssist = player => Profile.Options(player).DriveAssist switch { Choice.On => true, Choice.Off => false, _ => null };
         Combat.DamageTaken = player => Profile.Options(player).DamageTaken;
         Story.RewardScale = player => Profile.Options(player).Income;
+        Story.BraveShare = player => Profile.LevelFor(player) == Gde.Combat.Difficulty.Uitdagend ? BraveMissionShare : 0;
         Business.Daily.IncomeScale = player => Profile.Options(player).Income;
         Exploration.IncomeScale = player => Profile.Options(player).Income;
         Story.Options = Profile.Options;

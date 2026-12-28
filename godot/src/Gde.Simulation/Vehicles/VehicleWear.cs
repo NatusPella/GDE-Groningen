@@ -16,6 +16,15 @@ public static class VehicleWear
     /// <summary>The loader's arm and bucket in six bits each.</summary>
     public static int ArmCode(double lift, double tilt) => ((int)Math.Round(lift / 0.012) & 63) | (((int)Math.Round(tilt / 0.03) & 63) << 6);
 
+    /// <summary>
+    /// What hangs behind a tractor, above the twelve bits of <see cref="ArmCode"/> in the same number: the work in three
+    /// bits, the load in four and whether it is broken.
+    /// </summary>
+    public static int ImplementCode(int work, double load, bool broken) =>
+        ((work & 7) << 12) | ((int)Math.Round(Math.Clamp(load, 0, 1) * 15) << 15) | (broken ? 1 << 19 : 0);
+
+    public static (int Work, double Load, bool Broken) Implement(int code) => ((code >> 12) & 7, ((code >> 15) & 15) / 15.0, (code & (1 << 19)) != 0);
+
     public static int Code(long id, VehicleSpec spec)
     {
         if (spec.Family is not (VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus)) return 0;

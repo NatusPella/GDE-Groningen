@@ -239,6 +239,7 @@ public partial class Main
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             MatchDay(w);
             _people.Casual(w.Id.Value, w.Role);
+            _people.Attire(w.Id.Value, w.Gear);
         }
         _street.FillActors(_people);
         _baskets?.Actors();
@@ -310,6 +311,8 @@ public partial class Main
                 (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
                 (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
             });
+        if (RackBikeAction(at) is { } rack) return rack;
+        if (LineShiftAction(at) is { } shift) return shift;
         if (near.Car is { } car)
             return (T("street.take"), () =>
             {

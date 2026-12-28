@@ -35,6 +35,10 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.flag", range.Flag);
                 yield return F("activitiesui.club", T("activitiesui.club.iron"), T("activitiesui.loft." + (int)_aim.Loft), WindText(range.Thrown));
                 break;
+            case SjoelRun s:
+                yield return F("activitiesui.stones", Math.Min(s.Taken + 1, SjoelRun.Stones), SjoelRun.Stones);
+                yield return F("activitiesui.gates", s.In(0), s.In(1), s.In(2), s.In(3));
+                break;
             case PenaltyRun p:
                 yield return F("activitiesui.shots", Math.Min(p.Taken + 1, 5), 5);
                 break;
@@ -142,6 +146,7 @@ public sealed partial class ActivitiesView
     {
         CarbidRun c => p => Pictures.Carbid(p, c, _aim),
         GolfRun g when ActivityCourse.Hole(_system.Data, g) is { } hole => p => Pictures.Golf(p, g, hole, _aim),
+        SjoelRun s => p => Pictures.Sjoel(p, s, _aim),
         PenaltyRun => p => Pictures.Penalty(p, _aim),
         ClosestRun => p => Pictures.Closest(p, _system.Data.Courses.Discgolf[0], _aim),
         CarillonRun c => p => Pictures.Carillon(p, c),

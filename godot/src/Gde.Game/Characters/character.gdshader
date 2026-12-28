@@ -27,6 +27,11 @@ uniform float blinking = 1.0;
 //       + face (0 neutral, 1 happy, 2 sulky, 3 surprised, 4 sad) * 2097152.
 // A vertex of the mouth or a brow says so in CUSTOM0.y (-1, -2; its weight is 0) and where along it lies in CUSTOM0.z:
 // -1..1 along the mouth, +1 at the inner to -1 at the outer end of a brow.
+// Rain: how soaked people are, 0..1; zero while the camera is indoors.
+global uniform float gde_soak;
+global uniform float gde_rain;
+// where on the body in the bind pose, so that drops stay on their spot
+varying vec3 body_at;
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
 varying vec3 paint;
 // how much of the rounded normal shows: skin the most, hair and cloth less
@@ -81,6 +86,7 @@ void vertex() {
 	int kind = int(CUSTOM2.a + 0.5);
 
 	vec3 v = VERTEX;
+	body_at = VERTEX;
 	if (kind == 4) {
 		// eyelids close now and then, each person at their own moment
 		float t = fract((TIME + float(person) * 0.173) / (2.6 + float(person % 17) * 0.13));
@@ -142,10 +148,25 @@ void fragment() {
 	NORMAL = normalize(mix(facet, rounded, soft * smoothstep(0.25, 0.75, dot(facet, rounded))));
 	ALBEDO = paint;
 	ROUGHNESS = 0.82;
+	float wet = 0.0;
+	float drop = 0.0;
+	if (gde_soak > 0.02) {
+		// shoulders and hair catch the most; skin only shines, cloth also darkens
+		float up = max((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0);
+		wet = gde_soak * (0.6 + 0.4 * up);
+		float skin = step(0.8, soft);
+		ALBEDO *= 1.0 - wet * mix(0.45, 0.08, skin);
+		ROUGHNESS = mix(0.82, mix(0.42, 0.3, skin), wet);
+		vec3 cell = floor(body_at * vec3(70.0, 45.0, 70.0));
+		float roll = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+		drop = step(0.975, roll) * smoothstep(0.3, 0.8, wet) * clamp(1.0 - fwidth(body_at.y) * 45.0, 0.0, 1.0);
+		ROUGHNESS = mix(ROUGHNESS, 0.04, drop);
+		ALBEDO = mix(ALBEDO, ALBEDO * 1.6 + 0.04, drop);
+	}
 	// a little light of their own, and a soft edge: people stay readable in shade, at night and in a room
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
-	EMISSION = paint * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge);
+	EMISSION = paint * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge) * (1.0 - 0.35 * wet) + vec3(0.05, 0.06, 0.08) * edge * wet;
 	// people fade in and out where the drawing distance ends, instead of popping (game/js/scene3d/pedfade3d.js)
 	float gone = smoothstep(148.0, 170.0, length(VERTEX));
 	if (gone > fract(dot(FRAGCOORD.xy, vec2(0.7548777, 0.5698403)))) discard;

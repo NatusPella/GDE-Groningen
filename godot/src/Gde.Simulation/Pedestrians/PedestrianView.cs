@@ -13,10 +13,10 @@ public enum Mood : byte { Walk, Stand, Flee, Cower, Film, Gawk, Angry, Call, Dow
 public enum Pose : byte
 {
     None, Talk, Phone, Call, Drink, Eat, Wait, LookAround, Angry, Crouch, Wave, Down,
-    Sit, Music, Gesture, Photo, Clap, Vend, HandOver, Frisbee, Read, Sing, HandsUp, Watch,
+    Sit, Music, Gesture, Photo, Clap, Vend, HandOver, Frisbee, Read, Sing, HandsUp, Watch, ReadProne, SitGround,
 }
 
 /// <summary>Read-only picture of one walker, for presentation and networking.</summary>
 public readonly record struct PedestrianView(
     EntityId Id, double X, double Y, double Heading, double Speed,
-    Mood Mood, Pose Pose, Role Role, AgeGroup Age, int LookSeed, TextKey? Line);
+    Mood Mood, Pose Pose, Role Role, AgeGroup Age, int LookSeed, TextKey? Line, Gear Gear = Gear.None);

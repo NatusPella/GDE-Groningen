@@ -35,6 +35,7 @@ public partial class Main
         _trailerTexts = Ui.Texts.Load();
 
         var layer = new CanvasLayer { Layer = 10 };
+        _trailerLayer = layer;
         AddChild(layer);
         _trailerCard = new ColorRect { Color = new Color(0.07f, 0.08f, 0.1f), Visible = false };
         _trailerCard.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -72,9 +73,12 @@ public partial class Main
 
     private bool TrailerCamera()
     {
-        if (_trailer is null) return false;
+        if (_trailer is null || Shooting is { Film: not null }) return false;
+        if (FollowCamera()) return true;
+        TrailerNames(_trailerRolling ? Math.Max(0, _trailerMoved - Gde.Core.Simulation.TickSeconds + _accumulator) : 0);
         var shot = Math.Max(_trailerShot, 0);
         while (shot > 0 && _trailer.Shots[shot].Camera is null) shot--;
+        if (_trailer.Shots[shot].Camera is null) return true;
         var pose = TrailerPlan.Pose(_trailer.Shots[shot], _trailer.Shots[shot] == _trailer.Shots[Math.Max(_trailerShot, 0)] ? _trailerFrame / (double)_trailer.Fps : _trailer.Shots[shot].Seconds);
         // one ground height for the whole shot: the camera does not bob over kerbs and canals
         var (fx, fy) = _trailer.FocusOf(shot);
@@ -94,6 +98,7 @@ public partial class Main
         _session.Clock.StageHour(shot.Hour);
         PlaceTrailerPlayer();
         ShowTrailerWords(shot, 0);
+        StageTrailerShot(shot);
     }
 
     private void ShowTrailerWords(TrailerShot shot, double t)
@@ -132,9 +137,13 @@ public partial class Main
         }
         var shot = _trailer.Shots[_trailerShot];
         // nothing is recorded or simulated while tiles are on their way; a tile that never comes may not hang the run
-        _trailerHeld = !(_streamer.Settled(focusX, focusY) && _session.TerrainReady(focusX, focusY)) && ++_trailerWaited < 1800;
+        _trailerHeld = !(_streamer.Settled(focusX, focusY) && _session.TerrainReady(focusX, focusY) && TrailerStaged()) && ++_trailerWaited < 1800;
+        HideOtherLayers();
+        _trailerRolling = !_trailerHeld && _trailerWarm >= _trailer.Warmup;
+        HoldTrailerFilm();
         foreach (var sound in _trailerSounds) sound.StreamPaused = _trailerHeld || _trailerWarm < _trailer.Warmup;
         if (_trailerHeld) return;
+        TrailerMutes();
         PlaceTrailerPlayer();
         var step = 1.0 / _trailer.Fps;
         if (_trailerWarm < _trailer.Warmup)
@@ -156,13 +165,14 @@ public partial class Main
         if (++_trailerFrame < _trailer.Frames(shot)) return;
 
         GD.Print($"trailer: shot {shot.Id} recorded, {_trailerFrame} frames");
+        _trailerCuts.Add(new object[] { shot.Id, frame - _trailerFrame + 1, frame });
         if (_trailerShot + 1 < _trailer.Shots.Length)
         {
             StartTrailerShot(_trailerShot + 1);
             return;
         }
         if (_trailerReport is not null)
-            File.WriteAllText(_trailerReport, JsonSerializer.Serialize(new { fps = _trailer.Fps, last = frame, kept = _trailerKept }));
+            File.WriteAllText(_trailerReport, JsonSerializer.Serialize(new { fps = _trailer.Fps, last = frame, kept = _trailerKept, shots = _trailerCuts }));
         _trailer = null;
         Quit();
     }

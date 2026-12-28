@@ -92,7 +92,10 @@ public sealed partial class ServicesView
             {
                 var fire = unit.Kind == ServiceKind.Fire;
                 var (root, left, right) = Lights(fire ? 2.75f : 2.5f);
-                root.AddChild(new MeshInstance3D { Mesh = ServiceMeshes.Get(fire ? "fire" : "ambulance") });
+                var body = ModelRegister.Vehicle(fire ? "truck-brandweer" : "ambulance");
+                // a unit looks along +X
+                body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
+                root.AddChild(body);
                 _units[unit.Id] = node = new UnitNode { Root = root, Left = left, Right = right, Position = unit.Position, Heading = unit.Heading };
             }
             (node.Previous, node.PreviousHeading) = (node.Position, node.Heading);

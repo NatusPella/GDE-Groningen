@@ -17,7 +17,9 @@ namespace Gde.Game;
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
     private const double LoadRadius = 1600, UnloadRadius = 1900, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
-        HorizonRadius = 30000, HorizonUnloadRadius = 34000;
+        HorizonMargin = 4000;
+    // the clumps of the finer rings end at Props.Range(FarTree) + 150 from the camera; the crowns of the horizon take over
+    private const double CrownsFrom = 3100;
     private const float TreeDetail = 260;
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
@@ -106,6 +108,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>The grass, flowers and shrubs round the player, grown from the ground of the near tiles.</summary>
     private readonly Nature.GreenField _green = new(world);
+    private readonly VehicleModels.ParkedBikes _bikes = new(world);
 
     /// <summary>Height of the ground under the point the camera looks at, for the crowns that hide it.</summary>
     public float FocusHeight { get; set; }
@@ -156,6 +159,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private bool _skyline = true;
 
+    /// <summary>The setting "Zichtafstand"; together with the graphics level it sets how far the horizon is loaded.</summary>
+    public Gde.Settings.ViewDistance View { get; set; } = Gde.Settings.ViewDistance.Normal;
+
+    /// <summary>Radius in metres of the horizon blocks.</summary>
+    public double HorizonRadius => Gde.Settings.ViewRange.Horizon(Lamps?.Quality ?? Atmosphere.QualityName.Hoog, View);
+
     /// <summary>The setting "Verre horizon": off neither loads nor draws the blocks up to the horizon.</summary>
     public bool Skyline
     {
@@ -164,7 +173,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (value == _skyline) return;
             _skyline = value;
             _covered = -1;
-            if (!value) _distant.SetShaderParameter("inner", 1e9f);
+            if (value) return;
+            _distant.SetShaderParameter("inner", 1e9f);
+            _distant.SetShaderParameter("foliage_inner", 1e9f);
         }
     }
 
@@ -230,6 +241,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             else if (--tile.Pending == 0) Completed(tile, x, y);
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
         }
+        _bikes.Update(x, y, _down);
         CutHorizon(x, y);
         if (!loading) _green.Update(x, y, FocusHeight, Atmosphere.QualityLevel.Of(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
         UpdateSolids(x, y, started);
@@ -393,6 +405,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (Math.Abs(covered - _covered) < 5) return;
         _covered = covered;
         _distant.SetShaderParameter("inner", (float)covered);
+        _distant.SetShaderParameter("foliage_inner", (float)Math.Min(covered, CrownsFrom));
     }
 
     private static Vector3 Convert(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
@@ -454,8 +467,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 cells.Add(default!);
                 continue;
             }
-            foreach (var (kind, items) in cell.Instances)
+            foreach (var (kind, all) in cell.Instances)
             {
+                // nothing stands in a doorway
+                var items = all;
+                if (all.Exists(i => Clearance.Blocks(kind, tile.X + i.X, tile.Y + i.Z)))
+                    items = all.FindAll(i => !Clearance.Blocks(kind, tile.X + i.X, tile.Y + i.Z));
                 // the grass grows at run time now; of the baked tufts only the reed along the ditches stays
                 if (kind is InstanceKind.GrassTuft)
                 {
@@ -633,6 +650,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
 
         var items = part.Items!;
+        if (PropTable.Of(part.Kind) == PropTable.Bike)
+        {
+            if (tile.Level == Level.Near) Park(cell, part.Kind, items);
+            return;
+        }
         if (tile.Level == Level.Near && Props.Glows(part.Kind))
         {
             cell.Lit.Add((part.Kind, items));
@@ -674,8 +696,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Clear(cell, multi);
     }
 
-    // how it stands is asked of the multimesh when it falls: kept here it is tens of megabytes for a city
-    private readonly record struct Standing(Cell Cell, MultiMesh Multi, int Index, InstanceKind Kind);
+    // how it stands is asked of the multimesh when it falls: kept here it is tens of megabytes for a city.
+    // A parked bicycle has no multimesh of its own (ParkedBikes draws it), so it brings its own
+    private readonly record struct Standing(Cell Cell, MultiMesh? Multi, int Index, InstanceKind Kind, Bicycle? Bike = null);
+
+    // where it stands, and the mesh that tumbles away
+    private sealed record Bicycle(Transform3D At, Color Tint, Mesh Mesh);
 
     /// <summary>A prop as it stood, for the copy that tumbles away.</summary>
     public readonly record struct Fallen(InstanceKind Kind, double X, double Y, Basis Basis, float Height, Color Tint, Mesh? Mesh = null,
@@ -686,6 +712,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // where the props that are down stood
     private readonly Dictionary<(MultiMesh, int), Transform3D> _stood = [];
     private readonly HashSet<long> _down = [];
+
+    private void Park(Cell cell, InstanceKind kind, Instance[] items)
+    {
+        var parked = new VehicleModels.ParkedBikes.Parked[items.Length];
+        for (var i = 0; i < items.Length; i++)
+        {
+            double x = cell.X + items[i].X, y = cell.Y + items[i].Z;
+            var key = Prop.KeyOf(kind, x, y);
+            var bike = parked[i] = VehicleModels.ParkedBikes.From(kind, key, x, y, items[i]);
+            Stand(key, new Standing(cell, null, i, kind, new Bicycle(new Transform3D(bike.Basis, new Vector3(items[i].X, bike.Height, items[i].Z)), bike.State,
+                VehicleModels.BikeModels.Mesh(bike.Model, VehicleModels.BikeDetail.Near))));
+        }
+        _bikes.Add(cell, parked);
+    }
 
     private void Register(Cell cell, InstanceKind kind, Instance[] items, MultiMesh multi)
     {
@@ -706,6 +746,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private void Lay(Standing s)
     {
+        // ParkedBikes leaves out what is down by itself
+        if (s.Multi is null) return;
         var at = s.Multi.GetInstanceTransform(s.Index);
         _stood.TryAdd((s.Multi, s.Index), at);
         s.Multi.SetInstanceTransform(s.Index, Hidden(at));
@@ -732,18 +774,28 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var s in list)
         {
             Transform3D at;
-            if (down)
+            Color tint;
+            Mesh? mesh = null;
+            if (s.Multi is null)
             {
-                Lay(s);
-                at = _stood[(s.Multi, s.Index)];
+                _bikes.Changed();
+                (at, tint, mesh) = (s.Bike!.At, s.Bike.Tint, s.Bike.Mesh);
             }
             else
             {
-                if (!_stood.Remove((s.Multi, s.Index), out at)) continue;
-                s.Multi.SetInstanceTransform(s.Index, at);
+                if (down)
+                {
+                    Lay(s);
+                    at = _stood[(s.Multi, s.Index)];
+                }
+                else
+                {
+                    if (!_stood.Remove((s.Multi, s.Index), out at)) continue;
+                    s.Multi.SetInstanceTransform(s.Index, at);
+                }
+                tint = s.Multi.UseCustomData ? s.Multi.GetInstanceCustomData(s.Index) : Colors.White;
             }
-            var tint = s.Multi.UseCustomData ? s.Multi.GetInstanceCustomData(s.Index) : Colors.White;
-            fallen = new Fallen(s.Kind, s.Cell.X + at.Origin.X, s.Cell.Y + at.Origin.Z, at.Basis, at.Origin.Y, tint);
+            fallen = new Fallen(s.Kind, s.Cell.X + at.Origin.X, s.Cell.Y + at.Origin.Z, at.Basis, at.Origin.Y, tint, mesh);
             if (!Props.Glows(s.Kind)) continue;
             Lamps?.RemoveLamps(s.Cell);
             Signals?.Remove(s.Cell);
@@ -759,7 +811,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             foreach (var s in list)
             {
                 if (s.Kind != kind) continue;
-                var at = _stood.TryGetValue((s.Multi, s.Index), out var stood) ? stood : s.Multi.GetInstanceTransform(s.Index);
+                var at = s.Multi is null ? s.Bike!.At : _stood.TryGetValue((s.Multi, s.Index), out var stood) ? stood : s.Multi.GetInstanceTransform(s.Index);
                 double dx = s.Cell.X + at.Origin.X - x, dy = s.Cell.Y + at.Origin.Z - y;
                 if (dx * dx + dy * dy <= reach * reach) return true;
             }
@@ -1031,7 +1083,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
             (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
         Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius * Reach);
-        Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonUnloadRadius);
+        Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonRadius + HorizonMargin);
         foreach (var tile in _tiles.Values)
         {
             if (tile.Detail == 0 || Distance(tile, x, y) <= DetailUnloadRadius) continue;
@@ -1075,11 +1127,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
         Benches?.Remove(cell);
+        _bikes.Remove(cell);
         foreach (var key in cell.Furniture)
         {
             if (!_furniture.TryGetValue(key, out var list)) continue;
             foreach (var s in list)
-                if (s.Cell == cell) _stood.Remove((s.Multi, s.Index));
+                if (s.Cell == cell && s.Multi is { } multi) _stood.Remove((multi, s.Index));
             var left = Array.FindAll(list, s => s.Cell != cell);
             if (left.Length == 0) _furniture.Remove(key);
             else _furniture[key] = left;
@@ -1096,6 +1149,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         (_originX, _originY) = (x, y);
         _green.Rebase(x, y);
+        _bikes.Rebase(x, y);
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
         foreach (var cell in tile.Cells)
         {
@@ -1112,6 +1166,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _reading.Clear();
         while (_uploads.TryDequeue(out var waiting)) waiting.Item2.Mesh?.Dispose();
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
+        _bikes.Clear();
         _tiles.Clear();
         _far.Clear();
         _horizon.Clear();

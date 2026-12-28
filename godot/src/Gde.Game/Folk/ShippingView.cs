@@ -53,27 +53,18 @@ public sealed partial class ShippingView(GameSession session, SeaShips? ships, F
     // local x is forwards; y 0 is the water
     private static Node3D Ship(ShipKind kind, double length, double width, Color colour)
     {
-        var node = new Node3D();
-        var deck = kind == ShipKind.Tug ? 1.6 : 2.6;
-        Shapes.Box(node, colour, length * 0.84, deck + 1, width, -length * 0.04, (deck - 1) / 2, 0);
-        // the bow as a wedge
-        var bow = Shapes.Cylinder(node, colour, width / 2, width / 2, deck + 1, length * 0.38, (deck - 1) / 2, 0, 3);
-        bow.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
-        var aft = -length * 0.36;
-        Shapes.Box(node, new Color("e8e4d8"), length * 0.12, 5, width * 0.7, aft, deck + 2.5, 0);
-        Shapes.Box(node, new Color("22242a"), length * 0.125, 0.8, width * 0.72, aft, deck + 4, 0);
-        Shapes.Cylinder(node, new Color("22242a"), width * 0.1, width * 0.08, 3, aft - length * 0.04, deck + 6.5, 0);
-        if (kind == ShipKind.Container)
-            for (var i = 0; i < 6; i++)
-                for (var j = -1; j <= 1; j++)
-                    Shapes.Box(node, Hulls[1][(i + j + 6) % 5], length * 0.085, 2.6 + (i + j + 4) % 2 * 2.6, width * 0.29, -length * 0.22 + i * length * 0.095, deck + 1.4 + (i + j + 4) % 2 * 1.3, j * width * 0.31);
-        else if (kind == ShipKind.Tanker)
+        var (key, modelLength, modelWidth) = kind switch
         {
-            Shapes.Box(node, new Color("8a3a2a"), length * 0.6, 0.5, width * 0.2, length * 0.05, deck + 0.3, 0);
-            for (var i = 0; i < 4; i++) Shapes.Cylinder(node, new Color("b8b4a8"), width * 0.28, width * 0.28, 1, -length * 0.16 + i * length * 0.14, deck + 0.5, 0);
-        }
-        else if (kind == ShipKind.Freighter)
-            for (var i = 0; i < 3; i++) Shapes.Box(node, new Color("4a4d52"), length * 0.17, 1.2, width * 0.7, -length * 0.16 + i * length * 0.19, deck + 0.6, 0);
+            ShipKind.Container => ("boot-zeeContainer", 92.0, 17.6),
+            ShipKind.Tanker => ("boot-zeeTanker", 98.0, 18.8),
+            ShipKind.Tug => ("boot-zeeSleper", 26.0, 10.0),
+            _ => ("boot-zeeVracht", 86.0, 16.0),
+        };
+        var node = new Node3D();
+        var model = ModelRegister.Extra(key, colour);
+        var (along, across) = ((float)(length / modelLength), (float)(width / modelWidth));
+        model.Transform = new Transform3D(ModelRegister.AlongX * Basis.FromScale(new Vector3(across, across, along)), Vector3.Zero);
+        node.AddChild(model);
         return node;
     }
 

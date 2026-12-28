@@ -78,6 +78,7 @@ public partial class Main
         AddChild(_closureView = new ClosureView(_session.Closures));
         _people = CharacterRenderer.Create();
         _people.Surface = SurfaceUnder;
+        _people.Stepped = _effects.Footfall;
         _people.Dresser = player => PersonStyle.Of(_session.Wardrobe, new PlayerId(player));
         _fleet.Riders = _people;
         _policeView.Riders = _people;
@@ -92,7 +93,7 @@ public partial class Main
         if (_session.Outdoor is { } outdoor)
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
                 (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart")));
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), Locks = _session.Locks };
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks };
     }
 
     // what moves by itself knows no height: it stands on the terrain
@@ -194,6 +195,7 @@ public partial class Main
             if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
+            _people.Attire(w.Id.Value, w.Gear);
             MatchDay(w);
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
@@ -207,6 +209,7 @@ public partial class Main
         _baskets?.Actors();
         _servicesView?.OnTick();
         StoryTick();
+        TrailerActors();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
@@ -240,6 +243,8 @@ public partial class Main
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Film = _director?.Light;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
+        if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
+            _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
         Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
@@ -291,6 +296,7 @@ public partial class Main
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
+        _people.Rain = weather.Rain;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 

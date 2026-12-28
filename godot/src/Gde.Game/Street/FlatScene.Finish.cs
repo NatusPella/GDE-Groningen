@@ -76,6 +76,9 @@ public sealed partial class FlatScene
         }
     }
 
+    /// <summary>Puts a thing in the room; against a wall it goes when that wall is down.</summary>
+    public void Hang(Node3D thing, float x, float z) => On(x, z, true).AddChild(thing);
+
     // the wall of the plan a point lies against, or -1
     private int WallAt(float x, float z)
     {

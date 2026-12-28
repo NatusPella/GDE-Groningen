@@ -8,6 +8,10 @@ public sealed partial class PedestrianSystem
     private const double FarThink = 80;
     private const int FarStride = 6;
     private const double RouteStopEvery = 75;
+    private const double ShelterSpeed = 3.4, ShelterReach = 18, ShadeReach = 7, ShadeSeconds = 14, ShadeAgain = 150;
+    private readonly long[] _shadeAt;
+    private readonly Gear?[] _gear;
+    private readonly bool[] _sheltering;
     private const double KerbSight = 1.6;
 
     /// <summary>Lights and level crossings; null when nothing makes a walker wait.</summary>
@@ -18,6 +22,8 @@ public sealed partial class PedestrianSystem
     private void Step(int i, SimContext context)
     {
         NearestPlayer(_x[i], _y[i], out var playerDistance);
+        // what they came out wearing: the weather of the moment they appeared
+        _gear[i] ??= WeatherDress.At(_look[i], _environment.Rain, _environment.Overcast, _environment.Heat);
         var dt = context.Delta;
         // far away walkers who are just walking or standing think a few times a second
         if (playerDistance > FarThink && _mood[i] is Mood.Walk or Mood.Stand)
@@ -87,7 +93,8 @@ public sealed partial class PedestrianSystem
     private void Walk(int i, double dt, double playerDistance, SimContext context)
     {
         var environment = _environment;
-        var speed = WalkSpeed * _pace[i] * Rhythm.PaceAt(environment.Hour, environment.Day) * (1 + 0.2 * Math.Clamp(environment.Wetness, 0, 1));
+        var speed = WalkSpeed * _pace[i] * Rhythm.PaceAt(environment.Hour, environment.Day) * (1 + 0.2 * Math.Clamp(environment.Wetness, 0, 1))
+            * (1 - 0.2 * Math.Clamp(environment.Heat, 0, 1));
         _pose[i] = Pose.None;
         if (_role[i] == Role.Companion)
         {
@@ -109,6 +116,25 @@ public sealed partial class PedestrianSystem
             }
         }
 
+        if (environment.Rain > WeatherDress.Raining && (_gear[i]!.Value & Gear.Shelters) != 0)
+        {
+            speed = Math.Max(speed, ShelterSpeed * Math.Min(1.1, _pace[i]));
+            if (ToCover(i, speed, ShelterReach, dt)) return;
+        }
+        // in the heat some stay a while in the shade of a tree on their way
+        else if (environment.Heat > 0.4 && WeatherDress.Share(_look[i], 5) < 0.3 && context.Tick >= _shadeAt[i] && ToCover(i, speed, ShadeReach, dt))
+        {
+            if (_pose[i] == Pose.None) return;
+            var stay = ShadeSeconds * (0.5 + context.Random.NextDouble());
+            Stand(i, Pose.LookAround, stay, context);
+            _shadeAt[i] = _until[i] + Ticks(ShadeAgain);
+        }
+        if (_sheltering[i])
+        {
+            _sheltering[i] = false;
+            Rejoin(i);
+        }
+
         if (context.Tick >= _stopAt[i])
         {
             _stopAt[i] = context.Tick + Ticks(RouteStopEvery * (0.4 + 1.2 * context.Random.NextDouble()));
@@ -123,6 +149,20 @@ public sealed partial class PedestrianSystem
             return;
         }
         Follow(i, speed, dt, context);
+    }
+
+    // straight to the tree or shelter and stay there; false when there is none near
+    private bool ToCover(int i, double speed, double reach, double dt)
+    {
+        if (!_environment.Cover(_x[i], _y[i], reach, out var cx, out var cy)) return false;
+        _sheltering[i] = true;
+        // everybody a spot of their own under it
+        var angle = WeatherDress.Share(_look[i], 6) * Math.Tau;
+        cx += Math.Cos(angle) * 0.9;
+        cy += Math.Sin(angle) * 0.9;
+        if (Sq(cx - _x[i]) + Sq(cy - _y[i]) > 0.6 * 0.6) MoveTo(i, cx, cy, speed, dt);
+        else _pose[i] = Pose.Wait;
+        return true;
     }
 
     private void Stand(int i, Pose pose, double seconds, SimContext context)

@@ -50,12 +50,7 @@ internal sealed partial class BumperStage : ActivityStage
         for (var i = 0; i < _cars.Length; i++)
         {
             var car = _cars[i] = Model();
-            Kit.Post(car, new Vector3(0, 0.3f, 0), 1.75f, 0.22f, Rubber);
-            Kit.Box(car, new Vector3(0, 0.52f, -0.1f), new Vector3(1.15f, 0.34f, 1.3f), Paints[i]);
-            Kit.Box(car, new Vector3(0, 0.55f, 0.5f), new Vector3(0.9f, 0.26f, 0.4f), Paints[i]);
-            Kit.Box(car, new Vector3(0, 0.9f, -0.68f), new Vector3(1.0f, 0.5f, 0.14f), Paints[i]);
-            Kit.Bar(car, new Vector3(0, 0.7f, -0.72f), new Vector3(0, 3.4f, -0.72f), 0.05f, Steel);
-            Kit.Ball(car, new Vector3(0, 3.45f, -0.72f), 0.14f, Lamp, true);
+            car.AddChild(ModelRegister.Node(ModelRegister.BumperCar(Paints[i])));
         }
     }
 

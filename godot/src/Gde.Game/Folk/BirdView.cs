@@ -71,28 +71,18 @@ public sealed partial class BirdView(GameSession session) : Node3D
             var peck = flown <= 0 && Math.Sin(_time * 1.3 + bird.Seed * 2.1) > 0.8 ? -0.5f : 0;
             held.Node.Position = new Vector3((float)(x - originX), (float)(terrain.TerrainHeight(x, y) + up), (float)(y - originY));
             held.Node.Rotation = new Vector3(0, (float)-bird.Heading, peck);
-            foreach (var wing in (ReadOnlySpan<int>)[0, 1])
-                if (held.Node.GetNodeOrNull<Node3D>("wing" + wing) is { } w) w.Visible = flown > 0;
+            if (held.Node.GetNodeOrNull<Node3D>("wings") is { } wings) wings.Visible = flown > 0;
         }
     }
 
     private static Node3D Shape(MeadowBird kind)
     {
         var node = new Node3D();
-        var (body, size) = kind switch
-        {
-            MeadowBird.Lapwing => (new Color("26332f"), 1.0), MeadowBird.Godwit => (new Color("b08a5c"), 1.2),
-            MeadowBird.Redshank => (new Color("8f7258"), 1.0), MeadowBird.Oystercatcher => (new Color("17191c"), 1.15), _ => (new Color("e9e6dc"), 2.6),
-        };
-        var legs = kind == MeadowBird.Stork ? 0.85 : 0.14 * size;
-        var leg = kind is MeadowBird.Oystercatcher or MeadowBird.Redshank or MeadowBird.Stork ? new Color("d8502a") : new Color("3a2a1a");
-        foreach (var z in (ReadOnlySpan<double>)[-0.04, 0.04]) Shapes.Box(node, leg, 0.015 * size, legs, 0.015 * size, 0, legs / 2, z * size);
-        Shapes.Box(node, body, 0.34 * size, 0.16 * size, 0.16 * size, 0, legs + 0.08 * size, 0);
-        Shapes.Box(node, kind == MeadowBird.Lapwing ? Colors.White : body, 0.2 * size, 0.08 * size, 0.17 * size, 0.02, legs + 0.04 * size, 0);
-        Shapes.Box(node, body, 0.11 * size, 0.11 * size, 0.1 * size, 0.2 * size, legs + 0.2 * size, 0);
-        Shapes.Box(node, leg, (kind == MeadowBird.Lapwing ? 0.07 : 0.16) * size, 0.02 * size, 0.02 * size, 0.33 * size, legs + 0.19 * size, 0);
-        for (var i = 0; i < 2; i++)
-            Shapes.Box(node, kind == MeadowBird.Stork ? new Color("17191c") : body, 0.14 * size, 0.015, 0.34 * size, 0, legs + 0.13 * size, (i == 0 ? -1 : 1) * 0.24 * size).Name = "wing" + i;
+        var (body, wings) = ModelRegister.MeadowBird(kind);
+        // the models look along +Z, the heading of a bird along +X
+        var turn = new Vector3(0, Mathf.Pi / 2, 0);
+        node.AddChild(new MeshInstance3D { Mesh = body, Rotation = turn });
+        node.AddChild(new MeshInstance3D { Name = "wings", Mesh = wings, Rotation = turn });
         return node;
     }
 }

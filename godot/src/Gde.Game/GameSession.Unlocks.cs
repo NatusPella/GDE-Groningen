@@ -46,7 +46,9 @@ public sealed partial class GameSession
         var reached = Story.CurrentStep(player)?.Order ?? 0;
         var steps = StoryContent.Steps;
         for (var i = 0; i < steps.Length; i++)
-            if (steps[i] is { Side: false } step && step.Order > reached && Story.IsDone(player, step.Id)) reached = step.Order;
+            // Beppe's soup and the polder round her house moved behind 'Even pinnen' (#1597): an older save played them
+            // before it, and that says nothing about how far it got
+            if (steps[i] is { Side: false, Id: not ("N3" or "h1x-verken") } step && step.Order > reached && Story.IsDone(player, step.Id)) reached = step.Order;
         return reached;
     }
 

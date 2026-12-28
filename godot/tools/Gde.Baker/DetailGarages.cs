@@ -86,6 +86,7 @@ internal sealed partial class DetailParts
         if (GarageSite(map, garage.Place) is not { } spot) return;
         const int brick = 0x924639, white = 0xeae6dc, roof = 0x333e43, floor = 0x717271, trim = 0xc58c13, lamp = 0xfef2d3;
         var wall = garage.Pump ? white : brick;
+        _anchor = (spot.X, spot.Y);
         var group = Matrix.Place(spot.X, 0, spot.Y, -spot.Angle);
         var unit = Box(1, 1, 1);
         void Block(int colour, double x, double y, double z, double sx, double sy, double sz) =>
@@ -101,6 +102,7 @@ internal sealed partial class DetailParts
         // tool wall and a lamp inside
         Block(trim, -hd + 0.2, 1.6, 0, 0.06, 1.2, ShedWidth * 0.6);
         Block(lamp, 0, ShedHeight - 0.05, 0, 1.6, 0.04, 0.2);
+        _anchor = null;
         double nx = Math.Cos(spot.Angle), ny = Math.Sin(spot.Angle), half = ShedDepth / 2 + 0.2;
         Sign(spot.X + nx * half, spot.Y + ny * half, 3.9, nx, ny, 0.42, 4.6, 0xf2e6b0, garage.Pump ? "TANKEN" : "WERKPLAATS");
         Count("garageSheds");

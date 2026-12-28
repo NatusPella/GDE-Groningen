@@ -11,7 +11,7 @@ public sealed record MenuPart(string Id, string? Own = null)
     public string Icon => Id switch
     {
         "nu" => "hervat", "meldingen" => "bericht", "alles" => "todo", "vervoer" => "auto", "werk" => "koffer", "sport" => "voetbal",
-        "album" => "fotos", "horeca" => "koffie", "winkels" => "winkel", "woningen" => "thuis", "club" => "voetbal", "tekoop" => "geld",
+        "album" => "fotos", "horeca" => "koffie", "winkels" => "winkel", "woningen" => "thuis", "club" => "voetbal", "tekoop" => "geld", "voordelen" => "kaartje",
         "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", "moeilijkheid" => "todo", _ => Id,
     };
 }
@@ -38,7 +38,7 @@ public sealed class MenuModel
         new("kaart", [new("kaart")]),
         new("spelen", [new("alles"), new("verhaal"), new("vervoer"), new("werk"), new("sport"), new("album")]),
         new("bedrijven", [new("overzicht", "iets"), new("boerderij", "boerderij"), new("horeca", "snack"), new("winkels", "winkels"),
-            new("woningen", "woningen"), new("club", "club"), new("tekoop")]),
+            new("woningen", "woningen"), new("club", "club"), new("tekoop"), new("voordelen")]),
         new("spullen", [new("bij_je"), new("kleding"), new("garage")]),
         new("samen", [new("samen"), new("spelers"), new("uitnodigen"), new("sessie")]),
         new("systeem", [new("opslaan"), new("instellingen"), new("moeilijkheid"), new("besturing"), new("cheats", "cheats"), new("over")]),

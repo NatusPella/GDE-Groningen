@@ -36,7 +36,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.Byte((byte)v.Paint);
             w.Byte((byte)v.Tuning);
             w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0) | ((int)v.Dents.Loose(v.Spec) << 4)));
-            w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt));
+            w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt) | Gde.Vehicles.VehicleWear.ImplementCode(v.Work, v.Load, v.ImplementBroken));
         }
     }
 }
@@ -49,11 +49,7 @@ internal sealed class TrafficSection(GameSession session) : ISnapshotSection
     {
         foreach (var v in session.Traffic.Vehicles)
         {
-            var w = records.Begin(v.Id);
-            w.Position(v.Position);
-            w.F32((float)v.Heading);
-            w.Byte((byte)v.Kind);
-            w.I32(v.Variant);
+            TrafficRecord.Write(records.Begin(v.Id), v.Position, v.Heading, (byte)v.Kind, v.Variant, v.Speed);
         }
     }
 }
@@ -83,6 +79,7 @@ internal sealed class WalkersSection(GameSession session, Interest interest) : I
             w.I32(p.LookSeed);
             w.String(p.Line?.Id ?? "");
             w.F32((float)Math.Round(p.Speed, 1));
+            w.Byte((byte)p.Gear);
         }
     }
 }

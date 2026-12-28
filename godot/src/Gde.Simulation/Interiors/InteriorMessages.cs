@@ -14,12 +14,14 @@ public sealed record LeaveFlat(PlayerId Player) : ICommand;
 /// <summary>The floor level somebody stands on: who is on another one is in another room.</summary>
 public sealed record SetFloor(PlayerId Player, int Level) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
-public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
-public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
+public sealed record KickDoor(PlayerId Player, long Building, int Flat = 0) : ICommand;
+public sealed record ShootLock(PlayerId Player, long Building, int Flat = 0) : ICommand;
 /// <summary>A blow or a shot at the resident of the home the player is in.</summary>
 public sealed record StrikeResident(PlayerId Player, bool Shot) : ICommand;
 public sealed record TalkOut(PlayerId Player) : ICommand;
 public sealed record TakeLoot(PlayerId Player) : ICommand;
+/// <summary>A coin down the hall: a resident who is up looks the other way for a moment.</summary>
+public sealed record TossCoin(PlayerId Player) : ICommand;
 /// <summary>Buying what the desk the player stands at sells.</summary>
 public sealed record BuyAtCounter(PlayerId Player) : ICommand;
 /// <summary>A lookout outside distracts the resident, or warns the others.</summary>
@@ -64,7 +66,8 @@ public static class InteriorText
         TalkShy = new("interiors.talk.shy"), TalkApp = new("interiors.talk.app"), Agreed = new("interiors.talk.agreed"),
         Loot = new("interiors.loot.taken"), LootClean = new("interiors.loot.clean"), BagFull = new("interiors.loot.full"),
         Quota = new("interiors.loot.quota"), Empty = new("interiors.loot.empty"), Secured = new("interiors.loot.secured"),
-        Lost = new("interiors.loot.lost"), Wary = new("interiors.wary"), NeighboursFirst = new("interiors.neighbours.first"),
+        Lost = new("interiors.loot.lost"), Share = new("interiors.loot.share"),
+        Tossed = new("interiors.coin.tossed"), TossUsed = new("interiors.coin.used"), WishPaid = new("interiors.wish.paid"), Wary = new("interiors.wary"), NeighboursFirst = new("interiors.neighbours.first"),
         NeighboursAgain = new("interiors.neighbours.again"), NeighboursApp = new("interiors.neighbours.app"),
         LookoutSent = new("interiors.lookout.sent"), LookoutNobody = new("interiors.lookout.nobody"),
         LookoutDistract = new("interiors.lookout.distract"), LookoutLate = new("interiors.lookout.late"),

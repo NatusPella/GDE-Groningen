@@ -43,6 +43,21 @@ on:
         required: false
         default: false
         type: boolean
+      android_x86_64:
+        description: 'APK ook voor x86_64 (alleen voor de emulator van godot-rook.yml)'
+        required: false
+        default: false
+        type: boolean
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world)'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release met gde-world.tgz; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -313,6 +328,13 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS"
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEYSTORE_PASSWORD"
           } >> "$GITHUB_ENV"
+
+      # the release APK stays arm64 only; the emulator on a runner is x86_64
+      - name: x86_64 erbij voor de emulator
+        if: ${{ inputs.android_x86_64 }}
+        run: |
+          sed -i 's#^architectures/x86_64=false#architectures/x86_64=true#' godot/src/Gde.Game/export_presets.cfg
+          grep -q '^architectures/x86_64=true' godot/src/Gde.Game/export_presets.cfg
 
       - name: Pakket maken
         run: |

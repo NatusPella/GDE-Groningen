@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Gde.Wardrobe;
 using Gde.Activities;
 using Gde.Core;
 using Gde.Economy;
@@ -459,6 +460,7 @@ public partial class Main
             foreach (var needed in step.Requires)
                 if (needed.StartsWith("done:", StringComparison.Ordinal)) _session.Story.MarkDone(Me, needed["done:".Length..]);
                 else if (needed == "night") Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 23));
+                else if (needed == StoryFacts.HeistGearFact) Send(new BuySetCommand(Me, _session.Wardrobe.HeroOf(Me).Id() + ":incognito"));
                 else if (needed == "owns:bike") Send(new BuyCommand(Me, "fietsen", "omafiets"));
             if (step.Optional && !step.Side) Send(new PickStoryStep(Me, step.Id));
             foreach (var f in Jump(new WorldPos(step.Start!.X, step.Start.Y))) yield return f;

@@ -4,6 +4,7 @@
 // Writes godot/data-src/talk/{briefing,diary,banter,lines}.json and godot/text/{talk,barks}.nl.json.
 import fs from 'node:fs';
 import { register } from 'node:module';
+import { godotOrder, GODOT_OUTROS } from './godot-order.mjs';
 register('./stub-hook.mjs', import.meta.url);
 
 const root = new URL('../../../', import.meta.url);
@@ -179,7 +180,7 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
   }
   if (def.handBack?.say) out.handBack = key(`${k}.handBack`, def.handBack.say);
   if (def.intro) out.intro = def.intro.map((x, i) => key(`${k}.intro${i}`, x));
-  if (typeof def.outro === 'string') out.outro = key(`${k}.outro`, def.outro);
+  if (typeof def.outro === 'string') out.outro = key(`${k}.outro`, GODOT_OUTROS[step.id] ?? def.outro);
   if (def.nasleep) out.aftermath = def.nasleep.map((x, i) => key(`${k}.aftermath${i}`, x));
   const tail = beats.slotRij(step.title);
   if (tail) out.verdict = { speaker: speaker(tail[0]), text: key(`${k}.verdict`, tail[1]) };
@@ -268,7 +269,9 @@ const parts = Object.entries(arc.PARTS).map(([id, p]) => ({
     text: key(`diary.part.${id}.recap${i}`, text),
     ...(after ? { after } : {}),
   })),
-  steps: arc.STEPS.filter((s) => s.part === id).map((s) => s.id),
+  steps: godotOrder(arc.STEPS)
+    .filter((s) => s.part === id)
+    .map((s) => s.id),
 }));
 
 // ---- the talk on the road

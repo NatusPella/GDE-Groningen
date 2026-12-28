@@ -88,6 +88,23 @@ internal static class Pictures
         p.Bar(0.2, 0.93, 0.6, aim.Power, aim.Power is > 0.68 and < 0.88 ? Green : Accent);
     }
 
+    public static void Sjoel(Painter p, SjoelRun run, Aim aim)
+    {
+        static double At(double u) => 0.5 + u * 0.4;
+        p.Back(Dark);
+        for (var i = 0; i < SjoelRun.Gates.Length; i++)
+        {
+            var (at, value) = SjoelRun.Gates[i];
+            foreach (var side in new[] { -SjoelRun.Width, SjoelRun.Width })
+                p.Line(At(at + side), 0.12, At(at + side), 0.3, Accent, 4);
+            p.Text(At(at), 0.07, value.ToString());
+            p.Text(At(at), 0.37, run.In(i).ToString());
+        }
+        p.Line(At(aim.Across), 0.82, At(aim.Across), 0.55, Colors.White, 2);
+        p.Dot(At(aim.Across), 0.84, 11, Colors.White);
+        p.Bar(0.2, 0.93, 0.6, aim.Power, aim.Power is >= SjoelRun.MinPower and <= SjoelRun.MaxPower ? Green : Accent);
+    }
+
     public static void Carillon(Painter p, CarillonRun run)
     {
         p.Back(Dark);

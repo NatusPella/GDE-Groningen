@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using Gde.World;
 
 namespace Gde.Baker;
@@ -26,6 +27,9 @@ internal readonly record struct Placement(double X, double Y, float Y0, float An
 internal sealed record Listed(int Wall, int Frame, int Levels, float Depth, float Ridge, bool Hall, bool NoAwning, Archetype Archetype, string? RoofShape,
     (float Width, float Bay, float Height) Rhythm);
 
+/// <summary>A work of art of the art route (data-src/landmarks/art.json): the baker moves and turns it on the built map.</summary>
+internal sealed record ArtSpot(string Id, double X, double Y, string Kind, float Width);
+
 internal readonly record struct ModelTriangle(Vector3 A, Vector3 B, Vector3 C, uint Color);
 
 /// <summary>
@@ -43,6 +47,8 @@ internal sealed class Heroes
     private readonly Dictionary<(int, int), List<Placement>> _places = [];
     private readonly Dictionary<(long, long), Replaced> _replaced = [];
     private readonly Dictionary<(long, long), Listed> _listed = [];
+    private readonly Dictionary<(long, long), ArtSpot> _art = [];
+    public ArtSpot? ArtAt(Placement place) => _art.GetValueOrDefault(Key(new Point(place.X, place.Y)));
     public int Places { get; private set; }
     /// <summary>Models built by a C# builder; the rest come from the frozen file.</summary>
     public int FromCode { get; private set; }
@@ -102,6 +108,10 @@ internal sealed class Heroes
     {
         using var r = Open(path);
         var heroes = new Heroes();
+        var art = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "art.json");
+        if (File.Exists(art))
+            foreach (var spot in JsonSerializer.Deserialize<ArtSpot[]>(File.ReadAllText(art), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!)
+                heroes._art[Key(new Point(spot.X, spot.Y))] = spot;
         // a model with a C# builder is built (ADR 0116); the frozen triangles stand in for the others
         var builders = Gde.Baker.Models.ModelRegistry.All;
         using var inputs = Gde.Baker.Models.ModelRegistry.Inputs(path);
@@ -198,13 +208,34 @@ internal sealed partial class TileBaker
         foreach (var place in heroes.In(i, j))
         {
             var at = Local(new Point(place.X, place.Y));
+            var angle = place.Angle;
+            if (heroes.ArtAt(place) is { } art) (at, angle) = PlaceArt(art, at);
             var ground = Terrain(at) + place.Y0;
             var cell = Cell(at);
-            if (place.Near >= 0) Stamp(Mesh(cell, MeshKind.BuildingNear), heroes.Models[place.Near], at, ground, place.Angle);
+            if (place.Near >= 0) Stamp(Mesh(cell, MeshKind.BuildingNear), heroes.Models[place.Near], at, ground, angle);
             if (place.Far < 0) continue;
-            Stamp(Mesh(cell, MeshKind.BuildingFar), heroes.Models[place.Far], at, ground, place.Angle);
-            Stamp(_far, heroes.Models[place.Far], at, ground, place.Angle);
+            Stamp(Mesh(cell, MeshKind.BuildingFar), heroes.Models[place.Far], at, ground, angle);
+            Stamp(_far, heroes.Models[place.Far], at, ground, angle);
         }
+    }
+
+    private (Vector2 At, float Angle) PlaceArt(ArtSpot art, Vector2 spot)
+    {
+        List<ArtPlacement.Segment> near = [];
+        foreach (var road in _roads)
+        {
+            if (road.Tunnel) continue;
+            for (var i = 1; i < road.Points.Length; i++)
+            {
+                Vector2 a = road.Points[i - 1], b = road.Points[i];
+                var reach = ArtPlacement.RoadReach + Vector2.Distance(a, b) + road.Half;
+                if (Vector2.DistanceSquared(a, spot) < reach * reach) near.Add(new ArtPlacement.Segment(a, b, road.Half));
+            }
+        }
+        var buildings = _footprints.Where(r => Vector2.DistanceSquared(r[0], spot) < 200 * 200).ToList();
+        var seed = 0;
+        foreach (var c in art.Id) seed = seed * 31 + c;
+        return ArtPlacement.Place(spot, art.Kind == "muur", art.Width, seed, buildings, near, _water.Contains);
     }
 
     private static void Stamp(BakedMesh mesh, ModelTriangle[] model, Vector2 at, float ground, float angle)

@@ -29,15 +29,7 @@ public sealed class HandItems
     {
         if (!_things.TryGetValue(action, out var thing))
         {
-            if (Shape(action) is not var (size, offset, color)) return;
-            var mesh = new BoxMesh { Size = size, Material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.6f } };
-            var arrays = mesh.GetMeshArrays();
-            var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            for (var i = 0; i < vertices.Length; i++) vertices[i] += offset;
-            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-            var placed = new ArrayMesh();
-            placed.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
-            placed.SurfaceSetMaterial(0, mesh.Material);
+            if (Build(action) is not { } placed) return;
             var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = placed, InstanceCount = Capacity };
             _parent.AddChild(new MultiMeshInstance3D { Multimesh = multi, CustomAabb = new Aabb(new Vector3(-5000, -20, -5000), new Vector3(10000, 200, 10000)) });
             _things[action] = thing = new Thing(multi);
@@ -48,6 +40,36 @@ public sealed class HandItems
     public void End()
     {
         foreach (var thing in _things.Values) thing.Mesh.VisibleInstanceCount = thing.Count;
+    }
+
+    private static ArrayMesh? Build(UpperAction action)
+    {
+        var placed = new ArrayMesh();
+        if (action == UpperAction.Umbrella)
+        {
+            // a stick up from the hand with a shallow cone on it, over the head
+            Part(placed, new BoxMesh { Size = new Vector3(0.02f, 0.85f, 0.02f) }, new Vector3(0, 0.38f, 0), new Color(0.2f, 0.2f, 0.22f));
+            Part(placed, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.55f, Height = 0.2f, RadialSegments = 8, Rings = 0, CapBottom = false },
+                new Vector3(0, 0.82f, 0), new Color(0.16f, 0.33f, 0.55f), bothSides: true);
+            return placed;
+        }
+        if (Shape(action) is not var (size, offset, color)) return null;
+        Part(placed, new BoxMesh { Size = size }, offset, color);
+        return placed;
+    }
+
+    private static void Part(ArrayMesh into, PrimitiveMesh mesh, Vector3 offset, Color color, bool bothSides = false)
+    {
+        var arrays = mesh.GetMeshArrays();
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        for (var i = 0; i < vertices.Length; i++) vertices[i] += offset;
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        into.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        into.SurfaceSetMaterial(into.GetSurfaceCount() - 1, new StandardMaterial3D
+        {
+            AlbedoColor = color, Roughness = 0.6f,
+            CullMode = bothSides ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back,
+        });
     }
 
     private static (Vector3 Size, Vector3 Offset, Color Color)? Shape(UpperAction action) => action switch

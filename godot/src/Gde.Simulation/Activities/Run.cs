@@ -19,6 +19,7 @@ public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, 
     public double RaceAi { get; init; } = 1;
     public string FootballAi { get; init; } = "volg";
     public string FootballDuration { get; init; } = "eigen";
+    public string FootballOffside { get; init; } = "uit";
     /// <summary>Where the starter stands.</summary>
     public WorldPos Position { get; init; }
     public IFootballFixtures? Fixtures { get; init; }

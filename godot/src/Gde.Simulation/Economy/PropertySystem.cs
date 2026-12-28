@@ -172,6 +172,17 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         return false;
     }
 
+    public IEnumerable<string> HousesOf(PlayerId player) => _estates.TryGetValue(player, out var e) ? e.Houses : [];
+
+    /// <summary>A guest: the safehouses the host says are theirs.</summary>
+    public void MirrorHouses(PlayerId player, IReadOnlyCollection<string> houses)
+    {
+        if (houses.Count == 0 && !_estates.ContainsKey(player)) return;
+        var own = Get(player).Houses;
+        own.Clear();
+        own.UnionWith(houses);
+    }
+
     /// <summary>A safehouse of an old game.</summary>
     public void ImportHouse(PlayerId player, string area)
     {

@@ -26,11 +26,13 @@ public static class DifficultyTests
         var exported = JsonSerializer.Deserialize<Option[]>(File.ReadAllText(Path.Combine(Root(), "data-src", "difficulty", "options.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         Check.Equal(17, exported.Length, "options");
-        Check.Equal(17, DifficultyOptions.All.Length, "options");
+        // offside is of the Godot game alone (issue 1179)
+        var shared = DifficultyOptions.All.Where(o => o.Key != "footballOffside").ToArray();
+        Check.Equal(17, shared.Length, "options");
         var text = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Root(), "text", "difficulty.nl.json")))!;
         for (var i = 0; i < exported.Length; i++)
         {
-            var (js, own) = (exported[i], DifficultyOptions.All[i]);
+            var (js, own) = (exported[i], shared[i]);
             Check.Equal(js.Key, own.Key);
             Check.Equal(js.World, own.World, js.Key);
             Check.Equal(string.Join(" ", js.Steps), string.Join(" ", own.Steps), js.Key);

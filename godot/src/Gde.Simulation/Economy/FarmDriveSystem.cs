@@ -21,6 +21,10 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
     public const int Along = 20;
     public const double MinSpeed = 1, GoodSpeed = 8, MaxSpeed = 12, Done = 0.96, HireReach = 150;
     public const string Tractor = "trekker", Combine = "maaidorser";
+    /// <summary>Flat out with the implement in the ground for this long breaks it, as does a knock while it works.</summary>
+    public const double BreakSpeed = 10, BreakSeconds = 2, BreakKnock = 5;
+    /// <summary>Standing still with the lift up and the PTO off for this long repairs it.</summary>
+    public const double RepairSeconds = 5;
 
     public sealed class Work
     {
@@ -31,6 +35,9 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
         public int Count;
         public double Quality;
         public EntityId? Hired;
+        /// <summary>The machine that was last driven for this work.</summary>
+        public EntityId? Machine;
+        public double Rough, Repair, Health = 100;
         public double Share => Count / (double)Cells.Length;
     }
 
@@ -99,7 +106,10 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
 
     private void Stop(PlayerId player)
     {
-        if (_work.Remove(player, out var work) && work.Hired is { } hired) _returns.Add(hired);
+        if (!_work.Remove(player, out var work)) return;
+        // the implement comes off again; a broken one keeps showing it
+        if (work.Machine is { } machine && vehicles.Find(machine) is { ImplementBroken: false } v) (v.Work, v.Load) = (0, 0);
+        if (work.Hired is { } hired) _returns.Add(hired);
     }
 
     private void Hire(PlayerId player, Work work, FieldSpot at, SimContext context)
@@ -114,8 +124,31 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
     {
         if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || !Fits(v, Machine(work.Task, farm.CropOn(player, work.Field)))) return;
         var (lift, pto) = Needs(work.Task);
-        if (lift && !v.Lowered || pto && !v.Pto) return;
+        if (work.Machine != v.Id) (work.Machine, work.Health, work.Rough, work.Repair) = (v.Id, v.Health, 0, 0);
+        v.Work = (byte)(1 + (int)work.Task);
+        v.Load = (float)(work.Task switch
+        {
+            FarmTask.Harvest => work.Share,
+            FarmTask.Sow or FarmTask.Fertilise or FarmTask.Spray => 1 - work.Share,
+            _ => 0,
+        });
         var speed = Math.Abs(v.Speed);
+        var knock = work.Health - v.Health;
+        work.Health = v.Health;
+        if (v.ImplementBroken)
+        {
+            work.Repair = speed < 0.2 && !v.Lowered && !v.Pto ? work.Repair + context.Delta : 0;
+            if (work.Repair >= RepairSeconds) (v.ImplementBroken, work.Repair, work.Rough) = (false, 0, 0);
+            return;
+        }
+        var engaged = lift && v.Lowered || pto && v.Pto;
+        work.Rough = engaged && speed > BreakSpeed ? work.Rough + context.Delta : Math.Max(0, work.Rough - context.Delta);
+        if (engaged && (work.Rough >= BreakSeconds || knock > BreakKnock))
+        {
+            v.ImplementBroken = true;
+            return;
+        }
+        if (lift && !v.Lowered || pto && !v.Pto) return;
         if (speed < MinSpeed || speed > MaxSpeed) return;
         var x = (v.X - (at.X - at.Side / 2)) / at.Side;
         var y = (v.Y - (at.Y - at.Side / 2)) / at.Side;

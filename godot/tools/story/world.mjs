@@ -265,7 +265,10 @@ const start = (id, model, dx = 3, dy = 0) => car(model, byId.get(id).start.x + d
 put('M01', { vehicle: start('M01', 'klusbus') });
 const board = (id, vehicle, n = 0) => put(`${id}:${stagesWith(id, `boarded:${id}`)[n][1]}`, { type: 'board', vehicle });
 // three metres beside the start is inside the shop
-put(`M02:${stagesWith('M02', 'boarded:m02-van')[0][1]}`, { type: 'board', vehicle: car('klusbus', 235.8, 404.2) });
+put(`M02:${stagesWith('M02', 'boarded:m02-van')[0][1]}`, {
+  type: 'board',
+  vehicle: car('klusbus', 235.4, 405.1, 1.571),
+});
 board('M07', start('M07', 'mug'));
 board('M07', { model: 'tankwagen' }, 1); // where the chase ended
 board('M09', start('M09', 'trekker'));

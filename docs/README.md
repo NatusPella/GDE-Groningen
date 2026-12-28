@@ -49,6 +49,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-CONTROLLER-TEST.md](<GODOT-CONTROLLER-TEST.md>) | Checklist. De Godot-versie met een echte Xbox-controller nalopen, ongeveer tien minuten. |
 | [GODOT-INTERIEUR-CSHARP.md](<GODOT-INTERIEUR-CSHARP.md>) | Naslag. De interieurs van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
 | [GODOT-MODELLEN-CSHARP.md](<GODOT-MODELLEN-CSHARP.md>) | Naslag. De modellen van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-KAARTICONEN.md](<GODOT-KAARTICONEN.md>) | Naslag. De beeldtaal van de iconen op de kaart en minikaart van de Godot-versie. |
+| [GODOT-MODELLEN.md](<GODOT-MODELLEN.md>) | Naslag. Een bron per model: welke plekken zelf iets tekenen en wat ervoor in de plaats kwam. |
 | [GODOT-WEBBUILD.md](<GODOT-WEBBUILD.md>) | Naslag. Onderzoek en proef voor een webversie van de Godot-port. |
 | [GODOT-WERELDBOUW-CSHARP.md](<GODOT-WERELDBOUW-CSHARP.md>) | Naslag. De wereldbouw van de Godot-versie in C#. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
@@ -251,6 +253,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASEGATE-0.70-11-12.md](<RELEASEGATE-0.70-11-12.md>) | Wat er voor 0.70.0 (kwaliteitsronde: verhaaleinde, bijbanen, politie, levende wereld, fietsen en snelreizen) is gedraaid en wat niet, met wat nog op een eigen branch staat. |
 | [RELEASE-0.71-STAND.md](<RELEASE-0.71-STAND.md>) | Stand van de voorbereiding van 0.71.0 (13-12): per pakket de branch, wat gemerged is en wat blokkeert, de rode punten uit de gerichte controles en de gate-checklist met status. |
 | [RELEASE-0.71-REVIEWPLAN.md](<RELEASE-0.71-REVIEWPLAN.md>) | Plan voor de AI-code-review van 0.71.0: per gebied (netwerk, saves, hostrechten, releaseketen, wereld, speltekst, audio) de bestanden en wat de reviewer naloopt.
+| [TRAILER-GODOT-28-12.md](<TRAILER-GODOT-28-12.md>) | Trailer van de Godot-versie (72 s): wat beter moest, script met shots, muziek en titels, en hoe je hem opnieuw maakt. |
 | [TRAILER-GAMEPLAY-30-11.md](<TRAILER-GAMEPLAY-30-11.md>) | De nieuwe gameplaytrailer voor YouTube (30-11): shotlijst op de Flow-trailertrack, dekking van loopbanen, voertuigen en plekken, wat ontbreekt en de gevonden spelfouten. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |

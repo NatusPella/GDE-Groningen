@@ -1,0 +1,21 @@
+{
+ "ui.part.voordelen": "Voordelen",
+ "savings.where.voordeel": "Bij Bedrijven, onder Voordelen",
+ "perk.act": "Akte {0}",
+ "perk.buy": "Kopen voor €{0:N0}",
+ "perk.price": "€{0:N0}",
+ "perk.owned": "Van jou",
+ "perk.short": "Nog €{0:N0} te gaan",
+ "perk.stamkaart.name": "Stamkaart bij de garage",
+ "perk.stamkaart.effect": "Elke reparatie kost een kwart minder.",
+ "perk.reiskaart.name": "Kortingskaart voor de reis",
+ "perk.reiskaart.effect": "Snel reizen via de kaart kost de helft.",
+ "perk.reservesleutel.name": "Reservesleutel",
+ "perk.reservesleutel.effect": "De goedkoopste schuilplaats die je nog niet hebt, is meteen van jou.",
+ "perk.notaris.name": "Vriend bij de notaris",
+ "perk.notaris.effect": "Land en panden kosten een tiende minder.",
+ "perk.referentie.name": "Goede referentie",
+ "perk.referentie.effect": "Bijbanen betalen 15 procent meer.",
+ "perk.jaarkaart.name": "Jaarkaart",
+ "perk.jaarkaart.effect": "Snel reizen via de kaart is gratis."
+}

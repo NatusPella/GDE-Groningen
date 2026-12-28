@@ -30,6 +30,7 @@ public sealed partial class GameSession
         // a safehouse of your own is something to save for too (dagstaatbed.js)
         var homes = PlaceCatalog.Safehouses.Where(s => !Economy.Property.OwnsHouse(player, s.Area))
             .Select(s => new SavingsGoal("safehuis", s.Name, Economy.Property.HousePrice(player, s.Area))).Where(g => g.Price > 0);
-        return SavingsGoal.Pick(Economy.Wallet.Balance(player), SavingsGoal.Candidates(Economy, player, act, bar).Concat(homes));
+        var perks = Perks.ForSale(player).Select(p => new SavingsGoal("voordeel", p.Name, p.Price));
+        return SavingsGoal.Pick(Economy.Wallet.Balance(player), SavingsGoal.Candidates(Economy, player, act, bar).Concat(homes).Concat(perks));
     }
 }

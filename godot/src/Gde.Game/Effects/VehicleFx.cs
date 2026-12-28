@@ -18,7 +18,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         public double X, Y, Up, VelX, VelY, SkidX, SkidY, SkidUp;
         public bool Skidding, Seen, Wake, InWater;
         public double WakeX, WakeY;
-        public float Puff, Exhaust, Wreck, Crash;
+        public float Puff, Exhaust, Wreck, Crash, Drip;
     }
 
     private readonly Dictionary<long, Track> _tracks = [];
@@ -27,6 +27,8 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     private SkidMarks _skids = null!, _foam = null!;
     private double _delta, _cameraX, _cameraY;
     private float _wet;
+    /// <summary>How full the puddles stand, for the splash of a wheel through one.</summary>
+    public float Pool { get; set; }
 
     /// <summary>What lies under a spot.</summary>
     public Func<double, double, Surface> SurfaceAt { get; set; } = (_, _) => Surface.Road;
@@ -62,6 +64,20 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     }
 
     private static Color Dust(float alpha) => new(0.62f, 0.52f, 0.36f, alpha);
+
+    /// <summary>Is there a puddle to see here? Grass holds less than the street.</summary>
+    private bool Standing(double x, double y) =>
+        Gde.Environment.WeatherSystem.Puddle(x, y, Pool, SurfaceAt(x, y) == Surface.Grass) > 0.5;
+
+    /// <summary>A foot comes down; drops fly when it lands in a puddle.</summary>
+    public void Footfall(double x, double y, double up, double speed)
+    {
+        if (Pool <= 0 || Math.Abs(x - _cameraX) > 40 || Math.Abs(y - _cameraY) > 40 || !Standing(x, y)) return;
+        var hard = (float)Math.Clamp(speed / 4, 0.4, 1.3);
+        for (var i = 0; i < 8; i++)
+            _smoke.Emit(x + Rnd(-0.12f, 0.12f), y + Rnd(-0.12f, 0.12f), up + 0.05, Spread(1.1f * hard, 0.7f * hard, 1.9f * hard),
+                Rnd(0.2f, 0.4f), 0.055f, 0.035f, new Color(0.85f, 0.91f, 0.96f, 0.8f), 0.4f, 0, 9.8f, 0.06f, floor: up);
+    }
 
     private void Splash(double x, double y, double up, float strength)
     {
@@ -154,6 +170,28 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         var swimming = onWater && spec.Family != VehicleFamily.Boat && !spec.Flies;
         if (swimming && !t.InWater && speed > 2) Splash(x, y, up, (float)Math.Min(1, speed / 15));
         t.InWater = swimming;
+
+        // through a puddle: the water sprays up beside the wheel
+        if (speed > 4 && !spec.Flies && !onWater && spec.Family != VehicleFamily.Boat
+            && Standing(rearX, rearY))
+        {
+            var side = new Vector3((float)-fy, 0, (float)fx);
+            for (var i = 0; i < 3; i++)
+                _smoke.Emit(rearX + Rnd(-0.6f, 0.6f), rearY + Rnd(-0.6f, 0.6f), up + 0.1, side * Rnd(-2.2f, 2.2f) + Vector3.Up * Rnd(1, 2.8f),
+                    Rnd(0.25f, 0.5f), 0.09f, 0.06f, new Color(0.84f, 0.9f, 0.95f, 0.75f), 0.3f, 0, 9.8f, 0.1f, floor: up);
+        }
+
+        // rain water on the roof and the tail blows off once under way, until the car is dry
+        t.Drip -= delta;
+        if (t.Drip <= 0 && speed > 6 && _wet > 0.15f && motor && !onWater)
+        {
+            t.Drip = 0.09f / (_wet * Math.Min(2f, (float)speed / 10));
+            var side = (double)Rnd(-0.45f, 0.45f) * spec.Width;
+            var back = (double)Rnd(0.3f, 0.52f) * length;
+            _smoke.Emit(x - fx * back - fy * side, y - fy * back + fx * side, up + Rnd(0.8f, 1.35f),
+                new Vector3((float)(t.VelX * 0.45), Rnd(0.1f, 0.9f), (float)(t.VelY * 0.45)), Rnd(0.35f, 0.6f), 0.07f, 0.04f,
+                new Color(0.86f, 0.92f, 0.97f, 0.8f), 1.8f, 0, 9.8f, 0.09f, floor: up);
+        }
 
         t.Puff -= delta;
         if (t.Puff <= 0 && speed > 3)

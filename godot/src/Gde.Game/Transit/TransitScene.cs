@@ -54,6 +54,7 @@ public sealed class TransitScene
     private readonly HashSet<int> _wanted = [];
     private readonly StandardMaterial3D _stone = new() { AlbedoColor = new Color(0.66f, 0.64f, 0.6f), CullMode = BaseMaterial3D.CullModeEnum.Disabled };
     private readonly StandardMaterial3D _blue = new() { AlbedoColor = new Color(0.1f, 0.3f, 0.65f) };
+    private readonly StandardMaterial3D _white = new() { AlbedoColor = new Color(0.96f, 0.96f, 0.93f) };
     private double _stopTimer;
 
     private readonly Func<double, double, double> _ground;
@@ -132,10 +133,13 @@ public sealed class TransitScene
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
 
-    /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
+    /// <summary>A train by a film's spot: the films bring their own, a timetable train would stand in front of the actors.</summary>
+    public Func<double, double, bool>? TrainHidden { get; set; }
+
     /// <summary>Buses that are not drawn for this player: those in the way of a film.</summary>
     public Func<WorldPos, bool>? Hidden { get; init; }
 
+    /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
     public void Tick(ClockSystem clock, TrainSystem trains, BusSystem buses, double x, double y)
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
@@ -226,7 +230,7 @@ public sealed class TransitScene
     {
         var (path, along, set) = _standing[i];
         var (at, _) = path.At(along);
-        if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
+        if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach || (TrainHidden?.Invoke(at.X, at.Y) ?? false)) return;
         Consist(_cars, _data, _ground, -1 - i, path, along, set, Siding);
     }
 
@@ -302,6 +306,7 @@ public sealed class TransitScene
         if (train.Id == Inside) return;
         var route = train.Leg.Path;
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
+        if (TrainHidden?.Invoke(train.Position.X, train.Position.Y) ?? false) return;
         var set = SetOf(train.Leg);
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
         Consist(_cars, _data, _ground, id, route, train.Along, set, 0);
@@ -322,6 +327,9 @@ public sealed class TransitScene
         if (Locks is not null) (_lockMeshes ??= new LockMeshes(_root, Locks, _ground)).Draw(x, y, originX, originY);
         if (_trains is not null) (_signals ??= new SignalMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
+        // no station name over a film: it would be cut off above the actors
+        foreach (var (node, fx, fy, _) in _fixed)
+            if (node is Label3D) node.Visible = !(TrainHidden?.Invoke(fx, fy) ?? false);
         if ((_stopTimer -= delta) <= 0)
         {
             _stopTimer = 1;
@@ -369,7 +377,19 @@ public sealed class TransitScene
         if (_stopSigns.ContainsKey(key)) return;
         var sign = new Node3D { Rotation = new Vector3(0, yaw, 0) };
         sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.1f, 2.6f, 0.1f) }, Position = new Vector3(0, 1.3f, 0), MaterialOverride = _stone });
-        sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.45f, 0.08f) }, Position = new Vector3(0, 2.6f, 0), MaterialOverride = _blue });
+        sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.6f, 0.08f) }, Position = new Vector3(0, 2.6f, 0), MaterialOverride = _blue });
+        // L3 of the RVV (#1714): a white bus on both faces
+        foreach (var face in (ReadOnlySpan<float>)[0.043f, -0.043f])
+        {
+            void Part(float x, float y, float width, float height, float out_, Material material) => sign.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(width, height, 0.004f) }, Position = new Vector3(x, 2.6f + y, face * out_), MaterialOverride = material,
+            });
+            Part(0, 0.02f, 0.42f, 0.26f, 1, _white);
+            for (var window = -1; window <= 1; window++) Part(window * 0.12f, 0.06f, 0.09f, 0.09f, 1.08f, _blue);
+            Part(-0.12f, -0.12f, 0.08f, 0.08f, 1, _white);
+            Part(0.12f, -0.12f, 0.08f, 0.08f, 1, _white);
+        }
         _root.AddChild(sign);
         _stopSigns[key] = (sign, x, y);
     }

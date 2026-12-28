@@ -39,7 +39,6 @@ public partial class CutsceneDirector : Node3D
     private CutsceneDef? _film;
     private CutsceneView? _view;
     private CharacterRenderer? _people;
-    private FilmModels _models = null!;
     private SceneDef[] _playing = [];
     private Camera3D? _previousCamera;
     private string? _spoken;
@@ -67,6 +66,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
     public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
+
+    /// <summary>Is this within reach of the spot of the film on screen?</summary>
+    public bool Near(double x, double y, double reach) => _view?.Near(x, y, reach) ?? false;
 
     /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
     public CanvasLayer Overlay => _overlay;
@@ -105,7 +107,6 @@ public partial class CutsceneDirector : Node3D
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
     public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
-        _models = new FilmModels(vehicles);
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
         dialogue.Finished += id =>
         {
@@ -154,7 +155,10 @@ public partial class CutsceneDirector : Node3D
     }
 
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
-    public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
+    public (double X, double Y)? Elsewhere => _film is not null && (_film.Travels || _away) ? _view!.Focus(_time) : null;
+
+    // a film far from the player that has to be played at its place all the same
+    private bool _away;
 
     private readonly SkipHold _hold = new();
 
@@ -316,7 +320,10 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
+        var near = film.Place is { } spot && Math.Abs(spot.X - here.X) < 700 && Math.Abs(spot.Y - here.Y) < 700;
+        // a train, a bus or a car cannot be staged in whatever street the player happens to be
+        _away = !film.Travels && film.Place is not null && (AtPlace || !near && film.Set is null && film.Props.Any(p => FilmVehicles.Size(p.Kind) is not null));
+        if (film.Place is { } place && (film.Travels || near || _away))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
@@ -325,7 +332,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(film, here, _people, _models.Build, Ground);
+        _view = new CutsceneView(film, here, _people, FilmModels.Build, Ground);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
@@ -339,6 +346,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Reading time "no timer": a line without a voice stays until a key says go on (gesprekspoort.js).</summary>
     public Func<bool>? WaitsForKey { get; set; }
+
+    /// <summary>Every film with a place is played there, however far: for pictures from the command line.</summary>
+    public bool AtPlace { get; set; }
 
     private int _confirmed = -1;
 

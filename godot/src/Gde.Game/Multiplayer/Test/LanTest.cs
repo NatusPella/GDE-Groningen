@@ -167,6 +167,8 @@ public partial class LanTest : Node
         {
             // something for the guest to see: an ambulance call, a street scene and a ping
             _staged = true;
+            // a storm, so that the guest can show it gets the host's weather
+            _session.Weather.Forced = Gde.Environment.WeatherKind.Onweer;
             _session.Simulation.Publish(new Gde.Services.IncidentReported(Gde.Services.ServiceKind.Ambulance, at, new TextKey("services.call.medical")));
             var scene = _session.Services.Scenes.Start(0, new WorldPos(at.X + 8, at.Y), 0, _lan.Me, new SimContext(_session.Simulation),
                 _session.Simulation.TickCount * Simulation.TickSeconds);
@@ -252,7 +254,8 @@ public partial class LanTest : Node
         switch (_phase)
         {
             // the living world reaches a guest with the shared save, once a second: on a busy machine that is later than 3 s
-            case 1 when guest.TryGetMe(out var me) && _phaseTime > 3 && (_lan.Session.Services.Scenes.Scenes.Length > 0 || _phaseTime > 30):
+            case 1 when guest.TryGetMe(out var me) && _phaseTime > 3 && (_lan.Session.Services.Scenes.Scenes.Length > 0
+                    && _lan.Session.Weather.In(Gde.Environment.Region.Stad).Rain > 0.4 || _phaseTime > 30):
                 _start = me.Position;
                 int traffic = guest.Count("traffic"), walkers = guest.Count("walkers"), vehicles = guest.Count("vehicles");
                 GD.Print($"guest sees {traffic} traffic, {walkers} walkers, {vehicles} vehicles");
@@ -272,6 +275,10 @@ public partial class LanTest : Node
                 var drawn = guest.CopyWalkers(walking);
                 GD.Print($"guest has {services.Emergency.Units.Length} service vehicles, {services.Scenes.Scenes.Length} street scenes, {drawn} walkers to draw");
                 if (!Check(services.Emergency.Units.Length > 0 && services.Scenes.Scenes.Length > 0 && drawn > 0, "living world mirrored")) return;
+                var sky = _lan.Session.Weather.In(Gde.Environment.Region.Stad);
+                var carried = walking.Take(drawn).Count(w => w.Gear != Gde.Pedestrians.Gear.None);
+                GD.Print($"guest weather: rain {sky.Rain:0.00}, wet {sky.Wet:0.00}, pool {sky.Pool:0.00}; {carried} walkers with gear");
+                if (!Check(sky.Rain > 0.4 && sky.Wet > 0.05 && carried > 0, "weather and clothing of the host")) return;
                 // the screens read the local simulation: it must show the own wallet, not an empty one
                 Check(_lan.Session.Economy.Wallet.Balance(_lan.Me) == status!.Money, "own state shared");
                 GD.Print($"guest enters {near.Spec} {near.Position.DistanceTo(me.Position):0.0} m away");

@@ -9,7 +9,7 @@ namespace Gde.Game.Countryside;
 /// a parked tractor. A pure function of the parcel and the day, so every player sees the same without a message. Nothing
 /// of it stands on a parcel somebody bought.
 /// </summary>
-public sealed class FieldDecor(Node3D parent, Func<double, double, float> height, Mesh tractor)
+public sealed class FieldDecor(Node3D parent, Func<double, double, float> height)
 {
     private enum Piece { Post, Rail, Trough, Shelter, Pump, Silo, Barn, Rick, Pole, Wire, Bale, Tractor }
 
@@ -46,7 +46,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
             Fields.Bales(p, day, _bales);
             foreach (var bale in _bales) Put(Piece.Bale, At(bale.X, bale.Y), new Basis(Vector3.Up, -(float)bale.Angle));
             if (system.Fields.ParkedTractor(p, day, hour, wetness) is { } parked)
-                Put(Piece.Tractor, At(parked.X, parked.Y), new Basis(Vector3.Up, -(float)parked.Heading));
+                Put(Piece.Tractor, At(parked.X, parked.Y), new Basis(Vector3.Up, -(float)parked.Heading) * ModelRegister.AlongX);
         }
         for (var i = 0; i < _meshes.Length; i++) _meshes[i].VisibleInstanceCount = _counts[i];
 
@@ -196,7 +196,9 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
                 // two crossed boxes make the roll round enough
                 case Piece.Bale: s.Box(0, 0.65f, 0, 1.3f, 1.0f, 1.2f, 0xc9b26a).Box(0, 0.65f, 0, 1.0f, 1.3f, 1.21f, 0xbfa75e); break;
             }
-            _meshes[i] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = (Piece)i == Piece.Tractor ? tractor : s.Build(material), InstanceCount = Caps[i], VisibleInstanceCount = 0 };
+            _meshes[i] = (Piece)i == Piece.Tractor ? ModelRegister.Fleet("trekker", Caps[i])
+                : new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = s.Build(material), InstanceCount = Caps[i] };
+            _meshes[i].VisibleInstanceCount = 0;
             _nodes[i] = new MultiMeshInstance3D { Multimesh = _meshes[i], CustomAabb = new Aabb(new Vector3(-1500, -20, -1500), new Vector3(3000, 100, 3000)) };
             parent.AddChild(_nodes[i]);
         }

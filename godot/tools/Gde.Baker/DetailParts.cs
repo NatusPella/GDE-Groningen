@@ -13,7 +13,9 @@ namespace Gde.Baker;
 internal sealed partial class DetailParts
 {
     private const byte Near = 0, Small = 1;
-    private const byte OnGround = 0, AtHeight = 1, Following = 2;
+    private const byte OnGround = 0, AtHeight = 1, Following = 2, Anchored = 3;
+    // while set, triangles belong to one object that stands on the ground height of this point
+    private (double X, double Y)? _anchor;
     private const double Bucket = 100, TileM = 1000, GridX0 = 330, GridY0 = 75, SeaLevel = -2.3;
     private const int Block = 6;
 
@@ -202,6 +204,7 @@ internal sealed partial class DetailParts
             if (!double.IsFinite(p.X) || !double.IsFinite(p.Up) || !double.IsFinite(p.Y)) return;
         var bx = Math.Floor((a.X + b.X + c.X) / 3 / Bucket);
         var by = Math.Floor((a.Y + b.Y + c.Y) / 3 / Bucket);
+        if (_anchor is { } anchor) (mode, bx, by) = (Anchored, anchor.X, anchor.Y);
         var bucket = BucketAt(layer, mode, bx, by);
         foreach (var p in corners)
         {
@@ -216,7 +219,11 @@ internal sealed partial class DetailParts
     private Triangles BucketAt(byte layer, byte mode, double bx, double by)
     {
         if (_buckets.TryGetValue((layer, mode, bx, by), out var bucket)) return bucket;
-        bucket = new Triangles { Layer = layer, Mode = mode, X = (bx + 0.5) * Bucket, Y = (by + 0.5) * Bucket };
+        bucket = new Triangles
+        {
+            Layer = layer, Mode = mode,
+            X = mode == Anchored ? bx : (bx + 0.5) * Bucket, Y = mode == Anchored ? by : (by + 0.5) * Bucket,
+        };
         _buckets[(layer, mode, bx, by)] = bucket;
         _order.Add(bucket);
         return bucket;

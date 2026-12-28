@@ -37,6 +37,7 @@ public partial class MapScreen
         _find = RoundButton("magnifying-glass", "map.find", OpenNear);
         _rounds.AddChild(_find);
         _rounds.AddChild(RoundButton("navigation-arrow", "map.me", ToSelf));
+        _rounds.AddChild(RoundButton("list", "map.legend", ToggleLegend));
         var zoom = UiTheme.Column(6);
         zoom.Alignment = BoxContainer.AlignmentMode.Center;
         zoom.AddChild(ZoomButton("plus", "map.zoom_in", () => Step(-1)));
@@ -81,6 +82,7 @@ public partial class MapScreen
         AddChild(_credit);
 
         BuildNear();
+        BuildLegend();
         Resized += Arrange;
         MinimumSizeChanged += Arrange;
         ShowLayers();
@@ -156,6 +158,11 @@ public partial class MapScreen
         _notePlate.Position = new Vector2(right - _notePlate.Size.X, _scalePlate.Position.Y - 12 - _notePlate.Size.Y);
         _credit.ResetSize();
         _credit.Position = new Vector2(_layers.Position.X + _layers.Size.X + 16, Size.Y - _credit.Size.Y - 6);
+        if (_legend.Visible)
+        {
+            _legend.ResetSize();
+            _legend.Position = new Vector2(Math.Max(Margin, _rounds.Position.X - 24 - _legend.Size.X), Margin);
+        }
         if (_near.Visible)
         {
             _near.ResetSize();
@@ -220,6 +227,13 @@ public partial class MapScreen
     // off is what you turned off yourself: a group that starts off says nothing
     private bool Off(MapGroup group) => !group.Layers.Any(Starts) && group.Layers.Any(l => MapLegend.All.Any(d => d.Id == l && d.DefaultOn && l != "oogstklaarAlleen"));
 
+    /// <summary>Test pictures: the switches of one group.</summary>
+    public void ShowGroup(string id)
+    {
+        _open = null;
+        Toggle(MapGroups.All.First(g => g.Id == id));
+    }
+
     private void Toggle(MapGroup group)
     {
         CloseSearch();
@@ -258,6 +272,8 @@ public partial class MapScreen
             var on = item.Layers.Any(On);
             var button = Stacked(item.Icon, T($"map.s.{item.Key}"), 42, 21, !on, false);
             button.CustomMinimumSize = new Vector2(117, 99);
+            // the switch of a sign shows that sign, so the key is where you choose
+            if (Array.Exists(MapLegend.All, d => d.Id == item.Layers[0] && d.Group != LegendGroup.View)) Swap(button, item.Layers[0], on);
             button.Pressed += () => Switch(item.Layers, !on);
             row.AddChild(button);
         }
@@ -270,6 +286,18 @@ public partial class MapScreen
             CloseFlyout();
         };
         row.AddChild(share);
+    }
+
+    private static void Swap(Button button, string layer, bool on)
+    {
+        var column = button.GetChild<BoxContainer>(button.GetChildCount() - 1);
+        var picture = column.GetChild(0);
+        column.RemoveChild(picture);
+        picture.QueueFree();
+        var sample = Sample(layer, 54, 1.45f);
+        if (!on) sample.Modulate = new Color(1, 1, 1, 0.45f);
+        column.AddChild(sample);
+        column.MoveChild(sample, 0);
     }
 
     private void Switch(IEnumerable<string> layers, bool on)

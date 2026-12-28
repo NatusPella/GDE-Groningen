@@ -32,6 +32,7 @@ public sealed record DifficultyOptions
     public string FootballAi { get; init; } = "volg";
     /// <summary>"eigen", "kort" or "normaal".</summary>
     public string FootballDuration { get; init; } = "eigen";
+    public string FootballOffside { get; init; } = "uit";
     public double Income { get; init; } = 1;
     public double Fines { get; init; } = 1;
     public Choice Hints { get; init; }
@@ -59,7 +60,8 @@ public sealed record DifficultyOptions
         Def("targetFactor", "minigames", false, ["0.8", "1", "1.25"], ["1.25", "1", "0.8"]),
         Def("footballAi", "voetbal", false, ["volg", "ontspannen", "standaard", "uitdagend"], ["volg", "volg", "volg"]),
         Def("footballDuration", "voetbal", false, ["eigen", "kort", "normaal"], ["eigen", "eigen", "eigen"]),
-        Def("income", "geld", false, ["0.75", "0.9", "1", "1.15", "1.25"], ["1.15", "1", "0.9"]),
+        Def("footballOffside", "voetbal", false, ["uit", "aan"], ["uit", "uit", "uit"]),
+        Def("income", "geld", false, ["0.75", "0.9", "1", "1.15", "1.25"], ["1.15", "1", "1"]),
         Def("fines", "geld", false, ["0.5", "0.75", "1", "1.5"], ["0.5", "1", "1.5"]),
         Def("hints", "hulp", false, ["eigen", "aan", "uit"], ["aan", "eigen", "eigen"]),
         Def("storyMode", "hulp", false, ["uit", "aan"], ["uit", "uit", "uit"]),
@@ -86,7 +88,7 @@ public sealed record DifficultyOptions
             DriveAssist = C("driveAssist"), RaceAi = N("raceAi"),
             Qte = V("qte") switch { "makkelijk" => QteMode.Easy, "normaal" => QteMode.Normal, "overslaan" => QteMode.Skip, _ => QteMode.Own },
             TimeFactor = N("timeFactor"), TargetFactor = N("targetFactor"), FootballAi = V("footballAi"),
-            FootballDuration = V("footballDuration"), Income = N("income"), Fines = N("fines"), Hints = C("hints"),
+            FootballDuration = V("footballDuration"), FootballOffside = V("footballOffside"), Income = N("income"), Fines = N("fines"), Hints = C("hints"),
             StoryMode = V("storyMode") == "aan",
         };
     }

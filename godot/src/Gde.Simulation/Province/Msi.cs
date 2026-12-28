@@ -10,6 +10,12 @@ public readonly record struct MsiShow(int Kmh, MsiReason Reason);
 
 public enum MsiReason : byte { Blank, Regime, Rain, Jam, Incident }
 
+/// <summary>The picture over one lane: the number (or dark), a red cross, or the arrow to the lane left or right.</summary>
+public enum MsiLane : byte { Speed, Cross, Left, Right }
+
+/// <summary>A text panel beside or over the road (the DRIPs of the NDW table); the live texts are not fetched.</summary>
+public sealed record MsiDrip(double X, double Y, double Ux, double Uy);
+
 /// <summary>
 /// The matrix signs of game/js/roadsigns/msi.js. One rule for the board and the fine: an accident ahead 50 or 70, a jam 50 or
 /// 70, the fixed regime of the Ring, 80 in the rain, otherwise dark. Every screen works it out from the same weather.
@@ -29,9 +35,12 @@ public sealed class MsiNetwork
     private readonly Dictionary<(int, int), List<MsiPortal>> _grid = [];
     public IReadOnlyList<MsiPortal> Portals { get; }
 
-    public MsiNetwork(IReadOnlyList<MsiPortal> portals)
+    public IReadOnlyList<MsiDrip> Drips { get; }
+
+    public MsiNetwork(IReadOnlyList<MsiPortal> portals, IReadOnlyList<MsiDrip>? drips = null)
     {
         Portals = portals;
+        Drips = drips ?? [];
         foreach (var p in portals)
         {
             var key = Cell(p.X, p.Y);
@@ -51,7 +60,77 @@ public sealed class MsiNetwork
                 p.GetProperty("baan").GetString()!, p.GetProperty("km").GetDouble(), Math.Sin(heading), -Math.Cos(heading),
                 p.GetProperty("stroken").GetArrayLength()));
         }
-        return new MsiNetwork(portals);
+        var drips = new List<MsiDrip>();
+        if (document.RootElement.TryGetProperty("drips", out var list))
+            foreach (var d in list.EnumerateArray())
+            {
+                var heading = d.GetProperty("hdg").GetDouble() * Math.PI / 180;
+                drips.Add(new MsiDrip(d.GetProperty("x").GetDouble(), d.GetProperty("y").GetDouble(), Math.Sin(heading), -Math.Cos(heading)));
+            }
+        return new MsiNetwork(portals, drips);
+    }
+
+    private const double CrossReach = 500, IncidentReach = 1500, LaneWidth = 3.5;
+
+    /// <summary>
+    /// The nearest wreck on this carriageway downstream of the gantry: metres ahead and the lane (0 is the driver's left),
+    /// or null. game/js/roadsigns/msi.js.
+    /// </summary>
+    public static (double Distance, int Lane)? Incident(MsiPortal portal, IReadOnlyList<(double X, double Y)> wrecks)
+    {
+        (double Distance, int Lane)? best = null;
+        var half = portal.Lanes * LaneWidth / 2;
+        for (var i = 0; i < wrecks.Count; i++)
+        {
+            double dx = wrecks[i].X - portal.X, dy = wrecks[i].Y - portal.Y;
+            var ahead = dx * portal.Ux + dy * portal.Uy;
+            // to the right of the driver is positive (y runs south)
+            var side = dy * portal.Ux - dx * portal.Uy;
+            if (ahead < 0 || ahead > IncidentReach || Math.Abs(side) > half + 1 || ahead >= (best?.Distance ?? double.MaxValue)) continue;
+            best = (ahead, Math.Clamp((int)((side + half) / LaneWidth), 0, portal.Lanes - 1));
+        }
+        return best;
+    }
+
+    private const double JamNear = 30, JamReach = 2000;
+    private const int JamCars = 3;
+
+    /// <summary>Under 30 km/h; whole m/s, so that a guest with the rounded speed decides the same.</summary>
+    public static bool Crawls(double speed) => Math.Round(Math.Abs(speed)) <= 8;
+
+    /// <summary>
+    /// Metres to the nearest of the crawling cars downstream on this carriageway, or null when there are fewer than
+    /// three (game/js/roadsigns/msi3d.js). The cars are those that <see cref="Crawls"/>.
+    /// </summary>
+    public static double? Jam(MsiPortal portal, IReadOnlyList<(double X, double Y)> slow)
+    {
+        var (count, nearest) = (0, double.MaxValue);
+        var half = portal.Lanes * LaneWidth / 2;
+        for (var i = 0; i < slow.Count; i++)
+        {
+            double dx = slow[i].X - portal.X, dy = slow[i].Y - portal.Y;
+            var ahead = dx * portal.Ux + dy * portal.Uy;
+            if (ahead < JamNear || ahead > JamReach || Math.Abs(dy * portal.Ux - dx * portal.Uy) > half + 1) continue;
+            count++;
+            nearest = Math.Min(nearest, ahead);
+        }
+        return count >= JamCars ? nearest : null;
+    }
+
+    /// <summary>Per lane what the gantry shows for an incident: a cross over its lane and arrows beside it, within 500 m.</summary>
+    public static MsiLane LaneImage(int lane, (double Distance, int Lane)? incident) =>
+        incident is not { Distance: <= CrossReach } at ? MsiLane.Speed
+        : lane == at.Lane ? MsiLane.Cross
+        : lane == at.Lane - 1 ? MsiLane.Left
+        : lane == at.Lane + 1 ? MsiLane.Right
+        : MsiLane.Speed;
+
+    /// <summary>The amber lamps of a gantry at this moment: the upper pair 0.6 s, the lower 0.6 s, then 0.8 s dark.</summary>
+    public static (bool Upper, bool Lower) Flashers(double seconds, bool calm)
+    {
+        if (calm) return (true, true);
+        var t = seconds % 2.0;
+        return (t < 0.6, t >= 0.6 && t < 1.2);
     }
 
     private static (int, int) Cell(double x, double y) => ((int)Math.Floor(x / Grid), (int)Math.Floor(y / Grid));

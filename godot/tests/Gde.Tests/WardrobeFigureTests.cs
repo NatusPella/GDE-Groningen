@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Gde.Linked.Characters;
+using Gde.Pedestrians;
 using Gde.Wardrobe;
 
 namespace Gde.Tests;
@@ -112,6 +113,29 @@ public static class WardrobeFigureTests
             }
         Check.That(missing.Count == 0, $"not on the figure ({missing.Count}): {string.Join(' ', missing.Take(20))}");
         Check.That(same.Count == 0, $"colours that look alike ({same.Count}): {string.Join(' ', same)}");
+    }
+
+    [Test]
+    public static void HairStylesLookDifferent()
+    {
+        var models = Path.Combine(RulesSource.Repo, "game", "models", "mensen");
+        foreach (var female in (bool[])[false, true])
+        {
+            var rig = CharacterRig.Load(models, female ? "vrouw" : "man");
+            var looks = new Dictionary<string, string>(StringComparer.Ordinal);
+            var alike = new List<string>();
+            foreach (var style in Data.Value.Appearance.HairStyles)
+            {
+                var near = Array.Find(rig.Slots[(int)PartSlot.Head], p => p.Id == Pack.Value.HeadOf(female, style))!.Levels[0];
+                var head = new FigureMesh([.. near.Positions.SelectMany(p => new[] { p.X, p.Y, p.Z })], near.Bones, near.Weights, near.Colors, near.Indices);
+                var mesh = Pack.Value.Dressed(female, style, [], head, 0, Hand, Hand).Mesh;
+                var key = string.Join(',', mesh.Positions) + string.Join(',', mesh.Colors);
+                // a man's buzz cut is the short head with a tint of the shader (HairCover.Buzz)
+                if (!female && style == "buzz") continue;
+                if (!looks.TryAdd(key, style)) alike.Add($"{style}={looks[key]}");
+            }
+            Check.That(alike.Count == 0, $"{(female ? "vrouw" : "man")} {looks.Count} looks, alike: {string.Join(' ', alike)}");
+        }
     }
 
     [Test]
@@ -259,6 +283,54 @@ public static class WardrobeFigureTests
                 }
         }
         Check.That(bare.Count == 0, $"skin at the hips ({bare.Count}): {string.Join(", ", bare.Take(150))}");
+    }
+
+    [Test]
+    public static void TheStreetWearsTheWardrobeWithoutGaps()
+    {
+        var catalog = Data.Value;
+        var pack = Pack.Value;
+        // the pool is what bounds the meshes: every seed lands in it
+        var met = new HashSet<StreetOutfits.Pick>();
+        for (var i = 0; i < 40_000; i++)
+        {
+            var seed = StreetDresses.Seed(i * 37 % (1 << StreetDresses.Bits), (StreetDress)(i % 7));
+            var age = (AgeGroup)(i % 3);
+            var pick = StreetOutfits.Choose(seed, age);
+            Check.That(pick == StreetOutfits.Choose(seed, age) && StreetOutfits.Style(pick).Key == StreetOutfits.Style(pick).Key, "the same person twice");
+            Check.That(age == AgeGroup.Elderly == (pick.Kind == StreetOutfits.Kind.Elderly), "the old dress as the old do");
+            met.Add(pick);
+        }
+        Check.Equal(StreetOutfits.All().Count(), met.Count, "every outfit is worn by somebody");
+
+        var bare = new List<string>();
+        string[] winter = ["mutsje", "sjaal", "trui", "visserstrui", "gewatteerde_jas", "teddy_jas", "lange_jas", "werkhandschoen"];
+        foreach (var pick in StreetOutfits.All())
+        {
+            var style = StreetOutfits.Style(pick);
+            foreach (var piece in style.Pieces)
+            {
+                var (item, colour) = (piece[..piece.IndexOf('.')], piece[(piece.IndexOf('.') + 1)..]);
+                Check.That(catalog.Data.Items.Any(i => i.Id == item && i.Colors.Contains(colour)), $"{piece} is in the wardrobe");
+                Check.That(!winter.Contains(item), $"{piece} in summer");
+            }
+            Check.That(style.Pieces.Any(p => catalog.SlotOf(p) == "shoes"), $"{pick} has shoes");
+            for (var level = 0; level < FigurePack.Levels; level++)
+            {
+                var figure = pack.Dressed(style.Female, style.HairStyle, style.Pieces, Head, level, Hand, Hand);
+                Sound(figure, pick.ToString());
+                foreach (var stride in (float[])[0, 0.5f])
+                {
+                    var seen = SkinAtTheHips(figure, style.Female, stride);
+                    // a cropped top leaves a midriff on purpose
+                    if (seen > 0 && !style.Pieces.Any(p => p.StartsWith("crop_", StringComparison.Ordinal))) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
+                }
+            }
+        }
+        foreach (var female in (bool[])[false, true])
+            foreach (var sport in (bool[])[false, true])
+                Check.Equal(sport ? 4 : 3, StreetOutfits.Colours(catalog, female, "short", 0xc02020, 0x202060, sport).Pieces.Count, "colours");
+        Check.That(bare.Count == 0, $"skin at the hips ({bare.Count}): {string.Join("; ", bare.Take(60))}");
     }
 
     [Test]

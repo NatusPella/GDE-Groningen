@@ -123,13 +123,16 @@ public partial class Main
             if (_lorries[i] is { } idle) idle.Visible = false;
     }
 
-    // a cab and a box, nose towards +Z
+    // a tractor unit with its trailer, nose towards +Z
     private Node3D Lorry()
     {
         var node = new Node3D();
-        foreach (var (size, at, colour) in ((Vector3, Vector3, Color)[])[(new(2.4f, 2.2f, 4.6f), new(0, 1.9f, -0.9f), new Color(0.85f, 0.83f, 0.76f)),
-            (new(2.3f, 2f, 1.7f), new(0, 1.5f, 2.4f), new Color(0.2f, 0.42f, 0.3f)), (new(2.5f, 0.8f, 6.4f), new(0, 0.55f, 0.2f), new Color(0.12f, 0.12f, 0.13f))])
-            node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, Roughness = 0.8f } });
+        var unit = ModelRegister.Vehicle("vrachttrekker", new Color(0.2f, 0.42f, 0.3f));
+        unit.Position = new Vector3(0, 0, 2.6f);
+        var trailer = ModelRegister.Vehicle("oplegger", new Color(0.85f, 0.83f, 0.76f));
+        trailer.Position = new Vector3(0, 0, -3.2f);
+        node.AddChild(unit);
+        node.AddChild(trailer);
         AddChild(node);
         return node;
     }

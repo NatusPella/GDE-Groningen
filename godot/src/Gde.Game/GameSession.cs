@@ -36,6 +36,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public bool StoryCompleted(PlayerId player) => Story.IsDone(player, "E");
 
     public SideSightings SideSightings { get; private set; } = null!;
+    public SideFollowUps SideFollowUps { get; private set; } = null!;
     public readonly ClockSystem Clock = new();
     public readonly WeatherSystem Weather;
     public readonly PedestrianSystem Pedestrians;
@@ -105,6 +106,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
+        SideFollowUps = story.FollowUps;
+        story.Facts.HeistGear = player => Wardrobe.OwnsSet(player, "incognito") || Leisure.HasRentedBoat(player);
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
@@ -228,7 +231,31 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
 
     double IPedestrianEnvironment.Hour => Clock.Hour;
     int IPedestrianEnvironment.Day => Clock.Day;
-    double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;
+    private WeatherSample _streetSky;
+    private long _streetSkyTick = -1;
+
+    // every walker asks several times a tick, so the sample is made once per tick
+    private WeatherSample StreetSky
+    {
+        get
+        {
+            if (_streetSkyTick != Simulation.TickCount) (_streetSky, _streetSkyTick) = (Weather.In(Region.Stad), Simulation.TickCount);
+            return _streetSky;
+        }
+    }
+
+    double IPedestrianEnvironment.Wetness => StreetSky.Wet;
+    double IPedestrianEnvironment.Rain => StreetSky.Rain;
+    double IPedestrianEnvironment.Overcast => StreetSky.Overcast;
+    double IPedestrianEnvironment.Heat => StreetSky.Summer.Heat;
+    double IPedestrianEnvironment.CrowdFactor => WeatherCrowd.Factor(StreetSky, Clock.Hour);
+    bool IPedestrianEnvironment.Cover(double x, double y, double reach, out double cx, out double cy)
+    {
+        // never a tree behind a wall: walking there is in a straight line
+        if (Breakables.Field.Cover(x, y, reach, out cx, out cy) && World.Terrain?.InBuilding((x + cx) / 2, (y + cy) / 2) != true) return true;
+        (cx, cy) = (x, y);
+        return false;
+    }
     SkyKind IPedestrianEnvironment.Sky => Weather.In(Region.Stad).Kind switch
     {
         WeatherKind.Mist => SkyKind.Fog,

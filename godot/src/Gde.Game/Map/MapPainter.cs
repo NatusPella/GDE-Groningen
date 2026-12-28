@@ -1,4 +1,3 @@
-using Gde.Core;
 using Gde.Game.Ui;
 using Godot;
 
@@ -68,7 +67,7 @@ public static class MapPainter
     }
 
     /// <summary>
-    /// The route in three layers (.r1-.r3): paper, ink and on it yellow for the story or purple dashes for your own
+    /// The route in three layers (.r1-.r3): paper, ink and on it yellow for the story or yellow dashes for your own
     /// goal. <paramref name="size"/> 1 is the big map.
     /// </summary>
     public static void Route(CanvasItem canvas, in MapView view, Gde.World.NavRoute route, int segment, Gde.World.Point at, bool own, float size = 1)
@@ -121,7 +120,7 @@ public static class MapPainter
                 // off-screen stretches can be very long when zoomed in; only the phase matters there
                 if (length < 4000)
                     for (var s = -start; s < length; s += Dash + Gap)
-                        if (s + Dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + Dash, length), MapStyle.OwnRoute, 9 * size);
+                        if (s + Dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + Dash, length), UiTheme.Yellow, 9 * size);
                 start = (start + length) % (Dash + Gap);
             }
         }
@@ -161,46 +160,8 @@ public static class MapPainter
         canvas.DrawPolyline(_outline, MapStyle.Ink, size / 14, true);
     }
 
-    /// <summary>Another player: the shape and colour of their seat, with a person on it.</summary>
-    public static void Seat(CanvasItem canvas, Vector2 at, int seat, float size = 63)
-    {
-        var (shape, colour) = MapStyle.Seat(seat);
-        var half = size / 2;
-        Vector2[] ring = shape switch
-        {
-            'w' => [new(0, -half), new(half, 0), new(0, half), new(-half, 0)],
-            'h' => [.. Enumerable.Range(0, 9).Select(i => Vector2.FromAngle(MathF.PI + i * MathF.PI / 8) * half), new(half, half * 0.85f), new(-half, half * 0.85f)],
-            _ => [],
-        };
-        if (ring.Length == 0) MapIcons.Disc(canvas, at, size, colour, shape == 'r');
-        else
-        {
-            var points = ring.Select(p => at + p).ToArray();
-            canvas.DrawColoredPolygon(points.Select(p => p + new Vector2(3, 3)).ToArray(), MapStyle.Ink);
-            canvas.DrawColoredPolygon(points, colour);
-            canvas.DrawPolyline([.. points, points[0]], MapStyle.Ink, size / 14, true);
-        }
-        MapIcons.Sign(canvas, at, "user", size * 0.5f, MapStyle.Ink);
-    }
-
     private static readonly Vector2[] _arrow = [new(9, 0), new(-6.5f, 6.2f), new(-3.2f, 0), new(-6.5f, -6.2f)];
     private static readonly Vector2[] _shadow = new Vector2[4], _body = new Vector2[4], _outline = new Vector2[5];
-
-    /// <summary>The waypoint: a purple pin, its point on the spot.</summary>
-    public static void Pin(CanvasItem canvas, Vector2 at, float size = 63)
-    {
-        var head = at + new Vector2(0, -size * 0.8f);
-        canvas.DrawColoredPolygon([at, head + new Vector2(-size / 4, size / 4), head + new Vector2(size / 4, size / 4)], MapStyle.Ink);
-        MapIcons.Disc(canvas, head, size, MapStyle.OwnRoute);
-        MapIcons.Sign(canvas, head, "map-pin", size * 0.56f, MapStyle.Ink);
-    }
-
-    /// <summary>The goal of the story: the big yellow pin with the finish flag (90 on the map).</summary>
-    public static void Objective(CanvasItem canvas, Vector2 at, float size = 90)
-    {
-        MapIcons.Disc(canvas, at, size, UiTheme.Yellow);
-        MapIcons.Sign(canvas, at, "flag-checkered", size * 0.58f, MapStyle.Ink);
-    }
 
     /// <summary>Centred text with a halo, for names on the land.</summary>
     public static void Name(CanvasItem canvas, Font font, Vector2 at, string text, int size, Color color, Color halo)
@@ -209,7 +170,4 @@ public static class MapPainter
         var origin = at - new Vector2(width / 2, -size / 3f);
         canvas.DrawStringOutline(font, origin, text, HorizontalAlignment.Left, -1, size, 6, halo);
         canvas.DrawString(font, origin, text, HorizontalAlignment.Left, -1, size, color);
-    }
-
-    public static IEnumerable<Player> Others(IReadOnlyList<Player> players, PlayerId me) => players.Where(p => p.Connected && p.Id != me);
-}
+    }}

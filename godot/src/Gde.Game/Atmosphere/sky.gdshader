@@ -1,5 +1,14 @@
 // Sky: gradient, sun and its glow, moon, stars, drifting summer clouds and the rainbow after a shower.
+// On the higher levels the clouds are a volume, marched at a quarter of the resolution; the flat ones are the fallback
+// and what the reflections see.
 shader_type sky;
+render_mode use_quarter_res_pass;
+
+// 0 keeps the flat clouds
+uniform int volume_steps = 0;
+uniform sampler3D cloud_noise : filter_linear, repeat_enable;
+// how much of a shower is in the clouds, 0..1
+uniform float storm = 0.0;
 
 uniform vec3 zenith : source_color;
 uniform vec3 horizon : source_color;
@@ -37,7 +46,77 @@ vec3 shade_grey(vec3 c) {
     return vec3(dot(c, vec3(0.3, 0.55, 0.15)));
 }
 
+// density at a point of the layer; h 0 at the flat base, 1 at the top
+float cloud_density(vec3 p, float h, bool detail) {
+    vec3 wind = vec3(gde_sky_offset.x, 0.0, gde_sky_offset.y) * 900.0;
+    vec3 q = p + wind;
+    float shape = texture(cloud_noise, q / 6200.0).r;
+    float coverage = mix(0.34, 0.92, cover);
+    // flat bottoms, rounded tops; a shower builds them higher
+    float profile = smoothstep(0.0, 0.12, h) * (1.0 - smoothstep(mix(0.45, 0.8, storm), 1.0, h));
+    float density = clamp((shape * profile - (1.0 - coverage) * 0.78) * 3.4, 0.0, 1.0);
+    if (detail && density > 0.0) {
+        float crumbs = texture(cloud_noise, q / 1350.0).r;
+        density = clamp(density - (1.0 - crumbs) * 0.55 * (1.0 - density), 0.0, 1.0);
+    }
+    return density;
+}
+
+// colour already multiplied by the opacity, and the opacity
+vec4 cloud_volume(vec3 d, vec2 pixel) {
+    const float base = 1100.0;
+    float thickness = mix(900.0, 1500.0, storm);
+    float near = base / d.y;
+    float far = min((base + thickness) / d.y, near + 5200.0);
+    float step_length = (far - near) / float(volume_steps);
+    float t = near + step_length * fract(52.98 * fract(dot(pixel, vec2(0.0671, 0.00584))));
+    vec3 to_light = night < 0.5 ? sun_direction : moon_direction;
+    float facing = dot(d, to_light);
+    // light scatters mostly forwards: the edges round the sun shine
+    float phase = 0.75 + 0.9 * pow(max(facing, 0.0), 6.0);
+    vec3 lit = mix(horizon, sun_colour, 0.7) * mix(1.12, 0.14, night) * mix(1.0, 0.55, cover * cover) * (1.0 - 0.45 * storm);
+    vec3 shade = mix(zenith, horizon, 0.55) * mix(0.8, 0.5, cover) * (1.0 - 0.5 * storm);
+    vec3 light = vec3(0.0);
+    float through = 1.0;
+    for (int i = 0; i < volume_steps && through > 0.03; i++) {
+        vec3 p = d * t;
+        float h = (p.y - base) / thickness;
+        float density = cloud_density(p, h, true);
+        if (density > 0.01) {
+            float above = 0.0;
+            for (int k = 1; k <= 3; k++) {
+                vec3 s = p + to_light * (150.0 * float(k * k) * 0.6 + 60.0);
+                float sh = (s.y - base) / thickness;
+                if (sh < 1.0) above += cloud_density(s, sh, false) * float(k);
+            }
+            float sunlit = exp(-above * 0.85);
+            vec3 colour = mix(shade * (0.7 + 0.5 * h), lit, sunlit * min(phase, 1.35));
+            colour += sun_colour * pow(max(facing, 0.0), 10.0) * sunlit * 0.5 * (1.0 - night) * (1.0 - cover);
+            float alpha = 1.0 - exp(-density * step_length * 0.0085);
+            light += colour * alpha * through;
+            through *= 1.0 - alpha;
+        }
+        t += step_length;
+    }
+    float opacity = 1.0 - through;
+    // far away they sink into the haze of the horizon
+    float haze = 1.0 - smoothstep(0.015, 0.2, d.y);
+    light = mix(light, horizon * opacity, haze * 0.8);
+    float fade = smoothstep(0.005, 0.06, d.y);
+    return vec4(light, opacity) * fade;
+}
+
 void sky() {
+    if (AT_QUARTER_RES_PASS) {
+        if (volume_steps > 0 && !AT_CUBEMAP_PASS && EYEDIR.y > 0.005) {
+            vec4 volume = cloud_volume(EYEDIR, FRAGCOORD.xy);
+            COLOR = volume.rgb;
+            ALPHA = volume.a;
+        } else {
+            COLOR = vec3(0.0);
+            ALPHA = 0.0;
+        }
+    } else {
     vec3 d = EYEDIR;
     float up = max(d.y, 0.0);
     vec3 colour = mix(horizon, zenith, pow(up, 0.55));
@@ -100,9 +179,17 @@ void sky() {
             wisp = smoothstep(0.55, 0.9, wisp) * smoothstep(0.35, 0.75, noise(h * 0.6 + 4.0)) * smoothstep(0.03, 0.25, d.y);
             colour = mix(colour, lit, wisp * 0.45 * (1.0 - cover) * (1.0 - 0.7 * night));
         }
-        colour = mix(colour, cloud, body * 0.92);
+        bool volume = volume_steps > 0 && !AT_CUBEMAP_PASS;
+        if (!volume) {
+            colour = mix(colour, cloud, body * 0.92);
+        }
+    }
+    if (volume_steps > 0 && !AT_CUBEMAP_PASS) {
+        vec4 volume = QUARTER_RES_COLOR;
+        colour = colour * (1.0 - volume.a) + volume.rgb;
     }
     colour = mix(colour, mix(horizon, shade_grey(horizon), 0.6) * 0.85, cover * cover * 0.6);
     colour = mix(colour, ground, smoothstep(0.0, -0.08, d.y));
     COLOR = colour + vec3(0.7, 0.75, 0.9) * gde_sky_flash * 0.8;
+    }
 }

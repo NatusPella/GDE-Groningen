@@ -44,6 +44,7 @@ public partial class Main
     private readonly FilmCurtain _curtain = new();
     private CombatView? _combat;
     private ServicesView? _servicesView;
+    private CityLife.VignetteView? _vignettes;
     private ActivitiesView? _activities;
     private ArenaView? _arena;
     private Incidents.IncidentsView? _incidents;
@@ -125,6 +126,7 @@ public partial class Main
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
+        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
@@ -139,14 +141,30 @@ public partial class Main
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
         _interiors.Ground = _session.World.GroundHeight;
         _interiors.Hour = () => _session.Clock.Hour;
+        _interiors.Sfx = key => _audio?.PlaySfx(key);
+        _interiors.Day = () => _session.Clock.Day;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         SetupForum();
+        SetupMarkt();
+        SetupLandmarks();
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
         AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
+        _province.Calm = () => _options.NoFlashes;
+        _province.RoadState = (wrecks, slow) =>
+        {
+            if (Guest) { _lan!.Guest!.RoadState(wrecks, slow); return; }
+            foreach (var car in _session.Traffic.Vehicles)
+                if (car.Kind != Gde.Traffic.VehicleKind.Bike && Gde.Province.MsiNetwork.Crawls(car.Speed))
+                    slow.Add((car.Position.X, car.Position.Y));
+            var all = _session.Vehicles.Vehicles;
+            for (var i = 0; i < all.Count; i++)
+                if (all[i].Wrecked) wrecks.Add((all[i].X, all[i].Y));
+                else if (Gde.Province.MsiNetwork.Crawls(all[i].Speed)) slow.Add((all[i].X, all[i].Y));
+        };
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
@@ -329,6 +347,8 @@ public partial class Main
             _activities!.Visible = _sideJobs!.Visible = !filming;
             _fleet.Filming = filming;
             _fleet.Actors = filming ? _director.Walked : [];
+            // the world stands still in a film of one's own, so the trains by the spot go now
+            _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
             // the other players are no extras in this one
             if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
@@ -396,7 +416,11 @@ public partial class Main
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
         _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate)
+        {
+            Me = Me,
+            StoryWantsBlack = () => _session.Story.Missing(Me) == Gde.Story.StoryFacts.HeistGearFact,
+        };
         _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));
@@ -443,12 +467,15 @@ public partial class Main
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
+        _vignettes!.Update(delta, _originX, _originY, FocusX, FocusY);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _incidents!.UpdateFrame(_originX, _originY, FocusX, FocusY);
         _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         UpdateForum(delta);
+        UpdateMarkt();
+        _landmarks!.Update(FocusX, FocusY, _originX, _originY);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
@@ -461,8 +488,12 @@ public partial class Main
         if (_nav is not null)
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
-            _social?.CopyMarkers(_nav.Markers);
-            _sideStories.CopyMarkers(_nav.Markers, Translate);
+            _nav.Calls.Clear();
+            _social?.CopyMarkers(_nav.Calls);
+            _nav.Missions.Clear();
+            _sideStories.CopyMarkers(_nav.Missions, Translate);
+            _nav.Overlay.Working = _sideJobs.Working;
+            _nav.Overlay.ColourOf ??= ColourOfPlayer;
         }
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);

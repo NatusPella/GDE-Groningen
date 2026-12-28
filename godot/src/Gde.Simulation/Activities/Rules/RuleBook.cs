@@ -13,6 +13,7 @@ public static class RuleBook
         ["climb"] = s => new ClimbRun(s),
         ["ski"] = s => new SkiRun(),
         ["penalty"] = s => new PenaltyRun(s),
+        ["sjoel"] = s => new SjoelRun(s),
         ["pancake"] = s => new PancakeRun(s),
         ["carillon"] = s => new CarillonRun(s),
         ["fishing"] = s => new FishingRun(s),

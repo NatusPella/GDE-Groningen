@@ -224,6 +224,7 @@ public sealed class Animator
         UpperAction.Bag => LeftHanded ? Clip.BagLeft : Clip.Bag,
         UpperAction.Stick => Clip.Stick,
         UpperAction.Rollator => Clip.Rollator,
+        UpperAction.Umbrella => Clip.Umbrella,
         UpperAction.Photo => Clip.Photo,
         UpperAction.Clap => Clip.Clap,
         UpperAction.HandsUp => Clip.HandsUp,

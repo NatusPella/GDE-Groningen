@@ -1,0 +1,27 @@
+// Godot-only changes to the first hour (#1597, owner 28-12): Beppe's soup comes after 'Even pinnen' and J1, N2 and
+// W1 are one evening, at the hours the JavaScript home scenes play. convert.mjs and talk.mjs lay this over game/js.
+const ORDER =
+  'M00 h1x-flat h1-vismarkt M01 h1x-bakkie h1x-bakkierit N1 h1x-kopieer J1 N2 W1 h2-scooters h2x-slalom h2-bon h2x-stempel h2x-route M02 N3 h1x-verken N4'.split(
+    ' ',
+  );
+
+/** The steps in the order of the Godot game: the first hour as above, the rest as it was. */
+export function godotOrder(steps) {
+  const first = ORDER.map((id) => steps.find((s) => s.id === id)).filter(Boolean);
+  return [...first, ...steps.filter((s) => !ORDER.includes(s.id))];
+}
+
+export const GODOT_CLOCKS = { J1: 17.5, N2: 18.5, W1: 2.5, 'h2-scooters': 9 };
+
+export const GODOT_LEADS = {
+  N2: 'Nu zit er ook nog een duif op de deurmat, en op de gang staat een oude man. Even kijken.',
+  W1: 'Midden in de nacht en ik sta nog in de keuken. Het ruikt naar olie: ik wil je iets laten proeven.',
+  'h2-scooters':
+    'Goedemorgen. Er staan scooters dwars over de stoep voor ons portiek, en een man in een neon gilet bemoeit zich ermee. Even naar buiten.',
+  N3: 'Mijn Friese oma Beppe had gebeld: of Tessa meekomt voor soep. De pas is terug, dus nu. Naar haar huis aan de westrand van de Stad. Eerst eten, dan praten.',
+};
+
+export const GODOT_OUTROS = {
+  M01: 'Pinnen kan pas morgen. Nieuw doel: de bijbaan van Sjabbe in de Herestraat.',
+  M02: 'Sjabbe gaf Tessa haar pas terug. De reuzen werken voor Jelle Terpstra, en hij vroeg naar het museum. Nieuw doel: soep eten bij Beppe, daarna naar Het Loket.',
+};

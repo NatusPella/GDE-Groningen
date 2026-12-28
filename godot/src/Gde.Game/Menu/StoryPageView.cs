@@ -64,6 +64,7 @@ public partial class Main
         parts.Add(goal is { } spot
             ? Menu.Kit.Main("path", Word("ui.menu.route"), () => { Mark(spot.X, spot.Y); _hud!.SetMenu(false); })
             : Menu.Kit.Main("play", Word("ui.menu.resume"), () => _hud!.SetMenu(false)));
+        if (goal is { } far && TripKnob(far.X, far.Y) is { } trip) parts.Add(trip);
         var row = UiKit.Columns(photo, Menu.Kit.Detail([.. parts]));
         row.GetChild<Control>(1).SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         row.GetChild<Control>(1).CustomMinimumSize = new Vector2(600, 0);

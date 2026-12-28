@@ -14,9 +14,31 @@ public sealed record TrailerVoice(double At, string File, string? Subtitle = nul
 /// <summary>The end card: it covers the picture, so a shot with a card needs no camera.</summary>
 public sealed record TrailerCard(string Title, string Tagline);
 
+/// <summary>
+/// A vehicle of the shot's own, moved along a way at a steady speed: either points x, y (and height) or two ends of
+/// a route by road. Start is how far along it is when the shot begins, in metres. Water puts it on the water level.
+/// </summary>
+public sealed record TrailerMover(
+    string Model, double[][]? Path = null, double[]? Route = null, double Speed = 10, double Start = 0, string? Paint = null,
+    bool Siren = false, bool Water = false, double Up = 0, bool Rider = false, int Player = 0, string? Name = null, double Size = 1);
+
+/// <summary>A figure of the shot's own: "tammo", "tessa" or a number for a passer-by, walking along points x, y.</summary>
+public sealed record TrailerPerson(string Look, double[][] Path, double Speed = 1.3, double Start = 0, string? Action = null, string? Name = null);
+
+/// <summary>
+/// The camera rides with a mover: eye and look as metres ahead, to the right and up of it. EyeTo and LookTo are
+/// where they have drifted to at the end of the shot.
+/// </summary>
+public sealed record TrailerFollow(int Mover, double[] Eye, double[] Look, double Fov = 55, double[]? EyeTo = null, double[]? LookTo = null);
+
+/// <summary>A film of the story from a moment of it: its own camera, figures and voices.</summary>
+public sealed record TrailerFilm(string Id, double From = 0);
+
 public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
-    TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null);
+    TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
+    string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
+    TrailerFilm? Film = null, bool Traffic = true);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 
@@ -41,7 +63,7 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
         var wrong = new List<string>();
         if (Fps is < 10 or > 60) wrong.Add("fps outside 10..60");
         if (Shots is not { Length: > 0 }) return [.. wrong, "no shots"];
-        if (Shots[0].Camera is null) wrong.Add("the first shot needs a camera: it says where the world is loaded");
+        if (Shots[0].Camera is null && Shots[0].Focus is null) wrong.Add("the first shot needs a camera or a focus: it says where the world is loaded");
         var ids = new HashSet<string>();
         foreach (var shot in Shots)
         {
@@ -49,7 +71,14 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
             if (!ids.Add(shot.Id)) Bad("id used twice");
             if (shot.Seconds is < 0.5 or > 60) Bad("seconds outside 0.5..60");
             if (shot.Hour is < 0 or >= 24) Bad("hour outside 0..24");
-            if (shot.Camera is null && shot.Card is null) Bad("neither camera nor card");
+            if (shot.Camera is null && shot.Card is null && shot.Follow is null && shot.Film is null) Bad("neither camera nor card");
+            if ((shot.Follow is not null || shot.Film is not null) && shot.Focus is null) Bad("a follow or film shot needs a focus");
+            if (shot.Follow is { } follow && (follow.Mover < 0 || follow.Mover >= (shot.Movers?.Length ?? 0))) Bad("follow without that mover");
+            if (shot.Follow is { } ride && (ride.Eye is not { Length: 3 } || ride.Look is not { Length: 3 })) Bad("follow eye and look are ahead, right, up");
+            foreach (var mover in shot.Movers ?? [])
+                if (mover.Route is not { Length: 4 } && mover.Path is not { Length: >= 2 }) Bad("a mover needs a path of two points or a route x, y, x, y");
+            foreach (var person in shot.People ?? [])
+                if (person.Path is not { Length: >= 1 }) Bad("a person needs a path");
             if (shot.Focus is { Length: not 2 }) Bad("focus is x, y");
             var before = -1.0;
             foreach (var key in shot.Camera ?? [])
@@ -92,6 +121,32 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
         }
         return new CameraPose(Curve(k => k.Eye[0]), Curve(k => k.Eye[1]), Curve(k => k.Eye[2]),
             Curve(k => k.Look[0]), Curve(k => k.Look[1]), Curve(k => k.Look[2]), Curve(k => k.Fov));
+    }
+
+    /// <summary>The point and the direction (radians, 0 east) a number of metres along points x, y (and height).</summary>
+    public static (double X, double Y, double Up, double Heading) Along(IReadOnlyList<double[]> path, double metres)
+    {
+        static double Up(double[] p) => p.Length > 2 ? p[2] : 0;
+        (double X, double Y, double U) At(double d)
+        {
+            for (var i = 1; i < path.Count; i++)
+            {
+                double[] a = path[i - 1], b = path[i];
+                var length = Math.Sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                if (length > 0 && (d <= length || i == path.Count - 1))
+                {
+                    var u = d / length;
+                    return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Up(a) + (Up(b) - Up(a)) * Math.Clamp(u, 0, 1));
+                }
+                d -= length;
+            }
+            return (path[0][0], path[0][1], Up(path[0]));
+        }
+        var here = At(metres);
+        // the heading over a few metres, so a bend is taken smoothly
+        var (back, ahead) = (At(Math.Max(0, metres - 4)), At(Math.Max(0, metres - 4) + 8));
+        var heading = path.Count > 1 ? Math.Atan2(ahead.Y - back.Y, ahead.X - back.X) : 0;
+        return (here.X, here.Y, here.U, heading);
     }
 
     /// <summary>Where the world is loaded and lives for a shot: as given, else where the camera first looks; a card keeps the place before it.</summary>

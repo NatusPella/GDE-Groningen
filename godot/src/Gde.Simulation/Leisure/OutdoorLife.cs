@@ -6,7 +6,7 @@ public enum Mount : byte { Bicycle, RoadBike, Motorcycle, Horse }
 public enum PropKind : byte { Towel, Blanket, Basket, Parasol, Ball, IceCart, Rod }
 
 /// <summary>Somebody on foot. All are adults; Seed picks the look, Colour-like variety and nothing else.</summary>
-public readonly record struct Outdoor(long Id, double X, double Y, double Heading, double Speed, Doing Doing, Wear Wear, int Seed);
+public readonly record struct Outdoor(long Id, double X, double Y, double Heading, double Speed, Doing Doing, Wear Wear, int Seed, bool Seated = false);
 
 public readonly record struct Mounted(long Id, Mount Mount, double X, double Y, double Heading, double Speed, int Seed);
 
@@ -247,7 +247,7 @@ public sealed class OutdoorLife(OutdoorData data)
         {
             var a = facing + p * Math.Tau / count;
             var doing = p % 4 == 0 ? Doing.Eat : p % 4 == 1 ? Doing.Drink : p % 4 == 2 ? Doing.Talk : Doing.Sit;
-            into.People.Add(new Outdoor(id + p, x + Math.Cos(a) * 1.05, y + Math.Sin(a) * 1.05, a + Math.PI, 0, doing, wear, Seed(id + p)));
+            into.People.Add(new Outdoor(id + p, x + Math.Cos(a) * 1.05, y + Math.Sin(a) * 1.05, a + Math.PI, 0, doing, wear, Seed(id + p), Seated: true));
         }
     }
 

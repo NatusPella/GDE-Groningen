@@ -68,6 +68,36 @@ internal static class WorldExport
         index["global"] = global;
         File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(index));
         Console.WriteLine($"world: {tiles.Count} tiles in one index");
+        LevelSeams(output);
+    }
+
+    // no steps in the terrain where two tiles meet (#1855): the game and the baker read the same rasters
+    private static void LevelSeams(string output)
+    {
+        var index = Json(output, "index.json");
+        var keys = new Dictionary<(int I, int J), string>();
+        var rasters = new Dictionary<(int I, int J), TerrainRaster>();
+        foreach (var (key, t) in index["tiles"]!.AsObject())
+        {
+            if (Truthy(t!["ov"]) || Truthy(t["in"]) || key.StartsWith('o')) continue;
+            Gdt.ReadTile(Slice(output, index, t), out var raster, Gdt.RasterSection);
+            if (raster is null) continue;
+            var at = ((int)t["i"]!, (int)t["j"]!);
+            keys[at] = key;
+            rasters[at] = raster;
+        }
+        var replace = new Dictionary<string, byte[]>();
+        foreach (var at in TerrainSeams.Level(rasters))
+        {
+            var raw = new MemoryStream();
+            using (var inflate = new DeflateStream(new MemoryStream(Slice(output, index, index["tiles"]![keys[at]]!)), CompressionMode.Decompress)) inflate.CopyTo(raw);
+            var bytes = raw.ToArray();
+            if (Gdt.PatchRaster(bytes, rasters[at].Values)) replace[keys[at]] = bytes;
+        }
+        if (replace.Count == 0) return;
+        Repack(output, index, replace);
+        File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(index));
+        Console.WriteLine($"world: terrain steps on tile edges levelled in {replace.Count} tiles");
     }
 
     private static JsonObject Json(string directory, string name)

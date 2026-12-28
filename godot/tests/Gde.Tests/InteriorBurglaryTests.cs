@@ -148,7 +148,8 @@ public static class InteriorBurglaryTests
         Check.Equal(0L, rig.Money.Balance(rig.Me), "wanted: not secured");
         rig.World.Wanted = 0;
         rig.Step();
-        Check.Equal((long)taken.Value, rig.Money.Balance(rig.Me));
+        var wish = taken.Item.Id == "interiors.item." + rig.System.Rules.Wish(rig.World.Day).Id ? rig.System.Rules.Data.WishBonus : 0;
+        Check.Equal((long)taken.Value + wish, rig.Money.Balance(rig.Me));
     }
 
     [Test]

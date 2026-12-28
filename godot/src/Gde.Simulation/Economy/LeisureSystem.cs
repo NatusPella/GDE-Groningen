@@ -92,6 +92,8 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
 
     public int Stamps(PlayerId player) => _players.GetValueOrDefault(player)?.Stamps ?? 0;
 
+    public bool HasRentedBoat(PlayerId player) => _players.GetValueOrDefault(player)?.Boat is not null;
+
     public Tackle TackleOf(PlayerId player) =>
         _players.GetValueOrDefault(player) is { } s ? new Tackle(s.Rod, s.Bait, s.Bites, s.Upgrades) : new Tackle("peur", null, 0, 0);
 

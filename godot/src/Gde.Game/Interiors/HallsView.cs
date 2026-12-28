@@ -82,6 +82,8 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
     private static Node3D Build(Hall hall)
     {
         var node = new Node3D { Name = hall.Id };
+        // the station and the museum draw their rooms themselves (Gde.Game.Landmarks); the walls are still cut away here
+        if (Landmarks.LandmarkView.Halls.Contains(hall.Id)) return node;
         var count = hall.Triangles.Length;
         if (count > 0)
         {

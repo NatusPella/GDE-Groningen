@@ -1,3 +1,4 @@
+using Gde.Core;
 using System.Globalization;
 using Gde.Environment;
 using Gde.Saving;
@@ -29,6 +30,7 @@ public partial class Main
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double? _wantedHour;
+    private double _demoAfter;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
@@ -40,9 +42,12 @@ public partial class Main
 
     // --cam=x,y,height,yaw,pitch holds the camera there (degrees, yaw 0 looks towards +y), for pictures of the world
     private double[]? _cam;
+    // several cameras separated by ';' give one picture each, in order, at the times of --shot-at
+    private double[][] _cams = [];
 
     private bool TestCamera()
     {
+        if (_cams.Length > 0) _cam = _cams[Math.Min(_shot, _cams.Length - 1)];
         if (_cam is not [var x, var y, var up, var yaw, var pitch]) return false;
         var at = Scene(x, y, _session.World.GroundHeight(x, y) + up);
         var (a, p) = (yaw * Math.PI / 180, pitch * Math.PI / 180);
@@ -63,9 +68,11 @@ public partial class Main
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         if (args.TryGetValue("--cam", out var cam))
-            _cam = [.. cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture))];
+            _cams = [.. cam.Split(';').Select(one => one.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray())];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
+        // --demo-after=seconds: throttle only from then on, so a press can first get into a car
+        if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
         _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
         if (args.TryGetValue("--shot-at", out var times))
@@ -93,6 +100,12 @@ public partial class Main
             _session.Clock.ImportDay(int.Parse(day, CultureInfo.InvariantCulture), new Gde.Core.SimContext(_session.Simulation));
         if (args.TryGetValue("--weather", out var sky))
             _session.Weather.Forced = Enum.Parse<WeatherKind>(sky, true);
+        // --soak=wet,pool holds the streets this wet
+        if (args.TryGetValue("--soak", out var soak))
+        {
+            var parts = soak.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            _session.Weather.Soaked = (parts[0], parts[1]);
+        }
         // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
         if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
         if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
@@ -136,6 +149,22 @@ public partial class Main
         return true;
     }
 
+    private readonly List<double[]> _testCuts = [];
+
+    private void CutTest()
+    {
+        var a = new Vector4[32];
+        var b = new Vector4[32];
+        for (var i = 0; i < _testCuts.Count; i++)
+        {
+            var c = _testCuts[i];
+            var floor = (float)_session.World.GroundHeight(c[0], c[1]);
+            a[i] = new Vector4((float)(c[0] - _originX), (float)(c[1] - _originY), (float)Math.Cos(c[2]), (float)Math.Sin(c[2]));
+            b[i] = new Vector4((float)c[3], (float)c[4], floor + 70, floor + 0.12f);
+        }
+        _streamer.Cut(a, b, _testCuts.Count);
+    }
+
     private void RunTest()
     {
         if (_wantedHour is { } wanted && _elapsed >= 1)
@@ -146,9 +175,11 @@ public partial class Main
         // a set time for a picture, once the game has started and set its own
         if (_clockStage is { } staged && _elapsed > 3) (_clockStage, _) = (null, Staged(staged));
         Watch();
+        if (_testCuts.Count > 0) CutTest();
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
+            _closeUp.Far = _camera!.Far;
             _closeUp.Position = new Vector3((float)(eye[0] - _originX), (float)eye[2], (float)(eye[1] - _originY));
             _closeUp.LookAt(new Vector3((float)(seen[0] - _originX), (float)seen[2], (float)(seen[1] - _originY)));
             _closeUp.MakeCurrent();
@@ -164,6 +195,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = released, Keycode = released, Pressed = false });
             _releaseKey = null;
         }
+        _demo |= _demoAfter > 0 && _elapsed >= _demoAfter;
         if (_press < _presses.Count && _elapsed >= _presses[_press].At)
         {
             var key = _presses[_press++].Key;
@@ -196,6 +228,8 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
+        // pictures of a film show it where the story plays it, wherever the player of the run stands
+        _director!.AtPlace = true;
         // the return scenes (return.f1-pan) are made on the spot; the library of films does not hold those
         if (_madeFilm?.Id != id && Gde.Story.ReturnScenes.All.FirstOrDefault(r => Gde.Cutscenes.ReturnFilm.SceneId(r) == id) is { } back)
         {
@@ -288,6 +322,15 @@ public partial class Main
                 _storyRoom.Preview(view[0], Focus);
                 return;
         }
+        // --open=go:x;y@5 stands there on foot, for pictures of several places from one run
+        if (parts[0] == "go")
+        {
+            var to = name.Split(';').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            (_eye, _look) = (null, null);
+            _camera.MakeCurrent();
+            Relocate(new Gde.Core.WorldPos(to[0], to[1], 0));
+            return;
+        }
         _sheet?.Close();
         _counter.Close();
         _hud!.SetMenu(false);
@@ -320,10 +363,18 @@ public partial class Main
             case "map":
                 _nav!.OpenMap();
                 if (name == "province") _nav.Map.ShowProvince();
+                else if (name == "legend") _nav.Map.ToggleLegend();
+                else if (name.StartsWith("layers/", StringComparison.Ordinal)) _nav.Map.ShowGroup(name["layers/".Length..]);
+                else if (name.Length > 0) _nav.Map.ZoomTo(float.Parse(name, CultureInfo.InvariantCulture));
                 break;
             case "goal":
                 var spotXy = name.Split(';');
                 _session.Simulation.Enqueue(new Gde.Atlas.SetWaypoint(Me, double.Parse(spotXy[0], CultureInfo.InvariantCulture), double.Parse(spotXy[1], CultureInfo.InvariantCulture)));
+                break;
+            // team mates around you, to see their signs on both maps
+            case "mates":
+                foreach (var (seat, who, dx, dy) in new[] { (2, "Sanne", 55.0, -30.0), (3, "Daan", -70.0, 45.0), (4, "Noor", 900.0, 350.0) })
+                    _session.Simulation.Join(new Gde.Core.PlayerId(seat), who).Position = new Gde.Core.WorldPos(FocusX + dx, FocusY + dy, FocusZ);
                 break;
             // the pause key as a player presses it, and a saved game for the title screen to continue
             case "pause": _hud.PauseOrMenu(); break;
@@ -346,6 +397,27 @@ public partial class Main
                 break;
             // --open=vehicle:model@5 (with --cheats) has one brought to the player
             case "vehicle": Send(new CheatCommand(Me, Cheats.Vehicle, name)); break;
+            // --open=eye:x/y/h/lx/ly/lh@5 moves the camera of its own, for several pictures from one run
+            // --open=old@5 and new@9 picture the world as it was and with the landmarks
+            case "old":
+                _testCuts.Clear();
+                _streamer.Cut(new Vector4[32], new Vector4[32], 0);
+                _landmarks!.Visible = false;
+                return;
+            case "new":
+                _landmarks!.Visible = true;
+                return;
+            // --open=cut:x/y/angle/halfLength/halfWidth@5 hides the baked city above the ground in a box: to picture a new
+            // building on a world that still holds the old one
+            case "cut":
+                _testCuts.Add([.. name.Split('/').Select(t => double.Parse(t, CultureInfo.InvariantCulture))]);
+                return;
+            case "eye":
+                // pictures of buildings without the screen texts over them
+                foreach (var layer in FindChildren("*", "CanvasLayer", true, false)) ((CanvasLayer)layer).Visible = false;
+                var view = name.Split('/').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+                (_eye, _look) = (view[..3], view[3..]);
+                break;
             case "wheel": _wheel.Show(WheelItems()); break;
             case "photo": TakePhoto(); break;
             // a cyclist thrown off a few metres ahead, to see the fall

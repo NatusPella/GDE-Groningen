@@ -21,7 +21,7 @@ if (!T) throw new Error(`no province world in ${world}`);
 const map = T.world.map || T.world;
 
 const { tileIndexOf, tileKey } = await js('gdt.js');
-const { initFacilities, initShopPlaces } = await js('facilities.js');
+const { initFacilities, initShopPlaces, facilitiesOf } = await js('facilities.js');
 const { gridItems } = await js('spatialgrid.js');
 const { roadSignsForMapSteps } = await js('roadsigns/placement.js');
 const { signById } = await js('roadsigns/catalog.js');
@@ -44,6 +44,98 @@ const drain = (g) => {
 const round = (v) => Math.round(v * 100) / 100;
 
 const signs = [];
+
+// E4 (#1714): the sign at the way into a car park, on the right of the nearest street, facing who drives up to it
+const PARKING_MIN_AREA = 400;
+function parkingSign(lot) {
+  const p = lot.poly;
+  if (!p || p.length < 3) return null;
+  let area = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) area += p[j][0] * p[i][1] - p[i][0] * p[j][1];
+  if (Math.abs(area) / 2 < PARKING_MIN_AREA) return null;
+  const cx = p.reduce((s, q) => s + q[0], 0) / p.length,
+    cy = p.reduce((s, q) => s + q[1], 0) / p.length;
+  let best = null;
+  for (const r of map.roadsNear(cx, cy, 50)) {
+    if (
+      !['major', 'normal', 'minor'].includes(r.cat) ||
+      /motorway|trunk|service|track/.test(r.type || '') ||
+      r.bridge ||
+      r.tunnel
+    )
+      continue;
+    for (let i = 1; i < r.pts.length; i++) {
+      const [ax, ay] = r.pts[i - 1],
+        [bx, by] = r.pts[i],
+        dx = bx - ax,
+        dy = by - ay,
+        length = Math.hypot(dx, dy);
+      if (length < 1) continue;
+      const t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / (length * length)));
+      const x = ax + dx * t,
+        y = ay + dy * t,
+        d = Math.hypot(cx - x, cy - y);
+      if (!best || d < best.d) best = { d, x, y, ux: dx / length, uy: dy / length, road: r };
+    }
+  }
+  if (!best || best.d > 50) return null;
+  // drive so that the lot lies on the right
+  const side = -best.uy * (cx - best.x) + best.ux * (cy - best.y) >= 0 || best.road.oneway ? 1 : -1;
+  const ux = best.ux * side,
+    uy = best.uy * side,
+    off = (best.road.width || 6) / 2 + 0.9;
+  const x = best.x - uy * off,
+    y = best.y + ux * off;
+  return onCarriageway(map, x, y) ? null : { x, y, a: Math.atan2(-uy, -ux) };
+}
+// Signs and plates that hang on the planned ones (#1714): the end of a mandatory cycle path (G12) at each end with a
+// G11, "except cyclists" under a one-way sign where the road data says so, and the bend of a priority road under B1
+const LATERAL = 0.6;
+function extraSigns(s) {
+  const out = [];
+  const plate = (id, height) =>
+    out.push({ id, x: s.x, y: s.y, a: s.a, clear: Math.max(0.3, (s.clear || 2.2) - height) });
+  if (s.id === 'G11' && s.arm?.node) {
+    const { ux, uy, node } = s.arm;
+    const off = (s.road.width || 2) / 2 + LATERAL;
+    const x = node[0] + ux * 3 + uy * off,
+      y = node[1] + uy * 3 - ux * off;
+    if (!onCarriageway(map, x, y)) out.push({ id: 'G12', x, y, a: Math.atan2(uy, ux), clear: 2.2 });
+  }
+  if ((s.id === 'C2' || s.id === 'C3') && s.road?.owb) plate('OB-uitgezonderd-fiets', 0.33);
+  if (s.id === 'B1' && s.road?.name && s.arm) {
+    const bend = priorityBend(s.road, s.arm);
+    if (bend) plate(bend > 0 ? 'OB-voorrangsweg-rechts' : 'OB-voorrangsweg-links', 0.53);
+  }
+  return out;
+}
+
+// 1 when the priority road of this arm turns right at the junction, -1 left, 0 when it (also) goes straight on
+function priorityBend(road, arm) {
+  const [nx, ny] = road.pts[arm.idx];
+  const ix = -arm.ux,
+    iy = -arm.uy;
+  let best = null;
+  for (const r of map.roadsNear(nx, ny, 3)) {
+    if (r.name !== road.name) continue;
+    for (let k = 0; k < r.pts.length; k++) {
+      if (Math.hypot(r.pts[k][0] - nx, r.pts[k][1] - ny) > 0.5) continue;
+      for (const d of [-1, 1]) {
+        const q = r.pts[k + d];
+        if (!q) continue;
+        const length = Math.hypot(q[0] - nx, q[1] - ny) || 1;
+        const ox = (q[0] - nx) / length,
+          oy = (q[1] - ny) / length;
+        // the arm itself
+        if (ox * arm.ux + oy * arm.uy > 0.95) continue;
+        const straight = ix * ox + iy * oy;
+        if (!best || straight > best.straight) best = { straight, cross: ix * oy - iy * ox };
+      }
+    }
+  }
+  return !best || best.straight > Math.cos((55 * Math.PI) / 180) ? 0 : Math.sign(best.cross);
+}
+
 const places = [];
 const decor = [];
 const towns = worldTownSigns() || [];
@@ -86,6 +178,14 @@ for (const [bi, bj] of blocks.values()) {
     if (!signById(s.id)) continue;
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
+    for (const e of extraSigns(s))
+      if (signById(e.id)) signs.push([round(e.x), round(e.y), round(e.a), round(e.clear), e.id]);
+  }
+  for (const lot of facilitiesOf('parking')) {
+    if (!inside(lot.x, lot.y)) continue;
+    const s = parkingSign(lot);
+    if (!s || !inside(s.x, s.y) || merged.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < 2)) continue;
+    signs.push([round(s.x), round(s.y), round(s.a), 2.2, 'E4']);
   }
   const x0 = 330 + 1000 * BLOCK * bi,
     y0 = 75 + 1000 * BLOCK * bj,

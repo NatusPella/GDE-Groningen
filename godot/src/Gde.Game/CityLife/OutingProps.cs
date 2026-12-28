@@ -1,5 +1,6 @@
 using Gde.CityLife;
 using Gde.Core;
+using Gde.Game.VehicleModels;
 using Godot;
 
 namespace Gde.Game.CityLife;
@@ -52,8 +53,9 @@ internal static class OutingProps
             case OutingKind.Boat:
                 node.Box(4, 0.2f, 0, 8, 0.15f, 2, Wood);
                 foreach (var x in (ReadOnlySpan<float>)[2, 5, 7.8f]) node.Tube(x, -0.4f, 0.9f, 0.1f, 0.1f, 1.4f, Dark);
-                node.Box(5, 0.1f, 2.4f, 5.2f, 0.6f, 1.9f, White);
-                node.Box(3.8f, 0.7f, 2.4f, 1.6f, 0.7f, 1.6f, Blue);
+                var sloop = ModelRegister.Vehicle("sloep", White, lights: VehicleLights.Off);
+                (sloop.Position, sloop.Rotation) = (new Vector3(5, -0.05f, 2.4f), new Vector3(0, Mathf.Pi / 2, 0));
+                node.AddChild(sloop);
                 break;
             case OutingKind.Mill:
                 node.Tube(0, 3.2f, 0, 2.2f, 3.6f, 6.4f, Brick, 8);

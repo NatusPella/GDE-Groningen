@@ -97,6 +97,19 @@ public sealed class MapSystem : ISystem
 
     public IWallet? Wallet { get; set; }
 
+    /// <summary>From this far the story page offers to travel to the next step (#1597).</summary>
+    public const double StoryTripFrom = 3000;
+
+    public static bool OffersStoryTrip(WorldPos from, double x, double y) => from.DistanceTo(new WorldPos(x, y)) >= StoryTripFrom;
+
+    /// <summary>What a ticket of this price costs this player (a travel card in Bezit); unset is the full price.</summary>
+    public Func<PlayerId, long, long>? Fare { get; set; }
+
+    /// <summary>The ways from here to there at the prices of one player.</summary>
+    public IReadOnlyList<TravelOption>? RidesFor(PlayerId player, WorldPos from, WorldPos to) =>
+        Rides?.Invoke(from, to) is not { } options ? null
+        : Fare is null ? options : [.. options.Select(o => o with { Price = Fare(player, o.Price) })];
+
     /// <summary>Drives a paid ride through the world; false: there is no way to drive, the player is there at once.</summary>
     public Func<PlayerId, WorldPos, WorldPos, RideMode, SimContext, bool>? Journey { get; set; }
 
@@ -224,7 +237,7 @@ public sealed class MapSystem : ISystem
             }
             if (mode is { } ride)
             {
-                var option = Rides?.Invoke(from, target).FirstOrDefault(o => o.Mode == ride);
+                var option = RidesFor(player.Id, from, target)?.FirstOrDefault(o => o.Mode == ride);
                 if (option is null || option.Blocked is not null)
                 {
                     context.Publish(new TravelRefused(player.Id, option?.Blocked ?? new TextKey("map.travel.no_ride")));
@@ -277,13 +290,13 @@ public sealed class MapSystem : ISystem
     }
 
     /// <summary>For the question on screen of a player who is asked along; null when the topic is no trip.</summary>
-    public TripOffer? Offer(string activity, WorldPos from)
+    public TripOffer? Offer(string activity, WorldPos from, PlayerId player = default)
     {
         if (!activity.StartsWith(TravelPrefix, StringComparison.Ordinal)) return null;
         var (topic, mode) = Parse(activity);
         if (Target(topic) is not { } target) return null;
         var name = Destinations.TryGetValue(topic[TravelPrefix.Length..], out var d) ? d.Name : null;
-        var option = mode is { } ride ? Rides?.Invoke(from, target).FirstOrDefault(o => o.Mode == ride) : null;
+        var option = mode is { } ride ? RidesFor(player, from, target)?.FirstOrDefault(o => o.Mode == ride) : null;
         return new TripOffer(name, target, from.DistanceTo(target), option);
     }
 

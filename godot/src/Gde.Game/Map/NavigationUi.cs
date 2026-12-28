@@ -78,6 +78,10 @@ public partial class NavigationUi : CanvasLayer
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
 
+    public List<(WorldPos Where, string Label)> Missions => _state.Missions;
+
+    public List<(WorldPos Where, string Label)> Calls => _state.Calls;
+
     /// <summary>The next corner of the route, while driving.</summary>
     public (double Metres, int Way)? Turn => _state.Mode == TravelMode.Car && _state.TurnCount > 0 && _state.Turns[0] is { Metres: <= 600 } turn
         ? (turn.Metres, turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1) : null;

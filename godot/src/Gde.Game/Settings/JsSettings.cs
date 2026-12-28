@@ -81,7 +81,7 @@ public static class JsSettings
             Fov = Number("fov", current.Fov),
             Graphics = Choice("quality", current.Graphics, ("laag", GraphicsLevel.Laag), ("middel", GraphicsLevel.Middel), ("hoog", GraphicsLevel.Hoog)),
             ViewDistance = Choice("drawDistance", current.ViewDistance, ("kort", ViewDistance.Near), ("normaal", ViewDistance.Normal),
-                ("ver", ViewDistance.Far), ("heelver", ViewDistance.Far)),
+                ("ver", ViewDistance.Far), ("heelver", ViewDistance.Max)),
             Subtitles = Flag("showSubtitles", current.Subtitles),
             SubtitleSize = Choice("subtitleSize", current.SubtitleSize, ("klein", SubtitleSize.Normal), ("normaal", SubtitleSize.Normal),
                 ("groot", SubtitleSize.Large), ("extragroot", SubtitleSize.Larger), ("reuze", SubtitleSize.Larger)),

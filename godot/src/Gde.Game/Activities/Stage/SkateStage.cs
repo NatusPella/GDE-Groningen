@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Game.Characters;
+using Gde.Game.VehicleModels;
 using Godot;
 
 namespace Gde.Game.Activities.Stage;
@@ -81,22 +82,8 @@ internal sealed partial class SkateStage : ActivityStage
             Kit.Quads(this, [Field.Offset(u, v0), Field.Offset(u, v1), Field.Offset(u, v1, Height(u)), Field.Offset(u, v0, Height(u))], Concrete);
     }
 
-    private void BikeModel()
-    {
-        foreach (var z in (ReadOnlySpan<float>)[-0.55f, 0.55f])
-            for (var i = 0; i < 14; i++)
-            {
-                var (a, b) = (i * Mathf.Tau / 14, (i + 1) * Mathf.Tau / 14);
-                Kit.Bar(_board, new Vector3(0, 0.33f + 0.3f * Mathf.Sin(a), z + 0.3f * Mathf.Cos(a)),
-                    new Vector3(0, 0.33f + 0.3f * Mathf.Sin(b), z + 0.3f * Mathf.Cos(b)), 0.05f, Deck);
-            }
-        Vector3 back = new(0, 0.33f, -0.55f), front = new(0, 0.33f, 0.55f), crank = new(0, 0.3f, -0.05f), seat = new(0, 0.75f, -0.2f), head = new(0, 0.8f, 0.35f);
-        foreach (var (a, b) in (ReadOnlySpan<(Vector3, Vector3)>)[(back, crank), (crank, head), (crank, seat), (seat, back), (seat, head), (head, front)])
-            Kit.Bar(_board, a, b, 0.06f, Bike);
-        Kit.Bar(_board, head, head + new Vector3(0, 0.22f, 0), 0.05f, Steel);
-        Kit.Bar(_board, head + new Vector3(-0.3f, 0.22f, 0), head + new Vector3(0.3f, 0.22f, 0), 0.05f, Steel);
-        Kit.Box(_board, seat + new Vector3(0, 0.03f, 0), new Vector3(0.12f, 0.06f, 0.24f), Deck);
-    }
+    // the stunt bike is the fleet's mountain bike
+    private void BikeModel() => _board.AddChild(BikeModels.Node("mtb", Bike));
 
     public override void Update(SceneFrame frame, double delta)
     {

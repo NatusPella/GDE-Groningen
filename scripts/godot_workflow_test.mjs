@@ -36,7 +36,7 @@ assert.ok(
   'zelfde releasegate',
 );
 assert.ok(release.includes("vars.GDE_UPDATE_UIT != 'true'"), 'update/latest.json is uit te zetten');
-for (const n of ['godot', 'godot-beelden', 'godot-pakket']) {
+for (const n of ['godot', 'godot-beelden', 'godot-pakket', 'godot-rook']) {
   assert.ok(!/contents: write|gh release (create|upload|edit)/.test(code(workflow(n))), `${n} publiceert niets`);
   // the only secrets are the Android signing key
   assert.ok(!/secrets\.(?!ANDROID_)/.test(code(workflow(n))), `${n} gebruikt geen andere geheimen`);
@@ -99,6 +99,32 @@ for (const n of ['godot-beelden', 'godot-pakket']) {
     yml.indexOf('npm run stage') < yml.indexOf('actions/godot-wereld'),
     `${n}: stage wist de wereld, dus eerst`,
   );
+}
+
+// the smoke test of the packages (godot-rook.yml): its own branch or by hand, every platform, no secrets
+const rook = workflow('godot-rook');
+assert.ok(
+  rook.includes("branches: ['ci/godot-android-proef']") && rook.includes('workflow_dispatch:'),
+  'eigen proefbranch',
+);
+assert.ok(!/secrets[.:]/.test(code(rook)), 'de rooktest heeft geen geheimen nodig');
+assert.ok(rook.includes('uses: ./.github/workflows/godot-pakket.yml'), 'dezelfde pakketten als de release');
+assert.ok(!release.includes('android_x86_64'), 'de release-APK blijft arm64');
+assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_64=false/);
+for (const naam of ['Linux', 'macOS', 'Windows-zip', 'Windows-installer']) {
+  assert.ok(rook.includes(`- naam: ${naam}\n`), `rooktest voor ${naam}`);
+}
+for (const script of ['smoke_desktop.sh game', 'smoke_desktop.sh launcher', 'smoke_android.sh']) {
+  assert.ok(rook.includes(script), `de rooktest draait ${script}`);
+}
+// only actions of GitHub itself and of this repository; anything else is pinned to a commit
+for (const [, action] of code(rook).matchAll(/uses: (\S+)/g)) {
+  assert.ok(/^(actions\/|\.\/)|@[0-9a-f]{40}$/.test(action), `${action} niet vastgezet`);
+}
+// the test arguments the smoke scripts rely on are still read by the game
+const testArgs = read('godot/src/Gde.Game/Main.Test.cs');
+for (const arg of ['--shots', '--shot-at', '--press', '--open', '--title', '--demo']) {
+  assert.ok(testArgs.includes(`"${arg}"`), `het spel leest ${arg}`);
 }
 
 const files = [

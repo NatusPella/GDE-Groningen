@@ -1,0 +1,281 @@
+# Smoke test of the Godot release packages on GitHub runners: Windows (zip and installer), Linux, macOS, the launcher
+# of each and the Android APK in an emulator. It builds the packages with godot-pakket.yml (the same steps as a release),
+# unpacks them as a player does, starts them and fails on a crash. Pictures and logs are short-lived artifacts.
+# Start: git push origin <branch>:refs/heads/ci/godot-android-proef, or by hand (once this file is on main).
+# Publishes nothing and uses no secrets (the APK is a debug APK with an extra x86_64 ABI for the emulator).
+# The runners have no graphics card: this proves that the packages start, not how fast or how pretty the game is.
+# Explanation: docs/ACTIONS.md, "Godot-port".
+name: godot-rook
+
+on:
+  push:
+    branches: ['ci/godot-android-proef']
+  workflow_dispatch:
+    inputs:
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world); leeg = wereld_tag'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release met gde-world.tgz; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: godot-rook-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pakket:
+    name: Pakketten
+    if: github.actor == github.repository_owner
+    uses: ./.github/workflows/godot-pakket.yml
+    with:
+      wereld_run: ${{ inputs.wereld_run }}
+      wereld_tag: ${{ inputs.wereld_tag }}
+      bewaardagen: 1
+      android_x86_64: true
+    permissions:
+      contents: read
+
+  launcher:
+    name: Launcher ${{ matrix.preset }}
+    if: github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: Linux
+            runner: ubuntu-latest
+          - preset: Windows
+            runner: ubuntu-latest
+          - preset: macOS
+            runner: macos-latest
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: ./.github/actions/godot-setup
+        with:
+          sjablonen: ${{ matrix.preset }}
+
+      - name: Launcher maken
+        run: |
+          set -euo pipefail
+          bash godot/scripts/package_launcher.sh --preset="$PRESET" "$RUNNER_TEMP/launcher"
+          tar czf "$RUNNER_TEMP/launcher.tar.gz" -C "$RUNNER_TEMP/launcher" .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rook-launcher-${{ matrix.preset }}
+          path: ${{ runner.temp }}/launcher.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  desktop:
+    name: Rooktest ${{ matrix.naam }}
+    needs: [pakket, launcher]
+    if: github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - naam: Linux
+            preset: Linux
+            vorm: archief
+            runner: ubuntu-latest
+          - naam: macOS
+            preset: macOS
+            vorm: archief
+            runner: macos-latest
+          - naam: Windows-zip
+            preset: Windows
+            vorm: archief
+            runner: windows-latest
+          - naam: Windows-installer
+            preset: Windows
+            vorm: installer
+            runner: windows-latest
+    env:
+      PRESET: ${{ matrix.preset }}
+      VORM: ${{ matrix.vorm }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Xvfb en software-rendering
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libfontconfig1
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.vorm == 'installer' && 'build-godot-installer' || format('build-godot-{0}', matrix.preset) }}
+          path: in
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-data
+          path: delen
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: rook-launcher-${{ matrix.preset }}
+          path: launcher
+
+      # as a player: unpack the program, then the data zips into its folder (the installer takes them itself)
+      - name: Uitpakken of installeren
+        shell: bash
+        run: |
+          set -euo pipefail
+          # tar reads the backslashes of a Windows path as escapes
+          tmp="$RUNNER_TEMP"
+          [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
+          game="$tmp/spel"
+          mkdir -p "$game" "$tmp/starter"
+          tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
+          if [ "$VORM" = installer ]; then
+            mv delen/*.zip in/
+            setup="$(ls in/*-windows-setup.exe)"
+            # MSYS would turn the /FLAGS into paths
+            MSYS2_ARG_CONV_EXCL='*' "$setup" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -w "$game")"
+          else
+            case "$PRESET" in
+              Windows) unzip -q "$(ls in/*-windows.zip | grep -v server)" -d "$game" ;;
+              Linux) tar xzf in/*-linux.tar.gz -C "$game" ;;
+              macOS) tar xzf in/*-mac.tar.gz -C "$game"; codesign --verify --deep "$game/GDE Groningen.app" ;;
+            esac
+            for zip in delen/*.zip; do unzip -q "$zip" -d "$game"; rm "$zip"; done
+          fi
+          rm -rf in
+          case "$PRESET" in
+            Windows) echo "SPEL=$game/GDE Groningen.exe"; echo "STARTER=$tmp/starter/GDE Groningen Launcher.exe" ;;
+            Linux) echo "SPEL=$game/gde-groningen"; echo "STARTER=$tmp/starter/gde-groningen-launcher" ;;
+            macOS)
+              echo "SPEL=$game/GDE Groningen.app/Contents/MacOS/GDE Groningen"
+              echo "STARTER=$tmp/starter/GDE Groningen Launcher.app/Contents/MacOS/GDE Groningen Launcher" ;;
+          esac >> "$GITHUB_ENV"
+
+      - name: Spel starten
+        shell: bash
+        run: |
+          echo "## Rooktest ${{ matrix.naam }}" >> "$GITHUB_STEP_SUMMARY"
+          wrap=()
+          [ "$RUNNER_OS" != Linux ] || wrap=(xvfb-run -a -s "-screen 0 1280x720x24")
+          ${wrap[@]+"${wrap[@]}"} bash godot/scripts/smoke_desktop.sh game "$SPEL" rook/spel
+
+      - name: Launcher starten
+        if: ${{ !cancelled() && env.STARTER != '' }}
+        shell: bash
+        run: |
+          wrap=()
+          [ "$RUNNER_OS" != Linux ] || wrap=(xvfb-run -a -s "-screen 0 1280x720x24")
+          ${wrap[@]+"${wrap[@]}"} bash godot/scripts/smoke_desktop.sh launcher "$STARTER" rook/launcher
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rook-${{ matrix.naam }}
+          path: rook/**
+          if-no-files-found: warn
+          retention-days: 3
+
+  android:
+    name: Rooktest Android (emulator)
+    needs: pakket
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      IMAGE: system-images;android-34;google_apis;x86_64
+      # without this avdmanager and the emulator do not always look in the same place
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # the data, the system image and the emulator disk need some 25 GB
+      - name: Schijfruimte vrijmaken
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af > /dev/null || true
+          df -h /
+
+      - name: KVM aanzetten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-Android
+          path: zips
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-data
+          path: zips
+
+      - name: Emulator starten
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$sdk/sdkmanager" --licenses > /dev/null || true
+          "$sdk/sdkmanager" "platform-tools" "emulator" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$sdk/avdmanager" create avd --force --name rook --package "$IMAGE"
+          printf '%s\n' 'hw.ramSize=8192' 'vm.heapSize=576' 'disk.dataPartition.size=12G' 'hw.keyboard=yes' \
+            'hw.lcd.width=1280' 'hw.lcd.height=720' 'hw.lcd.density=240' 'hw.initialOrientation=landscape' \
+            >> "$ANDROID_AVD_HOME/rook.avd/config.ini"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd rook -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 600 adb wait-for-device
+          timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb root
+          timeout 120 adb wait-for-device
+          # a slow emulator shows "not responding" dialogs over the game
+          adb shell settings put global hide_error_dialogs 1
+          adb shell input keyevent 82
+
+      - name: Spel testen
+        run: |
+          echo "## Rooktest Android (emulator, geen GPU)" >> "$GITHUB_STEP_SUMMARY"
+          apk="$(ls zips/*-android-debug.apk)"
+          bash godot/scripts/smoke_android.sh "$apk" zips rook
+
+      - name: Emulatorlog bewaren
+        if: always()
+        run: |
+          mkdir -p rook
+          cp "$RUNNER_TEMP/emulator.log" rook/ || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rook-Android
+          path: rook/**
+          if-no-files-found: warn
+          retention-days: 3

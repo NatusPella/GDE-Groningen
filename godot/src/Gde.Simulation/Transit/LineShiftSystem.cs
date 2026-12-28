@@ -1,4 +1,6 @@
+using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Saving;
 
 namespace Gde.Transit;
 
@@ -142,5 +144,46 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
     {
         foreach (var shift in _shifts.Values) buses.Show(shift.Bus);
         _shifts.Clear();
+    }
+
+    // in the shared state: a guest knows its own run, and whoever takes over hosting carries every run on
+    public JsonNode? Save()
+    {
+        if (_shifts.Count == 0 && _leftovers.Count == 0) return null;
+        var shifts = new JsonArray();
+        foreach (var (player, s) in _shifts.OrderBy(p => p.Key.Value))
+            shifts.Add(new JsonObject
+            {
+                ["player"] = player.Value, ["line"] = buses.Lines[s.Bus.Line].Id, ["run"] = s.Bus.Run, ["direction"] = s.Bus.Direction,
+                ["vehicle"] = s.Vehicle.Value, ["stops"] = new JsonArray([.. s.Stops.Select(k => (JsonNode)k)]), ["next"] = s.Next,
+                ["onTime"] = s.OnTime, ["clock"] = s.Clock, ["due"] = s.Due, ["idle"] = s.Idle, ["x"] = s.Was.X, ["y"] = s.Was.Y, ["z"] = s.Was.Height,
+            });
+        return new JsonObject { ["shifts"] = shifts, ["leftovers"] = new JsonArray([.. _leftovers.Select(v => (JsonNode)v.Value)]) };
+    }
+
+    public void Load(JsonNode data)
+    {
+        Reset();
+        _leftovers.Clear();
+        foreach (var n in data["leftovers"].Items()) _leftovers.Add(new EntityId(n.Long()));
+        foreach (var n in data["shifts"].Items())
+        {
+            var id = n["line"].Text();
+            for (var l = 0; l < buses.Lines.Count; l++)
+            {
+                if (buses.Lines[l].Id != id) continue;
+                var shift = new Shift
+                {
+                    Bus = new BusId(l, n["run"].Int(), n["direction"].Int()), Vehicle = new EntityId(n["vehicle"].Long()), Next = n["next"].Int(),
+                    OnTime = n["onTime"].Int(), Clock = n["clock"].Num(), Due = n["due"].Num(), Idle = n["idle"].Num(),
+                    Was = new WorldPos(n["x"].Num(), n["y"].Num(), n["z"].Num()),
+                };
+                foreach (var k in n["stops"].Items()) shift.Stops.Add(k.Int());
+                if (shift.Next < 0 || shift.Next >= shift.Stops.Count) break;
+                _shifts[new PlayerId(n["player"].Int())] = shift;
+                buses.Hide(shift.Bus);
+                break;
+            }
+        }
     }
 }

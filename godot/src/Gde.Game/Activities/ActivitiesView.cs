@@ -52,7 +52,8 @@ public sealed partial class ActivitiesView : Node3D
     private readonly CardModel _card = new();
     private readonly CueState _cues = new();
     private readonly List<CardRow> _board = [];
-    private double _boardLeft;
+    private double _boardLeft, _bannerLeft;
+    private CardRow? _banner;
     private readonly RestartHold _restart = new();
 
     private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send)
@@ -130,7 +131,7 @@ public sealed partial class ActivitiesView : Node3D
     private static Node3D Marker(string title)
     {
         var node = new Node3D { Visible = false };
-        var colour = new Color(0.1f, 0.85f, 0.75f, 0.8f);
+        var colour = new Color(Map.MapStyle.Activity, 0.85f);
         var material = new StandardMaterial3D { AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 4 }, Position = new Vector3(0, 2, 0), MaterialOverride = material });
@@ -160,6 +161,7 @@ public sealed partial class ActivitiesView : Node3D
         }
         _toastLeft -= delta;
         _boardLeft -= delta;
+        _bannerLeft -= delta;
         _resultLeft -= delta;
         if (_invite is { } invite) _invite = invite.Seconds > delta ? (invite.Activity, invite.Seconds - delta) : null;
 
@@ -226,6 +228,7 @@ public sealed partial class ActivitiesView : Node3D
                 _running = started.Activity;
                 _cues.Reset();
                 _board.Clear();
+                _bannerLeft = 0;
                 Say(started.Activity, "start");
                 _resultLeft = 0;
                 _ranking.Clear();
@@ -285,6 +288,11 @@ public sealed partial class ActivitiesView : Node3D
         var key = "activitiesui.cue." + name;
         if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
         if (name == "say") Commentary(detail);
+        else if (name == "incident")
+        {
+            _banner = MatchBoard.Banner(detail, T, (k, a) => F(k, a));
+            _bannerLeft = MatchBoard.BannerSeconds;
+        }
         else if (name == "board") _boardLeft = MatchBoard.Rows(detail, T, (k, a) => F(k, a), _board) ? ResultSeconds : MatchBoard.Seconds;
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
@@ -338,6 +346,7 @@ public sealed partial class ActivitiesView : Node3D
             Head(remote);
             if (_frame.Time > 0 && _frame.Kind is SceneKind.Race or SceneKind.SkateBike) _card.Clock = ActivityFormat.Time(_frame.Time);
             Lines(FrameStatus());
+            if (_bannerLeft > 0 && _banner is { } shout) _card.Rows.Add(shout);
             if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(remote.Rules));
         }
@@ -359,6 +368,7 @@ public sealed partial class ActivitiesView : Node3D
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())
                     _card.Rows.Add(new CardRow($"{other.Name}: {ActivityFormat.Score(def, theirs.Score)}", "users"));
+            if (_bannerLeft > 0 && _banner is { } shout) _card.Rows.Add(shout);
             if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(def.Rules));
         }
@@ -371,6 +381,7 @@ public sealed partial class ActivitiesView : Node3D
             if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));
             foreach (var r in _ranking.OrderBy(r => r.Place))
                 _card.Rows.Add(new CardRow($"{_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(played, r.Score)}", Mark: r.Place.ToString(Dutch.Culture)));
+            if (_bannerLeft > 0 && _banner is { } shout) _card.Rows.Add(shout);
             if (_boardLeft > 0 && played.Rules == "football") _card.Rows.AddRange(_board);
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }

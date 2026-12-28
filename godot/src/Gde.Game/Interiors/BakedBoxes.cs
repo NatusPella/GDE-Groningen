@@ -17,6 +17,8 @@ public static class BakedBoxes
         Shell(boxes, interior, level);
         foreach (var item in level.Layout.Items)
         {
+            // InteriorView draws a bicycle as the fleet's own
+            if (item.Type == "bike") continue;
             foreach (var b in shape(item.Shape))
             {
                 var (u0, v0) = Map(item, b.A0, b.C0);

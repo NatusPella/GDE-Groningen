@@ -56,8 +56,8 @@ public partial class BirdView : Node3D
                     _flocks.Add(new Flock(x, y));
         _squares = _flocks.Count;
         for (var i = 0; i < Storm; i++) _flocks.Add(new Flock(0, 0));
-        _pigeons = Swarm(_flocks.Count * PerFlock, Body(0.33f, new(0.55f, 0.57f, 0.63f), new(0.36f, 0.38f, 0.45f)));
-        _gullMesh = Swarm(Gulls, Body(0.7f, new(0.95f, 0.95f, 0.93f), new(0.62f, 0.65f, 0.7f)));
+        _pigeons = Swarm(_flocks.Count * PerFlock, ModelRegister.FlockPigeon);
+        _gullMesh = Swarm(Gulls, ModelRegister.Gull(Flight(0.95f * 0.7f), 0.7f));
         var random = new Random(7);
         for (var i = 0; i < Gulls; i++) _gulls[i] = new Bird { X = 6 + random.NextSingle() * 22, Y = random.NextSingle() * MathF.Tau, Z = 6 + random.NextSingle() * 12, Phase = random.NextSingle() * 6 };
     }
@@ -73,28 +73,9 @@ public partial class BirdView : Node3D
         return multi;
     }
 
-    private static ArrayMesh Body(float size, Color body, Color wing)
+    // the gulls glide with spread wings, which the shader of the fauna cannot: its wing beat also folds them
+    private static ShaderMaterial Flight(float tip)
     {
-        var positions = new List<Vector3>();
-        var colors = new List<Color>();
-        void Triangle(Vector3 a, Vector3 b, Vector3 c, Color color)
-        {
-            positions.AddRange([a * size, b * size, c * size]);
-            colors.AddRange([color, color, color]);
-        }
-        Vector3 nose = new(0, 0.3f, 0.5f), tail = new(0, 0.34f, -0.6f), top = new(0, 0.55f, 0), left = new(-0.18f, 0.25f, 0), right = new(0.18f, 0.25f, 0);
-        Triangle(nose, top, left, body);
-        Triangle(nose, right, top, body);
-        Triangle(top, tail, left, body);
-        Triangle(top, right, tail, body);
-        Triangle(new(-0.14f, 0.38f, 0.2f), new(-0.95f, 0.38f, -0.05f), new(-0.14f, 0.38f, -0.25f), wing);
-        Triangle(new(0.14f, 0.38f, 0.2f), new(0.14f, 0.38f, -0.25f), new(0.95f, 0.38f, -0.05f), wing);
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = positions.ToArray();
-        arrays[(int)Mesh.ArrayType.Color] = colors.ToArray();
-        var mesh = new ArrayMesh();
-        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         var shader = new Shader
         {
             Code = """
@@ -106,7 +87,6 @@ public partial class BirdView : Node3D
                     VERTEX.y += out_wing * tip * INSTANCE_CUSTOM.x * sin(TIME * INSTANCE_CUSTOM.y + INSTANCE_CUSTOM.z);
                     // folded along the body on the ground
                     VERTEX.x *= 1.0 - out_wing * (1.0 - step(0.01, INSTANCE_CUSTOM.x)) * 0.75;
-                    NORMAL = vec3(0.0, 1.0, 0.0);
                 }
                 void fragment() {
                     ALBEDO = pow(COLOR.rgb, vec3(2.2));
@@ -115,9 +95,8 @@ public partial class BirdView : Node3D
                 """,
         };
         var material = new ShaderMaterial { Shader = shader };
-        material.SetShaderParameter("tip", 0.95f * size);
-        mesh.SurfaceSetMaterial(0, material);
-        return mesh;
+        material.SetShaderParameter("tip", tip);
+        return material;
     }
 
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
@@ -155,7 +134,7 @@ public partial class BirdView : Node3D
                 var peck = up ? 0 : MathF.Max(0, MathF.Sin((float)_time * 2.2f + bird.Phase * 3)) * 0.5f;
                 var basis = new Basis(Vector3.Up, bird.Heading) * new Basis(Vector3.Right, peck).Scaled(Vector3.One * PigeonScale);
                 _pigeons.SetInstanceTransform(shown, new Transform3D(basis, new Vector3((float)(flock.X + bird.X - originX), flock.Ground + bird.Z, (float)(flock.Y + bird.Y - originY))));
-                _pigeons.SetInstanceCustomData(shown, new Color(up ? 0.6f : 0, 22, bird.Phase, 0));
+                _pigeons.SetInstanceCustomData(shown, new Color(0, up ? 0.8f : 0, bird.Phase, 0));
                 shown++;
             }
         }

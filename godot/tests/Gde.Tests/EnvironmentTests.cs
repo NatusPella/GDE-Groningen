@@ -50,6 +50,37 @@ public static class EnvironmentTests
     }
 
     [Test]
+    public static void TheSunStandsWhereItDoesAboveGroningen()
+    {
+        static (double Elevation, double Bearing, (double X, double Y, double Z) Towards) At(double hour, double declination)
+        {
+            var elevation = Sun.ElevationDegrees(hour, declination);
+            var bearing = Sun.BearingDegrees(Sun.HourAngle(Sun.SolarHour(hour)), declination);
+            return (elevation, bearing, Sun.Towards(bearing, elevation));
+        }
+        // the longest day, outside the game calendar: 60 degrees high in the south
+        var june = At(13.62, 23.44);
+        Check.That(Math.Abs(june.Elevation - 60.2) < 0.5 && Math.Abs(june.Bearing - 180) < 0.5, $"june noon {june.Elevation} {june.Bearing}");
+        // the first game day, 14 August, in summer time: highest about 13:37, so shadows point north (-z)
+        var declination = Calendar.SunDeclinationDegrees(1);
+        var noon = At(13.62, declination);
+        Check.That(Math.Abs(noon.Elevation - 51.2) < 1 && noon.Towards.Z > 0, $"noon {noon.Elevation}");
+        Check.That(noon.Elevation > At(12, declination).Elevation && noon.Elevation > At(15.2, declination).Elevation, "highest");
+        // up about 06:12 in the north east, down about 21:03 in the north west
+        var rise = At(6.2, declination);
+        var set = At(21.05, declination);
+        Check.That(Math.Abs(rise.Elevation) < 1.5 && rise.Bearing is > 45 and < 80, $"sunrise {rise.Elevation} {rise.Bearing}");
+        Check.That(Math.Abs(set.Elevation) < 1.5 && set.Bearing is > 280 and < 315, $"sunset {set.Elevation} {set.Bearing}");
+        // in the morning the light comes from the east, so shadows point west
+        Check.That(At(9, declination).Towards.X > 0.5 && At(18, declination).Towards.X < -0.5, "east and west swapped");
+        // street lamps and windows follow the height of the sun
+        Check.Equal(0.0, Sun.NightFactor(At(19, declination).Elevation), "lamps before sunset");
+        Check.That(Sun.NightFactor(At(22, declination).Elevation) > Sun.NightOn, "no lamps after dusk");
+        Check.That(Sun.NightFactor(At(5, declination).Elevation) > Sun.NightOn, "no lamps before dawn");
+        Check.Equal(0.0, Sun.NightFactor(At(7, declination).Elevation), "lamps after sunrise");
+    }
+
+    [Test]
     public static void CalendarMatchesTheStory()
     {
         Check.Equal(5, Calendar.WeekdayOf(1), "day 1 is a Friday");

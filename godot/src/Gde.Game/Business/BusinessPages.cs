@@ -122,14 +122,18 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         Knob(sheet, T("businessui.shop.stock"), p.Id, ShopKnob.Stock, p.Stock, 0.1, 0, 1.5);
         Knob(sheet, F("businessui.shop.hours", p.Hours), p.Id, ShopKnob.Hours, p.Hours, 1, 0, 16);
         foreach (var s in p.Staff)
-            sheet.Line(F("businessui.staff.member", s.Name, s.Skill, business.Premises.Wage(s.Skill, p.Hours)),
+            sheet.Line(F("businessui.staff.member", StaffName(s), s.Skill, business.Premises.Wage(s.Skill, p.Hours)),
                 new Choice(T("businessui.staff.fire"), new FireStaffCommand(Me, p.Id, s.Id)));
         var full = p.Staff.Count >= business.Catalog.Staff.Max;
         foreach (var c in business.Premises.Candidates(Me, p.Id))
             if (p.Staff.All(s => s.Id != c.Id))
-                sheet.Line(F("businessui.staff.applicant", c.Name, c.Skill, business.Premises.Wage(c.Skill, p.Hours)),
+                sheet.Line(F("businessui.staff.applicant", StaffName(c), c.Skill, business.Premises.Wage(c.Skill, p.Hours)),
                     new Choice(T("businessui.staff.hire"), new HireStaffCommand(Me, p.Id, c.Id), !full));
     }
+
+    // somebody from a side story is named by a text key
+    private string StaffName(StaffMember member) =>
+        member.Id.StartsWith(PremisesSystem.AcquaintedId, StringComparison.Ordinal) ? T(member.Name) : member.Name;
 
     private void Knob(Sheet sheet, string text, long building, ShopKnob knob, double value, double step, double min, double max) =>
         sheet.Meter((value - min) / (max - min), text,

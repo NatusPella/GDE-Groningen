@@ -47,7 +47,10 @@ void vertex() {
     // every plant has a distance of its own, so they do not stop along a circle
     float own = fract(dot(base.xz + gde_origin, vec2(0.754877, 0.569840)) * 7.0) * (fade_to - fade_from);
     float shown = 1.0 - smoothstep(fade_from, fade_to, distance(base.xz, gde_focus.xz) + own);
-    VERTEX.y *= squash * shown;
+    // under a puddle a tuft lies flat: none sticks up through the water
+    float drowned = smoothstep(0.0, 0.4, gde_standing(base.xz + gde_origin, gde_soft_level(), 1.0).y * gde_puddles);
+    VERTEX.y *= squash * shown * (1.0 - drowned);
+    VERTEX.xz *= 1.0 - drowned;
     VERTEX *= gde_film_shown(base, 0.5 * length(MODEL_MATRIX[0].xyz), base.y + 1.2 * tall, 2.0);
     VERTEX += gde_to_model(MODEL_MATRIX, offset * step(0.01, flex));
     tint = mix(vec3(1.0), pow(INSTANCE_CUSTOM.rgb, vec3(2.2)), UV.y);
@@ -61,7 +64,7 @@ void fragment() {
     albedo = gde_photo_colour(albedo, cover.gba, photo_share * (1.0 - UV.y)) * cover.r;
     float roughness = 1.0;
     float specular = 0.2;
-    ALBEDO = albedo;
+    ALBEDO = gde_parch(albedo, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz + gde_origin);
     ROUGHNESS = roughness;
     SPECULAR = specular;
 }

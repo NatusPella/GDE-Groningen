@@ -8,7 +8,7 @@
     { "id": "ketting", "min": 40, "max": 110 }, { "id": "lade", "min": 10, "max": 45 }, { "id": "console", "min": 35, "max": 90 },
     { "id": "camera", "min": 25, "max": 70 }, { "id": "sieraden", "min": 20, "max": 60 }
   ],
-  "lootMax": 5, "lootPerDay": 12, "cleanFactor": 1.5, "bagSize": 5, "getAway": 40, "alertCleanHours": 24, "alertLoudHours": 48,
+  "lootMax": 5, "wishBonus": 40, "lootPerDay": 12, "cleanFactor": 1.5, "bagSize": 5, "getAway": 40, "alertCleanHours": 24, "alertLoudHours": 48,
   "talk": { "fee": [30, 60], "lootShare": 0.5, "minimum": 20, "shy": 0.2, "app": 0.15, "shyFee": 0.6, "appFee": 1.5, "plainReputation": -1, "shyReputation": 0, "appReputation": -2 },
   "neighbours": { "cell": 120, "memory": 2400, "max": 24, "worst": -4 },
   "lookout": { "reach": 25, "wait": 6, "valid": 300 }

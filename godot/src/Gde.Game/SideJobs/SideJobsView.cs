@@ -7,6 +7,8 @@ using Gde.SideJobs;
 using Gde.Game.VehicleModels;
 using Gde.Vehicles;
 using Gde.Game.Ui;
+using Gde.Game.Nature;
+using Gde.World;
 using Godot;
 
 namespace Gde.Game.SideJobs;
@@ -26,6 +28,7 @@ public sealed partial class SideJobsView : Node3D
     private readonly (Mesh Mesh, float Lift)[] _propMeshes = new (Mesh, float)[7];
     private readonly Carried _atMarker = new(), _aboard = new();
     private CharacterRenderer? _people;
+    private readonly Node3D[] _apples = new Node3D[PropCount];
     private Label _prompt = null!, _message = null!;
     private JobCard _card = null!;
     private readonly JobCard.Neighbours _hud = new();
@@ -58,7 +61,13 @@ public sealed partial class SideJobsView : Node3D
         var dotMaterial = Unshaded(new Color(1f, 0.85f, 0.2f, 0.6f));
         for (var i = 0; i < DotCount; i++) AddChild(_dots[i] = new MeshInstance3D { Mesh = dot, MaterialOverride = dotMaterial, Visible = false });
         PropMeshes();
-        for (var i = 0; i < PropCount; i++) AddChild(_props[i] = new MeshInstance3D { Visible = false });
+        for (var i = 0; i < PropCount; i++)
+        {
+            AddChild(_props[i] = new MeshInstance3D { Visible = false });
+            // only the trailer reads this: white paint, parked
+            Models.Apply(_props[i], Models.DefaultPaint(ModelRegister.Spec("koeloplegger")), VehicleLights.Off);
+            _props[i].AddChild(_apples[i] = ModelRegister.Node(ModelRegister.Apples));
+        }
         Screen();
     }
 
@@ -67,13 +76,15 @@ public sealed partial class SideJobsView : Node3D
     {
         void Make(SideJobPropKind kind, Vector3 size, Color colour, float lift) =>
             _propMeshes[(int)kind] = (new BoxMesh { Size = size, Material = new StandardMaterial3D { AlbedoColor = colour } }, lift);
-        Make(SideJobPropKind.Trailer, new Vector3(13, 2.6f, 2.55f), new Color(0.87f, 0.9f, 0.92f), 2.3f);
-        Make(SideJobPropKind.Bike, new Vector3(1.8f, 1, 0.2f), new Color(0.75f, 0.2f, 0.15f), 0.5f);
+        // a bicycle is the fleet's own, painted by where it stands (below)
+        _propMeshes[(int)SideJobPropKind.Bike] = (BikeModels.Mesh("stadsfiets", BikeDetail.Near), 0);
+        _propMeshes[(int)SideJobPropKind.Trailer] = (Models.Mesh(ModelRegister.Spec("koeloplegger")), 0);
         Make(SideJobPropKind.Thing, new Vector3(0.55f, 0.55f, 0.55f), new Color(0.72f, 0.57f, 0.37f), 0.28f);
         Make(SideJobPropKind.Letterbox, new Vector3(0.3f, 1.1f, 0.4f), new Color(0.8f, 0.3f, 0.1f), 0.55f);
         Make(SideJobPropKind.PaperBin, new Vector3(1.4f, 1.4f, 1.4f), new Color(0.15f, 0.35f, 0.6f), 0.7f);
-        Make(SideJobPropKind.Tree, new Vector3(2.2f, 2.8f, 2.2f), new Color(0.2f, 0.45f, 0.18f), 1.6f);
-        Make(SideJobPropKind.RipeTree, new Vector3(2.2f, 2.8f, 2.2f), new Color(0.55f, 0.32f, 0.16f), 1.6f);
+        var fruit = TreeMeshes.Get(TreeSpecies.Of(InstanceKind.FruitTree)!, true);
+        _propMeshes[(int)SideJobPropKind.Tree] = (fruit, 0);
+        _propMeshes[(int)SideJobPropKind.RipeTree] = (fruit, 0);
     }
 
     private static StandardMaterial3D Unshaded(Color colour) =>
@@ -82,7 +93,7 @@ public sealed partial class SideJobsView : Node3D
     private static Node3D SpotMarker(string title)
     {
         var node = new Node3D { Visible = false };
-        var material = Unshaded(new Color(0.95f, 0.7f, 0.1f, 0.85f));
+        var material = Unshaded(new Color(Map.MapStyle.Job, 0.85f));
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.8f, OuterRadius = 2.2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 3 }, Position = new Vector3(0, 1.5f, 0), MaterialOverride = material });
         node.AddChild(new Label3D
@@ -177,10 +188,12 @@ public sealed partial class SideJobsView : Node3D
             AddChild(_ship = new Node3D());
             _shipJob = job;
             float length = barge ? 38 : 60, width = barge ? 5.2f : 10;
-            Part(_ship, new BoxMesh { Size = new Vector3(length, 1.3f, width) }, new Color(barge ? "1f4f3a" : "6b2a24"), new Vector3(0, 0.45f, 0));
-            // the hatches stay low: the camera behind the helm looks over them
-            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.6f, barge ? 0.5f : 0.9f, width * 0.75f) }, new Color(barge ? "4a4d52" : "b4682a"), new Vector3(length * 0.08f, barge ? 1.35f : 1.55f, 0));
-            Part(_ship, new BoxMesh { Size = new Vector3(length * 0.12f, 2.6f, width * 0.7f) }, new Color("e8e4d8"), new Vector3(-length * 0.38f, 2.4f, 0));
+            var key = barge ? "boot-kempenaar" : "boot-zeeVracht";
+            var box = Models.Extra(key).GetAabb().Size;
+            var hull = ModelRegister.Extra(key, new Color(barge ? "1f4f3a" : "6b2a24"));
+            var across = width / box.X;
+            hull.Transform = new Transform3D(ModelRegister.AlongX * Basis.FromScale(new Vector3(across, across, length / box.Z)), Vector3.Zero);
+            _ship.AddChild(hull);
         }
         if (_ship is not null && (_ship.Visible = sails))
         {
@@ -235,11 +248,18 @@ public sealed partial class SideJobsView : Node3D
             if (!on) continue;
             var prop = view.Props[i];
             var (mesh, lift) = _propMeshes[(int)prop.Kind];
-            if (_props[i].Mesh != mesh) _props[i].Mesh = mesh;
+            if (prop.Kind != SideJobPropKind.Bike && _props[i].Mesh != mesh) _props[i].Mesh = mesh;
             // without a height of its own a prop stands on the ground the player is on
             var ground = prop.Where.Height != 0 ? prop.Where.Height : _controller.Pose.Position.Height;
             Put(_props[i], true, prop.Where.X, prop.Where.Y, (float)ground + lift);
-            _props[i].Rotation = new Vector3(0, (float)-prop.Heading, 0);
+            // the trailer looks along +Z, a heading of zero along +X
+            _props[i].Rotation = new Vector3(0, (float)-prop.Heading + (prop.Kind == SideJobPropKind.Trailer ? Mathf.Pi / 2 : 0), 0);
+            _apples[i].Visible = prop.Kind == SideJobPropKind.RipeTree;
+            if (prop.Kind != SideJobPropKind.Bike) continue;
+            var bike = StandingBikes.At(prop.Where.X, prop.Where.Y);
+            _props[i].Mesh = BikeModels.Mesh(bike.Model, BikeDetail.Near);
+            Models.Apply(_props[i], BikeModels.Paint(bike.Paint), VehicleLights.Off);
+            _props[i].Rotation += new Vector3(0, Mathf.Pi / 2, 0);
         }
 
         RideProps(working ? view.Job : "", view.Quality, originX, originY);
@@ -380,6 +400,9 @@ public sealed partial class SideJobsView : Node3D
     }
 
     /// <summary>The marker labels for a map: the goal of the running shift, or the start points.</summary>
+    /// <summary>A job is running.</summary>
+    public bool Working => _controller.Working;
+
     public void CopyMapMarkers(List<(WorldPos Where, string Label)> into)
     {
         into.Clear();

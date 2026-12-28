@@ -37,6 +37,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public Func<string, IReadOnlyList<RoomGuest>>? Others { get; set; }
     public Action<string>? Say { get; set; }
     public Action? Closet { get; set; }
+    /// <summary>How the home of a player grew along with the story (#1372).</summary>
+    public Func<PlayerId, HomeGrowth>? Growth { get; set; }
+    /// <summary>A sound for this player only: the lift of the tower.</summary>
+    public Action<string>? Sfx { get; set; }
     /// <summary>The page of the home: sleeping, the garage, the board with homes.</summary>
     public Action? Desk { get; set; }
     /// <summary>A screen of the game lies over the room and has the keys.</summary>
@@ -204,7 +208,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         screen.AddChild(viewport);
 
         _flat = null;
-        var wall = Hex(palette.Wall);
+        var growth = _visit is null && InTower(id) ? Growth?.Invoke(_owner) : null;
+        var wall = Hex(growth?.Paint ?? palette.Wall);
         if (_visit is not null)
         {
             (_style, _tessa) = Who!(me);
@@ -265,6 +270,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             }
         }
 
+        if (growth is not null) Furnish(viewport, growth, pieces);
+
         _walk = _visit is null ? new RoomWalk(plan.W, plan.D, plan.Walls, pieces) : new RoomWalk(_visit.Width, _visit.Depth, _visit.Walls, pieces);
         var start = _visit?.Entry ?? (_tower ? FlatModel.Entry : (X: plan.W / 2, Z: 3.0));
         if (_tower && _spot is not null && Array.Find(FlatModel.Uses, u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
@@ -294,6 +301,47 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Place(0);
         Black();
         MouseGrab.Capture();
+    }
+
+    // the things of the story in the flat (homegrowth.js): a cabinet, photos, the key of the farm, two chairs
+    private void Furnish(SubViewport viewport, HomeGrowth growth, List<FloorBox> pieces)
+    {
+        if (growth.Unpacked) _flat?.Replace("dozen");
+        foreach (var piece in growth.Pieces)
+        {
+            var node = new Node3D { Position = new Vector3((float)piece.X, (float)piece.Height, (float)piece.Z) };
+            // the west wall runs along z, the others along x
+            if (piece.OnWall && piece.X < 0.2) node.RotationDegrees = new Vector3(0, 90, 0);
+            var wood = new Color(0.45f, 0.3f, 0.18f);
+            switch (piece.Kind)
+            {
+                case "cabinet":
+                    Box(node, 0, 0.55f, 0, 0.44f, 1.1f, 0.6f, wood);
+                    for (var drawer = 0; drawer < 3; drawer++) Box(node, 0.23f, 0.28f + drawer * 0.3f, 0, 0.02f, 0.04f, 0.2f, new Color("d8c890"));
+                    break;
+                case "chair":
+                    Box(node, 0, 0.45f, 0, 0.42f, 0.05f, 0.42f, wood);
+                    Box(node, 0.19f, 0.72f, 0, 0.04f, 0.5f, 0.42f, wood);
+                    foreach (var x in (ReadOnlySpan<float>)[-0.17f, 0.17f])
+                    foreach (var z in (ReadOnlySpan<float>)[-0.17f, 0.17f])
+                        Box(node, x, 0.22f, z, 0.05f, 0.44f, 0.05f, wood);
+                    break;
+                case "key":
+                    Box(node, 0, 0.06f, 0, 0.14f, 0.04f, 0.04f, wood);
+                    Box(node, 0, -0.04f, 0, 0.015f, 0.14f, 0.015f, new Color("c8a840"));
+                    Box(node, 0.02f, -0.1f, 0, 0.04f, 0.02f, 0.015f, new Color("c8a840"));
+                    break;
+                default:
+                    var (w, h) = piece.Kind == "poster" ? (0.5f, 0.7f) : (0.4f, 0.3f);
+                    Box(node, 0, 0, 0, w, h, 0.03f, wood);
+                    // just proud of the frame, to the side of the room
+                    Box(node, 0, 0, piece.X < 0.2 ? 0.02f : -0.02f, w - 0.06f, h - 0.06f, 0.01f, new Color(piece.Kind == "poster" ? "c85a3a" : "bfe0f0"));
+                    break;
+            }
+            if (piece.OnWall && _flat is not null) _flat.Hang(node, (float)piece.X, (float)piece.Z);
+            else viewport.AddChild(node);
+            if (HomeGrowth.Box(piece) is { } box) pieces.Add(box);
+        }
     }
 
     private static bool InTower(string plan) => plan is "toren" or "galerij" or "hoek" or "dak";
@@ -391,6 +439,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             Black();
             if (_fade < 1) return;
             Build();
+            // up in the lift of the tower
+            if (_tower) Sfx?.Invoke("elevator_ding");
             Shown?.Invoke(true);
             return;
         }
@@ -399,6 +449,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             _fade = Math.Min(1, _fade + delta / FadeOut);
             Black();
             if (_fade < 1) return;
+            if (_tower) Sfx?.Invoke("elevator_doors");
             Leave();
             Clear();
             Shown?.Invoke(false);

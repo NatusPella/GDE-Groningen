@@ -34,7 +34,8 @@ public partial class Main : Node3D
     {
         ErrorLog.Install();
         // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
-        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+        // the runtime on a phone (Mono) has no latency modes and throws, which would end the start right here
+        if (!OS.HasFeature("android")) System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         var raw = OS.GetCmdlineUserArgs();
         // started by an invitation link: nothing else on the command line counts
         if (Gde.Game.Release.InviteLink.Started(raw, out var invitation)) (raw, _invitation) = ([], invitation);
@@ -153,7 +154,7 @@ public partial class Main : Node3D
         // --hud shows the HUD in a screenshot run, to check it on screen
         // a film needs the screen as well
         // in VR there is no flat screen: the wrist panel stands in for the HUD
-        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film"))) SetupScreen(world);
+        if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film") || _trailer is not null)) SetupScreen(world);
         SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
