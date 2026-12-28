@@ -30,6 +30,8 @@ public static class EdgeSmoothing
         // MSAA 2D is for the polygons of the map and the HUD
         var samples = Mode switch { EdgeMode.Sharp => Viewport.Msaa.Msaa2X, EdgeMode.Extra => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Disabled };
         viewport.Msaa3D = samples;
+        // the Compatibility renderer (the only one of a web build) has neither MSAA 2D nor screen space smoothing
+        if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility") return;
         viewport.Msaa2D = samples;
         viewport.ScreenSpaceAA = Mode == EdgeMode.Off ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
         if (viewport is not Window) return;

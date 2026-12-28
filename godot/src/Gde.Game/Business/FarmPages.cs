@@ -117,7 +117,7 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
     private JsonNode? Section(ISystem system) =>
         JsonNode.Parse(system.Save()!.ToJsonString())![Me.Value.ToString(CultureInfo.InvariantCulture)];
 
-    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+    private static readonly CultureInfo Dutch = Gde.Core.DutchCulture.Culture;
 
     private sealed record Holding(string Id, string Kind, double Ha, long Paid, bool Leased);
 

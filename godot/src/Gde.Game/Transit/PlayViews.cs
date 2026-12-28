@@ -165,7 +165,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             send(new GliderControl(id, Axis("air_right", "air_left"), Axis("air_back", "air_forward")));
             var ground = session.World.GroundHeight(glider.X, glider.Y);
             Fly(_glider, glider.X, glider.Y, ground + glider.Altitude + 1.2, glider.Heading, (float)(-glider.Turn * 0.4), 18, 5, originX, originY, delta);
-            Say(_info, T("transit.glider.hud", (int)glider.Altitude, (int)(glider.Speed * 3.6), (-glider.Sink).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"))));
+            Say(_info, T("transit.glider.hud", (int)glider.Altitude, (int)(glider.Speed * 3.6), (-glider.Sink).ToString("0.0", Gde.Core.DutchCulture.Culture)));
         }
         else if (bird is not null)
         {

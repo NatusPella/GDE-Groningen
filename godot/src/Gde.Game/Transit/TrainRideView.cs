@@ -46,7 +46,7 @@ public sealed partial class TrainRideView(GameSession session, TransitScene scen
     }
 
     private string T(string key) => texts(new TextKey(key));
-    private string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(key), args);
+    private string F(string key, params object[] args) => string.Format(Gde.Core.DutchCulture.Culture, T(key), args);
 
     private TrainView? Ridden()
     {

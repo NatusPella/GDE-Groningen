@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Gde.World;
 
@@ -215,9 +216,6 @@ public static class BakedTileFile
 
     private static ushort Quantise(float offset, float step) => step > 0 ? (ushort)Math.Clamp(MathF.Round(offset / step), 0, 65535) : (ushort)0;
 
-    // one per reading thread: a tile inflates to megabytes, which would be garbage for every tile streamed
-    [ThreadStatic] private static MemoryStream? _raw;
-
     // meshes given back by a reader that has copied what it needs: their lists are megabytes, which would otherwise
     // be garbage on the large object heap for every tile streamed
     private static readonly ConcurrentQueue<BakedMesh> Spare = new();
@@ -266,11 +264,9 @@ public static class BakedTileFile
         Span<byte> head = stackalloc byte[4];
         var magic = file.ReadAtLeast(head, 4, false) < 4 ? 0 : BitConverter.ToInt32(head);
         if (magic != Magic && magic != MagicWithoutTrim && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
-        var raw = _raw ??= new MemoryStream(1 << 22);
-        raw.SetLength(0);
-        using (var z = new BrotliStream(file, CompressionMode.Decompress)) z.CopyTo(raw);
-        raw.Position = 0;
-        using var r = new BinaryReader(raw, System.Text.Encoding.UTF8, leaveOpen: true);
+        // unpacked as it is read: the whole tile is tens of megabytes, and a buffer of that size per reading thread stays
+        using var z = new BufferedStream(new BrotliStream(file, CompressionMode.Decompress), 1 << 16);
+        using var r = new BinaryReader(z, System.Text.Encoding.UTF8);
         var cells = new List<BakedCell>();
         for (var c = r.ReadInt32(); c > 0; c--)
         {
@@ -292,6 +288,8 @@ public static class BakedTileFile
         return cells;
     }
 
+    private static void Fill(BinaryReader r, Span<ushort> into) => r.BaseStream.ReadExactly(MemoryMarshal.AsBytes(into));
+
     private static BakedMesh ReadMesh(BinaryReader r, bool mayHaveTrim)
     {
         var kind = (MeshKind)r.ReadByte();
@@ -301,7 +299,7 @@ public static class BakedTileFile
         Vector3 min = ReadVector(r), step = ReadVector(r);
         // every list gets its size at once and the quantised values are borrowed: streaming leaves little garbage
         var q = ArrayPool<ushort>.Shared.Rent(3 * n);
-        for (var i = 0; i < 3 * n; i++) q[i] = r.ReadUInt16();
+        Fill(r, q.AsSpan(0, 3 * n));
         for (var i = 0; i < n; i++) mesh.Positions.Add(min + new Vector3(q[i], q[n + i], q[2 * n + i]) * step);
         if (!mesh.PositionsOnly)
         {
@@ -312,7 +310,7 @@ public static class BakedTileFile
             mesh.Uvs.EnsureCapacity(n);
             for (var i = 0; i < n; i++) mesh.Normals.Add(Unpack(r.ReadUInt16()));
             for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
-            for (var i = 0; i < 2 * n; i++) q[i] = r.ReadUInt16();
+            Fill(r, q.AsSpan(0, 2 * n));
             for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(q[i], q[n + i]) * uvStep);
             if (mayHaveTrim && r.ReadBoolean())
             {

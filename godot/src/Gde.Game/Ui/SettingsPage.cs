@@ -419,7 +419,7 @@ public static partial class SettingsPage
     private static string Number(SettingRow row, double value) => row.Unit switch
     {
         SliderUnit.Degrees => $"{value:0}°",
-        SliderUnit.Times => value.ToString(row.Step < 0.05 ? "0.00" : "0.0#", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + "×",
+        SliderUnit.Times => value.ToString(row.Step < 0.05 ? "0.00" : "0.0#", Gde.Core.DutchCulture.Culture) + "×",
         // never a percentage: the rest on a scale of ten
         _ => $"{Math.Round((value - row.Min) / (row.Max - row.Min) * 10):0}",
     };

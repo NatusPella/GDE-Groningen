@@ -11,7 +11,7 @@ namespace Gde.Game.Trucking;
 /// <summary>The truck career: the freight exchange, the ride card with the tachograph, the convoy, the own firm and the duty card.</summary>
 public sealed class TruckPages(GameSession session, Func<(double X, double Y)> at, Func<TextKey, string> texts) : Pages(texts), IPictured
 {
-    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+    private static readonly CultureInfo Dutch = Gde.Core.DutchCulture.Culture;
 
     private readonly FreightSystem _freight = session.Freight;
     // the driver and the truck picked for a hired run

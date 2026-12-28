@@ -148,7 +148,7 @@ public partial class Main
 
     private static string Far(double metres) => metres < 950
         ? $"{Math.Round(metres / 10) * 10:0} m"
-        : (metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + " km";
+        : (metres / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture) + " km";
 
     private void Mark(double x, double y)
     {
