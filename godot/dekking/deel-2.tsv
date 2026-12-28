@@ -34,7 +34,7 @@ game/js/discgolfstatus.js	HUD-stand van discgolf	csharp	godot/src/Gde.Game/Activ
 game/js/discolight.js	Disco-zwaailicht	csharp	godot/src/Gde.Game/VehicleModels/DiscoLights.cs : DiscoLights		
 game/js/disguise.js	Vermomming haalt een ster weg	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs : Disguised		
 game/js/districtat.js	Wijk of buurt van een plek	csharp	godot/src/Gde.Simulation/Places/PlacesSystem.cs : AreaEntered; godot/src/Gde.Simulation/Places/Areas.cs		
-game/js/dive.js	Vrij duiken in elk water (zakken en stijgen)	ontbreekt		Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns) (grootte M)	
+game/js/dive.js	Vrij duiken in elk water (zakken en stijgen)	csharp	godot/src/Gde.Game/Ui/Logic/DiveRules.cs; godot/src/Gde.Game/Main.Rest.cs Dive		
 game/js/divefx3d.js	Onderwaterbeeld	csharp	godot/src/Gde.Game/Activities/Stage/DiveStage.cs : DiveStage		
 game/js/divespots.js	Gemeten duikplekken met vondsten	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs : DiveSpots; godot/src/Gde.Simulation/Activities/Definitions.cs : DiveSpots		
 game/js/doelplek.js	Bijbaandoel met plaatsnaam	csharp	godot/src/Gde.Game/Ui/Logic/GoalPlace.cs; godot/src/Gde.Game/Main.Hud.cs		

@@ -154,7 +154,7 @@ public partial class Main
             Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(Controls.Feel.Pedal(throttle, MyVehicle.Speed, MyVehicle.Spec.TopSpeed), brake), MyVehicle.Speed), steer, brake, arm, bucket));
         }
         else if (!Carried)
-            Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
+            Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height - _dive.Depth }, Math.PI / 2 - _heading));
     }
 
     /// <summary>Smooths the own vehicle between ticks, and follows whatever carries the player.</summary>
@@ -241,7 +241,7 @@ public partial class Main
     private void PlaceStand(double delta)
     {
         _car.Position = Scene(_x, _y, _z);
-        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
+        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height - _dive.Depth);
         if (_vr is not null)
         {
             PlaceVr(delta);

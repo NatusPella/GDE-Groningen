@@ -92,6 +92,25 @@ public partial class Main
         _extras!.Rod(x + cos * 0.3, y + sin * 0.3, FocusZ + 1.1, x + cos * 1.8, y + sin * 1.8, FocusZ + 2.1, x + cos * 5, y + sin * 5, water + 0.06);
     }
 
+    private Gde.Ui.DiveState _dive = Gde.Ui.DiveState.Start;
+
+    // swimming in deep water: sneak sinks, jump rises
+    private void Dive(double delta)
+    {
+        var terrain = _session.World.Terrain!;
+        var swimming = !_driving && terrain.IsDeepWater(_walkX, _walkY) && _walkZ <= terrain.WaterLevel(_walkX, _walkY) + 0.3;
+        if (!swimming)
+        {
+            _dive = Gde.Ui.DiveState.Start;
+            return;
+        }
+        var deep = terrain.WaterLevel(_walkX, _walkY) - terrain.TerrainHeight(_walkX, _walkY);
+        var before = _dive.Depth;
+        _dive = Gde.Ui.DiveRules.Step(_dive, Held("foot_sneak"), Held("foot_jump"), Math.Max(2.4, deep) - 0.4, delta);
+        if (_dive.Depth > 0.35) _hud?.SayText(string.Format(T("ui.dive.air"), Math.Round(_dive.Air * 100)));
+        else if (before > 0.35) _hud?.SayText("");
+    }
+
     private void CrowdReacts(double delta)
     {
         if (_activities?.Applause is { At: { } at, Medal: var medal })
@@ -143,6 +162,7 @@ public partial class Main
         }
         _extras.End();
         CrowdReacts(delta);
+        Dive(delta);
         _interiors?.Grow(step => _session.Story.IsDone(Me, step), _originX, _originY);
         // indoors, several floors above the street
         if (_flatSound is null) AddChild(_flatSound = new FlatSound());

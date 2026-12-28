@@ -297,7 +297,7 @@ public partial class Main
                 : _sitting ? CharacterAction.Sit
                 : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height - _dive.Depth + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;

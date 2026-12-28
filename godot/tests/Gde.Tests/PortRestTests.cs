@@ -249,3 +249,16 @@ public static class PortRestBoatTests
         Check.That(Math.Abs(Math.Sin(heading) + 1) < 0.01, "turned to the water");
     }
 }
+
+public static class PortRestDiveTests
+{
+    [Test]
+    public static void ADiverSinksAndComesUpWhenTheBreathIsGone()
+    {
+        var s = Gde.Ui.DiveState.Start;
+        for (var i = 0; i < 100; i++) s = Gde.Ui.DiveRules.Step(s, true, false, 3, 0.1);
+        Check.That(s.Depth == 3, "at the floor");
+        for (var i = 0; i < 200; i++) s = Gde.Ui.DiveRules.Step(s, true, false, 3, 0.1);
+        Check.That(s.Forced || s.Depth < 3, "out of breath, up");
+    }
+}
