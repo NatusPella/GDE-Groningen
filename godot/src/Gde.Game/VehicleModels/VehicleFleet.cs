@@ -42,7 +42,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private const float Behind = 20;
 
     private const float FlatRoll = 0.035f, FlatSag = 0.035f;
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null, string? Plate = null);
 
     private sealed class Batch
     {
@@ -85,8 +85,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null, string? plate = null) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look, plate);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -206,7 +206,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
-            if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose);
+            if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
             if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own

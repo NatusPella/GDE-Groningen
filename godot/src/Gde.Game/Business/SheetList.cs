@@ -68,6 +68,16 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         }
         foreach (var row in sheet.Rows)
         {
+            if (row.Entry is { } typed)
+            {
+                var entry = new HBoxContainer();
+                entry.AddChild(new Label { Text = row.Text });
+                var field = new LineEdit { MaxLength = 8, CustomMinimumSize = new Vector2(220, 0) };
+                field.TextSubmitted += text => Press(typed(text));
+                entry.AddChild(field);
+                _list.AddChild(entry);
+                continue;
+            }
             if (row.Figure is { } figure)
             {
                 _list.AddChild(new PortraitPreview(figure));

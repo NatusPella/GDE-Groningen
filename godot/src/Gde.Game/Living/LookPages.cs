@@ -50,6 +50,14 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
         sheet.Line(F("living.look.stars", LookStars.Picture(stars), stars));
         var day = session.Clock.Day;
         var deals = Catalog.Deals(day);
+        if (Catalog.Categories[tab - 1].Fields.Contains("plate") && Catalog.Fits(kind, "plate"))
+        {
+            var plate = look.GetValueOrDefault("plate", "");
+            sheet.Entry(F("living.look.now", T("look.field.plate"), plate.Length > 0 ? plate : T("living.look.plate.standard")),
+                typed => new Choice("", new SetLookCommand(Me, def.Id, "plate", Gde.Economy.PlateRules.Clean(typed))));
+            if (plate.Length > 0)
+                sheet.Line("", new Choice(T("living.look.plate.back"), new SetLookCommand(Me, def.Id, "plate", "")));
+        }
         foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
         {
             var now = look.GetValueOrDefault(field, "");

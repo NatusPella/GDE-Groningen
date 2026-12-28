@@ -11,7 +11,7 @@ namespace Gde.Game.VehicleModels;
 internal static class LookKit
 {
     public static string Key(IReadOnlyDictionary<string, string> look) =>
-        string.Join(';', look.Where(f => f.Key is not ("plate" or "finish" or "tint" or "snackName")).OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}={f.Value}"));
+        string.Join(';', look.Where(f => f.Key is not ("plate" or "finish" or "snackName")).OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}={f.Value}"));
 
     /// <summary>How the finish shows in the body colour.</summary>
     public static Color Finished(Color paint, IReadOnlyDictionary<string, string> look) => look.GetValueOrDefault("finish") switch
@@ -165,6 +165,21 @@ internal static class LookKit
             case "damp": for (var i = 0; i < 3; i++) Box(0.2f + i * 0.08f, 0.16f, 0.2f + i * 0.08f, 0.3f, 2.85f + i * 0.3f, -0.8f - i * 0.1f, white); break;
             case "geur": for (var i = 0; i < 3; i++) Box(0.06f, 0.4f, 0.06f, 0.3f + (i - 1) * 0.16f, 2.9f, -0.8f, MeshBuilder.Hex(0xf2c14e)); break;
             case "bijtjes": for (var i = 0; i < 5; i++) Box(0.07f, 0.06f, 0.1f, MathF.Cos(i * 1.3f) * 0.5f, 2.9f + MathF.Sin(i * 2.1f) * 0.25f, -0.8f + MathF.Sin(i * 1.3f) * 0.5f, MeshBuilder.Hex(0xf9c80e)); break;
+        }
+        // window film: a dark pane just over every window of the model, moving with its doors
+        var film = Is("tint") switch { "1" => 0.25f, "2" => 0.45f, "3" => 0.65f, _ => 0 };
+        if (film > 0)
+        {
+            var model = Models.Geometry(spec, VehicleLod.Near);
+            for (var i = 0; i < model.Vertices.Count; i++)
+            {
+                if (model.Colors[i].A >= 0.99f) continue;
+                b.Data.Vertices.Add(model.Vertices[i] + model.Normals[i] * 0.006f);
+                b.Data.Normals.Add(model.Normals[i]);
+                b.Data.Colors.Add(new Color(0.02f, 0.03f, 0.04f, film));
+                b.Data.Uv.Add(model.Uv[i]);
+                b.Data.Uv2.Add(model.Uv2[i]);
+            }
         }
         return b.Data;
     }

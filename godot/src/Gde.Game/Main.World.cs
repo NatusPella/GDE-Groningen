@@ -190,7 +190,7 @@ public partial class Main
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
                 loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre,
-                look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null);
+                look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"));
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)

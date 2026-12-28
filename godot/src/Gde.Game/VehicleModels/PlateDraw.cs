@@ -18,7 +18,7 @@ internal sealed class PlateDraw
             // r holds the number of the plate and, in its fraction, the height of the back one
             float i = floor(INSTANCE_CUSTOM.r);
             vec2 cell = vec2(mod(i, 4.0), floor(i / 4.0));
-            UV = (cell + UV) * 0.25;
+            UV = (cell + UV) * vec2(0.25, 0.125);
             // where the two plates sit comes from the car: distance to the nose and tail, and their heights
             VERTEX.z += UV2.y < 0.5 ? INSTANCE_CUSTOM.g : -INSTANCE_CUSTOM.b;
             VERTEX.y += UV2.y < 0.5 ? INSTANCE_CUSTOM.a : fract(INSTANCE_CUSTOM.r) * 10.0;
@@ -30,15 +30,25 @@ internal sealed class PlateDraw
 
     private readonly Dictionary<string, (float Front, float Back, float Low, float High)> _places = [];
     private readonly MultiMesh _mesh;
+    // the invented plates in the first half of the atlas, those of the players' own cars in the second
+    private readonly SubViewport _atlas;
+    private readonly Label[] _own = new Label[PlateText.Count];
+    private readonly Dictionary<string, int> _cells = [];
 
     public PlateDraw(Node parent)
     {
-        var view = new SubViewport
+        var view = _atlas = new SubViewport
         {
-            Size = new Vector2I(CellWidth * PlateText.Columns, CellHeight * PlateText.Rows), Disable3D = true,
+            Size = new Vector2I(CellWidth * PlateText.Columns, CellHeight * PlateText.Rows * 2), Disable3D = true,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
         };
-        for (var i = 0; i < PlateText.Count; i++) view.AddChild(Cell(i));
+        for (var i = 0; i < PlateText.Count; i++) view.AddChild(Cell(i, PlateText.Text(i)));
+        for (var i = 0; i < PlateText.Count; i++)
+        {
+            var cell = Cell(PlateText.Count + i, "");
+            _own[i] = cell.GetChild<Label>(1);
+            view.AddChild(cell);
+        }
         parent.AddChild(view);
         var material = new ShaderMaterial { Shader = new Shader { Code = Code } };
         material.SetShaderParameter("atlas", view.GetTexture());
@@ -61,14 +71,25 @@ internal sealed class PlateDraw
 
     public void End() => _mesh.VisibleInstanceCount = Count;
 
-    public void Add(long id, VehicleSpec spec, in Transform3D pose)
+    public void Add(long id, VehicleSpec spec, in Transform3D pose, string? own = null)
     {
         // the room is fixed: a full street shows the plates of the nearest few dozen, which is what can be read anyway
         if (Count == _mesh.InstanceCount) return;
         if (!_places.TryGetValue(spec.Id, out var place)) _places[spec.Id] = place = Place(spec);
         _mesh.SetInstanceTransform(Count, pose);
-        _mesh.SetInstanceCustomData(Count, new Color(PlateText.IndexOf(id) + place.High * 0.1f, place.Front, place.Back, place.Low));
+        _mesh.SetInstanceCustomData(Count, new Color((own is { Length: > 0 } ? CellOf(own) : PlateText.IndexOf(id)) + place.High * 0.1f, place.Front, place.Back, place.Low));
         Count++;
+    }
+
+    // a text of its own gets a cell of the atlas, which is drawn again once
+    private int CellOf(string text)
+    {
+        if (_cells.TryGetValue(text, out var cell)) return cell;
+        var free = _cells.Count % PlateText.Count;
+        foreach (var old in _cells.Where(c => c.Value == PlateText.Count + free).Select(c => c.Key).ToList()) _cells.Remove(old);
+        _own[free].Text = text;
+        _atlas.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        return _cells[text] = PlateText.Count + free;
     }
 
     // over the blank plate the model already has; a model without one gets ours against its bumper
@@ -118,7 +139,7 @@ internal sealed class PlateDraw
         return mesh;
     }
 
-    private static Control Cell(int index)
+    private static Control Cell(int index, string plate)
     {
         var cell = new ColorRect
         {
@@ -128,7 +149,7 @@ internal sealed class PlateDraw
         cell.AddChild(new ColorRect { Color = new Color("1f3f8f"), Size = new Vector2(36, CellHeight) });
         var text = new Label
         {
-            Text = PlateText.Text(index), Position = new Vector2(36, 0), Size = new Vector2(CellWidth - 36, CellHeight),
+            Text = plate, Position = new Vector2(36, 0), Size = new Vector2(CellWidth - 36, CellHeight),
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         };
         text.AddThemeFontSizeOverride("font_size", 36);

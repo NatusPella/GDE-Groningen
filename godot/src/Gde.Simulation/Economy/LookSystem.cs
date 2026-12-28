@@ -131,7 +131,7 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
         return 0;
     }
 
-    public bool Valid(string field, string value) => Values(field).Contains(value) || value.Length == 0;
+    public bool Valid(string field, string value) => value.Length == 0 || (field == "plate" ? value == PlateRules.Clean(value) : Values(field).Contains(value));
 
     public const int DealCount = 3;
     public const double DealDiscount = 0.25;
