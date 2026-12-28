@@ -267,7 +267,7 @@ jobs:
       - name: Android-SDK (build-tools 36.1.0)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.1.0" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0" > /dev/null
 
       - name: Wereld en tegels
         uses: actions/download-artifact@v8

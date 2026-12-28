@@ -11,4 +11,8 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'ExportDebug' Or '$(Configuration)' == 'ExportRelease'">
     <Optimize>true</Optimize>
   </PropertyGroup>
+  <!-- Android runs on Mono, for the libraries too: without this they ask for the CoreCLR runtime pack. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('android'))">
+    <UseMonoRuntime>true</UseMonoRuntime>
+  </PropertyGroup>
 </Project>

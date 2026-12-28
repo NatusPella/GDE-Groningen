@@ -48,7 +48,7 @@ else
     cp "$GAME_DIR/project.godot" "$GAME_DIR/export_presets.cfg" "$stamped/"
     trap restore EXIT
     for file in project.godot export_presets.cfg; do
-        sed -E "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
+        sed -E -e "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
             -e "s#^version/name=\".*\"#version/name=\"$version\"#" -e "s#^version/code=.*#version/code=$code#" \
             "$stamped/$file" > "$GAME_DIR/$file"
     done
@@ -148,15 +148,17 @@ if [ "$preset" = Android ]; then
     apk="$out/GDE-Groningen-$version-android.apk"
     kind=release
     if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then kind=debug; apk="$out/GDE-Groningen-$version-android-debug.apk"; fi
-    command -v zip >/dev/null 2>&1 || die "zip ontbreekt."
     command -v node >/dev/null 2>&1 || die "node ontbreekt."
     run mkdir -p "$GAME_DIR/apk"
-    run bash -c 'cd "$1/stage" && zip -q -r "$2" gde -x "gde/data/*" "gde/game/audio/*"' _ "$out" "$GAME_DIR/apk/base.zip"
-    run bash -c 'cd "$1/stage" && zip -q -r -1 "$2" gde/game/audio' _ "$out" "$out/GDE-Groningen-$version-android-audio.zip"
+    run node "$GODOT_DIR/scripts/zip.mjs" "$out/stage" "$GAME_DIR/apk/base.zip" 6 gde gde/data gde/game/audio
+    run node "$GODOT_DIR/scripts/zip.mjs" "$out/stage" "$out/GDE-Groningen-$version-android-audio.zip" 1 gde/game/audio
     run node "$GODOT_DIR/scripts/data_parts.mjs" "$out/stage" "$out" "$version"
     run "$GODOT" --headless --path "$GAME_DIR" --import
     run "$GODOT" --headless --path "$GAME_DIR" "--export-$kind" Android "$apk"
     [ "$DRY_RUN" = 1 ] || [ -s "$apk" ] || die "export mislukt; staan de Android-SDK en export templates er (godot/README.md)?"
+    # as on the desktop: Godot writes the APK even when the C# part failed (the names in a zip are readable)
+    [ "$DRY_RUN" = 1 ] || grep -q -a -F Gde.Game.dll "$apk" \
+        || die "export zonder C#-code; staat het .NET-runtimepakket voor Android er (godot/README.md)?"
     run rm -rf "${out:?}/stage"
 fi
 # files added to the .app break the signature of the export; sign it again, locally (ad hoc, not notarised)

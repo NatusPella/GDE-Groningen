@@ -217,13 +217,14 @@ speler die zips bij de eerste start. Tekenen gaat met de sleutel van de JavaScri
 `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` en `_PASSWORD` (Godot kent een wachtwoord voor kluis en sleutel samen);
 zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 
-- Android SDK: `cmdline-tools`, `platform-tools` en `build-tools;36.1.0`, met het pad in Godot onder Editor Settings,
+- Android SDK: `cmdline-tools`, `platform-tools`, `build-tools;36.1.0` en een map `platforms/android-36` (Godot
+  controleert die; zonder Gradle wordt er niets uit gebruikt, een lege map volstaat lokaal), met het pad in Godot onder Editor Settings,
   Export > Android (daar ook het Java-pad, JDK 17 of nieuwer);
 - het .NET-runtimepakket `microsoft.netcore.app.runtime.mono.android-arm64` (van nuget.org);
-- `zip` en Node.
+- Node, en `zip` (op Windows zonder `zip` neemt `scripts/zip.mjs` de `tar` van Windows).
 
 Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
-Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.
+Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een toestel gestart.
 
 ## Saves en samen spelen
 
