@@ -45,6 +45,7 @@
   "progressui.album.achievements": "Prestaties",
   "progressui.album.total": "{0} van {1} herkenbare plekken gezien",
   "progressui.album.entry": "· {0}",
+  "progressui.art.left": "Nog {0} te gaan.",
   "progressui.album.seen": "Herkenningspunt: {0}",
   "progressui.kind.church": "Kerken",
   "progressui.kind.chapel": "Kapellen",

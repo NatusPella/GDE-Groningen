@@ -1,3 +1,4 @@
+using Gde.Activities;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Business;
@@ -102,9 +103,23 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
                 .MinBy(i => (i.X!.Value - at.X) * (i.X.Value - at.X) + (i.Y!.Value - at.Y) * (i.Y.Value - at.Y));
             if (open is not null && Mark(open.X!.Value, open.Y!.Value) is { } mark) choices.Add(mark);
             sheet.Meter((double)found / Math.Max(1, total), F("progressui.category", T("activitiesui.set." + set), found, total), [.. choices]);
-            if (_open == set)
+            if (_open != set) continue;
+            if (set == "kunstwerken") ArtBooklet(sheet, collection, total - found);
+            else
                 foreach (var item in collection.Items)
                     if (session.Activities.HasFound(Me, set, item.Id)) sheet.Line(F("progressui.album.entry", T($"activities.item.{set}.{item.Id}")));
+        }
+    }
+
+    // the booklet of the art route (artbooklet.js): what was discovered, by name, with a neutral line on it
+    private void ArtBooklet(Sheet sheet, CollectionSet collection, int left)
+    {
+        if (left > 0) sheet.Line(F("progressui.art.left", left));
+        foreach (var item in collection.Items.Where(i => session.Activities.HasFound(Me, "kunstwerken", i.Id))
+                     .OrderBy(i => T($"activities.item.kunstwerken.{i.Id}"), StringComparer.Ordinal))
+        {
+            sheet.Heading(T($"activities.item.kunstwerken.{item.Id}"));
+            sheet.Line(T($"activities.item.kunstwerken.{item.Id}.about"));
         }
     }
 
