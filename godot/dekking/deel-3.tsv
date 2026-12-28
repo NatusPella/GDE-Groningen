@@ -198,7 +198,7 @@ game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/scenery_export.mjs
 game/js/marinas3d.js	Steigers en boten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs Jetties		
 game/js/markerlook.js	Vorm van het doelbaken	csharp	godot/src/Gde.Game/Ui/Logic/MarkerLook.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/Props.Street.cs		
-game/js/marktfiets.js	Borden van de markt	csharp	godot/src/Gde.Game/Decor/MarktSigns.cs	borden waar de straten op de markt uitkomen	
+game/js/marktfiets.js	Borden van de markt	csharp	godot/src/Gde.Game/Decor/MarktSigns.cs	borden aan de uiteinden van de fietsroute, uit de wegen van de gebouwde wereld	
 game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
 game/js/medalrules.js	Uitleg wat een medaille oplevert	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs; godot/src/Gde.Game/Activities/ActivitiesView.cs	medailles en wat de volgende vraagt	
 game/js/meerijden.js	Reisscene als je meerijdt	csharp	godot/src/Gde.Game/Main.RideShots.cs; godot/src/Gde.Game/Transit/RideCard.cs	eigen korte rit met vier camerastanden; reiskaart als er geen weg is	
