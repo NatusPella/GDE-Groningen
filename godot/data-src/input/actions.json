@@ -45,6 +45,7 @@
     {"id": "foot_weapon_4", "context": "foot", "group": "weapons", "keys": ["key:Key4"], "pad": []},
     {"id": "foot_kiss", "context": "foot", "group": "action", "keys": ["key:K"], "pad": []},
     {"id": "foot_passive", "context": "foot", "group": "weapons", "keys": ["key:P"], "pad": ["pad:rs"]},
+    {"id": "foot_vigilance", "context": "foot", "group": "action", "keys": ["key:R"], "pad": []},
     {"id": "vehicle_lookback", "context": "vehicle", "group": "movement", "keys": ["mouse:Middle", "key:U"], "pad": ["pad:right"]},
     {"id": "vehicle_gas", "context": "vehicle", "group": "movement", "keys": ["key:W"], "pad": ["pad:rt"]},
     {"id": "vehicle_brake", "context": "vehicle", "group": "movement", "keys": ["key:S"], "pad": ["pad:lt"]},

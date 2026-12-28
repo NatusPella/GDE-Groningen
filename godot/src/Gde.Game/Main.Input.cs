@@ -114,10 +114,11 @@ public partial class Main
     {
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
-        if (Guest) return GuestAction();
+        if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
         if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (FolkAction() is { } folk) return folk;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));

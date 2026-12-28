@@ -51,6 +51,7 @@ internal sealed partial class TileBaker
                 Line(k, Array.ConvertAll(source, Local));
                 if (k is "hedge" or "fence" or "guard_rail") continue;
             }
+            if (Monuments.At(source[0].X, source[0].Y)?.Drops(k) == true) continue;
             var at = Local(source[0]);
             var near = NearestRoad(at, 10);
             // things along a road face it

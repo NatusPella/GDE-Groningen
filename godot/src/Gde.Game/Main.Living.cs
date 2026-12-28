@@ -50,9 +50,9 @@ public partial class Main
         Godot.Callable.From(() => { _barberPages.Send = _clothesPages.Send = Send; }).CallDeferred();
         _homePages!.Extras = () => Open(_homeExtraPages);
         _homePages.Board = () => Open(_housingPages);
-        _room!.Layout = player =>
+        _room!.Layout = (player, own) =>
         {
-            var id = _session.HomeLife.PlanId(player, _session.Profile.HomeOf(player));
+            var id = own ?? _session.HomeLife.FlatPlanId(player, _session.Profile.HomeOf(player));
             var palette = _session.HomeData.Start(_session.Profile.HomeOf(player)).Palette;
             return (id, _session.HomeData.Plans[id], _session.HomeData.Palettes[palette]);
         };

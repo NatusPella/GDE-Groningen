@@ -4,35 +4,49 @@ using Godot;
 namespace Gde.Game.Countryside;
 
 /// <summary>
-/// What stands on the parcels (game/js/parcelfield.js): fences round pastures, drinking troughs, field shelters, wind
-/// pumps, silos, open barns and hay stacks, and a line of poles. A pure function of the parcel, so every player sees the
-/// same without a message.
+/// What stands on the parcels (game/js/parcelfield.js, parcelambience.js): fences round pastures, drinking troughs, field
+/// shelters, wind pumps, silos, open barns and hay stacks, a line of poles, bales on the hay meadows and here and there
+/// a parked tractor. A pure function of the parcel and the day, so every player sees the same without a message. Nothing
+/// of it stands on a parcel somebody bought.
 /// </summary>
-public sealed class FieldDecor(Node3D parent, Func<double, double, float> height)
+public sealed class FieldDecor(Node3D parent, Func<double, double, float> height, Mesh tractor)
 {
-    private enum Piece { Post, Rail, Trough, Shelter, Pump, Silo, Barn, Rick, Pole, Wire }
+    private enum Piece { Post, Rail, Trough, Shelter, Pump, Silo, Barn, Rick, Pole, Wire, Bale, Tractor }
 
     private const double Reach = 480, FenceStep = 3.6;
     private const int MostPosts = 150, MostPerimeter = 520;
-    private static readonly int[] Caps = [900, 1800, 70, 40, 16, 24, 24, 24, 140, 320];
-    private static readonly float[] Seen = [200, 200, 160, 500, 600, 900, 700, 500, 700, 400];
+    private static readonly int[] Caps = [900, 1800, 70, 40, 16, 24, 24, 24, 140, 320, 300, 16];
+    private static readonly float[] Seen = [200, 200, 160, 500, 600, 900, 700, 500, 700, 400, 260, 320];
 
     private readonly MultiMesh[] _meshes = new MultiMesh[Caps.Length];
     private readonly MultiMeshInstance3D[] _nodes = new MultiMeshInstance3D[Caps.Length];
     private readonly int[] _counts = new int[Caps.Length];
     private readonly List<Parcel> _parcels = [];
+    private readonly List<(double X, double Y, double Angle)> _bales = [];
     private double _x = double.MaxValue, _y = double.MaxValue, _originX, _originY;
+    private int _day, _hour;
 
-    public void Update(CountrysideSystem system, double originX, double originY, double focusX, double focusY)
+    /// <summary>Whether somebody bought this parcel: then it has a clean slate.</summary>
+    public Func<Parcel, bool>? Bought { get; set; }
+
+    public void Update(CountrysideSystem system, double originX, double originY, double focusX, double focusY, int day, double hour, double wetness)
     {
         if (_meshes[0] is null) Build();
-        if (originX == _originX && originY == _originY && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
-        (_originX, _originY, _x, _y) = (originX, originY, focusX, focusY);
+        if (originX == _originX && originY == _originY && day == _day && (int)hour == _hour && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
+        (_originX, _originY, _x, _y, _day, _hour) = (originX, originY, focusX, focusY, day, (int)hour);
         Array.Clear(_counts);
         system.ParcelsNear(focusX, focusY, Reach, _parcels);
         // the closest parcels get their share of the caps first
         _parcels.Sort((a, b) => Square(a).CompareTo(Square(b)));
-        foreach (var p in _parcels) Furnish(p);
+        foreach (var p in _parcels)
+        {
+            if (Bought?.Invoke(p) == true) continue;
+            Furnish(p);
+            Fields.Bales(p, day, _bales);
+            foreach (var bale in _bales) Put(Piece.Bale, At(bale.X, bale.Y), new Basis(Vector3.Up, -(float)bale.Angle));
+            if (system.Fields.ParkedTractor(p, day, hour, wetness) is { } parked)
+                Put(Piece.Tractor, At(parked.X, parked.Y), new Basis(Vector3.Up, -(float)parked.Heading));
+        }
         for (var i = 0; i < _meshes.Length; i++) _meshes[i].VisibleInstanceCount = _counts[i];
 
         double Square(Parcel p) => (p.CentreX - focusX) * (p.CentreX - focusX) + (p.CentreY - focusY) * (p.CentreY - focusY);
@@ -188,8 +202,10 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
                     break;
                 case Piece.Pole: s.Box(0, 4.5f, 0, 0.22f, 9, 0.22f, 0x8f8d86).Box(0, 8.75f, 0, 0.1f, 0.1f, 1.2f, 0x8f8d86); break;
                 case Piece.Wire: s.Box(0, 0, 0, 1, 0.025f, 0.025f, 0x2a2c2e); break;
+                // two crossed boxes make the roll round enough
+                case Piece.Bale: s.Box(0, 0.65f, 0, 1.3f, 1.0f, 1.2f, 0xc9b26a).Box(0, 0.65f, 0, 1.0f, 1.3f, 1.21f, 0xbfa75e); break;
             }
-            _meshes[i] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = s.Build(material), InstanceCount = Caps[i], VisibleInstanceCount = 0 };
+            _meshes[i] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = (Piece)i == Piece.Tractor ? tractor : s.Build(material), InstanceCount = Caps[i], VisibleInstanceCount = 0 };
             _nodes[i] = new MultiMeshInstance3D { Multimesh = _meshes[i], CustomAabb = new Aabb(new Vector3(-1500, -20, -1500), new Vector3(3000, 100, 3000)) };
             parent.AddChild(_nodes[i]);
         }

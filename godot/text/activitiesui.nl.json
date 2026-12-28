@@ -245,5 +245,6 @@
   "activitiesui.dive": "Diepte {0:0.0} m · adem {1}",
   "activitiesui.place": "Plaats {0} van {1}",
   "activitiesui.stage.bumper": "BOTSAUTO'S",
-  "activitiesui.stage.start": "Start"
+  "activitiesui.stage.start": "Start",
+  "activitiesui.stage.finish": "FINISH"
 }
