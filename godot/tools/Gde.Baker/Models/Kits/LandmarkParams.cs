@@ -6,8 +6,7 @@ using System.Text.RegularExpressions;
 namespace Gde.Baker.Models.Kits;
 
 /// <summary>
-/// landmarkParams of landmarkkit.js for the tile buildings an everyday kit fits (all but churches, whose plan from the
-/// outline, churchplan.js, is not ported): the parameters as the same record the province's inputs hold.
+/// landmarkParams of landmarkkit.js for the tile buildings a kit fits: the parameters as the same record the province's inputs hold.
 /// </summary>
 internal static partial class LandmarkParams
 {
@@ -85,6 +84,7 @@ internal static partial class LandmarkParams
             "flat" => Flat(tags, box, h),
             "townhall" or "station" or "school" or "museum" => Hall(kind, name, tags, box, h),
             "pub" or "gemaal" or "sporthal" => OwnKind(kind, name, box, h),
+            "church" or "chapel" => Church(kind, name, tags, outline is { Count: >= 8 } ? outline : null, box, h, ix, iy),
             _ => null,
         };
         if (p is null) return null;
@@ -96,7 +96,8 @@ internal static partial class LandmarkParams
             p["angle"] = box?.Angle ?? h * Math.PI;
         }
         p["seed"] = h;
-        if (!own)
+        if (kind is "church" or "chapel") p["prov"] = true;
+        else if (!own)
         {
             // provParams: what the province detail needs
             var kit = (string)p["kit"]!;

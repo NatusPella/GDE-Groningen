@@ -9,7 +9,7 @@ namespace Gde.Baker.Models.Kits;
 internal sealed partial class RegionKits
 {
     // Only kinds whose frozen models come out the same are listed.
-    private static readonly string[] TileKinds = ["school", "factory", "silo", "flat", "farm", "museum", "pub", "gemaal", "sporthal"];
+    private static readonly string[] TileKinds = ["school", "factory", "silo", "flat", "farm", "museum", "pub", "gemaal", "sporthal", "church", "chapel"];
 
     private static void RegisterTiles(ModelRegistry registry)
     {
@@ -22,11 +22,20 @@ internal sealed partial class RegionKits
         var item = b.GetProperty("_kitItem");
         var record = LandmarkParams.Of(item) ?? throw new InvalidDataException("no parameters for " + item);
         var p = new KitParams(record);
+        var church = p.Str("kit") == "church";
+        // a church of the tiles: the tower to the west and no mound (kitBuilder, p.kit === 'church')
+        if (church)
+        {
+            var node = System.Text.Json.Nodes.JsonObject.Create(record)!;
+            node["wierde"] = false;
+            if (Jm.Cos(p.Num("angle")) < 0) node["angle"] = p.Num("angle") + Math.PI;
+            p = new KitParams(JsonSerializer.SerializeToElement(node));
+        }
         var parts = Geometry(p, true);
         double px = p.Num("x"), py = p.Num("y"), angle = p.Num("angle");
         double ca = Jm.Cos(angle), sa = Jm.Sin(angle);
         // five centimetres a wall inwards, so a neighbour of the tiles does not show through
-        double fx = 1 - 0.1 / p.Or("len", 20), fz = 1 - 0.1 / p.Or("wid", 10);
+        double fx = church ? 1 : 1 - 0.1 / p.Or("len", 20), fz = church ? 1 : 1 - 0.1 / p.Or("wid", 10);
         var ring = input.GetProperty("ring").EnumerateArray().Select(q => (X: q[0].GetDouble(), Y: q[1].GetDouble())).ToList();
         double cx = ring.Aggregate(0.0, (s, q) => s + q.X) / ring.Count, cy = ring.Aggregate(0.0, (s, q) => s + q.Y) / ring.Count;
         var model = new Framing.Model();

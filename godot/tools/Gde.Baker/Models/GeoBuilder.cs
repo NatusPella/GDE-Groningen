@@ -17,6 +17,27 @@ internal class GeoBuilder(int groupCount = 1)
 
     protected void Push(int group, V3 a, V3 b, V3 c, Lin colour) => _groups[group].Add(new(a, b, c, colour));
 
+    public int Count(int group) => _groups[group].Count;
+
+    /// <summary>Moves the corners of the triangles of a group from one triangle on.</summary>
+    public void Move(int group, int from, Func<V3, V3> move)
+    {
+        var list = _groups[group];
+        for (var i = from; i < list.Count; i++) list[i] = new(move(list[i].A), move(list[i].B), move(list[i].C), list[i].Colour);
+    }
+
+    /// <summary>The corners of the triangles from..to of a group.</summary>
+    public IEnumerable<V3> Corners(int group, int from, int to)
+    {
+        for (var i = from; i < to; i++)
+        {
+            var t = _groups[group][i];
+            yield return t.A;
+            yield return t.B;
+            yield return t.C;
+        }
+    }
+
     public void Tri(V3 a, V3 b, V3 c, int colour, int group = 0) => Push(group, a, b, c, Colour.Linear(colour));
 
     /// <summary>a, b, c, d counter-clockwise seen from the visible side.</summary>
