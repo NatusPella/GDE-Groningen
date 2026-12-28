@@ -185,7 +185,7 @@ zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 - Android SDK: `cmdline-tools`, `platform-tools` en `build-tools;36.1.0`, met het pad in Godot onder Editor Settings,
   Export > Android (daar ook het Java-pad, JDK 17 of nieuwer);
 - het .NET-runtimepakket `microsoft.netcore.app.runtime.mono.android-arm64` (van nuget.org);
-- `zip` en Node.
+- Node, en `zip` (op Windows zonder `zip` neemt `scripts/zip.mjs` de `tar` van Windows).
 
 Voortgang uit de JavaScript-app: exporteer die eerst daar (de nieuwe app vervangt de oude) en lees het bestand in bij
 Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.

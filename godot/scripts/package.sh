@@ -145,11 +145,10 @@ if [ "$preset" = Android ]; then
     apk="$out/GDE-Groningen-$version-android.apk"
     kind=release
     if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then kind=debug; apk="$out/GDE-Groningen-$version-android-debug.apk"; fi
-    command -v zip >/dev/null 2>&1 || die "zip ontbreekt."
     command -v node >/dev/null 2>&1 || die "node ontbreekt."
     run mkdir -p "$GAME_DIR/apk"
-    run bash -c 'cd "$1/stage" && zip -q -r "$2" gde -x "gde/data/*" "gde/game/audio/*"' _ "$out" "$GAME_DIR/apk/base.zip"
-    run bash -c 'cd "$1/stage" && zip -q -r -1 "$2" gde/game/audio' _ "$out" "$out/GDE-Groningen-$version-android-audio.zip"
+    run node "$GODOT_DIR/scripts/zip.mjs" "$out/stage" "$GAME_DIR/apk/base.zip" 6 gde gde/data gde/game/audio
+    run node "$GODOT_DIR/scripts/zip.mjs" "$out/stage" "$out/GDE-Groningen-$version-android-audio.zip" 1 gde/game/audio
     run node "$GODOT_DIR/scripts/data_parts.mjs" "$out/stage" "$out" "$version"
     run "$GODOT" --headless --path "$GAME_DIR" --import
     run "$GODOT" --headless --path "$GAME_DIR" "--export-$kind" Android "$apk"
