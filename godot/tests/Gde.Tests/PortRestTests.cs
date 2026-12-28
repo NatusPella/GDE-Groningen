@@ -56,4 +56,11 @@ public static class PortRestTests
         Check.That(Gde.Story.GoalReach.AtFacade(3, 0, 25, 0, House), "seven metres from the wall");
         Check.That(!Gde.Story.GoalReach.AtFacade(-10, 0, 25, 0, House), "too far from the wall");
     }
+
+    [Test]
+    public static void TheBurglaryMeterFillsAndKeepsQuietWithoutAResident()
+    {
+        Check.Equal("▮▮▮▮▮▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(0.5));
+        Check.Equal("▯▯▯▯▯▯▯▯▯▯", Gde.Interiors.BurglaryMeter.Bar(double.NaN));
+    }
 }

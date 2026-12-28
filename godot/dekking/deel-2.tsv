@@ -402,8 +402,8 @@ game/js/impactclasses.js	Botsklassen van straatobjecten	csharp	godot/src/Gde.Sim
 game/js/inbraak.js	Inbreken in woningen	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs : InteriorSystem; godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
 game/js/inbraakburen.js	Buren herkennen je na herhaald inbreken	csharp	godot/src/Gde.Simulation/Business/NeighbourMemory.cs; godot/src/Gde.Simulation/Business/ReputationSystem.cs
 game/js/inbraakgesprek.js	Je eruit praten	csharp	godot/src/Gde.Simulation/Interiors/BurglaryRules.cs : CanTalk		
-game/js/inbraakmeter.js	Meter van wat de bewoner ziet	ontbreekt		Niet aangetroffen (grootte S)	
-game/js/inbraakmeterui.js	Tekening van de bewonersmeter	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/inbraakmeter.js	Meter van wat de bewoner ziet	csharp	godot/src/Gde.Simulation/Interiors/BurglaryMeter.cs; godot/src/Gde.Game/Interiors/InteriorController.cs		
+game/js/inbraakmeterui.js	Tekening van de bewonersmeter	csharp	godot/src/Gde.Simulation/Interiors/BurglaryMeter.cs; godot/src/Gde.Game/Interiors/InteriorController.cs		
 game/js/inbraakregels.js	Regels van inbreken	csharp	godot/src/Gde.Simulation/Interiors/BurglaryRules.cs : BurglaryRules		
 game/js/inbraaktas.js	Buit in de tas tot je weg bent	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.Tick.cs : GetAway		
 game/js/inbraakuitkijk.js	Uitkijk bij inbraak	csharp	godot/src/Gde.Simulation/Interiors/InteriorMessages.cs : LookoutSignal		
