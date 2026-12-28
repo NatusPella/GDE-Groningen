@@ -343,7 +343,7 @@ game/js/vehiclewreck.js	Botsingen en wrakken	csharp	godot/src/Gde.Simulation/Veh
 game/js/venuelife.js	Open cafés en kerken met muziek en mensen	csharp	godot/src/Gde.Simulation/CityLife/NightlifeSystem.cs:NightlifeSystem godot/src/Gde.Game/Audio/AudioDirector.Venue.cs		
 game/js/verhaaldagboek.js	Dagboek	csharp	godot/src/Gde.Simulation/Story/Talk/Diary.cs godot/src/Gde.Game/Story/JournalPages.cs		
 game/js/verhaalui.js	Personages en verhaal in het menu	csharp	godot/src/Gde.Game/Menu/StoryPageView.cs:Main godot/src/Gde.Game/Story/JournalPages.cs		
-game/js/verhaalui.js	Personages met draaiend model	ontbreekt		Geen personagealbum gevonden (S)	
+game/js/verhaalui.js	Personages met draaiend model	csharp	godot/src/Gde.Game/Business/PortraitPreview.cs:PortraitPreview godot/src/Gde.Game/Story/JournalPages.cs		
 game/js/verkenpunten.js	Uitkijkpunten	csharp	godot/src/Gde.Game/City/CollectiblesView.cs:CollectiblesView godot/src/Gde.Simulation/Activities/Discovery.cs		
 game/js/veroverdpanel.js	Veroverde gebieden	csharp	godot/src/Gde.Simulation/Progress/ExplorationSystem.cs:ExplorationSystem godot/src/Gde.Game/Progress/CollectionPages.cs:CollectionPages		
 game/js/version.js	Versienummer	godot	godot/src/Gde.Game/project.godot		
