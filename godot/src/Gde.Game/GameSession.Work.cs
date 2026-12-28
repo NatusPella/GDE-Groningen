@@ -20,6 +20,7 @@ public sealed partial class GameSession
         Simulation.Add(Kade = new KadeSystem(Vehicles, Economy.Wallet, KadeRoute.Load(Path.Combine(GameDirectory, "vaarnet.json")),
             [.. CraftData.Berths.Where(b => b.OnWater).Select(b => (b.X, b.Y)), .. SailingJobSystem.Quays.Concat(SailingJobSystem.Ports).Select(p => (p.X, p.Y))],
             (x, y) => World.Terrain!.IsWater(x, y), Economy.Career));
+        Simulation.Add(new Gde.Business.ContestSystem(Economy.Wallet));
         Simulation.Add(Sailing = new SailingJobSystem(Vehicles, Economy.Wallet, () => Clock.Day, Economy.Career));
     }
 

@@ -43,6 +43,8 @@ public partial class Main
         _serviceCard = new Business.ServiceCardPages(session.Economy.Career, Translate) { Me = me };
         _rankTalk.Clear();
         hud.AddMenu("vervoer.open", () => Open(_serviceCard));
+        var contests = new Business.ContestPages(Translate) { Me = me };
+        hud.AddMenu("contest.open", () => Open(contests));
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
         _careerCards.Clear();
@@ -71,6 +73,12 @@ public partial class Main
                 _careerCards.Enqueue(offered.Choice);
                 break;
             case ItemBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
+            case Gde.Business.ContestStarted c: _hud?.SayText(T(new TextKey(c.League ? "contest.started.league" : "contest.started.harvest"))); break;
+            case Gde.Business.ContestRefused c when c.Player == Me: _hud?.SayText(T(c.Reason)); break;
+            case Gde.Business.ContestEnded c when c.Player == Me:
+                _hud?.SayText(c.Place == 0 ? T(new TextKey("contest.over.none"))
+                    : string.Format(T(new TextKey(c.League ? "contest.over.league" : "contest.over.harvest")), c.Place, c.Score));
+                break;
             // once, when there is somebody to do things with (game/js/samenplan.js)
             case PlayerJoined when _session.Simulation.Players.Count(p => p.Connected) > 1: FirstTime("samen"); break;
             case Gde.Activities.ActivityFinished e: SharedReward(e); break;

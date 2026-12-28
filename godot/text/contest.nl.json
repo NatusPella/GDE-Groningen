@@ -1,0 +1,15 @@
+{
+  "contest.title": "Tegen elkaar",
+  "contest.open": "Wedstrijd tegen elkaar",
+  "contest.start": "Starten",
+  "contest.harvest": "Oogstwedstrijd: wie in vijf minuten het meest aflevert",
+  "contest.league": "Competitieronde: vijftien minuten wedstrijden spelen met je club",
+  "contest.started.harvest": "De oogstwedstrijd is begonnen: lever zo veel mogelijk af in vijf minuten.",
+  "contest.started.league": "De competitieronde is begonnen: speel met je club zo veel mogelijk wedstrijden.",
+  "contest.busy": "Er loopt al een wedstrijd.",
+  "contest.alone": "Zo'n wedstrijd speel je met anderen.",
+  "contest.prize": "Prijsgeld",
+  "contest.over.harvest": "Oogstwedstrijd: plek {0} met {1} kg.",
+  "contest.over.league": "Competitieronde: plek {0} met {1} punten.",
+  "contest.over.none": "De wedstrijd is afgelopen. Je deed zelf niet mee."
+}

@@ -491,7 +491,7 @@ game/js/weatherreaction.js	Voorbijgangers reageren op het weer	csharp	godot/src/
 game/js/weatherstate.js	Weer	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs:WeatherSystem		
 game/js/webcount.js	Anonieme teller voor de webversie	niet-overgenomen	godot/src/Gde.Net/Release/ReleaseNotice.cs	Godot heeft geen webversie, app-telling zit in ReleaseNotice	Bevestigd door de eigenaar op 28-12 (vraag 1, tijdelijk)
 game/js/webfullscreen.js	Volledig scherm	godot	godot/src/Gde.Game/Settings/SettingsApplier.cs:DisplayServer		
-game/js/wedstrijdnet.js	Oogstwedstrijd tegen elkaar	ontbreekt		Niet gevonden (S)	
+game/js/wedstrijdnet.js	Oogstwedstrijd tegen elkaar	csharp	godot/src/Gde.Simulation/Business/ContestSystem.cs:ContestSystem godot/tests/Gde.Tests/ContestTests.cs		
 game/js/weerdag.js	Weer en dagdeel op dezelfde zon	csharp	godot/src/Gde.Simulation/Environment/Sun.cs:Sun		
 game/js/weerlook.js	Beeld van dag, nacht, onweer	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs:AtmosphereDirector godot/src/Gde.Simulation/Environment/Looks.cs:Looks godot/src/Gde.Game/Atmosphere/Storm.cs		
 game/js/weersmooth.js	Zachte overgang van weer en licht	csharp	godot/src/Gde.Simulation/Environment/WeatherSystem.cs	Approach laat regen, bewolking en mist geleidelijk veranderen	
