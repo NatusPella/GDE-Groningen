@@ -59,7 +59,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public CharacterAction Action;
         public int Seen;
         public required Animator Anim;
-        public bool Fresh = true, Player, Airborne;
+        public bool Fresh = true, Player, Airborne, Floating;
         public double Height, VerticalSpeed, LastHeading;
         public float Turn, Gaze, Override, Time, Interacting;
         public float? Watch;
@@ -329,6 +329,21 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         (person.Seed, person.Age, person.Role, person.Cast) = (seed, age, role, null);
     }
 
+    /// <summary>Puts a walker (after <see cref="Set"/>) in these clothes: swimwear on the beach, sports clothes in the park.</summary>
+    public void Clothe(long id, PersonStyle style)
+    {
+        if (!_walkers.TryGetValue(id, out var person) || person.Style == style.Key) return;
+        var (seed, age) = (person.Seed, person.Age);
+        Wear(person, style, seed);
+        (person.Seed, person.Age, person.Cast, person.Role) = (seed, age, null, null);
+    }
+
+    /// <summary>A walker (after <see cref="Set"/>) that swims; its height is the water surface.</summary>
+    public void Afloat(long id)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Floating = true;
+    }
+
     /// <summary>True once for each new person behind a walker: a choice about their clothes is made only then.</summary>
     public bool Newcomer(long id)
     {
@@ -349,6 +364,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
         person.Felt = null;
+        person.Floating = false;
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
         if (Lead(seed) is { } lead)
         {
@@ -785,6 +801,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             person.Airborne = airborne;
             person.Height = at.Height;
         }
+
+        if (person.Floating) p.Water = true;
 
         if (action == CharacterAction.Wave) p.Emote = person.Speed < 0.3;
         if (action == CharacterAction.Interact && (person.Interacting += delta) < 0.9f) p.Interact = InteractKind.Open;

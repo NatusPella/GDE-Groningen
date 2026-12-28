@@ -189,18 +189,22 @@ public static class GuestActionTests
         table.Walk(new WorldPos(213, 10));
         table.Run(20);
         // any car standing still, at a light or in a queue: walk up to it
-        var found = table.Until(n => n.Car is not null, () =>
+        // a car that pulls away before the command is there is not handed over: then try the next one
+        for (var attempt = 0; attempt < 5 && !table.Heard<TrafficCarTaken>(e => e.Player == table.Guest); attempt++)
         {
-            foreach (var car in table.Game.Traffic.Vehicles)
+            var found = table.Until(n => n.Car is not null, () =>
             {
-                if (car.Kind != VehicleKind.Car || car.Speed > TrafficSystem.TakeSpeed) continue;
-                table.Client.Submit(new MoveCommand(table.Guest, car.Position, 0));
-                break;
-            }
-        }, 60);
-        Check.That(found, "no car in reach");
-        table.Client.Submit(new TakeTrafficCar(table.Guest, table.Near.Car!.Value));
-        table.Run(1);
+                foreach (var car in table.Game.Traffic.Vehicles)
+                {
+                    if (car.Kind != VehicleKind.Car || car.Speed > TrafficSystem.TakeSpeed) continue;
+                    table.Client.Submit(new MoveCommand(table.Guest, car.Position, 0));
+                    break;
+                }
+            }, 60);
+            Check.That(found, "no car in reach");
+            table.Client.Submit(new TakeTrafficCar(table.Guest, table.Near.Car!.Value));
+            table.Run(1);
+        }
         Check.That(table.Heard<TrafficCarTaken>(e => e.Player == table.Guest), "the host did not hand over the car");
     }
 

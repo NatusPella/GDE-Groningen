@@ -78,6 +78,14 @@ public sealed partial class TrafficSystem
             wanted = (int)Math.Round(wanted * HourShare(centre, car, hour, wet));
         }
 
+        if (Skies is not null)
+        {
+            // the cells hold the road of a wide square, the walkers count only what is round them
+            var place = Gde.Leisure.Busyness.PlaceAt(centre.X, centre.Y, Neighbourhoods, metres / 4);
+            var sky = Skies(centre.X, centre.Y);
+            wanted = Math.Min(cap, (int)Math.Round(wanted * (car ? Gde.Leisure.Busyness.Cars(place, sky) : Gde.Leisure.Busyness.Bikes(place, sky))));
+        }
+
         int near = 0, total = 0;
         for (var v = 0; v < _vehicles.Length; v++)
         {

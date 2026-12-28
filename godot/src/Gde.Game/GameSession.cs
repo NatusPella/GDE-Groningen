@@ -131,7 +131,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
         Traffic.ProfileAt = ProfileAt;
-        AddStreetData();
+        AddStreetData(dataDirectory);
     }
 
     // which fleet drives here; also asked off the game thread, while the parking places are built
