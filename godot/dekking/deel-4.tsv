@@ -78,7 +78,7 @@ game/js/progressionwire.js	Voortgang aan de wereld koppelen	csharp	godot/src/Gde
 game/js/progresslive.js	Voortgang bij de bronnen ophalen	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.cs: ProgressSystem		
 game/js/promptclear.js	Wereldlabels niet over HUD-kaarten	csharp	godot/src/Gde.Game/Ui/HudView.cs	Laag op het scherm blijft de prompt in zijn kolom, niet over de kaarten	
 game/js/promptplace.js	Plaatsing van wereldprompts	csharp	godot/src/Gde.Game/Ui/HudView.cs	De prompt staat boven het ding zelf	
-game/js/prompts.js	Toetsprompts in de wereld met leerbeheer	csharp	godot/src/Gde.Game/Ui/Logic/KeyLearning.cs: KeyLearning; Ui/HudView.cs		
+game/js/prompts.js	Toetsprompts in de wereld met leerbeheer	csharp	godot/src/Gde.Game/Ui/Logic/KeyLearning.cs: KeyLearning; godot/src/Gde.Game/Ui/HudView.cs		
 game/js/prompttick.js	Promptzoeker op lage frequentie	niet-overgenomen		webprestatie-truc	Akkoord dat web/three.js-trucs (prestaties, workers, programmawarmte) niet worden overgenomen omdat Godot en C# dit zelf doen?
 game/js/propclear.js	Losse props niet op de weg	csharp	godot/tools/Gde.Baker/Furniture.cs: Furniture		
 game/js/propfilter.js	Wegcheck voor kit-props bij het bakken	csharp	godot/tools/Gde.Baker/detail_export.mjs: propfilter		
