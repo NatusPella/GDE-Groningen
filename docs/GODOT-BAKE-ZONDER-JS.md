@@ -15,7 +15,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Winkels, winkeltypen, wegwijzers, jachthavens, bordenvlakken | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/`, `facilities.json`, `shopplaces.json`, `marinas.json`, `wegwijzers.json.gz`) | in het scenerybestand | om: `SceneryExport.cs`, `Shops.cs`, `SignBoards.cs`, `Earcut.cs`, `RdNew.cs` |
 | Verkeersborden (plaatsing), plaatsnaamborden, vestingdecor, straatmeubilair | `scenery_export.mjs`, `street_export.mjs` | `roadsigns/placement.js`, `mapillarysigns.js`, `placesigns.js`, `monumentdecor.js`, `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` en het laden van de wereld (`tileworld.js`) | idem, plus een binair straatbestand | open |
 | Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
-| Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
+| Interieurs | `scripts/bake_interiors.sh` | niets meer; de tabellen van de herkenningspunten staan in `own_models.json` | `interiors/` (hangt van de wereld af) | om: `Gde.Baker interiors`, zie [GODOT-INTERIEUR-CSHARP.md](GODOT-INTERIEUR-CSHARP.md) |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
 

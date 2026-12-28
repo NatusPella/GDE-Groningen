@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Interiors/own_models.json" LogicalName="own_models.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
   </ItemGroup>
   <ItemGroup>
