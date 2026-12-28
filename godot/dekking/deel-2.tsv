@@ -440,12 +440,12 @@ game/js/interiorflat.js	Flats met gangen en liften	csharp	godot/src/Gde.Simulati
 game/js/interiorfloors.js	Verdiepingen	csharp	godot/src/Gde.Game/Interiors/InteriorFloors.cs		
 game/js/interiorframe.js	Kader achter de voordeur	csharp	godot/src/Gde.Simulation/Interiors/InteriorGeometry.cs : DoorFrame		
 game/js/interiorgeom.js	Gedeelde interieurgeometrie	csharp	godot/src/Gde.Simulation/Interiors/InteriorGeometry.cs : Footprints		
-game/js/interiorglass.js	Ramen met schijnkamer	csharp	godot/src/Gde.Game/building.gdshader : room		
+game/js/interiorglass.js	Ramen met schijnkamer	csharp	godot/src/Gde.Game/interior.gdshaderinc : room_view		
 game/js/interiorisolation.js	Binnenruimte afschermen	godot	godot/src/Gde.Game/Interiors/InteriorView.cs	Niet nagekeken in beeld; eigen kamers in Game/Interiors/InteriorView.cs	
 game/js/interiorkinds.js	Soorten interieurs	csharp	godot/src/Gde.Simulation/Interiors/InteriorPlanner.cs : InteriorPlanner; godot/data-src/interiors/kinds.json		
 game/js/interiorlayout.js	Indelingsgenerator	csharp	godot/src/Gde.Simulation/Interiors/LayoutGenerator.cs : LayoutGenerator		
 game/js/interiorload.js	Wanneer een interieur gebouwd wordt	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs : InteriorController		
-game/js/interiorlook.js	Kamerkleuren buiten en binnen gelijk	csharp	godot/src/Gde.Game/building.gdshader : room		
+game/js/interiorlook.js	Kamerkleuren buiten en binnen gelijk	csharp	godot/src/Gde.Game/interior.gdshaderinc : room_view		
 game/js/interiormap.js	Kaartlaag Betreedbaar	ontbreekt		Niet aangetroffen in MapLegend of MapGroups (grootte S)	
 game/js/interiorminimum.js	Minimum inrichting per zaak (controle)	niet-overgenomen		Testregel op de generator	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/interiornpc.js	Uiterlijk van mensen binnen	csharp	godot/src/Gde.Game/Interiors/InteriorView.cs : InteriorView		
