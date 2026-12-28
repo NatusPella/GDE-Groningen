@@ -1129,8 +1129,8 @@ desktop/preload.js	brug tussen pagina en app	niet-overgenomen		Hoort bij Electro
 desktop/args.cjs	opdrachtregelschakelaars van de Electron-schil	niet-overgenomen		Godot heeft eigen argumenten (Main.cs) voor meten en testen.	Akkoord dat de Electron-schakelaars niet een op een terugkomen?
 desktop/devtools.js	testgereedschap van de app (benchmark, rooktest)	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
 desktop/testvisible.cjs	zichtbare testrun	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
-desktop/clipvideo.js	opnamestand voor trailerclips	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
-desktop/trailervideo.js	trailer als video opnemen	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
+desktop/clipvideo.js	opnamestand voor trailerclips	godot	godot/scripts/trailer.sh	Movie Maker (--write-movie) met vaste tijdstap; wacht op tegels, geen beeld tijdens laden	
+desktop/trailervideo.js	trailer als video opnemen	godot	godot/tools/trailer/trim.mjs	Movie Maker schrijft AVI (MJPEG en PCM); trim.mjs knipt het laden eruit, zonder ffmpeg, dus geen mp4	
 server/gde-server.mjs	dedicated server	csharp	godot/src/Gde.Game/Server/DedicatedServer.cs		
 server/config.mjs	serverinstellingen (server.config.json)	csharp	godot/src/Gde.Game/Server/ServerConfig.cs		
 server/log.mjs	serverlog zonder adressen en namen	csharp	godot/src/Gde.Game/Server/ServerConsole.cs		

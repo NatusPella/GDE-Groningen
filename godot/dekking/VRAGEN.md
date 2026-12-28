@@ -97,14 +97,10 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Bij ja:** Node en game/js blijven nodig om te bouwen. Een wijziging in game/js kan de Godot-wereld veranderen.
 - **Bij nee:** De bouwers moeten naar C# of naar bevroren databestanden voordat game/js weg kan (omvang L).
 
-## 12. Mag de trailermontage vervallen in Godot?
+## 12. Trailermontage (beantwoord)
 
-- **Gaat over** (4 registerregels): Het opnamegereedschap voor trailer en opening. De opening zelf is een film in het spel.
-- **Voorbeelden:** Trailer- en openingsmontage voor promotie.
-- **Modules:** trailer.js, trailerplan.js, trailerprops.js, trailerstate.js.
-- **Aanbeveling:** Ja; bouwen als er een nieuwe trailer nodig is.
-- **Bij ja:** Een nieuwe trailer kan niet op dezelfde manier worden opgenomen.
-- **Bij nee:** Opnametooling opnieuw bouwen (omvang M).
+De eigenaar heeft besloten het opnamegereedschap in Godot te bouwen (`godot/scripts/trailer.sh`). Wat van de oude montage
+nog niet is overgezet staat in het register bij trailer.js, trailerplan.js en trailerprops.js.
 
 ## 13. Mag techniek die alleen bij de browser of de JavaScript-code hoort vervallen?
 

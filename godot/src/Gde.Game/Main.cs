@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
-/// --address=ip, --name=text. With --server it is the dedicated server (Server/ServerNode.cs).
+/// --address=ip, --name=text, --trailer=shots.json (Main.Trailer.cs). With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
@@ -47,6 +47,7 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        SetupTrailer(args);
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -67,7 +68,7 @@ public partial class Main : Node3D
             return;
         }
         _ = Prejit.Start();
-        _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
+        _manual = _trailer is null && Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
         var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
         if (!WorldPresent(data, world)) return;
@@ -132,6 +133,7 @@ public partial class Main : Node3D
         SetupMultiplayer(args);
         SetupStart(args);
         SetupBot(args);
+        if (_trailer is not null) PlaceTrailerPlayer();
         if (_bench > 0)
         {
             FrameProbe.Wrap(_session.Simulation);
@@ -172,14 +174,16 @@ public partial class Main : Node3D
         FrameProbe.Mark(FramePart.Extras);
         if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
-            if (!_manual) FollowRoute(delta);
+            // a trailer stands its player at the shot and lets the world wait for its tiles
+            if (_trailer is not null) { }
+            else if (!_manual) FollowRoute(delta);
             else Walk(delta);
             if (Guest)
             {
                 SimulateGuest(delta);
                 WatchTrips(_guestEvents);
             }
-            else Simulate(delta);
+            else if (!_trailerHeld) Simulate(delta);
         }
         _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
@@ -230,6 +234,7 @@ public partial class Main : Node3D
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RunTest();
         RunBot();
+        RunTrailer(focusX, focusY);
         if (_bench > 0 && _elapsed >= _bench) Finish();
     }
 
@@ -254,7 +259,7 @@ public partial class Main : Node3D
     private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
-    private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0;
+    private bool TestRun => _bench != 0 || _trailer is not null || _shots is not null || _demo || _presses.Count > 0;
 
     private void SaveNow()
     {

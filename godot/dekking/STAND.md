@@ -4,10 +4,10 @@ Gemaakt uit het register: 3873 regels over 2673 modules (deel-1 t/m deel-5) en o
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 2777 | 71,7% | 1732 | 1045 |
-| godot | 121 | 3,1% | 114 | 7 |
-| niet-overgenomen | 177 | 4,6% | 154 | 23 |
-| ontbreekt | 798 | 20,6% | 716 | 82 |
+| csharp | 2780 | 71,8% | 1735 | 1045 |
+| godot | 123 | 3,2% | 114 | 9 |
+| niet-overgenomen | 173 | 4,5% | 150 | 23 |
+| ontbreekt | 797 | 20,6% | 717 | 80 |
 | totaal | 3873 | 100% | 2716 | 1157 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -823,8 +823,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [?] Windows-installer (desktop/windistro.cjs): Alleen een exportpreset; geen installer gevonden.
 - [?] fotomap in Afbeeldingen en openen vanuit het spel (desktop/fotomap.cjs): Fotos staan in de gebruikersmap van het spel.
 - [?] uitnodigingslink gde:// opent het spel (desktop/deeplink.cjs): Geen afhandeling van gde:// gevonden.
-- [?] opnamestand voor trailerclips (desktop/clipvideo.js): Geen opnamestand gevonden in godot/.
-- [?] trailer als video opnemen (desktop/trailervideo.js): Geen opnamestand gevonden in godot/.
 - [?] Android-app (APK) (android/scripts/build.mjs): Geen Android-exportpreset in export_presets.cfg.
 - [?] Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze (android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java): Geen Android-exportpreset in export_presets.cfg.
 - [?] Android: save opslaan als bestand (android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java): Geen Android-exportpreset in export_presets.cfg.

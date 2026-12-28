@@ -115,6 +115,19 @@ Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eig
 
 Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 
+## Trailer opnemen
+
+```bash
+godot/scripts/trailer.sh [--plan=godot/data-src/trailer/test.json] [--quality=ultra] [uitvoermap]
+```
+
+Speelt een opnamelijst zonder HUD onder Godots Movie Maker (`--write-movie`, vaste tijdstap) en schrijft
+`trailer.avi` (1920x1080, MJPEG en PCM) met stills in de uitvoermap (standaard `reports/trailer`). Per shot: camerapunten
+(x, y en hoogte boven de grond), uur, onderschriften (sleutels uit `text/trailer.nl.json`), ingesproken regels en
+een eventuele titelkaart; de muziek staat bovenin de lijst. Beelden waarin de wereld nog laadt en de aanloop van
+elke shot (`warmup`) knipt `tools/trailer/trim.mjs` eruit. Lokaal gereedschap: niets wordt geüpload, en bij
+Samen spelen speelt het geen rol.
+
 ## Testen
 
 ```bash
