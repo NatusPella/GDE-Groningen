@@ -43,11 +43,13 @@ public sealed partial class SnackWagonSystem
         var key = $"{c.Kind}:{c.Spot}";
         if (b.HelpedOn.TryGetValue(key, out var day) && b.Day - day < help.Rest) return;
         if (!Pay(c.Player, help.Cost, Texts.Wagon, context)) return;
+        var allies = AlliesOf(b).Count;
         b.HelpedOn[key] = b.Day;
         b.Helps[c.Spot] = Math.Min(50, b.Helps.GetValueOrDefault(c.Spot) + 1);
         b.Goodwill = Math.Min(100, b.Goodwill + help.Goodwill);
         b.Loyal[c.Spot] = Math.Min(CapAt(b, c.Spot), b.LoyalAt(c.Spot) + help.Loyal);
         context.Publish(new BusinessNotice(c.Player, new TextKey("business.snack.help." + help.Id)));
+        if (AlliesOf(b).Count > allies) context.Publish(new BusinessNotice(c.Player, new TextKey("business.rival.ally." + _spots[c.Spot].Cluster)));
     }
 
     private static double CapAt(SnackBusiness b, string spot) => Math.Min(100, LoyalCap + LoyalPerHelp * b.Helps.GetValueOrDefault(spot));
@@ -59,7 +61,7 @@ public sealed partial class SnackWagonSystem
         foreach (var report in b.LastDay)
         {
             var spot = b.Own?.Id == report.Wagon ? b.Own.Spot : b.Fleet.Find(w => w.Id == report.Wagon)?.Spot;
-            if (spot is null) continue;
+            if (spot is null || report.Demand == 0) continue;
             var own = b.Own?.Id == report.Wagon;
             double price = own ? b.PriceLevel : 1;
             var wait = report.Demand > 0 ? (double)Math.Max(0, report.Demand - report.Sold) / report.Demand : 0;

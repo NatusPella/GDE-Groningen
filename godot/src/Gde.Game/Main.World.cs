@@ -81,7 +81,7 @@ public partial class Main
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
             ? floor : _session.World.Terrain!.TerrainHeight(at.X, at.Y));
 
-    private bool InFilm(WorldPos at, double reach) => _director?.Blocks(at, reach) ?? false;
+    private bool InFilm(WorldPos at, double reach) => (_director?.Blocks(at, reach) ?? false) || (_storyRoom?.Blocks(at) ?? false);
 
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
     private void FillActors()
@@ -124,6 +124,8 @@ public partial class Main
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
+            // whatever is parked there is not in the room of a step
+            if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
             _parts.See(v.Id.Value, v.Dents.Loose(v.Spec), v.Position, v.Heading, v.Spec, Models.PaintOf(v));
             // parked bikes rattle on their stands in a quake
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle

@@ -333,7 +333,7 @@
  },
  "spots": [
   {
-   "id": "markt",
+   "cluster": "stad", "id": "markt",
    "lat": 53.2194,
    "lon": 6.5665,
    "foot": 1.6,
@@ -344,7 +344,7 @@
    "name": "business.spot.markt"
   },
   {
-   "id": "martini",
+   "cluster": "stad", "id": "martini",
    "lat": 53.219,
    "lon": 6.5685,
    "foot": 1.3,
@@ -355,7 +355,7 @@
    "name": "business.spot.martini"
   },
   {
-   "id": "station",
+   "cluster": "stad", "id": "station",
    "lat": 53.211,
    "lon": 6.565,
    "foot": 1.35,
@@ -366,7 +366,7 @@
    "name": "business.spot.station"
   },
   {
-   "id": "oosterpoort",
+   "cluster": "stad", "id": "oosterpoort",
    "lat": 53.216,
    "lon": 6.5745,
    "foot": 1.0,
@@ -377,7 +377,7 @@
    "name": "business.spot.oosterpoort"
   },
   {
-   "id": "reitdiep",
+   "cluster": "stad", "id": "reitdiep",
    "lat": 53.2368,
    "lon": 6.533,
    "foot": 0.9,
@@ -388,7 +388,7 @@
    "name": "business.spot.reitdiep"
   },
   {
-   "id": "park",
+   "cluster": "stad", "id": "park",
    "lat": 53.2247,
    "lon": 6.559,
    "foot": 0.85,
@@ -399,7 +399,7 @@
    "name": "business.spot.park"
   },
   {
-   "id": "stadion",
+   "cluster": "stad", "id": "stadion",
    "lat": 53.2063,
    "lon": 6.588,
    "foot": 1.4,
@@ -411,7 +411,7 @@
    "event": "match"
   },
   {
-   "id": "kermis",
+   "cluster": "stad", "id": "kermis",
    "lat": 53.204,
    "lon": 6.534,
    "foot": 0.74,
@@ -423,7 +423,7 @@
    "event": "fair"
   },
   {
-   "id": "haren",
+   "cluster": "zuid", "id": "haren",
    "lat": 53.174,
    "lon": 6.607,
    "foot": 0.6,
@@ -434,7 +434,7 @@
    "name": "business.spot.haren"
   },
   {
-   "id": "dorp",
+   "cluster": "noord", "id": "dorp",
    "lat": 53.333,
    "lon": 6.5185,
    "foot": 0.45,
@@ -445,7 +445,7 @@
    "name": "business.spot.dorp"
   },
   {
-   "id": "leek",
+   "cluster": "west", "id": "leek",
    "lat": 53.162,
    "lon": 6.376,
    "foot": 0.5,
@@ -456,7 +456,7 @@
    "name": "business.spot.leek"
   },
   {
-   "id": "veendam",
+   "cluster": "oost", "id": "veendam",
    "lat": 53.107,
    "lon": 6.877,
    "foot": 0.65,
@@ -467,7 +467,7 @@
    "name": "business.spot.veendam"
   },
   {
-   "id": "delfzijl",
+   "cluster": "oost", "id": "delfzijl",
    "lat": 53.332,
    "lon": 6.919,
    "foot": 0.6,
@@ -478,7 +478,7 @@
    "name": "business.spot.delfzijl"
   },
   {
-   "id": "zoutkamp",
+   "cluster": "noord", "id": "zoutkamp",
    "lat": 53.3495,
    "lon": 6.2985,
    "foot": 0.6,
@@ -489,7 +489,7 @@
    "name": "business.spot.zoutkamp"
   },
   {
-   "id": "kust",
+   "cluster": "noord", "id": "kust",
    "lat": 53.401,
    "lon": 6.221,
    "foot": 0.75,
@@ -500,7 +500,7 @@
    "name": "business.spot.kust"
   },
   {
-   "id": "eemshaven",
+   "cluster": "noord", "id": "eemshaven",
    "lat": 53.4415,
    "lon": 6.833,
    "foot": 0.55,

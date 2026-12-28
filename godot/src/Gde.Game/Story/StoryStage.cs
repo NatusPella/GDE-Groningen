@@ -43,6 +43,9 @@ public partial class StoryStage : Node3D
 
     private bool Tessa => _session.Story.IsTessa(_me);
 
+    /// <summary>In the room of a step: the room has its own people.</summary>
+    public bool Indoors { get; set; }
+
     /// <summary>Where the own companion walks; null while they are not beside the player.</summary>
     public WorldPos? Mate => _placed ? new WorldPos(_mateX, _mateY, _session.World.Terrain!.TerrainHeight(_mateX, _mateY)) : null;
 
@@ -62,7 +65,7 @@ public partial class StoryStage : Node3D
         foreach (var figure in _cast.Figures)
         {
             var at = Stand(figure.X, figure.Y, figure.Place);
-            if (at.DistanceTo(focus) > 200) continue;
+            if (Indoors || at.DistanceTo(focus) > 200) continue;
             var near = at.DistanceTo(focus) < 9;
             var heading = Math.Atan2(focus.Y - at.Y, focus.X - at.X);
             people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : Enum.TryParse<CharacterAction>(figure.Action, out var pose) ? pose : CharacterAction.Move);

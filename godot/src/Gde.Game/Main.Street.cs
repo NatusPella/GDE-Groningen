@@ -44,7 +44,20 @@ public partial class Main
 
     private void SetupHome()
     {
-        AddChild(_room = new Street.HomeRoomView(_input, _session.Economy.Home, Translate) { Layer = 5, Visible = false });
+        // under the HUD and the screens of the game, over the world
+        AddChild(_room = new Street.HomeRoomView(_input, _session.Economy.Home, Translate)
+        {
+            Layer = 0, Visible = false,
+            Who = _ => (OwnStyle(), _session.Story.IsTessa(Me)), Hour = () => _session.Clock.Hour, Command = Send,
+            Say = key => _hud?.Say(key), Closet = () => Open(_closetPages),
+            Desk = () =>
+            {
+                _homePages!.Current = HomePages.Flat;
+                Open(_homePages);
+            },
+            Covered = () => (_sheet?.Visible ?? false) || _counter.IsOpen || (_hud?.MenuOpen ?? false),
+        });
+        _room.Shown += ShowRoom;
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,
@@ -61,14 +74,79 @@ public partial class Main
         SetupCityLife();
     }
 
+    // the screens of the street make room for the room, as for a film
+    private readonly Gde.Cutscenes.FilmCurtain _roomCurtain = new();
+    private bool _inRoom;
+
+    private void ShowRoom(bool inside)
+    {
+        _inRoom = inside;
+        // the world goes on but nobody sees it
+        GetViewport().Disable3D = inside;
+        if (inside) _roomCurtain.Close(this, _hud, _sheets.GetParent(), _room);
+        else _roomCurtain.Open();
+    }
+
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
     {
-        if ((_homePages!.At(at.X, at.Y) ?? OwnMarketHome(at)) is not { } home) return null;
+        if ((_homePages!.At(at.X, at.Y) ?? OwnMarketHome(at)) is not { } home) return VisitAction(at);
+        // the front door of the own flat takes you straight upstairs (game/js/home.js canEnter)
+        if (home == HomePages.Flat)
+            return (T("street.flat.enter"), () =>
+            {
+                if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
+                else _room!.Show(Me);
+            });
         return (string.Format(T("ui.shop.open"), T(home.Name)), () =>
         {
             _homePages.Current = home;
             Open(_homePages);
         });
+    }
+
+    private readonly Dictionary<string, WorldPos> _visitDoors = [];
+
+    // the front door of a home of the story, once the story has come that far (game/js/homeplanlive.js)
+    private (string Prompt, Action Do)? VisitAction(WorldPos at)
+    {
+        foreach (var plan in Street.HomeRoomView.Visits.Values)
+        {
+            if (Math.Abs(plan.X - at.X) > 150 || Math.Abs(plan.Y - at.Y) > 150 || !Reached(plan.From) || LivesThere(plan.Id)) continue;
+            var door = VisitDoor(plan);
+            if (door.DistanceTo(at) > 3) continue;
+            return (T("street.visit.enter." + plan.Id), () =>
+            {
+                if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
+                else _room!.Visit(Me, plan.Id);
+            });
+        }
+        return null;
+    }
+
+    // the farm and the museum, once the player's own, have their front door with the other homes
+    private bool LivesThere(string plan)
+    {
+        foreach (var id in (ReadOnlySpan<string>)[Gde.Economy.HomeSystem.Farm, Gde.Economy.HomeSystem.Museum])
+            if (Gde.Economy.HomeVisits.Of(id) == plan) return _session.Economy.Home.IsOpen(Me, id);
+        return false;
+    }
+
+    private bool Reached(string step) => _session.Story.IsDone(Me, step)
+        || _session.Story.CurrentStep(Me) is { } current && _session.StoryContent.IndexOf(current.Id) >= _session.StoryContent.IndexOf(step);
+
+    // the door itself, or the first spot beside it where you can stand
+    private WorldPos VisitDoor(Gde.Economy.VisitPlan plan)
+    {
+        if (_visitDoors.TryGetValue(plan.Id, out var known)) return known;
+        var terrain = _session.World.Terrain!;
+        for (var r = 0; r <= 120; r += 3)
+            for (var a = 0; a < (r == 0 ? 1 : 16); a++)
+            {
+                var (x, y) = (plan.X + Math.Cos(a * Math.PI / 8) * r, plan.Y + Math.Sin(a * Math.PI / 8) * r);
+                if (terrain.IsWater(x, y) || !terrain.CanStand(x, y, _session.World.GroundHeight(x, y))) continue;
+                return _visitDoors[plan.Id] = new WorldPos(x, y);
+            }
+        return new WorldPos(plan.X, plan.Y);
     }
 
     private (string Prompt, Action Do)? TakeAction(WorldPos at) => _street.CarToTake(at) is { } car
@@ -91,6 +169,7 @@ public partial class Main
                 break;
             case TimeSkipped { Kind: SkipKind.Sleep }:
                 _sheet?.Close();
+                _room?.Slept();
                 _hud?.Say("street.home.awake");
                 break;
         }
