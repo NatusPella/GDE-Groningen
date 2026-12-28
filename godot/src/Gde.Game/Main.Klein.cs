@@ -68,6 +68,7 @@ public partial class Main
             // once, when there is somebody to do things with (game/js/samenplan.js)
             case PlayerJoined when _session.Simulation.Players.Count(p => p.Connected) > 1: FirstTime("samen"); break;
             case Gde.Activities.ActivityFinished e: SharedReward(e); break;
+            case Gde.Pedestrians.RegionFound e when e.Player == Me: FirstTime("kaartsignaal-streek"); break;
             // on the way the step is told again (game/js/reisview.js)
             case Gde.Transit.JourneyStarted e when e.Player == Me && _session.Story.CurrentStep(Me) is { Lead: { } lead }:
                 _hud?.SayText(string.Format(T(new TextKey("klein.travel.brief")), T(new TextKey(lead))));
@@ -87,6 +88,12 @@ public partial class Main
         {
             var up = _rankMoments.Dequeue();
             _hud.SayText(string.Format(T(new TextKey("klein.rank.moment")), T(up.Title), up.Level));
+        }
+        // what rings, glows or draws on the map is explained once (game/js/mapsignals.js)
+        if ((_hud?.Settings.Lessons ?? false) && !(_director?.Playing ?? false))
+        {
+            if (!Guest && _session.Police.Status(Me).Stars > 0) FirstTime("kaartsignaal-wanted");
+            else if (_session.Map.Waypoint(Me) is not null) FirstTime("kaartsignaal-route");
         }
         // the card waits for films, other screens and the menu
         if (_careerCards.Count == 0 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_hud?.MenuOpen ?? true)) return;

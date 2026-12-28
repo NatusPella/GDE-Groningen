@@ -17,6 +17,7 @@ public partial class Main
         AddChild(_breakableView = new BreakableView(_session, _streamer, () => (_originX, _originY)));
         AddChild(new CameraPosts(_session, _breakableView, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(_decor = new DecorView(_session, Me, _people, Translate, () => (_originX, _originY), () => (FocusX, FocusY)));
+        AddChild(new MarktSigns(_session, () => (_originX, _originY), () => (FocusX, FocusY)));
         _decor!.Calm = () => _options.ReduceMotion;
         Ui.ScreenTransition.Calm = () => _options.ReduceMotion;
         AddChild(_breeze = new SummerBreeze());
