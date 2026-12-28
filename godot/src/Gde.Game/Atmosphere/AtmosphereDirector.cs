@@ -216,6 +216,7 @@ public partial class AtmosphereDirector : Node3D
         var viewport = GetViewport();
         // the simple renderer of a phone has none of these
         var rich = RenderingServer.GetCurrentRenderingMethod() == "forward_plus" && !OS.HasFeature("android");
+        RenderEffects.Level = Quality;
         RenderEffects.GpuParticles = rich && q.GpuParticles && _picture.Particles;
         RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
         RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;

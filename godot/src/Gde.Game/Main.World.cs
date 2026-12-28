@@ -159,6 +159,7 @@ public partial class Main
         _province?.AddActors(_people);
         _street.FillActors(_people);
         _decor?.Actors();
+        _baskets?.Actors();
         _servicesView?.OnTick();
         StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
@@ -209,6 +210,7 @@ public partial class Main
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
+        DrawSummer(weather.Rain);
 
         var downed = _combat?.Downed ?? false;
         var boarding = OwnBoarding();

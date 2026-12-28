@@ -21,7 +21,7 @@ public static partial class Credits
         ["credits.head.models", "credits.models.quaternius", "credits.models.animations"],
         ["credits.head.software", "credits.software.godot", "credits.software.dotnet", "credits.software.font",
             "credits.software.font_barlow", "credits.software.font_logo", "credits.software.glyphs",
-            "credits.software.icons"],
+            "credits.software.icons", "credits.software.shaders"],
         ["credits.head.licences", "credits.licences"],
     ];
 

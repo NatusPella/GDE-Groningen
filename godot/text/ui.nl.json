@@ -1,5 +1,7 @@
 {
   "ui.title": "GDE Groningen",
+  "ui.wipe.home": "Thuis",
+  "ui.wipe.out": "Naar buiten",
   "ui.resume": "Doorgaan",
   "ui.save": "Opslaan",
   "ui.load": "Laden",

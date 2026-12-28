@@ -41,7 +41,9 @@ public static class PropTable
         Pier = new(0.16, 8, 100000, double.PositiveInfinity, 0), NoiseWall = new(0.15, 4, 100000, double.PositiveInfinity, 0, Half: 0.5),
         GantryPost = new(0.32, 8, 100000, double.PositiveInfinity, 0), Bale = new(0.65, 1.2, 5000, double.PositiveInfinity, 0),
         // the boom of a closed road (roadclosures3d.js)
-        ClosureBar = new(0.2, 1.2, 100000, double.PositiveInfinity, 0, Half: 1);
+        ClosureBar = new(0.2, 1.2, 100000, double.PositiveInfinity, 0, Half: 1),
+        // a fire basket of a summer evening: heavy and hot, nothing knocks it over
+        FireBasket = new(0.38, 0.9, 100000, double.PositiveInfinity, 0);
 
     /// <summary>
     /// What is drawn and can be walked and driven through, as in the JavaScript game. Every drawn kind is either here,

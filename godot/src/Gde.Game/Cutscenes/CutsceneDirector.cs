@@ -193,7 +193,7 @@ public partial class CutsceneDirector : Node3D
     {
         _dark = Math.Clamp(dark, 0, 1);
         _veil.Visible = _dark > 0;
-        _veilBlack.Color = new Color(0, 0, 0, (float)_dark);
+        Gde.Game.Ui.ScreenTransition.Cover(_veilBlack, _dark, Gde.Game.Ui.Wipe.Diamonds);
     }
 
     // black stays until the world is there again, then the game comes back

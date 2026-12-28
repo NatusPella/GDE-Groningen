@@ -196,6 +196,7 @@ public partial class Main
             _people.Casual(w.Id.Value, w.Role);
         }
         _street.FillActors(_people);
+        _baskets?.Actors();
         StoryTick();
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }

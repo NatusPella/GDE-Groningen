@@ -43,7 +43,11 @@ public sealed partial class GameSession
     /// <summary>The baked tiles the furniture stands in; without them nothing can be knocked over.</summary>
     public void UseProps(string bakedDirectory) => Breakables.Field.Open(bakedDirectory);
 
-    private void AddMadeProps() => Simulation.Add(new MadeProps(this));
+    private void AddMadeProps()
+    {
+        Simulation.Add(new MadeProps(this));
+        Simulation.Add(new FireProps(this));
+    }
 
     /// <summary>What a camera post or a thing of an event is as something to hit (evenementenlive.js eventCollider).</summary>
     public static (InstanceKind Kind, PropClass Class)? EventProp(string prop) => PropTable.Things.GetValueOrDefault(prop);

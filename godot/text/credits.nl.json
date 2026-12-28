@@ -28,6 +28,7 @@
   "credits.models.quaternius": "Quaternius (quaternius.com): Ultimate Modular Men, Ultimate Modular Women, Universal Animation Library, Cars Bundle en de interieurpakketten, CC0.",
   "credits.models.animations": "De modellen zijn omgezet en vereenvoudigd voor dit spel.",
   "credits.head.software": "Software en lettertypes",
+  "credits.software.shaders": "Shaders voor vuur en ontploffingen: PYROLUX en BLASTLUX, © 2026 gennai, MIT-licentie. Vallende blaadjes naar Wind Driven Falling Particles, © 2026 Profesor Shader, MIT-licentie. Overgangen: Universal Transition Shader van Cashew OldDew, CC0.",
   "credits.software.godot": "Godot Engine, MIT-licentie. De volledige tekst staat onderaan.",
   "credits.software.dotnet": ".NET, © .NET Foundation en bijdragers, MIT-licentie.",
   "credits.software.font": "Atkinson Hyperlegible, © 2020 Braille Institute of America, SIL Open Font License 1.1.",
