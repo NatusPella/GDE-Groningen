@@ -11,6 +11,8 @@ tap rt
 expect menu nu/meldingen
 expect focus
 tap b
+expect menu nu/nu
+tap b
 expect menu -
 
 tap start

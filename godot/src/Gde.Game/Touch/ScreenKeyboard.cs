@@ -5,7 +5,7 @@ namespace Gde.Game.Touch;
 
 /// <summary>
 /// Typing with a controller (game/js/oskview.js): A on a text field (or the search of a menu) brings up a grid of keys.
-/// B closes, X erases, Y types a space and Start is done. A touch screen has the keyboard of the system itself.
+/// B closes, X erases, Y types a space and Start is done and sends what was typed (a search takes the first hit). A touch screen has the keyboard of the system itself.
 /// </summary>
 public partial class ScreenKeyboard : CanvasLayer
 {
@@ -56,7 +56,9 @@ public partial class ScreenKeyboard : CanvasLayer
         column.AddChild(row);
         Add(row, $"Y  {_text("touch.space")}").Pressed += () => Type(" ");
         Add(row, $"X  {_text("touch.erase")}").Pressed += Erase;
-        Add(row, $"B  {_text("touch.done")}").Pressed += Close;
+        Add(row, $"B  {_text("ui.menu.hint.back")}").Pressed += () => Close(false);
+        var menu = Controls.GameInput.Cap("pause", "Start", key => _text(key));
+        Add(row, $"{menu}  {_text("touch.done")}").Pressed += () => Close(true);
         foreach (Button button in row.GetChildren()) button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         // the focus walks round inside the keys and never gets lost behind them
         var last = Keys.Length % Columns == 0 ? Columns : Keys.Length % Columns;
@@ -158,14 +160,14 @@ public partial class ScreenKeyboard : CanvasLayer
         if (Field() is { Text.Length: > 0 } field) Set(field, field.Text[..^1]);
     }
 
-    private void Close()
+    private void Close(bool send)
     {
         if (!_panel.Visible) return;
         var field = Field();
         _panel.Visible = false;
         if (field is null) return;
         field.GrabFocus();
-        field.EmitSignal(LineEdit.SignalName.TextSubmitted, field.Text);
+        if (send) field.EmitSignal(LineEdit.SignalName.TextSubmitted, field.Text);
     }
 
     public override void _Process(double delta)
@@ -186,7 +188,7 @@ public partial class ScreenKeyboard : CanvasLayer
             Open(field);
         }
         else if (happened.IsActionPressed("ui_accept")) return;
-        else if (happened.IsActionPressed("ui_cancel") || pad.ButtonIndex == JoyButton.Start) Close();
+        else if (happened.IsActionPressed("ui_cancel") || pad.ButtonIndex == JoyButton.Start) Close(pad.ButtonIndex == JoyButton.Start);
         else if (pad.ButtonIndex == JoyButton.X) Erase();
         else if (pad.ButtonIndex == JoyButton.Y) Type(" ");
         else if (pad.ButtonIndex is JoyButton.DpadUp or JoyButton.DpadDown or JoyButton.DpadLeft or JoyButton.DpadRight) return;
