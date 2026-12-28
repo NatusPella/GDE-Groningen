@@ -186,6 +186,28 @@ public static class EconomyTests
     }
 
     [Test]
+    public static void TheGarageCountsWhatEachPlayerHasSatIn()
+    {
+        var w = new World(One, Two);
+        w.Economy.Garage.SpecOf = id => id.Value == 7 ? "bakfiets" : id.Value == 8 ? "mug" : "sleurhut";
+        Check.Equal(0, w.Economy.Garage.Discovered(One).Known);
+        w.Happen(new Gde.Vehicles.VehicleEntered(One, new EntityId(7), 1));
+        Check.That(w.Events.OfType<VehicleDiscovered>().Single().Vehicle == "bakfiets", "told once");
+        w.Happen(new Gde.Vehicles.VehicleEntered(One, new EntityId(7), 0));
+        Check.That(!w.Events.OfType<VehicleDiscovered>().Any(), "told twice");
+        // a kind that is not in the catalogue counts for nothing
+        w.Happen(new Gde.Vehicles.VehicleEntered(One, new EntityId(9), 0));
+        w.Give(One, 5000);
+        w.Do(new BuyCommand(One, "auto", "mug"));
+        w.Do(new SellVehicleCommand(One, "mug"));
+        Check.Equal(2, w.Economy.Garage.Discovered(One).Known);
+        Check.Equal(0, w.Economy.Garage.Discovered(Two).Known);
+        Check.Equal(Catalog().Vehicles.Count, w.Economy.Garage.Discovered(Two).Total);
+        var again = w.Reload();
+        Check.Equal(2, again.Economy.Garage.Discovered(One).Known);
+    }
+
+    [Test]
     public static void PawnShopTakesThreeADay()
     {
         var w = new World(One);

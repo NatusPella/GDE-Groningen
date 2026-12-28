@@ -21,6 +21,7 @@ public sealed partial class GameSession
             ? Economy.Career.JobLevel(player, "bus") >= 2
             : steps.TryGetValue(unlock, out var step) && (Story.IsDone(player, step) || Cheating.AllOpen);
         Economy.Garage.PaintRefused = PaintRefused;
+        Economy.Garage.SpecOf = id => Vehicles.Find(id)?.Spec.Id;
         Owned = new OwnedVehicleSystem(this, steps);
         Simulation.Add(Owned);
     }
