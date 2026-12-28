@@ -80,17 +80,16 @@ public sealed partial class GameSession
     {
         string Data(string name) => Path.Combine(dataDirectory, name);
         // slow and independent of the simulation: read on the side
-        var transit = Task.Run(() => LoadTransit(dataDirectory));
+        var transit = Task.Run(LoadTransit);
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            var baked = Path.Combine(dataDirectory, "..", "data", "interiors");
-            // on macOS the data can lie next to the .app: then the baked interiors are next to the world
-            if (!Directory.Exists(baked)) baked = Path.Combine(WorldDirectory, "..", "interiors");
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, baked));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(WorldDirectory, "interiors")));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
+        AddMadeProps();
+        Services.Scenes.SideDone = Story.IsDone;
 
         CombatCatalog = CombatCatalog.Load(Data("combat"));
         CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,
@@ -164,8 +163,7 @@ public sealed partial class GameSession
         AddExploration();
 
         CountrysideData = CountrysideData.Load(Data("countryside"));
-        var countryIndex = File.Exists(Path.Combine(WorldDirectory, "index-provincie.json")) ? "index-provincie.json" : "index.json";
-        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory, countryIndex), this, this);
+        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
         Simulation.Add(Countryside);
 
         AddWildlife();
@@ -177,6 +175,7 @@ public sealed partial class GameSession
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
+        Economy.Garage.DeliverRefused = Delivery.Refusal;
         Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
             new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
                 (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));
@@ -187,7 +186,7 @@ public sealed partial class GameSession
         Simulation.Add(Playlists);
 
         Transit = transit.GetAwaiter().GetResult();
-        if (Transit is not null) AddTransit(dataDirectory, Transit);
+        AddTransit(dataDirectory, Transit);
 
         AddEconomyExtras();
         AddBooksAndChains();
@@ -207,11 +206,7 @@ public sealed partial class GameSession
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
     }
 
-    private TransitData? LoadTransit(string dataDirectory)
-    {
-        if (!File.Exists(Path.Combine(WorldDirectory, "index-provincie.json"))) return null;
-        return TransitData.Load(WorldDirectory, GameDirectory);
-    }
+    private TransitData LoadTransit() => TransitData.Load(WorldDirectory, GameDirectory);
 
     private void AddTransit(string dataDirectory, TransitData transit)
     {
@@ -221,7 +216,7 @@ public sealed partial class GameSession
             [.. l.Stops.Where(s => !s.OffMap).Select(s => (s.Name, s.S))]))]);
         // the rails of the province lie on the terrain, those of the city on their lifts
         Simulation.Add(new TrainContactSystem(Trains, Vehicles, Pedestrians, (x, y) => World.Terrain!.TerrainHeight(x, y) + transit.RailHeight(x, y)));
-        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index-provincie.json")));
+        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index.json")));
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);

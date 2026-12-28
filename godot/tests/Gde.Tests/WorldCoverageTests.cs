@@ -13,7 +13,7 @@ namespace Gde.Tests;
 /// </summary>
 public static class WorldCoverageTests
 {
-    private static string Interiors => Path.Combine(Root(), "data", "interiors");
+    private static string Interiors => Path.Combine(Root(), "data", "wereld", "interiors");
     private static string JavaScript => Path.Combine(Root(), "..", "game", "js");
 
     [Test]
@@ -56,7 +56,7 @@ public static class WorldCoverageTests
         using var counts = JsonDocument.Parse(File.ReadAllText(Path.Combine(Interiors, "counts.json")));
         Check.That(!counts.RootElement.TryGetProperty("errors", out var errors) || errors.GetInt32() == 0, "no building failed");
         var world = Check.World();
-        var wanted = WorldIndex.Open(world).Tiles.Values.Select(t => (t.City ? "c_" : "p_") + t.Key).ToList();
+        var wanted = WorldIndex.Open(world).Tiles.Values.Select(t => t.Key).ToList();
         var missing = wanted.Where(n => !File.Exists(Path.Combine(Interiors, n + ".gin"))).ToList();
         Check.That(missing.Count == 0, $"{missing.Count} of {wanted.Count} tiles not baked, such as {string.Join(", ", missing.Take(5))}");
         var rooms = wanted.Sum(n => Records(Path.Combine(Interiors, n + ".gin")));
@@ -96,7 +96,7 @@ public static class WorldCoverageTests
             if (Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table))
                 for (var row = 0; row < table.Rows; row++)
                     if (table.Points("pts", row) is { Length: > 0 } p) ids.Add(BakedStore.IdOf(p[0].X, p[0].Y));
-            foreach (var id in Ids(Path.Combine(Interiors, (tile.City ? "c_" : "p_") + tile.Key + ".gin")))
+            foreach (var id in Ids(Path.Combine(Interiors, tile.Key + ".gin")))
                 if (ids.Contains(id)) found++;
                 else lost++;
         }
@@ -139,7 +139,7 @@ public static class WorldCoverageTests
 
     private static JsonDocument? Counts(string name)
     {
-        var file = new[] { "provincie", "city" }.Select(d => Path.Combine(Root(), "data", d, name)).FirstOrDefault(File.Exists);
+        var file = new[] { Path.Combine(Root(), "data", "wereld", name) }.FirstOrDefault(File.Exists);
         return file is null ? null : JsonDocument.Parse(File.ReadAllText(file));
     }
 

@@ -94,7 +94,7 @@ public static class StreamingTests
     public static void AWalkAcrossTheProvinceKeepsTilesAndMemoryBounded()
     {
         var index = WorldIndex.Open(Check.World());
-        if (!index.Tiles.Values.Any(t => !t.City)) throw new Skip("no province layer");
+        if (index.Tiles.Values.All(t => WorldIndex.InCore(t.I, t.J))) throw new Skip("no tiles beyond the start");
         var builds = new List<double>();
         var sim = new Simulation(11);
         var streamer = new WorldStreamer<Tuple<TrafficNetwork, WalkNetwork, RoadRouter>>(index, area =>
@@ -172,7 +172,7 @@ public static class StreamingTests
     public static void RoutesReachTheCornersOfTheProvince()
     {
         var index = WorldIndex.Open(Check.World());
-        if (!index.Tiles.Values.Any(t => !t.City)) throw new Skip("no province layer");
+        if (index.Tiles.Values.All(t => WorldIndex.InCore(t.I, t.J))) throw new Skip("no tiles beyond the start");
         var before = GC.GetTotalMemory(true);
         var watch = Stopwatch.StartNew();
         var router = ProvinceRouter.Load(index);

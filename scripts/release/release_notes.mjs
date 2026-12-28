@@ -132,6 +132,14 @@ export function serverRegels(version, names) {
     `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. Alleen Node.js 22 of nieuwer is nodig. De server is privé tenzij je zelf kiest voor de openbare lijst, logt geen adressen en heeft geen hostrechten in het spel. Uitleg per systeem: [docs/DEDICATED-SERVER.md](https://github.com/NatusPella/GDE-Groningen/blob/v${version}/docs/DEDICATED-SERVER.md).`, ''];
 }
 
+// De serverzips van de Godot-port: het geëxporteerde spel zonder beeld en geluid, dus zonder Node.js.
+export function godotServerRegels(version, names) {
+  const zips = ['windows', 'linux', 'macos'].map((p) => `GDE-Groningen-${version}-server-${p}.zip`).filter((n) => names.includes(n));
+  if (!zips.length) return [];
+  return ['## Een server hosten', '',
+    `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. De server is privé tenzij je zelf kiest voor internet of de openbare lijst, logt geen adressen en heeft geen rechten in het spel. Uitleg: \`LEESMIJ-SERVER.md\` in de zip.`, ''];
+}
+
 // De Godot-port (godot-release.yml): drie archieven, geen installer en geen Android.
 export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
@@ -169,7 +177,7 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     kop, '', samenvatting, '',
     '## Installeren', '',
     '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
-    ...(godot ? [godotRegels(version, names), ''] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
+    ...(godot ? [godotRegels(version, names), '', ...godotServerRegels(version, names)] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
     'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
     ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',

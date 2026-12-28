@@ -67,6 +67,12 @@ public static class PoliceTests
         public void Run(double seconds) => Step((int)Math.Round(seconds / Core.Simulation.TickSeconds));
         public void Move(PlayerId player, double x, double y) => Sim.Enqueue(new MoveCommand(player, new WorldPos(x, y), 0));
 
+        public void Knock(PlayerId player, Gde.World.InstanceKind kind)
+        {
+            Sim.Publish(new Gde.Breakables.PropBroken(1, Sim.Find(player)!.Position, 10, kind, player));
+            Step();
+        }
+
         public void Crime(PlayerId player, CrimeKind kind)
         {
             Sim.Publish(new CrimeCommitted(player, kind, Sim.Find(player)!.Position));
@@ -99,6 +105,23 @@ public static class PoliceTests
             Run(PoliceRules.CallMax + 1);
             Around.Witness = false;
         }
+    }
+
+    [Test]
+    public static void KnockingOverASpeedCameraInSightGivesAStarAndUnseenDoesNot()
+    {
+        var game = new Game();
+        game.Knock(new PlayerId(1), Gde.World.InstanceKind.SpeedCamera);
+        Check.Equal(0, game.Police.Status(new PlayerId(1)).Stars);
+        // with an officer on the spot it costs a star
+        var one = new PlayerId(1);
+        game.Star(one);
+        game.Run(1);
+        var officer = game.Units().First(u => u.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Motor);
+        var stars = game.Police.Status(one).Stars;
+        game.Sim.Find(one)!.Position = officer.Position;
+        game.Knock(one, Gde.World.InstanceKind.SpeedCamera);
+        Check.Equal(stars + 1, game.Police.Status(one).Stars);
     }
 
     [Test]
@@ -330,6 +353,33 @@ public static class PoliceTests
         g.Run(16);
         Pass();
         Check.Equal(955L, g.Wallet.Balance(One));
+    }
+
+    [Test]
+    public static void AFasterPassOfACameraIsARecordWithAMedalPerPlayer()
+    {
+        var g = new Game(cameras: [new SpeedCamera(new WorldPos(300, 0), 50)]);
+        g.Around.Vehicle = true;
+        void Pass(double mps)
+        {
+            g.Move(One, 0, 0);
+            g.Run(16);
+            for (var x = 0.0; x <= 600; x += mps * Core.Simulation.TickSeconds)
+            {
+                g.Move(One, x, 0);
+                g.Step();
+            }
+        }
+        Pass(30);
+        Pass(30);
+        var first = g.Events.OfType<SpeedCameraRecord>().Single();
+        Check.That(first is { First: true, Medal: 1 } && first.Player == One && first.Kmh is >= 107 and <= 109, $"first: {first}");
+        Pass(52);
+        var better = g.Events.OfType<SpeedCameraRecord>().Last();
+        Check.That(better is { First: false, Medal: 3 }, $"better: {better}");
+        var b = new Game(cameras: [new SpeedCamera(new WorldPos(300, 0), 50)]);
+        b.Sim.Load(JsonNode.Parse(g.Sim.Save().ToJsonString())!.AsObject());
+        Check.That(b.Police.Save().ToJsonString().Contains($"\"kmh\":{better.Kmh}"), "record not saved");
     }
 
     [Test]

@@ -30,7 +30,7 @@ public partial class Main
         AddChild(_cockpit = new CockpitView());
         AddChild(_parts = new LoosePartsView());
         AddChild(_windows = new Gde.Game.Interiors.BrokenWindowsView());
-                AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
+        AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
     }
 
     private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
@@ -107,6 +107,9 @@ public partial class Main
         {
             case ParkingNotice notice when notice.Player == Me:
                 _hud?.SayText(string.Format(T(notice.Text), notice.Amount, notice.Minutes));
+                break;
+            case Gde.Vehicles.VehicleNotice word when word.Player == Me:
+                _hud?.SayText(string.Format(T(word.Text), word.Number));
                 break;
             case RageStarted rage when rage.Player == Me:
                 _hud?.Say(rage.Armed is null ? "rage.start" : "rage.start_armed");

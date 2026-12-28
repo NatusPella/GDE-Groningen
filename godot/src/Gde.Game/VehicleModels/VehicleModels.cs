@@ -260,8 +260,8 @@ public static class Models
     /// Per instance state as the shader reads it: paint as one 24 bit number, wheel or rotor angle, steering angle
     /// (positive is to the left) and the lights plus one, so zero means "not set".
     /// </summary>
-    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0) =>
-        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, Mathf.PosMod(spin, 2 * Mathf.Tau) + 16 * wear, steer, (int)lights + 1 + 2048 * arm);
+    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0) =>
+        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, Mathf.PosMod(spin, 2 * Mathf.Tau) + 16 * wear, steer + 2 * loose, (int)lights + 1 + 2048 * arm);
 
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
     public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);

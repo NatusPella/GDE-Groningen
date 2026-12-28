@@ -6,6 +6,7 @@ public sealed partial class PedestrianSystem
 {
     private const double WitnessRadius = 45;
     private const double WeatherCooldown = 75;
+    private const double PoliceShotHeard = 35, CrowdHears = 70, CrowdLooksSeconds = 3.5;
 
     private PlayerId _callPlayer;
     private CrimeKind _callKind;
@@ -28,6 +29,10 @@ public sealed partial class PedestrianSystem
                 break;
             case PedestrianImpact hit:
                 Impact(hit, context);
+                break;
+            // a police shot is heard like any other
+            case Gde.Police.PoliceShotFired shot:
+                Disturb(DisturbanceKind.Gunshot, shot.From, PoliceShotHeard, context);
                 break;
             case CrimeCommitted crime:
                 Crime(crime, context);
@@ -54,6 +59,15 @@ public sealed partial class PedestrianSystem
         {
             if (!_alive[i] || _mood[i] is Mood.Down or Mood.Call) continue;
             var d = Math.Sqrt(Sq(_x[i] - where.X) + Sq(_y[i] - where.Y));
+            var onlooker = _role[i] == Role.Vignette && _vignette[i] >= CrowdSpot(0);
+            // the public of a game or a race looks up from further away and stays where it is (game/js/menigtopkijken.js)
+            if (onlooker && kind is DisturbanceKind.Gunshot or DisturbanceKind.Explosion)
+            {
+                if (d > CrowdHears) continue;
+                Face(i, where.X, where.Y);
+                _until[i] = context.Tick + Ticks(CrowdLooksSeconds);
+                continue;
+            }
             if (d > radius) continue;
             var roll = context.Random.NextDouble();
             switch (kind)

@@ -1,3 +1,4 @@
+using Gde.World;
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
@@ -97,7 +98,7 @@ public partial class Main
         if (before.FirstPerson != settings.FirstPerson) _firstPerson = settings.FirstPerson;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
         if (_combat is not null) (_combat.Fov, _combat.Shake, _combat.AutoAim) = (_fov, _shake, settings.AutoAim);
-        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare;
+        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare * Gde.CityLife.SimulationLoad.Share((int)settings.Graphics);
         Gde.Football.Director.Cuts = settings.FootballCuts;
     }
 
@@ -152,9 +153,13 @@ public partial class Main
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)
     {
-        var tiles = File.Exists(Path.Combine(data, "manifest.json"));
-        if (tiles && Gde.World.WorldIndex.Complete(world)) return true;
-        LoadFailed("ui.load.no_world", tiles ? world : data);
+        var missing = WorldData.Missing(world, pictures: false) is { } part ? Path.Combine(world, part)
+            : WorldData.Missing(data) is { } baked ? Path.Combine(data, baked)
+            : null;
+        if (missing is null) return true;
+        GD.PushError($"incomplete world: {missing}");
+        var present = File.Exists(Path.Combine(data, "manifest.json")) || File.Exists(Path.Combine(world, "index.json"));
+        LoadFailed(present ? "ui.load.incomplete_world" : "ui.load.no_world", Path.GetDirectoryName(missing)!);
         return false;
     }
 

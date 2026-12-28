@@ -294,6 +294,14 @@ public static class HomeLivingTests
         w.Do(new ApplyLookPresetCommand(One, car.Id, 0));
         Check.Equal("wing", w.Looks.Of(One, car.Id)["spoiler"]);
         Check.Equal("wing", w.Reload().Looks.Of(One, car.Id)["spoiler"]);
+        // the wing and the glow together reach two stars, paid once
+        var glow = w.Looks.Catalog.Colors["glow"][0];
+        w.Do(new SetLookCommand(One, car.Id, "glow", glow));
+        Check.That(w.Events.OfType<LookStarsEarned>().Single() is { Stars: 2, Reward: 25 }, "two stars");
+        w.Do(new SetLookCommand(One, car.Id, "glow", ""));
+        w.Do(new SetLookCommand(One, car.Id, "glow", glow));
+        Check.That(!w.Events.OfType<LookStarsEarned>().Any(), "not again");
+        Check.That(!w.Reload().Events.OfType<LookStarsEarned>().Any(), "not on loading");
         w.Do(new SetLookCommand(One, car.Id, "glow", "#123456"));
         Check.That(w.Refused(Texts.Unknown), "not from the palette");
     }

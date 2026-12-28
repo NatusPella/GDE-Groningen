@@ -31,7 +31,7 @@ public sealed record Pyramid(double X0, double Y0, int TilePx, string Directory,
     public string File(int level, int x, int y) => Path.Combine(Directory, $"z{Levels[level].Z}-{x}_{y}.png");
 }
 
-/// <summary>Places, stations and the base map of the whole province, from index-provincie.json.</summary>
+/// <summary>Places, stations and the base map of the whole province, from the index of the world.</summary>
 public sealed class ProvinceData
 {
     /// <summary>Towns this close to the middle of the city are part of the city, not a destination (fasttravel.js).</summary>
@@ -47,14 +47,12 @@ public sealed class ProvinceData
     public List<Gde.World.Point[]> Islands { get; } = [];
     public Gde.World.Point[] Coast { get; private set; } = [];
 
-    /// <summary>Empty when the world has no province layer.</summary>
+    /// <summary>Empty when the world has no places (a test world).</summary>
     public static ProvinceData Load(string worldDirectory)
     {
         var data = new ProvinceData();
-        var path = Path.Combine(worldDirectory, "index-provincie.json");
-        if (!File.Exists(path)) return data;
-        using var index = JsonDocument.Parse(File.ReadAllText(path));
-        var global = index.RootElement.GetProperty("global");
+        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
+        if (!index.RootElement.TryGetProperty("global", out var global) || !global.TryGetProperty("places", out _)) return data;
         foreach (var place in global.GetProperty("places").EnumerateArray())
         {
             SettlementKind? kind = place.GetProperty("kind").GetString() switch

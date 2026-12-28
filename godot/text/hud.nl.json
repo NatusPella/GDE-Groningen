@@ -1,4 +1,12 @@
 {
+  "police.flits.first.0": "Flitsrecord op deze paal: {1} km/u. De gemeente bedankt u.",
+  "police.flits.first.1": "Flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Bronzen medaille.",
+  "police.flits.first.2": "Flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Zilveren medaille.",
+  "police.flits.first.3": "Flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Gouden medaille.",
+  "police.flits.better.0": "Nieuw flitsrecord op deze paal: {1} km/u. De gemeente bedankt u.",
+  "police.flits.better.1": "Nieuw flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Bronzen medaille.",
+  "police.flits.better.2": "Nieuw flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Zilveren medaille.",
+  "police.flits.better.3": "Nieuw flitsrecord op deze paal: {1} km/u. De gemeente bedankt u. Gouden medaille.",
   "hud.kmh": "km/u",
   "hud.police.shake": "Schud ze af",
   "hud.police.hide": "Blijf uit zicht",

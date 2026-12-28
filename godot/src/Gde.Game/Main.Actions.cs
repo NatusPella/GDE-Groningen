@@ -52,6 +52,7 @@ public partial class Main
             return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.PaintBoothAt(_x, _y) && !(_craft?.Active ?? false)
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
         if (LivingAction(Focus) is { } living) return living;
+        if (StreetAction(Focus) is { } deed) return deed;
         if (_explore?.Wildlife.Pettable(Focus, PetAnimalReach) is { } pet)
             return (T(pet.Dog ? "wildlife.pet.dog" : "wildlife.pet.cat"), () => Send(new PetAnimal(Me, new EntityId(pet.Id), pet.Where)));
         if (Guest) return GuestSecondAction();

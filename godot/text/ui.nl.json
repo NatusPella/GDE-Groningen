@@ -211,6 +211,7 @@
   "ui.hint.auto": "Rijden: handrem met {action:vehicle_handbrake}, toeteren met {action:vehicle_horn}.",
   "ui.load.failed": "Laden mislukt",
   "ui.load.no_world": "De wereld ontbreekt of is niet compleet. Pak alle data-zips uit in de map van het spel.",
+  "ui.load.incomplete_world": "De wereld is niet compleet. Bak haar opnieuw of installeer het spel opnieuw.",
   "ui.load.broken": "De wereld kon niet worden gelezen: beschadigd of van een andere versie.",
   "ui.load.searched": "Gezocht in: {0}",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",

@@ -50,7 +50,7 @@ public sealed class Texts
         var text = this[notice.Text];
         if (notice.Argument is { } argument) text = text.Replace("{0}", this[argument]);
         if (notice.Amount is { } amount)
-            text = text.Replace("{1}", notice.Text.Id == "ui.notice.level_up" ? amount.ToString() : UiFormat.Money(amount));
+            text = text.Replace("{1}", notice.Text.Id == "ui.notice.level_up" || notice.Text.Id.StartsWith("police.flits.", StringComparison.Ordinal) ? amount.ToString() : UiFormat.Money(amount));
         return notice.From is { } from ? $"{this[from]}: {text}" : text;
     }
 }

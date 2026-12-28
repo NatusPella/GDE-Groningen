@@ -140,6 +140,7 @@ public static partial class AudioCues
             case FoodEaten e when e.Player == me: Add("snack_wrap"); break;
             case Refused e when e.Player == me: Add("ui_fout"); break;
             case VehicleRefused e when e.Player == me: Add("ui_fout"); break;
+            case VehicleAlarm e: At("car_horn_short_1", e.Where); break;
             case ActivityRefused e when e.Player == me: Add("ui_fout"); break;
             case AchievementUnlocked e when e.Player == me: Add("ui_achievement_0"); break;
             case UnlockEarned e when e.Player == me: Add("ui_achievement_1"); break;

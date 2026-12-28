@@ -51,15 +51,15 @@ for (const n of ['godot-beelden', 'godot-pakket']) {
 }
 
 const files = [
-  { file: 'gde/data/provincie/manifest.json', bytes: 1 },
-  { file: 'gde/data/provincie/1_1.gtl', bytes: 60 },
-  { file: 'gde/data/provincie/1_2.gtl', bytes: 60 },
-  { file: 'gde/data/world/index.json', bytes: 10 },
+  { file: 'gde/data/wereld/manifest.json', bytes: 1 },
+  { file: 'gde/data/wereld/1_1.gtl', bytes: 60 },
+  { file: 'gde/data/wereld/1_2.gtl', bytes: 60 },
+  { file: 'gde/data/wereld/index.json', bytes: 10 },
 ];
 const parts = planParts(files, 100);
 assert.equal(parts.length, 2);
-assert.equal(parts[0][0], 'gde/data/world/index.json', 'de wereldindex in het eerste deel');
-assert.equal(parts[1].at(-1), 'gde/data/provincie/manifest.json', 'het tegelmanifest in het laatste');
+assert.equal(parts[0][0], 'gde/data/wereld/index.json', 'de wereldindex in het eerste deel');
+assert.equal(parts[1].at(-1), 'gde/data/wereld/manifest.json', 'het tegelmanifest in het laatste');
 assert.equal(parts.flat().length, files.length);
 
 const assets = [
@@ -69,6 +69,7 @@ const assets = [
   'GDE-Groningen-1.2.3-data-1.zip',
   'GDE-Groningen-1.2.3-data-2.zip',
   'gde-world.tgz',
+  'GDE-Groningen-1.2.3-server-windows.zip',
 ];
 const manifest = bouwManifest({ tag: 'godot-v1.2.3', datum: '2026-01-01', assets });
 assert.equal(manifest.versie, '1.2.3');
@@ -82,4 +83,21 @@ assert.ok(both.downloads.linux.endsWith('.AppImage'), 'de AppImage gaat voor');
 
 const { notes } = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
 assert.ok(notes.includes('mac.tar.gz') && !notes.includes('windows-setup.exe'), 'Godot-installatieregels');
+const served = buildNotes({
+  godot: true,
+  tag: 'godot-v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: assets.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
+});
+assert.ok(
+  served.notes.includes('## Een server hosten') && served.notes.includes('server-windows.zip'),
+  'serverregels bij een serverzip',
+);
+assert.ok(!manifest.downloads['windows-zip'].includes('server'), 'de serverzip is geen spelerdownload');
+assert.ok(workflow('godot-pakket').includes('server_pack.sh'), 'de pakketworkflow maakt de serverzip');
+assert.ok(
+  read('godot/scripts/package.sh').includes('dienstregeling_groningen.json" "$pack/game/data/"'),
+  'het pakket neemt de dienstregeling mee (#1731)',
+);
 console.log('godot_workflow_test: ok');

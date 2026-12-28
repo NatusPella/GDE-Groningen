@@ -72,10 +72,15 @@ public sealed class TrackMesh
     private static Vector3 At((int X, int Y) key, double originX, double originY) =>
         new((float)(key.X * ChunkSize - originX), 0, (float)(key.Y * ChunkSize - originY));
 
+    // whole arrays at once: a chunk at the station has tens of thousands of vertices, and one call each
+    // into the engine for position, normal and colour would cost a frame tens of milliseconds
+    private readonly List<Vector3> _vertices = [];
+    private readonly List<Color> _colors = [];
+
     private MeshInstance3D Build((int X, int Y) key, List<(double Ax, double Ay, double Bx, double By)> segments)
     {
-        var tool = new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
+        _vertices.Clear();
+        _colors.Clear();
         Color ballast = new(0.36f, 0.33f, 0.3f), rail = new(0.62f, 0.63f, 0.66f), sleeper = new(0.2f, 0.14f, 0.1f);
         foreach (var s in segments)
         {
@@ -87,23 +92,31 @@ public sealed class TrackMesh
             if (length < 0.05f) continue;
             along /= length;
             var side = new Vector3(-along.Z, 0, along.X).Normalized();
-            Strip(tool, a, b, side, 0, 1.7f, ballast);
+            Strip(a, b, side, 0, 1.7f, ballast);
             for (var d = 0.3f; d < length; d += 1.2f)
-                Strip(tool, a + along * d + Vector3.Up * 0.04f, a + along * Math.Min(d + 0.3f, length) + Vector3.Up * 0.04f, side, 0, 1.25f, sleeper);
-            Strip(tool, a + Vector3.Up * 0.12f, b + Vector3.Up * 0.12f, side, -0.75f, 0.05f, rail);
-            Strip(tool, a + Vector3.Up * 0.12f, b + Vector3.Up * 0.12f, side, 0.75f, 0.05f, rail);
+                Strip(a + along * d + Vector3.Up * 0.04f, a + along * Math.Min(d + 0.3f, length) + Vector3.Up * 0.04f, side, 0, 1.25f, sleeper);
+            Strip(a + Vector3.Up * 0.12f, b + Vector3.Up * 0.12f, side, -0.75f, 0.05f, rail);
+            Strip(a + Vector3.Up * 0.12f, b + Vector3.Up * 0.12f, side, 0.75f, 0.05f, rail);
         }
-        return new MeshInstance3D { Mesh = tool.Commit(), MaterialOverride = _material };
+        var normals = new Vector3[_vertices.Count];
+        Array.Fill(normals, Vector3.Up);
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = _vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
+        var mesh = new ArrayMesh();
+        if (normals.Length > 0) mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        return new MeshInstance3D { Mesh = mesh, MaterialOverride = _material };
     }
 
-    private static void Strip(SurfaceTool tool, Vector3 a, Vector3 b, Vector3 side, float offset, float half, Color color)
+    private void Strip(Vector3 a, Vector3 b, Vector3 side, float offset, float half, Color color)
     {
         Vector3 al = a + side * (offset - half), ar = a + side * (offset + half), bl = b + side * (offset - half), br = b + side * (offset + half);
         foreach (var v in (ReadOnlySpan<Vector3>)[al, br, bl, al, ar, br])
         {
-            tool.SetNormal(Vector3.Up);
-            tool.SetColor(color);
-            tool.AddVertex(v);
+            _vertices.Add(v);
+            _colors.Add(color);
         }
     }
 }

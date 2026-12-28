@@ -26,6 +26,9 @@ public interface IPoliceSurroundings
     double Pressure(PlayerId player) => 1;
     bool IsNight => false;
     bool IsCountry(WorldPos where) => false;
+    /// <summary>Open water, where a police boat can sail.</summary>
+    bool IsWater(WorldPos where) => false;
+    double WaterLevel(WorldPos where) => where.Height;
 }
 
 public sealed class OpenSurroundings : IPoliceSurroundings;
@@ -34,6 +37,9 @@ public sealed class OpenSurroundings : IPoliceSurroundings;
 public sealed record PoliceNotice(PlayerId Player, TextKey Text) : IEvent;
 
 public sealed record PlayerFined(PlayerId Player, long Amount, TextKey Reason) : IEvent;
+/// <summary>A new fastest pass of one post for this player (game/js/flitsrecord.js); medal 0..3.
+/// Multiplayer: per player, kept by the session, also for a guest.</summary>
+public sealed record SpeedCameraRecord(PlayerId Player, int Camera, int Kmh, int Medal, bool First) : IEvent;
 
 /// <summary>Published by whoever breaks or restores a camera post.</summary>
 public sealed record SpeedCameraDamaged(int Camera, bool Broken) : IEvent;
@@ -72,7 +78,7 @@ public readonly record struct PoliceStatus(
     int Stars, PolicePhase Phase, WorldPos LastSeen, WorldPos SearchCenter, double SearchRadius,
     double CooldownProgress, double ArrestProgress);
 
-public enum PoliceUnitKind { Patrol, Interceptor, Motor, Foot, Roadblock, Helicopter, Horse }
+public enum PoliceUnitKind { Patrol, Interceptor, Motor, Foot, Roadblock, Helicopter, Horse, Boat }
 
 /// <summary>Read-only picture of one unit, for drawing and networking. Heading in radians, 0 east.</summary>
 public readonly record struct PoliceUnitView(int Id, PoliceUnitKind Kind, PlayerId Target, WorldPos Position, double Heading, double Speed, bool SeesTarget, bool Down = false);
@@ -95,5 +101,9 @@ public static class PoliceText
         WhyMotorway = new("police.why.motorway"), WhyNoEntry = new("police.why.noEntry"), WhySecondWitness = new("police.why.secondShot"),
         FineRedLight = new("police.fine.redLight"), FineWrongWay = new("police.fine.wrongWay"), FinePhone = new("police.fine.phone"),
         FineNoLight = new("police.fine.noLight"), FineTicket = new("police.fine.ticket"), TicketOffer = new("police.ticket.offer"),
-        TicketRefused = new("police.ticket.refused");
+        TicketRefused = new("police.ticket.refused"), CameraDownUnseen = new("police.camera.downUnseen"),
+        WhyCamera = new("police.why.camera"), WhyTrafficLight = new("police.why.trafficLight"),
+        WhyCashVan = new("police.why.cashVan"), WhyMoped = new("police.why.moped"), TunedMoped = new("police.moped.tuned"),
+        CashVanOpen = new("police.cashVan.open"), CashVanTaken = new("police.cashVan.taken"), CashVanFull = new("police.cashVan.full"),
+        CashVanLootReason = new("police.cashVan.reason");
 }

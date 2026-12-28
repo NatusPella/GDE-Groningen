@@ -59,7 +59,7 @@ public partial class Main
     {
         Models.Prepare(_session.VehicleCatalog);
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
-        AddChild(_effects = new WorldEffects(_session.World, _session.CityGraph, _atmosphere));
+        AddChild(_effects = new WorldEffects(_session.World, _session.CoreRoads, _atmosphere));
         AddChild(_policeView = new PoliceView());
         AddChild(_closureView = new ClosureView(_session.Closures));
         _people = CharacterRenderer.Create();
@@ -132,7 +132,8 @@ public partial class Main
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
                 (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
-                tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0));
+                tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
+                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at));
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -141,6 +142,7 @@ public partial class Main
             if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
+            MatchDay(w);
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
@@ -149,6 +151,14 @@ public partial class Main
         _servicesView?.OnTick();
         StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
+    }
+
+    // around the stadium on a home match day some passers-by wear the club shirt; chosen when they appear
+    private void MatchDay(in Gde.Pedestrians.PedestrianView w)
+    {
+        if (!_people.Newcomer(w.Id.Value)) return;
+        var share = Characters.RoleOutfits.SupporterShare(_session.Clock.Day, _session.Clock.Hour, w.X, w.Y);
+        if (Characters.RoleOutfits.IsSupporter(w.LookSeed, share)) _people.Clothe(w.Id.Value, Characters.RoleOutfits.Supporter);
     }
 
     private void Draw(double delta)

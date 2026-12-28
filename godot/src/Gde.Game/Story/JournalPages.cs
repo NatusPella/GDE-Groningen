@@ -9,7 +9,8 @@ namespace Gde.Game.Story;
 /// what is known and the chapters.
 /// </summary>
 public sealed class JournalPages(StorySystem story, StoryContent content, TalkContent talk, Func<BriefStage?> card, Action replay,
-    Func<TextKey, string> texts, SideStories? sides = null) : Pages(texts)
+    Func<TextKey, string> texts, SideStories? sides = null,
+    SideSightings? sightings = null) : Pages(texts)
 {
     private string? _person;
 
@@ -117,18 +118,22 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
     {
         if (sides is null) return;
         var open = 0;
+        var number = 0;
         foreach (var side in sides.All)
         {
             if (content.IndexOf(side.Id) is var i && i < 0) continue;
             var step = content.Steps[i];
+            number++;
             if (!Done(side.Id))
             {
                 open++;
-                var waits = step.Requires.Length > 0 && !Done(step.Requires[0]["done:".Length..]);
-                if (!waits) sheet.Line(step.Lead is { } lead ? F("story.ui.fact", T(step.Title), T(lead)) : T(step.Title));
+                // an empty place in the list until you have been near
+                if (sightings is not null && !sightings.Known(Me, side.Id, Done)) sheet.Line(F("story.ui.sides.empty", number));
+                else sheet.Line(F("story.ui.sides.numbered", number,
+                    step.Lead is { } lead ? F("story.ui.fact", T(step.Title), T(lead)) : T(step.Title)));
                 continue;
             }
-            sheet.Heading(T(step.Title));
+            sheet.Heading(F("story.ui.sides.numbered", number, T(step.Title)));
             if (side.Arc is { } arc) sheet.Line(F("story.ui.fact", T(arc), side.ArcIndex.ToString()));
             sheet.Line(F("story.ui.fact", T(side.Kind), T(side.Keepsake)));
             foreach (var text in new[] { side.Note, side.Twist, side.Heart, side.Message }) sheet.Line(T(text));
@@ -162,6 +167,7 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
         if (Reason is { } reason) sheet.Line(T(reason));
+        if (StepTips.For(Step, story.Failures(Me, Step)) is { } tip) sheet.Line(T(tip));
         // the first button has the focus, so one key tries again; after two failures that one is the help
         var again = new Choice(T("story.ui.retry"), Local: () => retry(Step, false));
         var helped = new Choice(T("story.ui.retry.help"), Local: () => retry(Step, true));

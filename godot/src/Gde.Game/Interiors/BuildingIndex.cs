@@ -20,7 +20,7 @@ public sealed class BuildingIndex
 
     private readonly HashSet<(int, int)> _read = [];
     private readonly List<BuildingInfo> _fresh = [];
-    private IReadOnlyDictionary<(int I, int J), WorldTile>? _province;
+    private IReadOnlyDictionary<(int I, int J), WorldTile>? _tiles;
     private (int, int)? _around;
 
     private readonly HashSet<long> _baked = [];
@@ -41,36 +41,20 @@ public sealed class BuildingIndex
     /// <summary>Stable over runs and peers: the first corner of the footprint, in centimetres.</summary>
     private static long IdOf(Point corner) => BakedStore.IdOf(corner.X, corner.Y);
 
-    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? province = null,
+    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? tiles = null,
         string? bakedDirectory = null)
     {
         var baked = bakedDirectory is null ? null : BakedStore.Open(bakedDirectory);
         baked?.LoadShapes(); // this runs on a background task at the start
+        var world = tiles ?? WorldIndex.Open(worldDirectory);
         var index = new BuildingIndex(content, baked)
         {
-            _province = province?.Tiles,
+            _tiles = world.Tiles,
             Halls = baked is null ? HallSet.Empty : HallSet.Load(Path.Combine(baked.Directory, "halls.bin")),
         };
         foreach (var node in streets.Nodes) index.AddStreet(node);
-        foreach (var tile in index._province?.Values ?? [])
-            if (tile.City) index._read.Add((tile.I, tile.J));
-        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
-        var root = json.RootElement;
-        foreach (var key in root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
-        {
-            var tile = root.GetProperty("tiles").GetProperty(key);
-            var pack = root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[tile.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
-            {
-                f.Position = tile.GetProperty("off").GetInt64();
-                f.ReadExactly(blob);
-            }
-            if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) continue;
-            var read = baked?.ReadTile("c_" + key) ?? false;
-            for (var row = 0; row < table.Rows; row++)
-                if (index.Add(table, row) is { } added && read) index._baked.Add(added.Id);
-        }
+        foreach (var tile in world.Core.OrderBy(t => (t.I, t.J)))
+            if (index._read.Add((tile.I, tile.J))) index.Read(tile);
         return index;
     }
 
@@ -84,13 +68,13 @@ public sealed class BuildingIndex
     // the tiles around a spot, so that a building at its edge is there too
     private void Ensure(double x, double y)
     {
-        if (_province is null) return;
+        if (_tiles is null) return;
         var (i, j) = WorldIndex.TileOf(x, y);
         if (_around == (i, j)) return;
         _around = (i, j);
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
-            if (_province.TryGetValue((a, b), out var tile) && _read.Add((a, b))) Read(tile);
+            if (_tiles.TryGetValue((a, b), out var tile) && _read.Add((a, b))) Read(tile);
     }
 
     private void Read(WorldTile tile)
@@ -108,7 +92,7 @@ public sealed class BuildingIndex
         }
         if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) return;
         _fresh.Clear();
-        var read = Baked?.ReadTile($"p_{tile.I}_{tile.J}") ?? false;
+        var read = Baked?.ReadTile(tile.Key) ?? false;
         for (var row = 0; row < table.Rows; row++)
         {
             if (Add(table, row) is not { } added) continue;

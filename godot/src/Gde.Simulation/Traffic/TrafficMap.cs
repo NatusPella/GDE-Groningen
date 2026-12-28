@@ -59,7 +59,7 @@ public sealed class TrafficMap
         var index = WorldIndex.Open(worldDirectory);
         var keys = tileKeys?.ToHashSet();
         var map = new TrafficMap();
-        foreach (var tile in WorldIndex.Read(index.Tiles.Values.Where(t => keys?.Contains(t.Key) ?? t.City).OrderBy(t => (t.I, t.J))))
+        foreach (var tile in WorldIndex.Read((keys is null ? index.Core : index.Tiles.Values.Where(t => keys.Contains(t.Key))).OrderBy(t => (t.I, t.J))))
             map.Add(tile);
         return map;
     }

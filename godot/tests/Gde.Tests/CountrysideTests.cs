@@ -329,8 +329,7 @@ public static class CountrysideTests
     public static void ProvinceWorldHasHerdsAndFarmers()
     {
         var folder = Check.World();
-        var index = File.Exists(Path.Combine(folder, "index-provincie.json")) ? "index-provincie.json" : "index.json";
-        var map = WorldCountrysideMap.Load(folder, index);
+        var map = WorldCountrysideMap.Load(folder);
         var env = new Env();
         var system = new CountrysideSystem(Data(), map, env);
         var sim = new Simulation(3);

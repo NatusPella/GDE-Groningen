@@ -236,16 +236,27 @@ public sealed partial class ProgressSystem
             if (!state.Sets.TryGetValue(key, out var found)) state.Sets[key] = found = new(StringComparer.Ordinal);
             found.UnionWith(values);
         }
-        foreach (var (index, r) in old.Missions)
+        foreach (var (key, r) in old.Missions)
+        {
+            var (index, mode) = OldRecords.Split(key);
             if (int.TryParse(index, CultureInfo.InvariantCulture, out var i))
-                state.Records.TryAdd(("mission:" + (i + 1).ToString(CultureInfo.InvariantCulture), Standard), new ProgressRecord(r.Best, r.Medal, r.Runs));
-        foreach (var (id, r) in old.Challenges)
-            state.Records.TryAdd((id, Standard), new ProgressRecord(r.Best, r.Medal, r.Runs));
+                state.Records.TryAdd(("mission:" + (i + 1).ToString(CultureInfo.InvariantCulture), mode), new ProgressRecord(r.Best, r.Medal, r.Runs));
+        }
+        foreach (var (key, r) in old.Challenges)
+            state.Records.TryAdd(OldRecords.Split(key), new ProgressRecord(r.Best, r.Medal, r.Runs));
 
         // anything the old numbers already reach
         foreach (var a in catalog.Achievements)
             if (a.Kind != GoalKind.Once && Current(state, a) >= a.Goal) Unlock(player, a.Id, context);
         HandOutPieces(player, state, context);
+    }
+
+    /// <summary>The counters of a JavaScript save (save.stats): the higher number stays.</summary>
+    public void ImportStats(PlayerId player, IReadOnlyDictionary<string, double> stats)
+    {
+        var state = Get(player);
+        foreach (var (stat, value) in stats)
+            if (stat.Length <= 40 && double.IsFinite(value) && value > state.Stats.GetValueOrDefault(stat)) state.Stats[stat] = value;
     }
 
     // ---- save ----

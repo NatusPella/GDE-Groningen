@@ -123,6 +123,11 @@ public partial class Hud : CanvasLayer
             OldChoices = old =>
             {
                 Release.ReleaseNode.TakeOver(old);
+                if (Gde.Settings.JsSettings.GoreRefused(old))
+                {
+                    Combat.CombatOptions.Shared.ShowGore = false;
+                    Combat.CombatOptions.Shared.Save();
+                }
                 if (GameInput.Shared is not { } input) return;
                 Controls.JsInput.Apply(input.Profile.Options, old);
                 input.Apply();

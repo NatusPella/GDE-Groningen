@@ -116,6 +116,9 @@ public sealed partial class ServicesView : Node3D
             case StreetSceneLine line:
                 SceneLine(line);
                 break;
+            case StreetHelped helped:
+                Helped(helped);
+                break;
         }
     }
 
@@ -127,6 +130,7 @@ public sealed partial class ServicesView : Node3D
         _people.Begin();
         UpdateEvents(delta);
         UpdateScenes(delta);
+        UpdateMatchday();
         UpdateTourists();
         _people.Draw(1, originX, originY, camera, delta);
         UpdateEmergency(blend);

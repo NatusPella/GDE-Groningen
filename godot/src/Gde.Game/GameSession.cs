@@ -32,6 +32,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly SaveStore Saves;
     public readonly MapSystem Map = new();
     public readonly PhoneSystem Phone = new();
+
+    public SideSightings SideSightings { get; private set; } = null!;
     public readonly ClockSystem Clock = new();
     public readonly WeatherSystem Weather;
     public readonly PedestrianSystem Pedestrians;
@@ -48,7 +50,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     /// <summary>Roads shut to everything but walkers, the same for every player.</summary>
     public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
-    public NavGraph CityGraph { get; }
+    public NavGraph CoreRoads { get; }
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
@@ -62,7 +64,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
         // the same sea for every player: day and hour decide (TideView draws it)
         World.Terrain.SeaLift = (x, y) => Tide.Lift(Tide.Level(Tide.Nearest(x, y), Clock.Day, Clock.Hour));
-        var graph = CityGraph = NavGraph.Load(worldDirectory);
+        var graph = CoreRoads = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
         _fleetMix = FleetMix.Load(dataDirectory);
@@ -97,7 +99,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
-        (Story, StoryWorld, StoryContent, Groups) = (story.Story, story.World, story.Content, story.Groups);
+        (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
@@ -114,10 +116,12 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
+        AddWork();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
         Traffic.ProfileAt = ProfileAt;
+        AddStreetData();
     }
 
     // which fleet drives here; also asked off the game thread, while the parking places are built
@@ -136,7 +140,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
         return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt),
-            [.. area.Tiles.Where(t => !t.Tile.City).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
+            [.. area.Tiles.Where(t => !WorldIndex.InCore(t.Tile.I, t.Tile.J)).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 
     private void Use(Networks networks)

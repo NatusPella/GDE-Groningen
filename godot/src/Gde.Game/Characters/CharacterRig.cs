@@ -157,7 +157,7 @@ public sealed class CharacterRig
         var total = 0;
         for (var i = 0; i < all; i++)
         {
-            if (i < Gde.Anim.Clips.Source)
+            if (i < Gde.Anim.Clips.Source && i != (int)Gde.Anim.Clip.SitTalk)
             {
                 var clip = clips[Gde.Anim.Clips.SourceNames[i]];
                 made[i] = new PoseBaker.Made(clip.Frames, clip.Duration, (s, frame) => Frame(s, clip, frame));

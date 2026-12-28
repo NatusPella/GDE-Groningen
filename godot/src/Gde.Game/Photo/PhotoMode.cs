@@ -183,6 +183,9 @@ public partial class PhotoMode : Node
 
     public event Action? Leaving;
 
+    /// <summary>The camera of a photo just taken, with the width over the height of the picture.</summary>
+    public event Action<Camera3D, float>? Shot;
+
     // before anything else reads input: a click here must not throw a punch in the game
     public override void _Input(InputEvent happened)
     {
@@ -252,6 +255,7 @@ public partial class PhotoMode : Node
         _help.Visible = help;
         _note.Visible = note;
         DirAccess.MakeDirRecursiveAbsolute("user://fotos");
+        Shot?.Invoke(_camera, (float)image.GetWidth() / image.GetHeight());
         var file = $"user://fotos/gde-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png";
         Say(image.SavePng(file) == Error.Ok ? _text("photo.saved") : _text("photo.failed"));
     }

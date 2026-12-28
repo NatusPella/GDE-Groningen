@@ -102,6 +102,16 @@ public sealed partial class ActivitySystem
         context.Publish(new TackleBought(buy.Player, new TextKey("activities.tackle." + name), price));
     }
 
+    /// <summary>The fishing gear of the JavaScript game (hengeltuig.js): the better rod and line stay.</summary>
+    public void ImportTackle(PlayerId player, string? rod, int upgrades, string? bait, int left)
+    {
+        var box = Box(player);
+        box.Rod = Math.Max(box.Rod, Array.FindIndex(Tackle.Rods, r => r.Id == rod));
+        box.Upgrades = Math.Max(box.Upgrades, Math.Clamp(upgrades, 0, Tackle.UpgradePrices.Length));
+        if (box.Bait is null && left > 0 && Array.Exists(Tackle.Baits, b => b.Id == bait))
+            (box.Bait, box.BaitLeft) = (bait, Math.Min(left, Tackle.MaxBait));
+    }
+
     private JsonArray SaveTackle()
     {
         var all = new JsonArray();

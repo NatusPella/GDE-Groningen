@@ -168,6 +168,12 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
     }
 
     /// <summary>A piece of furniture of an old game, on its old spot when that one is free.</summary>
+    /// <summary>The home chosen in the old game (thuisstand.js); it counts once the story has opened it.</summary>
+    public void ImportActive(PlayerId player, string home)
+    {
+        if (Homes.Contains(home) && Get(player).Active == Flat) Get(player).Active = home;
+    }
+
     public void Import(PlayerId player, string item, string? spot)
     {
         if (Piece(item) is not { } def || SpotOf(player, item) is not null) return;

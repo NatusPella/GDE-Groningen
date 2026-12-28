@@ -10,6 +10,7 @@ namespace Gde.Story;
 public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryContent Content)
 {
     public required StoryGroups Groups { get; init; }
+    public SideSightings Sightings { get; init; } = null!;
 
     /// <summary>Add after the economy, the clock, the vehicles and the police.</summary>
     /// <param name="dataDirectory">The data-src directory.</param>
@@ -45,6 +46,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         world.Heist = new HeistSystem(story, vehicles);
         simulation.Add(world.Heist);
         vehicles.Reserved = (player, vehicle) => world.Reserved(vehicle.Id, player);
-        return new StoryModule(story, world, content) { Groups = groups };
+        var sightings = new SideSightings(world.Sides, content);
+        simulation.Add(sightings);
+        return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings };
     }
 }

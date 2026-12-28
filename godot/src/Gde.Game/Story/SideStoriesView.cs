@@ -40,6 +40,8 @@ public partial class SideStoriesView : Node3D
     public TextKey? Update(WorldPos at, double originX, double originY)
     {
         var used = 0;
+        // a guest hears no tick of its own, so the screen looks too
+        _session.SideSightings.Look(_me, at);
         var near = "";
         TextKey? said = null;
         var content = _session.StoryContent;
@@ -66,5 +68,17 @@ public partial class SideStoriesView : Node3D
         for (var i = used; i < _markers.Count; i++) _markers[i].Visible = false;
         _near = near;
         return said;
+    }
+
+    /// <summary>The known, unfinished stories on the map, the follow-up of a finished one among them.</summary>
+    public void CopyMarkers(List<(WorldPos Where, string Label)> markers, Func<TextKey, string> texts)
+    {
+        var content = _session.StoryContent;
+        foreach (var side in _sides.All)
+        {
+            if (content.IndexOf(side.Id) is var i && i < 0 || content.Steps[i].Start is not { } start) continue;
+            if (_session.Story.IsDone(_me, side.Id) || !_session.SideSightings.Known(_me, side.Id, s => _session.Story.IsDone(_me, s))) continue;
+            markers.Add((new WorldPos(start.X, start.Y), texts(new TextKey(content.Steps[i].Title))));
+        }
     }
 }

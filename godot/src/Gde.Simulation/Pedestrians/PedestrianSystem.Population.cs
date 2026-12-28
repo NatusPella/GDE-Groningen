@@ -15,6 +15,12 @@ public sealed partial class PedestrianSystem
     /// <summary>"Drukte op straat" of the computer that simulates; story and event walkers are never thinned.</summary>
     public double StreetDensity { get; set; } = 1;
 
+    /// <summary>The neighbourhoods: who walks there and how full it gets; null is the same everywhere.</summary>
+    public Gde.CityLife.Neighbourhoods? Neighbourhoods { get; set; }
+
+    /// <summary>The counted rhythm of the day; null keeps the built in one only.</summary>
+    public Gde.Traffic.TrafficProfiles? Profiles { get; set; }
+
     /// <summary>How many walkers a group of players at this spot should have around them.</summary>
     public int CrowdTarget(double x, double y, int groups)
     {
@@ -22,6 +28,9 @@ public sealed partial class PedestrianSystem
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
         var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
+        place *= Neighbourhoods?.At(x, y)?.Crowd ?? 1;
+        if (Profiles is not null)
+            time *= Profiles.Walkers(_environment.Hour, Gde.Environment.Calendar.WeekdayOf(_environment.Day), _environment.Day, _environment.Wetness);
         return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }
 
@@ -133,14 +142,14 @@ public sealed partial class PedestrianSystem
 
         var i = Allocate();
         if (i < 0) return 0;
-        Dress(i, PickAge(context), Role.Walker, context);
+        Dress(i, PickAge(px, py, context), Role.Walker, context);
         (_edge[i], _along[i]) = (edge, along);
         PlaceOnEdge(i, out _x[i], out _y[i], out _heading[i]);
         if (room < 2 || random.NextDouble() >= CompanionChance) return 1;
 
         var c = Allocate();
         if (c < 0) return 1;
-        Dress(c, PickAge(context), Role.Companion, context);
+        Dress(c, PickAge(px, py, context), Role.Companion, context);
         (_leader[c], _leaderId[c]) = (i, _id[i]);
         _side[c] = random.Below(2) == 0 ? -0.85f : 0.85f;
         (_x[c], _y[c], _heading[c]) = (_x[i] - Math.Sin(_heading[i]) * _side[c], _y[i] + Math.Cos(_heading[i]) * _side[c], _heading[i]);
@@ -157,12 +166,20 @@ public sealed partial class PedestrianSystem
         _stopAt[i] = context.Tick + Ticks(5 + context.Random.NextDouble() * 120);
     }
 
-    private AgeGroup PickAge(SimContext context)
+    private AgeGroup PickAge(double x, double y, SimContext context)
     {
         var h = Rhythm.Normalise(_environment.Hour);
         var roll = context.Random.NextDouble();
         var elderly = h is >= 8 and < 20 ? 0.16 : 0.05;
         var student = h is >= 21 or < 5 ? 0.5 : 0.2;
+        if (Neighbourhoods?.At(x, y) is { } mix)
+        {
+            // who lives there, by the hour (leeftijdverdeling.js tijdFactor)
+            var s = mix.Student * (h is >= 23 or < 5.5 ? 0.5 : h >= 21 ? 1.2 : h < 8 ? 0.5 : h < 11 ? 0.7 : h is >= 14 and < 21 ? 1.3 : 1);
+            var a = mix.Adult * (h is >= 23 or < 5.5 ? 0.5 : h >= 21 ? 0.8 : 1);
+            var e = mix.Elderly * (h is >= 23 or < 5.5 ? 0.05 : h >= 21 ? 0.25 : h < 8 ? 0.8 : h is >= 9 and < 17 ? 1.4 : 1);
+            (elderly, student) = (e / (s + a + e), s / (s + a + e));
+        }
         return roll < elderly ? AgeGroup.Elderly : roll < elderly + student ? AgeGroup.Student : AgeGroup.Adult;
     }
 
@@ -182,7 +199,7 @@ public sealed partial class PedestrianSystem
             {
                 var i = Allocate();
                 if (i < 0) return;
-                var age = PickAge(context);
+                var age = PickAge(cx, cy, context);
                 if (role == Role.Nightlife && age == AgeGroup.Elderly) age = AgeGroup.Student;
                 Dress(i, age, role, context);
                 var angle = (double)k / size * Math.PI * 2;

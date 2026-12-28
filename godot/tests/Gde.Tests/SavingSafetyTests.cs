@@ -141,6 +141,8 @@ public static class SavingSafetyTests
             // the own choices and messages, and what stands or runs in the host's world
             "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned",
             "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
+            // the duty boats of the world, and the day limit of money bags counted by the host
+            "kade", "police.cashvan",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)

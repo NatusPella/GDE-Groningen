@@ -145,7 +145,8 @@ public partial class Main
             };
             AddChild(_beacon);
         }
-        _beacon.Visible = at is not null;
+        // no goal marker in the picture of a film
+        _beacon.Visible = at is not null && !(_director?.Filming ?? false);
         if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
     }
 

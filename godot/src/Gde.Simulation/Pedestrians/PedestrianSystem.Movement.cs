@@ -26,7 +26,17 @@ public sealed partial class PedestrianSystem
             dt *= FarStride;
         }
         _speed[i] = 0;
-        if (_role[i] == Role.Vignette) return;
+        if (_role[i] == Role.Vignette)
+        {
+            // an onlooker who looked up turns back to what they came for
+            var c = _vignette[i] - CrowdSpot(0);
+            if (c >= 0 && _until[i] != 0 && context.Tick > _until[i])
+            {
+                Face(i, _crowdAt[c].X, _crowdAt[c].Y);
+                _until[i] = 0;
+            }
+            return;
+        }
 
         switch (_mood[i])
         {

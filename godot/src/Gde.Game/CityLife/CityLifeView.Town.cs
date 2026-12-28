@@ -51,8 +51,8 @@ public sealed partial class CityLifeView
             if (surroundings.Plan(id) is not { IsHome: false } plan || Far(plan.Door.X, plan.Door.Y, focus) > DoorNear) continue;
             if (!surroundings.Closed(_me, plan) || _toldShut.TryGetValue(id, out var when) && _time - when < DoorQuiet) continue;
             _toldShut[id] = _time;
-            var (from, to) = OpeningHours.Of(plan.Kind, plan.Variant);
-            _screen.Say(F("citylife.closed", OpeningHours.Clock(from), OpeningHours.Clock(to)));
+            var (from, to) = _session.HoursOf(plan);
+            _screen.Say(from == to ? T("citylife.closed_today") : F("citylife.closed", OpeningHours.Clock(from), OpeningHours.Clock(to)));
             _audio.PlaySfx("key_lock_turn", plan.Door);
             return;
         }

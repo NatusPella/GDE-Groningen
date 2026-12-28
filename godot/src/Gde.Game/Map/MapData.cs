@@ -72,7 +72,7 @@ public sealed partial class MapData
     private sealed record Entry(string Pack, long Offset, int Length);
 
     // tiles outside the city, read when the view comes near
-    private readonly Dictionary<(int I, int J), Entry> _country = [];
+    private readonly Dictionary<(int I, int J), Entry> _later = [];
     private readonly Dictionary<(int I, int J), (Tile? Tile, long Used)> _near = [];
     private readonly Dictionary<(int I, int J), Task<Tile>> _reading = [];
     private long _use;
@@ -93,23 +93,24 @@ public sealed partial class MapData
         var data = new MapData { Graph = graph, Router = new Router(graph), Province = ProvinceData.Load(worldDirectory), Signposts = Signposts.Load(worldDirectory) };
         using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
         var root = index.RootElement;
-        foreach (var element in root.GetProperty("cityTiles").EnumerateArray())
+        // read at once: the tiles round the middle and those that hold places; the rest when the map comes there
+        var places = new HashSet<string>();
+        if (root.TryGetProperty("pois", out var pois) && pois.TryGetProperty("layers", out var layers))
+            foreach (var layer in layers.EnumerateObject())
+                foreach (var key in layer.Value.GetProperty("tiles").EnumerateArray()) places.Add(key.GetString()!);
+        foreach (var property in root.GetProperty("tiles").EnumerateObject())
         {
-            var entry = root.GetProperty("tiles").GetProperty(element.GetString()!);
-            var blob = Read(Parse(worldDirectory, root, entry));
-            var tile = At(entry.GetProperty("i").GetInt32(), entry.GetProperty("j").GetInt32());
-            data.Add(tile, Gdt.ReadTile(blob));
+            var (i, j) = (property.Value.GetProperty("i").GetInt32(), property.Value.GetProperty("j").GetInt32());
+            var entry = Parse(worldDirectory, root, property.Value);
+            if (!WorldIndex.InCore(i, j) && !places.Contains(property.Name))
+            {
+                data._later[(i, j)] = entry;
+                continue;
+            }
+            var tile = At(i, j);
+            data.Add(tile, Gdt.ReadTile(Read(entry)));
             tile.Pack();
             data.Tiles.Add(tile);
-        }
-        var province = Path.Combine(worldDirectory, "index-provincie.json");
-        if (!File.Exists(province)) return data;
-        using var country = JsonDocument.Parse(File.ReadAllText(province));
-        var city = data.Tiles.Select(t => ((int)Math.Round((t.X - 330) / 1000), (int)Math.Round((t.Y - 75) / 1000))).ToHashSet();
-        foreach (var property in country.RootElement.GetProperty("tiles").EnumerateObject())
-        {
-            var key = (property.Value.GetProperty("i").GetInt32(), property.Value.GetProperty("j").GetInt32());
-            if (!city.Contains(key)) data._country[key] = Parse(worldDirectory, country.RootElement, property.Value);
         }
         return data;
     }
@@ -141,7 +142,7 @@ public sealed partial class MapData
         for (var j = j0; j <= j1; j++)
         {
             var key = (i, j);
-            if (!_country.TryGetValue(key, out var entry)) continue;
+            if (!_later.TryGetValue(key, out var entry)) continue;
             if (_near.TryGetValue(key, out var near))
             {
                 _near[key] = (near.Tile, ++_use);
@@ -225,8 +226,8 @@ public sealed partial class MapData
             Street(tile, t.Text("name", r), line);
         }
 
-        // countryside tiles are read on worker threads and add no places
-        if (Country(tile) || !tables.TryGetValue(PoiSection, out var pois)) return;
+        // tiles read later (on worker threads) add no places: those with places are all read at once
+        if (Later(tile) || !tables.TryGetValue(PoiSection, out var pois)) return;
         for (var r = 0; r < pois.Rows; r++)
         {
             PlaceKind? kind = pois.Text("_l", r) switch
@@ -242,7 +243,7 @@ public sealed partial class MapData
         }
     }
 
-    private bool Country(Tile tile) => _country.ContainsKey(((int)Math.Round((tile.X - 330) / 1000), (int)Math.Round((tile.Y - 75) / 1000)));
+    private bool Later(Tile tile) => _later.ContainsKey(((int)Math.Round((tile.X - 330) / 1000), (int)Math.Round((tile.Y - 75) / 1000)));
 
     private static void Fill(Tile tile, MapLayer layer, Vector2[] ring, Color color)
     {

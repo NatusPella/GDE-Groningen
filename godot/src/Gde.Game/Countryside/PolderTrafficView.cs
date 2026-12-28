@@ -56,7 +56,7 @@ public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, strin
         for (var j = low.J; j <= high.J; j++)
         {
             // the city has its own traffic
-            if (_tiles.ContainsKey((i, j)) || !index.Tiles.TryGetValue((i, j), out var tile) || tile.City) continue;
+            if (_tiles.ContainsKey((i, j)) || !index.Tiles.TryGetValue((i, j), out var tile) || WorldIndex.InCore(i, j)) continue;
             var (ti, tj) = (i, j);
             _tiles[(i, j)] = Task.Run(() => PolderRoad.From(WorldIndex.Read(tile).Roads, ti, tj));
         }

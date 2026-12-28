@@ -378,6 +378,8 @@ public static class TrafficTests
         var spots = new List<(double X, double Y)>();
         var cells = from i in Enumerable.Range(-110, 620) from j in Enumerable.Range(-180, 390)
                     let c = network.CellAt(i, j) where c is not null
+                    // well inside what is loaded: at the rim the roads stop and there is no room for the traffic of a player
+                    where Math.Sqrt((double)i * i + (double)j * j) * TrafficNetwork.CellSize < WorldIndex.CoreM - 1500
                     orderby c.CarMetres descending, i, j
                     select (X: (i + 0.5) * TrafficNetwork.CellSize, Y: (j + 0.5) * TrafficNetwork.CellSize);
         foreach (var cell in cells)

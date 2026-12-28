@@ -238,6 +238,31 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
       }
     });
   }
+  // the parts a crash knocks off, numbered as the bits of LooseParts in the Godot port: the shader drops them
+  const partOf = new Map();
+  const PART = { grille: 1, spiegels: 2, uitlaat: 4 };
+  for (const [id, n] of Object.entries(PART)) if (ud.loose?.[id]) partOf.set(ud.loose[id], n);
+  if (ud.loose?.sierdoppen)
+    group.traverse((o) => {
+      if (o.isMesh && o.geometry.parameters?.height === 0.03 && motion.has(o.parent)) partOf.set(o, 3);
+    });
+  // the leaves of the bus doors: part 5, with the way each leaf slides as its pivot
+  const leaves = new Map(); // object -> pair middles along the bus
+  group.traverse((o) => {
+    if (o.name !== 'deurenDicht') return;
+    const rects = o.parent.parent.userData.gatRects || group.userData.gatRects || {};
+    // bus doors only: a car cuts its own doors out too
+    if (!Object.keys(rects).every((id) => /^d\d[ab]$/.test(id)) || !Object.keys(rects).length) return;
+    const pairs = {};
+    for (const [id, r] of Object.entries(rects)) {
+      const key = id.slice(0, -1);
+      pairs[key] ||= [];
+      pairs[key].push((r[0] + r[2]) / 2);
+    }
+    const middles = Object.values(pairs).map((xs) => xs.reduce((a, b) => a + b, 0) / xs.length);
+    partOf.set(o, 5);
+    leaves.set(o, middles);
+  });
   const simple = new Set();
   if (far)
     group.traverse((o) => {
@@ -246,18 +271,26 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
   // the central system keeps a whole light version in lod:...:1 meshes; a heavy vehicle in lod1 meshes, wheels included
   const central = [...simple].some((o) => o.name !== 'lod1');
   const tris = [];
-  const walk = (o, inherited) => {
+  const walk = (o, inherited, within = 0) => {
     if (o === ud.riderMesh && !rider) return;
     const jockey = group.userData.cart && o.isMesh && Math.abs(o.position.x + 0.35) < 1e-6;
     const own =
       motion.get(o) || (o.userData.steunpoot || jockey ? [M.leg, o.getWorldPosition(new THREE.Vector3())] : inherited);
     const lod = o.name.startsWith('lod');
+    const part = partOf.get(o) || within;
     let take = o.isMesh && (far && simple.size ? simple.has(o) : !lod && o.visible);
     // rotors and propellers have no light version of their own
     if (far && simple.size && !central && !take && own && own[0] >= M.rotorUp && o.isMesh) take = !lod && o.visible;
     if (take) {
       const from = tris.length;
       emit(o, own, tris, key);
+      if (part) for (let i = from; i < tris.length; i++) tris[i].part = part;
+      if (leaves.has(o))
+        for (let i = from; i < tris.length; i++) {
+          const x = (tris[i].p[0] + tris[i].p[3] + tris[i].p[6]) / 3;
+          const middle = leaves.get(o).reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+          tris[i].pivot = new THREE.Vector3(x < middle ? -1 : 1, 0, 0);
+        }
       for (let i = from, a = o; ud.riderMesh && a; a = a.parent)
         if (a === ud.riderMesh) {
           for (; i < tris.length; i++) tris[i].rider = true;
@@ -265,7 +298,7 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
     }
     for (const c of o.children) {
       if (c.isLOD || (!c.visible && !c.name.startsWith('lod'))) continue;
-      walk(c, own);
+      walk(c, own, part);
     }
   };
   walk(group, undefined);
@@ -394,6 +427,7 @@ function model(key, spec, options = {}) {
       c: color,
       surface,
       rider: t.rider,
+      part: t.part || 0,
       motion: t.motion,
       pivot: t.pivot ? swap(t.pivot.x, t.pivot.y, t.pivot.z) : [0, 0, 0],
     };
@@ -630,7 +664,7 @@ function simplify(tris, cell) {
     keys.push(
       [0, 1, 2].map((i) => {
         const p = t.p.slice(i * 3, i * 3 + 3),
-          k = `${p.map((x) => Math.round(x / cell))}|${t.motion}|${t.pivot}`;
+          k = `${p.map((x) => Math.round(x / cell))}|${t.motion}|${t.part || 0}|${t.pivot}`;
         const sum = points.get(k) || points.set(k, [0, 0, 0, 0]).get(k);
         for (let j = 0; j < 3; j++) sum[j] += p[j];
         sum[3]++;
@@ -691,7 +725,7 @@ function blob(tris) {
     }
     for (const x of t.c) b[o++] = x;
     b[o++] = t.surface;
-    b[o++] = t.motion;
+    b[o++] = t.motion + 16 * (t.part || 0);
     b.writeUInt16LE(pivotId(t.pivot), o);
     o += 2;
   }

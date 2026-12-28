@@ -138,6 +138,13 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         return difficulty == Difficulty.Normal ? id : $"difficulty:{difficulty}:{id}";
     }
 
+    /// <summary>A record of the JavaScript game, shown on the activity; one set here already stays.</summary>
+    public void ImportRecord(PlayerId player, string activity, Difficulty difficulty, double best, int medal, int runs)
+    {
+        if (data.Find(activity) is null || !double.IsFinite(best)) return;
+        _records.TryAdd((player.Value, RecordKey(activity, difficulty, 0)), new ActivityRecord(best, Math.Clamp(medal, 0, 3), Math.Max(0, runs), true));
+    }
+
     private Participant? Seat(PlayerId player, out Session? session)
     {
         for (var i = 0; i < _sessions.Count; i++)
@@ -171,6 +178,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 Flush(session!, p.Player, run, context);
                 break;
             case PetAnimal pet: Pet(pet, context); break;
+            case PhotoTaken photo: Photograph(photo, context); break;
             case BuyTackle buy when context.Find(buy.Player) is not null: Buy(buy, context); break;
         }
     }
@@ -464,7 +472,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["high"] = SaveSets(_high), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
     }
 
     public void Load(JsonNode node)
@@ -478,6 +486,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         foreach (var q in node["quota"].Items())
             _quota[(q["player"].Int(), q["key"].Text())] = q["day"].Int();
         LoadFound(node["found"].Items());
+        _highCell.Clear();
+        LoadSets(_high, node["high"].Items());
         LoadCatches(node["catches"].Items());
         LoadGhosts(node["ghosts"].Items());
         LoadTackle(node["tackle"].Items());

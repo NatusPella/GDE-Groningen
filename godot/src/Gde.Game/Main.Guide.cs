@@ -14,7 +14,7 @@ public partial class Main
     private void Guide(bool show)
     {
         if (_nav is null) return;
-        var route = show && !_driving && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
+        var route = show && !_driving && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
         _chevrons ??= MakeGuide();
         var shown = 0;
         if (route.Points is { } points)

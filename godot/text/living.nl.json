@@ -719,5 +719,6 @@
   "living.look.option": "{0} (€ {1})",
   "living.look.now": "{0}: {1}",
   "living.look.noColour": "Geen kleur",
-  "living.look.open": "Uiterlijk aanpassen"
+  "living.look.open": "Uiterlijk aanpassen",
+  "living.look.stars": "Opvallendheid: {0} ({1} van 5)"
 }

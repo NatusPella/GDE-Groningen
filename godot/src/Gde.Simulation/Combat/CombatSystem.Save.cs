@@ -72,6 +72,15 @@ public sealed partial class CombatSystem
         if (f.Weapon == 0 && catalog.Find(weapon) is { } def && Owns(f, def)) f.Weapon = def.Index;
     }
 
+    /// <summary>How hungry the player was (hunger.js), when this game has no hunger of its own yet.</summary>
+    public void ImportHunger(PlayerId player, double hungry, double bonus)
+    {
+        var f = Get(player);
+        if (f.Hungry > 0 || f.Bonus > 0 || !double.IsFinite(hungry) || !double.IsFinite(bonus)) return;
+        f.Hungry = Math.Clamp(hungry, 0, _rules.Hunger.MaxHours);
+        f.Bonus = Math.Clamp(bonus, 0, _rules.Hunger.MaxBonusHours);
+    }
+
     private static double Number(JsonNode? node, double fallback, double min, double max) =>
         node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? Math.Clamp(x, min, max) : fallback;
 }

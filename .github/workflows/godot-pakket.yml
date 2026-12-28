@@ -77,18 +77,22 @@ jobs:
           run_id: ${{ inputs.wereld_run }}
           tag: ${{ inputs.wereld_tag }}
 
+      # elke tegel krijgt dezelfde grondkleur (ADR 0111): voor de gepinde tegels staat die niet in de wereld, dus
+      # de open luchtfoto van PDOK erbij (alleen lezen, bouwtijd; constitutie 4j)
+      - name: Luchtfoto voor de grondkleur
+        run: node scripts/world/aerialphoto.mjs --fetch --city
+
       - name: Bakken
         run: |
           set -o pipefail
           bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
-          # zonder node of three.js bakt de baker door zonder herkenningspunten en borden: dat is hier een fout
           if grep '^warning: ' "$RUNNER_TEMP/bake.log"; then echo "::error::de baker heeft iets overgeslagen"; exit 1; fi
-          test -f godot/data/provincie/manifest.json
-          if grep '^Waarschuwing: ' "$RUNNER_TEMP/bake.log"; then echo "::error::de interieurs zijn niet gebakken"; exit 1; fi
+          test -f godot/data/wereld/manifest.json
+          test -f godot/data/wereld/interiors/shapes.bin
 
       - name: Wereld en tegels inpakken
         run: |
-          tar czf "$RUNNER_TEMP/godot-data.tgz" desktop/build/game/world godot/data/provincie godot/data/interiors
+          tar czf "$RUNNER_TEMP/godot-data.tgz" godot/data/wereld
           du -h "$RUNNER_TEMP/godot-data.tgz" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
@@ -143,7 +147,6 @@ jobs:
 
       - name: Pakket maken
         run: |
-          export GDE_WORLD="$PWD/desktop/build/game/world"
           bash godot/scripts/package.sh --preset="$PRESET" "$RUNNER_TEMP/pakket"
           # de export van Godot kan slagen zonder de C#-code
           find "$RUNNER_TEMP/pakket" -name Gde.Game.dll | grep -q . || { echo "::error::Gde.Game.dll ontbreekt"; exit 1; }
@@ -205,6 +208,10 @@ jobs:
             Linux) tar czf "$stem-linux.tar.gz" . ;;
             macOS) tar czf "$stem-mac.tar.gz" . ;;
           esac
+          # the dedicated server as its own download (#1734)
+          system="$(printf '%s' "$PRESET" | tr '[:upper:]' '[:lower:]')"
+          bash "$GITHUB_WORKSPACE/godot/scripts/server_pack.sh" "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
+          (cd "${RUNNER_TEMP:?}/server" && zip -qry "$stem-server-$system.zip" .)
           ls -l "$RUNNER_TEMP/uit"
           # GitHub weigert een bijlage bij een release vanaf 2 GiB
           for f in "$RUNNER_TEMP"/uit/*; do

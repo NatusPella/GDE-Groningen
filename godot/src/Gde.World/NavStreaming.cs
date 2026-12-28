@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace Gde.World;
 
-/// <summary>Where one built tile lives: city tiles (index.json) and province tiles (index-provincie.json).</summary>
-public sealed record WorldTile(string Key, int I, int J, string File, long Offset, int Length, bool City);
+/// <summary>Where one built tile lives (index.json of the world).</summary>
+public sealed record WorldTile(string Key, int I, int J, string File, long Offset, int Length);
 
 /// <summary>One NAV row: a short road segment between two points, with what drivers and walkers need to know.</summary>
 public readonly record struct NavRow(NavNode A, NavNode B, double Length, double SpeedMps, Access Access, bool OneWay, bool Bridge, int Road, byte Rank, bool CyclePath);
@@ -11,7 +11,7 @@ public readonly record struct NavRow(NavNode A, NavNode B, double Length, double
 /// <summary>What the simulation keeps of a tile.</summary>
 public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions, string[]? BuildingTypes = null);
 
-/// <summary>The city and province indices of a built world as one set of tiles. Immutable and thread safe.</summary>
+/// <summary>All tiles of the world, from its one index (ADR 0111). Immutable and thread safe.</summary>
 public sealed class WorldIndex
 {
     public const double TileM = 1000, OriginX = 330, OriginY = 75;
@@ -21,41 +21,31 @@ public sealed class WorldIndex
 
     public IReadOnlyDictionary<(int I, int J), WorldTile> Tiles => _tiles;
 
+    /// <summary>
+    /// The start of a game keeps the tiles this close to the middle (the Grote Markt at 0,0) in memory: the road graph,
+    /// the map and the buildings there. A distance, not a different kind of tile; the rest is read when somebody comes.
+    /// </summary>
+    public const double CoreM = 4500;
+
+    public static bool InCore(int i, int j) => Distance(i, j, 0, 0) <= CoreM;
+
+    /// <summary>The tiles of <see cref="CoreM"/>.</summary>
+    public IEnumerable<WorldTile> Core => _tiles.Values.Where(t => InCore(t.I, t.J));
+
     public static WorldIndex Open(string worldDirectory)
     {
         var index = new WorldIndex();
-        index.Add(worldDirectory, "index.json", city: true);
-        if (System.IO.File.Exists(Path.Combine(worldDirectory, "index-provincie.json"))) index.Add(worldDirectory, "index-provincie.json", city: false);
-        return index;
-    }
-
-    /// <summary>Whether the folder holds a world that can be read: its index and every pack the index names.</summary>
-    public static bool Complete(string worldDirectory)
-    {
-        if (!System.IO.File.Exists(Path.Combine(worldDirectory, "index.json"))) return false;
-        try
-        {
-            foreach (var file in Open(worldDirectory).Tiles.Values.Select(t => t.File).Distinct())
-                if (!System.IO.File.Exists(file)) return false;
-            return true;
-        }
-        // a damaged index is no world either
-        catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return false; }
-    }
-
-    private void Add(string directory, string name, bool city)
-    {
-        using var json = JsonDocument.Parse(System.IO.File.ReadAllBytes(Path.Combine(directory, name)));
+        using var json = JsonDocument.Parse(System.IO.File.ReadAllBytes(Path.Combine(worldDirectory, "index.json")));
         var root = json.RootElement;
         var packs = root.GetProperty("packs").EnumerateObject()
-            .ToDictionary(p => p.Name, p => Path.Combine(directory, p.Value.GetProperty("file").GetString()!));
+            .ToDictionary(p => p.Name, p => Path.Combine(worldDirectory, p.Value.GetProperty("file").GetString()!));
         foreach (var t in root.GetProperty("tiles").EnumerateObject())
         {
             var (i, j) = (t.Value.GetProperty("i").GetInt32(), t.Value.GetProperty("j").GetInt32());
-            // the city's own detail wins over the province layer
-            _tiles.TryAdd((i, j), new WorldTile(t.Name, i, j, packs[t.Value.GetProperty("pack").GetString()!],
-                t.Value.GetProperty("off").GetInt64(), t.Value.GetProperty("len").GetInt32(), city));
+            index._tiles.Add((i, j), new WorldTile(t.Name, i, j, packs[t.Value.GetProperty("pack").GetString()!],
+                t.Value.GetProperty("off").GetInt64(), t.Value.GetProperty("len").GetInt32()));
         }
+        return index;
     }
 
     public static (int I, int J) TileOf(double x, double y) => ((int)Math.Floor((x - OriginX) / TileM), (int)Math.Floor((y - OriginY) / TileM));

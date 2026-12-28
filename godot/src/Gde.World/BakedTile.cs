@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Compression;
 using System.Numerics;
 
@@ -211,12 +212,13 @@ public static class BakedTileFile
 
     public static List<BakedCell> Read(string path)
     {
-        var bytes = File.ReadAllBytes(path);
-        var magic = bytes.Length < 4 ? 0 : BitConverter.ToInt32(bytes);
+        using var file = File.OpenRead(path);
+        Span<byte> head = stackalloc byte[4];
+        var magic = file.ReadAtLeast(head, 4, false) < 4 ? 0 : BitConverter.ToInt32(head);
         if (magic != Magic && magic != MagicWithoutTrim && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
         var raw = _raw ??= new MemoryStream(1 << 22);
         raw.SetLength(0);
-        using (var z = new BrotliStream(new MemoryStream(bytes, 4, bytes.Length - 4), CompressionMode.Decompress)) z.CopyTo(raw);
+        using (var z = new BrotliStream(file, CompressionMode.Decompress)) z.CopyTo(raw);
         raw.Position = 0;
         using var r = new BinaryReader(raw, System.Text.Encoding.UTF8, leaveOpen: true);
         var cells = new List<BakedCell>();
@@ -247,21 +249,26 @@ public static class BakedTileFile
         var count = r.ReadInt32();
         var mesh = new BakedMesh { Kind = kind, Positions = new(n), Indices = new(count) };
         Vector3 min = ReadVector(r), step = ReadVector(r);
-        var q = new ushort[3 * n];
-        for (var i = 0; i < q.Length; i++) q[i] = r.ReadUInt16();
+        // every list gets its size at once and the quantised values are borrowed: streaming leaves little garbage
+        var q = ArrayPool<ushort>.Shared.Rent(3 * n);
+        for (var i = 0; i < 3 * n; i++) q[i] = r.ReadUInt16();
         for (var i = 0; i < n; i++) mesh.Positions.Add(min + new Vector3(q[i], q[n + i], q[2 * n + i]) * step);
         if (!mesh.PositionsOnly)
         {
             var uvMin = new Vector2(r.ReadSingle(), r.ReadSingle());
             var uvStep = new Vector2(r.ReadSingle(), r.ReadSingle());
+            (mesh.Normals.Capacity, mesh.Colors.Capacity, mesh.Uvs.Capacity) = (n, n, n);
             for (var i = 0; i < n; i++) mesh.Normals.Add(Unpack(r.ReadUInt16()));
             for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
-            var u = new ushort[2 * n];
-            for (var i = 0; i < u.Length; i++) u[i] = r.ReadUInt16();
-            for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(u[i], u[n + i]) * uvStep);
+            for (var i = 0; i < 2 * n; i++) q[i] = r.ReadUInt16();
+            for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(q[i], q[n + i]) * uvStep);
             if (mayHaveTrim && r.ReadBoolean())
+            {
+                mesh.Trims.Capacity = n;
                 for (var i = 0; i < n; i++) mesh.Trims.Add(r.ReadUInt16());
+            }
         }
+        ArrayPool<ushort>.Shared.Return(q);
         var next = 0;
         for (var i = 0; i < count; i++)
         {
@@ -296,4 +303,4 @@ public static class BakedTileFile
 
 public sealed record BakedTileEntry(string Key, int I, int J);
 
-public sealed record BakedManifest(List<BakedTileEntry> Tiles, List<double[]> Route);
+public sealed record BakedManifest(List<BakedTileEntry> Tiles, List<double[]> Route, bool TestArea = false);

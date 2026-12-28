@@ -6,52 +6,37 @@ namespace Gde.Baker;
 
 internal sealed record Blob(string Pack, long Offset, int Length);
 
-/// <summary>A tile to bake: one blob, or for a city tile with a province overlay two.</summary>
-internal sealed record TileInfo(string Key, int I, int J, Blob Main, bool City)
-{
-    public Blob? Overlay { get; set; }
-}
+/// <summary>A tile to bake.</summary>
+internal sealed record TileInfo(string Key, int I, int J, Blob Main);
 
-/// <summary>A built world directory: index.json (the city), index-provincie.json (the rest) and the .gdp packs with the tile blobs.</summary>
+/// <summary>The world: its one index.json (world_export.mjs) and the .gdp packs with the tile blobs.</summary>
 internal sealed class Source
 {
     private readonly string _directory;
-    private readonly Dictionary<(int, int), TileInfo> _tiles = [];
     private long _buildings;
-    public IReadOnlyCollection<TileInfo> Tiles { get; private set; } = [];
+    public IReadOnlyCollection<TileInfo> Tiles { get; }
     public long ExpectedBuildings => _buildings;
 
-    public Source(string directory, bool province)
+    public Source(string directory)
     {
         _directory = directory;
-        Add("index.json", province);
-        if (province) Add("index-provincie.json", province);
-        Tiles = _tiles.Values.OrderBy(t => t.J).ThenBy(t => t.I).ToList();
-    }
-
-    // the city comes first; a province tile on the same place is its overlay (the part the city data leaves empty)
-    private void Add(string file, bool all)
-    {
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(_directory, file)));
+        var tiles = new List<TileInfo>();
+        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "index.json")));
         var root = index.RootElement;
         var packs = root.GetProperty("packs");
-        var city = root.TryGetProperty("cityTiles", out var keys) ? keys.EnumerateArray().Select(k => k.GetString()!).ToHashSet() : null;
         foreach (var t in root.GetProperty("tiles").EnumerateObject())
         {
-            if (!all && city?.Contains(t.Name) != true) continue;
             var v = t.Value;
             var blob = new Blob(packs.GetProperty(v.GetProperty("pack").GetString()!).GetProperty("file").GetString()!,
                 v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32());
-            var at = (v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32());
             if (v.GetProperty("n").TryGetProperty("buildings", out var n)) _buildings += n.GetInt64();
-            if (_tiles.TryGetValue(at, out var present)) present.Overlay = blob;
-            else _tiles[at] = new TileInfo(t.Name, at.Item1, at.Item2, blob, city is not null);
+            tiles.Add(new TileInfo(t.Name, v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32(), blob));
         }
+        Tiles = tiles.OrderBy(t => t.J).ThenBy(t => t.I).ToList();
     }
 
-    /// <summary>A named BLOB section of the tile, from the city data or else its overlay.</summary>
-    public byte[]? Section(TileInfo tile, string name) =>
-        Gdt.ReadBlob(Bytes(tile.Main), name) ?? (tile.Overlay is null ? null : Gdt.ReadBlob(Bytes(tile.Overlay), name));
+    /// <summary>A named BLOB section of the tile.</summary>
+    public byte[]? Section(TileInfo tile, string name) => Gdt.ReadBlob(Bytes(tile.Main), name);
 
     private Dictionary<int, Table> Read(Blob blob, out TerrainRaster? terrain) => Gdt.ReadTile(Bytes(blob), out terrain);
 
@@ -66,17 +51,7 @@ internal sealed class Source
         return bytes;
     }
 
-    public Dictionary<int, Table> Read(TileInfo tile, out TerrainRaster? terrain)
-    {
-        var tables = Read(tile.Main, out terrain);
-        if (tile.Overlay is null) return tables;
-        foreach (var (section, table) in Read(tile.Overlay, out var other))
-        {
-            tables[section] = tables.TryGetValue(section, out var mine) ? mine.Concat(table) : table;
-            terrain ??= other;
-        }
-        return tables;
-    }
+    public Dictionary<int, Table> Read(TileInfo tile, out TerrainRaster? terrain) => Read(tile.Main, out terrain);
 
     /// <summary>Height profiles of all roads by road id (section HEIGHTS): a road can be drawn in another tile than its profile is stored in.</summary>
     public (IReadOnlyDictionary<long, Profile> Heights, IReadOnlyDictionary<(int, int), TerrainRaster> Rasters) Heights(IEnumerable<TileInfo> tiles)
@@ -84,15 +59,10 @@ internal sealed class Source
         const int section = 10;
         var result = new ConcurrentDictionary<long, Profile>();
         var rasters = new ConcurrentDictionary<(int, int), TerrainRaster>();
-        Parallel.ForEach(tiles.SelectMany(tile => new[] { (tile, blob: tile.Main), (tile, blob: tile.Overlay) }).Where(b => b.blob is not null), pair =>
+        Parallel.ForEach(tiles, tile =>
         {
-            var tables = Read(pair.blob!, out var raster);
-            // the city's raster first, as when the tile is baked
-            if (raster is not null)
-            {
-                if (pair.blob == pair.tile.Main) rasters[(pair.tile.I, pair.tile.J)] = raster;
-                else rasters.TryAdd((pair.tile.I, pair.tile.J), raster);
-            }
+            var tables = Read(tile.Main, out var raster);
+            if (raster is not null) rasters[(tile.I, tile.J)] = raster;
             if (!tables.TryGetValue(section, out var t)) return;
             for (var r = 0; r < t.Rows; r++)
                 if (t.Get("z", r) is double[] z)

@@ -56,6 +56,30 @@ public static class BreakableTests
     }
 
     [Test]
+    public static void AHedgeSlowsTheCarAndStays()
+    {
+        var (sim, vehicles, breakables) = New();
+        var hedge = Put(breakables, InstanceKind.GardenHedge, 40, 0);
+        var v = Drive(sim, vehicles, 1);
+        var fastest = 0.0;
+        for (var i = 0; i < 6 / Simulation.TickSeconds && v.X < 41; i++)
+        {
+            sim.Step();
+            if (v.X < 38) fastest = v.Speed;
+        }
+        Check.That(v.X >= 41 && v.Speed < fastest, $"not slowed: {v.Speed:0.0} from {fastest:0.0}");
+        Check.That(!breakables.Broken.ContainsKey(hedge.Key), "a hedge does not break");
+    }
+
+    [Test]
+    public static void OnlyALowTreeGivesWay()
+    {
+        Check.That(PropTable.TreeHeight(1, 2, 0.5f) <= PropTable.TreeSolidHeight, "low tree");
+        Check.That(double.IsPositiveInfinity(PropTable.Tree(1, 2, 2f).BreakSpeed), "a tall tree fell");
+        Check.That(!double.IsPositiveInfinity(PropTable.Tree(1, 2, 0.5f).BreakSpeed), "a sapling stood");
+    }
+
+    [Test]
     public static void ASolidPieceHoldsTheCar()
     {
         var (sim, vehicles, breakables) = New();

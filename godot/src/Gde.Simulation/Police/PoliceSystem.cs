@@ -1,5 +1,6 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
+using Gde.Breakables;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Wardrobe;
@@ -158,7 +159,28 @@ public sealed partial class PoliceSystem : ISystem
             case SpeedCameraDamaged damaged when damaged.Camera >= 0 && damaged.Camera < _broken.Length:
                 _broken[damaged.Camera] = damaged.Broken;
                 break;
+            case PropBroken { By: { } by, Kind: InstanceKind.SpeedCamera or InstanceKind.TrafficLight } felled:
+                Vandalised(by, felled, context);
+                break;
         }
+    }
+
+    public bool CameraBroken(int camera) => _broken[camera];
+
+    // knocking over a camera or a traffic light costs a star when an officer sees it (breakables.js raiseWanted)
+    private void Vandalised(PlayerId by, PropBroken felled, SimContext context)
+    {
+        if (context.Find(by) is not { } player) return;
+        var camera = felled.Kind == InstanceKind.SpeedCamera;
+        if (!PoliceSees(felled.Where))
+        {
+            if (camera) context.Publish(new PoliceNotice(by, PoliceText.CameraDownUnseen));
+            return;
+        }
+        var file = File(by);
+        SetStars(file, file.Stars + 1, context);
+        MarkSeen(file, player);
+        context.Publish(new PoliceNotice(by, camera ? PoliceText.WhyCamera : PoliceText.WhyTrafficLight));
     }
 
     private void SetStars(PlayerFile file, int stars, SimContext context)
@@ -246,6 +268,8 @@ public sealed partial class PoliceSystem : ISystem
             Police.Offence.CopHit => PoliceText.WhyCopHit,
             Police.Offence.DrunkDriving => PoliceText.WhyDrunk,
             Police.Offence.Gunfire => PoliceText.WhyGunfire,
+            Police.Offence.TunedMoped => PoliceText.WhyMoped,
+            Police.Offence.CashVanBlown or Police.Offence.CashVanLoot => PoliceText.WhyCashVan,
             _ => PoliceText.WhyRampage,
         };
         Raise(file, player, offence.Where, weight, why, false, context, offence.Kind);
@@ -271,7 +295,8 @@ public sealed partial class PoliceSystem : ISystem
     {
         var now = Now(context);
         // the officers in a car that is hit always know (crime.js copBump seen)
-        var seen = offence == Police.Offence.CopBump || PoliceSees(where);
+        // a blast is heard: the police see it and follow (cashvan.js)
+        var seen = offence is Police.Offence.CopBump or Police.Offence.CashVanBlown or Police.Offence.CashVanLoot || PoliceSees(where);
         file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
         file.HeatAt = now;
         var known = now < file.KnownUntil ? Rules.KnownFactor : 1;
@@ -413,6 +438,7 @@ public sealed partial class PoliceSystem : ISystem
         {
             PoliceUnitKind.Foot => Rules.SeeRangeFoot,
             PoliceUnitKind.Helicopter => Rules.HeliSeeRadius,
+            PoliceUnitKind.Boat => BoatSeeRange,
             _ => Rules.SeeRangeCar,
         };
         return !unit.Down && unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
@@ -609,8 +635,22 @@ public sealed partial class PoliceSystem : ISystem
             }
             else if (Charge(file, PoliceText.FineCamera, context) > 0)
                 context.Publish(new PoliceNotice(file.Player, PoliceText.CameraFine));
+            Record(file, i, kmh, context);
         }
     }
+
+    /// <summary>The fastest pass of a post is kept as a trophy; the fine stays.</summary>
+    private static void Record(PlayerFile file, int camera, double kmh, SimContext context)
+    {
+        var round = (int)Math.Round(kmh);
+        var best = file.CameraBest[camera];
+        if (round <= best || round >= 600) return;
+        file.CameraBest[camera] = round;
+        context.Publish(new SpeedCameraRecord(file.Player, camera, round, CameraMedal(round), best == 0));
+    }
+
+    /// <summary>Bronze from 100 km/h, silver from 140, gold from 180; 0 is none.</summary>
+    public static int CameraMedal(double kmh) => kmh >= 180 ? 3 : kmh >= 140 ? 2 : kmh >= 100 ? 1 : 0;
 
     private static double SegmentDistance(WorldPos p, WorldPos a, WorldPos b)
     {

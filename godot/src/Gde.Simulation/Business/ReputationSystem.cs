@@ -124,6 +124,12 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
         }
     }
 
+    /// <summary>The name made in the old game (reputation.js); one already earned here stays.</summary>
+    public void Import(PlayerId player, double score)
+    {
+        if (double.IsFinite(score) && Score(player) == _rules.Neutral) Get(player).Score = Math.Clamp(score, 0, 100);
+    }
+
     public JsonNode Save() => SaveJson.Players(_states, s => new JsonObject { ["score"] = s.Score, ["stars"] = s.Stars });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _states, o => new State

@@ -10,7 +10,7 @@ import { Writer } from './format.mjs';
 // the rooms of the museum you walk into from the street: the two ends of the cycle passage and the back door
 const MUSEUM_DOORS = ['noord', 'zuid', 'achterdeur'];
 
-export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
+export async function bakeHalls(ROOT, WORLD, JS_WORLD, index, OUT) {
   const at = (file) => import(pathToFileURL(path.join(ROOT, file)).href);
   const js = (name) => at(`game/js/${name}`);
   await at('scripts/node3d.mjs');
@@ -35,7 +35,13 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
 
   const buildings = [],
     seen = new Set();
-  for (const t of loadTiles(WORLD, cityIndex, cityIndex.cityTiles).values())
+  // the halls stand round the Grote Markt: the tiles there (WorldIndex.CoreM)
+  const around = Object.keys(index.tiles).filter((k) => {
+    const x = 330 + 1000 * index.tiles[k].i,
+      y = 75 + 1000 * index.tiles[k].j;
+    return Math.hypot(Math.max(0, x, -x - 1000), Math.max(0, y, -y - 1000)) <= 4500;
+  });
+  for (const t of loadTiles(WORLD, index, around).values())
     for (const b of t.buildings)
       if (!seen.has(b.gid)) {
         seen.add(b.gid);
@@ -69,7 +75,7 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
   if (!mb) console.error('halls without a building: groningermuseum');
 
   // the home and Beppe's house: seen only, no rooms
-  for (const p of await (await at('godot/tools/interior-bake/places.mjs')).bakePlaces(ROOT, WORLD))
+  for (const p of await (await at('godot/tools/interior-bake/places.mjs')).bakePlaces(ROOT, JS_WORLD))
     halls.push({ ...p, rooms: [], signs: [] });
 
   // linear vertex colours of three.js back to sRGB

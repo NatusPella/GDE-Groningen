@@ -46,6 +46,8 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
         }
         var look = session.Looks.Of(Me, def.Id);
         var money = session.Economy.Wallet.Balance(Me);
+        var stars = LookStars.Of(look);
+        sheet.Line(F("living.look.stars", LookStars.Picture(stars), stars));
         foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
         {
             var now = look.GetValueOrDefault(field, "");

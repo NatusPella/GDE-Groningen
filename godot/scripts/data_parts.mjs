@@ -9,8 +9,8 @@ import { pathToFileURL } from 'node:url';
 
 export const PART_BYTES = 1_800_000_000;
 
-const isTileManifest = (file) => /^gde\/data\/(provincie|city)\/manifest\.json$/.test(file);
-const order = (file) => (file.startsWith('gde/data/world/') ? 0 : isTileManifest(file) ? 2 : 1);
+const isTileManifest = (file) => file === 'gde/data/wereld/manifest.json';
+const order = (file) => (file === 'gde/data/wereld/index.json' ? 0 : isTileManifest(file) ? 2 : 1);
 
 /** `files`: [{ file, bytes }] with paths relative to the package folder. Returns the file names per part. */
 export function planParts(files, limit = PART_BYTES) {

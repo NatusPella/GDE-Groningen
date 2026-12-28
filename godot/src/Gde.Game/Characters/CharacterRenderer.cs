@@ -47,6 +47,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public Outfit? Outfit;
         /// <summary>A walker who is a person of the story or the police.</summary>
         public string? Cast;
+        /// <summary>The role whose clothes this walker wears, and the seed that was asked about.</summary>
+        public string? Role;
+        public int Judged = int.MinValue;
         public int Seed = int.MinValue;
         public AgeGroup Age;
         public WorldPos Position, Previous;
@@ -302,6 +305,23 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (_walkers.TryGetValue(id, out var person)) Portray(id, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
     }
 
+    /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a role (<see cref="RoleOutfits"/>).</summary>
+    public void Clothe(long id, string role)
+    {
+        if (!_walkers.TryGetValue(id, out var person) || person.Role == role && person.Style.Length > 0) return;
+        var (seed, age) = (person.Seed, person.Age);
+        Wear(person, RoleOutfits.For(_wardrobe!, role, seed), seed);
+        (person.Seed, person.Age, person.Role, person.Cast) = (seed, age, role, null);
+    }
+
+    /// <summary>True once for each new person behind a walker: a choice about their clothes is made only then.</summary>
+    public bool Newcomer(long id)
+    {
+        if (!_walkers.TryGetValue(id, out var person) || person.Judged == person.Seed) return false;
+        person.Judged = person.Seed;
+        return true;
+    }
+
     /// <summary>The figure of the story for a speaker ("sander-poelman"), or null.</summary>
     public static string? FigureOf(string speaker) => _figures?.FigureOf(speaker);
 
@@ -535,7 +555,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (person.Seed != seed || person.Age != age)
         {
             (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
-            (person.Outfit, person.Cast, person.Style) = (null, null, "");
+            (person.Outfit, person.Cast, person.Style, person.Role) = (null, null, "", null);
             Identify(person, seed);
         }
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);

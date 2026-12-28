@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Characters;
 using Gde.Services;
 using Godot;
 
@@ -13,8 +14,11 @@ public sealed partial class ServicesView
         public required MeshInstance3D Left, Right;
         public WorldPos Position, Previous;
         public double Heading, PreviousHeading;
-        public bool Siren, Seen;
+        public bool Siren, Seen, OnScene;
+        public ServiceKind Kind;
     }
+
+    private const long CrewIds = 3_500_000;
 
     private readonly Dictionary<int, UnitNode> _units = [];
     private readonly Dictionary<PlayerId, (Node3D Root, MeshInstance3D Left, MeshInstance3D Right)> _playerLights = [];
@@ -64,8 +68,23 @@ public sealed partial class ServicesView
             }
             (node.Previous, node.PreviousHeading) = (node.Position, node.Heading);
             (node.Position, node.Heading, node.Siren, node.Seen) = (unit.Position, unit.Heading, unit.Siren, true);
+            (node.Kind, node.OnScene) = (unit.Kind, unit.State == UnitState.OnScene);
             // a roaming vehicle that reappears elsewhere must not glide there
             if (node.Position.DistanceTo(node.Previous) > 30) node.Previous = node.Position;
+        }
+        // two of the crew beside a vehicle that has arrived; everybody's screen places them the same way
+        foreach (var (id, node) in _units)
+        {
+            if (!node.Seen || !node.OnScene) continue;
+            var (sin, cos) = Math.SinCos(node.Heading);
+            for (var k = 0; k < 2; k++)
+            {
+                double along = k == 0 ? 0.6 : -1.4, aside = k == 0 ? 1.9 : 2.4;
+                var at = new WorldPos(node.Position.X + cos * along - sin * aside, node.Position.Y + sin * along + cos * aside, node.Position.Height);
+                var who = CrewIds + id * 2 + k;
+                _people.Set(who, at, node.Heading + Math.PI / 2, 0, id * 31 + k, action: k == 0 ? CharacterAction.Crouch : CharacterAction.Talk);
+                _people.Clothe(who, node.Kind == ServiceKind.Fire ? RoleOutfits.Fire : RoleOutfits.Ambulance);
+            }
         }
         foreach (var (id, node) in _units)
             if (!node.Seen)

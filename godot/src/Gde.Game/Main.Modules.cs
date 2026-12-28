@@ -47,6 +47,7 @@ public partial class Main
     private InteriorController? _interiors;
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
+    private Kade.KadeController? _kade;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -95,7 +96,7 @@ public partial class Main
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
-        _nav.LoadWorld(world, _session.CityGraph);
+        _nav.LoadWorld(world, _session.CoreRoads);
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);
@@ -107,6 +108,7 @@ public partial class Main
         _combat.Relocate += Relocate;
         AddChild(_combat);
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
+        _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
@@ -132,6 +134,8 @@ public partial class Main
             Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
         };
         AddChild(_craft);
+        _kade = new Kade.KadeController(_session.Kade, Me, Send,
+            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)));
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
@@ -281,6 +285,8 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
+            // nor what passers-by say
+            if (_cityView is not null) _cityView.Visible = !filming;
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();
         };
@@ -367,9 +373,11 @@ public partial class Main
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
             _social?.CopyMarkers(_nav.Markers);
+            _sideStories.CopyMarkers(_nav.Markers, Translate);
         }
         MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);
+        _kade!.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);

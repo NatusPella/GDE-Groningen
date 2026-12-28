@@ -21,12 +21,10 @@ export async function create(ROOT, WORLD) {
 
   const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
   const meta = read('stad.json').meta;
-  const provinceFile = path.join(WORLD, 'index-provincie.json');
-  const province = fs.existsSync(provinceFile) ? JSON.parse(fs.readFileSync(provinceFile, 'utf8')) : null;
+  const built = JSON.parse(fs.readFileSync(path.join(WORLD, 'index.json'), 'utf8'));
   Fac.setExtraBuiltWorld((x, y) => {
-    if (!province) return false;
     const [i, j] = G.tileIndexOf(x, y);
-    const t = province.tiles[G.tileKey(i, j)];
+    const t = built.tiles[G.tileKey(i, j)];
     return !!t && !!(t.flags & 4);
   });
   Fac.initFacilities({ meta }, read('facilities.json'));

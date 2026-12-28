@@ -11,7 +11,12 @@ public sealed class CombatOptions
     public bool ShowGore { get; set; } = true;
     public Difficulty Difficulty { get; set; } = Difficulty.Standaard;
 
-    public static CombatOptions Load()
+    private static CombatOptions? _shared;
+
+    /// <summary>The one copy of this run, so that a choice made elsewhere is seen by the screen.</summary>
+    public static CombatOptions Shared => _shared ??= Load();
+
+    private static CombatOptions Load()
     {
         var options = new CombatOptions();
         var file = new ConfigFile();

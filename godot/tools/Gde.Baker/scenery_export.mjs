@@ -1,7 +1,7 @@
 // Runs the JavaScript game's own rules for what stands along the roads and water and writes the result for the baker
 // (format: Scenery.cs): the shops and their invented names, traffic signs, place name boards, signposts, marinas and
 // the decor of the fortress town. Shop names are the invented ones of the game; names in the map data are never read.
-//   node scenery_export.mjs <built world directory> <output file> [--city]
+//   node scenery_export.mjs <built world directory> <output file>
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,8 +9,7 @@ import zlib from 'node:zlib';
 import '../../../scripts/node3d.mjs';
 
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const cityOnly = process.argv.includes('--city');
-if (!world || !output) throw new Error('usage: node scenery_export.mjs <built world directory> <output file> [--city]');
+if (!world || !output) throw new Error('usage: node scenery_export.mjs <built world directory> <output file>');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
 delete process.env.GDE_PREBUILT_WORLD;
@@ -73,12 +72,8 @@ const street = await streetLayout(map);
 
 // Blocks of tiles, each with a margin loaded round it: the whole province does not fit in memory at once
 const BLOCK = 6;
-// the tiles the baker bakes: the city tiles of index.json, or with the province every tile
-const cityTiles = new Set(JSON.parse(fs.readFileSync(path.join(world, 'index.json'), 'utf8')).cityTiles);
-const wanted = (key) => !cityOnly || cityTiles.has(key);
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
-  if (!wanted(tileKey(t.i, t.j))) continue;
   const key = `${Math.floor(t.i / BLOCK)},${Math.floor(t.j / BLOCK)}`;
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
@@ -133,7 +128,7 @@ for (const [bi, bj] of blocks.values()) {
   for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
     for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
       const key = tileKey(i, j);
-      if (T.store.has(key) && wanted(key)) street.tile(i, j);
+      if (T.store.has(key)) street.tile(i, j);
     }
   }
   for (const k of keys) T.store.unpin(k);

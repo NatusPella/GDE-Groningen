@@ -91,7 +91,7 @@ public static class JsImporter
         {
             Move(data["pos"], withAngle: false);
             Move(data["doel"], withAngle: false);
-            if (data["shops"]?["vehicles"] is JsonArray vehicles)
+            if ((data["shops"] as JsonObject)?["vehicles"] is JsonArray vehicles)
                 foreach (var vehicle in vehicles) Move(vehicle, withAngle: true);
         }
         if (from <= 9 && Text(data["arc"]) != "nieuw")
@@ -181,7 +181,7 @@ public static class JsImporter
                 Int(missions?["index"]),
                 Ints(missions?["completed"]),
                 Ints(missions?["seen"]),
-                Int(data["kalender"]?["dag"]),
+                Int((data["kalender"] as JsonObject)?["dag"]),
                 Strings(data["visitedLandmarks"]),
                 Strings(data["wijken"]),
                 Strings(data["evenementen"])),

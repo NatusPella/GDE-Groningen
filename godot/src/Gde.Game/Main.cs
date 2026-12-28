@@ -29,6 +29,8 @@ public partial class Main : Node3D
     public override async void _Ready()
     {
         ErrorLog.Install();
+        // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
+        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         // the dedicated server: the same game, without anything of the scene
         if (args.ContainsKey("--server"))
@@ -39,7 +41,8 @@ public partial class Main : Node3D
             AddChild(new Server.ServerNode(args));
             return;
         }
-        var data = args.GetValueOrDefault("--data") ?? DefaultData();
+        // the one world folder of the bake (ADR 0111): the world itself and its baked tiles
+        var data = args.GetValueOrDefault("--data") ?? GamePaths.Data("wereld");
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
@@ -57,7 +60,7 @@ public partial class Main : Node3D
         _ = Prejit.Start();
         _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
-        var world = GamePaths.World(args.GetValueOrDefault("--world"));
+        var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
         if (!WorldPresent(data, world)) return;
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
         if (_manual && DisplayServer.GetName() != "headless")
@@ -138,13 +141,6 @@ public partial class Main : Node3D
         if (_loading is null) return;
         _loading.Show(progress);
         RenderingServer.ForceDraw();
-    }
-
-    // the baked province when it is there, else the city alone
-    private static string DefaultData()
-    {
-        var province = GamePaths.Data("provincie");
-        return File.Exists(Path.Combine(province, "manifest.json")) ? province : GamePaths.Data("city");
     }
 
     private static double Number(Dictionary<string, string> args, string name, double fallback) =>

@@ -33,6 +33,12 @@ public sealed partial class VehicleSystem
                 v.ArmLift = Math.Clamp(v.ArmLift + v.Input.Pitch * 0.45 * dt, 0, 0.75);
                 v.BucketTilt = Math.Clamp(v.BucketTilt + v.Input.Yaw * dt, -0.9, 0.45);
             }
+            Alarm(v, manned, dt);
+            if (manned)
+            {
+                CleanDriving(v, v.Driver!.Value, context);
+                if (context.Tick % 30 == 0) Sermon(v, v.Driver!.Value, context);
+            }
             if (!manned && AtRest(v)) continue;
             double speed = v.Speed, heading = v.Heading;
             Move(v, manned, context);
@@ -58,6 +64,7 @@ public sealed partial class VehicleSystem
                 player.Heading = v.Heading;
             }
         }
+        if (context.Tick % 60 == 0) ClearWrecks(context);
     }
 
     private static bool AtRest(Vehicle v) => v.Speed == 0 && v.DriftX == 0 && v.DriftY == 0 && v.Spin == 0 && v.Hop == 0 && v.HopSpeed == 0 && (!v.Spec.Flies || v.OnGround);

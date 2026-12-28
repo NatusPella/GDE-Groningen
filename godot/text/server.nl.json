@@ -3,7 +3,7 @@
   "server.commands": "Commando's: status, spelers, code, opslaan, blokkeer speler-<n>, herstart, help, stop",
   "server.unknown": "Onbekend commando. Typ help.",
   "server.bad_argument": "Deze optie klopt niet: {0}. Start met --help voor de opties.",
-  "server.no_world": "Geen gebouwde wereld (index.json) in {0}. Geef de map met --world.",
+  "server.no_world": "De wereld is niet compleet: {0} ontbreekt of klopt niet. Geef de map van de gebakken wereld met --world.",
   "server.load_failed": "De server kon de spelgegevens niet lezen: {0}",
   "server.port_busy": "De poort is bezet of niet te openen. Kies een andere met --port.",
   "server.bad_code": "Een kamercode heeft 8 letters en cijfers (10 bij spelen via internet), zonder I, O, 0 en 1.",

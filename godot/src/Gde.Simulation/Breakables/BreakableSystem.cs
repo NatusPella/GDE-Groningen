@@ -1,12 +1,14 @@
 using Gde.Core;
 using Gde.Vehicles;
+using Gde.World;
 
 namespace Gde.Breakables;
 
 /// <summary>A prop that was knocked over: where it stood, which way it flew and how hard.</summary>
 public readonly record struct BrokenProp(long Key, double X, double Y, double Nx, double Ny, double Speed, long Tick);
 
-public sealed record PropBroken(long Key, WorldPos Where, double Speed) : IEvent;
+/// <summary>By: who knocked it over, when it was a player who did.</summary>
+public sealed record PropBroken(long Key, WorldPos Where, double Speed, InstanceKind Kind = default, PlayerId? By = null) : IEvent;
 
 /// <summary>
 /// Breakable street furniture (game/js/breakables.js). Below its break speed a prop is a solid post, above it it
@@ -16,11 +18,14 @@ public sealed record PropBroken(long Key, WorldPos Where, double Speed) : IEvent
 public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : ISystem
 {
     private const double RestoreAfter = 180, RestoreDistance = 190, KickMin = 1.8, KickMax = 15, KickMass = 25, KickHeight = 1.3;
+    // a low hedge takes 30% on the way in and then brings the car down to walking pace (impactclasses.js)
+    private const double HedgeEntry = 0.7, HedgeTop = 6, HedgeDrag = 14, HedgeHold = 0.2;
 
     private readonly Dictionary<long, BrokenProp> _broken = [];
     private readonly Dictionary<int, (double X, double Y)> _walked = [];
     private readonly List<Prop> _near = [];
     private readonly List<long> _gone = [];
+    private readonly Dictionary<long, long> _hedged = [];
 
     public string Key => "world.breakables";
 
@@ -36,6 +41,7 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
     {
         _broken.Clear();
         _walked.Clear();
+        _hedged.Clear();
         Version++;
     }
 
@@ -80,11 +86,11 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         if (_gone.Count > 0) Version++;
     }
 
-    private void Break(in Prop p, double nx, double ny, double speed, SimContext context)
+    private void Break(in Prop p, double nx, double ny, double speed, PlayerId? by, SimContext context)
     {
         _broken[p.Key] = new BrokenProp(p.Key, p.X, p.Y, nx, ny, speed, context.Tick);
         Version++;
-        context.Publish(new PropBroken(p.Key, new WorldPos(p.X, p.Y, p.Z), speed));
+        context.Publish(new PropBroken(p.Key, new WorldPos(p.X, p.Y, p.Z), speed, p.Kind, by));
     }
 
     private void Kick(Player player, SimContext context)
@@ -99,9 +105,9 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         props.Near(x, y, 1.5, _near);
         foreach (var p in _near)
         {
-            if (p.Class.Mass > KickMass || p.Class.Height > KickHeight || _broken.ContainsKey(p.Key)) continue;
+            if (p.Class.Soft || p.Class.Mass > KickMass || p.Class.Height > KickHeight || _broken.ContainsKey(p.Key)) continue;
             var reach = p.Class.Radius + 0.35;
-            if (Distance2(p, x, y) <= reach * reach) Break(p, vx / speed, vy / speed, speed * 0.6, context);
+            if (Distance2(p, x, y) <= reach * reach) Break(p, vx / speed, vy / speed, speed * 0.6, player.Id, context);
         }
     }
 
@@ -118,6 +124,11 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         {
             if (_broken.ContainsKey(p.Key) || v.Z > p.Z + p.Class.Height - 0.3 || v.Z < p.Z - 3) continue;
             if (!Touches(v, p, out var nx, out var ny, out var depth)) continue;
+            if (p.Class.Soft)
+            {
+                Brake(v, context);
+                continue;
+            }
             var (vx, vy) = Collision.Velocity(v);
             var vn = vx * nx + vy * ny;
             var slide = Math.Abs(-vx * ny + vy * nx);
@@ -134,7 +145,7 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
                 Collision.SetVelocity(v, vx - nx * lost, vy - ny * lost);
                 // game/js/impactbalance.js propBreakDamage
                 vehicles.Bump(v, Math.Clamp(hard * mp * 0.002, 0, 10), context);
-                Break(p, nx, ny, hard, context);
+                Break(p, nx, ny, hard, v.Driver, context);
                 continue;
             }
             // too slow to break it: a solid post. What already stood inside it may leave
@@ -143,6 +154,17 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
             v.Y -= ny * depth;
             if (vn > 0) Collision.SetVelocity(v, vx - nx * vn * 1.2, vy - ny * vn * 1.2);
         }
+    }
+
+    private void Brake(Vehicle v, SimContext context)
+    {
+        var inside = _hedged.TryGetValue(v.Id.Value, out var last) && (context.Tick - last) * context.Delta <= HedgeHold;
+        _hedged[v.Id.Value] = context.Tick;
+        var (vx, vy) = Collision.Velocity(v);
+        var speed = Math.Sqrt(vx * vx + vy * vy);
+        if (speed < 0.01) return;
+        var to = !inside ? speed * HedgeEntry : speed > HedgeTop ? Math.Max(HedgeTop, speed - HedgeDrag * context.Delta) : speed;
+        Collision.SetVelocity(v, vx * to / speed, vy * to / speed);
     }
 
     // whether the vehicle was still clear of it a step ago

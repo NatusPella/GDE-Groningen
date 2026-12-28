@@ -106,6 +106,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Health = 100;
         v.Dents = default;
         v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
+        v.AlarmLeft = 0;
         v.BurnLeft = 0;
         v.Sink = SinkPhase.None;
         v.Pitch = v.VerticalSpeed = 0;
@@ -194,6 +195,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Reserved?.Invoke(player.Id, v) == true) { Refuse(player.Id, "reserved", context); return; }
         if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
         if (Math.Abs(v.Speed) > EnterSpeed) { Refuse(player.Id, "moving", context); return; }
+        if (v.Locked && !PickLock(v, player, context)) return;
         var seat = command.Seat;
         if (seat < 0)
         {

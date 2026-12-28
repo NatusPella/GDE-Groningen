@@ -87,6 +87,7 @@ public sealed partial class ServicesView
                     _ => Speaking(id) ? CharacterAction.Talk : CharacterAction.Move,
                 };
                 _people.Set(id, figure.Where, figure.Angle, 0, view.Scene * 31 + i, action: action);
+                if (figure.Pose == "vendor") _people.Clothe(id, RoleOutfits.Catering);
             }
             if (_dogs.TryGetValue(view.Scene, out var dog))
             {

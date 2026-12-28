@@ -44,9 +44,10 @@ krijgt een ADR in dezelfde commit.
 
 ```bash
 export DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec
-export GDE_WORLD=<map met index.json van een gebouwde wereld>
+godot/scripts/bake.sh <wereldmap van de JavaScript-game>   # een keer: maakt godot/data/wereld
 godot/scripts/test.sh <filter>
 ```
 
-Vanuit `godot/` kan ook `$DOTNET_ROOT/dotnet run --project tests/Gde.Tests -- <filter>`. De wereld-, duur- en
+Er is één wereld, de provincie (ADR 0111): geen aparte stadsmap, -stand of -terugval. Zonder `test.sh` wijst
+`GDE_WORLD` naar `godot/data/wereld`. Vanuit `godot/` kan ook `$DOTNET_ROOT/dotnet run --project tests/Gde.Tests -- <filter>`. De wereld-, duur- en
 budgettests draaien niet in CI: draai ze lokaal. Bouwen, bakken, beeldtest en uitgave: [README.md](README.md).

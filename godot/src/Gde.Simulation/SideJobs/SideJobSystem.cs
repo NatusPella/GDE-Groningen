@@ -75,6 +75,9 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
     public JobRun? RunOf(PlayerId player) => Of(player)?.Run;
     public RunContext? ContextOf(PlayerId player) => Of(player)?.Context;
 
+    /// <summary>Whether the bus this player drives on a shift stands with its doors open.</summary>
+    public bool BusDoorsOpen(PlayerId driver) => Of(driver) is { Closing: false, Run: TimetableRun { DoorsOpen: true } } s && s.Context.Leader == driver;
+
     /// <summary>Why this player cannot start the job at this moment, on top of the economy's own rules; null when open.</summary>
     public TextKey? Closed(PlayerId player, string job)
     {
@@ -360,6 +363,15 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         s.Closing = true;
         context.Publish(new SideJobShiftDone(s.Context.Shift, s.Def.Id, s.Context.Round + 1));
         foreach (var p in s.Context.Members) enqueue(new StopJobCommand(p));
+    }
+
+    /// <summary>Rounds and shifts of a side job of the old game (sidejobs.js): the higher count stays.</summary>
+    public void Import(PlayerId player, string job, int rounds, int shifts)
+    {
+        if (!data.Jobs.ContainsKey(job)) return;
+        var key = (player.Value, job);
+        if (rounds > _rounds.GetValueOrDefault(key)) _rounds[key] = rounds;
+        if (shifts > _shiftsWorked.GetValueOrDefault(key)) _shiftsWorked[key] = shifts;
     }
 
     public JsonNode Save()
