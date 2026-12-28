@@ -11,6 +11,8 @@
   "menu.work.tour.shut": "{0}. {1}: nog dicht",
   "menu.work.job": "{0} · {1}",
   "menu.work.trade": "{0} · {1} (niveau {2})",
+  "menu.work.detail": "Loon +{0}%. Nog {1} ervaring tot {2}.",
+  "menu.work.detail.top": "Loon +{0}%. Hoger kan niet.",
   "menu.work.master": "{0} · {1} (niveau {2}, hoogste)",
   "menu.work.unstarted": "{0} · nog niet begonnen: {1}",
   "menu.transport.mine": "Jouw voertuigen",

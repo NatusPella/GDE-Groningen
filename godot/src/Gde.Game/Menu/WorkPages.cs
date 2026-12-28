@@ -54,6 +54,12 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
                 else if (level < thresholds.Length)
                     sheet.Meter((double)(xp - from) / Math.Max(1, thresholds[level] - from), F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level));
                 else sheet.Meter(1, F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
+                // what you reached, what the trade pays and what comes next (loopbaanui.js)
+                if (xp == 0) continue;
+                var pay = (int)Math.Round((career.PayFactor(Me, trade.Id) - 1) * 100);
+                sheet.Line(level < thresholds.Length
+                    ? F("menu.work.detail", pay, thresholds[level] - xp, T(trade.Titles[level]))
+                    : F("menu.work.detail.top", pay));
             }
         }
         // the tour along all trades (careertimeline.js): where you have been, what comes now and what is still shut
