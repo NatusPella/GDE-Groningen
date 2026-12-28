@@ -43,6 +43,8 @@ public sealed partial class TrafficSystem : ISystem
         public float Aside;
         /// <summary>Until when it keeps to the kerb for somebody who drives at it.</summary>
         public double SwerveUntil;
+        /// <summary>Until when it eases off to let a signalling player in.</summary>
+        public double GiveUntil;
         /// <summary>Metres from the middle to the nose and to the far end of the trailer.</summary>
         public float Front, Rear;
         public long PassId, IgnoreId;

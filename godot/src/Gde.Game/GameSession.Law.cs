@@ -19,6 +19,7 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights, Gde.Ped
         Traffic.Sirens = this;
         Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));
         Traffic.HazardsOn = player => Vehicles.VehicleOf(player) is { Hazards: true };
+        Traffic.Signalling = player => Vehicles.VehicleOf(player) is { Hazards: false } v && v.Indicator != 0 ? new Gde.Traffic.Blinking(v.Indicator, v.X, v.Y, v.Heading, Math.Abs(v.Speed)) : null;
     }
 
     bool IPoliceSurroundings.OnTwoWheels(PlayerId player) => Vehicles.VehicleOf(player)?.Spec.Family is
