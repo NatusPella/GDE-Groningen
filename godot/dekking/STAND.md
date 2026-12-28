@@ -1,14 +1,14 @@
 # Stand van de dekking
 
-Gemaakt uit het register: 3873 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien"; niets is hiervoor gebouwd of bekeken. Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Bijgewerkt na samenvoegronde 7b: tellingen en de regels van wat daarin gebouwd is.
+Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien"; niets is hiervoor gebouwd of bekeken. Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Na samenvoegronde 10 zijn de tellingen in de tabel hieronder bijgewerkt; de lijsten per gebied niet.
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 2779 | 71,8% | 1732 | 1047 |
-| godot | 123 | 3,2% | 114 | 9 |
-| niet-overgenomen | 177 | 4,6% | 154 | 23 |
-| ontbreekt | 794 | 20,5% | 716 | 78 |
-| totaal | 3873 | 100% | 2716 | 1157 |
+| csharp | 2860 | 73,8% | 1813 | 1047 |
+| godot | 125 | 3,2% | 114 | 11 |
+| niet-overgenomen | 175 | 4,5% | 152 | 23 |
+| ontbreekt | 717 | 18,5% | 637 | 80 |
+| totaal | 3877 | 100% | 2716 | 1161 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
 
