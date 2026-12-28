@@ -33,9 +33,9 @@
    "type": "board",
    "vehicle": {
     "model": "klusbus",
-    "x": 235.8,
-    "y": 404.2,
-    "heading": 0
+    "x": 235.4,
+    "y": 405.1,
+    "heading": 1.571
    }
   },
   "M07:1": {

@@ -152,7 +152,10 @@ public partial class CutsceneDirector : Node3D
     }
 
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
-    public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
+    public (double X, double Y)? Elsewhere => _film is not null && (_film.Travels || _away) ? _view!.Focus(_time) : null;
+
+    // a film far from the player that has to be played at its place all the same
+    private bool _away;
 
     private readonly SkipHold _hold = new();
 
@@ -314,7 +317,10 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
+        var near = film.Place is { } spot && Math.Abs(spot.X - here.X) < 700 && Math.Abs(spot.Y - here.Y) < 700;
+        // a train, a bus or a car cannot be staged in whatever street the player happens to be
+        _away = !film.Travels && film.Place is not null && (AtPlace || !near && film.Set is null && film.Props.Any(p => FilmVehicles.Size(p.Kind) is not null));
+        if (film.Place is { } place && (film.Travels || near || _away))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
@@ -337,6 +343,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Reading time "no timer": a line without a voice stays until a key says go on (gesprekspoort.js).</summary>
     public Func<bool>? WaitsForKey { get; set; }
+
+    /// <summary>Every film with a place is played there, however far: for pictures from the command line.</summary>
+    public bool AtPlace { get; set; }
 
     private int _confirmed = -1;
 

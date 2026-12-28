@@ -150,6 +150,8 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
+        // pictures of a film show it where the story plays it, wherever the player of the run stands
+        _director!.AtPlace = true;
         // the return scenes (return.f1-pan) are made on the spot; the library of films does not hold those
         if (_madeFilm?.Id != id && Gde.Story.ReturnScenes.All.FirstOrDefault(r => Gde.Cutscenes.ReturnFilm.SceneId(r) == id) is { } back)
         {

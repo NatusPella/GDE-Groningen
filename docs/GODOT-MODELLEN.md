@@ -33,21 +33,35 @@ Een dier, voertuig of ding dat op meer dan één plek voorkomt, komt uit `ModelR
 | Boom (blok) | plukbaan | fruitboom van de wereld, rijpe met appels |
 | Boot (blokken) | uitje, rand van de wereld | sloep en rondvaartboot |
 | Vis (bol) | duiken | voorn, baars, brasem, karper |
+| Feestgroepen (capsules) | `IncidentsView` | personen uit de personenrenderer, de bruid in het wit |
+| Publiek (capsules) | `FootballStage` | zittende personen; staan bij de wave en juichen bij een doelpunt (`CharacterRenderer.Extra`, een houding zonder toestandsmachine) |
+| Ballonvaarder en passagier (blokken) | `CraftView` | personen |
+| Duiker (bollen en blokken) | `DiveStage` | zwemmende persoon in duikpak met fles |
+| Meeuwen (acht driehoeken) | `City/BirdView` | nieuwe zilvermeeuw |
+| Lopende honden (losse klompen) | `City/WildlifeView` | het hondmodel, drie vachten, met bewegende poten |
 
 ## Nog niet gedaan
 
 | Wat | Waar | Waarom |
 |---|---|---|
-| Feestgroepen (capsules) | `IncidentsView` | vraagt de personenrenderer in die view |
-| Publiek (capsules) | `FootballStage` | idem, veel tegelijk; stilstaand massamodel nodig |
-| Ballonvaarder en passagier | `CraftView` | personenrenderer |
-| Meeuwen (acht driehoeken) | `City/BirdView` | alleen hoog in de lucht gezien |
-| Duiker (bollen en blokken) | `DiveStage` | personenrenderer heeft geen zwemhouding |
 | Zeilboot van de regatta | `RegattaStage` | eigen romp met zeil; beter dan de vlootboot zonder mast |
-| Lopende honden | `City/WildlifeView` | geïnstanced en geanimeerd; het hondmodel heeft een skelet per dier |
 | Straatmeubels in films en diensten (bank, kraam, paaltje, baal) | `PropShapes`, `ServiceMeshes` | zelfde blokstijl als `Props`; geen kwaliteitsverschil |
 | Kamers en kleine rekwisieten | `PropShapes`, `InteriorFurnishing` | geen beter model aanwezig |
 | Fietsen | overal | apart werk op `godot/fietsen` |
+
+## Plaatsing van scenes
+
+`FilmPlacementTests` (met `GDE_WORLD`) zet elke film met een vaste plek op de gebouwde wereld: niemand en geen camera in een gebouw, voertuigen vrij van huizen, water en elkaar, bij een weg als die er ligt, treinen op de rails, en geen hoogteverschil onder de opstelling. Ook de voertuigen van de missies (`data-src/story/world.json`) worden zo gecontroleerd.
+
+Oorzaak van de trein door een gebouw (h14-perron): de plek zelf klopt (Station Veendam, op het spoor). Stond de speler meer dan 700 m verder, dan werd de film op de plek van de speler gespeeld. Een film met een voertuig speelt nu altijd op zijn eigen plek (de wereld wordt daar geladen); een film zonder vaste plek houdt ook zijn voertuigen uit de huizen (`CutsceneFit`). `--film` op de opdrachtregel toont elke film op zijn eigen plek.
+
+Verplaatst in `data-src/cutscenes`: M01.intro, h2-scooters, h2x-duif, M02.intro, h3-oosterhaven, N5, h14-terapel, M22.2, M15.outro; de bus van missie M02 in `world.json`. Bij een nieuwe export uit het JavaScript-spel meldt de test het als zo'n fout terugkomt.
+
+## Open punten (28-12)
+
+- h14-perron staat nu bij het station Veendam, maar voor de personen liggen nog platte grijze vlakken op heuphoogte en het eerste shot kijkt tegen een donker vlak. Oorzaak niet vastgesteld; er staat in de wereld ook een trein bij dit perron.
+- Nog niet in beeld bekeken: voetbalpubliek, feestgroepen, ballonvaarder, duiker, meeuwen en uitgelaten honden in de wereld, de duif van dichtbij, treinramen 's avonds.
+- Beelden van de herstelde plaatsing: `beeld-28-12/modellen/plaats-h14-perron-veendam.jpg` en `plaats-M01-M02.jpg` (met `--film`).
 
 ## In takken die nog niet gemerged zijn
 
