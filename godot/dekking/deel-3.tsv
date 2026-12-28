@@ -315,7 +315,7 @@ game/js/multiplayerfeel.js	Speelgevoel per speler (schud, trilling)	csharp	godot
 game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs		
 game/js/multiplayergelijken.js	Moi-toets en reizen naar een medespeler	csharp	godot/src/Gde.Game/Multiplayer/Together.cs; godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/data-src/input/actions.json	Moi-toets, reizen naar een speler en ping	
 game/js/multiplayergoal.js	Doel delen met J of N	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/src/Gde.Game/Multiplayer/Social.cs		
-game/js/multiplayerhostwisselui.js	Scherm bij hostwissel	ontbreekt		alleen meldingen; overdrachtsscherm ontbreekt (omvang S)	
+game/js/multiplayerhostwisselui.js	Scherm bij hostwissel	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs	overdracht gaat vanzelf (geen hostrechten), met melding van wachten en overnemen	
 game/js/multiplayerinbraak.js	Opengebroken woning voor iedereen	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs		
 game/js/multiplayerkick.js	Stemmen over verwijderen	csharp	godot/src/Gde.Net/Voting.cs		
 game/js/multiplayerlabels.js	Naamlabels verkleinen en afkorten	csharp	godot/src/Gde.Game/Ui/Logic/LabelScale.cs; godot/src/Gde.Game/Multiplayer/RemotePlayers.cs		
@@ -339,15 +339,15 @@ game/js/multiplayerwedstrijd.js	Meedoen aan wedstrijd, rematch, AI-aanvulling	cs
 game/js/multiplayerwizard.js	Stappen voor hosten en meedoen	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	stappen in de wachtkamer	
 game/js/multiplayerwizardui.js	Schermen van die wizard	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	stappen in de wachtkamer	
 game/js/museum3d.js	Inrichting museum van binnen	csharp	godot/src/Gde.Simulation/Interiors/Halls.cs; godot/tools/interior-bake/halls.mjs bakt museum3d.js		
-game/js/museumplan.js	Zalen, deuren en vitrine voor de roof	ontbreekt		godot/src/Gde.Simulation/Story/HeistPlan.cs gebruikt alleen het roofplan; kamerteksten ontbreken (omvang S)	
+game/js/museumplan.js	Zalen, deuren en vitrine voor de roof	csharp	godot/src/Gde.Simulation/Story/HeistPlan.cs; godot/src/Gde.Game/Main.Klein.cs	zalen en deuren in HeistPlan; de zaalnaam bij het binnenlopen	
 game/js/musicpick.js	Muziekkeuze per programma	csharp	godot/src/Gde.Game/Audio/RadioModel.cs	gewogen keuze met dag en nacht, nieuw, lenen en niet dezelfde artiest	
 game/js/musicwatch.js	Muziek bewaken	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs		
 game/js/namecard.js	Naamkaart van Tessa en Tammo	csharp	data-src/cutscenes; godot/src/Gde.Game/Cutscenes/CutsceneView.cs		
 game/js/narration.js	Verteller	csharp	godot/src/Gde.Game/Ui/Narrator.cs		
-game/js/narrative.js	Centrale planner van verhaalmomenten	ontbreekt		godot/src/Gde.Simulation/Services/StreetSceneSystem.cs MayStart regelt een deel (omvang S)	
+game/js/narrative.js	Centrale planner van verhaalmomenten	csharp	godot/src/Gde.Game/Ui/Logic/Notices.cs; godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs; godot/src/Gde.Game/Dialogue.cs	berichten en gesprekken komen na elkaar met voorrang en staan stil tijdens scenes	
 game/js/navgraph.js	Wegennet voor navigatie	csharp	godot/src/Gde.World/NavGraph.cs		
 game/js/navpijl.js	Pijl naar doel	csharp	godot/src/Gde.Game/Map/Minimap.cs		
-game/js/navtarget.js	Soorten doelen met voorrang en kleur	ontbreekt		MapState alleen missie- en eigen doel (omvang S)	
+game/js/navtarget.js	Soorten doelen met voorrang en kleur	csharp	godot/src/Gde.Game/Main.Hud.cs; godot/src/Gde.Game/Map/MapState.cs	een actief doel (bijbaan, dan winkel, dan missie) met het eigen doel ernaast	
 game/js/net/brokers.js	Openbare brokers	csharp	godot/src/Gde.Net/Online/BrokerPool.cs		
 game/js/net/codec.js	Berichtformaat	csharp	godot/src/Gde.Net/Wire.cs		
 game/js/net/desync.js	Controle op uit de pas lopen	csharp	godot/src/Gde.Net/Snapshots.cs; godot/src/Gde.Net/ClientSession.cs; godot/tests/Gde.Tests/ResyncTests.cs	controlesom per seconde en volledige hersync	
@@ -397,7 +397,7 @@ game/js/ommelandmap.js	Kaartlaag uitjes	csharp	godot/src/Gde.Game/CityLife/CityL
 game/js/ommelandpaspoort.js	Ommeland-paspoort	csharp	godot/src/Gde.Simulation/CityLife/Passport.cs		
 game/js/ommelandplace.js	Plekken van de extra's	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs		
 game/js/ommelandprops3d.js	Spullen bij de uitjes	csharp	godot/src/Gde.Game/CityLife/OutingProps.cs		
-game/js/ommelandtalk.js	Ingesproken ballonnen bij uitjes en kaartrand	ontbreekt		wereldeindes ontbreken (omvang S)	
+game/js/ommelandtalk.js	Ingesproken ballonnen bij uitjes en kaartrand	csharp	godot/src/Gde.Game/Dialogue.cs; godot/src/Gde.Simulation/CityLife/VillageSystem.cs	ingesproken regels met naam via de gewone dialoog; de wereldeinden staan in deel 5	
 game/js/omverrijden.js	Geld voor omver rijden met limiet	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs; godot/src/Gde.Game/GameSession.Breakables.cs		
 game/js/omverrules.js	Puntenregels omver rijden	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs (bak, fietsenrek en bank; stuntpunten niet)		
 game/js/onboarding.js	Lessen voor nieuwe spelers	csharp	godot/src/Gde.Game/Ui/Logic/Lessons.cs		
@@ -408,19 +408,19 @@ game/js/onehandpresets.js	Eenhandsindelingen	csharp	godot/src/Gde.Game/Input/One
 game/js/onlineconsent.js	Toestemming voor online	csharp	godot/src/Gde.Net/Online/OnlineConfig.cs; godot/src/Gde.Game/Multiplayer/LanGame.Online.cs		
 game/js/onlineconsentui.js	Scherm toestemming	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs		
 game/js/onscreenkeyboard.js	Schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
-game/js/openair.js	Binnenplaatsen tellen als buiten	ontbreekt		niet gevonden (omvang S)	
+game/js/openair.js	Binnenplaatsen tellen als buiten	csharp	godot/src/Gde.Game/GameSession.Street.cs	binnen is alleen wat een begaanbare zaal is (Halls); de binnenplaatsen tellen als buiten	
 game/js/openingfilm.js	Openingsfilm	csharp	godot/data-src/cutscenes/export.mjs; godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
 game/js/openinghours.js	Openingstijden	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs		
-game/js/openingraam.js	Regie zolderraam, kiosk en telefoon	ontbreekt		niet gevonden buiten de gewone cutscene (omvang S)	
+game/js/openingraam.js	Regie zolderraam, kiosk en telefoon	csharp	godot/data-src/cutscenes/opening.mjs	eigen regie van de shots c2-raam en c2-kom	
 game/js/openingreal.js	Echte openingstijden per pand	csharp	godot/src/Gde.Game/GameSession.StreetData.cs	echte openingstijden per pand	
 game/js/openingstart.js	Start van de opening	csharp	godot/src/Gde.Game/Main.Story.cs		
 game/js/opleggerplekken.js	Staanplaatsen opleggers	csharp	godot/src/Gde.Simulation/Vehicles/TrailerYards.cs		
 game/js/opslaglezen.js	localStorage lezen	niet-overgenomen		vervangen door SaveStore en JsImporter	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/oskmodel.js	Indelingen schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
 game/js/oskview.js	Weergave schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
-game/js/oudmigratie.js	Heel oude saves omzetten	ontbreekt		godot/src/Gde.Simulation/Saving/JsImporter.cs; v1-migratie niet bevestigd (omvang S)	
-game/js/oudwoude.js	Begraafplaats Oudwoude	ontbreekt		geen begraafplaatsdecor (omvang S)	
-game/js/oudwoudescene.js	Scene op de begraafplaats met camera's	ontbreekt		cutscene h16-oudwoude speelt zonder decor bij de flat (omvang M)	
+game/js/oudmigratie.js	Heel oude saves omzetten	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs	oude versies lopen door de migraties; geld en spullen blijven, het verhaal begint opnieuw	
+game/js/oudwoude.js	Begraafplaats Oudwoude	csharp	godot/src/Gde.Game/Cutscenes/CutsceneView.cs	eigen afgesloten set met muur, kerkje, esdoorn, steen en bord	
+game/js/oudwoudescene.js	Scene op de begraafplaats met camera's	csharp	godot/data-src/cutscenes/cutscenes.act5.json; godot/data-src/cutscenes/export.mjs	de vier bij het graf en drie camerastanden	
 game/js/outfitatlas.js	Patronen en logo's op kleding	csharp	godot/tools/wardrobe-bake/bake.mjs		
 game/js/outfitdefs.js	Kledingstukken	csharp	godot/tools/wardrobe-bake/bake.mjs; godot/src/Gde.Game/Characters/PersonStyle.cs		
 game/js/outfitdetail.js	Kledingdetail	csharp	godot/tools/wardrobe-bake/bake.mjs		
