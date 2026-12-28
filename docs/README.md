@@ -46,6 +46,10 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-REGRESSIE.md](<GODOT-REGRESSIE.md>) | Regressiecontrole van de Godot-port: per gesloten bug en speeltestrisico ok, hersteld of hier niet te controleren. |
 | [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |
 | [GODOT-WERKELIJKHEID.md](<GODOT-WERKELIJKHEID.md>) | Naslag. De Godot-wereld naast zomerse straatfoto's: wat is aangepast en wat nog afwijkt. |
+| [GODOT-INTERIEUR-CSHARP.md](<GODOT-INTERIEUR-CSHARP.md>) | Naslag. De interieurs van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-MODELLEN-CSHARP.md](<GODOT-MODELLEN-CSHARP.md>) | Naslag. De modellen van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-WEBBUILD.md](<GODOT-WEBBUILD.md>) | Naslag. Onderzoek en proef voor een webversie van de Godot-port. |
+| [GODOT-WERELDBOUW-CSHARP.md](<GODOT-WERELDBOUW-CSHARP.md>) | Naslag. De wereldbouw van de Godot-versie in C#. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
 | [SIM-CADANS-21-12.md](<SIM-CADANS-21-12.md>) | Naslag. Trage systemen op eigen cadans met een vaste 60-Hz-klok (#1760): tabel per systeem en wat bewust niet is omgezet |
 | [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (release op een tag, tests in delen, wereldbouw, zware audits, rooktest op Windows), wanneer ze draaien, hoe je een release proeft en wat ze kosten (#1505) |
