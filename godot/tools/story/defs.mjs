@@ -402,7 +402,7 @@ function museum(step) {
   return {
     start: area([29.31, 740.73], GOTO_RADIUS),
     lateJoin: 'open',
-    requires: ['night'],
+    requires: ['gear:heist', 'night'],
     stages,
     outro: [],
     // three minutes without cameras, from the fuse box until the case is open; once over time 90 seconds more

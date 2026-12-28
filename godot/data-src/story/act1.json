@@ -2134,6 +2134,7 @@
    },
    "lateJoin": "open",
    "requires": [
+    "gear:heist",
     "night"
    ],
    "stages": [

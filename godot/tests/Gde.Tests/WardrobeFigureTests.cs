@@ -115,6 +115,29 @@ public static class WardrobeFigureTests
     }
 
     [Test]
+    public static void HairStylesLookDifferent()
+    {
+        var models = Path.Combine(RulesSource.Repo, "game", "models", "mensen");
+        foreach (var female in (bool[])[false, true])
+        {
+            var rig = CharacterRig.Load(models, female ? "vrouw" : "man");
+            var looks = new Dictionary<string, string>(StringComparer.Ordinal);
+            var alike = new List<string>();
+            foreach (var style in Data.Value.Appearance.HairStyles)
+            {
+                var near = Array.Find(rig.Slots[(int)PartSlot.Head], p => p.Id == Pack.Value.HeadOf(female, style))!.Levels[0];
+                var head = new FigureMesh([.. near.Positions.SelectMany(p => new[] { p.X, p.Y, p.Z })], near.Bones, near.Weights, near.Colors, near.Indices);
+                var mesh = Pack.Value.Dressed(female, style, [], head, 0, Hand, Hand).Mesh;
+                var key = string.Join(',', mesh.Positions) + string.Join(',', mesh.Colors);
+                // a man's buzz cut is the short head with a tint of the shader (HairCover.Buzz)
+                if (!female && style == "buzz") continue;
+                if (!looks.TryAdd(key, style)) alike.Add($"{style}={looks[key]}");
+            }
+            Check.That(alike.Count == 0, $"{(female ? "vrouw" : "man")} {looks.Count} looks, alike: {string.Join(' ', alike)}");
+        }
+    }
+
+    [Test]
     public static void HairStaysUnderTheCrownOfACap()
     {
         var models = Path.Combine(RulesSource.Repo, "game", "models", "mensen");

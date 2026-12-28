@@ -105,6 +105,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
+        story.Facts.HeistGear = player => Wardrobe.OwnsSet(player, "incognito") || Leisure.HasRentedBoat(player);
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes

@@ -11,6 +11,15 @@ public sealed class StoryFacts(EconomyCatalog catalog, GarageSystem garage, IClo
 
     public const string Driving = "driving";
 
+    /// <summary>
+    /// Facts with this prefix are what a mission asks of whoever starts it (missionrequirements.js): somebody who joins
+    /// goes along on the gear of the starter.
+    /// </summary>
+    public const string GearPrefix = "gear:", HeistGearFact = GearPrefix + "heist";
+
+    /// <summary>Black clothes of one's own or a hired boat; without a wardrobe (headless tests) nothing is asked.</summary>
+    public Func<PlayerId, bool> HeistGear { get; set; } = static _ => true;
+
     private readonly string[] _bikes = catalog.Vehicles.Values.Where(v => v.Kind == "bike").Select(v => v.Id).ToArray();
 
     public bool Has(PlayerId player, string fact)
@@ -18,6 +27,7 @@ public sealed class StoryFacts(EconomyCatalog catalog, GarageSystem garage, IClo
         switch (fact)
         {
             case "night": return clock.Hour >= NightFrom || clock.Hour < NightUntil;
+            case HeistGearFact: return HeistGear(player);
             case "wanted": return police.Status(player).Stars > 0;
             case Driving: return vehicles?.VehicleOf(player) is not null;
             case "owns:bike":

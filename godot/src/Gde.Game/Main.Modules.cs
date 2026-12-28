@@ -396,7 +396,11 @@ public partial class Main
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
         _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate)
+        {
+            Me = Me,
+            StoryWantsBlack = () => _session.Story.Missing(Me) == Gde.Story.StoryFacts.HeistGearFact,
+        };
         _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));

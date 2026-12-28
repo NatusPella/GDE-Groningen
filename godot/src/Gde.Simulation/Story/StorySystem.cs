@@ -301,10 +301,11 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         }
     }
 
-    private string? Unmet(StepDef step, PlayerId player)
+    private string? Unmet(StepDef step, PlayerId player, bool joining = false)
     {
         foreach (var fact in step.Requires)
-            if (fact.StartsWith("done:", StringComparison.Ordinal) ? !IsDone(player, fact["done:".Length..]) : !facts.Has(player, fact)) return fact;
+            if (joining && fact.StartsWith(StoryFacts.GearPrefix, StringComparison.Ordinal)) continue;
+            else if (fact.StartsWith("done:", StringComparison.Ordinal) ? !IsDone(player, fact["done:".Length..]) : !facts.Has(player, fact)) return fact;
         return null;
     }
 
@@ -324,7 +325,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private bool MayJoin(StoryRun run, PlayerStory p)
     {
         if (!WithRun(run, p.Id)) return false;
-        if (Unmet(run.Step, p.Id) is not null) return false;
+        if (Unmet(run.Step, p.Id, joining: true) is not null) return false;
         if (run.Age <= JoinWindow || run.Left.Contains(p.Id)) return true;
         // later than the window: never for races and timed missions, and not once the last stage runs
         return run.Step.LateJoin == LateJoin.Open && run.Stage < run.Step.Stages.Length - 1;
