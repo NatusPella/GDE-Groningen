@@ -8,26 +8,27 @@ internal sealed class PlateDraw
 {
     public const float Distance = 45;
     private const int CellWidth = 256, CellHeight = 56;
-    private const float Width = 0.52f, Height = 0.11f;
+    private const float Width = 0.52f, Height = 0.115f, BackHeight = 0.18f;
 
     private const string Code = """
         shader_type spatial;
         render_mode unshaded;
         uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
         void vertex() {
-            float i = mod(INSTANCE_CUSTOM.r + UV2.x, 16.0);
+            // r holds the number of the plate and, in its fraction, the height of the back one
+            float i = floor(INSTANCE_CUSTOM.r);
             vec2 cell = vec2(mod(i, 4.0), floor(i / 4.0));
             UV = (cell + UV) * 0.25;
             // where the two plates sit comes from the car: distance to the nose and tail, and their heights
-            VERTEX.z += UV2.x < 0.5 ? INSTANCE_CUSTOM.g : -INSTANCE_CUSTOM.b;
-            VERTEX.y += UV2.x < 0.5 ? INSTANCE_CUSTOM.a : INSTANCE_CUSTOM.a + UV2.y;
+            VERTEX.z += UV2.y < 0.5 ? INSTANCE_CUSTOM.g : -INSTANCE_CUSTOM.b;
+            VERTEX.y += UV2.y < 0.5 ? INSTANCE_CUSTOM.a : fract(INSTANCE_CUSTOM.r) * 10.0;
         }
         void fragment() { ALBEDO = texture(atlas, UV).rgb * 0.85; }
         """;
 
     private static readonly HashSet<string> Without = ["klusbus", "klusbus-ladders", "pakezel", "bezorgbus", "wendbus", "poen", "quad", "fjordfrituur", "ambulance", "trekkerlimo"];
 
-    private readonly Dictionary<string, (float Front, float Back, float Low)> _places = [];
+    private readonly Dictionary<string, (float Front, float Back, float Low, float High)> _places = [];
     private readonly MultiMesh _mesh;
 
     public PlateDraw(Node parent)
@@ -66,35 +67,45 @@ internal sealed class PlateDraw
         if (Count == _mesh.InstanceCount) return;
         if (!_places.TryGetValue(spec.Id, out var place)) _places[spec.Id] = place = Place(spec);
         _mesh.SetInstanceTransform(Count, pose);
-        _mesh.SetInstanceCustomData(Count, new Color(PlateText.IndexOf(id), place.Front, place.Back, place.Low));
+        _mesh.SetInstanceCustomData(Count, new Color(PlateText.IndexOf(id) + place.High * 0.1f, place.Front, place.Back, place.Low));
         Count++;
     }
 
-    // against the bumper work of this model: the farthest point of it at plate height
-    private static (float Front, float Back, float Low) Place(VehicleSpec spec)
+    // over the blank plate the model already has; a model without one gets ours against its bumper
+    private static (float Front, float Back, float Low, float High) Place(VehicleSpec spec)
     {
-        const float low = 0.42f, high = 0.6f;
-        float front = (float)spec.Length / 2, back = front, seenFront = 0, seenBack = 0;
-        foreach (var v in Models.Geometry(spec, VehicleLod.Near).Vertices)
+        const float low = 0.42f;
+        float half = (float)spec.Length / 2, seenFront = 0, seenBack = 0;
+        Span<(float Bottom, float Top, float Out)> plate = [(9, 0, 0), (9, 0, 0)];
+        var data = Models.Geometry(spec, VehicleLod.Near);
+        for (var i = 0; i < data.Vertices.Count; i++)
         {
+            var v = data.Vertices[i];
             if (Math.Abs(v.X) > 0.4f) continue;
-            if (Math.Abs(v.Y - low) < 0.12f) seenFront = Math.Max(seenFront, v.Z);
-            if (Math.Abs(v.Y - high) < 0.12f) seenBack = Math.Max(seenBack, -v.Z);
+            if (Math.Abs(v.Y - low) < 0.12f) (seenFront, seenBack) = (Math.Max(seenFront, v.Z), Math.Max(seenBack, -v.Z));
+            if (v.Y is < 0.25f or > 1.1f || Math.Abs(v.Z) < half - 0.4f || !Yellow(data.Colors[i])) continue;
+            ref var end = ref plate[v.Z > 0 ? 0 : 1];
+            end = (Math.Min(end.Bottom, v.Y), Math.Max(end.Top, v.Y), Math.Max(end.Out, Math.Abs(v.Z)));
         }
-        return ((seenFront > 0 ? seenFront : front) + 0.012f, (seenBack > 0 ? seenBack : back) + 0.012f, low);
+        (float Out, float Height) At((float Bottom, float Top, float Out) end, float seen) =>
+            end.Out > 0 ? (end.Out + 0.008f, (end.Bottom + end.Top) / 2) : ((seen > 0 ? seen : half) + 0.012f, low);
+        var (front, back) = (At(plate[0], seenFront), At(plate[1], seenBack));
+        return (front.Out, back.Out, front.Height, back.Height);
     }
+
+    private static bool Yellow(Color c) => c.R > 0.6f && c.G > 0.55f * c.R && c.G < 0.9f * c.R && c.B < 0.35f * c.G;
 
     // two quads about the origin: the shader moves the first to the nose and the second to the tail
     private static ArrayMesh Pair(Material material)
     {
-        const float w = Width / 2, h = Height / 2, up = 0.6f - 0.42f;
+        const float w = Width / 2, h = Height / 2, tall = BackHeight / 2;
         var vertices = new Vector3[]
         {
             new(-w, h, 0), new(w, h, 0), new(w, -h, 0), new(-w, -h, 0),
-            new(w, h, 0), new(-w, h, 0), new(-w, -h, 0), new(w, -h, 0),
+            new(w, tall, 0), new(-w, tall, 0), new(-w, -tall, 0), new(w, -tall, 0),
         };
         var uv = new Vector2[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(0, 0), new(1, 0), new(1, 1), new(0, 1) };
-        var uv2 = new Vector2[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0), new(5, up), new(5, up), new(5, up), new(5, up) };
+        var uv2 = new Vector2[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0), new(0, 1), new(0, 1), new(0, 1), new(0, 1) };
         using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = vertices;
