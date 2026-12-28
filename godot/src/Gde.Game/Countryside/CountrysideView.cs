@@ -1,3 +1,5 @@
+using Gde.Core;
+using Gde.Game.Characters;
 using Gde.Countryside;
 using Gde.World;
 using Godot;
@@ -41,7 +43,10 @@ public partial class CountrysideView : Node3D
     private readonly Dictionary<(AnimalKind, int), int> _counts = [];
     private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
-    private MultiMesh _machines = null!, _people = null!;
+    private MultiMesh _machines = null!;
+    // the farmers on foot, in the work clothes of the wardrobe
+    private CharacterRenderer _people = null!;
+    private readonly Dictionary<int, (double X, double Y)> _stood = [];
     private readonly Dictionary<(string, int), MultiMesh> _crops = [];
     private readonly Dictionary<(string, int), int> _cropCounts = [];
     private readonly Dictionary<(string, int), MultiMesh?> _mass = [];
@@ -69,9 +74,7 @@ public partial class CountrysideView : Node3D
             .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
         _machines = Add(tractor, 32);
         _decor = new FieldDecor(this, _height, tractor) { Bought = p => Bought?.Invoke(p) == true };
-        var farmer = new AnimalMeshes.Shapes().Box(0, 1.15f, 0, 0.28f, 0.7f, 0.5f, 0x5b6b3a).Box(0, 0.4f, 0, 0.24f, 0.8f, 0.36f, 0x4a3a2a)
-            .Box(0, 1.65f, 0, 0.26f, 0.28f, 0.26f, 0xd9a577).Box(0.03f, 1.82f, 0, 0.32f, 0.08f, 0.28f, 0x2e4a34).Build(material);
-        _people = Add(farmer, 32);
+        AddChild(_people = CharacterRenderer.Create());
         // the models of the animals now, not when the first cow of a kind comes into view
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
     }
@@ -90,7 +93,7 @@ public partial class CountrysideView : Node3D
         (_originX, _originY) = (originX, originY);
         _frame++;
         DrawAnimals(focusX, focusY, delta);
-        DrawFarmers(focusX, focusY);
+        DrawFarmers(focusX, focusY, delta);
         _decor.Update(_system, originX, originY, focusX, focusY, _day, Hour, Wetness);
         _cropTimer -= delta;
         if (_cropTimer <= 0 || moved)
@@ -222,24 +225,30 @@ public partial class CountrysideView : Node3D
         return moved;
     }
 
-    private void DrawFarmers(double focusX, double focusY)
+    private void DrawFarmers(double focusX, double focusY, double delta)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
-        int machines = 0, people = 0;
+        var machines = 0;
+        _people.Begin();
         for (var i = 0; i < n; i++)
         {
             var f = _farmers[i];
-            var transform = new Transform3D(new Basis(Vector3.Up, (float)-f.Heading), Place(f.X, f.Y));
             if (f.Machine)
             {
-                _machines.SetInstanceTransform(machines++, transform);
-                if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+                _machines.SetInstanceTransform(machines++, new Transform3D(new Basis(Vector3.Up, (float)-f.Heading), Place(f.X, f.Y)));
+                continue;
             }
-            else _people.SetInstanceTransform(people++, transform);
+            var speed = delta > 0 && _stood.TryGetValue(i, out var was)
+                ? Math.Min(2, Math.Sqrt((f.X - was.X) * (f.X - was.X) + (f.Y - was.Y) * (f.Y - was.Y)) / delta) : 0;
+            _stood[i] = (f.X, f.Y);
+            _people.Set(i, new WorldPos(f.X, f.Y, _height(f.X, f.Y)), f.Heading, speed, FarmerSeed + i * 37);
+            _people.Clothe(i, "loonwerker");
         }
         _machines.VisibleInstanceCount = machines;
-        _people.VisibleInstanceCount = people;
+        if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, _originX, _originY, camera, delta);
     }
+
+    private const int FarmerSeed = 5200;
 
     private void DrawCrops(double focusX, double focusY)
     {

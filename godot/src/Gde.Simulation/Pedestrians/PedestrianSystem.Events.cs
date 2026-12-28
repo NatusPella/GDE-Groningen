@@ -57,7 +57,7 @@ public sealed partial class PedestrianSystem
         if (figures >= DayEvents.MaxFigures + Crowds.Max) return false;
         var slot = Allocate();
         if (slot < 0) return false;
-        Dress(slot, AgeGroup.Adult, Role.Vignette, context);
+        Dress(slot, AgeGroup.Adult, Role.Vignette, x, y, context);
         (_x[slot], _y[slot], _heading[slot]) = (x, y, heading);
         (_vignette[slot], _mood[slot], _pose[slot]) = (spot, Mood.Stand, pose);
         return true;

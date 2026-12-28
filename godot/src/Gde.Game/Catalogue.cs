@@ -129,6 +129,21 @@ public partial class Catalogue(string output, string only) : Node3D
         for (var i = 0; i < 24; i++) passers.Add(Face($"zaad {i}", Walker(++id, i * 7919 + 13, null, null, i % 2 == 0 ? 90 : 55)));
         _pages.Add(("voorbijgangers", passers));
 
+        // every outfit of the street, each on somebody with another skin and hair colour
+        foreach (var female in (bool[])[false, true])
+        {
+            var street = new List<Cell>();
+            var side = new List<Cell>();
+            foreach (var (pick, n) in StreetOutfits.All().Where(p => p.Female == female).Select((p, n) => (p, n)))
+            {
+                var style = StreetOutfits.Style(pick) with { Skin = n % 7, Hair = pick.Kind == StreetOutfits.Kind.Elderly ? 5 : -1 - n % 8 };
+                street.Add(Full($"{pick.Kind} {pick.Variant}", Player(style, 75)));
+                side.Add(Full($"{pick.Kind} {pick.Variant} zit/loopt", Player(style, 20, n % 2 == 0 ? 0 : 1.4, n % 2 == 0 ? CharacterAction.Sit : CharacterAction.Move), 30));
+            }
+            _pages.Add((female ? "straat-vrouw" : "straat-man", street));
+            _pages.Add((female ? "straat-vrouw-zij" : "straat-man-zij", side));
+        }
+
         var moods = new List<Cell>();
         foreach (var seed in (int[])[13, 7932, 15851, 23770, 31689, 39608, 47527, 55446])
             foreach (var mood in Enum.GetValues<Expression>())

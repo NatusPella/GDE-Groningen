@@ -54,7 +54,7 @@ internal abstract partial class ActivityStage : Node3D
         People?.Set(id, new WorldPos(Field.X + offset.X, Field.Y + offset.Z, Floor + offset.Y), heading, Math.Min(speed, 7), id * 31 + 5,
             action: action);
 
-    protected void Dress(int id, Color shirt, Color trousers) => People?.Dress(id, shirt, trousers);
+    protected void Dress(int id, Color shirt, Color trousers) => People?.Dress(id, shirt, trousers, sport: true);
 
     /// <summary>The turn of a model whose front is +Z, for a heading on the map.</summary>
     protected static Basis Turn(double heading) => new(Vector3.Up, (float)(Math.PI / 2 - heading));
