@@ -4,9 +4,6 @@ using Godot;
 
 namespace Gde.Game.Map;
 
-/// <summary>Drawing order, bottom to top.</summary>
-public enum MapLayer { Green, Water, WaterEdge, Building, Path, RoadEdge, Road, Rail, RailDash, Church }
-
 public enum PlaceKind { Neighbourhood, Landmark, Garage }
 
 public sealed record Place(PlaceKind Kind, string Name, double X, double Y);
@@ -191,7 +188,8 @@ public sealed partial class MapData
         foreach (var (_, _, ring) in Rows(Gdt.Water))
         {
             Fill(tile, MapLayer.Water, ring, MapStyle.Water);
-            Stroke(tile, MapLayer.WaterEdge, ring[0] == ring[^1] ? ring : [.. ring, ring[0]], 2, MapStyle.WaterEdge);
+            // wide, for only the half outside the water shows: the fills lie on top (MapLayer)
+            Stroke(tile, MapLayer.WaterEdge, ring[0] == ring[^1] ? ring : [.. ring, ring[0]], 3, MapStyle.WaterEdge);
         }
         foreach (var (t, r, ring) in Rows(Gdt.Buildings))
         {
@@ -250,6 +248,17 @@ public sealed partial class MapData
         if (ring.Length > 2 && ring[0] == ring[^1]) ring = ring[..^1];
         if (ring.Length < 3) return;
         var indices = Geometry2D.TriangulatePolygon(ring);
+        // the engine gives nothing for a ring cut open to an island (build_corridor.mjs cutIslands): the water
+        // would be left as a bare outline
+        if (indices.Length == 0)
+        {
+            foreach (var (a, b, c) in Polygons.Triangulate([.. ring.Select(p => new System.Numerics.Vector2(p.X, p.Y))]))
+            {
+                tile.Vertices[(int)layer].AddRange([new(a.X, a.Y), new(b.X, b.Y), new(c.X, c.Y)]);
+                tile.Colors[(int)layer].AddRange([color, color, color]);
+            }
+            return;
+        }
         foreach (var i in indices)
         {
             tile.Vertices[(int)layer].Add(ring[i]);
