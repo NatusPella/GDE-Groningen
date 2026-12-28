@@ -24,7 +24,10 @@ app="$GODOT_DIR/src/Gde.Launcher.App"
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
 [ -n "$version" ] || die "geen versienummer in desktop/package.json."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
-run mkdir -p "$out" "$app/fonts"
+run mkdir -p "$out" "$app/fonts" "$app/branding"
+for file in branding/icon.png branding/icon.ico branding/icon.icns branding/splash.png Ui/theme/check_on.svg Ui/theme/check_off.svg; do
+    run cp "$GODOT_DIR/src/Gde.Game/$file" "$app/branding/"
+done
 run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICENSE.md" "$app/fonts/"
 [ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
 

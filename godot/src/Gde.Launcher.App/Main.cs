@@ -15,7 +15,7 @@ public partial class Main : Control
     private Label _status = null!, _note = null!, _removeQuestion = null!;
     private ProgressBar _bar = null!;
     private Control _confirm = null!;
-    private VBoxContainer _main = null!, _warning = null!, _restoring = null!;
+    private VBoxContainer _main = null!, _warning = null!, _restoring = null!, _footer = null!;
     private Label _warningText = null!;
     private OptionButton _backups = null!;
     private Button _restore = null!;
@@ -53,6 +53,8 @@ public partial class Main : Control
     public override void _Process(double delta)
     {
         if (_work is not null && _progress.Total > 0) ShowProgress();
+        // an empty line would leave a gap
+        _status.Visible = _status.Text.Length > 0;
         if (_game is not { HasExited: true } game) return;
         var failed = game.ExitCode != 0;
         _game = null;
@@ -131,7 +133,7 @@ public partial class Main : Control
         _bar.Visible = _work is not null;
         _confirm.Visible = false;
         _warning.Visible = _restoring.Visible = false;
-        _main.Visible = true;
+        _main.Visible = _footer.Visible = true;
         _restore.Visible = !busy && _core.OldProfile.List().Count > 0;
 
         var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
@@ -165,7 +167,7 @@ public partial class Main : Control
             Redraw();
             if (!_core.NeedsWarning(version)) then();
         };
-        _main.Visible = false;
+        _main.Visible = _footer.Visible = false;
         _warning.Visible = true;
     }
 
@@ -179,7 +181,7 @@ public partial class Main : Control
             var at = OldProfile.MadeAt(name);
             _backups.AddItem(T("old.restore.item", at?.ToString("d MMMM yyyy, HH:mm:ss", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) ?? name));
         }
-        _main.Visible = false;
+        _main.Visible = _footer.Visible = false;
         _restoring.Visible = true;
     }
 
@@ -278,20 +280,47 @@ public partial class Main : Control
             Theme.SetStylebox("disabled", type, Box(Paper, 0));
             Theme.SetStylebox("focus", type, new StyleBoxFlat { DrawCenter = false, BorderColor = Green, BorderWidthBottom = 6, BorderWidthTop = 6, BorderWidthLeft = 6, BorderWidthRight = 6 });
         }
+        // the arrow in the ink of the text, and the list of versions on paper too
+        Theme.SetConstant("modulate_arrow", "OptionButton", 1);
+        Theme.SetStylebox("panel", "PopupMenu", Box(Paper, 4));
+        Theme.SetStylebox("hover", "PopupMenu", new StyleBoxFlat { BgColor = Yellow });
+        foreach (var name in new[] { "font_color", "font_hover_color" }) Theme.SetColor(name, "PopupMenu", Ink);
+        // a checkbox is a line of text with the box of the game, not a button
+        foreach (var name in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+            Theme.SetStylebox(name, "CheckBox", new StyleBoxEmpty());
+        var ring = new StyleBoxFlat { DrawCenter = false, BorderColor = Green };
+        ring.SetBorderWidthAll(3);
+        ring.SetCornerRadiusAll(6);
+        ring.SetExpandMarginAll(4);
+        Theme.SetStylebox("focus", "CheckBox", ring);
+        if (ResourceLoader.Exists("res://branding/check_on.svg"))
+        {
+            Theme.SetIcon("checked", "CheckBox", GD.Load<Texture2D>("res://branding/check_on.svg"));
+            Theme.SetIcon("unchecked", "CheckBox", GD.Load<Texture2D>("res://branding/check_off.svg"));
+            Theme.SetConstant("h_separation", "CheckBox", 10);
+        }
 
         var back = new ColorRect { Color = Paper };
         back.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(back);
         var margin = new MarginContainer();
         margin.SetAnchorsPreset(LayoutPreset.FullRect);
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 36);
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 28);
         AddChild(margin);
+        // scrolls where the screen is too low for everything
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        margin.AddChild(scroll);
+        var inner = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        // room for the shadows
+        inner.AddThemeConstantOverride("margin_right", 8);
+        inner.AddThemeConstantOverride("margin_bottom", 6);
+        scroll.AddChild(inner);
         var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 16);
-        margin.AddChild(column);
+        column.AddThemeConstantOverride("separation", 12);
+        inner.AddChild(column);
 
-        column.AddChild(Heading(T("title"), 64, condensed, Green));
-        column.AddChild(Heading(T("subtitle"), 34, condensed, Ink));
+        column.AddChild(Heading(T("title"), 56, condensed, Green));
+        column.AddChild(Heading(T("subtitle"), 28, condensed, Ink));
         _main = Section(column);
         _main.AddChild(new Label { Text = T("version") });
         _versions = new OptionButton { CustomMinimumSize = new Vector2(0, 52) };
@@ -349,11 +378,12 @@ public partial class Main : Control
         Button(_restoring, T("no"), () => Redraw());
 
         column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _footer = Section(column);
         var check = new CheckBox { Text = T("check"), ButtonPressed = true };
         check.Toggled += on => Try(() => _core?.CheckOnOpen(on));
-        column.AddChild(check);
-        _refresh = Button(column, T("refresh"), Search);
-        var privacy = Wrapped(column);
+        _footer.AddChild(check);
+        _refresh = Button(_footer, T("refresh"), Search);
+        var privacy = Wrapped(_footer);
         privacy.Text = T("privacy");
         privacy.AddThemeFontSizeOverride("font_size", 18);
         privacy.AddThemeColorOverride("font_color", SoftInk);
@@ -363,7 +393,7 @@ public partial class Main : Control
     private static VBoxContainer Section(Container into)
     {
         var section = new VBoxContainer();
-        section.AddThemeConstantOverride("separation", 16);
+        section.AddThemeConstantOverride("separation", 12);
         into.AddChild(section);
         return section;
     }
