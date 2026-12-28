@@ -419,7 +419,7 @@ game/js/instapketen.js	Instappen met deuren in stappen	csharp	godot/src/Gde.Simu
 game/js/instrumenten.js	Instrumentenpaneel vliegtuig	csharp	godot/src/Gde.Game/Craft/Instruments.cs : Instruments		
 game/js/interieur3d.js	Grote hallen tekenen	csharp	godot/src/Gde.Game/Interiors/HallsView.cs : HallsView		
 game/js/interieurplan.js	Begaanbare begane gronden van grote gebouwen	csharp	godot/src/Gde.Simulation/Interiors/Halls.cs; godot/tools/interior-bake/halls.mjs : interieurplan		
-game/js/interior_counter_goal.js	Waypoint naar de balie binnen	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/interior_counter_goal.js	Waypoint naar de balie binnen	csharp	godot/src/Gde.Game/Interiors/InteriorController.Goal.cs; godot/src/Gde.Game/Ui/Logic/CounterGoal.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/interior_door_cue.js	Deur laat zien dat je naar binnen kunt	csharp	godot/src/Gde.Simulation/Places/Dressing.cs : DoorCue (branch godot/rest-decor)		
 game/js/interior_door_cue3d.js	Tekening van de deurcue	csharp	godot/src/Gde.Game/Decor/DecorView.cs : enterable (branch godot/rest-decor)		
 game/js/interioraccess.js	Deuren die altijd open moeten	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs : SetAccess		

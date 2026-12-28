@@ -62,6 +62,8 @@ public partial class Main
         // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
         var missing = stage is null ? _session.Story.Missing(Me) : null;
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        // at the door of the shop the goal moves on to the desk inside
+        if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;

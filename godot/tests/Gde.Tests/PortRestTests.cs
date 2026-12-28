@@ -125,3 +125,15 @@ public static class PortRestSpotTests
         Check.That(Math.Sqrt((moved.X - 1) * (moved.X - 1) + moved.Y * moved.Y) >= Gde.Aviation.HeliSpot.Clear, "clear of the other");
     }
 }
+
+public static class PortRestCounterTests
+{
+    [Test]
+    public static void TheGoalMovesToTheDeskAtTheDoor()
+    {
+        Check.That(!Gde.Ui.CounterGoal.AtDesk(6, false, false), "still on the way");
+        Check.That(Gde.Ui.CounterGoal.AtDesk(4, false, false), "at the door");
+        Check.That(Gde.Ui.CounterGoal.AtDesk(6, false, true), "no flipping back");
+        Check.That(Gde.Ui.CounterGoal.AtDesk(20, true, false), "inside");
+    }
+}
