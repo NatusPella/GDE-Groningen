@@ -372,6 +372,24 @@ public static class EconomyTests
     }
 
     [Test]
+    public static void ARentedFieldGoesBackAfterTwoUnpaidDays()
+    {
+        var w = new World(One);
+        w.Economy.Property.AddParcel(new ParcelDef("p1", "a", 2, "weg", "overig", 0.5, 100, false));
+        w.Give(One, 0);
+        Check.Equal(0L, w.Economy.Property.ParcelPrice(One, "p1"));
+        var before = w.Money(One);
+        w.Do(new RentParcelCommand(One, "p1", true));
+        Check.Equal(before - 100, w.Money(One));
+        Check.That(w.Economy.Property.Field(One, "p1") is not null, "rented land can be worked");
+        w.Do(new SellParcelCommand(One, "p1"));
+        Check.That(w.WasRefused(Texts.NotOwned), "rented land cannot be sold");
+        for (var day = 0; day < 8 && w.Economy.Property.OwnsParcel(One, "p1"); day++)
+            for (var i = 0; i < EconomyMath.DayTicks; i++) w.Sim.Step();
+        Check.That(!w.Economy.Property.OwnsParcel(One, "p1"), "back to the owner once the money is gone");
+    }
+
+    [Test]
     public static void FarmCycleSurvivesSaveAndPays()
     {
         const string field = "zonnehoek-akker";

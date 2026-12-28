@@ -22,6 +22,7 @@ public sealed record BuyHouseCommand(PlayerId Player, string Area) : ICommand;
 public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;
+public sealed record RentParcelCommand(PlayerId Player, string Parcel, bool Rent) : ICommand;
 
 // Cultivate and Spray are optional and only done with an own machine; new tasks go at the end, saves hold the number
 public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }

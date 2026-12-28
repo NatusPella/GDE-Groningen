@@ -183,11 +183,14 @@ public partial class Main
             if (economy.Property.OwnsParcel(Me, parcel.Id))
             {
                 var ripe = economy.Farm.Phase(Me, parcel.Id, _session.Simulation.TickCount) == FieldPhase.Ripe;
-                pins.Add(new MapPin("percelen", parcel.X, parcel.Y, Fill(ripe ? "map.pin.parcel_ripe" : "map.pin.parcel_own", T(parcel.Name.Id)),
+                var mine = economy.Property.RentOf(Me, parcel.Id) > 0 ? "map.pin.parcel_rented" : economy.Property.Field(Me, parcel.Id) is null ? "map.pin.parcel_leased" : "map.pin.parcel_own";
+                pins.Add(new MapPin("percelen", parcel.X, parcel.Y, Fill(ripe ? "map.pin.parcel_ripe" : mine, T(parcel.Name.Id)),
                     ripe ? PinTone.Ready : PinTone.Own));
             }
             else if (economy.Property.ParcelPrice(Me, parcel.Id) is var price and > 0)
                 pins.Add(new MapPin("tekoop", parcel.X, parcel.Y, Fill("map.pin.sale", T(parcel.Name.Id), UiFormat.Money(price)), PinTone.Sale));
+            else if (economy.Property.RentPrice(parcel.Id) is var rent and > 0)
+                pins.Add(new MapPin("tekoop", parcel.X, parcel.Y, Fill("map.pin.rent", T(parcel.Name.Id), UiFormat.Money(rent)), PinTone.Sale));
         }
         foreach (var house in _session.PlaceCatalog.Safehouses)
         {

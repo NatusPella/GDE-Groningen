@@ -63,7 +63,8 @@ public sealed partial class GameSession
             }
             // every parcel here is one the game offers: none is out of reach for good
             var access = road <= AtRoad ? "weg" : path <= AtRoad ? "pad" : road <= NearRoad ? "wegNabij" : "padNabij";
-            Economy.Property.AddParcel(new ParcelDef(p.Id, p.Kind, p.Ha, access, StreekAt(p.X, p.Y), p.Soil));
+            Economy.Property.AddParcel(new ParcelDef(p.Id, p.Kind, p.Ha, access, StreekAt(p.X, p.Y), p.Soil,
+                p.Offer is LandOffer.Rent or LandOffer.Both ? p.RentPerDay : 0, p.Offer != LandOffer.Rent));
         }
     }
 

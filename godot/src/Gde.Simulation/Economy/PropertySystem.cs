@@ -4,7 +4,7 @@ using Gde.Core;
 namespace Gde.Economy;
 
 /// <summary>A parcel from the world data. Kind: w (meadow), a (arable), b (orchard). Access "geen" is not for sale.</summary>
-public sealed record ParcelDef(string Id, string Kind, double Ha, string Access, string District, double Soil = 0.6);
+public sealed record ParcelDef(string Id, string Kind, double Ha, string Access, string District, double Soil = 0.6, long Rent = 0, bool ForSale = true);
 
 /// <summary>
 /// Safehouses and land per player. Each player builds their own holdings; a parcel owned by a connected player
@@ -16,6 +16,8 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
     {
         public long Paid;
         public bool Leased;
+        public long Rent;
+        public int Missed;
         public string Kind = "a";
         public double Ha, Soil;
     }
@@ -98,7 +100,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
     public long ParcelPrice(PlayerId player, string parcel)
     {
         var r = catalog.Rules.Parcels;
-        if (!_parcels.TryGetValue(parcel, out var p) || !r.Access.TryGetValue(p.Access, out var access) || !r.PerHectare.TryGetValue(p.Kind, out var perHa)) return 0;
+        if (!_parcels.TryGetValue(parcel, out var p) || !p.ForSale || !r.Access.TryGetValue(p.Access, out var access) || !r.PerHectare.TryGetValue(p.Kind, out var perHa)) return 0;
         var district = r.District.ContainsKey(p.District) ? p.District : "overig";
         var size = p.Ha <= 5 ? 1 : p.Ha <= 20 ? 0.95 : 0.85;
         var raw = p.Ha * perHa * r.District[district] * (0.7 + 0.6 * p.Soil) * access * size;
@@ -106,6 +108,23 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         var owned = _estates.TryGetValue(player, out var e) ? e.Parcels.Count : 0;
         var level = Math.Clamp(PriceScale?.Invoke(player) ?? 1, 0.75, 1.25);
         return EconomyMath.Round(basis * (1 + Math.Min(owned, r.ScaleCap) / 100.0) * (DistrictScale?.Invoke(district) ?? 1) * level / 50) * 50;
+    }
+
+    /// <summary>What renting this parcel costs per game day; 0 when it is not for rent.</summary>
+    public long RentPrice(string parcel) => _parcels.TryGetValue(parcel, out var p) ? p.Rent : 0;
+
+    /// <summary>What the player pays per day for this parcel; 0 when it is not rented.</summary>
+    public long RentOf(PlayerId player, string parcel) => _estates.TryGetValue(player, out var e) && e.Parcels.TryGetValue(parcel, out var p) ? p.Rent : 0;
+
+    // rent is paid by the day; after two missed days the field goes back to its owner (percelen.js)
+    private void PayRent(PlayerId player, SimContext context)
+    {
+        if (!_estates.TryGetValue(player, out var e)) return;
+        foreach (var (id, p) in e.Parcels.Where(x => x.Value.Rent > 0).OrderBy(x => x.Key, StringComparer.Ordinal).ToList())
+        {
+            if (wallet.TrySpend(player, p.Rent * (p.Missed + 1), Texts.Lease, context)) p.Missed = 0;
+            else if (++p.Missed >= 2) e.Parcels.Remove(id);
+        }
     }
 
     /// <summary>What all leased land of a player brings per game day, softly capped.</summary>
@@ -127,7 +146,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
             case BuyHouseCommand c: BuyHouse(c, context); break;
             case BuyParcelCommand c: BuyParcel(c, context); break;
             case SellParcelCommand c:
-                if (!OwnsParcel(c.Player, c.Parcel)) context.Publish(new Refused(c.Player, Texts.NotOwned));
+                if (!OwnsParcel(c.Player, c.Parcel) || RentOf(c.Player, c.Parcel) > 0) context.Publish(new Refused(c.Player, Texts.NotOwned));
                 else
                 {
                     var parcels = Get(c.Player).Parcels;
@@ -136,9 +155,10 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
                 }
                 break;
             case LeaseParcelCommand c:
-                if (!OwnsParcel(c.Player, c.Parcel)) context.Publish(new Refused(c.Player, Texts.NotOwned));
+                if (!OwnsParcel(c.Player, c.Parcel) || RentOf(c.Player, c.Parcel) > 0) context.Publish(new Refused(c.Player, Texts.NotOwned));
                 else Get(c.Player).Parcels[c.Parcel].Leased = c.Leased;
                 break;
+            case RentParcelCommand c: RentParcel(c, context); break;
         }
     }
 
@@ -162,6 +182,25 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
             var def = _parcels[c.Parcel];
             Get(c.Player).Parcels[c.Parcel] = new Parcel { Paid = price, Kind = def.Kind, Ha = def.Ha, Soil = def.Soil };
             context.Publish(new ParcelBought(c.Player, c.Parcel, Get(c.Player).Parcels.Count));
+        }
+    }
+
+    private void RentParcel(RentParcelCommand c, SimContext context)
+    {
+        var rent = RentPrice(c.Parcel);
+        if (!c.Rent)
+        {
+            if (RentOf(c.Player, c.Parcel) > 0) Get(c.Player).Parcels.Remove(c.Parcel);
+            else context.Publish(new Refused(c.Player, Texts.NotOwned));
+        }
+        else if (rent <= 0) context.Publish(new Refused(c.Player, Texts.Unknown));
+        else if (OwnsParcel(c.Player, c.Parcel)) context.Publish(new Refused(c.Player, Texts.Owned));
+        else if (ClaimedByOther(c.Player, c.Parcel, context)) context.Publish(new Refused(c.Player, Texts.Claimed));
+        else if (!wallet.TrySpend(c.Player, rent, Texts.Lease, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
+        else
+        {
+            var def = _parcels[c.Parcel];
+            Get(c.Player).Parcels[c.Parcel] = new Parcel { Rent = rent, Kind = def.Kind, Ha = def.Ha, Soil = def.Soil };
         }
     }
 
@@ -199,6 +238,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
             // with a clock the rent comes in when the night passes, without one after a day connected
             if (context.Clock is not null || ++e.ConnectedTicks < EconomyMath.DayTicks) continue;
             e.ConnectedTicks = 0;
+            PayRent(players[i].Id, context);
             wallet.Earn(players[i].Id, LeasePerDay(players[i].Id), Texts.Lease, context);
         }
     }
@@ -210,7 +250,10 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
             case NightPassed:
                 for (var i = 0; i < context.Players.Count; i++)
                     if (context.Players[i] is { Connected: true } player && _estates.ContainsKey(player.Id))
+                    {
+                        PayRent(player.Id, context);
                         wallet.Earn(player.Id, LeasePerDay(player.Id), Texts.Lease, context);
+                    }
                 break;
             case AreaProgressed p when double.IsFinite(p.Fraction):
                 var progress = Get(p.Player).Progress;
@@ -228,7 +271,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         foreach (var (area, f) in e.Progress.OrderBy(x => x.Key, StringComparer.Ordinal)) progress[area] = f;
         var parcels = new JsonObject();
         foreach (var (id, p) in e.Parcels.OrderBy(x => x.Key, StringComparer.Ordinal))
-            parcels[id] = new JsonObject { ["paid"] = p.Paid, ["leased"] = p.Leased, ["kind"] = p.Kind, ["ha"] = p.Ha, ["soil"] = p.Soil };
+            parcels[id] = new JsonObject { ["paid"] = p.Paid, ["leased"] = p.Leased, ["rent"] = p.Rent, ["missed"] = p.Missed, ["kind"] = p.Kind, ["ha"] = p.Ha, ["soil"] = p.Soil };
         return new JsonObject { ["houses"] = SaveJson.Strings(e.Houses), ["progress"] = progress, ["parcels"] = parcels, ["ticks"] = e.ConnectedTicks };
     });
 
@@ -242,6 +285,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
                 e.Parcels[id] = new Parcel
                 {
                     Paid = Math.Clamp(SaveJson.Long(node["paid"]), 0, EconomyMath.MaxMoney), Leased = SaveJson.Bool(node["leased"]),
+                    Rent = Math.Clamp(SaveJson.Long(node["rent"]), 0, EconomyMath.MaxMoney), Missed = (int)Math.Clamp(SaveJson.Long(node["missed"]), 0, 1),
                     Kind = SaveJson.String(node["kind"]) ?? "a", Ha = SaveJson.Double(node["ha"]), Soil = SaveJson.Double(node["soil"]),
                 };
         return e;
