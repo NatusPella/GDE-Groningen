@@ -6,6 +6,26 @@ namespace Gde.Interiors;
 
 public sealed partial class InteriorSystem
 {
+    /// <summary>
+    /// The memory of the neighbourhoods in an old game (inbraakburen.js): [cell "x,y", count, seconds ago, homes].
+    /// Only fills an empty memory.
+    /// </summary>
+    public void ImportNeighbours(PlayerId player, JsonArray old, double now)
+    {
+        var rules = _rules.Data.Neighbours;
+        if (!_visitors.TryGetValue(player.Value, out var v)) _visitors[player.Value] = v = new Visitor { Id = player.Value };
+        if (v.Neighbours.Count > 0) return;
+        foreach (var row in old.OfType<JsonArray>())
+        {
+            if (v.Neighbours.Count >= rules.Max || row.Count < 4 || row[0] is not JsonValue k || !k.TryGetValue(out string? key)
+                || key.Split(',') is not [var sx, var sy] || !int.TryParse(sx, out var x) || !int.TryParse(sy, out var y)) continue;
+            var (count, age) = (row[1].Int(), row[2].Num());
+            if (count <= 0 || age < 0 || age > rules.Memory) continue;
+            var homes = (row[3] as JsonArray ?? []).Select(h => (long)h.Num()).ToList();
+            v.Neighbours.Add((x, y, count, now - age, homes));
+        }
+    }
+
     public JsonNode Save()
     {
         var homes = new JsonArray();

@@ -69,6 +69,22 @@ public sealed partial class StreetSceneSystem
 
     public bool Helped(int scene) => _helped.Contains(scene);
 
+    /// <summary>
+    /// What the street still had to say in an old game (straatVervolg). Its days are of another calendar: it comes
+    /// from tomorrow on.
+    /// </summary>
+    public void ImportEchoes(PlayerId player, IEnumerable<string?> kinds)
+    {
+        if (_deeds.TryGetValue(player.Value, out var old) && old.Open.Count > 0) return;
+        foreach (var kind in kinds)
+        {
+            if (kind is null || !StreetDeeds.Kinds.Contains(kind)) continue;
+            if (!_deeds.TryGetValue(player.Value, out var deeds)) _deeds[player.Value] = deeds = new();
+            if (deeds.Open.Count < StreetDeeds.MaxOpen && deeds.Open.All(e => e.Kind != kind))
+                deeds.Open.Add(new Echo { Kind = kind, From = surroundings.Day + StreetDeeds.FirstDay, Until = surroundings.Day + StreetDeeds.LastDay });
+        }
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         // apart: the closure below would otherwise be made for every command of the game

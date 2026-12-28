@@ -70,6 +70,22 @@ public sealed class CityStateSystem(TownData data, Func<PlayerId, string, bool> 
         }
     }
 
+    /// <summary>
+    /// The changes in the city of an old game (citystate.js). Its days are of another calendar: what was announced
+    /// counts from day 0, so it shows after the next night at the latest. Only adds.
+    /// </summary>
+    public void Import(PlayerId player, JsonObject old)
+    {
+        foreach (var (field, applied) in new[] { ("aangekondigd", false), ("doorgevoerd", true) })
+            foreach (var (id, _) in old[field] as JsonObject ?? [])
+            {
+                if (data.Changes.All(c => c.Id != id)) continue;
+                if (!_cities.TryGetValue(player, out var city)) _cities[player] = city = new City();
+                city.Announced.TryAdd(id, 0);
+                if (applied) city.Applied.TryAdd(id, 0);
+            }
+    }
+
     public JsonNode Save() => SaveJson.Players(_cities, Write);
 
     public void Load(JsonNode saved) => SaveJson.Players(SaveJson.Reparse(saved), _cities, Read);

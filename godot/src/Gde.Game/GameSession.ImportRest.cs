@@ -44,6 +44,9 @@ public sealed partial class GameSession
 
         ImportHomes(player, save, context);
         ImportDifficulty(player, save, context);
+        if (save["stad"] is JsonObject city) CityState.Import(player, city);
+        if (save["buren"] is JsonArray neighbours) Interiors.ImportNeighbours(player, neighbours, context.Tick * Simulation.TickSeconds);
+        Services.Scenes.ImportEchoes(player, (save["straatVervolg"] as JsonArray ?? []).Select(v => Word(At(v, "kind"))));
         Cheating.Import(player, Strings(At(save["streken"], "on")));
         if (save["honger"] is JsonObject hunger) Combat.ImportHunger(player, Number(hunger["h"]) ?? 0, Number(hunger["b"]) ?? 0);
 
