@@ -2,7 +2,6 @@
   "transit.train.ticket": "Treinkaartje",
   "transit.train.hit": "Aangereden door de trein!",
   "transit.train.check": "Kaartjes controleren",
-  "transit.train.checked": "Deze wagons zijn al gecontroleerd; na de volgende halte weer.",
   "transit.train.conductor": "Controleloon",
   "transit.train.role_conductor": "Je rijdt mee als conducteur.",
   "transit.train.role_passenger": "Je rijdt mee als passagier.",

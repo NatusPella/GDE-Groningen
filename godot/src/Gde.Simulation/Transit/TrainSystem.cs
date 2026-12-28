@@ -58,7 +58,6 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         public double Time;  // moving: since departure; standing: until departure
         public PlayerId? Driver;
         public int Lever;
-        public int Checked = -1; // the stretch whose tickets were checked
         public double Along, Speed;  // only used with a driver
         public readonly List<Passenger> Aboard = [];
     }
@@ -175,7 +174,6 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         {
             case BoardTrainCommand c: Board(c, context); break;
             case DriveTrainCommand c: Take(c, context); break;
-            case CheckTicketsCommand c: CheckTickets(c, context); break;
             case ThrottleCommand c:
                 foreach (var r in _rides)
                     if (r.Driver == c.Player) r.Lever = Math.Clamp(c.Lever, -1, 1);
@@ -284,24 +282,8 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         return null;
     }
 
-    public const long TicketRound = 8;
-
-    /// <summary>Whether this player rides as conductor of a train another player drives.</summary>
-    public bool IsConductor(PlayerId player) => TryFind(player, out var ride, out _) && ConductorOf(ride) == player;
-
-    // one round through the carriages per stretch between two halts; the fee is for conductor and driver alike
-    private void CheckTickets(CheckTicketsCommand command, SimContext context)
-    {
-        if (!TryFind(command.Player, out var ride, out _) || ConductorOf(ride) != command.Player) return;
-        if (!ride.Moving || ride.Checked == ride.Call)
-        {
-            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.checked")));
-            return;
-        }
-        ride.Checked = ride.Call;
-        _wallet?.Earn(command.Player, TicketRound, new TextKey("transit.train.conductor"), context);
-        if (ride.Driver is { } driver) _wallet?.Earn(driver, TicketRound, new TextKey("transit.train.conductor"), context);
-    }
+    /// <summary>Who holds the lever of this train, if a player does.</summary>
+    public PlayerId? DriverOf(TrainId train) => RideOf(train)?.Driver;
 
     private void Take(DriveTrainCommand command, SimContext context)
     {

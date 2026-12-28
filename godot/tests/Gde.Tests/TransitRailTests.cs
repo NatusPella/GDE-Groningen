@@ -174,20 +174,24 @@ public static class TransitRailTests
         game.Player.Position = train.Leg.Path.At(train.Along + train.Leg.HalfLength).Position;
         game.Sim.Enqueue(new DriveTrainCommand(One, train.Id));
         game.Run(Simulation.TickSeconds, clock: false);
+        var crew = new TrainCrewSystem(game.Trains, game.Wallet);
+        game.Sim.Add(crew);
         game.Sim.Find(two)!.Position = game.Player.Position;
         game.Sim.Enqueue(new BoardTrainCommand(two, train.Id));
         game.Run(Simulation.TickSeconds * 3, clock: false);
-        Check.That(game.Trains.IsConductor(two) && !game.Trains.IsConductor(One), "conductor");
-        var money = game.Wallet.Balance(two);
-        game.Sim.Enqueue(new CheckTicketsCommand(two));
+        var ride = game.Trains.Rider(two)!.Train;
+        Check.That(crew.ConductorOf(ride) == two, "conductor");
+        TrainView driven = default;
+        foreach (var t in game.Trains.Trains)
+            if (t.Id == ride) driven = t;
+        var cars = TrainInterior.Train(driven.Leg);
+        var seated = cars.SelectMany((car, c) => TrainInterior.Passengers(car, TrainInterior.Seed(driven.Id, c), TrainInterior.FillOf(driven.Leg))
+            .Where(p => p.Seated).Select(p => (Car: c, p.Index))).Take(TrainCrewSystem.Goal).ToList();
+        var before = game.Wallet.Money;
+        foreach (var (car, index) in seated) game.Sim.Enqueue(new CheckTicketCommand(two, car, index));
         game.Run(Simulation.TickSeconds * 3, clock: false);
-        Check.Equal(money, game.Wallet.Balance(two), "nothing to check while standing");
-        game.Sim.Enqueue(new ThrottleCommand(One, 1));
-        game.Run(8, clock: false);
-        game.Sim.Enqueue(new CheckTicketsCommand(two));
-        game.Sim.Enqueue(new CheckTicketsCommand(two));
-        game.Run(Simulation.TickSeconds * 3, clock: false);
-        Check.Equal(money + 2 * TrainSystem.TicketRound, game.Wallet.Balance(two), "once per stretch, for both");
+        // the test purse is one for everybody
+        Check.Equal(before + TrainCrewSystem.Pay + TrainCrewSystem.DriverShare, game.Wallet.Money, "pay of the conductor and share of the driver");
     }
 
     [Test]
