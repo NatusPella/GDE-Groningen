@@ -71,13 +71,22 @@ public sealed class SceneFrame
 
     private void Ball(double x, double y, double z) => (BallX, BallY, BallZ) = ((float)x, (float)y, (float)z);
 
-    private void Football(FootballRun run)
+    /// <summary>A match nobody here plays in, for the broadcast.</summary>
+    public void Capture(Match match)
+    {
+        Clear();
+        Activity = "voetbal";
+        Football(match, null, null);
+    }
+
+    private void Football(FootballRun run) => Football(run.Match, run, ((FootballArena)run.Arena!).Park);
+
+    private void Football(Match match, FootballRun? run, Park? park)
     {
         Kind = SceneKind.Football;
-        var match = run.Match;
         foreach (var p in match.Players)
         {
-            var flags = ReferenceEquals(p.Human, run) ? SceneFlags.Mine : SceneFlags.None;
+            var flags = run is not null && ReferenceEquals(p.Human, run) ? SceneFlags.Mine : SceneFlags.None;
             if (p.SentOff) flags |= SceneFlags.Hidden;
             if (p.Stun > 0) flags |= SceneFlags.Down;
             if (p.Role == Role.Keeper) flags |= SceneFlags.Special;
@@ -90,7 +99,7 @@ public sealed class SceneFrame
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
         // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium
-        if (((FootballArena)run.Arena!).Park is { } park) Marks.Add(new SceneMark((float)park.X, (float)park.Y, (float)park.Angle, 0));
+        if (park is not null) Marks.Add(new SceneMark((float)park.X, (float)park.Y, (float)park.Angle, 0));
     }
 
     // Marks: 1 passed well, 2 missed, plus 4 for the one whose turn it is. The ball goes with the player, except in

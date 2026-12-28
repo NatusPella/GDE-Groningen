@@ -10,7 +10,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
     public override string Icon => "soccer-ball";
     public override string Title => T("football.ui.title");
 
-    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad"), T("football.ui.tab.club")];
+    public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad"), T("football.ui.tab.club"), T("football.ui.shares")];
 
     private string Club(string id) => T("football.club." + id);
 
@@ -29,10 +29,8 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         {
             case 0: Overview(sheet, career); break;
             case 1: Table(sheet, career); break;
-            case 2:
-                Squad(sheet, career);
-                Shares(sheet, career);
-                break;
+            case 2: Squad(sheet, career); break;
+            case 4: Shares(sheet, career); break;
             default: ClubCard(sheet, career); break;
         }
         return sheet;

@@ -189,6 +189,12 @@ public sealed partial class ActivitiesView : Node3D
     private void FillFrame(ActivityRun? run)
     {
         if (run is not null) _frame.Capture(_system.ActivityOf(_me)!, run, _system.Data, _focusX, _focusY, (set, id) => _system.HasFound(_me, set, id));
+        else if (_broadcast is not null)
+        {
+            if (Down("foot_interact")) _broadcast = null;
+            _frame.Clear();
+            FillBroadcast();
+        }
         else if (Remote?.Invoke(_frame) != true) _frame.Clear();
     }
 
@@ -423,6 +429,13 @@ public sealed partial class ActivitiesView : Node3D
         if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot) StartCard(spot.Definition);
         _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
+        if (_radar.GetParent() is null)
+        {
+            var layer = new Godot.CanvasLayer { Layer = 2 };
+            AddChild(layer);
+            layer.AddChild(_radar);
+        }
+        _radar.Show(_frame);
     }
 
     private void Head(ActivityDefinition def) => (_card.Title, _card.Icon) = (T(def.Title), SportKeys.IconOf(def.Rules));

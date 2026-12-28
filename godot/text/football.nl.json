@@ -46,6 +46,8 @@
   "football.money.share": "Clubaandelen",
   "football.money.dividend": "Dividend van je clubaandelen",
   "football.ui.shares": "Clubaandelen",
+  "football.ui.watch": "Kijk de uitzending",
+  "football.ui.watch_stop": "Stop met kijken",
   "football.ui.offside_on": "Speel met buitenspel",
   "football.ui.offside_off": "Speel zonder buitenspel",
   "football.ui.share_line": "{0}: {1}% is van jou",
