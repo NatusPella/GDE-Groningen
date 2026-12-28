@@ -10,7 +10,8 @@ name: Klein
 
 on:
   push:
-    branches-ignore: [main, 'ci/integratie', 'ci/release-proef', 'ci/zware-audits']
+    # losse agentbranches van de Godot-port (godot/**) draaien niet: hun rode runs overspoelden de mailbox (28-12)
+    branches: ['**', '!main', '!ci/integratie', '!ci/release-proef', '!ci/zware-audits', '!godot/**', 'godot/main', 'godot/integratie-*']
   workflow_dispatch:
 
 permissions:
