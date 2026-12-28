@@ -109,7 +109,7 @@ public partial class Main : Node3D
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         Stamp(0.1f);
-        _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
+        _session = new GameSession(world, GamePaths.DataSource(), args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves") : ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);
         _session.UseProps(data);
@@ -132,6 +132,7 @@ public partial class Main : Node3D
         SetupMultiplayer(args);
         SetupStart(args);
         SetupBot(args);
+        SetupPlayBot(args);
         if (_bench > 0)
         {
             FrameProbe.Wrap(_session.Simulation);
@@ -165,6 +166,8 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (!_started) return;
+        PlayBotFrame(delta);
+        if (_botFinished) return;
         FrameProbe.Begin();
         UpdateMultiplayer(delta);
         FrameProbe.Mark(FramePart.Net);
@@ -254,7 +257,7 @@ public partial class Main : Node3D
     private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
-    private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0;
+    private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0 || _findings is not null;
 
     private void SaveNow()
     {

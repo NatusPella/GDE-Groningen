@@ -130,6 +130,23 @@ Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
 Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
 
+## Verhaaltest en speelbot
+
+```bash
+godot/scripts/test.sh StoryPlaythroughTests   # het hele verhaal met alle zijmissies, zonder wereld, ca. 15 s
+GDE_STORY_REAL=1 godot/scripts/test.sh TheWholeStoryCanBePlayedInTheRealWorld   # in de gebakken wereld, lang
+godot/scripts/playbot.sh                      # de bot speelt het echte spel, zonder venster
+godot/scripts/playbot.sh --players=3          # een gastheer en twee gasten op deze computer
+```
+
+De verhaaltest faalt op elke stap die niet afgaat. `GDE_STORY_ONLY=id,id` speelt alleen die stappen,
+`GDE_STORY_LOG=1` drukt de duur per stap af. De speelbot (`Main.PlayBot.cs`) loopt en rijdt routes, start missies,
+bijbanen en activiteiten, opent alle schermen en speelt daarna willekeurig. Hij schrijft `speelbot-<naam>.md` in de
+uitvoermap (`godot/reports/speelbot`, of `--out=`): fouten in het log, NaN, door de wereld zakken, vastlopen,
+onbereikbare doelen en haperingen, met de plek erbij. Met `--window` komt er bij elke bevinding een beeld bij; niet
+op een pc waar iemand werkt. Keuzes: `--playbot-parts=walk,drive,story,jobs,activities,menus,fuzz`,
+`--playbot-steps=` (aantal missies, 0 is alle), `--playbot-trips=`, `--playbot-seconds=`, `--playbot-seed=`.
+
 ## Dedicated server
 
 Een sessie zonder speler: het spel zelf, headless (ADR 0110). Eerst bouwen (`dotnet build godot/Gde.slnx`).
