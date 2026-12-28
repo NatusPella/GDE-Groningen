@@ -28,6 +28,15 @@ public static class InteriorShaderTests
     }
 
     [Test]
+    public static void NoRoomSizeComesFromTheScreen()
+    {
+        // a size from screen derivatives differs per pixel and breaks the room into grain
+        var sizes = Regex.Matches(Shader("building.gdshader"), @"vec2 (?:room_)?size = [^;]+;").Select(m => m.Value).ToList();
+        Check.That(sizes.Count >= 3, $"room sizes found: {sizes.Count}");
+        Check.Equal("", string.Join(" ", sizes.Where(v => Regex.IsMatch(v, "dFd|fwidth|uv_metres|along_px|uv_x|uv_y"))), "room sizes");
+    }
+
+    [Test]
     public static void EveryQualityLevelLightsTheSameRooms()
     {
         var building = Shader("building.gdshader");

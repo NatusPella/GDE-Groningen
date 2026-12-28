@@ -339,7 +339,9 @@ public static partial class Props
                 break;
             case InstanceKind.Sticker:
                 // on a wall: +X is the wall normal
-                b.Box(0.006f, 0, 0, 0.004f, 0.09f, 0.09f, Tinted);
+                // a round sticker: a paper rim, the colour and two lines of print
+                b.Flat(0.004f, 0, 0.048f, 0.048f, 12, paper).Flat(0.005f, 0, 0.042f, 0.042f, 12, Tinted)
+                    .Flat(0.006f, 0.008f, 0.03f, 0.009f, 4, Hex(0xe8c93a)).Flat(0.006f, -0.017f, 0.019f, 0.0045f, 4, paper);
                 break;
         }
         return b;

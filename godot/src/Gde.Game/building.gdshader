@@ -47,6 +47,10 @@ const vec3 FRAMES[12] = {
     vec3(0.290, 0.302, 0.314), vec3(0.949, 0.937, 0.902), vec3(0.184, 0.353, 0.227), vec3(0.788, 0.725, 0.604)
 };
 
+// the room behind one bay of a facade window, in metres: fixed, because a size measured from screen derivatives
+// differs from pixel to pixel and tears the room into grain
+const vec2 ROOM_BAY = vec2(3.0, 2.9);
+
 float hash21(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -129,8 +133,6 @@ void fragment() {
     float flip = dot(along_px, uv_x) < 0.0 ? -1.0 : 1.0;
     float cos_view = dot(ray, n);
     vec3 room_ray = vec3(dot(ray, tangent) * flip, ray.y, abs(cos_view));
-    // metres per step of UV.x and UV.y
-    vec2 uv_metres = vec2(length(along_px) / max(length(uv_x), 1e-6), length(vec2(dFdx(p.y), dFdy(p.y))) / max(length(uv_y), 1e-6));
     // the glass mirrors more and shows less at a grazing angle
     float through = 0.96 - 0.96 * pow(1.0 - clamp(abs(cos_view), 0.0, 1.0), 5.0);
     // 1 while the things in a room can be told apart, 0 where a room is a handful of pixels
@@ -163,7 +165,8 @@ void fragment() {
         // the lower left corner of this pane: the same for every pixel of it
         vec2 corner = p.xz - tangent.xz * flip * UV.x;
         vec2 key = floor(corner * 2.0 + 0.21);
-        float room_seed = mod(key.x * 17.0 + key.y * 131.0 + floor((p.y - UV.y) * 2.0 + 0.3) * 7.0, 8192.0);
+        // by storey; no edge of a step at a usual sill height (0.35, 0.9), or the pixels of one pane pick two rooms
+        float room_seed = mod(key.x * 17.0 + key.y * 131.0 + floor((p.y - UV.y) * 0.5 + 0.185) * 7.0, 8192.0);
         // one front is one business: a shop or, now and then, a cafe
         int kind = !shop_glass ? ROOM_HOME : room_hash(mod(plane, 8192.0), 30.0) < 0.3 ? ROOM_CAFE : ROOM_SHOP;
         if (detailed > 0.5) {
@@ -221,7 +224,7 @@ void fragment() {
         float room_seed = mod(floor(UV.x) * 13.0 + floor(UV.y) * 157.0 + float(building) * 389.0 + plane * 59.0, 8192.0);
         int kind = surface == 4 ? ROOM_OFFICE : ROOM_HOME;
         if (pane > 0.0 && detailed > 0.5) {
-            vec2 room_size = clamp(floor(uv_metres * 20.0 + 0.5) / 20.0, vec2(1.4, 2.2), vec2(6.0, 5.0));
+            vec2 room_size = ROOM_BAY;
             vec2 pane_q = vec2((cell.x - 0.5) / wide + 0.5, (cell.y - sill_at) / max(top_at - sill_at, 0.05));
             room_glow = room_light(room_ray, cell * room_size, room_size, pane_q, vec2(wide, top_at - sill_at) * room_size,
                     room_seed, kind, min(room_detail, detail), gde_night) * through;
@@ -345,7 +348,7 @@ void fragment() {
         float office_seed = mod(floor(UV.x) * 13.0 + floor(UV.y) * 157.0 + plane * 59.0 + floor(seed * 255.0 + 0.5) * 389.0, 8192.0);
         if (surface == 3 && detailed > 0.5 && pane > 0.0) {
             // glass fronts: offices behind them
-            vec2 room_size = clamp(floor(uv_metres * 20.0 + 0.5) / 20.0, vec2(1.4, 2.2), vec2(6.0, 5.0));
+            vec2 room_size = ROOM_BAY;
             glow = room_light(room_ray, cell * room_size, room_size, cell, room_size, office_seed, ROOM_OFFICE,
                     min(room_detail, detail), gde_night) * through * pane;
             colour *= mix(1.0, 0.4, pane * through);

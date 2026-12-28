@@ -348,6 +348,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
                     if (reed.Length > 0) parts.Add(new Part(cells.Count, null, InstanceKind.Reed, reed));
                 }
+                else if (kind is InstanceKind.Sticker)
+                {
+                    // onto the facade as drawn; a tile without its near buildings shows none
+                    var stuck = WallStickers.Settle(items, baked.SelectMany(c => c.Meshes).Where(m => m.Kind == MeshKind.BuildingNear));
+                    if (stuck.Length > 0) parts.Add(new Part(cells.Count, null, kind, stuck));
+                }
                 else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
