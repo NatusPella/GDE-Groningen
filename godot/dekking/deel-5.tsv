@@ -272,7 +272,7 @@ game/js/vaarnetworker.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Si
 game/js/vaarnetworker.js	Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie	csharp	godot/src/Gde.World/VaarNet.cs		
 game/js/vaarvracht.js	Vrachtcontracten op het water (De Drie Zusters)	ontbreekt		Geen watervracht gevonden (S)	
 game/js/validity.js	Verlopen verhaalberichten niet bezorgen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
-game/js/validity.js	Wachtrij van telefoonberichten met geldigheid	niet-overgenomen		De Godot-port bezorgt verhaalberichten direct op de telefoon; er is geen wachtrij waarin een bericht kan verouderen.	Moeten berichten toch wachten tot de speler vrij is?
+game/js/validity.js	Wachtrij van telefoonberichten met geldigheid	csharp	godot/src/Gde.Game/Ui/Logic/StoryMail.cs:StoryMail godot/src/Gde.Game/Main.Mail.cs:DeliverMail		
 game/js/vastlopen.js	Voertuig losmaken als het klem zit	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs:StuckNet		
 game/js/vaultkit.js	Springen, hek over en klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs:VaultReach		
 game/js/vaultpose.js	Springen, hek over en klimmen	csharp	godot/src/Gde.Simulation/Player/WalkerBody.cs:VaultReach		

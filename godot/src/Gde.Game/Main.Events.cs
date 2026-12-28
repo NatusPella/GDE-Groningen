@@ -56,6 +56,11 @@ public partial class Main
 
     private void Handle(IEvent happened)
     {
+        if (!HoldMail(happened)) Present(happened);
+    }
+
+    private void Present(IEvent happened)
+    {
         _combat?.Handle(happened);
         _people.Hear(happened);
         _remote?.Hear(happened);
