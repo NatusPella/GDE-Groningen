@@ -32,7 +32,10 @@ public sealed class PropField
 
     private readonly Dictionary<(int, int), List<Prop>> _grid = [];
     private readonly HashSet<(int, int)> _tiles = [];
-    private readonly Dictionary<(int, int), Task<List<Prop>>> _reading = [];
+    private readonly Dictionary<(int, int), Task<(List<Prop> Props, List<Point> Furniture)>> _reading = [];
+    private readonly Dictionary<(int, int), List<Point>> _furniture = [];
+    // pieces put in while playing; the rest is as baked, the same on every computer
+    private readonly HashSet<long> _made = [];
     private Dictionary<(int, int), string> _files = [];
 
     public void Open(string bakedDirectory)
@@ -58,6 +61,12 @@ public sealed class PropField
     private static (int, int) CellOf(double x, double y) => ((int)Math.Floor(x / Cell), (int)Math.Floor(y / Cell));
 
     public void Add(in Prop prop)
+    {
+        _made.Add(prop.Key);
+        Put(prop);
+    }
+
+    private void Put(in Prop prop)
     {
         var key = CellOf(prop.X, prop.Y);
         if (!_grid.TryGetValue(key, out var list)) _grid[key] = list = [];
@@ -85,20 +94,48 @@ public sealed class PropField
         {
             if (!task.IsCompleted) continue;
             if (task.IsCompletedSuccessfully)
-                foreach (var prop in task.Result) Add(prop);
+            {
+                foreach (var prop in task.Result.Props) Put(prop);
+                _furniture[tile] = task.Result.Furniture;
+            }
             _tiles.Add(tile);
             _reading.Remove(tile);
         }
     }
 
-    private static List<Prop> Read(string file, double originX, double originY)
+    /// <summary>Whether every tile within reach of the point has been read; asks for them when not.</summary>
+    public bool Loaded(double x, double y, double reach)
+    {
+        Want(x, y);
+        Collect();
+        for (var i = (int)Math.Floor((x - reach - OriginX) / TileSize); i <= (int)Math.Floor((x + reach - OriginX) / TileSize); i++)
+        for (var j = (int)Math.Floor((y - reach - OriginY) / TileSize); j <= (int)Math.Floor((y + reach - OriginY) / TileSize); j++)
+            if (_files.ContainsKey((i, j)) && !_tiles.Contains((i, j))) return false;
+        return true;
+    }
+
+    /// <summary>As <see cref="Near"/>, but only what was baked: what every computer has, however long it has been playing.</summary>
+    public void BakedNear(double x, double y, double reach, List<Prop> into)
+    {
+        Near(x, y, reach, into);
+        into.RemoveAll(p => _made.Contains(p.Key));
+    }
+
+    /// <summary>Where the terraces of a read tile have their tables and parasols, as baked; null while not read.</summary>
+    public IReadOnlyList<Point>? Furniture((int, int) tile) => _furniture.GetValueOrDefault(tile);
+
+    private static (List<Prop>, List<Point>) Read(string file, double originX, double originY)
     {
         var props = new List<Prop>();
+        var furniture = new List<Point>();
         foreach (var cell in BakedTileFile.Read(file))
         foreach (var (kind, items) in cell.Instances)
         foreach (var item in items)
+        {
+            if (kind is InstanceKind.CafeTable or InstanceKind.Parasol) furniture.Add(new Point(originX + item.X, originY + item.Z));
             if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
-        return props;
+        }
+        return (props, furniture);
     }
 
     /// <summary>Appends the props whose middle lies within reach of the point.</summary>

@@ -29,6 +29,7 @@ public partial class CombatEffects : Node3D
     private int _next;
     private Effects.ParticlePool _puffs = null!, _gore = null!, _hot = null!;
     private OmniLight3D _flashLight = null!;
+    private readonly Effects.BlastFx[] _blasts = new Effects.BlastFx[3];
     private float _flashGlow;
     private double _originX, _originY;
 
@@ -37,6 +38,7 @@ public partial class CombatEffects : Node3D
         AddChild(_puffs = new Effects.ParticlePool(400, false));
         AddChild(_gore = new Effects.ParticlePool(160, false));
         AddChild(_hot = new Effects.ParticlePool(300, true));
+        for (var i = 0; i < _blasts.Length; i++) AddChild(_blasts[i] = new Effects.BlastFx());
         AddChild(_flashLight = new OmniLight3D { LightColor = new Color("ffb45a"), OmniRange = 11, ShadowEnabled = false, Visible = false });
         for (var i = 0; i < Max; i++) AddChild(_meshes[i] = new MeshInstance3D { Mesh = _box, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
@@ -135,11 +137,10 @@ public partial class CombatEffects : Node3D
 
     public void Explosion(WorldPos at, bool carbid)
     {
-        Flash(at, 0.6, Fire, carbid ? 2.4f : 0.9f, 0.12);
-        Light(at, 1.5, carbid ? 3 : 1.5f);
-        Spray(at, 0.6, Fire, 30, carbid ? 8 : 5, 0, 0, 0.14f, 0.5);
-        Spray(at, 0.8, Smoke, 20, 2.5, 0, 0, 0.35f, 1.4, gravity: -1);
-        if (!carbid) Spray(at, 0.8, Spark, 30, 7, 0, 0, 0.06f, 1.0);
+        Light(at, 1.5, carbid ? 3 : 2);
+        // a free one of the pool, else the oldest
+        var blast = _blasts.FirstOrDefault(x => !x.Busy) ?? _blasts.MaxBy(x => x.Age)!;
+        blast.Fire(at.X, at.Y, at.Height + 0.05, carbid);
     }
 
     /// <summary>Takes away all blood at once, for the moment the viewer switches it off.</summary>
@@ -156,6 +157,7 @@ public partial class CombatEffects : Node3D
         _puffs.Advance(delta, originX, originY);
         _gore.Advance(delta, originX, originY);
         _hot.Advance(delta, originX, originY);
+        foreach (var blast in _blasts) blast.Advance(delta, originX, originY);
         _flashGlow *= (float)Math.Exp(-26 * delta);
         _flashLight.Visible = _flashGlow > 0.02f;
         _flashLight.LightEnergy = 6 * _flashGlow;

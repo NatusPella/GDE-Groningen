@@ -150,7 +150,34 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             _black.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         }
         MoveChild(_black, -1);
-        _black.Color = new Color(0, 0, 0, (float)_fade);
+        Gde.Game.Ui.ScreenTransition.Cover(_black, _fade, Gde.Game.Ui.Wipe.Iris);
+        Caption();
+    }
+
+    private Label? _caption;
+
+    // the name of where one is going slides along with the closing circle
+    private void Caption()
+    {
+        if (_caption is null)
+        {
+            AddChild(_caption = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center });
+            _caption.AddThemeFontSizeOverride("font_size", 72);
+            _caption.AddThemeColorOverride("font_color", new Color("f3ead3"));
+            _caption.AddThemeColorOverride("font_outline_color", new Color("1d1b17"));
+            _caption.AddThemeConstantOverride("outline_size", 16);
+        }
+        MoveChild(_caption, -1);
+        var covered = (float)Math.Clamp((_fade - 0.55) / 0.45, 0, 1);
+        // no name over somebody else's door, the farm or the museum
+        _caption.Visible = covered > 0 && (_phase == Phase.Leaving || _visitId is null && _home is null);
+        if (!_caption.Visible) return;
+        _caption.Text = texts(new TextKey(_phase == Phase.Leaving ? "ui.wipe.out" : "ui.wipe.home"));
+        var screen = _black!.Size;
+        var slide = (Gde.Game.Ui.ScreenTransition.Calm?.Invoke() ?? false) ? 0 : (1 - covered) * (1 - covered) * screen.X * 0.25f;
+        _caption.Size = new Vector2(screen.X, 110);
+        _caption.Position = new Vector2(_phase == Phase.Leaving ? slide : -slide, screen.Y / 2 - 55);
+        _caption.Modulate = new Color(1, 1, 1, covered);
     }
 
     private void Build()
@@ -294,7 +321,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private void Clear()
     {
         foreach (var child in GetChildren())
-            if (child != _black) child.QueueFree();
+            if (child != _black && child != _caption) child.QueueFree();
         (_flat, _walk) = (null, null);
         _names.Clear();
     }
