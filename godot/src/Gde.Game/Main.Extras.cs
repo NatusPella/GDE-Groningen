@@ -216,7 +216,7 @@ public partial class Main
         {
             Add("wheel.camera", () => _cabinCamera = !_cabinCamera);
             if (_sideJobs?.Controller.OnBus == true) Add("wheel.kneel", _sideJobs.Controller.Kneel);
-            Add("wheel.hold", () => _hold.Toggle(mine.Speed));
+            Add("wheel.hold", () => ToggleHold(mine));
             Add("wheel.highbeam", () => Send(new ToggleHighBeam(Me)));
             Add("wheel.hazards", () => Send(new ToggleHazards(Me)));
             if (Gearbox.Tops(mine.Spec) is not null) Add("wheel.gearbox", () => Send(new SetGearbox(Me, !mine.Manual)));

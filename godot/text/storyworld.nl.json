@@ -1,5 +1,6 @@
 {
- "story.requires.night": "Dit kan alleen 's nachts. Wacht tot tien uur 's avonds.",
+ "story.requires.night": "Dit kan alleen 's nachts, vanaf tien uur. Slaap of wacht thuis, of doe intussen iets anders: het verhaal loopt niet weg.",
+ "story.wait.left": "Nog ongeveer {0} uur tot het donker is.",
  "story.requires.owns.bike": "Hiervoor heb je een eigen fiets nodig. De fietsenwinkel verkoopt ze.",
  "story.world.miss": "Net niet. Wacht op het goede moment en probeer het opnieuw.",
  "story.ui.journal": "Verhaaldagboek",

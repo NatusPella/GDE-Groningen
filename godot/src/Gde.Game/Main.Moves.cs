@@ -87,6 +87,15 @@ public partial class Main
     private double MinPitch => FirstPerson || InCabin ? -1.0 : -0.1;
 
     /// <summary>The pedals with speed hold on top.</summary>
+    // on your own field the key keeps the pace of the job (game/js/werkcruise.js)
+    private void ToggleHold(Gde.Vehicles.Vehicle mine)
+    {
+        var work = mine.Spec.Family == Gde.Vehicles.VehicleFamily.Tractor && _session.FarmDrive.Of(Me) is not null;
+        const double pace = (Gde.Economy.FarmDriveSystem.MinSpeed + Gde.Economy.FarmDriveSystem.GoodSpeed) / 2;
+        if (work ? !_hold.ToggleWork(mine.Speed, pace) : !_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
+        else _hud?.Say(!_hold.On ? "vehicle.msg.hold_off" : work ? "vehicle.msg.cruise_on" : "vehicle.msg.hold_on");
+    }
+
     private double HeldThrottle(double throttle, double brake) => _hold.Throttle(throttle, brake, MyVehicle?.Speed ?? 0);
 
     private bool PressMoves(InputEvent happened)
@@ -108,8 +117,7 @@ public partial class Main
             }
             else if (Is("vehicle_hold"))
             {
-                if (!_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
-                else _hud?.Say(_hold.On ? "vehicle.msg.hold_on" : "vehicle.msg.hold_off");
+                ToggleHold(mine);
             }
             else if (Is("vehicle_highbeam")) Send(new ToggleHighBeam(Me));
             else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));

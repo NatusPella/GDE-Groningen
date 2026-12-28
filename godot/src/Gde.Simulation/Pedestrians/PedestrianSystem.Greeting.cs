@@ -105,7 +105,11 @@ public sealed partial class PedestrianSystem
             : stares ? LineGroup.Stare
             : _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance ? LineGroup.Mayor
             : context.Random.NextDouble() < ChatChance ? LineGroup.Chat : LineGroup.Greet;
-        Say(best, group, context, 2.6);
+        if (group is LineGroup.Greet or LineGroup.Chat && _life is not null
+            && Neighbourhoods?.At(player.Position.X, player.Position.Y) is { } mix && DistrictVoices.Of(mix.Name) is { } voice
+            && context.Random.NextDouble() < DistrictVoices.Chance)
+            Say(best, voice[context.Random.Below(voice.Length)], context, 2.6);
+        else Say(best, group, context, 2.6);
         _greetAt[best] = context.Tick + Ticks(90);
         _bumpAt[best] = context.Tick + Ticks(6);
         context.Publish(new PlayerGreeted(id, true));

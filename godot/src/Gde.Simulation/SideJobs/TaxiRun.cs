@@ -8,6 +8,10 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
     public const double PickupRadius = 8, StopSpeed = 1.5, DropRadius = 8, ReturnChance = 0.3;
     public const int Offers = 3, Regulars = 3;
 
+    /// <summary>A ride over quiet streets pays a little more (game/js/taximijlpalen.js).</summary>
+    public const double ShortcutMetres = 400, ShortcutShare = 0.6, ShortcutBonus = 4;
+
+    private double _mainMetres, _quietMetres;
     private Fare _fare = null!;
     private WorldPos _from, _to;
     private bool _riding, _vomited;
@@ -55,6 +59,7 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         _from = Point(c, fare.From);
         _to = Point(c, fare.To[c.Random.Below(fare.To.Length)]);
         (_riding, _vomited, _comfort, _boarding, _hitWait) = (false, false, 100, 0, 0);
+        (_mainMetres, _quietMetres) = (0, 0);
         _distance = _from.DistanceTo(_to);
     }
 
@@ -87,6 +92,9 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         if (_regulars.Count > Regulars) _regulars.RemoveAt(0);
     }
 
+    public static double Shortcut(double main, double quiet) =>
+        main + quiet >= ShortcutMetres && quiet / (main + quiet) >= ShortcutShare ? ShortcutBonus : 0;
+
     protected override void Tick(RunContext c)
     {
         _hitWait -= c.Delta;
@@ -99,6 +107,9 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
             c.Say(new TextKey($"sidejobs.fare.{_fare.Id}.board"));
             return;
         }
+        var metres = c.Speed * c.Delta;
+        if (c.World.MajorRoad(c.LeaderPosition.X, c.LeaderPosition.Y)) _mainMetres += metres;
+        else _quietMetres += metres;
         if (_hitWait <= 0 && (c.Bump > 0 || c.Brake > 8))
         {
             _hitWait = 1;
@@ -113,6 +124,9 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         Remember(_fare, _comfort);
         var pay = Math.Max(5, 12 + _distance / 35 + (_fare.Rush ? 10 : 0) - (_vomited ? 25 : 0));
         c.Say(new TextKey($"sidejobs.fare.{_fare.Id}.done"));
+        var bonus = Shortcut(_mainMetres, _quietMetres);
+        if (bonus > 0) c.Say(Texts.TaxiShortcut);
+        pay += bonus;
         Complete(pay, tip + HelpTip, _comfort >= 80 && !_vomited, _comfort >= 80 ? Texts.TaxiHappy : _comfort < 40 ? Texts.TaxiPale : Texts.Done);
     }
 
@@ -123,6 +137,8 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         (view.AtMarker, view.Aboard) = _riding ? (SideJobLoad.None, SideJobLoad.Person) : (SideJobLoad.Person, SideJobLoad.None);
         (view.Done, view.Total, view.Quality) = (_riding ? 1 : 0, 2, _riding ? _comfort / 100 : null);
         view.Prompt = new TextKey($"sidejobs.fare.{_fare.Id}.who");
+        // the running tip: what the customer would give now (game/js/taxiklanten.js)
+        if (_riding) view.Facts.Add(_comfort >= 80 ? Texts.TaxiTipBig : _comfort >= 50 ? Texts.TaxiTipSmall : Texts.TaxiTipNone);
         if (_riding || player != c.Leader) return;
         if (Returning) view.Facts.Add(Texts.TaxiRegular);
         if (_offered > 1) view.Facts.Add(Texts.TaxiOther);

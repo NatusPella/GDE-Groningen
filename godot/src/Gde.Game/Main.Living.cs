@@ -79,6 +79,8 @@ public partial class Main
             if (CounterPages.Serves(shop.Sub))
                 return (T("living.counter.open"), () => OpenGoods(shop.Sub));
         }
+        if (!_driving && places.Sites.Nearest(SiteSet.Of(SiteKind.Taxi), at.X, at.Y, TaxiRanks.Reach) >= 0)
+            return (T("map.taxirank.prompt"), () => _nav?.OpenMap());
         if (places.Sites.Nearest(SiteSet.Of(SiteKind.Eatery), at.X, at.Y, CounterReach) >= 0)
             return (T("living.eatery.order"), () => Send(new OrderDrinkCommand(Me)));
         if (_interiors is { Indoors: true })

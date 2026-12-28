@@ -94,6 +94,8 @@
   "vehicle.boottrailer.name": "Boottrailer",
   "vehicle.paardentrailer.name": "Paardentrailer",
   "vehicle.msg.too_far": "Je staat te ver van het voertuig.",
+  "vehicle.msg.cruise_on": "Werkcruise aan: de trekker houdt de werksnelheid, jij stuurt. Gas of rem zet hem uit.",
+  "vehicle.msg.no_other": "Geen ander voertuig in de buurt.",
   "vehicle.msg.moving": "Wacht tot het voertuig stilstaat.",
   "vehicle.msg.full": "Er is geen plek meer vrij.",
   "vehicle.msg.reserved": "Dit voertuig hoort bij de opdracht van een andere groep.",

@@ -58,6 +58,24 @@ public sealed class ProvinceSideJobWorld(WorldIndex index, Func<double> hour, Fu
         return ((ISideJobWorld)new CalmStreets()).StreetPoint(near, min, max, random);
     }
 
+    private const double OnRoad = 9;
+
+    public bool MajorRoad(double x, double y)
+    {
+        var tile = WorldIndex.TileOf(x, y);
+        if (!index.Tiles.ContainsKey(tile)) return false;
+        foreach (var row in Roads(tile))
+        {
+            if (row.Rank < 3) continue;
+            double ex = row.B.X - row.A.X, ey = row.B.Y - row.A.Y;
+            var length = ex * ex + ey * ey;
+            var u = length > 0 ? Math.Clamp(((x - row.A.X) * ex + (y - row.A.Y) * ey) / length, 0, 1) : 0;
+            double dx = row.A.X + ex * u - x, dy = row.A.Y + ey * u - y;
+            if (dx * dx + dy * dy <= OnRoad * OnRoad) return true;
+        }
+        return false;
+    }
+
     private static bool Reaches(int i, int j, WorldPos near, double min, double max)
     {
         if (WorldIndex.Distance(i, j, near.X, near.Y) > max) return false;

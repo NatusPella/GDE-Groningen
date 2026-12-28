@@ -63,6 +63,7 @@ public partial class Main
         var missing = stage is null ? _session.Story.Missing(Me) : null;
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
+        WaitRing(stage);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -94,6 +95,8 @@ public partial class Main
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         goal += PanelText();
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
+        // how long the wait still is, so it never looks as if the story is stuck
+        if (missing == "night") goal += "\n" + string.Format(T("story.wait.left"), (int)Math.Ceiling(Gde.Story.StoryFacts.HoursUntilDark(_session.Clock.Hour)));
         if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
@@ -155,6 +158,20 @@ public partial class Main
             : (FocusX + Math.Sin(_cameraYaw) * 1.2, FocusY + Math.Cos(_cameraYaw) * 1.2, 1.3);
         var spot = Scene(x, y, _session.World.GroundHeight(x, y) + up);
         return _camera.IsPositionBehind(spot) ? null : _camera.UnprojectPosition(spot);
+    }
+
+    private Story.WaitCircle? _waitCircle;
+
+    private void WaitRing(Gde.Story.StageDef? stage)
+    {
+        if (stage is not { Kind: Gde.Story.StageKind.Hold, Seconds: > 0, At: { } spot } || (_director?.Filming ?? false) || _inRoom)
+        {
+            if (_waitCircle is not null) _waitCircle.Visible = false;
+            return;
+        }
+        if (_waitCircle is null) AddChild(_waitCircle = new Story.WaitCircle());
+        var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
+        _waitCircle.Show(Scene(spot.X, spot.Y, 0.08), spot.Radius, Math.Clamp((run?.Held ?? 0) / stage.Seconds, 0, 1));
     }
 
     private void Beacon(WorldPos? at)

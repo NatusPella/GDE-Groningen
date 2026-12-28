@@ -65,6 +65,12 @@ public static partial class AudioCues
                 Add("hairdryer_blast", delay: 1.6);
                 break;
 
+            // the workshop (game/js/tuningsfx.js): paint and then the ratchet; a free change is silent
+            case Gde.Economy.LookChanged e when e.Player == me && e.Price > 0:
+                Add("spray_can");
+                Add("wrench_ratchet", delay: 0.5);
+                break;
+
             case VehicleRepaired e when e.Player == me:
                 Add("wrench_ratchet");
                 Add("impact_wrench", delay: 0.6);

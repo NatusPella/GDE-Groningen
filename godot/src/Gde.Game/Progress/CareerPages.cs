@@ -84,8 +84,15 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         for (var i = 0; i < 5; i++)
             sheet.Line(F("football.ui.value", T("football.ui.attribute." + i), career.Attributes[i]),
                 new Choice(T("football.ui.attribute." + i), new TrainFootball(Me, i), !career.TrainedToday && career.InjuredDays == 0));
+        // a bid from a higher class is a talk with two fair answers (game/js/voetbalbod.js)
+        if (career.Offers.Count > 0 && career.Division is "talent" or "terp")
+        {
+            for (var i = 0; i < 3; i++) sheet.Line(T($"football.bod.{career.Division}.{i}"));
+            if (career.Captain) sheet.Line(T("football.bod.captain"));
+        }
         foreach (var offer in career.Offers)
-            sheet.Line(F("football.ui.offer", Club(offer)), new Choice(T("football.ui.accept"), new AcceptClubOffer(Me, offer)));
+            sheet.Line(F("football.ui.offer", Club(offer)), new Choice(T("football.bod.go"), new AcceptClubOffer(Me, offer)),
+                new Choice(T(career.Captain ? "football.bod.stay_captain" : "football.bod.stay"), new DeclineClubOffer(Me, offer)));
         sheet.Line("", new Choice(T("football.ui.quit"), new QuitFootballCareer(Me)));
     }
 

@@ -76,6 +76,7 @@ public partial class Main
         };
         SetupLiving();
         SetupCityLife();
+        SetupTaxiRanks();
     }
 
     private readonly List<Gde.Net.PlayerView> _inRoomPlayers = [];

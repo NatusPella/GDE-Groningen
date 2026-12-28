@@ -355,8 +355,19 @@ public partial class CutsceneDirector : Node3D
                 _confirmed = _subtitled;
             }
         }
+        // a voice longer than its cue stretches the scene (game/js/voicetiming.js): the next line and the end wait for it
+        var next = _line < lines.Length ? lines[_line].At : _film.Duration;
+        if (_time + delta >= next && _audio.Speaking && _voiceWait < MostVoiceWait)
+        {
+            _voiceWait += delta;
+            return;
+        }
+        _voiceWait = 0;
         _time += delta;
     }
+
+    private const double MostVoiceWait = 8;
+    private double _voiceWait;
 
     private void Speak()
     {
@@ -371,6 +382,7 @@ public partial class CutsceneDirector : Node3D
             // through the mixer: the voice slider, mute and ducking apply
             if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
             else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story);
+            if (_line < lines.Length && _playing.First(s => s.Id == lines[_line].Scene).Lines[lines[_line].Line].Clip is { } coming) _audio.Prewarm(coming);
         }
         else if (_subtitled >= 0 && _time > lines[_subtitled].At + lines[_subtitled].Dur + 0.25)
         {

@@ -238,6 +238,19 @@ public partial class Main
     private long Stand() => (long)(MyVehicle?.Id.Value ?? 0) * 16
         + (_driving ? 1 : 0) + (InCabin || FirstPerson ? 2 : 0) + (OnTrain || OnBus || OnJourney ? 4 : 0);
 
+    private float? _swimLevel;
+
+    // the camera of a swimmer rides on a calm water line instead of bobbing along (game/js/swimcam.js)
+    private float? SwimAnchor(double delta)
+    {
+        var terrain = _session.World.Terrain!;
+        if (!terrain.IsDeepWater(_walkX, _walkY)) return _swimLevel = null;
+        var level = (float)terrain.WaterLevel(_walkX, _walkY) - 0.5f;
+        if (_walkZ > level + 2) return _swimLevel = null;
+        var from = _swimLevel ?? level;
+        return _swimLevel = from + Math.Clamp((level - from) * (float)Math.Min(1, delta * 5), -5 * (float)delta, 5 * (float)delta);
+    }
+
     private void PlaceStand(double delta)
     {
         _car.Position = Scene(_x, _y, _z);
@@ -273,6 +286,11 @@ public partial class Main
         var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
             : _driving && MyVehicle is { } own ? FollowRig.Of(own.Spec, Models.Mesh(own.Spec).GetAabb().End.Y) : FollowRig.Foot;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
+        if (!_driving && SwimAnchor(delta) is { } surface)
+        {
+            body.Y = surface;
+            pitch = Math.Max(pitch, Mathf.DegToRad(4));
+        }
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * (float)rig.Eye;
         var arm = rig.Radius * _options.CameraDistance;

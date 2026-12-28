@@ -355,6 +355,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                     context.Publish(new FootballCareerChanged(o.Player));
                 }
                 break;
+            case DeclineClubOffer d when Need(d.Player, context) is { } c:
+                if (c.Offers.Remove(d.Club)) context.Publish(new FootballCareerChanged(d.Player));
+                break;
             case BuyFootballClub b when Need(b.Player, context) is { } c:
             {
                 var club = data.Find(c.Club)!;

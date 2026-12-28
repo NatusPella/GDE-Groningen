@@ -11,6 +11,9 @@ public sealed class StoryFacts(EconomyCatalog catalog, GarageSystem garage, IClo
 
     public const string Driving = "driving";
 
+    /// <summary>Hours until a step that waits for the night can start (game/js/waitstep.js); zero when it is dark.</summary>
+    public static double HoursUntilDark(double hour) => hour >= NightFrom || hour < NightUntil ? 0 : NightFrom - hour;
+
     private readonly string[] _bikes = catalog.Vehicles.Values.Where(v => v.Kind == "bike").Select(v => v.Id).ToArray();
 
     public bool Has(PlayerId player, string fact)

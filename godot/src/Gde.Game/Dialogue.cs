@@ -87,5 +87,6 @@ public partial class Dialogue : Node
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio
         if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
         else _audio.SpeakLine(new(line.Speaker), new(line.Text), SpeechClass.Story);
+        if (up + 1 < lines.Length && lines[up + 1].Clip is { } coming) _audio.Prewarm(coming);
     }
 }

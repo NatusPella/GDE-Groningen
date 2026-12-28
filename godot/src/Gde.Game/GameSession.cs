@@ -91,6 +91,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
         Vehicles.Wind = Weather.WindVelocity;
+        Vehicles.Breeze = () => Gde.Activities.Wind.At(Clock.Day, Clock.Hour);
         Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic)) { Gate = this, Wallet = Economy.Wallet };
         Simulation.Add(Clock);
         Simulation.Add(Weather);

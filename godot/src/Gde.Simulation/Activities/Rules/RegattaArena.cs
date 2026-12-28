@@ -33,6 +33,8 @@ public sealed class Sailboat
     public ArenaRun? Skipper;
     public double Skill = 1;
     internal double Tack, TackTime;
+    /// <summary>Over the line before the gun (game/js/zeilwedstrijd.js): seconds added to the time.</summary>
+    public double Penalty;
 }
 
 public static class Sailing
@@ -88,6 +90,7 @@ public sealed class RegattaArena : ActivityArena
 {
     public const double BuoyReach = 20, TimeLimit = 900, AverageSpeed = 2.6;
     public const int Laps = 2;
+    public const double Countdown = 12, EarlyPenalty = 5;
     private static readonly double[] BotSkill = [0.62, 0.74, 0.86];
 
     private readonly IActivityWorld _world;
@@ -201,6 +204,10 @@ public sealed class RegattaArena : ActivityArena
         }
     }
 
+    // the start line runs through the first buoy, across the first leg
+    private bool Over(Sailboat boat) =>
+        (boat.X - Buoys[0].X) * (Buoys[1].X - Buoys[0].X) + (boat.Y - Buoys[0].Y) * (Buoys[1].Y - Buoys[0].Y) > 0;
+
     private static void Sail(Sailboat boat, Spot buoy, Wind wind, double dt)
     {
         const double tackAngle = Math.PI / 3;
@@ -232,13 +239,23 @@ public sealed class RegattaArena : ActivityArena
         }
         if (_time == 0) Start();
         _time += dt;
-        var wind = Wind;
+        var breeze = Wind;
         foreach (var boat in _boats)
         {
             if (boat.Time is not null) continue;
             var buoy = Buoys[boat.Next];
-            if (boat.Skipper is { } s) Sailing.Step(boat, s.AxisX, s.AxisY, wind, dt);
-            else Sail(boat, buoy, wind, dt);
+            var wind = breeze with { Speed = breeze.Speed * Gust.Factor(boat.X, boat.Y, _time, breeze) };
+            if (boat.Skipper is { } s)
+            {
+                Sailing.Step(boat, s.AxisX, s.AxisY, wind, dt);
+                if (_time < Countdown && boat.Penalty == 0 && Over(boat))
+                {
+                    boat.Penalty = EarlyPenalty;
+                    s.Say("early", EarlyPenalty);
+                }
+            }
+            // the computer sailors wait for the gun
+            else if (_time >= Countdown) Sail(boat, buoy, wind, dt);
             boat.Skipper?.Live(_time);
             if ((buoy.X - boat.X) * (buoy.X - boat.X) + (buoy.Y - boat.Y) * (buoy.Y - boat.Y) > BuoyReach * BuoyReach) continue;
             boat.Rounded++;
@@ -246,12 +263,13 @@ public sealed class RegattaArena : ActivityArena
             if (++boat.Next < Buoys.Length) continue;
             boat.Next = 0;
             if (++boat.Lap < Laps) continue;
-            boat.Time = _time;
-            var f = _time / TargetTime;
+            var time = Math.Max(0, _time - Countdown) + boat.Penalty;
+            boat.Time = time;
+            var f = time / TargetTime;
             // the factor already follows the difficulty
             var medal = f <= 1.0 * _factor ? 3 : f <= 1.25 * _factor ? 2 : f <= 1.6 * _factor ? 1 : 0;
             // alone the prize goes by medal, a contest pays per place
-            boat.Skipper?.Complete(_time, medal, money: _solo is not null && Seats.Count == 1 ? _solo[medal] : null);
+            boat.Skipper?.Complete(time, medal, money: _solo is not null && Seats.Count == 1 ? _solo[medal] : null);
         }
         if (_time < TimeLimit) return;
         foreach (var seat in Seats) seat.Complete(_time, 0, failed: true);
