@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
-const opt = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const opt = (name, fallback) =>
+  process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const slash = (path) => resolve(path).replaceAll('\\', '/');
 const clips = opt('clips', 'reports/trailer/clips');
 const cards = opt('cards', 'reports/trailer/cards');
@@ -83,7 +84,8 @@ const sounds = [
   [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 5.0, 4],
 ];
 // where the music steps back for a voice, in seconds of the trailer: filled from the sounds and the films
-const MUSIC = -4, UNDER = -11;
+const MUSIC = -4,
+  UNDER = -11;
 
 let at = 0;
 const shots = picture.map(([shot, from, seconds, gain], i) => {
@@ -98,7 +100,12 @@ const startOf = (key) => {
   return found.at;
 };
 
-const probe = (file) => Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout);
+const probe = (file) =>
+  Number(
+    spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], {
+      encoding: 'utf8',
+    }).stdout,
+  );
 const files = [];
 const item = (file) => {
   if (!existsSync(file)) throw new Error(`missing ${file}`);
@@ -109,11 +116,44 @@ const music = audio('trailer/trailer_gameplay.mp3');
 const cmd = (id, params) => ({ id, params });
 
 const places = [];
-for (const s of shots) places.push(cmd('timeline.place', { item: item(slash(join(clips, `${s.shot}.mp4`))), track: 'V1', audioTrack: 'A1', seconds: s.at, sourceIn: { seconds: s.from }, duration: { seconds: s.seconds } }));
-for (const [card, shot, after, seconds] of titles) places.push(cmd('timeline.place', { item: item(slash(join(cards, `${card}.png`))), track: 'V3', seconds: startOf(shot) + after, duration: { seconds } }));
+for (const s of shots)
+  places.push(
+    cmd('timeline.place', {
+      item: item(slash(join(clips, `${s.shot}.mp4`))),
+      track: 'V1',
+      audioTrack: 'A1',
+      seconds: s.at,
+      sourceIn: { seconds: s.from },
+      duration: { seconds: s.seconds },
+    }),
+  );
+for (const [card, shot, after, seconds] of titles)
+  places.push(
+    cmd('timeline.place', {
+      item: item(slash(join(cards, `${card}.png`))),
+      track: 'V3',
+      seconds: startOf(shot) + after,
+      duration: { seconds },
+    }),
+  );
 // a dark green wash behind the end card
-places.push(cmd('timeline.place', { item: item(slash(join(cards, 'wash.png'))), track: 'V2', seconds: startOf('end'), duration: { seconds: picture.at(-1)[2] } }));
-places.push(cmd('timeline.place', { item: item(music), track: 'A2', seconds: 0, sourceIn: { seconds: 9.58 }, duration: { seconds: length } }));
+places.push(
+  cmd('timeline.place', {
+    item: item(slash(join(cards, 'wash.png'))),
+    track: 'V2',
+    seconds: startOf('end'),
+    duration: { seconds: picture.at(-1)[2] },
+  }),
+);
+places.push(
+  cmd('timeline.place', {
+    item: item(music),
+    track: 'A2',
+    seconds: 0,
+    sourceIn: { seconds: 9.58 },
+    duration: { seconds: length },
+  }),
+);
 const spoken = [];
 for (const [file, shot, after] of sounds) {
   const start = startOf(shot) + after;
@@ -124,12 +164,22 @@ for (const [file, shot, after] of sounds) {
 // the lines inside the films
 spoken.push([startOf('bank') + 0.4, startOf('bank') + 7.5], [startOf('elfhoog') + 0.3, startOf('elfhoog') + 7.9]);
 
-const head = [cmd('file.newProject', { name: 'GDE trailer' }), cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 3 })];
+const head = [
+  cmd('file.newProject', { name: 'GDE trailer' }),
+  cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 3 }),
+];
 const script = `${out}.jsonl`;
 const run = (commands) => {
   writeFileSync(script, commands.map((c) => JSON.stringify(c)).join('\n') + '\n');
-  const done = spawnSync(cli, ['--data-dir', `${out}.data`, '--save-as', `${out}.fcproj`, 'run', script, '--compact', '--keep-going'], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 3600000 });
-  const results = done.stdout.trim().split('\n').map((line) => JSON.parse(line));
+  const done = spawnSync(
+    cli,
+    ['--data-dir', `${out}.data`, '--save-as', `${out}.fcproj`, 'run', script, '--compact', '--keep-going'],
+    { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 3600000 },
+  );
+  const results = done.stdout
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
   for (const r of results) if (!r.ok) console.log('FilmCraft:', r.line, r.id, r.error);
   return results;
 };
@@ -153,46 +203,120 @@ shots.forEach((s, i) => {
     edit.push(cmd('sequence.applyAudioTransition', { clip: soundOf[i], frames: 8, edge: 'out', align: 'end' }));
   }
 });
-sounds.forEach(([, , , db], i) => gain(sfxId[i], db));
+sounds.forEach(([, , , db], i) => {
+  gain(sfxId[i], db);
+});
 // a little warmer and richer: the picture of the game is soft
 shots.forEach((s, i) => {
   if (['bank', 'elfhoog'].includes(s.shot)) return;
   edit.push(cmd('effects.apply', { clips: [videoId[i]], effect: 'lumetri' }));
-  for (const [param, value] of [['contrast', 14], ['saturation', 112], ['temperature', 4]]) edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'lumetri', param, value }));
+  for (const [param, value] of [
+    ['contrast', 14],
+    ['saturation', 112],
+    ['temperature', 4],
+  ])
+    edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'lumetri', param, value }));
 });
 titles.forEach(([, shot, after, seconds, down, pops], i) => {
   const start = startOf(shot) + after;
-  edit.push(cmd('sequence.applyVideoTransition', { clip: titleId[i], effect: 'cross_dissolve', frames: pops || shot === 'end' ? 4 : 14, edge: 'in', align: 'start' }));
-  if (start + seconds < length) edit.push(cmd('sequence.applyVideoTransition', { clip: titleId[i], effect: 'cross_dissolve', frames: 10, edge: 'out', align: 'end' }));
-  if (down) edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'position', value: [960, 540 + down] }));
+  edit.push(
+    cmd('sequence.applyVideoTransition', {
+      clip: titleId[i],
+      effect: 'cross_dissolve',
+      frames: pops || shot === 'end' ? 4 : 14,
+      edge: 'in',
+      align: 'start',
+    }),
+  );
+  if (start + seconds < length)
+    edit.push(
+      cmd('sequence.applyVideoTransition', {
+        clip: titleId[i],
+        effect: 'cross_dissolve',
+        frames: 10,
+        edge: 'out',
+        align: 'end',
+      }),
+    );
+  if (down)
+    edit.push(
+      cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'position', value: [960, 540 + down] }),
+    );
   if (pops) {
     edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'anchor', value: [420, 900] }));
-    edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'position', value: [420, 900 + down] }));
-    for (const [t, value] of [[0, 126], [0.12, 97], [0.2, 100]]) edit.push(cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'scale', value, time: Math.round((start + t) * TICKS), keyframe: true }));
+    edit.push(
+      cmd('effects.setParam', { clip: titleId[i], effect: 'motion', param: 'position', value: [420, 900 + down] }),
+    );
+    for (const [t, value] of [
+      [0, 126],
+      [0.12, 97],
+      [0.2, 100],
+    ])
+      edit.push(
+        cmd('effects.setParam', {
+          clip: titleId[i],
+          effect: 'motion',
+          param: 'scale',
+          value,
+          time: Math.round((start + t) * TICKS),
+          keyframe: true,
+        }),
+      );
   }
 });
-edit.push(cmd('sequence.applyVideoTransition', { clip: washId, effect: 'cross_dissolve', frames: 12, edge: 'in', align: 'start' }));
+edit.push(
+  cmd('sequence.applyVideoTransition', {
+    clip: washId,
+    effect: 'cross_dissolve',
+    frames: 12,
+    edge: 'in',
+    align: 'start',
+  }),
+);
 // from dark to the first picture is no use for a hook; the end does fade out
-edit.push(cmd('sequence.applyVideoTransition', { clip: videoId.at(-1), effect: 'dip_to_black', frames: 36, edge: 'out', align: 'end' }));
+edit.push(
+  cmd('sequence.applyVideoTransition', {
+    clip: videoId.at(-1),
+    effect: 'dip_to_black',
+    frames: 36,
+    edge: 'out',
+    align: 'end',
+  }),
+);
 
 // the music: full, a step back under voices, out at the end
 // the last line falls in the breakdown, where the song fades out anyway
-const merged = spoken.filter(([from]) => from < length - 2.6).sort((a, b) => a[0] - b[0]).reduce((all, s) => {
-  const last = all.at(-1);
-  if (last && s[0] - last[1] < 1) last[1] = Math.max(last[1], s[1]);
-  else all.push([...s]);
-  return all;
-}, []);
+const merged = spoken
+  .filter(([from]) => from < length - 2.6)
+  .sort((a, b) => a[0] - b[0])
+  .reduce((all, s) => {
+    const last = all.at(-1);
+    if (last && s[0] - last[1] < 1) last[1] = Math.max(last[1], s[1]);
+    else all.push([...s]);
+    return all;
+  }, []);
 const keys = [[0, merged[0]?.[0] < 0.5 ? UNDER : MUSIC]];
 for (const [from, to] of merged) {
   if (from >= 0.5) keys.push([from - 0.3, MUSIC], [from, UNDER]);
   keys.push([to, UNDER], [to + 0.4, MUSIC]);
 }
 keys.push([length - 2.6, MUSIC], [length - 2.4, UNDER], [length - 0.05, -60]);
-for (const [t, value] of keys) edit.push(cmd('mixer.setKeyframe', { strip: 'A2', lane: 'volume', time: Math.round(t * TICKS), value }));
+for (const [t, value] of keys)
+  edit.push(cmd('mixer.setKeyframe', { strip: 'A2', lane: 'volume', time: Math.round(t * TICKS), value }));
 edit.push(cmd('mixer.setStrip', { strip: 'A2', mode: 'Read' }));
 
 if (!process.argv.includes('--no-export'))
-  edit.push(cmd('file.exportMedia', { path: out, format: 'h264', width: 1920, height: 1080, fps: 60, bitrateMode: 'crf', crf: 18, loudnessLufs: -14.5 }));
+  edit.push(
+    cmd('file.exportMedia', {
+      path: out,
+      format: 'h264',
+      width: 1920,
+      height: 1080,
+      fps: 60,
+      bitrateMode: 'crf',
+      crf: 18,
+      loudnessLufs: -14.5,
+    }),
+  );
 run([...base, ...edit]);
 console.log(`${length} s -> ${out}`);

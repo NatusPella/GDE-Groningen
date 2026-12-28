@@ -57,7 +57,13 @@ function parkingSign(lot) {
     cy = p.reduce((s, q) => s + q[1], 0) / p.length;
   let best = null;
   for (const r of map.roadsNear(cx, cy, 50)) {
-    if (!['major', 'normal', 'minor'].includes(r.cat) || /motorway|trunk|service|track/.test(r.type || '') || r.bridge || r.tunnel) continue;
+    if (
+      !['major', 'normal', 'minor'].includes(r.cat) ||
+      /motorway|trunk|service|track/.test(r.type || '') ||
+      r.bridge ||
+      r.tunnel
+    )
+      continue;
     for (let i = 1; i < r.pts.length; i++) {
       const [ax, ay] = r.pts[i - 1],
         [bx, by] = r.pts[i],
@@ -87,7 +93,8 @@ function parkingSign(lot) {
 const LATERAL = 0.6;
 function extraSigns(s) {
   const out = [];
-  const plate = (id, height) => out.push({ id, x: s.x, y: s.y, a: s.a, clear: Math.max(0.3, (s.clear || 2.2) - height) });
+  const plate = (id, height) =>
+    out.push({ id, x: s.x, y: s.y, a: s.a, clear: Math.max(0.3, (s.clear || 2.2) - height) });
   if (s.id === 'G11' && s.arm?.node) {
     const { ux, uy, node } = s.arm;
     const off = (s.road.width || 2) / 2 + LATERAL;
@@ -171,7 +178,8 @@ for (const [bi, bj] of blocks.values()) {
     if (!signById(s.id)) continue;
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
-    for (const e of extraSigns(s)) if (signById(e.id)) signs.push([round(e.x), round(e.y), round(e.a), round(e.clear), e.id]);
+    for (const e of extraSigns(s))
+      if (signById(e.id)) signs.push([round(e.x), round(e.y), round(e.a), round(e.clear), e.id]);
   }
   for (const lot of facilitiesOf('parking')) {
     if (!inside(lot.x, lot.y)) continue;

@@ -10,7 +10,11 @@ const game = resolve(here, '..', '..', 'src', 'Gde.Game');
 const out = resolve(process.argv[2] ?? 'cards');
 mkdirSync(out, { recursive: true });
 
-const CREAM = '0xF3EAD3', INK = '0x1D1B17', GREEN = '0x0E6B3C', RED = '0xE8505B', YELLOW = '0xF9C712';
+const CREAM = '0xF3EAD3',
+  INK = '0x1D1B17',
+  GREEN = '0x0E6B3C',
+  RED = '0xE8505B',
+  YELLOW = '0xF9C712';
 // ffmpeg's filter syntax cannot take a drive letter: paths relative to the out dir
 const rel = (path) => relative(out, path).replaceAll('\\', '/');
 const font = rel(join(game, 'fonts', 'BarlowCondensed-ExtraBold.ttf'));
@@ -19,7 +23,15 @@ let files = 0;
 function text(words, { size, color, x, y, box, pad = 0, shadow, shift = 0 }) {
   const file = `t${files++}.txt`;
   writeFileSync(join(out, file), words);
-  const parts = [`fontfile=${font}`, `textfile=${file}`, `fontsize=${size}`, `fontcolor=${color}`, `x=${x}+${shift}`, `y=${y}+${shift}`, 'y_align=font'];
+  const parts = [
+    `fontfile=${font}`,
+    `textfile=${file}`,
+    `fontsize=${size}`,
+    `fontcolor=${color}`,
+    `x=${x}+${shift}`,
+    `y=${y}+${shift}`,
+    'y_align=font',
+  ];
   if (box) parts.push('box=1', `boxcolor=${box}`, `boxborderw=${pad}`);
   if (shadow) parts.push(`shadowcolor=${shadow[0]}`, `shadowx=${shadow[1]}`, `shadowy=${shadow[1]}`);
   return `drawtext=${parts.join(':')}`;
@@ -36,7 +48,26 @@ function plate(words, { size, color, fill, x, y, pad, edge = 6, shadow }) {
 }
 
 function render(name, filters) {
-  const run = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black@0.0:s=1920x1080,format=rgba', '-vf', filters.join(','), '-frames:v', '1', '-update', '1', `${name}.png`], { cwd: out, encoding: 'utf8' });
+  const run = spawnSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=c=black@0.0:s=1920x1080,format=rgba',
+      '-vf',
+      filters.join(','),
+      '-frames:v',
+      '1',
+      '-update',
+      '1',
+      `${name}.png`,
+    ],
+    { cwd: out, encoding: 'utf8' },
+  );
   if (run.status !== 0) throw new Error(`${name}: ${run.stderr}`);
 }
 
@@ -65,16 +96,61 @@ const center = '(w-text_w)/2';
 const logo = rel(join(game, 'branding', 'splash.png'));
 const words = [
   text('Zomer vol misdaad', { size: 96, color: CREAM, x: center, y: 618, shadow: [INK, 6] }),
-  ...plate('Een zomer in Grunn. Kon minder.', { size: 54, color: INK, fill: YELLOW, x: center, y: 768, pad: 18, edge: 5 }),
+  ...plate('Een zomer in Grunn. Kon minder.', {
+    size: 54,
+    color: INK,
+    fill: YELLOW,
+    x: center,
+    y: 768,
+    pad: 18,
+    edge: 5,
+  }),
   text('GRATIS · NEDERLANDS GESPROKEN', { size: 40, color: CREAM, x: center, y: 892 }),
   text('Een game van NatusPella', { size: 34, color: `${CREAM}@0.8`, x: center, y: 956 }),
   text('18+', { size: 40, color: CREAM, x: 96, y: 980, box: RED, pad: 12 }),
 ];
-const end = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black@0.0:s=1920x1080,format=rgba', '-i', logo, '-filter_complex',
-  `[1]scale=470:470:flags=lanczos[l];[0][l]overlay=(W-w)/2:96:format=auto,${words.join(',')}`, '-frames:v', '1', '-update', '1', 'einde.png'], { cwd: out, encoding: 'utf8' });
+const end = spawnSync(
+  'ffmpeg',
+  [
+    '-v',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=black@0.0:s=1920x1080,format=rgba',
+    '-i',
+    logo,
+    '-filter_complex',
+    `[1]scale=470:470:flags=lanczos[l];[0][l]overlay=(W-w)/2:96:format=auto,${words.join(',')}`,
+    '-frames:v',
+    '1',
+    '-update',
+    '1',
+    'einde.png',
+  ],
+  { cwd: out, encoding: 'utf8' },
+);
 if (end.status !== 0) throw new Error(end.stderr);
 console.log(`cards in ${out}`);
 
 // the wash under the end card
-const wash = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0x0C2416@0.86:s=1920x1080,format=rgba', '-frames:v', '1', '-update', '1', 'wash.png'], { cwd: out, encoding: 'utf8' });
+const wash = spawnSync(
+  'ffmpeg',
+  [
+    '-v',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=0x0C2416@0.86:s=1920x1080,format=rgba',
+    '-frames:v',
+    '1',
+    '-update',
+    '1',
+    'wash.png',
+  ],
+  { cwd: out, encoding: 'utf8' },
+);
 if (wash.status !== 0) throw new Error(wash.stderr);

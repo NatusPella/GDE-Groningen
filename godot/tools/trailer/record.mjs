@@ -10,7 +10,8 @@ import { groups } from './shots.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const project = resolve(here, '..', '..', 'src', 'Gde.Game');
-const opt = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const opt = (name, fallback) =>
+  process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const out = resolve(opt('out', 'reports/trailer'));
 const godot = opt('godot', process.env.GODOT);
@@ -30,16 +31,47 @@ const raw = join(out, `raw-${name}.avi`),
   report = join(out, `report-${name}.json`),
   trimmed = join(out, `film-${name}.avi`),
   override = join(project, 'override.cfg');
-const run = (program, args, options = {}) => spawnSync(program, args, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 1 << 28, ...options });
+const run = (program, args, options = {}) =>
+  spawnSync(program, args, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 1 << 28, ...options });
 try {
   rmSync(report, { force: true });
   writeFileSync(override, '[editor]\n\nmovie_writer/mjpeg_quality=0.93\n');
   console.log(`recording ${shots.map((s) => s.id).join(' ')}`);
-  const game = run(godot, ['--path', project, '--write-movie', raw, '--fixed-fps', `${fps}`, '--resolution', '640x360', '--position', '0,0', '--audio-driver', 'Dummy', '--',
-    `--data=${data}`, `--world=${data}`, '--quality=ultra', '--no-error-log', '--cheats', `--trailer=${plan}`, `--trailer-report=${report}`], { timeout: 40 * 60000 });
+  const game = run(
+    godot,
+    [
+      '--path',
+      project,
+      '--write-movie',
+      raw,
+      '--fixed-fps',
+      `${fps}`,
+      '--resolution',
+      '640x360',
+      '--position',
+      '0,0',
+      '--audio-driver',
+      'Dummy',
+      '--',
+      `--data=${data}`,
+      `--world=${data}`,
+      '--quality=ultra',
+      '--no-error-log',
+      '--cheats',
+      `--trailer=${plan}`,
+      `--trailer-report=${report}`,
+    ],
+    { timeout: 40 * 60000 },
+  );
   const log = `${game.stdout}\n${game.stderr}`;
   writeFileSync(join(out, `log-${name}.txt`), log);
-  console.log(log.split('\n').filter((l) => /^trailer:|ERROR|Exception/.test(l)).slice(0, 40).join('\n'));
+  console.log(
+    log
+      .split('\n')
+      .filter((l) => /^trailer:|ERROR|Exception/.test(l))
+      .slice(0, 40)
+      .join('\n'),
+  );
 } finally {
   rmSync(override, { force: true });
 }
@@ -52,8 +84,32 @@ let from = 0;
 for (const shot of shots) {
   const frames = Math.round(shot.seconds * fps);
   const clip = join(out, 'clips', `${shot.id}.mp4`);
-  const cut = run('ffmpeg', ['-v', 'error', '-y', '-ss', (from / fps).toFixed(5), '-i', trimmed, '-frames:v', `${frames}`, '-t', (frames / fps).toFixed(5),
-    '-vf', 'scale=1920:1080:in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-c:a', 'aac', '-b:a', '256k', clip]);
+  const cut = run('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    '-ss',
+    (from / fps).toFixed(5),
+    '-i',
+    trimmed,
+    '-frames:v',
+    `${frames}`,
+    '-t',
+    (frames / fps).toFixed(5),
+    '-vf',
+    'scale=1920:1080:in_range=full:out_range=tv,format=yuv420p',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'medium',
+    '-crf',
+    '15',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '256k',
+    clip,
+  ]);
   if (cut.status !== 0) console.log(cut.stderr);
   from += frames;
 }
