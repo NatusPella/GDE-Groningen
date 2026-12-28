@@ -13,7 +13,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
 | Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
 | Borden, winkels, straatmeubilair | `scenery_export.mjs`, `street_export.mjs`, `sign_faces.mjs` | `roadsigns/`, `facilities.js`, `winkelkit.js`, three.js | JSON en een binair straatbestand (hangt van de wereld af) | open |
-| Details | `detail_export.mjs` | ruim twintig systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | open |
+| Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
 | Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
@@ -35,12 +35,64 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
 
 1. Wereld samenvoegen en grondkleur (gedaan).
 2. `sign_faces.mjs` en `street_export.mjs` met `scenery_export.mjs`: regels over kaartgegevens, weinig 3D.
-3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen.
+3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen (gedaan, het script is weg).
 4. `hero_export.mjs` en `kit_export.mjs`: de modelbouwers. Vaste modellen (die niet van de plek afhangen) kunnen als
    bevroren meshbestand in git als ze klein zijn; de plaatsing wordt C#.
 5. Interieurs.
 
+Stap 3, eerste deel (byte-gelijk met `--only=pitches,squares,sea` op de provinciewereld, ook `flats.json`): `DetailPitches.cs`,
+`DetailSea.cs` en het plein in `DetailParts.cs`. Vergelijken kan met `Gde.Baker detail-parts <JS-wereld> <bestand>`.
+
+Stap 3, tweede deel (byte-gelijk met `--only=barriers,farprops,horeca,waterspots`, ook `rotors.json`):
+`DetailKits.cs`, `DetailSpots.cs`, `DetailFarProps.cs` en `DetailData.cs` (namen en afzettingen overgenomen uit
+`horecanamen.js` en `roadclosuresdata.js`). `DetailMap.cs` beantwoordt de kaartvragen zoals het spel dat doet: het
+rooster van `spatialgrid.js`, droge kruisingen (`markDryRoad`), dubbel ingetekend water (`waterdupes.js`) en gerepareerde
+slootlinten. Een volgend systeem vraagt de kaart daar.
+
 Stap 2 tot en met 5 is veel werk: de importgraaf van elke exporter loopt door honderden modules van `game/js`.
+
+## Bewijs per stap
+
+Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
+vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
+anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
+
+Stap 3, derde deel. Vergeleken met de delen uit een hele run van het script (per deel weggeschreven), alle byte-gelijk:
+landplekken en perrons (`DetailPlatforms.cs`; de perrons van de landhaltes, die `stationtravel.js` aan de kaart
+toevoegt, maakt `DetailStations.cs`), parkeerterreinen (`DetailParking.cs`, met de oorknipper van three.js in
+`Earcut.cs` en `facilities.json` in `DetailFacilities.cs`), garages (`DetailGarages.cs`), sluizen
+(`DetailSluices.cs`), vliegvelden (`DetailAirfields.cs`), en de scheepswerf en het skatepark als bevroren model
+(`DetailModels.cs`, `models/*.gdc.gz`: ze kijken niet naar de kaart). De spoordekken gaven geen driehoeken en zijn
+uit het script.
+
+Straatnaambordjes (`DetailStreetNames.cs`): welk van twee nabije einden het bord krijgt, hangt van de volgorde van de
+wegen af. Het spel houdt ze in één raster: eerst de vaste stad op id, dan de overlayrijen, dan wat binnenstroomt. Met de
+volgorde die het script zelf had, is de C#-uitvoer byte-gelijk. De eigen volgorde van C# komt daar niet helemaal op
+uit, omdat die van het script ook afhing van wat zijn tegelcache nog vasthield (twee runs verschillen ongeveer 20
+bordjes): 8741 tegen 8755 bordjes, ongeveer 230 op een andere hoek van dezelfde straat (eerder ongeveer 640).
+
+Stap 3, vierde deel: het dak van Paddepoel, de boerenerven, de weegbrug, het carbidveld, de padelbanen en discgolf.
+De vaste vormen staan per onderdeel in `models/*.gdm.gz` (een keer met de bouwers van het spel gemaakt); welke
+onderdelen er staan en waar, beslist C# op de kaart (`DetailPlaces.cs`, `DetailSport.cs`). Gelijk aan een hele run van
+het script (hoekpunten op twee decimalen en kleuren).
+
+Stap 3, laatste deel. `detail_export.mjs` is weg.
+
+- Reclameborden, plaquette en Peerd (`DetailFlavour.cs`): gelijk aan het script.
+- Kaartautomaten en seinpalen (`DetailRail.cs`): gelijk, behalve 26 palen die het script op de dubbele reliëfhoogte
+  zette (0,1 tot 1,5 m).
+- Sfeerlaag (`DetailAtmosphere.cs`, `DetailModelBuilder.cs`): alle driehoeken van het script, plus de blauwe
+  voetbrug (H.N. Werkmanbrug), die het script wel plande maar nooit wegschreef.
+- Kades (`DetailQuays.cs`): kademeubilair, riet en woonboten. Ongeveer 1 tot 2% van de driehoeken wijkt af: bij water
+  dat zowel vast als gestreamd in de kaart staat, kiest C# op een paar plekken een andere oeverindeling. Muren,
+  oevervlakken en brugdekken zaten niet in de uitvoer van het script.
+- Snackautomaten: nu op de eigen plekken van het spel (de snackrijen van `data-src/places/points.json` en de
+  stadsstations), 99 in plaats van de 10 van het script.
+
+Nog niet bekeken in beeld. Het Godot-spel tekent snack- en kaartautomaten ook zelf (`VendingView.cs`,
+`FolkView.cs`); of de gebakken exemplaren blijven, is nog te beslissen.
+
+De vaste vormen in `models/` maak je opnieuw met `node tools/Gde.Baker/models_export.mjs <gebouwde wereld>`.
 
 ## Bewijs per stap
 

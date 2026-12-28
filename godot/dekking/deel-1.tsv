@@ -51,10 +51,10 @@ game/js/akte1sets.js	Aankleding van de ruimtes van akte 1	csharp	godot/src/Gde.S
 game/js/akte2_plan.js	Spektakel van akte 2 en de bietencampagne	csharp	godot/src/Gde.Simulation/Story/Talk/MissionBriefer.cs BriefStage; godot/src/Gde.Game/SideJobs/HarvestCrowd.cs HarvestCrowd		
 game/js/akte34_beats.js	Extra gebeurtenissen in akte 3 en 4	csharp	godot/src/Gde.Simulation/Story/StoryData.cs StepKind; godot/tools/story/convert.mjs		
 game/js/altmarker.js	Hoogtemarkering bij ringen en doelen in de lucht	csharp	godot/src/Gde.Game/Craft/AviationView.cs beams		
-game/js/ambience3d.js	Sfeer per zone in de wereld (rekwisieten en leven)	csharp	godot/src/Gde.Game/Places/TowerLights.cs TowerLights; godot/src/Gde.Game/City/BirdView.cs BirdView; godot/src/Gde.Game/Transit/TourBoatSystem.cs TourBoatSystem; godot/tools/Gde.Baker/detail_export.mjs atmosphere		
-game/js/ambiencedata.js	Tabellen van de sfeerlaag	csharp	godot/tools/Gde.Baker/detail_export.mjs		
-game/js/ambiencemodels.js	Modellen van de sfeerlaag	csharp	godot/tools/Gde.Baker/detail_export.mjs		
-game/js/ambienceplan.js	Plaatsing van de sfeerlaag op de kaart	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/js/ambience3d.js	Sfeer per zone in de wereld (rekwisieten en leven)	csharp	godot/src/Gde.Game/Places/TowerLights.cs TowerLights; godot/src/Gde.Game/City/BirdView.cs BirdView; godot/src/Gde.Game/Transit/TourBoatSystem.cs TourBoatSystem; godot/tools/Gde.Baker/DetailAtmosphere.cs		
+game/js/ambiencedata.js	Tabellen van de sfeerlaag	csharp	godot/tools/Gde.Baker/DetailAtmosphere.cs		
+game/js/ambiencemodels.js	Modellen van de sfeerlaag	csharp	godot/tools/Gde.Baker/models_export.mjs; godot/tools/Gde.Baker/DetailAtmosphere.cs		
+game/js/ambienceplan.js	Plaatsing van de sfeerlaag op de kaart	csharp	godot/tools/Gde.Baker/DetailAtmosphere.cs		
 game/js/ambientaircraft.js	Ambient vliegverkeer bij Eelde	csharp	godot/src/Gde.Game/Transit/AirTraffic.cs AirTraffic		
 game/js/ambientaircraft3d.js	Modellen van het ambient vliegverkeer	csharp	godot/src/Gde.Game/Transit/AirView.cs AirView		
 game/js/ambientaircraftrun.js	Ambient vliegverkeer in de wereld	csharp	godot/src/Gde.Game/Transit/AirTraffic.cs AirTraffic		
@@ -173,7 +173,7 @@ game/js/bezitwaarden.js	Totaalwaarden in de kop	csharp	godot/src/Gde.Game/Busine
 game/js/bezitwoningen.js	Woningbord in het Bezit-scherm	csharp	godot/src/Gde.Game/Living/HousingPages.cs HousingPages; godot/src/Gde.Simulation/Economy/HousingSystem.cs HousingSystem		
 game/js/bezitworldhooks.js	Bezit-gebeurtenissen laten Tessa en de wereld reageren	csharp	godot/src/Gde.Simulation/Town/LandSystem.cs		
 game/js/bezorgstatus.js	HUD voor de maaltijdbezorger	csharp	godot/src/Gde.Game/SideJobs/SideJobsView.cs SideJobsView; godot/src/Gde.Simulation/SideJobs/DeliveryRun.cs DeliveryRun		
-game/js/bietenhal.js	Weegbrug bij de Suikerhal in de bietenmissie	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/js/bietenhal.js	Weegbrug bij de Suikerhal in de bietenmissie	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/bietenrules.js	Bietenoogst als bijbaan (rooien in rijen)	csharp	godot/src/Gde.Simulation/SideJobs/FieldRun.cs FieldRun; godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs SideJobSystem		
 game/js/bigmoment.js	Grote momenten beeldvullend (missie gehaald of mislukt)	csharp	godot/src/Gde.Game/Ui/BigMomentView.cs BigMomentView		
 game/js/bijbaan_aaa.js	Regelkaart per bijbaan	csharp	godot/src/Gde.Game/Activities/JobCard.cs JobCard		
@@ -289,7 +289,7 @@ game/js/carbid.js	Carbidschieten	csharp	godot/src/Gde.Simulation/Activities/Rule
 game/js/carbidintro.js	Introscène van het carbidschieten	csharp	godot/src/Gde.Game/Main.CarbidIntro.cs CarbidIntroCamera		
 game/js/carbidprops3d.js	Melkbussen en props op het carbidveld	csharp	godot/src/Gde.Game/Activities/ActivityProps.cs ActivityProps		
 game/js/carbidrules.js	Regels van het carbidschieten	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs CarbidRun		
-game/js/carbidset.js	Het erf van boer Roelf	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/js/carbidset.js	Het erf van boer Roelf	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/cardlines.js	Hoofdpersoon zegt iets bij een HUD-kaart	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs Card; godot/src/Gde.Game/Main.Talk.cs CardFor		
 game/js/cardlog.js	Logboek van HUD-meldingen	csharp	godot/src/Gde.Game/Phone/PhoneCard.cs PhoneCard		
 game/js/cardtime.js	Hoe lang een melding blijft staan	csharp	godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs NoticeRhythm		

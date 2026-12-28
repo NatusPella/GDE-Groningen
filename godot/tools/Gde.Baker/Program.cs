@@ -11,11 +11,20 @@ if (args is ["world", var built, var merged])
     return 0;
 }
 
+// the details on their own, or some parts of them: to look at what they give
+if (args is ["detail-parts", var world, var file, .. var chosen])
+{
+    var written = DetailParts.Write(world, FindGame() ?? throw new InvalidOperationException("game directory not found"), file, file + ".flats.json", file + ".rotors.json",
+        chosen.Length > 0 ? chosen[0].Split(',') : null);
+    Console.WriteLine(string.Join(", ", written.Counts.Select(c => $"{c.Key} {c.Value}")));
+    return 0;
+}
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <world of the step \"world\"> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>] [--details=<file of detail_export.mjs>]");
+    Console.Error.WriteLine("usage: Gde.Baker <world of the step \"world\"> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>]");
     return 1;
 }
 
@@ -39,7 +48,7 @@ var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, jsWorld, output);
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld);
-var details = LoadDetails(options.GetValueOrDefault("--details"), game, jsWorld, output);
+var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
@@ -232,34 +241,21 @@ static Scenery LoadScenery(string? file, string? game, string input)
     throw new InvalidOperationException("no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
 }
 
-// platforms, horeca, parking, the sea and the rest of the game's world (detail_export.mjs)
-static Details LoadDetails(string? file, string? game, string input, string output)
+// platforms, horeca, parking, the sea and the rest of what no table of the tiles holds (DetailParts.cs)
+static Details LoadDetails(string? game, string input, string output)
 {
-    // the numbers of the export, for the coverage test; a failed export must not leave those of an earlier one
+    // the numbers of the bake, for the coverage test; a failed bake must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
     File.Delete(counts);
-    if (file is not null)
+    var file = Path.GetTempFileName();
+    try
     {
-        if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
+        var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), file,
+            Path.GetFullPath(Path.Combine(output, "flats.json")), Path.GetFullPath(Path.Combine(output, "rotors.json")));
+        parts.WriteCounts(counts);
         return Details.Load(file);
     }
-    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "detail_export.mjs"));
-    if (script is not null && File.Exists(script))
-    {
-        var export = Path.GetTempFileName();
-        try
-        {
-            var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
-                "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")),
-                "--flats=" + Path.GetFullPath(Path.Combine(output, "flats.json")) };
-            using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
-            node.WaitForExit();
-            if (node.ExitCode == 0) return Details.Load(export);
-        }
-        catch (System.ComponentModel.Win32Exception) { }
-        finally { File.Delete(export); }
-    }
-    throw new InvalidOperationException("no platforms, horeca fronts, parking or sea (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --details=)");
+    finally { File.Delete(file); }
 }
 
 static string? FindGame()

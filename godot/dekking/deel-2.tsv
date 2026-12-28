@@ -57,11 +57,11 @@ game/js/dsscroll.js	Vervagende rand bij scrollbare lijsten	godot	godot/src/Gde.G
 game/js/dsvisual.js	Puntjes, blokjes en tegels in plaats van percentages	csharp	godot/src/Gde.Game/Ui/Ring.cs : Ring; godot/src/Gde.Game/Ui/UiKit.cs : UiKit		
 game/js/duikstatus.js	Adem- en dieptemeter met waarschuwingen bij duiken	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
 game/js/duikvondsten.js	Bodemvondsten en wrakken oppakken	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs : DiveSpots; godot/src/Gde.Game/Activities/Stage/DiveStage.cs : DiveStage		
-game/js/eatery3d.js	Horecazaken met uithangbord en terras	csharp	godot/tools/Gde.Baker/Facades.cs : ShopFront; godot/tools/Gde.Baker/detail_export.mjs : eaterymesh		
-game/js/eaterymesh.js	Geometrie van horecazaken	csharp	godot/tools/Gde.Baker/detail_export.mjs : eaterymesh		
+game/js/eatery3d.js	Horecazaken met uithangbord en terras	csharp	godot/tools/Gde.Baker/Facades.cs : ShopFront; godot/tools/Gde.Baker/DetailSpots.cs		
+game/js/eaterymesh.js	Geometrie van horecazaken	csharp	godot/tools/Gde.Baker/DetailSpots.cs		
 game/js/echtedienst.js	Echte dienstregeling offline	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs : RealTimetable		
 game/js/echtedienstlijm.js	Echte dienstregeling gekoppeld aan bussen en haltes	csharp	godot/src/Gde.Simulation/Transit/BusSystem.cs : Real		
-game/js/echteplekken.js	Echte padel- en golfplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs : echteplekken		
+game/js/echteplekken.js	Echte padel- en golfplekken	csharp	godot/tools/Gde.Baker/DetailSport.cs		
 game/js/economy.js	Geldregels (reparatie, boetes, startgeld)	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : PoliceRules; godot/src/Gde.Simulation/Economy/GarageSystem.cs : RepairCost		
 game/js/edgeclasses.js	Randen rond percelen en weilanden	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs		
 game/js/edgefade3d.js	Zacht uitdoven van bomen aan de tekenstraal	godot	godot/src/Gde.Game/TileStreamer.cs	visibility_range in Game/TileStreamer.cs	
@@ -78,7 +78,7 @@ game/js/endcardimpact.js	Eindkaart na missie met impact	csharp	godot/src/Gde.Gam
 game/js/ending.js	Slot van het spel en aftiteling	csharp	godot/src/Gde.Game/Story/CreditsRoll.cs : CreditsRoll		
 game/js/enginesputter.js	Sputterende motor bij beschadigd voertuig	ontbreekt		Alleen vliegtuigen sputteren (AircraftDamage), auto's niet (grootte S)	
 game/js/entrancecheck.js	Controle van ingangen van panden	niet-overgenomen		Ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
-game/js/erfgebouwen3d.js	Gronings erf: kop-hals-romp en wagens	csharp	godot/tools/Gde.Baker/detail_export.mjs : erfgebouwen		
+game/js/erfgebouwen3d.js	Gronings erf: kop-hals-romp en wagens	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
 game/js/errorlog.js	Lokaal foutrapport	csharp	godot/src/Gde.Game/ErrorLog.cs : ErrorLog		
 game/js/etalage.js	Brekende etalageruit	csharp	godot/src/Gde.Simulation/Interiors/ShopWindows.cs : ShopWindow		
 game/js/etalage3d.js	Beeld van de brekende ruit	csharp	godot/src/Gde.Game/Interiors/BrokenWindowsView.cs : BrokenWindowsView		
@@ -152,7 +152,7 @@ game/js/flatlook.js	Lekke band: zichtbaar ingezakt wiel	csharp	godot/src/Gde.Gam
 game/js/flatnav.js	Trap, lift, aanbellen in een flat	csharp	godot/src/Gde.Game/Interiors/InteriorFloors.cs : WayUp; godot/src/Gde.Game/Interiors/InteriorController.cs : gallery		
 game/js/flatplan.js	Plattegrond van de eigen flat	csharp	godot/src/Gde.Game/Street/HomeRoomView.cs : HomeRoomView; godot/data-src/home/home.json		
 game/js/flavour.js	Wereldsmaak (Gerrit Krolbrug, billboards)	csharp	godot/src/Gde.Simulation/Services/Geometry.cs		
-game/js/flavour3d.js	Billboards en omleiding in 3D	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor); godot/tools/Gde.Baker/detail_export.mjs : flavour3d		
+game/js/flavour3d.js	Billboards en omleiding in 3D	csharp	godot/src/Gde.Game/Decor/DecorView.cs : DecorView (branch godot/rest-decor); godot/tools/Gde.Baker/DetailFlavour.cs		
 game/js/flavourlines.js	Teksten van de wereldsmaak	csharp	godot/data-src/audio/export_voices.mjs : flavourlines		
 game/js/fleetdata.js	Vlootverdeling als data	csharp	godot/src/Gde.Simulation/Vehicles/FleetData.g.cs		
 game/js/flightrules.js	Vliegers raken alleen objecten op hun hoogte	ontbreekt		Niet aangetroffen (grootte S)	
@@ -251,7 +251,7 @@ game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	csh
 game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
 game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
 game/js/getij.js	Getij op de Waddenkust	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/src/Gde.Game/Atmosphere/TideView.cs : TideView		
-game/js/getij_constanten.js	Getijconstanten per station	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/tools/Gde.Baker/detail_export.mjs : getij		
+game/js/getij_constanten.js	Getijconstanten per station	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide; godot/tools/Gde.Baker/DetailSea.cs		
 game/js/getij_harmonisch.js	Hoeksnelheden van getijcomponenten	csharp	godot/src/Gde.Simulation/Environment/Tide.cs : Tide		
 game/js/gevaarlijst.js	Gevaar van elke speler jaagt voetgangers weg	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs : PedestrianSystem		
 game/js/gevelextras.js	Dakgoot, regenpijp en erker	csharp	godot/tools/Gde.Baker/Roofs.cs : gevelextras		
@@ -370,8 +370,8 @@ game/js/homeplans_verhaal.js	Binnenkant van Oma, havenkantoor en schuur	csharp	g
 game/js/homevoordeel.js	Voordeel per woning	csharp	godot/src/Gde.Simulation/Economy/HomeLifeSystem.cs : homevoordeel		
 game/js/hoofdmenu.js	Hoofdmenu	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs : TitleScreen		
 game/js/horeca.js	Horeca gebruiken	csharp	godot/src/Gde.Simulation/Economy/LeisureSystem.cs : LeisureSystem; godot/src/Gde.Simulation/CityLife/Nightlife.cs		
-game/js/horecanamen.js	Verzonnen namen van horecazaken	csharp	godot/tools/Gde.Baker/detail_export.mjs : horecanamen		
-game/js/horecazaken.js	Horecazaken als gegevens	csharp	godot/tools/Gde.Baker/detail_export.mjs : horecazaken		
+game/js/horecanamen.js	Verzonnen namen van horecazaken	csharp	godot/tools/Gde.Baker/DetailSpots.cs		
+game/js/horecazaken.js	Horecazaken als gegevens	csharp	godot/tools/Gde.Baker/DetailSpots.cs		
 game/js/horizon3d.js	Verre bebouwing als silhouet	godot	godot/src/Gde.Game/horizon.gdshader	Game/horizon.gdshader en buitenste tegelring	
 game/js/horizonplan.js	Plan van verre blokken	csharp	godot/src/Gde.Game/TileStreamer.cs : orizon		
 game/js/hornreact.js	Straat reageert op claxon	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs : Horn		

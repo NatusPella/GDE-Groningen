@@ -81,7 +81,7 @@ game/js/promptplace.js	Plaatsing van wereldprompts	csharp	godot/src/Gde.Game/Ui/
 game/js/prompts.js	Toetsprompts in de wereld met leerbeheer	csharp	godot/src/Gde.Game/Ui/Logic/KeyLearning.cs: KeyLearning; godot/src/Gde.Game/Ui/HudView.cs		
 game/js/prompttick.js	Promptzoeker op lage frequentie	niet-overgenomen		webprestatie-truc	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/propclear.js	Losse props niet op de weg	csharp	godot/tools/Gde.Baker/Furniture.cs: Furniture		
-game/js/propfilter.js	Wegcheck voor kit-props bij het bakken	csharp	godot/tools/Gde.Baker/detail_export.mjs: propfilter		
+game/js/propfilter.js	Wegcheck voor kit-props bij het bakken	csharp	godot/tools/Gde.Baker/DetailMap.cs		
 game/js/propgrips.js	Voorwerpen in de hand	csharp	godot/src/Gde.Game/Characters/HandItems.cs: HandItems		
 game/js/propmodels3d.js	Modellen straatmeubilair	csharp	godot/src/Gde.Game/Props.Street.cs: Props		
 game/js/propregister.js	Eén register van props	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs: PropShapes		
@@ -97,7 +97,7 @@ game/js/pvparena.js	PvP-arena	csharp	godot/src/Gde.Simulation/Combat/ArenaSystem
 game/js/qte.js	Instelling Quicktime: normaal, makkelijk, overslaan per speler	csharp	godot/src/Gde.Simulation/Challenge/DifficultyOptions.cs	Keuze per speler bij de moeilijkheid: eigen, makkelijk, normaal of overslaan	
 game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	csharp	godot/src/Gde.Game/Settings/Handling.cs	AutoResolution schaalt de resolutie bij traag beeld	
 game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs: QualityLevel		
-game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
+game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/DetailQuays.cs		
 game/js/quickconsume.js	Snel eten uit de actiewaaier	csharp	godot/src/Gde.Game/Main.Extras.cs: EatSomething		
 game/js/quitconfirmui.js	'Weet je het zeker?' bij afsluiten	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs	Hoofdmenu, vorige stand en Afsluiten vragen eerst met een uitleg	
 game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	csharp	godot/src/Gde.Simulation/Activities/RaceDressing.cs		
@@ -259,7 +259,7 @@ game/js/scenariomusic.js	Scenariomuziek bij race, achtervolging en sport	csharp	
 game/js/scene/blobschaduw.js	Blobschaduwen	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	Godot echte schaduwen (instelling shadows)	
 game/js/scene/camraycast.js	Camera-raycast	godot	godot/src/Gde.Game/Main.Body.cs en Godot physics/eigen wandraster		
 game/js/scene/raychunks.js	Raycast-chunks camera-occlusie	niet-overgenomen		webprestatie-truc	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/scene/shoreitems.js	Oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: shoreParts		
+game/js/scene/shoreitems.js	Oevers	csharp	godot/tools/Gde.Baker/DetailQuays.cs		
 game/js/scene/waterbatch.js	Water samenvoegen per cel	godot	godot/src/Gde.Game/TileStreamer.cs	gebakken tegels en Godot-batching	
 game/js/scene3d.js	Hoofdscène en weergave	csharp	godot/src/Gde.Game/Main.World.cs: Main		
 game/js/scene3d/airline3d.js	Luchtlijn naar doel	csharp	godot/src/Gde.Game/Craft/AviationView.cs: AirGuide		
@@ -488,9 +488,9 @@ game/js/snelheidhouden.js	Snelheid vasthouden	csharp	godot/src/Gde.Simulation/Ve
 game/js/snelladen.js	F9 snel laden	csharp	godot/src/Gde.Game/Ui/Hud.cs	F5 bewaart, F9 twee keer laadt; met anderen erbij beslist de groep	
 game/js/snelladenregels.js	Regels snel laden (twee keer drukken)	csharp	godot/src/Gde.Game/Ui/Logic/QuickLoad.cs		
 game/js/snelwaypoint.js	Eén toets zet of wist routepunt op eigen doel	csharp	godot/src/Gde.Game/Main.Input.cs	Toets route_goal zet en wist het routepunt op je eigen doel	
-game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs: soccerFields		
-game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
-game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
+game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
+game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
+game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/DetailPitches.cs		
 game/js/soepstatus.js	Soepkoerier met zichtbare kwaliteitsmaat	csharp	godot/src/Gde.Game/SideJobs/SideJobController.cs: Card (pips en oordeel over de soep)		
 game/js/softlock.js	Vangnet: geen verhaalstap houdt de speler vast	csharp	godot/src/Gde.Simulation/Story/Softlock.cs		
 game/js/soundcaptions.js	Geluidsondertitels	csharp	godot/src/Gde.Game/Ui/Logic/Captions.cs: Captions		

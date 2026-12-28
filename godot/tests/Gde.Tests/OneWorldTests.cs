@@ -16,7 +16,9 @@ public static class OneWorldTests
     {
         ["tools/Gde.Baker/WorldExport.cs"] = "merges the two into one",
         ["tools/Gde.Baker/hero_export.mjs"] = "runs on the build of the JavaScript game",
-        ["tools/Gde.Baker/detail_export.mjs"] = "quay walls along the built-up water",
+        ["tools/Gde.Baker/DetailMap.cs"] = "reads the built-up tiles of the two indices for the quays and the game's places",
+        ["tools/Gde.Baker/DetailParts.cs"] = "reads the tile order of the two indices, as WorldExport.cs merges them",
+        ["tools/Gde.Baker/DetailFarProps.cs"] = "reads the turbines and pylons of the province index, as WorldExport.cs merges it",
         ["tools/interior-bake/places.mjs"] = "loads the build of the JavaScript game",
         ["src/Gde.World/WorldData.cs"] = "rejects the index that has not been merged",
     };
