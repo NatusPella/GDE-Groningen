@@ -7,7 +7,7 @@ namespace Gde.Baker;
 /// <summary>
 /// The parts of the detail file that need no code of the JavaScript game (ADR 0112): the football fields (soccerfieldgeo.js and
 /// soccerfieldmesh.js), the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with
-/// rotors.json), horeca fronts, landside spots and water spots. The other parts still come from detail_export.mjs, in the
+/// rotors.json), horeca fronts and water spots. The other parts still come from detail_export.mjs, in the
 /// same format (GDC1). The bytes are those the script wrote for these parts.
 /// </summary>
 internal sealed partial class DetailParts
@@ -85,7 +85,6 @@ internal sealed partial class DetailParts
         FarProps(jsWorld);
         var landSpots = Spots(game, "streekplekken.json");
         var waterSpots = Spots(game, "waterplekken.json");
-        _sources["streekPlaces"] = landSpots.Count(p => Present(p.X, p.Y));
         _sources["waterSpots"] = waterSpots.Count(p => Present(p.X, p.Y));
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
@@ -94,7 +93,9 @@ internal sealed partial class DetailParts
                 Math.Floor(Math.Floor((x - GridX0) / TileM) / Block) == bi && Math.Floor(Math.Floor((y - GridY0) / TileM) / Block) == bj;
             map.Block(bi * Block, bj * Block, Block);
             if (Wanted("horeca")) Horeca(map, businesses.Where(b => Inside(b.X, b.Y)));
-            if (Wanted("landspots"))
+            // not in the bake yet: the script drops the kits on the platforms of the country halts, which it adds to the map
+            // while placing the ticket machines (stationtravel.js); only when asked for, to compare
+            if (_only?.Contains("landspots") == true && Wanted("landspots"))
                 foreach (var spot in landSpots)
                     if (Inside(spot.X, spot.Y)) LandSpot(map, spot);
             if (Wanted("waterspots"))

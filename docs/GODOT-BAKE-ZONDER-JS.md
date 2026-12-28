@@ -13,7 +13,7 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
 | Herkenningspunten | `hero_export.mjs`, `kit_export.mjs` | bouwers in `landmarks/`, `models3d_buildings.js`, three.js | driehoeken per pand (hangt van de wereld af) | open |
 | Borden, winkels, straatmeubilair | `scenery_export.mjs`, `street_export.mjs`, `sign_faces.mjs` | `roadsigns/`, `facilities.js`, `winkelkit.js`, three.js | JSON en een binair straatbestand (hangt van de wereld af) | open |
-| Details | `detail_export.mjs`, `DetailParts.cs` | ruim twintig systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | deels om: voetbalvelden, plein van Bourtange, zee en zandplaten, wegafzettingen, windmolens en masten (met `rotors.json`), horecapuien, land- en waterplekken in C#; de rest open |
+| Details | `detail_export.mjs`, `DetailParts.cs` | ruim twintig systemen, three.js | driehoeken, `rotors.json`, `flats.json` (hangt van de wereld af) | deels om: voetbalvelden, plein van Bourtange, zee en zandplaten, wegafzettingen, windmolens en masten (met `rotors.json`), horecapuien en waterplekken in C#; de rest open |
 | Interieurs | `tools/interior-bake/*.mjs` (`scripts/bake_interiors.sh`) | de indelingsplanner en kamerbouwers, three.js | `interiors/` (hangt van de wereld af) | open |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
@@ -43,7 +43,7 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
 Stap 3, eerste deel (byte-gelijk met `--only=pitches,squares,sea` op de provinciewereld, ook `flats.json`): `DetailPitches.cs`,
 `DetailSea.cs` en het plein in `DetailParts.cs`. Vergelijken kan met `Gde.Baker detail-parts <JS-wereld> <bestand>`.
 
-Stap 3, tweede deel (byte-gelijk met `--only=barriers,farprops,horeca,landspots,waterspots`, ook `rotors.json`):
+Stap 3, tweede deel (byte-gelijk met `--only=barriers,farprops,horeca,waterspots`, ook `rotors.json`):
 `DetailKits.cs`, `DetailSpots.cs`, `DetailFarProps.cs` en `DetailData.cs` (namen en afzettingen overgenomen uit
 `horecanamen.js` en `roadclosuresdata.js`). `DetailMap.cs` beantwoordt de kaartvragen zoals het spel dat doet: het
 rooster van `spatialgrid.js`, droge kruisingen (`markDryRoad`), dubbel ingetekend water (`waterdupes.js`) en gerepareerde
@@ -56,3 +56,8 @@ Stap 2 tot en met 5 is veel werk: de importgraaf van elke exporter loopt door ho
 Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
 vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
 anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
+
+Landplekken (`landspots`) staan in C# (byte-gelijk met `--only=landspots`), maar zitten nog niet in de bake: in de hele
+bake voegt `stationtravel.js` bij de kaartjesautomaten eerst de perrons van de landhaltes aan de kaart toe, en daarop
+vervallen perronkits (834 plekken tegen 861). Ze gaan om zodra de landhaltes in C# zijn. Let bij elk volgend systeem op
+zulke bijwerkingen: vergelijk ook de hele bake, niet alleen `--only`.
