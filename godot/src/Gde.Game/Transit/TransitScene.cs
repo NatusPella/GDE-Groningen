@@ -54,6 +54,7 @@ public sealed class TransitScene
     private readonly HashSet<int> _wanted = [];
     private readonly StandardMaterial3D _stone = new() { AlbedoColor = new Color(0.66f, 0.64f, 0.6f), CullMode = BaseMaterial3D.CullModeEnum.Disabled };
     private readonly StandardMaterial3D _blue = new() { AlbedoColor = new Color(0.1f, 0.3f, 0.65f) };
+    private readonly StandardMaterial3D _white = new() { AlbedoColor = new Color(0.96f, 0.96f, 0.93f) };
     private double _stopTimer;
 
     private readonly Func<double, double, double> _ground;
@@ -369,7 +370,19 @@ public sealed class TransitScene
         if (_stopSigns.ContainsKey(key)) return;
         var sign = new Node3D { Rotation = new Vector3(0, yaw, 0) };
         sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.1f, 2.6f, 0.1f) }, Position = new Vector3(0, 1.3f, 0), MaterialOverride = _stone });
-        sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.45f, 0.08f) }, Position = new Vector3(0, 2.6f, 0), MaterialOverride = _blue });
+        sign.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.6f, 0.08f) }, Position = new Vector3(0, 2.6f, 0), MaterialOverride = _blue });
+        // L3 of the RVV (#1714): a white bus on both faces
+        foreach (var face in (ReadOnlySpan<float>)[0.043f, -0.043f])
+        {
+            void Part(float x, float y, float width, float height, float out_, Material material) => sign.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(width, height, 0.004f) }, Position = new Vector3(x, 2.6f + y, face * out_), MaterialOverride = material,
+            });
+            Part(0, 0.02f, 0.42f, 0.26f, 1, _white);
+            for (var window = -1; window <= 1; window++) Part(window * 0.12f, 0.06f, 0.09f, 0.09f, 1.08f, _blue);
+            Part(-0.12f, -0.12f, 0.08f, 0.08f, 1, _white);
+            Part(0.12f, -0.12f, 0.08f, 0.08f, 1, _white);
+        }
         _root.AddChild(sign);
         _stopSigns[key] = (sign, x, y);
     }
