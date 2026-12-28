@@ -15,6 +15,8 @@ public sealed partial class ActivityScene : Node3D
 
     /// <summary>The height of the land at a map point.</summary>
     public Func<double, double, double>? Ground { get; set; }
+    /// <summary>Whether the dressing of a race may stand on a map point.</summary>
+    public Func<double, double, bool>? FreeSpot { get; set; }
     public bool HidesPlayer => _stage?.HidesPlayer ?? false;
     /// <summary>The television direction of the match on screen.</summary>
     public Gde.Football.Director? Director => (_stage as FootballStage)?.Director;
@@ -59,7 +61,7 @@ public sealed partial class ActivityScene : Node3D
             SceneKind.Bumper => new BumperStage(),
             SceneKind.Regatta when frame.Actors.Count > 0 => new RegattaStage(),
             SceneKind.Dive when frame.Actors.Count > 0 => new DiveStage(),
-            SceneKind.Race when frame.Marks.Count > 0 => new RaceStage { Ground = Ground },
+            SceneKind.Race when frame.Marks.Count > 0 => new RaceStage { Ground = Ground, FreeSpot = FreeSpot },
             _ => null,
         };
         if (stage is null)
@@ -67,7 +69,7 @@ public sealed partial class ActivityScene : Node3D
             if (_camera.Current) _before?.MakeCurrent();
             return;
         }
-        if (stage is not RaceStage && _people is null) AddChild(_people = CharacterRenderer.Create());
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
         stage.People = _people;
         AddChild(stage);
         stage.Setup(frame, text, Ground);

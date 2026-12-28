@@ -48,11 +48,14 @@ public partial class Main
         _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
         {
             Me = Me, Rented = _session.Profile.HomeOf,
-            Inside = () =>
+            Inside = own =>
             {
                 _sheet?.Close();
-                _room.Show(Me);
+                _room.Show(Me, own);
             },
+            Homes = _session.Economy.Home,
+            DoorOf = _session.DoorOfHome,
+            Near = id => _session.HomeData.Entrances.TryGetValue(id, out var e) ? (e.X, e.Y) : null,
         };
         SetupLiving();
         SetupCityLife();

@@ -113,6 +113,7 @@ public partial class Main
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
+        _activities.FreeSpot = (x, y) => !_session.World.Terrain!.InBuilding(x, y) && !_session.World.Terrain!.IsWater(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);
@@ -150,6 +151,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupFolk();
         SetupKlein(_hud);
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
@@ -368,6 +370,7 @@ public partial class Main
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        DrawFolk(delta, blocked);
         if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)
         {

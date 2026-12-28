@@ -10,6 +10,9 @@ public sealed record SetWaypoint(PlayerId Player, double X, double Y) : ICommand
 
 public sealed record ClearWaypoint(PlayerId Player) : ICommand;
 
+/// <summary>"Naar huis": to the front door of the home this player chose (home.js goHome). Only that player travels.</summary>
+public sealed record GoHomeCommand(PlayerId Player) : ICommand;
+
 public sealed record WaypointReached(PlayerId Player) : IEvent;
 
 /// <summary>Sent by the client that sees its player arrive.</summary>
@@ -56,6 +59,11 @@ public sealed class MapSystem : ISystem
 
     /// <summary>Why a player cannot travel now (wanted, busy, in a vehicle), or null.</summary>
     public Func<PlayerId, TextKey?>? TravelBlock { get; set; }
+
+    /// <summary>Where a player lives; set by the game.</summary>
+    public Func<PlayerId, WorldPos?>? Home { get; set; }
+
+    private const double AlreadyHome = 25;
 
     public WorldPos? Waypoint(PlayerId player) => _waypoints.TryGetValue(player, out var at) ? at : null;
 
@@ -107,6 +115,16 @@ public sealed class MapSystem : ISystem
                 break;
             case ClearWaypoint clear:
                 _waypoints.Remove(clear.Player);
+                break;
+            case GoHomeCommand go when context.Find(go.Player) is { Connected: true } player && Home?.Invoke(go.Player) is { } home:
+                if (TravelBlock?.Invoke(go.Player) is { } why) context.Publish(new TravelRefused(go.Player, why));
+                else if (player.Position.DistanceTo(home) <= AlreadyHome) context.Publish(new TravelRefused(go.Player, new TextKey("map.travel.home_already")));
+                else
+                {
+                    var from = player.Position;
+                    player.Position = home;
+                    context.Publish(new Travelled(go.Player, home, from));
+                }
                 break;
             case ArriveAtWaypoint arrive:
                 if (_waypoints.Remove(arrive.Player)) context.Publish(new WaypointReached(arrive.Player));

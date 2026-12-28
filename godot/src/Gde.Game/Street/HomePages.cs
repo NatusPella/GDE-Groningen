@@ -7,7 +7,7 @@ using Gde.Places;
 namespace Gde.Game.Street;
 
 /// <summary>A home of the player: the flat from the story, or a safehouse to buy.</summary>
-public sealed record Home(string? Area, TextKey Name, TextKey? Address, double X, double Y);
+public sealed record Home(string? Area, TextKey Name, TextKey? Address, double X, double Y, string? Own = null);
 
 /// <summary>
 /// The door of a home (game/js/safehuizen.js, home.js): buy it, sleep until an hour, or open the closet. Sleeping
@@ -15,7 +15,7 @@ public sealed record Home(string? Area, TextKey Name, TextKey? Address, double X
 /// </summary>
 public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCatalog places, Action closet, Func<TextKey, string> texts) : Pages(texts)
 {
-    private const double Reach = 5;
+    private const double Reach = 5, EntranceReach = 2.6;
 
     /// <summary>The flat of Tammo and Tessa in Paddepoel (game/js/home.js), everybody's from the start.</summary>
     private static readonly Home Flat = new(null, new("street.home.flat"), new("street.home.flat.address"), HomeStart.DoorX, HomeStart.DoorY);
@@ -27,8 +27,13 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>The id of the flat this player rents (startwoning.js).</summary>
     public Func<PlayerId, string>? Rented { get; set; }
 
-    /// <summary>Walks into the own flat.</summary>
-    public Action? Inside { get; init; }
+    /// <summary>Walks into the own flat (null) or into the farm or museum (its id).</summary>
+    public Action<string?>? Inside { get; init; }
+
+    /// <summary>The farm and the museum: which the story opened for this player and where their doors are.</summary>
+    public HomeSystem? Homes { get; init; }
+    public Func<string, WorldPos?>? DoorOf { get; init; }
+    public Func<string, (double X, double Y)?>? Near { get; init; }
 
     public override string Icon => "house-simple";
     /// <summary>The lift, the garage and the fridge; and the board with homes.</summary>
@@ -43,6 +48,14 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     public Home? At(double x, double y)
     {
         if ((x - Flat.X) * (x - Flat.X) + (y - Flat.Y) * (y - Flat.Y) <= Reach * Reach) return Flat;
+        if (Homes is { } homes && DoorOf is not null && Near is not null)
+            foreach (var id in (ReadOnlySpan<string>)[HomeSystem.Farm, HomeSystem.Museum])
+            {
+                // the door is only worked out close by, where the buildings around it are loaded
+                if (!homes.IsOpen(Me, id) || Near(id) is not var (cx, cy) || (x - cx) * (x - cx) + (y - cy) * (y - cy) > 250 * 250) continue;
+                if (DoorOf(id) is { } door && (x - door.X) * (x - door.X) + (y - door.Y) * (y - door.Y) <= EntranceReach * EntranceReach)
+                    return new Home(null, new($"eco.home.name.{id}"), null, door.X, door.Y, id);
+            }
         if (places.Sites.Nearest(SiteSet.Of(SiteKind.Safehouse), x, y, Reach) < 0) return null;
         foreach (var s in places.Safehouses)
             if ((x - s.X) * (x - s.X) + (y - s.Y) * (y - s.Y) <= Reach * Reach) return new Home(s.Area, s.Name, s.Address, s.X, s.Y);
@@ -61,7 +74,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
             sheet.Line(F("street.home.forsale", price), new Choice(T("street.home.buy"), new BuyHouseCommand(Me, area), wallet.Balance(Me) >= price));
             return sheet;
         }
-        if (IsFlat && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: enter));
+        if ((IsFlat || home.Own is not null) && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(home.Own)));
         if (IsFlat && Extras is { } extras) sheet.Line(T("living.home.open"), new Choice(T("street.home.open"), Local: extras));
         if (Board is { } board) sheet.Line(T("living.board.open"), new Choice(T("street.home.open"), Local: board));
         sheet.Heading(T("street.home.bed"));

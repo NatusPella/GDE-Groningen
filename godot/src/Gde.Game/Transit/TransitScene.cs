@@ -223,11 +223,40 @@ public sealed class TransitScene
         }
     }
 
+    /// <summary>The train whose inside is shown to this player: its shell is not drawn.</summary>
+    public TrainId? Inside { get; set; }
+
+    /// <summary>The place, way and floor height of car <paramref name="index"/> of a train; the rail height without the floor.</summary>
+    public (WorldPos At, double Heading) CarPose(in TrainView train, int index)
+    {
+        var set = SetOf(train.Leg);
+        var front = 0.0;
+        foreach (var (_, segment) in set) front += (segment + Gap) / 2;
+        var behind = 0.0;
+        for (var k = 0; k < index; k++) behind += set[k].Length + Gap;
+        var route = train.Leg.Path;
+        var length = set[index].Length;
+        var wanted = train.Along + front - behind - length / 2;
+        var s = Math.Clamp(wanted, 0, route.Length);
+        var (ahead, _) = route.At(Math.Min(route.Length, s + length * 0.35));
+        var (back, _) = route.At(Math.Max(0, s - length * 0.35));
+        var (p, tangent) = route.At(s);
+        var heading = ahead == back ? tangent : Math.Atan2(ahead.Y - back.Y, ahead.X - back.X);
+        // past an end of the way the cars stay coupled behind each other instead of piling up: one walks from car to car
+        var over = wanted - s;
+        double x = p.X + Math.Cos(heading) * over, y = p.Y + Math.Sin(heading) * over;
+        return (new WorldPos(x, y, _ground(x, y) + _data.RailHeight(x, y) + 0.2), heading);
+    }
+
+    private static (string Model, double Length)[] SetOf(TrainLeg leg) =>
+        TrainInterior.SetOf(leg) switch { 2 => Virm, 1 => Wink, _ => Gtw };
+
     private void Compose(in TrainView train, double x, double y)
     {
+        if (train.Id == Inside) return;
         var route = train.Leg.Path;
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
-        var set = train.Leg.Intercity ? Virm : train.Leg.Destination.Contains("Winschoten") || train.Leg.Destination.Contains("Veendam") ? Wink : Gtw;
+        var set = SetOf(train.Leg);
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
         Consist(_cars, _data, _ground, id, route, train.Along, set, 0);
     }

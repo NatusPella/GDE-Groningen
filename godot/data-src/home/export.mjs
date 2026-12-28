@@ -1,6 +1,7 @@
 // Writes home.json, ../vehicles/look.json and ../../text/look.nl.json from the JavaScript game.
 // Run: node godot/data-src/home/export.mjs
 import { writeFileSync } from 'node:fs';
+import { wgsToWorld } from '../../../game/js/rdnew.js';
 import { makeFlatPlan } from '../../../game/js/flatplan.js';
 import { makeHoevePlan, makeMuseumPlan } from '../../../game/js/homeplans.js';
 import { makeOmaPlan, makeHavenPlan, makeSchuurPlan } from '../../../game/js/homeplans_verhaal.js';
@@ -100,7 +101,12 @@ const garage = {
   ],
 };
 
+// ---- where the farm and the museum have their front door (homeplans.js PLAN_ENTRANCES; the museum landmark) ----
+const [farmX, farmY] = wgsToWorld(53.4135, 6.5905);
+const entrances = { hoeve: { x: round(farmX), y: round(farmY) }, museum: { x: 83.35, y: 802.56 } };
+
 out('home.json', {
+  entrances,
   startHomes: STARTWONINGEN.map((w) => ({
     id: w.id,
     floor: w.verdieping,

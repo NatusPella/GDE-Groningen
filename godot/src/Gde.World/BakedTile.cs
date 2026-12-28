@@ -43,7 +43,9 @@ public static class Surface
     public const byte Plain = 0, Facade = 1, TallWindows = 2, Glass = 3, Industrial = 4, RoofTiles = 5, FlatRoof = 6,
         Grass = 7, Asphalt = 8, MarkedAsphalt = 9, Paving = 10, Ballast = 11, Brickwork = 12,
         // glass of a modelled window: lit at night, with a room behind it
-        Pane = 13, ShopPane = 14;
+        Pane = 13, ShopPane = 14,
+        // a window of a landmark model: flat glass without a room behind it
+        GlassPlain = 15;
     public const byte Shop = 128;
 }
 

@@ -21,6 +21,7 @@ internal sealed partial class TileBaker
 
     private void Build(Work work)
     {
+        if (Monuments.At(work.X, work.Y)?.Drops(work.Kind) == true) return;
         var at = Local(new Point(work.X, work.Y));
         var along = new Vector2(MathF.Cos(work.Angle), MathF.Sin(work.Angle));
         var across = new Vector2(-along.Y, along.X);

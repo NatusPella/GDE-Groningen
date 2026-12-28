@@ -72,6 +72,16 @@ internal sealed partial class TileBaker
                 Sidewalk = ((int)t.Number("sw", row, 0) & 4) == 0,
                 Roundabout = t.Get("roundabout", row) is true,
             };
+            if (Monuments.At(originX + road.Points[road.Points.Length / 2].X, originY + road.Points[road.Points.Length / 2].Y) is { } area)
+                road = road with
+                {
+                    Surface = area.Paving(road.Type) switch
+                    {
+                        MonumentPaving.KlinkerRed => Pavement.KlinkerRed,
+                        MonumentPaving.Gravel => Pavement.Gravel,
+                        _ => Pavement.KlinkerGrey,
+                    },
+                };
             _roads.Add(road);
             IndexNodes(road);
             _byGid[(long)t.Number("gid", row, -1)] = road;

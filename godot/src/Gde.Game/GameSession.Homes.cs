@@ -35,6 +35,7 @@ public sealed partial class GameSession
             Length = vehicle => lengths.GetValueOrDefault(vehicle, 4),
         };
         Simulation.Add(HomeLife);
+        Map.Home = HomeDoor;
         Leisure = new LeisureSystem(HomeData, Economy.Wallet, Economy.Shop)
         {
             Armor = player => Combat.View(player).Armor,
@@ -51,6 +52,19 @@ public sealed partial class GameSession
         Sitting = new SitSystem { Health = player => Combat.View(player).Health, Stars = player => Police.Status(player).Stars };
         Simulation.Add(Sitting);
     }
+
+    private readonly Dictionary<string, WorldPos> _homeDoors = new(StringComparer.Ordinal);
+
+    /// <summary>The front door of the farm or the museum, or null when there is no free spot.</summary>
+    public WorldPos? DoorOfHome(string home)
+    {
+        if (_homeDoors.TryGetValue(home, out var known)) return known;
+        if (HomeData.DoorOf(home, (x, y) => !World.Terrain!.IsWater(x, y) && !World.Terrain!.InBuilding(x, y)) is not { } door) return null;
+        return _homeDoors[home] = new WorldPos(door.X, door.Y);
+    }
+
+    private WorldPos? HomeDoor(PlayerId player) =>
+        Economy.Home.Active(player) is var home && home != HomeSystem.Flat ? DoorOfHome(home) : new WorldPos(HomeStart.WalkX, HomeStart.WalkY);
 
     private HomeOffer? OfferOfBuilding(long building)
     {
