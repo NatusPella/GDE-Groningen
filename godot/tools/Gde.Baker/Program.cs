@@ -4,6 +4,13 @@ using System.Text.Json;
 using Gde.Baker;
 using Gde.World;
 
+// the parts of the scenery file the baker makes itself, on their own (to compare or inspect)
+if (args is ["scenery", var oneWorld, var sceneryFile])
+{
+    SceneryExport.Complete(sceneryFile, oneWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    return 0;
+}
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {
@@ -47,7 +54,7 @@ var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) :
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, jsWorld, output);
-var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld);
+var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
@@ -217,7 +224,7 @@ static Heroes LoadLandmarks(string? file, string? game, string input, string out
 }
 
 // signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)
-static Scenery LoadScenery(string? file, string? game, string input)
+static Scenery LoadScenery(string? file, string? game, string input, string world)
 {
     if (file is not null) return Scenery.Load(file);
     var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "scenery_export.mjs"));
@@ -229,7 +236,11 @@ static Scenery LoadScenery(string? file, string? game, string input)
             var arguments = new List<string> { "--max-old-space-size=8000", script, input, export };
             using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
             node.WaitForExit();
-            if (node.ExitCode == 0) return Scenery.Load(export);
+            if (node.ExitCode == 0)
+            {
+                SceneryExport.Complete(export, world, game!);
+                return Scenery.Load(export);
+            }
         }
         catch (System.ComponentModel.Win32Exception) { }
         finally
