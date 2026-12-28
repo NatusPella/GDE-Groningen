@@ -30,7 +30,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices, Vector2[]? Trims = null);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
-    private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
+    private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items, (Vector3[] Vertices, int[] Indices)? Walls = null);
     private sealed record CellData(Vector2 Centre, Vector3[] Solid, Rect2 SolidBox, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
     private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts, string Path, List<string> Problems);
 
@@ -96,6 +96,27 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>Height of the ground under the point the camera looks at, for the crowns that hide it.</summary>
     public float FocusHeight { get; set; }
+
+    /// <summary>The hand made halls in world metres: their walls are cut away, so they hide nothing.</summary>
+    public IReadOnlyList<Occluders.Hollow> Hollows { get; set; } = [];
+
+    // the boxes in which the city is not drawn, in render space
+    private readonly (Vector2 Centre, Vector2 Axis, Vector2 Half)[] _cuts = new (Vector2, Vector2, Vector2)[32];
+    private int _cutCount;
+
+    /// <summary>
+    /// Whether walls are cut away within reach of the point (render space): there a wall may not hide what is behind it.
+    /// </summary>
+    public bool CutNear(Vector3 eye, float reach)
+    {
+        for (var i = 0; i < _cutCount; i++)
+        {
+            var (centre, axis, half) = _cuts[i];
+            var d = new Vector2(eye.X, eye.Z) - centre;
+            if (Math.Abs(d.Dot(axis)) < half.X + reach && Math.Abs(d.Dot(new Vector2(-axis.Y, axis.X))) < half.Y + reach) return true;
+        }
+        return false;
+    }
 
     public double WorstUploadMs { get; private set; }
 
@@ -244,7 +265,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 Level.Far => Path.Combine(directory, "far", entry.Key + ".gtl"),
                 _ => Path.Combine(directory, "horizon", entry.Key + ".gtl"),
             };
-            _reading.Add(Task.Run(() => Read(tile, path)));
+            var halls = Hollows;
+            _reading.Add(Task.Run(() => Read(tile, path, halls)));
         }
     }
 
@@ -299,7 +321,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private static Vector3 Convert(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
 
-    private static TileData Read(Tile tile, string path)
+    private static TileData Read(Tile tile, string path, IReadOnlyList<Occluders.Hollow> halls)
     {
         var cells = new List<CellData>();
         var parts = new List<Part>();
@@ -315,6 +337,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             baked = [];
             problems.Add($"unreadable: {e.Message}");
         }
+        var hollows = halls.Select(h => h with { X = h.X - (float)tile.X, Z = h.Z - (float)tile.Y })
+            .Where(h => h.X > -200 && h.X < tile.Size + 200 && h.Z > -200 && h.Z < tile.Size + 200).ToArray();
         foreach (var cell in baked)
         {
             problems.AddRange(BakedTileCheck.Clean(cell));
@@ -339,6 +363,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray(),
                     m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
                 foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
+                if (m.Kind == MeshKind.BuildingNear && tile.Level == Level.Near && Occluders.Walls(m, hollows) is var (corners, faces))
+                    parts.Add(new Part(cells.Count, null, default, null, ([.. corners.Select(Convert)], faces)));
             }
             foreach (var (kind, items) in cell.Instances)
             {
@@ -456,13 +482,21 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)
                 RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);
             if (tile.Level != Level.Near) return;
-            // one box per cell, so that near and far buildings switch at the same distance
+            // boxes round one middle per cell, so that near and far buildings switch at the same distance
             if (m.Kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail or MeshKind.BuildingDetail)
-                RenderingServer.InstanceSetCustomAabb(instance, new Aabb(new Vector3(cell.Centre.X - 250, -150, cell.Centre.Y - 250), new Vector3(500, 300, 500)));
+                RenderingServer.InstanceSetCustomAabb(instance, Around(m.Positions, cell.Centre));
             if (m.Kind == MeshKind.BuildingNear) Range(instance, 0, 450);
             if (m.Kind == MeshKind.BuildingFar) Range(instance, 450, 2200);
             if (m.Kind == MeshKind.Detail) Range(instance, 0, 500);
             if (m.Kind == MeshKind.BuildingDetail) Range(instance, 0, 300);
+            return;
+        }
+
+        if (part.Walls is var (corners, faces))
+        {
+            var occluder = new ArrayOccluder3D();
+            occluder.SetArrays(corners, faces);
+            Add(cell, occluder);
             return;
         }
 
@@ -622,6 +656,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var surface = (ShaderMaterial)_surface;
         surface.SetShaderParameter("cut_n", 0);
+        _cutCount = count;
+        for (var i = 0; i < count; i++) _cuts[i] = (new Vector2(a[i].X, a[i].Y), new Vector2(a[i].Z, a[i].W), new Vector2(b[i].X, b[i].Y));
         if (count == 0) return;
         surface.SetShaderParameter("cut_a", a);
         surface.SetShaderParameter("cut_b", b);
@@ -647,6 +683,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 Nature.TreeMeshes.Get(species, false);
             }
         }
+    }
+
+    // the smallest box round the mesh that has its middle at the middle of the cell, at street level
+    private static Aabb Around(Vector3[] points, Vector2 centre)
+    {
+        var middle = new Vector3(centre.X, 0, centre.Y);
+        var half = Vector3.Zero;
+        foreach (var p in points) half = half.Max((p - middle).Abs());
+        return new Aabb(middle - half, 2 * half);
     }
 
     private Rid Add(Cell cell, Resource resource)

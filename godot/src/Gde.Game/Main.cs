@@ -7,7 +7,8 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
+/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench),
+/// --stand (stay at --at instead of driving the route), --occlusion=off (draw what buildings hide, to compare), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text. With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
@@ -24,7 +25,7 @@ public partial class Main : Node3D
     private FrameStats? _stats;
     private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
     private string? _report;
-    private bool _ready, _manual, _benchVsync, _started;
+    private bool _ready, _manual, _benchVsync, _started, _stand, _occlusion;
 
     public override async void _Ready()
     {
@@ -104,6 +105,8 @@ public partial class Main : Node3D
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
+        _occlusion = args.GetValueOrDefault("--occlusion") != "off";
+        _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
@@ -113,6 +116,8 @@ public partial class Main : Node3D
         _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);
         _session.UseProps(data);
+        _streamer.Hollows = [.. _session.InteriorSurroundings.Buildings.Halls.All.SelectMany(h => h.Rooms)
+            .Select(r => new Gde.World.Occluders.Hollow((float)r.X, (float)r.Y, (float)r.Ux, (float)r.Uy, (float)r.HalfLength, (float)r.HalfWidth))];
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args, atHome);
@@ -144,6 +149,15 @@ public partial class Main : Node3D
         _started = true;
     }
 
+    // What a building hides is not drawn. Off where the camera may look at a wall from a side that is not drawn, so
+    // that the wall would hide what shows through it: cut away rooms, and the free cameras of films and photos.
+    private void CullHidden()
+    {
+        var cull = _occlusion && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_director?.Filming ?? false);
+        var viewport = GetViewport();
+        if (viewport.UseOcclusionCulling != cull) viewport.UseOcclusionCulling = cull;
+    }
+
     // one stamp further while setting up; drawn at once, the engine does not get a turn in between
     private void Stamp(float progress)
     {
@@ -172,7 +186,8 @@ public partial class Main : Node3D
         FrameProbe.Mark(FramePart.Extras);
         if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
-            if (!_manual) FollowRoute(delta);
+            if (_stand) { }
+            else if (!_manual) FollowRoute(delta);
             else Walk(delta);
             if (Guest)
             {
@@ -190,6 +205,7 @@ public partial class Main : Node3D
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
         }
+        CullHidden();
         PushGrass();
         WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
