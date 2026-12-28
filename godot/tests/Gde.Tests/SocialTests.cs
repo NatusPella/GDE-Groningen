@@ -65,6 +65,11 @@ public static class LobbyTests
         table.Run(1.5);
         var mine = table.Mine.Simulation.Save()["systems"]!["multiplayer.lobby"]!["open"]!.GetValue<bool>();
         Check.That(mine, "the guest does not see the waiting room");
+        table.Client.Submit(new ReadyCommand(table.Guest, true));
+        table.Client.Submit(new LoadedCommand(table.Guest));
+        table.Game.Simulation.Enqueue(new ReadyCommand(table.Host.LocalPlayer!.Value, true));
+        table.Game.Simulation.Enqueue(new LoadedCommand(table.Host.LocalPlayer!.Value));
+        table.Run(1.5);
         table.Client.Submit(new StartGameCommand(table.Guest));
         table.Run(1.5);
         Check.That(!there.Open, "still waiting");
@@ -85,6 +90,15 @@ public static class LobbyTests
         Check.That(lobby.Open, "started alone");
         sim.Join(new PlayerId(2), "");
         sim.Enqueue(new StartGameCommand(new PlayerId(2)));
+        sim.Step();
+        Check.That(!lobby.Starting, "started before everybody was ready");
+        sim.Enqueue(new ReadyCommand(new PlayerId(1), true));
+        sim.Enqueue(new StartGameCommand(new PlayerId(2)));
+        sim.Step();
+        Check.That(lobby.Open && lobby.Starting, "did not wait for the worlds");
+        sim.Enqueue(new LoadedCommand(new PlayerId(1)));
+        sim.Enqueue(new LoadedCommand(new PlayerId(2)));
+        sim.Step();
         sim.Step();
         Check.That(!lobby.Open, "two players cannot start");
         sim.Enqueue(new StartGameCommand(new PlayerId(2)));

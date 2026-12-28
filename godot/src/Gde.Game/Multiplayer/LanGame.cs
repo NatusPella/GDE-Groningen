@@ -84,6 +84,13 @@ public sealed partial class LanGame
     }
 
     public LobbySystem Lobby { get; } = new();
+
+    /// <summary>Opens the waiting room. Whoever opens the game has their world already.</summary>
+    public void Gather()
+    {
+        Lobby.Gather();
+        Submit(new LoadedCommand(Me));
+    }
     /// <summary>The seats this player holds per session; give it a path to keep them over a restart.</summary>
     public SeatStore Seats { get; init; } = new();
     /// <summary>In the waiting room of this session.</summary>
