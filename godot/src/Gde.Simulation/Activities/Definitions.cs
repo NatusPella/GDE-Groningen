@@ -63,6 +63,18 @@ public sealed record ActivityDefinition
         // a negative golf threshold moves towards zero when the difficulty relaxes
         LowerIsBetter ? (Medals![medal] < 0 ? Medals[medal] / factor : Medals[medal] * factor) : Medals![medal] / factor;
 
+    /// <summary>The first medal this score does not reach and how much is still needed; null when all three are reached.</summary>
+    public (int Medal, double Needed)? NextMedal(double score, double factor)
+    {
+        if (Medals is null) return null;
+        for (var i = 0; i < Medals.Length; i++)
+        {
+            var at = Threshold(i, factor);
+            if (LowerIsBetter ? score > at + 1e-9 : score < at - 1e-9) return (i + 1, Math.Abs(score - at));
+        }
+        return null;
+    }
+
     public int MedalFor(double score, double factor)
     {
         if (Medals is null) return 0;

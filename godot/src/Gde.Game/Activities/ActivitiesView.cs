@@ -366,6 +366,12 @@ public sealed partial class ActivitiesView : Node3D
         {
             Head(played);
             if (played.Medals is not null) _card.Medals = done.Medal;
+            // what the next medal still asks (medalrules.js volgendeTrede); a golf score below par stays a plain count
+            if (played.NextMedal(done.Score, Difficulties.Target(_runningDifficulty)) is { } next)
+            {
+                var needed = played.Rules is "discgolf" or "discgolf18" or "pitchputt" ? next.Needed.ToString("N0", Dutch.Culture) : ActivityFormat.Score(played, next.Needed);
+                _card.Rows.Add(new CardRow(F("activitiesui.card.next", needed, T("activitiesui.card.medal." + (next.Medal - 1)).ToLower(Dutch.Culture))));
+            }
             _card.Rows.Add(new CardRow(ActivityFormat.Score(played, done.Score), "star"));
             if (done.Reward > 0) _card.Rows.Add(new CardRow("€" + done.Reward.ToString("N0", Dutch.Culture), "coins"));
             if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));

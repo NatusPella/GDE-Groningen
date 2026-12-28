@@ -83,6 +83,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         Posts(x, y);
         Missions(x, y);
         Summer(x, y);
+        Parks(x, y);
         foreach (var (key, group) in _groups)
         {
             if (_wanted.Contains(key)) continue;
@@ -296,6 +297,26 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             if (Math.Abs(s.X - x) > PicnicReach || Math.Abs(s.Y - y) > PicnicReach) continue;
             seated++;
             _figures.Add((new WorldPos(s.X, s.Y, Height(s.X, s.Y)), -s.Yaw, People + 5000 + i, CharacterAction.Sit));
+        }
+    }
+
+    // benches and bins in the known city parks, only where the ground is free
+    private void Parks(double x, double y)
+    {
+        foreach (var park in Gde.Places.ParkBenches.Parks)
+        {
+            if (Math.Abs(park.X - x) > 300 || Math.Abs(park.Y - y) > 300) continue;
+            Show("park" + park.Name, park.X, park.Y, "", root =>
+            {
+                foreach (var spot in Gde.Places.ParkBenches.Of(park))
+                {
+                    if (!Free(spot.X, spot.Y)) continue;
+                    // the back of the mesh is at its negative z, so it looks along positive z
+                    Prop(root, "bank", new Vector3((float)(spot.X - park.X), Height(spot.X, spot.Y), (float)(spot.Y - park.Y)), Math.PI / 2 - spot.Facing);
+                    var (bx, by) = (spot.X - Math.Sin(spot.Facing) * 1.3, spot.Y + Math.Cos(spot.Facing) * 1.3);
+                    if (spot.Bin && Free(bx, by)) Prop(root, "ton", new Vector3((float)(bx - park.X), Height(bx, by), (float)(by - park.Y)), 0);
+                }
+            });
         }
     }
 

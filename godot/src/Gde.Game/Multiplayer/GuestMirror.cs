@@ -206,6 +206,15 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
 
     private void ReadTown(PlayerId me)
     {
+        // the others too: the city shows what anybody in the session brought about
+        var players = session.Simulation.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Id != me) ReadTownOf(players[i].Id);
+        ReadTownOf(me);
+    }
+
+    private void ReadTownOf(PlayerId me)
+    {
         if (!view.TryLatest(TownSection.Key_, me.Value, out var data, out _)) return;
         var r = new PacketReader(data);
         if (System.Text.Json.Nodes.JsonNode.Parse(r.String(ushort.MaxValue)) is System.Text.Json.Nodes.JsonObject all)
