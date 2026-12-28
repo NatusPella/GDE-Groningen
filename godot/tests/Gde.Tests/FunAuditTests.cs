@@ -31,8 +31,8 @@ public static class FunAuditTests
     [Test]
     public static void ALevelNamesWhatItReallyOpens()
     {
-        Check.Equal("career.gain.trein", CareerGains.Of("trein", 3)?.Id);
-        Check.Equal("career.gain.landbouw", CareerGains.Of("landbouw", FarmSystem.ShopLevel)?.Id);
+        Check.Equal("fun.gain.trein", CareerGains.Of("trein", 3)?.Id);
+        Check.Equal("fun.gain.landbouw", CareerGains.Of("landbouw", FarmSystem.ShopLevel)?.Id);
         Check.That(CareerGains.Of("trein", 2) is null && CareerGains.Of("taxi", 3) is null, "a promise without a gate");
     }
 

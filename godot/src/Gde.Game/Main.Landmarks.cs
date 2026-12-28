@@ -9,5 +9,5 @@ public partial class Main
     private LandmarkView? _landmarks;
 
     private void SetupLandmarks() =>
-        AddChild(_landmarks = new LandmarkView(_session.World.GroundHeight, _session.InteriorSurroundings?.Buildings.Halls ?? HallSet.Empty));
+        AddChild(_landmarks = new LandmarkView(_session.World.GroundHeight, _session.InteriorSurroundings?.Buildings.Halls ?? HallSet.Empty, T));
 }

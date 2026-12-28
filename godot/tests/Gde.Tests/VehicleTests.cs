@@ -79,7 +79,9 @@ public static class VehicleTests
             var type = Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType;
             if (type == typeof(bool)) field.SetValue(old, !(bool)(field.GetValue(old) ?? false));
             else if (type == typeof(double)) field.SetValue(old, 7.5);
+            else if (type == typeof(float)) field.SetValue(old, 2.5f);
             else if (type == typeof(int)) field.SetValue(old, 7);
+            else if (type == typeof(byte)) field.SetValue(old, (byte)3);
             else if (type.IsEnum) field.SetValue(old, Enum.GetValues(type).GetValue(1));
             else if (type == typeof(PlayerId)) field.SetValue(old, Two);
             else if (type == typeof(EntityId) && !field.Name.Contains("<Id>")) field.SetValue(old, new EntityId(999));

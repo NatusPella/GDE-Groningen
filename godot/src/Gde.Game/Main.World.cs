@@ -93,7 +93,7 @@ public partial class Main
         if (_session.Outdoor is { } outdoor)
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
                 (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart")));
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), Locks = _session.Locks };
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks };
     }
 
     // what moves by itself knows no height: it stands on the terrain

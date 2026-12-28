@@ -126,7 +126,7 @@ internal abstract class Landmark
 /// The landmarks of the city the game builds itself: station, museum, Academiegebouw and stadium. The silhouette is
 /// always there; walls, details and rooms are made when the player comes near. Fixed data only, so the same for everyone.
 /// </summary>
-public sealed partial class LandmarkView(Func<double, double, double> ground, HallSet halls) : Node3D
+public sealed partial class LandmarkView(Func<double, double, double> ground, HallSet halls, Func<string, string> text) : Node3D
 {
     private const float NearTo = 420, FineTo = 140, InsideTo = 110;
 
@@ -223,9 +223,9 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
         GD.Print($"landmark {_all[i].GetType().Name} inside: {kit.Triangles} triangles");
     }
 
-    internal static Label3D Label(Sign sign) => new()
+    private Label3D Label(Sign sign) => new()
     {
-        Text = sign.Text,
+        Text = sign.Text.StartsWith("landmarks.", StringComparison.Ordinal) ? text(sign.Text) : sign.Text,
         FontSize = 96,
         PixelSize = sign.Height / 96,
         OutlineSize = 12,

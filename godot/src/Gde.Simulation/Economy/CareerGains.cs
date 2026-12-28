@@ -7,5 +7,5 @@ public static class CareerGains
 {
     public static TextKey? Of(string trade, int level) =>
         trade == "trein" && level == 3 || trade == "landbouw" && level == FarmSystem.ShopLevel || trade == "vracht"
-            ? new TextKey("career.gain." + trade) : null;
+            ? new TextKey("fun.gain." + trade) : null;
 }

@@ -4,7 +4,7 @@
  "feedback.world_opened": "Nieuw voor je open. {0}",
  "ui.story.travel": "Reis erheen",
  "menu.work.next": "Volgend niveau: {0}, {1} procent meer loon dan in het begin.",
- "career.gain.trein": "Vanaf dan controleer je kaartjes op het perron.",
- "career.gain.landbouw": "Vanaf dan is je boerderijwinkel open.",
- "career.gain.vracht": "Zwaardere vrachten komen op het bord."
+ "fun.gain.trein": "Vanaf dan controleer je kaartjes op het perron.",
+ "fun.gain.landbouw": "Vanaf dan is je boerderijwinkel open.",
+ "fun.gain.vracht": "Zwaardere vrachten komen op het bord."
 }

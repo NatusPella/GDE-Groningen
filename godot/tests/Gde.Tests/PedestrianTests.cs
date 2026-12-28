@@ -322,13 +322,15 @@ public static class PedestrianTests
         var w = Make(x: x, y: y);
         w.Env.Wetness = 1;
         w.Run(5);
-        Check.Equal(3, w.Views().Count(v => v.Role == Role.Vignette));
+        // the three of the shelter, and whoever the busy station adds at that hour
+        var scene = 3 + Vignettes.Bustle(Vignettes.FirstBustle, w.Env.Hour, 1);
+        Check.Equal(scene, w.Views().Count(v => v.Role == Role.Vignette));
         w.Peds.LivingScenes = false;
         w.Run(5);
         Check.Equal(0, w.Views().Count(v => v.Role == Role.Vignette), "off takes the scene away");
         w.Peds.LivingScenes = true;
         w.Run(5);
-        Check.Equal(3, w.Views().Count(v => v.Role == Role.Vignette), "and on brings it back");
+        Check.Equal(scene, w.Views().Count(v => v.Role == Role.Vignette), "and on brings it back");
         w.Move(1, x + 500, y);
         w.Run(5);
         Check.Equal(0, w.Views().Count(v => v.Role == Role.Vignette));

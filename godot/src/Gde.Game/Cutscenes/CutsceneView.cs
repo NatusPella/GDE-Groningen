@@ -249,6 +249,8 @@ public partial class CutsceneView : Node3D
     private ((double X, double Y) Eye, (double X, double Y) Look)? _sight;
 
     /// <summary>Would something of this half width here be in the way of the shot that is on screen? Not in a room.</summary>
+    public bool Near(double x, double y, double reach) => (x - _spot.X) * (x - _spot.X) + (y - _spot.Y) * (y - _spot.Y) < reach * reach;
+
     public bool Blocks(double x, double y, double reach) => _sight is var (eye, look)
         && FilmSight.Gap(eye.X, 0, eye.Y, look.X, 0, look.Y, x, y, reach, 1, 2) < 0;
 

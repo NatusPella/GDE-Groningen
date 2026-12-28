@@ -411,7 +411,7 @@ internal sealed class Station : Landmark
     {
         yield return new(Kit.V(-7, 2.72, 4.82), Mathf.Pi, "LOKET", 0.3f);
         yield return new(Kit.V(0, 5.9, -6.85), 0, "Uitgang stadszijde", 0.34f, 0x3d2418);
-        yield return new(Kit.V(0, 4.0, 8.86), Mathf.Pi, "Naar de treinen", 0.34f);
+        yield return new(Kit.V(0, 4.0, 8.86), Mathf.Pi, "landmarks.sign.trains", 0.34f);
         yield return new(Kit.V(6.5, 5.25, 8.6), Mathf.Pi, "VERTREK", 0.3f);
         yield return new(Kit.V(-22, 3.6, 0.16), 0, "Wachtruimte", 0.45f, 0x3d2418);
         yield return new(Kit.V(22, 3.6, 0.16), 0, "Broodjes van Wiebelwerk", 0.45f, 0x3d2418);

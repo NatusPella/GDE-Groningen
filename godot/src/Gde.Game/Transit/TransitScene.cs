@@ -125,6 +125,25 @@ public sealed class TransitScene
         }
     }
 
+    /// <summary>The top of the platform deck within <paramref name="reach"/> of here, to stand a film on; null without one.</summary>
+    public double? PlatformTop(double x, double y, double reach)
+    {
+        double? top = null;
+        foreach (var platform in _data.Platforms)
+            for (var i = 1; i < platform.Points.Length; i++)
+            {
+                var (ax, ay, ah, az) = platform.Points[i - 1];
+                var (bx, by, bh, bz) = platform.Points[i];
+                double dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+                var t = length > 0 ? Math.Clamp(((x - ax) * dx + (y - ay) * dy) / length, 0, 1) : 0;
+                var off = Math.Sqrt(Math.Pow(x - ax - dx * t, 2) + Math.Pow(y - ay - dy * t, 2));
+                if (off > ah + (bh - ah) * t + reach) continue;
+                var height = az + (bz - az) * t;
+                if (top is null || height > top) top = height;
+            }
+        return top;
+    }
+
     private void Sign(RailStation station)
     {
         var height = _data.RailHeight(station.X, station.Y);
@@ -133,10 +152,13 @@ public sealed class TransitScene
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
 
-    /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
+    /// <summary>A train by a film's spot: the films bring their own, a timetable train would stand in front of the actors.</summary>
+    public Func<double, double, bool>? TrainHidden { get; set; }
+
     /// <summary>Buses that are not drawn for this player: those in the way of a film.</summary>
     public Func<WorldPos, bool>? Hidden { get; init; }
 
+    /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
     public void Tick(ClockSystem clock, TrainSystem trains, BusSystem buses, double x, double y)
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
@@ -227,7 +249,7 @@ public sealed class TransitScene
     {
         var (path, along, set) = _standing[i];
         var (at, _) = path.At(along);
-        if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
+        if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach || (TrainHidden?.Invoke(at.X, at.Y) ?? false)) return;
         Consist(_cars, _data, _ground, -1 - i, path, along, set, Siding);
     }
 
@@ -303,6 +325,7 @@ public sealed class TransitScene
         if (train.Id == Inside) return;
         var route = train.Leg.Path;
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
+        if (TrainHidden?.Invoke(train.Position.X, train.Position.Y) ?? false) return;
         var set = SetOf(train.Leg);
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
         Consist(_cars, _data, _ground, id, route, train.Along, set, 0);

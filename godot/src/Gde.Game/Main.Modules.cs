@@ -316,7 +316,8 @@ public partial class Main
             Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
-            Ground = _session.World.Terrain!.GroundHeight,
+            // a film at a station plays on the platform deck, not waist deep in it
+            Ground = (x, y) => Math.Max(_session.World.Terrain!.GroundHeight(x, y), _transit?.PlatformTop(x, y, 2) ?? double.MinValue),
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
@@ -346,6 +347,8 @@ public partial class Main
             _activities!.Visible = _sideJobs!.Visible = !filming;
             _fleet.Filming = filming;
             _fleet.Actors = filming ? _director.Walked : [];
+            // the world stands still in a film of one's own, so the trains by the spot go now
+            _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
             // the other players are no extras in this one
             if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;

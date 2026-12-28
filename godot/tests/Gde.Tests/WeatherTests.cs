@@ -91,11 +91,11 @@ public static class WeatherTests
         }
         var sim = new Simulation(5);
         var env = new PedestrianEnvironment { Rain = 0.8, Wetness = 0.8, Sky = SkyKind.Rain, Shelter = (5240, 5304) };
-        var peds = new PedestrianSystem(new WalkNetwork(graph), env);
+        var peds = new PedestrianSystem(new WalkNetwork(graph), env, new PedestrianConfig { Density = 8 });
         sim.Add(peds);
         sim.Join(new PlayerId(1), "p");
         sim.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(5240, 5300), 0));
-        Run(sim, 20);
+        Run(sim, 60);
         var views = new PedestrianView[300];
         var count = peds.CopyTo(views, sim.TickCount);
         var runners = views.Take(count).Where(v => (v.Gear & Gear.Shelters) != 0 && Math.Abs(v.X - 5240) < 16).ToList();

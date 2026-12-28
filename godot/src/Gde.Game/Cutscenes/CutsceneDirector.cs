@@ -67,6 +67,9 @@ public partial class CutsceneDirector : Node3D
     /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
     public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
 
+    /// <summary>Is this within reach of the spot of the film on screen?</summary>
+    public bool Near(double x, double y, double reach) => _view?.Near(x, y, reach) ?? false;
+
     /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
     public CanvasLayer Overlay => _overlay;
 

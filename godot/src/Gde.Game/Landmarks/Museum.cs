@@ -28,7 +28,7 @@ internal sealed class Museum : Landmark
     private static readonly Vector2[] WingS = Ring(0.5, 10.5, 1.5, 23.5, 17.2, 22.2, 16, 9.7, 12.5, 10, 12.1, 4.8, 0, 5.8);
     private static readonly Vector2[] Tower = Ring(-4.2, -4.8, -1, -5, 11.2, -6, 15.8, -6.3, 16.2, -2.6, 16.5, 0.9, 16.8, 4.4, 12.1, 4.8, 0, 5.8, -3.2, 6.1, -3.6, 2.3, -3.9, 0.3, -4, -1.2);
     private static readonly Vector2[] Mendini = Ring(35.5, -18.7, 68.2, -21.4, 69.6, -4.6, 70.3, 2.7, 70.6, 5.6, 71, 10.8, 59.1, 11.8, 38.3, 13.6, 37, -0.9, 36.9, -4.2);
-    private static readonly Vector2[] Coop = Ring(42, 9, 37, -0.9, 36.9, -4.2, 35.5, -18.7, 36.2, -22.3, 75.5, -25.1, 77.8, 2, 70.3, 2.7, 70.6, 5.6, 77.3, 5.2, 76.7, 15.1, 59.4, 17.6, 59.1, 11.8);
+    private static readonly Vector2[] EastPavilion = Ring(42, 9, 37, -0.9, 36.9, -4.2, 35.5, -18.7, 36.2, -22.3, 75.5, -25.1, 77.8, 2, 70.3, 2.7, 70.6, 5.6, 77.3, 5.2, 76.7, 15.1, 59.4, 17.6, 59.1, 11.8);
     private static readonly Vector2[] Starck = Ring(-52.7, 20, -48.7, 19.3, -45.1, 17.6, -42, 15, -39.7, 11.6, -38.3, 7.9, -38, 3.9, -38.4, 1.6, -38.8, -0.1, -40.5, -3.6, -43.1, -6.7, -46.4, -9, -50.3, -10.3, -54.2, -10.7, -58.2, -10, -61.9, -8.2, -64.9, -5.7, -67.2, -2.3, -68.5, 1.4, -68.8, 5.5, -68.1, 9.4, -66.4, 13, -63.8, 16, -60.4, 18.3, -56.7, 19.7);
 
     private static readonly (Vector2[] Ring, double Top)[] Masses =
@@ -160,9 +160,9 @@ internal sealed class Museum : Landmark
                     fine.On(face, s, s + size, y, y + size, 0, 0.04, Confetti[(int)(Next() * Confetti.Length)]);
                 }
         }
-        kit.Cap(Coop, 8.25, 0x6a7277, Skin.Metal);
-        kit.Cap(Coop, 8.0, 0x50585e, Skin.Metal, down: true);
-        foreach (var face in Faces(Coop))
+        kit.Cap(EastPavilion, 8.25, 0x6a7277, Skin.Metal);
+        kit.Cap(EastPavilion, 8.0, 0x50585e, Skin.Metal, down: true);
+        foreach (var face in Faces(EastPavilion))
         {
             kit.On(face, 0, face.Length, 8, 8.3, -0.1, 0.05, 0x50585e, Skin.Metal);
             fine.Beam(face.At(0, 9.3, -0.1), face.At(face.Length, 9.3, -0.1), 0.08, Dark, Skin.Metal);
@@ -376,6 +376,6 @@ internal sealed class Museum : Landmark
         var gang = Local(72.33, 802.74);
         yield return new(Kit.V(gang.X, 2.9, gang.Y - 1.5), 0, "Entreehal", 0.35f, 0x2c343a);
         var vitrine = Local(Gde.Story.HeistPlan.CaseX, Gde.Story.HeistPlan.CaseY);
-        yield return new(Kit.V(vitrine.X, 0.7, vitrine.Y - 0.6), Mathf.Pi, "De Gouden Eierbal", 0.14f, 0xf2c95a);
+        yield return new(Kit.V(vitrine.X, 0.7, vitrine.Y - 0.6), Mathf.Pi, "landmarks.sign.eierbal", 0.14f, 0xf2c95a);
     }
 }
