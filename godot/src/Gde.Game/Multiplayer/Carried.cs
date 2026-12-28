@@ -42,6 +42,8 @@ public static class Carried
             kept["id"] = self.Value;
             result["story"] = kept;
         }
+        // nothing in the pot is said too: a seat of an earlier visit must not keep what was taken out at home
+        result["economy." + "partnership"] ??= new JsonObject { ["money"] = 0 };
         using var packed = new MemoryStream();
         using (var zip = new DeflateStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
             zip.Write(Encoding.UTF8.GetBytes(result.ToJsonString()));

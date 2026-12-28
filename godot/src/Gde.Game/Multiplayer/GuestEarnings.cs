@@ -26,6 +26,8 @@ public static class GuestEarnings
         ("regionlife", "found"), ("town." + "land", "players"),
         // the entries after a conquest play once per player
         ("folk." + "parades", "players"), ("story." + "drachten", "players"), ("story." + "jelle", "players"),
+        // the own money in the shared pot; who farms together stays with the host's world
+        ("economy." + "partnership", "shares"),
         // the dates of the village events a player saw: the passport counts them
         ("citylife." + "villages", "seen"),
     ];

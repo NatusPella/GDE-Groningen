@@ -117,3 +117,96 @@ internal static class CarriedProgressTests
         Check.Equal(3, home.Craft.School.Medal(self, "verder"));
     }
 }
+
+/// <summary>What a guest puts into the shared pot stays the guest's own money (decision of the owner).</summary>
+internal static class CarriedShareTests
+{
+    private static readonly PlayerId Self = new(1), Guest = new(2);
+
+    private static GameSession Open() =>
+        new(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+
+    private static void Do(GameSession game, ICommand command)
+    {
+        game.Simulation.Enqueue(command);
+        game.Simulation.Step();
+    }
+
+    private static GameSession Host()
+    {
+        var host = Open();
+        host.Simulation.Join(Self, "Een");
+        host.Simulation.Join(Guest, "Twee");
+        Do(host, new FoundPartnershipCommand(Self));
+        return host;
+    }
+
+    // the guest joins: brings the own progress, joins the partnership and puts money in
+    private static (GameSession Host, JsonObject Home) Visit(GameSession host, JsonObject own, long put)
+    {
+        Carried.Unpack(Carried.Pack(own, Self), Guest, host.PersonalSystems);
+        var joined = host.Simulation.Save();
+        if (host.Economy.Partnership.Members(Guest).Count == 0)
+        {
+            Do(host, new InvitePartnerCommand(Self, Guest));
+            Do(host, new AnswerPartnershipCommand(Guest, true));
+        }
+        if (put != 0) Do(host, new PartnershipFundCommand(Guest, put));
+        return (host, GuestEarnings.Merge(own, joined, host.Simulation.Save(), Guest, Self, host.Economy.Catalog.Rules.StartMoney));
+    }
+
+    private static (long Money, long Share) At(JsonObject save)
+    {
+        var game = Open();
+        game.Simulation.Load(JsonNode.Parse(save.ToJsonString())!.AsObject());
+        return (game.Economy.Wallet.Balance(Self), game.Economy.Partnership.Share(Self));
+    }
+
+    [Test]
+    public static void Carried_TheShareOfThePotGoesHomeAndComesBack()
+    {
+        var own = Open();
+        own.Simulation.Join(Self, "Eigen");
+        own.Economy.Wallet.Earn(Self, 1000, new TextKey("t"), new SimContext(own.Simulation));
+        var money = own.Economy.Wallet.Balance(Self);
+        var save = own.Simulation.Save();
+
+        var (host, home) = Visit(Host(), save, 300);
+        Check.Equal(300L, host.Economy.Partnership.Fund(Self));
+        Check.Equal((money - 300, 300L), At(home));
+
+        // the same seat again, and another host after a change of host: the share comes along and is counted once
+        var (again, second) = Visit(host, home, 0);
+        Check.Equal(300L, again.Economy.Partnership.Fund(Self));
+        Check.Equal((money - 300, 300L), At(second));
+        var successor = Open();
+        successor.Simulation.Load(JsonNode.Parse(host.Simulation.Save().ToJsonString())!.AsObject());
+        Check.Equal(300L, successor.Economy.Partnership.Share(Guest));
+        Check.Equal((money - 300, 300L), At(Visit(Host(), second, 0).Home));
+
+        // taken out during a visit comes home too
+        Check.Equal((money - 200, 200L), At(Visit(Host(), second, -100).Home));
+
+        // taken out at home, without a partnership there: a seat of before does not keep it
+        var alone = Open();
+        alone.Simulation.Load(JsonNode.Parse(second.ToJsonString())!.AsObject());
+        alone.Simulation.Join(Self, "Eigen");
+        Do(alone, new PartnershipFundCommand(Self, long.MinValue));
+        Check.Equal(money, alone.Economy.Wallet.Balance(Self));
+        Check.Equal(0L, alone.Economy.Partnership.Share(Self));
+        var (back, third) = Visit(again, alone.Simulation.Save(), 0);
+        Check.Equal(0L, back.Economy.Partnership.Fund(Self));
+        Check.Equal((money, 0L), At(third));
+    }
+
+    [Test]
+    public static void Carried_ASaveFromBeforeKeepsItsShares()
+    {
+        var game = Open();
+        var save = game.Simulation.Save();
+        save["systems"]!["economy.partnership"] = JsonNode.Parse("""{"groups":[[[1,500],[2,70]]]}""");
+        game.Simulation.Load(save);
+        Check.Equal(500L, game.Economy.Partnership.Share(Self));
+        Check.Equal(570L, game.Economy.Partnership.Fund(Guest));
+    }
+}

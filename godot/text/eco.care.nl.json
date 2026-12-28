@@ -23,6 +23,7 @@
  "businessui.shop.offer": "In de schuur: {0} kg. De winkel geeft €{1} per kilo en neemt vandaag nog {2} kg.",
  "businessui.shop.sell": "Verkoop {0} kg",
  "businessui.together.title": "Samen boeren",
+ "businessui.together.own": "Je eigen deel in de kas: €{0}.",
  "businessui.together.explain": "In een maatschap werken jullie op elkaars percelen, delen jullie de machines en de opbrengst.",
  "businessui.together.found": "Maatschap oprichten",
  "businessui.together.invited": "{0} vraagt je om samen te boeren.",
