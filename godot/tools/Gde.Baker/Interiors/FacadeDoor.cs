@@ -300,7 +300,7 @@ internal static class FacadeDoor
 
     // --- the door -------------------------------------------------------------------------------------------------------
 
-    private static string Archetype(Building b) => (string.IsNullOrEmpty(b.Type) ? "yes" : b.Type) switch
+    internal static string ArchetypeOf(Building b) => (string.IsNullOrEmpty(b.Type) ? "yes" : b.Type) switch
     {
         "house" or "detached" or "terrace" or "semidetached_house" => "house",
         "apartments" or "residential" or "dormitory" or "school" or "hospital" or "civic" or "public" or "hotel" or "sports_centre" => "apartments",
@@ -332,7 +332,7 @@ internal static class FacadeDoor
         double boxW = maxX - minX, boxD = maxY - minY, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
         var (sx, sy) = b.Sd is { } sd ? (sd.X, sd.Y) : (cx, cy);
         var edges = EdgesOf(Sanitize(b.Pts));
-        var archetype = Archetype(b);
+        var archetype = ArchetypeOf(b);
         var fine = Js.Hash2(sx, sy);
         var fine2 = Js.Hash2(sx * 1.7 + 3.1, sy * 1.3 - 2.7);
         var houseboat = archetype == "houseboat";

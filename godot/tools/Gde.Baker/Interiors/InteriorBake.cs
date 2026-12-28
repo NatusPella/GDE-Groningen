@@ -28,13 +28,14 @@ internal static class InteriorBake
         var spots = new Spots(game, entries.Where(t => t.Value.TryGetProperty("flags", out var f) && (f.GetInt32() & 4) != 0)
             .Select(t => t.Name).ToHashSet(StringComparer.Ordinal));
         var models = new OwnModel(spots);
+        var doors = DoorFile.ReadAll(world);
 
         // the order of the index: the first tile that asks for a shape gives its boxes
         var keys = entries.Select(t => t.Name).Where(k => only is null || only.Contains(k)).ToList();
         var done = new Done[keys.Count];
         // a tile with its plans takes much memory: not one per core of a small machine
         var jobs = Math.Clamp((int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (2L << 30)), 1, Environment.ProcessorCount);
-        Parallel.For(0, keys.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i => done[i] = Tile(source, tiles[keys[i]], output, spots, models));
+        Parallel.For(0, keys.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i => done[i] = Tile(source, tiles[keys[i]], output, spots, models, doors));
 
         var shapes = new Dictionary<ulong, List<ShapePart>>();
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -54,7 +55,7 @@ internal static class InteriorBake
         return failed;
     }
 
-    private static Done Tile(Source source, TileInfo tile, string output, Spots spots, OwnModel models)
+    private static Done Tile(Source source, TileInfo tile, string output, Spots spots, OwnModel models, Dictionary<ulong, DrawnDoor?> doors)
     {
         var shapes = new Shapes();
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -76,6 +77,13 @@ internal static class InteriorBake
                     var keys = new ModelKeys(Key(table.Get("osm", row)), Truthy(table.Get("markt", row)));
                     var own = string.IsNullOrEmpty(b.Landmark) && models.Has(b, keys);
                     var (drawn, door) = FacadeDoor.Of(b, spots, own, out var front);
+                    // the door the tile bake hung is the door: the port of the JavaScript builder only adds the look of the room behind a window
+                    if (doors.TryGetValue(id, out var hung))
+                    {
+                        door = hung is null ? null : Hung(b, hung, door);
+                        front = hung?.ShopKind;
+                        drawn = hung is not null;
+                    }
                     b = b with { ShopFrontType = front };
                     var spot = door is null ? null : spots.SpotFor(b.Pts, door.Edge);
                     var (plan, why) = Planner.Full(b, door, spot, !drawn);
@@ -98,6 +106,13 @@ internal static class InteriorBake
         WriteTile(Path.Combine(output, tile.Key + ".gin"), records);
         return new Done(shapes.All, counts);
     }
+
+    private static Entrance Hung(Building b, DrawnDoor d, Entrance? ported) => new()
+    {
+        Edge = d.Edge, C = d.C, W = d.W, H = d.H, Shop = d.Shop, FloorH = d.FloorH, Floors = d.Floors, Depth = d.Depth,
+        Archetype = ported?.Archetype ?? FacadeDoor.ArchetypeOf(b), Look = ported?.Look, DoorColor = d.DoorColor, FrameColor = d.FrameColor,
+        Windows = d.Windows,
+    };
 
     // the id of BuildingIndex.cs: the first corner of the footprint in centimetres
     private static ulong Id(Point p) => unchecked(((ulong)(long)Js.Round(p.X * 100) << 32) | (uint)(long)Js.Round(p.Y * 100));
@@ -126,7 +141,7 @@ internal static class InteriorBake
         _ => 0,
     };
 
-    private static Building Read(Table t, int row)
+    internal static Building Read(Table t, int row)
     {
         string? Text(string key) => t.Get(key, row) as string;
         var sd = t.Get("sd", row) as double[];
