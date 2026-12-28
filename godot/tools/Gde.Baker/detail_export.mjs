@@ -2,11 +2,12 @@
 // (format: Details.cs): platforms, rail decks, road barriers, horeca fronts, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
-// signals, padel courts, disc golf, skatepark, the Paddepoel roof, football fields, water spots and the sea; farm yards (boerderijwereld.js), the
+// signals, padel courts, disc golf, skatepark, the Paddepoel roof and water spots; farm yards (boerderijwereld.js), the
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
-// (bietenhal.js), the cobbled squares (monumentdecor3d.js), billboards, plaque and Peerd (flavour3d.js) and the snack
+// (bietenhal.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
-//   node detail_export.mjs <built world directory> <output file> [--only=name,name] [--rotors=file.json] [--flats=file.json]
+//   node detail_export.mjs <built world directory> <output file> [--only=name,name] [--rotors=file.json]
+// The football fields, the cobbled square and the sea with its sand flats are C# already (DetailParts.cs).
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,6 @@ const only = process.argv
   ?.slice(7)
   .split(',');
 const rotorFile = process.argv.find((a) => a.startsWith('--rotors='))?.slice(9);
-const flatFile = process.argv.find((a) => a.startsWith('--flats='))?.slice(8);
 if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file>');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
@@ -214,20 +214,6 @@ function instance(kind, x, y, height, yaw, scale = 1, mode = GROUND) {
   );
 }
 
-function sea(level, pts) {
-  records.push(
-    bytes(9 + 16 * pts.length, (b) => {
-      b.writeUInt8(4, 0);
-      b.writeFloatLE(level, 1);
-      b.writeUInt32LE(pts.length, 5);
-      pts.forEach((p, k) => {
-        b.writeDoubleLE(p[0], 9 + 16 * k);
-        b.writeDoubleLE(p[1], 17 + 16 * k);
-      });
-    }),
-  );
-}
-
 // ------------------------------------------------------------------ three.js objects to triangles
 
 const va = new THREE.Vector3(),
@@ -312,31 +298,6 @@ function capture(root, opts = {}) {
     }
   };
   walk(root);
-}
-
-/** A flat piece of a pitch, cut small so that every corner can lie on the terrain, a little above it, and wound to look up. */
-function drape([a, b, c], colour) {
-  const [p, q, r] = [
-    [a, b, c],
-    [b, c, a],
-    [c, a, b],
-  ].sort(
-    (e, f) => Math.hypot(f[1][0] - f[0][0], f[1][2] - f[0][2]) - Math.hypot(e[1][0] - e[0][0], e[1][2] - e[0][2]),
-  )[0];
-  if (Math.hypot(q[0] - p[0], q[2] - p[2]) > 8) {
-    const m = p.map((v, k) => (v + q[k]) / 2);
-    drape([p, m, r], colour);
-    drape([m, q, r], colour);
-    return;
-  }
-  const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
-  // the lines stay above the mown stripes
-  triangle(
-    NEAR,
-    FOLLOW,
-    (up ? [a, b, c] : [a, c, b]).flatMap(([x, y, z]) => [x, y > 0.06 ? y + 0.05 : y + 0.02, z]),
-    colour,
-  );
 }
 
 /** A flat four-cornered face, seen from the side the corners turn counter-clockwise to. */
@@ -584,18 +545,11 @@ const sluiceViews = await js('sluizen3d.js');
 const sluiceScene = new THREE.Group();
 const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
-const seatiles = await js('seatiles.js');
-const { regionEdgeLayer, seaRing, seaIslandRings } = await js('regions.js');
-const wad = await js('wadplaten.js');
-const { zeeOpstuwing } = await js('getij.js');
-const flats = []; // [x, y, radius, top]
 const quays = await js('quaywalls.js');
 const { buildSignIndex } = await js('streetsigns.js');
 const platesDone = new Set(),
   platformsDone = new Set();
 const { buildPerrons3D } = await js('perrons3d.js');
-const { bouwVeldLagen } = await js('soccerfieldmesh.js');
-const pitches = json('voetbalvelden.json').velden;
 const waterplek = await js('waterplekken.js');
 const { dropWaterParts } = await js('propfilter.js');
 const waterSpots = json('waterplekken.json').plekken;
@@ -604,7 +558,6 @@ const waterSpots = json('waterplekken.json').plekken;
 const PC = await js('percelen.js');
 const { wgsToWorld } = await js('rdnew.js');
 const boer = await js('boerderijwereld.js');
-const { HERITAGE_AREAS } = await js('heritagearea.js');
 const flavour = await js('flavour3d.js');
 const snacks = await js('snackautomaat.js');
 const shops = await js('shops.js');
@@ -635,22 +588,6 @@ const BOXES = {
   cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
   cone: new THREE.ConeGeometry(1, 1, 8),
 };
-const seaEdges = [];
-if (seaRing())
-  for (const ring of [seaRing(), ...seaIslandRings()])
-    for (let i = 0; i < ring.length; i++) seaEdges.push([ring[i], ring[(i + 1) % ring.length]]);
-const coast = (x, y, max) => {
-  let best = max;
-  for (const [a, b] of seaEdges) {
-    const dx = b[0] - a[0],
-      dy = b[1] - a[1],
-      t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-    const d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
-    if (d < best) best = d;
-  }
-  return best;
-};
-
 const free = (x, y) =>
   !(isOnRoad(map, x, y, 0.4) || map.buildingsNear(x, y, 1).some((b) => b.pts && pointInPolygon(x, y, b.pts)));
 const AWNING = [0x3b1d14, 0x17352a, 0xf0c020, 0xe87aa0],
@@ -917,34 +854,6 @@ for (const [bi, bj] of blocks.values()) {
     }
   });
 
-  // every football field (soccerfield3d.js): mown stripes and lines, goals, flags, dugouts and fence; the nets stay out.
-  // The turf lies on the terrain: the game lays a field flat and lifts its players, here the walkers stay on the ground.
-  await part('pitches', () => {
-    for (const v of pitches) {
-      if (!inside(v.x, v.y)) continue;
-      const layers = bouwVeldLagen([v], () => 0, { x: v.x, y: v.y });
-      for (const name of ['turf', 'props']) {
-        const { pos, col, idx } = layers[name];
-        for (let i = 0; i + 2 < idx.length; i += 3) {
-          const c = 3 * idx[i];
-          const colour = packed(col[c], col[c + 1], col[c + 2]);
-          const [p, q, r] = [0, 1, 2].map((k) => [
-            pos[3 * idx[i + k]],
-            pos[3 * idx[i + k] + 1],
-            pos[3 * idx[i + k] + 2],
-          ]);
-          if (name === 'turf') drape([p, q, r], colour);
-          else {
-            // the game draws both sides
-            triangle(DETAIL, GROUND, [...p, ...q, ...r], colour);
-            triangle(DETAIL, GROUND, [...p, ...r, ...q], colour);
-          }
-        }
-      }
-      counts.soccerFields = (counts.soccerFields || 0) + 1;
-    }
-  });
-
   // harbours, sluices, bridge towers, lighthouses and sea works (waterplekken3d.js), standing at the water's height
   await part('waterspots', () => {
     for (const p of waterSpots) {
@@ -1106,38 +1015,6 @@ for (const [bi, bj] of blocks.values()) {
     }
   });
 
-  // the cobbles of the squares of the monument areas, in rings so that they follow the ground
-  await part('squares', () => {
-    const bricks = [0x857b72, 0x817870, 0x89807a, 0x857068, 0x7f6a63]; // close tones: at 2 m a tile a strong contrast reads as patchwork
-    for (const area of HERITAGE_AREAS) {
-      const p = area.plein;
-      if (!p || !inside(p.at[0], p.at[1])) continue;
-      const rings = Math.ceil(p.radius / 2);
-      for (let r = 0; r < rings; r++) {
-        const r0 = (p.radius * r) / rings,
-          r1 = (p.radius * (r + 1)) / rings,
-          n = Math.max(8, Math.round((Math.PI * 2 * r1) / 2));
-        for (let k = 0; k < n; k++) {
-          const at = (rad, i) => [
-            p.at[0] + Math.cos((i / n) * Math.PI * 2) * rad,
-            0.04,
-            p.at[1] + Math.sin((i / n) * Math.PI * 2) * rad,
-          ];
-          quad(
-            NEAR,
-            FOLLOW,
-            at(r0, k),
-            at(r0, k + 1),
-            at(r1, k + 1),
-            at(r1, k),
-            bricks[(r * 3 + k * 7) % bricks.length],
-          );
-        }
-      }
-      counts.squareFloors = (counts.squareFloors || 0) + 1;
-    }
-  });
-
   await part('flavour', async () => {
     const { OOSTERPARK } = await js('flavour.js');
     const { PEERD_SPOT } = await js('flavour.js');
@@ -1206,35 +1083,6 @@ for (const [bi, bj] of blocks.values()) {
     }
   });
 
-  await part('sea', () => {
-    if (!regionEdgeLayer()) return;
-    for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
-      for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
-        if (!T.store.has(tileKey(i, j))) continue;
-        const row = seatiles.seaTileRow(i, j);
-        if (!row) continue;
-        sea(row.lv, row.pts);
-        counts.seaTiles = (counts.seaTiles || 0) + 1;
-        // the sand flats of the Wadden, each at its own height (wadplaten3d.js): the tide of the game covers and bares them
-        for (const p of wad.wadplatenVoor(row, (x, y) => coast(x, y, 3000))) {
-          const n = 10,
-            ry = p.r * (0.7 + 0.5 * (Math.abs(Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453) % 1));
-          const top = row.lv + zeeOpstuwing(p.h) - 0.05;
-          const rim = (k) => [
-            p.x + Math.cos((k / n) * Math.PI * 2) * p.r,
-            top - 0.45,
-            p.y + Math.sin((k / n) * Math.PI * 2) * ry,
-          ];
-          for (let k = 0; k < n; k++)
-            triangle(NEAR, ABSOLUTE, [p.x, top, p.y, ...rim(k + 1), ...rim(k)], fromHex(0xc9b78a));
-          const cm = (v) => Math.round(v * 100) / 100;
-          flats.push([cm(p.x), cm(p.y), cm(p.r), cm(top)]);
-          counts.sandFlats = (counts.sandFlats || 0) + 1;
-        }
-      }
-    }
-  });
-
   for (const k of keys) T.store.unpin(k);
   if (++done % 20 === 0) console.error(`detail export: ${done}/${blocks.size} blocks`);
 }
@@ -1263,7 +1111,6 @@ for (const b of buckets.values()) {
 }
 for (const r of records) fs.writeSync(out, r);
 fs.closeSync(out);
-if (flatFile) fs.writeFileSync(flatFile, `${JSON.stringify(flats)}\n`);
 const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
 // what the JavaScript game has, so the tests of the port can compare
 const places = (list, xy) => list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
@@ -1273,7 +1120,6 @@ totals.source = {
   barriers: places((await js('roadclosures.js')).closureBars(), (b) => [b.x, b.y]),
   sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
   streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
-  soccerFields: places(pitches, (v) => [v.x, v.y]),
   waterSpots: places(waterSpots, (p) => [p.x, p.y]),
   turbines: (T.land?.turbines || []).length,
   pylons: (T.land?.pylons || []).length,

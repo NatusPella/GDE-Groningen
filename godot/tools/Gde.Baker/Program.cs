@@ -11,6 +11,24 @@ if (args is ["world", var built, var merged])
     return 0;
 }
 
+// the detail parts that are C# already, on their own: to compare them with what the script wrote
+if (args is ["detail-parts", var world, var file])
+{
+    var written = DetailParts.Write(world, FindGame() ?? throw new InvalidOperationException("game directory not found"), file, file + ".flats.json");
+    Console.WriteLine(string.Join(", ", written.Counts.Select(c => $"{c.Key} {c.Value}")));
+    return 0;
+}
+
+// the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
+if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+// the interiors of the one world: every building, shapes.bin and halls.bin
+if (args is ["interiors", var interiorWorld, var interiorOut, .. var area])
+    return Gde.Baker.Interiors.InteriorBake.Run(interiorWorld, interiorOut, FindGame() ?? throw new InvalidOperationException("game directory not found"),
+        area.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal));
+// the hand made halls, the flat of Tammo and Tessa and the house of Beppe: halls.bin
+if (args is ["halls", var hallWorld, var hallOut, .. var hallReference])
+    return Gde.Baker.Halls.HallsBake.Run(hallWorld, hallOut, FindGame() ?? throw new InvalidOperationException("game directory not found"), hallReference.FirstOrDefault());
+
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
@@ -238,28 +256,40 @@ static Details LoadDetails(string? file, string? game, string input, string outp
     // the numbers of the export, for the coverage test; a failed export must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
     File.Delete(counts);
-    if (file is not null)
+    // the football fields, the square of Bourtange and the sea are made here (DetailParts.cs); the script makes the rest
+    var own = Path.GetTempFileName();
+    try
     {
-        if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
-        return Details.Load(file);
-    }
-    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "detail_export.mjs"));
-    if (script is not null && File.Exists(script))
-    {
-        var export = Path.GetTempFileName();
-        try
+        var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), own,
+            Path.GetFullPath(Path.Combine(output, "flats.json")));
+        if (file is not null)
         {
-            var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
-                "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")),
-                "--flats=" + Path.GetFullPath(Path.Combine(output, "flats.json")) };
-            using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
-            node.WaitForExit();
-            if (node.ExitCode == 0) return Details.Load(export);
+            if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
+            parts.AddCounts(counts);
+            return Details.Load(file, own);
         }
-        catch (System.ComponentModel.Win32Exception) { }
-        finally { File.Delete(export); }
+        var script = Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "detail_export.mjs"));
+        if (File.Exists(script))
+        {
+            var export = Path.GetTempFileName();
+            try
+            {
+                var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
+                    "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")) };
+                using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
+                node.WaitForExit();
+                if (node.ExitCode == 0)
+                {
+                    parts.AddCounts(counts);
+                    return Details.Load(export, own);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+            finally { File.Delete(export); }
+        }
     }
-    throw new InvalidOperationException("no platforms, horeca fronts, parking or sea (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --details=)");
+    finally { File.Delete(own); }
+    throw new InvalidOperationException("no platforms, horeca fronts or parking (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --details=)");
 }
 
 static string? FindGame()

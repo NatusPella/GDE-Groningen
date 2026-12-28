@@ -54,7 +54,8 @@
   "terrain3d.js": "Gde.Baker/Ground.cs",
   "terrainrelief3d.js": "Gde.Baker (hoogte)",
   "tilewatermask.js": "Gde.Baker/Water.cs",
-  "wadplaten3d.js": "detail_export (zandplaten)",
+  "monumentdecor3d.js": "Gde.Baker/DetailParts.cs (het plein van Bourtange)",
+  "wadplaten3d.js": "Gde.Baker/DetailSea.cs (zandplaten)",
   "waterplekken3d.js": "scenery_export"
  },
  "alleenInCodeGenoemd": [

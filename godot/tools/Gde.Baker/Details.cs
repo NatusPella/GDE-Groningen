@@ -27,45 +27,49 @@ internal sealed class Details
 
     private static ILookup<(int, int), T> Empty<T>() => Array.Empty<T>().ToLookup(_ => (0, 0));
 
-    public static Details Load(string path)
+    /// <summary>The records of all the files together: the one of the script and the one of <see cref="DetailParts"/>.</summary>
+    public static Details Load(params string[] paths)
     {
-        using var r = new BinaryReader(new BufferedStream(File.OpenRead(path), 1 << 20), Encoding.UTF8);
-        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GDC1") throw new InvalidDataException($"not a detail file: {path}");
         var triangles = new List<DetailTriangles>();
         var instances = new List<DetailInstance>();
         var signs = new List<DetailSign>();
         var sea = new List<SeaPolygon>();
         long count = 0;
-        while (r.BaseStream.Position < r.BaseStream.Length)
+        foreach (var path in paths)
         {
-            switch (r.ReadByte())
+            using var r = new BinaryReader(new BufferedStream(File.OpenRead(path), 1 << 20), Encoding.UTF8);
+            if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GDC1") throw new InvalidDataException($"not a detail file: {path}");
+            while (r.BaseStream.Position < r.BaseStream.Length)
             {
-                case 1:
-                    var kind = r.ReadByte() == 0 ? MeshKind.BuildingNear : MeshKind.BuildingDetail;
-                    var mode = (DetailHeight)r.ReadByte();
-                    var (x, y, n) = (r.ReadDouble(), r.ReadDouble(), r.ReadInt32());
-                    var corners = new float[n * 9];
-                    var colors = new uint[n];
-                    r.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(corners.AsSpan()));
-                    r.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(colors.AsSpan()));
-                    triangles.Add(new DetailTriangles(x, y, kind, mode, corners, colors));
-                    count += n;
-                    break;
-                case 2:
-                    var (ix, iy, height, yaw, scale, instanceMode) = (r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), (DetailHeight)r.ReadByte());
-                    instances.Add(new DetailInstance(Enum.Parse<InstanceKind>(r.ReadString()), ix, iy, height, yaw, scale, instanceMode));
-                    break;
-                case 3:
-                    signs.Add(new DetailSign(r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadUInt32(), r.ReadString()));
-                    break;
-                case 4:
-                    var (level, points) = (r.ReadSingle(), r.ReadInt32());
-                    var ring = new Point[points];
-                    for (var i = 0; i < points; i++) ring[i] = new Point(r.ReadDouble(), r.ReadDouble());
-                    sea.Add(new SeaPolygon(level, ring));
-                    break;
-                case var other:
-                    throw new InvalidDataException($"unknown record {other} in {path}");
+                switch (r.ReadByte())
+                {
+                    case 1:
+                        var kind = r.ReadByte() == 0 ? MeshKind.BuildingNear : MeshKind.BuildingDetail;
+                        var mode = (DetailHeight)r.ReadByte();
+                        var (x, y, n) = (r.ReadDouble(), r.ReadDouble(), r.ReadInt32());
+                        var corners = new float[n * 9];
+                        var colors = new uint[n];
+                        r.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(corners.AsSpan()));
+                        r.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(colors.AsSpan()));
+                        triangles.Add(new DetailTriangles(x, y, kind, mode, corners, colors));
+                        count += n;
+                        break;
+                    case 2:
+                        var (ix, iy, height, yaw, scale, instanceMode) = (r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), (DetailHeight)r.ReadByte());
+                        instances.Add(new DetailInstance(Enum.Parse<InstanceKind>(r.ReadString()), ix, iy, height, yaw, scale, instanceMode));
+                        break;
+                    case 3:
+                        signs.Add(new DetailSign(r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadUInt32(), r.ReadString()));
+                        break;
+                    case 4:
+                        var (level, points) = (r.ReadSingle(), r.ReadInt32());
+                        var ring = new Point[points];
+                        for (var i = 0; i < points; i++) ring[i] = new Point(r.ReadDouble(), r.ReadDouble());
+                        sea.Add(new SeaPolygon(level, ring));
+                        break;
+                    case var other:
+                        throw new InvalidDataException($"unknown record {other} in {path}");
+                }
             }
         }
         // the middle of a sea polygon lies in the tile it was cut to

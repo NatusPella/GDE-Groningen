@@ -83,8 +83,8 @@ trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen a
 (`CropMeshes.Mass`); graan en mais staan de hele zomer hoog.
 
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
-het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
-(onderdeel van `bake.sh`) schrijft ze naar `data/wereld/interiors`.
+het Forum en de Martinikerk) zijn planner en bouwers in C# (`tools/Gde.Baker`, overgezet uit de JavaScript-game):
+`scripts/bake_interiors.sh` (onderdeel van `bake.sh`) schrijft ze naar `data/wereld/interiors`.
 
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
