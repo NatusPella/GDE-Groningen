@@ -193,6 +193,7 @@ public partial class Main
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Film = _director?.Light;
+        _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
         Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));

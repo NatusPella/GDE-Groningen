@@ -39,7 +39,10 @@ public partial class AtmosphereDirector : Node3D
     private GpuParticles3D _rain = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
+    private Effects.SummerDrift _drift = null!;
 
+    /// <summary>The camera is inside a building: nothing drifts past on the wind there.</summary>
+    public bool Indoors { get; set; }
     private MistView _mist = null!;
     private SkyProbe _probe = null!;
     private readonly ColorGrade _grade = new();
@@ -183,6 +186,7 @@ public partial class AtmosphereDirector : Node3D
         };
         AddChild(_rain);
 
+        AddChild(_drift = new Effects.SummerDrift());
         _lamps = new LampField();
         AddChild(_lamps);
         AddChild(_mist = new MistView());
@@ -399,6 +403,8 @@ public partial class AtmosphereDirector : Node3D
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
+        _drift.Update(_picture.Particles && !Indoors ? _level.Motes : 0, Effects.SummerDrift.Share(night, weather.Rain, weather.WindStrength),
+            camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
