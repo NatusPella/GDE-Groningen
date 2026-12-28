@@ -311,7 +311,7 @@ game/js/harvestnotice.js	Melding oogstklaar	csharp	godot/src/Gde.Game/Feedback/H
 game/js/headphones.js	Koptelefoons op hoofden	csharp	godot/src/Gde.Game/Extras/WorldExtras.cs Headphones; godot/src/Gde.Game/Main.Rest.cs		
 game/js/heatcooldown.js	Cooldown na spuiten voor politie afschudden	csharp	godot/src/Gde.Simulation/Police/PoliceRules.cs : ResprayCooldown		
 game/js/heist.js	De museumkraak	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs : HeistSystem		
-game/js/heistboot.js	Vluchtboot met vrije vaarrichting	ontbreekt		Geen keuze van vrij water voor de vluchtboot aangetroffen; niet nagespeeld (grootte S)	
+game/js/heistboot.js	Vluchtboot met vrije vaarrichting	csharp	godot/src/Gde.Simulation/Story/BoatHeading.cs; godot/src/Gde.Simulation/Story/StoryWorld.cs		
 game/js/heistrollen.js	Rollen bij de kraak	csharp	godot/src/Gde.Simulation/Story/HeistSystem.Panels.cs : HeistSystem		
 game/js/heistui.js	Panelen van de kraak	csharp	godot/src/Gde.Game/Story/HeistView.cs : HeistView		
 game/js/heistzicht.js	Gezien-meter van bewakers	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs Meter (FillSeconds, DrainSeconds)

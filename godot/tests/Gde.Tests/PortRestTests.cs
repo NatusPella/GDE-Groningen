@@ -237,3 +237,15 @@ public static class PortRestSightTests
         Check.That(Gde.Ui.InteriorSight.Through(openings, 0, 1, 6, 2), "inside sees all");
     }
 }
+
+public static class PortRestBoatTests
+{
+    [Test]
+    public static void TheEscapeBoatPointsAtOpenWater()
+    {
+        Check.Equal(0.0, Gde.Story.BoatHeading.Pick(0, 0, 0, (_, _) => true));
+        // water only to the north (negative y)
+        var heading = Gde.Story.BoatHeading.Pick(0, 0, 0, (x, y) => Math.Abs(x) < 1 && y <= 0.5);
+        Check.That(Math.Abs(Math.Sin(heading) + 1) < 0.01, "turned to the water");
+    }
+}
