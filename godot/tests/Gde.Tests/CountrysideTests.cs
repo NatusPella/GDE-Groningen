@@ -105,6 +105,18 @@ public static class CountrysideTests
     }
 
     [Test]
+    public static void ATileThatStreamsInIsNoticed()
+    {
+        var rig = new Rig();
+        var before = rig.System.Revision;
+        rig.Run(3);
+        Check.That(rig.System.Revision > before, "the fences would keep the picture from before the tile");
+        var settled = rig.System.Revision;
+        rig.Run(3);
+        Check.Equal(settled, rig.System.Revision, "nothing streams when nobody moves");
+    }
+
+    [Test]
     public static void SameWorldSameHerds()
     {
         Rig a = new(), b = new();
