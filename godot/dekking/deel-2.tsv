@@ -112,8 +112,8 @@ game/js/farmmultiplayerlive.js	Koppeling van samen boeren aan de eigen boerderij
 game/js/farmpics.js	3D-plaatjes bij boerderijkaarten	ontbreekt		Ontbreekt (grootte S)	
 game/js/farmpicshtml.js	Plaatsvakken en iconen van boerderijplaatjes	ontbreekt		Ontbreekt, zie farmpics (grootte S)	
 game/js/farmrankscenes.js	Verhaalmomenten per boerenrang	csharp	godot/src/Gde.Simulation/Economy/CareerMomentSystem.cs : CareerMomentSystem		
-game/js/farmshop.js	Hofwinkel van Hoeve Zeldenrust	ontbreekt		Ontbreekt (alleen tellerpagina van een boerderijwinkel om te kopen) (grootte M)	
-game/js/farmstaff.js	Landarbeiders en verpachten	ontbreekt		Geen personeel op de akker (grootte M)	
+game/js/farmshop.js	Hofwinkel van Hoeve Zeldenrust	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
+game/js/farmstaff.js	Landarbeiders en verpachten	csharp	godot/src/Gde.Game/Business/BusinessPages.cs		
 game/js/farmstatus.js	Stand van elk veld	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs : FarmSystem		
 game/js/farmworkers.js	Zichtbare AI-werkers op percelen (regels)	ontbreekt		Alleen vaste boeren van het platteland, niet jouw personeel (grootte M)	
 game/js/farmworkers3d.js	Zichtbare AI-werkers op percelen (beeld)	ontbreekt		Ontbreekt (grootte M)	
@@ -427,7 +427,7 @@ game/js/interioractivity.js	Wat mensen binnen doen	csharp	godot/src/Gde.Game/Int
 game/js/interioraudit.js	Loopbaarheidsaudit van interieurs	niet-overgenomen		Ontwikkelcontrole op de gedeelde JS-generator	Mag de interieuraudit in de JS-toolchain blijven?
 game/js/interiorbuild3d.js	Een interieur opbouwen	csharp	godot/src/Gde.Game/Interiors/InteriorMesh.cs : InteriorMesh; godot/src/Gde.Game/Interiors/InteriorBoxes.cs		
 game/js/interiorbuy.js	Iets kopen aan de balie van een interieur zonder eigen menu	csharp	godot/src/Gde.Simulation/Interiors/Counters.cs		
-game/js/interiorcam.js	Volgcamera binnen met kortere arm	ontbreekt		Geen eigen binnencameraregel aangetroffen; niet in beeld bekeken (grootte S)	
+game/js/interiorcam.js	Volgcamera binnen met kortere arm	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs		
 game/js/interiorcensus.js	Tellers van interieurprestaties	niet-overgenomen		Ontwikkelmeting	Mag deze meting vervallen?
 game/js/interiorcrowd.js	Drukte binnen volgens het uur	csharp	godot/src/Gde.Simulation/Interiors/Crowd.cs		
 game/js/interiorcustomers.js	Klanten in eigen zaak volgens omzet	ontbreekt		Niet aangetroffen (grootte S)	
