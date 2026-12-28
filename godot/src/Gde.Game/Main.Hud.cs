@@ -163,14 +163,18 @@ public partial class Main
         {
             _beacon = new MeshInstance3D
             {
-                Mesh = new CylinderMesh { TopRadius = 2, BottomRadius = 2, Height = 60, RadialSegments = 12 },
+                Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 12 },
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.75f, 0.1f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             };
             AddChild(_beacon);
         }
         // no goal marker in the picture of a film
         _beacon.Visible = at is not null && !(_director?.Filming ?? false);
-        if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
+        if (at is not { } target) return;
+        var far = target.DistanceTo(Focus);
+        var (width, height) = ((float)Gde.Ui.MarkerLook.Width(far), (float)Gde.Ui.MarkerLook.Height(far));
+        _beacon.Scale = new Vector3(width, height, width);
+        _beacon.Position = Scene(target.X, target.Y, height / 2);
     }
 
     // whoever is carried faces as the train, bus or balloon does; the figure itself is not turned then

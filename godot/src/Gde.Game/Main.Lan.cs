@@ -57,7 +57,8 @@ public partial class Main
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
-        AddChild(_social = new SocialPanel(_lan!, _texts));
+        AddChild(_social = new SocialPanel(_lan!, _texts) { MyGoal = () => _session.Map.Waypoint(Me), Asking = () => _asking });
+        _social.Follow += goal => Send(new Gde.Atlas.SetWaypoint(Me, goal.X, goal.Y));
         AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
         var host = args.ContainsKey("--host");

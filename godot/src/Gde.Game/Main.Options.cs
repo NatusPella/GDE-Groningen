@@ -85,6 +85,7 @@ public partial class Main
         // --edges, like --quality, is for measuring and screenshots
         if (!_fixedEdges) EdgeSmoothing.Use(settings.Edges, GetViewport());
         _atmosphere.NoFlashes = settings.NoFlashes;
+        if (_combat is not null) _combat.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
         _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };

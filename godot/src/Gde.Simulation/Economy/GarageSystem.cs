@@ -146,7 +146,9 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         if (vehicle.Lost) return EconomyMath.ReplacementFee(rules, def.Price);
         if (vehicle.Parked is null && def.Kind is "heli" or "boat") return 0;
         if (def.Kind == "heli") return rules.HeliFerry;
-        return EconomyMath.DeliveryFee(rules, vehicle.Parked is { } at ? player.Position.DistanceTo(at) : 0);
+        var fee = EconomyMath.DeliveryFee(rules, vehicle.Parked is { } at ? player.Position.DistanceTo(at) : 0);
+        // a boat comes behind a tug (game/js/phonediensten.js SOORT_FACTOR)
+        return def.Kind == "boat" ? (long)Math.Round(fee * 1.5) : fee;
     }
 
     /// <summary>Why the vehicle cannot be put down at a spot; asked before anything is paid.</summary>

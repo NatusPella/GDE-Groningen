@@ -136,6 +136,8 @@
   "ui.lesson.kaart": "Zelf kiezen? Open de kaart met {action:map_toggle} en zet een doel.",
   "ui.lesson.telefoon": "Je telefoon ({action:phone_toggle}) heeft berichten, nieuws en je bank.",
   "ui.lesson.politie": "De politie zoekt je. Ga uit het zicht tot de sterren weg zijn, of spuit je auto over.",
+  "ui.lesson.tedoen": "Missie klaar en bewaard. Alles wat er te doen is, staat in het menu onder Verhaal en Spelen.",
+  "ui.lesson.eerstedag": "Je eerste dag: andere kleding en de spuiterij helpen tegen de politie. Op de kaart zet je zelf een doel.",
   "ui.lesson.samen": "Samen spelen kan ook: kijk in het menu onder Samen.",
   "ui.compass.here": "Je bent er",
   "ui.compass.north": "noord",

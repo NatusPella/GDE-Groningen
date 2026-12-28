@@ -19,6 +19,10 @@ public static class SocialTests
         table.Client.Submit(new PingCommand(table.Guest, PingKind.Help, new WorldPos(5, 6)));
         table.Run(0.5);
         Check.Equal(1, table.Count<Pinged>(e => e.Kind == PingKind.Help && e.Where.X == 5), "ping");
+        table.Run(2);
+        table.Client.Submit(new PingCommand(table.Guest, PingKind.Goal, new WorldPos(7, 8)));
+        table.Run(0.5);
+        Check.Equal(1, table.Count<Pinged>(e => e.Kind == PingKind.Goal && e.Where.X == 7), "a shared goal of a guest");
     }
 
     [Test]

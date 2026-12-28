@@ -117,6 +117,7 @@
   "vehicle.msg.hold_off": "Snelheid vasthouden uit",
   "vehicle.msg.gear_auto": "Automaat",
   "vehicle.msg.gear_manual": "Handschakelen",
+  "vehicle.omver.pay": "Omver gereden",
   "vehicle.msg.gear_refused": "Niet nu: de motor gaat dan over zijn toeren",
   "vehicle.hud.gear": "Versnelling {0}",
   "vehicle.hud.boost": "Bruis {0}",

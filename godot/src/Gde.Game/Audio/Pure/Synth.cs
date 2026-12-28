@@ -7,7 +7,7 @@ public static class Synth
     [
         "synth_pistol", "synth_rapid", "synth_shotgun", "synth_explosion", "synth_carbid", "synth_crash", "synth_punch",
         "synth_swing", "synth_clank", "synth_ricochet", "synth_water", "synth_bell", "synth_howl", "synth_heron", "synth_seal", "synth_purr", "synth_yip", "synth_quake", "synth_rumble",
-        "synth_lure0", "synth_lure1", "synth_lure2", "synth_pickup",
+        "synth_lure0", "synth_lure1", "synth_lure2", "synth_pickup", "synth_heartbeat", "synth_breath",
     ];
 
     public static (double Seconds, float[] Samples) Render(string key, int rate = 22050)
@@ -15,7 +15,7 @@ public static class Synth
         var seconds = key switch
         {
             "synth_pistol" => 0.3, "synth_rapid" => 0.16, "synth_shotgun" => 0.6, "synth_explosion" => 1.8, "synth_carbid" => 2.2,
-            "synth_crash" => 0.9, "synth_bell" => 1.2, "synth_howl" => 2.4, "synth_heron" => 0.6, "synth_seal" => 1.4, "synth_purr" => 1.6, "synth_yip" => 0.22, "synth_quake" => 4, "synth_rumble" => 1, "synth_pickup" => 0.5, "synth_lure0" or "synth_lure1" or "synth_lure2" => 0.35, _ => 0.25,
+            "synth_crash" => 0.9, "synth_bell" => 1.2, "synth_howl" => 2.4, "synth_heron" => 0.6, "synth_seal" => 1.4, "synth_purr" => 1.6, "synth_yip" => 0.22, "synth_quake" => 4, "synth_rumble" => 1, "synth_pickup" => 0.5, "synth_lure0" or "synth_lure1" or "synth_lure2" => 0.35, "synth_heartbeat" => 0.4, "synth_breath" => 1.2, _ => 0.25,
         };
         var samples = new float[(int)(seconds * rate)];
         var random = new Random(key.Length * 7919 + key[^1]);
@@ -57,6 +57,9 @@ public static class Synth
                 "synth_lure1" => Tone(1319) * Decay(0.09) * 0.3,
                 "synth_lure2" => Tone(1480) * Decay(0.09) * 0.3,
                 "synth_pickup" => (t < 0.07 ? Tone(1319) : t < 0.14 ? Tone(1568) : Tone(2093)) * Math.Exp(-Math.Max(0, t - 0.14) / 0.12) * 0.3,
+                // two low thumps, the second softer; a breath in and out (game/js/audio.js playHeartbeat and playHeavyBreath)
+                "synth_heartbeat" => (Tone(62 - 62 * t) * Math.Exp(-t / 0.05) + (t > 0.19 ? Math.Sin(Math.Tau * 54 * (t - 0.19)) * 0.75 * Math.Exp(-(t - 0.19) / 0.045) : 0)) * 0.9,
+                "synth_breath" => (low - lower) * (t < 0.5 ? Math.Sin(Math.PI * t / 0.5) : t > 0.62 ? 0.85 * Math.Sin(Math.PI * (t - 0.62) / 0.58) : 0) * 1.4,
                 _ => 0,
             };
             // no click at the end
@@ -83,6 +86,8 @@ public static class Synth
         "synth_rumble" => ("spoor", 0.7, 14, 250, 0),
         "synth_lure0" or "synth_lure1" or "synth_lure2" => ("omgeving", 0.5, 40, 60, 0.5),
         "synth_pickup" => ("ui", 0.8, 5, 60, 0.2),
+        "synth_heartbeat" => ("ui", 0.5, 5, 60, 0.3),
+        "synth_breath" => ("ui", 0.35, 5, 60, 0.8),
         "synth_water" => ("water", 0.5, 5, 40, 0.07),
         _ => ("wapen", 0.6, 5, 60, 0.05),
     };
