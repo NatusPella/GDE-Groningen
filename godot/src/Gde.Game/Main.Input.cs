@@ -73,6 +73,8 @@ public partial class Main
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is("route_goal")) RouteToGoal();
+        else if (Is("quick_save")) _hud?.SaveQuick();
+        else if (Is("quick_load")) _hud?.LoadQuick();
         else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
         else if (Is(_driving ? "vehicle_use" : "foot_use") && StartHere() is { } step) Send(new StartMission(Me, step.Id));
     }

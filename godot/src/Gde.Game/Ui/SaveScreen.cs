@@ -189,6 +189,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         else
         {
             facts.AddChild(Fact("clock", Played(row.PlaySeconds)));
+            if (row.Place is { } place) facts.AddChild(Fact("map-pin", place));
             if (row.Money is { } money) facts.AddChild(Fact("coins", UiFormat.Money(money)));
         }
         column.AddChild(facts);

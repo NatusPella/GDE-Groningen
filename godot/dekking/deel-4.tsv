@@ -99,7 +99,7 @@ game/js/qualitygovernor.js	Automatisch kwaliteit bijsturen voor stabiel 60 fps	o
 game/js/qualityladder.js	Kwaliteitsniveaus	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs: QualityLevel		
 game/js/quaywalls.js	Kademuren en oevers	csharp	godot/tools/Gde.Baker/detail_export.mjs: quaywalls		
 game/js/quickconsume.js	Snel eten uit de actiewaaier	csharp	godot/src/Gde.Game/Main.Extras.cs: EatSomething		
-game/js/quitconfirmui.js	'Weet je het zeker?' bij afsluiten	ontbreekt		geen bevestiging bij Afsluiten gevonden (grootte S)	
+game/js/quitconfirmui.js	'Weet je het zeker?' bij afsluiten	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs	Hoofdmenu, vorige stand en Afsluiten vragen eerst met een uitleg	
 game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	csharp	godot/src/Gde.Simulation/Activities/RaceDressing.cs		
 game/js/racers.js	Tegenstanders bij races	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs: RivalSkill		
 game/js/radio.js	Radio met zenders	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs: SelectChannel		
@@ -246,12 +246,12 @@ game/js/saveexport.js	Spel exporteren	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs
 game/js/savegame.js	Opslaan en laden	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs: SaveStore		
 game/js/savehook.js	Opslaan aanvragen vanuit modules	csharp	godot/src/Gde.Game/Ui/Logic/Autosave.cs: Autosave		
 game/js/savemigrate.js	Oude saves blijven laden	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs: JsImporter		
-game/js/saveplek.js	Plaatsnaam op de savekaart	ontbreekt		savekaart toont speeltijd, geld en personage, geen plaats (grootte S)	
+game/js/saveplek.js	Plaatsnaam op de savekaart	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs	Buurt of plaats op de savekaart	
 game/js/savescope.js	Voortgang per save	csharp	godot/src/Gde.Simulation/Saving/GameIdentity.cs: GameIdentity		
 game/js/savescopeactivate.js	Werksleutels van de browser activeren bij boot	niet-overgenomen		alleen nodig voor localStorage/IndexedDB	Akkoord dat browseropslag (IndexedDB/localStorage) vervalt en alleen oude saves geimporteerd worden?
 game/js/saveslots.js	Meerdere savegames	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs: SaveStore		
 game/js/saveslotsui.js	Scherm Opgeslagen spellen	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs: SaveScreen		
-game/js/savestore.js	Drie automatische en eigen standen per spel met miniatuurbeeld	ontbreekt		geen reeks automatische standen en geen schermafdruk per stand gevonden (grootte M)	
+game/js/savestore.js	Drie automatische en eigen standen per spel met miniatuurbeeld	csharp	godot/src/Gde.Game/Ui/Logic/SaveMenu.cs	Drie automatische standen per spel en eigen standen, met schermafbeelding per stand	
 game/js/savestoreidb.js	IndexedDB-opslag	niet-overgenomen		browseropslag; Godot schrijft bestanden (AtomicFile)	Akkoord dat browseropslag (IndexedDB/localStorage) vervalt en alleen oude saves geimporteerd worden?
 game/js/saveveilig.js	Een struikelende module blokkeert de save niet	csharp	godot/src/Gde.Simulation/Saving/Tolerant.cs: Tolerant		
 game/js/scenariolevels.js	Gemeten geluidsniveaus per scenariotrack	niet-overgenomen		meetdata van de webmix	Akkoord dat de gemeten geluidsniveaus per track niet meegaan en Godot-niveaus opnieuw worden afgesteld?
@@ -459,7 +459,7 @@ game/js/skatepark.js	Skatepark	csharp	godot/src/Gde.Game/Activities/Stage/SkateS
 game/js/skatestatus.js	HUD skatepark	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs: Skate		
 game/js/skatetricks.js	Trucs en combo's	csharp	godot/src/Gde.Simulation/Activities/Rules/SkateRuns.cs: SkateBoard		
 game/js/skeletonhold.js	Verre poppen niet animeren	godot	godot/src/Gde.Game/Characters/PoseBaker.cs	pose-textuur in shader (godot/src/Gde.Game/Characters/PoseBaker.cs)	
-game/js/skiphold.js	Scène overslaan door vast te houden	ontbreekt		overslaan gaat bij één druk (grootte S)	
+game/js/skiphold.js	Scène overslaan door vast te houden	csharp	godot/src/Gde.Game/Cutscenes/SkipHold.cs		
 game/js/skirules.js	Waterskiën	csharp	godot/src/Gde.Simulation/Activities/Rules/SkiRun.cs: SkiRun		
 game/js/sky3d.js	Hemel	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs: _skyMaterial		
 game/js/skyprops.js	Traumaheli op het UMCG en heteluchtballonnen in de lucht	ontbreekt		eigen ballon en vliegtuigen bestaan; decoratieve traumaheli en ballonnen niet (grootte S)	
@@ -485,9 +485,9 @@ game/js/snackvan.js	Snackwagen als bedrijf	csharp	godot/src/Gde.Simulation/Busin
 game/js/snackvanplan.js	Welke wagens zichtbaar in de wereld	csharp	godot/src/Gde.Simulation/Province/SnackVanPlan.cs		
 game/js/snackvans3d.js	Snackwagens geparkeerd op standplaats	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
 game/js/snelheidhouden.js	Snelheid vasthouden	csharp	godot/src/Gde.Simulation/Vehicles/SpeedHold.cs: SpeedHold		
-game/js/snelladen.js	F9 snel laden	ontbreekt		geen snelladen of snelopslaan-toets (grootte S)	
-game/js/snelladenregels.js	Regels snel laden (twee keer drukken)	ontbreekt		niet aanwezig (grootte S)	
-game/js/snelwaypoint.js	Eén toets zet of wist routepunt op eigen doel	ontbreekt		alleen via de kaart (grootte S)	
+game/js/snelladen.js	F9 snel laden	csharp	godot/src/Gde.Game/Ui/Hud.cs	F5 bewaart, F9 twee keer laadt; met anderen erbij beslist de groep	
+game/js/snelladenregels.js	Regels snel laden (twee keer drukken)	csharp	godot/src/Gde.Game/Ui/Logic/QuickLoad.cs		
+game/js/snelwaypoint.js	Eén toets zet of wist routepunt op eigen doel	csharp	godot/src/Gde.Game/Main.Input.cs	Toets route_goal zet en wist het routepunt op je eigen doel	
 game/js/soccerfield3d.js	Voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs: soccerFields		
 game/js/soccerfieldgeo.js	Indeling veld	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
 game/js/soccerfieldmesh.js	Veldgeometrie	csharp	godot/tools/Gde.Baker/detail_export.mjs: bouwVeldLagen		
@@ -500,13 +500,13 @@ game/js/spaardoelakten.js	Spaardoel per akte	csharp	godot/src/Gde.Simulation/Eco
 game/js/spacegate.js	Wie Space/Enter krijgt	godot	godot/src/Gde.Game/Main.Input.cs	Godot input-afhandeling (godot/src/Gde.Game/Main.Input.cs filming)	
 game/js/spatialgrid.js	Ruimtelijk raster	csharp	godot/src/Gde.Simulation/Terrain/Grid.cs: Grid		
 game/js/spawnbinnen.js	Verschijnen binnen in de woning	ontbreekt		nieuw spel begint buiten voor de flat (HomeStart) (grootte M)	
-game/js/speakers.js	Sprekerkleuren in ondertitels	ontbreekt		geen kleur per personage gevonden (grootte S)	
+game/js/speakers.js	Sprekerkleuren in ondertitels	csharp	godot/src/Gde.Game/Ui/Logic/SpeakerColors.cs		
 game/js/speech.js	Eén spraakkanaal met voorrang	csharp	godot/src/Gde.Game/Audio/SpeechChannel.cs: SpeechChannel		
-game/js/speedlimit.js	Maximumsnelheidsbordje bij de snelheidsmeter	ontbreekt		marge voor agent en flitser bestaat; geen bordje in de HUD (grootte S)	
+game/js/speedlimit.js	Maximumsnelheidsbordje bij de snelheidsmeter	csharp	godot/src/Gde.Game/Main.Hud.cs	Rond bordje op de snelheidsmeter, rood boven de boetemarge	
 game/js/speellijsten.js	Zomerprogramma	csharp	godot/src/Gde.Simulation/Progress/PlaylistSystem.cs: PlaylistSystem		
 game/js/speellijstenlive.js	Speellijsten aan prestaties	csharp	godot/src/Gde.Simulation/Progress/PlaylistSystem.cs: PlaylistBeat		
-game/js/speeltijd.js	Echte speluren tellen zonder slapen en reizen	ontbreekt		geen speeltijdteller gevonden buiten de savekaart (grootte S)	
-game/js/spelbevestig.js	Bevestigingskaart met wat verloren gaat	ontbreekt		vasthoudknop (HoldButton) zonder uitleg wat verandert en blijft (grootte S)	
+game/js/speeltijd.js	Echte speluren tellen zonder slapen en reizen	csharp	godot/src/Gde.Game/Ui/Logic/SaveMenu.cs	Speeluren zijn de speltikken, slapen en reizen verzetten alleen de klok	
+game/js/spelbevestig.js	Bevestigingskaart met wat verloren gaat	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs	Vraag met uitleg wat bewaard blijft of verloren gaat	
 game/js/spelereten.js	Speler eet zichtbaar	csharp	godot/src/Gde.Game/Characters/HandItems.cs: Eat		
 game/js/spelerneer.js	Is de speler neer	csharp	godot/src/Gde.Simulation/Combat/Fighter.cs: Fighter		
 game/js/spelersregister.js	Spelersregister	csharp	godot/src/Gde.Net/Players.cs: Players		

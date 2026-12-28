@@ -1,6 +1,7 @@
 using Gde.Cutscenes;
 using Gde.Core;
 using Gde.Game.Audio;
+using Gde.Police;
 using Gde.Story;
 using Gde.Traffic;
 using Gde.Vehicles;
@@ -28,6 +29,19 @@ public partial class Main
     private StepDef? StartHere() => _session.Story.CurrentStep(Me) is { Start: { } main } step && main.Contains(Focus)
         ? step
         : _session.Story.SideAt(Me, Focus) ?? _session.Story.CurrentStep(Me);
+
+    // the limit the police and the cameras go by; a matrix sign replaces it on a fast road. Read-only, so a guest has it too
+    private void ShowLimit(bool flying)
+    {
+        var limit = 0.0;
+        if (_driving && !flying && MyVehicle is { } car && car.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat)
+            && (ILawSurroundings)_session is var law && law.RoadAt(Focus, car.Heading, out var road))
+        {
+            limit = road.LimitKmh;
+            if (limit >= 70 && law.SignLimitKmh(Focus, car.Heading) is > 0 and var shown) limit = shown;
+        }
+        _hud?.Limit((int)Math.Round(limit), limit > 0 && Math.Abs(_speed) * 3.6 > limit + PoliceRules.SpeedMarginKmh);
+    }
 
     private void ShowHud(double delta)
     {
@@ -66,6 +80,7 @@ public partial class Main
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
+        ShowLimit(flying);
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, _session.Clock.Hour)));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);

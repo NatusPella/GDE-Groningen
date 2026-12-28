@@ -37,6 +37,8 @@ public sealed class UiSystems
     public GameIdentity? Identity { get; init; }
     /// <summary>A loaded game is played by this seat from now on.</summary>
     public Action<PlayerId>? Seated { get; init; }
+    /// <summary>The name of where this player stands, for the card of a saved game.</summary>
+    public Func<string?>? Here { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
     /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>

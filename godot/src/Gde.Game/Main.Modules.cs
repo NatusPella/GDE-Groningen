@@ -184,6 +184,8 @@ public partial class Main
             DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
+            Here = () => (_session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, Focus.X, Focus.Y)
+                ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Town, Focus.X, Focus.Y)) is { } area ? T(area.Name) : null,
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
