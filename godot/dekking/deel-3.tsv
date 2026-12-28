@@ -234,7 +234,7 @@ game/js/minimapfog.js	Mist op de minimap	csharp	godot/src/Gde.Game/Map/Minimap.c
 game/js/minimapstyle.js	Stijl, zoom en noordstand minimap	csharp	godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Settings/GameSettings.cs MinimapNorth		
 game/js/minimaptap.js	Tik op minimap opent kaart	csharp	godot/src/Gde.Game/Map/Minimap.cs Tapped		
 game/js/missie_snackbar.js	Zijmissie bij de snackbar	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
-game/js/missiedecor.js	Aankleding van missieplekken	ontbreekt		godot/src/Gde.Simulation/Places/Dressing.cs dekt M01, M13, M19, M20, M22 en M26; overige plekken niet (omvang M)	
+game/js/missiedecor.js	Aankleding van missieplekken	csharp	godot/src/Gde.Simulation/Places/Dressing.cs; godot/tools/story/layers.mjs	vaste plannen in Dressing.cs, de rest via de convertor in layers.json	
 game/js/missiefeedback.js	Voortgang, wachtreden en tijd bij een missie	csharp	godot/src/Gde.Game/Main.Hud.cs	teller, meter en resterende tijd staan in de doelbalk	
 game/js/missiegroepen.js	Groepen met eigen missie tegelijk	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missielus.js	Missies bijwerken per tik	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs Tick		
@@ -262,7 +262,7 @@ game/js/missions_akte12.js	Aankleding start- en doelplekken akte 1 en 2	csharp	g
 game/js/missions_akte2.js	Missies akte 2	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missions_akte3.js	Extra laag M12 tot M16 (regelkaarten, wachtfiguren, decor)	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missions_akte4.js	Missies akte 4	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
-game/js/missions_akte45.js	Extra laag M17 tot M26	ontbreekt		godot/tools/story/defs.mjs importeert deze laag niet (omvang M)	
+game/js/missions_akte45.js	Extra laag M17 tot M26	csharp	godot/tools/story/layers.mjs; godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Places/Dressing.cs	de laag zit in de defs: kaarten als brief-teksten, aankleding en wachtfiguren in layers.json	
 game/js/missions_akte5.js	Missies akte 5	csharp	godot/tools/story/defs.mjs		
 game/js/missions_akte6.js	Missies akte 6	csharp	godot/tools/story/defs.mjs		
 game/js/missions_defs.js	Missiedefinities	csharp	godot/tools/story/defs.mjs		
@@ -276,7 +276,7 @@ game/js/missionstory_akte2.js	Figuur, pose en faalregel per missie akte 2	csharp
 game/js/missionstory_akte4.js	Figuur, pose en faalregel akte 4	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missionstory_akte5.js	Figuur, pose en faalregel akte 5	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
 game/js/missionstory_akte6.js	Figuur, pose en faalregel akte 6	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
-game/js/missiontarget.js	Doel op winkel, weg of verhuur bepalen tijdens spelen	ontbreekt		godot/tools/story/defs.mjs place() legt vaste coordinaten vast (omvang S)	
+game/js/missiontarget.js	Doel op winkel, weg of verhuur bepalen tijdens spelen	csharp	godot/tools/story/defs.mjs	vaste plekken uit de convertor; winkeldoelen via het signaal arrive:shop	
 game/js/missionvehicleguard.js	Missievoertuig blijft instapbaar	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs	Place en Tick ruimen het oude voertuig op; elke poging krijgt een nieuw, heel voertuig	
 game/js/missionwindow.js	Tijdvensters in missies	csharp	godot/src/Gde.Simulation/Story/StoryData.cs WindowDef		
 game/js/modelquality.js	Kwaliteitsgetallen modellen	niet-overgenomen		audit	Bevestigd door de eigenaar op 28-12 (vraag 15)
@@ -286,7 +286,7 @@ game/js/models3d_clothing.js	Sieraden en kleine kleding	csharp	godot/tools/wardr
 game/js/models3d_hair.js	Kapsels	csharp	godot/tools/wardrobe-bake/bake.mjs		
 game/js/models3d_outfitdetail.js	Kledingdetails	csharp	godot/tools/wardrobe-bake/bake.mjs outfitdetail		
 game/js/models3d_people.js	Mensmodellen	csharp	godot/tools/wardrobe-bake/bake.mjs		
-game/js/models3d_spullen.js	Modellen in de Spullen-viewer	ontbreekt		godot/src/Gde.Game/Menu/BagViews.cs toont figuur en voertuig; kleine spullen als model niet gevonden (omvang S)	
+game/js/models3d_spullen.js	Modellen in de Spullen-viewer	csharp	godot/src/Gde.Game/Menu/BagViews.cs	Spullen toont productplaten zoals de rij spullen3d; losse modellen voor geld, vis en kaarten horen niet bij de Godot-spullen	
 game/js/models3d_vehicles.js	Voertuigmodellen	csharp	godot/tools/vehicle-bake/bake.mjs		
 game/js/models3d_weapons.js	Wapenmodellen	csharp	godot/src/Gde.Game/Combat/WeaponModels.cs		
 game/js/modularlooks.js	Uiterlijk naar modulaire mensen	csharp	godot/tools/wardrobe-bake/bake.mjs; godot/src/Gde.Game/Characters/CharacterLook.cs		
@@ -295,7 +295,7 @@ game/js/modularwear.js	Kledingdelen op mensen	csharp	godot/tools/wardrobe-bake/b
 game/js/moneynorm.js	Notatie van geld	csharp	godot/src/Gde.Game/Ui/Shops/ShopModel.cs Money.Euro		
 game/js/monoaudio.js	Mono-geluid	csharp	godot/src/Gde.Game/Audio/AudioDirector.Mixing.cs Mono		
 game/js/monumentdecor.js	Decor bij monumenten	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
-game/js/monumentdecor3d.js	Historische figuranten en brandende lantaarns	ontbreekt		godot/tools/Gde.Baker/SceneryMeshes.cs heeft het vaste decor; figuranten en vlammen niet gevonden (omvang S)	
+game/js/monumentdecor3d.js	Historische figuranten en brandende lantaarns	csharp	godot/src/Gde.Game/Decor/DecorView.cs; godot/tools/Gde.Baker/SceneryMeshes.cs	vast decor in de bake, figuranten overdag in beeld, lantaarns als lampen	
 game/js/monumentkits3d.js	Bouwdozen monumenten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/motion.js	Bewegingsinstellingen UI	godot	godot/src/Gde.Game/Ui/UiMotion.cs	Godot Tween; UiTheme.Calm	
 game/js/motomodels.js	Motoren	csharp	godot/tools/vehicle-bake/bake.mjs		
@@ -340,7 +340,7 @@ game/js/multiplayerwizard.js	Stappen voor hosten en meedoen	csharp	godot/src/Gde
 game/js/multiplayerwizardui.js	Schermen van die wizard	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	stappen in de wachtkamer	
 game/js/museum3d.js	Inrichting museum van binnen	csharp	godot/src/Gde.Simulation/Interiors/Halls.cs; godot/tools/interior-bake/halls.mjs bakt museum3d.js		
 game/js/museumplan.js	Zalen, deuren en vitrine voor de roof	ontbreekt		godot/src/Gde.Simulation/Story/HeistPlan.cs gebruikt alleen het roofplan; kamerteksten ontbreken (omvang S)	
-game/js/musicpick.js	Muziekkeuze per programma	ontbreekt		godot/src/Gde.Game/Audio/RadioModel.cs; artiestrem en lenen uit andere pool ontbreken (omvang S)	
+game/js/musicpick.js	Muziekkeuze per programma	csharp	godot/src/Gde.Game/Audio/RadioModel.cs	gewogen keuze met dag en nacht, nieuw, lenen en niet dezelfde artiest	
 game/js/musicwatch.js	Muziek bewaken	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs		
 game/js/namecard.js	Naamkaart van Tessa en Tammo	csharp	data-src/cutscenes; godot/src/Gde.Game/Cutscenes/CutsceneView.cs		
 game/js/narration.js	Verteller	csharp	godot/src/Gde.Game/Ui/Narrator.cs		
