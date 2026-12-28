@@ -184,7 +184,7 @@ game/js/mapdeclutter.js	Kaartpunten uit elkaar houden	csharp	godot/src/Gde.Game/
 game/js/mapedge.js	Kaartrand en buurstreken	csharp	godot/src/Gde.Game/Map/MapScreen.cs	namen van buurstreken; buurdorpen uit places/areas.json	
 game/js/mapfilters.js	Kaartlagen aan en uit	csharp	godot/src/Gde.Game/Ui/Logic/MapLegend.cs		
 game/js/mapglyphs.js	Kaarttekens	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
-game/js/mapgoal.js	Eigen doel kiezen	ontbreekt		godot/src/Gde.Game/Map/MapScreen.cs snapt op plek of station; afzetten op de dichtstbijzijnde weg ontbreekt (omvang S)	
+game/js/mapgoal.js	Eigen doel kiezen	csharp	godot/src/Gde.Game/Map/MapSystem.cs; godot/src/Gde.Game/GameSession.Modules.cs	de aangeklikte plek is het doel; uit een gebouw land je op de dichtstbijzijnde straat	
 game/js/mapiconhit.js	Aanklikken van kaartpunten	csharp	godot/src/Gde.Game/Map/MapScreen.cs	voorrang bij overlap; de minikaart is in deze versie niet aanklikbaar (de muis stuurt de camera)	
 game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
 game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
@@ -300,7 +300,7 @@ game/js/monumentkits3d.js	Bouwdozen monumenten	csharp	godot/tools/Gde.Baker/Scen
 game/js/motion.js	Bewegingsinstellingen UI	godot	godot/src/Gde.Game/Ui/UiMotion.cs	Godot Tween; UiTheme.Calm	
 game/js/motomodels.js	Motoren	csharp	godot/tools/vehicle-bake/bake.mjs		
 game/js/motorpolice.js	Opgevoerde brommer valt op	csharp	TunedMopedSystem (branch godot/pariteit-politie); godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
-game/js/motortraffic.js	Motoren en brommers in het verkeer	ontbreekt		soorten per plek en snelheid beperkt in de verkeersprofielen (omvang S)	
+game/js/motortraffic.js	Motoren en brommers in het verkeer	csharp	godot/src/Gde.Simulation/Vehicles/TrafficLooks.cs; godot/src/Gde.Game/VehicleModels/TrafficRigDraw.cs	motoren en opgevoerde brommers met rijder in het verkeer	
 game/js/movablebridges.js	Beweegbare bruggen	csharp	godot/src/Gde.Simulation/Transit/BridgeSystem.cs		
 game/js/movablebridges3d.js	Brugtypes in beeld	csharp	godot/src/Gde.Game/Transit/BridgeMeshes.cs		
 game/js/muggingrules.js	Regels beroving	csharp	godot/src/Gde.Simulation/Police/MuggingRules.cs		
@@ -435,7 +435,7 @@ game/js/overlayrules.js	Voorrang tussen kaarten en panelen	csharp	godot/src/Gde.
 game/js/ovhint.js	Tip van de ander bij een ver doel	csharp	godot/src/Gde.Game/Main.Talk.cs FarGoalHint		
 game/js/ovhintlines.js	Regels van die tip	csharp	godot/data-src/talk/lines.json		
 game/js/ovhintlive.js	Kaart met naam en stand bij die tip	ontbreekt		alleen de gesproken regel (omvang S)	
-game/js/ovkaart.js	OV-lijn op de kaart bij bestemmingskeuze	ontbreekt		godot/src/Gde.Simulation/Transit/TravelOptions.cs toont alleen opties (omvang S)	
+game/js/ovkaart.js	OV-lijn op de kaart bij bestemmingskeuze	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/NavigationUi.cs	lijnen van trein en bus bij de gekozen bestemming, met de prijzen op de kaart	
 game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	ontbreekt		MachinistSystem.StartService; starten bij de halte ontbreekt (omvang M)	
 game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs		
 game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
