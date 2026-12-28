@@ -293,7 +293,7 @@ game/js/groepsbonus.js	Groepsbonus	csharp	godot/src/Gde.Simulation/Story/StorySy
 game/js/groepwarp.js	Gasten mee als het verhaal de speler verplaatst	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs StoryCarried
 game/js/grotegarage.js	Slotje wijst naar dichtstbijzijnde grote garage	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/groundcolor.js	Grondkleur uit de luchtfoto	csharp	godot/src/Gde.World/GroundCover.cs		
-game/js/groupclock.js	Klok bij groepen met verschillende plannen	ontbreekt		Alleen stemming over tijd overslaan; missieklok per groep niet (grootte M)	
+game/js/groupclock.js	Klok bij groepen met verschillende plannen	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs InScene; godot/src/Gde.Simulation/Story/StoryModule.cs (groepsklok)		
 game/js/groupscene.js	Scenes en missies per groep	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs		
 game/js/gtfsfetch.js	Live GTFS ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs : HttpLiveSource		
 game/js/guestpaint.js	Gast kiest eigen spuitkleur	csharp	godot/src/Gde.Game/Ui/Shops/ShopBook.cs ResprayCommand met kleur per speler		
