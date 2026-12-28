@@ -9,6 +9,7 @@ internal sealed class PlantMesh
     private readonly List<Vector3> _normals = [];
     private readonly List<Color> _colors = [];
     private readonly List<Vector2> _uvs = [];
+    private readonly List<Vector2> _morphs = [];
 
     public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color color, Vector2 ua, Vector2 ub, Vector2 uc, Vector3? outward = null)
     {
@@ -30,6 +31,15 @@ internal sealed class PlantMesh
         _uvs.Add(ua);
         _uvs.Add(ub);
         _uvs.Add(uc);
+    }
+
+    /// <summary>A triangle whose corners can move: the offsets go in UV2, for the shader to apply. Every triangle of such a mesh.</summary>
+    public void Morphing(Vector3 a, Vector3 b, Vector3 c, Color color, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ma, Vector2 mb, Vector2 mc)
+    {
+        Triangle(a, b, c, color, ua, ub, uc);
+        _morphs.Add(ma);
+        _morphs.Add(mb);
+        _morphs.Add(mc);
     }
 
     /// <summary>A tapered tube from foot to top; uv per end.</summary>
@@ -114,6 +124,7 @@ internal sealed class PlantMesh
         arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
         arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
+        if (_morphs.Count > 0) arrays[(int)Mesh.ArrayType.TexUV2] = _morphs.ToArray();
         if (trunk > 0) arrays[(int)Mesh.ArrayType.TexUV2] = _positions.Select(p => new Vector2(Math.Clamp(p.Y / trunk, 0, 1), 0)).ToArray();
         var mesh = new ArrayMesh();
         mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);

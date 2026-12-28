@@ -135,18 +135,24 @@ public static class GreenScatter
             var edge = raster.At(px + 0.6f, pz) == GreenKind.Blocked || raster.At(px - 0.6f, pz) == GreenKind.Blocked
                 || raster.At(px, pz + 0.6f) == GreenKind.Blocked || raster.At(px, pz - 0.6f) == GreenKind.Blocked;
             if (!edge && random.NextSingle() * max > PerMetre(g, density) * (0.25f + clump * 1.1f)) continue;
+            // towards a field, a road or bare ground the grass gets thinner and lower over a few metres, no straight edge
+            var open = Open(raster, px, pz, random.NextSingle() * MathF.Tau);
+            if (!edge && random.NextSingle() > 0.35f + 0.65f * open) continue;
             var y = raster.HeightAt(px, pz);
-            var tall = 0.14f + g.Wild * 0.28f + (1 - g.Mow) * 0.08f + (edge ? 0.08f : 0);
-            var height = tall * (0.7f + random.NextSingle() * 0.6f) * (0.8f + clump * 0.4f);
-            var width = 0.3f + random.NextSingle() * 0.2f + g.Wild * 0.1f;
-            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Tint(kind, g, random)));
+            // here and there the grass stands long, in drifts of ten metres and more, where nobody mows short
+            var drift = Noise((float)((worldX + px) % 4096) * 0.11f + 11, (float)((worldY + pz) % 4096) * 0.11f);
+            var lush = Math.Clamp((drift - 0.5f) * 4, 0, 1) * (1 - g.Mow * 0.6f);
+            var tall = 0.14f + g.Wild * 0.2f + (1 - g.Mow) * 0.06f + lush * 0.22f + (edge ? 0.08f : 0);
+            var height = tall * (0.75f + random.NextSingle() * 0.5f) * (0.8f + clump * 0.4f) * (0.55f + 0.45f * open);
+            var width = 0.45f + random.NextSingle() * 0.25f + g.Wild * 0.1f;
+            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Blades(kind, g, lush, random)));
             var flowers = g.Flower * g.Wild * 4;
             if (flowers <= 0 || random.NextSingle() >= flowers * 0.22f
                 || Noise((float)((worldX + px) % 4096) * 0.3f + 40, (float)((worldY + pz) % 4096) * 0.3f) <= 0.45f) continue;
             var roll = random.NextSingle();
             var colour = roll < 0.55f ? 0xf2f0e6 : roll < 0.85f ? 0xf2c21a : roll < 0.95f ? 0xa37fc4 : 0xd8392b;
             into.Add(new Plant(GreenType.Flower, x0 + px + 0.1f, y, z0 + pz + 0.07f, random.NextSingle() * MathF.Tau,
-                0.22f + random.NextSingle() * 0.1f, 0.18f + random.NextSingle() * 0.2f + g.Wild * 0.12f, colour));
+                0.25f + random.NextSingle() * 0.1f, height * (0.95f + random.NextSingle() * 0.35f), colour));
         }
         // shrubs, one try per quarter of a quarter so that they follow the ground they stand on
         random = new Random(unchecked((int)Math.Round(worldX / PatchSize) * 19349663 ^ (int)Math.Round(worldY / PatchSize) * 83492791));
@@ -166,7 +172,40 @@ public static class GreenScatter
         }
     }
 
+    // how much of the ground round a point grows grass too: four looks at one and a half to three metres, turned per
+    // tuft; past the patch nothing is known and it counts as grass
+    private static float Open(Raster raster, float x, float z, float turn)
+    {
+        var (cos, sin) = (MathF.Cos(turn), MathF.Sin(turn));
+        var found = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            var reach = i % 2 == 0 ? 1.5f : 3f;
+            var (dx, dz) = i switch { 0 => (cos, sin), 1 => (-sin, cos), 2 => (-cos, -sin), _ => (sin, -cos) };
+            var kind = raster.At(x + dx * reach, z + dz * reach);
+            if (kind == GreenKind.None || GreenKinds.Grows(kind).Tuft > 0) found++;
+        }
+        return found / 4f;
+    }
+
     private static float PerMetre(Growth g, float density) => g.Tuft * (1 + g.Wild * 0.8f) * (1 - g.Mow * 0.3f) * density * 1.8f;
+
+    // grass takes the colour its ground is painted in, so a tuft is a part of the meadow and not a mark on it
+    private static int Blades(GreenKind kind, Growth g, float lush, Random random)
+    {
+        var colour = kind switch
+        {
+            GreenKind.Pasture => GreenKinds.PastureColour, GreenKind.Meadow => GreenKinds.MeadowColour, GreenKind.Orchard => GreenKinds.OrchardColour,
+            GreenKind.Verge => GreenKinds.VergeColour, GreenKind.Bank => GreenKinds.BankColour, GreenKind.Park => GreenKinds.ParkColour,
+            GreenKind.Forest => GreenKinds.ForestColour, GreenKind.DogPark => GreenKinds.DogParkColour, GreenKind.Garden => GreenKinds.GardenColour,
+            GreenKind.Cemetery => GreenKinds.CemeteryColour, _ => GreenKinds.LawnColour,
+        };
+        var light = 0.93f + random.NextSingle() * 0.16f;
+        var roll = random.NextSingle();
+        // some straw between it, and a deeper green where it stands long
+        var (to, part) = roll < g.Dry * 0.2f ? (0xb0ac5c, 0.3f + random.NextSingle() * 0.3f) : (0x4f8230, lush * 0.8f);
+        return Mix(colour, to, part, light);
+    }
 
     private static int Tint(GreenKind kind, Growth g, Random random)
     {

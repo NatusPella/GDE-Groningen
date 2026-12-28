@@ -17,25 +17,56 @@ public static class GreenMeshes
         return material;
     }
 
-    private static void Blade(PlantMesh m, Vector3 foot, float turn, float lean, float height, float width, float shade, float takes)
+    private static Material Grass(float radius)
     {
-        var side = new Vector3(MathF.Cos(turn), 0, MathF.Sin(turn)) * width / 2;
-        var tip = foot + new Vector3(-side.Z, 0, side.X).Normalized() * lean + Vector3.Up * height;
-        Vector2 low = new(0, takes), high = new(1, takes);
-        m.Triangle(foot - side, tip, foot + side, new Color(shade, shade, shade), low, high, low);
+        Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Nature/grass.gdshader") };
+        material.SetShaderParameter("thin_from", radius * 0.3f);
+        material.SetShaderParameter("fade_to", radius);
+        return material;
     }
 
-    /// <summary>Unit sized: instances give width and height.</summary>
-    public static Mesh Tuft(float radius)
+    /// <summary>
+    /// Unit sized: instances give width and height. Near the player soft blades that bend over (three triangles each);
+    /// further off fewer and wider single ones, which looks the same from there.
+    /// </summary>
+    public static Mesh Tuft(float radius, bool near)
     {
         var m = new PlantMesh();
-        for (var i = 0; i < 9; i++)
+        const int count = 11;
+        for (var i = 0; i < count; i++)
         {
-            var a = i * MathF.Tau / 9 + i * 0.37f;
-            var r = 0.03f + (i * 0.618f % 1) * 0.3f;
-            Blade(m, new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r), a + 1.3f, 0.14f + 0.07f * (i % 3), 0.55f + 0.09f * ((i * 5) % 6), 0.11f, 0.9f + 0.1f * (i % 4), 1);
+            // spread by the golden angle, so no two tufts show the same star
+            var a = i * 2.39996f;
+            var r = 0.05f + (i * 0.618f % 1) * 0.42f;
+            var foot = new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r);
+            var out_ = new Vector3(MathF.Cos(a + 0.5f), 0, MathF.Sin(a + 0.5f));
+            var side = new Vector3(-out_.Z, 0, out_.X) * 0.055f;
+            var height = 0.45f + 0.11f * ((i * 5) % 6);
+            var lean = 0.22f + 0.1f * (i % 3);
+            var tip = foot + out_ * lean + Vector3.Up * height;
+            var white = Colors.White;
+            // the single blade of the far mesh, as wide in area as the bent one
+            var wide = side * 1.4f;
+            if (!near)
+            {
+                m.Triangle(foot - wide, tip, foot + wide, white, new(0, 0), new(1, 0), new(0, 0));
+                continue;
+            }
+            var mid = foot + out_ * lean * 0.3f + Vector3.Up * height * 0.7f;
+            var half = side * 0.7f;
+            // where the corners go when the blade straightens into the far one (grass.gdshader)
+            var straight = foot + out_ * lean * 0.7f + Vector3.Up * height * 0.7f;
+            Vector2 Flat(Vector3 v) => new(v.X, v.Z);
+            var footLeft = (At: foot - side, Uv: new Vector2(0, 0), To: Flat(side - wide));
+            var footRight = (At: foot + side, Uv: new Vector2(0, 0), To: Flat(wide - side));
+            var midLeft = (At: mid - half, Uv: new Vector2(0.65f, 0), To: Flat(straight - wide * 0.3f - (mid - half)));
+            var midRight = (At: mid + half, Uv: new Vector2(0.65f, 0), To: Flat(straight + wide * 0.3f - (mid + half)));
+            var top = (At: tip, Uv: new Vector2(1, 0), To: Vector2.Zero);
+            foreach (var (p, q, s) in new[] { (footLeft, midLeft, midRight), (footLeft, midRight, footRight), (midLeft, top, midRight) })
+                m.Morphing(p.At, q.At, s.At, white, p.Uv, q.Uv, s.Uv, p.To, q.To, s.To);
         }
-        return m.Build(Material(radius * 0.75f, radius));
+        return m.Build(Grass(radius));
     }
 
     public static Mesh Flower(float radius)

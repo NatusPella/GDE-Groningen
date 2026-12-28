@@ -25,11 +25,21 @@ float gde_line(float v, float every, float half_width, float pixel) {
     return (1.0 - smoothstep(half_width - pixel * 0.5, half_width + pixel, d)) * clamp(2.0 - pixel / half_width * 0.5, 0.0, 1.0);
 }
 
+// patches of 30 and 110 m: fresh and tired grass, seen kilometres away
+vec3 gde_grass_wide(vec2 p) {
+    float wide = gde_ground_noise(p * 0.033 + 19.0) * 0.6 + gde_ground_noise(p * 0.009 + 5.0) * 0.4;
+    return mix(vec3(0.82, 0.9, 0.86), vec3(1.2, 1.12, 0.84), smoothstep(0.25, 0.75, wide));
+}
+
+// the large colour of a meadow, for the tufts on it: the same patches as the ground under them
+vec3 gde_grass_tone(vec2 p) {
+    float yellow = smoothstep(0.5, 0.85, gde_ground_noise(p * 0.11 + 7.3)) * 0.6;
+    return gde_grass_wide(p) * mix(vec3(1.0), vec3(1.06, 1.04, 0.82), yellow);
+}
+
 // blades, clumps and patches, so that no grass is one green plane, near or far
 void gde_grass_detail(vec2 p, float pixel, inout vec3 colour) {
-    // patches of 30 and 110 m: fresh and tired grass, seen kilometres away
-    float wide = gde_ground_noise(p * 0.033 + 19.0) * 0.6 + gde_ground_noise(p * 0.009 + 5.0) * 0.4;
-    colour *= mix(vec3(0.82, 0.9, 0.86), vec3(1.2, 1.12, 0.84), smoothstep(0.25, 0.75, wide));
+    colour *= gde_grass_wide(p);
     // fluffy clumps of one to three metres
     float clump = gde_ground_noise(p * 0.55) * 0.55 + gde_ground_noise(p * 1.45 + 9.0) * 0.45;
     colour *= 1.0 + (clump - 0.5) * 0.55 * gde_seen(1.2, pixel);
