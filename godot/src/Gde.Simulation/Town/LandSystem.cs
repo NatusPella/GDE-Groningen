@@ -8,7 +8,7 @@ namespace Gde.Town;
 public sealed record AnswerNeighborCommand(PlayerId Player, string Choice) : ICommand;
 
 /// <summary>A line of news of the land for one player; Value fills the text, District too when set.</summary>
-public sealed record LandNews(PlayerId Player, int Day, TextKey Text, string? District = null, long Value = 0) : IEvent;
+public sealed record TownNews(PlayerId Player, int Day, TextKey Text, string? District = null, long Value = 0) : IEvent;
 
 public sealed record NeighborAnswered(PlayerId Player, TextKey Result) : IEvent;
 
@@ -172,7 +172,7 @@ public sealed class LandSystem(TownData data, BusinessModule business, EconomyMo
     {
         land.News.Insert(0, new Line(_day, key, district, value));
         if (land.News.Count > MostLines) land.News.RemoveAt(MostLines);
-        context.Publish(new LandNews(player, _day, new TextKey(key), district, value));
+        context.Publish(new TownNews(player, _day, new TextKey(key), district, value));
     }
 
     public void Handle(ICommand command, SimContext context)

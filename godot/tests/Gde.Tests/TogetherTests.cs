@@ -62,6 +62,8 @@ public static class TogetherTests
     {
         var table = new GuestActionTests.Table();
         var football = table.Game.Football;
+        // the story gate is not what this test is about
+        football.Locked = null;
         table.Client.Submit(new ProposeClubCommand(table.Guest, Host, ClubProposalKind.Friendly));
         table.Run(1);
         Check.Equal(1, table.Count<TogetherRefused>(e => e.Why == "together.club.no_other"), "proposal to somebody without a club");

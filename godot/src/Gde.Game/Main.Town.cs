@@ -43,7 +43,7 @@ public partial class Main
                 var layer = "activity.layer." + started.Activity;
                 if (T(layer) != layer) _hud?.Say(layer);
                 break;
-            case LandNews news when news.Player == Me:
+            case TownNews news when news.Player == Me:
                 _hud?.SayText(_townPages.Story(news.Text.Id, news.District, news.Value));
                 break;
             case NeighborAnswered answered when answered.Player == Me:
