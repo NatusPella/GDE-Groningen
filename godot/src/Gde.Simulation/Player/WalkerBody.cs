@@ -48,6 +48,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     public double Stamina { get; private set; } = 1;
     /// <summary>How fast a sprint in the water uses the breath; below 1 for whoever has collected a lot.</summary>
     public double BreathUse { get; set; } = 1;
+    /// <summary>Swimming through blue-green algae: slower, and the breath runs out by itself (player.js).</summary>
+    public bool InAlgae { get; set; }
     public bool CanClimbOut => Water == WaterState.Swimming && _spot;
     public bool OnRoof => _roof is not null;
     public bool Climbing => Water == WaterState.Climbing || _climbing is not null;
@@ -215,7 +217,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         var sprint = input.Sprint && moving && Stamina > 0;
         Stamina = Math.Clamp(Stamina + (sprint ? -delta / 6 * BreathUse : delta / 5), 0, 1);
         if (moving) _waterAngle = input.Angle;
-        var speed = !moving ? 0 : sprint ? SwimSprint : SwimSpeed;
+        if (InAlgae) Stamina = Math.Clamp(Stamina - delta * 0.32 * BreathUse, 0, 1);
+        var speed = (!moving ? 0 : sprint ? SwimSprint : SwimSpeed) * (InAlgae ? Gde.Services.AlgaeEffect.InAlgae.Speed : 1);
         var k = Math.Min(1, delta * 3);
         _vx += (Math.Sin(_waterAngle) * speed - _vx) * k;
         _vy += (Math.Cos(_waterAngle) * speed - _vy) * k;
