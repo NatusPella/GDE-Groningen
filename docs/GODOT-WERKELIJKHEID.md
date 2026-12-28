@@ -29,7 +29,7 @@ op de weg (zonder betrouwbare richting), putdeksels, kolken, winkelbordjes en sp
 | Grote Markt half groen met een kaarsrechte rand: een voetgangersplein staat alleen in de tegel van zijn eerste punt en werd op de tegelgrens afgesneden | y 75, en elk plein op een tegelgrens | pleinen worden niet meer afgesneden (`Roads.cs`, `Ground.cs`) |
 | Stegen, binnenplaatsen en terrassen in de binnenstad waren ruig gras (kale ondergrond) | x -420 tot 560, y -380 tot 520 | kale ondergrond is daar bestrating; parken en tuinen uit de kaart liggen erbovenop (`Ground.cs`) |
 | Vismarkt en de straten ten zuiden van de Grote Markt waren rood; in het echt geelbruine klinkers | x -130 tot 360, y 200 tot 520 | gele klinkers op weg en stoep (`Paving.cs`, `Roads.cs`) |
-| Marktplein Bourtange had grote roze en bruine platen; in het echt veldkeien | (42470, 22806) | grijsbruine vakken van 1 meter (`detail_export.mjs`) |
+| Marktplein Bourtange had grote roze en bruine platen; in het echt veldkeien | (42470, 22806) | grijsbruine vakken van 1 meter (`DetailParts.cs`) |
 | Meubilair en zebrapaden ontbraken waar de kaart ze niet kent | stad en provincie | zie hierboven |
 
 ## Nog open
