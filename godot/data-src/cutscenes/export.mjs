@@ -613,7 +613,9 @@ const only = [...dialogue.keys()]
   .map((id) => ({ scene: id, reason: plain.get(id) || (cued.has(id) ? 'cue' : radio.has(id) ? 'radio' : 'unplayed') }));
 
 const dir = new URL('godot/data-src/cutscenes/', root);
-const lineJson = (list) => list.map((c) => JSON.stringify(c)).join(',\n');
+// no minors in the Godot game: the background figure the JavaScript direction calls 'kind' is an adult visitor here
+const adult = (key, value) => ((key === 'id' || key === 'actor') && value === 'kind' ? 'bezoeker' : value);
+const lineJson = (list) => list.map((c) => JSON.stringify(c, adult)).join(',\n');
 writeFileSync(new URL('cutscenes.act7.json', dir), '{"format":1,"cutscenes":[\n' + lineJson(careerFilms) + '\n]}\n');
 const story = new URL('godot/data-src/story/', root);
 writeFileSync(new URL('godot/text/story.careers.nl.json', root), JSON.stringify(careerTexts, null, 1) + '\n');
