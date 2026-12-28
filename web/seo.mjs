@@ -75,6 +75,26 @@ const EIGEN_RELEASES = 'https://github.com/NatusPella/GDE-Groningen/releases/';
 const isGeldigeReleaseUrl = (u) => typeof u === 'string' && u.startsWith(EIGEN_RELEASES) && !u.endsWith('/latest') && u.length <= 400 && !/[\s"'<>]/.test(u);
 const WINDOWS_TEKST_PORTABLE = '<span class="dl-jouw">Voor jouw apparaat</span>Download <code>…-windows-portable.exe</code>: één bestand zonder installatie (pakt bij het starten uit).<small>Windows 64-bit.</small>';
 const WINDOWS_TEKST_ZIP = '<span class="dl-jouw">Voor jouw apparaat</span>Download <code>…-windows.zip</code>: pak het bestand uit en start <code>GDE Groningen.exe</code>.<small>Windows 64-bit.</small>';
+// The download page (web/start/downloads.html, GDE_PAGES_DOWNLOADPAGINA): every link with data-dl gets the file of the newest
+// release from update/latest.json. Windows offers the installer and the zip, never the portable exe (owner, 28-12). A missing
+// file points to the release page, a broken manifest leaves the page as it is.
+export function downloadKnoppen(html, manifestTekst) {
+  let m; try { m = JSON.parse(String(manifestTekst)); } catch (e) { return html; }
+  const pagina = m && isGeldigeReleaseUrl(m.pagina) ? m.pagina : null;
+  const downloads = (m && m.downloads) || {};
+  const bestand = {
+    'windows-setup': /-windows-setup\.exe$/.test(downloads.windows) ? downloads.windows : null,
+    'windows-zip': downloads['windows-zip'],
+    macos: downloads.mac,
+    linux: downloads.linux,
+    android: downloads.android,
+  };
+  return String(html).replace(/(data-dl="([a-z-]+)" href=")([^"]*)"/g, (_, voor, sleutel, oud) => {
+    const url = isGeldigeReleaseUrl(bestand[sleutel]) ? bestand[sleutel] : pagina || oud;
+    return voor + url + '"';
+  });
+}
+
 export function directeKnoppen(html, manifestTekst) {
   let m; try { m = JSON.parse(String(manifestTekst)); } catch (e) { return html; }
   if (!m || typeof m !== 'object') return html;

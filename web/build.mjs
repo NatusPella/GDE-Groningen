@@ -20,7 +20,7 @@ import { preloadStats, reachableFromMain, withModulePreload } from './preload.mj
 import { packFiles, packList } from '../scripts/lib/modulepack.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
-import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt, directeKnoppen } from './seo.mjs';
+import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt, directeKnoppen, downloadKnoppen } from './seo.mjs';
 import { eagerAudioPaths, buildAudioIndex } from './audiopack.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -226,10 +226,16 @@ async function main() {
     const og = path.join(HERE, OG_IMAGE);
     if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
     fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
-    let start = fs.readFileSync(path.join(HERE, 'start', 'index.html'), 'utf8');
+    // GDE_PAGES_DOWNLOADPAGINA=true (repo variable, see docs/PAGES-WORKFLOW-21-11.md): the download page on the root instead of the
+    // choice page; the web game stays under play/. Only once update/latest.json names a Godot release; 'proef' skips that for a local look.
+    const kort = process.env.GDE_PAGES_DOWNLOADPAGINA || '';
+    const downloadpagina = kort === 'true' || kort === 'proef';
+    let start = fs.readFileSync(path.join(HERE, 'start', downloadpagina ? 'downloads.html' : 'index.html'), 'utf8');
     // #1614: directe downloadlinks uit update/latest.json (in de repo, geen netwerk); ontbreekt het bestand, dan blijven de knoppen naar de nieuwste uitgave wijzen
     const manifestPad = path.join(HERE, '..', 'update', 'latest.json');
-    if (fs.existsSync(manifestPad)) start = directeKnoppen(start, fs.readFileSync(manifestPad, 'utf8'));
+    const manifest = fs.existsSync(manifestPad) ? fs.readFileSync(manifestPad, 'utf8') : '';
+    if (kort === 'true' && !/"tag":\s*"godot-v/.test(manifest)) throw new Error('GDE_PAGES_DOWNLOADPAGINA=true, but update/latest.json names no Godot release yet');
+    if (manifest) start = (downloadpagina ? downloadKnoppen : directeKnoppen)(start, manifest);
     if (!start.includes('<!--GDE_SEO-->')) throw new Error('start/index.html: <!--GDE_SEO--> not found');
     fs.writeFileSync(path.join(OUT, 'index.html'), start.split('play/').join(PLAY + '/').replace('<!--GDE_SEO-->', headTags({ site, path: '', ...START_PAGE })));
     fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));

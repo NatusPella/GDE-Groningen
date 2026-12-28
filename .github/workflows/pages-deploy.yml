@@ -65,6 +65,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GDE_WEB_OPUS_ONLY: ${{ inputs.opus_only && '1' || '0' }}
       GDE_PLAY_PATH: play
+      # Downloadpagina op de root in plaats van de keuzepagina (de webversie blijft onder play/): repovariabele op 'true',
+      # pas als er een Godot-release is (docs/PAGES-WORKFLOW-21-11.md)
+      GDE_PAGES_DOWNLOADPAGINA: ${{ vars.GDE_PAGES_DOWNLOADPAGINA }}
       # Anonieme paginatelling (ADR 0055, docs/TELLING-29-11.md): leeg = geen telling, ook niet na deploy
       GDE_COUNTER_CODE: ${{ vars.GDE_COUNTER_CODE }}
     steps:
