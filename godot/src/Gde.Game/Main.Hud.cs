@@ -225,7 +225,9 @@ public partial class Main
             _audio.SetAircraft(null);
         }
         _sinceHeight += delta;
-        TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
+        var wanted = Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars;
+        NewsChase(wanted);
+        TellRideAndFlight(wanted);
         RingCrossings(delta);
         var near = 0;
         if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);
