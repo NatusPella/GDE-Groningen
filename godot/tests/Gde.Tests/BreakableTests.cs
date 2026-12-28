@@ -132,6 +132,72 @@ public static class BreakableTests
     }
 
     [Test]
+    public static void EveryDrawnKindSaysHowItIsHit()
+    {
+        foreach (var kind in Enum.GetValues<InstanceKind>())
+        {
+            var tree = TreeSpecies.Of(kind) is not null;
+            var solid = !tree && PropTable.Of(kind) is not null;
+            var ways = (tree ? 1 : 0) + (solid ? 1 : 0) + (PropTable.Passable(kind) ? 1 : 0);
+            Check.That(ways == 1, $"{kind}: name it once, in PropTable.Of or PropTable.Passable");
+        }
+    }
+
+    [Test]
+    public static void EveryThingTheGamePlacesSaysHowItIsHit()
+    {
+        var source = File.ReadAllText(Path.Combine(Root(), "src/Gde.Game/Services/ServiceMeshes.cs"));
+        var drawn = System.Text.RegularExpressions.Regex.Matches(source, "case \"([a-z]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Check.That(drawn.Count > 20, "the models were not found");
+        foreach (var id in drawn) Check.That(PropTable.Things.ContainsKey(id), $"{id}: name it in PropTable.Things");
+    }
+
+    private static (double X, double Y) Walk(BreakableSystem breakables, double speed, double feet = 0)
+    {
+        var (x, y) = (0.0, 0.01);
+        for (var i = 0; i < 200; i++)
+        {
+            x += speed * Simulation.TickSeconds;
+            breakables.Push(ref x, ref y, feet, 0.3, speed, false);
+        }
+        return (x, y);
+    }
+
+    [Test]
+    public static void SomebodyOnFootGoesRoundWhatIsSolid()
+    {
+        var (_, _, breakables) = New();
+        Put(breakables, InstanceKind.Bollard, 2, 0);
+        var walked = Walk(breakables, 1.4);
+        Check.That(walked.Y > 0.35 || walked.X < 1.7, $"walked through, {walked}");
+        Check.That(Walk(breakables, 1.4, 2).Y < 0.02, "a jump clears it");
+    }
+
+    [Test]
+    public static void ALightThingDoesNotStopABriskWalkerAndAHedgeNeverDoes()
+    {
+        var (_, _, breakables) = New();
+        Put(breakables, InstanceKind.Bin, 2, 0);
+        Put(breakables, InstanceKind.GardenHedge, 4, 0);
+        Check.That(Walk(breakables, 4).Y < 0.02, "stopped");
+        Check.That(Walk(breakables, 1).Y > 0.02 || Walk(breakables, 1).X < 1.7, "a slow walker went through the bin");
+    }
+
+    [Test]
+    public static void ALongPieceHoldsOverItsWholeLength()
+    {
+        var (_, _, breakables) = New();
+        breakables.Field.Add(Prop.From(InstanceKind.MappedFence, 2, 0, new Instance(0, 0, 0, 2.5f, MathF.PI / 2))!.Value);
+        var (x, y) = (0.0, 1.0);
+        for (var i = 0; i < 200; i++)
+        {
+            x += 0.04;
+            breakables.Push(ref x, ref y, 0, 0.3, 1.2, false);
+        }
+        Check.That(x < 2, $"walked through the fence, x {x:0.00}");
+    }
+
+    [Test]
     public static void MissionDressingBelongsToStagesThatExist()
     {
         var stages = new Dictionary<string, int>();

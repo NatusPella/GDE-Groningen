@@ -199,6 +199,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         StreamWorld();
         SailBoats();
         _carCount = SolidTraffic(Traffic.Vehicles, _cars);
+        // the cars of a roadblock stand in the way of a driven vehicle too
+        for (var i = 0; i < Police.UnitSlots && _carCount < _cars.Length; i++)
+            if (Police.TryGetUnit(i, out var unit) && unit.Kind == PoliceUnitKind.Roadblock) _cars[_carCount++] = unit.Position;
     }
 
     /// <summary>

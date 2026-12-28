@@ -32,6 +32,11 @@ public enum InstanceKind : byte
     HayBale, TreeBed, MailBox, Carport, Pallets, ParkMeter, FacadePlant, DoorBench, Skip, HouseNumber,
     SandwichBoard, Kiosk, Railing, CafeTable, CafeChair, Parasol, MarketStall,
     Butts, Can, Cup, Flyer, BinBag, BikeWheel, Saddle, Sticker,
+    /// <summary>Mapped lines cut into pieces of at most a few metres, so that they can be hit; the scale is the length.
+    /// Appended at the end, so tiles baked before keep their meaning.</summary>
+    MappedFence, MappedHedge, GuardRail,
+    /// <summary>Solid things that the baked meshes already show: nothing is drawn for the instance.</summary>
+    NoiseWall, GantryPost,
 }
 
 /// <summary>

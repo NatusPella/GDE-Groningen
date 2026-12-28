@@ -348,7 +348,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
                     if (reed.Length > 0) parts.Add(new Part(cells.Count, null, InstanceKind.Reed, reed));
                 }
-                else if (kind is not InstanceKind.Flowers) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
+                else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             const float half = BakedTileFile.CellSize / 2f;
@@ -636,6 +636,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         foreach (var kind in Enum.GetValues<InstanceKind>())
         {
+            if (PropTable.Unseen(kind)) continue;
             if (TreeSpecies.Of(kind) is not { } species) PropMesh(kind);
             else
             {

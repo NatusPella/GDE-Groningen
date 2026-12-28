@@ -11,7 +11,34 @@ public sealed partial class GameSession
 {
     public BreakableSystem Breakables { get; private set; } = null!;
 
-    private void AddBreakables() => Simulation.Add(Breakables = new BreakableSystem(Vehicles, new PropField()));
+    private void AddBreakables()
+    {
+        var field = new PropField();
+        Simulation.Add(Breakables = new BreakableSystem(Vehicles, field) { Traffic = Traffic });
+        Pedestrians.Props = Breakables;
+        Traffic.Standing = Vehicles;
+        AddClosureBars(field);
+    }
+
+    // the booms of the closed roads stand across the carriageway, in pieces short enough to be found
+    private void AddClosureBars(PropField field)
+    {
+        foreach (var closure in Closures.All)
+            foreach (var bar in closure.Bars)
+            {
+                var pieces = Math.Max(1, (int)Math.Ceiling(bar.Width / 2));
+                var (dx, dy) = (-Math.Sin(bar.Angle), Math.Cos(bar.Angle));
+                for (var i = 0; i < pieces; i++)
+                {
+                    var along = -bar.Width / 2 + bar.Width * (i + 0.5) / pieces;
+                    var (x, y) = (bar.X + dx * along, bar.Y + dy * along);
+                    var half = bar.Width / pieces / 2;
+                    var made = PropField.Made(InstanceKind.SiteFence, PropTable.ClosureBar with { Half = half }, x, y,
+                        World.Terrain?.TerrainHeight(x, y) ?? 0, -Math.Atan2(dy, dx));
+                    field.Add(made);
+                }
+            }
+    }
 
     /// <summary>The baked tiles the furniture stands in; without them nothing can be knocked over.</summary>
     public void UseProps(string bakedDirectory) => Breakables.Field.Open(bakedDirectory);
@@ -19,18 +46,7 @@ public sealed partial class GameSession
     private void AddMadeProps() => Simulation.Add(new MadeProps(this));
 
     /// <summary>What a camera post or a thing of an event is as something to hit (evenementenlive.js eventCollider).</summary>
-    public static (InstanceKind Kind, PropClass Class)? EventProp(string prop) => prop switch
-    {
-        "kraam" => (InstanceKind.MarketStall, PropTable.Stall),
-        "parasol" => (InstanceKind.Parasol, PropTable.Parasol),
-        "stoel" => (InstanceKind.CafeChair, PropTable.Chair),
-        "kist" => (InstanceKind.Pallets, PropTable.Crate),
-        "dranghek" => (InstanceKind.SiteFence, PropTable.Barrier),
-        "podium" => (InstanceKind.Kiosk, PropTable.Stage),
-        "wagen" => (InstanceKind.Skip, PropTable.Wagon),
-        "draaimolen" => (InstanceKind.AdColumn, PropTable.Carousel),
-        _ => null,
-    };
+    public static (InstanceKind Kind, PropClass Class)? EventProp(string prop) => PropTable.Things.GetValueOrDefault(prop);
 
     /// <summary>
     /// Puts what is not in the tiles among the things that can be hit: the posts of the speed cameras and the stalls
@@ -99,6 +115,14 @@ public sealed partial class GameSession
                     var (x, y) = (e.Where.X + spot.Dx, e.Where.Y + spot.Dy);
                     if (EventProp(spot.Prop) is not { } what || !services.World.Clear(e.Where.X, e.Where.Y, x, y) || services.Geography.InWater(x, y)) continue;
                     var prop = PropField.Made(what.Kind, what.Class, x, y, height, spot.Angle);
+                    session.Breakables.Field.Add(prop);
+                    made.Add(prop);
+                }
+                // the barriers at the ways into a closed area
+                if (EventProp("dranghek") is not { } barrier) continue;
+                foreach (var (at, yaw) in services.Geography.Barriers(e))
+                {
+                    var prop = PropField.Made(barrier.Kind, barrier.Class, at.X, at.Y, height, yaw);
                     session.Breakables.Field.Add(prop);
                     made.Add(prop);
                 }

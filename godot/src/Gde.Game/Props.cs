@@ -102,6 +102,7 @@ public static partial class Props
     public static Mesh Create(InstanceKind kind)
     {
         if (kind == InstanceKind.Reed) return Nature.GreenMeshes.Reed();
+        if (Gde.Breakables.PropTable.Unseen(kind)) return new ArrayMesh();
         var b = new Builder();
         if (kind >= InstanceKind.GardenHedge) return Street(b, kind).Build();
         switch (kind)
