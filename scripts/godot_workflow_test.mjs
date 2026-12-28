@@ -48,7 +48,10 @@ for (const preset of ['Linux', 'Windows', 'macOS']) {
   assert.ok(new RegExp(`launcher:[^]*?- preset: ${preset}\n[^]*?notities:`).test(release), `launcher voor ${preset}`);
 }
 assert.ok(release.includes('name: build-godot-launcher-${{ matrix.preset }}'), 'de launcher gaat mee met de bijlagen');
-assert.ok(/needs: \[[^\]]*launcher\]/.test(release) && release.includes("needs.launcher.result == 'success'"), 'zonder launcher geen release');
+assert.ok(
+  /needs: \[[^\]]*launcher\]/.test(release) && release.includes("needs.launcher.result == 'success'"),
+  'zonder launcher geen release',
+);
 const manifestAt = release.indexOf('launcher_manifest.mjs bijlagen');
 assert.ok(manifestAt > 0 && manifestAt < release.indexOf('--sums-uit='), 'launcher.json staat in SHA256SUMS.txt');
 assert.ok(release.includes('cp bijlagen/launcher.json uit/'), 'launcher.json is een bijlage van de release');
@@ -61,7 +64,11 @@ for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SH
   assert.ok(releases.includes(end), `de launcher vraagt ${end}`);
 }
 const launcherZips = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map((n) => `GDE-Groningen-Launcher-1.2.3-${n}`);
-assert.deepEqual(bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads, {}, 'de launcher is geen spelbestand');
+assert.deepEqual(
+  bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads,
+  {},
+  'de launcher is geen spelbestand',
+);
 const metLauncher = buildNotes({
   godot: true,
   tag: 'v1.2.3',
@@ -69,7 +76,10 @@ const metLauncher = buildNotes({
   section: '- Iets.',
   assets: launcherZips.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
 }).notes;
-assert.ok(metLauncher.includes('De launcher') && launcherZips.every((n) => metLauncher.includes(n)), 'launcher in de notities');
+assert.ok(
+  metLauncher.includes('De launcher') && launcherZips.every((n) => metLauncher.includes(n)),
+  'launcher in de notities',
+);
 
 const setup = read('.github/actions/godot-setup/action.yml');
 const version = setup.match(/GODOT_VERSION: '([^']+)'/)[1];
@@ -161,7 +171,11 @@ assert.ok(
 // godot-release.yml geeft de tag vX.Y.Z door (ADR 0114), ook die van een proef of droogloop
 const pkg = JSON.parse(read('desktop/package.json'));
 for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version}-droog`, `godot-v${pkg.version}`])
-  assert.equal(notities(['--godot', `--tag=${tag}`, `--out=${path.join(os.tmpdir(), 'gde-notities-test.md')}`]), 0, tag);
+  assert.equal(
+    notities(['--godot', `--tag=${tag}`, `--out=${path.join(os.tmpdir(), 'gde-notities-test.md')}`]),
+    0,
+    tag,
+  );
 const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
 assert.ok(
   data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),

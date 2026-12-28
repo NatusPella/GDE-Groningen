@@ -14,7 +14,10 @@ const all = {};
 for (const sp of ALL_SPECS) {
   const site = STAD2_SITES[sp.id];
   if (!site) continue;
-  all['s2_' + sp.id] = { site: { ...site, rp: site.rp !== undefined ? site.rp : roofPlanOf(site) }, style: styleOf(resolveStyle(sp)) };
+  all['s2_' + sp.id] = {
+    site: { ...site, rp: site.rp !== undefined ? site.rp : roofPlanOf(site) },
+    style: styleOf(resolveStyle(sp)),
+  };
 }
 fs.writeFileSync(new URL('city2.json.gz', import.meta.url), zlib.gzipSync(JSON.stringify(all), { level: 9 }));
 console.log(Object.keys(all).length);

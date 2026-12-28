@@ -31,11 +31,19 @@ const flat = await at('game/js/interiorflat.js');
 const out = fs.openSync(arg('out'), 'w');
 const line = (o) => fs.writeSync(out, `${JSON.stringify(o)}\n`);
 // the world for the places: where the data files are and which tiles are built from OSM
-line({ game: path.join(ROOT, 'game'), built: Object.entries(INDEX.tiles).filter(([, t]) => t.flags & 4).map(([k]) => k) });
+line({
+  game: path.join(ROOT, 'game'),
+  built: Object.entries(INDEX.tiles)
+    .filter(([, t]) => t.flags & 4)
+    .map(([k]) => k),
+});
 
 // the arithmetic first: sin, cos, atan2 and String(number), over the sizes the interiors use
 let s = 1;
-const next = () => (s = (s * 48271) % 2147483647) / 2147483647;
+const next = () => {
+  s = (s * 48271) % 2147483647;
+  return s / 2147483647;
+};
 const math = [];
 for (let i = 0; i < 20000; i++) {
   const x = (next() - 0.5) * 10 ** (Math.floor(next() * 12) - 4);
@@ -49,17 +57,39 @@ for (const key of arg('tiles').split(',')) {
   bake.tile(INDEX, key, {}, (b, spot, plan, record, before) => {
     const e = b.entrance;
     const row = {
-      pts: b.pts, sd: b.sd ?? null, type: b.type ?? null, name: b.name ?? null, landmark: b.landmark ?? null,
-      shopFront: b.shopFront?.type ?? null, h: b.h ?? 0, hm: b.hm ?? 0, lv: b.lv ?? 0, year: Number(b.year) || 0,
-      vo: b.vo ?? 0, bk: b.bk ?? null, mon: !!b.mon, gid: b.gid ?? 0,
-      hsrc: b.hsrc ?? null, hasHm: b.hm !== undefined, ug: b.ug ?? null, lift: b.lift ?? 0, her: !!b.her, tint: b.tint !== undefined, handMade: !!(b.rooms || b.interior),
+      pts: b.pts,
+      sd: b.sd ?? null,
+      type: b.type ?? null,
+      name: b.name ?? null,
+      landmark: b.landmark ?? null,
+      shopFront: b.shopFront?.type ?? null,
+      h: b.h ?? 0,
+      hm: b.hm ?? 0,
+      lv: b.lv ?? 0,
+      year: Number(b.year) || 0,
+      vo: b.vo ?? 0,
+      bk: b.bk ?? null,
+      mon: !!b.mon,
+      gid: b.gid ?? 0,
+      hsrc: b.hsrc ?? null,
+      hasHm: b.hm !== undefined,
+      ug: b.ug ?? null,
+      lift: b.lift ?? 0,
+      her: !!b.her,
+      tint: b.tint !== undefined,
+      handMade: !!(b.rooms || b.interior),
       // h and hm as the tile has them, before the facade builder caps them
       cap: before,
     };
     let synth = null;
     if (n++ % 7 === 0) {
-      synth = [frame.synthEntrance(b, false), frame.synthEntrance(b, true), frame.synthEntranceBest(b, { w: 6, d: 8 }, true)].map(
-        (en) => en && { en, hall: frame.findHall(b.pts, frame.frameOf(en, en.c), { minW: 3, minD: 3, doorClear: 0.7 }) },
+      synth = [
+        frame.synthEntrance(b, false),
+        frame.synthEntrance(b, true),
+        frame.synthEntranceBest(b, { w: 6, d: 8 }, true),
+      ].map(
+        (en) =>
+          en && { en, hall: frame.findHall(b.pts, frame.frameOf(en, en.c), { minW: 3, minD: 3, doorClear: 0.7 }) },
       );
     }
     // the small things of the ground floor, as interiorbuild3d.js asks for them
@@ -67,7 +97,10 @@ for (const key of arg('tiles').split(',')) {
     if (plan.ok) {
       const wins = facadeWindows(plan.hall, plan.door, plan.windows, plan.doorC);
       const ctx = { kind: plan.kind, sub: plan.sub, seed: plan.seed >>> 0, era: plan.era || 0, wins };
-      dress = { wins, levels: ['laag', 'middel', 'hoog'].map((detail) => dressLayout(plan.layout, { ...ctx, detail })) };
+      dress = {
+        wins,
+        levels: ['laag', 'middel', 'hoog'].map((detail) => dressLayout(plan.layout, { ...ctx, detail })),
+      };
     }
     // the floors of a flat or an office and the homes behind their doors, in the order of building.mjs
     let floors = null;
@@ -87,7 +120,8 @@ for (const key of arg('tiles').split(',')) {
       floors,
       dress,
       // what the facade builder asks of the places (shopspots.js)
-      shop: shopTypeFor(b.pts, e ?? null), place: placePointFor(b.pts),
+      shop: shopTypeFor(b.pts, e ?? null),
+      place: placePointFor(b.pts),
       // false: the facade builder never ran (undefined); null: it drew no door
       entrance: e === undefined ? false : e,
       spot: spot ? { kind: spot.kind, sub: spot.sub ?? null } : null,
