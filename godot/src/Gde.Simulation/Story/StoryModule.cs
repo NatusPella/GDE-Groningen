@@ -11,6 +11,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
 {
     public required StoryGroups Groups { get; init; }
     public SideSightings Sightings { get; init; } = null!;
+    public SideFollowUps FollowUps { get; init; } = null!;
 
     /// <summary>Add after the economy, the clock, the vehicles and the police.</summary>
     /// <param name="dataDirectory">The data-src directory.</param>
@@ -50,6 +51,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         economy.Garage.PaintFree = story.WaitsForRespray;
         var sightings = new SideSightings(world.Sides, content);
         simulation.Add(sightings);
-        return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings };
+        var followUps = new SideFollowUps(world.Sides, content);
+        simulation.Add(followUps);
+        return new StoryModule(story, world, content) { Groups = groups, Sightings = sightings, FollowUps = followUps };
     }
 }

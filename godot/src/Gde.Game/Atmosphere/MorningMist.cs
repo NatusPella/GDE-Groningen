@@ -4,6 +4,10 @@ namespace Gde.Game.Atmosphere;
 public static class MorningMist
 {
     /// <summary>0 clear, 1 the thickest morning. hour: 0..24; wind, rain, weatherMist: 0..1.</summary>
+    /// <summary>The clear-weather haze for an eye above the street (issue 1694): <paramref name="high"/> 0 to 1.</summary>
+    public static float FromAbove(float haze, float high, float mist) =>
+        haze * (1 - 0.75f * Math.Clamp(high, 0, 1) * (1 - Math.Clamp(mist, 0, 1)));
+
     public static double Strength(double hour, int day, double wind, double rain, double weatherMist)
     {
         // gathers before dawn, stands till half past seven and has burnt off by ten

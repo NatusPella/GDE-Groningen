@@ -77,7 +77,9 @@ public partial class SideStoriesView : Node3D
         foreach (var side in _sides.All)
         {
             if (content.IndexOf(side.Id) is var i && i < 0 || content.Steps[i].Start is not { } start) continue;
-            if (_session.Story.IsDone(_me, side.Id) || !_session.SideSightings.Known(_me, side.Id, s => _session.Story.IsDone(_me, s))) continue;
+            // a figure who phoned stays on the map until the player drops by
+            if (!_session.SideFollowUps.IsCalled(_me, side.Id)
+                && (_session.Story.IsDone(_me, side.Id) || !_session.SideSightings.Known(_me, side.Id, s => _session.Story.IsDone(_me, s)))) continue;
             markers.Add((new WorldPos(start.X, start.Y), texts(new TextKey(content.Steps[i].Title))));
         }
     }

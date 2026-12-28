@@ -8,6 +8,11 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.
+- Godot-versie (in aanbouw, nog niet uitgegeven): elk spel heeft een eigen stem, de eerste dienst van een bijbaan vertelt een verhaaltje, en in Dorpscafé De Zeedijk kun je sjoelen. Samen spelen: per speler; sjoelen speel je tegen elkaar.
+- Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): meer levende tafereeltjes met spullen erbij, en een concert bij de Oosterpoort. Samen spelen: van de wereld, iedereen ziet hetzelfde.
+- Godot-versie (in aanbouw, nog niet uitgegeven): vanuit de lucht kijk je weer helder over het platteland. Samen spelen: alleen beeld.
 - Op de Grote Markt ligt geen water meer (de ondiepe spiegelvijver op het plein werd als vijver gebouwd), en water dat in de zomer droogstaat is er niet meer. Op de kaarten van de Godot-versie lopen geen donkere oeverlijnen meer dwars door het water. Samen spelen: de wereld en de kaart zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Stoppen in het menu vraagt nu eerst of je het zeker weet; op de controller staat Terug klaar. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen valt op het tabblad Samen niets meer buiten beeld, en de knop voor je eigen verhaal staat er nog één keer. Samen spelen: alleen beeld, per speler.

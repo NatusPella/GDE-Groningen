@@ -155,6 +155,8 @@ public sealed partial class GameSession
 
         BusinessCatalog = BusinessCatalog.Load(Data("business"));
         Business = BusinessModule.AddTo(Simulation, BusinessCatalog, Economy.Wallet, new EconomyLand(Economy.Property));
+        // who was dropped by after a side story may apply at a shop (issue 1621)
+        Business.Premises.Acquainted = player => SideFollowUps.VisitedBy(player);
         RegisterBusinesses(buildingIndex);
         RegisterHoldings(dataDirectory);
         Economy.Jobs.Reputation = Business.Reputation.JobFactor;

@@ -272,3 +272,29 @@ public static class ActivityRuleTests
         Check.That(done.Medal >= 1, $"{activity} ended {done.Score} over par");
     }
 }
+
+/// <summary>Issue 1621: shuffleboard in the village cafe.</summary>
+public static class SjoelTests
+{
+    [Test]
+    public static void RowsOfFourCountTwenty()
+    {
+        Check.Equal(20, Gde.Activities.SjoelRun.Total([1, 1, 1, 1]));
+        Check.Equal(28, Gde.Activities.SjoelRun.Total([1, 1, 3, 1]), "two left over in the gate of four");
+    }
+
+    [Test]
+    public static void ThirtyStonesEndTheGame()
+    {
+        var bed = new ActivityBed();
+        bed.Play(ActivityBed.One, "sjoel");
+        var run = bed.Run<Gde.Activities.SjoelRun>(ActivityBed.One);
+        for (var i = 0; i < Gde.Activities.SjoelRun.Stones; i++)
+        {
+            bed.Send(new Gde.Activities.ActivityPress(ActivityBed.One, Gde.Activities.Buttons.Primary, 0, Gde.Activities.SjoelRun.Gates[i % 4].At, 0, 0.6));
+            bed.Step(30);
+        }
+        Check.Equal(Gde.Activities.SjoelRun.Stones, run.Taken);
+        Check.That(bed.Finished(ActivityBed.One) is { Score: > 40 }, "aimed stones score");
+    }
+}

@@ -192,6 +192,10 @@ out(
 out('collections.json', sets);
 
 // tangible rewards for collecting; labels and hints are player text
+// the line of the art route booklet, without names of people (kunstdata.js)
+const { ontdekTekst } = await js('kunst/kunstdata');
+for (const k of KUNSTWERKEN) texts[`activities.item.kunstwerken.${k.id}.about`] = ontdekTekst(k);
+
 const { REWARDS } = await js('collectrewards');
 out(
   'rewards.json',

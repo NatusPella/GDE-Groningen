@@ -44,6 +44,7 @@ public partial class Main
     private readonly FilmCurtain _curtain = new();
     private CombatView? _combat;
     private ServicesView? _servicesView;
+    private CityLife.VignetteView? _vignettes;
     private ActivitiesView? _activities;
     private ArenaView? _arena;
     private Incidents.IncidentsView? _incidents;
@@ -125,6 +126,7 @@ public partial class Main
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
+        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
@@ -444,6 +446,7 @@ public partial class Main
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
+        _vignettes!.Update(delta, _originX, _originY, FocusX, FocusY);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _incidents!.UpdateFrame(_originX, _originY, FocusX, FocusY);
         _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);

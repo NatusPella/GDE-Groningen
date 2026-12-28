@@ -141,6 +141,9 @@ public partial class Main
             case CheatDone done when done.Player == Me:
                 _hud?.Say(done.Text.Id);
                 break;
+            case StoryMessage message when message.Player == Me && Guest:
+                _session.SideFollowUps.Heard(message);
+                break;
             case StoryNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;

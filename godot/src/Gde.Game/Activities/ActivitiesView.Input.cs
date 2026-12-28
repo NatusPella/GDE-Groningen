@@ -55,7 +55,7 @@ public sealed partial class ActivitiesView
         _aimedFrom = null;
     }
 
-    private static bool Charged(ActivityRun run) => run is GolfRun or ClosestRun or PenaltyRun or MidgetRun or RangeRun;
+    private static bool Charged(ActivityRun run) => run is GolfRun or ClosestRun or PenaltyRun or SjoelRun or MidgetRun or RangeRun;
 
     private bool NeedsStrike(ActivityRun run) => run is RangeRun
         || (run is PitchPuttRun && ActivityCourse.Hole(_system.Data, (GolfRun)run) is { } hole
@@ -108,6 +108,9 @@ public sealed partial class ActivitiesView
                 }
                 _aim.Yaw += Move().X * TurnRate * delta;
                 _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
+                break;
+            case SjoelRun:
+                _aim.Across = Math.Clamp(_aim.Across + Move().X * 0.9 * delta, -1, 1);
                 break;
             case PenaltyRun:
                 _aim.Across = Math.Clamp(_aim.Across + Move().X * 1.2 * delta, -1.45, 1.45);
@@ -272,6 +275,7 @@ public sealed partial class ActivitiesView
                 _aim.Charging = false;
                 if (NeedsStrike(run)) (_aim.Striking, _aim.StrikeTime) = (true, 0);
                 else if (run is MidgetRun) Press(Buttons.Primary, a: _aim.Yaw, b: _aim.Power);
+                else if (run is SjoelRun) Press(Buttons.Primary, a: _aim.Across, c: _aim.Power);
                 else if (run is PenaltyRun) Press(Buttons.Primary, a: _aim.Across, b: _aim.Height, c: _aim.Power);
                 else Press(Buttons.Primary, _aim.Disc, _aim.Yaw, _aim.Power, _aim.Release);
                 return true;

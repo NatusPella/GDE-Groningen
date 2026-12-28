@@ -160,4 +160,31 @@ public static class SideStoryTests
         other.Story.Load(System.Text.Json.Nodes.JsonNode.Parse(run.Story.Save().ToJsonString())!);
         Check.That(other.Story.IsDone(One, first.Id), "lost");
     }
+
+    [Test]
+    public static void AFinishedFigureCallsLaterAndStaysUntilVisited()
+    {
+        var run = new Run();
+        var followUps = run.Game.Story.FollowUps;
+        var first = run.Game.Story.Content.Steps.First(s => s.Side);
+        run.Start(first);
+        run.Finish(first.Id);
+        run.Move(first.Start!.X + 5000, first.Start.Y);
+        run.Events.Clear();
+        run.Step((int)(SideFollowUps.Delay / Simulation.TickSeconds) + 60);
+        Check.That(followUps.IsCalled(One, first.Id), "no call");
+        Check.Equal(1, run.Events.OfType<StoryMessage>().Count(m => m.Text == SideFollowUps.CallText(first.Id)));
+
+        var loaded = new SideFollowUps(SideStories.Load(Data()), run.Game.Story.Content);
+        loaded.Load(System.Text.Json.Nodes.JsonNode.Parse(followUps.Save()!.ToJsonString())!);
+        Check.That(loaded.IsCalled(One, first.Id), "the call is lost in the save");
+
+        run.Move(first.Start.X, first.Start.Y);
+        run.Step(60);
+        Check.That(followUps.IsVisited(One, first.Id), "not visited");
+        Check.Equal(first.Id, followUps.VisitedBy(One).Single().Side);
+        var texts = Texts();
+        foreach (var side in SideStories.Load(Data()).All)
+            Check.That(texts.ContainsKey(SideFollowUps.CallText(side.Id).Id) && texts.ContainsKey(SideFollowUps.VisitText(side.Id).Id), "no lines for " + side.Id);
+    }
 }
