@@ -98,6 +98,7 @@ public static class SettingsCatalog
             });
 
         static string? Low(GameSettings s) => s.Graphics == GraphicsLevel.Laag ? "ui.why.low_graphics" : null;
+        static string? Simple(GameSettings s) => s.Graphics is GraphicsLevel.Laag or GraphicsLevel.Middel ? "ui.why.needs_high" : null;
         static string? NoSubtitles(GameSettings s) => s.Subtitles ? null : "ui.why.subtitles_off";
         static string? NoMinimap(GameSettings s) => s.Minimap ? null : "ui.why.minimap_off";
         static string? Still(GameSettings s) => s.ReduceMotion ? "ui.why.reduce_motion" : null;
@@ -117,6 +118,13 @@ public static class SettingsCatalog
         Toggle("bloom", "energie", s => s.Bloom, (s, v) => s with { Bloom = v }, Low, "gloed");
         Slider("resolution", "vraag", GameSettings.MinResolution, 1, s => s.Resolution, (s, v) => s with { Resolution = v }, words: "scherpte snelheid");
         Toggle("autoresolution", "tijd", s => s.AutoResolution, (s, v) => s with { AutoResolution = v }, words: "haperen fps");
+        Toggle("particles", "energie", s => s.Particles, (s, v) => s with { Particles = v }, Low, "stof rook water vonken deeltjes uitlaat");
+        Toggle("morningmist", "maan", s => s.MorningMist, (s, v) => s with { MorningMist = v }, Low, "mist nevel ochtend velden");
+        Toggle("reflections", "zon", s => s.Reflections, (s, v) => s with { Reflections = v }, Simple, "ramen lak weerspiegeling spiegeling glans");
+        Choice("upscaling", "zoek", [Upscaler.Off, Upscaler.Fsr1, Upscaler.Fsr2],
+            s => s.Upscaling, (s, v) => s with { Upscaling = v }, words: "fsr amd scherpte opschalen");
+        Toggle("taa", "tijd", s => s.TemporalSmoothing, (s, v) => s with { TemporalSmoothing = v },
+            s => s.Upscaling == Upscaler.Fsr2 ? "ui.why.fsr2" : null, "temporeel anti-aliasing flikkeren kartels");
         Toggle("saver", "blad", s => s.Saver, (s, v) => s with { Saver = v }, words: "zuinig accu batterij warmte 30");
         Toggle("farskyline", "gebouw", s => s.FarSkyline, (s, v) => s with { FarSkyline = v }, words: "horizon verte");
 

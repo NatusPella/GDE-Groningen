@@ -2,6 +2,8 @@
 
 #include "res://VehicleModels/vehicle_vertex.gdshaderinc"
 
+global uniform float gde_gloss;
+
 bool has(int bit) {
 	return (lights & bit) != 0;
 }
@@ -39,8 +41,9 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	METALLIC = 0.0;
 	if (surface == 0) {
-		ROUGHNESS = 0.45 + dirt * 0.35;
-		METALLIC = 0.15 * (1.0 - dirt);
+		// with a reflection probe the lacquer mirrors the street
+		ROUGHNESS = mix(0.45, 0.28, gde_gloss) + dirt * 0.35;
+		METALLIC = mix(0.15, 0.22, gde_gloss) * (1.0 - dirt);
 	} else if (surface == 2) {
 		ROUGHNESS = 0.15;
 	} else if (surface == 3) {

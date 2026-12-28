@@ -30,11 +30,21 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
         AddChild(_flies);
     }
 
+    /// <summary>A farm machine at work, called every frame it moves; thinned out here.</summary>
+    public void FarmDust(double x, double y, double up, double heading, bool harvesting)
+    {
+        // about twelve clouds a second per machine, whatever the frame rate
+        if (GD.Randf() < _step * 12) _fx.FieldDust(x, y, up, heading, harvesting);
+    }
+
+    private float _step;
+
     /// <summary>Once per frame. own: the vehicle whose cabin the camera is in, which the fleet does not draw.</summary>
     public void Update(VehicleFleet fleet, float blend, double delta, double originX, double originY, double focusX, double focusY, Camera3D camera,
         in WeatherSample weather, float night, (VehicleSpec Spec, double X, double Y, double Up, double Heading, VehicleLights Lights)? own)
     {
         _time += delta;
+        _step = (float)delta;
         if (atmosphere.Quality != _quality) _lights.SetSpotCount((_quality = atmosphere.Quality, atmosphere.HeadLights).Item2);
         var eye = camera.GlobalPosition;
         _fx.Start(delta, originX, originY, eye, (float)weather.Wet, night);
