@@ -34,7 +34,7 @@ De pc (RTX 3060) rekent, de Quest toont. Zo test je besturing, schaal en misseli
    Steam Link op de Quest. Alternatief: de app "Meta Horizon Link" op de pc (Air Link of een USB 3-kabel); zet die dan
    in haar instellingen als OpenXR-runtime.
 2. Dubbelklik `godot\scripts\vr_pc.cmd`, of in PowerShell, met de wereld van een andere map:
-   `pwsh godot\scripts\vr_pc.ps1 -Wereld C:\Users\abuis\GIT\Godot-spelen\godot\data\wereld`
+   `pwsh godot\scripts\vr_pc.ps1 -Wereld C:\Users\<jouw-naam>\GIT\Godot-spelen\godot\data\wereld`
 
 Zonder headset kijken of de scene start: voeg `-Proef` toe (opent een gewoon venster).
 
