@@ -1,4 +1,6 @@
 {
+  "landmarks.sign.cyclepath": "fietspad",
   "landmarks.sign.eierbal": "De Gouden Eierbal",
-  "landmarks.sign.trains": "Naar de treinen"
+  "landmarks.sign.trains": "Naar de treinen",
+  "landmarks.sign.zone": "ZONE"
 }
