@@ -202,7 +202,7 @@ public sealed partial class StreetSystem
             var f = m.Along - at;
             (v.X, v.Y) = (from.X + (to.X - from.X) * f, from.Y + (to.Y - from.Y) * f);
             v.Heading = from.Heading + Math.IEEERemainder(to.Heading - from.Heading, 2 * Math.PI) * f;
-            v.Z = world.GroundHeight(v.X, v.Y);
+            v.Z = world.GroundHeight(v.X, v.Y, v.Z);
             v.Indicator = here.Turning ? m.Side : 0;
             (v.Rolling, v.Steer) = Wheels(m.Path, at, v.Spec, speed);
             (m.X, m.Y) = (v.X, v.Y);

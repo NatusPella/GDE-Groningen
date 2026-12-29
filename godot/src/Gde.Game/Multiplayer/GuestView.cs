@@ -104,7 +104,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         if (vehicle.Seat != 0) _own.Stop();
         else _ride.Stop();
         if (_own.Active && _ownId == vehicle.Id.Value)
-            vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+            vehicle = vehicle with { Position = _own.Drawn, Heading = _own.DrawnHeading, Speed = _own.Speed };
         else if (_ride.Active && _rideId == vehicle.Id.Value)
             vehicle = vehicle with { Position = _ride.Position, Heading = _ride.Heading, Speed = _ride.Speed };
         return true;

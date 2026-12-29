@@ -5,11 +5,11 @@ namespace Gde.Vehicles;
 public sealed partial class VehicleSystem
 {
     /// <summary>A vehicle that is not part of the world, to predict one driven elsewhere.</summary>
-    internal Vehicle Ghost(string specId, double x, double y, double heading, double speed, DriveBoost boost)
+    internal Vehicle Ghost(string specId, double x, double y, double heading, double speed, DriveBoost boost, double height)
     {
         var v = new Vehicle(default, catalog[specId]) { X = x, Y = y, Heading = heading, Speed = speed };
         SetBoost(v, boost);
-        v.Z = world.GroundHeight(x, y);
+        v.Z = world.GroundHeight(x, y, height);
         return v;
     }
 
@@ -75,7 +75,7 @@ public sealed partial class VehicleSystem
             }
         }
         if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, null);
-        else if (!v.Spec.Flies) v.Z = world.GroundHeight(v.X, v.Y);
+        else if (!v.Spec.Flies) v.Z = world.GroundHeight(v.X, v.Y, v.Z);
         if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
         // the tricks on a bike, so that who rides it sees the jump at once
         if (v.Spec.Family == VehicleFamily.Bicycle && (input.Trick || !v.Bike.Idle))

@@ -26,10 +26,11 @@ public partial class Main
         if (MyVehicle is { } driven)
         {
             TickOwn(driven);
-            _logTruth.Tick(driven.Id.Value, new(driven.X, driven.Y, driven.Z, Math.PI / 2 - driven.Heading));
         }
         if (Carried && _session.Simulation.Find(Me) is { } carried) TickCarried(carried.Position);
         TickRides();
+        TickTruth();
+        CameraScene();
         FillActors();
         _counter?.OnEvents(_session.Simulation.LastEvents);
         foreach (var happened in _session.Simulation.LastEvents)
