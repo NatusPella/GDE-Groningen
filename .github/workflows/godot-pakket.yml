@@ -185,6 +185,24 @@ jobs:
           fi
           du -sh "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # the dedicated server as its own download (#1734); made before the data goes into its own zips, because the
+      # server needs the world and comes as one download
+      - name: Serverpakket
+        run: bash godot/scripts/server_pack.sh "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
+
+      # laadt de wereld en opent de poort op deze runner, zonder internet
+      - name: Serverproef
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/server"
+          case "$PRESET" in
+            Windows) program='./GDE Groningen.console.exe'; [ -f "$program" ] || program='./GDE Groningen.exe' ;;
+            Linux) program=./gde-groningen ;;
+            macOS) program='./GDE Groningen.app/Contents/MacOS/GDE Groningen' ;;
+          esac
+          "$program" --headless -- --server --check --config=server.config.json --saves="$RUNNER_TEMP/serverproef"
+
       # met de gegevens erin is een pakket ca. 3 GB en GitHub weigert een bijlage vanaf 2 GiB: de gegevens (voor elk
       # systeem gelijk) gaan in eigen zips, gemaakt door de Linux-taak; de speler pakt ze uit in de map van het spel
       - name: Gegevens los zetten
@@ -240,9 +258,7 @@ jobs:
             Linux) tar czf "$stem-linux.tar.gz" . ;;
             macOS) tar czf "$stem-mac.tar.gz" . ;;
           esac
-          # the dedicated server as its own download (#1734)
           system="$(printf '%s' "$PRESET" | tr '[:upper:]' '[:lower:]')"
-          bash "$GITHUB_WORKSPACE/godot/scripts/server_pack.sh" "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
           (cd "${RUNNER_TEMP:?}/server" && zip -qry "$stem-server-$system.zip" .)
           ls -l "$RUNNER_TEMP/uit"
           # GitHub weigert een bijlage bij een release vanaf 2 GiB

@@ -24,6 +24,8 @@ elif [ -f "$src/gde-groningen" ]; then
     program=gde-groningen
 else die "geen geëxporteerd spel in $src"; fi
 
+[ -f "$src/$data/data/wereld/index.json" ] || die "geen wereld in $src/$data; maak het serverpakket voordat de gegevens eruit gaan."
+
 # copy everything except what a server never reads
 (cd "$src" && tar cf - --exclude="./$data/game/audio" --exclude="./$data/game/fonts" --exclude="./$data/game/img" \
     --exclude="./$data/game/models" --exclude="./$data/data/wereld/*.gtl" --exclude="./$data/data/wereld/manifest.json" \
