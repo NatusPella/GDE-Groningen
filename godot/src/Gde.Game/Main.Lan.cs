@@ -116,7 +116,8 @@ public partial class Main
 
     private void UpdateMultiplayer(double delta)
     {
-        if (_lan is null) return;
+        // a run that just quit still finishes its frame: no screens are built for it any more
+        if (_lan is null || _leftForGood) return;
         // the join screen with the code filled in: joining stays the player's own press
         if (_invitation is { } invited && _hud is not null && _lan.Role == LanRole.Offline)
         {
