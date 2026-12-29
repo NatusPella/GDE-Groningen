@@ -27,6 +27,7 @@ public sealed partial class ActivitiesView : Node3D
     private readonly ActivityProps _props = new();
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
+    private readonly CourseSet _course = new();
     private readonly SceneFrame _frame = new();
 
     /// <summary>What this player sees of a running game; Kind is None without one.</summary>
@@ -83,7 +84,7 @@ public sealed partial class ActivitiesView : Node3D
     {
         set
         {
-            _scene.Ground = _groundOf = value;
+            _scene.Ground = _course.Ground = _groundOf = value;
             if (_ghost is not null) _ghost.Ground = value;
         }
     }
@@ -97,7 +98,7 @@ public sealed partial class ActivitiesView : Node3D
     private GhostCar _ghost = null!;
     private readonly FerrisWheel _wheel = new();
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
-    public bool HidesPlayer => _scene.HidesPlayer;
+    public bool HidesPlayer => _scene.HidesPlayer || _course.Active;
 
     /// <summary>Where an activity starts, to try it out.</summary>
     /// <summary>Whether this player has a line in the water.</summary>
@@ -111,6 +112,8 @@ public sealed partial class ActivitiesView : Node3D
     /// <summary>Starts an activity as the start prompt would (for tests from the command line).</summary>
     public void Start(string activity)
     {
+        // one at a time: the game still running (and its camera) goes first
+        if (_system.RunOf(_me) is not null) _send(new QuitActivity(_me));
         (_running, _runningDifficulty, _runningOption) = (activity, Difficulty.Normal, 0);
         _send(new StartActivity(_me, activity));
     }
@@ -121,6 +124,7 @@ public sealed partial class ActivitiesView : Node3D
         AddChild(_sports);
         AddChild(_ghost = new GhostCar(_system, _me) { Ground = _groundOf });
         AddChild(_scene);
+        AddChild(_course);
         AddChild(_wheel);
         _panel = new ActivityPanel();
         AddChild(_panel);
@@ -143,11 +147,7 @@ public sealed partial class ActivitiesView : Node3D
         var material = new StandardMaterial3D { AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 4 }, Position = new Vector3(0, 2, 0), MaterialOverride = material });
-        node.AddChild(new Label3D
-        {
-            Text = title, Position = new Vector3(0, 4.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 64, PixelSize = 0.01f, OutlineSize = 16,
-        });
+        node.AddChild(Ui.WorldText.Marker(title, 4.6f));
         return node;
     }
 
@@ -162,7 +162,7 @@ public sealed partial class ActivitiesView : Node3D
         foreach (var (spot, node) in _markers)
         {
             // no start rings across a set that is being played on
-            var near = _frame.Kind == SceneKind.None
+            var near = _frame.Kind == SceneKind.None && !_course.Active
                 && Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
             node.Visible = near;
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
@@ -183,6 +183,7 @@ public sealed partial class ActivitiesView : Node3D
         _near = run is null && _frame.Kind == SceneKind.None && !_system.IsBusy(_me) ? Nearest() : null;
         _scene.Show(_frame, originX, originY, delta, T);
         _props.Show(run, _system.Data, originX, originY);
+        _course.Show(run, run is null || _system.ActivityOf(_me) is not { } playing ? null : SpotOf(playing), _aim, originX, originY, delta);
         _sports.Show(run, originX, originY);
         _ghost.Show(originX, originY);
         _wheel.Show(run is WheelRun { Done: false } || run is null && _frame.Activity == "hoogvlieger", originX, originY, focusX, focusY, delta, _groundOf);

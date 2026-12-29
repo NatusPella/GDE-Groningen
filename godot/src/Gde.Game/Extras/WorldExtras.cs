@@ -45,9 +45,9 @@ public sealed partial class WorldExtras : Node3D
         _fat = Many(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 0.008f, RadialSegments = 14, Material = Paint(new Color(0.44f, 0.32f, 0.1f, 0.9f)) }, MostPuddles);
         // the band over the head and a cup at each ear
         _bands = Many(new BoxMesh { Size = new Vector3(0.05f, 0.09f, 0.09f), Material = Paint(new Color("2b2f36")) }, 96);
-        _rod = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.008f, BottomRadius = 0.02f, Height = 1, Material = Paint(new Color("6b4a2a")) } };
-        _line = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.003f, BottomRadius = 0.003f, Height = 1, Material = Paint(new Color("d8d8d8")) } };
-        _float = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, Material = Paint(new Color("d5382c")) } };
+        _rod = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.035f, Height = 1, Material = Paint(new Color("6b4a2a")) } };
+        _line = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.006f, BottomRadius = 0.006f, Height = 1, Material = Paint(new Color("d8d8d8")) } };
+        _float = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.1f, Height = 0.2f, Material = Paint(new Color("d5382c")) } };
         AddChild(_rod);
         AddChild(_line);
         AddChild(_float);

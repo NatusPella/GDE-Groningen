@@ -31,20 +31,6 @@ internal static class SportPictures
         p.Line(0.25 + 0.5 * GolfStrike.SweetSpot, 0.02, 0.25 + 0.5 * GolfStrike.SweetSpot, 0.1, Red, 3);
     }
 
-    public static void Midget(Painter p, MidgetRun run, Aim aim)
-    {
-        p.Back(Grass);
-        var lane = run.Current;
-        double X(double x) => 0.5 + x / 4;
-        double Y(double y) => 0.92 - y / (lane.Length + 1) * 0.84;
-        p.Rect(X(-lane.Width / 2), Y(lane.Length + 0.6), lane.Width / 4, Y(0) - Y(lane.Length + 0.6), new Color(0.3f, 0.55f, 0.3f));
-        foreach (var o in lane.Obstacles) p.Rect(X(o.XAt(run.Clock) - o.W / 2), Y(o.Y + o.D / 2), o.W / 4, Y(o.Y - o.D / 2) - Y(o.Y + o.D / 2), o.Mill ? Red : Colors.SaddleBrown);
-        p.Dot(X(lane.CupX), Y(lane.Length), 8, Colors.Black);
-        p.Dot(X(run.Lie.X), Y(run.Lie.Y), 6, Colors.White);
-        p.Line(X(run.Lie.X), Y(run.Lie.Y), X(run.Lie.X + Math.Sin(aim.Yaw) * 2), Y(run.Lie.Y + Math.Cos(aim.Yaw) * 2), Accent);
-        p.Bar(0.05, 0.95, 0.5, aim.Power, Accent);
-    }
-
     public static void Range(Painter p, RangeRun run, Aim aim)
     {
         p.Back(Grass);

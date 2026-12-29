@@ -169,7 +169,7 @@ public sealed partial class ActivitiesView
     {
         CarbidRun c => p => Pictures.Carbid(p, c, _aim),
         GolfRun g when ActivityCourse.Hole(_system.Data, g) is { } hole => p => Pictures.Golf(p, g, hole, _aim),
-        SjoelRun s => p => Pictures.Sjoel(p, s, _aim),
+        SjoelRun => p => Pictures.Throw(p, _aim),
         PenaltyRun => p => Pictures.Penalty(p, _aim),
         ClosestRun => p => Pictures.Closest(p, _system.Data.Courses.Discgolf[0], _aim),
         CarillonRun c => p => Pictures.Carillon(p, c),
@@ -181,7 +181,7 @@ public sealed partial class ActivitiesView
         FierljepRun f => p => SportPictures.Fierljep(p, f),
         HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
         DrillRun d => p => SportPictures.Drill(p, d),
-        MidgetRun m => p => SportPictures.Midget(p, m, _aim),
+        MidgetRun => p => Pictures.Power(p, _aim.Power),
         RangeRun r => p => SportPictures.Range(p, r, _aim),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,

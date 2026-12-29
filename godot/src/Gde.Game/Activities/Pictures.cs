@@ -7,7 +7,7 @@ namespace Gde.Game.Activities;
 internal static class Pictures
 {
     private static readonly Color Grass = new(0.18f, 0.35f, 0.18f, 0.88f), Water = new(0.1f, 0.3f, 0.5f, 0.88f),
-        Dark = new(0.06f, 0.08f, 0.12f, 0.85f), Accent = new(1f, 0.78f, 0.15f), Sand = new(0.8f, 0.72f, 0.45f),
+        Dark = Ui.UiTheme.Paper, Accent = Ui.UiTheme.Yellow, Sand = new(0.8f, 0.72f, 0.45f),
         Red = new(0.85f, 0.2f, 0.15f), Green = new(0.3f, 0.8f, 0.35f);
 
     public static void Carbid(Painter p, CarbidRun run, Aim aim)
@@ -88,22 +88,10 @@ internal static class Pictures
         p.Bar(0.2, 0.93, 0.6, aim.Power, aim.Power is > 0.68 and < 0.88 ? Green : Accent);
     }
 
-    public static void Sjoel(Painter p, SjoelRun run, Aim aim)
-    {
-        static double At(double u) => 0.5 + u * 0.4;
-        p.Back(Dark);
-        for (var i = 0; i < SjoelRun.Gates.Length; i++)
-        {
-            var (at, value) = SjoelRun.Gates[i];
-            foreach (var side in new[] { -SjoelRun.Width, SjoelRun.Width })
-                p.Line(At(at + side), 0.12, At(at + side), 0.3, Accent, 4);
-            p.Text(At(at), 0.07, value.ToString());
-            p.Text(At(at), 0.37, run.In(i).ToString());
-        }
-        p.Line(At(aim.Across), 0.82, At(aim.Across), 0.55, Colors.White, 2);
-        p.Dot(At(aim.Across), 0.84, 11, Colors.White);
-        p.Bar(0.2, 0.93, 0.6, aim.Power, aim.Power is >= SjoelRun.MinPower and <= SjoelRun.MaxPower ? Green : Accent);
-    }
+    // the board and the lane stand in the world (CourseSet); over them only the power, green where a throw goes through
+    public static void Throw(Painter p, Aim aim) => p.Bar(0.2, 0.95, 0.6, aim.Power, aim.Power is >= SjoelRun.MinPower and <= SjoelRun.MaxPower ? Green : Accent);
+
+    public static void Power(Painter p, double power) => p.Bar(0.2, 0.95, 0.6, power, Accent);
 
     public static void Carillon(Painter p, CarillonRun run)
     {
@@ -115,20 +103,15 @@ internal static class Pictures
         {
             var wait = note.At - run.Time;
             if (note.Played || wait > ahead || wait < -0.3) continue;
-            p.Dot((note.Bell + 0.5) / 8, line - wait / ahead * line, 14, Colors.White);
+            p.Dot((note.Bell + 0.5) / 8, line - wait / ahead * line, 14, Ui.UiTheme.Ink);
         }
     }
 
+    // rod, line and float stand in the world; here only what to do now
     public static void Fishing(Painter p, CueState state, ActivitiesView view)
     {
-        p.Back(Water);
-        var bite = state.Line == Line.Bite;
-        if (state.Line != Line.Idle)
-        {
-            p.Line(0.1, 0.05, 0.6, bite ? 0.68 : 0.6, Colors.White, 1);
-            p.Dot(0.6, bite ? 0.68 : 0.6, 12, bite ? Red : Accent);
-        }
-        p.Text(0.05, 0.93, view.Label("fishing." + (int)state.Line), 24);
+        p.Rect(0.15, 0.89, 0.7, 0.09, state.Line == Line.Bite ? Red : Dark);
+        p.Text(0.19, 0.95, view.Label("fishing." + (int)state.Line), 24);
     }
 
     public static void Pancake(Painter p, PancakeRun run, CueState state, ActivitiesView view)
@@ -163,7 +146,7 @@ internal static class Pictures
             if (y is > 0 and < 1) p.Dot(x, y, hold.Big ? 11 : 6, hold.Big ? Accent : Sand);
         }
         var (bx, by) = At(0, run.Body);
-        p.Dot(bx, by, 14, Colors.White);
+        p.Dot(bx, by, 14, Ui.UiTheme.Ink);
         p.Bar(0.03, 0.95, 0.4, run.Arms, run.Arms > 0.3 ? Green : Red);
     }
 
