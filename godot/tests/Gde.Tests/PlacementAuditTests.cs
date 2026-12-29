@@ -286,7 +286,10 @@ public static class PlacementAuditTests
             else if (!Good(bx, by, best.LeftLeg, best.RightLeg, best.Lanes, best.Width))
             {
                 after++;
-                worst.Add($"{spot.Kind} {bx:F0},{by:F0}");
+                var (ax, ay) = (-spot.Uy, spot.Ux);
+                worst.Add($"{spot.Kind} {bx:F0},{by:F0}: legs {best.LeftLeg:F1} {(terrain.OnRoad(bx + ax * best.LeftLeg, by + ay * best.LeftLeg) ? "on road" : "free")} "
+                    + $"{best.RightLeg:F1} {(terrain.OnRoad(bx + ax * best.RightLeg, by + ay * best.RightLeg) ? "on road" : "free")}, "
+                    + $"{best.Lanes.Count(l => !terrain.OnRoad(bx + ax * l, by + ay * l))} of {best.Lanes.Length} lanes off the road, width {best.Width:F1}");
             }
         }
         Console.WriteLine($"  gantries: {spots.Count} ({spots.Count(s => s.Kind == "exit")} exit, {spots.Count(s => s.Kind == "matrix")} matrix); failing before {before}, after {after}; "

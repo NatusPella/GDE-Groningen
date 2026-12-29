@@ -45,6 +45,14 @@ Besluit eigenaar 11-12: het plan van #1504 is akkoord.
   materiaal per dakkleur (meer materialen en draw calls; riet, groen en blauw worden op de dichtstbijzijnde tint getekend); het profiel
   als tegelsectie (groter, en een migratie van tegels zonder winst: de afleiding kost ca. 10 us per pand).
 
+## Aanvulling 29-12: verkeersplateaus uit OpenStreetMap
+
+- `Gde.Baker osm-roads` leest uit het OpenStreetMap-uittreksel dat al in `data/cache/` staat (ODbL, niets opnieuw opgehaald) ook
+  `traffic_calming=table` en `choked_table` (verhoogde kruisingsplateaus).
+  De uitkomst staat in `godot/data-src/roads/osm-road-features.json`; alleen plek en soort, geen persoonsgegevens.
+- Plateaus zijn alleen getekend: de hoogte voor wielen en voeten blijft die van de weg. Drempels en kussens (`hump`, `cushion`) zijn
+  niet meegenomen.
+
 ## Afgewezen
 
 - **Alleen OSM.** Dit is de oude stand: de tag ontbreekt of liegt op ruim de helft van de panden; het aantal woningen staat er niet in.
