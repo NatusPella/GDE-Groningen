@@ -41,9 +41,12 @@ public sealed partial class GameSession
         return real.Today(Gde.Environment.Calendar.WeekdayOf(Clock.Day)) ?? (0, 0);
     }
 
-    private bool OpenNow(Gde.Interiors.InteriorPlan plan) => RealAt(plan) is { } real
+    private bool OpenNow(Gde.Interiors.InteriorPlan plan) => OpenAt(plan.Kind, plan.Variant, plan.Door.X, plan.Door.Y);
+
+    /// <summary>Whether a business of this kind with its door here is open now: the same answer for door and window.</summary>
+    public bool OpenAt(string kind, string? variant, double x, double y) => _realHours?.At(kind, variant, x, y) is { } real
         ? real.Open(Gde.Environment.Calendar.WeekdayOf(Clock.Day), Clock.Hour)
-        : OpeningHours.Open(plan.Kind, plan.Variant, Clock.Hour);
+        : OpeningHours.Open(kind, variant, Clock.Hour);
 
     private WeekHours? RealAt(Gde.Interiors.InteriorPlan plan) => _realHours?.At(plan.Kind, plan.Variant, plan.Door.X, plan.Door.Y);
 }
