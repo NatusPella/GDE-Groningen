@@ -1,4 +1,4 @@
-// Schrijft update/latest.json: het bestand waaruit het spel leest dat er een nieuwe versie is (ADR 0058, game/js/updatecheck.js).
+// Schrijft update/latest.json: het bestand waaruit het spel leest dat er een nieuwe versie is (ADR 0058).
 // Het komt uit wat er echt aan bijlagen op de GitHub-release staat, zodat een link nooit naar een bestand wijst dat er niet is.
 // Een bijlage die later bijkomt (macOS, Linux, Android uit de Actions) komt erbij als dit script opnieuw draait (release_builds.mjs doet dat).
 //
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseVersie, isNieuwer, RELEASE_PREFIX } from '../game/js/updatecheck.js';
+import { parseVersie, isNieuwer, RELEASE_PREFIX } from './lib/releaseversion.mjs';
 import { viaPr } from './release/via_pr.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
