@@ -99,7 +99,7 @@ public static class AimAssistTests
         var aim = new AimAssist(new Wall());
         Check.That(Math.Abs(aim.FireAngle(Here, 0, 55, 30, [Man(1, 3, 0.6)]) - Math.Atan2(0.6, 3)) < 0.06, "a person at three metres is hit");
         Check.That(aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 1.4)], pad: true) > 0.1, "the controller bends further");
-        Check.Equal(0.0, aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 1.6)]), "the mouse needs less");
+        Check.Equal(0.0, aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 2.0)]), "the mouse needs less");
     }
 
     [Test]

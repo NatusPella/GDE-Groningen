@@ -214,7 +214,8 @@ public static class CouplingTests
         Check.That(business.Daily.LastReport(One) is { Day: 1 }, "books not closed");
 
         sim.Load(JsonNode.Parse(sim.Save().ToJsonString())!.AsObject());
-        Check.Equal(1, clock.Nights);
+        // the night slept through, and the midnight of the day played after it
+        Check.Equal(2, clock.Nights);
     }
 
     [Test]

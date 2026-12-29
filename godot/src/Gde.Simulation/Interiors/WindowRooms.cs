@@ -42,7 +42,7 @@ public static class WindowRooms
         {
             "hotel" => (WindowRoom.Home, WindowStyle.Goods),
             "apotheek" => (WindowRoom.Shop, WindowStyle.Goods),
-            "museum" or "borg" or "bios" + "coop" or "sportschool" or "brandweer" => (WindowRoom.Hall, WindowStyle.Goods),
+            "museum" or "borg" or "bioscoop" or "sportschool" or "brandweer" => (WindowRoom.Hall, WindowStyle.Goods),
             _ => (WindowRoom.Office, WindowStyle.Goods),
         },
         "kerk" or "station" or "garage" => (WindowRoom.Hall, WindowStyle.Goods),

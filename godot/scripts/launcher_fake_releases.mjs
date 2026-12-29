@@ -22,7 +22,10 @@ const work = path.resolve(folder);
 
 const content = path.join(work, 'content');
 fs.mkdirSync(path.join(content, 'gde', 'data', 'wereld'), { recursive: true });
-fs.writeFileSync(path.join(content, 'gde', 'data', 'wereld', 'index.json'), crypto.randomBytes(option('data-mb', 40) * 1e6));
+fs.writeFileSync(
+  path.join(content, 'gde', 'data', 'wereld', 'index.json'),
+  crypto.randomBytes(option('data-mb', 40) * 1e6),
+);
 const served = path.join(work, 'served');
 fs.mkdirSync(served, { recursive: true });
 let programName;
@@ -40,7 +43,11 @@ const dataName = `${stem}-data-1.zip`;
 zipFiles(content, path.join(served, dataName), ['gde/data/wereld/index.json'], 1);
 fs.writeFileSync(path.join(served, 'launcher.json'), '{"schema":1,"protocol":15}');
 
-const sha = (name) => crypto.createHash('sha256').update(fs.readFileSync(path.join(served, name))).digest('hex');
+const sha = (name) =>
+  crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(served, name)))
+    .digest('hex');
 const names = [programName, dataName, 'launcher.json'];
 const sums = names.map((n) => `${n === dataName && args.includes('--bad-sum') ? '0'.repeat(64) : sha(n)}  ${n}\n`);
 fs.writeFileSync(path.join(served, 'SHA256SUMS.txt'), sums.join(''));
