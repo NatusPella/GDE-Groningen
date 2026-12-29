@@ -13,6 +13,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen: wat bewoners je gevraagd hebben en briefjes die nog komen, gaan mee op bezoek en weer terug.
 - Samen spelen: ook op een heel trage verbinding blijft je voertuig gelijklopen met de host.
 - Samen spelen: een openbare dienst die de verbinding af en toe verbreekt, wordt na een lange sessie niet meer overgeslagen.
+- Samen spelen: in passive mode zijn ook je eigen voertuigen en het voertuig waarin je zit veilig: anderen kunnen ze niet kapotschieten of opblazen.
+- Samen spelen: wat je als gast verdient en koopt, wordt tijdens het bezoek steeds in je eigen spel bewaard, en meteen als je geld uitgeeft.
+- Samen spelen: als gast zie je nu of je passive mode aan of uit staat, en een nieuwe sessie begint altijd in passive mode.
+- Samen spelen: neergaan door een medespeler kost je geen buit, bijbaan of geld meer.
+- Samen spelen: de uitnodiging voor een maatschap komt ook bij een gast aan.
+- Samen spelen: de anderen horen dat er iemand is weggevallen, en de wereld blijft niet stilstaan als de host daarna vertrekt.
+- Samen spelen: hosten vanaf het titelscherm houdt de wachtkamer open, en wie de sessie overneemt speelt door als zijn eigen personage.
 
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
