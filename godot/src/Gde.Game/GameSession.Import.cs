@@ -20,6 +20,17 @@ public sealed partial class GameSession
         TakeOverNeighboursAndRegions(player, game, context);
         if (before < 5) TakeOverSmall(player, game, before, context);
         if (before < 6) TakeOverPostgame(player, game);
+        if (before < 7) GiveStarterLook(player, game.Property.HeroColor, game.Property.HeroUpgrades);
+    }
+
+    /// <summary>The paint and parts the old game put on the car of the story.</summary>
+    public void GiveStarterLook(PlayerId player, string? colour, IReadOnlyList<string> upgrades)
+    {
+        Economy.Garage.GiveStarters(player);
+        var paint = 0;
+        foreach (var (id, rgb) in TrafficLooks.ShopPaints)
+            if (string.Equals(colour, $"#{rgb:x6}", StringComparison.OrdinalIgnoreCase)) paint = TrafficLooks.ShopPaint(id);
+        Economy.Garage.Restyle(player, "escapade", paint, upgrades);
     }
 
     private void TakeOverBase(PlayerId player, ImportedGame game, SimContext context)
