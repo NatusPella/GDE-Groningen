@@ -32,6 +32,7 @@ public sealed record ServiceView(string? Station, int Stop, int Stops, int ToSto
 public sealed class MachinistSystem : ISystem
 {
     public const string Trade = "trein";
+    public const long ConductorTicket = 1;
 
     private sealed class Run
     {
@@ -42,6 +43,8 @@ public sealed class MachinistSystem : ISystem
         public bool Paid;
         public int Pay, Medal;
         public double Speed;
+        /// <summary>The halt whose ticketless travellers the conductor was told about.</summary>
+        public int Told = -1;
     }
 
     private readonly TrainSystem _trains;
@@ -61,6 +64,9 @@ public sealed class MachinistSystem : ISystem
     public Func<PlayerId, ServiceView?>? Remote { get; set; }
 
     public TrainService? ServiceOf(PlayerId player) => _runs.GetValueOrDefault(player)?.Service;
+
+    /// <summary>The driver of the train this player is the conductor of, if any (another player, per player pay).</summary>
+    public Func<PlayerId, PlayerId?>? DriverFor { get; set; }
 
     public ServiceView? Describe(PlayerId player)
     {
@@ -85,6 +91,12 @@ public sealed class MachinistSystem : ISystem
                 break;
             case ServiceTicketCommand c when _runs.TryGetValue(c.Player, out var r):
                 r.Service.SellTicket(r.Time);
+                break;
+            // the conductor of another player's train sells from the same queue, so nobody is sold two tickets
+            case ServiceTicketCommand c when DriverFor?.Invoke(c.Player) is { } driver && driver != c.Player
+                    && _runs.TryGetValue(driver, out var theirs) && theirs.Service.SellTicket(theirs.Time, toFares: false):
+                context.Publish(new SharedReward([c.Player], ConductorTicket, JobRules.Lit("geen_medaille"), Trade));
+                context.Publish(new MachinistNotice(c.Player, new TextKey("sidejobsui.train.conductor_sold"), []));
                 break;
             case ServiceChoiceCommand c when _runs.TryGetValue(c.Player, out var r) && r.Case is { } asked && r.Chosen < 0 && !r.Service.Finished
                     && c.Option >= 0 && c.Option < asked.Options.Length:
@@ -164,6 +176,7 @@ public sealed class MachinistSystem : ISystem
             r.Speed = speed;
             r.Service.Step(context.Delta, along, along + leg.HalfLength, speed, r.Time);
             Tell(player, r, context);
+            CallConductor(player, r, context);
             if (r.Service.Finished) Settle(player, r, context);
         }
         foreach (var player in _ended)
@@ -173,6 +186,20 @@ public sealed class MachinistSystem : ISystem
             Settle(player, r, context);
         }
         _ended.Clear();
+    }
+
+    // at a halt with the doors open the conductor hears how many still need a ticket
+    private void CallConductor(PlayerId driver, Run r, SimContext context)
+    {
+        if (DriverFor is null || r.Told == r.Service.Index || r.Service.Ticketless <= 0 || !r.Service.DoorsOpen(r.Time)) return;
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            var id = players[i].Id;
+            if (id == driver || !players[i].Connected || DriverFor(id) != driver) continue;
+            r.Told = r.Service.Index;
+            context.Publish(new MachinistNotice(id, new TextKey("sidejobsui.train.conductor_ticketless"), [r.Service.Ticketless.ToString()]));
+        }
     }
 
     public JsonNode Save() => new JsonObject();

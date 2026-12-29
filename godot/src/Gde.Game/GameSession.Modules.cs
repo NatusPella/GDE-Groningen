@@ -273,6 +273,7 @@ public sealed partial class GameSession
         Police.Crossings = Trains;
         World.Trains = Trains;
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
+        Machinist.DriverFor = player => Trains.Rider(player) is { } rider && Crew?.ConductorOf(rider.Train) == player ? Trains.DriverOf(rider.Train) : null;
         Simulation.Add(Machinist);
         Simulation.Add(Buses);
         LineShifts = new LineShiftSystem(Buses, (at, heading) => Vehicles.Spawn("streekbus", at.X, at.Y, heading).Id,
@@ -285,6 +286,7 @@ public sealed partial class GameSession
             },
             (player, vehicle) => Vehicles.Find(vehicle)?.Driver == player,
             (player, wage, context) => Economy.Career.Earn(player, "bus", wage, new TextKey("transit.shift.wage"), context, xp: 8, count: 1));
+        LineShifts.Pose = id => Vehicles.Find(id) is { } bus ? (bus.Position, bus.Heading) : null;
         Simulation.Add(LineShifts);
         Simulation.Add(Bridges);
         Simulation.Add(Locks);

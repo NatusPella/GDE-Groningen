@@ -13,8 +13,11 @@ public sealed record StartHaltShift(PlayerId Player, int Line, int Stop, int Dir
 /// <summary>The run is this player's now: the scheduled bus is gone and a bus stands there to get into.</summary>
 public sealed record LineShiftStarted(PlayerId Player, BusId Bus, EntityId Vehicle, int Stops, WorldPos First) : IEvent;
 /// <summary>Next is where the run goes now; after the last stop it is that stop.</summary>
-public sealed record LineShiftStop(PlayerId Player, int Done, int Of, bool OnTime, WorldPos Next) : IEvent;
-public sealed record LineShiftEnded(PlayerId Player, BusId Bus, EntityId Vehicle, int Done, int OnTime, long Pay, bool Completed) : IEvent;
+public sealed record LineShiftStop(PlayerId Player, int Done, int Of, bool OnTime, WorldPos Next, HaltVerdict Verdict = HaltVerdict.OnTime, int Boarding = 0) : IEvent;
+public sealed record LineShiftEnded(PlayerId Player, BusId Bus, EntityId Vehicle, int Done, int OnTime, long Pay, bool Completed, double Average = 0) : IEvent;
+
+/// <summary>What the driver hears about one halt (game/js/busservice.js halteOordeel); the number is the mark out of 5.</summary>
+public enum HaltVerdict { FarTooLate = 1, TooLate = 2, TooEarly = 3, OnTime = 4, Neat = 5 }
 
 /// <summary>
 /// A real line service in the traffic: the player drives one run of the timetable while every other bus of the line
@@ -30,13 +33,42 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
 {
     public const double StopRadius = 14, StopSpeed = 1, DoorSeconds = 2, Lateness = 60, LeftBehind = 400, IdleLimit = 240;
     public const long PerStop = 6, PunctualBonus = 4;
+    public const double Early = 12, FarLate = 100, Spot = 4, DoorAhead = 3, DoorMargin = 2, PerBoarding = 0.25;
+
+    /// <summary>Position and heading of a vehicle, to see whether the front door stops at the pole.</summary>
+    public Func<EntityId, (WorldPos At, double Heading)?>? Pose { get; set; }
+
+    /// <summary>How busy the halts are at this hour (#1631): rush hours full, nights nearly empty.</summary>
+    public static double Crowd(double hour)
+    {
+        var h = ((hour % 24) + 24) % 24;
+        return h < 5 ? 0.3 : h < 6.5 ? 0.6 : h < 9 ? 1.6 : h < 15 ? 1 : h < 18.5 ? 1.5 : h < 23 ? 0.7 : 0.4;
+    }
+
+    /// <summary>How many get on at a halt: fixed for one run and halt, so every player sees the same.</summary>
+    public static int Waiting(BusId bus, int stop, double hour)
+    {
+        var roll = unchecked((uint)(bus.Line * 73856093 ^ bus.Run * 19349663 ^ stop * 83492791) * 2654435761u) % 1000 / 999.0;
+        return (int)Math.Round((2 + 8 * roll) * Crowd(hour));
+    }
+
+    /// <summary><paramref name="late"/> is seconds behind the timetable; <paramref name="atPole"/> is the front door beside the pole.</summary>
+    public static HaltVerdict Judge(double late, bool atPole) =>
+        late < -Early ? HaltVerdict.TooEarly
+        : late > FarLate ? HaltVerdict.FarTooLate
+        : late > Lateness ? HaltVerdict.TooLate
+        : atPole || Math.Abs(late) <= Spot ? HaltVerdict.Neat : HaltVerdict.OnTime;
+
+    /// <summary>Whether the front door of a bus with its middle here stands beside the pole.</summary>
+    public static bool AtPole(WorldPos bus, double heading, WorldPos pole) =>
+        Math.Abs((pole.X - bus.X) * Math.Cos(heading) + (pole.Y - bus.Y) * Math.Sin(heading) + DoorAhead) <= DoorMargin;
 
     private sealed class Shift
     {
         public BusId Bus;
         public EntityId Vehicle;
         public readonly List<int> Stops = [];
-        public int Next, OnTime;
+        public int Next, OnTime, Marks;
         public double Clock, Due, Door, Idle;
         public WorldPos Was;
     }
@@ -126,13 +158,19 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
                 shift.Door = 0;
                 continue;
             }
-            if ((shift.Door += context.Delta) < DoorSeconds) continue;
+            var last = shift.Next == shift.Stops.Count - 1;
+            var boarding = last ? 0 : Waiting(shift.Bus, shift.Stops[shift.Next], context.Clock?.Hour ?? 12);
+            // more people take longer to get on
+            if ((shift.Door += context.Delta) < DoorSeconds + PerBoarding * boarding) continue;
             var onTime = shift.Clock <= shift.Due + Lateness;
+            var atPole = Pose?.Invoke(shift.Vehicle) is var (where, heading) && AtPole(where, heading, at);
+            var verdict = Judge(shift.Clock - shift.Due, atPole);
+            shift.Marks += (int)verdict;
             if (onTime) shift.OnTime++;
             shift.Door = 0;
             shift.Next++;
             context.Publish(new LineShiftStop(id, shift.Next, shift.Stops.Count, onTime,
-                StopAt(line, shift.Stops[Math.Min(shift.Next, shift.Stops.Count - 1)])));
+                StopAt(line, shift.Stops[Math.Min(shift.Next, shift.Stops.Count - 1)]), verdict, boarding));
             if (shift.Next == shift.Stops.Count) _ending.Add((id, true));
             else shift.Due = shift.Clock + Leg(line, shift.Stops[shift.Next - 1], shift.Stops[shift.Next]);
         }
@@ -147,7 +185,7 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
         if (wage > 0) pay(player, wage, context);
         buses.Show(shift.Bus);
         if (!remove(shift.Vehicle)) _leftovers.Add(shift.Vehicle);
-        context.Publish(new LineShiftEnded(player, shift.Bus, shift.Vehicle, done, shift.OnTime, wage, completed));
+        context.Publish(new LineShiftEnded(player, shift.Bus, shift.Vehicle, done, shift.OnTime, wage, completed, done > 0 ? (double)shift.Marks / done : 0));
     }
 
     public void On(IEvent happened, SimContext context)
@@ -171,7 +209,7 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
             {
                 ["player"] = player.Value, ["line"] = buses.Lines[s.Bus.Line].Id, ["run"] = s.Bus.Run, ["direction"] = s.Bus.Direction,
                 ["vehicle"] = s.Vehicle.Value, ["stops"] = new JsonArray([.. s.Stops.Select(k => (JsonNode)k)]), ["next"] = s.Next,
-                ["onTime"] = s.OnTime, ["clock"] = s.Clock, ["due"] = s.Due, ["idle"] = s.Idle, ["x"] = s.Was.X, ["y"] = s.Was.Y, ["z"] = s.Was.Height,
+                ["onTime"] = s.OnTime, ["marks"] = s.Marks, ["clock"] = s.Clock, ["due"] = s.Due, ["idle"] = s.Idle, ["x"] = s.Was.X, ["y"] = s.Was.Y, ["z"] = s.Was.Height,
             });
         return new JsonObject { ["shifts"] = shifts, ["leftovers"] = new JsonArray([.. _leftovers.Select(v => (JsonNode)v.Value)]) };
     }
@@ -190,7 +228,7 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
                 var shift = new Shift
                 {
                     Bus = new BusId(l, n["run"].Int(), n["direction"].Int()), Vehicle = new EntityId(n["vehicle"].Long()), Next = n["next"].Int(),
-                    OnTime = n["onTime"].Int(), Clock = n["clock"].Num(), Due = n["due"].Num(), Idle = n["idle"].Num(),
+                    OnTime = n["onTime"].Int(), Marks = n["marks"].Int(), Clock = n["clock"].Num(), Due = n["due"].Num(), Idle = n["idle"].Num(),
                     Was = new WorldPos(n["x"].Num(), n["y"].Num(), n["z"].Num()),
                 };
                 foreach (var k in n["stops"].Items()) shift.Stops.Add(k.Int());

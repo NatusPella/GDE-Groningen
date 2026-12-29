@@ -270,11 +270,12 @@ public sealed class TrainService
     }
 
     /// <summary>Sells one ticket; only with the doors open at the halt. Unsold rides along for free.</summary>
-    public bool SellTicket(double time)
+    public bool SellTicket(double time, bool toFares = true)
     {
         if (Finished || Ticketless <= 0 || !DoorsOpen(time)) return false;
         Ticketless--;
-        Fares = Math.Floor((Fares + TicketPrice) * 100 + 0.5) / 100;
+        // sold by the conductor, the money is theirs and not the driver's
+        if (toFares) Fares = Math.Floor((Fares + TicketPrice) * 100 + 0.5) / 100;
         _doorsUntil = Math.Min(_opened + SellMostOpen, Math.Max(_doorsUntil, time) + SellSeconds);
         return true;
     }
