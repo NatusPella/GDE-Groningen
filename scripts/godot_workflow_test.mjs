@@ -123,6 +123,8 @@ assert.doesNotMatch(rook, /runner: macos-latest/);
 // so does the macOS package, which stays universal
 assert.doesNotMatch(workflow('godot-pakket'), /runner: macos-latest/);
 assert.match(workflow('godot-pakket'), /lipo -archs/);
+// a release may not hang on that pool either
+assert.doesNotMatch(workflow('godot-release'), /runner: macos-latest/);
 assert.match(read('.github/actions/godot-setup/action.yml'), /RUNNER_ARCH/);
 for (const script of ['smoke_desktop.sh game', 'smoke_desktop.sh launcher', 'smoke_android.sh']) {
   assert.ok(rook.includes(script), `de rooktest draait ${script}`);
