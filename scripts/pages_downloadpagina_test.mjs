@@ -28,7 +28,8 @@ assert.equal(downloadKnoppen(html, 'kapot'), html);
 
 assert.match(html, /href="play\/">Speel de oude webversie</);
 assert.ok(!/goatcounter|web\.js/.test(html), 'the download page does not count');
-assert.match(read('web/build.mjs'), /kort === 'true' && !noemtGodotRelease\(manifest\)/);
+// the web build of the old version lives in its tag once the JavaScript game left the tree
+if (fs.existsSync(new URL('../web/build.mjs', import.meta.url))) assert.match(read('web/build.mjs'), /kort === 'true' && !noemtGodotRelease\(manifest\)/);
 for (const [tag, godot] of [
   ['v0.75.0', true],
   ['v1.0.0', true],

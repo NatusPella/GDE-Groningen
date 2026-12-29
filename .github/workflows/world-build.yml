@@ -13,8 +13,7 @@
 #                   eigenaar het als release-asset kan vastpinnen (zie docs/ACTIONS.md). De bouwstappen
 #                   halen niets live op: alleen stap 1c gaat naar het netwerk, en alleen bij een koude cache.
 #   2. bouwen       npm run stage, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
-#   3. testen       province_test, world_eigenaar, prop_conflict_audit --strict, ring_probe en de
-#                   wereldtests van run_tests.mjs op die wereld.
+# De wereldtests van het JavaScript-spel zijn met dat spel vervallen; de Godot-tests draaien lokaal op de gebakken wereld.
 # Gratis op een publieke repo (besluit eigenaar, 12-12); de grens is het aantal gelijktijdige jobs (docs/ACTIONS.md). Een job mag 6 uur duren.
 name: world-build
 
@@ -60,22 +59,6 @@ on:
         required: false
         default: ''
         type: string
-  # bij een wijziging aan de wereldbouw op main (niet bij elke commit: dit kost een paar uur)
-  push:
-    # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
-    branches: [main, 'ci/integratie', 'ci/actions']
-    paths:
-      - 'game/js/worldbuilder.js'
-      - 'game/js/gdt.js'
-      - 'game/js/derive.js'
-      - 'game/js/mapdata.js'
-      - 'game/js/elevation.js'
-      - 'game/stad.json'
-      - 'game/mapextras.json'
-      - 'scripts/world/**'
-      - 'desktop/build.mjs'
-      - 'data/world/**'
-      - '.github/workflows/world-build.yml'
 
 permissions:
   contents: read
@@ -209,8 +192,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
 
       - name: De ruwe data
         uses: actions/download-artifact@v8
@@ -224,15 +205,20 @@ jobs:
           (cd "$RUNNER_TEMP/ruw" && sha256sum -c gde-province-cache.sha256)
           tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
 
-      - name: npm ci
-        working-directory: desktop
-        run: npm ci --ignore-scripts
+      # the builder is the JavaScript game, frozen at godot/legacy-js.ref once it left the tree (ADR 0122)
+      - name: Het JavaScript-spel klaarzetten en npm ci
+        run: |
+          js="$(node godot/scripts/legacy_js.mjs)"
+          if [ "$js" != "$PWD" ]; then mkdir -p "$js/data"; mv data/cache "$js/data/cache"; fi
+          cd "$js/desktop"
+          npm ci --ignore-scripts
+          echo "JS=$js" >> "$GITHUB_ENV"
 
       # Dezelfde stap als desktop/release.sh --world: de wereld uit data/cache, de tegels, het terrein.
       - name: npm run stage (met wereld)
         id: stage
-        working-directory: desktop
         run: |
+          cd "$JS/desktop"
           start=$(date +%s)
           npm run stage
           echo "seconden=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
@@ -241,15 +227,15 @@ jobs:
       - name: gde-world.tgz en SHA256SUMS
         run: |
           mkdir -p uit
-          tar czf uit/gde-world.tgz -C desktop/build/game world
+          tar czf uit/gde-world.tgz -C "$JS/desktop/build/game" world
           (cd uit && sha256sum gde-world.tgz > SHA256SUMS-wereld.txt)
           # per bestand, voor een bit-voor-bit vergelijking met een andere bouw (diff op deze lijst)
-          (cd desktop/build/game/world && find . -type f | sort | xargs sha256sum) > uit/SHA256SUMS-bestanden.txt
+          (cd "$JS/desktop/build/game/world" && find . -type f | sort | xargs sha256sum) > uit/SHA256SUMS-bestanden.txt
           {
             echo "## Wereld gebouwd"
             echo
             echo "- bouwtijd van \`npm run stage\`: **${{ steps.stage.outputs.seconden }} s** (ca. $(( ${{ steps.stage.outputs.seconden }} / 60 )) min)"
-            echo "- \`gde-world.tgz\`: $(du -h uit/gde-world.tgz | cut -f1); wereldmap: $(du -sh desktop/build/game/world | cut -f1), $(wc -l < uit/SHA256SUMS-bestanden.txt) bestanden"
+            echo "- \`gde-world.tgz\`: $(du -h uit/gde-world.tgz | cut -f1); wereldmap: $(du -sh "$JS/desktop/build/game/world" | cut -f1), $(wc -l < uit/SHA256SUMS-bestanden.txt) bestanden"
             echo '```'; cat uit/SHA256SUMS-wereld.txt; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -260,103 +246,3 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-  testen:
-    name: ${{ matrix.taak }}
-    needs: [ruwe-data, bouwen]
-    # bouwen mag overgeslagen zijn (invoer wereld_run): dan test deze job de wereld van die eerdere run
-    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && toJSON(inputs.testen) != 'false'
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    # de wereldtests van run_tests melden alleen (zacht): op de verse Geofabrik-extract van vandaag wijken ca. 14
-    # dataafhankelijke controles af van de lokale bouw (een pand of weg die niet in de nieuwe extract zit). Zodra de ruwe
-    # data is vastgepind (release-asset) en de basislijnen daarop staan, haal je 'zacht' weg. Het rapport laat ze wel zien.
-    continue-on-error: ${{ matrix.zacht == true }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - taak: province_test
-            cmd: node scripts/province_test.mjs
-          - taak: world_eigenaar en prop_conflict_audit
-            cmd: node scripts/world_eigenaar.mjs && node scripts/world/prop_conflict_audit.mjs --strict && node scripts/prop_conflict_audit_test.mjs
-          - taak: ring_probe
-            cmd: node scripts/ring_probe.mjs
-          - taak: wereldtests deel 1
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=1/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-1.json
-          - taak: wereldtests deel 2
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=2/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-2.json
-          - taak: wereldtests deel 3
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=3/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-3.json
-          - taak: wereldtests deel 4
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=4/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-4.json
-          - taak: wereldtests deel 5
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=5/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-5.json
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: npm ci en stage (three.js, zonder wereld)
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
-      - name: De ruwe data
-        uses: actions/download-artifact@v8
-        with:
-          name: gde-province-cache
-          path: ${{ runner.temp }}/ruw
-
-      - name: De gebouwde wereld
-        uses: actions/download-artifact@v8
-        with:
-          name: gde-world
-          path: ${{ runner.temp }}/wereld
-          run-id: ${{ inputs.wereld_run || github.run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Uitpakken
-        run: |
-          mkdir -p data/cache
-          tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
-          (cd "$RUNNER_TEMP/wereld" && sha256sum -c SHA256SUMS-wereld.txt)
-          tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
-          test -f desktop/build/game/world/index-provincie.json
-
-      # de stadsbouw-cache (os.tmpdir()/gde-stad-cache) kost bij een koude start ca. 5 min en laat drie tegelijk gestarte
-      # tests alle drie de bouw doen en op de tijdslimiet stukgaan (eerste proefrun): eerst een keer vullen, dan pas parallel
-      - name: Stadscache opwarmen
-        if: startsWith(matrix.taak, 'wereldtests')
-        continue-on-error: true
-        run: node scripts/stad_test.mjs
-
-      - name: ${{ matrix.taak }}
-        env:
-          GDE_PROVINCE_SRC: ${{ github.workspace }}/data/cache/province
-        run: |
-          mkdir -p rapport
-          ${{ matrix.cmd }}
-
-      - name: Rapport
-        if: always() && hashFiles('rapport/*.json') != ''
-        run: node scripts/ci/test_summary.mjs rapport --titel="${{ matrix.taak }}" >> "$GITHUB_STEP_SUMMARY" || true
-
-      - uses: actions/upload-artifact@v7
-        if: always() && hashFiles('rapport/*.json') != ''
-        with:
-          name: wereldrapport-${{ strategy.job-index }}
-          path: rapport/*.json
-          retention-days: 7

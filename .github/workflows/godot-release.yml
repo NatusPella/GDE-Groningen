@@ -5,7 +5,7 @@
 #   proef           tag vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): alles tot en met de notities
 #
-# Versie: desktop/package.json (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
+# Versie: godot/VERSION (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
 # drie desktopsystemen (ADR 0115); geen Pages.
 # Uitleg: docs/RELEASEN.md.
 # Geheimen: alleen de standaard GITHUB_TOKEN. Geen code signing (macOS alleen ad hoc).
@@ -77,7 +77,7 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          PKG="$(node -p "require('./desktop/package.json').version")"
+          PKG="$(cat godot/VERSION 2>/dev/null || node -p "require('./desktop/package.json').version")"
           if [ "$REF_TYPE" = "tag" ]; then FULL="$REF_NAME"; else FULL="v$PKG-droog"; fi
           node scripts/release/ci_checks.mjs --tag="$FULL" --godot | tee plan.json
           SOORT="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).soort")"
@@ -152,14 +152,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: npm ci en stage (three.js, zonder wereld)
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
 
       # Zonder groen bewijs op deze commit (en de eigenaar-review) is er geen release. Bij een proef of droogloop meldt de stap het
       # alleen, zodat de workflow zelf te beproeven is op een commit zonder bewijs.
@@ -191,24 +183,10 @@ jobs:
 
       - name: Releasedocumentatie en -scripts
         run: |
-          node scripts/release_docs_test.mjs
-          node scripts/release_builds_test.mjs
-          node scripts/release_workflow_test.mjs
           node scripts/godot_workflow_test.mjs
           node scripts/godot_gate_test.mjs
           node scripts/pages_deploy_test.mjs
           node scripts/pages_downloadpagina_test.mjs
-
-  # de suite van het JavaScript-spel (de port leest zijn gegevens) en de bouw en tests van de port
-  tests:
-    name: Tests
-    needs: plan
-    if: github.actor == github.repository_owner
-    uses: ./.github/workflows/test.yml
-    with:
-      rules_base: ${{ needs.plan.outputs.vorige }}
-    permissions:
-      contents: read
 
   godot-tests:
     name: Godot-tests
@@ -351,8 +329,8 @@ jobs:
   # notities en controlesommen; de pakketten zelf (samen ca. 6 GB) worden niet nog eens als artifact opgeslagen
   notities:
     name: Releasenotities en controlesommen
-    needs: [plan, bewijs, tests, godot-tests, wereld, pakket, launcher]
-    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.tests.result == 'success' && needs.godot-tests.result == 'success' && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
+    needs: [plan, bewijs, godot-tests, wereld, pakket, launcher]
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.godot-tests.result == 'success' && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -378,11 +356,6 @@ jobs:
           name: release-wereld
           path: bijlagen
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: testrapport
-          path: rapport
-
       - name: Notities, SHA256SUMS en de volledige log
         run: |
           set -euo pipefail
@@ -394,7 +367,7 @@ jobs:
           node godot/scripts/launcher_manifest.mjs bijlagen
           cp bijlagen/launcher.json uit/
           node scripts/release/release_notes.mjs --godot --tag="$TAG" --dist=bijlagen --gate=release/gate-bewijs.json \
-            --rapport=rapport --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
+            --tests="Godot-tests in Actions geslaagd (godot.yml)" --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
             --out=uit/releasenotities.md --sums-uit=uit/SHA256SUMS.txt --log-uit=uit
           (cd bijlagen && sha256sum -c ../uit/SHA256SUMS.txt)
           # een debug-APK kan de oude app niet vervangen: geen echte release zonder de vaste sleutel

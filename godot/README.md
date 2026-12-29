@@ -20,7 +20,12 @@ Regels voor wie meebouwt: [AGENTS.md](AGENTS.md).
 | `scripts` | spelen, bakken, testen, beeldtest, pakket | |
 | `data`, `reports` | gebakken tegels en uitvoer; niet in git | |
 
-Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePaths`).
+Modellen, audio, lettertypen en gedeelde gegevens staan in `game/` in de root (`GamePaths`).
+
+Het JavaScript-spel is uit main (ADR 0122). Zolang de wereldbouwer in C# niet af is, bouwt de bevroren kopie de
+bronwereld: `scripts/legacy_js.mjs` zet de commit uit `legacy-js.ref` in `.legacy-js/` (niet in git), met de huidige
+`tools/*.mjs` en `game/`-gegevens eroverheen. `play.sh`, `bake.sh` en de workflows gebruiken die vanzelf; daar
+staat ook `data/cache/province` voor een eigen wereldbouw.
 
 ## Nodig
 
@@ -195,7 +200,7 @@ godot/scripts/package.sh [--preset=macOS|Windows|Linux] [uitvoermap]
 Eerst bakken. Het script zet spel en gegevens in een map die zonder de repository draait, en stopt als er iets
 ontbreekt of de map al bestaat. Zonder `--preset` levert het het project met `start.sh` (vraagt Godot .NET op
 de doelmachine); met `--preset` een programma, waarvoor de export templates van Godot nodig zijn (het script
-downloadt niets). Het versienummer komt uit `desktop/package.json`; samen spelen kan alleen met dezelfde versie.
+downloadt niets). Het versienummer komt uit `VERSION`; samen spelen kan alleen met dezelfde versie.
 
 Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het niet zelf op:
 

@@ -7,7 +7,7 @@
 > **playable public playtest**: the story runs from start to finish, but features are
 > still being added, saves may change before 1.0, and every release is an unsigned
 > pre-release. The game is **Dutch-only**, for players aged **18+**, and runs on
-> Windows, macOS, Linux, Android and in the browser from source. Code is
+> Windows, macOS, Linux and Android; an older version still runs in the browser. Code is
 > GPL-3.0-or-later, the game's own content is CC BY-NC-SA 4.0. This is a fan parody, not
 > affiliated with any game publisher.
 
@@ -17,10 +17,10 @@
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
-<p align="center"><b>Speel in je browser of download:</b> <a href="https://natuspella.github.io/GDE-Groningen/play/">speel nu</a> of <a href="https://natuspella.github.io/GDE-Groningen/">download de volledige versie</a> (Windows, macOS, Linux, Android: sneller laden, offline en Samen spelen).</p>
+<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>. De <a href="https://natuspella.github.io/GDE-Groningen/play/">oude webversie</a> speel je nog in je browser.</p>
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/play/"><b>🎮 Speel nu in je browser</b></a> ·
+  <a href="https://natuspella.github.io/GDE-Groningen/play/"><b>🎮 Oude webversie in je browser</b></a> ·
   <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
   <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
 </p>
@@ -136,7 +136,7 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 
 | Waar je naartoe wilt | Waar je moet zijn |
 |---|---|
-| **Direct spelen in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/play/) |
+| **De oude webversie in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/play/) |
 | **Installeren, besturing, samen spelen of een probleem oplossen** | [spelersgids](docs/SPELERSGIDS.md) |
 | **De nieuwste build downloaden** | [releases](../../releases/latest) |
 | **Wat er in het spel zit (spelersgids)** | [docs/SPELERSGIDS.md](docs/SPELERSGIDS.md) |
@@ -149,7 +149,7 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 GDE Groningen is een gratis hobbyproject in ontwikkeling. Het verhaal is helemaal uit te
 spelen, maar er komen nog functies en missies bij, er zitten ruwe randen aan en vóór 1.0
 kan een savegame nog breken. Elke versie is een pre-release. Je kunt het spel ook direct in je
-browser spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/play/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
+browser nog de oude versie (tot en met 0.74) spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/play/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
 [docs/LEEFTIJD.md](docs/LEEFTIJD.md)).
 
 ## Downloads
@@ -160,28 +160,27 @@ Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds 
 ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de
 [spelersgids](docs/SPELERSGIDS.md).
 
-- **Windows** — `GDE-Groningen-<versie>-windows-setup.exe` (installer, aanbevolen), `…-windows.zip` (uitpakken en
-  `GDE Groningen.exe` starten) of `…-windows-portable.exe` (één bestand, maar elke start pakt hij zich opnieuw uit en dat duurt minuten).
-- **macOS** — `GDE-Groningen-<versie>-mac.dmg` voor Apple Silicon en Intel.
-- **Linux en Steam Deck** — `GDE-Groningen-<versie>-x86_64.AppImage` of `.tar.gz`.
-- **Android** — `GDE-Groningen-<versie>-android-debug.apk` (debug, om te proberen).
+- **Windows** — `GDE-Groningen-<versie>-windows-setup.exe` (installer, aanbevolen) of `…-windows.zip`.
+- **macOS** — `GDE-Groningen-<versie>-mac.tar.gz` voor Apple Silicon en Intel.
+- **Linux en Steam Deck** — `GDE-Groningen-<versie>-linux.tar.gz`.
+- **Android** — de APK van de release; kies bij de eerste start de gegevenszips.
+- **Launcher** — `GDE-Groningen-Launcher-<versie>-…` haalt versies op, werkt bij en start het spel.
 
-Niet elke release heeft elk platform; kijk in de release zelf wat erbij zit. Sinds v0.60.1
-hebben de releases wel alle vier de platformen. Systeemeisen en installatiehulp staan in de
-[spelersgids](docs/SPELERSGIDS.md). Vanaf de
-broncode bouwen kan ook: zie [docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md).
+Niet elke release heeft elk platform; kijk in de release zelf wat erbij zit en welke databestanden
+(`…-data-N.zip`) je nodig hebt. Voortgang uit de oude versie (tot en met 0.74) exporteer je daar eerst
+en lees je in bij Opgeslagen spellen. Systeemeisen en installatiehulp staan in de
+[spelersgids](docs/SPELERSGIDS.md). Zelf bouwen kan ook: zie [godot/README.md](godot/README.md).
 
 ## Documentatie, hulp en dit project
 
-- **Spelen:** [in je browser](https://natuspella.github.io/GDE-Groningen/play/),
+- **Spelen:** [de oude webversie](https://natuspella.github.io/GDE-Groningen/play/),- **Oude webversie:** [in je browser](https://natuspella.github.io/GDE-Groningen/play/),
   [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
 - **Hulp:** de [spelersgids](docs/SPELERSGIDS.md), de [speelgids voor vier spelers](docs/SPEELGIDS-VIER-SPELERS.md)
   en [problemen melden](../../issues).
 - **Documentatie:** [docs/README.md](docs/README.md) is de ingang; de canonieke regels
   staan in [.specs-fire/standards/](.specs-fire/standards/) en de architectuur in
   [ARCHITECTURE.md](ARCHITECTURE.md).
-- **Ontwikkeling:** [docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md),
-  [docs/TESTEN.md](docs/TESTEN.md) en de [playtestissues](../../issues).
+- **Ontwikkeling:** [godot/README.md](godot/README.md) en de [playtestissues](../../issues).
 - **Veiligheid en gedrag:** [SECURITY.md](SECURITY.md) en
   [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 

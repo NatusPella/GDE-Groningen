@@ -21,8 +21,8 @@ need_godot
 # the program for macOS can only be signed on a Mac
 [ "$preset" != macOS ] || [ "$GDE_OS" = macos ] || die "de macOS-versie maak je op een Mac."
 # the version of the release: for the handshake of playing together and the update notice
-version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
-[ -n "$version" ] || die "geen versienummer in desktop/package.json."
+version="$(cat "$GODOT_DIR/VERSION" 2>/dev/null || sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+[ -n "$version" ] || die "geen versienummer in godot/VERSION."
 [ -f "$WORLD_DIR/manifest.json" ] || die "geen gebakken wereld; draai eerst bake.sh."
 ! grep -q '"TestArea":true' "$WORLD_DIR/manifest.json" || die "data/wereld is een proefgebied; bak eerst de hele wereld met bake.sh."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."

@@ -42,6 +42,12 @@ need_dotnet() {
     command -v "$DOTNET" >/dev/null 2>&1 || die ".NET 10 niet gevonden; installeer het of zet DOTNET_ROOT."
 }
 
+# The root that holds the JavaScript game the world is built with: the repository, or after its removal the frozen
+# copy in godot/.legacy-js (legacy_js.mjs).
+js_root() {
+    if [ -d "$REPO_DIR/game/js" ]; then echo "$REPO_DIR"; else node "$GODOT_DIR/scripts/legacy_js.mjs"; fi
+}
+
 # Prints the built world of the JavaScript game that bake.sh reads; fails when there is none.
 find_world() {
     if [ -n "${GDE_WORLD:-}" ]; then
@@ -49,8 +55,11 @@ find_world() {
         (cd "$GDE_WORLD" && pwd)
         return
     fi
-    local dir="$REPO_DIR/desktop/build/game/world"
-    [ -f "$dir/index.json" ] && { echo "$dir"; return; }
+    local dir root
+    root="$(js_root)" || return 1
+    for dir in "$root/desktop/build/game/world" "$REPO_DIR/desktop/build/game/world"; do
+        [ -f "$dir/index.json" ] && { echo "$dir"; return; }
+    done
     return 1
 }
 

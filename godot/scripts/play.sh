@@ -23,9 +23,10 @@ if [ -z "$world" ] && { [ "$rebake" = 1 ] || [ ! -f "$manifest" ]; }; then
     [ -z "${GDE_WORLD:-}" ] || exit 1
     command -v node >/dev/null 2>&1 || die "Node is nodig om de wereld te bouwen."
     echo "Geen gebouwde wereld gevonden; bouwen met desktop/build.mjs."
-    run node "$REPO_DIR/desktop/build.mjs" \
+    root="$(js_root)" || die "het JavaScript-spel voor de wereldbouw is niet klaar te zetten (godot/legacy-js.ref)."
+    run node "$root/desktop/build.mjs" \
         || die "de wereld bouwen is mislukt. Nodig: data/cache/province (scripts/world/extract_province.py) of GDE_PREBUILT_WORLD."
-    world="$REPO_DIR/desktop/build/game/world"
+    world="$root/desktop/build/game/world"
 fi
 
 if [ -n "$world" ]; then

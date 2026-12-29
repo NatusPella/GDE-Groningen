@@ -25,6 +25,12 @@ command -v node >/dev/null 2>&1 || die "Node is nodig om de wereld te bakken."
 
 need_dotnet
 ensure_nuget_config
+root="$(js_root)" || die "het JavaScript-spel voor de wereldbouw is niet klaar te zetten (godot/legacy-js.ref)."
+if [ "$root" != "$REPO_DIR" ]; then
+    # the exporters of the frozen copy run; a three.js cache that is already here is reused
+    options+=("--game=$root/game")
+    [ -n "${GDE_VENDOR_CACHE:-}" ] || [ ! -d "$REPO_DIR/desktop/vendor-cache" ] || export GDE_VENDOR_CACHE="$REPO_DIR/desktop/vendor-cache"
+fi
 cd "$GODOT_DIR"
 # only an earlier bake (or nothing) is thrown away
 if [ -d "$WORLD_DIR" ] && [ -n "$(ls -A "$WORLD_DIR")" ] && [ ! -f "$WORLD_DIR/index.json" ]; then

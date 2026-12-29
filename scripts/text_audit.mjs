@@ -87,6 +87,7 @@ export function jsStrings(code, lineBase = 1) {
 }
 
 function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out; // the JavaScript game left the tree (ADR 0122)
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else if (e.name.endsWith('.js')) out.push(p);
@@ -112,7 +113,7 @@ export function collectTexts() {
   }
   // index.html: inline scripts through the JS reader, the rest as text and attributes
   const htmlFile = path.join(REPO, 'game', 'index.html');
-  const html = fs.readFileSync(htmlFile, 'utf8');
+  const html = fs.existsSync(htmlFile) ? fs.readFileSync(htmlFile, 'utf8') : '';
   const lineAt = (idx) => html.slice(0, idx).split('\n').length;
   for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi)) {
     const base = lineAt(m.index + m[0].indexOf(m[1]));

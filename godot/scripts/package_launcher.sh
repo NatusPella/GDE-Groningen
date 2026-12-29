@@ -21,8 +21,8 @@ case "$preset" in macOS|Windows|Linux) ;; *) die "kies --preset=macOS, Windows o
 need_dotnet
 need_godot
 app="$GODOT_DIR/src/Gde.Launcher.App"
-version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
-[ -n "$version" ] || die "geen versienummer in desktop/package.json."
+version="$(cat "$GODOT_DIR/VERSION" 2>/dev/null || sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+[ -n "$version" ] || die "geen versienummer in godot/VERSION."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
 run mkdir -p "$out" "$app/fonts" "$app/branding"
 for file in branding/icon.png branding/icon.ico branding/icon.icns branding/splash.png Ui/theme/check_on.svg Ui/theme/check_off.svg; do

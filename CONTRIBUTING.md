@@ -17,38 +17,29 @@ Een beveiligingsprobleem? Meld dat **niet** in een issue, maar volg
 
 ## Aan de slag
 
+Het spel is gemaakt in Godot 4.8 (.NET) met C# en staat in `godot/`. Wat je nodig hebt en hoe je bakt,
+start, test en inpakt staat in [godot/README.md](godot/README.md).
+
 ```bash
 git clone https://github.com/NatusPella/GDE-Groningen.git
 cd GDE-Groningen
-python3 scripts/devserver.py 8765 game     # open http://localhost:8765
+dotnet build godot/Gde.slnx
+godot/scripts/play.sh
 ```
-
-De desktopapp: `cd desktop && npm install && npm start`. Meer (builds, de
-webversie, meetscripts, de kaart opnieuw bouwen) staat in
-[docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md); hoe de code in elkaar zit in
-[ARCHITECTURE.md](ARCHITECTURE.md).
-
-Handige schakelaars: `?dev` opent met F9 een paneel om naar elke
-verhaalstap te springen, zonder je echte save aan te raken.
 
 ## Tests
 
-Gewone Node.js-scripts, zonder testframework:
-
 ```bash
-node scripts/save_migration_test.mjs      # oude saves blijven laden
-node scripts/storage_migration_test.mjs   # opslagsleutels en de userData-map
-node scripts/voice_coverage.mjs --quiet   # elke ondertitel heeft een opname
-cd desktop && npm run stage && cd ..      # eenmalig, voor de 3D-tests
-for t in scripts/*_test.mjs; do node "$t" || echo "FAIL $t"; done
+godot/scripts/test.sh            # alles
+godot/scripts/test.sh Traffic    # alleen namen met "Traffic"
 ```
 
-Draai `node --check` op JavaScript dat je aanpast.
+Zonder gebakken wereld worden de wereldtests overgeslagen.
 
 ## Afspraken
 
-- **Codestijl**: sluit aan bij de code eromheen. Gewone ES-modules, geen
-  bundler, geen nieuwe npm-pakketten in het spel. Commentaar alleen waar
+- **Codestijl**: sluit aan bij de code eromheen; de regels voor de Godot-code staan in
+  [godot/AGENTS.md](godot/AGENTS.md). Geen nieuwe NuGet- of npm-pakketten. Commentaar alleen waar
   het iets uitlegt wat de code zelf niet zegt.
 - **Taal**: alles wat een speler ziet of hoort is Nederlands; de stemmen
   spreken Gronings (de gesproken spelling staat in
@@ -58,14 +49,12 @@ Draai `node --check` op JavaScript dat je aanpast.
   (zoals Kiekdoar, Radio Proat of de Fjord Escapade). Echte straten en
   openbare gebouwen als decor mogen wel. Zie
   [docs/LICENTIES.md](docs/LICENTIES.md) §6.
-- **Saves blijven werken.** Verander je wat er in een save staat, voeg dan
-  een migratie toe in `game/js/savemigrate.js` en een fixture in
-  `scripts/fixtures/saves/`. Nieuwe opslagsleutels komen in
-  `game/js/storagekeys.js`.
+- **Saves blijven werken.** Toestand die bewaard moet blijven gaat in `Save` en `Load`, met een test;
+  een uitgebrachte migratie in `SaveFormat` verandert nooit (ADR 0103).
 - **Geen branch zonder bekeken beelden** (#1304). Raakt je pull request iets
-  wat de speler ziet (`game/js`, `game/css`, modellen, de wereld), vink dan in
+  wat de speler ziet (`godot/src`, teksten, modellen, de wereld), vink dan in
   de beschrijving "Beelden gecontroleerd" aan en voeg beelden, een video of de
-  link naar een beeldservice-run toe (`node scripts/beeld/run.mjs`, zie
+  link naar een run van `godot-beelden.yml` toe (zie
   [docs/ACTIONS.md](docs/ACTIONS.md)); raakt hij niets zichtbaars, vink "Geen
   visuele wijzigingen" aan. De check `pr-beelden` keurt dat bij elke PR.
 - **Nieuwe gesproken tekst** heeft een opname nodig; zeg in je pull request
