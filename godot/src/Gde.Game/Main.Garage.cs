@@ -32,7 +32,8 @@ public partial class Main
     private bool GaragePress(InputEvent happened)
     {
         if (_hall is not null || !_input.Pressed(happened, "foot_use")) return false;
-        if (ParkingSystem.GarageNear(_walkX, _walkY) is not { } site) return false;
+        // the car park under the Forum is real: no hall there
+        if (ParkingSystem.GarageNear(_walkX, _walkY) is not { } site || site.Id == ParkingSystem.Garages[0].Id) return false;
         _hall = site;
         (_walkX, _walkY) = HallWorld(GaragePlan.Arrive.U, GaragePlan.Arrive.V);
         HallMove();

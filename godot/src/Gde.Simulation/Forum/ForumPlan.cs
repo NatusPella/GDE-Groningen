@@ -65,7 +65,7 @@ public static class ForumPlan
     public static readonly Door[] Doors = [new(2, 0.3, 0.7), new(3, 0.12, 0.36), new(0, 0.3, 0.72), new(8, 0.35, 0.6)];
 
     /// <summary>The sunken terrace in the roof, one level down, with its stair.</summary>
-    public const double CourtWest = 10, CourtEast = 23, CourtNorth = -9, CourtSouth = 2;
+    public const double CourtWest = 10, CourtEast = 23, CourtNorth = -9, CourtSouth = 4;
 
     // ----- frame -----
 
@@ -159,7 +159,7 @@ public static class ForumPlan
             ramps.Add(new Ramp(l, u0 - pu, v0 - pv, Levels[l], u1 - pu, v1 - pv, Levels[l + 1], 0.65, -1));
         }
         // the broad stair from the sunken terrace to the roof
-        ramps.Add(new Ramp(Roof - 1, 15, -3.5, Levels[Roof - 1], CourtEast + 0.3, -3.5, Top, 2.6, 0));
+        ramps.Add(new Ramp(Roof - 1, 16, -2.5, Levels[Roof - 1], CourtEast + 0.3, -2.5, Top, 6.3, 0));
         return [.. ramps];
     }
 

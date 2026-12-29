@@ -15,6 +15,9 @@ public static class ForumCrowd
     private static readonly (int Level, double U, double V, int Look)[] Seats = BuildSeats();
     private static readonly int[] Ridden = [0, 2, 4, 6, 8, 10, 13, 15];
 
+    /// <summary>The level of who is in the bicycle store.</summary>
+    public const int Stall = -1;
+
     private static bool Clear(int l, double u0, double v0, double u1, double v1)
     {
         var len = Math.Sqrt((u1 - u0) * (u1 - u0) + (v1 - v0) * (v1 - v0));
@@ -41,6 +44,9 @@ public static class ForumCrowd
                 made++;
             }
         }
+        // in the bicycle store under the square people come and go between the racks
+        foreach (var (u, from, to) in new[] { (-61.25, 7.0, 21.0), (-55.75, 21, 8), (-50.25, 8, 20), (-44.0, 22, 7) })
+            walks.Add(new Walk(Stall, u, from, u, to, 0.8 + random.NextDouble() * 0.4, random.NextDouble() * 100));
         return [.. walks];
     }
 
@@ -67,7 +73,7 @@ public static class ForumCrowd
             var f = Math.Min(1, leg * w.Speed / len);
             if (back) f = 1 - f;
             var sign = back ? -1 : 1;
-            return new(i, w.Level, w.U0 + du * f, w.V0 + dv * f, ForumPlan.Levels[w.Level], sign * du / len, sign * dv / len, leg * w.Speed < len, false);
+            return new(i, w.Level, w.U0 + du * f, w.V0 + dv * f, w.Level == Stall ? BikeStall.Floor : ForumPlan.Levels[w.Level], sign * du / len, sign * dv / len, leg * w.Speed < len, false);
         }
         if (i < Walks.Length + Seats.Length)
         {
