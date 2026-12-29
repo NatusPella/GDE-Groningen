@@ -12,7 +12,9 @@ public static class InteriorFurnishing
     private const int White = 0xf2efe8, Steel = 0x9aa0a6, Dark = 0x2c2f33, Glass = 0xbfe0f0, Leaf = 0x4f8f4a;
     private static readonly int[] Ceramic = [0xf2efe8, 0xd8e2ea, 0xe8d6b8, 0xc85a3a, 0x3a5a8a], Books = [0x8a2a2a, 0x2a3a66, 0x4a6a3a, 0xcbb894, 0xc8943c],
         Cloth = [0x8a2a2a, 0x4a6a3a, 0xcbb894, 0x2a3a66, 0xc8943c, 0x9a5a4a, 0x3a6a6a, 0xd8b8c8], Flowers = [0xd84a4a, 0xf0c040, 0xf2efe8, 0xb84ad8, 0xf08a3a],
-        Bottles = [0x3a7a4a, 0x7a4a2a, 0xd8c890, 0x2a4a6a];
+        Bottles = [0x3a7a4a, 0x7a4a2a, 0xd8c890, 0x2a4a6a],
+        Groceries = [0xd83a30, 0xf0b020, 0x3a8a3a, 0xf08030, 0x2a68b0, 0xf2efe8, 0xe8d24a],
+        Fruit = [0xd83a30, 0xf08a20, 0xe8d24a, 0x6aa83a];
 
     public static int Hex(string color) => int.Parse(color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
@@ -20,12 +22,15 @@ public static class InteriorFurnishing
     {
         var boxes = new List<Box>();
         var random = new Gde.Core.DeterministicRandom(seed ^ 0x5bd1e995);
+        // trolleys stand in a supermarket only: its shelves hold food, not books
+        var market = layout.Items.Any(i => i.Type == "trolley");
         foreach (var item in layout.Items)
         {
             var at = new Placer(boxes, item);
             var color = Hex(table.Items[item.Type].Color);
             // a piece with a model is drawn from that; only what lies on it comes from here
-            if (modelled?.Invoke(item) != true) Shape(at, item, color, random);
+            if (market && item.Type is "shelf" or "gondola") Rack(at, item, color, random);
+            else if (modelled?.Invoke(item) != true) Shape(at, item, color, random);
             var bare = boxes.Count;
             Dress(at, item, random);
             // dressed and taken away again, so the furniture itself does not change with the setting
@@ -42,6 +47,40 @@ public static class InteriorFurnishing
     }
 
     private static T Pick<T>(Gde.Core.DeterministicRandom random, T[] list) => list[random.Below(list.Length)];
+
+    // a supermarket rack: cans, bottles and packs in runs of one product, and a bin of fruit on top of the low ones
+    internal static void Rack(List<Box> boxes, Item item, int color, Gde.Core.DeterministicRandom random) => Rack(new Placer(boxes, item), item, color, random);
+
+    private static void Rack(Placer at, Item item, int color, Gde.Core.DeterministicRandom random)
+    {
+        double a = item.W / 2, c = item.D / 2, h = item.H;
+        var dark = Placer.Shade(color, 0.65);
+        at.Add(-a, a, -c, c, 0, 0.14, dark);
+        if (item.Type != "gondola") at.Add(-a, a, -c, -c + 0.04, 0, h, 0xe8e6e0);
+        foreach (var x in (ReadOnlySpan<double>)[-a, a - 0.04]) at.Add(x, x + 0.04, -c, c, 0, h, 0xc8ccd0);
+        for (var level = 0.14; level < h - 0.2; level += 0.42)
+        {
+            at.Add(-a, a, -c, c, level, level + 0.03, 0xd8dade);
+            // the price strip along the front of the board
+            at.Add(-a, a, c, c + 0.01, level - 0.01, level + 0.04, 0xf4d038);
+            for (var x = -a + 0.07; x < a - 0.1;)
+            {
+                var kind = random.Below(3);
+                var product = Pick(random, Groceries);
+                double wide = kind == 0 ? 0.08 : kind == 1 ? 0.06 : 0.14, tall = kind == 0 ? 0.13 : kind == 1 ? 0.3 : 0.22;
+                for (var n = 3 + random.Below(3); n > 0 && x + wide < a - 0.05; n--, x += wide + 0.025)
+                {
+                    at.Add(x, x + wide, -c + 0.07, c - 0.05, level + 0.03, level + 0.03 + tall, product);
+                    if (kind == 1) at.Add(x + 0.018, x + wide - 0.018, c - 0.09, c - 0.06, level + 0.03 + tall, level + 0.09 + tall, 0xf2efe8);
+                    else at.Add(x, x + wide, c - 0.05, c - 0.042, level + 0.07, level + tall - 0.02, Placer.Shade(product, 1.25));
+                }
+                x += 0.04;
+            }
+        }
+        if (h > 1.7) return;
+        for (var x = -a + 0.1; x < a - 0.1; x += 0.14)
+            at.Add(x, x + 0.11, -c + 0.12, c - 0.12, h, h + 0.09 + random.Below(3) * 0.02, Fruit[(int)((x + a) / 0.6) % Fruit.Length]);
+    }
 
     private static void Shape(Placer at, Item item, int color, Gde.Core.DeterministicRandom random)
     {

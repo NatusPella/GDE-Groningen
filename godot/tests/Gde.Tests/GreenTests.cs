@@ -35,6 +35,21 @@ public static class GreenTests
     }
 
     [Test]
+    public static void UnmappedGroundGetsShortGrassThatFollowsThePhoto()
+    {
+        List<Vector3> corners = [];
+        List<GreenKind> kinds = [];
+        Square(corners, kinds, 0, 0, 250, 250, 0, GreenKind.Bare);
+        Square(corners, kinds, 6, 0, 10, 250, 0.05f, GreenKind.Blocked);
+        var plants = new List<Plant>();
+        GreenScatter.Plan(GreenScatter.Split([.. corners], [.. kinds], 0, 0)[0], 0, 0, 1000, 2000, 1, 6, plants);
+        Check.That(plants.Count > 100, $"tufts {plants.Count}");
+        Check.That(plants.All(p => p.Type == GreenType.Grass && (p.Colour & GreenScatter.WhereGreen) != 0), "only marked tufts");
+        Check.That(plants.All(p => p.Height < 0.3f), "mown short, also along the kerb");
+        Check.That(plants.All(p => p.X <= 6.3f || p.X >= 9.7f), "no grass on the road");
+    }
+
+    [Test]
     public static void TheSamePatchGivesTheSamePlants()
     {
         List<Plant> one = [], two = [];

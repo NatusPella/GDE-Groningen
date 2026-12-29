@@ -29,6 +29,8 @@ if (args is ["detail-parts", var world, var file, .. var chosen])
 
 // the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
 if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+// where the safehouses and terraces stand (PlaceSpots.cs)
+if (args is ["place-spots", var spotWorld, var placesData]) return PlaceSpots.Run(spotWorld, placesData);
 // every door against the meshes on screen (DoorAudit.cs)
 if (args is ["door-audit", var auditWorld, .. var auditOptions])
     return DoorAudit.Run(auditWorld, auditOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],

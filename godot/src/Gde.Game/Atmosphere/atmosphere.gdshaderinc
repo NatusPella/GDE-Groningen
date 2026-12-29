@@ -22,12 +22,24 @@ float gde_fract_hash(vec2 p) {
     return fract((a + d + b + d) * (c + d));
 }
 
+// gde_fract_hash of a whole-numbered corner, worked out without rounding: the same number (0.1031 is 1031 / 10000).
+// The compiler may work out (i + 1) * 0.1031 of one cell differently from i * 0.1031 of the next, and far from the origin
+// the hash turns that last bit into another value: hard-edged squares on water, fields and cloud shadows.
+float gde_corner_hash(vec2 p) {
+    vec2 k = mod(mod(p, 10000.0) * 1031.0, 10000.0) * 0.0001;
+    float a = k.x;
+    float b = k.y;
+    float c = a;
+    float d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
+    return fract((a + d + b + d) * (c + d));
+}
+
 float gde_noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(gde_fract_hash(i), gde_fract_hash(i + vec2(1.0, 0.0)), f.x),
-        mix(gde_fract_hash(i + vec2(0.0, 1.0)), gde_fract_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    return mix(mix(gde_corner_hash(i), gde_corner_hash(i + vec2(1.0, 0.0)), f.x),
+        mix(gde_corner_hash(i + vec2(0.0, 1.0)), gde_corner_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // Puddles lie in fixed low spots: a noise field of the world position, the same for every player. The water level

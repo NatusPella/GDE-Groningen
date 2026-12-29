@@ -57,6 +57,11 @@ void vertex() {
     float last = fade_to * (1.0 - 0.35 * fract(dot(stand, vec2(0.618034, 0.271828)) * 11.0));
     float shown = (1.0 - smoothstep(-0.1, 0.1, turn - (1.1 - 0.75 * far)))
         * (1.0 - smoothstep(last - 0.25 * fade_to, last, d));
+    // on unmapped ground only where the photo is green: no grass on a grey yard or a gravel lot
+    if (INSTANCE_CUSTOM.a < 0.75) {
+        vec3 photo = cover.gba;
+        shown *= step(0.05, photo.g) * step(photo.r * 0.96, photo.g) * step(photo.b * 1.1, photo.g);
+    }
     away_part = smoothstep(thin_from * 0.6, fade_to * 0.8, d);
     VERTEX.xz *= mix(1.0, 1.5, far) * step(0.01, shown);
     VERTEX.y *= squash * shown * mix(1.0, 0.4, far);
