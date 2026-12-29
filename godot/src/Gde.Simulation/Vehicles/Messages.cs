@@ -16,7 +16,8 @@ public sealed record SwitchSeat(PlayerId Player, int Seat) : ICommand;
 /// forward or back, Steer turns, Pitch climbs or sinks, Yaw slides sideways.
 /// </summary>
 public sealed record DriveCommand(PlayerId Player, double Throttle = 0, double Steer = 0, double Brake = 0, double Pitch = 0,
-    double Yaw = 0, bool Sprint = false, bool Assist = true, bool Horn = false, int Flaps = 0, bool GearDown = true, bool Trick = false) : ICommand;
+    double Yaw = 0, bool Sprint = false, bool Assist = true, bool Horn = false, int Flaps = 0, bool GearDown = true, bool Trick = false,
+    int Stamp = 0) : ICommand;
 
 /// <summary>Couples the nearest matching trailer behind the driven vehicle, or uncouples the towed one.</summary>
 public sealed record ToggleTrailer(PlayerId Player) : ICommand;

@@ -116,7 +116,8 @@ public partial class Main
 
     private void UpdateMultiplayer(double delta)
     {
-        if (_lan is null) return;
+        // a run that just quit still finishes its frame: no screens are built for it any more
+        if (_lan is null || _leftForGood) return;
         // the join screen with the code filled in: joining stays the player's own press
         if (_invitation is { } invited && _hud is not null && _lan.Role == LanRole.Offline)
         {
@@ -175,14 +176,20 @@ public partial class Main
             var carried = (guest.TryGetStatus(out var status) && status.Near.Carried) || (_transport?.Carries ?? false);
             if (carried)
             {
-                // the train or bus moves this player; the host's position is the truth
-                (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
+                // the train or bus moves this player: where it is drawn here, else where the host has this player
+                var at = CarriedHere() ?? me.Position;
+                (_walkX, _walkY, _walkZ, _driving) = (at.X, at.Y, at.Height, false);
             }
             else if (guest.TryGetMyVehicle(out var mine))
             {
-                var (throttle, steer, brake) = Driving();
-                var (arm, bucket) = LoaderKeys(mine.Spec);
-                Send(Drive(_session.VehicleCatalog[mine.Spec].Family, DoorsShut(mine.Id.Value, _hold.Throttle(throttle, brake, mine.Speed), mine.Speed), steer, brake, arm, bucket));
+                // a boat or an aircraft has its own keys, as on the host
+                if (_craft?.Craft is not null && mine.Seat == 0) _craft.BeforeTick();
+                else
+                {
+                    var (throttle, steer, brake) = Driving();
+                    var (arm, bucket) = LoaderKeys(mine.Spec);
+                    Send(Drive(_session.VehicleCatalog[mine.Spec].Family, DoorsShut(mine.Id.Value, _hold.Throttle(throttle, brake, mine.Speed), mine.Speed), steer, brake, arm, bucket));
+                }
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -204,6 +211,14 @@ public partial class Main
             // the host does this from its own tick
             _servicesView?.Handle(happened);
         }
+    }
+
+    // the own picture of the train or bus, so the camera does not trail what it looks at
+    private WorldPos? CarriedHere()
+    {
+        if (_session.Trains?.Rider(Me) is not null) return _session.Simulation.Find(Me)?.Position;
+        if (_session.Buses is { } buses && buses.Riding(Me) is { } id && buses.Find(id) is { } bus) return bus.Position;
+        return null;
     }
 
     // the screens were built for the player of an offline game: build them again for the seat the host gave

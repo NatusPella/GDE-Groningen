@@ -262,6 +262,17 @@ voeten er zijn (`wachtFiguren`, zonder terugzetten). Een opdracht eist geen nabi
 is vrijwillig (J of N). De verboden afstandsteksten staan in `scripts/coop/afstand_teksten.mjs`;
 test `scripts/coop/vrij_rondlopen_test.mjs`.
 
+## Godot-port: voorspellen bij een gast
+De gastheer beslist alles; de gast toont alleen vooruit wat van hemzelf is (`godot/`).
+- **Zelf rijden, varen en vliegen:** dezelfde voertuigregels draaien lokaal. Elk stuurbericht
+  draagt een volgnummer; de gastheer meldt tot welk nummer hij is, en alleen het verschil met
+  die stap wordt rustig weggewerkt.
+- **Meerijden:** het voertuig wordt vanaf het laatste bericht doorgetrokken, camera en auto samen.
+- **Botsen en deuren:** de reactie komt direct; schade, geld en gezocht alleen van de gastheer,
+  en een melding klinkt niet twee keer. Een geweigerde deur of zitplaats draait terug.
+- **PvP:** de gastheer kijkt bij een klap of schot terug naar waar de schutter de ander zag,
+  hooguit 0,4 s.
+
 ## Bestanden
 
 Net: `net/hub|session|brokers|codec|protocol|interp.js`, `coopnet.js`,

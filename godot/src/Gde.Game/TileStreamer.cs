@@ -1161,10 +1161,16 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
     }
 
-    public void Clear()
+    /// <summary>Waits for the reading threads: they build engine objects, which must not happen while the engine shuts down.</summary>
+    public void Halt()
     {
         foreach (var read in _reading) Accept(Discarded(read.GetAwaiter().GetResult()));
         _reading.Clear();
+    }
+
+    public void Clear()
+    {
+        Halt();
         while (_uploads.TryDequeue(out var waiting)) waiting.Item2.Mesh?.Dispose();
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
         _bikes.Clear();
@@ -1173,7 +1179,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _horizon.Clear();
         _green.Clear();
         Nature.TreeMeshes.Clear();
-        foreach (var prop in _props.Values) prop.Dispose();
+        // the parked bicycle is the fleet's own mesh, which the squares and the riders go on drawing
+        foreach (var (kind, prop) in _props)
+            if (Gde.Breakables.PropTable.Of(kind) != Gde.Breakables.PropTable.Bike) prop.Dispose();
         _props.Clear();
         foreach (var (mesh, _) in _letters.Values) mesh.Dispose();
         _letters.Clear();

@@ -78,13 +78,14 @@ public static class Replication
                 w.F32((float)c.Yaw);
                 w.Byte((byte)((c.Sprint ? 1 : 0) | (c.Assist ? 2 : 0) | (c.Horn ? 4 : 0) | (c.GearDown ? 8 : 0) | (c.Trick ? 16 : 0)));
                 w.I32(c.Flaps);
+                w.I32(c.Stamp);
             },
             static (ref PacketReader r, PlayerId p) =>
             {
                 double throttle = Axis(r.F32()), steer = Axis(r.F32()), brake = Axis(r.F32()), pitch = Axis(r.F32()), yaw = Axis(r.F32());
                 var flags = r.Byte();
                 return new DriveCommand(p, throttle, steer, brake, pitch, yaw, (flags & 1) != 0, (flags & 2) != 0,
-                    (flags & 4) != 0, Math.Clamp(r.I32(), 0, 3), (flags & 8) != 0, (flags & 16) != 0);
+                    (flags & 4) != 0, Math.Clamp(r.I32(), 0, 3), (flags & 8) != 0, (flags & 16) != 0, r.I32());
             },
             Delivery.Latest);
         registry.Command<EnterVehicle>("game.enter",
