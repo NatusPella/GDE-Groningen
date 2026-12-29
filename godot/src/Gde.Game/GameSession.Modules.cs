@@ -81,16 +81,18 @@ public sealed partial class GameSession
     public JourneySystem Journeys { get; } = new();
     public LockSystem? Locks { get; private set; }
 
-    private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index)
+    // the buildings of the city: the slowest thing to read, and it needs nothing but the roads
+    private Task<(InteriorContent Content, BuildingIndex Index)> ReadBuildings(string dataDirectory, NavGraph graph, WorldIndex index) => Task.Run(() =>
+    {
+        var content = InteriorContent.Load(Path.Combine(dataDirectory, "interiors"));
+        return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(WorldDirectory, "interiors")));
+    });
+
+    private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index, Task<(InteriorContent Content, BuildingIndex Index)> buildings)
     {
         string Data(string name) => Path.Combine(dataDirectory, name);
         // slow and independent of the simulation: read on the side
         var transit = Task.Run(LoadTransit);
-        var buildings = Task.Run(() =>
-        {
-            var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(WorldDirectory, "interiors")));
-        });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
         AddMadeProps();
