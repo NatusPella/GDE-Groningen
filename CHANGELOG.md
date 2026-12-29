@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): wie eerder speelde, ziet bij de eerste start eenmalig zes plaatjeskaarten met wat er nieuw is (later te vinden onder Systeem, Over, Nieuws); het titelscherm staat op een zonnige avond boven de Martinitoren en na Doorgaan daalt de camera even op je plek neer (met een toets over te slaan); de fotomodus heeft scherptediepte, een verstelbare zonnestand en een ansichtkaartrand "Groeten uit Grunn", en de foto blijft op je eigen computer. Samen spelen: alles per speler in het eigen beeld; de klok, het weer en het beeld van anderen veranderen niet.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, in het eigen beeld.

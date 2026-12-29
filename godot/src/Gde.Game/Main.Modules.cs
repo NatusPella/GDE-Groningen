@@ -257,6 +257,7 @@ public partial class Main
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
+        hud.Continued += () => _landing = true;
         hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
@@ -426,6 +427,12 @@ public partial class Main
 
     private void ShowRecap()
     {
+        // the card would lie over the landing
+        if (Landing)
+        {
+            _recapWaits = true;
+            return;
+        }
         if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
             Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }

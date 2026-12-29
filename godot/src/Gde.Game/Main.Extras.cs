@@ -80,7 +80,7 @@ public partial class Main
         _hud?.SetMenu(false);
         _wheel.Cancel();
         MouseGrab.Capture();
-        _photo.Enter(_camera);
+        _photo.Enter(_camera, (_driving ? _car : _walker).GlobalPosition + Vector3.Up * 1.2f, _session.Clock.Hour);
     }
 
     /// <summary>True when the wheel has the input.</summary>

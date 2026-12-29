@@ -281,14 +281,14 @@ public partial class Main
         LogCamera(delta);
         ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
-        var weather = _session.Weather.At(FocusX, FocusY);
+        var (clock, weather) = PictureSky(_session.Weather.At(FocusX, FocusY));
         _atmosphere.Film = _director?.Light;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
             _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
-        _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
+        _atmosphere.Update(clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
-        Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
+        Models.SetNight((float)Gde.Environment.Looks.Headlights(clock.Night, weather.Rain, weather.Mist));
         FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {

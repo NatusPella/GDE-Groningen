@@ -108,6 +108,29 @@ public static class AimAssistTests
     }
 
     [Test]
+    public static void TheNewsCardsAreForWhoPlayedBeforeThemAndOnce()
+    {
+        Check.That(NewsCards.Due("", "v0.75.0", true), "somebody who comes back");
+        Check.That(NewsCards.Due("0.74.1", "0.75.1", false), "an older version was seen");
+        Check.That(!NewsCards.Due("", "0.75.0", false), "a first start");
+        Check.That(!NewsCards.Due("0.75.0", "0.76.0", true), "already seen");
+        Check.That(!NewsCards.Due("", "0.74.1", true), "not released yet");
+        Check.That(!NewsCards.Due("0.74.0", "dev", true), "a build from the repository");
+    }
+
+    [Test]
+    public static void TheTitleStandsAtALowEveningSun()
+    {
+        foreach (var day in (int[])[1, 10, 20])
+        {
+            var declination = Gde.Environment.Calendar.SunDeclinationDegrees(day);
+            var hour = GoldenHour.Evening(declination);
+            Check.That(hour is > 18 and < 22, $"in the evening, day {day}: {hour}");
+            Check.That(Math.Abs(Gde.Environment.Sun.ElevationDegrees(hour, declination) - GoldenHour.Elevation) < 0.1, "low sun");
+        }
+    }
+
+    [Test]
     public static void OneHandPresetsBindEveryKeyOnce()
     {
         var catalog = ActionCatalog.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "input", "actions.json")));
