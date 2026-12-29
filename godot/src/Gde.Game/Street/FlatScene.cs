@@ -14,7 +14,9 @@ namespace Gde.Game.Street;
 public sealed partial class FlatScene : Node3D
 {
     private const double CameraReach = 4, CameraLow = 3.2, GlassClear = 0.35;
-    private const float Floor = 0.02f, Storeys = 34;
+    private const float Floor = 0.02f;
+    /// <summary>The floor the baked flat was made for.</summary>
+    public const int ModelFloor = 11;
     private const long Companion = 1;
 
     private static Dictionary<string, FlatVertex[]>? _model;
@@ -61,7 +63,7 @@ public sealed partial class FlatScene : Node3D
 
     /// <param name="walls">The inner and outer walls of this flat's plan.</param>
     /// <param name="hour">The time of day, for the sun.</param>
-    public FlatScene(IReadOnlyList<float[]> walls, Color wall, double width, double depth, double hour)
+    public FlatScene(IReadOnlyList<float[]> walls, Color wall, double width, double depth, double hour, int floor = ModelFloor)
     {
         _model ??= FlatModel.Load(GamePaths.DataSource("home", "flat.bin.gz"));
         foreach (var (name, vertices) in _model)
@@ -74,7 +76,7 @@ public sealed partial class FlatScene : Node3D
         _glass = true;
         Walls(walls, wall, depth);
         Light(hour, [[3.4f, 2.3f, 2.6f, 6.9f], [8.9f, 2.3f, 2.2f, 6.2f], [7.2f, 2.3f, 7.3f, 6.9f], [1.7f, 2.3f, 8.4f, 3.1f]]);
-        Around(width, depth);
+        Around(width, depth, floor);
         Finish(walls, depth);
         AddChild(_people);
         AddChild(_camera);
@@ -170,19 +172,20 @@ public sealed partial class FlatScene : Node3D
             AddChild(new OmniLight3D { Position = new Vector3(lamp[0], lamp[1], lamp[2]), LightColor = warm, LightEnergy = lamp[3] * 0.13f * (1 - 0.6f * day), OmniRange = 7.5f, OmniAttenuation = 1.5f });
     }
 
-    // the tower below the flat and the ground it stands on: the flat is on the eleventh floor
-    private void Around(double width, double depth)
+    // the tower below the flat and the ground it stands on
+    private void Around(double width, double depth, int level)
     {
+        float storeys = level * 3 + 1;
         float right = (float)width, far = (float)depth;
         foreach (var v in _model!["base"])
             (right, far) = (Math.Max(right, v.X), Math.Max(far, v.Z));
         AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new Vector3(right, Storeys, far), Material = new StandardMaterial3D { AlbedoColor = new Color("d39b55") } },
-            Position = new Vector3(right / 2, -3.2f - Storeys / 2, far / 2),
+            Mesh = new BoxMesh { Size = new Vector3(right, storeys, far), Material = new StandardMaterial3D { AlbedoColor = new Color("d39b55") } },
+            Position = new Vector3(right / 2, -3.2f - storeys / 2, far / 2),
         });
         var glass = new StandardMaterial3D { AlbedoColor = new Color("5d7f94"), Roughness = 0.2f };
-        for (var floor = 1; floor <= 10; floor++)
+        for (var floor = 1; floor < level; floor++)
             AddChild(new MeshInstance3D
             {
                 Mesh = new BoxMesh { Size = new Vector3(right + 0.05f, 1.4f, far + 0.05f), Material = glass },
@@ -191,7 +194,7 @@ public sealed partial class FlatScene : Node3D
         AddChild(new MeshInstance3D
         {
             Mesh = new PlaneMesh { Size = new Vector2(2400, 2400), Material = new StandardMaterial3D { AlbedoColor = new Color("6f8456"), Roughness = 1 } },
-            Position = new Vector3(right / 2, -3.2f - Storeys, far / 2),
+            Position = new Vector3(right / 2, -3.2f - storeys, far / 2),
         });
     }
 

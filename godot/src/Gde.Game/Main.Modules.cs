@@ -152,6 +152,7 @@ public partial class Main
         _interiors.Day = () => _session.Clock.Day;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
+        AddChild(new WindowRoomMap(_session, () => Focus) { Show = _streamer.SetWindowRooms });
         SetupForum();
         SetupMarkt();
         SetupLandmarks();

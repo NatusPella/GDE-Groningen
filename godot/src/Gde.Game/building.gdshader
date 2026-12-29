@@ -86,6 +86,36 @@ uniform vec4 cut_a[32];
 uniform vec4 cut_b[32];
 uniform int cut_n = 0;
 
+// what is in the buildings round the player (WindowRoomGrid): (code, light, ground, whole), wall and accent colour in
+// three layers, one texel a metre from window_corner in world metres
+uniform sampler2D window_rooms : filter_nearest, repeat_disable;
+uniform vec2 window_corner = vec2(1e9, 1e9);
+
+// The rooms of the building behind a pane at this world position; kind and front keep their value where nothing is known.
+// lift: how high the pane sits above its own floor, so that the storey is known.
+void window_front(vec2 at, float bottom, bool upstairs, inout int kind, inout RoomFront front) {
+    ivec2 texel = ivec2(floor(at - window_corner));
+    if (texel.x < 0 || texel.y < 0 || texel.x >= 512 || texel.y >= 512) {
+        return;
+    }
+    vec4 info = texelFetch(window_rooms, texel, 0);
+    int code = int(round(info.r * 255.0));
+    if (code == 0) {
+        return;
+    }
+    // above a shop or a cafe people live
+    bool above = upstairs || bottom > info.b * 63.75 - 20.0 + 2.6;
+    if (info.a < 0.5 && above) {
+        kind = ROOM_HOME;
+        return;
+    }
+    kind = code & 7;
+    front.style = code >> 3;
+    front.light = int(round(info.g * 255.0));
+    front.wall = texelFetch(window_rooms, texel + ivec2(0, 512), 0);
+    front.accent = texelFetch(window_rooms, texel + ivec2(0, 1024), 0);
+}
+
 void fragment() {
     for (int i = 0; i < cut_n; i++) {
         vec2 d = render_position.xz - cut_a[i].xy;
@@ -155,10 +185,10 @@ void fragment() {
         if (detailed > 0.5 && level > 0.7) {
             vec3 look = vec3(dot(ray, tangent), ray.y, abs(cos_view));
             glow = room_light(look, fract(grid) * size, size, vec2(0.25, fract(grid.y)), size, room_seed,
-                    ROOM_OFFICE, room_detail, gde_night) * through * 0.8;
+                    ROOM_OFFICE, RoomFront(0, 0, vec4(0.0), vec4(0.0)), room_detail, gde_night) * through * 0.8;
             colour *= mix(1.0, 0.45, through);
         } else if (level > 0.7) {
-            glow = room_lamp(room_seed, ROOM_OFFICE) * room_lit(room_seed, ROOM_OFFICE, gde_night) * 0.5;
+            glow = room_lamp(room_seed, ROOM_OFFICE) * room_lit(room_seed, ROOM_OFFICE, 0, gde_night) * 0.5;
         } else {
             glow = gde_window_light(id, COLOR.r) * step(hash21(id), 0.45);
         }
@@ -173,14 +203,17 @@ void fragment() {
         float room_seed = mod(key.x * 17.0 + key.y * 131.0 + floor((p.y - UV.y) * 0.5 + 0.185) * 7.0, 8192.0);
         // one front is one business: a shop or, now and then, a cafe
         int kind = !shop_glass ? ROOM_HOME : room_hash(mod(plane, 8192.0), 30.0) < 0.3 ? ROOM_CAFE : ROOM_SHOP;
+        RoomFront front = RoomFront(0, 0, vec4(0.0), vec4(0.0));
+        // the building itself, from a point a little behind the wall
+        window_front(render_position.xz + gde_origin - n.xz * 0.7, render_position.y - UV.y, false, kind, front);
         if (detailed > 0.5) {
             vec2 size = shop_glass ? vec2(4.8, 3.1) : vec2(3.2, 2.8);
             vec2 at = min(UV + vec2(shop_glass ? 1.4 : 0.7, shop_glass ? 0.47 : 0.9), size - 0.05);
             glow = room_light(room_ray, at, size, vec2(0.25, UV.y / (shop_glass ? 2.4 : 1.3)), vec2(1.2, shop_glass ? 2.4 : 1.3),
-                    room_seed, kind, room_detail, gde_night) * through;
+                    room_seed, kind, front, room_detail, gde_night) * through;
             colour = vec3(0.012, 0.017, 0.024);
         } else {
-            glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, gde_night) * 0.5;
+            glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, front.light, gde_night) * 0.5;
         }
         rough = 0.07;
     } else if (trim > 0 && (surface == 1 || surface == 4)) {
@@ -227,14 +260,18 @@ void fragment() {
         vec3 room_glow = vec3(0.0);
         float room_seed = mod(floor(UV.x) * 13.0 + floor(UV.y) * 157.0 + float(building) * 389.0 + plane * 59.0, 8192.0);
         int kind = surface == 4 ? ROOM_OFFICE : ROOM_HOME;
+        RoomFront front = RoomFront(0, 0, vec4(0.0), vec4(0.0));
+        if (pane > 0.0) {
+            window_front(render_position.xz + gde_origin - n.xz * 0.7, 0.0, UV.y >= 1.0, kind, front);
+        }
         if (pane > 0.0 && detailed > 0.5) {
             vec2 room_size = ROOM_BAY;
             vec2 pane_q = vec2((cell.x - 0.5) / wide + 0.5, (cell.y - sill_at) / max(top_at - sill_at, 0.05));
             room_glow = room_light(room_ray, cell * room_size, room_size, pane_q, vec2(wide, top_at - sill_at) * room_size,
-                    room_seed, kind, min(room_detail, detail), gde_night) * through;
+                    room_seed, kind, front, min(room_detail, detail), gde_night) * through;
             glass = vec3(0.012, 0.017, 0.024);
         } else if (pane > 0.0) {
-            room_glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, gde_night) * 0.5;
+            room_glow = room_lamp(room_seed, kind) * room_lit(room_seed, kind, front.light, gde_night) * 0.5;
         }
         colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
         rough = mix(rough, 0.07, pane);
@@ -354,11 +391,11 @@ void fragment() {
             // glass fronts: offices behind them
             vec2 room_size = ROOM_BAY;
             glow = room_light(room_ray, cell * room_size, room_size, cell, room_size, office_seed, ROOM_OFFICE,
-                    min(room_detail, detail), gde_night) * through * pane;
+                    RoomFront(0, 0, vec4(0.0), vec4(0.0)), min(room_detail, detail), gde_night) * through * pane;
             colour *= mix(1.0, 0.4, pane * through);
             metal = 0.0;
         } else if (surface == 3) {
-            glow = room_lamp(office_seed, ROOM_OFFICE) * room_lit(office_seed, ROOM_OFFICE, gde_night) * 0.5 * pane;
+            glow = room_lamp(office_seed, ROOM_OFFICE) * room_lit(office_seed, ROOM_OFFICE, 0, gde_night) * 0.5 * pane;
         } else {
             glow = gde_window_light(floor(UV), seed) * pane;
         }

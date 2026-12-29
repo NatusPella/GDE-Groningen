@@ -159,6 +159,47 @@ public sealed class BuildingIndex
         return _plans[building] = plan;
     }
 
+    private readonly Dictionary<long, (BakedFront Front, WindowFront Look)?> _fronts = [];
+
+    /// <summary>
+    /// What is behind the windows of a building, from the same source as its plan but without planning or decoding its
+    /// rooms: null when nobody can go in (the shader keeps its own picture there). Light is that of the hour.
+    /// </summary>
+    public (BakedFront Front, WindowFront Look)? WindowsOf(long building)
+    {
+        if (_fronts.TryGetValue(building, out var known)) return known;
+        if (!_buildings.TryGetValue(building, out var b)) return null;
+        double x = b.Ring.Average(p => p.X), y = b.Ring.Average(p => p.Y);
+        BakedFront? front = null;
+        if (Halls.At(x, y) is null)
+        {
+            if (_baked.Contains(building)) front = Baked!.Front(building);
+            // planned rooms: the kind is enough, the door only says where the ground floor is
+            else if (_planner.KindOf(b) is var (kind, variant))
+            {
+                var palette = _planner.PaletteOf(kind, variant);
+                front = new BakedFront(new DoorFrame(x, y, 1, 0, 0, -1), [], kind, variant, InteriorPlanner.SeedOf(b.Id),
+                    Colour(palette?.Wall), Colour(palette?.Accent));
+            }
+        }
+        (BakedFront, WindowFront)? made = null;
+        if (front is not null && WindowRooms.Of(front.Kind, front.Variant) is var (room, style) && room != WindowRoom.Unknown)
+            made = (front, new WindowFront(room, style, WindowLight.Hour, front.Wall, front.Accent, WindowRooms.WholeBuilding(room, style)));
+        return _fronts[building] = made;
+    }
+
+    private static int Colour(string? hex) => hex is null ? 0 : InteriorFurnishing.Hex(hex);
+
+    /// <summary>The buildings of the read tiles whose centre lies within reach of a point.</summary>
+    public void Around(double x, double y, double reach, List<long> found)
+    {
+        Ensure(x, y);
+        found.Clear();
+        for (var cx = Cell(x - reach); cx <= Cell(x + reach); cx++)
+        for (var cy = Cell(y - reach); cy <= Cell(y + reach); cy++)
+            if (_cells.TryGetValue((cx, cy), out var list)) found.AddRange(list);
+    }
+
     /// <summary>Buildings whose centre lies in the cells around a point; load reads the tiles there first.</summary>
     public void Near(double x, double y, List<long> found, bool load = true)
     {
