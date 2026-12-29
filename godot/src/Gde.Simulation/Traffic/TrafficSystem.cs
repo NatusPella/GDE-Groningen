@@ -253,6 +253,10 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>The neighbourhood profile at a spot; null takes it from <see cref="Fleet"/>. What appears depends on it.</summary>
     public Func<double, double, int>? ProfileAt { get; set; }
 
+    // metres per second from which a road counts as a main road (70 km/h), and the share of 256 that carries freight there
+    private const double MainRoadSpeed = 19;
+    private const int MainRoadFreight = 100;
+
     /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>
     public long Place(int edge, double s, VehicleKind kind, DeterministicRandom random)
     {
@@ -276,8 +280,12 @@ public sealed partial class TrafficSystem : ISystem
         _routes[slot * RouteLength] = edge;
         _routes[slot * RouteLength] = edge;
         Rough(slot, out var x, out var y);
-        var variant = Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), ProfileAt?.Invoke(x, y) ?? Fleet?.ProfileIndex(x, y) ?? 0,
-            (int)(Conditions?.Invoke().Hour ?? 12));
+        var draw = (int)(random.Next() & 0x7fffffff);
+        var profile = ProfileAt?.Invoke(x, y) ?? Fleet?.ProfileIndex(x, y) ?? 0;
+        // on a motorway or trunk road many are on the way to work: vans, lorries and trailers, as on an industrial estate.
+        // The low bits of the draw decide, so no extra random number is taken.
+        if (car && _network.Edges[edge].SpeedMps >= MainRoadSpeed && (draw & 0xff) < MainRoadFreight) profile = Gde.Vehicles.TrafficLooks.Industrial;
+        var variant = Gde.Vehicles.TrafficLooks.Variant(draw, profile, (int)(Conditions?.Invoke().Hour ?? 12));
         _vehicles[slot].Variant = variant;
         var rig = car ? Gde.Vehicles.TrafficRigs.Of(variant) : default;
         _vehicles[slot].Front = (float)((car ? rig.Length : BikeLength) / 2);

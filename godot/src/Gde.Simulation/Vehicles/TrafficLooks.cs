@@ -37,6 +37,9 @@ public static class TrafficLooks
     public static int? ProfileOfArea(string area) => FleetData.Areas.TryGetValue(area, out var profile) ? profile : null;
 
     /// <summary>A variant number that remembers where and when the vehicle appeared.</summary>
+    /// <summary>The profile of an industrial estate: many vans, lorries and trailers.</summary>
+    public static readonly int Industrial = Math.Max(0, Array.IndexOf(FleetData.Profiles, "industrie"));
+
     public static int Variant(int random, int profile, int hour) => (random & 0x7fffff00) | (profile & 7) | ((hour % 24) << 3);
 
     private static int ProfileOf(int variant) => (variant & 7) % FleetData.Profiles.Length;
