@@ -30,6 +30,7 @@ public partial class Main
     private readonly MotionWatch _motion = new();
     private readonly List<AuditHit> _auditGlides = [];
     private HitchLog? _hitchLog;
+    private GcWatch? _gcWatch;
     private StreamWriter? _hitchRecords;
     private bool _auditHitchesOnly;
     private double _auditOwnMs, _auditJumpAt = double.MinValue;
@@ -65,6 +66,7 @@ public partial class Main
         AuditProbe.Movers = [];
         AuditProbe.Loads = [];
         _hitchLog = new HitchLog(T);
+        _gcWatch = new GcWatch();
         _hitchRecords = new StreamWriter(Path.Combine(_auditDirectory, "haperingen.jsonl")) { AutoFlush = true };
         _auditHitchesOnly = args.ContainsKey("--audit-hitches");
         if (_auditHitchesOnly) AuditProbe.Movers = null;
@@ -114,16 +116,18 @@ public partial class Main
         // counted every frame, so that each number belongs to one frame
         var loaded = new List<string>(AuditProbe.Loads!.Take(6));
         if (AuditProbe.Loads!.Count > 6) loaded.Add($"en {AuditProbe.Loads.Count - 6} meer");
-        var compiled = 0;
+        var compiled = new int[_auditCompiled.Length];
         for (var i = 0; i < _auditCompiled.Length; i++)
         {
             var total = (int)Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas + i);
-            compiled += total - _auditCompiled[i];
+            compiled[i] = total - _auditCompiled[i];
             _auditCompiled[i] = total;
         }
-        if (compiled > 0) loaded.Add($"{compiled} shaders gecompileerd");
+        // by source: a "draw" compile is the one that holds up the frame, "specialization" runs beside it
+        if (compiled.Sum() > 0) loaded.Add($"{compiled.Sum()} shaders gecompileerd (canvas {compiled[0]}, mesh {compiled[1]}, surface {compiled[2]}, draw {compiled[3]}, specialization {compiled[4]})");
         var (collections, paused) = (GC.CollectionCount(0), GC.GetTotalPauseDuration().TotalMilliseconds);
-        if (collections > _auditCollections) loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)})");
+        var reasons = _gcWatch?.Take() ?? "";
+        if (collections > _auditCollections) loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)}) [{reasons}; heap {GC.GetGCMemoryInfo().HeapSizeBytes >> 20} MB]");
         (_auditCollections, _auditPaused) = (collections, paused);
         var (resources, nodes) = (Performance.GetMonitor(Performance.Monitor.ObjectResourceCount), Performance.GetMonitor(Performance.Monitor.ObjectNodeCount));
         if (resources - _auditResources > 20 || nodes - _auditNodes > 50) loaded.Add($"+{resources - _auditResources:0} resources, +{nodes - _auditNodes:0} nodes");
@@ -138,7 +142,7 @@ public partial class Main
         var viewport = GetViewport().GetViewportRid();
         loaded.Add(FormattableString.Invariant(
             $"script {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
-        if (_auditOwnMs > 5) loaded.Add($"audit sample {_auditOwnMs:0} ms, excluded");
+        if (_auditOwnMs > 5) loaded.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, _texts[new TextKey("audit.report.own")], Math.Round(_auditOwnMs)));
         var slow = new SlowFrame(Math.Round(_auditClock, 2), Math.Round(rest), PlaceName(FocusX, FocusY) ?? "Ommeland", AuditActivity(),
             Math.Round(FocusX), Math.Round(FocusY), _auditClock - _auditJumpAt < 5, string.Join("; ", loaded));
         _hitchLog.Keep(slow);
@@ -460,6 +464,7 @@ public partial class Main
         _hitchRecords!.Dispose();
         GD.Print($"audit: {_hitchLog!.SlowFrames.Count} frames over 50 ms, {_hitchLog.SlowFrames.Count(f => f.Ms > HitchLog.Hang)} over 250 ms of {_hitchLog.Frames}");
         GD.Print($"audit: {_auditSamples} samples, {_auditKept.Count} pictures kept, {_audit.All.Count} findings in {_auditDirectory}");
+        if (_gcWatch is not null) GD.Print("audit: " + _gcWatch.Totals());
         _audit = null;
         AuditProbe.Movers = null;
         AuditProbe.Loads = null;

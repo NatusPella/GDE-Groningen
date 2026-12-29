@@ -566,8 +566,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var most = 0;
         foreach (var m in cell.Meshes)
             if (m.Kind is MeshKind.Ground or MeshKind.BuildingNear) most += m.Indices.Count;
-        List<System.Numerics.Vector3> corners = new(most);
-        List<GreenKind> kinds = new(most / 3);
+        // borrowed: the split keeps a copy of what grows, and this runs for every cell that streams in
+        var corners = ArrayPool<System.Numerics.Vector3>.Shared.Rent(most);
+        var kinds = ArrayPool<GreenKind>.Shared.Rent(most / 3);
+        var triangles = 0;
         foreach (var m in cell.Meshes)
         {
             if (m.Kind is not (MeshKind.Ground or MeshKind.BuildingNear)) continue;
@@ -578,12 +580,14 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 if (m.Normals[first].Y < 0.3f) continue;
                 var colour = m.Colors[first];
                 var grass = m.Kind == MeshKind.Ground && ((colour >> 24) & 15) == Gde.World.Surface.Grass;
-                var kind = grass ? GreenKinds.Of((int)((colour & 255) << 16 | (colour & 0xff00) | ((colour >> 16) & 255))) : GreenKind.Blocked;
-                for (var k = 0; k < 3; k++) corners.Add(m.Positions[m.Indices[t + k]]);
-                kinds.Add(kind);
+                for (var k = 0; k < 3; k++) corners[3 * triangles + k] = m.Positions[m.Indices[t + k]];
+                kinds[triangles++] = grass ? GreenKinds.Of((int)((colour & 255) << 16 | (colour & 0xff00) | ((colour >> 16) & 255))) : GreenKind.Blocked;
             }
         }
-        return GreenScatter.Split([.. corners], [.. kinds], x, z);
+        var patches = GreenScatter.Split(corners.AsSpan(0, 3 * triangles), kinds.AsSpan(0, triangles), x, z);
+        ArrayPool<System.Numerics.Vector3>.Shared.Return(corners);
+        ArrayPool<GreenKind>.Shared.Return(kinds);
+        return patches;
     }
 
     // triangles in their own order, each chunk with only the vertices it uses

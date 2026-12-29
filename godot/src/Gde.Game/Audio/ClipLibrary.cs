@@ -35,7 +35,7 @@ public sealed class ClipLibrary
     {
         var key = loop ? "loop:" + path : path;
         if (cache && _cache.TryGetValue(key, out var known)) return known;
-        Audit.AuditProbe.Loads?.Add("geluid " + path);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var full = Path.Combine(Root, path);
         AudioStream? stream = null;
         if (File.Exists(full))
@@ -55,6 +55,8 @@ public sealed class ClipLibrary
         }
         if (stream is null) GD.PushWarning($"audio: {path} is missing or unreadable");
         if (cache) _cache[key] = stream;
+        Audit.AuditProbe.Loads?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"geluid {path} {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms"));
         return stream;
     }
 

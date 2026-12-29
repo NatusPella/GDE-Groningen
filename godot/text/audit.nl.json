@@ -7,6 +7,7 @@
   "audit.report.found": "Aantal plekken met een bevinding",
   "audit.report.height": "hoogte",
   "audit.report.picture": "beeld",
+  "audit.report.own": "tijdens een meting van {0} ms, niet meegeteld",
   "audit.report.onscreen": "op het scherm",
   "audit.kind.overlap": "Voertuigen in elkaar",
   "audit.kind.floating": "Zweeft",
