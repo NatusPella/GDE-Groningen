@@ -166,6 +166,7 @@ public partial class Main
         if (_session.Activities.Data.Collections.TryGetValue("uitkijkpunten", out var viewpoints))
             foreach (var item in viewpoints.Items)
                 if (item is { X: { } x, Y: { } y }) pins.Add(new MapPin("uitkijkpunt", x, y));
+        foreach (var (x, y) in _session.Map.HighPlaces(Me)) pins.Add(new MapPin("uitkijkpunt", x, y, T("map.pin.high")));
         foreach (var (key, x, y) in SportPlaces()) pins.Add(new MapPin("padel", x, y, T(key)));
         foreach (var (x, y) in Craft.PigeonSystem.Spots) pins.Add(new MapPin("duif", x, y, T("map.pin.pigeon")));
         foreach (var camera in _session.Police.Cameras)
