@@ -253,8 +253,8 @@ public sealed partial class InteriorController : Node3D
             }
             if ((view.Level == 0 || Flat(view) > 0) && _system.TryGetResident(view.Plan.Building, out var resident, out var spot, Flat(view)))
             {
-                // asleep is not knocked out: the sleeper lies still, the knockdown is for who was struck
-                var pose = resident.State switch { ResidentState.Down => CharacterAction.Down, ResidentState.Asleep => CharacterAction.ReadProne, _ => CharacterAction.Move };
+                // asleep is not knocked out: the sleeper sits in the armchair, the knockdown is for who was struck
+                var pose = resident.State switch { ResidentState.Down => CharacterAction.Down, ResidentState.Asleep => CharacterAction.Sit, _ => CharacterAction.Move };
                 Figure(Figures - 1 - v, spot, FloorOf(view.Plan), frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), pose);
             }
         }
