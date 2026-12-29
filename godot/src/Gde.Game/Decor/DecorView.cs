@@ -48,7 +48,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
 
     // the horse and cart on the market square of Bourtange: a slow round that follows from the tick count, so it stands
     // on the same spot in every game
-    private const double CartX = 42470, CartY = 22806, CartRound = 14, CartSpeed = 1.1, CartReach = 250;
+    private const double CartReach = 250;
     private Node3D? _cart;
 
     /// <summary>Whether the player asked for less movement.</summary>
@@ -81,27 +81,32 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     {
         var (x, y) = focus();
         var hour = session.Clock.Hour;
-        var out_ = hour is >= 9 and <= 20 && Math.Abs(CartX - x) < CartReach && Math.Abs(CartY - y) < CartReach && session.World.Terrain is not null;
+        var out_ = BourtangeCart.Out(hour) && Math.Abs(BourtangeCart.X - x) < CartReach && Math.Abs(BourtangeCart.Y - y) < CartReach && session.World.Terrain is not null;
         if (_cart is null && out_ && Horse() is { } horse) AddChild(_cart = Cart(horse));
         if (_cart is null) return;
         _cart.Visible = out_;
         if (!out_) return;
-        var angle = session.Simulation.TickCount * Gde.Core.Simulation.TickSeconds * CartSpeed / CartRound % Math.Tau;
-        double px = CartX + Math.Cos(angle) * CartRound, py = CartY + Math.Sin(angle) * CartRound;
+        var (px, py, heading) = BourtangeCart.At(session.Simulation.TickCount);
         _cart.Position = new Vector3((float)(px - ox), Height(px, py), (float)(py - oy));
-        _cart.Rotation = new Vector3(0, -(float)(angle + Math.PI / 2), 0);
+        _cart.Rotation = new Vector3(0, -(float)heading, 0);
     }
 
     // the horse ahead (the models face +x), the flat cart with barrels and two spoked wheels behind it, shafts between
     private static Node3D Cart(Mesh horse)
     {
         var root = new Node3D();
-        root.AddChild(new MeshInstance3D { Mesh = horse, Position = new Vector3(1.5f, 0, 0) });
+        root.AddChild(new MeshInstance3D { Mesh = horse, Position = new Vector3(1.4f, 0, 0) });
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
         var shapes = new Countryside.AnimalMeshes.Shapes()
             .Box(-1.4f, 0.8f, 0, 2.1f, 0.14f, 1.3f, 0x6e4a2a).Box(-1.4f, 1.02f, 0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630)
             .Box(-1.4f, 1.02f, -0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630).Box(-2.42f, 1.02f, 0, 0.08f, 0.32f, 1.3f, 0x7d5630)
-            .Box(0.35f, 0.82f, 0.42f, 1.5f, 0.08f, 0.08f, 0x4a3322).Box(0.35f, 0.82f, -0.42f, 1.5f, 0.08f, 0.08f, 0x4a3322)
+            // the shafts run along both flanks up to the collar, with the straps that hold the horse in them
+            .Box(0.85f, 0.98f, 0.44f, 2.55f, 0.09f, 0.08f, 0x4a3322).Box(0.85f, 0.98f, -0.44f, 2.55f, 0.09f, 0.08f, 0x4a3322)
+            .Box(1.98f, 1.25f, 0.34f, 0.12f, 0.62f, 0.1f, 0x2a1c10).Box(1.98f, 1.25f, -0.34f, 0.12f, 0.62f, 0.1f, 0x2a1c10)
+            .Box(1.98f, 1.56f, 0, 0.12f, 0.1f, 0.78f, 0x2a1c10).Box(1.98f, 0.95f, 0, 0.12f, 0.1f, 0.78f, 0x2a1c10)
+            .Box(1.0f, 1.42f, 0, 0.14f, 0.07f, 0.92f, 0x2a1c10).Box(1.0f, 1.2f, 0.44f, 0.08f, 0.46f, 0.05f, 0x2a1c10)
+            .Box(1.0f, 1.2f, -0.44f, 0.08f, 0.46f, 0.05f, 0x2a1c10)
+            .Box(0.9f, 1.55f, 0.3f, 2.6f, 0.025f, 0.025f, 0x2a1c10).Box(0.9f, 1.55f, -0.3f, 2.6f, 0.025f, 0.025f, 0x2a1c10)
             .Box(-1.9f, 1.18f, 0.28f, 0.5f, 0.6f, 0.5f, 0x8a5a2c).Box(-1.9f, 1.18f, -0.3f, 0.5f, 0.6f, 0.5f, 0x8a5a2c)
             .Box(-1.1f, 1.05f, 0.05f, 0.7f, 0.35f, 0.9f, 0xb89a62).Box(-0.45f, 1.0f, 0, 0.22f, 0.12f, 1.1f, 0x4a3322);
         foreach (var side in (ReadOnlySpan<float>)[-0.74f, 0.74f])
