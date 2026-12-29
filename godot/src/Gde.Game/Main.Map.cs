@@ -95,6 +95,7 @@ public partial class Main
         // police files and story runs come with the shared save; only the units are the host's own
         var police = _session.Police.Status(Me);
         map.Searching = police.Stars > 0 && police.Phase == PolicePhase.Search;
+        map.PoliceAt = police.Stars > 0 && police.LastSeen != default ? (police.LastSeen.X, police.LastSeen.Y) : null;
         if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
         if (police.Stars > 0)
         {

@@ -9,6 +9,8 @@ public sealed partial class MapState
     public readonly List<MapUnit> Units = [];
     /// <summary>The police have lost this player and are searching: the minimap shows where they look.</summary>
     public bool Searching;
+    /// <summary>Where the police last saw this player, null when they have no spot.</summary>
+    public (double X, double Y)? PoliceAt;
     /// <summary>Until this tick of the clock the rim of the small map glows: a new region was found.</summary>
     public ulong DiscoveredUntil;
     /// <summary>The units whose view is drawn on the small map.</summary>

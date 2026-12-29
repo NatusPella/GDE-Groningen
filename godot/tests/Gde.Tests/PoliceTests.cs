@@ -245,6 +245,20 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void TheSpotOfThePoliceStaysPutWhileThePlayerIsOutOfSight()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Around.Blind = true;
+        g.Run(1);
+        var spot = g.Police.Status(One).LastSeen;
+        g.Run(5);
+        Check.Equal(PolicePhase.Search, g.Police.Status(One).Phase);
+        Check.Equal(spot, g.Police.Status(One).LastSeen);
+        Check.Equal(spot, g.Police.Status(One).SearchCenter);
+    }
+
+    [Test]
     public static void AnotherVehicleOutOfSightDropsAStar()
     {
         var g = new Game();

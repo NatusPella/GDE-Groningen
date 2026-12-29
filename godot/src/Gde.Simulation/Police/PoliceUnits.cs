@@ -143,7 +143,8 @@ public sealed partial class PoliceSystem
             }
         }
 
-        var center = file.Searching ? file.SearchCenter : player.Position;
+        // new units head for where the player was last seen, not for where the player is
+        var center = file.Searching ? file.SearchCenter : file.LastSeen != default ? file.LastSeen : player.Position;
         var country = _surroundings.IsCountry(player.Position);
         var night = _surroundings.IsNight;
         var min = file.Searching ? SearchSpawnMin : SpawnMin;
