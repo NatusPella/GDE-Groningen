@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Godot-versie (in aanbouw, nog niet uitgegeven): de startkaart van een activiteit noemt wat een medaille oplevert en zegt waarom een herhaling niets betaalt; een huis kopen, een voordeel, een clubuitkering, een bijna lege tank en huur die je niet kunt betalen geven nu een melding. Samen spelen: alles per speler; een gast ziet bij een dagprijs vooraf soms nog het bedrag dat hij vandaag al had.
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de rand van de weg ziet eruit zoals in Nederland: stoepbanden met voegen, een goot met kolken, zand en onkruid, een scheve of ontbrekende tegel en reparaties in het asfalt. De stoep loopt door over de uitrit van een 30-straat of woonerf, een woonerf is één straatvlak zonder band, bij oversteekplaatsen en parkeervakken is de band verzonken en langs een landweg gaat het asfalt rommelig over in zand en gras. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, iedereen ziet hetzelfde.
