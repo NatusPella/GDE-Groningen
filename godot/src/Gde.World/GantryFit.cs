@@ -12,7 +12,7 @@ public sealed record GantrySpan(double LeftLeg, double RightLeg, double[] Lanes,
 /// </summary>
 public static class GantryFit
 {
-    private const double Search = 30, Step = 0.5, Margin = 1.0, FurthestLeg = 14;
+    private const double Search = 30, Step = 0.5, Margin = 1.0, FurthestLeg = 30; // over a second carriageway and its slip road
     public const double LeastLane = 2.6;
 
     /// <param name="paved">Is there carriageway for this direction of travel here?</param>

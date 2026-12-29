@@ -80,6 +80,10 @@ public sealed class RoadFeatures
     public List<Point> Signals { get; } = [];
     /// <summary>Where OpenStreetMap has level crossings, one spot per track and road.</summary>
     public List<Point> LevelCrossings { get; } = [];
+    /// <summary>Raised crossroads (traffic_calming=table) mapped as a spot.</summary>
+    public List<Point> Tables { get; } = [];
+    /// <summary>Raised stretches of street mapped as a way.</summary>
+    public List<Point[]> TableWays { get; } = [];
 
     private const double SignalCell = 100;
     private Dictionary<(int, int), List<Point>>? _signalGrid;
@@ -143,6 +147,9 @@ public sealed class RoadFeatures
         result.Refuges.AddRange(root.GetProperty("refuges").EnumerateArray().Select(At));
         result.Signals.AddRange(root.GetProperty("signals").EnumerateArray().Select(At));
         result.LevelCrossings.AddRange(root.GetProperty("crossings").EnumerateArray().Select(At));
+        if (root.TryGetProperty("tables", out var tables)) result.Tables.AddRange(tables.EnumerateArray().Select(At));
+        if (root.TryGetProperty("tableWays", out var tableWays))
+            result.TableWays.AddRange(tableWays.EnumerateArray().Select(w => w.EnumerateArray().Select(At).ToArray()));
         foreach (var w in root.GetProperty("windows").EnumerateArray())
             result.Windows.Add(new LoadingWindow(w.GetProperty("when").GetString()!, w.GetProperty("pts").EnumerateArray().Select(At).ToArray()));
 

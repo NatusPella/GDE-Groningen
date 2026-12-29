@@ -307,7 +307,7 @@ public partial class Main
         var fair = on?.Kind.Sound == "kermis";
         var around = Surroundings(delta) with
         {
-            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom || Underground, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
             Room = _interiors?.RoomKind,
         };
         // a film sounds like its own scene, and the player's car and feet are not in it

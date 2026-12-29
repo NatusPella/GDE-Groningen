@@ -64,6 +64,15 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void SomeoneDroppedInABuildingStepsOut()
+    {
+        var world = World();
+        var (x, y) = world.OutOfBuilding(410, 220);
+        Check.That(!world.InBuilding(x, y) && Math.Abs(x - 410) + Math.Abs(y - 220) < 40, $"stepped out to {x:0},{y:0}");
+        Check.That(world.OutOfBuilding(300, 300) == (300, 300), "outside nothing moves");
+    }
+
+    [Test]
     public static void TerrainSurfaces()
     {
         var world = World();

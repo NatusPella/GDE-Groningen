@@ -62,7 +62,12 @@ public sealed partial class GameSession
     private void AddStreet(ParkingBays bays)
     {
         Vehicles.PoliceNear = OfficerNear;
-        Parking = new ParkingSystem(ParkingData, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
+        Parking = new ParkingSystem(ParkingData, Vehicles, Economy.Wallet, id => Street.IsStreet(id))
+        {
+            InCarPark = (x, y, z) => Math.Abs(x - Gde.Forum.ForumPlan.CentreX) < 80 && Math.Abs(y - Gde.Forum.ForumPlan.CentreY) < 65
+                && z - World.GroundHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY) is var under && under <= Gde.Forum.ForumGarage.Under
+                && Gde.Forum.ForumGarage.Contains(x, y, under),
+        };
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);

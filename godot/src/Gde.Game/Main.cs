@@ -33,6 +33,7 @@ public partial class Main : Node3D
     public override async void _Ready()
     {
         ErrorLog.Install();
+        LoadClock.Step("start");
         // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
         // the runtime on a phone (Mono) has no latency modes and throws, which would end the start right here
         if (!OS.HasFeature("android")) System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
@@ -116,6 +117,7 @@ public partial class Main : Node3D
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
+            LoadClock.Step("eerste beeld");
         }
         // a world that cannot be read says so: without this the loading screen stays up for ever
         try
@@ -141,11 +143,13 @@ public partial class Main : Node3D
         (_originX, _originY) = (x, y);
         _fixedQuality = args.ContainsKey("--quality");
         SetupScene(args);
+        LoadClock.Step("scene");
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
         if (args.TryGetValue("--occlusion", out var occlusion)) _occlusion = occlusion != "off";
         _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
+        LoadClock.Step("street-models");
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
@@ -155,6 +159,7 @@ public partial class Main : Node3D
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
         _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
+        LoadClock.Step("sessie");
         GuardSystems();
         Stamp(0.25f);
         _session.UseProps(data);
@@ -165,6 +170,7 @@ public partial class Main : Node3D
         _carDebugOn = args.ContainsKey("--car-debug");
         SetupPlayer(x, y, args, atHome);
         SetupModules();
+        LoadClock.Step("modules");
         Stamp(0.4f);
         SetupMoves();
         SetupExtras();
@@ -197,6 +203,7 @@ public partial class Main : Node3D
         SetupAudit(args);
         SetupPlayBot(args);
         _started = true;
+        LoadClock.Step("opgezet");
     }
 
     // What a building hides is not drawn. Not on Ultra, where the test on the processor cost more than the graphics
@@ -278,9 +285,10 @@ public partial class Main : Node3D
 
         if (!_ready)
         {
+            LoadClock.Frame();
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
-            if (_land) _walkZ = _session.World.GroundHeight(_walkX, _walkY);
+            if (_land) Land();
             _land = false;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0)
@@ -291,6 +299,7 @@ public partial class Main : Node3D
             _warm = WarmFrames;
             if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
+            LoadClock.Step("tegels");
             return;
         }
 

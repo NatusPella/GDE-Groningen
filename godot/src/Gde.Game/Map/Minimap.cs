@@ -118,6 +118,20 @@ public partial class Minimap : Control
         }
     }
 
+    // below the street the map shows the level itself: its walls, not the town above
+    private void PaintUnder(MapCanvas canvas)
+    {
+        canvas.DrawRect(new Rect2(0, 0, Side, Side), MapStyle.Paper);
+        var walls = _state.Underground < 0 ? Gde.Forum.BikeStall.Solids : Gde.Forum.ForumGarage.Walls(_state.Underground);
+        foreach (var w in walls)
+        {
+            var (ax, ay) = Gde.Forum.ForumPlan.ToWorld(w.Au, w.Av);
+            var (bx, by) = Gde.Forum.ForumPlan.ToWorld(w.Bu, w.Bv);
+            canvas.DrawLine(_view.ToScreen(ax, ay), _view.ToScreen(bx, by), MapStyle.Ink, Math.Max(3, (float)w.Radius * 2 * _view.Scale), true);
+        }
+        canvas.DrawCircle(_view.ToScreen(_state.At.X, _state.At.Y), 10, UiTheme.Yellow, true, -1, true);
+    }
+
     private void Paint(MapCanvas canvas)
     {
         // the engine draws a minimap built during a film before its first _Process: there is no view yet
@@ -127,6 +141,11 @@ public partial class Minimap : Control
             return;
         }
         if (_state.Map is not { } map || _view.Scale <= 0) return;
+        if (_state.Underground != 0)
+        {
+            PaintUnder(canvas);
+            return;
+        }
         // after a jump everything at once, else the map stays grey for seconds
         _state.Images?.Base(canvas, _view, Side, _state.Rush ? 8 : 1);
         // one new tile a frame in play: the minimap is drawn all the time

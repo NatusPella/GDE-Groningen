@@ -34,7 +34,7 @@ internal static class InteriorBake
         var keys = entries.Select(t => t.Name).Where(k => only is null || only.Contains(k)).ToList();
         var done = new Done[keys.Count];
         // a tile with its plans takes much memory: not one per core of a small machine
-        var jobs = Math.Clamp((int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (2L << 30)), 1, Environment.ProcessorCount);
+        var jobs = Math.Clamp((int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (2L << 30)), 1, System.Environment.ProcessorCount);
         Parallel.For(0, keys.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i => done[i] = Tile(source, tiles[keys[i]], output, spots, models, doors));
 
         var shapes = new Dictionary<ulong, List<ShapePart>>();

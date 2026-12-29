@@ -28,6 +28,11 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
     public double GroundHeight(double x, double y) => inner.GroundHeight(x, y);
     public double GroundHeight(double x, double y, double from) => inner.GroundHeight(x, y, from);
 
+    public int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found) => inner.ObstaclesFor(x, y, z, radius, found);
+    public (double Dx, double Dy) Carry(double x, double y, double z, double seconds) => inner.Carry(x, y, z, seconds);
+    public double SpeedCap(double x, double y, double z) => inner.SpeedCap(x, y, z);
+    public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => inner.Dock(x, y, z);
+
     public double Grip(double x, double y) => inner.Grip(x, y);
 
     public double FuelPrice(double x, double y) => inner.FuelPrice(x, y);

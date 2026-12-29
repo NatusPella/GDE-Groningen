@@ -12,9 +12,9 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 |---|---|---|---|
 | `test.yml` (Tests) | nu: elke push (`**`), fork-PR's en met de hand (doelbeleid: `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`) | de volledige testsuite in 4 delen + rapport | zie onder |
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
-| `godot.yml` | PR naar `main` en `godot/main`, push naar `godot/main` en `ci/godot-test-*`; met de hand; door `godot-release.yml` | Godot-port: geheimenscan, `spec_check`, `godot_workflow_test`, `dotnet build` en de tests op Linux, zonder wereld | ca. 1,5 min zonder de repocontroles (26-12); daarmee nog niet gemeten |
+| `godot.yml` | PR naar `main` en `godot/main`, push naar `main`, `godot/main` en `ci/godot-test-*`; met de hand; door `godot-release.yml` | Godot-port: geheimenscan, `spec_check`, `godot_workflow_test`, `dotnet build` en de tests op Linux, zonder wereld | ca. 1,5 min zonder de repocontroles (26-12); daarmee nog niet gemeten |
 | `godot-beelden.yml` | push naar `ci/godot-beeld-*`; met de hand (pas op `main`) | screenshots van de Godot-port onder Xvfb, artifact `godot-beelden` | ca. 60 min (27-12) |
-| `godot-release.yml` | tag `godot-vX.Y.Z` (of `-proef.N`), push naar `ci/godot-release-proef`, met de hand (pas op `main`) | release van de Godot-port, zie "Godot-port" | droogloop eerst op 27-12; publiceren nog nooit gedraaid |
+| `godot-release.yml` | tag `vX.Y.Z` (of `-proef.N`), push naar `ci/godot-release-proef`, met de hand (pas op `main`) | release van de Godot-port, zie "Godot-port" | droogloop eerst op 27-12; publiceren nog nooit gedraaid |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
 | `beeld.yml` | met de hand; beleid: push naar `ci/beeld-*` en `ci/integratie` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
 | `samen-vensters.yml` | met de hand; push naar `ci/samen-**` | de Samen-spelen-testbank (`scripts/coop/testbank.mjs`) met een host en 1 of 2 gasten als echte Electron-vensters onder Xvfb, per suite een keuring en beelden, artifact `samen-vensters` (zie Samen spelen in vensters) | nog niet gemeten |
@@ -96,6 +96,12 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 ## Godot-port (`godot.yml`, `godot-beelden.yml`, `godot-pakket.yml`, `godot-release.yml`)
 
 **Godot zelf** wordt alleen in deze workflows gedownload (nieuw ten opzichte van het JavaScript-spel): `.github/actions/godot-setup` haalt Godot 4.8 (.NET) en zo nodig de exportsjablonen (ca. 1,1 GB) van `github.com/godotengine/godot-builds`, met vaste versie en sha256. Een nieuwe Godot-versie is daar aanpassen, samen met `Godot.NET.Sdk` in `Gde.Game.csproj`. Voor de export komen de .NET-runtimepakketten van nuget.org; de beelden installeren Xvfb en Mesa met `apt-get`.
+
+**Gelijktijdig en bewaren.** Een releaserun gebruikt hooguit een stuk of tien jobs tegelijk, waarvan twee op macOS: binnen de
+grens van het gratis plan (20, waarvan 5 macOS); start er geen zware beeldruns naast. De pakketten (samen ca. 6 GB) blijven
+3 dagen als artifact staan; na de publicatie staan ze bij de release. `godot.yml` bewaart de NuGet-pakketten in de cache,
+`godot-pakket.yml` de luchtfoto's. Godot en de exportsjablonen worden elke keer opnieuw gehaald: ze zijn te groot voor de
+cachegrens van 10 GB en het ophalen van GitHub is snel.
 
 **De wereld** staat niet in git. `.github/actions/godot-wereld` pakt `gde-world.tgz` uit een artifact van de run, een `world-build`-run of een release (standaard de nieuwste), dezelfde bronnen als het JavaScript-spel. De hele wereld wordt daarna in de run gebakken (`godot/scripts/bake.sh` naar `godot/data/wereld`, ADR 0111, met Node, de vastgepinde three.js en de luchtfoto van PDOK voor de tegels die nog geen grondkleur hebben). Zonder wereld slaan de wereldtests zichzelf over.
 
