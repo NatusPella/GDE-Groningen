@@ -80,4 +80,20 @@ public static class CrossingTests
         Check.Equal(1, CrossingLayout.Posts(Site(Road("major", 7, oneWay: true))).Count);
         Check.Equal(0, CrossingLayout.Posts(Site(Road("major", 7, barrier: "no"))).Count(p => p.Boom));
     }
+
+    [Test]
+    public static void OneRoadNamedThreeTimesGetsOneSetOfPosts()
+    {
+        // as at the Stationsstraat: two entries without length, one with, four metres further along the road
+        var roads = CrossingLayout.Merged([
+            new CrossingRoad(0, 0, Math.PI / 2 + 0.05, 10, "major", false),
+            new CrossingRoad(0, 4, -Math.PI / 2, 10, "major", false, 0, 3.9),
+            new CrossingRoad(-8, 0, Math.PI / 2, 2, "cycle", false, 0, 4),
+            new CrossingRoad(12, 0, Math.PI / 2, 10, "major", false),
+        ]);
+        Check.Equal(3, roads.Count);
+        var main = roads.Single(r => r.Category == "major" && r.X == 0);
+        Check.That(Math.Abs(main.From) < 1e-9 && Math.Abs(main.To - 4) < 1e-9, $"span {main.From}..{main.To}");
+        Check.Equal(2, CrossingLayout.Merged([Road("normal", 7, oneWay: true), Road("normal", 7, oneWay: true)]).Count);
+    }
 }
