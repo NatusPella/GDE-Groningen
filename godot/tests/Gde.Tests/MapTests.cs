@@ -37,6 +37,19 @@ public static class MapTests
     [Test]
     public static void WaterEdgesLieUnderTheWater() => Check.That(MapLayer.WaterEdge < MapLayer.Water, "outlines show across the water");
 
+    // a lake cut open to an island runs along its cut twice: the whole of it must still be filled
+    [Test]
+    public static void ARingCutOpenToAnIslandIsFilled()
+    {
+        System.Numerics.Vector2[] ring =
+        [
+            new(0, 0), new(50, 0), new(100, 0), new(100, 100), new(0, 100), new(0, 0),
+            new(40, 40), new(40, 60), new(60, 60), new(60, 40), new(40, 40),
+        ];
+        var filled = Gde.World.Polygons.Triangulate(ring).Sum(t => Gde.World.Polygons.Cross(t.B - t.A, t.C - t.A) / 2);
+        Check.That(Math.Abs(filled - 9600) < 1, "filled " + filled);
+    }
+
     [Test]
     public static void FogSurvivesEncoding()
     {

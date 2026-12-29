@@ -28,14 +28,27 @@ public static class Polygons
         if (Area(ring) < 0) order.Reverse();
         var i = 0;
         var misses = 0;
-        while (order.Count > 3 && misses <= order.Count)
+        var strict = false;
+        while (order.Count > 3)
         {
+            if (misses > order.Count)
+            {
+                // stuck on a ring that touches itself (a lake cut open to its islands): first drop a corner without
+                // area, then let points that only lie on an edge no longer block, else a piece of the lake stays open
+                misses = 0;
+                var flat = Flat(ring, order);
+                if (flat >= 0) order.RemoveAt(flat);
+                else if (!strict) strict = true;
+                else break;
+                continue;
+            }
             var (p, c, n) = (order[(i + order.Count - 1) % order.Count], order[i % order.Count], order[(i + 1) % order.Count]);
-            if (IsEar(ring, order, p, c, n))
+            if (IsEar(ring, order, p, c, n, strict ? 0.01f : 0))
             {
                 result.Add((ring[p], ring[c], ring[n]));
                 order.RemoveAt(i % order.Count);
                 misses = 0;
+                strict = false;
             }
             else
             {
@@ -48,7 +61,17 @@ public static class Polygons
         return result;
     }
 
-    private static bool IsEar(IReadOnlyList<Vector2> ring, List<int> order, int p, int c, int n)
+    private static int Flat(IReadOnlyList<Vector2> ring, List<int> order)
+    {
+        for (var k = 0; k < order.Count; k++)
+        {
+            var before = ring[order[(k + order.Count - 1) % order.Count]];
+            if (MathF.Abs(Cross(ring[order[k]] - before, ring[order[(k + 1) % order.Count]] - before)) <= 1e-3f) return k;
+        }
+        return -1;
+    }
+
+    private static bool IsEar(IReadOnlyList<Vector2> ring, List<int> order, int p, int c, int n, float edge)
     {
         Vector2 a = ring[p], b = ring[c], d = ring[n];
         if (Cross(b - a, d - a) <= 0) return false;
@@ -56,7 +79,8 @@ public static class Polygons
         {
             var q = ring[i];
             if (i == p || i == c || i == n || q == a || q == b || q == d) continue;
-            if (Cross(b - a, q - a) >= 0 && Cross(d - b, q - b) >= 0 && Cross(a - d, q - d) >= 0) return false;
+            float first = Cross(b - a, q - a), second = Cross(d - b, q - b), third = Cross(a - d, q - d);
+            if (edge > 0 ? first > edge && second > edge && third > edge : first >= 0 && second >= 0 && third >= 0) return false;
         }
         return true;
     }
