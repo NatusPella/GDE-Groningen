@@ -13,7 +13,8 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Grondkleur, wegdek, hekken (gepinde tegels) | `scripts/world/groundcolor_bake.mjs` via de stap hierboven | `gdt.js`, `groundcolor.js`, `bakedao.js`, `polygon.js`, `rdnew.js` | in de tegels | om: `GroundColourBake.cs`, `TileBlob.cs`, `Jpeg.cs` |
 | Herkenningspunten | `Heroes.cs`, `Framing.cs` | per sleutel in C# (`Models/`, ADR 0116), de rest bevroren gegevens (`godot/data-src/landmarks/`) | driehoeken per pand | om; verversen met `hero_export.mjs` en `kit_export.mjs` (niet in de bake) |
 | Winkels, winkeltypen, wegwijzers, jachthavens, bordenvlakken | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/`, `facilities.json`, `shopplaces.json`, `marinas.json`, `wegwijzers.json.gz`) | in het scenerybestand | om: `SceneryExport.cs`, `Shops.cs`, `SignBoards.cs`, `Earcut.cs`, `RdNew.cs` |
-| Verkeersborden (plaatsing), plaatsnaamborden, vestingdecor, straatmeubilair | `scenery_export.mjs`, `street_export.mjs` | `roadsigns/placement.js`, `mapillarysigns.js`, `placesigns.js`, `monumentdecor.js`, `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` en het laden van de wereld (`tileworld.js`) | idem, plus een binair straatbestand | open |
+| Verkeersborden (plaatsing), plaatsnaamborden, vestingdecor | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/signs.json`, `game/data/mapillary_borden.json.gz`, `facilities.json`) | in het scenerybestand | om: `SignExport.cs`, `SignRules.cs`, `SignRoads.cs`, `SpeedLimit.cs`, `Mapillary.cs`, `MonumentDecor.cs` |
+| Straatmeubilair | `scenery_export.mjs`, `street_export.mjs` | `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` en het laden van de wereld (`tileworld.js`) | straatsoorten, wegwerken en een binair straatbestand | open |
 | Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
 | Interieurs | `scripts/bake_interiors.sh` | niets meer; de tabellen van de herkenningspunten staan in `own_models.json` | `interiors/` (hangt van de wereld af) | om: `Gde.Baker interiors`, zie [GODOT-INTERIEUR-CSHARP.md](GODOT-INTERIEUR-CSHARP.md) |
 
@@ -33,14 +34,34 @@ de C#-tests te draaien met `game/js` tijdelijk weggehaald (1550 geslaagd, 0 misl
 | Waar | Wat | Gevolg zonder `game/js` | Nodig om het los te maken |
 |---|---|---|---|
 | De bronwereld (`desktop/build.mjs` + `scripts/world/`, ook via `play.sh` en de wereld-artifact van CI) | ongeveer 2100 modules | geen nieuwe wereld | C#-wereldbouwer P10 tot en met P13 ([GODOT-WERELDBOUW-CSHARP.md](GODOT-WERELDBOUW-CSHARP.md)) |
-| `scenery_export.mjs` (bake) | 114 modules: wereld laden, bordenplaatsing, plaatsnaamborden, vestingdecor, straatmeubilair | de bake stopt | de kaart, `junctions.js`, `roadsigns/`, `speedlimit.js`, `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` in C# |
+| `scenery_export.mjs` (bake) | wereld laden en straatmeubilair | de bake stopt | `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` (samen ongeveer 3400 regels, plus wat ze importeren) in C# |
 | `npm run stage -- --no-world` in de `godot-*`-workflows | three.js in `desktop/vendor-cache`, alleen voor `scenery_export.mjs` | de stap bouwt de JavaScript-game en faalt | vervalt met `scenery_export.mjs` |
-| `scripts/update_manifest.mjs` (`godot-release.yml`, `godot_workflow_test.mjs`) | `updatecheck.js` (versies vergelijken) | release en test falen | de twee functies en het voorvoegsel naar `scripts/` |
 | `scripts/spec_check.mjs`, `scripts/text_audit.mjs`, `scripts/lib/ds3_regels.mjs` (CI-poorten, ook `godot.yml`) | lezen bronbestanden van de game voor tellers en teksten | poorten falen of tellen niets | de specs en controles opschonen bij het verwijderen |
 | Verversgereedschap (niet in de bake): `hero_export.mjs`, `kit_export.mjs`, `models_export.mjs`, `model_data_export.mjs`, `tools/*/`, `data-src/*/*.mjs`, `godot/scripts/menu_icons.mjs` | de modelbouwers en gegevens van de game | de bevroren uitvoer is dan de bron | niets, of het gereedschap weghalen |
 
 Los sinds 29-12: de C#-tests (vergelijkingen met de game slaan zich over als `game/js` weg is) en
-`scripts/world/aerialphoto.mjs` (eigen kopie van het tegelraster, bewaakt door `scripts/aerialphoto_test.mjs`).
+`scripts/world/aerialphoto.mjs` (eigen kopie van het tegelraster, bewaakt door `scripts/aerialphoto_test.mjs`) en
+`scripts/update_manifest.mjs` (`scripts/lib/releaseversion.mjs`, bewaakt door `scripts/releaseversion_test.mjs`).
+
+### Borden vergelijken
+
+`bash godot/scripts/signs_equivalence_test.sh <JS-wereld>` draait het script van voor de port en de C#-regels op dezelfde
+wereld en vergelijkt ze (`Gde.Baker compare-signs`, tolerantie 5 cm en 0,02 rad). Alleen een verschil dat niet in
+`tools/Gde.Baker/signs-known-differences.txt` staat, laat de test falen. Met de hand: `Gde.Baker signs <JS-wereld> <uit.json>`.
+
+Gemeten op 29-12 op de provinciewereld (script / C#): borden 26.789 / 26.784, plaatsnaamborden 7.688 / 7.686,
+vestingdecor 71 / 71, straatbeeldtellers gelijk. Verschillen: 22 borden weg en 17 erbij (overwegen: een andere weg bij de
+kruising bepaalt de limiet en dus J10 met of zonder bakens; B6, B1, J32 en L8 bij knooppunten), 14 plaatsnaamborden weg en
+12 erbij (een andere van twee wegen binnen 30 m krijgt het bord) en 1 vaandel 1,3 m verschoven. Vermoedelijke oorzaak is de
+volgorde waarin het spel tegels laadt en vasthoudt; dat is niet per geval nagegaan. Het script verschilt tussen twee eigen
+runs ook (13 verschillen, onder meer bij overwegen).
+
+Straatmeubilair na het uitkleden van het script: 1.995.720 stukken in het oude, 1.995.727 in het nieuwe, 760 records anders,
+wegwerken gelijk (169.040). Twee runs van het oude script: 1.995.720 en 1.995.776, 768 records anders.
+
+De knooppunten hangen, zoals in het script, aan de wegen die bij het eerste blok geladen zijn: buiten de stad en dat blok
+komen de borden uit de straatbeelden, zebra's, overwegen, parkeerplaatsen en fietspaden, niet uit de knooppuntregels. Dat is
+een fout van het oude script die bewust is overgenomen.
 
 Wat uit `game/` zelf gelezen blijft worden zijn gegevens en bestanden (`data/`, `facilities.json`, `shopplaces.json`,
 `marinas.json`, `stad.json`, `audio/`, `fonts/`, `models/`, `img/laad`). Die map mag dus niet in zijn geheel weg.

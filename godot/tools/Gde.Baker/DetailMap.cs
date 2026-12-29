@@ -12,7 +12,7 @@ namespace Gde.Baker;
 /// </summary>
 internal sealed class DetailMap
 {
-    private const int RailSection = 6, HeightSection = 10, PoiSection = 11;
+    private const int RailSection = 6, HeightSection = 10, PoiSection = 11, JunctionSection = 9;
     private const long OverlayGid = 20_000_000;
 
     private sealed record Entry(string File, long Offset, int Length, bool Streamed = false, int Rank = int.MaxValue, string Key = "");
@@ -34,6 +34,9 @@ internal sealed class DetailMap
         /// <summary>The place of the row in the order the game holds its roads (Roads()).</summary>
         public long Order, Gid;
         public bool Overlay;
+        /// <summary>The row of the tile this shape came from (roads only).</summary>
+        public Table? Row;
+        public int RowIndex;
     }
 
     private sealed record Building(Shape Outline, long Gid, string Type, bool Kept, bool Passages)
@@ -80,7 +83,7 @@ internal sealed class DetailMap
     private List<Point> _trees = [];
     private readonly Dictionary<Shape, Building> _buildings = new(ReferenceEqualityComparer.Instance);
     private (int I, int J, int Size) _block;
-    private bool _loaded;
+    private bool _loaded, _withPinned;
     private List<Shape> _roads = [];
     // the overlay rows of the pinned tiles come in the order of the stumps in the province index (tileworld.js loadTileWorld)
     private readonly Dictionary<string, int> _stubs = [];
@@ -166,10 +169,24 @@ internal sealed class DetailMap
         return bytes;
     }
 
+    /// <summary>Every tile, in the order of the two indices.</summary>
+    public IEnumerable<(int I, int J)> AllTiles() => _entries.Keys;
+
+    /// <summary>The junction rows of the loaded tiles (section JUNCTIONS, junctions.js tileListNodes).</summary>
+    public IEnumerable<(Table Table, int Row)> JunctionRows()
+    {
+        Load();
+        foreach (var table in _loadedJunctions)
+            for (var r = 0; r < table.Rows; r++) yield return (table, r);
+    }
+
+    private readonly List<Table> _loadedJunctions = [];
+
     /// <summary>The block the next questions are about; its tiles are read at the first one.</summary>
-    public void Block(int i, int j, int size)
+    public void Block(int i, int j, int size, bool withPinned = false)
     {
         _block = (i, j, size);
+        _withPinned = withPinned;
         _loaded = false;
     }
 
@@ -187,14 +204,19 @@ internal sealed class DetailMap
         _buildings.Clear();
         _trees = [];
         var tiles = new List<Tile>();
+        var wanted = new List<(int, int)>();
         for (var i = bi - 1; i <= bi + size; i++)
             for (var j = bj - 1; j <= bj + size; j++)
+                wanted.Add((i, j));
+        // the game keeps the whole built-up city loaded beside the block
+        if (_withPinned) wanted.AddRange(PinnedTiles().Where(p => p.I < bi - 1 || p.I > bi + size || p.J < bj - 1 || p.J > bj + size));
+        foreach (var (i, j) in wanted)
             {
                 if (!_entries.TryGetValue((i, j), out var entry)) continue;
                 if (!_tiles.TryGetValue((i, j), out var tile))
                 {
                     var tables = Gdt.ReadTile(Read(entry), out _,
-                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection) | Gdt.Section(Gdt.Trees) | Gdt.Section(Gdt.Green));
+                        Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Roads) | Gdt.Section(Gdt.Water) | Gdt.Section(RailSection) | Gdt.Section(HeightSection) | Gdt.Section(Gdt.Trees) | Gdt.Section(Gdt.Green) | Gdt.Section(JunctionSection));
                     // the pinned city keeps the water mapped twice, the streamed province leaves the twin out
                     _tiles[(i, j)] = tile = new Tile(tables, entry.Streamed && tables.TryGetValue(Gdt.Water, out var water) ? Twins(water) : [], entry.Rank,
                         _stubs.GetValueOrDefault(entry.Key, _stubs.Count + entry.Rank));
@@ -207,6 +229,10 @@ internal sealed class DetailMap
             if (tile.Tables.TryGetValue(HeightSection, out var t))
                 for (var r = 0; r < t.Rows; r++)
                     if (t.Get("z", r) is double[] z) heights.TryAdd((long)t.Number("gid", r, -1), z);
+
+        _loadedJunctions.Clear();
+        foreach (var tile in tiles)
+            if (tile.Tables.TryGetValue(JunctionSection, out var junctions)) _loadedJunctions.Add(junctions);
 
         var seen = new HashSet<(int, long)>();
         var roads = _roads = [];
@@ -229,6 +255,7 @@ internal sealed class DetailMap
                     {
                         shape.Width = t.Number("width", r, 0);
                         shape.Gid = gid;
+                        (shape.Row, shape.RowIndex) = (t, r);
                         shape.Overlay = gid >= OverlayGid;
                         shape.Order = shape.Overlay ? tile.Stub * 1_000_000L + r : gid;
                         shape.Rank = tile.Rank;

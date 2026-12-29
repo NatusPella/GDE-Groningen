@@ -11,6 +11,15 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
     return 0;
 }
 
+// the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with scenery_export.mjs)
+if (args is ["signs", var signWorld, var signFile])
+{
+    SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    return 0;
+}
+
+if (args is ["compare-signs", var expectedSigns, var madeSigns, .. var knownSigns]) return SignCompare.Run(expectedSigns, madeSigns, knownSigns.FirstOrDefault());
+
 // data-src/roads from an OpenStreetMap extract that is on disk already (OsmRoadFeatures.cs)
 if (args is ["osm-roads", var extract, var features])
 {
@@ -306,6 +315,7 @@ static Scenery LoadScenery(string? file, string? game, string input, string worl
             node.WaitForExit();
             if (node.ExitCode == 0)
             {
+                SignExport.Write(export, input, game!);
                 SceneryExport.Complete(export, world, game!);
                 return Scenery.Load(export);
             }
