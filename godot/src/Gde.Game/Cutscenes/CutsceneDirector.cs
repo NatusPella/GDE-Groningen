@@ -314,6 +314,24 @@ public partial class CutsceneDirector : Node3D
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
 
+    // a shop front stands against a real wall of the street the scene is played in
+    private CutsceneDef Snapped(CutsceneDef film, CutsceneSpot here)
+    {
+        if (Inside is null || film.Set is not null || !film.Props.Any(p => p.Kind == "winkelpui")) return film;
+        var (sin, cos) = Math.SinCos(here.Facing);
+        return film with
+        {
+            Props = [.. film.Props.Select(p =>
+            {
+                if (p.Kind != "winkelpui") return p;
+                double x = here.X + p.At[0] * cos - p.At[1] * sin, y = here.Y + p.At[0] * sin + p.At[1] * cos;
+                if (Gde.Ui.FacadeSnap.Against(here.X, here.Y, x, y, Inside) is not { } wall) return p;
+                double dx = wall.X - here.X, dy = wall.Y - here.Y;
+                return p with { At = [dx * cos + dy * sin, -dx * sin + dy * cos, p.At.Length > 2 ? p.At[2] : 0], Face = (wall.Facing - here.Facing) * 180 / Math.PI };
+            })],
+        };
+    }
+
     private void Open(CutsceneDef film)
     {
         _playing = _queue.Take(film.Scenes.Length).ToArray();
@@ -332,7 +350,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(film, here, _people, FilmModels.Build, Ground);
+        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
@@ -365,8 +383,19 @@ public partial class CutsceneDirector : Node3D
                 _confirmed = _subtitled;
             }
         }
+        // a voice longer than its cue stretches the scene (game/js/voicetiming.js): the next line and the end wait for it
+        var next = _line < lines.Length ? lines[_line].At : _film.Duration;
+        if (_time + delta >= next && _audio.Speaking && _voiceWait < MostVoiceWait)
+        {
+            _voiceWait += delta;
+            return;
+        }
+        _voiceWait = 0;
         _time += delta;
     }
+
+    private const double MostVoiceWait = 8;
+    private double _voiceWait;
 
     private void Speak()
     {
@@ -381,6 +410,7 @@ public partial class CutsceneDirector : Node3D
             // through the mixer: the voice slider, mute and ducking apply
             if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
             else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story);
+            if (_line < lines.Length && _playing.First(s => s.Id == lines[_line].Scene).Lines[lines[_line].Line].Clip is { } coming) _audio.Prewarm(coming);
         }
         else if (_subtitled >= 0 && _time > lines[_subtitled].At + lines[_subtitled].Dur + 0.25)
         {

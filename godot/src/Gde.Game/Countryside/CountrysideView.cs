@@ -216,6 +216,9 @@ public partial class CountrysideView : Node3D
     /// <summary>A machine working a field: where, how high, which way, and whether it harvests.</summary>
     public Action<double, double, double, double, bool>? Dust { get; set; }
 
+    /// <summary>A machine that is ploughing at this spot: the gulls follow it.</summary>
+    public Action<double, double>? Ploughing { get; set; }
+
     // one that stands still raises nothing
     private bool MachineMoved(in FarmerView f)
     {
@@ -236,7 +239,11 @@ public partial class CountrysideView : Node3D
             {
                 var basis = new Basis(Vector3.Up, (float)-f.Heading) * ModelRegister.AlongX;
                 _machines.SetInstanceTransform(machines++, new Transform3D(basis, Place(f.X, f.Y)));
-                if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+                if (MachineMoved(f))
+                {
+                    Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
+                    if (f.Task == FieldTask.Plough) Ploughing?.Invoke(f.X, f.Y);
+                }
                 continue;
             }
             var speed = delta > 0 && _stood.TryGetValue(i, out var was)

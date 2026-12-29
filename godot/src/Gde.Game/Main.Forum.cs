@@ -54,6 +54,7 @@ public partial class Main
             if (ForumPlan.LiftAt(at.U, at.V) >= 0)
                 prompt = string.Format(T("forum.lift.prompt"), ForumPlan.LevelAt(_walkZ - ForumFoot));
         }
+        else if (!_driving && _hall is null && Gde.Parking.ParkingSystem.GarageNear(_walkX, _walkY) is not null) prompt = T("parking.hall.prompt");
         _forumPrompt.Text = prompt;
     }
 

@@ -11,7 +11,7 @@ public sealed class TradePages(EconomyModule economy, FreightChainSystem chains,
 
     public override string Icon => "handshake";
     public override string Title => T("eco.trade.title");
-    public override IReadOnlyList<string> Tabs => [T("eco.trade.tab.offers"), T("eco.trade.tab.offer"), T("eco.chain.tab")];
+    public override IReadOnlyList<string> Tabs => [T("eco.trade.tab.offers"), T("eco.trade.tab.offer"), T("eco.chain.tab"), T("eco.share.tab")];
 
     private string Good(string good, string? crop)
     {
@@ -80,11 +80,36 @@ public sealed class TradePages(EconomyModule economy, FreightChainSystem chains,
         return sheet;
     }
 
+    // the machines of this player, to lend or give, and what others offer or lend
+    private Sheet Machines(Sheet sheet, List<Player> others)
+    {
+        string Word(string id) => economy.Catalog.Farm.Machines.FirstOrDefault(m => m.Id == id) is { } m ? T(m.Name) : id;
+        foreach (var s in economy.Farm.Shares.Where(s => s.User == Me))
+            sheet.Line(F(s.Accepted ? "eco.share.borrowed" : s.Give ? "eco.share.gift" : "eco.share.offer", Name(s.Owner), Word(s.Machine)),
+                s.Accepted ? [] : [new Choice(T("eco.share.yes"), new AnswerMachineCommand(Me, s.Owner, s.Machine, true)),
+                    new Choice(T("eco.trade.refuse"), new AnswerMachineCommand(Me, s.Owner, s.Machine, false))]);
+        foreach (var s in economy.Farm.Shares.Where(s => s.Owner == Me))
+            sheet.Line(F(s.Accepted ? "eco.share.lent" : "eco.share.waiting", Name(s.User), Word(s.Machine)),
+                new Choice(T("eco.share.back"), new TakeBackMachineCommand(Me, s.Machine)));
+        var mine = economy.Catalog.Farm.Machines.Where(m => economy.Farm.OwnsMachine(Me, m.Id) && !economy.Farm.Shares.Any(s => s.Machine == m.Id && (s.Owner == Me || s.User == Me))).ToList();
+        if (others.Count == 0) sheet.Line(T("eco.trade.alone"));
+        else if (mine.Count == 0) sheet.Line(T("eco.share.none"));
+        else
+            foreach (var machine in mine)
+                sheet.Line(T(machine.Name), [.. others.SelectMany(p => new[]
+                {
+                    new Choice(F("eco.share.lend", p.Name), new OfferMachineCommand(Me, p.Id, machine.Id, false)),
+                    new Choice(F("eco.share.give", p.Name), new OfferMachineCommand(Me, p.Id, machine.Id, true)),
+                })]);
+        return sheet;
+    }
+
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
         var others = simulation.Players.Where(p => p.Connected && p.Id != Me).ToList();
         if (tab == 2) return Freight(sheet, others);
+        if (tab == 3) return Machines(sheet, others);
         if (tab == 0)
         {
             var mine = economy.Trade.Offers.Where(o => o.From == Me || o.To == Me).ToList();

@@ -27,7 +27,9 @@ public sealed class Footballer
     /// <summary>Held controls of the player who steers this one, or null for the computer.</summary>
     public IMatchControls? Human;
     internal bool Shooting, Passing, Longing, Tackling, Switching;
-    internal double Charge;
+    internal double Charge, PassHeld;
+    /// <summary>Seconds left of the swing of the leg after a kick.</summary>
+    public double Kicking { get; internal set; }
 }
 
 public interface IMatchControls
@@ -95,6 +97,16 @@ public sealed class Match
     public double[] Push { get; } = new double[2];
     public int Owner { get; private set; } = -1;
     public int[] Score { get; } = new int[2];
+
+    /// <summary>Who scored and in which minute of ninety; an empty name is an own goal (footballhud.js).</summary>
+    public List<(int Team, string Name, int Minute)> Scorers { get; } = [];
+
+    public int Minute => Math.Clamp((int)Math.Round(Played / (2 * Pitch.HalfSeconds) * 90), 1, 90);
+
+    /// <summary>One line per name: "Tammo 12', 40' · Hinderk 63'".</summary>
+    public string ScorerLine(int team) => string.Join(" · ", Scorers.Where(g => g.Team == team)
+        .GroupBy(g => g.Name.Length == 0 ? "eigen doelpunt" : g.Name)
+        .Select(g => g.Key + " " + string.Join(", ", g.Select(x => x.Minute + "'"))));
     public int Half { get; private set; } = 1;
     public double TimeLeft => Math.Max(0, Pitch.HalfSeconds - _halfClock);
     public double Played => (Half - 1) * Pitch.HalfSeconds + _halfClock;
@@ -183,6 +195,26 @@ public sealed class Match
         return best;
     }
 
+    public const double WallDistance = 6, WallRange = 30;
+
+    // a free kick within shooting range: three of the other side stand between ball and goal (footballmarks3d.js)
+    private void Wall(int team, double x, double y)
+    {
+        var (dx, dy) = (-x, OwnGoal(1 - team) - y);
+        var far = Math.Sqrt(dx * dx + dy * dy);
+        if (far is <= WallDistance + 3 or > WallRange) return;
+        (dx, dy) = (dx / far, dy / far);
+        var placed = 0;
+        foreach (var o in Players)
+        {
+            if (o.Team == team || o.SentOff || o.Human is not null || o.Role == Role.Keeper) continue;
+            var side = (placed - 1) * 0.7;
+            (o.X, o.Y) = (x + dx * WallDistance - dy * side, y + dy * WallDistance + dx * side);
+            o.Heading = Math.Atan2(-dy, -dx);
+            if (++placed == 3) return;
+        }
+    }
+
     private void Restart(RestartKind kind, int team, double x, double y)
     {
         for (var i = 0; i < Players.Length; i++)
@@ -222,6 +254,7 @@ public sealed class Match
             var keep = kind == RestartKind.Penalty && o.Role != Role.Keeper ? Pitch.BoxDepth : o.Role == Role.Keeper ? 0 : 4;
             if (d < keep) (o.X, o.Y) = (x + (d > 0.01 ? dx / d : 0) * keep, y + (d > 0.01 ? dy / d : Forward(team)) * keep);
         }
+        if (kind == RestartKind.FreeKick) Wall(team, x, y);
     }
 
     public void Tick(double dt)
@@ -255,6 +288,7 @@ public sealed class Match
             if (p.SentOff) continue;
             p.Stun = Math.Max(0, p.Stun - dt);
             p.TackleWait = Math.Max(0, p.TackleWait - dt);
+            p.Kicking = Math.Max(0, p.Kicking - dt);
             p.Decide = Math.Max(0, p.Decide - dt);
             p.Held = Owner == i ? p.Held + dt : 0;
             if (p.Stun > 0) continue;
@@ -341,7 +375,10 @@ public sealed class Match
         p.Switching = h.Switch;
         if (switching && SwitchControl(index)) return;
         var shoot = h.Shoot;
-        var pass = h.Pass && !p.Passing;
+        // a short tap passes, holding the button sends a through ball (game/js/voetbalvingers.js)
+        var tapped = !h.Pass && p.PassHeld > 0;
+        var through = h.Pass && p.PassHeld > 0 && (p.PassHeld += dt) >= ThroughSeconds;
+        if (h.Pass && !p.Passing && Owner == index) p.PassHeld = dt;
         var lob = h.LongBall;
         p.Passing = h.Pass;
         if (Owner == index)
@@ -351,11 +388,12 @@ public sealed class Match
             if (Phase == MatchPhase.Restart && _wait < -RestartPatience) { Pass(index, 0, Forward(p.Team), false); return; }
             if (shoot || lob) p.Charge = Math.Min(1, p.Charge + dt / ChargeSeconds);
             var (ax, ay) = Math.Abs(h.MoveX) + Math.Abs(h.MoveY) > 0.2 ? (h.MoveX, h.MoveY) : (0.0, (double)Forward(p.Team));
-            if (pass) Pass(index, ax, ay, false);
+            if (tapped || through) Pass(index, ax, ay, false, through);
             else if (p.Shooting && !shoot) Shoot(index, h.MoveX * Pitch.GoalWidth * 0.45, Math.Max(0.35, p.Charge));
             else if (p.Longing && !lob) Kick(index, KickKind.Long, ax, ay, Math.Max(0.35, p.Charge));
         }
         else if (h.Tackle && !p.Tackling) Tackle(index);
+        if (!h.Pass || Owner != index) p.PassHeld = 0;
         p.Shooting = shoot;
         p.Longing = lob;
         p.Tackling = h.Tackle;
@@ -408,12 +446,24 @@ public sealed class Match
         return best;
     }
 
-    private void Pass(int from, double ax, double ay, bool lofted)
+    public const double ThroughSeconds = 0.3, SweetFrom = 0.62, SweetTo = 0.86;
+
+    /// <summary>How high a shot flies for its charge: low and hard in the sweet spot, a lob before and a skier after.</summary>
+    public static double ShotHeight(double charge)
+    {
+        var f = Math.Clamp(charge, 0, 1);
+        if (f < SweetFrom) return 0.7 + 0.5 * (1 - f / SweetFrom);
+        return f <= SweetTo ? 0.45 : 0.45 + 1.6 * ((f - SweetTo) / (1 - SweetTo));
+    }
+
+    private void Pass(int from, double ax, double ay, bool lofted, bool through = false)
     {
         var p = Players[from];
         var to = Receiver(from, ax, ay, out _);
         if (to < 0) { Kick(from, KickKind.Pass, ax, ay, 0.5); return; }
         var (dx, dy) = (Players[to].X - p.X, Players[to].Y - p.Y);
+        // into the space the receiver runs into, not to the feet
+        if (through) dy += Forward(p.Team) * Walk * 0.9;
         var d = Math.Sqrt(dx * dx + dy * dy);
         var far = lofted || d > Pitch.Length * 0.33;
         // enough to arrive against the friction of the grass
@@ -429,6 +479,7 @@ public sealed class Match
     private void Kick(int from, KickKind kind, double dx, double dy, double power)
     {
         var p = Players[from];
+        p.Kicking = 0.4;
         var length = Math.Sqrt(dx * dx + dy * dy);
         if (length < 1e-6) (dx, dy, length) = (0, Forward(p.Team), 1);
         // no offside from a throw, a corner or a goal kick
@@ -447,7 +498,7 @@ public sealed class Match
         Ball.Place(p.X + Math.Cos(angle) * 0.6, p.Y + Math.Sin(angle) * 0.6);
         Ball.Vx = Math.Cos(angle) * speed;
         Ball.Vy = Math.Sin(angle) * speed;
-        Ball.Vz = kind switch { KickKind.Shot => 1.2 + 2.2 * power * _random.NextDouble(), KickKind.Long => 3 + 3 * power, _ => 0 };
+        Ball.Vz = kind switch { KickKind.Shot => (1.2 + 2.2 * power * _random.NextDouble()) * ShotHeight(power), KickKind.Long => 3 + 3 * power, _ => 0 };
         if (kind == KickKind.Shot) { p.Shots++; Tell(MatchCall.Shot, p.Team, from); }
         else p.Passes++;
         _lastPasser = kind == KickKind.Shot && _lastPasser >= 0 && Players[_lastPasser].Team == p.Team ? _lastPasser : from;
@@ -705,6 +756,7 @@ public sealed class Match
             Players[scorer].Goals++;
             if (_lastPasser >= 0 && _lastPasser != scorer && Players[_lastPasser].Team == team) Players[_lastPasser].Assists++;
         }
+        Scorers.Add((team, scorer >= 0 ? Players[scorer].Name : "", Minute));
         Tell(MatchCall.Goal, team, scorer);
         Owner = -1;
         _lastTouch = _lastPasser = -1;

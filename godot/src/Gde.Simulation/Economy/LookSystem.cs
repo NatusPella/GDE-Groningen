@@ -131,7 +131,7 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
         return 0;
     }
 
-    public bool Valid(string field, string value) => Values(field).Contains(value) || value.Length == 0;
+    public bool Valid(string field, string value) => value.Length == 0 || (field == "plate" ? value == PlateRules.Clean(value) : Values(field).Contains(value));
 
     public const int DealCount = 3;
     public const double DealDiscount = 0.25;
@@ -182,6 +182,9 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
 
     /// <summary>The game day, for the offers of the workshop; without it there are none.</summary>
     public Func<int>? Day { get; set; }
+
+    /// <summary>The level of the workshop at a spot; without it every workshop has everything.</summary>
+    public Func<double, double, int>? Level { get; set; }
 
     private sealed class Car
     {
@@ -275,6 +278,9 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
     {
         var from = Of(player, vehicle);
         if (from.Count == next.Count && next.All(p => from.GetValueOrDefault(p.Key) == p.Value)) context.Publish(new Refused(player, Texts.Owned));
+        else if (context.Find(player)?.Position is { } at && (Level?.Invoke(at.X, at.Y) ?? GarageLevels.Most) is var level
+            && next.FirstOrDefault(p => from.GetValueOrDefault(p.Key) != p.Value && !GarageLevels.Offers(level, catalog, p.Key, p.Value)).Key is not null)
+            context.Publish(new Refused(player, new TextKey("economy.look.locked")));
         else
         {
             var price = catalog.Price(from, next, Day?.Invoke() ?? 0);

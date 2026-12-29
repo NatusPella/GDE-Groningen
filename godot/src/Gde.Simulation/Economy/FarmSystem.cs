@@ -50,6 +50,9 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     /// <summary>The share of the harvest of a parcel that weather and pests leave.</summary>
     public Func<PlayerId, string, double>? Yield { get; set; }
 
+    /// <summary>The kilos of a crop the own snack wagon can take.</summary>
+    public Func<PlayerId, string, int>? WagonRoom { get; set; }
+
     /// <summary>Whose field it is for this player: the own one, or a partner's parcel. The start field is always one's own.</summary>
     private PlayerId Owner(PlayerId player, string field)
     {
@@ -77,6 +80,25 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         if (Find(player, field) is not { } f) return FieldPhase.Fallow;
         if (f.Crop is not null) return Growth(f, tick) >= 1 ? FieldPhase.Ripe : FieldPhase.Growing;
         return f.Ploughed ? FieldPhase.Ploughed : FieldPhase.Fallow;
+    }
+
+    /// <summary>A hired hand does what the field asks: harvest, or plough and sow. Returns the harvest and what it cost.</summary>
+    internal (string? Crop, long Kg, long Costs) StaffWork(PlayerId player, string field, double share, long tick)
+    {
+        if (Land(player, field) is not { } land) return (null, 0, 0);
+        var farm = Get(Owner(player, field));
+        if (!farm.Fields.TryGetValue(field, out var f)) farm.Fields[field] = f = new Field();
+        if (Phase(player, field, tick) == FieldPhase.Ripe)
+        {
+            var into = new Farm();
+            Harvest(into, f, land, share * (Yield?.Invoke(player, field) ?? 1), tick);
+            return (into.ShedCrop, into.ShedKg, (long)Math.Round(FarmStaffSystem.HarvestLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
+        }
+        // the crop plan: something of this kind of land that did not stand here last
+        var next = _def.Crops.Where(c => c.Field == land.Kind).OrderBy(c => f.History.LastIndexOf(c.Id)).FirstOrDefault();
+        if (next is null) return (null, 0, 0);
+        (f.Ploughed, f.Ground, f.Crop, f.Sowing, f.SownTick, f.Manure, f.Sprayed) = (true, 1, next.Id, 1, tick, 0, 0);
+        return (null, 0, next.Seed + (long)Math.Round(FarmStaffSystem.SowLitres * land.Ha * FarmStaffSystem.DieselPerLitre));
     }
 
     public long ShedKg(PlayerId player) => _farms.TryGetValue(player, out var f) ? f.ShedKg : 0;
@@ -146,7 +168,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     /// <summary>An own machine, or one of a partner: partners share them.</summary>
     public bool OwnsMachine(PlayerId player, string machine)
     {
-        if (_farms.TryGetValue(player, out var f) && f.Machines.Contains(machine)) return true;
+        if (_farms.TryGetValue(player, out var f) && f.Machines.Contains(machine) || Borrows(player, machine)) return true;
         if (Partners is not null)
             foreach (var partner in Partners.Members(player))
                 if (_farms.TryGetValue(partner, out var theirs) && theirs.Machines.Contains(machine)) return true;
@@ -173,14 +195,21 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         return hire + material;
     }
 
+    // apart, so that the lambda allocates only for this command
+    private void TakeBack(TakeBackMachineCommand c) => _shares.RemoveAll(s => s.Owner == c.Player && s.Machine == c.Machine);
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)
         {
             case StartFarmTaskCommand c: Start(c, context); break;
             case BuyMachineCommand c: BuyMachine(c, context); break;
+            case OfferMachineCommand c: OfferMachine(c, context); break;
+            case AnswerMachineCommand c: AnswerMachine(c, context); break;
+            case TakeBackMachineCommand c: TakeBack(c); break;
             case AcceptContractCommand c: Accept(c, context); break;
             case SellAtFarmShopCommand c: SellAtShop(c, context); break;
+            case SupplyWagonCommand c: Supply(c, context); break;
         }
     }
 
@@ -225,7 +254,10 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         else Get(c.Player).Machines.Add(machine.Id);
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        if (_shares.Count > 0) DropShares(context);
+    }
 
     public void On(IEvent happened, SimContext context)
     {
@@ -315,6 +347,19 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         _farms.TryGetValue(player, out var f) && f.ShopDay == tick / EconomyMath.DayTicks ? Math.Max(0, ShopDayKg - f.ShopKg) : ShopDayKg;
 
     /// <summary>The farm shop: a better price than the market, a limit per day.</summary>
+    private int _delivery;
+
+    private void Supply(SupplyWagonCommand c, SimContext context)
+    {
+        var farm = Get(c.Player);
+        var kg = farm.ShedCrop is { } crop ? (int)Math.Min(farm.ShedKg, WagonRoom?.Invoke(c.Player, crop) ?? 0) : 0;
+        if (kg <= 0) { context.Publish(new Refused(c.Player, Texts.Full)); return; }
+        // the tick and a count: a later game never repeats an id the wagon still remembers
+        context.Publish(new Gde.Business.FarmGoodsDelivered(c.Player, $"oogst-{context.Tick}-{++_delivery}", farm.ShedCrop!, kg));
+        farm.ShedKg -= kg;
+        if (farm.ShedKg <= 0) farm.ShedCrop = null;
+    }
+
     private void SellAtShop(SellAtFarmShopCommand c, SimContext context)
     {
         var farm = Get(c.Player);

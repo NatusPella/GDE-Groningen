@@ -138,8 +138,8 @@ public static class VehicleExtrasTests
     [Test]
     public static void ShopWindowsBreakOnAHitAndAreWholeAgain()
     {
-        var interior = new BakedInterior("winkel", null, "", "", 0, new DoorFrame(100, 200, 1, 0, 0, -1), 1, 2.2,
-            [new Window(1, 3, 0.4, 2.4, true), new Window(4, 4.5, 1, 2, false)], []);
+        var interior = new BakedFront(new DoorFrame(100, 200, 1, 0, 0, -1),
+            [new Window(1, 3, 0.4, 2.4, true), new Window(4, 4.5, 1, 2, false)]);
         var pane = ShopWindowSystem.Find(7, interior, 102, 200.2) ?? throw new InvalidOperationException("no pane");
         Check.That(ShopWindowSystem.Find(7, interior, 102, 204) is null, "too far");
         var system = new ShopWindowSystem((_, _) => pane);

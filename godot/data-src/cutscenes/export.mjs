@@ -508,6 +508,23 @@ const orbit = (target, radius, start, sweep, h0, h1) => () => ({
   cues: [],
   shots: [{ t: 0, shot: 'orbit', target, radius, start, sweep, h0, h1, fov: 50 }],
 });
+// the farewell of Beppe in its own closed set (game/js/oudwoudescene.js): the grave at the origin, the four beside each other
+const mourner = (at, shirt, female) => ({ look: { shirt, female }, at, face: 0, anim: 'idle' });
+const graveyard = () => ({
+  set: 'oudwoude',
+  actors: {
+    tammo: mourner([-1.7, -0.34], 0x2f4a6a, false),
+    tessa: mourner([-1.7, 0.34], 0x7a3a4a, true),
+    tante_aaltje: mourner([-1.3, -2.4], 0x3a3a40, true),
+    trijntje: mourner([-1.1, 2.0], 0x4a4a52, true),
+  },
+  cues: [],
+  shots: [
+    { t: 0, shot: 'dolly', from: [-8.5, 3.2, 2.6], to: [-6.2, 2.2, 2.1], look: [0.6, 0, 1.1], fov: 40 },
+    { t: 11, shot: 'dolly', from: [0.9, -1.5, 1.6], to: [0.9, -0.9, 1.6], look: 'tessa@1.35', fov: 34 },
+    { t: 14.5, shot: 'orbit', target: [0, 0, 1.2], radius: 11, start: 200, sweep: 40, h0: 3.5, h1: 5, fov: 48 },
+  ],
+});
 const studio = (lines, duration) => ({
   set: 'studio',
   actors: { rikus: { look: looks.rikus, at: [0, 0], face: 180, anim: 'talk', sit: 0.46, speaker: 'Rikus' } },
@@ -551,7 +568,7 @@ for (const { n, steps } of acts) {
         facing: 0,
       });
       ending(n, 'E3', ['E3'], studio);
-      ending(n, 'h16-oudwoude.2', ['h16-oudwoude.2'], orbit([0, 0, 33], 40, 52, 90, 40, 42), worldPlace(FLAT_AT, 0));
+      ending(n, 'h16-oudwoude.2', ['h16-oudwoude.2'], graveyard);
       continue;
     }
     for (const stage of step.stages || []) {

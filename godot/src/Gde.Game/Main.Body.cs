@@ -24,6 +24,8 @@ public partial class Main
         if (crouched != _stance.Crouching) Send(new Gde.Story.SetCrouching(Me, _stance.Crouching));
     }
 
+    private readonly Gde.Moves.LandDust _landDust = new();
+
     private void WalkBody(double delta)
     {
         _walkSpeed = 0;
@@ -65,6 +67,7 @@ public partial class Main
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
+        if (GarageWalk(delta, dx, dy, jump, crouch, angle, pace)) return;
         if (ForumWalk(delta, dx, dy, jump, crouch, angle, pace)) return;
         var moved = pace > 0 && (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false);
         var floor = _interiors?.FloorAt(_walkX, _walkY);
@@ -79,15 +82,17 @@ public partial class Main
             return;
         }
 
-        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance) { Props = _session.Breakables };
+        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance) { Props = _session.Breakables, Platforms = _session.Transit is { } rail ? new PlatformFloors(rail.Platforms.Select(p => p.Points)) : null };
         // anything else may have moved the player: travel, a load, the hospital, an activity
         if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
         _bodyStale = false;
         body.BreathUse = _session.CollectionRewards.BreathUse(Me);
+        body.InAlgae = _session.Services.Incidents.AlgaeAt(new Gde.Core.WorldPos(_walkX, _walkY)) != Gde.Services.AlgaeEffect.None;
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
         var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole, _options.Glide && !frozen && Held("foot_jump")), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
+        if (_landDust.Step(body.Speed, impact, _stance.Crouching, delta) is > 0 and var puffs) _effects.FootDust(body.X, body.Y, body.Z, puffs);
         if (body.VaultRefused) _hud?.Say("moves.pole.short");
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
         if (pace > 0 || body.Speed > 0 || body.Climbing || body.Vaulting) Face(body.Facing, body.Speed);

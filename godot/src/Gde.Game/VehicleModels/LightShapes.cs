@@ -53,7 +53,9 @@ internal static class TwoWheelShapes
         var thick = b.Far ? 0.07f : fat ? 0.08f : 0.045f;
         foreach (var (from, to) in (ReadOnlySpan<(Vector3, Vector3)>)[(P(radius, rear), crank), (crank, seat), (P(radius, rear), seat), (crank, neck), (seat + P(-0.14f, 0.05f), neck)])
             b.Beam(from, to, thick, frame, surface);
+        b.Spin(Motion.Steer, P(radius, front));
         b.Beam(P(radius, front), bar, thick, frame, surface);
+        b.Still();
         if (cargo)
         {
             b.Beam(crank, P(0.3f, front - 0.2f), 0.07f, frame, surface);
@@ -61,7 +63,9 @@ internal static class TwoWheelShapes
             b.Box(new Vector3(width - 0.1f, 0.05f, 0.65f), P(0.76f, front - 0.55f), Trim);
         }
         b.Box(new Vector3(0.14f, 0.06f, 0.28f), seat + P(0.04f, -0.02f), Trim);
+        b.Spin(Motion.Steer, P(radius, front));
         b.Beam(bar + P(0, 0, -width / 2), bar + P(0, 0, width / 2), 0.035f, Trim);
+        b.Still();
         Lamps(b, P(cargo ? 0.62f : 0.82f, cargo ? front - 0.17f : front + 0.02f), P(0.62f, rear - 0.14f));
         if (rider) Rider(b, seat + P(0.14f, 0), bar, 0.32f, crank.Z, id is "omafiets" or "bakfiets" or "transportfiets" ? 0.85f : 0.6f, false);
         if (b.Far) return;
@@ -82,8 +86,10 @@ internal static class TwoWheelShapes
         b.Wheel(0, radius, -hl + radius, radius, 0.07f);
         var (frame, surface) = rider ? (Trim, Surface.Matte) : (White, Surface.Paint);
         b.Box(new Vector3(0.18f, 0.06f, length - 0.35f), P(0.17f, -0.03f), frame, surface);
+        b.Spin(Motion.Steer, P(0.16f, hl - radius));
         b.Beam(P(0.16f, hl - radius), P(1.1f, hl - radius - 0.1f), 0.055f, frame, surface);
         b.Beam(P(1.1f, hl - radius - 0.1f, -width / 2), P(1.1f, hl - radius - 0.1f, width / 2), 0.04f, Trim);
+        b.Still();
         Lamps(b, P(1.0f, hl - radius - 0.04f), P(0.26f, -hl + 0.04f));
         if (rider) Rider(b, P(1.0f, -0.15f), P(1.1f, hl - radius - 0.1f), 0.22f, -0.1f, 0.9f, false);
     }
@@ -113,7 +119,9 @@ internal static class TwoWheelShapes
             b.Box(new Vector3(0.24f, 0.09f, 0.55f), P(0.79f, -0.38f), Trim);
             b.Loft([Ring.Chamfer(front - 0.3f, 0.2f, 0.16f, 0.28f, 0.95f), Ring.Chamfer(front - 0.16f, 0.18f, 0.12f, 0.45f, 0.98f)], (_, _) => (body, surface));
         }
+        b.Spin(Motion.Steer, P(radius, front));
         b.Beam(bar + P(0, 0, -width / 2), bar + P(0, 0, width / 2), 0.045f, Trim);
+        b.Still();
         Lamps(b, bar + P(-0.08f, 0.1f), P(0.66f, rear - 0.2f));
         if (rider) Rider(b, P(0.92f, -0.3f), bar, 0.34f, 0.12f, 0.85f, true);
     }
@@ -136,7 +144,9 @@ internal static class TwoWheelShapes
         b.Box(new Vector3(0.18f, 0.12f, 0.35f), P(0.8f + high, rear - 0.05f), body, surface);
         b.Beam(P(radius, rear), P(0.45f + high, -0.1f), 0.1f, Trim);
         b.Cylinder(P(0.4f + high, rear + 0.1f, -0.2f), 2, 0.06f, 0.65f, 6, Chrome, Surface.Chrome);
+        b.Spin(Motion.Steer, P(radius, front));
         b.Beam(bar + P(0, 0, -width / 2), bar + P(0, 0, width / 2), 0.045f, Trim);
+        b.Still();
         if (id is "stormvogel" or "dwarsligger")
             b.Loft([Ring.Chamfer(front - 0.45f, 0.19f, 0.17f, 0.45f, 0.95f), Ring.Chamfer(front - 0.1f, 0.12f, 0.07f, 0.68f, 1.0f)], (_, _) => (body, surface));
         if (id == "dwarsligger")

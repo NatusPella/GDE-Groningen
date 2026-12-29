@@ -32,7 +32,11 @@ public sealed class Sailboat
     public double? Time;
     public ArenaRun? Skipper;
     public double Skill = 1;
-    internal double Tack, TackTime;
+    internal double Tack, TackTime, Along;
+    /// <summary>The closed bridge this boat is heading for, in the canal sprint.</summary>
+    public BridgeAhead? Bridge;
+    /// <summary>Over the line before the gun (game/js/zeilwedstrijd.js): seconds added to the time.</summary>
+    public double Penalty;
 }
 
 public static class Sailing
@@ -51,9 +55,20 @@ public static class Sailing
         return 0.75 - 0.15 * ((a - 150) / 30);
     }
 
+    /// <summary>The canal leaves no room to tack: even close to the wind a skûtsje keeps way (pg_skutsje.js sailPolar).</summary>
+    public static double CanalPolar(double angle)
+    {
+        var t = Math.Abs(angle) * 180 / Math.PI;
+        if (t < 30) return 0.45;
+        if (t < 50) return 0.45 + (t - 30) / 20 * 0.3;
+        if (t < 100) return 0.75 + (t - 50) / 50 * 0.25;
+        if (t < 150) return 1 - (t - 100) / 50 * 0.08;
+        return 0.92 - (t - 150) / 30 * 0.14;
+    }
+
     public static double BestTrim(double angle) => Math.Clamp(1 - (Math.Abs(angle) * 180 / Math.PI - 30) / 150 * 0.85, 0.15, 1);
 
-    public static void Step(Sailboat boat, double rudder, double trim, Wind wind, double dt, double skill = 1)
+    public static void Step(Sailboat boat, double rudder, double trim, Wind wind, double dt, double skill = 1, bool canal = false)
     {
         if (boat.Capsized > 0)
         {
@@ -65,12 +80,13 @@ public static class Sailing
         boat.Trim = Math.Clamp(boat.Trim + trim * 0.5 * dt, 0, 1);
         var angle = Math.IEEERemainder(wind.From - boat.Heading, Math.Tau);
         var trimming = Math.Clamp(1 - Math.Abs(boat.Trim - BestTrim(angle)) * 1.1, 0.35, 1);
-        var target = MaxSpeed * skill * (wind.Speed / Wind.Max) * Polar(angle) * trimming;
+        var target = canal ? (2.4 + 7 * CanalPolar(angle) * trimming) * skill
+            : MaxSpeed * skill * (wind.Speed / Wind.Max) * Polar(angle) * trimming;
         var rate = target > boat.Speed ? Accel : BrakeForce * 0.6;
         boat.Speed += Math.Clamp(target - boat.Speed, -rate * dt, rate * dt);
         boat.Heading += rudder * TurnRate * Math.Clamp(boat.Speed / 1.5, 0.5, 1) * dt;
         // in irons the boat falls off by itself
-        if (Polar(angle) == 0) boat.Heading -= (angle < 0 ? -1 : 1) * 0.35 * dt;
+        if (!canal && Polar(angle) == 0) boat.Heading -= (angle < 0 ? -1 : 1) * 0.35 * dt;
         boat.Heading = Math.IEEERemainder(boat.Heading, Math.Tau);
         boat.X += Math.Cos(boat.Heading) * boat.Speed * dt;
         boat.Y += Math.Sin(boat.Heading) * boat.Speed * dt;
@@ -88,6 +104,7 @@ public sealed class RegattaArena : ActivityArena
 {
     public const double BuoyReach = 20, TimeLimit = 900, AverageSpeed = 2.6;
     public const int Laps = 2;
+    public const double Countdown = 12, EarlyPenalty = 5;
     private static readonly double[] BotSkill = [0.62, 0.74, 0.86];
 
     private readonly IActivityWorld _world;
@@ -102,7 +119,8 @@ public sealed class RegattaArena : ActivityArena
         _factor = setup.TargetFactor;
         var (dx, dy) = (setup.Position.X - PlasX, setup.Position.Y - PlasY);
         var onPlas = setup.Definition.Id == "regatta" && dx * dx + dy * dy <= PlasReach * PlasReach;
-        Buoys = (onPlas ? PlasCourse() : Course(setup.World, setup.Position.X, setup.Position.Y)) ?? [];
+        if (setup.Definition.Id == "skutsje" && setup.World.Waterway(SprintFrom, SprintTo) is { Count: > 1 } way) Lay(way);
+        Buoys = _path.Length > 0 ? Gates() : (onPlas ? PlasCourse() : Course(setup.World, setup.Position.X, setup.Position.Y)) ?? [];
         if (setup.Definition.Id == "regatta") _solo = onPlas ? [0, 105, 180, 300] : [0, 45, 75, 120];
         double length = 0;
         for (var i = 0; i < Buoys.Length; i++)
@@ -110,7 +128,79 @@ public sealed class RegattaArena : ActivityArena
             var (a, b) = (Buoys[i], Buoys[(i + 1) % Buoys.Length]);
             length += Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
         }
-        TargetTime = Math.Round(length * Laps / AverageSpeed);
+        TargetTime = _path.Length > 0 ? Math.Round(_along[^1] / SprintSpeed) : Math.Round(length * Laps / AverageSpeed);
+    }
+
+    // the canal sprint of pg_skutsje.js: from the Oosterhaven to the Hoge der A, a gate every 160 m and the bridges in between
+    private static readonly (double X, double Y) SprintFrom = (751.16, 380.57), SprintTo = (-373.03, 288.27);
+    private const double GateEvery = 160, BridgeHold = 24, SprintSpeed = 4.5;
+    private (double X, double Y)[] _path = [];
+    private double[] _along = [];
+    private double[] _gates = [];
+
+    public bool Sprint => _path.Length > 0;
+
+    private void Lay(IReadOnlyList<(double X, double Y)> way)
+    {
+        _path = [.. way];
+        _along = new double[_path.Length];
+        for (var i = 1; i < _path.Length; i++)
+            _along[i] = _along[i - 1] + Math.Sqrt(Math.Pow(_path[i].X - _path[i - 1].X, 2) + Math.Pow(_path[i].Y - _path[i - 1].Y, 2));
+    }
+
+    private Spot[] Gates()
+    {
+        var gates = new List<double>();
+        for (var s = GateEvery; s < _along[^1] - 40; s += GateEvery) gates.Add(s);
+        gates.Add(_along[^1]);
+        _gates = [.. gates];
+        return gates.Select(At).ToArray();
+    }
+
+    private Spot At(double s)
+    {
+        var i = 1;
+        while (i < _along.Length - 1 && _along[i] < s) i++;
+        var piece = _along[i] - _along[i - 1];
+        var t = piece > 0 ? Math.Clamp((s - _along[i - 1]) / piece, 0, 1) : 0;
+        return new Spot(_path[i - 1].X + (_path[i].X - _path[i - 1].X) * t, _path[i - 1].Y + (_path[i].Y - _path[i - 1].Y) * t);
+    }
+
+    // how far along the way a boat is, looking only around where it was so a bend back cannot skip a gate
+    private double Progress(double x, double y, double was)
+    {
+        var (best, found) = (double.MaxValue, was);
+        for (var i = 1; i < _path.Length; i++)
+        {
+            if (_along[i] < was - 40 || _along[i - 1] > was + 60) continue;
+            double dx = _path[i].X - _path[i - 1].X, dy = _path[i].Y - _path[i - 1].Y, l2 = dx * dx + dy * dy;
+            var t = l2 > 0 ? Math.Clamp(((x - _path[i - 1].X) * dx + (y - _path[i - 1].Y) * dy) / l2, 0, 1) : 0;
+            double px = _path[i - 1].X + dx * t - x, py = _path[i - 1].Y + dy * t - y, d = px * px + py * py;
+            if (d < best) (best, found) = (d, _along[i - 1] + (_along[i] - _along[i - 1]) * t);
+        }
+        return best < 40 * 40 ? found : was;
+    }
+
+    private void SailCanal(Sailboat boat, int number, Wind wind, double dt)
+    {
+        var (x, y) = (boat.X, boat.Y);
+        if (boat.Skipper is { } s) Sailing.Step(boat, s.AxisX, s.AxisY, wind, dt, canal: true);
+        else
+        {
+            var aim = At(boat.Along + 14);
+            var course = Math.Atan2(aim.Y - boat.Y, aim.X - boat.X);
+            boat.Trim = Sailing.BestTrim(Math.IEEERemainder(wind.From - boat.Heading, Math.Tau));
+            Sailing.Step(boat, Math.Clamp(Math.IEEERemainder(course - boat.Heading, Math.Tau) * 3, -1, 1), 0, wind, dt, boat.Skill, canal: true);
+        }
+        boat.Bridge = _world.Bridge(number, boat.X, boat.Y, boat.Heading, boat.Speed);
+        // the quay stops a boat, and so does a deck that is not up yet
+        var quay = !_world.IsWater(boat.X, boat.Y) && _world.IsWater(x, y);
+        if (quay || boat.Bridge is { Open: false, Metres: < BridgeHold } && Progress(boat.X, boat.Y, boat.Along) > boat.Along)
+        {
+            (boat.X, boat.Y) = (x, y);
+            boat.Speed *= quay ? 0.4 : 0;
+        }
+        boat.Along = Progress(boat.X, boat.Y, boat.Along);
     }
 
     // regatta.js REGATTA_PRIJS and regattaplas.js: the long course on the Hoornse Plas pays more
@@ -192,7 +282,13 @@ public sealed class RegattaArena : ActivityArena
         var (a, b) = (Buoys[0], Buoys[1]);
         var heading = Math.Atan2(b.Y - a.Y, b.X - a.X);
         for (var i = 0; i < 3; i++) _boats.Add(new Sailboat { Skill = BotSkill[i] * _skill });
-        for (var i = 0; i < _boats.Count; i++)
+        for (var i = 0; Sprint && i < _boats.Count; i++)
+        {
+            var (at, ahead) = (At(4 + i * 9), At(14 + i * 9));
+            (_boats[i].X, _boats[i].Y, _boats[i].Along) = (at.X, at.Y, 4 + i * 9);
+            _boats[i].Heading = Math.Atan2(ahead.Y - at.Y, ahead.X - at.X);
+        }
+        for (var i = 0; !Sprint && i < _boats.Count; i++)
         {
             var side = (i - (_boats.Count - 1) / 2.0) * 12;
             _boats[i].X = a.X - Math.Cos(heading) * 25 - Math.Sin(heading) * side;
@@ -200,6 +296,10 @@ public sealed class RegattaArena : ActivityArena
             _boats[i].Heading = heading;
         }
     }
+
+    // the start line runs through the first buoy, across the first leg
+    private bool Over(Sailboat boat) =>
+        (boat.X - Buoys[0].X) * (Buoys[1].X - Buoys[0].X) + (boat.Y - Buoys[0].Y) * (Buoys[1].Y - Buoys[0].Y) > 0;
 
     private static void Sail(Sailboat boat, Spot buoy, Wind wind, double dt)
     {
@@ -232,26 +332,43 @@ public sealed class RegattaArena : ActivityArena
         }
         if (_time == 0) Start();
         _time += dt;
-        var wind = Wind;
+        var breeze = Wind;
         foreach (var boat in _boats)
         {
             if (boat.Time is not null) continue;
             var buoy = Buoys[boat.Next];
-            if (boat.Skipper is { } s) Sailing.Step(boat, s.AxisX, s.AxisY, wind, dt);
-            else Sail(boat, buoy, wind, dt);
+            var wind = breeze with { Speed = breeze.Speed * Gust.Factor(boat.X, boat.Y, _time, breeze) };
+            if (Sprint)
+            {
+                // the canal sprint starts on the gun for everybody
+                if (_time >= Countdown) SailCanal(boat, _boats.IndexOf(boat), wind, dt);
+            }
+            else if (boat.Skipper is { } s)
+            {
+                Sailing.Step(boat, s.AxisX, s.AxisY, wind, dt);
+                if (_time < Countdown && boat.Penalty == 0 && Over(boat))
+                {
+                    boat.Penalty = EarlyPenalty;
+                    s.Say("falsestart", EarlyPenalty);
+                }
+            }
+            // the computer sailors wait for the gun
+            else if (_time >= Countdown) Sail(boat, buoy, wind, dt);
             boat.Skipper?.Live(_time);
-            if ((buoy.X - boat.X) * (buoy.X - boat.X) + (buoy.Y - boat.Y) * (buoy.Y - boat.Y) > BuoyReach * BuoyReach) continue;
+            if (Sprint ? boat.Along < _gates[boat.Next] - 4
+                : (buoy.X - boat.X) * (buoy.X - boat.X) + (buoy.Y - boat.Y) * (buoy.Y - boat.Y) > BuoyReach * BuoyReach) continue;
             boat.Rounded++;
             boat.Skipper?.Say("buoy", boat.Rounded);
             if (++boat.Next < Buoys.Length) continue;
             boat.Next = 0;
-            if (++boat.Lap < Laps) continue;
-            boat.Time = _time;
-            var f = _time / TargetTime;
+            if (++boat.Lap < (Sprint ? 1 : Laps)) continue;
+            var time = Math.Max(0, _time - Countdown) + boat.Penalty;
+            boat.Time = time;
+            var f = time / TargetTime;
             // the factor already follows the difficulty
             var medal = f <= 1.0 * _factor ? 3 : f <= 1.25 * _factor ? 2 : f <= 1.6 * _factor ? 1 : 0;
             // alone the prize goes by medal, a contest pays per place
-            boat.Skipper?.Complete(_time, medal, money: _solo is not null && Seats.Count == 1 ? _solo[medal] : null);
+            boat.Skipper?.Complete(time, medal, money: _solo is not null && Seats.Count == 1 ? _solo[medal] : null);
         }
         if (_time < TimeLimit) return;
         foreach (var seat in Seats) seat.Complete(_time, 0, failed: true);

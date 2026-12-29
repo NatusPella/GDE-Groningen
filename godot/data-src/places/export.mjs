@@ -447,7 +447,8 @@ for (const id of source('heroprovincie_points')
   .match(/const KEUZE = \[([\s\S]*?)\];/)[1]
   .matchAll(/'([^']+)'/g)) {
   const s = HERO_PROV_SITES.find((q) => q.id === id[1]);
-  if (s) heroLandmark('industry', s.name, s.x, s.y);
+  // a short message once per player (heroprovincie_points.js)
+  if (s) heroLandmark('industry', s.name, s.x, s.y, `Ontdekt: ${s.name}.`);
 }
 // the best known buildings of the towns, scored as herosteden_markers.js does
 const kinds = literal('herosteden_markers', 'KIND');

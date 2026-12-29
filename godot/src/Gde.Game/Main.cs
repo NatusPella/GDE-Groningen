@@ -136,6 +136,7 @@ public partial class Main : Node3D
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
         _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
+        GuardSystems();
         Stamp(0.25f);
         _session.UseProps(data);
         _streamer.Hollows = [.. _session.InteriorSurroundings.Buildings.Halls.All.SelectMany(h => h.Rooms)
@@ -233,7 +234,7 @@ public partial class Main : Node3D
             else if (!_trailerHeld) Simulate(delta);
         }
         _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
-        var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        var (focusX, focusY) = _director?.Elsewhere ?? TitleView() ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
             var shift = new Vector3((float)(_originX - focusX), 0, (float)(_originY - focusY));
@@ -272,6 +273,7 @@ public partial class Main : Node3D
 
         if (_warm > 0) return;
         HoldRide(delta);
+        DeliverMail(delta);
         ShowHud(delta);
         FrameProbe.Mark(FramePart.Hud);
         Sound(delta);

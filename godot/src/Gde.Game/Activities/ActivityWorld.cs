@@ -11,6 +11,27 @@ namespace Gde.Game.Activities;
 public sealed class ActivityWorld(ClockSystem clock, WeatherSystem weather, TerrainWorld terrain, VehicleSystem vehicles,
     Func<PlayerId, bool> storyDone, Strip[] strips) : IActivityWorld
 {
+    /// <summary>The bridges of the world and the waterway file, for the races on the water.</summary>
+    public Func<Gde.Transit.BridgeSystem?>? Bridges { get; init; }
+    public string? WaterNet { get; init; }
+    private Gde.World.VaarNet? _water;
+
+    public IReadOnlyList<(double X, double Y)>? Waterway((double X, double Y) from, (double X, double Y) to)
+    {
+        if (WaterNet is null || !File.Exists(WaterNet)) return null;
+        _water ??= Gde.World.VaarNet.Load(WaterNet);
+        var (a, b) = (new Gde.World.Point(from.X, from.Y), new Gde.World.Point(to.X, to.Y));
+        var route = _water.Route(a, b, Gde.World.BoatShape.Of("skutsje")) ?? _water.Route(a, b, Gde.World.BoatShape.Of("roeiboot"));
+        return route?.Points.Select(p => ((double)p.X, (double)p.Y)).ToList();
+    }
+
+    public BridgeAhead? Bridge(int boat, double x, double y, double heading, double speed)
+    {
+        if (Bridges?.Invoke() is not { } bridges || bridges.Ahead(x, y, heading, 160) is not var (metres, open, seconds)) return null;
+        // held before the deck it still wants through, so it keeps reporting way
+        bridges.ReportBriefly(new Gde.Transit.BoatPose(-1000 - boat, x, y, heading, Math.Max(1, speed), 9, true));
+        return new BridgeAhead(metres, open, seconds);
+    }
     private const double HardSink = 3.5;
     private readonly Dictionary<int, (bool Down, double Sink)> _flight = [];
 

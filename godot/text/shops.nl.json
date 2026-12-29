@@ -116,5 +116,10 @@
   "shops.advice.kroket": "De verkoper pakt alvast een kroket: het is lunchtijd.",
   "shops.advice.frikandel": "De verkoper tipt een frikandel speciaal voor de borrel.",
   "shops.advice.kapsalon": "De verkoper noemt de kapsalon: dat is wat je na het stappen wilt.",
-  "shops.advice.oorlog": "De verkoper vraagt of het een patatje oorlog mag zijn. Het mag."
+  "shops.advice.oorlog": "De verkoper vraagt of het een patatje oorlog mag zijn. Het mag.",
+  "shops.story.visit": "Voor het verhaal: je bent op de goede plek.",
+  "shops.story.bike": "Voor het verhaal: koop een fiets. Alleen een gewone fiets telt, geen e-step of scooter.",
+  "shops.story.needed": "Nodig voor je missie",
+  "shops.story.notCounted": "Telt niet voor je missie",
+  "shops.story.section": "Een fiets: nodig voor je missie"
 }

@@ -199,19 +199,19 @@ public sealed partial class PedestrianSystem
     {
         var h = Rhythm.Normalise(_environment.Hour);
         var roll = context.Random.NextDouble();
-        var elderly = h is >= 8 and < 20 ? 0.16 : 0.05;
-        var student = h is >= 21 or < 5 ? 0.5 : 0.2;
-        if (Neighbourhoods?.At(x, y) is { } mix)
-        {
-            // who lives there, by the hour (leeftijdverdeling.js tijdFactor)
-            var s = mix.Student * (h is >= 23 or < 5.5 ? 0.5 : h >= 21 ? 1.2 : h < 8 ? 0.5 : h < 11 ? 0.7 : h is >= 14 and < 21 ? 1.3 : 1);
-            var a = mix.Adult * (h is >= 23 or < 5.5 ? 0.5 : h >= 21 ? 0.8 : 1);
-            var e = mix.Elderly * (h is >= 23 or < 5.5 ? 0.05 : h >= 21 ? 0.25 : h < 8 ? 0.8 : h is >= 9 and < 17 ? 1.4 : 1);
-            (elderly, student) = (e / (s + a + e), s / (s + a + e));
-        }
+        // who lives there, or the national shares (leeftijdverdeling.js)
+        var mix = Neighbourhoods?.At(x, y);
+        var (s, a, e) = mix is null ? (0.2, 0.64, 0.16) : (mix.Student, mix.Adult, mix.Elderly);
+        var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
+        var night = false;
+        // a plain loop: a lambda over the spot would allocate for every walker who is dressed
+        if (h is >= 22 or < 5)
+            foreach (var n in NightSpots)
+                night |= Sq(x - n.X) + Sq(y - n.Y) < n.R * n.R;
+        var place = night ? AgePlace.Nightlife : mix is { Student: > 0.45 } ? AgePlace.StudentQuarter : centre ? AgePlace.Centre : AgePlace.Standard;
+        var (student, _, elderly) = AgeMix.Shares(s, a, e, h, Rhythm.EffectiveWeekday(h, _environment.Day), place);
         // a sunny day brings the students into town
-        if (h is >= 11 and < 21 && Skies?.Invoke(x, y).Sunny == true && Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius)
-            student = Math.Min(1 - elderly, student + 0.18);
+        if (centre && h is >= 11 and < 21 && Skies?.Invoke(x, y).Sunny == true) student = Math.Min(1 - elderly, student + 0.18);
         return roll < elderly ? AgeGroup.Elderly : roll < elderly + student ? AgeGroup.Student : AgeGroup.Adult;
     }
 

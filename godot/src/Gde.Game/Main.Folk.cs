@@ -81,6 +81,9 @@ public partial class Main
             case TicketChecked c when c.Player == Me:
                 _hud?.SayText(T($"folk.conductor.{c.Answer.ToString().ToLowerInvariant()}"));
                 break;
+            case PlatformChecked c when c.Player == Me:
+                _hud?.SayText(T($"transit.platform.{c.Answer}") + (c.Paid > 0 ? "\n" + string.Format(T("transit.platform.done"), c.Paid) : $" ({c.Done}/{c.Goal})"));
+                break;
             case TicketRoundPaid p when p.Player == Me:
                 _hud?.SayText(string.Format(T("folk.conductor.paid"), p.Euro));
                 break;

@@ -57,13 +57,13 @@ public sealed class ShopWindowSystem(Func<double, double, ShopPane?> paneAt) : I
     }
 
     /// <summary>The window of a facade a hit at (x, y) lands on, if it is large enough to be a shop window.</summary>
-    public static ShopPane? Find(long building, BakedInterior interior, double x, double y)
+    public static ShopPane? Find(long building, BakedFront interior, double x, double y)
     {
         var (u, v) = interior.Frame.ToLocal(x, y);
         if (Math.Abs(v) > 1.2) return null;
         var best = -1;
         var bestOff = 0.8;
-        for (var i = 0; i < interior.Windows.Count; i++)
+        for (var i = 0; i < interior.Windows.Length; i++)
         {
             var w = interior.Windows[i];
             if (!w.Shop || w.U1 - w.U0 < 0.8 || w.Top - w.Sill < 0.8) continue;

@@ -85,6 +85,12 @@ public partial class Hud
             knobs.AddChild(UiKit.Knob("graduation-cap", Word(_practice.Active ? "ui.k.practice.stop" : "ui.k.practice"), TogglePractice));
             // the rebinding screen, when the game has one
             if (_systems?.Rebind is not null) knobs.AddChild(UiKit.Knob("pencil-simple", Word("ui.k.rebind"), () => Rebinding(mode.Context)));
+            knobs.AddChild(UiKit.Knob("game-controller", Word("input.padtest.title"), () =>
+            {
+                Empty(page);
+                page.AddChild(UiKit.Knob("arrow-left", Word("ui.back"), () => Show("chip")));
+                page.AddChild(new PadTestView(Word) { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
+            }));
             body.AddChild(knobs);
 
             var next = focus switch { "chip" => chips[_controlMode], "controller" => controller, _ => null };

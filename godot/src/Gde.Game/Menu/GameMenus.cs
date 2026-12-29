@@ -53,6 +53,7 @@ public partial class Main
         {
             ("verder", "play", Word("ui.i.carry_on"), false), ("elftal", "users-three", Word("ui.i.football.squad"), false),
             ("training", "person-simple-run", Word("ui.i.football.training"), false), ("stand", "trophy", Word("football.ui.tab.table"), false),
+            ("aandelen", "coins", Word("football.ui.shares"), false),
         };
         if (career.Incoming is not null || career.Owned is not null && football.Owners(Me).Any())
             parts.Add(("ruil", "handshake", Word("ui.i.football.trade"), career.Incoming is not null));
@@ -61,9 +62,16 @@ public partial class Main
             "elftal" => Squad(career, redraw),
             "training" => Training(career),
             "stand" => Rows(_careerPages, 1),
+            "aandelen" => Rows(_careerPages, 4),
             "ruil" => Trade(career, redraw),
             _ => Fixture(career),
         });
+
+        Control Crest(string? id)
+        {
+            var data = football.Data;
+            return id is not null && data.Find(id) is { } club ? new Menu.ClubCrest(club, data.Division(club.Division)) : new Control();
+        }
 
         Control Fixture(FootballCareer c)
         {
@@ -77,11 +85,15 @@ public partial class Main
                 buttons.Add(Menu.Kit.Main("soccer-ball", Word("football.ui.kickoff"), () => { _hud!.SetMenu(false); Send(new StartActivity(Me, "voetbal", Option: 2)); }));
                 buttons.Add(UiKit.Knob("map-pin", Word("football.ui.goal"), () => Choose(new SetWaypoint(Me, venue.Park.X, venue.Park.Y))));
             }
+            buttons.Add(UiKit.Knob("eye", Word(_activities!.Watching ? "football.ui.watch_stop" : "football.ui.watch"),
+                () => { _hud!.SetMenu(false); _activities!.Watch(); }));
             // offers of other clubs and sponsors stay with the diary of the career
             if (c.Offers.Count > 0 || c.Sponsors.Any(s => !s.Accepted && !s.Paid))
                 buttons.Add(UiKit.Knob("envelope-simple", Word("ui.i.football.offers"), () => Open(_careerPages)));
             var facts = new List<Control>(Level(Math.Min(6, FootballCareerSystem.Rank(c)), 6, Word("ui.i.level")))
             {
+                // the crests of the two sides
+                Crest(c.Owned ?? c.Club), Crest(opponent),
                 Menu.Kit.Fact("soccer-ball", Club(c.Owned ?? c.Club)), Menu.Kit.Fact("calendar-blank", Said("ui.i.football.round", c.Season, c.Round + 1)),
             };
             if (venue is not null) facts.Add(Menu.Kit.Fact("map-pin", Said("football.ui.venue", venue.Park.Place)));

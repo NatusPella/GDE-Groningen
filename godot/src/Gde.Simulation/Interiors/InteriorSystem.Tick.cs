@@ -18,7 +18,7 @@ public sealed partial class InteriorSystem
             {
                 _rules.Advance(pick, dt);
                 if (!_homes.TryGetValue((v.PickAt, v.PickFlat), out var at) || at.Open
-                    || player.Position.DistanceTo(v.PickFlat == 0 ? at.Plan.Door : FlatPlans.Door(_surroundings.Plan(v.PickAt)!, v.PickFlat)) > DoorReach + 0.8) v.Pick = null;
+                    || player.Position.DistanceTo(v.PickFlat == 0 ? v.PickBack ? at.Plan.BackDoor : at.Plan.Door : FlatPlans.Door(_surroundings.Plan(v.PickAt)!, v.PickFlat)) > DoorReach + 0.8) v.Pick = null;
             }
             if (v.Bag.Count > 0) GetAway(player, v, context);
         }

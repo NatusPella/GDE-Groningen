@@ -68,8 +68,17 @@ public sealed class FootballArena : ActivityArena
         // voetbalrules.js: a short half is half as long
         if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
+        foreach (var club in data.Clubs)
+        {
+            if (club.Id == _home) (HomeKit, HomeStripes) = ((club.Shirt, club.Shorts, club.Keeper), (club.Pattern, club.Accent));
+            if (club.Id == _away) (AwayKit, AwayStripes) = ((club.Shirt, club.Shorts, club.Keeper), (club.Pattern, club.Accent));
+        }
         Park = plan.Park;
-        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next()) { OffsideRule = setup.FootballOffside == "aan" };
+        Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next())
+        {
+            // the option of the difficulty, or the switch of one's own career
+            OffsideRule = setup.FootballOffside == "aan" || setup.Fixtures?.Offside(setup.Starter) == true,
+        };
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
@@ -77,6 +86,11 @@ public sealed class FootballArena : ActivityArena
     private readonly List<Incident> _incidents = [];
     /// <summary>Goals and cards so far, in order.</summary>
     public IReadOnlyList<Incident> Incidents => _incidents;
+    /// <summary>The colours of both clubs as RGB: shirt, shorts and the keeper's shirt.</summary>
+    public (int Shirt, int Shorts, int Keeper) HomeKit { get; } = (0x1a8c40, 0xf2f2f2, 0xf2bf1a);
+    public (int Shirt, int Shorts, int Keeper) AwayKit { get; } = (0xd93326, 0x14171f, 0xf2bf1a);
+    public (string Pattern, int Accent) HomeStripes { get; } = ("effen", 0);
+    public (string Pattern, int Accent) AwayStripes { get; } = ("effen", 0);
     /// <summary>The village pitch of this match; null is the stadium.</summary>
     public Park? Park { get; }
 
@@ -210,7 +224,10 @@ public sealed class FootballArena : ActivityArena
             {
                 case MatchCall.Kickoff when Match.Half == 1: break;
                 case MatchCall.Kickoff: c.SecondHalf(); break;
-                case MatchCall.Goal: c.Goal(news.Team, Match.Score[0], Match.Score[1]); break;
+                case MatchCall.Goal:
+                    c.Goal(news.Team, Match.Score[0], Match.Score[1]);
+                    foreach (var seat in Seats) seat.Say($"goals:{news.Team}|{Match.Score[0]}-{Match.Score[1]}|{Match.ScorerLine(0)}|{Match.ScorerLine(1)}");
+                    break;
                 case MatchCall.Save: c.Say("redding"); break;
                 case MatchCall.Post: c.Say("paal"); break;
                 case MatchCall.Shot: c.Say("schot"); break;

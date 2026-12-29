@@ -56,7 +56,7 @@ public partial class Main
             ("briefcase", Word("ui.spelen.yours"),
             [
                 Plain("briefcase", Word("ui.spelen.trades"), () => Screen(new WorkPages(_session.Economy.Catalog, _session.Economy.Career, _session.SideJobs, Translate,
-                    () => _hud!.Say("menu.marked"), _session.Economy.Choices, _session.Gate))),
+                    () => _hud!.Say("menu.marked"), _session.Economy.Choices, _session.Gate, _session.PlaceCatalog, p => _session.Simulation.Find(p)?.Position ?? default))),
                 .. _hud!.Extra("eco.menu.trade").Select(open => Plain("handshake", Word("ui.tile.trade"), () => Start(open))),
                 .. _hud!.Extra("city.pet.menu").Select(open => Plain("horse", Word("ui.tile.pets"), () => Start(open))),
             ]),

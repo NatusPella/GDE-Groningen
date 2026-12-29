@@ -48,5 +48,7 @@
   "wardrobeui.try_line": "{0} · passen",
   "wardrobeui.try": "Pas {0}",
   "wardrobeui.try_set": "Pas de set",
-  "wardrobeui.buy_set": "Koop de set"
+  "wardrobeui.buy_set": "Koop de set",
+  "wardrobeui.stealth": "Incognito: omkleden buiten zicht van de politie haalt {0} sterren weg.",
+  "wardrobeui.stealth.hint": "Omkleden buiten zicht van de politie (ander shirt of jas) haalt één ster weg."
 }

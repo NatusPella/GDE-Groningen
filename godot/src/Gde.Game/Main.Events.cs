@@ -34,6 +34,21 @@ public partial class Main
         }
     }
 
+    // what a mission still asks for, and where to get it (missiongates.js): the nearest bike shop goes on the map
+    private void PointToRequirement(string notice)
+    {
+        if (notice != "story.requires.owns.bike") return;
+        var sites = _session.PlaceCatalog.Sites;
+        Site? best = null;
+        var nearest = double.MaxValue;
+        for (var i = 0; i < sites.Count; i++)
+            if (sites[i] is { Kind: SiteKind.Shop, Sub: "fietsen" } shop && Focus.DistanceTo(new WorldPos(shop.X, shop.Y)) is var far && far < nearest)
+                (best, nearest) = (shop, far);
+        if (best is null) return;
+        Send(new Gde.Atlas.SetWaypoint(Me, best.X, best.Y));
+        _hud?.Say("story.requires.marked");
+    }
+
     // an old game was taken over: the moments already heard, and back indoors when it was saved there
     private void WelcomeImported()
     {
@@ -56,6 +71,11 @@ public partial class Main
 
     private void Handle(IEvent happened)
     {
+        if (!HoldMail(happened)) Present(happened);
+    }
+
+    private void Present(IEvent happened)
+    {
         _combat?.Handle(happened);
         _people.Hear(happened);
         _remote?.Hear(happened);
@@ -67,8 +87,16 @@ public partial class Main
         _craft?.Handle(happened);
         _kade?.Handle(happened);
         _transport?.Handle(happened);
+        _stunt?.Handle(happened);
+        RevealOn(happened);
+        if (happened is ActivityStarted started && started.Player == Me) _explain?.Explain("m-" + started.Activity);
         _audio?.Handle(happened);
-        if (happened is GameImported taken && taken.Player == Me) WelcomeImported();
+        if (happened is GameImported taken && taken.Player == Me)
+        {
+            WelcomeImported();
+            // an old story: say once that a new game shows the new one best (legacysave.js)
+            if (_session.Imported.Get(Me)?.Progress.StepsDone.Count > 0) _hud?.Say("story.legacy.card");
+        }
         // an achievement has its big moment: not a message about it as well
         if (_hud is null || happened is not Gde.Progress.AchievementUnlocked) _notices?.Observe(happened);
         Interruption(happened);
@@ -82,6 +110,8 @@ public partial class Main
         KleinEvent(happened);
         NudgeEvent(happened);
         HandleFolk(happened);
+        NewsEvent(happened);
+        Announce(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
@@ -146,6 +176,7 @@ public partial class Main
                 break;
             case StoryNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
+                PointToRequirement(notice.Text.Id);
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);

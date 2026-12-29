@@ -62,7 +62,13 @@ public partial class Main
         // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
         var missing = stage is null ? _session.Story.Missing(Me) : null;
         WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
-        Beacon(goalAt);
+        // a freight run shows its turns too (game/js/vrachtnav.js)
+        goalAt ??= FreightGoal();
+        // at the door of the shop the goal moves on to the desk inside
+        if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
+        if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
+        Beacon(goalAt, stage is null && job is null && missing is null);
+        WaitRing(stage);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -84,9 +90,17 @@ public partial class Main
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         ShowLimit(flying);
+        _hud.SayFirstStartAdvice();
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, _session.Clock.Hour)));
         var goal = step is null ? "" : T(step.Title);
-        if (stage?.Label is { } label) goal += "\n" + T(label);
+        if (stage?.Label is { } label)
+        {
+            var line = T(label);
+            // a side job of the story names its place (doelplek.js)
+            if (stage is { Kind: StageKind.Signal, Signal: { } signal } && signal.StartsWith("sidejob:", StringComparison.Ordinal) && goalAt is { } spot)
+                line = Gde.Ui.GoalPlace.With(line, PlaceName(spot.X, spot.Y) is { } place ? Gde.Ui.PlaceNames.Village(place) : null);
+            goal += "\n" + line;
+        }
         var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";
         _hud.Progress(progress);
         if (progress.Length > 0) goal += "\n" + progress;
@@ -94,10 +108,35 @@ public partial class Main
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         goal += PanelText();
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
+        // how long the wait still is, so it never looks as if the story is stuck
+        if (missing == "night") goal += "\n" + string.Format(T("story.wait.left"), (int)Math.Ceiling(Gde.Story.StoryFacts.HoursUntilDark(_session.Clock.Hour)));
         if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
+        goal += FarmStrip();
+        goal += HaulStrip();
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
+    }
+
+    // the strip while working a field (farmhud.js): the task, how far, the speed against the band, the implements and the diesel
+    private string FarmStrip()
+    {
+        if (_session.FarmDrive?.Of(Me) is not { } work) return "";
+        var task = work.Task switch
+        {
+            Gde.Economy.FarmTask.Plough => "Ploegen", Gde.Economy.FarmTask.Sow => "Zaaien", Gde.Economy.FarmTask.Fertilise => "Bemesten",
+            Gde.Economy.FarmTask.Harvest => "Oogsten", Gde.Economy.FarmTask.Cultivate => "Eggen", _ => "Spuiten",
+        };
+        var line = $"\n{task}: {work.Share * 100:0}%";
+        if (MyVehicle is not { } v || v.Spec.Family != VehicleFamily.Tractor) return line;
+        var speed = Math.Abs(v.Speed);
+        var pace = T("businessui.work." + (speed > Gde.Economy.FarmDriveSystem.MaxSpeed ? "too_fast" : speed > Gde.Economy.FarmDriveSystem.GoodSpeed ? "half" : speed < Gde.Economy.FarmDriveSystem.MinSpeed ? "go" : "good"));
+        line += $" · {speed * 3.6:0} km/u ({pace}, tot {Gde.Economy.FarmDriveSystem.GoodSpeed * 3.6:0})";
+        var (lift, pto) = Gde.Economy.FarmDriveSystem.Needs(work.Task);
+        if (lift && !v.Lowered) line += " · " + T("businessui.work.lift");
+        if (pto && !v.Pto) line += " · " + T("businessui.work.pto");
+        if (v.Spec.TankLitres > 0) line += $" · diesel {v.Fuel:0} l";
+        return line;
     }
 
     // the panel of the night at the museum: what it asks and how the dial feels
@@ -157,8 +196,55 @@ public partial class Main
         return _camera.IsPositionBehind(spot) ? null : _camera.UnprojectPosition(spot);
     }
 
-    private void Beacon(WorldPos? at)
+    private Story.WaitCircle? _waitCircle;
+
+    private WorldPos? FreightGoal()
     {
+        if (_session.Freight.Run(Me) is not { } haul) return null;
+        var (x, y) = _session.Freight.Target(haul);
+        return new WorldPos(x, y);
+    }
+
+    private void WaitRing(Gde.Story.StageDef? stage)
+    {
+        if (stage is not { Kind: Gde.Story.StageKind.Hold, Seconds: > 0, At: { } spot } || (_director?.Filming ?? false) || _inRoom)
+        {
+            if (_waitCircle is not null) _waitCircle.Visible = false;
+            return;
+        }
+        if (_waitCircle is null) AddChild(_waitCircle = new Story.WaitCircle());
+        var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
+        _waitCircle.Show(Scene(spot.X, spot.Y, 0.08), spot.Radius, Math.Clamp((run?.Held ?? 0) / stage.Seconds, 0, 1));
+        _waitCircle.Dress(stage.Label is { } says ? T(says) : "");
+    }
+
+    // a diamond where a mission starts, an arrow over where the running one wants you (worldmarker3d.js)
+    private Node3D? _markerShape;
+    private MeshInstance3D _markerTop = null!, _markerBottom = null!;
+
+    private void Shape(WorldPos? at, bool start)
+    {
+        if (_markerShape is null)
+        {
+            var yellow = new StandardMaterial3D { AlbedoColor = new Color("f9c80e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+            MeshInstance3D Cone(float top, float bottom) => new() { Mesh = new CylinderMesh { TopRadius = top, BottomRadius = bottom, Height = 0.8f, RadialSegments = 4, Material = yellow } };
+            AddChild(_markerShape = new Node3D());
+            _markerShape.AddChild(_markerTop = Cone(0, 0.5f));
+            _markerShape.AddChild(_markerBottom = Cone(0.5f, 0));
+            _markerTop.Position = Vector3.Up * 0.4f;
+            _markerBottom.Position = Vector3.Down * 0.4f;
+        }
+        _markerShape.Visible = at is not null && !(_director?.Filming ?? false) && !_inRoom;
+        if (at is not { } target) return;
+        _markerTop.Visible = start;
+        var seconds = Time.GetTicksMsec() / 1000.0;
+        _markerShape.Position = Scene(target.X, target.Y, (_session.World.Terrain?.TerrainHeight(target.X, target.Y) ?? 0) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
+        _markerShape.Rotation = new Vector3(0, (float)(seconds % Math.Tau), 0);
+    }
+
+    private void Beacon(WorldPos? at, bool start = false)
+    {
+        Shape(at, start);
         if (_beacon is null)
         {
             _beacon = new MeshInstance3D
@@ -225,7 +311,9 @@ public partial class Main
             _audio.SetAircraft(null);
         }
         _sinceHeight += delta;
-        TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
+        var wanted = Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars;
+        NewsChase(wanted);
+        TellRideAndFlight(wanted);
         RingCrossings(delta);
         var near = 0;
         if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);

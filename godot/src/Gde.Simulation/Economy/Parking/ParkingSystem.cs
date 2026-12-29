@@ -12,7 +12,7 @@ public sealed record BuyParking(PlayerId Player) : ICommand;
 public sealed record StoreInGarage(PlayerId Player) : ICommand;
 
 /// <summary>Takes a stored vehicle out of the garage and pays for its stay.</summary>
-public sealed record FetchFromGarage(PlayerId Player) : ICommand;
+public sealed record FetchFromGarage(PlayerId Player, int Index = -1) : ICommand;
 
 /// <summary>The player's own setting "Parkeerbeleid": off parks free and without a ticket. Not saved; told again after joining.</summary>
 public sealed record SetParkingRules(PlayerId Player, bool Paid) : ICommand;
@@ -75,6 +75,10 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     public int StoredAt(PlayerId player, string garage) =>
         _garages.TryGetValue(player.Value, out var list) ? list.Count(s => s.Garage == garage) : 0;
 
+    /// <summary>The cars of a player in a garage, in the order of the bays.</summary>
+    public IReadOnlyList<(string Spec, int Paint)> StoredCars(PlayerId player, string garage) =>
+        _garages.TryGetValue(player.Value, out var list) ? [.. list.Where(s => s.Garage == garage).Select(s => (s.Spec, s.Paint))] : [];
+
     public static GarageSite? GarageNear(double x, double y)
     {
         foreach (var site in Garages)
@@ -111,7 +115,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         {
             case BuyParking buy: Pay(buy.Player, context); break;
             case StoreInGarage store: Store(store.Player, context); break;
-            case FetchFromGarage fetch: Fetch(fetch.Player, context); break;
+            case FetchFromGarage fetch: Fetch(fetch.Player, fetch.Index, context); break;
             case SetParkingRules rules: SetRules(rules.Player, rules.Paid); break;
         }
     }
@@ -146,11 +150,14 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         Tell(player, "parking.stored", context);
     }
 
-    private void Fetch(PlayerId player, SimContext context)
+    private void Fetch(PlayerId player, int which, SimContext context)
     {
         if (context.Find(player) is not { } who || vehicles.VehicleOf(player) is not null
             || GarageNear(who.Position.X, who.Position.Y) is not { } site || !_garages.TryGetValue(player.Value, out var list)) return;
+        // the car picked in the hall, or else the last one brought
         var index = list.FindLastIndex(s => s.Garage == site.Id);
+        for (int i = 0, n = 0; which >= 0 && i < list.Count; i++)
+            if (list[i].Garage == site.Id && n++ == which) index = i;
         if (index < 0) return;
         var stored = list[index];
         var euros = Pays(player) ? (ParkingRules.GarageCents(Now(context.Clock) - stored.Since) + 99) / 100 : 0;

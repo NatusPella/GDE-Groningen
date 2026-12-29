@@ -44,6 +44,8 @@ public sealed partial class PedestrianSystem
             return;
         }
 
+        // somebody who is chased, hurt or filming is not on the way to a chair any more
+        if (_mood[i] is not (Mood.Walk or Mood.Stand)) _chair[i] = null;
         switch (_mood[i])
         {
             case Mood.Walk:
@@ -78,12 +80,13 @@ public sealed partial class PedestrianSystem
                 break;
         }
 
-        if (playerDistance < 8 && _mood[i] is Mood.Walk or Mood.Stand) NoticePlayers(i, context);
+        if (playerDistance < 8 && _chair[i] is null && _mood[i] is Mood.Walk or Mood.Stand) NoticePlayers(i, context);
         if (_vehicleCount > 0 && _mood[i] is Mood.Walk or Mood.Stand or Mood.Gawk) Avoid(i, context);
     }
 
     private void Calm(int i)
     {
+        _chair[i] = null;
         _mood[i] = _role[i] is Role.Group or Role.Nightlife ? Mood.Stand : Mood.Walk;
         _pose[i] = _mood[i] == Mood.Stand ? Pose.Talk : Pose.None;
         _pathLength[i] = 0;
@@ -96,6 +99,11 @@ public sealed partial class PedestrianSystem
         var speed = WalkSpeed * _pace[i] * Rhythm.PaceAt(environment.Hour, environment.Day) * (1 + 0.2 * Math.Clamp(environment.Wetness, 0, 1))
             * (1 - 0.2 * Math.Clamp(environment.Heat, 0, 1));
         _pose[i] = Pose.None;
+        if (_chair[i] is not null)
+        {
+            ToChair(i, speed, dt, context);
+            return;
+        }
         if (_role[i] == Role.Companion)
         {
             var leader = _leader[i];
@@ -138,6 +146,7 @@ public sealed partial class PedestrianSystem
         if (context.Tick >= _stopAt[i])
         {
             _stopAt[i] = context.Tick + Ticks(RouteStopEvery * (0.4 + 1.2 * context.Random.NextDouble()));
+            if (TakeSeat(i, context)) return;
             var roll = context.Random.Below(3);
             Stand(i, roll == 0 ? Pose.Phone : roll == 1 ? Pose.LookAround : Pose.Wait, 4 + context.Random.NextDouble() * 6, context);
             return;
@@ -306,6 +315,7 @@ public sealed partial class PedestrianSystem
                 return;
             }
         }
+        if (kind is DestinationKind.Food or DestinationKind.Nightlife && _role[i] == Role.Walker && TakeChair(i, context)) return;
         var phone = random.NextDouble() < 0.4;
         var seconds = kind == DestinationKind.Stop ? 15 + random.NextDouble() * 25 : 4 + random.NextDouble() * 8;
         Stand(i, phone ? Pose.Phone : Pose.Wait, seconds, context);

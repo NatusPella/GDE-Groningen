@@ -76,7 +76,7 @@ public partial class Main
             : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
             : _lan!.Join(code, name);
         // the waiting room, as with the switch on the screen
-        if (ok && host && args.ContainsKey("--lobby")) _lan.Lobby.Gather();
+        if (ok && host && args.ContainsKey("--lobby")) _lan.Gather();
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
         _hud?.Say("multiplayer.visible");
     }
@@ -151,6 +151,8 @@ public partial class Main
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
     }
 
+    private int _sinceLoaded;
+
     private void SimulateGuest(double delta)
     {
         var guest = _lan!.Guest!;
@@ -167,6 +169,7 @@ public partial class Main
                 RebindScreenToMe();
                 EnterGuestWorld(me.Position);
             }
+            if (_lan.InLobby && !_lan.Lobby.IsLoaded(Me) && _sinceLoaded++ % 30 == 0) _lan.Submit(new LoadedCommand(Me));
             // a train, bus, glider or pigeon: the host moves this player, or keeps them where they whistled
             var carried = (guest.TryGetStatus(out var status) && status.Near.Carried) || (_transport?.Carries ?? false);
             if (carried)
@@ -256,8 +259,10 @@ public partial class Main
         _hud.Show(Startable ? "ui.start_mission" : null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         var job = _sideJobs?.Controller;
-        var goalAt = job?.GoalAt ?? status.Target;
+        // the story and the freight run of a guest are mirrored here, so the ring and the route work as on the host
+        var goalAt = job?.GoalAt ?? status.Target ?? FreightGoal();
         Beacon(goalAt);
+        WaitRing(Stage);
         Guide(true);
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;
@@ -285,6 +290,7 @@ public partial class Main
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));
+        if (_hall is not null) return HallAction();
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
@@ -296,6 +302,7 @@ public partial class Main
             });
         }
         var at = Focus;
+        if (TicketAction(at) is { } ticket) return ticket;
         if (_session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
@@ -321,6 +328,11 @@ public partial class Main
             });
         if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
+        // at the sign without a bus: pick a destination on the map (fasttravellive.js)
+        if (status.Stars == 0 && _nav is not null && _session.Buses is { } lines)
+            foreach (var stop in lines.Stops)
+                if (at.DistanceTo(stop.Position) < 3)
+                    return (T("ui.transit.from_stop"), () => _nav!.OpenMap());
         return null;
     }
 

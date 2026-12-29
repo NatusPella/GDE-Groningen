@@ -1,3 +1,4 @@
+using Gde.Breakables;
 using System.Diagnostics;
 using System.Text.Json;
 using Gde.Core;
@@ -91,6 +92,37 @@ public static class PedestrianTests
         Check.That(Greeted(_ => { }) is not null, "an ordinary name gets an answer");
         Check.That(Greeted(e => e.Greet = 0) is null, "a poor name is ignored");
         Check.That(Greeted(e => e.Stare = 1)?.StartsWith("ped.stare.") == true, "a bad name is stared at");
+    }
+
+    // a row of chairs along whoever asks, facing north
+    private sealed class Terrace : IWalkerProps
+    {
+        public void Push(ref double x, ref double y, double feet, double radius, double speed, bool pedestrian) { }
+
+        public void Chairs(double x, double y, double reach, List<Prop> into)
+        {
+            var (cx, cy) = (Math.Round(x / 3) * 3, Math.Round(y / 3) * 3);
+            into.Add(new Prop((long)(cx * 7919 + cy), InstanceKind.CafeChair, null!, cx, cy, 0, 0, -0.25));
+        }
+    }
+
+    [Test]
+    public static void WalkersTakeATerraceChair()
+    {
+        var w = Make(config: new PedestrianConfig { Vignettes = false });
+        w.Env.Hour = 18;
+        w.Peds.Props = new Terrace();
+        PedestrianView[] sitting = [];
+        for (var i = 0; i < 1500 && sitting.Length == 0; i++)
+        {
+            w.Run(2);
+            sitting = [.. w.Views().Where(v => v.Pose == Pose.Sit)];
+        }
+        Check.That(sitting.Length > 0, "nobody sat down");
+        var seated = sitting[0];
+        Check.That(Math.Abs(seated.X / 3 - Math.Round(seated.X / 3)) < 1e-6, $"not on a chair: {seated.X}");
+        Check.That(Math.Abs(seated.Heading + Math.PI / 2) < 1e-6, "not looking the way the chair does");
+        Check.That(w.Views().Where(v => v.Pose == Pose.Sit).Select(v => (v.X, v.Y)).Distinct().Count() == w.Views().Count(v => v.Pose == Pose.Sit), "two on one chair");
     }
 
     [Test]
@@ -343,7 +375,7 @@ public static class PedestrianTests
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "Directory.Build.props"))) root = root.Parent;
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root!.FullName, "text", "pedestrians.nl.json")));
         var keys = json.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet();
-        Check.That(keys.SetEquals(PedestrianLines.All.Select(k => k.Id)), "text table and keys differ");
+        Check.That(keys.SetEquals(PedestrianLines.All.Concat(DistrictVoices.All).Select(k => k.Id)), "text table and keys differ");
     }
 
     [Test]

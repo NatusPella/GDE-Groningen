@@ -81,6 +81,10 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
 
     public SnackBusiness? Of(PlayerId player) => _all.GetValueOrDefault(player);
 
+    /// <summary>How many kilos of the own harvest the own wagon can still take; 0 without a wagon or for goods it does not cook.</summary>
+    public int FarmRoom(PlayerId player, string good) =>
+        Of(player) is { Own: not null } b && Sells(good) ? (int)Math.Max(0, _rules.FarmStockMax - b.FarmStock.GetValueOrDefault(good)) : 0;
+
     private SnackBusiness Get(PlayerId player)
     {
         if (!_all.TryGetValue(player, out var b))

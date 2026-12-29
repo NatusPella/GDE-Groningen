@@ -79,6 +79,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
         {
             sheet.Line("", new Choice(T("story.ui.back"), Local: () => _person = null));
             sheet.Heading(T(who.Name));
+            sheet.Portrait(who.Id);
             foreach (var text in new[] { who.Role, who.Bio, Diary.Relation(who, Done) })
                 if (text is not null) sheet.Line(T(text));
             if (who.Quote is { } quote) sheet.Line(F("story.ui.quote", T(quote)));
@@ -167,6 +168,8 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
         if (Reason is { } reason) sheet.Line(T(reason));
+        // a failed mission costs no money and no progress (missionstats.js FAIL_LOSS_LINE)
+        sheet.Line(T("story.ui.failed.loss"));
         if (StepTips.For(Step, story.Failures(Me, Step)) is { } tip) sheet.Line(T(tip));
         // the first button has the focus, so one key tries again; after two failures that one is the help
         var again = new Choice(T("story.ui.retry"), Local: () => retry(Step, false));

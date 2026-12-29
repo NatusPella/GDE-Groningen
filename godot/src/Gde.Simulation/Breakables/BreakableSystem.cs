@@ -10,6 +10,9 @@ public interface IWalkerProps
 {
     /// <summary>Moves (x, y) out of everything solid. Feet is the absolute height under the walker.</summary>
     void Push(ref double x, ref double y, double feet, double radius, double speed, bool pedestrian);
+
+    /// <summary>Appends the terrace chairs that stand (not knocked over) within reach.</summary>
+    void Chairs(double x, double y, double reach, List<Prop> into) { }
 }
 
 /// <summary>A prop that was knocked over: where it stood, which way it flew and how hard.</summary>
@@ -45,6 +48,17 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
 
     /// <summary>What lies flat now, by key.</summary>
     public IReadOnlyDictionary<long, BrokenProp> Broken => _broken;
+
+    public void Chairs(double x, double y, double reach, List<Prop> into)
+    {
+        var from = into.Count;
+        props.Near(x, y, reach, into);
+        for (var i = into.Count - 1; i >= from; i--)
+        {
+            var p = into[i];
+            if (p.Kind != InstanceKind.CafeChair || _broken.ContainsKey(p.Key) || (p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y) > reach * reach) into.RemoveAt(i);
+        }
+    }
 
     /// <summary>Counts every change, so that the picture only looks when there is something to see.</summary>
     public int Version { get; private set; }

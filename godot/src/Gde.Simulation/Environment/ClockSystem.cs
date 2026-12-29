@@ -49,6 +49,9 @@ public sealed class ClockSystem : ISystem, IClock
     public int MinDay { get; private set; } = 1;
     public int MaxDay { get; private set; } = int.MaxValue;
 
+    /// <summary>A player who watches a story scene cannot answer a proposal and is not asked.</summary>
+    public Func<PlayerId, bool>? InScene { get; set; }
+
     /// <summary>The open proposal, or 0.</summary>
     public int OpenProposal => _proposal;
 
@@ -108,7 +111,7 @@ public sealed class ClockSystem : ISystem, IClock
                 for (var i = 0; i < context.Players.Count; i++)
                 {
                     var p = context.Players[i];
-                    if (p.Connected) _answers[p.Id] = p.Id == c.Player ? true : null;
+                    if (p.Connected && (p.Id == c.Player || InScene?.Invoke(p.Id) != true)) _answers[p.Id] = p.Id == c.Player ? true : null;
                 }
                 context.Publish(new TimeSkipProposed(_proposal, c.Player, c.Kind, c.Hour, VoteSeconds));
                 Settle(context, expired: false);

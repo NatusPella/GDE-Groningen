@@ -22,6 +22,7 @@ public partial class OutdoorView : Node3D
 {
     private const long First = 1L << 50;
     private const int MaxProps = 96, Outfits = 12;
+    private MultiMesh _leads = null!;
 
     private readonly OutdoorLife _life;
     private readonly Func<double, double, Outing> _sky;
@@ -114,6 +115,34 @@ public partial class OutdoorView : Node3D
             .Box(-0.5f, 2.2f, 0, 0.5f, 0.12f, 1.1f, 0xd94f70).Box(0, 2.2f, 0, 0.5f, 0.12f, 1.1f, 0xf4efe2).Box(0.5f, 2.2f, 0, 0.5f, 0.12f, 1.1f, 0xd94f70)
             .Build(white);
         _things[PropKind.IceCart] = Add(cart, 4);
+        var line = new BoxMesh { Size = new Vector3(0.015f, 0.015f, 1) };
+        line.Material = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.1f, 0.07f) };
+        _leads = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = line, InstanceCount = OutdoorLife.MaxDogs, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D
+        {
+            Multimesh = _leads, CustomAabb = new Aabb(new Vector3(-600, -40, -600), new Vector3(1200, 100, 1200)),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+
+    private Outdoor? OwnerOf(long id)
+    {
+        foreach (var p in _frame.People)
+            if (p.Id == id) return p;
+        return null;
+    }
+
+    // from the hand of the owner to the collar, as the dogs of the city have it (WildlifeView)
+    private void Lead(int slot, in Outdoor owner, in Dog dog, Func<double, double, double, Vector3> at)
+    {
+        var (sin, cos) = Math.SinCos(owner.Heading);
+        var side = (dog.X - owner.X) * -sin + (dog.Y - owner.Y) * cos >= 0 ? 0.24 : -0.24;
+        var hand = at(owner.X - sin * side, owner.Y + cos * side, _ground(owner.X, owner.Y) + 0.85);
+        var collar = at(dog.X + 0.24 * Math.Cos(dog.Heading), dog.Y + 0.24 * Math.Sin(dog.Heading), _ground(dog.X, dog.Y) + 0.55);
+        var along = collar - hand;
+        var basis = Basis.LookingAt(along.Normalized(), Vector3.Up);
+        basis.Z *= along.Length();
+        _leads.SetInstanceTransform(slot, new Transform3D(basis, hand + along / 2));
     }
 
     /// <summary>Per tick (a guest: per frame), between Begin and Draw of the renderers: people and bicycles.</summary>
@@ -168,11 +197,14 @@ public partial class OutdoorView : Node3D
         _life.Sample(_sky, seconds, focusX, focusY, _frame);
         _pass++;
         Vector3 At(double x, double y, double height) => new((float)(x - originX), (float)height, (float)(y - originY));
+        var led = 0;
         foreach (var d in _frame.Dogs)
         {
             if (hidden(new WorldPos(d.X, d.Y), 1) || BeastFor(First + d.Id, AnimalKind.Dog, 0) is not { } dog) continue;
             Move(dog, At(d.X, d.Y, _ground(d.X, d.Y)), d.Heading, "walk", Math.Clamp(d.Speed / 1.2, 0.6, 1.6));
+            if (led < OutdoorLife.MaxDogs && OwnerOf(d.Id) is { } owner) Lead(led++, owner, d, At);
         }
+        _leads.VisibleInstanceCount = led;
         foreach (var r in _frame.Riders)
         {
             if (r.Mount != Mount.Horse || hidden(new WorldPos(r.X, r.Y), 2)) continue;

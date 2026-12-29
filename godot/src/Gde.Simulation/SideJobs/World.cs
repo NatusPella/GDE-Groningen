@@ -10,6 +10,12 @@ public interface ISideJobWorld
     bool Rain => false;
     int JobLevel(PlayerId player, string job) => 1;
 
+    /// <summary>Whether a main road runs here; false where nobody knows.</summary>
+    bool MajorRoad(double x, double y) => false;
+
+    /// <summary>How showy the vehicle of this player is, 0 to 1 (tuningpurpose.js).</summary>
+    double Showroom(PlayerId player) => 0;
+
     /// <summary>Whether vehicles have a heading here, so reversing and trailers can be followed.</summary>
     bool HasRigs => false;
     /// <summary>Heading (math angle) and signed speed of the vehicle this player is in.</summary>

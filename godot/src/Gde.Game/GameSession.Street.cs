@@ -11,6 +11,19 @@ public sealed partial class GameSession
 
     public ParkingSystem Parking { get; private set; } = null!;
 
+    private bool EventGround(double x, double y)
+    {
+        if (Services is not { } services) return false;
+        var events = services.Agenda.Catalog.Events;
+        for (var i = 0; i < events.Count; i++)
+        {
+            var e = events[i];
+            double dx = x - e.Where.X, dy = y - e.Where.Y, clear = e.Kind.Closure;
+            if (services.Agenda.IsRunning(i) && dx * dx + dy * dy < clear * clear) return true;
+        }
+        return false;
+    }
+
     private void AddStreet(ParkingBays bays)
     {
         string Data(string name) => Path.Combine(GameDirectory, "data", name);
@@ -20,8 +33,10 @@ public sealed partial class GameSession
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
-        Street.Reserved = StoryWorld.KeepClear;
+        // nothing parks on the route of a mission or on the ground of a running event (evenementenlive.js)
+        Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y);
         Street.Indoors = InHall;
+        Street.Taken = bay => ParkingFill.Taken(bay.Key, Clock.Day, Clock.Hour, Clock.Weekday is 0 or 6);
         Simulation.Add(Street);
         AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);

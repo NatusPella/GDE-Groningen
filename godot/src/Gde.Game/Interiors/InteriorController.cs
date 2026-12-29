@@ -180,6 +180,28 @@ public sealed partial class InteriorController : Node3D
     }
 
     // everybody inside the built interiors: staff, visitors and the resident
+    private readonly List<(double A, double B)> _openings = [];
+
+    /// <summary>How many customers the turnover of today is worth in this building; only for a shop of this player.</summary>
+    public Func<long, int>? OwnCustomers { get; set; }
+
+    // extra customers on free floor, more than a metre apart and not in the doorway (interiorcustomers.js)
+    private void Customers(InteriorView view, DoorFrame frame)
+    {
+        if (view.Level != 0 || OwnCustomers?.Invoke(view.Plan.Building) is not (> 0 and var wanted)) return;
+        var have = view.Walkers.All.Count(w => !w.Person.Staff);
+        var random = new Random(unchecked((int)view.Plan.Seed));
+        var hall = view.Layout.Hall;
+        for (var tries = 0; have < wanted && tries < 80; tries++)
+        {
+            double u = hall.U0 + random.NextDouble() * (hall.U1 - hall.U0), v = hall.V0 + 1.6 + random.NextDouble() * Math.Max(0, hall.V1 - hall.V0 - 1.6);
+            if (!view.Layout.Free(u, v)) continue;
+            have++;
+            Figure(Figures - 1000 - (long)(view.Plan.Seed % 100_000) * 10 - have, frame.ToWorld(u, v), FloorOf(view.Plan), frame,
+                random.NextDouble() - 0.5, random.NextDouble() - 0.5, 0, random.Next(100_000), CharacterAction.LookAround);
+        }
+    }
+
     private void DrawPeople(double delta, double originX, double originY)
     {
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -197,9 +219,22 @@ public sealed partial class InteriorController : Node3D
             var frame = view.Plan.Frame;
             var accent = new Color(view.Layout.Palette.Accent);
             var all = view.Walkers.All;
+            Customers(view, frame);
+            // from the street only who is seen through the door or a window
+            var outside = view.Plan.Building != inside && view.Plan.Baked is not null;
+            var (eyeU, eyeV) = (0.0, 0.0);
+            _openings.Clear();
+            if (outside && GetViewport().GetCamera3D() is { } eye)
+            {
+                (eyeU, eyeV) = frame.ToLocal(eye.GlobalPosition.X + originX, eye.GlobalPosition.Z + originY);
+                var door = view.Plan.Baked!.DoorWidth / 2;
+                _openings.Add((-door, door));
+                foreach (var window in view.Plan.Baked.Windows) _openings.Add((window.U0, window.U1));
+            }
             for (var i = 0; i < all.Count; i++)
             {
                 var w = all[i];
+                if (outside && !Gde.Ui.InteriorSight.Through(_openings, eyeU, eyeV, w.U, w.V)) continue;
                 var id = Figures + (long)(view.Plan.Seed % 100_000) * 1000 + view.Level * 100 + i;
                 var seed = (int)((view.Plan.Seed + (ulong)(view.Level * 31 + i) * 7919) % 100_000);
                 if (w.Person.Staff) _people.Dress(id, accent, new Color("2a2f3a"));
@@ -468,17 +503,31 @@ public sealed partial class InteriorController : Node3D
             if (Is("foot_interact") && ThroughDoor(me.Position)) return true;
             if (Is("foot_talk")) return Do(Coin(inside) ? new TossCoin(_me) : new TalkOut(_me));
             if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
+            if (Is("foot_interact") && ByBackDoor(inside, me.Position))
+            {
+                // out into the garden: tell the simulation first, then stand there
+                Post(new LeaveBuilding(_me));
+                Step?.Invoke(inside.BackDoor);
+                return true;
+            }
             if (Is("foot_interact") && inside.IsHome && Current is { } here && _system.BrokenOpen(inside.Building, Flat(here))) return Do(new TakeLoot(_me));
             if (Is("foot_interact") && CounterAt(me.Position) is not null) return Do(new BuyAtCounter(_me));
             return false;
         }
         if (Is("foot_lookout")) return Do(new LookoutSignal(_me, !input.Held("foot_run")));
+        if (Is("foot_interact") && OpenBack(me.Position) is { } open && Yields?.Invoke(open.BackDoor) != true)
+        {
+            Post(new EnterBuilding(_me, open.Building, true));
+            Step?.Invoke(InsideBack(open));
+            return true;
+        }
         if (LockedDoor(me.Position) is not { } locked) return false;
+        var back = AtBack(locked, me.Position);
         // the shot itself belongs to the weapon; the simulation knows whether a loaded gun points at the lock
-        if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building));
-        if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building));
+        if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building, Back: back));
+        if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building, Back: back));
         if (!Is("foot_interact") || !UsesInteract(me.Position)) return false;
-        return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
+        return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building, Back: back));
     }
 
     /// <summary>True when something else at hand goes before the lock of this door, such as a car right there.</summary>
@@ -486,7 +535,7 @@ public sealed partial class InteriorController : Node3D
 
     /// <summary>Whether E works on a lock here; the prompts on screen go by the same answer.</summary>
     public bool UsesInteract(WorldPos at) => Inside is null && LockedDoor(at) is { } locked
-        && (_system.TryGetPick(_me, out _, out _, out _, out _, out _) || Yields?.Invoke(locked.Door) != true);
+        && (_system.TryGetPick(_me, out _, out _, out _, out _, out _) || Yields?.Invoke(AtBack(locked, at) ? locked.BackDoor : locked.Door) != true);
 
     /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
     public Action<ICommand>? Send { get; set; }
@@ -504,7 +553,31 @@ public sealed partial class InteriorController : Node3D
     }
 
     private InteriorPlan? LockedDoor(WorldPos at) =>
-        _views.Select(v => v.Plan).FirstOrDefault(p => _system.CanBurgle(_me, p) && at.DistanceTo(p.Door) <= 2.4);
+        _views.Select(v => v.Plan).FirstOrDefault(p => _system.CanBurgle(_me, p) && (at.DistanceTo(p.Door) <= 2.4 || AtBack(p, at)));
+
+    private static bool AtBack(InteriorPlan plan, WorldPos at) => plan.Back is not null && at.DistanceTo(plan.BackDoor) <= 1.6;
+
+    // the back door of a home whose lock is broken
+    private InteriorPlan? OpenBack(WorldPos at) => _views.Select(v => v.Plan).FirstOrDefault(p => _system.BrokenOpen(p.Building) && AtBack(p, at));
+
+    // the free floor nearest to the back door
+    private static WorldPos InsideBack(InteriorPlan plan)
+    {
+        var (u, v) = (plan.Back!.Value.U, plan.Layout.Hall.V1 - Layout.Radius);
+        var grid = plan.Layout.Grid();
+        var best = double.MaxValue;
+        var (bu, bv) = (u, v);
+        for (var k = 0; k < grid.Nv; k++)
+        for (var i = 0; i < grid.Nu; i++)
+        {
+            double gu = grid.U(i), gv = grid.V(k), d = (gu - u) * (gu - u) + (gv - v) * (gv - v);
+            if (grid.Reached[k * grid.Nu + i] && d < best) (best, bu, bv) = (d, gu, gv);
+        }
+        return plan.Frame.ToWorld(bu, bv);
+    }
+
+    private bool ByBackDoor(InteriorPlan plan, WorldPos at) => plan.Back is not null && _floor.Level == 0 && _system.BrokenOpen(plan.Building)
+        && at.DistanceTo(InsideBack(plan)) <= 0.9 && !_system.LootSpots(plan.Building).Any(s => s.Position.DistanceTo(at) <= 1.2);
 
     private void Prompt(WorldPos at, bool onFoot)
     {
@@ -543,8 +616,10 @@ public sealed partial class InteriorController : Node3D
             if (_system.TryGetResident(inside.Building, out var resident, out _, flat) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
             else if (_system.LootSpots(inside.Building, flat).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
             else if (Coin(inside)) key = "interiors.prompt.coin";
+            else if (ByBackDoor(inside, at)) key = "interiors.prompt.backout";
         }
-        else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
+        else if (onFoot && OpenBack(at) is not null) key = "interiors.prompt.backin";
+        else if (onFoot && UsesInteract(at)) key = LockedDoor(at) is { } back && AtBack(back, at) ? "interiors.prompt.back" : "interiors.prompt.burgle";
         // inside without anything to do: say where you are
         if (key.Length == 0 && Inside is { } here)
         {
@@ -597,7 +672,17 @@ public sealed partial class InteriorController : Node3D
     {
         if (happened is not InteriorNotice notice || notice.Player != _me) return;
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
+        if (Spoken(notice.Text) is { } line) _notice.Text += "\n\"" + Text(line) + "\"";
         _noticeLeft = 4;
+    }
+
+    // what somebody says along with a notice; the resident speaks after their sort (voiced later)
+    private string? Spoken(TextKey notice)
+    {
+        if (notice == InteriorText.WishPaid) return "interiors.voice.sjabbe.paid";
+        var said = notice == InteriorText.Woke ? "woke" : notice == InteriorText.Saw ? "saw" : notice == InteriorText.Calling ? "calling"
+            : notice == InteriorText.Police ? "police" : notice == InteriorText.Tossed ? "coin" : null;
+        return said is null || Inside is not { } plan ? null : $"interiors.voice.{_system.Rules.ResidentType(Current is { } drawn && Flat(drawn) > 0 && FlatPlans.Of(plan, Flat(drawn)) is { } home ? home.Seed : plan.Seed)}.{said}";
     }
 
     private readonly Vector4[] _cutA = new Vector4[32], _cutB = new Vector4[32];

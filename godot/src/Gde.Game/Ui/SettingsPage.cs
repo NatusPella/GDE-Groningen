@@ -38,6 +38,13 @@ public static partial class SettingsPage
     /// <summary>The station of the radio, set by the game once there is sound.</summary>
     public static RadioChoice? Radio { get; set; }
 
+    private static string Diagnostics() => string.Join('\n',
+        $"Systeem: {OS.GetName()} {OS.GetVersion()}",
+        $"Videokaart: {RenderingServer.GetVideoAdapterName()} ({RenderingServer.GetVideoAdapterVendor()}, {RenderingServer.GetVideoAdapterType()})",
+        $"Stuurprogramma: {RenderingServer.GetVideoAdapterApiVersion()}",
+        $"Beeld: {DisplayServer.WindowGetSize()} van {DisplayServer.ScreenGetSize()}, {Engine.GetFramesPerSecond()} beelden per seconde",
+        $"Videogeheugen: {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB");
+
     public static List<SettingRow> Rows(SettingsStore store)
     {
         var input = GameInput.Shared;
@@ -127,6 +134,13 @@ public static partial class SettingsPage
             help.Text = "";
             foreach (var row in mine.Where(r => open || SettingsCatalog.Basic.Contains(r.Id)))
                 lines.Add(Line(list, row, texts, help, refresh, Refresh));
+            // the facts somebody asks for when the picture is wrong (gpudiag.js)
+            if (group == "video")
+                list.AddChild(UiKit.Knob("camera", "Technische gegevens kopiëren", () =>
+                {
+                    DisplayServer.ClipboardSet(Diagnostics());
+                    help.Text = texts[new Gde.Core.TextKey("ui.diagnostics.copied")];
+                }));
             if (group == "sound")
             {
                 var silent = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.Danger);

@@ -310,6 +310,7 @@ public partial class CutsceneView : Node3D
             _room.Position = centre;
             AddChild(_room);
         }
+        if (_room is null && _def.Set == "oudwoude") AddChild(_room = Graveyard(originX, originY, centre));
         if (_room is null)
         {
             var floor = new Rect2(0, 0, 0, 0);
@@ -332,6 +333,38 @@ public partial class CutsceneView : Node3D
             Furnish(originX, originY, centre);
         }
         _room.Position = centre;
+    }
+
+    // the churchyard of Oudwoude (game/js/oudwoude.js): wall with a gate, white church, maple, stone with flowers and the sign
+    private Node3D Graveyard(double originX, double originY, Vector3 centre)
+    {
+        var root = new Node3D();
+        Vector3 At(double f, double s, double h) => Place(new Point(f, s, h), originX, originY) - centre;
+        void Block(double f, double s, double h, double deep, double wide, double high, int rgb)
+        {
+            var size = (At(f + deep / 2, s + wide / 2, 0) - At(f - deep / 2, s - wide / 2, 0)).Abs();
+            root.AddChild(Shapes.Box(new Vector3(size.X, (float)high, size.Z), At(f, s, h + high / 2), new Color(((uint)rgb << 8) | 0xff)));
+        }
+        Block(0, 0, -0.5, 36, 44, 0.5, 0x4f7a3a);
+        Block(-3.5, 0, 0, 8, 1.6, 0.02, 0xa89a80);                       // the path from the gate to the grave
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Block(-7, side * 6.95, 0, 0.35, 12.1, 1.1, 0x8a5a44);       // the low wall, the gate in the middle
+            Block(-7, side * 1, 0, 0.2, 0.2, 1.4, 0x5a3f2a);
+        }
+        Block(4, 10, 0, 7, 5.5, 4.2, 0xe8e4d8);                         // the church, west of the graves
+        for (var step = 0; step < 5; step++) Block(4, 10, 4.2 + step * 0.34, 7.2, 5.8 - step * 1.15, 0.34, 0x8a3f30);
+        Block(2.5, 7.22, 0, 1.1, 0.1, 2.2, 0x4a3524);
+        Block(1.8, -3.6, 0, 0.68, 0.68, 4.2, 0x6e4a2c);                 // the maple
+        foreach (var (f, s, h, r) in (ReadOnlySpan<(double, double, double, double)>)[(1.8, -3.6, 4.2, 4.4), (2.8, -2.4, 4.8, 3), (0.8, -4.8, 5, 2.8)])
+            Block(f, s, h, r, r, r * 0.8, 0x3b7f40);
+        Block(0.6, 0, 0, 0.28, 1.1, 0.95, 0x9a9a96);
+        for (var i = 0; i < 7; i++) Block(0.25, -0.45 + i * 0.15, 0, 0.12, 0.12, 0.18, i % 3 == 0 ? 0xf0d040 : i % 3 == 1 ? 0xd05060 : 0xf4f0e8);
+        Block(-7.7, -3.6, 0, 0.08, 0.08, 1.2, 0x4a4e52);
+        Block(-7.7, -3.6, 1.2, 0.06, 1.5, 0.5, 0xf4f0e8);
+        root.AddChild(new Label3D { Text = "OUDWOUDE", Modulate = new Color(0.1f, 0.12f, 0.15f), FontSize = 64, PixelSize = 0.004f, DoubleSided = false,
+            Position = At(-7.75, -3.6, 1.45), Rotation = new Vector3(0, (float)(-Math.PI / 2 - _spot.Facing), 0) });
+        return root;
     }
 
     /// <summary>A seat under everyone who sits down and, in the kitchen, the table between them.</summary>

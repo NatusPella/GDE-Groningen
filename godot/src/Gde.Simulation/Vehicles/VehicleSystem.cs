@@ -18,6 +18,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>The driver's own drift and cycling help on the road; null leaves the input as it came.</summary>
     public Func<PlayerId, bool?>? DriverAssist { get; set; }
 
+    /// <summary>Whether the driver waits for a start signal: the vehicle stands with the handbrake on.</summary>
+    public Func<PlayerId, bool>? StartHeld { get; set; }
+
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
     // parked cars that left the street, to be parked again as new ones
@@ -166,6 +169,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             case EnterVehicle enter: Enter(enter, context); break;
             case ExitVehicle exit: Exit(exit.Player, context); break;
+            case SwapVehicle swap: Swap(swap.Player, context); break;
             case MoveCommand move: Settle(move, context); break;
             case SwitchSeat change: Switch(change, context); break;
             case DriveCommand drive: Steer(drive); break;

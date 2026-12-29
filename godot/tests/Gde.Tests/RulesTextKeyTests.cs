@@ -44,7 +44,8 @@ public static class RulesTextKeyTests
     public static void CodeKeysExist()
     {
         var missing = new List<string>();
-        foreach (var file in RulesSource.Files("src", "*.cs"))
+        // the launcher has a text table of its own (LauncherTexts.cs)
+        foreach (var file in RulesSource.Files("src", "*.cs").Where(f => !f.Contains("Gde.Launcher")))
         {
             var (code, literals) = RulesSource.Lex(File.ReadAllText(file));
             foreach (var (line, index, text) in literals)

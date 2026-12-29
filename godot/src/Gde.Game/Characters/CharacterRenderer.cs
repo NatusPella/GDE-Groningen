@@ -21,6 +21,10 @@ public enum CharacterAction : byte
     Passenger,
     /// <summary>Sitting on the ground: the feet of the figure stay where it is put.</summary>
     SitGround,
+    /// <summary>Swinging the leg at a ball.</summary>
+    Kick,
+    /// <summary>Resting on the seat of a rollator, which stands behind the figure.</summary>
+    SitRollator,
 }
 
 /// <summary>
@@ -46,6 +50,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private sealed class Person
     {
         public float UntilStep;
+        // for the lean in a bend (gait.js)
+        public double LeanHeading, LeanX, LeanZ, Lean;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -367,6 +373,21 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         person.Kit = kit;
     }
 
+    /// <summary>
+    /// A pattern in a second colour on the shirt of a dressed figure (brede-streep, helften, smalle-streep, hoepels,
+    /// kruis); it travels in the alpha of the shirt colour as 2 + colour in 12 bits + pattern * 4096 (character.gdshader).
+    /// </summary>
+    public void Stripe(long id, string pattern, Color accent)
+    {
+        var kind = Array.IndexOf(Patterns, pattern);
+        if (kind < 0 || !_dressed.TryGetValue(id, out var kit)) return;
+        var packed = (int)MathF.Round(accent.R * 15) * 256 + (int)MathF.Round(accent.G * 15) * 16 + (int)MathF.Round(accent.B * 15);
+        kit.Shirt.A = 2 + packed + (kind + 1) * 4096;
+        _dressed[id] = kit;
+    }
+
+    private static readonly string[] Patterns = ["brede-streep", "helften", "smalle-streep", "hoepels", "kruis"];
+
     /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
     public void Portray(long id, string figure)
     {
@@ -651,6 +672,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             Pose.Crouch => CharacterAction.Crouch,
             Pose.Sit => CharacterAction.Sit,
             Pose.SitGround => CharacterAction.SitGround,
+            Pose.RestRollator => CharacterAction.SitRollator,
             Pose.Wave or Pose.Frisbee => CharacterAction.Wave,
             Pose.Talk or Pose.Gesture or Pose.Angry or Pose.Sing or Pose.Vend => CharacterAction.Talk,
             Pose.Music => CharacterAction.Dance,
@@ -886,7 +908,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             Speed = (float)person.Speed / person.Look.Scale,
             Crouch = action == CharacterAction.Crouch,
-            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger or CharacterAction.SitGround,
+            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger or CharacterAction.SitGround or CharacterAction.SitRollator,
             Talk = action is CharacterAction.Talk or CharacterAction.SitTalk,
             Knocked = action == CharacterAction.Down,
             Vehicle = action == CharacterAction.Drive ? VehicleSeat.Car : VehicleSeat.None,
@@ -941,6 +963,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             person.Fresh = false;
         }
         person.Anim.Step(p, delta, rig.Times);
+        // one swing per kick, over the whole body
+        if (action == CharacterAction.Kick && !person.Anim.Striking) person.Anim.Strike(Gde.Anim.Clip.Kick, 0.5f);
 
         var upper = action switch
         {
@@ -960,6 +984,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             cue.Meal -= delta;
             upper = cue.Food;
         }
+        // an elderly passer-by with a stick or a rollator has that before anything else in their hands
+        if (upper == UpperAction.None && action == CharacterAction.Move && person.Age == AgeGroup.Elderly
+            && person.Company is not (null or Gde.Anim.Company.Sitting))
+            upper = Habits.AidOf(person.Seed);
         // one hand holds the umbrella up
         if (UmbrellaUp(person) && action is CharacterAction.Move or CharacterAction.Talk or CharacterAction.LookAround) upper = UpperAction.Umbrella;
         if (upper == UpperAction.None && person.Company is { } company && action is CharacterAction.Move or CharacterAction.Sit or CharacterAction.SitGround)
@@ -971,14 +999,14 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var clip = action switch
         {
             CharacterAction.Dance => Gde.Anim.Clip.Dance,
-            CharacterAction.Passenger => Gde.Anim.Clip.Passenger,
+            CharacterAction.Passenger or CharacterAction.SitRollator => Gde.Anim.Clip.Passenger,
             CharacterAction.ReadProne => Gde.Anim.Clip.ReadProne,
             CharacterAction.SitGround => (person.Id & 1) == 0 ? Gde.Anim.Clip.GroundLean : Gde.Anim.Clip.GroundHug,
             _ => (Gde.Anim.Clip?)null,
         };
         if (clip is { } wanted) person.OverrideClip = wanted;
         // somebody who appears on the grass was not on a chair a moment before
-        if (delta == 0 && action == CharacterAction.SitGround) person.Override = 1;
+        if (delta == 0 && action is CharacterAction.SitGround or CharacterAction.SitRollator) person.Override = 1;
         person.Override = Mathf.MoveToward(person.Override, clip is null ? 0 : 1, delta * 4);
         return p;
     }
@@ -1111,6 +1139,15 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             var tall = look.Scale * (person.Player ? 1 : WalkerScale);
             var turned = new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(new Vector3(tall * look.Width, tall, tall * look.Width));
+            if (step > 0)
+            {
+                double movedX = at.X - person.LeanX, movedZ = at.Z - person.LeanZ;
+                var pace = Math.Min(8, Math.Sqrt(movedX * movedX + movedZ * movedZ) / step);
+                var bend = Math.Clamp(Math.IEEERemainder(heading - person.LeanHeading, Math.Tau) / step * pace * 0.015, -0.14, 0.14);
+                person.Lean += (bend - person.Lean) * Math.Min(1, step * 6);
+                (person.LeanHeading, person.LeanX, person.LeanZ) = (heading, at.X, at.Z);
+                if (p.Seated || lying) person.Lean = 0;
+            }
             Func<Vector3, float>? lift = null;
             if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
                 lift = foot =>
@@ -1160,11 +1197,14 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var batch = Dressed(person.Outfit, level);
         if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
         var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
-        b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
-        b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
-        b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
-        // the colours are in the mesh
-        b[12] = 0; b[13] = 0; b[14] = 0; b[15] = 0;
+        // into the bend: a roll round the way the figure faces
+        var (tip, up) = MathF.SinCos((float)person.Lean);
+        b[0] = cos * up * wide; b[1] = -cos * tip * high; b[2] = sin * wide; b[3] = at.X;
+        b[4] = tip * wide; b[5] = up * high; b[6] = 0; b[7] = at.Y;
+        b[8] = -sin * up * wide; b[9] = sin * tip * high; b[10] = cos * wide; b[11] = at.Z;
+        // the colours are in the mesh; only a shirt pattern travels with the instance
+        var shirt = _dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit) && kit.Shirt.A > 1.5f ? kit.Shirt : new Color(0, 0, 0, 0);
+        b[12] = shirt.R; b[13] = shirt.G; b[14] = shirt.B; b[15] = shirt.A;
         b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
     }
 
@@ -1207,6 +1247,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     private void Hold(Person person, CharacterRig rig, Transform3D instance, float[] live)
     {
+        // the rollator somebody rests on stands turned round, with its seat under them
+        if (person.Action == CharacterAction.SitRollator)
+        {
+            _items.Add(UpperAction.Rollator, instance * new Vector3(0, 0, HandItems.SeatAhead), instance.Basis * new Basis(Vector3.Up, Mathf.Pi));
+            return;
+        }
         var action = person.Anim.Upper;
         if (action == UpperAction.None || person.Anim.UpperWeight < 0.5f || !AnimTable.Allows(action, person.Anim.State)) return;
         var side = person.Anim.LeftHanded && action is UpperAction.Phone or UpperAction.Drink or UpperAction.Eat or UpperAction.Bag ? "L" : "R";
@@ -1214,7 +1260,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];
         var hand = At(wrist);
         var palm = hand + (hand - At(elbow)).Normalized() * 0.075f;
-        _items.Add(action, instance * palm, instance.Basis);
+        // a rollator stands on its own wheels in front of the walker, the other things are held at the palm
+        _items.Add(action, action == UpperAction.Rollator ? instance.Origin : instance * palm, instance.Basis);
     }
 
     /// <summary>A glance at a player close by (gait.js glanceAt), or looking around.</summary>

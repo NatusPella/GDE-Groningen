@@ -8,6 +8,7 @@ public sealed partial class VehicleSystem
     {
         var dt = context.Delta;
         TickSpikes(context);
+        _sailTime = context.Tick * context.Delta;
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var v = _vehicles[i];
@@ -27,6 +28,7 @@ public sealed partial class VehicleSystem
             if (manned && v.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter or VehicleFamily.Boat)
                 && DriverAssist?.Invoke(v.Driver!.Value) is { } assist && v.Input.Assist != assist)
                 v.Input = v.Input with { Assist = assist };
+            if (manned && StartHeld?.Invoke(v.Driver!.Value) == true) v.Input = new DriveInput { Assist = v.Input.Assist, Brake = 1 };
             if (manned && v.Spec.Id == "laadmachine")
             {
                 // game/js/laadarm.js: calm, like hydraulics
@@ -101,14 +103,19 @@ public sealed partial class VehicleSystem
                 default:
                     var (top, pull) = Geared(v, h);
                     var power = PowerFactor?.Invoke(v) ?? 1;
-                    Physics.Drive(v, h, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), top * power, load, pull * power);
+                    if (manned && spec.Id == Sailboat && Breeze is { } breeze) Sail(v, h, world.Grip(v.X, v.Y), load, breeze());
+                    else Physics.Drive(v, h, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), top * power, load, pull * power);
                     break;
             }
             Obstacles(v, fromX, fromY, context);
         Booms(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, context);
-            else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
+            else if (!spec.Flies || v.OnGround)
+            {
+                Ditch(v, h);
+                StayDry(v, fromX, fromY, context);
+            }
             if (v.Sink != SinkPhase.None) return;
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);

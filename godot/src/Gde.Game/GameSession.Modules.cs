@@ -73,6 +73,7 @@ public sealed partial class GameSession
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
     public TrainSystem? Trains { get; private set; }
+    public PlatformRoundSystem? PlatformRounds { get; private set; }
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public LineShiftSystem? LineShifts { get; private set; }
@@ -109,7 +110,8 @@ public sealed partial class GameSession
 
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,
-            player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips]));
+            player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips])
+            { Bridges = () => Bridges, WaterNet = Path.Combine(GameDirectory, "vaarnet.json") });
         // nobody walks across the kart track
         var clear = new Gde.Places.ClearZones();
         var kart = Activities.Data.Courses.Routes["kartbaan"];
@@ -131,7 +133,7 @@ public sealed partial class GameSession
             if (buildingIndex.Baked is not { } baked) return null;
             buildingIndex.Near(x, y, nearby, false);
             foreach (var id in nearby)
-                if (baked.Get(id) is { } interior && ShopWindowSystem.Find(id, interior, x, y) is { } pane) return pane;
+                if (baked.Front(id) is { } interior && ShopWindowSystem.Find(id, interior, x, y) is { } pane) return pane;
             return null;
         });
         Simulation.Add(ShopWindows);
@@ -143,10 +145,15 @@ public sealed partial class GameSession
             new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
             {
                 Rig = p => Vehicles.VehicleOf(p) is { } v ? (v.Heading, v.Speed) : null,
+                // a tuned car of your own: each visible upgrade is a fifth of the shine
+                Flash = p => Vehicles.VehicleOf(p) is { StolenBy: null } own ? System.Numerics.BitOperations.PopCount((uint)own.Tuning) / 5.0 : 0,
             },
             player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
+        TerracePlaces = [.. Enumerable.Range(0, PlaceCatalog.Sites.Count).Select(i => PlaceCatalog.Sites[i])
+            .Where(s => s.Kind == SiteKind.Eatery).Select(s => (s.X, s.Y, s.Angle))];
+        Pedestrians.Terraces = new Gde.Pedestrians.TerraceSeats(TerracePlaces);
         foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
         RegisterParcels(index);
         Places = new PlacesSystem(PlaceCatalog);
@@ -212,6 +219,11 @@ public sealed partial class GameSession
         Progress.Blocked = Cheating.Blocks;
         Simulation.Add(Cheating);
         (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
+        Vehicles.StartHeld = Activities.StartHeld;
+        Economy.Farm.WagonRoom = Business.Wagons.FarmRoom;
+        // a goal inside a building is reached at its wall
+        Clock.InScene = p => Story.MissionOf(p)?.Current.Kind == Gde.Story.StageKind.Scene;
+        Story.Solid = (x, y) => World.Terrain?.InBuilding(x, y) ?? false;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
         Simulation.Add(Playlists);
 
@@ -237,6 +249,7 @@ public sealed partial class GameSession
             ? new TextKey("map.travel.riding")
             : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
+        Map.DropOff = at => World.Terrain is { } terrain && terrain.InBuilding(at.X, at.Y) && terrain.NearestRoad(at.X, at.Y, out var street, out _) ? street : at;
         Map.JumpBlock = player => Story.MissionOf(player) is not null ? new TextKey("map.travel.jump_mission") : null;
     }
 
@@ -254,6 +267,8 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
+        Simulation.Add(PlatformRounds = new PlatformRoundSystem(Economy.Career, name => plan.Stations.FirstOrDefault(s => s.Name == name && s.InWorld) is { InWorld: true } s
+            ? (s.Position.X, s.Position.Y) : null));
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;
         World.Trains = Trains;

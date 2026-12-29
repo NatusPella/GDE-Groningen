@@ -51,7 +51,8 @@
      "text": "story.scene.T1.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/warffum_is_dat_nog_grunn_3d23cba4.mp3",
-     "seconds": 2.55
+     "seconds": 2.55,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -126,7 +127,8 @@
      "text": "story.scene.M09.4.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/geesje/dan_koopt_u_een_eierkoek_b46628c6.mp3",
-     "seconds": 1.84
+     "seconds": 1.84,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.douwe",
@@ -159,7 +161,8 @@
      "text": "story.scene.M09.1.2",
      "channel": "stem",
      "clip": "audio/voicelines/lines/geesje/jelle_terpstra_heeft_alle_eieren_872a28d0.mp3",
-     "seconds": 3.84
+     "seconds": 3.84,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.tessa",
@@ -201,7 +204,8 @@
      "text": "story.scene.M09.1.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/geesje/jelles_oma_belt_trijntje_elk_jaa_a0cdd06c.mp3",
-     "seconds": 3.6
+     "seconds": 3.6,
+     "pause": 0.7
     },
     {
      "speaker": "speaker.geesje",
@@ -351,7 +355,8 @@
      "text": "story.scene.M09.3.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_weet_ik_9afa7acb.mp3",
-     "seconds": 0.84
+     "seconds": 0.84,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -447,7 +452,8 @@
      "text": "story.scene.K1.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_zeg_ik_niet_a8fc1c61.mp3",
-     "seconds": 0.94
+     "seconds": 0.94,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.geesje",
@@ -845,7 +851,8 @@
      "text": "story.scene.N5.22",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/hij_zwaait_7eea6b30.mp3",
-     "seconds": 1.27
+     "seconds": 1.27,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -941,7 +948,8 @@
      "text": "story.scene.N5.2.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/jouw_pen_tammo_6c365280.mp3",
-     "seconds": 1.56
+     "seconds": 1.56,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -1513,7 +1521,8 @@
      "text": "story.scene.J3.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/en_377e47bb.mp3",
-     "seconds": 0.43
+     "seconds": 0.43,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.anneke",
@@ -2209,7 +2218,8 @@
      "text": "story.scene.M10.1.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/en_als_ik_niet_teken_223e1deb.mp3",
-     "seconds": 1.38
+     "seconds": 1.38,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.jelle-terpstra",
@@ -2277,7 +2287,8 @@
      "text": "story.scene.M10.2.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/en_ik_een_quad_6753aa9e.mp3",
-     "seconds": 2.16
+     "seconds": 2.16,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -4253,7 +4264,8 @@
      "text": "story.scene.N11.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/ik_heb_elf_koeien_geteld_55e063bf.mp3",
-     "seconds": 1.9
+     "seconds": 1.9,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -4382,7 +4394,8 @@
      "text": "story.scene.h7g-winkel.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/reinder/zoals_vandaag_maar_dan_een_dag_o_81c3226f.mp3",
-     "seconds": 2.8
+     "seconds": 2.8,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.reinder-smeenge",
@@ -4464,7 +4477,8 @@
      "text": "story.scene.h7g-pieper.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/annechien/een_goede_aardappel_gaat_honderd_a3e7cc95.mp3",
-     "seconds": 4.17
+     "seconds": 4.17,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -4581,7 +4595,8 @@
      "text": "story.scene.D1.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dan_luister_je_naar_haar_209626aa.mp3",
-     "seconds": 3.08
+     "seconds": 3.08,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.dries",
@@ -5281,7 +5296,8 @@
      "text": "story.scene.h7w-voortuin.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/wietske/negen_komma_negen_dat_is_bijna_e_b9071e7d.mp3",
-     "seconds": 3.09
+     "seconds": 3.09,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -5391,7 +5407,8 @@
      "text": "story.scene.h7w-carnaval.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/gosse/dat_zag_ik_al_je_doet_het_de_hel_d5441189.mp3",
-     "seconds": 2.67
+     "seconds": 2.67,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -5649,7 +5666,8 @@
      "text": "story.scene.D3.5",
      "channel": "stem",
      "clip": "audio/voicelines/lines/jochem_luiken/op_tijd_is_op_tijd_c567077a.mp3",
-     "seconds": 1.12
+     "seconds": 1.12,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.jochem-luiken",
@@ -6194,7 +6212,8 @@
      "text": "story.scene.K2.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dat_is_geen_antwoord_5501349b.mp3",
-     "seconds": 1.48
+     "seconds": 1.48,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -6304,7 +6323,8 @@
      "text": "story.scene.Z1.12",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/wie_zijn_dat_4aea1793.mp3",
-     "seconds": 0.98
+     "seconds": 0.98,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.wiebe-hazenberg",
@@ -6482,7 +6502,8 @@
      "text": "story.scene.Z2.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/geesje_van_de_kippenren_92944bc2.mp3",
-     "seconds": 1.98
+     "seconds": 1.98,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.schipper-lammert",
@@ -6693,7 +6714,8 @@
      "text": "story.scene.Z3.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/ik_weet_het_wel_44e31a1c.mp3",
-     "seconds": 0.86
+     "seconds": 0.86,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.dina",
@@ -7430,7 +7452,8 @@
      "text": "story.scene.N12.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/pak_je_sokken_8c1e0494.mp3",
-     "seconds": 1.19
+     "seconds": 1.19,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -7785,7 +7808,8 @@
      "text": "story.scene.M08.3.3",
      "channel": "stem",
      "clip": "audio/voicelines/lines/oma_trijntje/1953_dat_ik_won_weet_je_6f5bd29d.mp3",
-     "seconds": 3.41
+     "seconds": 3.41,
+     "pause": 0.4
     },
     {
      "speaker": "speaker.oma-trijntje",
@@ -7806,7 +7830,8 @@
      "text": "story.scene.M08.3.6",
      "channel": "stem",
      "clip": "audio/voicelines/lines/oma_trijntje/haar_kleinzoon_zeker_ik_heb_het__9db5c8d3.mp3",
-     "seconds": 2.94
+     "seconds": 2.94,
+     "pause": 0.8
     },
     {
      "speaker": "speaker.oma-trijntje",
@@ -7841,7 +7866,8 @@
      "text": "story.scene.M08.3.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dan_doen_we_mee_ook_als_jelle_de_84df46a7.mp3",
-     "seconds": 2.37
+     "seconds": 2.37,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.oma-trijntje",
@@ -8669,7 +8695,8 @@
      "text": "story.scene.M11.1.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/kapitein_klaas/natuurlijk_33f906fb.mp3",
-     "seconds": 0.9
+     "seconds": 0.9,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.kapitein-klaas",
@@ -8899,7 +8926,8 @@
      "text": "story.scene.M11.5.3",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/dat_zie_ik_9cea6af7.mp3",
-     "seconds": 0.82
+     "seconds": 0.82,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",
@@ -8988,7 +9016,8 @@
      "text": "story.scene.M11.6.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/nog_steeds_lang_ee926ca9.mp3",
-     "seconds": 1.45
+     "seconds": 1.45,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",

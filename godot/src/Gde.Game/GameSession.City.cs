@@ -30,7 +30,12 @@ public sealed partial class GameSession : IMuggingSurroundings
     bool IPedestrianEnvironment.Wanted(PlayerId player) => Police.Status(player).Stars > 0;
 
     double IPedestrianEnvironment.GreetFactor(PlayerId player) => Business.Reputation.GreetFactor(player);
-    double IPedestrianEnvironment.StareChance(PlayerId player) => Business.Reputation.StareChance(player);
+    double IPedestrianEnvironment.StareChance(PlayerId player) => Math.Max(Business.Reputation.StareChance(player),
+        Gde.Wardrobe.ClothingRules.OutfitStare(OutfitOf(player), Clock.Hour));
+
+    /// <summary>The whole set or look somebody wears, for what the street says of it.</summary>
+    public string? OutfitOf(PlayerId player) =>
+        Gde.Wardrobe.ClothingRules.OutfitKey(Wardrobe.Catalog, Wardrobe.HeroOf(player), Wardrobe.EffectiveWorn(player));
     int IPedestrianEnvironment.ExtraWalkers(WorldPos where) => AgendaRules.ExtraWalkers(Services.Catalog, where, Clock.Day, Clock.Hour);
 
     bool IPedestrianEnvironment.Conquered(PlayerId player, WorldPos where) =>

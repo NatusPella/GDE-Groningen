@@ -39,6 +39,13 @@ public sealed partial class CombatSystem
     public int BulletCount => _bulletCount;
     public int ThrownCount => _thrownCount;
 
+    /// <summary>Where a carbide can or firework rocket in the air (or lying fizzing) is, for drawing.</summary>
+    public (double X, double Y, double Height, bool Rocket, double Age) InFlight(int index)
+    {
+        ref var t = ref _thrown[index];
+        return (t.X, t.Y, t.Height, t.Rocket, t.Age);
+    }
+
     private void TickAttack(Fighter f, Player player, SimContext context)
     {
         if (f.SwingAt >= 0 && _now >= f.SwingAt)
@@ -71,7 +78,7 @@ public sealed partial class CombatSystem
         }
         f.ProtectedUntil = 0;
         if (w.Kind is WeaponKind.Gun or WeaponKind.Water) Shoot(f, player, w, context);
-        else Throw(f, player, w);
+        else Throw(f, player, w, context);
         context.Publish(new WeaponFired(f.Id, w.Id, player.Position, f.Aim));
         var left = Rounds(f, w) - 1;
         SetRounds(f, w, left);
@@ -280,7 +287,7 @@ public sealed partial class CombatSystem
 
     // ---- carbide and fireworks
 
-    private void Throw(Fighter f, Player player, WeaponDef w)
+    private void Throw(Fighter f, Player player, WeaponDef w, SimContext context)
     {
         if (_thrownCount >= MaxThrown) return;
         double ca = Math.Cos(f.Aim), sa = Math.Sin(f.Aim);
@@ -303,6 +310,7 @@ public sealed partial class CombatSystem
             (item.VelX, item.VelY, item.VelUp) = (ca * speed, sa * speed, up);
         }
         _thrown[_thrownCount++] = item;
+        context.Publish(new Lobbed(f.Id, item.X, item.Y, item.VelX, item.VelY, item.VelUp, item.Rocket));
     }
 
     private void TickThrown(SimContext context)

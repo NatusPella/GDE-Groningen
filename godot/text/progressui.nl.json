@@ -18,6 +18,10 @@
   "progressui.category": "{0}: {1} van {2}",
   "progressui.category_new": "{0} · {1} nieuw",
   "progressui.open": "Bekijk",
+  "progressui.filter.0": "Alles",
+  "progressui.filter.1": "Alleen wat nog open staat",
+  "progressui.filter.2": "Alleen wat klaar is",
+  "progressui.filter.next": "Anders tonen",
   "progressui.back": "Terug",
   "progressui.secret": "Geheime prestatie",
   "progressui.new": "Nieuw: {0}",
@@ -74,5 +78,7 @@
   "progressui.areas.title.neighbourhood": "Buurtheld van {0}",
   "progressui.areas.done": "{0}! (+ €{1})",
   "progressui.kiss": "Kusje voor {0}! ♥",
-  "progressui.highfive": "High five met {0}!"
+  "progressui.highfive": "High five met {0}!",
+  "progressui.photos": "Je foto's: {0}",
+  "progressui.photos.view": "Bekijken"
 }

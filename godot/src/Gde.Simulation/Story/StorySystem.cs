@@ -531,7 +531,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 context.Publish(new BravePaid(id, brave));
             }
             context.Publish(new StepCompleted(id, step.Id, paid, step.Done is { } done ? new TextKey(done) : null,
-                step.HandBack is { } back ? new TextKey(back) : null));
+                step.HandBack is { } back ? new TextKey(back) : null,
+                step.Kind == StepKind.Mission ? run.Age : 0, Math.Max(run.HurtBy.GetValueOrDefault(id), run.Damage)));
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }
@@ -703,7 +704,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Arrive(StoryRun run, StageDef stage, SimContext context)
     {
         var area = stage.At!;
-        if (Doer(run, stage.Mode, area.X, area.Y, area.Radius, context) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
+        if ((Doer(run, stage.Mode, area.X, area.Y, area.Radius, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
         {
             run.Held = 0;
             return;
@@ -714,6 +715,20 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
         if ((run.Held += context.Delta) >= stage.Stop) NextStage(run, context);
+    }
+
+    /// <summary>Whether a building stands at this spot; unset: nothing does.</summary>
+    public Func<double, double, bool>? Solid { get; set; }
+
+    private PlayerId? AtFacade(StoryRun run, StageMode mode, AreaDef area, SimContext context)
+    {
+        if (Solid is not { } solid || !solid(area.X, area.Y)) return null;
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, mode, context)) continue;
+            if (GoalReach.AtFacade(player.Position.X, player.Position.Y, area.X, area.Y, solid)) return player.Id;
+        }
+        return null;
     }
 
     /// <summary>Whether this member's presence counts for a hold stage (a job that belongs to one of them); null: everybody's does.</summary>
@@ -782,7 +797,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (stage.Kind != StageKind.Signal || stage.Signal != signal.Signal) return;
         if (stage.At is { } area && !(signal.Where is { } where && area.Contains(where))) return;
         if (stage.Distinct && (signal.Subject is null || !run.Seen.Add(signal.Subject))) return;
-        run.Count += stage.Distinct ? 1 : Math.Max(0, signal.Amount);
+        // a stunt evening takes points back for a scrape
+        run.Count = stage.Distinct ? run.Count + 1 : Math.Max(0, run.Count + (signal.Signal == "stunt-points" ? signal.Amount : Math.Max(0, signal.Amount)));
         if (run.Count >= stage.Count) NextStage(run, context);
     }
 

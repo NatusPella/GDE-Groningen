@@ -494,16 +494,10 @@ public static class StoryPlaythroughTests
                 if (guided && Guide.Vehicle is { } own && Board(own))
                 {
                     var v = Riding!;
-                    if (_driver is not null && stage.At!.Contains(v.Position))
-                    {
-                        // the real square has facades around it: up and down a short stretch scores as well
-                        Send(new DriveCommand(One, Throttle: Sim.TickCount / 150 % 2 == 0 ? (v.Speed < 8 ? 1 : 0) : v.Speed > -8 ? -1 : 0,
-                            Steer: Sim.TickCount / 300 % 2 == 0 ? 0.3 : -0.3));
-                        return;
-                    }
-                    var far = Math.Sqrt((v.X - stage.At!.X) * (v.X - stage.At.X) + (v.Y - stage.At.Y) * (v.Y - stage.At.Y));
-                    if (far > stage.At.Radius * 0.6) Drive(v, stage.At.X, stage.At.Y, 1);
-                    else Send(new DriveCommand(One, Throttle: v.Speed < 12 ? 1 : 0, Steer: 1));
+                    // ride over whatever still stands, the nearest first
+                    var next = Story.World.StandingProps(run).OrderBy(p => (p.X - v.X) * (p.X - v.X) + (p.Y - v.Y) * (p.Y - v.Y))
+                        .Select(p => (X: p.X, Y: p.Y)).DefaultIfEmpty((X: stage.At!.X, Y: stage.At.Y)).First();
+                    Drive(v, next.X, next.Y, 0);
                 }
             }
             else if (task is { Type: TaskKind.Rounds })

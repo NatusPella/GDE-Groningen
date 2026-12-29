@@ -55,7 +55,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         _wait = RefreshSeconds;
         if (_list is null) return;
         var sheet = pages.Build(_tab);
-        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Meter:0.00}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Command}"))}"));
+        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Figure}|{r.Meter:0.00}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Command}"))}"));
         if (signature == _drawn) return;
         _drawn = signature;
 
@@ -68,6 +68,21 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         }
         foreach (var row in sheet.Rows)
         {
+            if (row.Entry is { } typed)
+            {
+                var entry = new HBoxContainer();
+                entry.AddChild(new Label { Text = row.Text });
+                var field = new LineEdit { MaxLength = 8, CustomMinimumSize = new Vector2(220, 0) };
+                field.TextSubmitted += text => Press(typed(text));
+                entry.AddChild(field);
+                _list.AddChild(entry);
+                continue;
+            }
+            if (row.Figure is { } figure)
+            {
+                _list.AddChild(new PortraitPreview(figure));
+                continue;
+            }
             var label = new Label { Text = row.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
             if (row.Heading)
             {

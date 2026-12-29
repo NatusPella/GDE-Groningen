@@ -29,6 +29,8 @@ public partial class CombatView : Node
     private readonly PlayerId _me;
     private readonly Node3D _walker;
     private readonly Camera3D _camera;
+    private FirstPersonHands? _hands;
+    public bool ThroughOwnEyes { get; set; }
     private readonly CombatOptions _options = CombatOptions.Shared;
     private readonly List<Drop> _drops = [];
     private CombatEffects _effects = null!;
@@ -63,6 +65,57 @@ public partial class CombatView : Node
 
     /// <summary>Set to false while the number keys mean something else (a story choice).</summary>
     public bool SlotKeys { get; set; } = true;
+
+    /// <summary>A guest does not run the fight: the flights are drawn from the word of the throw.</summary>
+    public Func<bool>? Watching { get; init; }
+
+    private readonly List<(double X, double Y, double Height, double VelX, double VelY, double VelUp, bool Rocket, double Age)> _flights = [];
+
+    private void Fly(double delta)
+    {
+        for (var i = _flights.Count - 1; i >= 0; i--)
+        {
+            var f = _flights[i];
+            f.Age += delta;
+            f.VelUp -= (f.Rocket ? f.Age < 0.5 ? 2 : 5.9 : 9.81) * delta;
+            f.X += f.VelX * delta;
+            f.Y += f.VelY * delta;
+            f.Height += f.VelUp * delta;
+            // a can lies fizzing until its fuse is through
+            if (f.Height <= 0) (f.Height, f.VelX, f.VelY, f.VelUp) = (0, 0, 0, 0);
+            if (f.Age >= (f.Rocket ? 1.7 : 2.4)) _flights.RemoveAt(i);
+            else _flights[i] = f;
+        }
+    }
+
+    // the can and the rocket themselves (game/js/throwables.js)
+    private readonly List<MeshInstance3D> _thrown = [];
+    private CylinderMesh? _can, _rocket;
+
+    private void ShowThrown()
+    {
+        var count = _combat.ThrownCount + _flights.Count;
+        while (_thrown.Count < count)
+        {
+            var node = new MeshInstance3D();
+            _thrown.Add(node);
+            AddChild(node);
+        }
+        for (var i = 0; i < _thrown.Count; i++)
+        {
+            var node = _thrown[i];
+            node.Visible = i < count;
+            if (!node.Visible) continue;
+            var (x, y, height, rocket, age) = i < _combat.ThrownCount ? _combat.InFlight(i)
+                : _flights[i - _combat.ThrownCount] is var f ? (f.X, f.Y, f.Height, f.Rocket, f.Age) : default;
+            node.Mesh = rocket
+                ? _rocket ??= new CylinderMesh { TopRadius = 0, BottomRadius = 0.07f, Height = 0.45f, Material = new StandardMaterial3D { AlbedoColor = new Color("d63a2a"), EmissionEnabled = true, Emission = new Color("ff8a30") } }
+                : _can ??= new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.16f, Height = 0.42f, Material = new StandardMaterial3D { AlbedoColor = new Color("8f969c"), Metallic = 0.6f, Roughness = 0.45f } };
+            node.Position = new Vector3((float)(x - _originX), (float)height + 0.16f, (float)(y - _originY));
+            // the can tumbles while it flies
+            node.Rotation = new Vector3(rocket ? 0 : height > 0 ? (float)age * 7 : Mathf.Pi / 2, 0, 0);
+        }
+    }
 
     public override void _Ready()
     {
@@ -253,7 +306,12 @@ public partial class CombatView : Node
                 // a police bullet (nobody's, hence By is null) never draws blood
                 _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore && (hurt.By is not null || hurt.Kind != DamageKind.Bullet), false);
                 break;
+            case Lobbed thrown when Watching?.Invoke() ?? false:
+                _flights.Add((thrown.X, thrown.Y, 1.4, thrown.VelX, thrown.VelY, thrown.VelUp, thrown.Rocket, 0));
+                break;
             case Explosion blast:
+                // the one that went off is the flight nearest the bang
+                if (_flights.Count > 0) _flights.RemoveAt(Enumerable.Range(0, _flights.Count).MinBy(i => Math.Pow(_flights[i].X - blast.Where.X, 2) + Math.Pow(_flights[i].Y - blast.Where.Y, 2)));
                 _effects.Explosion(blast.Where, blast.Carbid);
                 break;
             case PlayerKnockedDown { ByPlayer: null } down when down.Player == _me:
@@ -297,6 +355,7 @@ public partial class CombatView : Node
     /// </summary>
     public void Refresh(IReadOnlyList<Player> players, WorldPos at, double originX, double originY, double cameraYaw, bool driving, bool blocked, bool paused, double delta)
     {
+        Fly(delta);
         _speed = delta > 0 ? Math.Min(10, at.DistanceTo(_at) / delta) : 0;
         (_players, _at, _originX, _originY, _yaw, _driving, _blocked) = (players, at, originX, originY, cameraYaw, driving, blocked);
         if (!paused)
@@ -361,6 +420,8 @@ public partial class CombatView : Node
     {
         _swing = Math.Max(0, _swing - delta / Math.Max(0.25, weapon.Windup * 2));
         _kick = Math.Max(0, _kick - delta * 8);
+        if (_hands is null) _camera.AddChild(_hands = new FirstPersonHands());
+        _hands.Pose(ThroughOwnEyes && !_driving && !Downed, weapon.Kind != WeaponKind.Melee, _kick, _swing);
         // whoever attacks, aims or blocks turns to where the camera looks
         if (!_driving && !view.Downed && (_attack || _block || _swing > 0 || _kick > 0))
             _walker.Rotation = new Vector3(0, (float)_yaw, 0);
@@ -384,5 +445,6 @@ public partial class CombatView : Node
             _drops[i].Model.RotateY((float)delta * 2);
         }
         _effects.Advance(delta, _originX, _originY);
+        ShowThrown();
     }
 }

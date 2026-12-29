@@ -99,6 +99,7 @@ public static class KleinTests
         var words = Words();
         var keys = CheatList.All.Where(c => !c.Action).SelectMany(c => new[] { $"cheats.{c.Id}.name", $"cheats.{c.Id}.desc" })
             .Concat(Gde.Linked.Menu.HelpPages.Topics.SelectMany(t => Enumerable.Range(1, t.Lines).Select(i => $"help.{t.Id}.{i}").Append($"help.{t.Id}.title")))
+            .Concat(Gde.Linked.Menu.HelpPages.Signals.SelectMany(id => new[] { $"help.signal.{id}", $"help.signal.{id}.title" }))
             .Concat(PlaylistSystem.All.SelectMany(l => new[] { "name", "start", "half", "done" }.Select(w => $"playlist.{l.Id}.{w}")))
             .Concat(new[] { "kleding", "kapper", "tuning", "super", "snack", "fietsen", "jacht", "garagebox", "other" }
                 .Select(s => FirstTimes.TextId(FirstTimes.ForShop(s))));

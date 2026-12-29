@@ -105,6 +105,8 @@ public partial class Main
     private (double Throttle, double Steer, double Handbrake) Driving()
     {
         if (!_manual || Capturing) return default;
+        // in the parking garage the car of the simulation stands still at the entrance
+        if (_hall is not null) return (0, 0, 1);
         var (throttle, steer, brake) = _input.Drive();
         return (_demo ? 1 : throttle, steer, brake);
     }
@@ -151,10 +153,10 @@ public partial class Main
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
             if (Math.Abs(MyVehicle.Speed) >= 1) steer = Math.Clamp(steer + Gde.Story.DrunkRules.Sway(Drunk, DrunkClock), -1, 1);
-            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(throttle, brake), MyVehicle.Speed), steer, brake, arm, bucket));
+            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(Controls.Feel.Pedal(throttle, MyVehicle.Speed, MyVehicle.Spec.TopSpeed), brake), MyVehicle.Speed), steer, brake, arm, bucket));
         }
         else if (!Carried)
-            Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
+            Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height - _dive.Depth }, Math.PI / 2 - _heading));
     }
 
     /// <summary>Smooths the own vehicle between ticks, and follows whatever carries the player.</summary>
@@ -238,10 +240,23 @@ public partial class Main
     private long Stand() => (long)(MyVehicle?.Id.Value ?? 0) * 16
         + (_driving ? 1 : 0) + (InCabin || FirstPerson ? 2 : 0) + (OnTrain || OnBus || OnJourney ? 4 : 0);
 
+    private float? _swimLevel;
+
+    // the camera of a swimmer rides on a calm water line instead of bobbing along (game/js/swimcam.js)
+    private float? SwimAnchor(double delta)
+    {
+        var terrain = _session.World.Terrain!;
+        if (!terrain.IsDeepWater(_walkX, _walkY)) return _swimLevel = null;
+        var level = (float)terrain.WaterLevel(_walkX, _walkY) - 0.5f;
+        if (_walkZ > level + 2) return _swimLevel = null;
+        var from = _swimLevel ?? level;
+        return _swimLevel = from + Math.Clamp((level - from) * (float)Math.Min(1, delta * 5), -5 * (float)delta, 5 * (float)delta);
+    }
+
     private void PlaceStand(double delta)
     {
         _car.Position = Scene(_x, _y, _z);
-        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
+        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height - _dive.Depth);
         if (_vr is not null)
         {
             PlaceVr(delta);
@@ -249,7 +264,7 @@ public partial class Main
         }
         if (_director?.Filming ?? false) return;
         if (TrailerCamera() || TestCamera()) return;
-        if (FinishCamera(delta) || CarbidIntroCamera(delta)) return;
+        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
         if (!_driving && _storyRoom.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
@@ -257,7 +272,9 @@ public partial class Main
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
+        if (GarageCamera()) return;
         if (ForumCamera()) return;
+        if (RideShots(delta)) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
@@ -273,6 +290,11 @@ public partial class Main
         var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
             : _driving && MyVehicle is { } own ? FollowRig.Of(own.Spec, Models.Mesh(own.Spec).GetAabb().End.Y) : FollowRig.Foot;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
+        if (!_driving && SwimAnchor(delta) is { } surface)
+        {
+            body.Y = surface;
+            pitch = Math.Max(pitch, Mathf.DegToRad(4));
+        }
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * (float)rig.Eye;
         var arm = rig.Radius * _options.CameraDistance;

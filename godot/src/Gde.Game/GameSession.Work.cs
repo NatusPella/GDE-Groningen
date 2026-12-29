@@ -10,6 +10,7 @@ public sealed partial class GameSession
 {
     public CashVanSystem CashVans { get; private set; } = null!;
     public KadeSystem Kade { get; private set; } = null!;
+    public SailingJobSystem Sailing { get; private set; } = null!;
 
     private void AddWork()
     {
@@ -17,8 +18,11 @@ public sealed partial class GameSession
         Simulation.Add(new TunedMopedSystem(Vehicles));
         Simulation.Add(new StoryOutfitSystem(Story, Wardrobe));
         Simulation.Add(Kade = new KadeSystem(Vehicles, Economy.Wallet, KadeRoute.Load(Path.Combine(GameDirectory, "vaarnet.json")),
-            [.. CraftData.Berths.Where(b => b.OnWater).Select(b => (b.X, b.Y))],
+            [.. CraftData.Berths.Where(b => b.OnWater).Select(b => (b.X, b.Y)), .. SailingJobSystem.Quays.Concat(SailingJobSystem.Ports).Select(p => (p.X, p.Y))],
             (x, y) => World.Terrain!.IsWater(x, y), Economy.Career));
+        Simulation.Add(new Gde.Business.ContestSystem(Economy.Wallet));
+        Simulation.Add(new Gde.Transit.PleasureBoatSystem(Vehicles, new Gde.Transit.PleasureRoutes(File.ReadAllText(Path.Combine(GameDirectory, "vaarnet.json")))));
+        Simulation.Add(Sailing = new SailingJobSystem(Vehicles, Economy.Wallet, () => Clock.Day, Economy.Career));
     }
 
     bool IPoliceSurroundings.IsWater(WorldPos where) => World.Terrain!.IsWater(where.X, where.Y);

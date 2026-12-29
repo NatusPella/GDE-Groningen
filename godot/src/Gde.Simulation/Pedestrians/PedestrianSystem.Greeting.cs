@@ -41,6 +41,21 @@ public sealed partial class PedestrianSystem
         return true;
     }
 
+    /// <summary>Running into somebody this fast is shoving them (passanthulp.js DUW).</summary>
+    public const double ShoveSpeed = 4.6;
+    private const int HelpsPerDay = 4, ShovesPerDay = 3;
+    private readonly Dictionary<PlayerId, (int Day, int Helps, int Shoves)> _deeds = [];
+
+    // what you do in the street moves your name, a few times a day at most so it cannot be farmed (buurtgroet.js STRAAT_HAKEN)
+    private void Deed(PlayerId player, int delta, SimContext context)
+    {
+        var had = _deeds.GetValueOrDefault(player);
+        if (had.Day != _environment.Day) had = (_environment.Day, 0, 0);
+        if (delta > 0 ? had.Helps >= HelpsPerDay : had.Shoves >= ShovesPerDay) return;
+        _deeds[player] = delta > 0 ? (had.Day, had.Helps + 1, had.Shoves) : (had.Day, had.Helps, had.Shoves + 1);
+        context.Publish(new ReputationDeed(player, delta));
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         if (command is GreetCommand greet) Greet(greet.Player, context);
@@ -74,6 +89,7 @@ public sealed partial class PedestrianSystem
             Face(best, player.Position.X, player.Position.Y);
             Say(best, LineGroup.Thanks, context);
             _bumpAt[best] = context.Tick + Ticks(30);
+            Deed(id, 1, context);
             context.Publish(new WalkerHelped(id));
             return;
         }
@@ -105,7 +121,11 @@ public sealed partial class PedestrianSystem
             : stares ? LineGroup.Stare
             : _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance ? LineGroup.Mayor
             : context.Random.NextDouble() < ChatChance ? LineGroup.Chat : LineGroup.Greet;
-        Say(best, group, context, 2.6);
+        if (group is LineGroup.Greet or LineGroup.Chat && _life is not null
+            && Neighbourhoods?.At(player.Position.X, player.Position.Y) is { } mix && DistrictVoices.Of(mix.Name) is { } voice
+            && context.Random.NextDouble() < DistrictVoices.Chance)
+            Say(best, voice[context.Random.Below(voice.Length)], context, 2.6);
+        else Say(best, group, context, 2.6);
         _greetAt[best] = context.Tick + Ticks(90);
         _bumpAt[best] = context.Tick + Ticks(6);
         context.Publish(new PlayerGreeted(id, true));

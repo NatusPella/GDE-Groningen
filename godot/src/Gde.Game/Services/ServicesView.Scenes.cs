@@ -123,6 +123,16 @@ public sealed partial class ServicesView
             _people.Set(TouristIds + i, where, angle * 3, 0, 7000 + i, action: Speaking(TouristIds + i) ? CharacterAction.Talk : CharacterAction.Move);
         }
         if (_time < _touristSpeaks || near.DistanceTo(Gde.Services.Places.GroteMarkt) > 45) return;
+        // somebody who walks right up to one is greeted
+        for (var i = 0; i < count; i++)
+        {
+            var a = i * 2.39996;
+            var at = new WorldPos(Gde.Services.Places.GroteMarkt.X + Math.Cos(a) * (9 + i * 2.1), Gde.Services.Places.GroteMarkt.Y + Math.Sin(a) * (9 + i * 2.1));
+            if (near.DistanceTo(at) > 3.2) continue;
+            _touristSpeaks = _time + TouristGapSeconds;
+            Say(TouristIds + i, at, T(new TextKey($"services.tourist.hello.{_touristLine++ % 3}")));
+            return;
+        }
         _touristSpeaks = _time + TouristGapSeconds;
         var who = _touristLine % count;
         var turn = who * 2.39996;

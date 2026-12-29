@@ -11,6 +11,14 @@ public struct SpokenLines
 
     public static SpokenLines Start() => new() { _line = -1 };
 
+    /// <summary>Takes the line that is up back, so it is said again from the start after <paramref name="gap"/> seconds.</summary>
+    public void Rewind(double gap = 0.25)
+    {
+        if (_line < 0) return;
+        _line--;
+        _left = gap;
+    }
+
     /// <summary>The line that is up is done with.</summary>
     public void Hurry() => _left = 0;
 

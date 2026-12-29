@@ -39,7 +39,8 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
         Events(sheet, at);
 
         sheet.Heading(T("progressui.todo.near"));
-        foreach (var task in Nearest(session, Me, at, Shown))
+        Func<double, double, bool>? revealed = session.Map.Fog(Me) is { } fog ? fog.IsRevealed : null;
+        foreach (var task in Nearest(session, Me, at, Shown, revealed))
             sheet.Line(F("progressui.todo.task", Label(task), Distance(at, task.X, task.Y)),
                 new Choice(T("menu.mark"), new SetWaypoint(Me, task.X, task.Y), Local: marked));
 
@@ -106,12 +107,12 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
         : string.Format(Gde.Core.DutchCulture.Culture, "{0:0.0} km", metres / 1000);
 
     /// <summary>The open tasks closest to a spot, over all areas.</summary>
-    private static IEnumerable<AreaTask> Nearest(GameSession session, PlayerId me, WorldPos at, int count)
+    private static IEnumerable<AreaTask> Nearest(GameSession session, PlayerId me, WorldPos at, int count, Func<double, double, bool>? revealed)
     {
         var province = session.PlaceCatalog.AreasOf(AreaLevel.Province);
         if (province.Length == 0) return [];
         return session.Exploration.TasksOf(province[0].Id)
-            .Where(t => !session.Exploration.Done(me, t.Key) && !Found(session, me, t))
+            .Where(t => !session.Exploration.Done(me, t.Key) && !Found(session, me, t) && TodoFilter.Shows(t.Key, t.X, t.Y, revealed))
             .OrderBy(t => (t.X - at.X) * (t.X - at.X) + (t.Y - at.Y) * (t.Y - at.Y))
             .Take(count);
     }

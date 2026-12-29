@@ -39,6 +39,9 @@ public interface IVehicleWorld
     /// <summary>Where a boat floats here; null on land or where the water is not known.</summary>
     double? FloatHeight(double x, double y) => null;
 
+    /// <summary>Shallow water with no road over it: a ditch, which a car wades through.</summary>
+    bool Wades(double x, double y) => false;
+
     /// <summary>0..1, lower on a wet road.</summary>
     double Grip(double x, double y) => 1;
 

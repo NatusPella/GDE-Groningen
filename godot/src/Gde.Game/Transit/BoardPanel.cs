@@ -74,6 +74,15 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
         Begin(string.Format(T("transit.board.station"), station.Name), state);
         var count = scene.Board(station, session.Clock, _departures);
         var index = scene.StationCode(station);
+        var points = new List<Gde.Ui.LinePoint>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var (call, time) = _departures[i];
+            var note = state == LiveState.Live ? delays?.Delay(call.Number, index, time) : null;
+            var late = note is { Seconds: >= 60 } n ? n.Seconds : 0;
+            points.Add(new(((time + late - session.Clock.Hour * 3600) % 86400 + 86400) % 86400, late > 0, note is { Cancelled: true }));
+        }
+        if (count > 0) Line(Gde.Ui.DepartureLine.Draw(points), UiTheme.TextSize);
         for (var i = 0; i < count; i++)
         {
             var (call, time) = _departures[i];

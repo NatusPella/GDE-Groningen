@@ -545,6 +545,8 @@ public sealed class HostSession
             if (p.Joined && !p.Closed) p.Channel.Send(_message.Span);
     }
 
+    private const int LaggingPending = 32;
+
     private void Snapshot()
     {
         _snapshotAccumulator += Protocol.SnapshotHz;
@@ -560,6 +562,9 @@ public sealed class HostSession
         foreach (var p in _peers)
         {
             if (!p.Joined || p.Closed || p.Status == LinkStatus.Lost || p.Transport.Buffered > Protocol.SnapshotBufferMax) continue;
+            // a guest that lags or has a full reliable queue gets every other snapshot, so its line does not clog further
+            // (snaprem.js); the tick travels in the snapshot, so the guest keeps time
+            if ((p.Status == LinkStatus.Lag || p.Channel.Pending > LaggingPending) && (_snapshotSeq & 1) == 1) continue;
             var acked = p.AckedSnapshot;
             var baseline = acked != 0 && _snapshotSeq - acked < SnapshotCodec.History && _history[acked % SnapshotCodec.History].Seq == acked
                 ? _history[acked % SnapshotCodec.History]

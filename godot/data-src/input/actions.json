@@ -99,6 +99,7 @@
     {"id": "ping_here", "context": "global", "group": "action", "keys": ["key:Key7"], "pad": []},
     {"id": "ping_help", "context": "global", "group": "action", "keys": ["key:Key8"], "pad": []},
     {"id": "ping_look", "context": "global", "group": "action", "keys": ["key:Key9"], "pad": []},
+    {"id": "say_moi", "context": "foot", "group": "action", "keys": ["key:Z"], "pad": []},
     {"id": "share_goal", "context": "global", "group": "action", "keys": ["key:Key0"], "pad": []},
     {"id": "football_shot", "context": "football", "group": "action", "keys": ["key:K"], "pad": []},
     {"id": "football_pass", "context": "football", "group": "action", "keys": ["key:J"], "pad": []},

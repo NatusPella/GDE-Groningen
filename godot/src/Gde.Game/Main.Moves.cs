@@ -87,6 +87,15 @@ public partial class Main
     private double MinPitch => FirstPerson || InCabin ? -1.0 : -0.1;
 
     /// <summary>The pedals with speed hold on top.</summary>
+    // on your own field the key keeps the pace of the job (game/js/werkcruise.js)
+    private void ToggleHold(Gde.Vehicles.Vehicle mine)
+    {
+        var work = mine.Spec.Family == Gde.Vehicles.VehicleFamily.Tractor && _session.FarmDrive.Of(Me) is not null;
+        const double pace = (Gde.Economy.FarmDriveSystem.MinSpeed + Gde.Economy.FarmDriveSystem.GoodSpeed) / 2;
+        if (work ? !_hold.ToggleWork(mine.Speed, pace) : !_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
+        else _hud?.Say(!_hold.On ? "vehicle.msg.hold_off" : work ? "vehicle.msg.cruise_on" : "vehicle.msg.hold_on");
+    }
+
     private double HeldThrottle(double throttle, double brake) => _hold.Throttle(throttle, brake, MyVehicle?.Speed ?? 0);
 
     private bool PressMoves(InputEvent happened)
@@ -108,8 +117,7 @@ public partial class Main
             }
             else if (Is("vehicle_hold"))
             {
-                if (!_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
-                else _hud?.Say(_hold.On ? "vehicle.msg.hold_on" : "vehicle.msg.hold_off");
+                ToggleHold(mine);
             }
             else if (Is("vehicle_highbeam")) Send(new ToggleHighBeam(Me));
             else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));
@@ -207,7 +215,7 @@ public partial class Main
 
     private (string Prompt, Action Do)? GarageStore() =>
         MyVehicle is { } mine && mine.Driver == Me && _session.Parking.Owns(mine) && ParkingSystem.GarageNear(_x, _y) is not null
-            ? (T("parking.store"), () => Send(new StoreInGarage(Me))) : null;
+            ? (T("parking.hall.in"), () => DriveIn(ParkingSystem.GarageNear(_x, _y)!.Value, mine.Spec, mine.Paint)) : null;
 
     private (string Prompt, Action Do)? ParkingAction(WorldPos at)
     {
@@ -248,6 +256,7 @@ public partial class Main
         _cockpit.Cabin(!filming && seat is not null && CockpitView.HasCabin(seat.Spec)
             ? (CabinEye(seat), _heading, seat.Spec, seat.Spec.Id == "mug" && seat.Paint == 0 ? OwnPaint : Models.PaintOf(seat), seat.Steer) : null);
         var lamps = mine is { Wrecked: false } && mine.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat or VehicleFamily.Trailer);
+        if (seat is not null) _cockpit.Upholster(seat.Id.Value);
         _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false,
             // from the nose, not from inside: it would light the cabin
             _car.Position + new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading)) * (float)((mine?.Spec.Length ?? 0) / 2 + 0.1), _heading);

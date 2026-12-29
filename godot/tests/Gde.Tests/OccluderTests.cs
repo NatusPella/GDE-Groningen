@@ -5,6 +5,18 @@ namespace Gde.Tests;
 
 public static class OccluderTests
 {
+    [Test]
+    public static void AnOccluderStaysSmallEnoughForOneWorker()
+    {
+        var vertices = new Vector3[3000];
+        for (var i = 0; i < vertices.Length; i++) vertices[i] = new(i, 0, 0);
+        var indices = Enumerable.Range(0, 3000).ToArray();
+        var pieces = Occluders.Pieces(vertices, indices).ToList();
+        Check.That(pieces.Count == 3 && pieces.All(p => p.Vertices.Length <= Occluders.MostVertices), "too large a piece");
+        Check.Equal(3000, pieces.Sum(p => p.Indices.Length));
+        Check.That(pieces.SelectMany(p => p.Indices.Select(i => p.Vertices[i])).SequenceEqual(vertices), "the walls changed");
+    }
+
     private static BakedMesh Mesh(params Vector3[] corners) => new()
     {
         Kind = MeshKind.BuildingNear, Positions = [.. corners], Indices = [.. Enumerable.Range(0, corners.Length)],

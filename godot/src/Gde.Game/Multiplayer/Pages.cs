@@ -2,6 +2,7 @@
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Net;
+using Gde.Net.Online;
 using Godot;
 
 namespace Gde.Game.Multiplayer;
@@ -203,9 +204,19 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     public static string? Invitation { get; set; }
 
     private bool _invited;
+    private static readonly string ChoicesPath = ProjectSettings.GlobalizePath("user://serverlijst.json");
+    private readonly ListChoices _choices = ListChoices.Load(ChoicesPath);
+    private int _chosen;
+
+    private void Choose(Action change)
+    {
+        change();
+        _choices.Save(ChoicesPath);
+        _chosen++;
+    }
 
     protected override string State() =>
-        base.State() + $"|{Invitation}|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
+        base.State() + $"|{Invitation}|{_view}|{_byAddress}|{Lan.Browsing}|{_chosen}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
 
     public override void _ExitTree()
     {
@@ -276,12 +287,19 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
             // consent was given: the list is what the player came to see
             if (!Lan.Browsing) Lan.SetBrowsing(true);
             var rows = UiTheme.Column(12);
-            foreach (var row in Lan.Sessions)
+            string[] orders = ["Volgorde: meedoen eerst", "Volgorde: meeste spelers", "Volgorde: naam"];
+            if (Lan.Sessions.Count > 1) rows.AddChild(Named(UiKit.Chip("", orders[(int)_choices.Order], false, () => Choose(_choices.NextOrder)), "order"));
+            foreach (var row in _choices.Arrange(Lan.Sessions))
             {
                 var button = UiKit.RowButton(row.Full ? "lock-simple" : "users-three", row.Name,
                     row.Busy is { } word ? $"{row.Players} / {row.Max} · {T("multiplayer.list.busy." + word)}" : $"{row.Players} / {row.Max}", () => Lan.JoinListed(row, _name));
                 button.Disabled = row.Full;
-                rows.AddChild(Named(button, "row" + row.Id));
+                var line = UiTheme.Row(12);
+                button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                line.AddChild(Named(button, "row" + row.Id));
+                line.AddChild(Named(UiKit.Chip("", _choices.Favourite(row) ? "Favoriet" : "Onthouden", _choices.Favourite(row), () => Choose(() => _choices.ToggleFavourite(row))), "fav" + row.Id));
+                line.AddChild(Named(UiKit.Chip("", "Verberg", false, () => Choose(() => _choices.Hide(row))), "hide" + row.Id));
+                rows.AddChild(line);
             }
             if (Lan.Sessions.Count == 0) rows.AddChild(Fine("hourglass", T("multiplayer.list.none")));
             right.AddChild(rows);
@@ -379,7 +397,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 
     private void Opened(bool ok)
     {
-        if (ok && _wait) Lan.Lobby.Gather();
+        if (ok && _wait) Lan.Gather();
     }
 }
 

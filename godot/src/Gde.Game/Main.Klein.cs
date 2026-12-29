@@ -16,6 +16,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private CareerCardPages _careerCard = null!;
+    private Business.ContestPages? _contests;
     private HelpPages _helpPages = null!;
     private PlaylistPages _playlistPages = null!;
     private CheatPages _cheatPages = null!;
@@ -23,6 +24,9 @@ public partial class Main
     private readonly Queue<string> _careerCards = new();
     private readonly Queue<CareerLevelUp> _rankMoments = new();
     private DiscoLights? _disco;
+    private readonly Queue<string> _rankTalk = new();
+    private double _rankTalkWait;
+    private Business.ServiceCardPages _serviceCard = null!;
     private CanvasLayer? _mirror;
     private bool _slowed;
 
@@ -37,6 +41,11 @@ public partial class Main
         _overview = new OverviewPages(session, Translate) { Me = me };
         hud.AddMenu("overview.title", () => Open(_overview));
         hud.AddMenu("help.title", () => Open(_helpPages));
+        _serviceCard = new Business.ServiceCardPages(session.Economy.Career, Translate) { Me = me };
+        _rankTalk.Clear();
+        hud.AddMenu("vervoer.open", () => Open(_serviceCard));
+        var contests = _contests = new Business.ContestPages(Translate) { Me = me };
+        hud.AddMenu("contest.open", () => Open(contests));
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
         _careerCards.Clear();
@@ -46,6 +55,7 @@ public partial class Main
     }
 
     private City.SecretRoom? _secretRoom;
+    private string? _museumRoom;
 
     private void KleinEvent(IEvent happened)
     {
@@ -65,9 +75,27 @@ public partial class Main
                 _careerCards.Enqueue(offered.Choice);
                 break;
             case ItemBought e when e.Player == Me: FirstTime(FirstTimes.Purchase); break;
+            case Gde.Business.ContestStanding c when c.Player == Me:
+                var standing = string.Format(T(new TextKey(c.League ? "contest.standing.league" : "contest.standing.harvest")),
+                    c.Place == 0 ? "-" : c.Place.ToString(Gde.Core.DutchCulture.Culture), c.Score,
+                    _session.Simulation.Find(new PlayerId(c.Leader))?.Name ?? "-", c.Best, (c.SecondsLeft + 59) / 60);
+                if (_contests is not null) _contests.Standing = standing;
+                _hud?.SayText(standing);
+                break;
+            case Gde.Business.ContestStarted c: _hud?.SayText(T(new TextKey(c.League ? "contest.started.league" : "contest.started.harvest"))); break;
+            case Gde.Business.ContestRefused c when c.Player == Me: _hud?.SayText(T(c.Reason)); break;
+            case Gde.Business.ContestEnded c when c.Player == Me:
+                if (_contests is not null) _contests.Standing = null;
+                _hud?.SayText(c.Place == 0 ? T(new TextKey("contest.over.none"))
+                    : string.Format(T(new TextKey(c.League ? "contest.over.league" : "contest.over.harvest")), c.Place, c.Score));
+                break;
             // once, when there is somebody to do things with (game/js/samenplan.js)
             case PlayerJoined when _session.Simulation.Players.Count(p => p.Connected) > 1: FirstTime("samen"); break;
             case Gde.Activities.ActivityFinished e: SharedReward(e); break;
+            case Gde.Pedestrians.RegionFound e when e.Player == Me:
+                if (_nav is not null) _nav.Overlay.DiscoveredUntil = Time.GetTicksMsec() + 4000;
+                FirstTime("kaartsignaal-streek");
+                break;
             // on the way the step is told again (game/js/reisview.js)
             case Gde.Transit.JourneyStarted e when e.Player == Me && _session.Story.CurrentStep(Me) is { Lead: { } lead }:
                 _hud?.SayText(string.Format(T(new TextKey("klein.travel.brief")), T(new TextKey(lead))));
@@ -86,7 +114,26 @@ public partial class Main
         if (_rankMoments.Count > 0 && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false) && !(_hud?.MenuOpen ?? true) && Math.Abs(_speed) < 2)
         {
             var up = _rankMoments.Dequeue();
+            if (Business.ServiceCardPages.Trades.Contains(up.Trade))
+                foreach (var line in Business.ServiceCardPages.Talk(up.Trade, up.Level, _session.Story.IsDone(Me, "D2"), Translate))
+                    _rankTalk.Enqueue(line);
             _hud.SayText(string.Format(T(new TextKey("klein.rank.moment")), T(up.Title), up.Level));
+        }
+        // the room of the museum you walk into (game/js/museumplan.js)
+        var room = Gde.Story.HeistPlan.Rooms.FirstOrDefault(r => Gde.Story.HeistPlan.Inside(r, FocusX, FocusY)).Id is { } id && !id.StartsWith("deur", StringComparison.Ordinal) ? id : null;
+        if (room != _museumRoom && (_museumRoom = room) is not null) _hud?.SayText(T(new TextKey("klein.museum." + (room == "atriumW" ? "atrium" : room == "zuid" ? "noord" : room))));
+        // what rings, glows or draws on the map is explained once (game/js/mapsignals.js)
+        if ((_hud?.Settings.Lessons ?? false) && !(_director?.Playing ?? false))
+        {
+            if (!Guest && _session.Police.Status(Me).Stars > 0) FirstTime("kaartsignaal-wanted");
+            else if (_session.Map.Waypoint(Me) is not null) FirstTime("kaartsignaal-route");
+        }
+        // the conversation of a rank, one line after the other
+        if (_rankTalk.Count > 0 && (_rankTalkWait -= GetProcessDeltaTime()) <= 0 && !(_director?.Playing ?? false))
+        {
+            var line = _rankTalk.Dequeue();
+            _rankTalkWait = 2.5 + line.Length * 0.05;
+            _hud?.SayText(line);
         }
         // the card waits for films, other screens and the menu
         if (_careerCards.Count == 0 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_hud?.MenuOpen ?? true)) return;

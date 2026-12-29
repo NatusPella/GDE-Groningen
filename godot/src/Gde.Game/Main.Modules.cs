@@ -52,6 +52,7 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private Kade.KadeController? _kade;
+    private Street.ForecourtView? _forecourt;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -108,17 +109,19 @@ public partial class Main
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
+        _nav.Travel(_session.Map);
         _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
         _nav.LoadWorld(world, _session.CoreRoads);
         _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
         _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
+        _dialogue.Held = () => _sheetPages is Town.BeppePages && _sheet is not null && Godot.GodotObject.IsInstanceValid(_sheet) && _sheet.IsInsideTree();
         AddChild(_dialogue);
         AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
         SetupCutscenes();
 
-        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
+        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera) { Watching = () => Guest };
         _combat.Command += Send;
         _combat.Relocate += Relocate;
         _combat.Cue += (key, gain) => _audio?.PlaySfx(key, gain: gain);
@@ -139,6 +142,10 @@ public partial class Main
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
+        // a good day in your own shop shows: one figure per 150 euro of turnover, at most six
+        _interiors.OwnCustomers = building =>
+            _session.InteriorSurroundings.Buildings.Info(building) is { } info && _session.Business.Premises.Find(Me, info.PropertyId) is { } own
+                ? (int)Math.Clamp(_session.Business.Premises.LastDay(Me).FirstOrDefault(d => d.Building == own.Id)?.Revenue / 150 + 1 ?? 1, 1, 6) : 0;
         _interiors.Ground = _session.World.GroundHeight;
         _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Sfx = key => _audio?.PlaySfx(key);
@@ -172,8 +179,8 @@ public partial class Main
             Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
         };
         AddChild(_craft);
-        _kade = new Kade.KadeController(_session.Kade, Me, Send,
-            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)));
+        _kade = new Kade.KadeController(_session.Kade, _session.Sailing, Me, Send,
+            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)), _hud.SayText, T);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
@@ -181,7 +188,7 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour }, Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn) { Hour = () => _session.Clock.Hour, StoryNeed = p => Gde.Story.StoryShopNeed.For(_session.Story, p) }, Me, Translate, Send);
         _counter.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_counter);
 
@@ -299,6 +306,9 @@ public partial class Main
     // clothes in the style of the neighbourhood get a word now and then (#1671)
     private string? Compliment(WorldPos at)
     {
+        // a whole set or look gets a word of its own (outfitreact.js)
+        if (Gde.Wardrobe.ClothingRules.OutfitLine(_session.OutfitOf(Me), Random.Shared.NextDouble(), Random.Shared.NextDouble()) is { } outfit)
+            return T(new Gde.Core.TextKey(outfit));
         var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, at.X, at.Y)
             ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, at.X, at.Y);
         var known = _session.Wardrobe.Catalog.Data.Neighbourhoods;
@@ -438,11 +448,14 @@ public partial class Main
         _farmPages.Parcel = _session.ParcelAt(Focus.X, Focus.Y);
     }
 
+    private Pages? _sheetPages;
+
     private void Open(Pages pages)
     {
         _sheet?.QueueFree();
         WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
+        _sheetPages = pages;
         _sheet.Command += Send;
         _sheet.Closed += () => MouseGrab.Capture();
         _sheets.AddChild(_sheet);
@@ -476,6 +489,7 @@ public partial class Main
         UpdateForum(delta);
         UpdateMarkt();
         _landmarks!.Update(FocusX, FocusY, _originX, _originY);
+        DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
@@ -498,7 +512,11 @@ public partial class Main
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
         _craft.Refresh(Focus, _originX, _originY);
-        _kade!.Update();
+        if (_forecourt is null && _session.World.Terrain is { } ground)
+            AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
+        _forecourt?.Place(_originX, _originY);
+        _kade!.Day = _session.Clock.Day;
+        _kade.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);

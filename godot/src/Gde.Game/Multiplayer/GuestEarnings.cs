@@ -14,7 +14,7 @@ public static class GuestEarnings
     // sections that are a map from player id, at the top or under "players"
     internal static readonly string[] ById =
     [
-        .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger care perks".Split(' ').Select(name => "economy." + name),
+        .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger care perks staff".Split(' ').Select(name => "economy." + name),
         .. "premises loan herds reputation chain supply".Split(' ').Select(name => "business." + name),
         "wardrobe", "story." + "sightings", "story." + "followups", "services." + "streetscenes",
         .. "unlock".Split(' ').Select(name => "progress." + name), .. "city beppe".Split(' ').Select(name => "town." + name),

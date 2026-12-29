@@ -30,6 +30,7 @@ public static partial class AudioCues
         switch (happened)
         {
             case Pinged e when e.Player == me: Add("ui_map_pin"); break;
+            case Gde.Pedestrians.RegionFound e when e.Player == me: Add("synth_ui_discover"); break;
             case Travelled e when e.Player == me: Add("ui_travel_whoosh"); break;
 
             case ItemBought e when e.Player == me:
@@ -63,6 +64,12 @@ public static partial class AudioCues
             case HairCut e when e.Player == me:
                 Add("hair_clipper", delay: 0.3);
                 Add("hairdryer_blast", delay: 1.6);
+                break;
+
+            // the workshop (game/js/tuningsfx.js): paint and then the ratchet; a free change is silent
+            case Gde.Economy.LookChanged e when e.Player == me && e.Price > 0:
+                Add("spray_can");
+                Add("wrench_ratchet", delay: 0.5);
                 break;
 
             case VehicleRepaired e when e.Player == me:

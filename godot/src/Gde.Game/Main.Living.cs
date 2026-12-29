@@ -44,7 +44,7 @@ public partial class Main
                 Open(_petPages);
             },
         };
-        _lookPages = new LookPages(_session, Translate) { Me = Me };
+        _lookPages = new LookPages(_session, Translate) { Me = Me, Workshop = Workshop, Route = (x, y) => Send(new Gde.Atlas.SetWaypoint(Me, x, y)) };
         // the barber and the clothes shop draw their own screen and send from there
         // (they are made after this, later in the same setup)
         Godot.Callable.From(() => { _barberPages.Send = _clothesPages.Send = Send; }).CallDeferred();
@@ -79,6 +79,8 @@ public partial class Main
             if (CounterPages.Serves(shop.Sub))
                 return (T("living.counter.open"), () => OpenGoods(shop.Sub));
         }
+        if (!_driving && places.Sites.Nearest(SiteSet.Of(SiteKind.Taxi), at.X, at.Y, TaxiRanks.Reach) >= 0)
+            return (T("map.taxirank.prompt"), () => _nav?.OpenMap());
         if (places.Sites.Nearest(SiteSet.Of(SiteKind.Eatery), at.X, at.Y, CounterReach) >= 0)
             return (T("living.eatery.order"), () => Send(new OrderDrinkCommand(Me)));
         if (_interiors is { Indoors: true })
@@ -95,6 +97,22 @@ public partial class Main
     {
         _asked = seat;
         Send(new SitCommand(Me, x, y));
+    }
+
+    // the level here, and the nearest workshop of the highest level
+    private (int Level, double X, double Y, double Metres)? Workshop()
+    {
+        var places = _session.PlaceCatalog;
+        if (places.ShopAt(FocusX, FocusY, 8) is not { Sub: "tuning" or "fietsenmaker" } here) return null;
+        (double X, double Y, double Metres) best = (0, 0, 0);
+        for (var i = 0; i < places.Sites.Count; i++)
+        {
+            var site = places.Sites[i];
+            if (site.Kind != SiteKind.Shop || site.Sub != here.Sub || Gde.Economy.GarageLevels.Of(site.X, site.Y) < Gde.Economy.GarageLevels.Most) continue;
+            var far = Math.Sqrt((site.X - FocusX) * (site.X - FocusX) + (site.Y - FocusY) * (site.Y - FocusY));
+            if (best.Metres == 0 || far < best.Metres) best = (site.X, site.Y, far);
+        }
+        return (Gde.Economy.GarageLevels.Of(here.X, here.Y), best.X, best.Y, best.Metres);
     }
 
     // what a shop sells besides goods, on the same shelf as the goods

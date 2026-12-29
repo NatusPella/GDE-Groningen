@@ -1,4 +1,9 @@
 {
+ "trucking.time.roomy": "nog {0} min",
+ "trucking.time.tight": "nog {0} min, het wordt krap",
+ "trucking.time.late": "{0} min te laat",
+ "trucking.leg": "etappe {0} van {1}",
+ "trucking.leg.done": "Etappe {0} van {1} gehaald. Een truckstop is een goed moment voor een pauze.",
  "trucking.place.groningen": "Groningen",
  "trucking.place.hoogkerk": "Hoogkerk",
  "trucking.place.paddepoel": "Paddepoel",

@@ -46,6 +46,8 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
         if (!atmosphere.Indoors) _fx.Footfall(at.X, at.Y, at.Height, speed);
     }
 
+    public void FootDust(double x, double y, double up, int puffs) => _fx.FootDust(x, y, up, puffs, world.SurfaceAt(x, y) != Gde.Vehicles.Surface.Grass);
+
     /// <summary>Once per frame. own: the vehicle whose cabin the camera is in, which the fleet does not draw.</summary>
     public void Update(VehicleFleet fleet, float blend, double delta, double originX, double originY, double focusX, double focusY, Camera3D camera,
         in WeatherSample weather, float night, (VehicleSpec Spec, double X, double Y, double Up, double Heading, VehicleLights Lights)? own)

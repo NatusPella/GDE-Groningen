@@ -40,6 +40,8 @@ public sealed partial class GameSession
         Economy.Farm.Yield = (player, field) => (yield?.Invoke(player, field) ?? 1) * (Story.IsTessa(player) ? TessaYield : 1);
         Vehicles.DriverAssist = player => Profile.Options(player).DriveAssist switch { Choice.On => true, Choice.Off => false, _ => null };
         Combat.DamageTaken = player => Profile.Options(player).DamageTaken;
+        Combat.Poisoned = player => ((Gde.Progress.IProgressSurroundings)this).Swimming(player) && Simulation.Find(player) is { } p
+            && Services.Incidents.AlgaeAt(p.Position) != Gde.Services.AlgaeEffect.None;
         Story.RewardScale = player => Profile.Options(player).Income;
         Story.BraveShare = player => Profile.LevelFor(player) == Gde.Combat.Difficulty.Uitdagend ? BraveMissionShare : 0;
         Business.Daily.IncomeScale = player => Profile.Options(player).Income;
@@ -54,6 +56,8 @@ public sealed partial class GameSession
         Business.Premises.PriceScale = Price;
         Economy.Property.IncomeScale = player => Profile.Options(player).Income;
         SideJobs.TimeFactor = player => Profile.Options(player).Time;
+        SideJobs.Solid = (x, y) => World.Terrain is { } land
+            && (land.InBuilding(x, y) || land.IsWater(x, y) || land.KindAt(x, y) == Gde.Terrain.GroundKind.Asphalt);
         Activities.Tuning = player => ((Gde.Activities.Difficulty)(int)Profile.LevelFor(player), Profile.Options(player));
         Story.DifficultyOf = player => Profile.LevelFor(player);
         Simulation.Add(Profile);

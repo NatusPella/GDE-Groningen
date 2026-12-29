@@ -42,6 +42,10 @@ public static class Synth
         "synth_crackle",
     ];
 
+    /// <summary>The beds that are played round and round.</summary>
+    public static bool Loops(string key) =>
+        key is "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine";
+
     public static (double Seconds, float[] Samples) Render(string key, int rate = 22050)
     {
         var seconds = key switch
@@ -56,14 +60,19 @@ public static class Synth
             _ => 0.25,
         };
         var samples = new float[(int)(seconds * rate)];
+        // a bed that loops is rendered a little longer, and that surplus is faded over its start: no tick at the seam
+        var seam = Loops(key) ? rate / 10 : 0;
+        var surplus = new float[seam];
         var random = new Random(key.Length * 7919 + key[^1]);
-        double low = 0, lower = 0, pop = 0, popFade = 0;
-        for (var i = 0; i < samples.Length; i++)
+        double low = 0, lower = 0, soft = 0, pop = 0, popFade = 0;
+        for (var i = 0; i < samples.Length + seam; i++)
         {
             var t = i / (double)rate;
             var noise = random.NextDouble() * 2 - 1;
             low += 0.12 * (noise - low);
             lower += 0.025 * (low - lower);
+            // the airy part of water and reed, without the top that sounds as hiss
+            soft += 0.22 * (noise - low - soft);
             double Tone(double f) => Math.Sin(Math.Tau * f * t);
             double Decay(double tau) => Math.Exp(-t / tau);
             // a note of a little tune: starts at a time and dies away
@@ -130,8 +139,8 @@ public static class Synth
                 "synth_heli" => (lower * 6 + low * 0.4) * Math.Pow(0.5 + 0.5 * Math.Sin(Math.Tau * 15.5 * t), 3) * 0.8,
                 "synth_traffic" => (lower * 4 + low * 0.25 * Swell(3)) * 0.5,
                 "synth_industry" => (Tone(50) * 0.4 + Tone(100) * 0.25 + lower * 2) * 0.35,
-                "synth_surf" => (noise - low) * 0.35 * Swell(1) * Swell(1) + low * 0.5 * Swell(1),
-                "synth_reed" => (noise - low) * 0.12 * (0.3 + 0.7 * Swell(5)),
+                "synth_surf" => soft * 0.7 * Swell(1) * Swell(1) + low * 0.5 * Swell(1),
+                "synth_reed" => soft * 0.24 * (0.3 + 0.7 * Swell(5)),
                 "synth_terrace" => low * (0.3 + 0.7 * Swell(7) * Swell(11)) * 0.6 + (t % 1.3 < 0.05 ? Tone(2600) * 0.08 : 0),
                 "synth_bikes" => (t % 2 is > 0.3 and < 0.55 ? Tone(2100) * Math.Exp(-((t % 2) - 0.3) / 0.08) * 0.2 : 0) + lower * 0.6,
                 "synth_machine" => (lower * 3 + Tone(73) * 0.3) * (0.7 + 0.3 * Math.Sin(Math.Tau * 3 * t)) * 0.4,
@@ -149,7 +158,14 @@ public static class Synth
             }
             // no click at the end
             var fade = key is "synth_rumble" or "synth_crackle" || seconds >= 4 && key != "synth_quake" ? 1 : Math.Min(1, (seconds - t) / 0.02);
-            samples[i] = (float)Math.Clamp(value * fade, -1, 1);
+            var sample = (float)Math.Clamp(value * fade, -1, 1);
+            if (i < samples.Length) samples[i] = sample;
+            else surplus[i - samples.Length] = sample;
+        }
+        for (var i = 0; i < seam; i++)
+        {
+            var w = (float)i / seam;
+            samples[i] = samples[i] * w + surplus[i] * (1 - w);
         }
         return (seconds, samples);
     }

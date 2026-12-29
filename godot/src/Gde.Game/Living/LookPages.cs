@@ -9,6 +9,10 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
 {
     private string? _vehicle;
 
+    /// <summary>The level of the workshop the player stands in, and the way to the nearest one with everything.</summary>
+    public Func<(int Level, double X, double Y, double Metres)?>? Workshop { get; set; }
+    public Action<double, double>? Route { get; set; }
+
     private LookCatalog Catalog => session.Looks.Catalog;
 
     public override string Title => T("living.look.title");
@@ -50,6 +54,18 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
         sheet.Line(F("living.look.stars", LookStars.Picture(stars), stars));
         var day = session.Clock.Day;
         var deals = Catalog.Deals(day);
+        var workshop = Workshop?.Invoke();
+        var level = workshop?.Level ?? GarageLevels.Most;
+        if (level < GarageLevels.Most && workshop is { Metres: > 0 } big)
+            sheet.Line(F("living.look.big", level, Math.Round(big.Metres / 10) * 10), new Choice(T("living.look.route"), Local: () => Route?.Invoke(big.X, big.Y)));
+        if (Catalog.Categories[tab - 1].Fields.Contains("plate") && Catalog.Fits(kind, "plate"))
+        {
+            var plate = look.GetValueOrDefault("plate", "");
+            sheet.Entry(F("living.look.now", T("look.field.plate"), plate.Length > 0 ? plate : T("living.look.plate.standard")),
+                typed => new Choice("", new SetLookCommand(Me, def.Id, "plate", Gde.Economy.PlateRules.Clean(typed))));
+            if (plate.Length > 0)
+                sheet.Line("", new Choice(T("living.look.plate.back"), new SetLookCommand(Me, def.Id, "plate", "")));
+        }
         foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
         {
             var now = look.GetValueOrDefault(field, "");
@@ -62,7 +78,9 @@ public sealed class LookPages(GameSession session, Func<TextKey, string> texts) 
                 var price = Catalog.Price(look, next, day);
                 var name = Name(field, value);
                 var option = deals.Contains((field, value)) && price > 0 ? "nudges.deal" : "living.look.option";
-                choices.Add(new Choice(price > 0 ? F(option, name, price) : name, new SetLookCommand(Me, def.Id, field, value), money >= price));
+                var locked = !GarageLevels.Offers(level, Catalog, field, value);
+                var label = price > 0 ? F(option, name, price) : name;
+                choices.Add(new Choice(locked ? F("living.look.locked", label) : label, new SetLookCommand(Me, def.Id, field, value), !locked && money >= price));
             }
             sheet.Line(F("living.look.now", T($"look.field.{field}"), Name(field, now)), [.. choices]);
         }

@@ -1,0 +1,744 @@
+{
+ "basis-lopen": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SHIFT"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "CTRL"
+    ],
+    "icon": null,
+    "motion": "hold"
+   }
+  ]
+ },
+ "basis-pakken": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [],
+    "icon": "plek",
+    "motion": "move"
+   },
+   {
+    "keys": [
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "basis-rijden": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "H"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "basis-vechten": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [
+     "RMB"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "LMB"
+    ],
+    "icon": null,
+    "motion": "click"
+   },
+   {
+    "keys": [
+     "WHEEL"
+    ],
+    "icon": null,
+    "motion": "tilt"
+   }
+  ]
+ },
+ "basis-kaart": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [
+     "M"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "LMB"
+    ],
+    "icon": null,
+    "motion": "click"
+   },
+   {
+    "keys": [],
+    "icon": "route",
+    "motion": "move"
+   }
+  ]
+ },
+ "basis-telefoon": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [
+     "ESC"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "telefoon",
+    "motion": "move"
+   },
+   {
+    "keys": [
+     "ESC"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "boerderij-zaaien": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [],
+    "icon": "tractor",
+    "motion": "move"
+   },
+   {
+    "keys": [],
+    "icon": "boerderij",
+    "motion": "fill"
+   },
+   {
+    "keys": [],
+    "icon": "vinkje",
+    "motion": "press"
+   }
+  ]
+ },
+ "kaart-actie": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [],
+    "icon": "zoek",
+    "motion": "none"
+   },
+   {
+    "keys": [],
+    "icon": "lagen",
+    "motion": "none"
+   },
+   {
+    "keys": [],
+    "icon": "plek",
+    "motion": "none"
+   },
+   {
+    "keys": [],
+    "icon": "kaart",
+    "motion": "none"
+   }
+  ]
+ },
+ "v-auto": {
+  "same": "basis-rijden"
+ },
+ "v-trekker": {
+  "same": "boerderij-zaaien"
+ },
+ "v-fiets": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SHIFT"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "v-fatbike": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SHIFT"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "waarschuwing",
+    "motion": "move"
+   }
+  ]
+ },
+ "v-vracht": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "waarschuwing",
+    "motion": "move"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   }
+  ]
+ },
+ "m-discgolf": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "A",
+     "D"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "doel",
+    "motion": "fill"
+   }
+  ]
+ },
+ "m-pitchputt": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "A",
+     "D"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "doel",
+    "motion": "fill"
+   }
+  ]
+ },
+ "m-kartbaan": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "tijd",
+    "motion": "fill"
+   },
+   {
+    "keys": [],
+    "icon": "auto",
+    "motion": "move"
+   }
+  ]
+ },
+ "v-scooter": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "v-motor": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SHIFT"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "waarschuwing",
+    "motion": "move"
+   }
+  ]
+ },
+ "v-boot": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "boot",
+    "motion": "move"
+   },
+   {
+    "keys": [
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "v-bus": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "O"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "K"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "H"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "v-heli": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "CTRL"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "pijl_omlaag",
+    "motion": "fill"
+   }
+  ]
+ },
+ "v-vliegtuig": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "W"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "pijl_omlaag",
+    "motion": "fill"
+   }
+  ]
+ },
+ "v-quad": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   }
+  ]
+ },
+ "v-foodtruck": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "C"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "m-penalty": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "A",
+     "D"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [],
+    "icon": "doel",
+    "motion": "fill"
+   }
+  ]
+ },
+ "m-voetbal": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD",
+     "SHIFT"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "F",
+     "E"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "CTRL",
+     "Q"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "m-skatepark": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "W"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "ster",
+    "motion": "fill"
+   }
+  ]
+ },
+ "m-hengelen": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "tijd",
+    "motion": "fill"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "m-klimtoren": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "A",
+     "D"
+    ],
+    "icon": null,
+    "motion": "hold"
+   },
+   {
+    "keys": [
+     "SPACE"
+    ],
+    "icon": null,
+    "motion": "press"
+   }
+  ]
+ },
+ "m-kermis": {
+  "title": false,
+  "more": false,
+  "steps": [
+   {
+    "keys": [
+     "WASD"
+    ],
+    "icon": null,
+    "motion": "press"
+   },
+   {
+    "keys": [],
+    "icon": "auto",
+    "motion": "move"
+   }
+  ]
+ },
+ "m02": {
+  "title": true,
+  "more": true,
+  "steps": [
+   {
+    "keys": [],
+    "icon": "auto",
+    "motion": "move"
+   },
+   {
+    "keys": [],
+    "icon": "ster",
+    "motion": "fill"
+   },
+   {
+    "keys": [],
+    "icon": "plek",
+    "motion": "move"
+   }
+  ]
+ }
+}

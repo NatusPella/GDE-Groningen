@@ -183,7 +183,7 @@ public static class TalkTests
                 if (film.TryGetProperty("props", out var props))
                     foreach (var prop in props.EnumerateArray())
                         if (PropShapes.Of(prop.GetProperty("kind").GetString()!) is not { Length: > 0 }) bare.Add(prop.GetProperty("kind").GetString()!);
-                if (film.TryGetProperty("set", out var set) && set.GetString() is { } name && PropShapes.Set(name).Fixtures.Length == 0) bare.Add("set " + name);
+                if (film.TryGetProperty("set", out var set) && set.GetString() is { } name && name != "oudwoude" /* built by the film view itself */ && PropShapes.Set(name).Fixtures.Length == 0) bare.Add("set " + name);
             }
         }
         Check.That(bare.Count == 0, "no shape: " + string.Join(", ", bare));

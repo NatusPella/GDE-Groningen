@@ -183,6 +183,13 @@ public partial class SocialPanel : CanvasLayer
             else Say(T("multiplayer.goal.none"));
             return;
         }
+        // one key for the fixed greeting (multiplayergelijken.js); the last of the emotes is "Moi"
+        // on foot only: in a vehicle the same key changes seats
+        if (input.Pressed(happened, "say_moi") && _lan.Session.Simulation.Find(_lan.Me) is not null && _lan.Session.Vehicles.VehicleOf(_lan.Me) is null)
+        {
+            _lan.Submit(new SayCommand(_lan.Me, Phrases.Count - 1));
+            return;
+        }
         PingKind? kind = input.Pressed(happened, "ping_here") ? PingKind.Here : input.Pressed(happened, "ping_help") ? PingKind.Help
             : input.Pressed(happened, "ping_look") ? PingKind.Look : null;
         if (kind is not { } wanted || _lan.Session.Simulation.Find(_lan.Me) is null) return;

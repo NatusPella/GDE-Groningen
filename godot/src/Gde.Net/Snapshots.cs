@@ -88,6 +88,24 @@ internal sealed class WorldState(int sections)
 internal static class SnapshotCodec
 {
     public const int History = 64;
+    /// <summary>Every so many snapshots (once a second) the packet carries a checksum of the whole state.</summary>
+    public const int CheckEvery = Protocol.SnapshotHz;
+
+    /// <summary>FNV-1a over all records, so a guest whose copy drifted notices it (game/js/net/desync.js).</summary>
+    public static uint Checksum(WorldState state)
+    {
+        var hash = 2166136261u;
+        foreach (var section in state.Sections)
+        {
+            hash = (hash ^ (uint)section.Records.Count) * 16777619u;
+            foreach (var record in section.Records)
+            {
+                for (var shift = 0; shift < 64; shift += 8) hash = (hash ^ (byte)(record.Id >> shift)) * 16777619u;
+                foreach (var b in section.Bytes(record)) hash = (hash ^ b) * 16777619u;
+            }
+        }
+        return hash;
+    }
 
     public static WorldState[] Ring(int sections) => Enumerable.Range(0, History).Select(_ => new WorldState(sections)).ToArray();
 
@@ -129,11 +147,15 @@ internal static class SnapshotCodec
             w.PatchU16(countsAt, removed);
             w.PatchU16(countsAt + 2, changed);
         }
+        if (now.Seq % CheckEvery == 0) w.U32(Checksum(now));
     }
 
     /// <summary>Rebuilds the state from the packet (after its header). False if it is old, damaged or its baseline is gone.</summary>
-    public static bool Read(ref PacketReader r, WorldState[] ring, uint newest, out WorldState state)
+    public static bool Read(ref PacketReader r, WorldState[] ring, uint newest, out WorldState state) => Read(ref r, ring, newest, out state, out _);
+
+    public static bool Read(ref PacketReader r, WorldState[] ring, uint newest, out WorldState state, out bool drifted)
     {
+        drifted = false;
         var seq = r.U32();
         var baseSeq = r.U32();
         var tick = r.I64();
@@ -184,7 +206,13 @@ internal static class SnapshotCodec
                 into.Add(id, data);
             }
         }
+        var check = seq % CheckEvery == 0 ? r.U32() : 0;
         if (!r.Complete) return false;
+        if (seq % CheckEvery == 0 && check != Checksum(state))
+        {
+            drifted = true;
+            return false;
+        }
         state.Seq = seq;
         return true;
     }

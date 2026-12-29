@@ -83,6 +83,7 @@ public partial class AtmosphereDirector : Node3D
         if (_registered) return;
         _registered = true;
         Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_hour", RenderingServer.GlobalShaderParameterType.Float, 12f);
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -366,7 +367,8 @@ public partial class AtmosphereDirector : Node3D
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
-        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f + Math.Max(0, rain - 0.6f) * 0.012f;
+        _environment.FogDensity = (haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f + Math.Max(0, rain - 0.6f) * 0.012f)
+            * (float)Gde.Ui.FlightView.Haze(camera.GlobalPosition.Y);
         // mist lies low over the fields, the tops stand out of it
         _environment.FogHeight = 9;
         _environment.FogHeightDensity = mist * 0.014f;
@@ -443,6 +445,7 @@ public partial class AtmosphereDirector : Node3D
 
         RenderingServer.GlobalShaderParameterSet("gde_night", night);
         RenderingServer.GlobalShaderParameterSet("gde_mirror", _level.Ssr ? 1f : Mathf.Lerp(0.45f, 0.15f, night));
+        RenderingServer.GlobalShaderParameterSet("gde_hour", (float)clock.Hour);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
         RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);

@@ -9,7 +9,7 @@ namespace Gde.Game.Ui.Shops;
 /// every choice is a command. Vehicles is optional; with it dealers show driving figures and the paint shop
 /// checks that the player sits in a vehicle.
 /// </summary>
-public sealed class ShopBook(Simulation simulation, EconomyModule economy, VehicleSystem? vehicles = null,
+public sealed partial class ShopBook(Simulation simulation, EconomyModule economy, VehicleSystem? vehicles = null,
     Func<PlayerId, Vehicle, WorldPos, bool>? canPawn = null)
 {
     /// <summary>For the screen that draws the preview.</summary>
@@ -52,6 +52,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             if (shop == "spuit") Paint(player, money, sections);
             if (sections.Count == 0) note = Line.Of(shop == "pand" ? "shops.note.nothingToSell" : "shops.note.nothingHere");
         }
+        note = MarkStory(player, shop, sections) ?? note;
         if (note is null && Hour is { } now && Advice(shop, now()) is { } advice) note = Line.Of("shops.advice." + advice);
         return new Screen(new Line(def.Name), new Line(def.Tagline), money, sections, note);
     }

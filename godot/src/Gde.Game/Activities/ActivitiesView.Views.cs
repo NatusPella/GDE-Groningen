@@ -105,6 +105,20 @@ public sealed partial class ActivitiesView
         }
     }
 
+    private ulong _kickoff, _onPitch;
+
+    // three, two, one before the first kickoff (footballkickoffui.js)
+    private string? Countdown(SceneFrame frame)
+    {
+        var now = Godot.Time.GetTicksMsec();
+        // the scoreboard was away for a while: a new match
+        if (now - _onPitch > 2000) _kickoff = now;
+        _onPitch = now;
+        if (frame.Value > 1 || frame.ScoreA + frame.ScoreB > 0) return null;
+        var left = 3 - (int)((now - _kickoff) / 500);
+        return left > 0 ? left.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    }
+
     /// <summary>The scoreboard of a game that stands in the world, the same for the host and a guest.</summary>
     private IEnumerable<string> FrameStatus()
     {
@@ -112,6 +126,7 @@ public sealed partial class ActivitiesView
         switch (frame.Kind)
         {
             case SceneKind.Football:
+                if (Countdown(frame) is { } count) yield return count;
                 yield return F("activitiesui.match", frame.ScoreA, frame.ScoreB, (int)frame.Value, ActivityFormat.Time(frame.Time));
                 break;
             case SceneKind.Padel:
@@ -126,7 +141,15 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.bumper", frame.ScoreA, ActivityFormat.Time(frame.Time));
                 break;
             case SceneKind.Regatta:
-                yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
+                if (frame.Activity == "skutsje" && frame.Marks.Count > RegattaArena.Laps)
+                    yield return F("activitiesui.sailing_gate", Math.Min(frame.ScoreA, frame.Marks.Count), frame.Marks.Count);
+                else yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
+                // the bridge strip of the sprint (game/js/pg_skutsje_brug.js)
+                if (frame.ScoreB > 0)
+                {
+                    var (metres, seconds) = (frame.ScoreB - 1, Math.Max(1, (int)Math.Round(frame.BallZ)));
+                    yield return metres < 24 ? F("activitiesui.bridge_wait", seconds) : F("activitiesui.bridge_shut", metres, seconds);
+                }
                 break;
             case SceneKind.Dive when frame.Actors.Count > 0:
                 yield return F("activitiesui.dive", frame.Actors[0].Z, HudText.BlockText(frame.Value));

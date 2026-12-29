@@ -19,9 +19,11 @@ public sealed record ResprayCommand(PlayerId Player, string Paint = "") : IComma
 public sealed record SellStolenVehicleCommand(PlayerId Player, long Vehicle) : ICommand;
 
 public sealed record BuyHouseCommand(PlayerId Player, string Area) : ICommand;
+public sealed record HouseBought(PlayerId Player, string Area) : IEvent;
 public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;
+public sealed record RentParcelCommand(PlayerId Player, string Parcel, bool Rent) : ICommand;
 
 // Cultivate and Spray are optional and only done with an own machine; new tasks go at the end, saves hold the number
 public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }
@@ -30,6 +32,8 @@ public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTas
 public sealed record AcceptContractCommand(PlayerId Player, string Contract) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;
 public sealed record SellAtFarmShopCommand(PlayerId Player, int Kg) : ICommand;
+/// <summary>Bring harvest from the shed to the own snack wagon (farmdelivery.js).</summary>
+public sealed record SupplyWagonCommand(PlayerId Player) : ICommand;
 
 public sealed record StartJobCommand(PlayerId Player, string Job) : ICommand;
 public sealed record AnswerJobCommand(PlayerId Player, int Shift, bool Join) : ICommand;

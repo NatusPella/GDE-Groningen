@@ -48,7 +48,9 @@ public sealed class Vehicle
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = InDitch = false;
+        (SailTrim, Capsized) = (0.6, 0);
+        (Flare, FlareUsed) = (0, false);
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
         Indicator = 0;
         (Work, Load, ImplementBroken) = (0, 0, false);
@@ -81,6 +83,9 @@ public sealed class Vehicle
     internal int Doused;
     public double Lever;
     public double Rotor;
+    /// <summary>Seconds left of the flare of an autorotation, and whether it was used in this fall.</summary>
+    public double Flare;
+    public bool FlareUsed;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
     /// <summary>Over the edge of the water; anything but <see cref="SinkPhase.None"/> is no longer driven.</summary>
     public SinkPhase Sink;
@@ -108,6 +113,10 @@ public sealed class Vehicle
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>Wheels in a ditch; a derived state, not saved.</summary>
+    public bool InDitch;
+    /// <summary>A sailboat: the sheet (0 loose, 1 tight) and the seconds it still lies capsized; neither is saved.</summary>
+    public double SailTrim = 0.6, Capsized;
     /// <summary>A tractor: the lift is down, the PTO runs.</summary>
     public bool Lowered, Pto;
     /// <summary>What hangs behind a tractor while it works: 0 the bare lift, else 1 + the number of the farm task.</summary>

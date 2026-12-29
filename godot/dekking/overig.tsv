@@ -1090,7 +1090,7 @@ game/data/geluid_lden.bin	omgevingsgeluid volgens de RIVM-kaart	csharp	godot/src
 game/data/msi_groningen.json	matrixborden boven de snelweg	csharp	godot/src/Gde.Simulation/Province/Msi.cs	Ook in het pakket opgenomen (package.sh).	
 game/data/parkeren_bgt.json.gz	parkeervakken uit de BGT	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
 game/data/parkeren_osm.json.gz	parkeerplaatsen uit OSM	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs	Alleen de vakken; terreinen, fietsstallingen en verboden leest Godot niet.	
-game/data/sportplekken.json	sportplekken	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/sportplekken.json	sportplekken	csharp	godot/src/Gde.Game/Main.Map.cs sportplekken
 game/storydata/script.json	verhaalteksten en dialogen	csharp	godot/tools/story/convert.mjs		
 game/storydata/humor.json	grappen per akte (humor*.json, samengevoegd in script.json)	csharp	godot/tools/story/convert.mjs	via script.json	
 game/models/dieren	dierenmodellen	csharp	godot/src/Gde.Game/Countryside/AnimalMeshes.cs		

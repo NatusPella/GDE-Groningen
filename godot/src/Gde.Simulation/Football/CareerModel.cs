@@ -6,14 +6,19 @@ namespace Gde.Football;
 public sealed record BeginFootballCareer(PlayerId Player, string Character, string Club) : ICommand;
 /// <summary>Let the fixture be played without you on the pitch.</summary>
 public sealed record SimulateFixture(PlayerId Player) : ICommand;
+
+public sealed record SimulateSeason(PlayerId Player) : ICommand;
 /// <summary>One training a day; Score 0.5 to 1.5 from the drill, 0.8 without one.</summary>
 public sealed record TrainFootball(PlayerId Player, int Attribute, double Score = 0.8) : ICommand;
 public sealed record AcceptClubOffer(PlayerId Player, string Club) : ICommand;
+/// <summary>Stay where you are; the offer goes (game/js/voetbalbod.js). Staying never costs anything.</summary>
+public sealed record DeclineClubOffer(PlayerId Player, string Club) : ICommand;
 /// <summary>Buy the club you play for; after that the transfers are yours to decide.</summary>
 public sealed record BuyFootballClub(PlayerId Player) : ICommand;
 public sealed record SignFootballer(PlayerId Player, string Id) : ICommand;
 public sealed record SellFootballer(PlayerId Player, string Id) : ICommand;
 public sealed record QuitFootballCareer(PlayerId Player) : ICommand;
+public sealed record SetFootballOffside(PlayerId Player, bool On) : ICommand;
 
 public sealed record FootballRefused(PlayerId Player, TextKey Reason) : IEvent;
 public sealed record FootballCareerChanged(PlayerId Player) : IEvent;
@@ -78,6 +83,9 @@ public sealed class FootballCareer
     public List<string> Offers { get; } = [];
     /// <summary>Set when the player owns a club: its own purse, apart from the player's money.</summary>
     public string? Owned;
+    /// <summary>Whether this player's matches are played with the offside rule.</summary>
+    public bool Offside;
+    public SortedDictionary<string, ClubShare> Shares { get; } = new(StringComparer.Ordinal);
     public long ClubCash;
     public List<SquadPlayer> Signed { get; } = [];
     public HashSet<string> Sold { get; } = [];

@@ -44,7 +44,7 @@ public sealed class StoryGuide
 public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
 {
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
-    private const double StuntChunk = 50, DamagePerImpact = 20;
+    private const double DamagePerImpact = 20;
     private const double HelpZone = 0.08, HomeReach = 60;
     private const int ScanEvery = 10;
 
@@ -56,7 +56,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public EntityId? Vehicle;
         public string? VehicleKey;
         public bool Boarded, Reported, Seen;
-        public double Away, Stunt, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
+        public double Away, RailSpeed, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
+        public Evening? Arena;
         /// <summary>Side mission rounds hit, or hold lines told.</summary>
         public int Hits;
         public bool Engaged, Close;
@@ -75,6 +76,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public bool Reached, Braking;
         /// <summary>The road the chase of this step takes, kept free of parked cars from the start of the step.</summary>
         public PointDef[]? Route;
+        public readonly Dictionary<PlayerId, BuildingVisit> Visits = [];
     }
 
     private readonly Dictionary<int, State> _states = [];
@@ -219,6 +221,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         switch (state.Task?.Type)
         {
             case TaskKind.Board: Board(state, signal, context); break;
+            case TaskKind.Visit: Visit(state, signal, context); break;
             case TaskKind.Touch: Touch(state, signal, context); break;
             case TaskKind.Follow: Follow(state, signal, context); break;
             case TaskKind.Land or TaskKind.Flight: Fly(state, signal, context); break;
@@ -228,16 +231,39 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
     }
 
+    /// <summary>The kind and variant of the building somebody is in, and whether they stand by an item there.</summary>
+    public Func<PlayerId, (string Kind, string? Variant)?>? Indoors { get; set; }
+    public Func<PlayerId, string, double, bool>? ByItem { get; set; }
+
+    // every member does the visit themself; the first one through reports it
+    private void Visit(State state, string signal, SimContext context)
+    {
+        var task = state.Task!;
+        foreach (var m in state.Run.Members)
+        {
+            if (context.Find(m) is not { Connected: true }) continue;
+            var inside = Indoors?.Invoke(m) is { } at && (task.Building is null || at.Kind == task.Building) && (task.Variant is null || at.Variant == task.Variant);
+            var near = inside && task.Item is { } item && (ByItem?.Invoke(m, item, BuildingVisit.NearRadius) ?? false);
+            if (!state.Visits.TryGetValue(m, out var visit)) state.Visits[m] = visit = new BuildingVisit();
+            if (!visit.Step(task.Aim, task.Seconds, task.Leave, inside, near, context.Delta)) continue;
+            state.Visits.Clear();
+            Report(state.Run, m, signal, context);
+            return;
+        }
+    }
+
     // ---- entering a stage
 
     private void Enter(State state, SimContext context)
     {
+        state.Visits.Clear();
         var run = state.Run;
         var first = state.Stage < 0;
         state.Stage = run.Stage;
         state.Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
         (state.Reported, state.Engaged, state.Close, state.Hits) = (false, false, false, 0);
-        (state.Stunt, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
+        (state.RailSpeed, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
+        state.Arena = null;
         (state.Shot, state.Blocked, state.CloseFor, state.Misses, state.Landed) = (0, 0, 0, 0, 0);
         (state.Engineer, state.Reached, state.Throttle, state.Braking) = (null, false, 0, false);
         (state.Swarming, state.Swarmed, state.Drunk) = (0, false, 0);
@@ -318,7 +344,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (Member(state.Run, context) is not { } member) return;
             (x, y) = (member.Position.X + 3, member.Position.Y);
         }
-        state.Vehicle = vehicles.Spawn(spec.Model, x, y, spec.Heading).Id;
+        var heading = spec.Model == "sloep" && Water is { } water ? BoatHeading.Pick(x, y, spec.Heading, water) : spec.Heading;
+        state.Vehicle = vehicles.Spawn(spec.Model, x, y, heading).Id;
     }
 
     private static Player? Member(StoryRun run, SimContext context)
@@ -400,6 +427,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     /// <summary>Terrain height, for the gates in the air.</summary>
     public Func<double, double, double>? Ground { get; set; }
+    public Func<double, double, bool>? Water { get; set; }
 
     // too high or too low is said once per pass, and the gate stays
     private bool Through(TaskSpot spot, PlayerId player, SimContext context)
@@ -483,7 +511,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private static double Height(TaskDef task, StoryRun run) => task.Height + Math.Sin(run.StageAge * 0.21) * 2.5;
 
-    private const double ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
+    private const double ParkedWait = 6, ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
 
     /// <summary>
     /// A chased vehicle that is really there (missions.js updateChaseStage): it waits until somebody comes close or
@@ -539,7 +567,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
                 return;
             }
         }
-        state.Engaged |= nearest <= task.Parked || hurt > 0;
+        // a parked target does not wait for ever (missionrules.js chaseWaitMax)
+        state.Engaged |= nearest <= task.Parked || hurt > 0 || run.StageAge > run.Limit(ParkedWait + Math.Max(0, nearest - task.Parked) / 10);
         if (state.Engaged)
         {
             state.Blocked = nearest < BlockReach && Blocking(run, v, context) ? state.Blocked + context.Delta : 0;
@@ -608,10 +637,10 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (state.Engineer is { } gone && context.Find(gone) is not { Connected: true }) state.Engineer = null;
         var (hx, hy) = (state.TargetX, state.TargetY);
         if (state.Engineer is not { } driver) return;
-        var speed = state.Stunt;
+        var speed = state.RailSpeed;
         speed += (Math.Max(0, state.Throttle) * RailAccel - (state.Braking ? RailBrake : 0) - (speed > 0 ? RailDrag : 0)) * context.Delta;
         speed = Math.Clamp(speed, 0, task.Speed);
-        state.Stunt = speed;
+        state.RailSpeed = speed;
         var end = task.Path[^1];
         // past the last platform the line runs on: that is how a driver overshoots
         if (Advance(state, speed * context.Delta))
@@ -744,22 +773,6 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
     }
 
-    // driving fast on the square scores, throwing the wheel around scores double
-    private void Stunt(State state, StageDef stage, string signal, SimContext context)
-    {
-        foreach (var m in state.Run.Members)
-        {
-            if (vehicles.VehicleOf(m) is not { } v || v.Driver != m || state.Vehicle is { } own && v.Id != own) continue;
-            var speed = Math.Abs(v.Speed);
-            if (speed < 3 || stage.At is { } area && !area.Contains(v.Position)) continue;
-            state.Stunt += speed * context.Delta * (Math.Abs(v.Input.Steer) > 0.4 ? 3 : 1.5);
-            if (state.Stunt < Math.Min(StuntChunk, stage.Count - state.Run.Count)) continue;
-            var points = (int)Math.Ceiling(state.Stunt);
-            state.Stunt = 0;
-            Report(state.Run, m, signal, context, points);
-        }
-    }
-
     // ---- what players and other systems do
 
     /// <summary>The meter of a timed action right now, 0 to 1.</summary>
@@ -862,6 +875,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             case ActivityStarted { Activity: "kermis" or "hoogvlieger" } ride: Offer(ride.Player, "kermis:ride", context); break;
             case ActivityFinished { Activity: "penalty" or "voetbal" } match: Offer(match.Player, "telling:wedstrijd", context); break;
             case StepCompleted done: Reward(done, context); break;
+            case Gde.Pedestrians.PedestrianRunOver { By: { } by }: StuntPersonHit(by, context); break;
             case ItemDiscovered { Set: "eierballen" } egg: Offer(egg.Player, "egg", context, egg.Item); break;
             case VehicleImpact impact:
                 foreach (var state in _states.Values)
