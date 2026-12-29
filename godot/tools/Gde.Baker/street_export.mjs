@@ -46,6 +46,10 @@ export async function streetLayout(map) {
   const cityprops = await js('cityprops.js');
   const clutter = await js('streetclutter.js');
   const { gridItems } = await js('spatialgrid.js');
+  // the parking meters stand on their real places (data of the municipality), not on invented ones
+  const { initParkeerdata } = await js('parkeerdata.js');
+  const meters = new URL('../../../game/data/parkeren_groningen.json.gz', import.meta.url);
+  if (fs.existsSync(meters)) initParkeerdata(JSON.parse(zlib.gunzipSync(fs.readFileSync(meters))), null);
   const { worldSignPlaces, worldTownSigns } = await js('worldplaces.js');
 
   const real = await realItems();
