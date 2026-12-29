@@ -42,11 +42,7 @@ public partial class StoryGuideView : Node3D
         _bar.AnchorLeft = _bar.AnchorRight = 0.5f;
         _bar.AnchorTop = _bar.AnchorBottom = 1;
         (_bar.OffsetLeft, _bar.OffsetRight, _bar.OffsetTop, _bar.OffsetBottom) = (-200, 200, -175, -153);
-        // read over any ground, also when it turns red
-        _status.AddThemeColorOverride("font_color", Colors.White);
-        _status.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _status.AddThemeConstantOverride("outline_size", 8);
-        _status.AddThemeFontSizeOverride("font_size", 22);
+        Ui.UiTheme.OverGround(_status, 22);
         layer.AddChild(_status);
         _status.AnchorLeft = _status.AnchorRight = 0.5f;
         _status.AnchorTop = _status.AnchorBottom = 1;

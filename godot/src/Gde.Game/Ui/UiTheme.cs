@@ -101,6 +101,15 @@ public static class UiTheme
         return box;
     }
 
+    /// <summary>A line straight over the world, white with a black edge: read over any ground, also when tinted.</summary>
+    public static void OverGround(Label label, int size)
+    {
+        label.AddThemeColorOverride("font_color", Colors.White);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.AddThemeFontSizeOverride("font_size", size);
+    }
+
     public static Label Label(string text, int size = TextSize, bool condensed = false, Color? color = null)
     {
         var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
