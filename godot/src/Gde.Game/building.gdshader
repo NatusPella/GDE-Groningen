@@ -139,6 +139,10 @@ void fragment() {
     float room_detail = clamp((0.22 - max(fu, fy)) / 0.14, 0.0, 1.0);
     // which wall of the tile this is, a whole number that does not move
     float plane = floor(dot(p, n) * 2.0 + 0.31);
+    if (surface == 0 && style == 1) {
+        // a lamp of its own, such as in a tunnel
+        glow = colour * 1.3;
+    }
     if (surface == 15) {
         // glass of a landmark model: the sky in it, darker looking down, and halls and offices behind it
         vec3 mirrored = reflect(ray, n);

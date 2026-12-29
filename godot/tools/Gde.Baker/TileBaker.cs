@@ -12,6 +12,9 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
     public int Trees_ { get; private set; }
+    public int TreesInBuildings { get; private set; }
+    public int TreesOverCuttings { get; private set; }
+    private (Vector2 Min, Vector2 Max)[]? _footprintBounds;
     public Viaducts? Decks { get; init; }
     public IReadOnlyList<WaterPatch> Patches { get; init; } = [];
 
@@ -44,6 +47,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         DrawDetails();
         Street();
         RoadFeatureWorks();
+        RoadsideWorks();
         Lamps();
         Markings();
         Roundabouts();

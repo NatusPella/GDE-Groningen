@@ -15,6 +15,9 @@ internal sealed partial class TileBaker
         {
             if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
             var at = Local(p);
+            // no trunk through a roof, and no tree on the edge of a sunken road
+            if (InBuilding(at)) { TreesInBuildings++; continue; }
+            if (OverCutting(at)) { TreesOverCuttings++; continue; }
             // species index of game/js/greenery.js; height in decimetres
             var species = TreeSpecies.All[TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
             var kind = species.Kind;
@@ -36,6 +39,31 @@ internal sealed partial class TileBaker
             Instance(InstanceKind.FarTree, at, ground, scale, yaw);
             _farTrees.Add(new Instance(at.X, ground, at.Y, scale, yaw));
         }
+    }
+
+    private bool InBuilding(Vector2 p)
+    {
+        _footprintBounds ??= [.. _footprints.Select(Bounds)];
+        for (var i = 0; i < _footprints.Count; i++)
+        {
+            var (min, max) = _footprintBounds[i];
+            if (p.X >= min.X && p.X <= max.X && p.Y >= min.Y && p.Y <= max.Y && Contains(_footprints[i], p)) return true;
+        }
+        return false;
+    }
+
+    // a tree hanging over a sunken road, or close enough to lay the hard shadow of an unseen crown on it
+    private bool OverCutting(Vector2 p)
+    {
+        bool At(Vector2 q) => NearestRoad(q, 1, (r, i) => Cars(r) && r.Structure[i] == Profile.Cutting) is not null;
+        if (At(p)) return true;
+        for (var k = 0; k < 8; k++)
+        {
+            var (sin, cos) = MathF.SinCos(k * MathF.PI / 4);
+            foreach (var reach in (ReadOnlySpan<float>)[3.5f, 7])
+                if (At(p + new Vector2(cos, sin) * reach)) return true;
+        }
+        return false;
     }
 
     private void Furniture(Table t)

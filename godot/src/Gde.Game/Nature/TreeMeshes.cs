@@ -123,15 +123,15 @@ public static class TreeMeshes
         }
         if (s.Crown == CrownShape.Weeping)
         {
-            // hanging strands round the crown, almost to the ground
+            // hanging strands round the crown: broad and short, or from above they read as loose sticks under a floating crown
             var strands = near ? 34 : 9;
             for (var i = 0; i < strands; i++)
             {
                 var turn = i * MathF.Tau / strands;
                 var out_ = d.Radius * (0.82f + 0.22f * (i % 3) / 2f);
-                var side = new Vector3(-MathF.Sin(turn), 0, MathF.Cos(turn)) * (near ? 0.3f : 1.1f);
+                var side = new Vector3(-MathF.Sin(turn), 0, MathF.Cos(turn)) * (near ? 0.55f : 1.3f);
                 var from = new Vector3(MathF.Cos(turn) * out_ * 0.8f, d.Centre + d.Vertical * 0.2f, MathF.Sin(turn) * out_ * 0.8f);
-                var to = new Vector3(MathF.Cos(turn) * out_, MathF.Max(1.2f, d.Centre - d.Vertical - 1.5f + (i % 4) * 0.45f), MathF.Sin(turn) * out_);
+                var to = new Vector3(MathF.Cos(turn) * out_, MathF.Max(1.2f, d.Centre - d.Vertical * 0.9f + (i % 4) * 0.35f), MathF.Sin(turn) * out_);
                 var shade = leaf * (0.88f + 0.08f * (i % 3));
                 Vector2 high = new(1, 1), low = new(1.7f, 1);
                 m.Triangle(from - side, from + side, to, shade, high, high, low, centre);
