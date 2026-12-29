@@ -446,6 +446,31 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void BackupsKeepTheOrderTheyWereMadeIn()
+    {
+        var root = Directory.CreateTempSubdirectory("gde-old-").FullName;
+        try
+        {
+            var real = Path.Combine(root, "GDE Groningen");
+            var home = Path.Combine(root, "launcher");
+            var profile = new OldProfile(real, home);
+            // one from a clock that was ahead: what comes after it is still newer
+            Write(home, "old-backups/29990101-000000-000 voor-0.74.1/save", "ahead");
+            for (var i = 0; i < 12; i++)
+            {
+                Write(real, "save", i.ToString());
+                profile.Prepare(new(0, 74, 1));
+            }
+            var kept = profile.List().Select(n => Read(Path.Combine(home, "old-backups", n), "save"));
+            Check.Equal("11 10 9 8 7 6 5 4 3 2", string.Join(' ', kept));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Test]
     public static void OnlyHttpsOfTheProjectIsFollowed()
     {
         var allows = Origin.GitHub.Allows;
