@@ -97,6 +97,9 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 
 **Godot zelf** wordt alleen in deze workflows gedownload (nieuw ten opzichte van het JavaScript-spel): `.github/actions/godot-setup` haalt Godot 4.8 (.NET) en zo nodig de exportsjablonen (ca. 1,1 GB) van `github.com/godotengine/godot-builds`, met vaste versie en sha256. Een nieuwe Godot-versie is daar aanpassen, samen met `Godot.NET.Sdk` in `Gde.Game.csproj`. Voor de export komen de .NET-runtimepakketten van nuget.org; de beelden installeren Xvfb en Mesa met `apt-get`.
 
+**AppImage.** De Linux-taak van `godot-pakket.yml` haalt appimagetool 1.9.1 en de type2-runtime 20251108 van GitHub op, met
+sha256, maakt `GDE-Groningen-X.Y.Z-x86_64.AppImage` met `godot/scripts/appimage.sh` en start hem met de data-zips ernaast.
+
 **Gelijktijdig en bewaren.** Een releaserun gebruikt hooguit een stuk of tien jobs tegelijk, waarvan twee op macOS: binnen de
 grens van het gratis plan (20, waarvan 5 macOS); start er geen zware beeldruns naast. De pakketten (samen ca. 6 GB) blijven
 3 dagen als artifact staan; na de publicatie staan ze bij de release. `godot.yml` bewaart de NuGet-pakketten in de cache,

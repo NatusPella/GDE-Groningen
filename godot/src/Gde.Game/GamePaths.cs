@@ -37,7 +37,7 @@ public static class GamePaths
     private static string? _data;
 
     // The data comes in zips of its own, unpacked into the folder of the game. On macOS that is next to the .app:
-    // adding files inside it would break its signature.
+    // adding files inside it would break its signature. An AppImage is read-only: there it is next to the file.
     private static string DataFolder => _data ??= FindData();
 
     private static string FindData()
@@ -47,7 +47,14 @@ public static class GamePaths
         var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
         // program is GDE Groningen.app/Contents/MacOS
         var beside = Path.GetFullPath(Path.Combine(program, "..", "..", "..", "gde", "data"));
-        return OS.GetName() == "macOS" && Directory.Exists(beside) ? beside : inside;
+        if (OS.GetName() == "macOS" && Directory.Exists(beside)) return beside;
+        // the runtime of an AppImage mounts the program elsewhere and names the file the player started in APPIMAGE
+        if (OS.GetName() == "Linux" && System.Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image)
+        {
+            var next = Path.Combine(Path.GetDirectoryName(image) ?? ".", "gde", "data");
+            if (Directory.Exists(next)) return next;
+        }
+        return inside;
     }
 
     private const string QuestData = "/sdcard/Android/data/nl.natuspella.gde.groningen.quest/files/gde";

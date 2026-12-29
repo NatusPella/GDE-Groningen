@@ -46,12 +46,14 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   }
   // with the data in separate zips (Godot), the archive for macOS or Linux alone is not the game: then the release page
   if (assets.some((a) => /-data-\d+\.zip$/.test(a))) {
+    // the same for the AppImage and the macOS archive
     delete downloads.mac;
+    delete downloads.linux;
     // the zip alone has no world, and the APK cannot replace a 0.74 app (other signing key): the release page says
     // to export the saves first. Set explicitly, or an old zip install would fall back to the installer.
     for (const p of ['windows-zip', 'android']) if (downloads[p]) downloads[p] = `${RELEASE_PREFIX}tag/${tag}`;
   }
-  // de Godot-port heeft voor Linux alleen een tar.gz; het JavaScript-spel wijst liever naar de AppImage
+  // zonder AppImage wijst Linux naar de tar.gz
   const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a) && !/-Launcher-/.test(a));
   if (!downloads.linux && tar && !assets.some((a) => /-data-\d+\.zip$/.test(a))) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden

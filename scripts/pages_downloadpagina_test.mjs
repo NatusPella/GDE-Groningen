@@ -45,6 +45,7 @@ const echt = [
   'data-2.zip',
   'mac.tar.gz',
   'linux.tar.gz',
+  'x86_64.AppImage',
   'android.apk',
   'android-audio.zip',
   'server-windows.zip',
