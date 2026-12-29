@@ -48,7 +48,7 @@ public sealed class Vehicle
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = InDitch = false;
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = InDitch = Manned = false;
         (SailTrim, Capsized) = (0.6, 0);
         (Flare, FlareUsed) = (0, false);
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
@@ -110,6 +110,8 @@ public sealed class Vehicle
     public bool Street;
     /// <summary>A road user of the polder that drives by the clock: not saved until somebody touches it.</summary>
     public bool Passing;
+    /// <summary>A farmer of the countryside is at the wheel: not one of the seats, which are for players.</summary>
+    public bool Manned;
     /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>

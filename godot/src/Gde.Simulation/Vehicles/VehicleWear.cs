@@ -20,6 +20,9 @@ public static class VehicleWear
     /// What hangs behind a tractor, above the twelve bits of <see cref="ArmCode"/> in the same number: the work in three
     /// bits, the load in four and whether it is broken.
     /// </summary>
+    /// <summary>The implement number of the mower, after those of the farm tasks (#1969).</summary>
+    public const byte Mower = 7;
+
     public static int ImplementCode(int work, double load, bool broken) =>
         ((work & 7) << 12) | ((int)Math.Round(Math.Clamp(load, 0, 1) * 15) << 15) | (broken ? 1 << 19 : 0);
 
