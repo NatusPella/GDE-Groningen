@@ -8,6 +8,14 @@ internal static class VerifyNets
         var lines = File.ReadAllLines(reference);
         var roads = new List<Row>();
         var far = new FarProps();
+        var rails = new List<Row>();
+        var coastWays = new OrderedDictionary<double, Row>();
+        List<Row>? coast = null, borders = null;
+        List<List<object?>>? tracks = null;
+        int shore = 0, border = 0, track = 0;
+        List<Row> Coast() => coast ??= Outlines.Coast(coastWays.Values);
+        List<List<object?>> Tracks() => tracks ??= Outlines.RailLines(rails, (x, y) => JsMath.Hypot(x, y) < 2500,
+            [.. rails.Where((_, i) => i % 7 == 0).Select(r => ((List<object?>)r["pts"]!).Cast<List<object?>>().Select(p => ((double)p[0]!, (double)p[1]!)).ToList())]);
         var bad = 0;
         var checkedRows = 0;
         void Same(string what, object? mine, string theirs)
@@ -31,13 +39,28 @@ internal static class VerifyNets
                 case "road": roads.Add((Row)Json.Parse(data)!); break;
                 case "pack":
                     var file = Path.Combine(directories[data[0] - '0'], data[2..]);
-                    far.Collect(((List<object?>)Json.ReadGzip(file)["elements"]!).Cast<Row>());
+                    var elements = ((List<object?>)Json.ReadGzip(file)["elements"]!).Cast<Row>().ToList();
+                    far.Collect(elements);
+                    foreach (var el in elements)
+                        if ((el.Get("tags") as Row).Str("natural") == "coastline" && el.Get("g") is not null)
+                            coastWays.TryAdd((double)el["id"]!, el);
                     break;
                 case "far": Same("far props", far.Finish(), data); break;
                 case "edge": Same($"edge {edge}", (edges ??= NavRows.Edges(roads)).ElementAtOrDefault(edge++), data); break;
                 case "chain": Same($"chain {chain}", (chains ??= NavRows.GlobalChains(roads)).ElementAtOrDefault(chain++), data); break;
                 case "counts":
                     Same("counts", new Row { ["edges"] = (double)(edges ??= NavRows.Edges(roads)).Count, ["chains"] = (double)(chains ??= NavRows.GlobalChains(roads)).Count }, data);
+                    break;
+                case "rail": rails.Add((Row)Json.Parse(data)!); break;
+                case "coast": Same($"coast {shore}", Coast().ElementAtOrDefault(shore++), data); break;
+                case "border":
+                    borders ??= Outlines.Borders((List<object?>)Json.ReadGzip(Path.Combine(directories[0], "province.json.gz"))["boundary"]!, 2500);
+                    Same($"border {border}", borders.ElementAtOrDefault(border++), data);
+                    break;
+                case "railline": Same($"track {track}", Tracks().ElementAtOrDefault(track++), data); break;
+                case "totals":
+                    Same("totals", new Row { ["coast"] = (double)Coast().Count, ["rails"] = (double)rails.Count }, data);
+                    Same("track count", (double)Tracks().Count, track.ToString());
                     break;
             }
         }
