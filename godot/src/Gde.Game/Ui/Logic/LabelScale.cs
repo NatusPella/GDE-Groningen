@@ -17,5 +17,16 @@ public static class LabelScale
         return Math.Clamp(letters, MinPixels, MaxPixels) / letters;
     }
 
+    /// <summary>The largest letters of a name that stands over a place, as a share of the screen height.</summary>
+    public const double MarkerShare = 0.04;
+
+    /// <summary>Factor, never above 1, that keeps such a name from filling the screen close by.</summary>
+    public static double Marker(double distance, double fovDegrees, double screenHeight, double height)
+    {
+        if (!(distance >= 0) || !(fovDegrees is > 0 and < 180) || !(screenHeight > 0) || !(height > 0)) return 1;
+        var letters = height * screenHeight / (2 * Math.Max(0.05, distance) * Math.Tan(fovDegrees * Math.PI / 360));
+        return Math.Min(1, MarkerShare * screenHeight / letters);
+    }
+
     public static string Short(string name) => name.Length <= MaxLetters ? name : name[..(MaxLetters - 1)] + "…";
 }
