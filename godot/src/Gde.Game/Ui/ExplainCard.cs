@@ -40,7 +40,7 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             if (step.Keys.Length > 0)
             {
                 var key = new Label { Text = string.Join("  ", step.Keys.Select(k => words($"explain.key.{k}"))), ThemeTypeVariation = "WorldLabel" };
-                key.AddThemeFontSizeOverride("font_size", 26);
+                UiTheme.SetSize(key, UiTheme.LabelSize);
                 picture = key;
             }
             else picture = Icons.Rect(step.Icon!, 44, UiTheme.Ink);

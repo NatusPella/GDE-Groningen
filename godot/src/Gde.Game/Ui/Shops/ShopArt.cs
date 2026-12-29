@@ -75,7 +75,7 @@ public static class ShopArt
             TileState.Locked => UiTheme.Sheet(UiTheme.Paper2, 0),
             _ => UiTheme.Sheet(UiTheme.Paper, 0),
         };
-        foreach (var look in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(look, box);
+        foreach (var look in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, look, box);
         if (state == TileState.Locked) UiKit.Raster(button);
         button.Pressed += pressed;
         UiMotion.Pressable(button);
@@ -100,7 +100,7 @@ public static class ShopArt
         box.SetCornerRadiusAll(40);
         box.ContentMarginLeft = box.ContentMarginRight = size / 2;
         box.ContentMarginTop = box.ContentMarginBottom = 2;
-        plate.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(plate, box);
         plate.AddChild(UiTheme.Label(text, size, true));
         return plate;
     }
@@ -121,7 +121,7 @@ public static class ShopArt
         var box = UiTheme.Sheet(UiTheme.Green, 0);
         box.SetCornerRadiusAll(30);
         box.SetContentMarginAll(4);
-        round.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(round, box);
         if (number <= 0) round.AddChild(UiKit.Picture("check", 27, UiTheme.Paper));
         else
         {

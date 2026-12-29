@@ -120,7 +120,7 @@ public partial class AirfieldView : Node3D
             Box(root, flag, new Vector3(3.2f, 1.2f, 0.04f), cloth);
             var name = _texts[new TextKey(strip.Id == "eelde" ? $"craft.airfield.eelde.{i}" : "craft.airfield.flag")];
             foreach (var side in (ReadOnlySpan<int>)[1, -1])
-                root.AddChild(new Label3D
+                root.AddChild(new WorldSign
                 {
                     Text = name, FontSize = 64, PixelSize = 0.0042f, Modulate = new Color(0.08f, 0.12f, 0.17f), OutlineModulate = Colors.White, OutlineSize = 10,
                     Position = flag + new Vector3(0, 0, 0.04f * side), RotationDegrees = new Vector3(0, side > 0 ? 0 : 180, 0),

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using System.Text.Json;
 using Gde.World;
 using Godot;
@@ -48,7 +49,7 @@ public partial class MarktSigns(GameSession session, Func<(double X, double Y)> 
         var post = new Node3D { Position = new Vector3((float)x, (float)height, (float)z), Rotation = new Vector3(0, turn, 0) };
         post.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.035f, BottomRadius = 0.035f, Height = 2.5f, RadialSegments = 6, Material = Paint("4a4e52") }, Position = Vector3.Up * 1.25f });
         post.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.62f, 0.78f, 0.04f), Material = Paint("1f4fa8") }, Position = Vector3.Up * 2.05f });
-        post.AddChild(new Label3D { Text = "FIETSROUTE\nstapvoets", FontSize = 40, PixelSize = 0.0022f, Position = new Vector3(0, 2.05f, 0.03f), DoubleSided = false });
+        post.AddChild(new WorldSign { Text = "FIETSROUTE\nstapvoets", FontSize = 40, PixelSize = 0.0022f, Position = new Vector3(0, 2.05f, 0.03f), DoubleSided = false });
         AddChild(post);
     }
 

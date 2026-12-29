@@ -42,7 +42,7 @@ public partial class Main
         var photo = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         var frame = UiTheme.Sheet(UiTheme.Paper2, 0);
         frame.SetContentMarginAll(UiTheme.Edge);
-        photo.AddThemeStyleboxOverride("panel", frame);
+        UiTheme.Panel(photo, frame);
         photo.AddChild(new TextureRect { Texture = Menu.Kit.Photo("vismarkt"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, CustomMinimumSize = new Vector2(0, 300) });
 

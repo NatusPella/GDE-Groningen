@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
@@ -34,7 +35,7 @@ public partial class Main
         var node = new Node3D { Visible = false };
         var colour = new StandardMaterial3D { AlbedoColor = Map.MapStyle.Green, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.1f, OuterRadius = 1.35f }, Position = new Vector3(0, 0.2f, 0), MaterialOverride = colour });
-        node.AddChild(new Label3D
+        node.AddChild(new WorldSign
         {
             // a little towards the street: over the door itself half the word stands in the wall
             Text = T("street.home.marker"), Position = new Vector3((float)(HomeStart.WalkX - HomeStart.DoorX) * 0.4f, 2.5f, (float)(HomeStart.WalkY - HomeStart.DoorY) * 0.4f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,

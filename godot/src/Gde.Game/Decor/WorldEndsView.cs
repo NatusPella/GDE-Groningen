@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.Services;
 using Gde.Town;
 using Godot;
@@ -36,7 +37,7 @@ public sealed partial class WorldEndsView(
         root.AddChild(new MeshInstance3D { Mesh = ServiceMeshes.Get(end.Prop, new Color("2f6fb0")), Position = new Vector3(2.5f, 0, 0) });
         if (!end.Sign) return root;
         root.AddChild(new MeshInstance3D { Mesh = ServiceMeshes.Get("bezitpaal", new Color("e8b02a")), Position = new Vector3(-2.5f, 0, 0) });
-        root.AddChild(new Label3D
+        root.AddChild(new WorldSign
         {
             Text = text($"worldend.{end.Id}.sign"), FontSize = 40, PixelSize = 0.005f, Width = 500, AutowrapMode = TextServer.AutowrapMode.Word,
             Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Position = new Vector3(-2.5f, 2.9f, 0.1f),

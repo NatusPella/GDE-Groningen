@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Interiors;
 using Godot;
 
@@ -188,7 +189,7 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 Position = new Vector3((float)(sign.X - sign.FaceX * 0.01), (float)sign.Height, (float)(sign.Y - sign.FaceY * 0.01)),
                 Rotation = turn,
             });
-            parent.AddChild(new Label3D
+            parent.AddChild(new WorldSign
             {
                 Text = sign.Text,
                 Position = new Vector3((float)sign.X, (float)sign.Height, (float)sign.Y),

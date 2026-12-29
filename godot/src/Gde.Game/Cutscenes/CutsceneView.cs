@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game;
 using Gde.Game.Characters;
@@ -402,7 +403,7 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < 7; i++) Block(0.25, -0.45 + i * 0.15, 0, 0.12, 0.12, 0.18, i % 3 == 0 ? 0xf0d040 : i % 3 == 1 ? 0xd05060 : 0xf4f0e8);
         Block(-7.7, -3.6, 0, 0.08, 0.08, 1.2, 0x4a4e52);
         Block(-7.7, -3.6, 1.2, 0.06, 1.5, 0.5, 0xf4f0e8);
-        root.AddChild(new Label3D { Text = "OUDWOUDE", Modulate = new Color(0.1f, 0.12f, 0.15f), FontSize = 64, PixelSize = 0.004f, DoubleSided = false,
+        root.AddChild(new WorldSign { Text = "OUDWOUDE", Modulate = new Color(0.1f, 0.12f, 0.15f), FontSize = 64, PixelSize = 0.004f, DoubleSided = false,
             Position = At(-7.75, -3.6, 1.45), Rotation = new Vector3(0, (float)(-Math.PI / 2 - _spot.Facing), 0) });
         return root;
     }

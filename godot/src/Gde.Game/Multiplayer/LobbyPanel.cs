@@ -171,7 +171,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         var card = UiTheme.Card(column);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 8);
         sheet.SetContentMarginAll(30);
-        card.AddThemeStyleboxOverride("panel", sheet);
+        UiTheme.Panel(card, sheet);
         (card.AnchorRight, card.AnchorTop, card.AnchorBottom) = (1, 1, 1);
         (card.OffsetLeft, card.OffsetRight, card.OffsetTop, card.OffsetBottom) = (45, -45, -51, -51);
         card.GrowVertical = Control.GrowDirection.Begin;

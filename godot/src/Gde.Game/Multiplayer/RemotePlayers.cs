@@ -95,7 +95,7 @@ public partial class RemotePlayers : Node3D
             var at = new Vector3((float)(p.Position.X - originX), (float)p.Position.Height, (float)(p.Position.Y - originY));
             if (!_shown.TryGetValue(p.Id, out var shown))
             {
-                shown = (new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.006f, OutlineSize = 10 }, at, 0, p.Position);
+                shown = (new WorldSign { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.006f, OutlineSize = 10 }, at, 0, p.Position);
                 AddChild(shown.Name);
             }
             // the walking speed follows from how far they came; a rebase or a jump is no walk

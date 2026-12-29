@@ -163,8 +163,8 @@ public static class Kit
     public static Control Detail(params Control[] parts)
     {
         var frame = new PanelContainer { CustomMinimumSize = new Vector2(DetailWidth, 0) };
-        var rule = new StyleBoxFlat { DrawCenter = false, BorderColor = UiTheme.Ink, BorderWidthLeft = UiTheme.Edge, ContentMarginLeft = 33 };
-        frame.AddThemeStyleboxOverride("panel", rule);
+        var rule = new PrintBox { DrawCenter = false, BorderColor = UiTheme.Ink, BorderWidthLeft = UiTheme.Edge, ContentMarginLeft = 33 };
+        UiTheme.Panel(frame, rule);
         var column = UiTheme.Column(21);
         foreach (var part in parts)
         {
@@ -212,7 +212,7 @@ public static class Kit
     public static PanelContainer Card(Color fill, params Control[] parts)
     {
         var card = new PanelContainer();
-        card.AddThemeStyleboxOverride("panel", UiTheme.Sheet(fill, 0));
+        UiTheme.Panel(card, UiTheme.Sheet(fill, 0));
         var column = UiTheme.Column(12);
         foreach (var part in parts) column.AddChild(part);
         card.AddChild(column);
@@ -242,7 +242,7 @@ public static class Kit
         var button = UiKit.Knob(icon, text, pressed);
         var box = UiTheme.Sheet(UiTheme.Paper, 6);
         box.BorderColor = box.ShadowColor = UiTheme.Danger;
-        button.AddThemeStyleboxOverride("normal", box);
+        UiTheme.State(button, "normal", box);
         return button;
     }
 }

@@ -212,7 +212,7 @@ public partial class Main
         var band = new PanelContainer { CustomMinimumSize = new Vector2(0, 165) };
         var back = UiTheme.Sheet(UiTheme.Ink, 0);
         back.SetContentMarginAll(UiTheme.Edge);
-        band.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(band, back);
         var view = new Control { ClipContents = true };
         band.AddChild(view);
         var picture = new TextureRect { Texture = Kit.Photo("vismarkt"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,

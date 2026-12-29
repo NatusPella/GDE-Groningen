@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.Characters;
 using Godot;
 
@@ -45,7 +46,7 @@ public partial class CraftView : Node3D
             Part(_desk, new BoxMesh { Size = new Vector3(3.4f, 1.3f, 0.12f) }, new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.08f, 0.05f) }, new Vector3(0, 2.9f, 0));
             foreach (var side in new[] { 1, -1 })
             {
-                var sign = new Label3D { Text = Gde.Game.Ui.Texts.Load()[new Gde.Core.TextKey("craft.school.title")], FontSize = 64, PixelSize = 0.0042f, Position = new Vector3(0, 2.9f, 0.08f * side) };
+                var sign = new WorldSign { Text = Gde.Game.Ui.Texts.Load()[new Gde.Core.TextKey("craft.school.title")], FontSize = 64, PixelSize = 0.0042f, Position = new Vector3(0, 2.9f, 0.08f * side) };
                 if (side < 0) sign.RotationDegrees = new Vector3(0, 180, 0);
                 _desk.AddChild(sign);
             }

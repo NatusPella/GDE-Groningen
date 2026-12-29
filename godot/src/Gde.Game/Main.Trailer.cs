@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Trailer;
@@ -44,9 +45,9 @@ public partial class Main
         Label Words(int size)
         {
             var label = new Label { Theme = theme, HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-            label.AddThemeFontSizeOverride("font_size", size);
-            label.AddThemeColorOverride("font_color", Colors.White);
-            label.AddThemeColorOverride("font_outline_color", Colors.Black);
+            UiTheme.SetSize(label, size);
+            UiTheme.Tint(label, "font_color", UiTheme.Paper);
+            UiTheme.Tint(label, "font_outline_color", UiTheme.Ink);
             label.AddThemeConstantOverride("outline_size", size / 6);
             return label;
         }

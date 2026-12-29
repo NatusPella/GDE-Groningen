@@ -95,7 +95,7 @@ public sealed partial class SheetScreen : Control
         {
             var index = i;
             var button = new Button { Text = tabs[i], ToggleMode = true, ButtonGroup = group, ButtonPressed = i == tab };
-            button.AddThemeFontSizeOverride("font_size", 22);
+            UiTheme.SetSize(button, UiTheme.HelpSize);
             button.Pressed += () =>
             {
                 _list.Tab = index;

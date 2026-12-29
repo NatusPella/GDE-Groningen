@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.VehicleModels;
 using Gde.Vehicles;
 using Godot;
@@ -54,7 +55,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         _view.AddChild(_doors = new VehicleDoorView());
         _view.AddChild(_people = Characters.CharacterRenderer.Create());
         _label = new Label { Position = new Vector2(4, 2) };
-        _label.AddThemeColorOverride("font_color", Colors.Black);
+        UiTheme.Tint(_label, "font_color", UiTheme.Ink);
         _view.AddChild(_label);
         Fill(catalog);
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.Atmosphere;
 using Gde.Vehicles;
 using Gde.World;
@@ -154,7 +155,7 @@ public partial class CityMood : Node3D
                 }
                 if (taken.Count % 3 != 0) continue;
                 var (text, colour) = Neon[random.Next(Neon.Length)];
-                var label = new Label3D
+                var label = new WorldSign
                 {
                     Text = text, FontSize = 96, PixelSize = 0.0045f, OutlineSize = 16, OutlineModulate = colour with { A = 0.35f }, DoubleSided = false,
                     Position = new Vector3((float)(x + nx * (left - 0.12) + tx * 2 - CentreX), ground + 3.4f, (float)(y + ny * (left - 0.12) + ty * 2 - CentreY)),

@@ -242,7 +242,7 @@ public partial class ShopScreen : Control
         var frame = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var back = UiTheme.Sheet(UiTheme.Paper2, 0);
         back.SetContentMarginAll(UiTheme.Edge);
-        frame.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(frame, back);
         var floor = new Control { ClipContents = true };
         floor.Draw += () =>
         {
@@ -338,7 +338,7 @@ public partial class ShopScreen : Control
         foreach (var key in new[] { old, id })
             if (key is not null && _tiles.TryGetValue(key, out var tile) && Entries.FirstOrDefault(e => e.Id == key) is { Status: not EntryStatus.Locked })
                 foreach (var look in new[] { "normal", "hover", "pressed" })
-                    tile.AddThemeStyleboxOverride(look, key == id ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0));
+                    UiTheme.State(tile, look, key == id ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0));
         Detail();
     }
 

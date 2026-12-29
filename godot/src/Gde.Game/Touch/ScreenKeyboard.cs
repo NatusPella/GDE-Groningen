@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.Controls;
 using Godot;
 
@@ -43,7 +44,7 @@ public partial class ScreenKeyboard : CanvasLayer
         column.AddThemeConstantOverride("separation", 8);
         _panel.AddChild(column);
         column.AddChild(_shown = new Label { HorizontalAlignment = HorizontalAlignment.Center });
-        _shown.AddThemeFontSizeOverride("font_size", 36);
+        UiTheme.SetSize(_shown, UiTheme.ButtonSize);
         var grid = new GridContainer { Columns = Columns };
         column.AddChild(grid);
         foreach (var letter in Keys)
@@ -95,7 +96,7 @@ public partial class ScreenKeyboard : CanvasLayer
     private Button Add(Node into, string label)
     {
         var button = new Button { Text = label, CustomMinimumSize = new Vector2(64, 60) };
-        button.AddThemeFontSizeOverride("font_size", 30);
+        UiTheme.SetSize(button, UiTheme.ButtonSize);
         into.AddChild(button);
         _all.Add(button);
         return button;

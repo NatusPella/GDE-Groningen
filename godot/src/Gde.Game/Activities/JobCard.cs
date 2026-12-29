@@ -27,7 +27,7 @@ public sealed partial class JobCard : PanelContainer
         AddToGroup(UiZones.Panels);
         var paper = UiTheme.Sheet(UiTheme.Paper, 6);
         (paper.ContentMarginLeft, paper.ContentMarginRight, paper.ContentMarginTop, paper.ContentMarginBottom) = (24, 24, 18, 18);
-        AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(this, paper);
         CustomMinimumSize = new Vector2(Least, 0);
         AddChild(_column = UiTheme.Column(Gap));
         _extra = extra ?? new Control { Visible = false };

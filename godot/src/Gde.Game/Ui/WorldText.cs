@@ -12,3 +12,9 @@ public static class WorldText
         OutlineSize = 20, VisibilityRangeEnd = range,
     };
 }
+
+/// <summary>A word on a thing in the world (sign, call, board), in the face of the design.</summary>
+public partial class WorldSign : Label3D
+{
+    public WorldSign() => Font = UiTheme.Condensed;
+}

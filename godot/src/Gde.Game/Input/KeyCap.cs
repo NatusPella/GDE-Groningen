@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Controls;
@@ -44,7 +45,7 @@ public partial class KeyCap : Godot.Control
         }
         else
         {
-            var box = new StyleBoxFlat { BgColor = Back, BorderColor = Edge };
+            var box = new PrintBox { BgColor = Back, BorderColor = Edge };
             box.SetBorderWidthAll(1);
             box.BorderWidthBottom = 3;
             box.SetCornerRadiusAll(6);

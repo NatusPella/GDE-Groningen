@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Environment;
 using Gde.Game.VehicleModels;
@@ -149,7 +150,7 @@ public sealed class TransitScene
     private void Sign(RailStation station)
     {
         var height = _data.RailHeight(station.X, station.Y);
-        var label = new Label3D { Text = station.Name, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
+        var label = new WorldSign { Text = station.Name, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
         _root.AddChild(label);
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
@@ -221,7 +222,7 @@ public sealed class TransitScene
             return;
         }
         if (_departureBoard is null)
-            _root.AddChild(_departureBoard = new Label3D
+            _root.AddChild(_departureBoard = new WorldSign
             {
                 FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
                 Modulate = new Color(1f, 0.82f, 0.25f), OutlineModulate = new Color(0.06f, 0.14f, 0.25f),
@@ -272,7 +273,7 @@ public sealed class TransitScene
     {
         if (index == _signs.Count)
         {
-            var label = new Label3D
+            var label = new WorldSign
             {
                 FontSize = 72, PixelSize = 0.006f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 18,
                 Modulate = new Color(1f, 0.72f, 0.2f),

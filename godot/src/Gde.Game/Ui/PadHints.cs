@@ -19,7 +19,7 @@ public sealed partial class PadHints(Func<string, string> text) : CanvasLayer
         AddChild(_plate = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore });
         var plate = UiTheme.Sheet(UiTheme.Paper, 4);
         (plate.ContentMarginLeft, plate.ContentMarginRight, plate.ContentMarginTop, plate.ContentMarginBottom) = (18, 18, 6, 6);
-        _plate.AddThemeStyleboxOverride("panel", plate);
+        UiTheme.Panel(_plate, plate);
     }
 
     public override void _Process(double delta)

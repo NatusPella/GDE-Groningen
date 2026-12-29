@@ -118,7 +118,7 @@ public partial class Hud : CanvasLayer
         _subtitle.VerticalAlignment = VerticalAlignment.Bottom;
         _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _subtitle.AddThemeConstantOverride("outline_size", 8);
-        _subtitle.AddThemeColorOverride("font_outline_color", Colors.Black);
+        UiTheme.Tint(_subtitle, "font_outline_color", UiTheme.Ink);
         (_subtitle.AnchorLeft, _subtitle.AnchorTop, _subtitle.AnchorRight, _subtitle.AnchorBottom) = (0.2f, 0.6f, 0.8f, 0.8f);
         _root.AddChild(_subtitle);
         _menu = new PauseMenu(_menuModel, _texts) { Page = Page, Lines = SearchLines, Chosen = Jump };
