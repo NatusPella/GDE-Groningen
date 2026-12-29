@@ -6,6 +6,8 @@ const ok = (c, m, e) => { if (!c) { fails++; console.error('FAIL', m, e === unde
 const vis = ['game/js/hud.js'], tekst = ['docs/X.md', 'scripts/foo_test.mjs'];
 ok(raaktBeeld(vis) && !raaktBeeld(tekst), 'zichtbaar tegenover alleen docs en tests');
 ok(!raaktBeeld(['game/audio/sfx/a.mp3', 'game/js/audio.js']), 'geluid is geen beeld');
+ok(raaktBeeld(['godot/src/Gde.Game/Main.Hud.cs']) && raaktBeeld(['godot/text/hud.nl.json']), 'de Godot-game is zichtbaar');
+ok(!raaktBeeld(['godot/tests/Gde.Tests/X.cs', 'godot/src/Gde.Game/Audio/X.cs', 'godot/scripts/test.sh']), 'tests, geluid en scripts van de port niet');
 ok(checkPrBody('', tekst).ok, 'docs-PR heeft niets nodig');
 ok(!checkPrBody('', vis).ok, 'zichtbare PR zonder iets wordt afgekeurd');
 ok(checkPrBody('- [x] Geen visuele wijzigingen', vis).ok, 'expliciet geen visuele wijzigingen');

@@ -19,7 +19,7 @@ const jobBlock = (name) => (jobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || 
 
 ok(/^on:\n  workflow_dispatch:/m.test(wf), 'start alleen met workflow_dispatch');
 ok(!/^\s*(push|pull_request|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
-ok(/^      ref:/m.test(wf), 'input ref');
+ok(!/^      ref:/m.test(wf) && !/inputs\.ref/.test(wf), 'geen vrije ref: de webversie komt altijd van een release-tag');
 const topPerms = (t) => (t.split(/^jobs:\n/m)[0] || '').match(/^permissions:\n(?:  .*\n)*/m)?.[0] || '';
 ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wf)), 'rechten op topniveau: alleen contents: read');
 ok(!/(?:pages|id-token|contents):\s*write/.test(jobBlock('build')), 'build-job heeft geen schrijfrechten');
@@ -43,8 +43,10 @@ ok(!/http-equiv="refresh"/.test(wf.replace(/^#.*$/gm, '')), 'geen doorverwijzing
 ok(/mkdir -p "\$RUNNER_TEMP\/site"/.test(wf) && !/site\/play"/.test(wf), 'de site wordt uit web-dist samengesteld zonder eigen play-map');
 ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBlock('deploy')), 'time-outs');
 
+ok(/matching-refs\/tags\/v0\.74\./.test(wf) && !/gh release list/.test(wf), 'lege invoer is de laatste JavaScript-versie, niet de nieuwste release');
+ok(/node _page\/web\/download_page\.mjs web-dist/.test(wf) && wf.indexOf('download_page.mjs web-dist') < wf.indexOf('pages_site_check.mjs web-dist'), 'de downloadpagina komt van de huidige code en wordt meegecontroleerd');
 ok(/git show FETCH_HEAD:update\/latest\.json/.test(wf), 'het updatebestand voor de downloadknoppen komt van main, de code van ref');
-ok(/ref: \$\{\{ github\.sha \}\}/.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release publiceert Pages van de uitgebrachte commit, niet van main');
+ok(!/^      ref:/m.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release geeft geen ref mee aan Pages');
 
 // pages_site_check op een kleine nepmap
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-pagestest-'));

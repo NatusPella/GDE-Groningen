@@ -324,7 +324,9 @@ internal sealed class Station : Landmark
                 kit.On(face, s - 1.2, s + 1.2, 6.9, 6.97, 0.05, 0.08, 0x3d2418);
                 kit.On(face, s + 1.65, s + 1.95, 1.45, 5.1, 0, 0.14, 0x8c4a32);
             }
-            kit.Clock(face, middle, facing > 0 ? 4.4 : 4.3, 0.55, 0.1);
+            // on the platform side the clock hangs higher and in front of the band, clear of the sign to the trains
+            if (facing > 0) kit.Clock(face, middle, 4.4, 0.55, 0.1);
+            else kit.Clock(face, middle, 4.75, 0.45, 0.14);
         }
         // the floor's border and star
         foreach (var (a, b, c, d) in new[] { (x0 + 1, z0 + 1, x1 - 1, z0 + 1.3), (x0 + 1, z1 - 1.3, x1 - 1, z1 - 1), (x0 + 1, z0 + 1.3, x0 + 1.3, z1 - 1.3), (x1 - 1.3, z0 + 1.3, x1 - 1, z1 - 1.3) })

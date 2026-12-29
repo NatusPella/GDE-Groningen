@@ -8,7 +8,7 @@ name: Godot
 on:
   push:
     # ci/godot-test-*: proefbranch om deze workflow te draaien zonder pull request
-    branches: ['godot/main', 'ci/godot-test-*']
+    branches: [main, 'godot/main', 'ci/godot-test-*']
   pull_request:
     branches: [main, 'godot/main']
   workflow_dispatch:
@@ -44,11 +44,19 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # only the packages, keyed on the project files: the build still compiles everything
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('godot/**/*.csproj', 'godot/**/*.props', 'godot/**/*.targets') }}
+
       - name: Repocontroles
         run: |
           node scripts/secrets_scan.mjs --require-history
           node scripts/spec_check.mjs
           node scripts/godot_workflow_test.mjs
+          node scripts/pages_deploy_test.mjs
+          node scripts/pages_downloadpagina_test.mjs
           for f in godot/scripts/*.sh; do bash -n "$f" || exit 1; done
 
       - name: Bouwen

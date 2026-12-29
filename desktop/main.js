@@ -403,15 +403,19 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('gde:live-treinen', () => haalLiveTreinen()); // #1085: idem, de vertragingen van de treinen
   ipcMain.handle('gde:clipboard-write', (e, text) => { if (!isGameSender(e, SCHEME, HOST)) return false; try { clipboard.writeText(String(text).slice(0, 200000)); return true; } catch (er) { return false; } });
   ipcMain.handle('gde:clipboard-read', (e) => { if (!isGameSender(e, SCHEME, HOST)) return null; try { return clipboard.readText(); } catch (er) { return ''; } });
+  // een .json is een export van saves; 'Alles exporteren' (exportalles.js, MAX_ALL_CHARS) is veel groter dan een
+  // rapport en wordt nooit afgekapt: een half bestand is niet te lezen
   ipcMain.handle('gde:save-text', async (e, name, text) => {
+    const json = String(name).endsWith('.json');
+    if (json && String(text).length > 128_000_000) return false;
     const w = BrowserWindow.fromWebContents(e.sender);
     const res = await dialog.showSaveDialog(w, {
       defaultPath: path.join(app.getPath('documents'), path.basename(name || 'foutrapport.txt')),
-      filters: [{ name: 'Tekst', extensions: ['txt'] }],
+      filters: [json ? { name: 'JSON', extensions: ['json'] } : { name: 'Tekst', extensions: ['txt'] }],
     });
     if (res.canceled || !res.filePath) return false;
     // #1074: een schijf die vol is of een map zonder schrijfrecht gaf een afgewezen belofte in het renderproces; nu gewoon 'niet bewaard'
-    try { await fs.writeFile(res.filePath, String(text).slice(0, 2_000_000), 'utf8'); } catch (e) { return false; }
+    try { await fs.writeFile(res.filePath, json ? String(text) : String(text).slice(0, 2_000_000), 'utf8'); } catch (e) { return false; }
     return true;
   });
   // #1640: een foto zonder bewaarvenster naar Afbeeldingen/GDE Groningen; false = niet bewaard
