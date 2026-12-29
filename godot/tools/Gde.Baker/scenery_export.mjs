@@ -35,6 +35,14 @@ const json = (file) => JSON.parse(fs.readFileSync(new URL(`../../../game/${file}
 // the street furniture looks at the shops and other facilities (containers, bike racks): they have to be loaded
 initFacilities(map, json('facilities.json'));
 initShopPlaces(map, json('shopplaces.json'));
+// the level crossings of the province are in the land file, which the game adds to the map at run time
+// (corridorrail.js): without them only the crossings of the city get J10 and the countdown markers (#1714)
+const own = map.levelCrossings || [];
+const all = own.concat(
+  (T.land?.levelCrossings || []).filter((c) => !own.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 30)),
+);
+// signs for motor traffic only: a cycle path beside the road would double every post
+map.levelCrossings = all.map((c) => ({ ...c, roads: (c.roads || []).filter((r) => r.cat !== 'cycle' && r.cat !== 'foot') }));
 
 const drain = (g) => {
   let r = g.next();
@@ -136,6 +144,16 @@ function priorityBend(road, arm) {
   return !best || best.straight > Math.cos((55 * Math.PI) / 180) ? 0 : Math.sign(best.cross);
 }
 
+// the data names one road at a crossing up to three times (its ways meet there): one post per sign and direction
+const crossingPosts = [];
+function doubled(s) {
+  if (!/^(J10|SPOOR-baken)/.test(s.id)) return false;
+  if (crossingPosts.some((o) => o.id === s.id && Math.hypot(o.x - s.x, o.y - s.y) < 12 && Math.cos(o.a - s.a) > 0.8))
+    return true;
+  crossingPosts.push(s);
+  return false;
+}
+
 const places = [];
 const decor = [];
 const towns = worldTownSigns() || [];
@@ -175,7 +193,7 @@ for (const [bi, bj] of blocks.values()) {
     : planned;
   for (const s of merged) {
     if (!inside(s.x, s.y)) continue;
-    if (!signById(s.id)) continue;
+    if (!signById(s.id) || doubled(s)) continue;
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
     for (const e of extraSigns(s))
