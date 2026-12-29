@@ -16,12 +16,16 @@ note() { echo "- $*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 logger=""
 trap '[ -z "$logger" ] || kill "$logger" 2>/dev/null || true' EXIT
 
+# every call has a limit: several adb commands wait forever for a device that is gone
+adb() { timeout -k 10 "${ADB_TIMEOUT:-60}" adb "$@"; }
+device() { [ "$(adb get-state 2>/dev/null | tr -d '\r')" = device ]; }
 picture() { adb exec-out screencap -p > "$out/$1.png"; }
 start_log() {
     [ -z "$logger" ] || kill "$logger" 2>/dev/null || true
     adb logcat -b all -c || true
     # threadtime: which thread said it
-    adb logcat -v threadtime > "$out/$1.log" &
+    # not through the function, so that $! is the process to stop; the limit is that of the job
+    timeout -k 10 5400 adb logcat -v threadtime > "$out/$1.log" &
     logger=$!
     log="$out/$1.log"
 }
@@ -34,7 +38,7 @@ evidence() {
     echo "== exit-info (waarom het proces stopte)"
     adb shell dumpsys activity exit-info "$pkg" | tee "$dir/exit-info.txt" || true
     adb shell cat /proc/meminfo > "$dir/meminfo-toestel.txt" || true
-    adb pull /data/tombstones "$dir/tombstones" > /dev/null 2>&1 || true
+    ADB_TIMEOUT=120 adb pull /data/tombstones "$dir/tombstones" > /dev/null 2>&1 || true
     # the game writes its own errors there, unhandled .NET exceptions too; those do not reach logcat
     if adb pull "/data/data/$pkg/files/fouten.log" "$dir/fouten.log" > /dev/null 2>&1; then
         echo "== fouten.log"
@@ -49,6 +53,7 @@ evidence() {
 
 # fails when the app is gone or the log shows a crash
 alive() {
+    device || { echo "$1: de emulator antwoordt niet meer; dit zegt niets over het spel"; return 1; }
     adb logcat -b crash -d > "$out/crash.log" || true
     if grep -q -E "$pkg|FORTIFY|Fatal signal" "$out/crash.log"; then cat "$out/crash.log"; echo "$1: het spel is gecrasht"; return 1; fi
     if grep -E ' godot +: .*(Unhandled [Ee]xception|System\.\w*Exception|SCRIPT ERROR)' "$log"; then
@@ -59,18 +64,19 @@ alive() {
 
 # one start of the game up to a new game. Called in an "if", where errexit is off: every step that can fail says so.
 play() {
-    local name="$renderer" waited=0 step pid used
+    local name="$renderer" waited=0 step pid used since
     adb shell am force-stop "$pkg"
     start_log "$name"
     launch
+    since=$SECONDS
     until grep -q 'ready after' "$log"; do
         [ "$waited" -lt 1800 ] || { picture "$name-2-laden"; tail -n 200 "$log"; echo "wereld niet geladen binnen 30 min"; return 1; }
         sleep 30
-        waited=$((waited + 30))
+        waited=$((SECONDS - since))
         picture "$name-2-laden" || true
         pid="$(adb shell pidof "$pkg" | tr -d '\r' || true)"
         if [ -n "$pid" ]; then
-            { echo "== $waited s"; adb shell dumpsys meminfo "$pkg" | grep -E 'TOTAL|Native Heap|Graphics|Unknown' || true; } >> "$out/$name-geheugen.txt"
+            { echo "== $waited s"; adb shell cat /proc/meminfo | grep -E 'MemAvailable|SwapFree' || true; adb shell dumpsys meminfo "$pkg" | grep -E 'TOTAL|Native Heap|Graphics|Unknown' || true; } >> "$out/$name-geheugen.txt"
             adb shell ps -T -p "$pid" -o TID,CMD > "$out/$name-threads.txt" || true
         fi
         alive "$name laden" || return 1
@@ -123,7 +129,7 @@ trace_exit() {
     grep -q ' E exittrap' "$out/$renderer-exit-stack.txt" || note "de tweede start gaf geen aanroep van exit()"
 }
 
-adb install -r "$apk"
+ADB_TIMEOUT=600 adb install -r "$apk"
 
 # first start without data: unpacks base.zip from the APK and asks for the zips
 start_log eerste-start
@@ -140,16 +146,22 @@ for zip in "$zips"/*-data-*.zip "$zips"/*-android-audio.zip; do
     work="$(mktemp -d "${RUNNER_TEMP:?}/unzip.XXXXXX")"
     unzip -q "$zip" -d "$work"
     rm "$zip"
-    if [ -d "$work/gde/data" ]; then adb push "$work/gde/data" "$files/" > /dev/null; fi
-    if [ -d "$work/gde/game/audio" ]; then adb push "$work/gde/game/audio" "$files/game/" > /dev/null; fi
+    if [ -d "$work/gde/data" ]; then ADB_TIMEOUT=600 adb push "$work/gde/data" "$files/" > /dev/null; fi
+    if [ -d "$work/gde/game/audio" ]; then ADB_TIMEOUT=600 adb push "$work/gde/game/audio" "$files/game/" > /dev/null; fi
     rm -rf "${work:?}"
 done
 # pushed as root: hand it to the app
 uid="$(adb shell stat -c %u "/data/data/$pkg" | tr -d '\r')"
-adb shell "chown -R $uid:$uid /data/data/$pkg/files && restorecon -R /data/data/$pkg/files"
+ADB_TIMEOUT=600 adb shell "chown -R $uid:$uid /data/data/$pkg/files && restorecon -R /data/data/$pkg/files"
 adb shell test -f "$files/data/wereld/manifest.json"
 
 if play; then exit 0; fi
+# the diagnosis step of godot-rook.yml looks for this, also when vulkan only warns
+: > "$out/mislukt"
+if ! device; then
+    echo "::error::de emulator viel weg tijdens $renderer; zie de stap Diagnose bij mislukking"
+    exit 1
+fi
 evidence "$renderer"
 trace_exit || true
 # the software Vulkan of the emulator only reports; OpenGL judges
