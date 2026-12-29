@@ -115,6 +115,8 @@ public sealed partial class AudioDirector
             case Gde.Services.QuakeNews e: SayShown(e.Text, SpeechClass.Radio); break;
             case Gde.Services.CityEventVisited e when e.Player == _me: SayShown(e.Body, SpeechClass.Ambient); break;
             case CraftNotice e when e.Player == _me: SayShown(e.Text, SpeechClass.React); break;
+            // most vehicle notices have no recording; the farmer who sees his tractor go has one
+            case Gde.Vehicles.VehicleNotice e when e.Player == _me: SayShown(e.Text, SpeechClass.React); break;
             case BuildingEntered e when e.Player == _me: AtHome(); break;
             case Gde.Environment.TimeSkipped: AtHome(); break;
         }
