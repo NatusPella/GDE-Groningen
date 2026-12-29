@@ -83,7 +83,19 @@ public sealed partial class TrainRideView(GameSession session, TransitScene scen
     private static List<Passenger> Aboard(in TrainView train, int car) =>
         TrainInterior.Passengers(TrainInterior.Train(train.Leg)[car], TrainInterior.Seed(train.Id, car), TrainInterior.FillOf(train.Leg));
 
-    public void Update(Camera3D camera, ref double yaw, double pitch, bool blocked, double originX, double originY, double delta)
+    // how far along its way the ridden train is, between two ticks: the cars and the eye move evenly
+    private readonly Driving.TickPose _rolled = new();
+
+    private static long Key(in TrainView train) => ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
+
+    /// <summary>After every tick.</summary>
+    public void Tick()
+    {
+        if (Ridden() is { } train) _rolled.Tick(Key(train), new(train.Along, 0, 0, 0));
+        else _rolled.Reset();
+    }
+
+    public void Update(Camera3D camera, ref double yaw, double pitch, bool blocked, double originX, double originY, double delta, double blend)
     {
         var ridden = Ridden();
         if (ridden is null) _inside = false;
@@ -91,14 +103,16 @@ public sealed partial class TrainRideView(GameSession session, TransitScene scen
         scene.Inside = _inside ? ridden?.Id : null;
         _train.Visible = _inside;
         _people.Visible = _inside;
-        if (!_inside || ridden is not { } train)
+        if (!_inside || ridden is not { } seen)
         {
             _built = null;
             return;
         }
+        var train = seen;
         var fresh = _built != train.Id;
         if (fresh) Build(train);
         var layout = _layout!;
+        if (_rolled.Holds(Key(train))) train = train with { Along = _rolled.At(blend).X };
         var (_, heading) = scene.CarPose(train, _car);
         // one steps in looking down the longest stretch of the car
         if (fresh) yaw = Math.PI / 2 - heading + (_x > 0 && !Driving ? Math.PI : 0);

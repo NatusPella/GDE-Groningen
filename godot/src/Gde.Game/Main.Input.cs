@@ -293,7 +293,7 @@ public partial class Main
         Send(new EnterVehicle(Me, near.Id));
         _audio?.PlayCarDoor(near.Position);
         (_x, _y, _z, _heading) = (near.X, near.Y, near.Z, Math.PI / 2 - near.Heading);
-        (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+        _ownPose.Reset();
     }
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
