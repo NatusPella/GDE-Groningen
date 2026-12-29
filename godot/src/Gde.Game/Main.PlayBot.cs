@@ -6,6 +6,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
 using Gde.Game.Controls;
+using Gde.Game.Craft;
 using Gde.Game.Multiplayer;
 using Gde.SideJobs;
 using Gde.Story;
@@ -18,7 +19,8 @@ namespace Gde.Game;
 /// <summary>
 /// The play bot: --playbot=dir plays the real game with the same input as a player (walks and drives routes, starts
 /// missions, side jobs and activities, opens every screen, then does anything), watches for what goes wrong and writes
-/// a report in Dutch into the directory. --playbot-parts=walk,drive,story,jobs,activities,menus,fuzz chooses,
+/// a report in Dutch into the directory. --playbot-parts=walk,drive,province,rooms,story,jobs,activities,menus,fuzz chooses
+/// (province and rooms only when asked for),
 /// --playbot-steps=n missions (0 is all), --playbot-trips=n walks and rides, --playbot-fuzz=seconds, --playbot-seconds=n
 /// the most it may take, --playbot-job=id,id picks side jobs, --playbot-seed=n, --playbot-name=text, --playbot-shots adds a picture to each finding (only with
 /// a window). With --host: --playbot-code=file writes the room code there and --playbot-guests=n waits for them.
@@ -70,7 +72,8 @@ public partial class Main
         _findings = new BotFindings(key => T(key));
         _botLogger = new BotLogger();
         OS.AddLogger(_botLogger);
-        _noFilms = true;
+        // the audit looks at the films too
+        _noFilms = _audit is null;
         _session.Stepped += () =>
         {
             foreach (var e in _session.Simulation.LastEvents)
@@ -227,8 +230,11 @@ public partial class Main
     private void CloseScreens()
     {
         ReleaseAll();
+        if (_audit is not null) _director?.Reset();
         _sheet?.Close();
         _counter.Close();
+        // a pigeon takes no job and starts no activity
+        Send(new PigeonMode(Me, false));
         _hud?.SetMenu(false);
         _rebind?.EmitClosed();
         if (_nav?.Capturing ?? false) _nav.Map.Visible = false;
@@ -249,9 +255,10 @@ public partial class Main
             var chore = part switch
             {
                 "walk" => Walks(), "drive" => Rides(), "story" => Missions(), "jobs" => Jobs(), "activities" => Games(),
-                "menus" => ScreenTour(), "fuzz" => Fuzz(), _ => [],
+                "menus" => ScreenTour(), "fuzz" => Fuzz(), "province" => ProvinceDrive(), "rooms" => Visits(), _ => [],
             };
             CloseScreens();
+            GD.Print($"playbot {_botClock:0}: part {part}");
             foreach (var f in chore) yield return f;
             CloseScreens();
         }
@@ -440,6 +447,109 @@ public partial class Main
         Release("vehicle_brake");
         Release("vehicle_left");
         Release("vehicle_right");
+    }
+
+    // from the city through villages and past fields and water, by car, a stretch of each leg
+    private static readonly WorldPos[] ProvinceStops =
+    [
+        new(190, 30), new(-5140, -8131), new(-14186, -7197), new(-9652, -2189), new(154, 6546), new(66, 800),
+    ];
+
+    private IEnumerable<bool> ProvinceDrive()
+    {
+        var terrain = _session.World.Terrain!;
+        for (var leg = 0; leg + 1 < ProvinceStops.Length && !Guest; leg++)
+        {
+            var (start, goal) = (ProvinceStops[leg], ProvinceStops[leg + 1]);
+            _botActivity = T("playbot.activity.drive") + $" {goal.X:0}, {goal.Y:0}";
+            foreach (var f in Jump(start)) yield return f;
+            if (!terrain.NearestRoad(start.X, start.Y, out var road, out _))
+            {
+                Found(BotSeverity.Note, "noroute", $"{start.X:0}, {start.Y:0}");
+                continue;
+            }
+            // the car stands on the road, which out in the country is too far from the stop to get in
+            foreach (var f in Jump(new WorldPos(road.X, road.Y))) yield return f;
+            var path = new List<Point>();
+            foreach (var f in Route(new Point(road.X, road.Y), new Point(goal.X, goal.Y), TravelMode.Car, path)) yield return f;
+            if (path.Count < 2)
+            {
+                Found(BotSeverity.Note, "noroute", $"{road.X:0}, {road.Y:0} > {goal.X:0}, {goal.Y:0}");
+                continue;
+            }
+            var first = path[Math.Min(2, path.Count - 1)];
+            var car = _session.Vehicles.Spawn("koopman", road.X, road.Y, Math.Atan2(first.Y - road.Y, first.X - road.X));
+            foreach (var f in Wait(0.3)) yield return f;
+            Enter(car);
+            foreach (var f in Wait(1)) yield return f;
+            if (MyVehicle?.Id != car.Id)
+            {
+                Found(BotSeverity.Note, "noroute", $"instappen {road.X:0}, {road.Y:0}");
+                continue;
+            }
+            // the first seventy seconds of the way and the arrival: enough to see town edge, road and country
+            var until = _botClock + 70;
+            foreach (var f in DriveAlong(car, path))
+            {
+                if (_botClock >= until) break;
+                yield return f;
+            }
+            // nobody gets out of a moving car: without this stop every later leg is skipped
+            ReleaseAll();
+            for (var stopBy = _botClock + 10; _botClock < stopBy && Math.Abs(car.Speed) > 0.3;)
+            {
+                ReleaseDriving();
+                Hold(car.Speed > 0 ? "vehicle_brake" : "vehicle_gas");
+                yield return true;
+            }
+            ReleaseAll();
+            Send(new ExitVehicle(Me));
+            foreach (var f in Wait(1)) yield return f;
+            foreach (var f in Jump(goal)) yield return f;
+            foreach (var f in LookRound()) yield return f;
+            Done("drive");
+        }
+    }
+
+    private IEnumerable<bool> LookRound()
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            _cameraYaw += Math.PI / 2;
+            foreach (var f in Wait(2.5)) yield return f;
+        }
+    }
+
+    // a few kinds of building and the halls, seen from inside
+    private IEnumerable<bool> Visits()
+    {
+        if (Guest) yield break;
+        var buildings = _session.InteriorSurroundings.Buildings;
+        var kinds = new List<string>();
+        foreach (var place in new[] { new WorldPos(190, 30), new WorldPos(66, 800) })
+        {
+            foreach (var f in Jump(place)) yield return f;
+            var near = buildings.All.Select(b => buildings.Plan(b.Id)).Where(p => p is not null && p.Door.DistanceTo(Focus) < 600)
+                .Select(p => p!.Key).Distinct().Order().Where(k => !kinds.Contains(k)).Take(6).ToList();
+            foreach (var kind in near)
+            {
+                kinds.Add(kind);
+                _botActivity = "binnen " + kind;
+                foreach (var f in Jump(place)) yield return f;
+                GoInside(kind);
+                foreach (var f in Settle()) yield return f;
+                foreach (var f in LookRound()) yield return f;
+                Done("walk");
+            }
+        }
+        foreach (var hall in buildings.Halls.All.Take(6))
+        {
+            _botActivity = "hal " + hall.Id;
+            GoInside("hall/" + hall.Id);
+            foreach (var f in Settle()) yield return f;
+            foreach (var f in LookRound()) yield return f;
+            Done("walk");
+        }
     }
 
     private IEnumerable<bool> Missions()

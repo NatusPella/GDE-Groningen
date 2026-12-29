@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Countryside;
 using Gde.Environment;
 using Gde.Vehicles;
 
@@ -13,7 +14,6 @@ public sealed class PolderSystem(VehicleSystem vehicles, IClock clock) : ISystem
 {
     public const double Real = 70, Release = 110, Ahead = 8;
     private const double Forget = 160, Moved = 0.6, Room = 6, LaneReach = 2;
-    private static readonly string[] Tractors = ["trekker", "trekker-klein", "trekker-groot"];
 
     private sealed class Shown(PolderRoad road, Vehicle vehicle)
     {
@@ -72,7 +72,8 @@ public sealed class PolderSystem(VehicleSystem vehicles, IClock clock) : ISystem
         var taken = v.Driver is not null || v.Wrecked || v.Health < 100 || Math.Abs(v.X - shown.X) > Moved || Math.Abs(v.Y - shown.Y) > Moved;
         if (taken)
         {
-            v.Passing = false;
+            if (v is { Manned: true, Driver: { } thief }) context.Publish(new FarmMachineTaken(-id, thief, shown.X, shown.Y));
+            v.Passing = v.Manned = false;
             _gone[id] = (v.X, v.Y);
             _drop.Add(id);
             return;
@@ -87,9 +88,10 @@ public sealed class PolderSystem(VehicleSystem vehicles, IClock clock) : ISystem
         if (Blocked(v, context))
         {
             shown.Lag += context.Delta;
-            v.Speed = 0;
+            (v.Speed, v.Steer) = (0, 0);
             return;
         }
+        v.Steer = Vehicle.SteerOfPath(Math.IEEERemainder(at.Heading - v.Heading, Math.Tau), at.Speed * context.Delta, v.Spec.Length);
         (v.X, v.Y, v.Heading, v.Speed, v.DriftX, v.DriftY, v.Spin) = (at.X, at.Y, at.Heading, at.Speed, 0, 0, 0);
         (shown.X, shown.Y) = (at.X, at.Y);
     }
@@ -122,14 +124,16 @@ public sealed class PolderSystem(VehicleSystem vehicles, IClock clock) : ISystem
             for (var i = 0; i < players.Count && !close; i++)
                 close = players[i].Connected && road.Passes(players[i].Position.X, players[i].Position.Y, Real);
             if (!close || road.At(seconds) is not { } at || Handled(at.Id) || Nearest(context, at.X, at.Y) > Real || Taken(at)) continue;
+            var farm = FarmRigs.OnRoad(at.Variant, seconds);
             var (spec, paint) = at.Kind switch
             {
-                PolderKind.Tractor => (Tractors[at.Variant % Tractors.Length], 0),
+                PolderKind.Tractor => (farm.Spec, 0),
                 PolderKind.Quad => ("quad", 0),
                 _ => TrafficLooks.Of(at.Kind == PolderKind.Cyclist, at.Variant) is var look ? (look.Model, look.Paint) : default,
             };
             var v = vehicles.Spawn(spec, at.X, at.Y, at.Heading, foreign: true);
             (v.Paint, v.Speed, v.Passing) = (paint, at.Speed, true);
+            if (at.Kind == PolderKind.Tractor) (v.Work, v.Load, v.Manned) = (farm.Work, farm.Load, true);
             _shown[at.Id] = new Shown(road, v);
         }
     }

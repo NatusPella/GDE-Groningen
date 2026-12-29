@@ -239,6 +239,8 @@ internal sealed partial class StationModels
         double h = p.H, hz = p.Wid / 2;
         var hero = b.Hero;
         var lx = -1.0;
+        // a paved apron, or the lift head stands in the middle of a lawn; it reaches into the ground, so a slope shows no gap
+        b.Blk(0.2, -0.4, 0, 6.4, 0.46, 5.2, 0, StationKit.Concrete, Plain);
         foreach (var (px, pz) in (ReadOnlySpan<(int, int)>)[(-1, -1), (1, -1), (-1, 1), (1, 1)]) StationKit.SteelPost(b, lx + px * 0.95, pz * 0.95, 0, h - 0.3, 0.08);
         b.Blk(lx, 0.0, 0, 2.1, 0.12, 2.1, 0, StationKit.Concrete, Plain);
         b.Blk(lx, 0.12, 0, 1.9, h - 0.45, 1.9, 0, HeroKit.GlassLight, Glass);

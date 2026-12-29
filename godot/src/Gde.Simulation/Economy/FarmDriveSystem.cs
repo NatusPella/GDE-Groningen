@@ -20,7 +20,9 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
 {
     public const int Along = 20;
     public const double MinSpeed = 1, GoodSpeed = 8, MaxSpeed = 12, Done = 0.96, HireReach = 150;
-    public const string Tractor = "trekker", Combine = "maaidorser";
+    public const string Tractor = "trekker", Combine = "maaidorser", BeetHarvester = "bietenrooier";
+    /// <summary>A self propelled harvester, with its own head in front and no implement behind.</summary>
+    public static bool IsHarvester(string spec) => spec is Combine or BeetHarvester;
     /// <summary>Flat out with the implement in the ground for this long breaks it, as does a knock while it works.</summary>
     public const double BreakSpeed = 10, BreakSeconds = 2, BreakKnock = 5;
     /// <summary>Standing still with the lift up and the PTO off for this long repairs it.</summary>
@@ -70,8 +72,15 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
         _ => (true, true),
     };
 
-    private static bool Fits(Vehicle v, string machine) =>
-        v.Spec.Family == VehicleFamily.Tractor && (machine == Combine ? v.Spec.Id == Combine : v.Spec.Id != Combine);
+    /// <summary>The loader has no lift; the beet harvester only lifts beets.</summary>
+    private static bool Fits(Vehicle v, string machine, FarmTask task, string? crop) =>
+        v.Spec.Family == VehicleFamily.Tractor && v.Spec.Id switch
+        {
+            Combine => machine == Combine,
+            BeetHarvester => task == FarmTask.Harvest && crop == "bieten",
+            "laadmachine" => false,
+            _ => machine != Combine,
+        };
 
     public void Tick(SimContext context)
     {
@@ -116,13 +125,13 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
     {
         var machine = Machine(work.Task, farm.CropOn(player, work.Field));
         foreach (var v in vehicles.Vehicles)
-            if (Fits(v, machine) && Math.Abs(v.X - at.X) < HireReach + at.Side / 2 && Math.Abs(v.Y - at.Y) < HireReach + at.Side / 2) return;
+            if (Fits(v, machine, work.Task, farm.CropOn(player, work.Field)) && Math.Abs(v.X - at.X) < HireReach + at.Side / 2 && Math.Abs(v.Y - at.Y) < HireReach + at.Side / 2) return;
         work.Hired = vehicles.Spawn(machine, at.X - at.Side / 2 - 6, at.Y - at.Side / 2 - 6).Id;
     }
 
     private void Drive(PlayerId player, Work work, FieldSpot at, SimContext context)
     {
-        if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || !Fits(v, Machine(work.Task, farm.CropOn(player, work.Field)))) return;
+        if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || farm.CropOn(player, work.Field) is var crop && !Fits(v, Machine(work.Task, crop), work.Task, crop)) return;
         var (lift, pto) = Needs(work.Task);
         if (work.Machine != v.Id) (work.Machine, work.Health, work.Rough, work.Repair) = (v.Id, v.Health, 0, 0);
         v.Work = (byte)(1 + (int)work.Task);

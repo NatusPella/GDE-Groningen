@@ -238,7 +238,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };
         session.Players.Add(new Participant(player.Id, start.Difficulty) { State = State.Playing });
         _sessions.Add(session);
-        if (def.Together != Together.Solo)
+        if (def.Together != Together.Solo && !(def.Rules == "climb" && start.Option == 1))
             foreach (var other in context.Players)
                 if (other.Id != player.Id && other.Connected && !IsBusy(other.Id) && session.Players.Count < def.MaxPlayers
                     && other.Position.DistanceTo(player.Position) <= InviteRadius)
@@ -424,7 +424,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         foreach (var p in session.Players)
         {
             var run = p.Run!;
-            if (run.Failed)
+            if (run.Failed || run.Unranked)
             {
                 context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, 0, 0, 0, false));
                 continue;

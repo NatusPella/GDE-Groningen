@@ -119,6 +119,7 @@ public sealed partial class GameSession
         Pedestrians.Cleared = clear;
         Football = new FootballCareerSystem(FootballData.Load(Data("football")), Economy.Wallet);
         Activities.Fixtures = Football;
+        Activities.Growth = player => Gde.Story.PaceSystem.Growth(step => Story.IsDone(player, step));
         Simulation.Add(Activities);
         Simulation.Add(Football);
         CollectionRewards = new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities")));
@@ -191,6 +192,8 @@ public sealed partial class GameSession
         CountrysideMap = WorldCountrysideMap.Load(WorldDirectory);
         Countryside = new CountrysideSystem(CountrysideData, CountrysideMap, this, this);
         Simulation.Add(Countryside);
+        Countryside.Machines = new FarmMachineSystem(Countryside, Vehicles, this) { Owned = ParcelBought };
+        Simulation.Add(Countryside.Machines);
         World.Terrain!.LowWalls.Add(new Gde.Places.ContainerYard(World.Terrain.TerrainHeight));
         World.Terrain!.LowWalls.Add(new HomeGarageWalls(World.Terrain.TerrainHeight, HomeGarageOpen));
         // hedges, fences and bales stop cars and walkers as they are drawn
@@ -272,6 +275,7 @@ public sealed partial class GameSession
             ? (s.Position.X, s.Position.Y) : null));
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;
+        WirePoliceCars();
         World.Trains = Trains;
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
         Machinist.DriverFor = player => Trains.Rider(player) is { } rider && Crew?.ConductorOf(rider.Train) == player ? Trains.DriverOf(rider.Train) : null;

@@ -54,4 +54,26 @@ public static class ShownVoiceTests
         }
         finally { ShownText.Sink = null; }
     }
+
+    [Test]
+    public static void TheAcquaintancesTheHitchhikerAndTheFarmerAreRecordedInBothVoices()
+    {
+        var index = new VoiceIndex(Path.Combine(RulesSource.Repo, "game", "audio"));
+        var missing = new List<string>();
+        foreach (var table in new[] { "acquaintances", "hitch" })
+        {
+            using var texts = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "text", table + ".nl.json")));
+            foreach (var entry in texts.RootElement.EnumerateObject())
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(entry.Name, @"^(acq\.(greet|react|group|favour|phone\.call)|hitch\.(ask|left|story|thanks))")) continue;
+                // the sentence with the place in it is not recorded (Main.Folk.cs)
+                var said = string.Join(' ', System.Text.RegularExpressions.Regex.Split(entry.Value.GetString()!, "(?<=[.?!]) +").Where(s => !s.Contains('{')));
+                if (said.Length == 0) continue;
+                foreach (var female in new[] { false, true })
+                    if (!index.TryFindShown(said, "Tammo", female, out _)) missing.Add($"{entry.Name} {(female ? "f" : "m")}");
+            }
+        }
+        if (!index.TryFindShown("Hé, dat is mijn trekker! Blijf staan!", "Tammo", false, out _)) missing.Add("farmer");
+        Check.Equal("", string.Join(", ", missing));
+    }
 }

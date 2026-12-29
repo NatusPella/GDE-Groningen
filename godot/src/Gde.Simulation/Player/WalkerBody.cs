@@ -16,7 +16,7 @@ public readonly record struct WalkInput(double Angle, double Pace, bool Sprint, 
 /// out and climbing onto a car roof. Run by the player's own game, like all walking; others see the position.
 /// Deterministic for the same ground, input and step length, and a step does not allocate.
 /// </summary>
-public sealed class WalkerBody(TerrainWorld ground, Stance stance)
+public sealed partial class WalkerBody(TerrainWorld ground, Stance stance)
 {
     public const double SwimSpeed = 1.8, SwimSprint = 3.0, ClimbTime = 0.6, RoofClimbTime = 0.55, RoofWalk = 2.2;
     private const double ClimbReach = 1.3, ClimbLand = 0.4, ClimbScan = 0.15, ClimbGrace = 0.7, SwimClear = 0.6;
@@ -52,7 +52,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     public bool InAlgae { get; set; }
     public bool CanClimbOut => Water == WaterState.Swimming && _spot;
     public bool OnRoof => _roof is not null;
-    public bool Climbing => Water == WaterState.Climbing || _climbing is not null;
+    public bool Climbing => Water == WaterState.Climbing || _climbing is not null || _toLedge;
     /// <summary>Metres per second over the ground in the last step.</summary>
     public double Speed { get; private set; }
     /// <summary>The way the body faces, as <see cref="WalkInput.Angle"/>.</summary>
@@ -72,6 +72,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         (X, Y, Z) = (x, y, z);
         (Water, _roof, _climbing, _spot, _vx, _vy, _grace, Speed) = (WaterState.Dry, null, null, false, 0, 0, 0, 0);
         (_poleSeconds, _poleCool) = (0, 0);
+        (_onLedge, _toLedge) = (false, false);
         (Gliding, _glide) = (false, 0);
         stance.Reset();
     }
@@ -88,6 +89,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         if (input.Pace > 0) Facing = input.Angle;
         if (_climbing is not null) { ClimbRoof(delta); return 0; }
         if (_roof is not null) return Perched(delta, input);
+        if (_toLedge) { ClimbLedge(delta); return 0; }
+        if (_onLedge) return PerchedLedge(delta, input);
         if (Water == WaterState.Climbing) { ClimbOut(delta); return 0; }
         if (Water == WaterState.Swimming) { Swim(delta, input); return 0; }
         if (Water == WaterState.Falling) { Fall(delta); return 0; }
@@ -107,7 +110,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         if (Glide(delta, input, solids)) return 0;
         if (input.Jump)
         {
-            if (!stance.Airborne && RoofAhead(input, vehicles)) return 0;
+            if (!stance.Airborne && (RoofAhead(input, vehicles) || VaultAhead(input, vehicles))) return 0;
             stance.Jump();
         }
         // standing still too: a car may stop on top of somebody, and they step out of it

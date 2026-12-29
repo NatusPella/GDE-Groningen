@@ -167,8 +167,8 @@ public partial class StoryGuideView : Node3D
     {
         while (_cars.Count <= slot)
         {
-            var node = new MeshInstance3D { Mesh = Gde.Game.VehicleModels.Models.Mesh(_session.VehicleCatalog["trekkerlimo"]), Visible = false };
-            Gde.Game.VehicleModels.Models.Apply(node, new Color("1b1c1f"));
+            var node = ModelRegister.Vehicle("trekkerlimo", new Color("1b1c1f"));
+            node.Visible = false;
             AddChild(node);
             _cars.Add(node);
         }

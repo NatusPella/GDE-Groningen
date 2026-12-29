@@ -147,3 +147,12 @@ De opdrachten staan in `scripts/tts_jobs_audio_ruis.json`.
 `node scripts/audio_quality_test.mjs` herkent gemaakte testsignalen, meet elke nieuwe of gewijzigde opname
 (vergeleken met `scripts/audio_quality_baseline.json`) en faalt als het aantal bekende meldingen boven 74 komt.
 Volledige meting: `node scripts/audio_quality.mjs` (ongeveer 25 minuten).
+
+## Meting 29-12 (#1434, #1677)
+
+- Volledige ruismeting: 18230 clips, 25 meldingen. De 23 ingesproken clips daaronder (Tessa) zijn opnieuw opgenomen
+  (`scripts/tts_jobs_stemmen_ruis.json`); over zijn `scenario/padel_loop.mp3` (overstuurd) en `voicelines/anita/kus.ogg`
+  (ruisvloer). Een Tammo-regel die veel te zacht was (-33 LUFS) is ook opnieuw ingesproken.
+- Luidheid van alle stemclips: 14 clips met een piek van 0 dB of hoger zijn teruggeregeld. Buiten -21 tot -15 LUFS
+  blijven ruim 300 clips, voor zover nagekeken korte; die zijn niet aangepast.
+- Niets hiervan is beluisterd.
