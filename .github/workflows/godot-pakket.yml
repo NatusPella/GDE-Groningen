@@ -106,6 +106,12 @@ jobs:
 
       # elke tegel krijgt dezelfde grondkleur (ADR 0111): voor de gepinde tegels staat die niet in de wereld, dus
       # de open luchtfoto van PDOK erbij (alleen lezen, bouwtijd; constitutie 4j)
+      # spares PDOK and a few minutes; aerialphoto.mjs skips what is already there
+      - uses: actions/cache@v6
+        with:
+          path: data/cache/luchtfoto
+          key: luchtfoto-${{ hashFiles('scripts/world/aerialphoto.mjs') }}
+
       - name: Luchtfoto voor de grondkleur
         run: node scripts/world/aerialphoto.mjs --fetch --city
 
