@@ -775,6 +775,89 @@
    ]
   },
   {
+   "id": "M01.4:0-1",
+   "lines": [
+    {
+     "speaker": "speaker.streamer",
+     "text": "story.scene.M01.4.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelmer/chat_kijk_die_parasol_die_was_va_78c827ce.mp3",
+     "seconds": 4.48
+    }
+   ]
+  },
+  {
+   "id": "M01.4:1-3",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.4.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/niemand_raken_tammo_alleen_de_pa_3ce3c735.mp3",
+     "seconds": 3.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M01.4.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/alleen_spullen_e1a27bfc.mp3",
+     "seconds": 1.1
+    }
+   ]
+  },
+  {
+   "id": "M01.4:3-6",
+   "lines": [
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.4.3",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/berend_bos/goidag_ik_kijk_mee_op_kiekdoar_i_e9f38aed.mp3",
+     "seconds": 6.78
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.4.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/het_is_een_parasol_berend_a9d380c1.mp3",
+     "seconds": 2.53
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.M01.4.5",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/berend_bos/dat_klinkt_als_een_kras_met_een__3e1e4edb.mp3",
+     "seconds": 2.12
+    }
+   ]
+  },
+  {
+   "id": "M01.4:6-9",
+   "lines": [
+    {
+     "speaker": "speaker.streamer",
+     "text": "story.scene.M01.4.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jelmer/chat_vindt_dat_niet_leuk_een_ter_21b381bf.mp3",
+     "seconds": 5.02
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M01.4.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dat_was_een_mens_tammo_aad6c045.mp3",
+     "seconds": 3.09
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M01.4.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/een_hoed_die_ging_zelf_op_pad_b86ead71.mp3",
+     "seconds": 2.55
+    }
+   ]
+  },
+  {
    "id": "M01.5",
    "lines": [
     {

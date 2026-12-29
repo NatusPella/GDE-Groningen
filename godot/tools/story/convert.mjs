@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { missions } from './missions.mjs';
 import { fromDefs, extras } from './defs.mjs';
-import { godotOrder, GODOT_CLOCKS, GODOT_LEADS } from './godot-order.mjs';
+import { godotOrder, godotStep, GODOT_CLOCKS, GODOT_LEADS, GODOT_SCENES, GODOT_TEXTS } from './godot-order.mjs';
 
 // the parts of the JavaScript story arc per act
 const ACTS = { 1: 'kop', 2: 'romp', 3: 'staart', 4: 'zuid', 5: 'ontzet', 6: 'nazomer' };
@@ -239,6 +239,7 @@ function convertStep(s, order, sceneIds) {
     .filter((a) => a.step === s.id)
     .map((a, i) => ({ when: a.at, from: speaker(a.from), text: key(`story.${s.id}.app${i}`, a.text) }));
   if (messages.length) out.messages = messages;
+  godotStep(out);
 
   const used = [
     ...cues.map((c) => c.scene),
@@ -299,7 +300,10 @@ for (const [act, part] of Object.entries(ACTS)) {
   // scenes of a step that nothing above plays (replays and in-mission chatter) stay available by id
   for (const s of arc.STEPS.filter((s) => s.part === part))
     for (const id of s.scenes || []) if (storyScenes.has(id)) sceneIds.add(id);
-  if (part === 'kop') for (const s of script.scenes) if (s.act === 1) sceneIds.add(s.id);
+  if (part === 'kop') {
+    for (const s of script.scenes) if (s.act === 1) sceneIds.add(s.id);
+    for (const id of GODOT_SCENES) sceneIds.add(id);
+  }
   const scenes = [...sceneIds]
     .filter((id) => !emitted.has(id))
     .map(convertScene)
@@ -309,6 +313,7 @@ for (const [act, part] of Object.entries(ACTS)) {
   write(`data-src/story/dialogue.act${act}.json`, { format: 1, scenes });
   console.log(`act ${act}: ${steps.length} steps, ${scenes.length} scenes`);
 }
+for (const [id, value] of Object.entries(GODOT_TEXTS)) key(id, value);
 // capitals that were put right by hand (Stad, the city) stay when the JavaScript text only differs in case
 const previous = json('../godot/text/story.nl.json');
 for (const [k, v] of Object.entries(text))
