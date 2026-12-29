@@ -123,6 +123,8 @@ for (const line of read('.github/workflows/godot-rook.yml').split('\n')) {
   if (/^\s*adb /.test(line)) assert.fail(`adb without a time limit: ${line.trim()}`);
 }
 assert.match(read('.github/workflows/godot-rook.yml'), /Diagnose bij mislukking/);
+// not the legacy OpenGL ES of SwiftShader, which cannot link the scene shader
+assert.match(read('.github/workflows/godot-rook.yml'), /gpu=swangle$/m);
 assert.match(rook, /-feature -Vulkan/);
 // the arm64 macOS pool left every smoke job without a runner; the universal package also runs on Intel
 assert.doesNotMatch(rook, /runner: macos-latest/);

@@ -56,7 +56,7 @@ alive() {
     device || { echo "$1: de emulator antwoordt niet meer; dit zegt niets over het spel"; return 1; }
     adb logcat -b crash -d > "$out/crash.log" || true
     if grep -q -E "$pkg|FORTIFY|Fatal signal" "$out/crash.log"; then cat "$out/crash.log"; echo "$1: het spel is gecrasht"; return 1; fi
-    if grep -E ' godot +: .*(Unhandled [Ee]xception|System\.\w*Exception|SCRIPT ERROR)' "$log"; then
+    if grep -E ' godot +: .*(Unhandled [Ee]xception|System\.\w*Exception|SCRIPT ERROR|Program linking failed)' "$log"; then
         echo "$1: fouten in het log"; return 1
     fi
     adb shell pidof "$pkg" > /dev/null || { tail -n 200 "$log"; echo "$1: het spel draait niet meer"; return 1; }
