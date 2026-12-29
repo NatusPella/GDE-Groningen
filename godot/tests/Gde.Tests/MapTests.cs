@@ -49,6 +49,34 @@ public static class MapTests
         Check.That(FogMask.Decode("nonsense!") is null && FogMask.Decode("AQ==") is null, "damaged data accepted");
     }
 
+    // translucent mist: shapes that overlap or leave holes would show as darker or lighter patches
+    [Test]
+    public static void FogShapesCoverTheirAreaOnce()
+    {
+        const int width = 12, height = 9;
+        var random = new Random(3);
+        var set = new bool[width, height];
+        for (var i = 0; i < width; i++)
+        for (var j = 0; j < height; j++) set[i, j] = random.Next(3) > 0;
+        var shapes = new List<(float X, float Y)[]>();
+        FogContour.Trace(width, height, (i, j) => set[i, j], shapes.Add);
+        static bool Inside((float X, float Y)[] shape, float x, float y)
+        {
+            for (var k = 0; k < shape.Length; k++)
+            {
+                var (a, b) = (shape[k], shape[(k + 1) % shape.Length]);
+                if ((b.X - a.X) * (y - a.Y) - (b.Y - a.Y) * (x - a.X) <= 0) return false;
+            }
+            return true;
+        }
+        for (var i = 0; i < width; i++)
+        for (var j = 0; j < height; j++)
+        {
+            var found = shapes.Count(s => Inside(s, i + 0.51f, j + 0.52f));
+            Check.Equal(set[i, j] ? 1 : 0, found);
+        }
+    }
+
     [Test]
     public static void EveryPlayerExploresTheirOwnMapAndItIsSaved()
     {
