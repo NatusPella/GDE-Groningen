@@ -309,6 +309,9 @@ public partial class Main : Node3D
         Quit();
     }
 
+    // however the game is left: no thread may still be building tiles when the engine lets go
+    public override void _ExitTree() => _streamer?.Halt();
+
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) LeaveAndSave();

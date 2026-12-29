@@ -122,8 +122,6 @@ const people = roster.map((r) => {
   assert(FIRST.includes(r.name));
   return { id: r.id, archetype: r.arche, text: key(`living.resident.${r.id}`, residents.residentGreeting(r, null)) };
 });
-const known = key('living.known.familiar', 'Moi! Jij weer.');
-const goodFriends = keys('living.known.friend', ['Daar ben je weer!', 'Moi! Lang niet gezien?', 'Alles goed met je?']);
 const clerk = {
   regular: keys('living.clerk.regular', bekenden.VAST_LINES),
   friend: keys('living.clerk.friend', bekenden.GOED_LINES),
@@ -179,7 +177,7 @@ const write = (path, data) => {
   fs.writeFileSync(new URL('godot/' + path, root), JSON.stringify(data, null, 1) + '\n');
 };
 write('data-src/life/gebabbel.json', { format: 1, talk });
-write('data-src/life/residents.json', { format: 1, archetypes, people, known, goodFriends, clerk });
+write('data-src/life/residents.json', { format: 1, archetypes, people, clerk });
 write('data-src/life/events.json', { format: 1, places, events });
 write('data-src/life/region.json', { format: 1, regions: streken, encounters, finds });
 write('text/living.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));

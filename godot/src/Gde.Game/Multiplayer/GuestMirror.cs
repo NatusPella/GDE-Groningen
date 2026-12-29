@@ -37,6 +37,9 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     }
 
     private readonly Buses _buses = new();
+    private readonly DoorPrediction _doors = new();
+    private readonly SeatPrediction _seat = new();
+    private readonly EventEcho _echo = new();
     private readonly List<long> _ids = [];
     private readonly List<AnimalView> _animals = [];
     private readonly List<FarmerView> _farmers = [];
@@ -48,6 +51,45 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     private readonly Activities.ActivityRunMirror _turn = new(session, view);
     private ILiveBuses? _own;
     private bool _mirroring;
+
+    private double Now => _buses.Step * Simulation.TickSeconds;
+
+    /// <summary>
+    /// A command this guest just sent: what can be seen of it happens at once. Returns the event to show for it,
+    /// when there is one; the host's own telling of it is then left out.
+    /// </summary>
+    public IEvent? Foresee(ICommand command)
+    {
+        if (command is Gde.Vehicles.EnterVehicle enter) _seat.Enter(enter.Vehicle, Now);
+        var before = session.Interiors?.InsideOf(command.Player) ?? 0;
+        if (!_doors.Note(command, _indoors, Now)) return null;
+        ReadInteriors();
+        var after = session.Interiors?.InsideOf(command.Player) ?? 0;
+        if (after == before) return null;
+        IEvent happened = after != 0 ? new Gde.Interiors.BuildingEntered(command.Player, after) : new Gde.Interiors.BuildingLeft(command.Player, before);
+        _echo.Predicted(happened, Now);
+        return happened;
+    }
+
+    /// <summary>Something this guest felt before the host could tell it, such as a bump in its own car.</summary>
+    public void Foresaw(IEvent happened) => _echo.Predicted(happened, Now);
+
+    /// <summary>Takes an event of the host; false when the guest has shown it already.</summary>
+    public bool Heard(IEvent happened)
+    {
+        switch (happened)
+        {
+            case Gde.Vehicles.VehicleRefused refused when refused.Player == who(): _seat.Refuse(); break;
+            case Gde.Interiors.InteriorNotice notice when notice.Player == who() && notice.Text == Gde.Interiors.InteriorText.Locked:
+                _doors.Refuse();
+                ReadInteriors();
+                break;
+        }
+        return !_echo.Swallow(happened, Now);
+    }
+
+    /// <summary>The vehicle this guest asked to get into and the host has not put it in yet.</summary>
+    public EntityId? Boarding(bool seated) => _seat.Waiting(seated, Now);
 
     /// <summary>One fixed step of a guest.</summary>
     public void Step()
@@ -115,6 +157,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         view.Ids(InteriorSection.Key_, _ids);
         foreach (var id in _ids)
             if (view.TrySample(InteriorSection.Key_, id, out _, out var to, out _)) InteriorSection.Read(id, to, _openHomes, _indoors);
+        _doors.Apply(_indoors, who(), Now);
         session.Interiors?.Mirror(_openHomes, _indoors);
     }
 

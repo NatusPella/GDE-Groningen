@@ -28,6 +28,10 @@ public sealed partial class GameSession : IMuggingSurroundings
         && Simulation.Find(player) is { } p && !World.Terrain!.IsWater(p.Position.X, p.Position.Y);
 
     bool IPedestrianEnvironment.Wanted(PlayerId player) => Police.Status(player).Stars > 0;
+    bool IPedestrianEnvironment.Tessa(PlayerId player) => Story.IsTessa(player);
+    double IPedestrianEnvironment.Health(PlayerId player) => Combat.View(player).Health;
+    int IPedestrianEnvironment.Carries(PlayerId player, string food) => Economy.Shop.Food(player, food);
+    void IPedestrianEnvironment.HandOver(PlayerId player, string food) => Economy.Shop.AddFood(player, food, -1);
 
     double IPedestrianEnvironment.GreetFactor(PlayerId player) => Business.Reputation.GreetFactor(player);
     double IPedestrianEnvironment.StareChance(PlayerId player) => Math.Max(Business.Reputation.StareChance(player),

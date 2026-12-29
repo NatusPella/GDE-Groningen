@@ -213,13 +213,21 @@ public sealed partial class PedestrianSystem
         }
         else if (d is >= 2.2 and <= 7 && _ps[p] <= 4.5 && context.Tick >= _greetGapUntil && context.Tick >= _greetAt[i] && (context.Tick + i) % 15 == 0)
         {
-            if (context.Random.NextDouble() >= 0.16) return;
+            var id = new PlayerId(_pid[p]);
+            var weight = Acquaintances.GreetWeight(StandingOf(i, id)) * (_environment.Wanted(id) ? 0.6 : 1);
+            if (context.Random.NextDouble() >= 0.16 * weight) return;
             _greetGapUntil = context.Tick + Ticks(7);
             _greetAt[i] = context.Tick + Ticks(90);
             Face(i, _px[p], _py[p]);
             if (_mood[i] == Mood.Stand) _pose[i] = Pose.Wave;
             else Stand(i, Pose.Wave, 1.2, context);
-            if (context.Random.NextDouble() < 0.45) Say(i, LineGroup.Greet, context, 2.2);
+            if (GreetAsGroup(i, id, context) is { } called)
+            {
+                if (_resident[i] >= 0) _known!.Note(id, Meeting(_resident[i]), _environment.Day);
+                Say(i, called, context, ResidentLineSeconds);
+            }
+            else if (context.Find(id) is { } player && !_environment.Wanted(id) && GreetAsResident(i, player, context, false)) { }
+            else if (context.Random.NextDouble() < 0.45) Say(i, LineGroup.Greet, context, 2.2);
         }
     }
 

@@ -81,6 +81,8 @@ public static class LifeTests
         Check.Equal(32, Content.Finds.Length, "finds");
         Check.Equal(DayEvents.All.Length, DayEvents.All.Count(e => Content.Events.ContainsKey(e.Id) && Content.Places.ContainsKey(e.Place)), "events with lines and place");
         var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RulesSource.Godot, "text", "living.nl.json")))!;
+        foreach (var (key, line) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RulesSource.Godot, "text", "acquaintances.nl.json")))!)
+            texts[key] = line;
         var missing = Content.TextKeys().Where(k => !texts.ContainsKey(k.Id)).ToArray();
         Check.Equal(0, missing.Length, "missing texts " + string.Join(", ", missing.Take(3)));
     }
@@ -163,6 +165,36 @@ public static class LifeTests
         Check.That(copy.Clerk(one, counter, 0, 80, 0) is { Id: var id } && id.StartsWith("living.clerk.regular") || before >= Acquaintances.Friend, "a regular at the counter");
         Check.That(copy.Clerk(two, counter, 0, 80, 0) is null, "no special line for a stranger");
         Check.That(copy.Clerk(two, counter, 2, 80, 0)!.Value.Id.StartsWith("living.clerk.wanted"), "wanted");
+    }
+
+    [Test]
+    public static void AResidentWhoKnowsAGuestSaysTheirName()
+    {
+        var w = Make(5300, 5300, players: 2);
+        w.Env.Second = true;
+        w.Run(20);
+        var (host, guest) = (new PlayerId(1), new PlayerId(2));
+        for (var r = 0; r < w.Peds.Residents.Count; r++)
+        for (var day = 1; day <= 20; day++)
+            w.Known.Note(guest, $"resident:{r}", day);
+        w.Env.Day = 30;
+        var heard = new List<string>();
+        for (var attempt = 0; attempt < 600 && heard.Count == 0; attempt++)
+        {
+            var all = w.Views().Where(v => v.Line is null).ToArray();
+            var near = all[attempt % all.Length];
+            w.Move(2, near.X + 1, near.Y);
+            w.Sim.Enqueue(new GreetCommand(guest));
+            w.Sim.Step();
+            var met = w.Sim.LastEvents.OfType<ResidentMet>().Any(m => m.Player == guest);
+            if (met) heard.AddRange(w.Views().Where(v => v.Line?.Id.StartsWith("acq.") == true).Select(v => v.Line!.Value.Id));
+            w.Run(0.5);
+        }
+        Check.That(heard.Count > 0, "a friend answered");
+        Check.That(heard.All(id => id.StartsWith("acq.greet.friend") || id.StartsWith("acq.group.friend") || id.StartsWith("acq.react.")),
+            "as a friend: " + string.Join(", ", heard));
+        Check.That(heard.All(id => !id.EndsWith(".tammo")), "this player is Tessa: " + string.Join(", ", heard));
+        Check.That(Enumerable.Range(0, w.Peds.Residents.Count).All(r => w.Known.Met(host, $"resident:{r}") < 3), "the host stays a stranger");
     }
 
     [Test]
