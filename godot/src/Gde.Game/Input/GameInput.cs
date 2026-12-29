@@ -368,8 +368,8 @@ public partial class GameInput : Node
 
     private static string LocalLetter(string physical)
     {
-        // without a screen there is no keyboard layout to ask
-        if (!Enum.TryParse<Key>(physical, out var key) || DisplayServer.GetName() == "headless") return physical;
+        // without a screen there is no keyboard layout to ask, and Android and iOS do not tell it
+        if (!Enum.TryParse<Key>(physical, out var key) || DisplayServer.GetName() == "headless" || OS.HasFeature("mobile")) return physical;
         var local = DisplayServer.KeyboardGetKeycodeFromPhysical(key);
         return local is >= Key.A and <= Key.Z ? local.ToString() : physical;
     }
