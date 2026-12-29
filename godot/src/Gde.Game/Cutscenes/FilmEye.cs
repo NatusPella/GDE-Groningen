@@ -11,10 +11,13 @@ public sealed class FilmEye
     private static readonly Dictionary<Mesh, Vector3[]> Faces = [];
     private readonly List<(Vector3[] Faces, Transform3D Back, Aabb Box)> _near = [];
 
+    private readonly IReadOnlyCollection<Node>? _skipped;
+
     /// <summary>Takes in every mesh within reach of a point; people are not walls.</summary>
-    public FilmEye(Node root, Node skip, Action<Aabb, List<(Mesh, Transform3D)>>? baked, Vector3 around, float reach)
+    public FilmEye(Node root, Node skip, Action<Aabb, List<(Mesh, Transform3D)>>? baked, Vector3 around, float reach, IReadOnlyCollection<Node>? alsoSkip = null)
     {
         var box = new Aabb(around - Vector3.One * reach, Vector3.One * reach * 2);
+        _skipped = alsoSkip;
         Gather(root, skip, box);
         if (baked is null) return;
         var meshes = new List<(Mesh, Transform3D)>();
@@ -43,7 +46,7 @@ public sealed class FilmEye
 
     private void Gather(Node node, Node skip, Aabb around)
     {
-        if (node == skip || node is Node3D { Visible: false }) return;
+        if (node == skip || node is Node3D { Visible: false } || _skipped?.Contains(node) == true) return;
         if (node is MeshInstance3D { Mesh: { } mesh } part && part.Skin is null && part.Transparency < 0.5f)
         {
             var box = part.GlobalTransform * mesh.GetAabb();

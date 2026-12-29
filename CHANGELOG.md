@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): filmpjes kloppen beter. Tammo en Tessa dragen wat jij hebt gekozen (kleding, haar en tassen), bekenden zien eruit als zichzelf en voorbijgangers zijn weer verschillend; dozen, koffers, tassen en papieren zitten in de handen en verdwijnen met hun drager; een boodschappentas hangt aan de hand. In minigames speelt je eigen poppetje, in je kamer zie je nieuwe kleren meteen, Beppe staat echt aan de deur en het kerkhof van Oudwoude is weer een eigen plek. Samen spelen: iedereen ziet zijn eigen film; de andere hoofdpersoon draagt wat de speler die hem speelt heeft gekozen, speelt niemand hem dan jouw eigen kledingkast; verder niets over het netwerk.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, in het eigen beeld.

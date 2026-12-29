@@ -18,6 +18,12 @@ public static class FilmRules
     /// <summary>The height the staging stands on: the floor of a set, else the ground at its anchor (#730).</summary>
     public static double Base(bool set, double floor, double ground) => set ? floor : ground;
 
+    /// <summary>
+    /// Is a set played inside a real building near where it happens? Not the churchyard of Oudwoude: it is outdoors
+    /// and stands as a closed set above the town, else its grass and church lie over the streets.
+    /// </summary>
+    public static bool InRealBuilding(string? set) => set is not null and not "oudwoude";
+
     /// <summary>Frames per second to allow, 0 is no limit. A minimised window does not run flat out (#656).</summary>
     public static int FrameCap(bool saver, bool minimised) => minimised ? 20 : saver ? 30 : 0;
 }
