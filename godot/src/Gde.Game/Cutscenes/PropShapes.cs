@@ -112,6 +112,8 @@ public static class PropShapes
         "scherm" => [B(0.9f, 0.55f, 0.06f, 1.9f, Black), B(0.82f, 0.47f, 0.01f, 1.9f, 0x20364a, z: 0.035f), B(0.3f, 0.14f, 0.005f, 1.9f, 0xff7a30, z: 0.042f), B(0.06f, 1.6f, 0.06f, 0.8f, Steel)],
         "omroepbel" => [P(0.18f, 0.08f, 2.3f, Yellow), P(0.09f, 0.08f, 2.38f, Yellow), B(0.02f, 0.25f, 0.02f, 2.54f, Dark)],
         "bewakingscamera" => [B(0.05f, 2.6f, 0.05f, 1.3f, Steel), B(0.14f, 0.12f, 0.32f, 2.65f, White, z: 0.1f), P(0.07f, 0.02f, 2.65f, Black, z: 0.27f), O(0.025f, 2.73f, Red)],
+        // the front of a farm cottage: whoever says "come in" stands before a door
+        "gevel" => [B(7f, 2.8f, 0.3f, 1.4f, 0x9c5a44), B(7.4f, 0.25f, 0.9f, 2.92f, 0x5a3b34), B(7.4f, 0.9f, 0.3f, 3.45f, 0x6a3a32, z: -0.2f), B(1.1f, 2.1f, 0.06f, 1.05f, 0x2f5d46, z: 0.17f), B(1.1f, 0.9f, 0.05f, 1.55f, 0xf2e6c2, -2.2f, 0.17f), B(1.1f, 0.9f, 0.05f, 1.55f, 0xf2e6c2, 2.2f, 0.17f)],
         "hek" => Fence(1.8f, Metal),
         "weidehek" => Fence(2.6f, Wood),
         "terrastafel" => [P(0.7f, 0.04f, 0.74f, Metal), P(0.07f, 0.72f, 0.36f, Steel), P(0.4f, 0.04f, 0.02f, Steel), .. Mug(0.07f, 0.09f, White).Select(p => p with { Y = p.Y + 0.76f, X = p.X + 0.15f })],
@@ -201,6 +203,7 @@ public static class PropShapes
         "woonkamer" => new(0xc4a58a, 0x5c3a24, true, [(1, 0.45f, Sofa(0x7a2f2a)), (2, 0.4f, Cabinet(Wood)), (2, 0.8f, Plant()), (3, 0.3f, Frame(0x7a9a6a)), (3, 0.65f, Frame(0xc09050))]),
         "kantoor" => new(0xc9ccd0, 0x50565e, true, [(1, 0.3f, Desk()), (1, 0.75f, Desk()), (2, 0.25f, Cabinet(Steel)), (2, 0.5f, Cabinet(Steel)), (2, 0.85f, Plant()), (3, 0.5f, Frame(White))]),
         "loket" => new(0xd8d2c0, 0x6a6660, false, [(0, 0.5f, [B(2.6f, 1.05f, 0.45f, 0.52f, Oak), B(2.6f, 0.9f, 0.02f, 1.55f, Glass, z: 0.12f), B(0.06f, 1.0f, 0.06f, 1.55f, Steel, -0.65f, 0.14f), B(0.06f, 1.0f, 0.06f, 1.55f, Steel, 0.65f, 0.14f), B(0.5f, 0.25f, 0.06f, 2.25f, Black), B(0.3f, 0.12f, 0.01f, 2.25f, 0xff7a30, z: 0.035f)]), (1, 0.5f, [B(1.8f, 0.08f, 0.4f, 0.45f, Blue), .. Legs(1.8f, 0.4f, 0.45f, Steel)]), (2, 0.4f, Frame(Paper)), (2, 0.8f, Plant())]),
+        "kroeg" => new(0x8a5a3a, 0x4a2e1c, true, [(1, 0.3f, Counter(Wood)), (1, 0.75f, Shelf(Oak)), (2, 0.4f, Cabinet(Wood)), (3, 0.5f, Frame(0xc09050))]),
         "studio" => new(0x2b2f3a, 0x20232b, false, [(0, 0.5f, [.. Table(1.6f, 0.55f, 0.75f, Dark), B(0.9f, 0.1f, 0.35f, 0.82f, Steel), B(0.03f, 0.35f, 0.03f, 0.95f, Metal, 0.55f), O(0.11f, 1.16f, Black, 0.55f)]), (0, 0.15f, [B(0.35f, 0.18f, 0.05f, 2.2f, Red)]), (1, 0.3f, [B(1.2f, 1.2f, 0.08f, 1.5f, 0x3a3f4c)]), (1, 0.7f, [B(1.2f, 1.2f, 0.08f, 1.5f, 0x3a3f4c)]), (2, 0.5f, Shelf(Dark))]),
         "serverkamer" => new(0x8a9099, 0x3a3f46, false, [(0, 0.2f, Rack()), (0, 0.5f, Rack()), (0, 0.8f, Rack()), (1, 0.3f, Rack()), (1, 0.7f, Rack()), (2, 0.5f, Desk())]),
         _ => new(0xb8bab2, 0x73482e, true, []),

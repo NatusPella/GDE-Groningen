@@ -48,6 +48,21 @@ public static class StoryLayerTests
     }
 
     [Test]
+    public static void AnOffRoadSetMovesAsOnePieceToFreeGround()
+    {
+        var set = new Gde.Places.Dressing("M07", 1, 1, 0, 0, [new("kraam", -8, 9), new("spandoek", -17, 0)], [new("kijker", -11, 1)]) { OffRoad = true };
+        // two streets cross on the drawn spot
+        static bool Free(double x, double y) => Math.Abs(x) > 6 && Math.Abs(y) > 6;
+        var at = set.Square(Free)!.Value;
+        foreach (var item in set.Props.Concat(set.People))
+        {
+            var (x, y) = Gde.Places.Dressing.Turned(at.X, at.Y, at.Turn, item);
+            Check.That(Free(x, y), item.Kind);
+        }
+        Check.That(set.Square((_, _) => false) is null, "no room");
+    }
+
+    [Test]
     public static void TheMapShowsWhatTheMissionAsks()
     {
         var content = Data();

@@ -270,13 +270,23 @@ public partial class CutsceneView : Node3D
         {
             _targets.Clear();
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
+            // and whoever talks: a wall must not stand between them and the lens either (#1659)
+            foreach (var line in _def.Lines)
+                if (t >= line.At && t < line.At + line.Dur && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var who && who >= 0 && _choreography.Visible(who, t))
+                    _targets.Add(World(_choreography.Head(who, t).At));
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
-        _set?.Sink(_room!.ToLocal(at), _room.ToLocal(look));
+        if (_set is not null)
+        {
+            _wallFaces.Clear();
+            for (var i = 0; i < _def.Actors.Length; i++)
+                if (_choreography.Visible(i, t)) _wallFaces.Add(_room!.ToLocal(Place(_choreography.Head(i, t).At, originX, originY)));
+            _set.Sink(_room!.ToLocal(at), _room.ToLocal(look), _wallFaces);
+        }
         ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
         var towards = (at - look).Normalized();
@@ -287,6 +297,7 @@ public partial class CutsceneView : Node3D
     }
 
     private ((double X, double Y) Eye, (double X, double Y) Look)? _sight;
+    private readonly List<Vector3> _wallFaces = [];
 
     /// <summary>Would something of this half width here be in the way of the shot that is on screen? Not in a room.</summary>
     public bool Near(double x, double y, double reach) => (x - _spot.X) * (x - _spot.X) + (y - _spot.Y) * (y - _spot.Y) < reach * reach;

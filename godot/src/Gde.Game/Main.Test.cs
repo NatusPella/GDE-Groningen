@@ -282,6 +282,8 @@ public partial class Main
         if (++_shot >= _shotAt.Length) Quit();
     }
 
+    private int _filmWaits, _filmTries;
+
     private void ShootFilms()
     {
         var id = _films.Peek();
@@ -306,6 +308,21 @@ public partial class Main
         }
         if (_director!.Showing != id)
         {
+            // something else holds the director (a talk that waits for a key): put it aside and ask again
+            if (++_filmWaits > 600)
+            {
+                GD.Print($"film {id} waited: playing {_director.Playing}, showing {_director.Showing}, scene known {film.Scenes.All(s => _session.StoryContent.Scene(s) is not null)}");
+                _filmWaits = 0;
+                _director.Reset();
+                if (++_filmTries > 2)
+                {
+                    GD.PushError("cannot show film " + id);
+                    _films.Dequeue();
+                    _filmTries = 0;
+                    if (_films.Count == 0) Quit();
+                }
+                return;
+            }
             if (_director.Playing) return;
             // a return scene is queued already
             foreach (var scene in film.Scenes)
@@ -313,6 +330,7 @@ public partial class Main
             (_filmShot, _filmFrames) = (-1, 0);
             return;
         }
+        (_filmWaits, _filmTries) = (0, 0);
         double Middle(int i) => (film.Shots[i].T + (i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration)) / 2;
         if (_filmShot >= 0)
         {

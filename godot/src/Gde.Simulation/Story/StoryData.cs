@@ -73,6 +73,8 @@ public sealed record StageDef
     public PointDef[] Points { get; init; } = [];
     public double Radius { get; init; }
     public double BonusSeconds { get; init; }
+    /// <summary>The clock of the mission stands still for this long after the stage starts: a film of it plays.</summary>
+    public double ClockHold { get; init; }
     public long Amount { get; init; }
     public string? Reason { get; init; }
     /// <summary>The stage is skipped unless the run has this tag (<see cref="UnlessTag"/>: if it has it).</summary>

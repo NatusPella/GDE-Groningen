@@ -21,7 +21,9 @@ public static class Coverage
 
     private const double Eaves = 14, LineGap = 0.1, LateCut = 0.5, AtLineStart = 0.35;
 
-    public static CutsceneDef Direct(CutsceneDef film)
+    public static CutsceneDef Direct(CutsceneDef film, IReadOnlyDictionary<string, SetSight>? rooms = null) => SpeakerShots.Keep(DriveAhead.Add(Dress(film)), rooms);
+
+    private static CutsceneDef Dress(CutsceneDef film)
     {
         if (film.Id.StartsWith("opening-", StringComparison.Ordinal) || film.Travels || film.Actors.Length < 2 || film.Shots.Length == 0
             || film.Shots.Any(s => s.Shot == "black")) return film;
@@ -195,7 +197,12 @@ public static class Coverage
                     break;
                 case Take.Show:
                     var thing = Array.FindIndex(film.Props, q => q.Id == r.Who);
-                    if (thing >= 0 && staged.Prop(thing, line.At).Visible) film = Cut(film, line, Look(film, staged, thing, line.At));
+                    if (thing < 0 || !staged.Prop(thing, line.At).Visible) break;
+                    // while somebody talks the picture stays with them: the thing gets the breath after the line
+                    var after = r.Line + 1 < film.Lines.Length ? film.Lines[r.Line + 1].At : line.At + line.Dur + LineGap;
+                    film = Index(film, line.Actor) >= 0
+                        ? Silence(film, after, Look(film, staged, thing, after))
+                        : Cut(film, line, Look(film, staged, thing, line.At));
                     break;
             }
         }
@@ -226,7 +233,8 @@ public static class Coverage
         var foot = film.Props[thing].Foot;
         var size = foot is null ? 0.4 : Math.Max(foot[0], foot[1]);
         var camera = staged.Camera(t).At;
-        var towards = Math.Atan2(at.S - camera.S, at.F - camera.F) * 180 / Math.PI;
+        // a sign is read from its front, not from behind
+        var towards = film.Props[thing].Kind == "bord" ? film.Props[thing].Face + 160 : Math.Atan2(at.S - camera.S, at.F - camera.F) * 180 / Math.PI;
         var target = Named("prop:" + film.Props[thing].Id);
         return size > 1.6
             ? new ShotDef { Shot = "insert", At = target, Angle = towards, Dist = size + 2.5, HEye = 1.4, Fov = 46 }
@@ -238,7 +246,8 @@ public static class Coverage
     {
         var shot = new ShotDef { Shot = "insert", At = Named("prop:" + film.Props[thing].Id), Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
         var tall = film.Props[thing].Foot is { Length: > 2 } foot ? foot[2] : 0;
-        return tall <= 1 ? shot : shot with { Dist = tall + 0.8, HEye = tall * 0.85, Look = new Ref(null, null, [at.F, at.S, at.H + tall * 0.8]) };
+        // the thing itself, not the middle of a person it is named like: a ball on the grass would fall under the picture
+        return tall <= 1 ? shot with { Look = new Ref(null, null, [at.F, at.S, at.H + 0.1]) } : shot with { Dist = tall + 0.8, HEye = tall * 0.85, Look = new Ref(null, null, [at.F, at.S, at.H + tall * 0.8]) };
     }
 
     // puts a shot on a line; the picture of before comes back when the line is over
@@ -385,9 +394,10 @@ public static class Coverage
         {
             var prop = staged.Prop(i, t);
             var foot = film.Props[i].Foot;
+            if (film.Shots.Any(s => s.Shot == "insert" && s.At?.Name == "prop:" + film.Props[i].Id)) continue;
             if (!prop.Visible || foot is not null && Math.Max(foot[0], foot[1]) > 1.6) continue;
             if (Math.Sqrt(Math.Pow(prop.At.F - a.F, 2) + Math.Pow(prop.At.S - a.S, 2)) > 5) continue;
-            var towards = Math.Atan2(prop.At.S - a.S, prop.At.F - a.F) * 180 / Math.PI;
+            var towards = film.Props[i].Kind == "bord" ? film.Props[i].Face + 160 : Math.Atan2(prop.At.S - a.S, prop.At.F - a.F) * 180 / Math.PI;
             return Near(film, i, prop.At, towards);
         }
         return null;

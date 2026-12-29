@@ -290,7 +290,13 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var part in data.Parts)
         {
             if (part.Detail == 0) tile.Pending++;
-            else tile.DetailPending++;
+            // detail that was dropped while it was read is never uploaded: counted, the tile would never settle again
+            else if (part.Detail == tile.Detail) tile.DetailPending++;
+            else
+            {
+                part.Mesh?.Dispose();
+                continue;
+            }
             _uploads.Enqueue((tile, part));
         }
         // an empty tile has nothing to swap in
