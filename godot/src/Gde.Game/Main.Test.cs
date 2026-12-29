@@ -29,6 +29,7 @@ public partial class Main
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
+    private FrameStats? _frameCount;
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
@@ -124,6 +125,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true });
             _releaseKey = key;
         }
+        _frameCount?.Sample();
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
         if (_riderDir is not null)
         {
@@ -142,6 +144,7 @@ public partial class Main
         }
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
         Directory.CreateDirectory(_shots);
+        if (_frameCount is not null) GD.Print("frames " + System.Text.Json.JsonSerializer.Serialize(_frameCount.Report(0, 0, _streamer.LoadedTiles)));
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, $"shot-{_shot}.png"));
         GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h");
         if (++_shot >= _shotAt.Length) Quit();
@@ -275,6 +278,11 @@ public partial class Main
                 break;
             case "door": GoToDoor(); break;
             case "forum": ForumStand(name); break;
+            // frame times from here on, printed with the next picture
+            case "frames":
+                RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+                _frameCount = new FrameStats(GetViewport().GetViewportRid());
+                break;
             case "wheel": _wheel.Show(WheelItems()); break;
             case "photo": TakePhoto(); break;
             // a cyclist thrown off a few metres ahead, to see the fall
