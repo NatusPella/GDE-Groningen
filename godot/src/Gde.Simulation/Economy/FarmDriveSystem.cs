@@ -126,7 +126,7 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
         var machine = Machine(work.Task, farm.CropOn(player, work.Field));
         foreach (var v in vehicles.Vehicles)
             if (Fits(v, machine, work.Task, farm.CropOn(player, work.Field)) && Math.Abs(v.X - at.X) < HireReach + at.Side / 2 && Math.Abs(v.Y - at.Y) < HireReach + at.Side / 2) return;
-        work.Hired = vehicles.Spawn(machine, at.X - at.Side / 2 - 6, at.Y - at.Side / 2 - 6).Id;
+        work.Hired = vehicles.Spawn(machine, at.X - at.Side / 2 - 6, at.Y - at.Side / 2 - 6, lent: true).Id;
     }
 
     private void Drive(PlayerId player, Work work, FieldSpot at, SimContext context)

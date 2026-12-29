@@ -207,7 +207,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             foreach (var v in vehicles.Vehicles)
                 if (v.Spec.Family == VehicleFamily.Truck && Math.Abs(v.X - DepotX) < 200 && Math.Abs(v.Y - DepotY) < 200 && v.Driver is null) there = true;
             if (!there && vehicles.VehicleOf(c.Player) is not { Spec.Family: VehicleFamily.Truck })
-                d.Run.Loan = vehicles.Spawn(LoanTruck, DepotX + 6, DepotY).Id;
+                d.Run.Loan = vehicles.Spawn(LoanTruck, DepotX + 6, DepotY, lent: true).Id;
         }
     }
 

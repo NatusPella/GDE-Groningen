@@ -88,7 +88,7 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
             return;
         }
         var plane = def.Aircraft == Aircraft.Plane;
-        var v = vehicles.Spawn(plane ? "kist" : "wiekenwubbo", lesson.StartX, lesson.StartY, lesson.StartHeading);
+        var v = vehicles.Spawn(plane ? "kist" : "wiekenwubbo", lesson.StartX, lesson.StartY, lesson.StartHeading, lent: true);
         v.Z = lesson.StartZ;
         player.Position = v.Position;
         vehicles.Handle(new EnterVehicle(player.Id, v.Id, 0), context);

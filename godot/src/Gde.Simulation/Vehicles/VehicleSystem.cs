@@ -34,10 +34,10 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Whether a building or water stands there; an aircraft that is put down turns to a free run-up.</summary>
     public Func<double, double, bool>? RunBlocked { get; set; }
 
-    public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
+    public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false, bool lent = false)
     {
         var v = Make(new EntityId(_nextId++), catalog[specId]);
-        (v.X, v.Y, v.Heading, v.Foreign, v.Street) = (x, y, heading, foreign, foreign);
+        (v.X, v.Y, v.Heading, v.Foreign, v.Street, v.Lent) = (x, y, heading, foreign, foreign, lent);
         v.Z = world.GroundHeight(x, y);
         _vehicles.Add(v);
         AddRear(v);

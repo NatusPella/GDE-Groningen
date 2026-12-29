@@ -108,7 +108,7 @@ public sealed partial class GameSession
                 double x = at.X + dx * radius, y = at.Y + dy * radius;
                 var fits = boat ? World.Terrain!.IsWater(x, y) && World.Terrain!.IsWater(x + 3, y) && World.Terrain!.IsWater(x - 3, y) && World.Terrain!.IsWater(x, y + 3) && World.Terrain!.IsWater(x, y - 3)
                     : !World.Terrain!.IsWater(x, y) && !World.Terrain!.InBuilding(x, y);
-                if (fits) return Vehicles.Spawn(spec, x, y, Math.Atan2(dy, dx) + Math.PI / 2).Id;
+                if (fits) return Vehicles.Spawn(spec, x, y, Math.Atan2(dy, dx) + Math.PI / 2, lent: true).Id;
             }
         return null;
     }
