@@ -1632,3 +1632,7 @@ De vier gebouwen en de zalen van station en museum komen uit vaste gegevens (`Gd
 ## Boeren met machines (Godot, 29-12)
 
 De machines op de akkers en buitenwegen zijn van de wereld (`FarmMachineSystem` en `PolderSystem`, één speler per sessie draait ze). Een gast ziet ze als gewone voertuigen (werktuig, vulstand, boer in de cabine) en via de boerensectie welke niet meer uit de klok getekend worden. Stelen is per speler (eigen gezocht-niveau). Niets wordt bewaard tot iemand een machine pakt; die staat dan als gewoon voertuig in de opslag. Geen hostrecht, geen stemming. Test: `FarmMachineTests` (zonder netwerk; een testbankstap met twee spelers is nog niet gedaan).
+
+## Parkeren onder het Forum (Godot, 29-12)
+
+Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en bij iedereen gelijk. Auto's en fietsen die daar staan zijn gewone voertuigen (van de wereld, met hoogte in de snapshot en in de save); een achtergelaten fiets schuift bij het afstappen in een vrij rek. Het rolpad draagt ieder die erop staat, ook de gast in zijn eigen spel. Stallen en ophalen via het bestaande parkeersysteem blijft per speler (eigen lijst, eigen geld).

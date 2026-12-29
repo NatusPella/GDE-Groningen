@@ -80,6 +80,20 @@ public sealed class GameWorld : IVehicleWorld
     public bool Wades(double x, double y) => Terrain?.Wades(x, y) ?? false;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double GroundHeight(double x, double y, double from) => Terrain?.GroundHeight(x, y, from) ?? 0;
+    public (double Dx, double Dy) Carry(double x, double y, double z, double seconds) => Terrain?.Carry(x, y, z, seconds) ?? default;
+    public double SpeedCap(double x, double y, double z) => Terrain?.SpeedCap(x, y, z) ?? double.PositiveInfinity;
+    public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => Terrain?.Dock(x, y, z);
+
+    public int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found)
+    {
+        // below the street there is no traffic, only the walls of the level
+        if (Terrain is null) return Obstacles(x, y, radius, found);
+        var foot = Terrain.TerrainHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY);
+        if (z - foot <= Gde.Forum.ForumGarage.Under && Gde.Forum.ForumGarage.Contains(x, y, z - foot))
+            return Terrain.ObstaclesFor(x, y, z, radius, found);
+        var count = Obstacles(x, y, radius, found);
+        return count + Gde.Forum.ForumGarage.StreetObstacles(x, y, foot, radius, found[count..]);
+    }
     public double WaterLevel(double x, double y) => Terrain?.WaterLevel(x, y) ?? -2.3;
     public double? FloatHeight(double x, double y) => Terrain?.FloatHeight(x, y);
     public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;

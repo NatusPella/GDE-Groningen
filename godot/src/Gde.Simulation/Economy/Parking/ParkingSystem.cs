@@ -32,7 +32,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     private const double WardenStart = 22, WardenStop = 1.6, WardenSpeed = 1.5, WriteSeconds = 3, MeterToCar = 60;
     private const int Wardens = 2;
 
-    public static readonly GarageSite[] Garages = [new("forum", 350, 61), new("ossenmarkt", -136, -269)];
+    public static readonly GarageSite[] Garages = [new("forum", 403, 73), new("ossenmarkt", -136, -269)];
 
     private sealed class Parked
     {
@@ -100,6 +100,12 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     public IReadOnlyList<(string Spec, int Paint)> StoredCars(PlayerId player, string garage) =>
         _garages.TryGetValue(player.Value, out var list) ? [.. list.Where(s => s.Garage == garage).Select(s => (s.Spec, s.Paint))] : [];
 
+    /// <summary>Whether something at this spot and height is down in the car park under the Forum.</summary>
+    public Func<double, double, double, bool>? InCarPark { get; set; }
+
+    /// <summary>The garage here: down in the car park under the Forum, or at the mouth of one.</summary>
+    public GarageSite? GarageAt(double x, double y, double z) => InCarPark?.Invoke(x, y, z) == true ? Garages[0] : GarageNear(x, y);
+
     public static GarageSite? GarageNear(double x, double y)
     {
         foreach (var site in Garages)
@@ -161,7 +167,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     private void Store(PlayerId player, SimContext context)
     {
         if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || !Owns(v) || v.Towing is not null || v.Wrecked
-            || Math.Abs(v.Speed) > 1 || GarageNear(v.X, v.Y) is not { } site) return;
+            || Math.Abs(v.Speed) > 1 || GarageAt(v.X, v.Y, v.Z) is not { } site) return;
         if (!_garages.TryGetValue(player.Value, out var list)) _garages[player.Value] = list = [];
         list.Add(new Stored(v.Spec.Id, v.Paint, (int)v.Tuning, v.Health, v.Fuel, Now(context.Clock), site.Id));
         for (var seat = 0; seat < v.Occupants.Length; seat++)
@@ -174,7 +180,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     private void Fetch(PlayerId player, int which, SimContext context)
     {
         if (context.Find(player) is not { } who || vehicles.VehicleOf(player) is not null
-            || GarageNear(who.Position.X, who.Position.Y) is not { } site || !_garages.TryGetValue(player.Value, out var list)) return;
+            || GarageAt(who.Position.X, who.Position.Y, who.Position.Height) is not { } site || !_garages.TryGetValue(player.Value, out var list)) return;
         // the car picked in the hall, or else the last one brought
         var index = list.FindLastIndex(s => s.Garage == site.Id);
         for (int i = 0, n = 0; which >= 0 && i < list.Count; i++)
@@ -189,6 +195,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         }
         list.RemoveAt(index);
         var v = vehicles.Spawn(stored.Spec, who.Position.X + 2.5, who.Position.Y, who.Heading);
+        if (InCarPark?.Invoke(who.Position.X, who.Position.Y, who.Position.Height) == true) v.Z = who.Position.Height;
         (v.Paint, v.Tuning, v.Health, v.Fuel) = (stored.Paint, (TuningParts)stored.Tuning, stored.Health, stored.Fuel);
         Tell(player, "parking.fetched", context, euros);
     }
@@ -222,7 +229,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
                 if (map.Near(v.X, v.Y, BayReach) is not { Source: 0 } && map.LotAt(v.X, v.Y) is { } lot)
                     parked.In ??= (lot, map.ZoneNear(v.X, v.Y, ZoneReach), now);
             }
-            if (parked.Ticketed || !Pays(parked.Owner) || _wardens.Count >= Wardens || context.Clock is not { } clock || !Away(parked.Owner, v, context)) continue;
+            if (parked.Ticketed || !Pays(parked.Owner) || _wardens.Count >= Wardens || context.Clock is not { } clock || InCarPark?.Invoke(v.X, v.Y, v.Z) == true || !Away(parked.Owner, v, context)) continue;
             if (map.Near(v.X, v.Y, BayReach) is not { } bay) continue;
             var zone = bay.Zone ?? map.ZoneNear(v.X, v.Y, ZoneReach);
             var ticket = ParkingRules.Assess(bay.Group, zone, (Gde.Environment.Calendar.WeekdayOf(clock.Day) + 6) % 7, clock.Hour, _seconds - parked.Since, parked.PaidUntil, now);
