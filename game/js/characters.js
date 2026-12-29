@@ -145,7 +145,7 @@ export const CHARACTERS = [
     role: 'Kiezelcommissie. Wind tegen, beide kanten op.',
     bio: 'Van de Kiezelcommissie. Zijn neef werkt \'s nachts in het museum, en om twaalf uur gaan de camera\'s drie minuten uit.',
     quote: 'Dat mag ik eigenlijk niet zeggen.',
-    relation: 'Laat Tammo de KEI-race rijden.',
+    relation: 'Laat Tammo de Kiezelrace rijden.',
     missions: ['H5'],
   },
   {

@@ -39,7 +39,7 @@ try {
   fs.rmSync(path.join(tmp, 'voicelines/lines/b/kopie.mp3')); fs.rmSync(path.join(tmp, 'voicelines/lines/c/kopie2.mp3'));
 
   // 3. controle tegen de budgetten
-  const ruim = { clipGemiddeldKB: 25, clipMaxKB: 150, voicelinesMB: 320, audioTotaalMB: 550, dubbeleClipsMax: 0, sceneLadingMB: 1.5 };
+  const ruim = { clipGemiddeldKB: 25, clipMaxKB: 150, voicelinesMB: 320, audioTotaalMB: 620, dubbeleClipsMax: 0, sceneLadingMB: 1.5 };
   ok(controleer(m, ruim, null).length === 0, 'een kleine map is binnen alle budgetten');
   ok(controleer(m, { ...ruim, clipMaxKB: 25 }, null).some((x) => /grootste clip/.test(x) && /twee\.mp3/.test(x)), 'een te grote clip wordt gemeld met zijn naam');
   ok(controleer(m, { ...ruim, clipGemiddeldKB: 15 }, null).some((x) => /gemiddelde clip/.test(x)), 'een te zwaar gemiddelde wordt gemeld');

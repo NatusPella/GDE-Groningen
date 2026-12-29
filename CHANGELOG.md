@@ -69,9 +69,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het spel loopt niet meer vast bij het afsluiten (een crash bij het afsluiten op de pc). Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op oudere telefoons tekent het spel minder lampen tegelijk, zodat de eenvoudigere weergave minder van de grafische chip vraagt. Samen spelen: alleen beeld, per toestel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het spel loopt niet meer vast bij het afsluiten (een crash op de pc). Samen spelen: per speler.
-- Godot-versie (in aanbouw, nog niet uitgegeven): op Android kon het spel tijdens het laden of spelen afsluiten door een fout in de herhalende omgevingsgeluiden. Samen spelen: per toestel.
-- Godot-versie (in aanbouw, nog niet uitgegeven): op Android-toestellen zonder Vulkan tekent het spel minder lampen tegelijk, zodat de eenvoudigere weergave minder van de grafische chip vraagt. Samen spelen: alleen beeld, per toestel.
-- Godot-versie (in aanbouw, nog niet uitgegeven): het spel loopt niet meer vast bij het afsluiten (een crash op Windows). Samen spelen: per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): op sommige telefoons kon het spel tijdens het laden of spelen afsluiten door een fout in de herhalende omgevingsgeluiden. Samen spelen: per toestel.
 - Op de Grote Markt ligt geen water meer (de ondiepe spiegelvijver op het plein werd als vijver gebouwd), en water dat in de zomer droogstaat is er niet meer. Op de kaarten van de Godot-versie lopen geen donkere oeverlijnen meer dwars door het water. Samen spelen: de wereld en de kaart zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): Stoppen in het menu vraagt nu eerst of je het zeker weet; op de controller staat Terug klaar. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen valt op het tabblad Samen niets meer buiten beeld, en de knop voor je eigen verhaal staat er nog één keer. Samen spelen: alleen beeld, per speler.

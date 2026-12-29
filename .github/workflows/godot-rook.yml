@@ -272,7 +272,9 @@ jobs:
             -gpu swiftshader_indirect ${features[@]+"${features[@]}"} -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
-          adb root
+          # adbd restarts here and the connection can drop for a moment
+          adb root || true
+          sleep 10
           timeout 120 adb wait-for-device
           # boot_completed comes before the system is done: apps still change under it, which rebuilds the activity of
           # a game that has just started, and Godot then quits
