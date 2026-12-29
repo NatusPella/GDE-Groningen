@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: een weggestemde speler die de sessie host, blijft niet meer hangen als de overdracht niet meteen lukt; het spel probeert de volgende speler.
+- Samen spelen: wat bewoners je gevraagd hebben en briefjes die nog komen, gaan mee op bezoek en weer terug.
+- Samen spelen: ook op een heel trage verbinding blijft je voertuig gelijklopen met de host.
+- Samen spelen: een openbare dienst die de verbinding af en toe verbreekt, wordt na een lange sessie niet meer overgeslagen.
+
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de rand van de weg ziet eruit zoals in Nederland: stoepbanden met voegen, een goot met kolken, zand en onkruid, een scheve of ontbrekende tegel en reparaties in het asfalt. De stoep loopt door over de uitrit van een 30-straat of woonerf, een woonerf is één straatvlak zonder band, bij oversteekplaatsen en parkeervakken is de band verzonken en langs een landweg gaat het asfalt rommelig over in zand en gras. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, iedereen ziet hetzelfde.
