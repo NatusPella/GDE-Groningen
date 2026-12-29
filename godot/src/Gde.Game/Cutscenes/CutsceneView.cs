@@ -131,7 +131,7 @@ public partial class CutsceneView : Node3D
             var (head, half) = _choreography.Head(i, t);
             if (subjects.Count > 0 && !subjects.Contains(i) && FilmSight.Looms(camera, head, half)) continue;
             var speed = delta > 0 ? Math.Min(6, Math.Sqrt((x - wasX) * (x - wasX) + (y - wasY) * (y - wasY)) / delta) : 0;
-            var height = _base + pose.At.H;
+            var height = _base + pose.At.H + (_def.Set is null ? Lift(pose.At) : 0);
             var action = pose.Anim switch
             {
                 "walk" or "run" => CharacterAction.Move,
@@ -254,11 +254,12 @@ public partial class CutsceneView : Node3D
             _base = FilmRules.Base(_def.Set is not null && !_spot.Grounded, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
             _grounded = true;
         }
+        _origin = (originX, originY);
         for (var i = 0; i < _props.Length; i++)
         {
             var pose = _choreography.Prop(i, t);
             _props[i].Visible = pose.Visible;
-            _props[i].Position = Place(pose.At, originX, originY);
+            _props[i].Position = Place(pose.At, originX, originY) + (_def.Set is null ? Vector3.Up * Lift(pose.At) : Vector3.Zero);
             _props[i].Rotation = new Vector3(0, Yaw(pose.Facing), 0);
             _props[i].Scale = Vector3.One;
             if (_wings[i] is { } wings) wings.Visible = pose.At.H > 0.25 && _choreography.Prop(i, t + 0.05).At != pose.At;
@@ -277,10 +278,12 @@ public partial class CutsceneView : Node3D
                     _targets.Add(World(_choreography.Head(who, t).At));
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
+        if (_def.Set is not null) PlaceRoom(originX, originY);
+        else if (Lift(camera.Look) is var up and > 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
+        (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
-        if (_def.Set is not null) PlaceRoom(originX, originY);
         if (_set is not null)
         {
             _wallFaces.Clear();
@@ -295,6 +298,95 @@ public partial class CutsceneView : Node3D
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);
+    }
+
+    /// <summary>The baked meshes of the world, for what hides a face and what the feet stand on.</summary>
+    public Action<Aabb, List<(Mesh, Transform3D)>>? Solids { get; set; }
+
+    private readonly Dictionary<(int, int), float> _lifts = [];
+    private (double X, double Y) _origin;
+
+    // the film stands on one height; where the ground beside the spot lies higher, people stand on that and do not wade in it
+    private float Lift(Point p)
+    {
+        if (!IsInsideTree()) return 0;
+        var (x, y) = World(p);
+        var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
+        if (_lifts.TryGetValue(cell, out var lift)) return lift;
+        var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
+        var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
+        var mapped = _ground?.Invoke(x, y) ?? _base;
+        return _lifts[cell] = (float)Math.Clamp(Math.Max(mapped, drawn ?? _base) - _base, 0, 2.2);
+    }
+
+    private (int Shot, int Who) _framed = (-1, -1);
+
+    public void Recheck()
+    {
+        _framed = (-1, -1);
+        _lifts.Clear();
+    }
+    private Vector3? _retake;
+
+    /// <summary>What the last check of a speaking shot had to do, for the film harness; empty when the shot was right.</summary>
+    public string Complaint { get; private set; } = "";
+
+    // whoever talks must be in frame and in plain sight; if the shot as written does not do that, the lens moves (#1659)
+    private (Vector3 At, Vector3 Look) OnSpeaker(double t, Vector3 at, Vector3 look, float fov, double originX, double originY, Func<double, double, double, double, bool>? clear)
+    {
+        var who = -1;
+        // the words stay on screen a moment after they are said, so the picture stays with whoever said them
+        foreach (var line in _def.Lines)
+            if (t >= line.At && t < line.At + line.Dur + 3 && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var i && i >= 0 && _choreography.Visible(i, t)) who = i;
+        if (who < 0 || !IsInsideTree()) { Complaint = ""; return (at, look); }
+        var pose = _choreography.Actor(who, t);
+        var head = Place(_choreography.Head(who, t).At, originX, originY);
+        if (_def.Set is null) head.Y += Lift(pose.At);
+        var shot = _choreography.ShotIndex(t);
+        // a reaction shot is about the listener on purpose
+        if (_def.Shots[shot].Shot == "reaction") { Complaint = ""; return (at, look); }
+        var frame = GetViewport().GetVisibleRect().Size;
+        var aspect = frame.X / Math.Max(1, frame.Y);
+        // somebody who rises or walks can leave a still shot halfway
+        if (_framed != (shot, who) || _retake is null && Complaint.Length == 0 && !FilmEye.Framed(at, look, fov, aspect, head))
+        {
+            _framed = (shot, who);
+            _retake = null;
+            Complaint = "";
+            var eye = new FilmEye(GetTree().Root, _people, Solids, head, 14);
+            if (FilmEye.Framed(at, look, fov, aspect, head) && eye.Sees(at, head) && !eye.Crowded(at, look, fov, aspect)) return (at, look);
+            Complaint = FilmEye.Framed(at, look, fov, aspect, head) ? "hidden" : "out of frame";
+            var facing = pose.Facing + _spot.Facing;
+            foreach (var (away, turn, rise) in Retakes)
+            {
+                var (sin, cos) = Math.SinCos(facing + turn * Math.PI / 180);
+                var try_ = head + new Vector3((float)(cos * away), rise, (float)(sin * away));
+                var aim = head + Vector3.Down * 0.12f;
+                if (!FilmEye.Framed(try_, aim, fov, aspect, head) || !eye.Sees(try_, head) || eye.Crowded(try_, aim, fov, aspect)) continue;
+                if (_def.Set is null && clear is not null && !clear(try_.X + originX, try_.Z + originY, head.X + originX, head.Z + originY)) continue;
+                // not from behind somebody else's back
+                if (Enumerable.Range(0, _def.Actors.Length).Any(o => o != who && _choreography.Visible(o, t) && Crowds(try_, head, Place(_choreography.Head(o, t).At, originX, originY)))) continue;
+                // room around the lens: a wall at the elbow fills the picture as much as one in front of it
+                if (Enumerable.Range(0, 4).Any(n => eye.First(try_, try_ + new Vector3(Mathf.Cos(n * Mathf.Pi / 2), 0, Mathf.Sin(n * Mathf.Pi / 2)) * 0.45f) < 1)) continue;
+                _retake = try_ - head;
+                break;
+            }
+            if (_retake is null) Complaint += ", no better spot";
+        }
+        return _retake is { } from ? (head + from, head + Vector3.Down * 0.12f) : (at, look);
+    }
+
+    private static readonly (float Away, int Turn, float Rise)[] Retakes =
+        (from rise in new[] { 0.1f, 0.7f, 1.6f }
+         from away in new[] { 2.2f, 3.2f, 1.5f }
+         from turn in new[] { 25, -25, 0, 55, -55, 90, -90, 135, -135, 180 }
+         select (away, turn, rise)).ToArray();
+
+    private static bool Crowds(Vector3 eye, Vector3 head, Vector3 other)
+    {
+        var line = head - eye;
+        var along = Mathf.Clamp((other - eye).Dot(line) / line.LengthSquared(), 0, 1);
+        return along is > 0 and < 0.95f && (eye + line * along).DistanceTo(other) < 0.45f;
     }
 
     private ((double X, double Y) Eye, (double X, double Y) Look)? _sight;

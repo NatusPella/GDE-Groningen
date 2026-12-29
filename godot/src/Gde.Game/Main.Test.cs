@@ -339,10 +339,12 @@ public partial class Main
             else _filmFrames++;
             // run up to the moment, so walking and sitting down have happened as in the film
             _director.Seek(Math.Max(0, Middle(_filmShot) - Math.Max(0, 40 - _filmFrames) / 30.0));
+            // what moved since the first frames is looked at once more, with the world around it loaded
+            if (_filmFrames == 20) _director.Recheck();
             if (_filmFrames < 40) return;
             Directory.CreateDirectory(_shots!);
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
-            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s");
+            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s {_director.Complaint}");
         }
         do _filmShot++; while (_filmShot < film.Shots.Length && !Wanted(_filmShot, film.Shots.Length));
         if (_filmShot < film.Shots.Length)

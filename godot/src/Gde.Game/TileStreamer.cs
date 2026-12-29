@@ -630,6 +630,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         return picked;
     }
 
+    /// <summary>The baked meshes that reach into a box of the scene; they are no nodes, a film cannot find them itself.</summary>
+    public void Solids(Aabb around, List<(Mesh Mesh, Transform3D At)> into)
+    {
+        foreach (var tile in _tiles.Values)
+            foreach (var cell in tile.Cells)
+                foreach (var resource in cell.Resources)
+                    if (resource is Mesh mesh && Place(cell.X, cell.Y) is var at && (at * mesh.GetAabb()).Intersects(around)) into.Add((mesh, at));
+    }
+
     private Transform3D Place(double x, double y) => new(Basis.Identity, new Vector3((float)(x - _originX), 0, (float)(y - _originY)));
 
     private void Upload(Tile tile, Part part)
