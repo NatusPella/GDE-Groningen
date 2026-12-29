@@ -63,6 +63,29 @@ public static class StreetTests
     }
 
     [Test]
+    public static void ARealBayFillsAndEmptiesOutOfSight()
+    {
+        var (sim, vehicles, street) = New();
+        var data = new Gde.Parking.ParkingMap();
+        // two bays side by side in a car park off the road, 2.5 m apart
+        data.Add(new Gde.Parking.ParkingMap.Bay(100, 40, Gde.Parking.BayGroup.Other, null, (float)(Math.PI / 2), 1, 1, 1));
+        data.Add(new Gde.Parking.ParkingMap.Bay(102.5, 40, Gde.Parking.BayGroup.Other, null, (float)(Math.PI / 2), 1, 1, 2));
+        var (i, j) = WorldIndex.TileOf(100, 40);
+        street.Use(new ParkingBays(new NavGraph(), [new TileContent(new WorldTile("t", i, j, "", 0, 0), [], [], null)], null, data));
+        var taken = true;
+        street.Taken = _ => taken;
+        Put(sim, 100);
+        Run(sim, 30);
+        Check.Equal(2, vehicles.Vehicles.Count, "both, though they stand close");
+        taken = false;
+        Run(sim, 30);
+        Check.Equal(2, vehicles.Vehicles.Count, "nothing vanishes before your eyes");
+        Put(sim, 220);
+        Run(sim, 30);
+        Check.Equal(0, street.Count, "gone once out of sight");
+    }
+
+    [Test]
     public static void NothingStaysParkedOnAReservedRoad()
     {
         var (sim, vehicles, street) = New();

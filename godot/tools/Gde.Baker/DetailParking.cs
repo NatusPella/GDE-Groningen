@@ -1,3 +1,5 @@
+using System.IO.Compression;
+using System.Text.Json;
 using Gde.World;
 
 namespace Gde.Baker;
@@ -144,9 +146,48 @@ internal sealed partial class DetailParts
         }
     }
 
+    private Dictionary<(int, int), List<Bay>> _realBays = [];
+
+    // the places of the real data (game/data/parkeren_*.json.gz), where the game parks its cars
+    private void RealBays(string game)
+    {
+        foreach (var name in (ReadOnlySpan<string>)["groningen", "osm", "bgt"])
+        {
+            var file = Path.Combine(game, "data", $"parkeren_{name}.json.gz");
+            if (!File.Exists(file)) continue;
+            using var stream = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
+            using var document = JsonDocument.Parse(stream);
+            foreach (var cell in document.RootElement.GetProperty("cellen").EnumerateObject())
+            {
+                var comma = cell.Name.IndexOf(',');
+                var key = (int.Parse(cell.Name[..comma]), int.Parse(cell.Name[(comma + 1)..]));
+                if (!_realBays.TryGetValue(key, out var list)) _realBays[key] = list = [];
+                var v = cell.Value.EnumerateArray().Select(n => n.GetInt32()).ToArray();
+                for (var i = 0; i + 4 < v.Length; i += 5)
+                {
+                    var along = ((v[i + 3] >> 4) & 3) == 0;
+                    list.Add(new Bay(key.Item1 * 256 + v[i] / 10.0, key.Item2 * 256 + v[i + 1] / 10.0, v[i + 2] * Math.PI / 180,
+                        along ? 6 : 5, along ? 2 : 2.5));
+                }
+            }
+        }
+    }
+
+    private List<Bay> RealBaysIn(Lot lot)
+    {
+        var found = new List<Bay>();
+        for (var i = (int)Math.Floor(lot.MinX / 256); i <= (int)Math.Floor(lot.MaxX / 256); i++)
+            for (var j = (int)Math.Floor(lot.MinY / 256); j <= (int)Math.Floor(lot.MaxY / 256); j++)
+                if (_realBays.TryGetValue((i, j), out var list))
+                    found.AddRange(list.Where(b => DetailMap.Inside(b.X, b.Y, lot.Place.Outline!)));
+        return found;
+    }
+
     private void Parking(DetailMap map, Lot lot)
     {
-        var bays = LotBays(map, lot.Place);
+        var bays = RealBaysIn(lot);
+        // a car park the data knows nothing of gets rows laid out on its outline
+        if (bays.Count < 2) bays = LotBays(map, lot.Place);
         if (bays.Count < 2) return;
         Count("lots");
         Counts["bays"] = Counts.GetValueOrDefault("bays") + bays.Count;

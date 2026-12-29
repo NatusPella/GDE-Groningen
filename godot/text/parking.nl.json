@@ -14,6 +14,8 @@
   "parking.stored": "Je auto staat in de parkeergarage",
   "parking.fetched": "Uitrijden betaald: €{0}",
   "parking.garage_reason": "Parkeergarage",
+  "parking.lot_reason": "Parkeerterrein",
+  "parking.lot_paid": "Uitrijden van het parkeerterrein betaald: €{0}",
   "parking.ticket.chargehigh": "Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied (€{0})",
   "parking.ticket.chargelow": "Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied (€{0})",
   "parking.ticket.disabled": "Boete van de parkeerwacht: geparkeerd op een plek voor pashouders zonder pas (€{0})",

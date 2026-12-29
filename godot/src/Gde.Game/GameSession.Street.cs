@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Parking;
+using Gde.Traffic;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -10,6 +11,40 @@ public sealed partial class GameSession
     public StreetSystem Street { get; private set; } = null!;
 
     public ParkingSystem Parking { get; private set; } = null!;
+
+    private Lazy<ParkingMap>? _parkingData;
+
+    /// <summary>Every parking place of the real data; read once, also off the game thread while the streets are built.</summary>
+    private ParkingMap ParkingData
+    {
+        get
+        {
+            string Data(string name) => Path.Combine(GameDirectory, "data", name);
+            LazyInitializer.EnsureInitialized(ref _parkingData, () => new Lazy<ParkingMap>(() =>
+                ParkingMap.Load(Data("parkeren_groningen.json.gz"), Data("parkeren_osm.json.gz"), Data("parkeren_bgt.json.gz"))));
+            return _parkingData.Value;
+        }
+    }
+
+    // the hours of the roads shift the places that live by car; bays of the day and curve are the same for everyone
+    private double? RoadBusy(BayClass kind)
+    {
+        if (ParkingOccupancy.FollowsTraffic(kind) is null || Traffic.Profiles is not { } profiles) return null;
+        var road = kind switch
+        {
+            BayClass.Office => RoadKind.Regional,
+            BayClass.ParkAndRide or BayClass.Station => RoadKind.Ring,
+            _ => RoadKind.Street,
+        };
+        return profiles.Cars(road, Clock.Hour, Clock.Weekday, Clock.Day, 0);
+    }
+
+    private bool ParkingTaken(Bay bay)
+    {
+        var chance = ParkingOccupancy.Chance(bay.Kind, Clock.Hour, Clock.Weekday, Clock.Day, RoadBusy(bay.Kind));
+        // a kerb place without data is one of the few that ever fill, as it was
+        return ParkingOccupancy.Roll(bay.Key, Clock.Day) * (bay.Real ? 1 : ParkingOccupancy.KerbFull) < chance;
+    }
 
     private bool EventGround(double x, double y)
     {
@@ -26,17 +61,16 @@ public sealed partial class GameSession
 
     private void AddStreet(ParkingBays bays)
     {
-        string Data(string name) => Path.Combine(GameDirectory, "data", name);
-        var bayMap = ParkingMap.Load(Data("parkeren_groningen.json.gz"), Data("parkeren_osm.json.gz"), Data("parkeren_bgt.json.gz"));
         Vehicles.PoliceNear = OfficerNear;
-        Parking = new ParkingSystem(bayMap, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
+        Parking = new ParkingSystem(ParkingData, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
         // nothing parks on the route of a mission or on the ground of a running event (evenementenlive.js)
         Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y);
         Street.Indoors = InHall;
-        Street.Taken = bay => ParkingFill.Taken(bay.Key, Clock.Day, Clock.Hour, Clock.Weekday is 0 or 6);
+        Street.Taken = ParkingTaken;
+        Street.Day = () => Clock.Day;
         Simulation.Add(Street);
         AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);

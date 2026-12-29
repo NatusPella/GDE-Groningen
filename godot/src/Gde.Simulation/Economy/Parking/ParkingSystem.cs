@@ -40,6 +40,8 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         public required PlayerId Owner;
         public double Since = -1, PaidUntil;
         public bool Ticketed;
+        /// <summary>The car park it stands in and since which game minute, for the bill on leaving.</summary>
+        public (Lot Lot, Zone? Zone, double From)? In;
     }
 
     public sealed class Warden
@@ -93,7 +95,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     /// <summary>What the meter here would ask of this player now, in whole euros; null when there is nothing to buy.</summary>
     public (long Euros, int Minutes)? Offer(PlayerId player, WorldPos at, double now)
     {
-        if (!Pays(player) || !map.MeterNear(at.X, at.Y, MeterReach) || Car(player, at) is not var (parked, v) || map.Near(v.X, v.Y, ZoneReach)?.Zone is not { } zone) return null;
+        if (!Pays(player) || !map.MeterNear(at.X, at.Y, MeterReach) || Car(player, at) is not var (parked, v) || map.ZoneNear(v.X, v.Y, ZoneReach) is not { } zone) return null;
         if (ParkingRules.Buy(zone, now, parked.PaidUntil) is not var (cents, until)) return null;
         return (Math.Max(1, (cents + 99) / 100), (int)(until - now));
     }
@@ -191,12 +193,19 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
             if (v.Driver is not null || Math.Abs(v.Speed) >= 0.3)
             {
                 (parked.Since, parked.Ticketed) = (-1, false);
+                if (v.Driver is not null) Leave(parked, now, context);
                 continue;
             }
-            if (parked.Since < 0) parked.Since = _seconds;
+            if (parked.Since < 0)
+            {
+                parked.Since = _seconds;
+                // a bay of the municipality has its own rules; elsewhere the car park asks on leaving
+                if (map.Near(v.X, v.Y, BayReach) is not { Source: 0 } && map.LotAt(v.X, v.Y) is { } lot)
+                    parked.In ??= (lot, map.ZoneNear(v.X, v.Y, ZoneReach), now);
+            }
             if (parked.Ticketed || !Pays(parked.Owner) || _wardens.Count >= Wardens || context.Clock is not { } clock || !Away(parked.Owner, v, context)) continue;
             if (map.Near(v.X, v.Y, BayReach) is not { } bay) continue;
-            var zone = bay.Zone ?? map.Near(v.X, v.Y, ZoneReach)?.Zone;
+            var zone = bay.Zone ?? map.ZoneNear(v.X, v.Y, ZoneReach);
             var ticket = ParkingRules.Assess(bay.Group, zone, (Gde.Environment.Calendar.WeekdayOf(clock.Day) + 6) % 7, clock.Hour, _seconds - parked.Since, parked.PaidUntil, now);
             if (ticket == Ticket.None) continue;
             parked.Ticketed = true;
@@ -204,6 +213,16 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
             var from = new WorldPos(v.X + Math.Cos(angle) * WardenStart, v.Y + Math.Sin(angle) * WardenStart, v.Z);
             _wardens.Add(new Warden { Vehicle = parked.Vehicle, Owner = parked.Owner, Ticket = ticket, Position = from, Home = from });
         }
+    }
+
+    private void Leave(Parked parked, double now, SimContext context)
+    {
+        if (parked.In is not var (lot, zone, from)) return;
+        parked.In = null;
+        if (!Pays(parked.Owner) || now - from < 5) return;
+        var euros = Math.Min(lot.Bill(now - from, zone), wallet.Balance(parked.Owner));
+        if (euros > 0 && wallet.TrySpend(parked.Owner, euros, new TextKey("parking.lot_reason"), context))
+            Tell(parked.Owner, "parking.lot_paid", context, euros);
     }
 
     // whoever gets out of an own vehicle has parked it

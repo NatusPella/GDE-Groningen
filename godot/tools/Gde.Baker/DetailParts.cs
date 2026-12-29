@@ -105,6 +105,7 @@ internal sealed partial class DetailParts
         var facilities = new Facilities(game, map.Bounds,
             (x, y) => built.Contains(((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM))));
         var lots = Lots(facilities);
+        RealBays(game);
         var painted = new HashSet<Lot>(ReferenceEqualityComparer.Instance);
         var garages = Garages(facilities);
         var sheds = new HashSet<(double, double)>();

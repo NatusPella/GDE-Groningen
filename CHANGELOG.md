@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): geparkeerde auto's staan op de echte parkeerplekken van de provincie, de straat loopt vol en leeg naar plek, dag en uur (wonen, kantoor, winkelen met koopavond, uitgaan, vakantie) en niet elke auto staat recht. Een parkeerterrein of garage met betaald parkeren vraagt geld bij het wegrijden, parkeerautomaten staan op hun echte plek en oplaadplekken en laad- en losplekken zijn niet meer verwisseld. Samen spelen: de plekken en auto's zijn van de wereld en voor iedereen gelijk; bon en betaling zijn per speler; speel met dezelfde versie.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): elk spel heeft een eigen stem, de eerste dienst van een bijbaan vertelt een verhaaltje, en in Dorpscafé De Zeedijk kun je sjoelen. Samen spelen: per speler; sjoelen speel je tegen elkaar.
 - Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.
