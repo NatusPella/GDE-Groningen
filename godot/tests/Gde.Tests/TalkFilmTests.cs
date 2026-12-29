@@ -1,0 +1,46 @@
+using Gde.Cutscenes;
+using Gde.Story;
+
+namespace Gde.Tests;
+
+public static class TalkFilmTests
+{
+    [Test]
+    public static void EveryTalkOfActEightCanBeStaged()
+    {
+        var content = StoryContent.Load(Path.Combine(StoryRealWorldTests.Data(), "story"));
+        var films = CutsceneLibrary.Load(Path.Combine(StoryRealWorldTests.Data(), "cutscenes"));
+        var staged = 0;
+        foreach (var step in content.Steps)
+            foreach (var id in step.Stages.Where(s => s.Kind == StageKind.Scene).SelectMany(s => s.Scenes))
+            {
+                if (films.Covers(id) || content.Scene(id) is not { } scene || !TalkFilm.Fits(scene)) continue;
+                var film = TalkFilm.Build(scene, _ => false);
+                var motion = new Choreography(film);
+                for (var t = 0.0; t < film.Duration; t += 0.5) motion.Camera(t);
+                Check.Equal(scene.Lines.Length, film.Lines.Length, id);
+                var run = 0;
+                foreach (var shot in film.Shots)
+                    Check.That((run = shot.Shot == "ots" ? run + 1 : 0) <= 3, id + ": too many over the shoulder");
+                staged++;
+            }
+        Check.That(staged >= 30, $"only {staged} talks staged");
+    }
+}
+
+public static class FilmRhythmTests
+{
+    [Test]
+    public static void NeverMoreThanThreeOverTheShoulderInARow()
+    {
+        var files = Directory.GetFiles(Path.Combine(StoryRealWorldTests.Data(), "cutscenes"), "cutscenes.act*.json")
+            .Where(f => !f.EndsWith("act1.json", StringComparison.Ordinal)).ToHashSet();
+        var later = files.SelectMany(f => CutsceneLibrary.Parse(File.ReadAllText(f)).All).Select(f => f.Id).ToHashSet();
+        foreach (var film in CutsceneLibrary.Load(Path.Combine(StoryRealWorldTests.Data(), "cutscenes")).All.Where(f => later.Contains(f.Id)))
+        {
+            var run = 0;
+            foreach (var shot in film.Shots)
+                Check.That((run = shot.Shot == "ots" ? run + 1 : 0) <= Coverage.MostInARow, film.Id);
+        }
+    }
+}

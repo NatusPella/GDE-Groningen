@@ -129,6 +129,7 @@ public sealed class CutsceneLibrary
 
     private readonly Dictionary<string, Lazy<CutsceneDef>> _byFirstScene = [];
     private readonly Lazy<CutsceneDef[]> _all;
+    private readonly HashSet<string> _covered;
 
     public CutsceneDef[] All => _all.Value;
 
@@ -138,9 +139,16 @@ public sealed class CutsceneLibrary
     {
         var films = cutscenes.Select(c => (c.Scenes, Film: new Lazy<CutsceneDef>(() => direct?.Invoke(c) ?? c))).ToArray();
         _all = new(() => [.. films.Select(f => f.Film.Value)]);
+        _covered = [.. films.SelectMany(f => f.Scenes)];
         // every film of the game has scenes; one without could only be played by name
         foreach (var (scenes, film) in films.Where(f => f.Scenes.Length > 0)) _byFirstScene.TryAdd(scenes[0], film);
     }
+
+    /// <summary>Whether this story scene is part of a film, as its first or a later one.</summary>
+    public bool Covers(string scene) => _covered.Contains(scene);
+
+    /// <summary>Drops a film staged for one playing, so the next one stands where the player is then.</summary>
+    public void Forget(string scene) => _byFirstScene.Remove(scene);
 
     /// <summary>A film staged at run time.</summary>
     public void Add(CutsceneDef film) => _byFirstScene[film.Scenes[0]] = new(film);
@@ -160,8 +168,12 @@ public sealed class CutsceneLibrary
     {
         // the rooms lie beside the directory of the films, and are only read when a film is first directed
         var rooms = new Lazy<IReadOnlyDictionary<string, SetSight>>(() => SetSight.Load(Path.GetDirectoryName(Path.GetFullPath(directory))!));
-        return new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All),
-            film => Coverage.Direct(film, rooms.Value));
+        var files = Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal)
+            .Select(f => (Opening: f.EndsWith("act1.json", StringComparison.Ordinal), Films: Parse(File.ReadAllText(f)).All)).ToArray();
+        // the films of the first act keep their own rhythm
+        var opening = files.Where(f => f.Opening).SelectMany(f => f.Films).Select(f => f.Id).ToHashSet();
+        return new(files.SelectMany(f => f.Films),
+            film => opening.Contains(film.Id) ? Coverage.Direct(film, rooms.Value) : Coverage.Rhythm(Coverage.Direct(film, rooms.Value)));
     }
 }
 
