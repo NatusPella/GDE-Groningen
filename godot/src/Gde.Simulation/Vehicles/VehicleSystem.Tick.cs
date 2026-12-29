@@ -111,7 +111,14 @@ public sealed partial class VehicleSystem
             else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
             if (v.Sink != SinkPhase.None) return;
         }
-        if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
+        if (!spec.Flies && spec.Family != VehicleFamily.Boat)
+        {
+            var (cx, cy) = world.Carry(v.X, v.Y, v.Z, dt);
+            v.X += cx;
+            v.Y += cy;
+            v.Speed = Math.Clamp(v.Speed, -world.SpeedCap(v.X, v.Y, v.Z), world.SpeedCap(v.X, v.Y, v.Z));
+            v.Z = world.HeightFor(v.X, v.Y, v.Z);
+        }
         if (!spec.Flies && spec.Family != VehicleFamily.Boat) Bounced(v, dt);
         if (spec.Family == VehicleFamily.Bicycle && (v.Input.Trick || !v.Bike.Idle))
         {
@@ -215,7 +222,7 @@ public sealed partial class VehicleSystem
     private void Obstacles(Vehicle v, double fromX, double fromY, SimContext context)
     {
         Span<Obstacle> found = stackalloc Obstacle[32];
-        var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        var n = world.ObstaclesFor(v.X, v.Y, v.Z, v.Spec.Length / 2 + 1, found);
         if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);
         for (var i = 0; i < n; i++)
         {

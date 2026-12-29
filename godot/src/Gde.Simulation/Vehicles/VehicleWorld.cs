@@ -24,6 +24,21 @@ public interface IVehicleWorld
 
     double GroundHeight(double x, double y) => 0;
 
+    /// <summary>The surface under something that knows its own height, where floors lie above each other (a car park).</summary>
+    double HeightFor(double x, double y, double z) => GroundHeight(x, y);
+
+    /// <summary>Like <see cref="Obstacles"/>, for something at height z: a level below the street has walls of its own.</summary>
+    int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found) => Obstacles(x, y, radius, found);
+
+    /// <summary>What a moving walkway adds to a position in <paramref name="seconds"/>.</summary>
+    (double Dx, double Dy) Carry(double x, double y, double z, double seconds) => default;
+
+    /// <summary>The fastest something may go here: a bike that is pushed.</summary>
+    double SpeedCap(double x, double y, double z) => double.PositiveInfinity;
+
+    /// <summary>The place in a rack that takes a bike left here, or null.</summary>
+    (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => null;
+
     /// <summary>Whether a boat floats here; a bridge over the water does not count.</summary>
     bool Floatable(double x, double y) => SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
 

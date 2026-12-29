@@ -37,6 +37,24 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
 
+    // the same look for what lies underground: it does not go dark when the building closes
+    private static readonly StandardMaterial3D Under = (StandardMaterial3D)Flat.Duplicate();
+
+    private readonly ShaderMaterial _glazing = Shaded("forum_glass");
+    private Node3D? _festoons;
+
+    /// <summary>The hours the building is open; its windows are lit and people are inside.</summary>
+    public static bool OpenAt(double hour) => hour is >= 8 and < 24;
+
+    // what is seen through the windows is what is inside: after closing the lamps are out and nobody is there
+    private void Hours(double hour)
+    {
+        var open = OpenAt(hour);
+        _glazing.SetShaderParameter("open", open ? 1f : 0f);
+        Flat.AlbedoColor = open ? Colors.White : new Color(0.16f, 0.17f, 0.22f);
+        if (_festoons is not null) _festoons.Visible = hour is >= 21 or < 6;
+    }
+
     private static ShaderMaterial Shaded(string name) => new() { Shader = GD.Load<Shader>($"res://Forum/{name}.gdshader") };
 
     private static Color C(uint rgb) => new((rgb << 8) | 0xff);
@@ -69,7 +87,10 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
             _interior.Position = at;
             _interior.Visible = distance < InteriorFrom + 20;
         }
-        Crowd(delta, distance < CrowdFrom, at.Y, originX, originY, clock);
+        var hour = clock / 60 % 24;
+        Hours(hour);
+        UpdateUnder(at, distance);
+        Crowd(delta, distance < CrowdFrom && OpenAt(hour), at.Y, originX, originY, clock);
     }
 
     // ----- visitors -----
@@ -113,7 +134,12 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
 
     private enum Pane { Window, Ribbon, Door, Wall }
 
-    private readonly record struct Opening(int Face, double S0, double S1, double H0, double H1, Pane Kind, double Slant = 0);
+    // S0..S1 along the foot of the opening, T0..T1 along its head: a band may end on the diagonal
+    private readonly record struct Opening(int Face, double S0, double S1, double H0, double H1, Pane Kind, double Slant, double T0, double T1)
+    {
+        public double Left(double h) => S0 + (T0 - S0) * (h - H0) / (H1 - H0);
+        public double Right(double h) => S1 + (T1 - S1) * (h - H0) / (H1 - H0);
+    }
 
     // the openings after the photographs: stepped window ribbons on the north, the tall atrium glass, rows of small squares
     private static List<Opening> Openings()
@@ -121,10 +147,10 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         var list = new List<Opening>();
         double Length(int i) => (On(i, 1, 0) - On(i, 0, 0)).Length();
         bool Free(int f, double s0, double s1, double h0, double h1) =>
-            list.All(o => o.Face != f || s1 < o.S0 - 0.01 || s0 > o.S1 + 0.01 || h1 < o.H0 - 0.2 || h0 > o.H1 + 0.2);
-        void Add(int f, double s0, double s1, double h0, double h1, Pane kind = Pane.Window, double slant = 0)
+            list.All(o => o.Face != f || s1 < Math.Min(o.S0, o.T0) - 0.01 || s0 > Math.Max(o.S1, o.T1) + 0.01 || h1 < o.H0 - 0.2 || h0 > o.H1 + 0.2);
+        void Add(int f, double s0, double s1, double h0, double h1, Pane kind = Pane.Window, double slant = 0, double? t0 = null, double? t1 = null)
         {
-            if (Free(f, s0, s1, h0, h1)) list.Add(new(f, s0, s1, h0, h1, kind, slant));
+            if (Free(f, Math.Min(s0, t0 ?? s0), Math.Max(s1, t1 ?? s1), h0, h1)) list.Add(new(f, s0, s1, h0, h1, kind, slant, t0 ?? s0, t1 ?? s1));
         }
 
         // doors and the glazed plinth
@@ -141,15 +167,21 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         Add(4, 0.01, 0.4, 14, 22.6, Pane.Ribbon, 0.05);
         Add(4, 0.01, 0.24, 23, 31.6, Pane.Ribbon, 0.05);
 
-        // the cascade of ribbons over the north side
-        Add(7, 0.12, 1, 35.4, 39.2, Pane.Ribbon, 0.035);
-        Add(8, 0, 0.55, 35.4, 39.2, Pane.Ribbon, 0.035);
-        Add(7, 0.55, 1, 29.6, 33.4, Pane.Ribbon, 0.035);
-        Add(8, 0, 0.45, 29.6, 33.4, Pane.Ribbon, 0.035);
-        Add(8, 0.02, 0.9, 23.4, 27.4, Pane.Ribbon, 0.04);
-        Add(8, 0.38, 1, 16.2, 22.4, Pane.Ribbon, 0.05);
-        Add(9, 0, 0.22, 16.2, 22.4, Pane.Ribbon, 0.05);
-        Add(8, 0.22, 0.95, 9.6, 14.6, Pane.Ribbon, 0.05);
+        // over the north side broad bands that step down to the east, their ends and the links between them on the slant
+        const Pane R = Pane.Ribbon;
+        Add(7, 0.12, 1, 34.6, 38.6, R, 0.035, 0.18, 1);
+        Add(8, 0, 0.62, 34.6, 38.6, R, 0.035, 0, 0.5);
+        Add(8, 0.3, 0.44, 31.7, 34.3, R, 0, 0.42, 0.56);
+        Add(7, 0.5, 1, 27.4, 31.4, R, 0.035, 0.56, 1);
+        Add(8, 0, 0.5, 27.4, 31.4, R, 0.035);
+        Add(8, 0.56, 0.98, 25.2, 29.4, R, 0.04, 0.66, 0.98);
+        Add(8, 0.12, 0.72, 19.5, 24, R, 0.04, 0.06, 0.86);
+        Add(8, 0.6, 0.76, 14.9, 19.2, R, 0, 0.48, 0.64);
+        Add(8, 0.3, 1, 8, 14.6, R, 0.05, 0.4, 1);
+        Add(9, 0, 0.3, 8, 14.6, R, 0.05, 0, 0.2);
+        // the dark slot above the highest band
+        Add(7, 0.3, 0.9, 40.5, 41.2);
+        Add(8, 0.1, 0.55, 40.5, 41.2);
 
         // the west end: rows of broad windows
         foreach (var h in new[] { 6.4, 10.8, 24.4, 28.8, 37.8 })
@@ -189,31 +221,40 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         {
             var mine = openings.Where(o => o.Face == f).ToList();
             var len = (On(f, 1, 0) - On(f, 0, 0)).Length();
-            var ss = new SortedSet<double> { 0, 1 };
+            // slab by slab: the panes are trapezoids and the stone fills what lies between them
             var hs = new SortedSet<double> { 0, ForumPlan.Top };
-            for (var k = 1; k < 8; k++) ss.Add(k / 8.0);
             foreach (var h in ForumPlan.Levels) hs.Add(h);
             foreach (var o in mine)
             {
-                ss.Add(o.S0);
-                ss.Add(o.S1);
                 hs.Add(o.H0);
                 hs.Add(o.H1);
             }
-            double[] s = [.. ss], hh = [.. hs];
+            double[] hh = [.. hs];
             for (var j = 0; j + 1 < hh.Length; j++)
-                for (var i = 0; i + 1 < s.Length; i++)
+            {
+                double h0 = hh[j], h1 = hh[j + 1], t0 = h0 / ForumPlan.Top, t1 = h1 / ForumPlan.Top;
+                void Strip(double a0, double b0, double a1, double b1, Mesher to)
                 {
-                    double sm = (s[i] + s[i + 1]) / 2, hm = (hh[j] + hh[j + 1]) / 2;
-                    double t0 = hh[j] / ForumPlan.Top, t1 = hh[j + 1] / ForumPlan.Top;
-                    var kind = mine.Where(o => sm > o.S0 && sm < o.S1 && hm > o.H0 && hm < o.H1).Select(o => (Pane?)o.Kind).FirstOrDefault() ?? Pane.Wall;
-                    if (kind == Pane.Door) continue;
-                    var into2 = kind == Pane.Wall ? stone : glass;
-                    var outward = Out(f, sm, hm / ForumPlan.Top);
-                    Vector2 Uv(double a, double h) => new((float)(a * len), (float)h);
-                    into2.Quad(On(f, s[i], t0), On(f, s[i + 1], t0), On(f, s[i + 1], t1), On(f, s[i], t1), outward, Colors.White,
-                        Uv(s[i], hh[j]), Uv(s[i + 1], hh[j]), Uv(s[i + 1], hh[j + 1]), Uv(s[i], hh[j + 1]));
+                    var parts = Math.Max(1, (int)Math.Ceiling(Math.Max(b0 - a0, b1 - a1) * 8));
+                    for (var i = 0; i < parts; i++)
+                    {
+                        double p = i / (double)parts, q = (i + 1) / (double)parts;
+                        double sa = a0 + (b0 - a0) * p, sb = a0 + (b0 - a0) * q, sc = a1 + (b1 - a1) * q, sd = a1 + (b1 - a1) * p;
+                        var outward = Out(f, (sa + sc) / 2, (t0 + t1) / 2);
+                        Vector2 Uv(double a, double h) => new((float)(a * len), (float)h);
+                        to.Quad(On(f, sa, t0), On(f, sb, t0), On(f, sc, t1), On(f, sd, t1), outward, Colors.White,
+                            Uv(sa, h0), Uv(sb, h0), Uv(sc, h1), Uv(sd, h1));
+                    }
                 }
+                double last0 = 0, last1 = 0;
+                foreach (var o in mine.Where(o => o.H0 <= h0 + 1e-6 && o.H1 >= h1 - 1e-6).OrderBy(o => o.S0))
+                {
+                    Strip(last0, o.Left(h0), last1, o.Left(h1), stone);
+                    if (o.Kind != Pane.Door) Strip(o.Left(h0), o.Right(h0), o.Left(h1), o.Right(h1), glass);
+                    (last0, last1) = (o.Right(h0), o.Right(h1));
+                }
+                Strip(last0, 1, last1, 1, stone);
+            }
             // frames standing proud of the stone, mullions over the ribbons
             foreach (var o in mine)
             {
@@ -222,21 +263,22 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 for (var k = 0; k < 4; k++)
                 {
                     double a0 = o.S0 + (o.S1 - o.S0) * k / 4, a1 = o.S0 + (o.S1 - o.S0) * (k + 1) / 4;
-                    trim.Beam(On(f, a0, t1, 0.05), On(f, a1, t1, 0.05), thick, frame);
+                    double b0 = o.T0 + (o.T1 - o.T0) * k / 4, b1 = o.T0 + (o.T1 - o.T0) * (k + 1) / 4;
+                    trim.Beam(On(f, b0, t1, 0.05), On(f, b1, t1, 0.05), thick, frame);
                     if (o.Kind != Pane.Door && o.H0 > 0) trim.Beam(On(f, a0, t0, 0.05), On(f, a1, t0, 0.05), thick, frame);
                 }
-                trim.Beam(On(f, o.S0, t0, 0.05), On(f, o.S0, t1, 0.05), thick, frame);
-                trim.Beam(On(f, o.S1, t0, 0.05), On(f, o.S1, t1, 0.05), thick, frame);
+                trim.Beam(On(f, o.S0, t0, 0.05), On(f, o.T0, t1, 0.05), thick, frame);
+                trim.Beam(On(f, o.S1, t0, 0.05), On(f, o.T1, t1, 0.05), thick, frame);
                 if (o.Kind == Pane.Ribbon)
                 {
                     var step = 1.25 / len;
                     for (var a = o.S0 + step; a < o.S1 - step / 2; a += step)
                     {
                         var lean = Math.Min(o.Slant * (o.H1 - o.H0) / 6, o.S1 - a);
-                        trim.Beam(On(f, a, t0, 0.04), On(f, a + lean, t1, 0.04), 0.09f, mullion);
+                        if (a + lean > o.T0 && a + lean < o.T1) trim.Beam(On(f, a, t0, 0.04), On(f, a + lean, t1, 0.04), 0.09f, mullion);
                     }
                     if (o.H1 - o.H0 > 5)
-                        trim.Beam(On(f, o.S0, (t0 + t1) / 2, 0.04), On(f, o.S1, (t0 + t1) / 2, 0.04), 0.12f, mullion);
+                        trim.Beam(On(f, (o.S0 + o.T0) / 2, (t0 + t1) / 2, 0.04), On(f, (o.S1 + o.T1) / 2, (t0 + t1) / 2, 0.04), 0.12f, mullion);
                 }
                 if (o.Kind == Pane.Door)
                 {
@@ -254,7 +296,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
             // the glass parapet of the roof
             var rim = Out(f, 0.5, 0.98);
             var back = new Vector3(rim.X, 0, rim.Z).Normalized() * -0.25f;
-            Vector3 lo0 = On(f, 0, 1) + back, lo1 = On(f, 1, 1) + back, up = new(0, 1.35f, 0);
+            Vector3 lo0 = On(f, 0, 1) + back, lo1 = On(f, 1, 1) + back, up = new(0, 1.8f, 0);
             glass.Quad(lo0, lo1, lo1 + up, lo0 + up, rim, Colors.White);
             trim.Beam(lo0 + up, lo1 + up, 0.09f, mullion);
             trim.Beam(On(f, 0, 1), On(f, 1, 1), 0.3f, C(0xcdc2a8));
@@ -286,13 +328,35 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 trim.Box(u, ForumPlan.Top, 0, 0.27, 0.012, 10, C((int)Math.Round(u / 0.3) % 2 == 0 ? 0xa9794cu : 0x9d7047u));
         // the walls of the sunken terrace with their glass railing
         double cw = ForumPlan.CourtWest, ce = ForumPlan.CourtEast, cn = ForumPlan.CourtNorth, cs = ForumPlan.CourtSouth;
-        foreach (var (u0, v0, u1, v1) in new[] { (cw, cn, ce, cn), (ce, cs, cw, cs), (cw, cs, cw, cn), (ce, cn, ce, -6.1), (ce, -0.9, ce, cs) })
+        foreach (var (u0, v0, u1, v1) in new[] { (cw, cn, ce, cn), (ce, cs, cw, cs), (cw, cs, cw, cn), (ce, cn, ce, -8.8), (ce, 3.8, ce, cs) })
         {
             Vector3 a = P(u0, ForumPlan.Top, v0), b = P(u1, ForumPlan.Top, v1), rise = new(0, 1.1f, 0);
             glass.Quad(a, b, b + rise, a + rise, Vector3.Forward, Colors.White);
             trim.Beam(a + rise, b + rise, 0.08f, mullion);
             trim.Beam(a, b, 0.4f, C(0xa9a08c));
         }
+        var stair = ForumPlan.Ramps[^1];
+        for (var k = 1; k < 8; k += 2)
+            foreach (var at in new[] { -4.6, -1.6, 3.4 })
+            {
+                double u = stair.U0 + (stair.U1 - stair.U0) * k / 8.0, h = stair.HeightAt(u, stair.V0) ?? ForumPlan.Top;
+                trim.Box(u, h + 0.02, stair.V0 + at, 0.7, 0.1, 1.2, C(0xe07b2c));
+            }
+        for (var u = cw + 1.5; u < ce; u += 2.6)
+            foreach (var v in new[] { cn + 0.05, cs - 0.05 })
+                trim.Box(u, ForumPlan.Levels[ForumPlan.Roof - 1] + 2.4, v, 0.14, 0.7, 0.06, C(0xffe2a8));
+        var bulbs = new Mesher(false);
+        foreach (var (u0, v0, u1, v1) in new[] { (10.0, -9.0, 23.0, 4.0), (23.0, -9.0, 10.0, 4.0), (-32.0, -4.0, -20.0, 4.0), (-32.0, 4.0, -20.0, -4.0) })
+            for (var i = 0; i <= 24; i++)
+            {
+                var t = i / 24.0;
+                double u = u0 + (u1 - u0) * t, w = v0 + (v1 - v0) * t, h = ForumPlan.Top + 3.4 - Math.Sin(t * Math.PI) * 0.6;
+                bulbs.Box(u, h, w, 0.12, 0.12, 0.12, C(0xffd58a));
+                if (i is 0 or 24) trim.Box(u, ForumPlan.Top, w, 0.08, 3.5, 0.08, C(0x35393d));
+            }
+        _festoons = new Node3D { Visible = false };
+        into.AddChild(_festoons);
+        if (bulbs.Instance(Under) is { } strings) _festoons.AddChild(strings);
         foreach (var lift in ForumPlan.Lifts)
         {
             trim.Box(lift.U, ForumPlan.Top, lift.V, ForumPlan.LiftHalfU * 2, 2.8, ForumPlan.LiftHalfV * 2, C(0xc3b89c));
@@ -300,7 +364,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
             foreach (var dv in new[] { -2.0, 0, 2.0 })
                 trim.Box(lift.U + lift.Face * (ForumPlan.LiftHalfU + 0.02), ForumPlan.Top, lift.V + dv, 0.04, 2.3, 1.3, C(0x6f7478));
         }
-        foreach (var node in new[] { stone.Instance(Shaded("forum_stone")), glass.Instance(Shaded("forum_glass")), trim.Instance(Lit) })
+        foreach (var node in new[] { stone.Instance(Shaded("forum_stone")), glass.Instance(_glazing), trim.Instance(Lit) })
             if (node is not null) into.AddChild(node);
     }
 
@@ -630,7 +694,14 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 m.Box(u, h, v - p.LenV / 2 - 0.8, p.LenU, p.Height, 1.5, C(0xe9e7e2));
                 break;
             case PropKind.Tree:
-                m.Box(u, h, v, 1.4, 0.5, 1.4, C(0xa9865c));
+                // an olive in its pot with a round bench about it
+                for (var i = 0; i < 16; i++)
+                {
+                    var a = i * Math.Tau / 16;
+                    m.Box(u + Math.Cos(a) * 1.15, h + 0.38, v + Math.Sin(a) * 1.15, 0.42, 0.08, 0.5, C(0xa9865c), a);
+                    if (i % 4 == 0) m.Box(u + Math.Cos(a) * 1.15, h, v + Math.Sin(a) * 1.15, 0.3, 0.38, 0.1, C(0x3a3c40), a);
+                }
+                m.Box(u, h, v, 1.1, 0.55, 1.1, C(0x6f6a62), 0.78);
                 m.Box(u, h + 0.5, v, 0.18, 1.2, 0.18, C(0x6b5138));
                 m.Box(u, h + 1.6, v, 1.3, 0.7, 1.3, C(0x7d9a6a), 0.5);
                 m.Box(u, h + 2.2, v, 0.8, 0.5, 0.8, C(0x8aa876), 1.1);
@@ -687,7 +758,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 paving.Quad(a, b, c, d, Vector3.Up, new Color(tone, tone * 0.96f, tone * 0.9f));
             }
         // long stone sitting ledges, benches, planters with summer trees
-        foreach (var (u, v) in new[] { (-34.0, 17.0), (-22, 22.0), (-12, 27.0) })
+        foreach (var (u, v) in new[] { (-34.0, 17.0), (-22, 19.5), (-12, 27.0) })
         {
             things.Box(u, 0, v, 6, 0.45, 0.8, C(0xc9bfa8), 0.42);
             things.Box(u, 0.45, v, 6, 0.06, 0.55, C(0x9a7148), 0.42);

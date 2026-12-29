@@ -618,13 +618,39 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>
     public void Bare(double x, double y, double halfWidth, double halfDepth) => _green.Hole(x, y, halfWidth, halfDepth);
 
+    private readonly Vector4[] _cutA = new Vector4[32], _cutB = new Vector4[32];
+    private int _cutN;
+    private (Vector4 A, Vector4 B)[] _standingCuts = [];
+
     public void Cut(Vector4[] a, Vector4[] b, int count)
+    {
+        _cutN = Math.Min(count, _cutA.Length);
+        Array.Copy(a, _cutA, _cutN);
+        Array.Copy(b, _cutB, _cutN);
+        ApplyCuts();
+    }
+
+    /// <summary>Boxes that stay open whatever rooms come and go: the ramps into the car park and the bicycle store.</summary>
+    public void CutStanding(params (Vector4 A, Vector4 B)[] cuts)
+    {
+        _standingCuts = cuts;
+        ApplyCuts();
+    }
+
+    private void ApplyCuts()
     {
         var surface = (ShaderMaterial)_surface;
         surface.SetShaderParameter("cut_n", 0);
+        var count = _cutN;
+        foreach (var (a, b) in _standingCuts)
+        {
+            if (count == _cutA.Length) break;
+            (_cutA[count], _cutB[count]) = (a, b);
+            count++;
+        }
         if (count == 0) return;
-        surface.SetShaderParameter("cut_a", a);
-        surface.SetShaderParameter("cut_b", b);
+        surface.SetShaderParameter("cut_a", _cutA);
+        surface.SetShaderParameter("cut_b", _cutB);
         surface.SetShaderParameter("cut_n", count);
     }
 

@@ -21,7 +21,7 @@ public sealed partial class VehicleSystem
         var power = PowerFactor?.Invoke(v) ?? 1;
         Physics.Drive(v, dt, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), Top(v) * power, 1, power);
         Span<Obstacle> found = stackalloc Obstacle[32];
-        var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        var n = world.ObstaclesFor(v.X, v.Y, v.Z, v.Spec.Length / 2 + 1, found);
         if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);
         for (var i = 0; i < n; i++)
         {
@@ -51,7 +51,13 @@ public sealed partial class VehicleSystem
             }
         }
         if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
-        else v.Z = world.GroundHeight(v.X, v.Y);
+        else
+        {
+            var (cx, cy) = world.Carry(v.X, v.Y, v.Z, dt);
+            (v.X, v.Y) = (v.X + cx, v.Y + cy);
+            v.Speed = Math.Clamp(v.Speed, -world.SpeedCap(v.X, v.Y, v.Z), world.SpeedCap(v.X, v.Y, v.Z));
+            v.Z = world.HeightFor(v.X, v.Y, v.Z);
+        }
         if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
         // the tricks on a bike, so that who rides it sees the jump at once
         if (v.Spec.Family == VehicleFamily.Bicycle && (input.Trick || !v.Bike.Idle))

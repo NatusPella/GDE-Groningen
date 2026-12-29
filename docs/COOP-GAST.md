@@ -1600,3 +1600,5 @@ De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de ve
 ## Forum Groningen (Godot, 28-12)
 
 Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste plattegrond (`Gde.Forum.ForumPlan`, `ForumCrowd`) en zijn bij host en gast gelijk; de bezoekers lopen op de gedeelde spelklok. Er zijn geen beweegbare deuren. Alleen de eigen positie met hoogte gaat over het netwerk. De lift en de roltrap zijn een eigen keuze per speler, zonder stemming en zonder beloning; wie later aansluit of wegvalt verandert niets aan het gebouw.
+
+Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en bij iedereen gelijk. Auto's en fietsen die daar staan zijn gewone voertuigen (van de wereld, met hoogte in de snapshot en in de save); een achtergelaten fiets schuift bij het afstappen in een vrij rek. Het rolpad draagt ieder die erop staat, ook de gast in zijn eigen spel. Stallen en ophalen via het bestaande parkeersysteem blijft per speler (eigen lijst, eigen geld).

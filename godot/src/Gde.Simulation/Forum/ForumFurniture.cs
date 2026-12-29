@@ -129,8 +129,8 @@ internal static class ForumFurniture
         for (var u = -27.0; u <= -12; u += 3.4)
             foreach (var v in new[] { -4.5, 0.5, 5.5 }) Table(9, u, v, 4, 5);
         Add(PropKind.Counter, 9, 30, -9, 4, 0.9, 1.1, true, 0);
-        foreach (var (u, v) in new[] { (11.5, -7.5), (14.5, -7.5), (18, -7.5), (21.5, -7.5), (11.5, 0.5), (19, 0.8), (11.5, -3.5) }) Table(9, u, v, 2, 5);
-        Add(PropKind.Tree, 9, 13.5, -0.5, 1.4, 1.4, 2.6);
+        foreach (var (u, v) in new[] { (11.5, -7.5), (14.5, -7.5), (11.5, 2.2), (14.6, 2.2), (11, -3.2) }) Table(9, u, v, 2, 5);
+        Add(PropKind.Tree, 9, 13.8, -2.6, 1.4, 1.4, 2.6);
 
         // roof: benches to sit and telescopes along the glass
         foreach (var (u, v) in new[] { (-28.0, 0.0), (-18, 3), (-12, -4), (0, 6), (4, 6), (28, -8), (28, -3) }) Add(PropKind.Bench, ForumPlan.Roof, u, v, 2.4, 0.7, 0.45);

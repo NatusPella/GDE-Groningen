@@ -29,12 +29,22 @@ public sealed partial class VehicleSystem
             if (Blocked(v, x, y)) continue;
             v.Occupants[seat] = null;
             if (seat == 0) v.Input = default;
-            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(x, y));
+            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.HeightFor(x, y, v.Z));
             _left[id] = (v.Id, player.Position, context.Tick + (long)(LateMoveSeconds / Simulation.TickSeconds));
             context.Publish(new VehicleExited(id, v.Id));
+            Rack(v);
             return;
         }
         Refuse(id, "blocked", context);
+    }
+
+    // parked bikes are vehicles like any other: saved, and seen by everyone in the session
+    private void Rack(Vehicle v)
+    {
+        if (v.Spec.Family != VehicleFamily.Bicycle || v.Driver is not null || world.Dock(v.X, v.Y, v.Z) is not { } dock) return;
+        if (_vehicles.Any(o => o != v && Math.Abs(o.X - dock.X) < 0.3 && Math.Abs(o.Y - dock.Y) < 0.3 && Math.Abs(o.Z - dock.Z) < 1)) return;
+        (v.X, v.Y, v.Z, v.Heading) = (dock.X, dock.Y, dock.Z, dock.Heading);
+        v.Speed = v.DriftX = v.DriftY = v.Spin = 0;
     }
 
     /// <summary>

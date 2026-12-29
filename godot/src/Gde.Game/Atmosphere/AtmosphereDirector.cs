@@ -56,6 +56,9 @@ public partial class AtmosphereDirector : Node3D
         _level = QualityLevel.Of(quality);
     }
 
+    /// <summary>Underground: no rain falls on the view.</summary>
+    public bool Sheltered { get; set; }
+
     public static void RegisterShaderGlobals()
     {
         if (_registered) return;
@@ -352,7 +355,7 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
         }
 
-        _rain.Emitting = rain > 0.05f;
+        _rain.Emitting = rain > 0.05f && !Sheltered;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
