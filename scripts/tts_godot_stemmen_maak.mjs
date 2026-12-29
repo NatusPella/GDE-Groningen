@@ -59,7 +59,9 @@ const PERSON = {
   '~f': 'woman from Groningen who knows you from the street',
 };
 // one voice per sort for everything an acquaintance says, so they do not change voice from line to line
-for (const id of Object.keys(texts).filter((k) => /^acq\.(greet|react|group|favour|phone\.call)\.|^living\.known\.(familiar|friend)/.test(k))) {
+for (const id of Object.keys(texts).filter((k) =>
+  /^acq\.(greet|react|group|favour|phone\.call)\.|^living\.known\.(familiar|friend)/.test(k),
+)) {
   add('acquaintances', '~m', id, 'Iapetus', PERSON['~m']);
   add('acquaintances', '~f', id, 'Despina', PERSON['~f']);
 }
