@@ -27,6 +27,20 @@ public static class ActivityPrizeTests
     }
 
     [Test]
+    public static void TheCardKnowsWhatAMedalPaysBeforeTheRun()
+    {
+        var bed = new ActivityBed();
+        var data = bed.System.Data;
+        Check.Equal(70L, bed.System.PrizeFor(data.Find("midget-plantsoen")!, One, 3), "per medal");
+        Check.Equal(100L, bed.System.PrizeFor(data.Find("fjord-vismarkt")!, One, 3), "daily, not yet collected");
+        var drift = data.Find("drift-oost")!;
+        Check.Equal(410L, bed.System.PrizeFor(drift, One, 3), "all three steps at once");
+        bed.System.ImportRecord(One, drift.Id, Difficulty.Normal, 1, 2, 1);
+        Check.Equal(240L, bed.System.PrizeFor(drift, One, 3), "only the step still to win");
+        Check.Equal(0L, bed.System.PrizeFor(drift, One, 2), "already had");
+    }
+
+    [Test]
     public static void TheFairDoublesInTheEveningAndInFairWeek()
     {
         Check.That(!BumperArena.FairEvening(new Noon(1)), "noon");

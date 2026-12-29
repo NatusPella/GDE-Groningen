@@ -395,7 +395,14 @@ public sealed partial class ActivitiesView : Node3D
         var free = def.Rules == "climb" && _option % Options(def) == 1;
         if (def.Medals is { } medals && !free)
             for (var i = medals.Length - 1; i >= 0; i--)
-                _card.Rows.Add(new CardRow(F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]))));
+            {
+                var row = F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]));
+                // what it pays, so the medal is worth going for; the fixed prize of every run has its own row
+                var prize = def.Payout is Payout.PerRun or Payout.FromBronze ? 0 : _system.PrizeFor(def, _me, i + 1, _difficulty, _option % Options(def));
+                _card.Rows.Add(new CardRow(prize > 0 ? F("activitiesui.card.prize", row, prize) : row));
+            }
+        if (def.Payout is Payout.PerRun or Payout.FromBronze && def.Premium > 0 && !free)
+            _card.Rows.Add(new CardRow(F(def.Payout == Payout.PerRun ? "activitiesui.card.every_run" : "activitiesui.card.from_bronze", def.Premium), "coins"));
         if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
         if (!free && _system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
             _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
@@ -450,6 +457,9 @@ public sealed partial class ActivitiesView : Node3D
             }
             _card.Rows.Add(new CardRow(ActivityFormat.Score(played, done.Score), "star"));
             if (done.Reward > 0) _card.Rows.Add(new CardRow("€" + done.Reward.ToString("N0", Dutch.Culture), "coins"));
+            // a medal without money says why, so it does not read as a lost prize
+            else if (done.Medal > 0 && played.Payout is Payout.DailyMedal or Payout.NewSteps or Payout.FirstMedal)
+                _card.Rows.Add(new CardRow(T(played.Payout == Payout.DailyMedal ? "activitiesui.card.paid_today" : "activitiesui.card.paid_before"), "coins"));
             if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));
             foreach (var r in _ranking.OrderBy(r => r.Place))
                 _card.Rows.Add(new CardRow($"{_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(played, r.Score)}", Mark: r.Place.ToString(Dutch.Culture)));

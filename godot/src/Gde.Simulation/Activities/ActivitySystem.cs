@@ -468,6 +468,20 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     private long Prize(ActivityDefinition def, PlayerId player, int medal, int before)
     {
+        var money = PrizeAt(def, player, medal, before);
+        // the day's prize is paid once
+        if (def.Payout == Payout.DailyMedal && medal > 0 && money > 0 || def.Payout == Payout.DailyGold && medal == 3)
+            _quota[(player.Value, def.Id)] = _world.Day;
+        return money;
+    }
+
+    /// <summary>What reaching this medal pays the player now, before any event factor. For the card before a run.</summary>
+    public long PrizeFor(ActivityDefinition def, PlayerId player, int medal, Difficulty difficulty = Difficulty.Normal, int option = 0) =>
+        PrizeAt(def, player, medal, Record(player, def.Id, difficulty, option)?.Medal ?? 0);
+
+    private long PrizeAt(ActivityDefinition def, PlayerId player, int medal, int before)
+    {
+        var paidToday = _quota.GetValueOrDefault((player.Value, def.Id), int.MinValue) == _world.Day;
         switch (def.Payout)
         {
             case Payout.PerMedal: return At(def.Prizes, medal);
@@ -478,19 +492,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 long sum = 0;
                 for (var m = Math.Max(before, _paid.GetValueOrDefault((player.Value, def.Id))) + 1; m <= medal; m++) sum += At(def.Prizes, m);
                 return sum;
-            case Payout.DailyMedal:
-                var day = (player.Value, def.Id);
-                if (medal == 0 || _quota.GetValueOrDefault(day, int.MinValue) == _world.Day) return 0;
-                _quota[day] = _world.Day;
-                return At(def.Prizes, medal);
-            case Payout.DailyGold:
-                var key = (player.Value, def.Id);
-                if (medal == 3 && _quota.GetValueOrDefault(key, int.MinValue) != _world.Day)
-                {
-                    _quota[key] = _world.Day;
-                    return At(def.Prizes, 3);
-                }
-                return Math.Min(At(def.Prizes, medal), def.Premium);
+            case Payout.DailyMedal: return medal == 0 || paidToday ? 0 : At(def.Prizes, medal);
+            case Payout.DailyGold: return medal == 3 && !paidToday ? At(def.Prizes, 3) : Math.Min(At(def.Prizes, medal), def.Premium);
             default: return 0;
         }
     }
