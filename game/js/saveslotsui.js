@@ -28,6 +28,7 @@ import { getActiveSlotStorage, flushSlotWrites } from './slotstore.js';
 import { LEGACY_CARD } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { keyLabelHtml } from './keycap.js';
 import { exporteerBestand } from './saveexport.js'; // #1610: Android deelt het bestand, de rest downloadt
+import { exportAll, exportAllMessage, exportAllErrorText } from './exportalles.js';
 const CONFIRM_KEY = 'Enter'; // de toets in de knop Doorgaan (zoals bij de moeilijkheidskaart: een label voor keyLabelHtml, geen spelertekst)
 import { saveProgress } from './progress.js';
 import { stopCoopNet } from './coopnet.js';
@@ -295,6 +296,7 @@ export function openSaveSlots(opts = {}) {
       ${mode === 'game' ? '<p class="ssl-note">Het spel bewaart vanzelf.</p>' : ''}
       <p class="ssl-msg" role="status">${esc(message)}</p>
       <footer class="ssl-foot"><button type="button" class="ssl-fb" data-grp="foot" data-do="import"${unavailable ? ' disabled' : ''}>${svg(IC.import)}<span>Spel importeren</span></button>
+        <button type="button" class="ssl-fb" data-grp="foot" data-do="export-alles"${unavailable ? ' disabled' : ''}>${svg(IC.export)}<span>Alles exporteren</span></button>
         ${unavailable ? '' : nieuwSpelKnop()}${backup ? `<button type="button" class="ssl-fb" data-grp="foot" data-do="restore-backup">${svg(IC.save)}<span>Reservekopie herstellen</span></button>` : ''}
         <span class="ssl-fgrow"></span>${noBack ? '' : `<button type="button" class="ssl-fb" data-grp="foot" data-do="close">${svg(IC.back)}<span>Terug</span></button>`}</footer>
       ${coopQuestion()}${legacyAsk()}
@@ -682,6 +684,16 @@ export function openSaveSlots(opts = {}) {
       // Android (opslaan als of deelblad) is asynchroon: de melding komt pas als het bestand weg is
       const nr = cur.n;
       exporteerBestand(window, ex.filename, ex.text).then((weg) => { message = weg === 'geannuleerd' ? 'Niet geëxporteerd.' : `Bestand gemaakt: ${ex.filename}`; }, () => { message = 'Exporteren mislukt.'; }).then(() => render({ more: nr }));
+      return;
+    }
+    if (act === 'export-alles') {
+      if (bezig) return;
+      bezig = true;
+      over = null;
+      Promise.resolve(wachtOpAutosaves()).catch(() => {}).then(() => exportAll()).then((r) => {
+        if (!r.ok) return exportAllErrorText(r.why);
+        return exporteerBestand(window, r.filename, r.text).then((weg) => (weg === 'geannuleerd' ? 'Niet geëxporteerd.' : exportAllMessage(r, r.filename)));
+      }).catch(() => 'Exporteren mislukt.').then((tekst) => { bezig = false; message = tekst; if (rootEl) render(); });
       return;
     }
     if (act === 'delete' && cur) {
