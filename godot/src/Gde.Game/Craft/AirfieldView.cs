@@ -102,7 +102,7 @@ public partial class AirfieldView : Node3D
         root.AddChild(new MultiMeshInstance3D { Multimesh = many, MaterialOverride = glow });
 
         var paint = Flat(new Color(0.93f, 0.93f, 0.93f));
-        foreach (var (x, y) in Airfield.Stripes(strip)) Box(root, At(x, y, 0.08), new Vector3(12, 0.04f, 0.5f), paint, along);
+        foreach (var (x, y) in Airfield.Stripes(strip)) Box(root, At(x, y, 0.16), new Vector3(12, 0.04f, 0.5f), paint, along);
 
         var (wx, wy) = Airfield.Windsock(strip);
         Box(root, At(wx, wy, 3), new Vector3(0.16f, 6, 0.16f), _metal);

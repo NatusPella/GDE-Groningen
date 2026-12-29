@@ -57,22 +57,30 @@ internal sealed partial class DetailParts
                 return new(x, up, y);
             }
             double o0 = across - width / 2, o1 = across + width / 2;
-            // this order of the corners faces up (as the cobbles of the square)
-            Quad(Near, Following, At(along, o0), At(along, o1), At(along + length, o1), At(along + length, o0), FromHex(colour));
+            // in pieces of a few metres: a big quad only follows the ground at its corners and disappears into any bump.
+            // This order of the corners faces up (as the cobbles of the square)
+            int across_ = (int)Math.Ceiling(width / 4), down = (int)Math.Ceiling(length / 4);
+            for (var i = 0; i < down; i++)
+            for (var j = 0; j < across_; j++)
+            {
+                double a0 = along + length * i / down, a1 = along + length * (i + 1) / down;
+                double b0 = o0 + (o1 - o0) * j / across_, b1 = o0 + (o1 - o0) * (j + 1) / across_;
+                Quad(Near, Following, At(a0, b0), At(a0, b1), At(a1, b1), At(a1, b0), FromHex(colour));
+            }
         }
         const double piece = 20;
         for (double a = -30; a < strip.Length + 30; a += piece)
         {
             var length = Math.Min(piece, strip.Length + 30 - a);
             foreach (var across in (ReadOnlySpan<double>)[-0.375, -0.125, 0.125, 0.375])
-                Slab(a, across * strip.Width, length, strip.Width / 4, 0.06, 0x3f4144);
-            foreach (var side in (ReadOnlySpan<int>)[-1, 1]) Slab(a, side * (strip.Width / 2 - 1.2), length, 0.9, 0.08, 0xe8e6df);
+                Slab(a, across * strip.Width, length, strip.Width / 4, 0.12, 0x3f4144);
+            foreach (var side in (ReadOnlySpan<int>)[-1, 1]) Slab(a, side * (strip.Width / 2 - 1.2), length, 0.9, 0.15, 0xe8e6df);
         }
         for (var k = -5; k <= 5; k++)
         {
             if (k == 0) continue;
-            Slab(6, k * 3.4, 30, 1.8, 0.08, 0xe8e6df);
-            Slab(strip.Length - 36, k * 3.4, 30, 1.8, 0.08, 0xe8e6df);
+            Slab(6, k * 3.4, 30, 1.8, 0.15, 0xe8e6df);
+            Slab(strip.Length - 36, k * 3.4, 30, 1.8, 0.15, 0xe8e6df);
         }
     }
 

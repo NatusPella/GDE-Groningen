@@ -532,6 +532,8 @@ public partial class Main
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
         _craft.Refresh(Focus, _originX, _originY);
+        var (gustX, gustY) = _session.Weather.WindVelocity(FocusX, FocusY);
+        _craft.Fields(Math.Atan2(gustY, gustX), Math.Clamp(Math.Sqrt(gustX * gustX + gustY * gustY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1), _originX, _originY);
         if (_forecourt is null && _session.World.Terrain is { } ground)
             AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
         _forecourt?.Place(_originX, _originY);
