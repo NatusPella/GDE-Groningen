@@ -6,7 +6,7 @@ namespace Gde.Tests;
 /// <summary>Every shot of every film, with the heads measured from the real figures.</summary>
 public static class FilmFramingTests
 {
-    private static readonly Lazy<CharacterRig[]> Rigs = new(() =>
+    internal static readonly Lazy<CharacterRig[]> Rigs = new(() =>
     {
         var models = Path.Combine(RulesSource.Repo, "game", "models", "mensen");
         return [CharacterRig.Load(models, "man"), CharacterRig.Load(models, "vrouw")];
@@ -71,13 +71,28 @@ public static class FilmFramingTests
     public static void EveryShotWithALineShowsItsSpeakerUnobstructed()
     {
         var wrong = new List<string>();
+        var rooms = SetSight.Load(Path.Combine(RulesSource.Godot, "data-src"));
         foreach (var film in CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All)
         {
             var staged = new Choreography(film, film.Actors.Select(a => FilmHeads.Build(Rigs.Value, FilmHeads.Seed("speaker." + a.Id, a.Female))).ToArray());
-            foreach (var (shot, line) in SpeakerShots.Broken(film, staged))
+            foreach (var (shot, line) in SpeakerShots.Broken(film, staged, film.Set is null ? null : rooms.GetValueOrDefault(film.Set)))
                 wrong.Add($"{film.Id} shot {shot} {film.Shots[shot].Shot}: {film.Lines[line].Actor}");
         }
         None(wrong, "shots that lose their speaker");
+    }
+
+    [Test]
+    public static void TheMissionFilmsOfTheDriveAndTheToastAreThere()
+    {
+        var films = CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All.ToDictionary(f => f.Id);
+        var drive = films["M09.intro"];
+        Check.That(drive.Shots[^1].Shot == "dolly" && drive.Duration - drive.Shots[^1].T >= 7, "no drive along the road");
+        // the clock of the walk past the tents stands still while the toast plays
+        var toast = films["M16.2"];
+        var walk = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "story", "act3.json"))).RootElement
+            .GetProperty("steps").EnumerateArray().First(s => s.GetProperty("id").GetString() == "M16")
+            .GetProperty("stages").EnumerateArray().First(s => s.GetProperty("kind").GetString() == "route");
+        Check.That(walk.GetProperty("clockHold").GetDouble() >= toast.Duration, "the clock runs during the toast");
     }
 
     [Test]

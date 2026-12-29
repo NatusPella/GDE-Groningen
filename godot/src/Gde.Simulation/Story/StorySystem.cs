@@ -570,7 +570,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         var stage = run.Current;
         run.Age += context.Delta;
         run.StageAge += context.Delta;
-        if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && (run.TimeLeft -= context.Delta) <= 0)
+        if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && run.StageAge > stage.ClockHold && (run.TimeLeft -= context.Delta) <= 0)
         {
             Fail(run, run.Step.TimeUp, context);
             return;

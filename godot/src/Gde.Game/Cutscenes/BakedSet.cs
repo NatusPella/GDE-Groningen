@@ -59,16 +59,23 @@ public sealed partial class BakedSet : Node3D
         return room;
     }
 
+    private static bool Between(float[] line, Vector3 camera, Vector3 at) =>
+        FlatModel.Blocks(line, camera.X + FlatAnchor.X, camera.Z + FlatAnchor.Z, at.X + FlatAnchor.X, at.Z + FlatAnchor.Z);
+
     private void Lamp(Vector3 at, Color colour, float energy, float range) =>
         AddChild(new OmniLight3D { Position = at, LightColor = colour, LightEnergy = energy, OmniRange = range });
 
-    /// <summary>The walls between the camera and what it looks at drop to hip height; both in this room's metres.</summary>
-    public void Sink(Vector3 camera, Vector3 look)
+    /// <summary>
+    /// The walls between the camera and what it looks at, or a face in the film, drop to hip height; all in this room's
+    /// metres.
+    /// </summary>
+    public void Sink(Vector3 camera, Vector3 look, IReadOnlyList<Vector3> faces)
     {
         foreach (var (line, mesh) in _walls)
         {
-            var share = FlatModel.Blocks(line, camera.X + FlatAnchor.X, camera.Z + FlatAnchor.Z, look.X + FlatAnchor.X, look.Z + FlatAnchor.Z)
-                ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
+            var between = Between(line, camera, look);
+            for (var i = 0; !between && i < faces.Count; i++) between = Between(line, camera, faces[i]);
+            var share = between ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
             FlatScene.Raise(mesh, share);
             // the wall the roof door stands in takes it along
             if (_roofDoor is null || Math.Abs(line[0]) > 0.1f || Math.Abs(line[2]) > 0.1f

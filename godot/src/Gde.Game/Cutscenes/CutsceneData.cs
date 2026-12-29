@@ -156,8 +156,13 @@ public sealed class CutsceneLibrary
     }
 
     /// <summary>The films of all acts, with the coverage of <see cref="Coverage"/> over the exported staging.</summary>
-    public static CutsceneLibrary Load(string directory) =>
-        new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All), Coverage.Direct);
+    public static CutsceneLibrary Load(string directory)
+    {
+        // the rooms lie beside the directory of the films, and are only read when a film is first directed
+        var rooms = new Lazy<IReadOnlyDictionary<string, SetSight>>(() => SetSight.Load(Path.GetDirectoryName(Path.GetFullPath(directory))!));
+        return new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All),
+            film => Coverage.Direct(film, rooms.Value));
+    }
 }
 
 /// <summary>"from" is a point for a dolly and an actor for an over-the-shoulder shot.</summary>

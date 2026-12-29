@@ -18,6 +18,9 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// <summary>Price per litre in euros at a station (game/js/vrachtkosten.js DIESEL_PRIJS).</summary>
     public double PricePerLitre { get; set; } = 1.99;
 
+    /// <summary>On a mapped road or path (the pavement beside a street is not one).</summary>
+    public bool OnRoad(double x, double y) => RoadAt(x, y).Road;
+
     public bool Wades(double x, double y) => !RoadAt(x, y).Road && WaterAt(x, y) is { Shallow: true };
 
     /// <summary>Tyre grip by place and ground, usually the weather. Without it: paved 1, loose ground 0.85.</summary>

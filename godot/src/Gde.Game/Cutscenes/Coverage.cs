@@ -21,7 +21,7 @@ public static class Coverage
 
     private const double Eaves = 14, LineGap = 0.1, LateCut = 0.5, AtLineStart = 0.35;
 
-    public static CutsceneDef Direct(CutsceneDef film) => SpeakerShots.Keep(Dress(film));
+    public static CutsceneDef Direct(CutsceneDef film, IReadOnlyDictionary<string, SetSight>? rooms = null) => SpeakerShots.Keep(DriveAhead.Add(Dress(film)), rooms);
 
     private static CutsceneDef Dress(CutsceneDef film)
     {
@@ -246,7 +246,8 @@ public static class Coverage
     {
         var shot = new ShotDef { Shot = "insert", At = Named("prop:" + film.Props[thing].Id), Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
         var tall = film.Props[thing].Foot is { Length: > 2 } foot ? foot[2] : 0;
-        return tall <= 1 ? shot : shot with { Dist = tall + 0.8, HEye = tall * 0.85, Look = new Ref(null, null, [at.F, at.S, at.H + tall * 0.8]) };
+        // the thing itself, not the middle of a person it is named like: a ball on the grass would fall under the picture
+        return tall <= 1 ? shot with { Look = new Ref(null, null, [at.F, at.S, at.H + 0.1]) } : shot with { Dist = tall + 0.8, HEye = tall * 0.85, Look = new Ref(null, null, [at.F, at.S, at.H + tall * 0.8]) };
     }
 
     // puts a shot on a line; the picture of before comes back when the line is over

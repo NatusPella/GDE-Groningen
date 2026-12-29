@@ -112,6 +112,29 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
 
     private float Height(double x, double y) => (float)session.World.Terrain!.TerrainHeight(x, y);
 
+    // never in the water or in a house; off the road as well where the plan says so, and then not on top of each other
+    private bool Stand(Gde.Places.Dressing set, List<(double X, double Y)> taken, double apart, ref double x, ref double y)
+    {
+        if (!set.OffRoad) return Free(x, y);
+        bool Open(double px, double py) => Free(px, py) && !session.World.Terrain!.OnRoad(px, py)
+            && taken.All(t => (t.X - px) * (t.X - px) + (t.Y - py) * (t.Y - py) >= apart * apart);
+        if (Gde.Places.Dressing.Beside(x, y, Open) is not { } spot) return false;
+        (x, y) = spot;
+        taken.Add(spot);
+        return true;
+    }
+
+    private readonly Dictionary<int, (double X, double Y, double Turn)?> _squares = [];
+
+    // an off-road set moves as one piece to the nearest open pavement; without one, piece by piece (Stand)
+    private (double X, double Y, double Turn)? Square(int index, Gde.Places.Dressing set)
+    {
+        if (!set.OffRoad) return null;
+        if (!_squares.TryGetValue(index, out var at))
+            _squares[index] = at = set.Square((x, y) => Free(x, y) && !session.World.Terrain!.OnRoad(x, y));
+        return at;
+    }
+
     private bool Free(double x, double y) => !session.World.Terrain!.InBuilding(x, y) && !session.World.Terrain.IsWater(x, y);
 
     private static MeshInstance3D Prop(Node3D on, string id, Vector3 at, double yaw, Color accent = default)
@@ -244,24 +267,31 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                 if (!set.Shows(run.Step.Id, run.Stage) || Math.Abs(set.X - x) > 300 || Math.Abs(set.Y - y) > 300) continue;
                 Show("mission" + index, set.X, set.Y, "", root =>
                 {
+                    var taken = new List<(double X, double Y)>();
                     foreach (var item in set.Props)
                     {
-                        var (px, py) = set.Spot(set.X, set.Y, item);
-                        // never in the water or in a house
-                        if (!Free(px, py)) continue;
-                        var node = Prop(root, item.Kind, new Vector3((float)item.Along, Height(px, py) + (float)item.Up, (float)item.Side), -item.Angle, new Color("c8261e"));
+                        var square = Square(index, set);
+                        var turn = square?.Turn ?? 0;
+                        var (px, py) = square is { } open ? Gde.Places.Dressing.Turned(open.X, open.Y, turn, item) : set.Spot(set.X, set.Y, item);
+                        if (square is null && !Stand(set, taken, 3, ref px, ref py)) continue;
+                        var node = Prop(root, item.Kind, new Vector3((float)(px - set.X), Height(px, py) + (float)item.Up, (float)(py - set.Y)), -(item.Angle + turn), new Color("c8261e"));
                         if (item.Kind != "spandoek") continue;
                         var banner = item.Text ?? "decor.banner." + set.Banner;
-                        node.Rotation = new Vector3(0, -Mathf.Pi / 2, 0);
-                        Words(node, words(new(banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
-                        Words(node, words(new(banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
+                        node.Rotation = new Vector3(0, -Mathf.Pi / 2 - (float)turn, 0);
+                        // as large as the cloth takes it
+                        var letters = Math.Min(0.6f, 7f / words(new(banner)).Length);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), letters);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), letters);
                     }
                 });
+                var crowd = new List<(double X, double Y)>();
                 for (var i = 0; i < set.People.Length; i++)
                 {
-                    var (px, py) = set.Spot(set.X, set.Y, set.People[i]);
-                    if (!Free(px, py)) continue;
-                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle, People + 100_000 + index * 100 + i,
+                    var square = Square(index, set);
+                    var turn = square?.Turn ?? 0;
+                    var (px, py) = square is { } open ? Gde.Places.Dressing.Turned(open.X, open.Y, turn, set.People[i]) : set.Spot(set.X, set.Y, set.People[i]);
+                    if (square is null && !Stand(set, crowd, 1, ref px, ref py)) continue;
+                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle + turn, People + 100_000 + index * 100 + i,
                         set.People[i].Kind switch
                         {
                             "speler" => CharacterAction.Talk,

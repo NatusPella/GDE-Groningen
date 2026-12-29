@@ -93,6 +93,8 @@ function missionStages(id, m) {
     const { inline, inlineCue, ...out } = stage;
     if (inline) out.scenes = [inlineScene(`${id}:stage${i}`, inline)];
     if (inlineCue) out.cues = [...(out.cues || []), inlineScene(`${id}:stage${i}`, inlineCue)];
+    // the toast at the first tent is a film (data-src/cutscenes/cutscenes.act3-toast.json): the clock waits for it
+    if (id === 'M16' && stage.kind === 'route') out.clockHold = 17;
     if (stage.ticks) out.ticks = stage.ticks.map((t, n) => key(`${k}.tick${n}`, t));
     if (stage.card)
       out.card = Object.fromEntries(Object.entries(stage.card).map(([f, v]) => [f, key(`${k}.card.${f}`, v)]));
