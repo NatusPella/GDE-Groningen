@@ -91,7 +91,7 @@ jobs:
     name: Rooktest ${{ matrix.naam }}
     needs: [pakket, launcher]
     # each platform on its own: a runner that never came (macOS) must not skip the others
-    if: ${{ !cancelled() && github.actor == github.repository_owner }}
+    if: github.actor == github.repository_owner && !cancelled()
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
@@ -212,7 +212,7 @@ jobs:
   android:
     name: Rooktest Android (emulator, ${{ matrix.renderer }})
     needs: pakket
-    if: ${{ !cancelled() && github.actor == github.repository_owner }}
+    if: github.actor == github.repository_owner && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
