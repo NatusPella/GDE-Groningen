@@ -30,6 +30,8 @@ public sealed class SideJobView
     public int Done, Total;
     public double? TimeLeft;
     public double? ShiftLeft;
+    /// <summary>Seconds until the next round begins, while there is nothing to do but wait.</summary>
+    public double? WaitLeft;
     /// <summary>0..1: comfort, warmth, cargo, mood.</summary>
     public double? Quality;
     public TextKey? Prompt;
