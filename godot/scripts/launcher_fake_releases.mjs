@@ -73,11 +73,13 @@ http
       if (args.includes('--limit')) response.statusCode = 403;
       return response.end(list);
     }
-    if (!fs.existsSync(path.join(served, name)) || name.includes('/') || name.includes('..')) {
+    // only the files listed above are served: the request never becomes part of a path
+    const file = [...names, 'SHA256SUMS.txt'].find((known) => known === name);
+    if (!file) {
       response.statusCode = 404;
       return response.end();
     }
-    const bytes = fs.readFileSync(path.join(served, name));
+    const bytes = fs.readFileSync(path.join(served, file));
     const from = Number(/^bytes=(\d+)-/.exec(request.headers.range ?? '')?.[1] ?? 0);
     if (from > 0) {
       response.statusCode = 206;
