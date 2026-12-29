@@ -164,10 +164,10 @@ public sealed partial class PoliceSystem : ISystem
                 if (Now(context) - taker.LootAt > Rules.LootSeconds) taker.Loot = 0;
                 (taker.Loot, taker.LootAt) = (taker.Loot + got.Delta, Now(context));
                 break;
-            // a night indoors: the police have lost whoever they were after (safehuizen.js onderduiken)
+            // a night indoors: the police have lost whoever they were searching for, not whoever they are chasing
             case Gde.Environment.TimeSkipped { Kind: Gde.Environment.SkipKind.Sleep }:
                 for (var i = 0; i < _files.Count; i++)
-                    if (_files[i].Stars > 0) Clear(_files[i], context);
+                    if (_files[i] is { Stars: > 0, Searching: true } hidden) Clear(hidden, context);
                 break;
             // taken to hospital: the police are done; a fellow player downing you changes nothing
             case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
@@ -567,7 +567,7 @@ public sealed partial class PoliceSystem : ISystem
     private void UpdateArrest(PlayerFile file, Player player, SimContext context)
     {
         var mode = 0;
-        if (!_surroundings.CannotBeArrested(file.Player))
+        if (!_surroundings.CannotBeArrested(file.Player) && !_surroundings.Airborne(file.Player))
         {
             var inVehicle = _surroundings.InVehicle(file.Player);
             if (file.Speed < (inVehicle ? Rules.CarBustMaxSpeed : Rules.FootBustMaxSpeed))

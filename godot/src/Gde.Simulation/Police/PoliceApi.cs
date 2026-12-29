@@ -12,6 +12,8 @@ public interface IPoliceSurroundings
     /// <summary>A bystander within range who can see this spot.</summary>
     bool WitnessNear(WorldPos where, double range) => false;
     bool InVehicle(PlayerId player) => false;
+    /// <summary>In an aircraft that is off the ground: no arrest and no ramming from the road.</summary>
+    bool Airborne(PlayerId player) => false;
     /// <summary>On a bicycle, moped or motorbike: rammed far more often.</summary>
     bool OnTwoWheels(PlayerId player) => false;
     /// <summary>Identifies vehicle and paint, or the clothes on foot. A change makes the description wrong.</summary>
