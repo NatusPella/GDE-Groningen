@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): wat je kunt doen staat nu bij het ding, de persoon of het voertuig zelf, met toets, werkwoord, naam en waarom iets niet kan; stippen wijzen aan wat er in de buurt te gebruiken is, en houd je de toets vast dan komen alle keuzes op een wiel. Voorbijgangers kun je zo groeten. In Instellingen kun je dit onderin zetten of het wiel en de stippen uitzetten. Samen spelen: lokaal, ieder zijn eigen focus en knoppen; wat je kiest gaat als dezelfde opdracht naar de host, wegvallen of later aansluiten verandert niets.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, ieder in zijn eigen beeld.

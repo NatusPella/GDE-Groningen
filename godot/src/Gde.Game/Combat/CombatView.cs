@@ -232,6 +232,9 @@ public partial class CombatView : Node
         _assist?.Clear();
     }
 
+    /// <summary>The weapon within reach, for the prompt in the world.</summary>
+    public (string Prompt, double X, double Y)? Lying { get; private set; }
+
     private Drop? Reachable()
     {
         foreach (var drop in _drops)
@@ -411,7 +414,9 @@ public partial class CombatView : Node
         _hud.InSession = others > 1;
         _hud.Show(view, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
-        _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
+        var words = near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]);
+        Lying = near is null ? null : (words!, near.Where.X, near.Where.Y);
+        _hud.Pickup(Gde.Game.Interaction.PromptStyle.InWorld ? null : words);
         _hud.Visible = !paused;
         DrawLock(!paused && !blocked);
     }

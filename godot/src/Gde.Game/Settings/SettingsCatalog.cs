@@ -65,7 +65,7 @@ public static class SettingsCatalog
         "autosave", "rage", "gears", "flight", "livebuses", "livetrains",
         "mouse", "invert", "padlayout", "rumble", "steersens", "touch",
         "firstperson", "fov", "cameradistance", "autoaim",
-        "hud", "minimap", "keyhints", "lessons", "readingtime", "notices",
+        "hud", "minimap", "keyhints", "worldprompts", "promptmarkers", "promptwheel", "lessons", "readingtime", "notices",
         "textsize", "scale", "colors", "reducemotion", "shake", "narration",
     ];
 
@@ -263,6 +263,9 @@ public static class SettingsCatalog
         Toggle("wholemap", "kaart", s => s.WholeMap, (s, v) => s with { WholeMap = v }, words: "hele kaart ontdekken mist");
         Toggle("joinstart", "spelers", s => s.JoinAtStart, (s, v) => s with { JoinAtStart = v }, words: "samen spelen meedoen start");
         Toggle("keyhints", "info", s => s.KeyHints, (s, v) => s with { KeyHints = v }, words: "toetshints uitleg onderin");
+        Toggle("worldprompts", "info", s => s.WorldPrompts, (s, v) => s with { WorldPrompts = v }, words: "knoppen bij ding persoon voertuig interactie");
+        Toggle("promptmarkers", "zoek", s => s.PromptMarkers, (s, v) => s with { PromptMarkers = v }, words: "stippen merktekens interactie");
+        Toggle("promptwheel", "besturing", s => s.PromptWheel, (s, v) => s with { PromptWheel = v }, words: "keuzewiel vasthouden interactie");
         Toggle("lessons", "hulp", s => s.Lessons, (s, v) => s with { Lessons = v }, words: "beginnerstips");
         Toggle("lessonicons", "ster", s => s.LessonIcons, (s, v) => s with { LessonIcons = v }, s => s.Lessons ? null : "ui.why.lessons_off", "uitlegplaatjes");
         Choice("readingtime", "tijd", [ReadingTime.Normal, ReadingTime.Long, ReadingTime.NoTimer], s => s.ReadingTime, (s, v) => s with { ReadingTime = v }, words: "leestijd");

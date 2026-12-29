@@ -195,6 +195,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupInteraction();
         SetupFolk();
         SetupKlein(_hud);
         _audio.PlayTheme();

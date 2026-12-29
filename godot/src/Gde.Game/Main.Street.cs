@@ -130,27 +130,10 @@ public partial class Main
         else _roomCurtain.Open();
     }
 
-    private (string Prompt, Action Do)? HomeAction(WorldPos at)
-    {
-        if ((_homePages!.At(at.X, at.Y) ?? OwnMarketHome(at)) is not { } home) return VisitAction(at);
-        // the front door of the own flat takes you straight upstairs (game/js/home.js canEnter)
-        if (home == HomePages.Flat)
-            return (T("street.flat.enter"), () =>
-            {
-                if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
-                else _room!.Show(Me);
-            });
-        return (string.Format(T("ui.shop.open"), T(home.Name)), () =>
-        {
-            _homePages.Current = home;
-            Open(_homePages);
-        });
-    }
-
     private readonly Dictionary<string, WorldPos> _visitDoors = [];
 
     // the front door of a home of the story, once the story has come that far (game/js/homeplanlive.js)
-    private (string Prompt, Action Do)? VisitAction(WorldPos at)
+    private (string Prompt, Action Do, WorldPos Door)? VisitAction(WorldPos at)
     {
         foreach (var plan in Street.HomeRoomView.Visits.Values)
         {
@@ -161,7 +144,7 @@ public partial class Main
             {
                 if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
                 else _room!.Visit(Me, plan.Id);
-            });
+            }, door);
         }
         return null;
     }
@@ -191,14 +174,6 @@ public partial class Main
             }
         return new WorldPos(plan.X, plan.Y);
     }
-
-    private (string Prompt, Action Do)? TakeAction(WorldPos at) => _street.CarToTake(at) is { } car
-        ? (T("street.take"), () =>
-        {
-            Send(new TakeTrafficCar(Me, car));
-            _audio?.PlayCarDoor(at);
-        })
-        : null;
 
     private void HandleStreet(IEvent happened)
     {

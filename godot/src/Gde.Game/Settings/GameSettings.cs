@@ -208,6 +208,12 @@ public sealed record GameSettings
     public bool MinimapRoute { get; init; } = true;
     public bool WholeMap { get; init; }
     public bool KeyHints { get; init; } = true;
+    /// <summary>The prompt hangs on the thing itself; off puts the words low in the middle, as before.</summary>
+    public bool WorldPrompts { get; init; } = true;
+    /// <summary>A small dot on what can be used nearby.</summary>
+    public bool PromptMarkers { get; init; } = true;
+    /// <summary>Holding the key opens the choices on a wheel; off: the key only does the first one.</summary>
+    public bool PromptWheel { get; init; } = true;
     /// <summary>At the start of the game: join the busiest public session, or else play a private one that friends can enter.</summary>
     public bool JoinAtStart { get; init; }
     public bool LessonIcons { get; init; } = true;

@@ -40,14 +40,6 @@ public partial class Main
         AddChild(_parade = new ParadeFilm(Translate, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
     }
 
-    /// <summary>What E does with the folk of this folder; before getting off a train and before anything else.</summary>
-    private (string Prompt, Action Do)? FolkAction()
-    {
-        if (_parade is { Playing: true }) return (T("folk.parade.skip"), _parade.Stop);
-        if (_rideView?.CheckAction() is { } check) return (check.Prompt, () => Send(check.Command));
-        return _driving || Carried ? null : _folk?.Action(Focus);
-    }
-
     private bool PressFolk(InputEvent happened)
     {
         if (OnTrain && _session.Trains!.Driving(Me) is not null && _input.Pressed(happened, "foot_vigilance"))

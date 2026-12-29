@@ -53,6 +53,9 @@ public sealed partial class ArenaView : Node3D
         }
     }
 
+    /// <summary>The words at the field, for the prompt in the world.</summary>
+    public string Offer { get; private set; } = "";
+
     /// <summary>E at the field starts a round; J and N answer the question.</summary>
     public bool Press(InputEvent happened, bool onFoot)
     {
@@ -92,6 +95,9 @@ public sealed partial class ArenaView : Node3D
         var mine = round?.Members.FirstOrDefault(m => m.Player == _me().Value);
         var prompt = _arena.IsAsked(_me()) ? string.Format(T("arena.invite"), (int)Math.Ceiling(round!.Left))
             : _near && round is null ? T("arena.prompt") : "";
+        Offer = !_arena.IsAsked(_me()) && prompt.Length > 0 ? prompt : "";
+        // the invitation is a question and stays on the screen
+        if (Offer.Length > 0 && Gde.Game.Interaction.PromptStyle.InWorld) prompt = "";
         _card.Title = _card.Clock = "";
         _card.Rows.Clear();
         // the board is for who plays, and for who stands by

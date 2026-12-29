@@ -20,6 +20,9 @@ public sealed partial class TransportHub : Node
     private readonly BoardPanel? _board;
     private readonly LiveTransit? _live;
     private readonly PlayViews _play;
+
+    /// <summary>The spot of a glider, a pigeon, the tower or a cab here.</summary>
+    public string? Offer => _play.Offer;
     private readonly RideCard _ride;
     private readonly NavigationUi _nav;
     private readonly AudioDirector _audio;

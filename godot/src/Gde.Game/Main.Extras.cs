@@ -90,7 +90,8 @@ public partial class Main
         {
             if (happened is InputEventMouseMotion motion) _wheel.Point(motion.Relative);
             else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")
-                || _radioWheel && _input.Released(happened, "vehicle_radio_next")) _wheel.Release();
+                || _radioWheel && _input.Released(happened, "vehicle_radio_next")
+                || _interactWheel && _input.Released(happened, _heldKey)) _wheel.Release();
             else if (_input.Pressed(happened, "pause")) _wheel.Cancel();
             // the stations came from a choice on the wheel: no key is held, so a click chooses
             else if (_radioWheel && (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } || happened.IsActionPressed("ui_accept"))) _wheel.Release();
@@ -100,7 +101,7 @@ public partial class Main
         if (_input.Pressed(happened, "photo_mode")) TakePhoto();
         else if (_input.Pressed(happened, _driving ? "vehicle_wheel" : "foot_wheel"))
         {
-            _radioWheel = false;
+            (_radioWheel, _interactWheel) = (false, false);
             _wheel.Show(WheelItems());
         }
         else return false;
@@ -123,13 +124,13 @@ public partial class Main
         if (held && _viewHeld >= WheelHoldSeconds && !_wheel.Open)
         {
             _nav?.CloseAll();
-            _radioWheel = false;
+            (_radioWheel, _interactWheel) = (false, false);
             _wheel.Show(WheelItems());
         }
         if (!_wheel.Open) return;
         var (x, y) = _input.RightStick();
         _wheel.Stick(new Vector2((float)x, (float)y));
-        if (_viewHeld < 0 && !_radioWheel && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
+        if (_viewHeld < 0 && !_radioWheel && !_interactWheel && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
     }
 
     private double _ate = double.NegativeInfinity;
@@ -168,6 +169,7 @@ public partial class Main
         items.Add((T(emotes ? "wheel.sentences" : "wheel.sentences.emotes"), () => ShowPhraseWheel(!emotes)));
         // opened from a choice on the wheel: a click chooses
         _radioWheel = true;
+        _interactWheel = false;
         _wheel.Show(items, "users-three");
     }
 
