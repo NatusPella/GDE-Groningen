@@ -80,6 +80,50 @@ public static class ParkingTests
     }
 
     [Test]
+    public static void TheWardenDoesNotWalkThroughAWall()
+    {
+        var (sim, vehicles) = (new Simulation(), new VehicleSystem(VehicleTests.Catalog(), new Open()));
+        var map = new ParkingMap();
+        map.Add(new ParkingMap.Bay(0, 0, BayGroup.Loading, null));
+        var parking = new ParkingSystem(map, vehicles, new Purse(), _ => false) { Blocked = (x, _) => x > 3 };
+        sim.Add(vehicles);
+        sim.Add(parking);
+        sim.Add(new Gde.Environment.ClockSystem());
+        var player = new PlayerId(1);
+        sim.Join(player, "one");
+        var v = vehicles.Spawn("mug", 0, 0);
+        sim.Enqueue(new MoveCommand(player, v.Position, 0));
+        sim.Enqueue(new EnterVehicle(player, v.Id));
+        for (var i = 0; i < 60; i++) sim.Step();
+        sim.Enqueue(new ExitVehicle(player));
+        sim.Step();
+        sim.Enqueue(new MoveCommand(player, new WorldPos(-200, 0), 0));
+        var seen = false;
+        for (var i = 0; i < 30 * 45; i++)
+        {
+            sim.Step();
+            foreach (var warden in parking.Walking)
+            {
+                seen = true;
+                Check.That(warden.Position.X <= 3.01, $"through the wall at {warden.Position.X}");
+            }
+        }
+        Check.That(seen, "a warden came");
+    }
+
+    private sealed class Purse : IWallet
+    {
+        public long Balance(PlayerId player) => 1000;
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) { }
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context) => true;
+    }
+
+    private sealed class Open : IVehicleWorld
+    {
+        public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => 0;
+    }
+
+    [Test]
     public static void CarsStandInTheBaysOfTheData()
     {
         var map = new ParkingMap();

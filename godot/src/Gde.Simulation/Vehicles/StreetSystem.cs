@@ -20,7 +20,7 @@ public enum TuningParts { None = 0, Engine = 1, Exhaust = 2, Grip = 4, Brakes = 
 /// <summary>Take a bike out of the rack you stand at (game/js/rideprops.js).</summary>
 public sealed record BorrowRackBike(PlayerId Player, WorldPos Rack) : ICommand;
 
-public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Func<PlayerId, string, TuningParts>? tuning = null) : ISystem
+public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Func<PlayerId, string, TuningParts>? tuning = null) : ISystem
 {
     private const double SpawnMin = 60, SpawnMax = 110, LeaveRange = 90, KeepUntouched = 150, KeepUsed = 350, Jumped = 80, TunedReach = 8;
     private const int Every = 15, PerPlayer = 40, Ceiling = 120;
@@ -72,7 +72,9 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
 
     public void Tick(SimContext context)
     {
+        if (_moving.Count > 0) Move(context);
         if (context.Tick % Every != 0) return;
+        Stand();
         var players = context.Players;
         var anyone = false;
         for (var i = 0; i < players.Count; i++) anyone |= players[i].Connected;
@@ -81,7 +83,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         for (var i = 0; i < players.Count; i++)
         {
             if (!players[i].Connected) continue;
-            Fill(players[i]);
+            Fill(players[i], context);
             Tune(players[i]);
         }
     }
@@ -93,7 +95,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         foreach (var (key, held) in _held)
         {
             if (vehicles.Find(new EntityId(held.Id)) is not { } v) { _gone.Add(key); continue; }
-            if (v.Towing is not null || v.TowedBy is not null || Occupied(v, context)) continue;
+            if (v.Towing is not null || v.TowedBy is not null || Occupied(v, context) || Maneuvering(key)) continue;
             var untouched = v.Speed == 0 && v.Health >= 100 && Math.Abs(v.X - held.X) < 0.1 && Math.Abs(v.Y - held.Y) < 0.1;
             var keep = untouched ? KeepUntouched : KeepUsed;
             var close = false;
@@ -101,7 +103,13 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             for (var i = 0; i < players.Count && !close; i++)
                 close = players[i].Connected && Square(players[i].Position.X - v.X, players[i].Position.Y - v.Y) < keep * keep;
             // the place emptied with the hour: the car goes, but only out of sight
-            var left = untouched && key > 0 && _placed.TryGetValue(key, out var bay) && Taken?.Invoke(bay) == false && !AnyWithin(context, v, LeaveRange);
+            var doubled = _double.Contains(key);
+            var emptied = untouched && key > 0 && _placed.TryGetValue(key, out var bay)
+                && (doubled ? !DoubleHere(bay, Hour) : Taken?.Invoke(bay) == false);
+            var left = emptied && !AnyWithin(context, v.X, v.Y, LeaveRange);
+            // near enough to see it go, not so near that it starts under your nose
+            if (emptied && !left && !doubled && MayStart(context) && !AnyWithin(context, v.X, v.Y, TooClose)
+                && StartLeaving(context, key, _placed[key], v)) continue;
             if (left)
             {
                 _gone.Add(key);
@@ -122,14 +130,15 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             else vehicles.Remove(id);
             _held.Remove(key);
             _placed.Remove(key);
+            _double.Remove(key);
         }
     }
 
-    private static bool AnyWithin(SimContext context, Vehicle v, double range)
+    private static bool AnyWithin(SimContext context, double x, double y, double range)
     {
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
-            if (players[i].Connected && Square(players[i].Position.X - v.X, players[i].Position.Y - v.Y) < range * range) return true;
+            if (players[i].Connected && Square(players[i].Position.X - x, players[i].Position.Y - y) < range * range) return true;
         return false;
     }
 
@@ -142,7 +151,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
 
     private static double Square(double x, double y) => x * x + y * y;
 
-    private void Fill(Player player)
+    private void Fill(Player player, SimContext context)
     {
         var at = player.Position;
         // somebody who just arrived or jumped here gets the whole street at once, behind the loading screen
@@ -163,12 +172,19 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
                 var distance = Square(at.X - bay.X, at.Y - bay.Y);
                 if (distance > outer * outer || inner > 0 && distance <= inner * inner) continue;
                 if (around >= PerPlayer || _held.Count >= Ceiling) return;
+                if (_double.Count < AtOnce && DoubleHere(bay, Hour) && (fresh || distance >= SpawnMin * SpawnMin)) DoublePark(bay);
                 if (_held.ContainsKey(bay.Key))
                 {
                     _placed.TryAdd(bay.Key, bay); // after loading
                     continue;
                 }
-                if (!fresh && distance < SpawnMin * SpawnMin) continue;
+                if (!fresh && distance < SpawnMin * SpawnMin)
+                {
+                    // nothing appears out of thin air this close: it drives up and parks
+                    if (distance > ArriveFrom * ArriveFrom && bay.Lane is not null && MayStart(context) && Taken?.Invoke(bay) != false
+                        && StartArriving(context, bay)) around++;
+                    continue;
+                }
                 if (Place(bay) is not { } v) continue;
                 _held[bay.Key] = new Held(v.Id.Value, v.X, v.Y);
                 _placed[bay.Key] = bay;
@@ -180,6 +196,14 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
 
     private Vehicle? Place(Bay bay)
     {
+        if (Plan(bay) is not var (model, paint, x, y, heading)) return null;
+        if (!vehicles.Catalog.TryGet(model, out var size) || !Room(x, y, heading, size)) return null;
+        return Spawn(model, paint, x, y, heading);
+    }
+
+    // what stands in this place today, and exactly how
+    private (string Model, int Paint, double X, double Y, double Heading)? Plan(Bay bay)
+    {
         if (Taken?.Invoke(bay) == false) return null;
         var (model, paint, x, y, heading) = (bay.Model, bay.Paint, bay.X, bay.Y, bay.Heading);
         if (bay.Real)
@@ -190,7 +214,11 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             double cos = Math.Cos(heading), sin = Math.Sin(heading);
             (x, y, heading) = (x + cos * along - sin * across, y + sin * along + cos * across, heading + turn);
         }
-        if (!vehicles.Catalog.TryGet(model, out var size) || !Room(x, y, heading, size)) return null;
+        return (model, paint, x, y, heading);
+    }
+
+    private Vehicle Spawn(string model, int paint, double x, double y, double heading)
+    {
         var v = vehicles.Spawn(model, x, y, heading, foreign: true);
         v.Paint = paint;
         v.Locked = v.Spec.Family is VehicleFamily.Car or VehicleFamily.Truck;
@@ -211,6 +239,11 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         }
         return null;
     }
+
+    /// <summary>The game hour since the start of the calendar.</summary>
+    private int Hour => Clock?.Invoke() ?? 0;
+
+    public Func<int>? Clock { get; set; }
 
     /// <summary>The game day, which decides what stands in a place of the real data.</summary>
     public Func<int>? Day { get; set; }
@@ -317,7 +350,12 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         vehicles.Handle(new EnterVehicle(taken.Player, v.Id), context);
     }
 
-    public void Reset() => _seen.Clear();
+    public void Reset()
+    {
+        _seen.Clear();
+        _moving.Clear();
+        _standing.Clear();
+    }
 
     public JsonNode Save()
     {
@@ -334,6 +372,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         _paint = save["paint"].Int();
         _held.Clear();
         _placed.Clear();
+        _moving.Clear();
+        _double.Clear();
         foreach (var row in save["held"].Items())
             _held[row[0].Long()] = new Held(row[1].Long(), row[2].Num(), row[3].Num());
     }

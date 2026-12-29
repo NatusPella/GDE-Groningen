@@ -69,6 +69,10 @@ internal static class ProvinceMeshes
     /// <summary>A parking sign on a post.</summary>
     public static ArrayMesh ParkingSign() => Box(Part(0, 1.3f, 0, 0.12f, 2.6f, 0.12f, Metal), Part(0, 3.2f, 0, 1.2f, 1.2f, 0.12f, Blue));
 
+    /// <summary>The sign of a blue zone: a blue board with the white face and the pointer of a parking disc, both sides.</summary>
+    public static ArrayMesh DiscSign() => Box(Part(0, 1.1f, 0, 0.08f, 2.2f, 0.08f, Metal), Part(0, 2.55f, 0, 0.7f, 0.9f, 0.06f, Blue),
+        Part(0, 2.45f, 0, 0.46f, 0.46f, 0.08f, White), Part(0, 2.52f, 0, 0.05f, 0.2f, 0.1f, Red), Part(0.06f, 2.45f, 0, 0.14f, 0.05f, 0.1f, Dark));
+
     /// <summary>The gate of a parking garage (garageplan.js GATE): a block with an open front towards +Z.</summary>
     public static ArrayMesh GarageGate() => Box(Part(-4.75f, 2.1f, 0, 0.5f, 4.2f, 8, Brick), Part(4.75f, 2.1f, 0, 0.5f, 4.2f, 8, Brick), Part(0, 2.1f, -3.75f, 9, 4.2f, 0.5f, Brick),
         Part(0, 4.3f, 0, 10.2f, 0.3f, 8.2f, Dark), Part(0, 3.8f, 3.85f, 9, 0.7f, 0.3f, Dark), Part(0, 0.03f, 0, 9, 0.06f, 7.5f, Dark), Part(0, 5.1f, 3.9f, 1.4f, 1.4f, 0.12f, Blue));

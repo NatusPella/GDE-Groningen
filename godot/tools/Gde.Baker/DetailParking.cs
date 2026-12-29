@@ -147,6 +147,8 @@ internal sealed partial class DetailParts
     }
 
     private Dictionary<(int, int), List<Bay>> _realBays = [];
+    // the marked places of the municipality and OpenStreetMap, painted where they lie in the street
+    private readonly Dictionary<(int, int), List<Bay>> _markedBays = [];
 
     // the places of the real data (game/data/parkeren_*.json.gz), where the game parks its cars
     private void RealBays(string game)
@@ -166,8 +168,13 @@ internal sealed partial class DetailParts
                 for (var i = 0; i + 4 < v.Length; i += 5)
                 {
                     var along = ((v[i + 3] >> 4) & 3) == 0;
-                    list.Add(new Bay(key.Item1 * 256 + v[i] / 10.0, key.Item2 * 256 + v[i + 1] / 10.0, v[i + 2] * Math.PI / 180,
-                        along ? 6 : 5, along ? 2 : 2.5));
+                    var bay = new Bay(key.Item1 * 256 + v[i] / 10.0, key.Item2 * 256 + v[i + 1] / 10.0, v[i + 2] * Math.PI / 180,
+                        along ? 6 : 5, along ? 2 : 2.5);
+                    list.Add(bay);
+                    // bit 6: marked on the street; group 10 is a drive; the BGT knows areas, not lines
+                    if (name == "bgt" || (v[i + 3] & 64) == 0 || (v[i + 3] & 15) == 10) continue;
+                    if (!_markedBays.TryGetValue(key, out var marked)) _markedBays[key] = marked = [];
+                    marked.Add(bay);
                 }
             }
         }
@@ -206,15 +213,56 @@ internal sealed partial class DetailParts
                 Triangle(Near, Following, new(a.X, 0.04, a.Y), new(b.X, 0.04, b.Y), new(c.X, 0.04, c.Y), FromHex(0x4a4c4f));
             }
         }
-        foreach (var bay in bays)
+        foreach (var bay in bays) Lines(bay);
+    }
+
+    private void Lines(Bay bay)
+    {
+        double c = Math.Cos(bay.Angle), s = Math.Sin(bay.Angle), hx = c * bay.Length / 2, hy = s * bay.Length / 2, wx = -s * 0.06, wy = c * 0.06;
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
         {
-            double c = Math.Cos(bay.Angle), s = Math.Sin(bay.Angle), hx = c * bay.Length / 2, hy = s * bay.Length / 2, wx = -s * 0.06, wy = c * 0.06;
-            foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+            double x = bay.X - s * side * (bay.Width / 2), y = bay.Y + c * side * (bay.Width / 2);
+            Quad(Small, Following, new(x - hx - wx, 0.07, y - hy - wy), new(x - hx + wx, 0.07, y - hy + wy),
+                new(x + hx + wx, 0.07, y + hy + wy), new(x + hx - wx, 0.07, y + hy - wy), FromHex(0xe8e6de));
+        }
+    }
+
+    // the bays along the streets of a block, outside the car parks; moved out of the carriageway as the game moves its cars
+    private void StreetBays(DetailMap map, List<Lot> lots, Func<double, double, bool> inside, double cx, double cy, double half)
+    {
+        var parks = lots.Where(l => l.MaxX >= cx - half && l.MinX <= cx + half && l.MaxY >= cy - half && l.MinY <= cy + half).ToList();
+        for (var i = (int)Math.Floor((cx - half) / 256); i <= (int)Math.Floor((cx + half) / 256); i++)
+            for (var j = (int)Math.Floor((cy - half) / 256); j <= (int)Math.Floor((cy + half) / 256); j++)
             {
-                double x = bay.X - s * side * (bay.Width / 2), y = bay.Y + c * side * (bay.Width / 2);
-                Quad(Small, Following, new(x - hx - wx, 0.07, y - hy - wy), new(x - hx + wx, 0.07, y - hy + wy),
-                    new(x + hx + wx, 0.07, y + hy + wy), new(x + hx - wx, 0.07, y + hy - wy), FromHex(0xe8e6de));
+                if (!_markedBays.TryGetValue((i, j), out var list)) continue;
+                foreach (var place in list)
+                {
+                    if (!inside(place.X, place.Y)
+                        || parks.Any(l => place.X >= l.MinX && place.X <= l.MaxX && place.Y >= l.MinY && place.Y <= l.MaxY && DetailMap.Inside(place.X, place.Y, l.Place.Outline!))
+                        || Verge(map, place) is not { } bay) continue;
+                    Count("streetbays");
+                    Lines(bay);
+                }
+            }
+    }
+
+    private static Bay? Verge(DetailMap map, Bay bay)
+    {
+        var (nearest, qx, qy) = (double.PositiveInfinity, 0.0, 0.0);
+        foreach (var r in map.RoadsNear(bay.X, bay.Y, 10))
+        {
+            if (r.Kind is "foot" or "cycle" || r.Z is not null) continue;
+            for (var i = 0; i + 1 < r.Points.Length; i++)
+            {
+                double ex = r.Points[i + 1].X - r.Points[i].X, ey = r.Points[i + 1].Y - r.Points[i].Y, l2 = ex * ex + ey * ey;
+                var t = l2 > 0 ? Math.Clamp(((bay.X - r.Points[i].X) * ex + (bay.Y - r.Points[i].Y) * ey) / l2, 0, 1) : 0;
+                double x = r.Points[i].X + ex * t, y = r.Points[i].Y + ey * t, d = JsMath.Hypot(bay.X - x, bay.Y - y);
+                if (d < nearest) (nearest, qx, qy) = (d, x, y);
             }
         }
+        // as ParkingBays: clear of the middle by 2.4 m, moved at most 1.2 m
+        if (nearest >= 2.4) return bay;
+        if (nearest < 1.2 || nearest < 1e-6) return null;
+        return bay with { X = qx + (bay.X - qx) / nearest * 2.4, Y = qy + (bay.Y - qy) / nearest * 2.4 };
     }
 }

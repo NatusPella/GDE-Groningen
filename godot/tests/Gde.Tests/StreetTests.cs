@@ -85,6 +85,42 @@ public static class StreetTests
         Check.Equal(0, street.Count, "gone once out of sight");
     }
 
+    private static (Simulation, VehicleSystem, StreetSystem) WithBay(double x, Func<bool> taken)
+    {
+        var (sim, vehicles, street) = New();
+        var data = new Gde.Parking.ParkingMap();
+        // across the road, nose away from it, on the south side
+        data.Add(new Gde.Parking.ParkingMap.Bay(x, 6, Gde.Parking.BayGroup.Other, null, (float)(Math.PI / 2), 1, 1, 1));
+        var (i, j) = WorldIndex.TileOf(x, 0);
+        var bays = new ParkingBays(Street(), [new TileContent(new WorldTile("t", i, j, "", 0, 0), [], [], null)], null, data);
+        street.Use(bays);
+        street.Taken = bay => bay.Real && taken();
+        return (sim, vehicles, street);
+    }
+
+    [Test]
+    public static void ACarDrivesUpAndParksAndLeavesAgain()
+    {
+        var taken = false;
+        var (sim, vehicles, street) = WithBay(200, () => taken);
+        sim.Enqueue(new MoveCommand(One, new WorldPos(170, 30), 0));
+        Run(sim, 30);
+        Check.Equal(0, vehicles.Vehicles.Count, "an empty place");
+        taken = true;
+        Run(sim, 30);
+        Check.Equal(1, vehicles.Vehicles.Count, "one on its way");
+        var car = vehicles.Vehicles[0];
+        Check.That(Math.Abs(car.Y - 6) > 1 || Math.Abs(car.X - 200) > 10, "not in the place at once");
+        Run(sim, 30 * 40);
+        Check.That(Math.Abs(car.X - 200) < 0.5 && Math.Abs(car.Y - 6) < 0.5, $"parked: {car.X:0.0} {car.Y:0.0}");
+        var at = car.Y;
+        taken = false;
+        Run(sim, 60);
+        Check.That(vehicles.Find(car.Id) is not null && (Math.Abs(car.Y - at) > 0.1 || car.Indicator != 0 || Math.Abs(car.X - 200) > 0.1), "pulls out");
+        Run(sim, 30 * 60);
+        Check.Equal(0, street.Count, "gone down the road");
+    }
+
     [Test]
     public static void NothingStaysParkedOnAReservedRoad()
     {

@@ -147,7 +147,16 @@ public sealed class ParkingMap
         _count++;
     }
 
-    public void AddMeter(double x, double y) => _meters.Add((x, y));
+    private readonly List<(double X, double Y)> _discs = [];
+
+    /// <summary>Where the sign of a blue zone stands: by each meter of a paid zone with a short maximum stay.</summary>
+    public IReadOnlyList<(double X, double Y)> DiscSigns => _discs;
+
+    public void AddMeter(double x, double y, Zone? zone = null)
+    {
+        _meters.Add((x, y));
+        if (zone is { Cents: > 0, MaxMinutes: > 0 and < 1440, Permit: false }) _discs.Add((x + 1.2, y));
+    }
 
     public void AddLot(Lot lot)
     {
@@ -272,7 +281,10 @@ public sealed class ParkingMap
         }
         if (root.TryGetProperty("automaten", out var meters))
             foreach (var meter in meters.EnumerateArray())
-                AddMeter(meter[0].GetDouble() / 10, meter[1].GetDouble() / 10);
+                {
+                var zone = meter[2].GetInt32();
+                AddMeter(meter[0].GetDouble() / 10, meter[1].GetDouble() / 10, zone >= 0 && zone < zones.Length ? zones[zone] : null);
+            }
         // x, y, type, capacity, fee, maxstay, access, flags (1 P+R, 8 private), disabled, charging, outline from the middle
         if (root.TryGetProperty("terreinen", out var lots))
             foreach (var lot in lots.EnumerateArray())

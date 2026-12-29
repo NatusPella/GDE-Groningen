@@ -71,11 +71,30 @@ public sealed partial class GameSession
         Street.Indoors = InHall;
         Street.Taken = ParkingTaken;
         Street.Day = () => Clock.Day;
+        Street.Clock = () => Clock.Day * 24 + (int)Clock.Hour;
+        Traffic.StandingCars = Street.Standing;
+        Parking.Blocked = (x, y) => InHall(x, y) || Walled(x, y);
         Simulation.Add(Street);
         AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
         Street.Dress = meet.Dress;
         Simulation.Add(meet);
+    }
+
+    // inside a wall or other solid thing, for the walk of the parking warden
+    private bool Walled(double x, double y)
+    {
+        Span<Obstacle> found = stackalloc Obstacle[8];
+        var n = World.Obstacles(x, y, 1, found);
+        for (var i = 0; i < n; i++)
+        {
+            var o = found[i];
+            double ex = o.Bx - o.Ax, ey = o.By - o.Ay, l2 = ex * ex + ey * ey;
+            var t = l2 > 0 ? Math.Clamp(((x - o.Ax) * ex + (y - o.Ay) * ey) / l2, 0, 1) : 0;
+            double dx = x - o.Ax - ex * t, dy = y - o.Ay - ey * t, reach = o.Radius + 0.3;
+            if (dx * dx + dy * dy < reach * reach) return true;
+        }
+        return false;
     }
 
     private bool OfficerNear(double x, double y)

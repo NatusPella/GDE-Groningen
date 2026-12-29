@@ -70,6 +70,25 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         else _free.Add(player.Value);
     }
 
+    /// <summary>Whether a person cannot be here: a wall or a hall.</summary>
+    public Func<double, double, bool>? Blocked { get; set; }
+
+    // the warden comes and goes along a straight line that is free of walls all the way, the longest there is
+    private WorldPos WayIn(Vehicle v, double first)
+    {
+        foreach (var reach in (ReadOnlySpan<double>)[WardenStart, 14, 8, 4])
+            for (var k = 0; k < 16; k++)
+            {
+                var angle = first + k * Math.PI / 8;
+                double dx = Math.Cos(angle), dy = Math.Sin(angle);
+                var free = true;
+                for (var d = WardenStop; d <= reach && free; d += 0.4) free = Blocked?.Invoke(v.X + dx * d, v.Y + dy * d) != true;
+                if (free) return new WorldPos(v.X + dx * reach, v.Y + dy * reach, v.Z);
+            }
+        // walled in on every side: stands beside the car and writes
+        return new WorldPos(v.X + Math.Cos(first) * WardenStop, v.Y + Math.Sin(first) * WardenStop, v.Z);
+    }
+
     public string Key => "parking";
     public ParkingMap Map => map;
     public IReadOnlyList<Warden> Walking => _wardens;
@@ -210,7 +229,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
             if (ticket == Ticket.None) continue;
             parked.Ticketed = true;
             var angle = parked.Vehicle * 2.399963;
-            var from = new WorldPos(v.X + Math.Cos(angle) * WardenStart, v.Y + Math.Sin(angle) * WardenStart, v.Z);
+            var from = WayIn(v, angle);
             _wardens.Add(new Warden { Vehicle = parked.Vehicle, Owner = parked.Owner, Ticket = ticket, Position = from, Home = from });
         }
     }

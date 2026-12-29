@@ -4,11 +4,17 @@ using Gde.World;
 namespace Gde.Vehicles;
 
 /// <summary>
+/// The lane beside a place: the point abreast of it, the direction of travel there, and the ends of the street in that
+/// direction.
+/// </summary>
+public readonly record struct Lane(double X, double Y, double Tx, double Ty, NavNode From, NavNode To);
+
+/// <summary>
 /// A place for a parked vehicle. A place from the real data has a size (<paramref name="Length"/> above zero): there
 /// the car of the day is chosen as it appears, and <paramref name="Alone"/> says nothing lies beside it.
 /// </summary>
 public readonly record struct Bay(long Key, double X, double Y, double Heading, string Model, int Paint,
-    BayClass Kind = BayClass.Home, double Length = 0, double Width = 0, int Profile = 0, bool Alone = false)
+    BayClass Kind = BayClass.Home, double Length = 0, double Width = 0, int Profile = 0, bool Alone = false, Lane? Lane = null)
 {
     public bool Real => Length > 0;
 }
@@ -30,6 +36,11 @@ public sealed class ParkingBays
 
     public static readonly ParkingBays Empty = new();
 
+    // the right-hand lane lies this far from the middle of a two-way street
+    private const double LaneOffset = 1.6;
+    private readonly NavGraph? _graph;
+    private readonly HashSet<(NavNode, NavNode)> _forbidden = [];
+
     private ParkingBays() { }
 
     public int Count { get; private set; }
@@ -37,6 +48,9 @@ public sealed class ParkingBays
     /// <param name="profile">The neighbourhood profile of <see cref="TrafficLooks.Profiles"/> at a spot.</param>
     public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null, Func<double, double, int>? profile = null, ParkingMap? data = null)
     {
+        _graph = graph;
+        foreach (var edge in graph.Edges)
+            if (edge.AgainstOneWay) _forbidden.Add((graph.Nodes[edge.From], graph.Nodes[edge.To]));
         var built = new Dictionary<(int, int), int>();
         foreach (var tile in tiles ?? [])
             foreach (var ring in tile.Buildings)
@@ -93,7 +107,8 @@ public sealed class ParkingBays
                         18 => "klassieker",
                         _ => look.Model,
                     };
-                    var bay = new Bay((long)(hash & long.MaxValue) | 1, x, y, Math.Atan2(dy, dx) + (side > 0 ? 0 : Math.PI), model, look.Paint, urban ? BayClass.Home : BayClass.Village);
+                    var bay = new Bay((long)(hash & long.MaxValue) | 1, x, y, Math.Atan2(dy, dx) + (side > 0 ? 0 : Math.PI), model, look.Paint, urban ? BayClass.Home : BayClass.Village,
+                        Lane: LaneOf(a, b, a.X + dx * along, a.Y + dy * along, side > 0));
                     Keep(bay);
                 }
         }
@@ -117,8 +132,11 @@ public sealed class ParkingBays
                 var kind = ClassOf(place, data, urban);
                 long key = (1L << 62) | (uint)place.Id;
                 double heading = place.Angle;
-                if (Nearest(x, y) is var (qx, qy, tx, ty))
+                Lane? lane = null;
+                if (Nearest(x, y) is var (qx, qy, tx, ty, ends))
                 {
+                    // the place lies to the right of the way its lane runs
+                    lane = LaneOf(ends.From, ends.To, qx, qy, (x - qx) * -ty + (y - qy) * tx > 0);
                     double wanted;
                     if (place.Shape == 0)
                     {
@@ -139,7 +157,7 @@ public sealed class ParkingBays
                     double ox = other.X - place.X, oy = other.Y - place.Y, reach = place.Width + 2.2;
                     if (ox * ox + oy * oy < reach * reach) alone = false;
                 }
-                Keep(new Bay(key, x, y, heading, "", 0, kind, place.Length, place.Width, profile?.Invoke(x, y) ?? 0, alone));
+                Keep(new Bay(key, x, y, heading, "", 0, kind, place.Length, place.Width, profile?.Invoke(x, y) ?? 0, alone, driveway ? null : lane));
             }
         }
 
@@ -152,9 +170,9 @@ public sealed class ParkingBays
         }
 
         // the nearest street within reach: the closest point and the direction of the road there
-        (double X, double Y, double Tx, double Ty)? Nearest(double x, double y)
+        (double X, double Y, double Tx, double Ty, (NavNode From, NavNode To) Ends)? Nearest(double x, double y)
         {
-            (double, double, double, double)? best = null;
+            (double, double, double, double, (NavNode, NavNode))? best = null;
             var distance = RoadSeen * RoadSeen;
             for (var i = Index(x - RoadSeen); i <= Index(x + RoadSeen); i++)
                 for (var j = Index(y - RoadSeen); j <= Index(y + RoadSeen); j++)
@@ -170,7 +188,7 @@ public sealed class ParkingBays
                         if (d >= distance) continue;
                         distance = d;
                         var l = Math.Sqrt(l2);
-                        best = (qx, qy, ex / l, ey / l);
+                        best = (qx, qy, ex / l, ey / l, (a, b));
                     }
                 }
             return best;
@@ -179,7 +197,7 @@ public sealed class ParkingBays
         // the strip of the municipality lies within the width of the road here: move to the verge, or give the place up
         bool OffRoad(ref double x, ref double y)
         {
-            if (Nearest(x, y) is not var (qx, qy, _, _)) return true;
+            if (Nearest(x, y) is not var (qx, qy, _, _, _)) return true;
             var d = Math.Sqrt((x - qx) * (x - qx) + (y - qy) * (y - qy));
             if (d >= RoadClear) return true;
             if (d < RoadClear - MaxShift || d < 1e-6) return false;
@@ -218,6 +236,65 @@ public sealed class ParkingBays
             : lot.Private || lot.Access is 4 or 5 ? BayClass.Office : lot.Access == 2 ? BayClass.Shop : urban ? BayClass.CarPark : BayClass.Village,
         _ => urban ? BayClass.Home : BayClass.Village,
     };
+
+    // the lane of the street a to b at a point of its middle; rightOfAb says which side the place is on
+    private Lane? LaneOf(NavNode a, NavNode b, double x, double y, bool rightOfAb)
+    {
+        var oneWay = _forbidden.Contains((a, b)) || _forbidden.Contains((b, a));
+        var withAb = oneWay ? !_forbidden.Contains((a, b)) : rightOfAb;
+        var (from, to) = withAb ? (a, b) : (b, a);
+        double dx = to.X - from.X, dy = to.Y - from.Y, length = Math.Sqrt(dx * dx + dy * dy);
+        if (length < 1) return null;
+        var offset = oneWay ? 0 : LaneOffset;
+        return new Lane(x - dy / length * offset, y + dx / length * offset, dx / length, dy / length, from, to);
+    }
+
+    /// <summary>
+    /// The road from <paramref name="start"/> on, in the lane, for some metres: where the traffic goes from here, or with
+    /// <paramref name="back"/> where it comes from, ending at the start.
+    /// </summary>
+    public List<(double X, double Y)> Drive((double X, double Y) start, Lane lane, double distance, bool back)
+    {
+        var line = new List<(double X, double Y)> { start };
+        if (_graph is null) return line;
+        var (behind, node) = back ? (lane.To, lane.From) : (lane.From, lane.To);
+        var sign = back ? -1 : 1;
+        var (hx, hy) = (lane.Tx * sign, lane.Ty * sign);
+        var offset = _forbidden.Contains((lane.To, lane.From)) ? 0 : LaneOffset;
+        var here = start;
+        var left = distance;
+        for (var hops = 0; hops < 40 && left > 0; hops++)
+        {
+            // to the end of this street, or as far as is left
+            var (ex, ey) = (node.X - hy * offset * sign, node.Y + hx * offset * sign);
+            double px = ex - here.X, py = ey - here.Y, piece = Math.Sqrt(px * px + py * py);
+            if (px * hx + py * hy > 0)
+            {
+                var part = Math.Min(1, left / piece);
+                here = (here.X + px * part, here.Y + py * part);
+                line.Add(here);
+                left -= piece * part;
+            }
+            var at = _graph.FindNode(node.X, node.Y);
+            if (at < 0) break;
+            var (next, straight) = (node, -0.2);
+            foreach (var i in _graph.Outgoing(at))
+            {
+                var edge = _graph.Edges[i];
+                var other = _graph.Nodes[edge.To];
+                if (other == behind || (edge.Access & Access.Car) == 0 || _forbidden.Contains(back ? (other, node) : (node, other))) continue;
+                double dx = other.X - node.X, dy = other.Y - node.Y, l = Math.Sqrt(dx * dx + dy * dy);
+                var turn = l > 0 ? (dx * hx + dy * hy) / l : -1;
+                if (turn > straight) (next, straight) = (other, turn);
+            }
+            if (next == node) break;
+            var length = Math.Sqrt((next.X - node.X) * (next.X - node.X) + (next.Y - node.Y) * (next.Y - node.Y));
+            (hx, hy) = ((next.X - node.X) / length, (next.Y - node.Y) / length);
+            (behind, node) = (node, next);
+        }
+        if (back) line.Reverse();
+        return line;
+    }
 
     private void Keep(Bay bay)
     {
