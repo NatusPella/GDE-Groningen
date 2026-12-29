@@ -52,6 +52,7 @@ public partial class Main
         foreach (var family in _session.VehicleCatalog.All.GroupBy(s => s.Family))
             Add(new Ui.Shops.VehiclePreviewView(family.First(), Gde.Vehicles.TuningParts.None));
         Add(new Ui.Shops.ItemPreviewView(GD.Load<Texture2D>(Ui.Shops.ShopArt.Folder + "eierbal.webp")));
+        Add(new Ui.Shops.WeaponView("pistol", false));
         Add(new Business.PortraitPreview("tammo"));
         Add(new Business.FarmPreview("melkvee"));
         Add(new Wardrobe.FigurePreview(new WarmFigure()));

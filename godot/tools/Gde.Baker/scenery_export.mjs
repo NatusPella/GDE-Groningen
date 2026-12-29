@@ -42,7 +42,10 @@ const all = own.concat(
   (T.land?.levelCrossings || []).filter((c) => !own.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 30)),
 );
 // signs for motor traffic only: a cycle path beside the road would double every post
-map.levelCrossings = all.map((c) => ({ ...c, roads: (c.roads || []).filter((r) => r.cat !== 'cycle' && r.cat !== 'foot') }));
+map.levelCrossings = all.map((c) => ({
+  ...c,
+  roads: (c.roads || []).filter((r) => r.cat !== 'cycle' && r.cat !== 'foot'),
+}));
 
 const drain = (g) => {
   let r = g.next();

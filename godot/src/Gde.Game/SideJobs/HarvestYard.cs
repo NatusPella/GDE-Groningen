@@ -87,7 +87,7 @@ public sealed partial class HarvestYard : Node3D
         Box(node, 0.1f, 2.4f, 0.1f, "777d88", 2.2f, 1.2f, 2.2f);
         Box(node, 2.2f, 0.75f, 0.06f, "f0ede4", 2.2f, 2.3f, 2.2f);
         foreach (var (z, yaw) in ((float, float)[])[(2.16f, Mathf.Pi), (2.24f, 0)])
-            node.AddChild(new Label3D
+            node.AddChild(new Ui.WorldSign
             {
                 Text = sign, Position = new Vector3(2.2f, 2.3f, z), Rotation = new Vector3(0, yaw, 0), Modulate = new Color("2f6a3a"),
                 PixelSize = 0.004f, FontSize = 52, DoubleSided = false,
