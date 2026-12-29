@@ -591,10 +591,14 @@ public sealed partial class PoliceSystem : ISystem
         if (file.BustMode != mode) file.BustTime = 0;
         file.BustMode = mode;
         file.BustTime += context.Delta;
-        if (mode == 2 && !file.BustWarned && file.BustTime > 0.6)
+        if (!file.BustWarned && file.BustTime > Rules.BustWarnAfter)
         {
             file.BustWarned = true;
-            context.Publish(new PoliceNotice(file.Player, PoliceText.BoxedIn));
+            if (Now(context) - file.BustWarnedAt >= Rules.BustWarnPause)
+            {
+                file.BustWarnedAt = Now(context);
+                context.Publish(new PoliceNotice(file.Player, mode == 2 ? PoliceText.BoxedIn : PoliceText.Grabbed));
+            }
         }
         if (file.BustTime >= (mode == 2 ? Rules.CarBustTime : Rules.FootBustTime)) Arrest(file, player, context);
     }
