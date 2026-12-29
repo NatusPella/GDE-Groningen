@@ -19,6 +19,11 @@ internal sealed partial class TileBaker
         foreach (var item in scenery.Decor[tile]) Decorate(item);
     }
 
+    private List<Lane>? _carriageways;
+
+    private List<Lane> Carriageways => _carriageways ??= _roads.Where(r => Cars(r) && !r.Tunnel)
+        .SelectMany(r => Enumerable.Range(1, r.Points.Length - 1).Select(i => new Lane(r.Points[i - 1], r.Points[i], r.Half))).ToList();
+
     // yaw that turns +Z, the front of a line of text, to the given direction
     private static float Facing(Vector2 normal) => MathF.Atan2(normal.X, normal.Y);
 
@@ -63,7 +68,7 @@ internal sealed partial class TileBaker
     private void Traffic(TrafficSign sign)
     {
         if (!scenery.Types.TryGetValue(sign.Id, out var type)) return;
-        var at = Local(new Point(sign.X, sign.Y));
+        var at = SignClearance.Aside(Local(new Point(sign.X, sign.Y)), sign.Angle, Carriageways);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var normal = new Vector2(MathF.Cos(sign.Angle), MathF.Sin(sign.Angle));
@@ -94,7 +99,7 @@ internal sealed partial class TileBaker
 
     private void PlaceName(PlaceBoard board)
     {
-        var at = Local(new Point(board.X, board.Y));
+        var at = SignClearance.Aside(Local(new Point(board.X, board.Y)), board.Angle, Carriageways);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var travel = new Vector2(MathF.Cos(board.Angle), MathF.Sin(board.Angle));

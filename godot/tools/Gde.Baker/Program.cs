@@ -28,6 +28,12 @@ if (args is ["roadside", var bgt, var roadWorld, var roadsideFile])
 // do the baked tiles hold the noise screens (ScreenAudit.cs)
 if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAudit.Run(screenWorld, screenBaked);
 
+// grass above the paving and sign posts on a carriageway, over the whole baked world (SurfaceAudit.cs)
+if (args is ["surface-audit", var surfaceWorld, .. var surfaceOptions])
+    return SurfaceAudit.Run(surfaceWorld, surfaceOptions.FirstOrDefault(a => a.StartsWith("--scenery="))?["--scenery=".Length..],
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal),
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..]);
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {

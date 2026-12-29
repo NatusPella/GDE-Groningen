@@ -80,7 +80,7 @@ public sealed class PolderRoad
 
     private double Roll(int what) => Mix(_seed + (ulong)what) % 100000 / 100000.0;
 
-    /// <summary>The country roads of a tile, its NAV rows chained: cars may drive there, no highway, no bridge.</summary>
+    /// <summary>The country roads of a tile, its NAV rows chained: cars may drive there, no highway, no bridge, and both ways: these drive to and fro.</summary>
     public static List<PolderRoad> From(IReadOnlyList<NavRow> rows, int tileI, int tileJ)
     {
         var roads = new List<PolderRoad>();
@@ -98,7 +98,7 @@ public sealed class PolderRoad
         foreach (var row in rows)
         {
             // a row on the edge is stored in both tiles; it belongs to the one its middle lies in
-            if (!row.Access.HasFlag(Access.Car) || row.CyclePath || row.Rank > 2
+            if (!row.Access.HasFlag(Access.Car) || row.CyclePath || row.Rank > 2 || row.OneWay
                 || WorldIndex.TileOf((row.A.X + row.B.X) / 2, (row.A.Y + row.B.Y) / 2) != (tileI, tileJ)) continue;
             var a = new Point(row.A.X, row.A.Y);
             if (row.Road != road || chain.Count == 0 || Math.Abs(chain[^1].X - a.X) > 0.5 || Math.Abs(chain[^1].Y - a.Y) > 0.5)

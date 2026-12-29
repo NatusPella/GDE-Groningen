@@ -233,7 +233,8 @@ export function buildRoad(src, ctx = {}) {
     delete lane.width;
   } else if (width === undefined) width = (tags && tagWidth(tags)) || spec.width;
   const roundabout = !!(tags && tags.junction === 'roundabout');
-  const oneway = src.oneway !== undefined ? !!src.oneway : !!(tags && (roundabout || ['yes', '1', 'true'].includes(tags.oneway)));
+  // the same rule as the lanes: a motorway without a oneway tag is one way too
+  const oneway = src.oneway !== undefined ? !!src.oneway : !!(tags && isOneway(hw, tags));
   let bridge = !!src.bridge;
   if (tags && src.bridge === undefined) {
     bridge = tags.bridge !== undefined && tags.bridge !== 'no';

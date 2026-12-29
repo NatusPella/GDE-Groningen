@@ -21,7 +21,8 @@ public sealed class RoadRouter
         _graph = graph;
         var n = graph.Nodes.Count;
         _nodeAccess = new Access[n];
-        foreach (var e in graph.Edges) _nodeAccess[e.From] |= e.Access;
+        // only legal ways out count: a car starts on no node it could only leave against the direction of the road
+        foreach (var e in graph.Edges) _nodeAccess[e.From] |= Open(e);
         for (var i = 0; i < n; i++)
         {
             var key = CellOf(graph.Nodes[i].X, graph.Nodes[i].Y);
@@ -36,6 +37,9 @@ public sealed class RoadRouter
         _heapNode = new int[graph.Edges.Count + 1];
         _heapKey = new double[graph.Edges.Count + 1];
     }
+
+    // a one way road is one way for everything on wheels, sirens or not; people on foot walk both ways
+    private static Access Open(in NavEdge edge) => edge.AgainstOneWay ? edge.Access & Access.Foot : edge.Access;
 
     private static (int, int) CellOf(double x, double y) => ((int)Math.Floor(x / Cell), (int)Math.Floor(y / Cell));
 
@@ -112,7 +116,7 @@ public sealed class RoadRouter
             for (var i = 0; i < outgoing.Count; i++)
             {
                 var edge = _graph.Edges[outgoing[i]];
-                if ((edge.Access & mode) == 0 || _closed[edge.To] == _stamp) continue;
+                if ((Open(edge) & mode) == 0 || _closed[edge.To] == _stamp) continue;
                 var cost = _cost[node] + edge.Length;
                 if (_seen[edge.To] == _stamp && cost >= _cost[edge.To]) continue;
                 if (_heap >= _heapNode.Length) continue;

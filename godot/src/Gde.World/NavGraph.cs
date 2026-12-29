@@ -6,7 +6,7 @@ public enum Access { None = 0, Foot = 1, Bike = 2, Car = 4, Bus = 8 }
 public readonly record struct NavNode(double X, double Y);
 
 /// <summary>One direction of a road segment. AgainstOneWay: closed to drivers and riders, open to people on foot.</summary>
-public readonly record struct NavEdge(int From, int To, double Length, double SpeedMps, Access Access, bool AgainstOneWay, bool Bridge);
+public readonly record struct NavEdge(int From, int To, double Length, double SpeedMps, Access Access, bool AgainstOneWay, bool Bridge, float KeepRight = 0);
 
 /// <summary>Road graph of built tiles (NAV section, type 13). Edges are directed.</summary>
 public sealed class NavGraph
@@ -35,11 +35,11 @@ public sealed class NavGraph
     /// <summary>The node at this spot, or -1.</summary>
     public int FindNode(double x, double y) => _lookup.TryGetValue(((long)Math.Round(x * 10), (long)Math.Round(y * 10)), out var id) ? id : -1;
 
-    public void AddEdge(NavNode from, NavNode to, double length, double speedMps, Access access, bool againstOneWay = false, bool bridge = false)
+    public void AddEdge(NavNode from, NavNode to, double length, double speedMps, Access access, bool againstOneWay = false, bool bridge = false, float keepRight = 0)
     {
         var (a, b) = (Node(from.X, from.Y), Node(to.X, to.Y));
         _outgoing[a].Add(_edges.Count);
-        _edges.Add(new NavEdge(a, b, length, speedMps, access, againstOneWay, bridge));
+        _edges.Add(new NavEdge(a, b, length, speedMps, access, againstOneWay, bridge, keepRight));
     }
 
     /// <summary>Takes modes away from one edge: a road closed by a correction on top of the built tiles.</summary>
@@ -53,7 +53,7 @@ public sealed class NavGraph
         foreach (var row in rows)
         {
             if (!seen.Add(SegmentKey(row.A, row.B))) continue;
-            AddEdge(row.A, row.B, row.Length, row.SpeedMps, row.Access, false, row.Bridge);
+            AddEdge(row.A, row.B, row.Length, row.SpeedMps, row.Access, false, row.Bridge, row.KeepRight);
             AddEdge(row.B, row.A, row.Length, row.SpeedMps, row.Access, row.OneWay, row.Bridge);
         }
     }
