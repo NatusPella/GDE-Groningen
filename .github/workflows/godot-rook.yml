@@ -58,7 +58,7 @@ jobs:
           - preset: Windows
             runner: ubuntu-latest
           - preset: macOS
-            runner: macos-latest
+            runner: macos-15-intel
     env:
       PRESET: ${{ matrix.preset }}
     steps:
@@ -105,7 +105,7 @@ jobs:
           - naam: macOS
             preset: macOS
             vorm: archief
-            runner: macos-latest
+            runner: macos-15-intel
           - naam: Windows-zip
             preset: Windows
             vorm: archief
@@ -274,6 +274,10 @@ jobs:
           timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           adb root
           timeout 120 adb wait-for-device
+          # boot_completed comes before the system is done: apps still change under it, which rebuilds the activity of
+          # a game that has just started, and Godot then quits
+          timeout 600 adb shell cmd activity wait-for-broadcast-idle || true
+          sleep 60
           # a slow emulator shows "not responding" dialogs over the game
           adb shell settings put global hide_error_dialogs 1
           adb shell input keyevent 82

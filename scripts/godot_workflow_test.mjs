@@ -118,6 +118,8 @@ for (const naam of ['Linux', 'macOS', 'Windows-zip', 'Windows-installer']) {
 assert.match(rook, /renderer: \[opengl, vulkan\]/);
 assert.match(read('godot/scripts/smoke_android.sh'), /if \[ "\$renderer" = vulkan \]; then/);
 assert.match(rook, /-feature -Vulkan/);
+// the arm64 macOS pool left every smoke job without a runner; the universal package also runs on Intel
+assert.doesNotMatch(rook, /runner: macos-latest/);
 for (const script of ['smoke_desktop.sh game', 'smoke_desktop.sh launcher', 'smoke_android.sh']) {
   assert.ok(rook.includes(script), `de rooktest draait ${script}`);
 }

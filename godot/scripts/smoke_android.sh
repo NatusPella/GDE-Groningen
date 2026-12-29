@@ -35,6 +35,11 @@ evidence() {
     adb shell dumpsys activity exit-info "$pkg" | tee "$dir/exit-info.txt" || true
     adb shell cat /proc/meminfo > "$dir/meminfo-toestel.txt" || true
     adb pull /data/tombstones "$dir/tombstones" > /dev/null 2>&1 || true
+    # the game writes its own errors there, unhandled .NET exceptions too; those do not reach logcat
+    if adb pull "/data/data/$pkg/files/fouten.log" "$dir/fouten.log" > /dev/null 2>&1; then
+        echo "== fouten.log"
+        tail -n 80 "$dir/fouten.log"
+    fi
     for stone in "$dir"/tombstones/tombstone_??; do
         [ -f "$stone" ] || continue
         echo "== $stone"
@@ -102,15 +107,17 @@ trace_exit() {
     sleep 5
     pid="$(adb shell pidof "$pkg" | tr -d '\r' || true)"
     [ -n "$pid" ] || return 0
-    adb shell "/data/local/tmp/lldb-server gdbserver 127.0.0.1:5039 --attach $pid" > "$out/$renderer-lldb-server.log" 2>&1 &
-    adb forward tcp:5039 tcp:5039 > /dev/null
+    # platform mode, so the debugger fetches the libraries of the device and finds exit and the frames in them
+    adb shell "/data/local/tmp/lldb-server platform --listen '*:5039' --server" > "$out/$renderer-lldb-server.log" 2>&1 &
     sleep 5
     # the runtimes use these signals themselves; passing them on keeps the game running
     timeout 900 "$lldb" --batch \
-        -o "gdb-remote 127.0.0.1:5039" \
-        -o "process handle -p true -s false -n false SIGSEGV SIGBUS SIGILL SIGFPE SIGPWR SIGXCPU SIGPIPE SIGQUIT SIG33 SIG34 SIG35 SIG36 SIG37 SIG38" \
-        -o "breakpoint set -n exit -n _exit" \
-        -o "continue" -o "thread info" -o "bt" -o "thread backtrace all" -o "kill" \
+        -o "platform select remote-android" \
+        -o "platform connect connect://$(adb get-serialno | tr -d '\r'):5039" \
+        -o "process attach --pid $pid" \
+        -o "process handle -p true -s false -n false SIGSEGV SIGBUS SIGILL SIGFPE SIGPWR SIGXCPU SIGPIPE SIGQUIT SIG33" \
+        -o "breakpoint set -n exit -n _exit -n abort" \
+        -o "continue" -o "thread info" -o "bt" -o "image list" -o "thread backtrace all" -o "kill" \
         -k "bt" -k "thread backtrace all" -k "kill" > "$out/$renderer-exit-stack.txt" 2>&1 || true
     grep -m 30 -A 30 'stop reason = [^s]' "$out/$renderer-exit-stack.txt" | head -n 80 || true
 }
@@ -122,7 +129,7 @@ start_log eerste-start
 launch
 sleep 90
 picture 1-gegevens-kiezen
-alive "eerste start"
+alive "eerste start" || { evidence eerste-start; exit 1; }
 note "eerste start zonder gegevens: blijft draaien"
 adb shell am force-stop "$pkg"
 
