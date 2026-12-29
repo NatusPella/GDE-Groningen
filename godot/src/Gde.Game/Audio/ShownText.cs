@@ -19,12 +19,12 @@ public static class ShownText
     }
 
     /// <summary>For a balloon or label that is drawn every frame: only a new text of this speaker is said.</summary>
-    public static void Overheard(string kind, long speaker, string text, WorldPos at)
+    public static void Overheard(string kind, long speaker, string text, WorldPos at, bool? female = null)
     {
         if (Heard.GetValueOrDefault((kind, speaker)) == text) return;
         if (Heard.Count >= Kept) Heard.Clear();
         Heard[(kind, speaker)] = text;
         // a passer-by keeps one voice
-        Say(text, SpeechClass.Ambient, at, (speaker & 1) == 1);
+        Say(text, SpeechClass.Ambient, at, female ?? (speaker & 1) == 1);
     }
 }
