@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): meldingen over een nieuwe plek, mijlpaal, opdracht of dienst staan in een kolom aan de rand van het beeld en nooit over je figuur, voertuig, kaart, knophints of ondertiteling; panelen en menu's volgen één stijl en tekstgrootte, de provinciekaart toont de echte kustlijn van de buurlanden en Friesland staat er één keer op. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het scherm is rustiger. Een nieuwe plek verschijnt als klein kaartje in plaats van als band over het beeld, uitlegkaarten staan bij de meldingen, losse knoppen in het menu zitten achter Meer, de kaart is minder vol en sjoelen, midgetgolf en de klimtoren staan als echte bak, baan en klimwand in de wereld. Kledingwinkels hebben per plank meer keus. Samen spelen: scherm en camera zijn van ieder zelf; de baan en het winkelaanbod zijn voor iedereen gelijk.
 - Kaartjes en knophints liggen niet meer over elkaar, de knop om te kopen blijft in beeld en elk wapen in de winkel toont zijn eigen model.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bekenden in de buurt, de lifter en de boer van wie je de trekker meeneemt zijn nu ook te horen, en de stem van een voorbijganger past bij hoe hij eruitziet. Samen spelen: per speler, ieder hoort het op het eigen scherm.
