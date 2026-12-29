@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Folk;
 using Gde.Game.Folk;
@@ -94,8 +95,15 @@ public partial class Main
             case VigilanceBraked b when b.Player == Me:
                 _hud?.SayText(T("folk.cab.braked"));
                 break;
+            case Gde.Vehicles.HitchSaid hitch when hitch.Player == Me:
+                _hud?.Subtitle(string.Format(T(hitch.Line.Id), hitch.Place));
+                break;
+            case Gde.Vehicles.HitchRide ride when ride.Player == Me:
+                Send(new Gde.Atlas.SetWaypoint(Me, ride.X, ride.Y));
+                break;
             case FolkSaid said when said.Player == Me:
                 _hud?.Subtitle(T(said.Line));
+                ShownText.Say(T(said.Line));
                 break;
             case ParadeStarted film when film.Player == Me && !_noFilms:
                 _parade?.Start(film);

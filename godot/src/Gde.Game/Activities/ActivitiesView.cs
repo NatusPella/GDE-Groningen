@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Activities;
 using Gde.Core;
 using Gde.Game.Activities.Stage;
@@ -288,6 +289,7 @@ public sealed partial class ActivitiesView : Node3D
         var key = $"activities.banter.{ActivityBanter.SetOf(def.Rules)}.who";
         var who = T(key);
         Toast(who != key ? who + ": " + T(line) : T(line), 3.5);
+        ShownText.Say(who != key ? who + ": " + T(line) : T(line));
         return true;
     }
 

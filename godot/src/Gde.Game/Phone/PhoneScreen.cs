@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Game.Ui;
 using Godot;
@@ -61,6 +62,8 @@ public partial class PhoneScreen : Control
         .. Known?.Invoke("jelle") == true
             ? new Contact[] { new("jelle", new("phone.contact.jelle"), new("phone.sub.jelle"), ["phone.call.jelle.1", "phone.call.jelle.2", "phone.call.jelle.3"]) }
             : [],
+        .. _phone.Contacts(Me).Select(r => new Contact($"resident{r}", new($"acq.name.{r}"), new("acq.phone.sub"),
+            ["acq.phone.call.0", "acq.phone.call.1", "acq.phone.call.2"])),
     ];
 
     public override void _Ready()
@@ -375,7 +378,9 @@ public partial class PhoneScreen : Control
         Clear(_detail);
         Head(contact, FaceSmall);
         var (line, actions) = Service?.Invoke(contact.Id) ?? (null, []);
-        Bubble(line ?? T(contact.Lines[_random.Below(contact.Lines.Length)]));
+        var said = line ?? T(contact.Lines[_random.Below(contact.Lines.Length)]);
+        Bubble(said);
+        ShownText.Say(said, SpeechClass.Call);
         Button? first = null;
         foreach (var (label, command) in actions)
         {

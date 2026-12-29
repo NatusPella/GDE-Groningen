@@ -26,6 +26,12 @@ public sealed class PhoneSystem : ISystem
     public const int Keep = 60;
 
     private readonly Dictionary<PlayerId, List<Message>> _messages = [];
+    // the residents whose number a player has
+    private readonly Dictionary<PlayerId, SortedSet<int>> _contacts = [];
+    private static readonly IReadOnlyCollection<int> NoContacts = [];
+    private const string ContactsKey = "contacts";
+
+    public IReadOnlyCollection<int> Contacts(PlayerId player) => _contacts.TryGetValue(player, out var own) ? own : NoContacts;
 
     public string Key => "phone";
 
@@ -78,6 +84,14 @@ public sealed class PhoneSystem : ISystem
     {
         switch (happened)
         {
+            case Gde.Pedestrians.ContactGiven given:
+                if (!_contacts.TryGetValue(given.Player, out var numbers)) _contacts[given.Player] = numbers = [];
+                if (numbers.Add(given.Resident))
+                    Add(given.Player, new Message(PhoneApp.Message, new TextKey($"acq.name.{given.Resident}"), new TextKey("acq.phone.added"), [], context.Tick));
+                break;
+            case Gde.Pedestrians.NoteOnMat note:
+                Add(note.Player, new Message(PhoneApp.Message, new TextKey($"acq.name.{note.Resident}"), new TextKey($"acq.note.{note.Which}"), [], context.Tick));
+                break;
             case PhoneMessage m:
                 Free(m.Player, new Message(m.App, m.Sender, m.Body, m.Args, context.Tick), context);
                 break;
@@ -133,13 +147,20 @@ public sealed class PhoneSystem : ISystem
                 ["app"] = (int)m.App, ["from"] = m.Sender.Id, ["body"] = m.Body.Id, ["tick"] = m.Tick, ["read"] = m.Read,
                 ["args"] = new JsonArray(m.Args.Select(a => (JsonNode)a).ToArray()),
             }).ToArray());
+        var contacts = new JsonObject();
+        foreach (var (player, numbers) in _contacts) contacts[player.Value.ToString()] = new JsonArray(numbers.Select(n => (JsonNode)n).ToArray());
+        data[ContactsKey] = contacts;
         return data;
     }
 
     public void Load(JsonNode data)
     {
         _messages.Clear();
-        foreach (var (player, list) in data.AsObject())
+        _contacts.Clear();
+        if (data[ContactsKey] is JsonObject known)
+            foreach (var (player, numbers) in known)
+                _contacts[new PlayerId(int.Parse(player))] = new SortedSet<int>(numbers!.Items().Select(n => n.Int()));
+        foreach (var (player, list) in data.AsObject().Where(p => p.Key != ContactsKey))
             _messages[new PlayerId(int.Parse(player))] = list.Items().Select(m => new Message(
                 (PhoneApp)m["app"].Int(), new TextKey(m["from"].Text()), new TextKey(m["body"].Text()),
                 m["args"].Items().Select(a => a.Text()).ToArray(), m["tick"].Long()) { Read = m["read"].Flag() }).ToList();

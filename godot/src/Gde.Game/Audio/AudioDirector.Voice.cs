@@ -7,6 +7,11 @@ public sealed partial class AudioDirector
 {
     private const double SpeechRange = 45;
 
+    // a line that was just heard is not said again because it is also shown
+    private const double HeardAgain = 30;
+
+    private readonly Dictionary<string, double> _heardAt = [];
+
     private AudioStreamPlayer _voice = null!;
     private AudioStreamPlayer3D _voiceSpatial = null!;
     private int _voiceToken;
@@ -29,6 +34,7 @@ public sealed partial class AudioDirector
         if (!_warm.TryGetValue(clipPath, out var stream) && (stream = _clips.Load(clipPath, cache: false)) is null) return false;
         var token = _speech.Begin(speech, stream.GetLength(), _now, FinishVoice);
         if (token == 0) return false;
+        _heardAt[clipPath] = _now;
         // a line that ran out without being reported yet
         FinishVoice();
         (_voiceToken, _voiceEnd) = (token, onEnd);
@@ -50,6 +56,12 @@ public sealed partial class AudioDirector
     /// <summary>Says the recording of a text line by a speaker, if one exists for exactly that text.</summary>
     public bool SpeakLine(TextKey speaker, TextKey line, SpeechClass speech = SpeechClass.React, WorldPos? position = null, Action? onEnd = null) =>
         _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _) && Speak(path, speech, position, onEnd);
+
+    /// <summary>Says the recording of a line that stands on screen (see <see cref="ShownText"/>), if there is one.</summary>
+    public bool SayOnScreen(string shown, SpeechClass speech, WorldPos? position, bool female) =>
+        _clips.Voices.TryFindShown(shown, Hero, female, out var recording)
+        && !(_heardAt.TryGetValue(recording.Path, out var at) && _now - at < HeardAgain)
+        && Speak(recording.Path, speech, position);
 
     /// <summary>Holds the line that is being said, for a paused film.</summary>
     public bool SpeechPaused

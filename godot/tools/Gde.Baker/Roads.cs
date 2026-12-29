@@ -43,6 +43,8 @@ internal sealed partial class TileBaker
             if (source.Length < 2) continue;
             var bridge = t.Get("bridge", row) is true;
             var tunnel = t.Get("tunnel", row) is true;
+            // the parking aisles of the data run through the home garage, where nothing of the street is drawn
+            if (t.Text("cat", row) == "service" && source.Any(p => Gde.World.HomeFootprint.InPlinth(p.X, p.Y))) continue;
             var profile = HeightsOf(row);
             if (profile?.Z.Length != source.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out

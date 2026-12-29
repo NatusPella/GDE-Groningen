@@ -101,6 +101,10 @@ public sealed partial class AudioDirector
                 _banter.EnterDistrict(name);
                 break;
 
+            // talk on the road has its own catalogue (BanterDirector); the context lines carry their recording
+            case SpokenLine { Clip: { } clip, Kind: not SpokenKind.Banter } e when e.Player == _me:
+                Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, SpeechClass.Job);
+                break;
             case StoryMessage e when e.Player == _me: ReadMessage(_texts[e.From], _texts[e.Text]); break;
             case PhoneMessage e when e.Player == _me: ReadMessage(_texts[e.Sender], _texts[e.Body]); break;
             case ChoiceMade e when e.Player == _me: SayShown(e.Reply, SpeechClass.Story); break;

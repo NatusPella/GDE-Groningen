@@ -181,6 +181,8 @@ public sealed class TerrainTile
             {
                 var ring = t.Points("pts", r);
                 if (ring.Length < 3) continue;
+                // the home flat is its tower alone: the plinth is the garage one walks into (homefootprint.js)
+                ring = Gde.World.HomeFootprint.Trim(ring, t.Number("h", r, 0));
                 rings.Add(ring);
                 var height = t.Number("hm", r, t.Number("h", r, 3) * 3.1) + t.Number("lift", r, 0);
                 var top = (Raster?.Sample(ring[0].X, ring[0].Y) ?? 0) + height;

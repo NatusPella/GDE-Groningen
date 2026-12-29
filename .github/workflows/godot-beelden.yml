@@ -142,6 +142,14 @@ jobs:
           export GDE_SHOTS_SOURCE="$GDE_WERELD_BRON"
           xvfb-run -a -s "-screen 0 1920x1080x24" bash godot/scripts/shots.sh --scenes="$SCENES" "$GITHUB_WORKSPACE/godot-beelden"
 
+      # vaste camerapunten tegen godot/regressie/beelden (#1301). Een rapport, geen poort: software-rendering wijkt af
+      # van een videokaart, dus de verschillen moet iemand bekijken
+      - name: Beeldregressie
+        if: env.SCENES == 'alles'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" bash godot/scripts/image_regression.sh "$GITHUB_WORKSPACE/godot-beelden/regressie"
+
       - name: Samenvatting
         if: always()
         run: |

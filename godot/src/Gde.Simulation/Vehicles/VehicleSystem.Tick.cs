@@ -73,6 +73,7 @@ public sealed partial class VehicleSystem
 
     private void Move(Vehicle v, bool manned, SimContext context)
     {
+        if (v.Input.Stamp != 0) v.StampSteps++;
         var dt = context.Delta;
         var spec = v.Spec;
         var load = v.Towing is { } id && Find(id) is { } trailer ? 1 / (1 + 0.25 * trailer.Spec.TrailerMass) : 1;

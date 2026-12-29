@@ -441,12 +441,6 @@
    "text": "living.resident.71"
   }
  ],
- "known": "living.known.familiar",
- "goodFriends": [
-  "living.known.friend.0",
-  "living.known.friend.1",
-  "living.known.friend.2"
- ],
  "clerk": {
   "regular": [
    "living.clerk.regular.0",

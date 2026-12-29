@@ -118,6 +118,29 @@ public static class CombatTests
     }
 
     [Test]
+    public static void AHitCountsWhereTheShooterSawTheOtherStand()
+    {
+        foreach (var lag in new[] { 0, 9 })
+        {
+            var g = new Game();
+            g.Combat.ViewLag = player => player == One ? lag : 0;
+            g.Fight(One, Two);
+            g.Give(One, "pistol", 5);
+            g.Move(Two, 6, 0);
+            g.Step(2);
+            // Two runs off sideways; One still sees it in front
+            for (var i = 1; i <= 6; i++)
+            {
+                g.Move(Two, 6, i * 0.2);
+                g.Step();
+            }
+            var before = g.View(Two).Health;
+            g.Attack(One, 0, 0.2);
+            Check.Equal(lag > 0, g.View(Two).Health < before, $"lag {lag}: health {before} to {g.View(Two).Health}");
+        }
+    }
+
+    [Test]
     public static void CatalogAndTextsAreComplete()
     {
         var catalog = Catalog();

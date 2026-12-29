@@ -110,15 +110,64 @@ public static class StreetTests
         Run(sim, 30);
         Check.Equal(1, vehicles.Vehicles.Count, "one on its way");
         var car = vehicles.Vehicles[0];
+        Check.That(car.Rolling != 0 && car.Speed == 0, "its wheels turn, the physics leaves it alone");
         Check.That(Math.Abs(car.Y - 6) > 1 || Math.Abs(car.X - 200) > 10, "not in the place at once");
         Run(sim, 30 * 40);
         Check.That(Math.Abs(car.X - 200) < 0.5 && Math.Abs(car.Y - 6) < 0.5, $"parked: {car.X:0.0} {car.Y:0.0}");
+        Check.That(car.Rolling == 0 && car.Steer == 0, "stands with its wheels straight");
         var at = car.Y;
         taken = false;
         Run(sim, 60);
         Check.That(vehicles.Find(car.Id) is not null && (Math.Abs(car.Y - at) > 0.1 || car.Indicator != 0 || Math.Abs(car.X - 200) > 0.1), "pulls out");
         Run(sim, 30 * 60);
         Check.Equal(0, street.Count, "gone down the road");
+    }
+
+    // a wall between the place and the road, or another car standing on the way out
+    private sealed class Wall : IVehicleWorld
+    {
+        public bool Built;
+        public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
+        {
+            if (!Built) return 0;
+            found[0] = new Obstacle(180, 2.5, 220, 2.5);
+            return 1;
+        }
+    }
+
+    [Test]
+    public static void ACarDoesNotPullOutThroughAWallOrAnotherCar()
+    {
+        foreach (var wall in new[] { true, false })
+        {
+            var simulation = new Simulation();
+            var world = new Wall();
+            var vehicles = new VehicleSystem(VehicleTests.Catalog(), world);
+            var street = new StreetSystem(vehicles, world);
+            var data = new Gde.Parking.ParkingMap();
+            data.Add(new Gde.Parking.ParkingMap.Bay(200, 9, Gde.Parking.BayGroup.Other, null, (float)(Math.PI / 2), 1, 1, 1));
+            var (i, j) = WorldIndex.TileOf(200, 0);
+            street.Use(new ParkingBays(Street(), [new TileContent(new WorldTile("t", i, j, "", 0, 0), [], [], null)], null, data));
+            var taken = true;
+            street.Taken = bay => bay.Real && taken;
+            simulation.Add(vehicles);
+            simulation.Add(street);
+            simulation.Join(One, "one");
+            simulation.Enqueue(new MoveCommand(One, new WorldPos(170, 30), 0));
+            Run(simulation, 30);
+            var car = vehicles.Vehicles.Single();
+            var (x, y) = (car.X, car.Y);
+            if (wall) world.Built = true;
+            else
+            {
+                // across its way to the road, clear of the place itself
+                var other = vehicles.Spawn(car.Spec.Id, 200, 3.5, 0);
+                Check.That(other.Id != car.Id, "a second car");
+            }
+            taken = false;
+            Run(simulation, 30 * 20);
+            Check.That(car.X == x && car.Y == y && car.Rolling == 0, $"stays where it is ({(wall ? "wall" : "car")}): {car.X:0.0} {car.Y:0.0}");
+        }
     }
 
     [Test]

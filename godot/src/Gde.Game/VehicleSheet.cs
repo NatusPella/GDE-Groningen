@@ -33,7 +33,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "deuren");
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen");
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -89,6 +89,25 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page("deuren", ids.SelectMany(id => new[] { 0.62, 0.9, 1.1, 1.3, 1.4 }.Select(t => ($"{id} {t:0.0} s", catalog[id], "deur", TuningParts.None, id == "stadsbus" ? -55f : 55f))));
             return;
         }
+        if (wanted is ["instappen"])
+        {
+            // the kinds without a car door: on by stepping, over the side or into a cabin, and out again
+            string[] ids = ["stadsfiets", "brommer", "stormvogel", "roeiboot", "kist", "wiekenwubbo"];
+            Page("instappen", ids.SelectMany(id => new[] { ("deur", 0.45), ("deur", 0.75), ("deur", 0.95), ("uit", 0.15), ("uit", 0.6) }
+                .Select(t => ($"{id} {(t.Item1 == "uit" ? "uit" : "in")} {t.Item2:0.00} s", catalog[id], t.Item1, TuningParts.None, 70f))));
+            return;
+        }
+        if (wanted is ["zij"])
+        {
+            // square from the side, where floating and sunken parts show
+            string[] looks = ["exhaust=twin", "exhaust=big", "spoiler=gt", "spoiler=lip", "kit=rally", "roof=box", "roof=surf", "tow=caravan", "tow=kar"];
+            foreach (var id in (string[])["escapade", "statig", "klusbus", "wervelwind", "stadsbus"])
+                Page("zij-" + id, looks.Select(l => ($"{id} {l}", catalog[id], l, TuningParts.None, 90f))
+                    .Append(($"{id} werkplaats", catalog[id], "", (TuningParts)31, 90f)));
+            Page("zij-tweewieler", new[] { "stormvogel", "brommer", "stadsfiets" }.Where(id => catalog.TryGet(id, out _))
+                .Select(id => ($"{id} werkplaats", catalog[id], "", (TuningParts)31, 90f)));
+            return;
+        }
         var picked = catalog.All.Where(s => wanted.Length == 0 || wanted.Contains(s.Id)).ToList();
         foreach (var group in picked.GroupBy(s => s.Family switch
         {
@@ -112,9 +131,9 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var body = Models.Mesh(cell.Spec);
         Add(body);
         _pose = null;
-        if (cell.Look == "deur") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[1], System.Globalization.CultureInfo.CurrentCulture), paint);
+        if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
         else _doors.Draw(1, null, default, 0, 0);
-        if (cell.Look.Length > 0 && cell.Look != "deur") Add(Models.Look(cell.Spec, cell.Look));
+        if (cell.Look.Length > 0 && cell.Look is not ("deur" or "uit")) Add(Models.Look(cell.Spec, cell.Look));
         if (cell.Kit != TuningParts.None) Add(Models.Kit(cell.Spec, cell.Kit));
         _insides.Begin();
         _insides.Add(1, cell.Spec, Transform3D.Identity, 0, 0);
@@ -129,13 +148,13 @@ public partial class VehicleSheet(string output, string only) : Node3D
     }
 
     // the nose of a mesh is along +Z, which the simulation calls heading 90 degrees
-    private void Board(VehicleSpec spec, double t, Color paint)
+    private void Board(VehicleSpec spec, double t, Color paint, bool exit)
     {
         var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0);
         var door = Boarding.Door(spec, 0);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(false, 0.6, door.HasLeaf), t, car, 0, from, out var pose)) _pose = pose;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf), t, car, 0, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 
@@ -147,7 +166,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             var (action, pace) = VehicleDoorView.ActionOf(standing);
             _people.Set(1, standing.At, standing.Heading, pace, 4127, Gde.Pedestrians.AgeGroup.Adult, action);
         }
-        _people.Draw(1, 0, 0, _camera, delta);
+        // a fixed step, so a pose has blended in by the time the picture is taken
+        _people.Draw(1, 0, 0, _camera, 0.1);
         if (_page == _pages.Count)
         {
             GetTree().Quit();

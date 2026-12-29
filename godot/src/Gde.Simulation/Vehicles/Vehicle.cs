@@ -9,6 +9,8 @@ public struct DriveInput
     public int Flaps;
     /// <summary>The trick key of a bicycle.</summary>
     public bool Trick;
+    /// <summary>The number a driver elsewhere gave this input, 0 when it counts for nothing.</summary>
+    public int Stamp;
 }
 
 /// <summary>What the upgrades of its owner do to a vehicle (factors on the catalogue figures).</summary>
@@ -43,7 +45,7 @@ public sealed class Vehicle
     internal void Reuse(EntityId id, VehicleSpec spec)
     {
         (Id, Spec, Boost, StolenBy) = (id, spec, DriveBoost.None, null);
-        X = Y = Z = Heading = Speed = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
+        X = Y = Z = Heading = Speed = Rolling = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
@@ -57,6 +59,7 @@ public sealed class Vehicle
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
         (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
+        StampSteps = 0;
     }
 
     public EntityId Id { get; private set; }
@@ -71,6 +74,8 @@ public sealed class Vehicle
     /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
     public double DriftX, DriftY;
     public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+    /// <summary>Speed of a vehicle that is only moved along a path (parking), so its wheels turn; 0 otherwise. Not saved.</summary>
+    public double Rolling;
     /// <summary>Height above the road and its speed, while a bounced vehicle is in the air; not saved.</summary>
     public double Hop, HopSpeed;
     public double Health = 100;
@@ -136,6 +141,8 @@ public sealed class Vehicle
     public PlayerId?[] Occupants { get; }
     public EntityId? Towing, TowedBy;
     public DriveInput Input;
+    /// <summary>The steps driven with the current stamped input; not saved.</summary>
+    public int StampSteps;
     public AirFault Air;
 
     internal double PedalTime, HoldStill, HoldSign, HitCooldown;

@@ -378,6 +378,25 @@ public sealed class HostSession
         if (_sim.Find(peer.Player) is { Connected: false } player) _sim.Join(peer.Player, player.Name);
     }
 
+    // how far in the past a guest draws the others (SnapshotView.Delay), and the most the host will look back
+    private const int MaxViewLag = 12;
+
+    /// <summary>
+    /// How many steps behind the world a guest saw the others when it pressed the button that arrives now: its
+    /// newest snapshot and the delay it draws with. 0 for who plays on the host.
+    /// </summary>
+    public int ViewLag(PlayerId player)
+    {
+        foreach (var peer in _peers)
+        {
+            if (peer.Player != player || !peer.Joined || peer.Closed || peer.AckedSnapshot == 0) continue;
+            var seen = _history[peer.AckedSnapshot % SnapshotCodec.History];
+            var delay = (long)Math.Round(SnapshotView.Delay / Simulation.TickSeconds);
+            return seen.Seq != peer.AckedSnapshot ? MaxViewLag : (int)Math.Clamp(_sim.TickCount - seen.Tick + delay, 0, MaxViewLag);
+        }
+        return 0;
+    }
+
     private void Input(Peer peer, ref PacketReader r)
     {
         var ack = r.U32();

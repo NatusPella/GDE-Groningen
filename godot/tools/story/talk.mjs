@@ -386,6 +386,8 @@ const PEOPLE = {
   a: 'Anita',
   t: 'Tammo',
 };
+// the banks keyed by a name with a capital (funlines.js, padellines.js)
+const NAMED = Object.fromEntries(['Hinderk', 'Grietje', 'Durk', 'Douwe', 'Roelf', 'Hilje', 'Jan'].map((n) => [n, n]));
 function walk(value, path, who) {
   if (typeof value === 'string') {
     if (isSentence(value)) line(path, who, value);
@@ -415,7 +417,7 @@ function walk(value, path, who) {
     // lists keep one bank; named parts get their own
     const deeper = /^(text|line|lines|say)$/.test(field) ? path : `${path}.${slug(field) || field}`;
     // a part named after a person is what that person says
-    walk(v, deeper, PEOPLE[field] ?? own);
+    walk(v, deeper, PEOPLE[field] ?? NAMED[field] ?? own);
   }
 }
 for (const file of LINE_FILES) {

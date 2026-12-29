@@ -213,6 +213,7 @@ internal sealed partial class DetailParts
                 Triangle(Near, Following, new(a.X, 0.04, a.Y), new(b.X, 0.04, b.Y), new(c.X, 0.04, c.Y), FromHex(0x4a4c4f));
             }
         }
+        bays.RemoveAll(bay => Gde.World.HomeFootprint.InPlinth(bay.X, bay.Y));
         foreach (var bay in bays) Lines(bay);
     }
 

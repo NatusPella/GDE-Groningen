@@ -122,6 +122,17 @@ public static class BusinessTests
     }
 
     [Test]
+    public static void Issue1621ASideFigureOneKnowsAppliesForWork()
+    {
+        var w = new World(One, Two);
+        var premises = w.Business.Premises;
+        premises.Acquainted = player => player == One ? [("jelle", "sidestory.jelle.name")] : [];
+        var extra = premises.Candidates(One, Shop).Single(c => c.Id == "side.jelle");
+        Check.Equal("sidestory.jelle.name", extra.Name);
+        Check.That(premises.Candidates(Two, Shop).All(c => !c.Id.StartsWith("side.")), "per player");
+    }
+
+    [Test]
     public static void BuildingsHaveStaffKnobsAndDailyTakings()
     {
         var w = new World(One, Two);

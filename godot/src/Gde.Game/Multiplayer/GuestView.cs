@@ -24,7 +24,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 
     private readonly List<long> _ids = [];
     private readonly DrivePrediction _own = new(vehicles);
-    private long _ownId, _correctedAt;
+    private readonly RideFollower _ride = new();
+    private readonly List<PredictedBody> _bodies = [];
+    private long _ownId, _correctedAt, _rideId;
 
     private PlayerId Me => client.Player;
 
@@ -95,12 +97,16 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         if (!TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle))
         {
             _own.Stop();
+            _ride.Stop();
             return false;
         }
-        // the driver sees the car respond at once; passengers see the host's picture
+        // the driver sees the car respond at once, a passenger sees it carried on to now
         if (vehicle.Seat != 0) _own.Stop();
-        else if (_own.Active && _ownId == vehicle.Id.Value)
+        else _ride.Stop();
+        if (_own.Active && _ownId == vehicle.Id.Value)
             vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+        else if (_ride.Active && _rideId == vehicle.Id.Value)
+            vehicle = vehicle with { Position = _ride.Position, Heading = _ride.Heading, Speed = _ride.Speed };
         return true;
     }
 
@@ -110,10 +116,60 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         var found = TryFindVehicle((r, _, _) => r.SeatOf(player) >= 0, default, out vehicle);
         if (found && client.View.TrySample(SectionKeys.Vehicles, vehicle.Id.Value, out _, out var to, out _))
             vehicle = vehicle with { Seat = VehicleRecord.Read(to).SeatOf(player) };
+        if (player == Me && found && TryGetMyVehicle(out var mine) && mine.Id == vehicle.Id)
+            vehicle = vehicle with { Position = mine.Position, Heading = mine.Heading, Speed = mine.Speed };
         return found;
     }
 
-    /// <summary>One fixed step of this guest at the wheel.</summary>
+    /// <summary>A parked or passing vehicle as it is drawn, for getting in before the host has answered.</summary>
+    public bool TryGetVehicle(EntityId id, out GuestVehicle vehicle)
+    {
+        vehicle = default;
+        if (!client.View.TrySample(SectionKeys.Vehicles, id.Value, out _, out var to, out _)) return false;
+        var record = VehicleRecord.Read(to);
+        var seat = Array.IndexOf(record.Occupants, null);
+        if (seat < 0) return false;
+        vehicle = new GuestVehicle(id, record.Spec, record.Position, record.Heading, record.Speed, seat);
+        return true;
+    }
+
+    /// <summary>What the own vehicle bumped into since the last call, to hear and feel it at once.</summary>
+    internal VehicleImpact? TakeImpact()
+    {
+        var strength = _own.Active ? _own.TakeImpact() : 0;
+        return strength > 0 ? new VehicleImpact(new EntityId(_ownId), _own.Position, strength) : null;
+    }
+
+    private const double BodyReach = 25;
+
+    // what is drawn around the own vehicle: what you see is what you bump into
+    private void Bodies(long own, WorldPos at)
+    {
+        _bodies.Clear();
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+            if (TryPose(SectionKeys.Traffic, id, out var pose, out var rest) && (Gde.Traffic.VehicleKind)rest.Byte() != Gde.Traffic.VehicleKind.Bike
+                && pose.Position.DistanceTo(at) < BodyReach)
+                _bodies.Add(new PredictedBody(pose.Position.X, pose.Position.Y, pose.Position.Height, pose.Heading, 0, null));
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (id == own || !client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
+            var b = VehicleRecord.Read(to);
+            // on the hitch of the own tractor, or far off
+            if ((b.Lamps & 8) != 0 || b.Position.DistanceTo(at) >= BodyReach) continue;
+            var a = VehicleRecord.Read(from);
+            var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
+            _bodies.Add(new PredictedBody(pose.Position.X, pose.Position.Y, pose.Position.Height, pose.Heading, b.Speed, b.Spec));
+        }
+    }
+
+    private int _stamp;
+
+    /// <summary>Numbers a drive command, so the host can say how far it got with them.</summary>
+    internal DriveCommand Stamped(DriveCommand drive) => drive with { Stamp = ++_stamp };
+
+    /// <summary>One fixed step of this guest in a vehicle, at the wheel or beside it.</summary>
     internal void Predict(DriveCommand drive)
     {
         client.View.Ids(SectionKeys.Vehicles, _ids);
@@ -121,19 +177,31 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         {
             if (!client.View.TryLatest(SectionKeys.Vehicles, id, out var data, out var tick)) continue;
             var record = VehicleRecord.Read(data);
-            if (record.SeatOf(Me) != 0) continue;
-            if (!_own.Covers(record.Spec)) break;
+            var seat = record.SeatOf(Me);
+            if (seat < 0) continue;
+            if (seat != 0)
+            {
+                _own.Stop();
+                _ride.Correct(id, tick, record.Position, record.Heading, record.Speed);
+                _rideId = id;
+                _ride.Step(Simulation.TickSeconds);
+                return;
+            }
+            _ride.Stop();
             if (!_own.Active || _ownId != id || tick != _correctedAt)
-                _own.Correct(new EntityId(id), record.Spec, record.Position.X, record.Position.Y, record.Heading, record.Speed);
+                _own.Correct(new EntityId(id), record.Spec, record.Position, record.Heading, record.Speed, record.Flight, record.Stamp);
             (_ownId, _correctedAt) = (id, tick);
+            Bodies(id, _own.Position);
             _own.Step(new DriveInput
             {
-                Throttle = drive.Throttle, Steer = drive.Steer, Brake = drive.Brake, Assist = drive.Assist, Sprint = drive.Sprint,
-                Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown, Trick = drive.Trick,
-            }, Simulation.TickSeconds);
+                Throttle = drive.Throttle, Steer = drive.Steer, Brake = drive.Brake, Pitch = drive.Pitch, Yaw = drive.Yaw,
+                Assist = drive.Assist, Sprint = drive.Sprint, Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown,
+                Trick = drive.Trick, Stamp = drive.Stamp,
+            }, Simulation.TickSeconds, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_bodies));
             return;
         }
         _own.Stop();
+        _ride.Stop();
     }
 
     /// <summary>The nearest one, as E of the host takes it: parked vehicles stand close together.</summary>
@@ -326,6 +394,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
             if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
+            else if (_ride.Active && id == _rideId) pose = new(_ride.Position, _ride.Heading);
             // dented and wrecked are the three bits from Dented1 up
             var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);
             var driven = b.Occupants.Length > 0 && b.Occupants[0] is not null;

@@ -190,7 +190,8 @@ internal static class LookKit
                         }
                 break;
             case "rally":
-                Sides(0.28f, 0.3f, 0.04f, hw * 0.75f, 0.28f, RearAt(hw * 0.6f, 0.45f) + 0.04f, MeshBuilder.Hex(0xc4221c));
+                // mud flaps hang from the wheel arch, just behind the rear wheel
+                Sides(0.24f, 0.3f, 0.04f, SideAt(0.6f, -hl + 0.75f) - 0.14f, 0.35f, -hl + 0.33f, MeshBuilder.Hex(0xc4221c));
                 Box(width * 0.6f, 0.09f, 0.1f, 0, roof + 0.05f, roofZ + 0.25f, black);
                 for (var i = -2; i <= 2; i += 1) b.Cylinder(new Vector3(i * 0.18f, roof + 0.12f, roofZ + 0.3f), 2, 0.07f, 0.08f, 8, MeshBuilder.Hex(0xfff3c0));
                 break;
@@ -200,6 +201,23 @@ internal static class LookKit
             var z = RearAt(0, 0.45f) + 0.14f;
             foreach (var x in (ReadOnlySpan<float>)[-0.3f, -0.1f, 0.1f, 0.3f]) Box(0.04f, 0.16f, 0.3f, x, 0.29f, z, black);
         }
+        // what a model already carries on its roof (a rolled tent): the load goes on top of that
+        var bare = roof;
+        if (Is("roof") is "box" or "surf" && !two)
+            for (var z = roofZ - 0.6f; z <= roofZ + 0.6f; z += 0.1f)
+                if (body.Top(0, z) is { } over && over > roof && over < bare + 0.4f) roof = over;
+        // bars from the roof under what lies loose on it: a roof that curves away would leave it hanging
+        if (Is("roof") is "box" or "surf")
+            foreach (var z in (ReadOnlySpan<float>)[roofZ - 0.4f, roofZ + 0.4f])
+            {
+                Box(width * 0.66f, 0.035f, 0.07f, 0, roof + 0.03f, z, black);
+                foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+                {
+                    var x = s * width * 0.29f;
+                    var foot = body.Top(x, z) is { } y && y > roof - 0.45f ? y : roof - 0.1f;
+                    if (roof + 0.03f > foot) Box(0.05f, roof + 0.05f - foot, 0.07f, x, (roof + 0.05f + foot) / 2, z, black);
+                }
+            }
         switch (Is("roof"))
         {
             case "rack": Sides(0.04f, 0.1f, 1.2f, hw * 0.55f, roof + 0.03f, roofZ, black); Box(width * 0.6f, 0.04f, 0.06f, 0, roof + 0.08f, roofZ + 0.4f, black); Box(width * 0.6f, 0.04f, 0.06f, 0, roof + 0.08f, roofZ - 0.4f, black); break;
@@ -234,6 +252,7 @@ internal static class LookKit
                 }
                 break;
         }
+        roof = bare;
         var lamp = Of("lampColor", MeshBuilder.Hex(0xe8f4ff));
         switch (Is("lamps"))
         {
@@ -248,8 +267,8 @@ internal static class LookKit
         var tail = RearAt(hw * 0.55f, 0.45f);
         switch (Is("exhaust"))
         {
-            case "twin": foreach (var x in (ReadOnlySpan<float>)[-0.12f, 0.12f]) b.Cylinder(new Vector3(hw * 0.55f + x, 0.34f, tail - 0.05f), 2, 0.07f, 0.26f, 8, chrome, Surface.Chrome); break;
-            case "big": b.Cylinder(new Vector3(hw * 0.55f, 0.36f, tail - 0.08f), 2, 0.14f, 0.34f, 10, chrome, Surface.Chrome); break;
+            case "twin": foreach (var x in (ReadOnlySpan<float>)[-0.12f, 0.12f]) b.Cylinder(new Vector3(hw * 0.55f + x, 0.4f, tail + 0.01f), 2, 0.07f, 0.2f, 8, chrome, Surface.Chrome); break;
+            case "big": b.Cylinder(new Vector3(hw * 0.55f, 0.42f, tail), 2, 0.13f, 0.26f, 10, chrome, Surface.Chrome); break;
             case "side": Sides(0.1f, 0.1f, length * 0.4f, SideAt(0.4f, -0.2f) + 0.02f, 0.32f, -0.2f, chrome); break;
             case "stack": foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.8f, roof - 0.1f, -0.7f), 1, 0.08f, 1.2f, 8, chrome, Surface.Chrome); break;
         }

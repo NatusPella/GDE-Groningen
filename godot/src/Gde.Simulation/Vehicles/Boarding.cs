@@ -22,7 +22,7 @@ public readonly record struct DoorSpec(BoardKind Kind, int Side, double Along, d
 public static class Boarding
 {
     public const double Outside = 0.6, DoorStep = 0.42, OpenSeconds = 0.1, SitSeconds = 0.42, ShutSeconds = 0.14, SwingSeconds = 0.22;
-    public const double GrabSpeed = 0.8, WalkSpeed = 2.2, MostWalk = 1.2, FarthestWalk = 6;
+    public const double SaddleLift = 0.3, CabinLift = 0.7, GrabSpeed = 0.8, WalkSpeed = 2.2, MostWalk = 1.2, FarthestWalk = 6;
 
     public static BoardKind KindOf(VehicleSpec spec) => spec.Family switch
     {
@@ -61,7 +61,10 @@ public static class Boarding
         pose = default;
         if (!chain.At(t, out var phase, out var k)) return false;
         var door = Door(vehicle.Spec, seat);
-        var sits = vehicle.ToWorld((vehicle.Spec.Seats > 1 ? door.Along : 0, door.Side * vehicle.Spec.Radius / 2));
+        // astride a bike in its middle and up on the saddle; up into a cabin
+        var astride = door.Kind == BoardKind.Step;
+        var sits = vehicle.ToWorld((vehicle.Spec.Seats > 1 && !astride ? door.Along : 0, astride ? 0 : door.Side * vehicle.Spec.Radius / 2));
+        sits = sits with { Height = sits.Height + (astride ? SaddleLift : door.Kind == BoardKind.Cabin ? CabinLift : 0) };
         WorldPos approach = vehicle.ToWorld(door.Approach), threshold = vehicle.ToWorld(door.Threshold);
         WorldPos a, b;
         var f = k;
