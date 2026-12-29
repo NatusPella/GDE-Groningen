@@ -49,6 +49,7 @@ export function standaardJobs(kernen = os.cpus().length) {
 // Alleen toevoegen met een issue en een reden; nooit een test die structureel faalt.
 export const KNOWN_FLAKES = {
   'country_vehicles_test.mjs': { issue: 1094, retries: 1, reden: 'plaatsing van landvoertuigen: een enkele run valt soms op een steekproef (#1094)' },
+  'kwaliteit_beeldregressie_test.mjs': { issue: 1949, retries: 1, reden: 'meldt ok, maar Node sluit op een Linux-runner een enkele keer niet af en loopt in de tijdslimiet (lokaal 0,4 s)' },
 };
 
 // Audit 13-12 (bug 11): een mislukte test mag alleen een SKIP zijn als de ontbrekende wereld, data of three.js de OORZAAK is. Staat er in de uitvoer

@@ -50,23 +50,60 @@ function karGeo(soort, len, w, lading) {
   } else {
     const top = soort === 'caravan' ? 2.45 : soort === 'paard' ? 2.3 : 1.85;
     const huid = soort === 'gesloten' ? ZILVER : WIT;
-    B.box(mx, (0.55 + top) / 2, 0, l, top - 0.55, w - 0.12, huid);
-    B.box(mx, top + 0.04, 0, l - 0.3, 0.08, w - 0.3, huid);
+    if (soort === 'caravan') caravanRomp(B, x0, x1, top, w);
+    else {
+      B.box(mx, (0.55 + top) / 2, 0, l, top - 0.55, w - 0.12, huid);
+      B.box(mx, top + 0.04, 0, l - 0.3, 0.08, w - 0.3, huid);
+    }
     for (const s of [1, -1]) {
       const z = s * (hw - 0.05);
       if (soort === 'caravan') {
         B.box(mx + l * 0.22, 1.75, z, l * 0.24, 0.45, 0.03, C.GLASS, G_GLASS);
         B.box(mx - l * 0.27, 1.75, z, l * 0.2, 0.45, 0.03, C.GLASS, G_GLASS);
-        B.box(mx, 1.2, z, l, 0.14, 0.025, 0x1f5f8a);
+        B.box(mx, 1.2, z, l - 0.12, 0.14, 0.025, 0x1f5f8a);
         if (s > 0) B.box(mx - 0.05, 1.3, z, 0.55, 1.4, 0.035, ZILVER); // deur
       } else if (soort === 'paard') {
         B.box(mx + l * 0.28, 1.85, z, l * 0.22, 0.34, 0.03, C.GLASS, G_GLASS);
         B.box(mx, 1.3, z, l, 0.5, 0.025, HOUT);
       } else B.box(mx, 1.2, z, l, 0.05, 0.025, DONKER);
     }
-    B.box(x0 - 0.01, (0.7 + top) / 2, 0, 0.03, top - 0.8, w - 0.45, soort === 'paard' ? DONKER : huid);
+    if (soort !== 'caravan')
+      B.box(x0 - 0.01, (0.7 + top) / 2, 0, 0.03, top - 0.8, w - 0.45, soort === 'paard' ? DONKER : huid);
   }
   return B.build();
+}
+
+// De romp van de caravan: het zijprofiel met een ronde neus, een zachte achterkant en een bol dak, met afgeschuinde randen (#1893).
+function caravanRomp(B, x0, x1, top, w) {
+  const rand = 0.07,
+    diep = w - 0.12 - rand * 2;
+  const s = new THREE.Shape();
+  const a = x0 + rand,
+    b = x1 - rand,
+    onder = 0.55 + rand,
+    boven = top - rand + 0.05;
+  s.moveTo(a + 0.12, onder);
+  s.lineTo(b - 0.2, onder);
+  s.quadraticCurveTo(b, onder, b, onder + 0.3);
+  s.lineTo(b, 1.6);
+  s.quadraticCurveTo(b - 0.06, boven, b - 0.85, boven);
+  s.lineTo(a + 0.55, boven);
+  s.quadraticCurveTo(a, boven, a, boven - 0.55);
+  s.lineTo(a, onder + 0.15);
+  s.quadraticCurveTo(a, onder, a + 0.12, onder);
+  const romp = new THREE.ExtrudeGeometry(s, {
+    depth: diep,
+    bevelThickness: rand,
+    bevelSize: rand,
+    bevelSegments: 2,
+    curveSegments: 5,
+  });
+  romp.translate(0, 0, -diep / 2);
+  B.geo(romp, new THREE.Matrix4(), WIT);
+  // ramen voor en achter, en een dakluik
+  B.box(x1 - 0.005, 1.42, 0, 0.025, 0.36, w * 0.55, C.GLASS, G_GLASS);
+  B.box(x0 + 0.005, 1.5, 0, 0.025, 0.4, w * 0.55, C.GLASS, G_GLASS);
+  B.box((x0 + x1) / 2 - 0.15, top + 0.09, 0, 0.5, 0.08, 0.5, ZILVER);
 }
 
 export function hangKarAan(group, v, mats) {

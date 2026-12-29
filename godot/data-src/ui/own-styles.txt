@@ -1,0 +1,34 @@
+# Boxes with a fill of their own per file (DesignStyleTests), with why the theme has none for it. Lower a number when a
+# view moves to the theme; never raise one.
+# key cap drawn to the size of the key
+Input/KeyCap.cs 1
+# map tool buttons and filter rail, drawn over the map
+Map/MapScreen.Chrome.cs 2
+# paper of the minimap in the map green
+Map/Minimap.cs 1
+# one-sided rule of the design
+Menu/DesignParts.cs 1
+# yellow band without edge
+Menu/GameMenus.cs 1
+# see-through buttons, rule, colour swatch
+Multiplayer/Pages.cs 3
+# round face of a caller
+Phone/PhoneScreen.cs 1
+# progress fill that changes colour
+Ui/GoalBar.cs 1
+# centre dot and subtitle plate (opacity is a setting)
+Ui/Hud.Aids.cs 2
+# health blocks
+Ui/HudWidgets.cs 1
+# band of the loading picture, scaled with the screen
+Ui/LoadingScreen.cs 1
+# step blocks
+Ui/NewGameScreen.cs 1
+# rail tabs and marks
+Ui/PauseMenu.cs 4
+# blocks of the choice ring
+Ui/Ring.cs 1
+# empty photo placeholder
+Ui/SaveScreen.cs 2
+# switch, stepper bar, segmented choice
+Ui/SettingsPage.cs 4

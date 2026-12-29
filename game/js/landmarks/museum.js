@@ -36,14 +36,28 @@ function* cladRing(B, R, y0, y1, cell, seed, skipX = null) {
   }
 }
 
+// P.passage { x0, x1, h }: the cycle bridge runs through the building (along z, between x0 and x1 in the table footprint's metres,
+// h high): the plinth is cut open there. Only the Godot bake asks for it (hero_export.mjs); without it nothing changes.
 export function* buildMuseum(B, P) {
   const k = P.h / MUSEUM.realH, sx = P.len / 140, sz = P.wid / 46.8;
   const cell = B.hero ? 1.8 : 6;
   const R = simplifyRing(museumOutline(P), 0.3);
   const base = 4.5 * k;
-  prism(B, R, 0, base, HC.white, G_PLAIN);
-  yield;
-  yield* cladRing(B, R, 0.3, base - 0.2, cell, 3);
+  const way = P.passage && { x0: P.passage.x0 * sx, x1: P.passage.x1 * sx, h: P.passage.h };
+  if (way) {
+    for (const [a, b] of [[-Infinity, way.x0], [way.x1, Infinity]]) {
+      const half = clipX(R, a, b);
+      if (!half) continue;
+      prism(B, half, 0, base, HC.white, G_PLAIN);
+      yield* cladRing(B, half, 0.3, base - 0.2, cell, 3, [way.x0, way.x1]); // the sides of the passage stay plain
+    }
+    const over = clipX(R, way.x0, way.x1);
+    if (over) prism(B, over, way.h, base, HC.white, G_PLAIN);
+  } else {
+    prism(B, R, 0, base, HC.white, G_PLAIN);
+    yield;
+    yield* cladRing(B, R, 0.3, base - 0.2, cell, 3);
+  }
   // the pavilions on their part of the outline
   for (const [pi, [a, b, h]] of PARTS.entries()) {
     const part = clipX(R, a * sx, b * sx);

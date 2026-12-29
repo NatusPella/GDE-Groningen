@@ -1,0 +1,5 @@
+{
+ "servicesui.event.started": "Nu bezig: {0} in {1}",
+ "servicesui.quake.voices": "\"{0}\"\n\"{1}\"",
+ "servicesui.siren.hint": "{action:vehicle_siren}: zwaailicht en sirene"
+}

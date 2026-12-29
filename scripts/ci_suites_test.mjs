@@ -57,7 +57,7 @@ ok('workflows: alleen Linux, leesrechten, geen geheimen, een eigen concurrency-g
   }
 });
 ok('klein.yml: bij elke push, behalve waar de volledige suite hoort te draaien; één job; onder de tien minuten begroot', () => {
-  assert.match(klein, /on:\n {2}push:\n {4}branches-ignore: \[main, 'ci\/integratie', 'ci\/release-proef', 'ci\/zware-audits'\]/);
+  assert.match(klein, /on:\n {2}push:\n {4}branches-ignore: \[main, 'ci\/integratie', 'ci\/release-proef', 'ci\/zware-audits', 'godot\/\*\*'\]/);
   assert.doesNotMatch(klein, /matrix:/); assert.equal((klein.match(/^ {2}[a-z]+:\n {4}name:/gm) || []).length, 1);
   const budget = Number(klein.match(/kleine_suite\.mjs --budget=(\d+)/)[1]), limiet = Number(klein.match(/timeout-minutes: (\d+)/)[1]);
   assert.ok(budget <= 360, 'budget'); assert.ok(limiet <= 15, 'limiet');

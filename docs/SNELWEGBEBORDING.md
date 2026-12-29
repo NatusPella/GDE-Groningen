@@ -108,3 +108,19 @@ Wereldmeters (x oost, y zuid, vanaf het midden van de stad). Elk punt dag en nac
 - [Nederlands verkeersbord H1](https://commons.wikimedia.org/wiki/File:Nederlands_verkeersbord_H1.svg) (publiek domein)
 
 Onze renders van dezelfde elementen staan in de [galerij](verkeersborden-galerij.html) onder "Matrixborden met en zonder flitsers".
+
+## Godot-versie: afritten, heuvels, laadvensters en tunnels (29-12, #1712 en #1714)
+
+- **Bron:** het al aanwezige OpenStreetMap-uittreksel (ODbL), zonder nieuwe download: `Gde.Baker osm-roads <groningen.osm.pbf> godot/data-src/roads/osm-road-features.json`.
+- **Afritten** (`Gde.World/RoadFeatures.cs`, getekend door `Gde.Baker/RoadFeatureMeshes.cs`): per genummerd knooppunt met een afrit een bord op 1000 en 500 m in de rechterberm, een portaal 150 m voor de splitsing (doorgaande stroken met pijl omlaag, de afrit met nummer en schuine pijl; vervangt daar het verzonnen portaal) en een bordje in de punt. Bestemmingen komen uit `destination`; ontbreken ze, dan staat de naam van het knooppunt er.
+- **Verkeersheuvels:** gemapte vlakken, en op een tweerichtingsweg van 5,5 m of breder twee halve heuvels met pijlbord bij `crossing:island=yes`.
+- **Laadvenster:** borden aan beide einden; binnen de tijden is een auto er niet in overtreding.
+- **Tunnels en spoorbruggen:** uit de wegtabel en de sporen, zonder extra gegevens.
+- **Niet in de gegevens:** spitsstroken (OSM heeft in Groningen geen `lanes:conditional` op een autosnelweg) en toeritdosering (geen `ramp_meter`). Nodig: de lijst van Rijkswaterstaat of NDW met spitsstroken en toeritdoseerinstallaties.
+
+### Portalen, lichten en echte plekken (29-12)
+
+- **Portalen** (afritten en matrix, één regel: `Gde.World/GantryFit.cs`): de poten staan naast elke rijbaan, elke strook heeft haar pijl of bord recht boven zich. Ligt links een tweede rijbaan in dezelfde richting, dan krijgt die op hetzelfde portaal een eigen bord. Het staalwerk is een vakwerkligger op A-vormige poten; onder de afritborden hangen (gedoofde) matrixkasten, tenzij het NDW-matrixportaal er al staat.
+- **Verkeerslichten:** de plek komt van OpenStreetMap (hele provincie) en, in de stad, van de gefotografeerde palen (Mapillary); valt een paal volgens de kaart op een rijbaan, dan schuift hij ernaast (hooguit 10 meter); de fasen zijn een verzonnen vaste regeling per kruispunt, voor alle spelers gelijk.
+- **Controles** (op een gebakken wereld, `GDE_WORLD`, voor de borden ook `GDE_SCENERY`): `Gde.Tests.dll PlacementAuditTests` (borden, lichten, overwegen, matrix, portalen, niets over de stroken van hoofdwegen) en `SignalTests` (geen twee kruisende stromen tegelijk groen).
+- **Niet in de gegevens:** echte fasen en aftellers; echte lichten en borden buiten de stad (Mapillary dekt alleen de stad); fietslichten; teksten van de DRIP-panelen.

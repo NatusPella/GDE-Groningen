@@ -1,0 +1,1473 @@
+{
+ "items": {
+  "counter": {
+   "w": 2.4,
+   "d": 0.7,
+   "h": 1.0,
+   "color": "#8a6440",
+   "essential": true
+  },
+  "bar": {
+   "w": 3.0,
+   "d": 0.7,
+   "h": 1.1,
+   "color": "#6a4a30",
+   "essential": true
+  },
+  "shelf": {
+   "w": 1.0,
+   "d": 0.45,
+   "h": 1.9,
+   "color": "#9a7a58"
+  },
+  "gondola": {
+   "w": 1.6,
+   "d": 0.9,
+   "h": 1.4,
+   "color": "#b8b0a0"
+  },
+  "fridge": {
+   "w": 0.9,
+   "d": 0.7,
+   "h": 2.0,
+   "color": "#d0dce4"
+  },
+  "table": {
+   "w": 0.9,
+   "d": 0.9,
+   "h": 0.75,
+   "color": "#8a6a46"
+  },
+  "chair": {
+   "w": 0.45,
+   "d": 0.45,
+   "h": 0.9,
+   "color": "#5a4030",
+   "solid": false
+  },
+  "stool": {
+   "w": 0.4,
+   "d": 0.4,
+   "h": 0.7,
+   "color": "#4a3828",
+   "solid": false
+  },
+  "desk": {
+   "w": 1.4,
+   "d": 0.7,
+   "h": 0.75,
+   "color": "#a08058",
+   "essential": true
+  },
+  "sofa": {
+   "w": 2.0,
+   "d": 0.9,
+   "h": 0.8,
+   "color": "#7a7a80"
+  },
+  "tv": {
+   "w": 1.2,
+   "d": 0.4,
+   "h": 1.1,
+   "color": "#202428"
+  },
+  "bed": {
+   "w": 1.4,
+   "d": 2.0,
+   "h": 0.55,
+   "color": "#cbb894",
+   "essential": true
+  },
+  "wardrobe": {
+   "w": 1.2,
+   "d": 0.6,
+   "h": 2.1,
+   "color": "#6b5038"
+  },
+  "kitchen": {
+   "w": 2.0,
+   "d": 0.65,
+   "h": 0.95,
+   "color": "#e0ddd4",
+   "essential": true
+  },
+  "cabinet": {
+   "w": 1.0,
+   "d": 0.45,
+   "h": 1.2,
+   "color": "#7a5c40"
+  },
+  "bookcase": {
+   "w": 1.1,
+   "d": 0.4,
+   "h": 2.0,
+   "color": "#6a4c34"
+  },
+  "plant": {
+   "w": 0.5,
+   "d": 0.5,
+   "h": 1.1,
+   "color": "#3f7a3a"
+  },
+  "crate": {
+   "w": 0.8,
+   "d": 0.8,
+   "h": 0.8,
+   "color": "#b08a50"
+  },
+  "bench": {
+   "w": 1.6,
+   "d": 0.5,
+   "h": 0.45,
+   "color": "#8a6a46"
+  },
+  "pew": {
+   "w": 2.4,
+   "d": 0.6,
+   "h": 0.9,
+   "color": "#6a4a2c"
+  },
+  "altar": {
+   "w": 2.0,
+   "d": 0.8,
+   "h": 1.1,
+   "color": "#d8d0bc",
+   "essential": true
+  },
+  "pulpit": {
+   "w": 1.0,
+   "d": 1.0,
+   "h": 1.8,
+   "color": "#5a3a22"
+  },
+  "workbench": {
+   "w": 2.0,
+   "d": 0.7,
+   "h": 0.9,
+   "color": "#8a6a40",
+   "essential": true
+  },
+  "bike": {
+   "w": 0.6,
+   "d": 1.8,
+   "h": 1.0,
+   "color": "#2f6fb8"
+  },
+  "machine": {
+   "w": 1.6,
+   "d": 1.2,
+   "h": 1.5,
+   "color": "#6a8090"
+  },
+  "tyres": {
+   "w": 0.9,
+   "d": 0.9,
+   "h": 1.0,
+   "color": "#222222"
+  },
+  "carlift": {
+   "w": 2.6,
+   "d": 4.4,
+   "h": 0.25,
+   "color": "#c23a30",
+   "solid": false
+  },
+  "locker": {
+   "w": 1.2,
+   "d": 0.5,
+   "h": 1.9,
+   "color": "#5a7090"
+  },
+  "showcase": {
+   "w": 1.2,
+   "d": 0.6,
+   "h": 1.1,
+   "color": "#a8c8d0"
+  },
+  "barrel": {
+   "w": 0.7,
+   "d": 0.7,
+   "h": 1.0,
+   "color": "#7a5030"
+  },
+  "machinefit": {
+   "w": 0.8,
+   "d": 1.6,
+   "h": 1.3,
+   "color": "#3a3a40"
+  },
+  "painting": {
+   "w": 0.9,
+   "d": 0.06,
+   "h": 0.6,
+   "color": "#3a6ad8",
+   "solid": false,
+   "y0": 1.4
+  },
+  "clock": {
+   "w": 0.36,
+   "d": 0.05,
+   "h": 0.36,
+   "color": "#e8e0cc",
+   "solid": false,
+   "y0": 2.0
+  },
+  "noticeboard": {
+   "w": 1.2,
+   "d": 0.06,
+   "h": 0.9,
+   "color": "#c8a060",
+   "solid": false,
+   "y0": 1.2
+  },
+  "rug": {
+   "w": 1.0,
+   "d": 0.6,
+   "h": 0.02,
+   "color": "#8a2a2a",
+   "solid": false
+  },
+  "board": {
+   "w": 2.4,
+   "d": 0.06,
+   "h": 1.2,
+   "color": "#2a4a3a",
+   "solid": false,
+   "y0": 0.9
+  }
+ },
+ "plans": {
+  "winkel": {
+   "palette": {
+    "wall": "#e8e2d4",
+    "floor": "#8a7a66",
+    "accent": "#2a7a8a"
+   },
+   "back": {
+    "minD": 8,
+    "minW": 4,
+    "depth": 2.8,
+    "rooms": [
+     {
+      "id": "magazijn",
+      "share": 0.6,
+      "furniture": [
+       {
+        "type": "shelf",
+        "place": "back",
+        "run": true
+       },
+       {
+        "type": "crate",
+        "place": "corner"
+       }
+      ]
+     },
+     {
+      "id": "personeel",
+      "share": 0.4,
+      "minW": 7,
+      "furniture": [
+       {
+        "type": "table",
+        "place": "center"
+       },
+       {
+        "type": "locker",
+        "place": "left"
+       }
+      ]
+     }
+    ]
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "winkelier",
+     "use": "kopen"
+    },
+    {
+     "type": "shelf",
+     "place": "back",
+     "run": true
+    },
+    {
+     "type": "shelf",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "fridge",
+     "place": "right",
+     "chance": 0.6
+    },
+    {
+     "type": "shelf",
+     "place": "right",
+     "run": true,
+     "chance": 0.7
+    },
+    {
+     "type": "gondola",
+     "place": "rows",
+     "minW": 5,
+     "minD": 6
+    }
+   ],
+   "npc": [
+    {
+     "role": "klant",
+     "count": 2,
+     "chance": 0.7
+    }
+   ]
+  },
+  "horeca": {
+   "palette": {
+    "wall": "#c8a880",
+    "floor": "#5a4030",
+    "accent": "#8a2a2a"
+   },
+   "back": {
+    "minD": 8.5,
+    "minW": 5,
+    "depth": 2.6,
+    "rooms": [
+     {
+      "id": "keuken",
+      "share": 0.62,
+      "furniture": [
+       {
+        "type": "kitchen",
+        "place": "back",
+        "run": true
+       }
+      ]
+     },
+     {
+      "id": "toiletten",
+      "share": 0.38,
+      "minW": 7,
+      "furniture": [
+       {
+        "type": "cabinet",
+        "place": "back"
+       }
+      ]
+     }
+    ]
+   },
+   "furniture": [
+    {
+     "type": "bar",
+     "place": "sidebar",
+     "staff": "barman",
+     "use": "bestellen"
+    },
+    {
+     "type": "table",
+     "place": "tables",
+     "chairs": true
+    },
+    {
+     "type": "barrel",
+     "place": "corner",
+     "chance": 0.5
+    }
+   ],
+   "npc": [
+    {
+     "role": "gast",
+     "count": 3,
+     "chance": 0.8
+    },
+    {
+     "role": "serveerster",
+     "count": 1,
+     "chance": 0.7
+    }
+   ]
+  },
+  "kantoor": {
+   "palette": {
+    "wall": "#e6eaea",
+    "floor": "#4a5058",
+    "accent": "#2a6a9a"
+   },
+   "back": {
+    "minD": 10,
+    "minW": 6,
+    "depth": 3,
+    "rooms": [
+     {
+      "id": "overleg",
+      "share": 0.55,
+      "furniture": [
+       {
+        "type": "table",
+        "place": "center",
+        "chairs": true
+       },
+       {
+        "type": "board",
+        "place": "back"
+       }
+      ]
+     },
+     {
+      "id": "archief",
+      "share": 0.45,
+      "furniture": [
+       {
+        "type": "bookcase",
+        "place": "back",
+        "run": true
+       }
+      ]
+     }
+    ]
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "receptionist",
+     "use": "balie",
+     "maxW": 2.4
+    },
+    {
+     "type": "desk",
+     "place": "rows",
+     "chairs": true
+    },
+    {
+     "type": "bookcase",
+     "place": "left",
+     "run": true,
+     "chance": 0.6
+    },
+    {
+     "type": "cabinet",
+     "place": "right",
+     "count": 2
+    }
+   ],
+   "npc": [
+    {
+     "role": "medewerker",
+     "count": 2,
+     "chance": 0.7
+    }
+   ]
+  },
+  "woning": {
+   "palette": {
+    "wall": "#e8dcc4",
+    "floor": "#8a6a48",
+    "accent": "#9a5a4a"
+   },
+   "back": {
+    "minD": 8,
+    "minW": 4.5,
+    "depth": 3.2,
+    "rooms": [
+     {
+      "id": "slaapkamer",
+      "share": 0.55,
+      "furniture": [
+       {
+        "type": "bed",
+        "place": "back"
+       },
+       {
+        "type": "wardrobe",
+        "place": "left"
+       },
+       {
+        "type": "cabinet",
+        "place": "right",
+        "chance": 0.6
+       }
+      ]
+     },
+     {
+      "id": "keuken",
+      "share": 0.45,
+      "furniture": [
+       {
+        "type": "kitchen",
+        "place": "back",
+        "run": true
+       },
+       {
+        "type": "table",
+        "place": "center",
+        "chairs": true
+       }
+      ]
+     }
+    ]
+   },
+   "furniture": [
+    {
+     "type": "sofa",
+     "place": "left"
+    },
+    {
+     "type": "tv",
+     "place": "right"
+    },
+    {
+     "type": "table",
+     "place": "center",
+     "chairs": true
+    },
+    {
+     "type": "rug",
+     "place": "rug"
+    },
+    {
+     "type": "bookcase",
+     "place": "right",
+     "chance": 0.6
+    },
+    {
+     "type": "cabinet",
+     "place": "left",
+     "chance": 0.5
+    },
+    {
+     "type": "bed",
+     "place": "back",
+     "ifNoRoom": "slaapkamer"
+    },
+    {
+     "type": "kitchen",
+     "place": "right",
+     "ifNoRoom": "keuken"
+    }
+   ],
+   "npc": []
+  },
+  "woning:appartement": {
+   "palette": {
+    "wall": "#d8d8d0",
+    "floor": "#6a6a68",
+    "accent": "#3a6a6a"
+   },
+   "back": {
+    "minD": 8,
+    "minW": 4.5,
+    "depth": 3.2,
+    "rooms": [
+     {
+      "id": "slaapkamer",
+      "share": 0.55,
+      "furniture": [
+       {
+        "type": "bed",
+        "place": "back"
+       },
+       {
+        "type": "wardrobe",
+        "place": "left"
+       },
+       {
+        "type": "cabinet",
+        "place": "right",
+        "chance": 0.6
+       }
+      ]
+     },
+     {
+      "id": "keuken",
+      "share": 0.45,
+      "furniture": [
+       {
+        "type": "kitchen",
+        "place": "back",
+        "run": true
+       },
+       {
+        "type": "table",
+        "place": "center",
+        "chairs": true
+       }
+      ]
+     }
+    ]
+   },
+   "furniture": [
+    {
+     "type": "sofa",
+     "place": "left"
+    },
+    {
+     "type": "tv",
+     "place": "right"
+    },
+    {
+     "type": "table",
+     "place": "center",
+     "chairs": true
+    },
+    {
+     "type": "rug",
+     "place": "rug"
+    },
+    {
+     "type": "bookcase",
+     "place": "right",
+     "chance": 0.6
+    },
+    {
+     "type": "cabinet",
+     "place": "left",
+     "chance": 0.5
+    },
+    {
+     "type": "bed",
+     "place": "back",
+     "ifNoRoom": "slaapkamer"
+    },
+    {
+     "type": "kitchen",
+     "place": "right",
+     "ifNoRoom": "keuken"
+    }
+   ],
+   "npc": []
+  },
+  "woning:studentenkamer": {
+   "palette": {
+    "wall": "#d8ccb8",
+    "floor": "#6a5a48",
+    "accent": "#c8943c"
+   },
+   "furniture": [
+    {
+     "type": "bed",
+     "place": "back"
+    },
+    {
+     "type": "desk",
+     "place": "left",
+     "chairs": true
+    },
+    {
+     "type": "wardrobe",
+     "place": "right"
+    },
+    {
+     "type": "sofa",
+     "place": "right",
+     "chance": 0.6
+    },
+    {
+     "type": "crate",
+     "place": "corner"
+    },
+    {
+     "type": "kitchen",
+     "place": "left",
+     "chance": 0.5
+    },
+    {
+     "type": "bike",
+     "place": "front",
+     "chance": 0.5
+    }
+   ],
+   "npc": [
+    {
+     "role": "student",
+     "count": 1,
+     "chance": 0.6
+    }
+   ]
+  },
+  "kerk": {
+   "palette": {
+    "wall": "#d8ccb4",
+    "floor": "#7a6a58",
+    "accent": "#8a2a2a"
+   },
+   "furniture": [
+    {
+     "type": "altar",
+     "place": "back",
+     "centred": true
+    },
+    {
+     "type": "pulpit",
+     "place": "corner"
+    },
+    {
+     "type": "pew",
+     "place": "pews"
+    },
+    {
+     "type": "board",
+     "place": "left",
+     "chance": 0.5
+    }
+   ],
+   "npc": [
+    {
+     "role": "koster",
+     "count": 1
+    },
+    {
+     "role": "bezoeker",
+     "count": 2,
+     "chance": 0.6
+    }
+   ],
+   "use": [
+    {
+     "id": "kaarsje",
+     "on": "altar"
+    }
+   ]
+  },
+  "kerk:kapel": {
+   "palette": {
+    "wall": "#d8ccb4",
+    "floor": "#7a6a58",
+    "accent": "#8a2a2a"
+   },
+   "furniture": [
+    {
+     "type": "altar",
+     "place": "back",
+     "centred": true
+    },
+    {
+     "type": "pulpit",
+     "place": "corner"
+    },
+    {
+     "type": "pew",
+     "place": "pews"
+    },
+    {
+     "type": "board",
+     "place": "left",
+     "chance": 0.5
+    }
+   ],
+   "npc": [
+    {
+     "role": "koster",
+     "count": 1
+    },
+    {
+     "role": "bezoeker",
+     "count": 2,
+     "chance": 0.6
+    }
+   ],
+   "use": [
+    {
+     "id": "kaarsje",
+     "on": "altar"
+    }
+   ]
+  },
+  "kerk:gebedshuis": {
+   "palette": {
+    "wall": "#d8ccb4",
+    "floor": "#7a6a58",
+    "accent": "#8a2a2a"
+   },
+   "furniture": [
+    {
+     "type": "altar",
+     "place": "back",
+     "centred": true
+    },
+    {
+     "type": "pulpit",
+     "place": "corner"
+    },
+    {
+     "type": "pew",
+     "place": "pews"
+    },
+    {
+     "type": "board",
+     "place": "left",
+     "chance": 0.5
+    }
+   ],
+   "npc": [
+    {
+     "role": "koster",
+     "count": 1
+    },
+    {
+     "role": "bezoeker",
+     "count": 2,
+     "chance": 0.6
+    }
+   ],
+   "use": [
+    {
+     "id": "kaarsje",
+     "on": "altar"
+    }
+   ]
+  },
+  "station": {
+   "palette": {
+    "wall": "#d8d4c8",
+    "floor": "#8a8880",
+    "accent": "#d8a43a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "loketmedewerker",
+     "use": "loket"
+    },
+    {
+     "type": "bench",
+     "place": "rows"
+    },
+    {
+     "type": "showcase",
+     "place": "left",
+     "count": 2
+    },
+    {
+     "type": "noticeboard",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "reiziger",
+     "count": 4,
+     "chance": 0.8
+    }
+   ]
+  },
+  "bibliotheek": {
+   "palette": {
+    "wall": "#e4d8bc",
+    "floor": "#6a5040",
+    "accent": "#4a6a3a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "bibliothecaris",
+     "use": "lenen",
+     "maxW": 2.4
+    },
+    {
+     "type": "bookcase",
+     "place": "back",
+     "run": true
+    },
+    {
+     "type": "bookcase",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "bookcase",
+     "place": "rows"
+    },
+    {
+     "type": "table",
+     "place": "right",
+     "chairs": true
+    }
+   ],
+   "npc": [
+    {
+     "role": "lezer",
+     "count": 2,
+     "chance": 0.8
+    }
+   ]
+  },
+  "garage": {
+   "palette": {
+    "wall": "#b8b4a8",
+    "floor": "#5a5a58",
+    "accent": "#c23a30"
+   },
+   "furniture": [
+    {
+     "type": "workbench",
+     "place": "back",
+     "use": "klussen"
+    },
+    {
+     "type": "carlift",
+     "place": "center",
+     "minW": 5,
+     "minD": 6
+    },
+    {
+     "type": "tyres",
+     "place": "corner"
+    },
+    {
+     "type": "shelf",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "locker",
+     "place": "right",
+     "count": 2
+    }
+   ],
+   "npc": [
+    {
+     "role": "monteur",
+     "count": 1,
+     "chance": 0.8
+    }
+   ]
+  },
+  "garage:box": {
+   "palette": {
+    "wall": "#a8a498",
+    "floor": "#60605c",
+    "accent": "#4a6a3a"
+   },
+   "furniture": [
+    {
+     "type": "workbench",
+     "place": "back",
+     "chance": 0.8
+    },
+    {
+     "type": "shelf",
+     "place": "left",
+     "run": true,
+     "chance": 0.7
+    },
+    {
+     "type": "bike",
+     "place": "right"
+    },
+    {
+     "type": "crate",
+     "place": "corner",
+     "chance": 0.7
+    }
+   ]
+  },
+  "garage:schuur": {
+   "palette": {
+    "wall": "#9a7a58",
+    "floor": "#6a5a48",
+    "accent": "#4a6a3a"
+   },
+   "furniture": [
+    {
+     "type": "workbench",
+     "place": "back"
+    },
+    {
+     "type": "shelf",
+     "place": "left",
+     "chance": 0.7
+    },
+    {
+     "type": "bike",
+     "place": "right",
+     "chance": 0.8
+    },
+    {
+     "type": "crate",
+     "place": "corner"
+    }
+   ]
+  },
+  "garage:stal": {
+   "palette": {
+    "wall": "#a88a60",
+    "floor": "#7a6440",
+    "accent": "#8a5030"
+   },
+   "furniture": [
+    {
+     "type": "crate",
+     "place": "back",
+     "run": true,
+     "chance": 0.8
+    },
+    {
+     "type": "barrel",
+     "place": "left",
+     "count": 3
+    },
+    {
+     "type": "machine",
+     "place": "rows"
+    },
+    {
+     "type": "workbench",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "boer",
+     "count": 1,
+     "chance": 0.6
+    }
+   ]
+  },
+  "garage:kas": {
+   "palette": {
+    "wall": "#d0e0d8",
+    "floor": "#7a6a50",
+    "accent": "#3f7a3a"
+   },
+   "furniture": [
+    {
+     "type": "plant",
+     "place": "rows"
+    },
+    {
+     "type": "plant",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "plant",
+     "place": "right",
+     "run": true
+    },
+    {
+     "type": "workbench",
+     "place": "back",
+     "chance": 0.6
+    }
+   ]
+  },
+  "garage:magazijn": {
+   "palette": {
+    "wall": "#b0b4b8",
+    "floor": "#6a6a68",
+    "accent": "#d8a43a"
+   },
+   "furniture": [
+    {
+     "type": "shelf",
+     "place": "rows"
+    },
+    {
+     "type": "shelf",
+     "place": "back",
+     "run": true
+    },
+    {
+     "type": "crate",
+     "place": "left",
+     "run": true,
+     "chance": 0.6
+    }
+   ],
+   "npc": [
+    {
+     "role": "medewerker",
+     "count": 2,
+     "chance": 0.6
+    }
+   ]
+  },
+  "publiek": {
+   "palette": {
+    "wall": "#e4e4dc",
+    "floor": "#6a6e70",
+    "accent": "#2a6a9a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "baliemedewerker",
+     "use": "balie"
+    },
+    {
+     "type": "bench",
+     "place": "left",
+     "count": 2
+    },
+    {
+     "type": "noticeboard",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "bezoeker",
+     "count": 2,
+     "chance": 0.7
+    }
+   ]
+  },
+  "publiek:gemeente": {
+   "palette": {
+    "wall": "#e4e4dc",
+    "floor": "#6a6e70",
+    "accent": "#2a6a9a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "baliemedewerker",
+     "use": "loket"
+    },
+    {
+     "type": "bench",
+     "place": "rows"
+    },
+    {
+     "type": "noticeboard",
+     "place": "right"
+    },
+    {
+     "type": "cabinet",
+     "place": "left",
+     "run": true
+    }
+   ],
+   "npc": [
+    {
+     "role": "bezoeker",
+     "count": 3,
+     "chance": 0.7
+    }
+   ]
+  },
+  "publiek:politie": {
+   "palette": {
+    "wall": "#dce4e8",
+    "floor": "#50586a",
+    "accent": "#12306b"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "agent",
+     "use": "aangifte"
+    },
+    {
+     "type": "bench",
+     "place": "left"
+    },
+    {
+     "type": "desk",
+     "place": "rows",
+     "chairs": true
+    },
+    {
+     "type": "locker",
+     "place": "right",
+     "run": true
+    }
+   ],
+   "npc": [
+    {
+     "role": "agent",
+     "count": 2,
+     "chance": 0.7
+    }
+   ]
+  },
+  "publiek:brandweer": {
+   "palette": {
+    "wall": "#e4d8d0",
+    "floor": "#5a5a58",
+    "accent": "#b21e1e"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "brandweerman",
+     "use": "balie"
+    },
+    {
+     "type": "locker",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "machine",
+     "place": "rows"
+    }
+   ],
+   "npc": [
+    {
+     "role": "brandweerman",
+     "count": 2,
+     "chance": 0.8
+    }
+   ]
+  },
+  "publiek:apotheek": {
+   "palette": {
+    "wall": "#eef2ee",
+    "floor": "#8a9088",
+    "accent": "#2e7d4f"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "apotheker",
+     "use": "kopen"
+    },
+    {
+     "type": "shelf",
+     "place": "back",
+     "run": true
+    },
+    {
+     "type": "shelf",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "showcase",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "bezoeker",
+     "count": 1,
+     "chance": 0.7
+    }
+   ]
+  },
+  "publiek:ziekenhuis": {
+   "palette": {
+    "wall": "#eef2f2",
+    "floor": "#9aa4a4",
+    "accent": "#3a9a9a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "baliemedewerker",
+     "use": "balie"
+    },
+    {
+     "type": "bed",
+     "place": "rows"
+    },
+    {
+     "type": "cabinet",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "bench",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "arts",
+     "count": 2,
+     "chance": 0.8
+    },
+    {
+     "role": "bezoeker",
+     "count": 2,
+     "chance": 0.5
+    }
+   ]
+  },
+  "publiek:school": {
+   "palette": {
+    "wall": "#e4e4dc",
+    "floor": "#6a6e70",
+    "accent": "#2a6a9a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "leraar",
+     "use": "balie"
+    },
+    {
+     "type": "desk",
+     "place": "rows",
+     "chairs": true
+    },
+    {
+     "type": "board",
+     "place": "left"
+    },
+    {
+     "type": "locker",
+     "place": "right",
+     "run": true
+    }
+   ],
+   "npc": [
+    {
+     "role": "cursist",
+     "count": 4,
+     "chance": 0.8
+    }
+   ]
+  },
+  "publiek:hotel": {
+   "palette": {
+    "wall": "#d8c8a8",
+    "floor": "#7a4a3a",
+    "accent": "#c8943c"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "baliemedewerker",
+     "use": "inchecken"
+    },
+    {
+     "type": "sofa",
+     "place": "left",
+     "count": 2
+    },
+    {
+     "type": "table",
+     "place": "center",
+     "chairs": true
+    },
+    {
+     "type": "plant",
+     "place": "right",
+     "count": 2
+    }
+   ],
+   "npc": [
+    {
+     "role": "hotelgast",
+     "count": 2,
+     "chance": 0.7
+    }
+   ]
+  },
+  "publiek:sportschool": {
+   "palette": {
+    "wall": "#c8ccd0",
+    "floor": "#3a3e44",
+    "accent": "#d8a43a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "trainer",
+     "use": "balie"
+    },
+    {
+     "type": "machinefit",
+     "place": "rows"
+    },
+    {
+     "type": "locker",
+     "place": "left",
+     "run": true
+    }
+   ],
+   "npc": [
+    {
+     "role": "sporter",
+     "count": 4,
+     "chance": 0.8
+    }
+   ]
+  },
+  "publiek:museum": {
+   "palette": {
+    "wall": "#f0ece4",
+    "floor": "#8a7a66",
+    "accent": "#7a2a3a"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "suppoost",
+     "use": "kaartje"
+    },
+    {
+     "type": "showcase",
+     "place": "rows"
+    },
+    {
+     "type": "painting",
+     "place": "left",
+     "run": true
+    },
+    {
+     "type": "bench",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "museumbezoeker",
+     "count": 3,
+     "chance": 0.8
+    }
+   ]
+  },
+  "publiek:bioscoop": {
+   "palette": {
+    "wall": "#3a2a34",
+    "floor": "#2a2430",
+    "accent": "#c23a30"
+   },
+   "furniture": [
+    {
+     "type": "counter",
+     "place": "counter",
+     "staff": "baliemedewerker",
+     "use": "kaartje"
+    },
+    {
+     "type": "pew",
+     "place": "pews"
+    },
+    {
+     "type": "noticeboard",
+     "place": "left"
+    },
+    {
+     "type": "fridge",
+     "place": "right"
+    }
+   ],
+   "npc": [
+    {
+     "role": "filmbezoeker",
+     "count": 4,
+     "chance": 0.8
+    }
+   ]
+  }
+ }
+}

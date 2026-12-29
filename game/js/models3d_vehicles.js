@@ -2860,6 +2860,7 @@ function buildBikeMesh(v) {
   if (v.model.delivery && !v.wrecked) {
     const bag = new THREE.Mesh(buildBagGeometry(toHex(v.model.bag, 0x9bd630), toHex(v.model.bagTrim, 0x2b3a12)), mats);
     bag.position.set(-0.7, 1.32, 0);
+    bag.userData.metRijder = true; // een rugtas: zonder rijder (geparkeerd) zweeft hij niet los boven de fiets (#1893)
     group.add(bag);
   } else if (v.model.share && !v.wrecked) {
     group.add(new THREE.Mesh(buildShareTintGeometry(toHex(v.model.tint, 0xff6a4d), wb, r), mats));

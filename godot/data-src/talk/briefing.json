@@ -1,0 +1,2229 @@
+{
+ "format": 1,
+ "missions": {
+  "M01": {
+   "handBack": "brief.M01.handBack",
+   "intro": [
+    "brief.M01.intro0",
+    "brief.M01.intro1"
+   ],
+   "outro": "brief.M01.outro",
+   "verdict": {
+    "speaker": "speaker.berend",
+    "text": "brief.M01.verdict"
+   },
+   "moments": [
+    {
+     "time": 75,
+     "speaker": "speaker.jelmer",
+     "text": "brief.M01.moment0"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "goal": "brief.M01.1.goal",
+     "pressure": "brief.M01.1.pressure",
+     "outcome": "brief.M01.1.outcome",
+     "beats": [
+      {
+       "after": 16,
+       "text": "brief.M01.1.rule1"
+      }
+     ],
+     "say": "brief.M01.say"
+    }
+   ]
+  },
+  "M02": {
+   "intro": [
+    "brief.M02.intro0",
+    "brief.M02.intro1"
+   ],
+   "outro": "brief.M02.outro",
+   "verdict": {
+    "speaker": "speaker.sjabbe",
+    "text": "brief.M02.verdict"
+   },
+   "moments": [
+    {
+     "stage": 1,
+     "delay": 5,
+     "speaker": "speaker.pinautomaat",
+     "text": "brief.M02.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M02.row.cost.label",
+     "text": "brief.M02.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M02.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M02.2.say",
+     "goal": "brief.M02.2.goal",
+     "outcome": "brief.M02.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M02.2.rule0"
+      },
+      {
+       "after": 50,
+       "text": "brief.M02.2.rule1"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M02.3.say"
+    }
+   ]
+  },
+  "M03": {
+   "intro": [
+    "brief.M03.intro0",
+    "brief.M03.intro1"
+   ],
+   "outro": "brief.M03.outro",
+   "aftermath": [
+    "brief.M03.aftermath0",
+    "brief.M03.aftermath1"
+   ],
+   "verdict": {
+    "speaker": "speaker.loketbeambte",
+    "text": "brief.M03.verdict"
+   },
+   "moments": [
+    {
+     "stage": 3,
+     "delay": 3,
+     "speaker": "speaker.man-in-de-rij",
+     "text": "brief.M03.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M03.row.cost.label",
+     "text": "brief.M03.row.cost"
+    },
+    {
+     "tag": "snel",
+     "label": "brief.M03.row.snel.label",
+     "text": "brief.M03.row.snel"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M03.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M03.2.say",
+     "goal": "brief.M03.2.goal",
+     "pressure": "brief.M03.2.pressure",
+     "beats": [
+      {
+       "after": 3,
+       "text": "brief.M03.2.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M03.2.tick0",
+      "brief.M03.2.tick1"
+     ],
+     "extra": {
+      "kicker": "brief.M03.2_2.x.kicker"
+     }
+    },
+    {
+     "stage": 4,
+     "extra": {
+      "kicker": "brief.M03.4.x.kicker"
+     }
+    },
+    {
+     "stage": 5,
+     "extra": {
+      "kicker": "brief.M03.5.x.kicker"
+     }
+    },
+    {
+     "stage": 6,
+     "say": "brief.M03.6.say",
+     "ticks": [
+      "brief.M03.6.tick0",
+      "brief.M03.6.tick1"
+     ],
+     "extra": {
+      "paid": "brief.M03.6.x.paid",
+      "payShort": "brief.M03.6.x.payShort"
+     }
+    }
+   ]
+  },
+  "M05": {
+   "intro": [
+    "brief.M05.intro0",
+    "brief.M05.intro1"
+   ],
+   "outro": "brief.M05.outro",
+   "verdict": {
+    "speaker": "speaker.sjoerd",
+    "text": "brief.M05.verdict"
+   },
+   "moments": [
+    {
+     "point": 3,
+     "delay": 1,
+     "speaker": "speaker.eerstejaars",
+     "text": "brief.M05.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M05.row.cost.label",
+     "text": "brief.M05.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "goal": "brief.M05.1.goal",
+     "pressure": "brief.M05.1.pressure",
+     "outcome": "brief.M05.1.outcome",
+     "beats": [
+      {
+       "after": 16,
+       "text": "brief.M05.1.rule1"
+      }
+     ],
+     "say": "brief.M05.say"
+    }
+   ]
+  },
+  "M09": {
+   "say": "brief.M09.say",
+   "intro": [
+    "brief.M09.intro0",
+    "brief.M09.intro1"
+   ],
+   "outro": "brief.M09.outro",
+   "verdict": {
+    "speaker": "speaker.koster",
+    "text": "brief.M09.verdict"
+   },
+   "moments": [
+    {
+     "stage": 2,
+     "delay": 3,
+     "speaker": "speaker.geesje",
+     "text": "brief.M09.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M09.row.cost.label",
+     "text": "brief.M09.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M09.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M09.2.say",
+     "goal": "brief.M09.2.goal",
+     "outcome": "brief.M09.2.outcome",
+     "beats": [
+      {
+       "after": 30,
+       "text": "brief.M09.2.rule2"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M09.3.say"
+    },
+    {
+     "stage": 4,
+     "say": "brief.M09.4.say"
+    }
+   ]
+  },
+  "M10": {
+   "say": "brief.M10.say",
+   "intro": [
+    "brief.M10.intro0",
+    "brief.M10.intro1"
+   ],
+   "outro": "brief.M10.outro",
+   "verdict": {
+    "speaker": "speaker.jelle",
+    "text": "brief.M10.verdict"
+   },
+   "moments": [
+    {
+     "stage": 2,
+     "delay": 6,
+     "speaker": "speaker.chauffeur",
+     "text": "brief.M10.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M10.row.cost.label",
+     "text": "brief.M10.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M10.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M10.2.say",
+     "close": "brief.M10.2.close",
+     "lost": "brief.M10.2.lost",
+     "goal": "brief.M10.2.goal",
+     "outcome": "brief.M10.2.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M10.2.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M10.3.say",
+     "close": "brief.M10.3.close",
+     "lost": "brief.M10.3.lost"
+    },
+    {
+     "stage": 4,
+     "extra": {
+      "landing": "brief.M10.4.x.landing"
+     }
+    },
+    {
+     "stage": 5,
+     "say": "brief.M10.5.say"
+    }
+   ]
+  },
+  "M12": {
+   "intro": [
+    "brief.M12.intro0",
+    "brief.M12.intro1"
+   ],
+   "outro": "brief.M12.outro",
+   "aftermath": [
+    "brief.M12.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M12.row.cost.label",
+     "text": "brief.M12.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M12.1.say",
+     "hint": "brief.M12.1.hint",
+     "goal": "brief.M12.1.goal",
+     "outcome": "brief.M12.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M12.1.rule0"
+      },
+      {
+       "after": 17,
+       "text": "brief.M12.1.rule1"
+      }
+     ]
+    }
+   ]
+  },
+  "M15": {
+   "intro": [
+    "brief.M15.intro0",
+    "brief.M15.intro1"
+   ],
+   "outro": "brief.M15.outro",
+   "aftermath": [
+    "brief.M15.aftermath0",
+    "brief.M15.aftermath1"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M15.1.say",
+     "goal": "brief.M15.1.goal",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M15.1.rule0"
+      },
+      {
+       "after": 5,
+       "text": "brief.M15.1.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M15.2.say",
+     "goal": "brief.M15.2.goal",
+     "outcome": "brief.M15.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M15.2.rule0"
+      },
+      {
+       "after": 8,
+       "text": "brief.M15.2.beat0"
+      },
+      {
+       "after": 22,
+       "text": "brief.M15.2.beat1"
+      },
+      {
+       "after": 34,
+       "text": "brief.M15.2.beat2"
+      }
+     ],
+     "extra": {
+      "banner": "brief.M15.2.x.banner",
+      "high": "brief.M15.2.x.high",
+      "low": "brief.M15.2.x.low",
+      "wide": "brief.M15.2.x.wide",
+      "crashed": "brief.M15.2.x.crashed",
+      "gates0.say": "brief.M15.2.x.gates0.say",
+      "gates2.say": "brief.M15.2.x.gates2.say",
+      "gates4.say": "brief.M15.2.x.gates4.say"
+     }
+    },
+    {
+     "stage": 3,
+     "say": "brief.M15.3.say",
+     "goal": "brief.M15.3.goal",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M15.3.rule0"
+      },
+      {
+       "after": 2,
+       "text": "brief.M15.3.beat0"
+      },
+      {
+       "after": 16,
+       "text": "brief.M15.3.beat1"
+      }
+     ],
+     "extra": {
+      "crashed": "brief.M15.3.x.crashed"
+     }
+    }
+   ]
+  },
+  "M07": {
+   "handBack": "brief.M07.handBack",
+   "intro": [
+    "brief.M07.intro0",
+    "brief.M07.intro1"
+   ],
+   "outro": "brief.M07.outro",
+   "verdict": {
+    "speaker": "speaker.oosterpoort-publiek",
+    "text": "brief.M07.verdict"
+   },
+   "moments": [
+    {
+     "stage": 1,
+     "delay": 20,
+     "speaker": "speaker.durk",
+     "text": "brief.M07.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M07.row.cost.label",
+     "text": "brief.M07.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M07.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M07.2.say",
+     "goal": "brief.M07.2.goal",
+     "pressure": "brief.M07.2.pressure",
+     "outcome": "brief.M07.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M07.2.rule0"
+      }
+     ],
+     "extra": {
+      "name": "brief.M07.2.x.name",
+      "parkedLabel": "brief.M07.2.x.parkedLabel",
+      "go": "brief.M07.2.x.go",
+      "stopped": "brief.M07.2.x.stopped",
+      "hijack": "brief.M07.2.x.hijack",
+      "vast": "brief.M07.2.x.vast"
+     }
+    },
+    {
+     "stage": 3,
+     "say": "brief.M07.3.say"
+    },
+    {
+     "stage": 4,
+     "say": "brief.M07.4.say",
+     "sayHijacked": "brief.M07.4.sayHijacked"
+    }
+   ]
+  },
+  "M08": {
+   "intro": [
+    "brief.M08.intro0",
+    "brief.M08.intro1"
+   ],
+   "outro": "brief.M08.outro",
+   "verdict": {
+    "speaker": "speaker.oma-trijntje",
+    "text": "brief.M08.verdict"
+   },
+   "moments": [
+    {
+     "time": 45,
+     "speaker": "speaker.fatbiker",
+     "text": "brief.M08.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M08.row.cost.label",
+     "text": "brief.M08.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "goal": "brief.M08.1.goal",
+     "pressure": "brief.M08.1.pressure",
+     "outcome": "brief.M08.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M08.1.rule0"
+      }
+     ],
+     "say": "brief.M08.say"
+    }
+   ]
+  },
+  "M04": {
+   "intro": [
+    "brief.M04.intro0",
+    "brief.M04.intro1"
+   ],
+   "outro": "brief.M04.outro",
+   "verdict": {
+    "speaker": "speaker.bert",
+    "text": "brief.M04.verdict"
+   },
+   "moments": [
+    {
+     "time": 50,
+     "speaker": "speaker.meeuw",
+     "text": "brief.M04.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M04.row.cost.label",
+     "text": "brief.M04.row.cost"
+    },
+    {
+     "tag": "snel",
+     "label": "brief.M04.row.snel.label",
+     "text": "brief.M04.row.snel"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M04.1.say",
+     "goal": "brief.M04.1.goal",
+     "pressure": "brief.M04.1.pressure",
+     "beats": [
+      {
+       "after": 10,
+       "text": "brief.M04.1.rule0"
+      }
+     ]
+    }
+   ]
+  },
+  "M11": {
+   "say": "brief.M11.say",
+   "intro": [
+    "brief.M11.intro0",
+    "brief.M11.intro1"
+   ],
+   "outro": "brief.M11.outro",
+   "verdict": {
+    "speaker": "speaker.klaas",
+    "text": "brief.M11.verdict"
+   },
+   "moments": [
+    {
+     "stage": 3,
+     "delay": 4,
+     "speaker": "speaker.zeehond",
+     "text": "brief.M11.moment0"
+    }
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M11.row.cost.label",
+     "text": "brief.M11.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M11.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M11.2.say",
+     "goal": "brief.M11.2.goal",
+     "pressure": "brief.M11.2.pressure",
+     "outcome": "brief.M11.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M11.2.rule0"
+      }
+     ],
+     "extra": {
+      "name": "brief.M11.2.x.name",
+      "near": "brief.M11.2.x.near"
+     }
+    },
+    {
+     "stage": 3,
+     "extra": {
+      "kicker": "brief.M11.3.x.kicker"
+     }
+    },
+    {
+     "stage": 4,
+     "say": "brief.M11.4.say"
+    },
+    {
+     "stage": 5,
+     "extra": {
+      "kicker": "brief.M11.5.x.kicker"
+     }
+    },
+    {
+     "stage": 6,
+     "extra": {
+      "kicker": "brief.M11.6.x.kicker",
+      "big": "brief.M11.6_6.x.big"
+     }
+    },
+    {
+     "stage": 7,
+     "say": "brief.M11.7.say",
+     "warn": "brief.M11.7.warn",
+     "goal": "brief.M11.7.goal",
+     "pressure": "brief.M11.7.pressure",
+     "outcome": "brief.M11.7.outcome",
+     "beats": [
+      {
+       "after": 38,
+       "text": "brief.M11.7.rule2"
+      }
+     ],
+     "ticks": [
+      "brief.M11.7.tick0",
+      "brief.M11.7.tick1"
+     ]
+    },
+    {
+     "stage": 8,
+     "warn": "brief.M11.8.warn",
+     "ticks": [
+      "brief.M11.8.tick0",
+      "brief.M11.8.tick1"
+     ]
+    },
+    {
+     "stage": 9,
+     "warn": "brief.M11.9.warn",
+     "ticks": [
+      "brief.M11.9.tick0",
+      "brief.M11.9.tick1"
+     ]
+    },
+    {
+     "stage": 10,
+     "say": "brief.M11.10.say",
+     "warn": "brief.M11.10.warn"
+    }
+   ]
+  },
+  "M13": {
+   "intro": [
+    "brief.M13.intro0",
+    "brief.M13.intro1"
+   ],
+   "outro": "brief.M13.outro",
+   "aftermath": [
+    "brief.M13.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M13.row.cost.label",
+     "text": "brief.M13.row.cost"
+    },
+    {
+     "tag": "kooi-stil",
+     "label": "brief.M13.row.kooi-stil.label",
+     "text": "brief.M13.row.kooi-stil"
+    },
+    {
+     "tag": "kooi-onrustig",
+     "label": "brief.M13.row.kooi-onrustig.label",
+     "text": "brief.M13.row.kooi-onrustig"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M13.1.say",
+     "goal": "brief.M13.1.goal",
+     "pressure": "brief.M13.1.pressure",
+     "outcome": "brief.M13.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M13.1.rule0"
+      },
+      {
+       "after": 17,
+       "text": "brief.M13.1.rule1"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M13.2.say",
+     "help": "brief.M13.2.help",
+     "goal": "brief.M13.2.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M13.2.rule0"
+      },
+      {
+       "after": 3.5,
+       "text": "brief.M13.2.beat0"
+      },
+      {
+       "after": 7,
+       "text": "brief.M13.2.beat1"
+      }
+     ],
+     "extra": {
+      "kicker": "brief.M13.2.x.kicker",
+      "rounds0.text": "brief.M13.2.x.rounds0.text",
+      "rounds0.ok": "brief.M13.2.x.rounds0.ok",
+      "rounds0.bad": "brief.M13.2.x.rounds0.bad",
+      "rounds1.text": "brief.M13.2.x.rounds1.text",
+      "rounds1.ok": "brief.M13.2.x.rounds1.ok",
+      "rounds1.bad": "brief.M13.2.x.rounds1.bad",
+      "rounds2.text": "brief.M13.2.x.rounds2.text",
+      "rounds2.ok": "brief.M13.2.x.rounds2.ok",
+      "rounds2.bad": "brief.M13.2.x.rounds2.bad"
+     }
+    },
+    {
+     "stage": 3,
+     "say": "brief.M13.3.say",
+     "goal": "brief.M13.3.goal",
+     "outcome": "brief.M13.3.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M13.3.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 4,
+     "say": "brief.M13.4.say",
+     "goal": "brief.M13.4.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M13.4.rule0"
+      },
+      {
+       "after": 2.5,
+       "text": "brief.M13.4.beat0"
+      },
+      {
+       "after": 5,
+       "text": "brief.M13.4.beat1"
+      }
+     ],
+     "extra": {
+      "paneel.titel": "brief.M13.4.x.paneel.titel",
+      "paneel.sub": "brief.M13.4.x.paneel.sub",
+      "paneel.klik": "brief.M13.4.x.paneel.klik",
+      "paneel.mis": "brief.M13.4.x.paneel.mis",
+      "paneel.hulp": "brief.M13.4.x.paneel.hulp",
+      "paneel.plek": "brief.M13.4.x.paneel.plek",
+      "paneel.klaar": "brief.M13.4.x.paneel.klaar"
+     }
+    },
+    {
+     "stage": 5,
+     "say": "brief.M13.5.say",
+     "goal": "brief.M13.5.goal",
+     "pressure": "brief.M13.5.pressure",
+     "outcome": "brief.M13.5.outcome",
+     "beats": [
+      {
+       "after": 7,
+       "text": "brief.M13.5.rule0"
+      }
+     ]
+    }
+   ]
+  },
+  "M14": {
+   "handBack": "brief.M14.handBack",
+   "intro": [
+    "brief.M14.intro0",
+    "brief.M14.intro1"
+   ],
+   "outro": "brief.M14.outro",
+   "aftermath": [
+    "brief.M14.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M14.row.cost.label",
+     "text": "brief.M14.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M14.1.say",
+     "goal": "brief.M14.1.goal"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M14.2.say",
+     "goal": "brief.M14.2.goal",
+     "outcome": "brief.M14.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M14.2.rule0"
+      },
+      {
+       "after": 18,
+       "text": "brief.M14.2.rule1"
+      },
+      {
+       "after": 14,
+       "text": "brief.M14.2.beat0"
+      },
+      {
+       "after": 55,
+       "text": "brief.M14.2.beat1"
+      }
+     ],
+     "extra": {
+      "name": "brief.M14.2.x.name",
+      "won": "brief.M14.2.x.won"
+     }
+    }
+   ]
+  },
+  "M16": {
+   "intro": [
+    "brief.M16.intro0",
+    "brief.M16.intro1"
+   ],
+   "outro": "brief.M16.outro",
+   "aftermath": [
+    "brief.M16.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M16.row.cost.label",
+     "text": "brief.M16.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "goal": "brief.M16.1.goal",
+     "pressure": "brief.M16.1.pressure",
+     "outcome": "brief.M16.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M16.1.rule0"
+      }
+     ],
+     "say": "brief.M16.say"
+    }
+   ]
+  },
+  "M17": {
+   "say": "brief.M17.say",
+   "intro": [
+    "brief.M17.intro0",
+    "brief.M17.intro1"
+   ],
+   "outro": "brief.M17.outro",
+   "aftermath": [
+    "brief.M17.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M17.row.cost.label",
+     "text": "brief.M17.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M17.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M17.2.say",
+     "goal": "brief.M17.2.goal",
+     "pressure": "brief.M17.2.pressure",
+     "outcome": "brief.M17.2.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M17.2.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M17.3.say",
+     "goal": "brief.M17.3.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M17.3.rule0"
+      },
+      {
+       "after": 9,
+       "text": "brief.M17.3.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 4,
+     "say": "brief.M17.4.say",
+     "goal": "brief.M17.4.goal",
+     "beats": [
+      {
+       "after": 12,
+       "text": "brief.M17.4.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 5,
+     "say": "brief.M17.5.say",
+     "goal": "brief.M17.5.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M17.5.rule0"
+      },
+      {
+       "after": 8,
+       "text": "brief.M17.5.beat0"
+      }
+     ]
+    }
+   ]
+  },
+  "M18": {
+   "say": "brief.M18.say",
+   "intro": [
+    "brief.M18.intro0",
+    "brief.M18.intro1"
+   ],
+   "outro": "brief.M18.outro",
+   "aftermath": [
+    "brief.M18.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M18.row.cost.label",
+     "text": "brief.M18.row.cost"
+    },
+    {
+     "tag": "sluip-top",
+     "label": "brief.M18.row.sluip-top.label",
+     "text": "brief.M18.row.sluip-top"
+    },
+    {
+     "tag": "argwaan1",
+     "label": "brief.M18.row.argwaan1.label",
+     "text": "brief.M18.row.argwaan1"
+    },
+    {
+     "tag": "argwaan2",
+     "label": "brief.M18.row.argwaan2.label",
+     "text": "brief.M18.row.argwaan2"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M18.1.say",
+     "goal": "brief.M18.1.goal",
+     "outcome": "brief.M18.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M18.1.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M18.2.say",
+     "extra": {
+      "kicker": "brief.M18.2.x.kicker"
+     }
+    },
+    {
+     "stage": 6,
+     "say": "brief.M18.6.say",
+     "goal": "brief.M18.6.goal",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M18.6.rule0"
+      },
+      {
+       "after": 5,
+       "text": "brief.M18.6.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 7,
+     "say": "brief.M18.7.say",
+     "extra": {
+      "kicker": "brief.M18.7.x.kicker"
+     }
+    },
+    {
+     "stage": 8,
+     "say": "brief.M18.8.say",
+     "extra": {
+      "kicker": "brief.M18.8.x.kicker"
+     }
+    },
+    {
+     "stage": 9,
+     "say": "brief.M18.9.say",
+     "goal": "brief.M18.9.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M18.9.rule0"
+      },
+      {
+       "after": 3,
+       "text": "brief.M18.9.beat0"
+      }
+     ],
+     "ticks": [
+      "brief.M18.9.tick0",
+      "brief.M18.9.tick1"
+     ]
+    },
+    {
+     "stage": 10,
+     "extra": {
+      "big": "brief.M18.10.x.big"
+     }
+    },
+    {
+     "stage": 11,
+     "say": "brief.M18.11.say",
+     "goal": "brief.M18.11.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M18.11.rule0"
+      }
+     ]
+    }
+   ]
+  },
+  "M19": {
+   "say": "brief.M19.say",
+   "intro": [
+    "brief.M19.intro0",
+    "brief.M19.intro1"
+   ],
+   "outro": "brief.M19.outro",
+   "aftermath": [
+    "brief.M19.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M19.row.cost.label",
+     "text": "brief.M19.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M19.1.say",
+     "goal": "brief.M19.1.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M19.1.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M19.2.say",
+     "goal": "brief.M19.2.goal",
+     "outcome": "brief.M19.2.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M19.2.rule0"
+      },
+      {
+       "after": 16,
+       "text": "brief.M19.2.rule1"
+      },
+      {
+       "after": 18,
+       "text": "brief.M19.2.beat0"
+      },
+      {
+       "after": 60,
+       "text": "brief.M19.2.beat1"
+      }
+     ],
+     "extra": {
+      "fallbackSay": "brief.M19.2.x.fallbackSay"
+     }
+    }
+   ]
+  },
+  "M20": {
+   "say": "brief.M20.say",
+   "intro": [
+    "brief.M20.intro0",
+    "brief.M20.intro1"
+   ],
+   "outro": "brief.M20.outro",
+   "aftermath": [
+    "brief.M20.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M20.row.cost.label",
+     "text": "brief.M20.row.cost"
+    },
+    {
+     "tag": "duel-won",
+     "label": "brief.M20.row.duel-won.label",
+     "text": "brief.M20.row.duel-won"
+    },
+    {
+     "tag": "duel-lost",
+     "label": "brief.M20.row.duel-lost.label",
+     "text": "brief.M20.row.duel-lost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M20.1.say",
+     "goal": "brief.M20.1.goal",
+     "outcome": "brief.M20.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M20.1.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M20.2.say",
+     "hit": "brief.M20.2.hit",
+     "goal": "brief.M20.2.goal",
+     "ticks": [
+      "brief.M20.2.tick0"
+     ],
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M20.2.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M20.3.say"
+    },
+    {
+     "stage": 4,
+     "say": "brief.M20.4.say",
+     "hit": "brief.M20.4.hit",
+     "goal": "brief.M20.4.goal",
+     "ticks": [
+      "brief.M20.4.tick0"
+     ],
+     "beats": [
+      {
+       "after": 3.5,
+       "text": "brief.M20.4.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 5,
+     "say": "brief.M20.5.say"
+    },
+    {
+     "stage": 6,
+     "say": "brief.M20.6.say",
+     "help": "brief.M20.6.help",
+     "extra": {
+      "kicker": "brief.M20.6.x.kicker",
+      "rounds0.text": "brief.M20.6.x.rounds0.text",
+      "rounds0.ok": "brief.M20.6.x.rounds0.ok",
+      "rounds0.bad": "brief.M20.6.x.rounds0.bad",
+      "rounds1.text": "brief.M20.6.x.rounds1.text",
+      "rounds1.ok": "brief.M20.6.x.rounds1.ok",
+      "rounds1.bad": "brief.M20.6.x.rounds1.bad",
+      "rounds2.text": "brief.M20.6.x.rounds2.text",
+      "rounds2.ok": "brief.M20.6.x.rounds2.ok",
+      "rounds2.bad": "brief.M20.6.x.rounds2.bad"
+     }
+    },
+    {
+     "stage": 7,
+     "extra": {
+      "kicker": "brief.M20.7.x.kicker"
+     }
+    },
+    {
+     "stage": 8,
+     "say": "brief.M20.8.say",
+     "goal": "brief.M20.8.goal",
+     "pressure": "brief.M20.8.pressure",
+     "outcome": "brief.M20.8.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M20.8.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 9,
+     "extra": {
+      "kicker": "brief.M20.9.x.kicker"
+     }
+    },
+    {
+     "stage": 10,
+     "say": "brief.M20.10.say",
+     "hit": "brief.M20.10.hit",
+     "goal": "brief.M20.10.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.10.rule0"
+      },
+      {
+       "after": 3,
+       "text": "brief.M20.10.beat0"
+      }
+     ],
+     "ticks": [
+      "brief.M20.10.tick0"
+     ]
+    },
+    {
+     "stage": 11,
+     "say": "brief.M20.11.say"
+    },
+    {
+     "stage": 12,
+     "say": "brief.M20.12.say",
+     "hit": "brief.M20.12.hit",
+     "goal": "brief.M20.12.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.12.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M20.12.tick0"
+     ]
+    },
+    {
+     "stage": 13,
+     "say": "brief.M20.13.say"
+    },
+    {
+     "stage": 14,
+     "say": "brief.M20.14.say",
+     "hit": "brief.M20.14.hit",
+     "goal": "brief.M20.14.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.14.rule0"
+      },
+      {
+       "after": 3,
+       "text": "brief.M20.14.beat0"
+      }
+     ],
+     "ticks": [
+      "brief.M20.14.tick0"
+     ]
+    },
+    {
+     "stage": 15,
+     "say": "brief.M20.15.say",
+     "goal": "brief.M20.15.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M20.15.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 16,
+     "say": "brief.M20.16.say",
+     "ticks": [
+      "brief.M20.16.tick0",
+      "brief.M20.16.tick1"
+     ]
+    }
+   ]
+  },
+  "M21": {
+   "intro": [
+    "brief.M21.intro0",
+    "brief.M21.intro1"
+   ],
+   "outro": "brief.M21.outro",
+   "aftermath": [
+    "brief.M21.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M21.row.cost.label",
+     "text": "brief.M21.row.cost"
+    },
+    {
+     "tag": "sprint-goed",
+     "label": "brief.M21.row.sprint-goed.label",
+     "text": "brief.M21.row.sprint-goed"
+    },
+    {
+     "tag": "sprint-slecht",
+     "label": "brief.M21.row.sprint-slecht.label",
+     "text": "brief.M21.row.sprint-slecht"
+    },
+    {
+     "tag": "auto",
+     "label": "brief.M21.row.auto.label",
+     "text": "brief.M21.row.auto"
+    },
+    {
+     "tag": "bal",
+     "label": "brief.M21.row.bal.label",
+     "text": "brief.M21.row.bal"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M21.1.say",
+     "goal": "brief.M21.1.goal",
+     "pressure": "brief.M21.1.pressure",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M21.1.rule0"
+      },
+      {
+       "after": 10,
+       "text": "brief.M21.1.beat0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M21.2.say"
+    },
+    {
+     "stage": 3,
+     "say": "brief.M21.3.say",
+     "help": "brief.M21.3.help",
+     "extra": {
+      "kicker": "brief.M21.3.x.kicker",
+      "rounds0.text": "brief.M21.3.x.rounds0.text",
+      "rounds0.ok": "brief.M21.3.x.rounds0.ok",
+      "rounds0.bad": "brief.M21.3.x.rounds0.bad",
+      "rounds1.text": "brief.M21.3.x.rounds1.text",
+      "rounds1.ok": "brief.M21.3.x.rounds1.ok",
+      "rounds1.bad": "brief.M21.3.x.rounds1.bad",
+      "rounds2.text": "brief.M21.3.x.rounds2.text",
+      "rounds2.ok": "brief.M21.3.x.rounds2.ok",
+      "rounds2.bad": "brief.M21.3.x.rounds2.bad"
+     }
+    },
+    {
+     "stage": 4,
+     "say": "brief.M21.4.say",
+     "extra": {
+      "kicker": "brief.M21.4.x.kicker"
+     }
+    },
+    {
+     "stage": 5,
+     "extra": {
+      "kicker": "brief.M21.5.x.kicker",
+      "big": "brief.M21.5_5.x.big"
+     }
+    },
+    {
+     "stage": 6,
+     "say": "brief.M21.6.say",
+     "goal": "brief.M21.6.goal",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M21.6.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 7,
+     "extra": {
+      "kicker": "brief.M21.7.x.kicker",
+      "big": "brief.M21.7.x.big"
+     }
+    }
+   ]
+  },
+  "M22": {
+   "say": "brief.M22.say",
+   "intro": [
+    "brief.M22.intro0",
+    "brief.M22.intro1"
+   ],
+   "outro": "brief.M22.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M22.row.cost.label",
+     "text": "brief.M22.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M22.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M22.2.say",
+     "goal": "brief.M22.2.goal",
+     "ticks": [
+      "brief.M22.2.tick0",
+      "brief.M22.2.tick1"
+     ]
+    },
+    {
+     "stage": 3,
+     "extra": {
+      "kicker": "brief.M22.3.x.kicker"
+     }
+    },
+    {
+     "stage": 4,
+     "say": "brief.M22.4.say"
+    },
+    {
+     "stage": 5,
+     "say": "brief.M22.5.say",
+     "goal": "brief.M22.5.goal",
+     "outcome": "brief.M22.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M22.5.rule0"
+      },
+      {
+       "after": 15,
+       "text": "brief.M22.5.rule1"
+      }
+     ]
+    },
+    {
+     "stage": 6,
+     "say": "brief.M22.6.say",
+     "close": "brief.M22.6.close",
+     "lost": "brief.M22.6.lost"
+    },
+    {
+     "stage": 7,
+     "say": "brief.M22.7.say"
+    },
+    {
+     "stage": 8,
+     "say": "brief.M22.8.say",
+     "help": "brief.M22.8.help",
+     "extra": {
+      "kicker": "brief.M22.8.x.kicker",
+      "rounds0.text": "brief.M22.8.x.rounds0.text",
+      "rounds0.ok": "brief.M22.8.x.rounds0.ok",
+      "rounds0.bad": "brief.M22.8.x.rounds0.bad",
+      "rounds1.text": "brief.M22.8.x.rounds1.text",
+      "rounds1.ok": "brief.M22.8.x.rounds1.ok",
+      "rounds1.bad": "brief.M22.8.x.rounds1.bad",
+      "rounds2.text": "brief.M22.8.x.rounds2.text",
+      "rounds2.ok": "brief.M22.8.x.rounds2.ok",
+      "rounds2.bad": "brief.M22.8.x.rounds2.bad"
+     }
+    },
+    {
+     "stage": 9,
+     "extra": {
+      "kicker": "brief.M22.9.x.kicker",
+      "title": "brief.M22.9.x.title"
+     }
+    }
+   ]
+  },
+  "M23": {
+   "say": "brief.M23.say",
+   "intro": [
+    "brief.M23.intro0",
+    "brief.M23.intro1"
+   ],
+   "outro": "brief.M23.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M23.row.cost.label",
+     "text": "brief.M23.row.cost"
+    },
+    {
+     "tag": "bond-bus",
+     "label": "brief.M23.row.bond-bus.label",
+     "text": "brief.M23.row.bond-bus"
+    },
+    {
+     "tag": "bond-trekker",
+     "label": "brief.M23.row.bond-trekker.label",
+     "text": "brief.M23.row.bond-trekker"
+    },
+    {
+     "tag": "bond-scooter",
+     "label": "brief.M23.row.bond-scooter.label",
+     "text": "brief.M23.row.bond-scooter"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M23.1.say",
+     "extra": {
+      "kicker": "brief.M23.1.x.kicker"
+     }
+    },
+    {
+     "stage": 2,
+     "extra": {
+      "kicker": "brief.M23.2.x.kicker"
+     }
+    },
+    {
+     "stage": 3,
+     "say": "brief.M23.3.say"
+    },
+    {
+     "stage": 4,
+     "say": "brief.M23.4.say",
+     "goal": "brief.M23.4.goal",
+     "outcome": "brief.M23.4.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M23.4.rule0"
+      },
+      {
+       "after": 18,
+       "text": "brief.M23.4.rule1"
+      }
+     ],
+     "extra": {
+      "carHint": "brief.M23.4.x.carHint"
+     }
+    },
+    {
+     "stage": 6,
+     "say": "brief.M23.6.say",
+     "extra": {
+      "carHint": "brief.M23.6.x.carHint"
+     }
+    },
+    {
+     "stage": 7,
+     "say": "brief.M23.7.say",
+     "goal": "brief.M23.7.goal",
+     "outcome": "brief.M23.7.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M23.7.rule0"
+      }
+     ],
+     "extra": {
+      "carHint": "brief.M23.7.x.carHint"
+     }
+    }
+   ]
+  },
+  "M24": {
+   "intro": [
+    "brief.M24.intro0",
+    "brief.M24.intro1"
+   ],
+   "outro": "brief.M24.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M24.row.cost.label",
+     "text": "brief.M24.row.cost"
+    },
+    {
+     "tag": "vlag-top",
+     "label": "brief.M24.row.vlag-top.label",
+     "text": "brief.M24.row.vlag-top"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M24.1.say",
+     "extra": {
+      "gullText": "brief.M24.1.x.gullText",
+      "verb": "brief.M24.1.x.verb"
+     }
+    },
+    {
+     "stage": 2,
+     "extra": {
+      "kicker": "brief.M24.2.x.kicker",
+      "big": "brief.M24.2.x.big"
+     }
+    }
+   ]
+  },
+  "M25": {
+   "say": "brief.M25.say",
+   "intro": [
+    "brief.M25.intro0",
+    "brief.M25.intro1"
+   ],
+   "outro": "brief.M25.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M25.row.cost.label",
+     "text": "brief.M25.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M25.1.say",
+     "farHint": "brief.M25.1.farHint",
+     "goal": "brief.M25.1.goal",
+     "outcome": "brief.M25.1.outcome",
+     "beats": [
+      {
+       "after": 15,
+       "text": "brief.M25.1.rule1"
+      }
+     ],
+     "extra": {
+      "lastText": "brief.M25.1.x.lastText"
+     }
+    },
+    {
+     "stage": 2,
+     "extra": {
+      "kicker": "brief.M25.2.x.kicker"
+     }
+    }
+   ]
+  },
+  "M26": {
+   "intro": [
+    "brief.M26.intro0",
+    "brief.M26.intro1"
+   ],
+   "outro": "brief.M26.outro",
+   "aftermath": [
+    "brief.M26.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M26.row.cost.label",
+     "text": "brief.M26.row.cost"
+    },
+    {
+     "tag": "duiven-top",
+     "label": "brief.M26.row.duiven-top.label",
+     "text": "brief.M26.row.duiven-top"
+    },
+    {
+     "tag": "straten-dicht",
+     "label": "brief.M26.row.straten-dicht.label",
+     "text": "brief.M26.row.straten-dicht"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M26.1.say",
+     "farHint": "brief.M26.1.farHint",
+     "goal": "brief.M26.1.goal",
+     "outcome": "brief.M26.1.outcome",
+     "beats": [
+      {
+       "after": 15,
+       "text": "brief.M26.1.rule1"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M26.2.say",
+     "hit": "brief.M26.2.hit",
+     "goal": "brief.M26.2.goal",
+     "ticks": [
+      "brief.M26.2.tick0",
+      "brief.M26.2.tick1",
+      "brief.M26.2.tick2"
+     ]
+    },
+    {
+     "stage": 3,
+     "say": "brief.M26.3.say"
+    },
+    {
+     "stage": 4,
+     "extra": {
+      "kicker": "brief.M26.4.x.kicker"
+     }
+    },
+    {
+     "stage": 5,
+     "say": "brief.M26.5.say",
+     "goal": "brief.M26.5.goal",
+     "pressure": "brief.M26.5.pressure",
+     "outcome": "brief.M26.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M26.5.rule0"
+      }
+     ],
+     "extra": {
+      "name": "brief.M26.5.x.name",
+      "half": "brief.M26.5.x.half",
+      "stopped": "brief.M26.5.x.stopped",
+      "gone": "brief.M26.5.x.gone",
+      "burned": "brief.M26.5.x.burned"
+     }
+    },
+    {
+     "stage": 6,
+     "extra": {
+      "kicker": "brief.M26.6.x.kicker"
+     }
+    },
+    {
+     "stage": 7,
+     "extra": {
+      "kicker": "brief.M26.7.x.kicker"
+     }
+    },
+    {
+     "stage": 8,
+     "say": "brief.M26.8.say",
+     "extra": {
+      "kicker": "brief.M26.8.x.kicker"
+     }
+    },
+    {
+     "stage": 10,
+     "extra": {
+      "kicker": "brief.M26.10.x.kicker"
+     }
+    },
+    {
+     "stage": 11,
+     "extra": {
+      "kicker": "brief.M26.11.x.kicker"
+     }
+    },
+    {
+     "stage": 12,
+     "extra": {
+      "kicker": "brief.M26.12.x.kicker",
+      "big": "brief.M26.12.x.big"
+     }
+    }
+   ]
+  },
+  "M27": {
+   "say": "brief.M27.say",
+   "intro": [
+    "brief.M27.intro0",
+    "brief.M27.intro1"
+   ],
+   "outro": "brief.M27.outro",
+   "aftermath": [
+    "brief.M27.aftermath0"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M27.row.cost.label",
+     "text": "brief.M27.row.cost"
+    },
+    {
+     "tag": "kat-mand",
+     "label": "brief.M27.row.kat-mand.label",
+     "text": "brief.M27.row.kat-mand"
+    },
+    {
+     "tag": "kat-rondje",
+     "label": "brief.M27.row.kat-rondje.label",
+     "text": "brief.M27.row.kat-rondje"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M27.1.say",
+     "goal": "brief.M27.1.goal",
+     "outcome": "brief.M27.1.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M27.1.rule0"
+      },
+      {
+       "after": 3,
+       "text": "brief.M27.1.beat0"
+      }
+     ],
+     "ticks": [
+      "brief.M27.1.tick0",
+      "brief.M27.1.tick1"
+     ]
+    },
+    {
+     "stage": 2,
+     "say": "brief.M27.2.say",
+     "goal": "brief.M27.2.goal",
+     "outcome": "brief.M27.2.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M27.2.rule0"
+      },
+      {
+       "after": 3,
+       "text": "brief.M27.2.beat0"
+      }
+     ],
+     "ticks": [
+      "brief.M27.2.tick0",
+      "brief.M27.2.tick1"
+     ]
+    },
+    {
+     "stage": 4,
+     "say": "brief.M27.4.say",
+     "help": "brief.M27.4.help",
+     "extra": {
+      "kicker": "brief.M27.4.x.kicker",
+      "rounds0.text": "brief.M27.4.x.rounds0.text",
+      "rounds0.ok": "brief.M27.4.x.rounds0.ok",
+      "rounds0.bad": "brief.M27.4.x.rounds0.bad",
+      "rounds1.text": "brief.M27.4.x.rounds1.text",
+      "rounds1.ok": "brief.M27.4.x.rounds1.ok",
+      "rounds1.bad": "brief.M27.4.x.rounds1.bad",
+      "rounds2.text": "brief.M27.4.x.rounds2.text",
+      "rounds2.ok": "brief.M27.4.x.rounds2.ok",
+      "rounds2.bad": "brief.M27.4.x.rounds2.bad"
+     }
+    },
+    {
+     "stage": 5,
+     "say": "brief.M27.5.say",
+     "goal": "brief.M27.5.goal",
+     "outcome": "brief.M27.5.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M27.5.rule0"
+      }
+     ]
+    }
+   ]
+  },
+  "M28": {
+   "say": "brief.M28.say",
+   "intro": [
+    "brief.M28.intro0",
+    "brief.M28.intro1"
+   ],
+   "outro": "brief.M28.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M28.row.cost.label",
+     "text": "brief.M28.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M28.1.say"
+    },
+    {
+     "stage": 2,
+     "say": "brief.M28.2.say",
+     "goal": "brief.M28.2.goal",
+     "outcome": "brief.M28.2.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M28.2.rule0"
+      },
+      {
+       "after": 16,
+       "text": "brief.M28.2.rule1"
+      }
+     ]
+    }
+   ]
+  },
+  "M29": {
+   "say": "brief.M29.say",
+   "intro": [
+    "brief.M29.intro0",
+    "brief.M29.intro1"
+   ],
+   "outro": "brief.M29.outro",
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M29.row.cost.label",
+     "text": "brief.M29.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M29.1.say",
+     "goal": "brief.M29.1.goal",
+     "outcome": "brief.M29.1.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M29.1.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M29.1.tick0",
+      "brief.M29.1.tick1"
+     ]
+    },
+    {
+     "stage": 2,
+     "extra": {
+      "kicker": "brief.M29.2.x.kicker"
+     }
+    },
+    {
+     "stage": 4,
+     "say": "brief.M29.4.say",
+     "goal": "brief.M29.4.goal",
+     "outcome": "brief.M29.4.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M29.4.rule0"
+      }
+     ]
+    }
+   ]
+  },
+  "M30": {
+   "say": "brief.M30.say",
+   "intro": [
+    "brief.M30.intro0",
+    "brief.M30.intro1"
+   ],
+   "outro": "brief.M30.outro",
+   "aftermath": [
+    "brief.M30.aftermath0",
+    "brief.M30.aftermath1"
+   ],
+   "rows": [
+    {
+     "tag": "cost",
+     "label": "brief.M30.row.cost.label",
+     "text": "brief.M30.row.cost"
+    }
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "say": "brief.M30.1.say",
+     "goal": "brief.M30.1.goal",
+     "outcome": "brief.M30.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M30.1.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "extra": {
+      "kicker": "brief.M30.2.x.kicker"
+     }
+    },
+    {
+     "stage": 3,
+     "say": "brief.M30.3.say",
+     "goal": "brief.M30.3.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.3.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 4,
+     "extra": {
+      "kicker": "brief.M30.4.x.kicker"
+     }
+    },
+    {
+     "stage": 5,
+     "say": "brief.M30.5.say",
+     "goal": "brief.M30.5.goal",
+     "outcome": "brief.M30.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.5.rule0"
+      },
+      {
+       "after": 14,
+       "text": "brief.M30.5.rule1"
+      }
+     ]
+    },
+    {
+     "stage": 6,
+     "say": "brief.M30.6.say",
+     "hit": "brief.M30.6.hit",
+     "goal": "brief.M30.6.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.6.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M30.6.tick0",
+      "brief.M30.6.tick1"
+     ]
+    },
+    {
+     "stage": 7,
+     "say": "brief.M30.7.say",
+     "goal": "brief.M30.7.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.7.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 8,
+     "say": "brief.M30.8.say",
+     "hit": "brief.M30.8.hit",
+     "goal": "brief.M30.8.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.8.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M30.8.tick0",
+      "brief.M30.8.tick1"
+     ]
+    },
+    {
+     "stage": 9,
+     "say": "brief.M30.9.say",
+     "goal": "brief.M30.9.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.9.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 10,
+     "say": "brief.M30.10.say",
+     "hit": "brief.M30.10.hit",
+     "goal": "brief.M30.10.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.10.rule0"
+      }
+     ],
+     "ticks": [
+      "brief.M30.10.tick0",
+      "brief.M30.10.tick1"
+     ]
+    },
+    {
+     "stage": 11,
+     "say": "brief.M30.11.say",
+     "goal": "brief.M30.11.goal",
+     "pressure": "brief.M30.11.pressure",
+     "outcome": "brief.M30.11.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.11.rule0"
+      }
+     ]
+    },
+    {
+     "stage": 12,
+     "extra": {
+      "kicker": "brief.M30.12.x.kicker",
+      "big": "brief.M30.12.x.big"
+     }
+    },
+    {
+     "stage": 13,
+     "say": "brief.M30.13.say",
+     "goal": "brief.M30.13.goal",
+     "outcome": "brief.M30.13.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M30.13.rule0"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

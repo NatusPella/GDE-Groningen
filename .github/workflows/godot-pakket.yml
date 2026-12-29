@@ -1,0 +1,457 @@
+# Installeerbare pakketten van de Godot-port (Windows, Linux, macOS) als artifact, zonder iets op een pc te installeren.
+# Start: git push origin <branch>:refs/heads/ci/godot-pakket-<naam>, met de hand (pas zodra dit bestand op main staat),
+# of als onderdeel van godot-release.yml. Maakt zelf geen release of tag en publiceert niets. Windows: zip en
+# installer (godot/installer/gde.iss).
+# De wereld (niet in git) komt uit gde-world.tgz: zie .github/actions/godot-wereld. Android: een APK met de kleine
+# gegevens erin, plus een geluidszip (de wereldzips zijn die van de andere systemen). Alleen die taak mag de vaste
+# Android-sleutel gebruiken (met gebruik_release_env); zonder sleutel wordt het een debug-APK. Uitleg: docs/ACTIONS.md, "Godot-port".
+name: godot-pakket
+
+on:
+  push:
+    branches: ['ci/godot-pakket-*']
+  workflow_dispatch:
+    inputs:
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world); leeg = wereld_tag'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release met gde-world.tgz; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+  workflow_call:
+    inputs:
+      wereld_artifact:
+        description: 'Artifact van de aanroepende run met gde-world.tgz'
+        required: false
+        default: ''
+        type: string
+      bewaardagen:
+        required: false
+        default: 3
+        type: number
+      tag:
+        description: 'Tag van de release: daar haalt de installer de data-zips'
+        required: false
+        default: ''
+        type: string
+      gebruik_release_env:
+        description: 'Teken de APK met de sleutel uit environment release'
+        required: false
+        default: false
+        type: boolean
+      android_x86_64:
+        description: 'APK ook voor x86_64 (alleen voor de emulator van godot-rook.yml)'
+        required: false
+        default: false
+        type: boolean
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world)'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release met gde-world.tgz; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-pakket-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  bakken:
+    name: Tegels bakken
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      # de baker draait code van de JavaScript-game en heeft daarvoor desktop/vendor-cache (three.js) nodig
+      - name: npm ci en stage (zonder wereld)
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      - uses: ./.github/actions/godot-wereld
+        with:
+          artifact: ${{ inputs.wereld_artifact }}
+          run_id: ${{ inputs.wereld_run }}
+          tag: ${{ inputs.wereld_tag }}
+
+      # elke tegel krijgt dezelfde grondkleur (ADR 0111): voor de gepinde tegels staat die niet in de wereld, dus
+      # de open luchtfoto van PDOK erbij (alleen lezen, bouwtijd; constitutie 4j)
+      # spares PDOK and a few minutes; aerialphoto.mjs skips what is already there
+      - uses: actions/cache@v6
+        with:
+          path: data/cache/luchtfoto
+          key: luchtfoto-${{ hashFiles('scripts/world/aerialphoto.mjs') }}
+
+      - name: Luchtfoto voor de grondkleur
+        run: node scripts/world/aerialphoto.mjs --fetch --city
+
+      - name: Bakken
+        run: |
+          set -o pipefail
+          bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
+          if grep '^warning: ' "$RUNNER_TEMP/bake.log"; then echo "::error::de baker heeft iets overgeslagen"; exit 1; fi
+          test -f godot/data/wereld/manifest.json
+          test -f godot/data/wereld/interiors/shapes.bin
+
+      - name: Wereld en tegels inpakken
+        run: |
+          tar czf "$RUNNER_TEMP/godot-data.tgz" godot/data/wereld
+          du -h "$RUNNER_TEMP/godot-data.tgz" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: godot-data
+          path: ${{ runner.temp }}/godot-data.tgz
+          retention-days: 1
+          compression-level: 0
+
+  pakket:
+    name: Pakket ${{ matrix.preset }}
+    needs: bakken
+    if: github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: Linux
+            runner: ubuntu-latest
+          - preset: Windows
+            runner: ubuntu-latest
+          # ondertekenen (ad hoc) kan alleen op een Mac
+          # Intel: the arm64 runners often hand out none in time; the export is universal either way
+          - preset: macOS
+            runner: macos-15-intel
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Wereld en tegels
+        uses: actions/download-artifact@v8
+        with:
+          name: godot-data
+          path: ${{ runner.temp }}/data
+
+      - name: Uitpakken
+        run: |
+          tar xzf "${RUNNER_TEMP:?}/data/godot-data.tgz"
+          rm "${RUNNER_TEMP:?}/data/godot-data.tgz"
+
+      - uses: ./.github/actions/godot-setup
+        with:
+          sjablonen: ${{ matrix.preset }}
+
+      - name: Pakket maken
+        run: |
+          bash godot/scripts/package.sh --preset="$PRESET" "$RUNNER_TEMP/pakket"
+          # de export van Godot kan slagen zonder de C#-code
+          find "$RUNNER_TEMP/pakket" -name Gde.Game.dll | grep -q . || { echo "::error::Gde.Game.dll ontbreekt"; exit 1; }
+          if [ "$PRESET" = macOS ]; then
+            codesign --verify --deep "$RUNNER_TEMP/pakket/GDE Groningen.app"
+            archs="$(lipo -archs "$RUNNER_TEMP/pakket/GDE Groningen.app/Contents/MacOS/GDE Groningen")"
+            case "$archs" in *x86_64*arm64* | *arm64*x86_64*) ;; *) echo "::error::het pakket is niet universeel: $archs"; exit 1 ;; esac
+          fi
+          du -sh "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # the dedicated server as its own download (#1734); made before the data goes into its own zips, because the
+      # server needs the world and comes as one download
+      - name: Serverpakket
+        run: bash godot/scripts/server_pack.sh "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
+
+      # laadt de wereld en opent de poort op deze runner, zonder internet
+      - name: Serverproef
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/server"
+          case "$PRESET" in
+            Windows) program='./GDE Groningen.console.exe'; [ -f "$program" ] || program='./GDE Groningen.exe' ;;
+            Linux) program=./gde-groningen ;;
+            macOS) program='./GDE Groningen.app/Contents/MacOS/GDE Groningen' ;;
+          esac
+          "$program" --headless -- --server --check --config=server.config.json --saves="$RUNNER_TEMP/serverproef"
+
+      # met de gegevens erin is een pakket ca. 3 GB en GitHub weigert een bijlage vanaf 2 GiB: de gegevens (voor elk
+      # systeem gelijk) gaan in eigen zips, gemaakt door de Linux-taak; de speler pakt ze uit in de map van het spel
+      - name: Gegevens los zetten
+        run: |
+          set -euo pipefail
+          gde="$RUNNER_TEMP/pakket/gde"
+          if [ "$PRESET" = macOS ]; then gde="$RUNNER_TEMP/pakket/GDE Groningen.app/Contents/Resources/gde"; fi
+          if [ "$PRESET" = Linux ]; then
+            node godot/scripts/data_parts.mjs "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/delen" "$(cat "$gde/VERSION")" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -rf "${gde:?}/data"
+          if [ "$PRESET" = macOS ]; then
+            codesign --force --deep --sign - "$RUNNER_TEMP/pakket/GDE Groningen.app"
+            codesign --verify --deep "$RUNNER_TEMP/pakket/GDE Groningen.app"
+          fi
+
+      # zonder venster: laden, vijf seconden spelen en de aftiteling openen, buiten de checkout, met de gegevens uit de zips
+      - name: Rookproef (Linux)
+        if: matrix.preset == 'Linux'
+        working-directory: ${{ runner.temp }}/pakket
+        run: |
+          for part in "$RUNNER_TEMP"/delen/*.zip; do unzip -q "$part"; done
+          status=0
+          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=licences@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/rook.log"
+          [ "$status" = 0 ] || { echo "::error::het spel stopte met code $status"; exit 1; }
+          grep -q '^ready after' "$RUNNER_TEMP/rook.log" || { echo "::error::de wereld is niet geladen"; exit 1; }
+          grep -q '^credits: sound list found' "$RUNNER_TEMP/rook.log" || { echo "::error::aftiteling zonder geluidenlijst"; exit 1; }
+          if grep -E 'Exception|SCRIPT ERROR' "$RUNNER_TEMP/rook.log"; then echo "::error::fouten tijdens de rookproef"; exit 1; fi
+          rm -rf gde/data
+
+      # valt onder build-godot-*, dus de release neemt de zips mee
+      - uses: actions/upload-artifact@v7
+        if: matrix.preset == 'Linux'
+        with:
+          name: build-godot-data
+          path: ${{ runner.temp }}/delen/*
+          retention-days: ${{ inputs.bewaardagen || 3 }}
+          compression-level: 0
+
+      # tar bewaart de uitvoerrechten; de namen zijn die update_manifest.mjs herkent
+      - name: Inpakken
+        working-directory: ${{ runner.temp }}/pakket
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uit"
+          data=gde
+          if [ "$PRESET" = macOS ]; then data='GDE Groningen.app/Contents/Resources/gde'; fi
+          version="$(cat "$data/VERSION")"
+          stem="$RUNNER_TEMP/uit/GDE-Groningen-$version"
+          case "$PRESET" in
+            Windows) zip -qr "$stem-windows.zip" . ;;
+            Linux) tar czf "$stem-linux.tar.gz" . ;;
+            macOS) tar czf "$stem-mac.tar.gz" . ;;
+          esac
+          system="$(printf '%s' "$PRESET" | tr '[:upper:]' '[:lower:]')"
+          (cd "${RUNNER_TEMP:?}/server" && zip -qry "$stem-server-$system.zip" .)
+          ls -l "$RUNNER_TEMP/uit"
+          # GitHub weigert een bijlage bij een release vanaf 2 GiB
+          for f in "$RUNNER_TEMP"/uit/*; do
+            size="$(wc -c < "$f")"
+            echo "$(basename "$f"): $size bytes van hooguit 2147483647" >> "$GITHUB_STEP_SUMMARY"
+            [ "$size" -lt 2147483648 ] || { echo "::error::$(basename "$f") is te groot voor een release"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-godot-${{ matrix.preset }}
+          path: ${{ runner.temp }}/uit/*
+          retention-days: ${{ inputs.bewaardagen || 3 }}
+          compression-level: 0
+
+  android:
+    name: Pakket Android
+    needs: bakken
+    if: github.actor == github.repository_owner
+    environment: ${{ inputs.gebruik_release_env && 'release' || 'build' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android-SDK (build-tools 36.1.0)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0" > /dev/null
+
+      - name: Wereld en tegels
+        uses: actions/download-artifact@v8
+        with:
+          name: godot-data
+          path: ${{ runner.temp }}/data
+
+      - name: Uitpakken
+        run: |
+          tar xzf "${RUNNER_TEMP:?}/data/godot-data.tgz"
+          rm "${RUNNER_TEMP:?}/data/godot-data.tgz"
+
+      - uses: ./.github/actions/godot-setup
+        with:
+          sjablonen: Android
+
+      - name: Paden voor de export van Godot
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
+          mkdir -p "$HOME/.config/godot"
+          printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' \
+            "export/android/android_sdk_path = \"$ANDROID_HOME\"" \
+            "export/android/java_sdk_path = \"$JAVA_HOME\"" \
+            "export/android/debug_keystore = \"$RUNNER_TEMP/debug.keystore\"" > "$HOME/.config/godot/editor_settings-4.8.tres"
+
+      # de vaste sleutel van de JavaScript-app: zonder die sleutel werkt de APK niet als update daarvan
+      - name: Release-sleutel klaarzetten
+        if: ${{ inputs.gebruik_release_env }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::warning::geen Android-sleutel: debug-APK"; exit 0
+          fi
+          (umask 077; echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks")
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/gde-release.jks"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      # the release APK stays arm64 only; the emulator on a runner is x86_64
+      - name: x86_64 erbij voor de emulator
+        if: ${{ inputs.android_x86_64 }}
+        run: |
+          sed -i 's#^architectures/x86_64=false#architectures/x86_64=true#' godot/src/Gde.Game/export_presets.cfg
+          grep -q '^architectures/x86_64=true' godot/src/Gde.Game/export_presets.cfg
+
+      - name: Pakket maken
+        run: |
+          bash godot/scripts/package.sh --preset=Android "$RUNNER_TEMP/pakket"
+          # de wereldzips levert de Linux-taak al
+          rm -f "${RUNNER_TEMP:?}"/pakket/*-data-*.zip
+          ls -l "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Sleutel opruimen
+        if: always()
+        run: rm -f "${RUNNER_TEMP:?}/gde-release.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-godot-Android
+          path: |
+            ${{ runner.temp }}/pakket/*.apk
+            ${{ runner.temp }}/pakket/*-android-audio.zip
+          retention-days: ${{ inputs.bewaardagen || 3 }}
+          compression-level: 0
+
+  # the installer needs the program of the Windows package and the hashes of the data zips of the Linux package
+  installer:
+    name: Windows-installer
+    needs: pakket
+    # it only needs the Windows and Linux packages: a macOS package that got no runner must not skip it
+    if: github.actor == github.repository_owner && !cancelled() && needs.pakket.result != 'skipped'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag || 'v0.0.0' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-Windows
+          path: in
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-data
+          path: delen
+
+      - name: Installer maken
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Get-ChildItem in -Filter 'GDE-Groningen-*-windows.zip' | Where-Object Name -notmatch 'server' | Select-Object -First 1
+          $version = $zip.Name -replace '^GDE-Groningen-(.+)-windows\.zip$', '$1'
+          Expand-Archive $zip.FullName -DestinationPath program
+          node godot/scripts/installer_data.mjs delen "$env:RUNNER_TEMP\data.iss"
+          if ($LASTEXITCODE) { exit 1 }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/"
+          & $iscc "/DVersion=$version" "/DSourceDir=$PWD\program" "/DOutDir=$PWD\uit" "/DBaseUrl=$base" "/DDataFile=$env:RUNNER_TEMP\data.iss" godot\installer\gde.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $setup = Get-Item "uit\GDE-Groningen-$version-windows-setup.exe"
+          "$($setup.Name): $($setup.Length) bytes van hooguit 2147483647" >> $env:GITHUB_STEP_SUMMARY
+          if ($setup.Length -ge 2147483648) { throw 'de installer is te groot voor een release' }
+
+      # silent install with the data zips next to it (no download), then uninstall
+      - name: Rookproef van de installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item delen\*.zip uit\
+          $setup = (Get-ChildItem uit\*-windows-setup.exe).FullName
+          $dir = "$env:RUNNER_TEMP\geinstalleerd"
+          $run = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir" -Wait -PassThru
+          if ($run.ExitCode) { throw "installatie mislukte: $($run.ExitCode)" }
+          foreach ($f in 'GDE Groningen.exe', 'gde\VERSION', 'gde\data\wereld\index.json', 'gde\data\wereld\manifest.json') {
+            if (-not (Test-Path "$dir\$f")) { throw "ontbreekt na installatie: $f" }
+          }
+          $un = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($un.ExitCode) { throw "verwijderen mislukte: $($un.ExitCode)" }
+          Start-Sleep 5
+          if (Test-Path "$dir\gde") { throw 'de spelgegevens zijn niet verwijderd' }
+          Remove-Item uit\*.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-godot-installer
+          path: uit/*-windows-setup.exe
+          retention-days: ${{ inputs.bewaardagen || 3 }}
+          compression-level: 0

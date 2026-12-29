@@ -1,0 +1,21 @@
+{
+  "beschrijving": "Vaste camerapunten van de beeldregressie (issue #1301). at: waar de wereld rond geladen wordt; cam: x, y, hoogte boven de grond, richting (graden, 0 is +y, 90 is +x) en neiging (omlaag positief). inside: loop het dichtstbijzijnde gebouw van die soort in (dan draait de simulatie).",
+  "day": 12,
+  "hour": 13,
+  "weather": "helder",
+  "points": [
+    { "id": "grote-markt", "at": [190, 30], "cam": [120, 90, 30, 66, 18] },
+    { "id": "grote-markt-nacht", "at": [190, 30], "cam": [120, 90, 30, 66, 18], "hour": 23 },
+    { "id": "museum", "at": [66, 800], "cam": [-10, 690, 45, 44, 22] },
+    { "id": "noorderhaven", "at": [-289, -107], "cam": [-345, -75, 30, 111, 24] },
+    { "id": "stad-van-boven", "at": [150, 100], "cam": [-150, 450, 180, 140, 28] },
+    { "id": "winschoten", "at": [31588, 8161], "cam": [31528, 8221, 28, 135, 18] },
+    { "id": "delfzijl", "at": [23852, -13004], "cam": [23792, -12944, 28, 135, 18] },
+    { "id": "zoutkamp", "at": [-18135, -13549], "cam": [-18195, -13489, 24, 135, 18] },
+    { "id": "uithuizen", "at": [6886, -21030], "cam": [6816, -20970, 34, 130, 20] },
+    { "id": "bourtange", "at": [42013, 22576], "cam": [41913, 22676, 60, 135, 26] },
+    { "id": "platteland-akker", "at": [1685, -21296], "cam": [1665, -21280, 9, 128, 18] },
+    { "id": "binnen-winkel", "at": [190, 30], "inside": "winkel" },
+    { "id": "binnen-kerk", "at": [190, 30], "inside": "kerk" }
+  ]
+}

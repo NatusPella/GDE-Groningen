@@ -1,0 +1,96 @@
+{
+ "desk": {"x": 1761.3, "y": 9967.9},
+ "eelde": {"x": 1764.51, "y": 9959.94},
+ "pad": {"x": 1774.82, "y": 9945.78, "radius": 6},
+ "strips": [
+  {"id": "eelde", "x": 1789.88, "y": 10025.18, "heading": 0, "length": 520, "width": 34},
+  {"id": "veld-1", "x": 3534.4, "y": 11939.8, "heading": 0, "length": 420, "width": 80},
+  {"id": "veld-2", "x": -1110.4, "y": 8379.9, "heading": 0, "length": 420, "width": 80},
+  {"id": "veld-3", "x": 4826.81, "y": 7999.48, "heading": 0.393, "length": 420, "width": 80},
+  {"id": "veld-4", "x": 6633.62, "y": 11132.26, "heading": 2.749, "length": 420, "width": 80}
+ ],
+ "berths": [
+  {"id": "hangar-eelde-plane", "vehicle": "kist", "x": 1809.88, "y": 10052.18, "heading": 0, "onWater": false},
+  {"id": "pad-eelde-heli", "vehicle": "wiekenwubbo", "x": 1774.82, "y": 9945.78, "heading": 0, "onWater": false},
+  {"id": "home-1", "vehicle": "sloep", "x": -1686, "y": -523.8, "heading": 0.4, "onWater": true},
+  {"id": "home-2", "vehicle": "speedboot", "x": -1720, "y": -510, "heading": 0.4, "onWater": true},
+  {"id": "rental-1", "vehicle": "sloep", "x": 30787.6, "y": 15419, "heading": 0, "onWater": true},
+  {"id": "rental-2", "vehicle": "kano", "x": 154.4, "y": 6546.1, "heading": 0, "onWater": true},
+  {"id": "rental-3", "vehicle": "speedboot", "x": 31766.1, "y": 5516.7, "heading": 0, "onWater": true},
+  {"id": "rental-4", "vehicle": "roeiboot", "x": -657.5, "y": 4374.3, "heading": 0, "onWater": true},
+  {"id": "rental-5", "vehicle": "zeilboot", "x": -2667.3, "y": -1704.3, "heading": 0, "onWater": true},
+  {"id": "rental-6", "vehicle": "waterfiets", "x": 16225.2, "y": -11313.1, "heading": 0, "onWater": true},
+  {"id": "rental-7", "vehicle": "kajak", "x": -9558.2, "y": -11886.2, "heading": 0, "onWater": true},
+  {"id": "rental-8", "vehicle": "rubberboot", "x": -3864.7, "y": -12448.1, "heading": 0, "onWater": true},
+  {"id": "marina-1", "vehicle": "sloep", "x": -376.8, "y": 456.6, "heading": 0, "onWater": true},
+  {"id": "marina-2", "vehicle": "zeilboot", "x": 585.6, "y": 218.7, "heading": 0, "onWater": true},
+  {"id": "marina-3", "vehicle": "kajuitboot", "x": 224.5, "y": -730, "heading": 0, "onWater": true},
+  {"id": "marina-4", "vehicle": "speedboot", "x": 232.4, "y": 798.8, "heading": 0, "onWater": true},
+  {"id": "marina-5", "vehicle": "sloep", "x": 1933.3, "y": -359.7, "heading": 0, "onWater": true},
+  {"id": "marina-6", "vehicle": "zeilboot", "x": 31089.7, "y": 11144.1, "heading": 0, "onWater": true},
+  {"id": "marina-7", "vehicle": "kajuitboot", "x": -18218.8, "y": -13180, "heading": 0, "onWater": true},
+    {"id": "fleet-sup", "vehicle": "boot-sup", "x": -352, "y": 452, "heading": 0, "onWater": true},
+    {"id": "fleet-supwit", "vehicle": "boot-supWit", "x": -400, "y": 462, "heading": 0, "onWater": true},
+    {"id": "bruggenrace-sloep", "vehicle": "boot-sloepGrijs", "x": -33.03, "y": -251.81, "heading": 0, "onWater": true},
+    {"id": "fleet-sloepgrijs", "vehicle": "boot-sloepGrijs", "x": 160, "y": -724, "heading": 0, "onWater": true},
+    {"id": "fleet-skiff", "vehicle": "boot-skiff", "x": 178, "y": 6546, "heading": 0, "onWater": true},
+    {"id": "fleet-acht", "vehicle": "boot-acht", "x": 1965, "y": -366, "heading": 0, "onWater": true},
+    {"id": "fleet-spits", "vehicle": "boot-spits", "x": 2460.8, "y": -445.4, "heading": 0, "onWater": true},
+    {"id": "fleet-kempenaar", "vehicle": "boot-kempenaar", "x": 2534, "y": -515.1, "heading": 0, "onWater": true},
+    {"id": "fleet-skutsje", "vehicle": "boot-skutsje", "x": -18084, "y": -13253.4, "heading": 0, "onWater": true},
+    {"id": "fleet-zeevracht", "vehicle": "boot-zeeVracht", "x": 23660.5, "y": -12560.4, "heading": 2.34, "onWater": true},
+    {"id": "fleet-zeecontainer", "vehicle": "boot-zeeContainer", "x": 18545.2, "y": -25375.8, "heading": 0, "onWater": true},
+    {"id": "fleet-zeetanker", "vehicle": "boot-zeeTanker", "x": 31324.8, "y": -9682.9, "heading": 2.34, "onWater": true},
+    {"id": "fleet-zeenieuw", "vehicle": "boot-zeeNieuw", "x": 23679, "y": -12244.7, "heading": 0, "onWater": true},
+    {"id": "fleet-zeesleper", "vehicle": "boot-zeeSleper", "x": -22281.4, "y": -18672.8, "heading": 0, "onWater": true},
+    {"id": "farm-bietenrooier", "vehicle": "bietenrooier", "x": -4506, "y": -1483.3, "heading": 0, "onWater": false}
+ ],
+ "balloonSites": [
+  {"id": "eelde", "x": 1826.8, "y": 9431.3},
+  {"id": "dollard", "x": 32314.6, "y": -9710.1}
+ ],
+ "water": [
+  {"ax": 8835.4, "ay": 9474.8, "bx": 8730.8, "by": 10670.2, "halfWidth": 400},
+  {"ax": 9012.7, "ay": 11045.2, "bx": 9423.1, "by": 9917.5, "halfWidth": 340},
+  {"ax": -7945.1, "ay": 4338.2, "bx": -9126.9, "by": 4546.6, "halfWidth": 280}
+ ],
+ "fields": [
+  {"x": 3744.4, "y": 11939.8, "heading": 0, "length": 420, "width": 80},
+  {"x": -900.4, "y": 8379.9, "heading": 0, "length": 420, "width": 80},
+  {"x": 5020.8, "y": 8079.9, "heading": 0.393, "length": 420, "width": 80},
+  {"x": 6439.6, "y": 11212.6, "heading": 2.749, "length": 420, "width": 80}
+ ],
+ "mills": [
+  {"x": 2706.4, "y": 8176.5},
+  {"x": 2524.8, "y": 5097.1},
+  {"x": 737.3, "y": 4805.4},
+  {"x": 902.5, "y": 2197.7}
+ ],
+ "gaps": [
+  {"x": 1302.8, "y": 3079.3, "nx": 0.302, "ny": 0.953, "width": 65, "height": 11},
+  {"x": -227.4, "y": 2880.5, "nx": -0.953, "ny": 0.302, "width": 38.6, "height": 22.9},
+  {"x": 1398.6, "y": 2339.5, "nx": 0.222, "ny": 0.975, "width": 25.7, "height": 11.3}
+ ],
+ "lessons": [
+  {"id": "vt-takeoff", "aircraft": "plane", "kind": "takeoff", "time": 90, "grades": [1, 2, 3]},
+  {"id": "vt-straight", "aircraft": "plane", "kind": "course", "time": 140, "grades": [0.55, 0.75, 0.92], "length": 1500, "width": 22},
+  {"id": "vt-altitude", "aircraft": "plane", "kind": "course", "time": 160, "grades": [0.55, 0.75, 0.92], "length": 2000, "width": 160, "band": [85, 115]},
+  {"id": "vt-turns", "aircraft": "plane", "kind": "bearing", "time": 220, "grades": [2, 3, 4]},
+  {"id": "vt-circuit", "aircraft": "plane", "kind": "circuit", "time": 240, "grades": [8, 10, 12]},
+  {"id": "vt-rings", "aircraft": "plane", "kind": "rings", "time": 240, "grades": [4, 6, 8]},
+  {"id": "vt-landing", "aircraft": "plane", "kind": "landing", "time": 150, "grades": [1, 2, 3]},
+  {"id": "vt-water", "aircraft": "plane", "kind": "water", "time": 150, "grades": [0.55, 0.75, 0.92], "band": [4, 22], "width": 70, "safe": 2},
+  {"id": "vt-slalom", "aircraft": "plane", "kind": "slalom", "time": 260, "grades": [2, 3, 4], "mills": 4},
+  {"id": "vt-emergency", "aircraft": "plane", "kind": "emergency", "time": 200, "grades": [1, 2, 3], "gas": 0.3, "field": 0},
+  {"id": "vt-gap", "aircraft": "plane", "kind": "gap", "time": 240, "grades": [1, 2, 3], "low": 2.5},
+  {"id": "hk-forward", "aircraft": "helicopter", "kind": "course", "time": 150, "grades": [0.55, 0.75, 0.92], "length": 450, "width": 9, "band": [8, 40]},
+  {"id": "hk-spot", "aircraft": "helicopter", "kind": "spot", "time": 150, "grades": [1, 2, 3]},
+  {"id": "hk-rings", "aircraft": "helicopter", "kind": "rings", "time": 240, "grades": [4, 5, 7]},
+  {"id": "hk-pad", "aircraft": "helicopter", "kind": "landing", "time": 150, "grades": [1, 2, 3]},
+  {"id": "hk-water", "aircraft": "helicopter", "kind": "water", "time": 200, "grades": [0.55, 0.75, 0.92], "band": [2, 10], "width": 50, "safe": 1},
+  {"id": "hk-hover", "aircraft": "helicopter", "kind": "hover", "time": 90, "grades": [90, 55, 35], "radius": 8, "hold": 12},
+  {"id": "hk-slalom", "aircraft": "helicopter", "kind": "slalom", "time": 300, "grades": [2, 2, 3], "mills": 3},
+  {"id": "hk-emergency", "aircraft": "helicopter", "kind": "emergency", "time": 100, "grades": [1, 2, 3], "field": 1},
+  {"id": "hk-gap", "aircraft": "helicopter", "kind": "gap", "time": 240, "grades": [1, 2, 3], "low": 1.5}
+ ]
+}

@@ -1,0 +1,56 @@
+using Gde.Settings;
+using Godot;
+
+namespace Gde.Game.Atmosphere;
+
+/// <summary>
+/// "Kartelranden": the one place that says how edges are smoothed, for the main view and for every SubViewport with
+/// a 3D world. There are no alpha cut-out materials and no image textures on the world (vertex colours and filtered
+/// patterns), so MSAA and SMAA cover the edges; text in the world gets mipmaps and anisotropic filtering.
+/// </summary>
+public static class EdgeSmoothing
+{
+    public static EdgeMode Mode { get; private set; } = EdgeMode.Extra;
+
+    /// <summary>Without a choice: a card of its own has the room for MSAA, anything else keeps to SMAA.</summary>
+    public static EdgeMode Recommended() =>
+        RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.DiscreteGpu ? EdgeMode.Extra : EdgeMode.Soft;
+
+    /// <summary>Upscaling and temporal smoothing, for the main view only.</summary>
+    public static (Upscaler Upscaling, bool Taa) Temporal { get; set; }
+
+    public static void Use(EdgeMode mode, Viewport main)
+    {
+        Mode = mode;
+        Apply(main);
+    }
+
+    public static void Apply(Viewport viewport)
+    {
+        // MSAA 2D is for the polygons of the map and the HUD
+        var samples = Mode switch { EdgeMode.Sharp => Viewport.Msaa.Msaa2X, EdgeMode.Extra => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Disabled };
+        viewport.Msaa3D = samples;
+        // the Compatibility renderer (the only one of a web build) has neither MSAA 2D nor screen space smoothing
+        if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility") return;
+        viewport.Msaa2D = samples;
+        viewport.ScreenSpaceAA = Mode == EdgeMode.Off ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
+        if (viewport is not Window) return;
+        var (upscaling, taa) = Temporal;
+        viewport.Scaling3DMode = upscaling switch
+        {
+            Upscaler.Fsr1 => Viewport.Scaling3DModeEnum.Fsr,
+            Upscaler.Fsr2 => Viewport.Scaling3DModeEnum.Fsr2,
+            _ => Viewport.Scaling3DModeEnum.Bilinear,
+        };
+        // FSR 2 smooths over time itself; with that or TAA the other smoothing only blurs and costs
+        viewport.UseTaa = taa && upscaling != Upscaler.Fsr2;
+        if (upscaling == Upscaler.Fsr2) viewport.Msaa3D = Viewport.Msaa.Disabled;
+        if (upscaling == Upscaler.Fsr2 || taa) viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Disabled;
+    }
+
+    /// <summary>For every node that enters the tree: signs and names seen at a slant stay readable.</summary>
+    public static void Prepare(Node node)
+    {
+        if (node is Label3D label) label.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+    }
+}

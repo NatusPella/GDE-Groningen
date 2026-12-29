@@ -1,0 +1,249 @@
+{
+ "homePerM2": 300,
+ "shopPerM2": 900,
+ "industryPerM2": 700,
+ "outbuildingPerM2": 120,
+ "outbuildingMin": 1500,
+ "outbuildingMax": 4000,
+ "monumentFactor": 1.6,
+ "shopRate": 0.0055,
+ "industryRate": 0.004,
+ "rentRates": {
+  "woning": 0.0025,
+  "bijgebouw": 0.002,
+  "beheer": 0.0015
+ },
+ "taxRate": 0.001,
+ "taxProgressionCap": 100,
+ "opexRate": 0.0005,
+ "moveChance": 0.02,
+ "vacancyDays": 3,
+ "decayShop": 0.4,
+ "decayRent": 0.25,
+ "decayIndustry": 0.3,
+ "renovationRate": 0.1,
+ "renovationMin": 50,
+ "openFrom": 8,
+ "sellShare": 0.75,
+ "scaleCap": 200,
+ "osm": {
+  "home": [
+   "yes",
+   "house",
+   "detached",
+   "semidetached_house",
+   "terrace",
+   "apartments",
+   "residential",
+   "bungalow",
+   "dormitory",
+   "farm",
+   "static_caravan"
+  ],
+  "outbuilding": [
+   "shed",
+   "garage",
+   "garages",
+   "carport",
+   "barn",
+   "stable",
+   "greenhouse",
+   "farm_auxiliary",
+   "roof",
+   "cowshed",
+   "sty",
+   "hut",
+   "cabin",
+   "storage_tank"
+  ],
+  "shop": [
+   "retail",
+   "commercial",
+   "supermarket",
+   "kiosk"
+  ],
+  "office": [
+   "office"
+  ],
+  "hotel": [
+   "hotel",
+   "hostel",
+   "guest_house"
+  ],
+  "cafe": [
+   "cafe",
+   "pub",
+   "bar",
+   "bistro"
+  ],
+  "restaurant": [
+   "restaurant",
+   "fast_food",
+   "food_court"
+  ],
+  "industry": [
+   "industrial",
+   "service",
+   "warehouse",
+   "factory",
+   "manufacture"
+  ],
+  "monument": [
+   "school",
+   "church",
+   "chapel",
+   "hospital",
+   "civic",
+   "government",
+   "public",
+   "university",
+   "college",
+   "kindergarten",
+   "train_station",
+   "fire_station",
+   "police",
+   "cathedral",
+   "monastery",
+   "museum",
+   "theatre"
+  ]
+ },
+ "types": [
+  {
+   "id": "supermarkt",
+   "factor": 1.4,
+   "priceOptimum": 1.0,
+   "terrace": 1,
+   "name": "business.type.supermarkt",
+   "product": "business.product.supermarkt"
+  },
+  {
+   "id": "bakker",
+   "factor": 1.0,
+   "priceOptimum": 1.05,
+   "terrace": 1,
+   "name": "business.type.bakker",
+   "product": "business.product.bakker"
+  },
+  {
+   "id": "slager",
+   "factor": 1.0,
+   "priceOptimum": 1.05,
+   "terrace": 1,
+   "name": "business.type.slager",
+   "product": "business.product.slager"
+  },
+  {
+   "id": "snackbar",
+   "factor": 0.8,
+   "priceOptimum": 1.05,
+   "terrace": 1,
+   "name": "business.type.snackbar",
+   "product": "business.product.snackbar"
+  },
+  {
+   "id": "kleding",
+   "factor": 0.9,
+   "priceOptimum": 1.2,
+   "terrace": 1,
+   "name": "business.type.kleding",
+   "product": "business.product.kleding"
+  },
+  {
+   "id": "fietsen",
+   "factor": 0.9,
+   "priceOptimum": 1.1,
+   "terrace": 1,
+   "name": "business.type.fietsen",
+   "product": "business.product.fietsen"
+  },
+  {
+   "id": "bloemist",
+   "factor": 0.8,
+   "priceOptimum": 1.15,
+   "terrace": 1,
+   "name": "business.type.bloemist",
+   "product": "business.product.bloemist"
+  },
+  {
+   "id": "kapper",
+   "factor": 0.7,
+   "priceOptimum": 1.0,
+   "terrace": 1,
+   "name": "business.type.kapper",
+   "product": "business.product.kapper"
+  },
+  {
+   "id": "elektronica",
+   "factor": 1.1,
+   "priceOptimum": 1.05,
+   "terrace": 1,
+   "name": "business.type.elektronica",
+   "product": "business.product.elektronica"
+  },
+  {
+   "id": "tweedehands",
+   "factor": 0.7,
+   "priceOptimum": 1.1,
+   "terrace": 1,
+   "name": "business.type.tweedehands",
+   "product": "business.product.tweedehands"
+  },
+  {
+   "id": "souvenir",
+   "factor": 0.7,
+   "priceOptimum": 1.25,
+   "terrace": 1,
+   "name": "business.type.souvenir",
+   "product": "business.product.souvenir"
+  },
+  {
+   "id": "kiosk",
+   "factor": 0.6,
+   "priceOptimum": 1.1,
+   "terrace": 1,
+   "name": "business.type.kiosk",
+   "product": "business.product.kiosk"
+  },
+  {
+   "id": "winkel",
+   "factor": 0.9,
+   "priceOptimum": 1.1,
+   "terrace": 1,
+   "name": "business.type.winkel",
+   "product": "business.product.winkel"
+  },
+  {
+   "id": "kantoor",
+   "factor": 0.8,
+   "priceOptimum": 1.1,
+   "terrace": 1,
+   "name": "business.type.kantoor",
+   "product": "business.product.kantoor"
+  },
+  {
+   "id": "hotel",
+   "factor": 1.1,
+   "priceOptimum": 1.15,
+   "terrace": 1,
+   "name": "business.type.hotel",
+   "product": "business.product.hotel"
+  },
+  {
+   "id": "cafe",
+   "factor": 0.9,
+   "priceOptimum": 1.1,
+   "terrace": 1.03,
+   "name": "business.type.cafe",
+   "product": "business.product.cafe"
+  },
+  {
+   "id": "restaurant",
+   "factor": 1.2,
+   "priceOptimum": 1.2,
+   "terrace": 1.03,
+   "name": "business.type.restaurant",
+   "product": "business.product.restaurant"
+  }
+ ]
+}

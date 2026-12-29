@@ -24,8 +24,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodeJpeg } from '../lib/jpeg_baseline.mjs';
-import { tileOrigin, tileFromKey, tileKey, tileIndexX, tileIndexY, TILE_M } from '../../game/js/gdt.js';
-import { RD_ORIGIN_X, RD_ORIGIN_Y } from '../../game/js/rdnew.js';
+
+// The tile grid (gdt.js) and the world origin (rdnew.js), kept here so the Godot build runs without game/js (#1919);
+// aerialphoto_test holds them against the originals while those exist.
+const TILE_M = 1000, GRID_X0 = 330, GRID_Y0 = 75, RD_TILE_X0 = 234, RD_TILE_Y0 = 581;
+const RD_ORIGIN_X = 233670, RD_ORIGIN_Y = 582075;
+const tileIndexX = (x) => Math.floor((x - GRID_X0) / TILE_M);
+const tileIndexY = (y) => Math.floor((y - GRID_Y0) / TILE_M);
+const tileOrigin = (i, j) => [GRID_X0 + i * TILE_M, GRID_Y0 + j * TILE_M];
+const tileKey = (i, j) => `${RD_TILE_X0 + i}_${RD_TILE_Y0 - j}`;
+const tileFromKey = (key) => {
+  const [a, b] = key.split('_').map(Number);
+  return [a - RD_TILE_X0, RD_TILE_Y0 - b];
+};
+export const GRID = { TILE_M, RD_ORIGIN_X, RD_ORIGIN_Y, tileOrigin, tileFromKey, tileKey, tileIndexX, tileIndexY };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const AERIAL_WMS = 'https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0';

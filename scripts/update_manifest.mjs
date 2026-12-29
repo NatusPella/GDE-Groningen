@@ -1,4 +1,4 @@
-// Schrijft update/latest.json: het bestand waaruit het spel leest dat er een nieuwe versie is (ADR 0058, game/js/updatecheck.js).
+// Schrijft update/latest.json: het bestand waaruit het spel leest dat er een nieuwe versie is (ADR 0058, Gde.Net/Release/ReleaseNotice.cs).
 // Het komt uit wat er echt aan bijlagen op de GitHub-release staat, zodat een link nooit naar een bestand wijst dat er niet is.
 // Een bijlage die later bijkomt (macOS, Linux, Android uit de Actions) komt erbij als dit script opnieuw draait (release_builds.mjs doet dat).
 //
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseVersie, isNieuwer, RELEASE_PREFIX } from '../game/js/updatecheck.js';
+import { parseVersie, isNieuwer, RELEASE_PREFIX } from './lib/releaseversion.mjs';
 import { viaPr } from './release/via_pr.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,18 +20,23 @@ const REPO = 'NatusPella/GDE-Groningen';
 // Windows (ADR 0061): 'windows' is de installer, want oude versies (tot en met 0.69, allemaal portable) kennen alleen die sleutel
 // en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
+  if (/-Launcher-/.test(naam)) return null; // de launcher (ADR 0115) is geen spelbestand
   if (/-windows-setup\.exe$/.test(naam)) return 'windows';
   if (/-windows\.zip$/.test(naam) && !/-server-windows\.zip$/.test(naam)) return 'windows-zip'; // #1614: dedicated server zip is geen spelerdownload
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
-  if (/-android-debug\.apk$/.test(naam)) return 'android';
+  if (/-mac\.tar\.gz$/.test(naam)) return 'mac'; // Godot-port (godot-release.yml)
+  if (/-android(-debug)?\.apk$/.test(naam)) return 'android';
   return null;
 }
 
+// vX.Y.Z, of godot-vX.Y.Z van de Godot-port
+const versieVanTag = (tag) => parseVersie(String(tag).replace(/^godot-/, ''));
+
 // Puur: de inhoud van het bestand uit tag, datum en bijlagen.
 export function bouwManifest({ tag, datum, assets = [], pre = true }) {
-  const v = parseVersie(tag);
+  const v = versieVanTag(tag);
   if (!v) throw new Error(`geen versie in tag ${tag}`);
   const versie = v.join('.');
   const downloads = {};
@@ -39,14 +44,30 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
     const p = platformVanBijlage(a);
     if (p && !downloads[p]) downloads[p] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
+  // with the data in separate zips (Godot), the archive for macOS or Linux alone is not the game: then the release page
+  if (assets.some((a) => /-data-\d+\.zip$/.test(a))) {
+    delete downloads.mac;
+    // the zip alone has no world, and the APK cannot replace a 0.74 app (other signing key): the release page says
+    // to export the saves first. Set explicitly, or an old zip install would fall back to the installer.
+    for (const p of ['windows-zip', 'android']) if (downloads[p]) downloads[p] = `${RELEASE_PREFIX}tag/${tag}`;
+  }
+  // de Godot-port heeft voor Linux alleen een tar.gz; het JavaScript-spel wijst liever naar de AppImage
+  const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a) && !/-Launcher-/.test(a));
+  if (!downloads.linux && tar && !assets.some((a) => /-data-\d+\.zip$/.test(a))) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
-  return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads };
+  // the launcher (ADR 0115) is not the game: its own field, only for the download page (the games ignore it)
+  const launcher = {};
+  for (const [platform, end] of [['windows', '-windows.zip'], ['mac', '-mac.tar.gz'], ['linux', '-linux.tar.gz']]) {
+    const a = assets.find((n) => /-Launcher-/.test(n) && n.endsWith(end));
+    if (a) launcher[platform] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
+  }
+  return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads, ...(Object.keys(launcher).length ? { launcher } : {}) };
 }
 
 export function main(argv = process.argv.slice(2)) {
   const tag = argv.find((a) => !a.startsWith('--'));
-  if (!tag || !parseVersie(tag)) { console.error('Gebruik: node scripts/update_manifest.mjs v0.69.0 [--droog] [--push]'); return 2; }
+  if (!tag || !versieVanTag(tag)) { console.error('Gebruik: node scripts/update_manifest.mjs v0.69.0 [--droog] [--push]'); return 2; }
   const gh = process.env.GH_BIN || 'gh';
   const info = JSON.parse(execFileSync(gh, ['release', 'view', tag, '--repo', REPO, '--json', 'assets,isPrerelease,publishedAt'], { encoding: 'utf8' }));
   const nieuw = bouwManifest({ tag, datum: String(info.publishedAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10), assets: (info.assets || []).map((a) => a.name), pre: info.isPrerelease });

@@ -1,0 +1,304 @@
+{
+ "format": 1,
+ "greet": {
+  "face": [
+   {
+    "tammo": "acq.greet.face.0",
+    "tessa": "acq.greet.face.0"
+   },
+   {
+    "tammo": "acq.greet.face.1",
+    "tessa": "acq.greet.face.1"
+   },
+   {
+    "tammo": "acq.greet.face.2",
+    "tessa": "acq.greet.face.2"
+   }
+  ],
+  "known": [
+   {
+    "tammo": "acq.greet.known.0.tammo",
+    "tessa": "acq.greet.known.0.tessa"
+   },
+   {
+    "tammo": "acq.greet.known.1.tammo",
+    "tessa": "acq.greet.known.1.tessa"
+   },
+   {
+    "tammo": "acq.greet.known.2.tammo",
+    "tessa": "acq.greet.known.2.tessa"
+   }
+  ],
+  "good": [
+   {
+    "tammo": "acq.greet.good.0.tammo",
+    "tessa": "acq.greet.good.0.tessa"
+   },
+   {
+    "tammo": "acq.greet.good.1.tammo",
+    "tessa": "acq.greet.good.1.tessa"
+   },
+   {
+    "tammo": "acq.greet.good.2.tammo",
+    "tessa": "acq.greet.good.2.tessa"
+   }
+  ],
+  "friend": [
+   {
+    "tammo": "acq.greet.friend.0.tammo",
+    "tessa": "acq.greet.friend.0.tessa"
+   },
+   {
+    "tammo": "acq.greet.friend.1.tammo",
+    "tessa": "acq.greet.friend.1.tessa"
+   },
+   {
+    "tammo": "acq.greet.friend.2.tammo",
+    "tessa": "acq.greet.friend.2.tessa"
+   }
+  ]
+ },
+ "react": {
+  "wanted": {
+   "face": [
+    {
+     "tammo": "acq.react.wanted.face.0",
+     "tessa": "acq.react.wanted.face.0"
+    },
+    {
+     "tammo": "acq.react.wanted.face.1",
+     "tessa": "acq.react.wanted.face.1"
+    }
+   ],
+   "known": [
+    {
+     "tammo": "acq.react.wanted.known.0.tammo",
+     "tessa": "acq.react.wanted.known.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wanted.known.1.tammo",
+     "tessa": "acq.react.wanted.known.1.tessa"
+    }
+   ],
+   "good": [
+    {
+     "tammo": "acq.react.wanted.good.0.tammo",
+     "tessa": "acq.react.wanted.good.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wanted.good.1.tammo",
+     "tessa": "acq.react.wanted.good.1.tessa"
+    }
+   ],
+   "friend": [
+    {
+     "tammo": "acq.react.wanted.friend.0.tammo",
+     "tessa": "acq.react.wanted.friend.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wanted.friend.1.tammo",
+     "tessa": "acq.react.wanted.friend.1.tessa"
+    }
+   ]
+  },
+  "hurt": {
+   "face": [
+    {
+     "tammo": "acq.react.hurt.face.0",
+     "tessa": "acq.react.hurt.face.0"
+    },
+    {
+     "tammo": "acq.react.hurt.face.1",
+     "tessa": "acq.react.hurt.face.1"
+    }
+   ],
+   "known": [
+    {
+     "tammo": "acq.react.hurt.known.0.tammo",
+     "tessa": "acq.react.hurt.known.0.tessa"
+    },
+    {
+     "tammo": "acq.react.hurt.known.1.tammo",
+     "tessa": "acq.react.hurt.known.1.tessa"
+    }
+   ],
+   "good": [
+    {
+     "tammo": "acq.react.hurt.good.0.tammo",
+     "tessa": "acq.react.hurt.good.0.tessa"
+    },
+    {
+     "tammo": "acq.react.hurt.good.1.tammo",
+     "tessa": "acq.react.hurt.good.1.tessa"
+    }
+   ],
+   "friend": [
+    {
+     "tammo": "acq.react.hurt.friend.0.tammo",
+     "tessa": "acq.react.hurt.friend.0.tessa"
+    },
+    {
+     "tammo": "acq.react.hurt.friend.1.tammo",
+     "tessa": "acq.react.hurt.friend.1.tessa"
+    }
+   ]
+  },
+  "night": {
+   "face": [
+    {
+     "tammo": "acq.react.night.face.0",
+     "tessa": "acq.react.night.face.0"
+    },
+    {
+     "tammo": "acq.react.night.face.1",
+     "tessa": "acq.react.night.face.1"
+    }
+   ],
+   "known": [
+    {
+     "tammo": "acq.react.night.known.0.tammo",
+     "tessa": "acq.react.night.known.0.tessa"
+    },
+    {
+     "tammo": "acq.react.night.known.1.tammo",
+     "tessa": "acq.react.night.known.1.tessa"
+    }
+   ],
+   "good": [
+    {
+     "tammo": "acq.react.night.good.0.tammo",
+     "tessa": "acq.react.night.good.0.tessa"
+    },
+    {
+     "tammo": "acq.react.night.good.1.tammo",
+     "tessa": "acq.react.night.good.1.tessa"
+    }
+   ],
+   "friend": [
+    {
+     "tammo": "acq.react.night.friend.0.tammo",
+     "tessa": "acq.react.night.friend.0.tessa"
+    },
+    {
+     "tammo": "acq.react.night.friend.1.tammo",
+     "tessa": "acq.react.night.friend.1.tessa"
+    }
+   ]
+  },
+  "wet": {
+   "face": [
+    {
+     "tammo": "acq.react.wet.face.0",
+     "tessa": "acq.react.wet.face.0"
+    },
+    {
+     "tammo": "acq.react.wet.face.1",
+     "tessa": "acq.react.wet.face.1"
+    }
+   ],
+   "known": [
+    {
+     "tammo": "acq.react.wet.known.0.tammo",
+     "tessa": "acq.react.wet.known.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wet.known.1.tammo",
+     "tessa": "acq.react.wet.known.1.tessa"
+    }
+   ],
+   "good": [
+    {
+     "tammo": "acq.react.wet.good.0.tammo",
+     "tessa": "acq.react.wet.good.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wet.good.1.tammo",
+     "tessa": "acq.react.wet.good.1.tessa"
+    }
+   ],
+   "friend": [
+    {
+     "tammo": "acq.react.wet.friend.0.tammo",
+     "tessa": "acq.react.wet.friend.0.tessa"
+    },
+    {
+     "tammo": "acq.react.wet.friend.1.tammo",
+     "tessa": "acq.react.wet.friend.1.tessa"
+    }
+   ]
+  },
+  "rich": {
+   "face": [
+    {
+     "tammo": "acq.react.rich.face.0",
+     "tessa": "acq.react.rich.face.0"
+    },
+    {
+     "tammo": "acq.react.rich.face.1",
+     "tessa": "acq.react.rich.face.1"
+    }
+   ],
+   "known": [
+    {
+     "tammo": "acq.react.rich.known.0.tammo",
+     "tessa": "acq.react.rich.known.0.tessa"
+    },
+    {
+     "tammo": "acq.react.rich.known.1.tammo",
+     "tessa": "acq.react.rich.known.1.tessa"
+    }
+   ],
+   "good": [
+    {
+     "tammo": "acq.react.rich.good.0.tammo",
+     "tessa": "acq.react.rich.good.0.tessa"
+    },
+    {
+     "tammo": "acq.react.rich.good.1.tammo",
+     "tessa": "acq.react.rich.good.1.tessa"
+    }
+   ],
+   "friend": [
+    {
+     "tammo": "acq.react.rich.friend.0.tammo",
+     "tessa": "acq.react.rich.friend.0.tessa"
+    },
+    {
+     "tammo": "acq.react.rich.friend.1.tammo",
+     "tessa": "acq.react.rich.friend.1.tessa"
+    }
+   ]
+  }
+ },
+ "group": {
+  "face": [
+   "acq.group.face.0",
+   "acq.group.face.1"
+  ],
+  "known": [
+   "acq.group.known.0",
+   "acq.group.known.1"
+  ],
+  "good": [
+   "acq.group.good.0",
+   "acq.group.good.1"
+  ],
+  "friend": [
+   "acq.group.friend.0",
+   "acq.group.friend.1"
+  ]
+ },
+ "all": "acq.group.all",
+ "ask": [
+  "acq.favour.ask.0",
+  "acq.favour.ask.1",
+  "acq.favour.ask.2",
+  "acq.favour.ask.3",
+  "acq.favour.ask.4"
+ ],
+ "thanks": [
+  "acq.favour.thanks.0",
+  "acq.favour.thanks.1",
+  "acq.favour.thanks.2"
+ ]
+}

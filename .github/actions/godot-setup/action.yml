@@ -1,0 +1,63 @@
+# Godot (.NET) voor de workflows van de Godot-port, met vaste versie en controlesom. De enige plek met de versie en de
+# sha256 (die van github.com/godotengine/godot-builds); godot_workflow_test.mjs houdt de versie gelijk aan Gde.Game.csproj.
+name: godot-setup
+description: Godot (.NET) en zo nodig de exportsjablonen ophalen, controleren en als GODOT klaarzetten
+inputs:
+  sjablonen:
+    description: 'Exportsjablonen voor Windows, Linux, macOS of Android; leeg = alleen de editor'
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GODOT_VERSION: '4.8'
+        GODOT_SHA_LINUX: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+        GODOT_SHA_MACOS_ARM64: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
+        GODOT_SHA_MACOS_X86_64: f3f4ef15a630ca09ab8fb10d33aa962e157e7a0db3b4ee4ed3131322905ea635
+        GODOT_SHA_TEMPLATES: f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd
+        SJABLONEN: ${{ inputs.sjablonen }}
+      run: |
+        set -euo pipefail
+        grep -q "Godot.NET.Sdk/$GODOT_VERSION.0\"" godot/src/Gde.Game/Gde.Game.csproj \
+          || { echo "::error::GODOT_VERSION past niet bij Gde.Game.csproj"; exit 1; }
+        base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION-stable"
+        name="Godot_v$GODOT_VERSION-stable_mono"
+        fetch() {
+          curl -fL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$1" "$base/$1"
+          echo "$2  $RUNNER_TEMP/$1" | shasum -a 256 -c -
+        }
+        mkdir -p "$RUNNER_TEMP/godot"
+        if [ "$RUNNER_OS" = macOS ]; then
+          # one editor per architecture; an arm64 one does not start on an Intel runner
+          if [ "$RUNNER_ARCH" = X64 ]; then arch=x86_64 sha="$GODOT_SHA_MACOS_X86_64"; else arch=arm64 sha="$GODOT_SHA_MACOS_ARM64"; fi
+          editor="${name}_macos.$arch.zip"
+          fetch "$editor" "$sha"
+          program="$RUNNER_TEMP/godot/Godot_mono.app/Contents/MacOS/Godot"
+          templates="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable.mono"
+        else
+          editor="${name}_linux_x86_64.zip"
+          fetch "$editor" "$GODOT_SHA_LINUX"
+          program="$RUNNER_TEMP/godot/${name}_linux_x86_64/${name}_linux.x86_64"
+          templates="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono"
+        fi
+        unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+        rm "${RUNNER_TEMP:?}/${editor:?}"
+        test -x "$program"
+        echo "GODOT=$program" >> "$GITHUB_ENV"
+        [ -n "$SJABLONEN" ] || exit 0
+        case "$SJABLONEN" in
+          Windows) wanted='templates/windows_*x86_64*' ;;
+          Linux) wanted='templates/linux_*x86_64*' ;;
+          macOS) wanted='templates/macos.zip' ;;
+          Android) wanted='templates/android_*.apk' ;;
+          *) echo "::error::onbekende sjablonen: $SJABLONEN"; exit 1 ;;
+        esac
+        fetch "${name}_export_templates.tpz" "$GODOT_SHA_TEMPLATES"
+        mkdir -p "$templates"
+        unzip -q -j "$RUNNER_TEMP/${name}_export_templates.tpz" templates/version.txt "$wanted" -d "$templates"
+        rm "${RUNNER_TEMP:?}/${name:?}_export_templates.tpz"
+        # de runtimepakketten voor de export staan niet bij Godot; godot/nuget.config staat niet in git
+        printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<configuration><packageSources><clear />' \
+          '<add key="nuget" value="https://api.nuget.org/v3/index.json" />' '</packageSources></configuration>' > godot/nuget.config

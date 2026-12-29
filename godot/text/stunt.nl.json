@@ -1,0 +1,11 @@
+{
+  "stunt.panel": "Stuntpunten: {0} van {1}\nScheer langs parasols en kliko's: dat levert het meest op.\nEen klap of een mens kost punten en je reeks.",
+  "stunt.kind.parasol": "parasol",
+  "stunt.kind.kliko": "kliko",
+  "stunt.kind.sign": "reclamebord",
+  "stunt.kind.chair": "terrasstoel",
+  "stunt.kind.table": "terrastafel",
+  "stunt.kind.drift": "drift",
+  "stunt.kind.scratch": "kras",
+  "stunt.kind.person": "iemand geraakt"
+}

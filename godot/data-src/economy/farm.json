@@ -1,0 +1,24 @@
+{
+ "startField": { "id": "zonnehoek-akker", "kind": "akker", "ha": 1.2, "soil": 0.75 },
+ "referenceHa": 1.2,
+ "rentExponent": 1.2,
+ "manureCost": 25,
+ "manureBonus": 0.2,
+ "rotationBonus": 0.05,
+ "exhaustionMax": 0.3,
+ "crops": [
+  { "id": "aardappelen", "name": "economy.crop.aardappelen", "field": "akker", "seed": 40, "growHours": 30, "kg": 1800, "pricePerKg": 0.26 },
+  { "id": "bieten", "name": "economy.crop.bieten", "field": "akker", "seed": 30, "growHours": 48, "kg": 4000, "pricePerKg": 0.12 },
+  { "id": "graan", "name": "economy.crop.graan", "field": "akker", "seed": 35, "growHours": 40, "kg": 2600, "pricePerKg": 0.18 },
+  { "id": "gras", "name": "economy.crop.gras", "field": "weiland", "seed": 20, "growHours": 20, "kg": 5000, "pricePerKg": 0.08 },
+  { "id": "uien", "name": "economy.crop.uien", "field": "akker", "seed": 45, "growHours": 36, "kg": 3000, "pricePerKg": 0.19 },
+  { "id": "fruit", "name": "economy.crop.fruit", "field": "boomgaard", "seed": 60, "growHours": 36, "kg": 1500, "pricePerKg": 0.46 }
+ ],
+ "machines": [
+  { "id": "ploeg", "name": "economy.machine.ploeg", "tasks": ["plough"], "hire": 40, "buy": 600 },
+  { "id": "zaaimachine", "name": "economy.machine.zaaimachine", "tasks": ["sow", "fertilise"], "hire": 16, "buy": 500 },
+  { "id": "rooier", "name": "economy.machine.rooier", "tasks": ["harvest"], "hire": 60, "buy": 900 },
+  { "id": "cultivator", "name": "economy.machine.cultivator", "tasks": ["cultivate"], "hire": 0, "buy": 1500 },
+  { "id": "spuit", "name": "economy.machine.spuit", "tasks": ["spray"], "hire": 0, "buy": 2600 }
+ ]
+}

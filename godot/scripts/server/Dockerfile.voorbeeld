@@ -1,0 +1,11 @@
+# Voorbeeld (niet door het project gebouwd): de Linux-server in een container.
+#   docker build -f Dockerfile.voorbeeld -t gde-server .
+#   docker run -d --name gde-server -p 24640:24640/udp gde-server
+FROM debian:stable-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libfontconfig1 ca-certificates
+WORKDIR /app
+COPY . /app
+RUN useradd --create-home gde && chown -R gde /app
+USER gde
+EXPOSE 24640/udp
+CMD ["./start-server.sh"]

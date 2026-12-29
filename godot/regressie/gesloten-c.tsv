@@ -1,0 +1,101 @@
+issue	oordeel	bewijs
+1604	gedekt	Hele simulatie in een save; SaveAndLoadContinueIdentically, FailedApplyLeavesTheGameAlone; losse auditpunten niet een voor een nagelopen
+1295	gedekt	CombatSystem.Save bewaart downed naast health en herstelt health 0 bij laden; niet gespeeld
+1073	gedekt	SaveStore.TryApply met Revert; FailedApplyLeavesTheGameAlone, ASaveThatCannotBeAppliedGivesTheOneBefore
+1433	gedekt	Een SettingsStore voor titelscherm en spel; niet in het spel geprobeerd
+1612	niet-bekeken	Opslagfouten gemeld (DiskFull, WriteBlocked); hangend venster en softlockvangnet niet nagelopen
+790	nvt	Geen signatuur: Autosave elke 300 s en na gebeurtenissen; wijkkaarten worden niet bewaard
+789	nvt	Geen statische HUD-sleutel; nieuw spel wist meldingen en momentkaarten
+784	nvt	Geen tabbladen in de desktop-app
+780	nvt	SaveStore.Delete wist ook kopieen; de knop belooft niets anders
+655	gedekt	Autosave.Failed wacht 20 s; gast bewaart niet vanzelf
+606	gedekt	SaveScreen met kaarten, vasthouden om te wissen, status bij kapot of nieuwer
+590	niet-bekeken	Niet nagelopen in code of beeld (zes deelpunten)
+585	gedekt	Autosave.Note reageert op MoneyChanged
+584	gedekt	NotificationWMCloseRequest roept LeaveAndSave aan
+579	gedekt	Gast bewaart niet vanzelf; SaveOnExit geeft dan goed terug
+569	gedekt	Autosave elke 300 s of na een gebeurtenis, niet per minuut
+566	hersteld	Nu opslaan als gast schreef de wereld van de groep; nu de eigen stand (SaveMenu.GuestOwn); AGuestSavesTheOwnGameAndNotTheGroups
+565	hersteld	Zelfde oorzaak en test als 566
+564	gedekt	Gewist slot verdwijnt uit de lijst; een latere autosave neemt een vrij slot als autosave, niet als het gewiste spel
+563	hersteld	Mislukte save bij Afsluiten of Hoofdmenu werd genegeerd; nu eerst melden (SaveMenu.MayLeave); AFailedSaveHoldsThePlayerOnce. Vensterkruisje sluit nog direct
+562	nvt	Geen herlaad bij nieuw spel; SaveMenu.Forget; NewGameAfterAnotherBeginsAtTheStart
+317	niet-bekeken	Niet nagelopen in code of beeld
+278	gedekt	GuestEarnings.Merge; tests in SavingSafetyTests en SavingTakeoverTests
+212	nvt	Een wereld (de provincie), geen aparte klassieke Ommelandkaart
+1557	niet-bekeken	Zoekcirkel alleen in fase Search (Main.Map); buiten de zone niet in beeld bekeken
+1141	gedekt	MapArrowPointsWhereTheVehicleGoes (DrivingHeadingTests); duif en heli niet apart bekeken
+885	niet-bekeken	Niet nagelopen in code of beeld
+1340	niet-bekeken	Wielen zitten in het model; op 5, 20 en 60 m niet in beeld bekeken
+1337	niet-bekeken	Trapbeweging in de voertuigshader; niet in beeld bekeken
+1336	niet-bekeken	Draairichting van de pedalen niet in beeld bekeken
+1049	gedekt	TrafficDrivesRoundCornersInACurve; gevelschaafjes niet gemeten in de echte stad
+1047	niet-bekeken	Weg-gevelafstand (roadfit) niet teruggevonden of gemeten
+1727	gedekt	Vehicle.Passing toont de berijder van de quad (fix-rijden); niet in beeld bekeken
+1201	niet-bekeken	Beeldprobleem; niet bekeken
+791	niet-bekeken	Verkeers-AI van Godot is anders opgebouwd; tegenliggers niet apart getest
+547	niet-bekeken	Niet nagelopen in code of beeld (cockpit in beeld)
+543	niet-bekeken	Garagevoorbeeld is een andere weergave (VehiclePreviewView); niet in beeld bekeken
+540	gedekt	TheCameraLooksOverAVehicleInsteadOfFromInside; trekker en bus niet in beeld bekeken
+535	niet-bekeken	Niet nagelopen in code of beeld
+389	niet-bekeken	Niet nagelopen in code of beeld (deuren en interieur in beeld)
+322	gedekt	BusLinesRunOnTheirTimetable, ALineOfTheWorldFollowsItsRealDepartures; niet in beeld bekeken
+244	niet-bekeken	Niet nagelopen in code of beeld (minimap Ommeland)
+223	niet-bekeken	Niet nagelopen in code of beeld
+165	niet-bekeken	Niet nagelopen in code of beeld
+98	niet-bekeken	StreetSystem.Indoors weert geparkeerde auto s binnen; politie in de thuisgarage niet getest
+1711	gedekt	Main.Events.PlayOpening speelt voor iedereen uit de wachtkamer; niet met twee instanties gezien
+1514	niet-bekeken	Camera s buiten gebouwen getest; verkeer en doorsnijdingen in beeld niet bekeken
+1470	niet-bekeken	Eerste beeld bij nieuw spel niet bekeken
+986	gedekt	FilmsStartWhereTheStoryCuesTheirScenes, TheOpeningHasNoBlackShot; niet in het spel gezien
+1440	niet-bekeken	Compositie alleen in beeld te beoordelen
+1338	niet-bekeken	Alleen in beeld te beoordelen
+1046	niet-bekeken	Godot heeft Prejit; stilstand in de opening niet gemeten
+1407	gedekt	Film verbergt het dashboard; BigMomentsWaitAndNeverStandTwoAtOnce
+1445	niet-bekeken	Tekst van Nieuw doel niet nagelopen
+726	nvt	Geziene wijken staan alleen in het geheugen van de sessie
+1700	niet-bekeken	Niet nagelopen in code of beeld (woonboot op de echte kaart)
+1661	gedekt	EveryDrawnKindSaysHowItIsHit, EveryThingTheGamePlacesSaysHowItIsHit
+1660	gedekt	AHedgeSlowsTheCarAndStays, OnlyALowTreeGivesWay, ALightThingDoesNotStopABriskWalkerAndAHedgeNeverDoes
+1558	gedekt	AMovingTrainThrowsACarAndHurtsAWalker, ALoweredBoomIsAWall; treinen onderling niet gecontroleerd
+1348	niet-bekeken	Niet nagelopen in code of beeld (perrons)
+1346	niet-bekeken	Niet nagelopen in code of beeld (drempel Station Noord)
+1335	niet-bekeken	Thuisgarage in en uit niet gespeeld
+1031	niet-bekeken	Niet nagelopen in code of beeld (sloten)
+1020	niet-bekeken	Taxirit door gebouwen niet getest
+1018	niet-bekeken	Niet nagelopen in code of beeld
+970	gedekt	WallsAlsoStopWhoStandsInAFootprint; politieauto en garage niet apart getest
+964	hersteld	Verkeer en voertuigen reden door films; nu uit beeld bij rijden binnen 65 m of vlak voor de lens (FilmClear); TrafficDoesNotDriveThroughAFilm; niet in beeld gezien
+958	gedekt	WalkerBody houdt van de kade; uitklimplek niet gespeeld
+949	gedekt	ACarOverTheEdgeFallsFloatsAndSinks, VehicleSystem.StayDry
+948	gedekt	BoatStaysOnTheWaterAndACarGoingFastSinks; de missieroute zelf niet gevaren
+939	gedekt	PropTable.Bale is een vaste botser
+936	gedekt	VehicleSystem.StayDry: onder 9 m/s houdt de kade tegen
+934	niet-bekeken	Schadebalans niet vergeleken
+861	hersteld	Voertuigen van de wereld op het pad van een acteur blijven uit de film (FilmClear.InTheWay), NobodyWalksThroughAParkedVehicle; niet in beeld bekeken
+823	niet-bekeken	Botsing met een trekker in het Ommeland niet nagespeeld
+794	nvt	Geen 4 Hz verversing van botsers gevonden in de Godot-opzet; niet gemeten
+765	niet-bekeken	Niet nagelopen in code of beeld (doorgangen in de gebakken wereld)
+747	niet-bekeken	Niet nagelopen in code of beeld (doorgangen in de gebakken wereld)
+533	niet-bekeken	Niet nagelopen in code of beeld (plekken niet bezocht)
+510	niet-bekeken	Niet nagelopen in code of beeld (plek niet bezocht)
+509	niet-bekeken	Niet nagelopen in code of beeld
+501	niet-bekeken	Niet nagelopen in code of beeld (plek niet bezocht)
+494	niet-bekeken	Niet nagelopen in code of beeld (plek niet bezocht)
+332	niet-bekeken	Niet nagelopen in code of beeld
+325	niet-bekeken	Niet nagelopen in code of beeld (Pleiadenbrug in beeld)
+303	niet-bekeken	Niet nagelopen in code of beeld
+284	niet-bekeken	Niet nagelopen in code of beeld
+265	gedekt	GridKeepsMovingAndCarsDoNotDriveThroughEachOther (0 overlappingen); kruising Wildeplaats niet bezocht
+236	gedekt	ALockTakesABoatToTheOtherLevel, RealLocksLoad; Lauwersoog niet gevaren
+235	gedekt	BridgesAndLocks- en BridgeDeckTests; niet in beeld bekeken
+211	niet-bekeken	Geen test op verdubbeling na botsing met een bus
+139	niet-bekeken	Niet nagelopen in code of beeld (duif boven fietsen)
+79	gedekt	MuseumBridgeTests: lopen en fietsen over de brug door het museum
+77	niet-bekeken	Niet nagelopen in code of beeld
+53	niet-bekeken	Niet nagelopen in code of beeld (water onder gras in de wereld)
+232	hersteld	Vaarroute uit VaarNet; BoatRouteTests; niet in het spel gespeeld
+343	hersteld	Gaten uit vaarnet_fixes.json ontbraken in de port; nu WaterFixes, BoatRouteTests; niet in het spel gespeeld
+349	hersteld	Zelfde als 343; niet in het spel gespeeld
+512	hersteld	Zelfde als 343; niet in het spel gespeeld
+1692	hersteld	Sorry kan van 2 tot 6 m, Issue1692TheApologyWindowIsWide; niet in het spel gespeeld

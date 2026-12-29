@@ -1,0 +1,50 @@
+{
+ "species": [
+  {
+   "id": "melkvee",
+   "perHectare": 2.5,
+   "fixedCount": 0,
+   "feedKg": 18,
+   "grazes": true,
+   "perDay": 22,
+   "productPrice": 0.45,
+   "animalPrice": 1400,
+   "name": "business.species.melkvee"
+  },
+  {
+   "id": "schapen",
+   "perHectare": 10,
+   "fixedCount": 0,
+   "feedKg": 2.5,
+   "grazes": true,
+   "perDay": 0.12,
+   "productPrice": 2.4,
+   "animalPrice": 180,
+   "name": "business.species.schapen"
+  },
+  {
+   "id": "kippen",
+   "perHectare": 0,
+   "fixedCount": 200,
+   "feedKg": 0.12,
+   "grazes": false,
+   "perDay": 0.8,
+   "productPrice": 0.2,
+   "animalPrice": 9,
+   "name": "business.species.kippen"
+  }
+ ],
+ "pastureKgPerHaDay": 90,
+ "grazeFeedPrice": 0.09,
+ "grainFeedPrice": 0.15,
+ "sickFactor": 0.25,
+ "sickDays": 3,
+ "sickChance": 0.012,
+ "unmilkedFactor": 0.9,
+ "sellFactor": 0.7,
+ "vetBase": 40,
+ "vetPerAnimal": 3,
+ "vetMin": 50,
+ "minHectare": 0.2,
+ "milker": "melkvee"
+}

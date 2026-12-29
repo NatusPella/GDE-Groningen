@@ -5,7 +5,7 @@
 # De marketingpagina is weggehaald; website/build.mjs blijft in de repo maar wordt niet meer gepubliceerd.
 #
 # Alleen met de hand te starten (workflow_dispatch) en alleen door de repository-eigenaar (constitutie 8):
-#   gh workflow run pages-deploy.yml -f ref=main -f tag=v0.64.0   (tag leeg = de nieuwste release; ref moet nieuwer zijn dan de Pages-bouw)
+#   gh workflow run pages-deploy.yml                              (leeg = webversie en wereld uit de nieuwste v0.74.x)
 # De deploy-job wacht bovendien op het environment github-pages (verplichte beoordelaar: de eigenaar).
 #
 # De wereld (game/world) staat niet in git en wordt niet op de runner gebouwd (zware provinciebouw,
@@ -17,13 +17,8 @@ name: Pages (spel en marketing)
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: 'Branch of tag van de code om te bouwen (de tag van de wereld-release past het best)'
-        required: true
-        default: main
-        type: string
       tag:
-        description: 'Release-tag met gde-world.tgz (leeg = de nieuwste release)'
+        description: 'Release-tag met gde-world.tgz; leeg = de nieuwste v0.74.x'
         required: false
         default: ''
         type: string
@@ -35,9 +30,6 @@ on:
   # Aanroep vanuit release.yml (#1505), pas na een geslaagde release: dezelfde invoer, dezelfde owner-guard en hetzelfde environment.
   workflow_call:
     inputs:
-      ref:
-        required: true
-        type: string
       tag:
         required: false
         default: ''
@@ -68,10 +60,32 @@ jobs:
       # Anonieme paginatelling (ADR 0055, docs/TELLING-29-11.md): leeg = geen telling, ook niet na deploy
       GDE_COUNTER_CODE: ${{ vars.GDE_COUNTER_CODE }}
     steps:
+      # The web version is the JavaScript game, which ends at 0.74.x (ADR 0114): a newer release has a world and code it
+      # cannot use. Empty inputs therefore mean the newest v0.74.x, not the newest release.
+      - name: Bronnen van de webversie
+        id: source
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          newest="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.74." --jq '.[].ref' | sed 's#^refs/tags/##' | grep -E '^v0\.74\.[0-9]+$' | sort -V | tail -1)"
+          test -n "$newest" || { echo "geen v0.74.x-tag gevonden"; exit 1; }
+          # no ref input: the code that is checked out and run is always a release tag (CodeQL cache poisoning)
+          ref="$newest"
+          tag="${TAG:-$newest}"
+          { echo "ref=$ref"; echo "tag=$tag"; echo "keep=true"; } >> "$GITHUB_OUTPUT"
+          echo "webversie uit $ref, wereld uit $tag" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ steps.source.outputs.ref }}
+
+      # the download page is current code, also when the web version under play/ is an old tag
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: _page
 
       # Een oude tag (bijv. v0.64.0) heeft de Pages-bouwstappen nog niet: de run faalde pas na de lange
       # audiobouw op 'Cannot find module scripts/pages_site_check.mjs'. Daarom hier meteen, met een duidelijke melding.
@@ -86,10 +100,10 @@ jobs:
 
       - name: Ref bevat de Pages-bouw
         env:
-          REF: ${{ inputs.ref }}
+          REF: ${{ steps.source.outputs.ref }}
         run: |
           for f in scripts/pages_site_check.mjs scripts/web_shell_test.mjs web/build.mjs website/build.mjs; do
-            test -f "$f" || { echo "$f ontbreekt in ref '$REF': die code is ouder dan de Pages-workflow. Gebruik ref=main (of een nieuwere tag) en geef de wereld-release op met -f tag=<release>."; exit 1; }
+            test -f "$f" || { echo "$f ontbreekt in ref '$REF': die code is ouder dan de Pages-workflow. Geef de wereld-release op met -f tag=<release>."; exit 1; }
           done
 
       - uses: actions/setup-node@v7
@@ -98,11 +112,8 @@ jobs:
 
       - name: De gestagede wereld van de release
         env:
-          WORLD_TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.source.outputs.tag }}
         run: |
-          TAG="$WORLD_TAG"
-          if [ -z "$TAG" ]; then TAG="$(gh release list --limit 1 --json tagName -q '.[0].tagName')"; fi
-          test -n "$TAG" || { echo "Geen release gevonden voor gde-world.tgz."; exit 1; }
           echo "wereld uit $TAG"
           mkdir -p "$RUNNER_TEMP/gde-world"
           gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
@@ -117,7 +128,7 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus
 
-      # Cache poisoning (CodeQL actions/cache-poisoning): ref is een invoer van de gebruiker. Daarom bewaren
+      # Cache poisoning (CodeQL actions/cache-poisoning): daarom bewaren
       # we de cache buiten de werkmap (~/.cache/gde-pages), herstellen alleen en slaan pas op voor ref=main.
       - name: Opus-cache herstellen
         id: opus-cache
@@ -151,7 +162,7 @@ jobs:
         run: node web/build.mjs
 
       - name: Opus-cache klaarzetten voor opslag (alleen ref=main)
-        if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.source.outputs.keep == 'true' && steps.opus-cache.outputs.cache-hit != 'true' }}
         run: |
           rm -rf ~/.cache/gde-pages
           mkdir -p ~/.cache/gde-pages/opus ~/.cache/gde-pages/vendor-cache
@@ -159,11 +170,22 @@ jobs:
           [ -d desktop/vendor-cache ] && cp -a desktop/vendor-cache/. ~/.cache/gde-pages/vendor-cache/ || true
 
       - name: Opus-cache opslaan (alleen ref=main)
-        if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.source.outputs.keep == 'true' && steps.opus-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/gde-pages
           key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}
+
+      # Downloadpagina op de root in plaats van de keuzepagina (de webversie blijft onder play/): repovariabele op 'true',
+      # pas als er een Godot-release is (docs/PAGES-WORKFLOW-21-11.md). Vóór de controle, die ook de root nakijkt.
+      - name: Downloadpagina op de root
+        env:
+          GDE_PAGES_DOWNLOADPAGINA: ${{ vars.GDE_PAGES_DOWNLOADPAGINA }}
+        run: |
+          if [ "$GDE_PAGES_DOWNLOADPAGINA" != true ]; then echo "uit: de keuzepagina blijft"; exit 0; fi
+          manifest=_page/update/latest.json
+          if [ -f "$RUNNER_TEMP/latest.json" ]; then manifest="$RUNNER_TEMP/latest.json"; fi
+          node _page/web/download_page.mjs web-dist --manifest="$manifest"
 
       - name: Webversie controleren
         run: |

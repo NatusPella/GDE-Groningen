@@ -1,0 +1,2150 @@
+{
+ "scenes": [
+  {
+   "id": "muzikant",
+   "start": 10,
+   "end": 22.5,
+   "minSeconds": 120,
+   "maxSeconds": 220,
+   "weight": 3,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "muzikant",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "muziek",
+     "chance": 1,
+     "lines": 5
+    },
+    {
+     "role": "luisteraar",
+     "dx": 3.2,
+     "dy": -1.2,
+     "angle": 2.8415926535897933,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 0
+    },
+    {
+     "role": "luisteraar",
+     "dx": 3.4,
+     "dy": 1,
+     "angle": 3.441592653589793,
+     "pose": "phone",
+     "chance": 0.5,
+     "lines": 0
+    }
+   ],
+   "props": [
+    {
+     "id": "gitaarkoffer",
+     "dx": 0.9,
+     "dy": 0,
+     "angle": 1.5707963267948966
+    }
+   ]
+  },
+  {
+   "id": "kraampje",
+   "start": 10,
+   "end": 18,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": 0,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": 0.3,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.6,
+     "lines": 0
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "ijscokar",
+   "start": 12,
+   "end": 21,
+   "minSeconds": 160,
+   "maxSeconds": 280,
+   "weight": 2.5,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -1.05,
+     "dy": 0.2,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "klant",
+     "dx": 1.4,
+     "dy": 0,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "klant",
+     "dx": 2.3,
+     "dy": 0.15,
+     "angle": 3.141592653589793,
+     "pose": "phone",
+     "chance": 0.8,
+     "lines": 2
+    },
+    {
+     "role": "klant",
+     "dx": 3.2,
+     "dy": -0.1,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.5,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "ijscokar",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "parkeerruzie",
+   "start": 8,
+   "end": 20,
+   "minSeconds": 60,
+   "maxSeconds": 110,
+   "weight": 1.5,
+   "spot": "auto",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "bestuurder",
+     "dx": 0,
+     "dy": -0.9,
+     "angle": 1.5707963267948966,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "buurman",
+     "dx": 0,
+     "dy": -2.3,
+     "angle": -1.5707963267948966,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "hond",
+   "start": 7,
+   "end": 21.5,
+   "minSeconds": 45,
+   "maxSeconds": 80,
+   "weight": 1.5,
+   "spot": "park",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": true,
+   "roles": [
+    {
+     "role": "baasje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": null,
+     "chance": 1,
+     "lines": 4
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "lekkeband",
+   "start": 7,
+   "end": 20.5,
+   "minSeconds": 60,
+   "maxSeconds": 120,
+   "weight": 1.5,
+   "spot": "fietsenrek",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "fietser",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 4
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "toeristen",
+   "start": 9.5,
+   "end": 19,
+   "minSeconds": 70,
+   "maxSeconds": 130,
+   "weight": 1.5,
+   "spot": "bezienswaardigheid",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "toerist",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "toerist",
+     "dx": 0.9,
+     "dy": 0.5,
+     "angle": -2.4,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "toerist",
+     "dx": 0.7,
+     "dy": -0.6,
+     "angle": 2.6,
+     "pose": null,
+     "chance": 0.6,
+     "lines": 4
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "veldvoetbal",
+   "start": 10,
+   "end": 21,
+   "minSeconds": 120,
+   "maxSeconds": 220,
+   "weight": 2,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "spits",
+     "dx": -1.2,
+     "dy": 0.4,
+     "angle": 0.3,
+     "pose": null,
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "verdediger",
+     "dx": 1,
+     "dy": -0.3,
+     "angle": 3.441592653589793,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "keeper",
+     "dx": 3.5,
+     "dy": 0,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "spelverdeler",
+     "dx": -0.2,
+     "dy": -1.8,
+     "angle": 0.5,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "wisselspeler",
+     "dx": 0.6,
+     "dy": 3.2,
+     "angle": -1.6,
+     "pose": "phone",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "paaltje",
+     "dx": -2.4,
+     "dy": -1.2,
+     "angle": 0
+    },
+    {
+     "id": "paaltje",
+     "dx": -2.4,
+     "dy": 1.2,
+     "angle": 0
+    },
+    {
+     "id": "paaltje",
+     "dx": 2.4,
+     "dy": -1.2,
+     "angle": 0
+    },
+    {
+     "id": "paaltje",
+     "dx": 2.4,
+     "dy": 1.2,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "afspraak",
+   "start": 8.5,
+   "end": 22,
+   "minSeconds": 60,
+   "maxSeconds": 120,
+   "weight": 1.5,
+   "spot": "plein",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "wachtende",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "bellende",
+     "dx": 3.1,
+     "dy": 0.8,
+     "angle": 3.541592653589793,
+     "pose": "call",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "selfie",
+   "start": 10,
+   "end": 21,
+   "minSeconds": 60,
+   "maxSeconds": 110,
+   "weight": 1.5,
+   "spot": "bezienswaardigheid",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "fotograaf",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "vriend",
+     "dx": 1,
+     "dy": 0.7,
+     "angle": -2.5,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "vriend",
+     "dx": 1.1,
+     "dy": -0.6,
+     "angle": 2.6,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "portemonnee",
+   "start": 8,
+   "end": 21,
+   "minSeconds": 60,
+   "maxSeconds": 110,
+   "weight": 1.2,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "zoeker",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "krabben",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "helper",
+     "dx": 1.6,
+     "dy": 0.5,
+     "angle": 2.641592653589793,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "buren",
+   "start": 9,
+   "end": 20.5,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "buurvrouw",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "buurman",
+     "dx": 1.2,
+     "dy": 0.2,
+     "angle": 3.3415926535897933,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "buurman",
+     "dx": 2.4,
+     "dy": -0.8,
+     "angle": 2.641592653589793,
+     "pose": null,
+     "chance": 0.4,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "rommelmarkt",
+   "start": 10,
+   "end": 17,
+   "minSeconds": 180,
+   "maxSeconds": 300,
+   "weight": 1.5,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": -1.2,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": 1.2,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 0.6,
+     "lines": 3
+    },
+    {
+     "role": "snuffelaar",
+     "dx": 1.4,
+     "dy": -0.9,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.8,
+     "lines": 2
+    },
+    {
+     "role": "snuffelaar",
+     "dx": 1.5,
+     "dy": 1.5,
+     "angle": 3.141592653589793,
+     "pose": "phone",
+     "chance": 0.4,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": -1.2,
+     "angle": 0
+    },
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 1.2,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "duo",
+   "start": 11,
+   "end": 22,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 1,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "muzikant",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "muziek",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "zanger",
+     "dx": 0.2,
+     "dy": 1.2,
+     "angle": -0.2,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "luisteraar",
+     "dx": 3.4,
+     "dy": 0.2,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 0
+    }
+   ],
+   "props": [
+    {
+     "id": "gitaarkoffer",
+     "dx": 1,
+     "dy": 0.1,
+     "angle": 1.5707963267948966
+    }
+   ]
+  },
+  {
+   "id": "bezorger",
+   "start": 9,
+   "end": 18.5,
+   "minSeconds": 60,
+   "maxSeconds": 110,
+   "weight": 1.3,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "bezorger",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "call",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "voorbijganger",
+     "dx": 2.2,
+     "dy": 0.7,
+     "angle": 2.641592653589793,
+     "pose": "talk",
+     "chance": 0.6,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "wachtrij",
+   "start": 8,
+   "end": 12.5,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 1.2,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "klant",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": null,
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "klant",
+     "dx": 0.9,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "klant",
+     "dx": 1.8,
+     "dy": 0.05,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 4
+    },
+    {
+     "role": "klant",
+     "dx": 2.7,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 0.6,
+     "lines": 4
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "wadgids",
+   "start": 9,
+   "end": 16,
+   "minSeconds": 90,
+   "maxSeconds": 150,
+   "weight": 3,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "kust",
+   "dog": false,
+   "roles": [
+    {
+     "role": "gids",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wandelaar",
+     "dx": 2.6,
+     "dy": -0.9,
+     "angle": 2.941592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "wandelaar",
+     "dx": 2.8,
+     "dy": 0.5,
+     "angle": 3.241592653589793,
+     "pose": "phone",
+     "chance": 0.7,
+     "lines": 2
+    },
+    {
+     "role": "wandelaar",
+     "dx": 3.6,
+     "dy": -0.2,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.5,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "zeehondenkijkers",
+   "start": 10,
+   "end": 19,
+   "minSeconds": 80,
+   "maxSeconds": 140,
+   "weight": 3,
+   "spot": "park",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "kust",
+   "dog": false,
+   "roles": [
+    {
+     "role": "kijker",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "kijker",
+     "dx": 1,
+     "dy": 0.8,
+     "angle": 0.1,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 4
+    },
+    {
+     "role": "kijker",
+     "dx": 1.2,
+     "dy": -0.8,
+     "angle": -0.1,
+     "pose": null,
+     "chance": 0.6,
+     "lines": 4
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "veerwachters",
+   "start": 8,
+   "end": 19,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "kust",
+   "dog": false,
+   "roles": [
+    {
+     "role": "wachtende",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wachtende",
+     "dx": 1.3,
+     "dy": 0.3,
+     "angle": 0.1,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wachtende",
+     "dx": 2.2,
+     "dy": -0.2,
+     "angle": 0,
+     "pose": null,
+     "chance": 0.6,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "hekpraatje",
+   "start": 7.5,
+   "end": 19,
+   "minSeconds": 90,
+   "maxSeconds": 170,
+   "weight": 3,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "hogeland",
+   "dog": false,
+   "roles": [
+    {
+     "role": "boer",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "loonwerker",
+     "dx": 1.2,
+     "dy": 0.1,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "oogstkraam",
+   "start": 10,
+   "end": 17.5,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "hogeland",
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": 0,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": 0.3,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "dijkpicknick",
+   "start": 11,
+   "end": 20,
+   "minSeconds": 120,
+   "maxSeconds": 200,
+   "weight": 2,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "hogeland",
+   "dog": false,
+   "roles": [
+    {
+     "role": "picknicker",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "picknicker",
+     "dx": 1.1,
+     "dy": 0.6,
+     "angle": -2.6,
+     "pose": null,
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "picknicker",
+     "dx": 1,
+     "dy": -0.7,
+     "angle": 2.6,
+     "pose": "phone",
+     "chance": 0.5,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "aardappelkraam",
+   "start": 9,
+   "end": 17,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 3,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "veen",
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": 0,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": -0.2,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "schuitwachters",
+   "start": 9,
+   "end": 20,
+   "minSeconds": 80,
+   "maxSeconds": 140,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "veen",
+   "dog": false,
+   "roles": [
+    {
+     "role": "kijker",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "kijker",
+     "dx": 1.2,
+     "dy": 0.2,
+     "angle": 0.1,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "kijker",
+     "dx": 2.3,
+     "dy": -0.3,
+     "angle": 0,
+     "pose": null,
+     "chance": 0.6,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "brugwachters",
+   "start": 8,
+   "end": 20,
+   "minSeconds": 80,
+   "maxSeconds": 140,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "veen",
+   "dog": false,
+   "roles": [
+    {
+     "role": "brugwachter",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "fietser",
+     "dx": 1.4,
+     "dy": 0.4,
+     "angle": 3.141592653589793,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "fietser",
+     "dx": 2.1,
+     "dy": -0.4,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "dorpsdichter",
+   "start": 10,
+   "end": 20,
+   "minSeconds": 100,
+   "maxSeconds": 170,
+   "weight": 3,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "west",
+   "dog": false,
+   "roles": [
+    {
+     "role": "dichter",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "luisteraar",
+     "dx": 3,
+     "dy": -0.8,
+     "angle": 2.941592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "luisteraar",
+     "dx": 3.2,
+     "dy": 0.8,
+     "angle": 3.3415926535897933,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "heemkundige",
+   "start": 10,
+   "end": 18,
+   "minSeconds": 90,
+   "maxSeconds": 150,
+   "weight": 2.5,
+   "spot": "bezienswaardigheid",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "west",
+   "dog": false,
+   "roles": [
+    {
+     "role": "heemkundige",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "luisteraar",
+     "dx": 2.2,
+     "dy": -0.6,
+     "angle": 2.941592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "luisteraar",
+     "dx": 2.4,
+     "dy": 0.7,
+     "angle": 3.441592653589793,
+     "pose": "phone",
+     "chance": 0.6,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "pannenkoekenkraam",
+   "start": 11,
+   "end": 19,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "west",
+   "dog": false,
+   "roles": [
+    {
+     "role": "verkoper",
+     "dx": -0.75,
+     "dy": 0,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": 0.3,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "rotondepraatje",
+   "start": 8,
+   "end": 21,
+   "minSeconds": 70,
+   "maxSeconds": 130,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": "west",
+   "dog": false,
+   "roles": [
+    {
+     "role": "dorpeling",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "dorpeling",
+     "dx": 1.3,
+     "dy": 0.1,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "fietsenmaker",
+   "start": 9,
+   "end": 18,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 3,
+   "spot": "fietsenrek",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": "stad",
+   "dog": false,
+   "roles": [
+    {
+     "role": "fietsenmaker",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": 0.8,
+     "angle": 3.541592653589793,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "borrelcommissie",
+   "start": 13,
+   "end": 22,
+   "minSeconds": 90,
+   "maxSeconds": 170,
+   "weight": 2.5,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": "stad",
+   "dog": false,
+   "roles": [
+    {
+     "role": "voorzitter",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "lid",
+     "dx": 1.2,
+     "dy": 0.7,
+     "angle": -2.6,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "lid",
+     "dx": 1.1,
+     "dy": -0.8,
+     "angle": 2.7,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "marktkoopman",
+   "start": 9,
+   "end": 17,
+   "minSeconds": 150,
+   "maxSeconds": 260,
+   "weight": 3,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": "stad",
+   "dog": false,
+   "roles": [
+    {
+     "role": "koopman",
+     "dx": -0.75,
+     "dy": 0,
+     "angle": 0,
+     "pose": "vendor",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "klant",
+     "dx": 1.3,
+     "dy": 0.3,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": [
+    {
+     "id": "kraampje",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "schuilen",
+   "start": 8,
+   "end": 22,
+   "minSeconds": 60,
+   "maxSeconds": 120,
+   "weight": 3,
+   "spot": "stoep",
+   "dry": false,
+   "rain": true,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "schuiler",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "schuiler",
+     "dx": 1,
+     "dy": 0.2,
+     "angle": 2.8415926535897933,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "schuiler",
+     "dx": 1.9,
+     "dy": -0.1,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 0.6,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "regenfietsers",
+   "start": 7,
+   "end": 21,
+   "minSeconds": 50,
+   "maxSeconds": 90,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": false,
+   "rain": true,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "fietser",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "fietser",
+     "dx": 1.1,
+     "dy": 0.1,
+     "angle": 0.1,
+     "pose": "angry",
+     "chance": 0.8,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "plasmeters",
+   "start": 9,
+   "end": 20,
+   "minSeconds": 50,
+   "maxSeconds": 100,
+   "weight": 1.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": true,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "meter",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "kijker",
+     "dx": 1.6,
+     "dy": 0.3,
+     "angle": 3.441592653589793,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "krantenlezer",
+   "start": 7,
+   "end": 11.5,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "lezer",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "krabben",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "buurman",
+     "dx": 1.5,
+     "dy": 0.2,
+     "angle": 2.941592653589793,
+     "pose": "talk",
+     "chance": 0.6,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "bakfietsouders",
+   "start": 8,
+   "end": 9.5,
+   "minSeconds": 60,
+   "maxSeconds": 100,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "ouder",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "ouder",
+     "dx": 1.1,
+     "dy": 0.3,
+     "angle": 2.8415926535897933,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "ouder",
+     "dx": 2.1,
+     "dy": -0.2,
+     "angle": 3.141592653589793,
+     "pose": "phone",
+     "chance": 0.7,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "verhuizers",
+   "start": 9,
+   "end": 17,
+   "minSeconds": 100,
+   "maxSeconds": 180,
+   "weight": 2,
+   "spot": "stoep",
+   "dry": true,
+   "rain": false,
+   "weekend": true,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "verhuizer",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "verhuizer",
+     "dx": 1.8,
+     "dy": 0.2,
+     "angle": 3.141592653589793,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "buurvrouw",
+     "dx": 3.2,
+     "dy": -1.2,
+     "angle": 2.741592653589793,
+     "pose": "phone",
+     "chance": 0.6,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "straatquiz",
+   "start": 12,
+   "end": 19,
+   "minSeconds": 110,
+   "maxSeconds": 190,
+   "weight": 1.5,
+   "spot": "plein",
+   "dry": true,
+   "rain": false,
+   "weekend": true,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "quizmaster",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "deelnemer",
+     "dx": 2.5,
+     "dy": -0.8,
+     "angle": 2.941592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "deelnemer",
+     "dx": 2.7,
+     "dy": 0.8,
+     "angle": 3.3415926535897933,
+     "pose": "horloge",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "fotoshoot",
+   "start": 10,
+   "end": 19,
+   "minSeconds": 80,
+   "maxSeconds": 140,
+   "weight": 1.5,
+   "spot": "bezienswaardigheid",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "fotograaf",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "model",
+     "dx": 3,
+     "dy": 0,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "assistent",
+     "dx": 1,
+     "dy": 1.4,
+     "angle": -1.2,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "bruiloftsfoto",
+   "start": 11,
+   "end": 17,
+   "minSeconds": 100,
+   "maxSeconds": 170,
+   "weight": 1.2,
+   "spot": "bezienswaardigheid",
+   "dry": true,
+   "rain": false,
+   "weekend": true,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "fotograaf",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "bruid",
+     "dx": 3.4,
+     "dy": -0.4,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "bruidegom",
+     "dx": 3.4,
+     "dy": 0.6,
+     "angle": 3.141592653589793,
+     "pose": null,
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "gast",
+     "dx": 1.5,
+     "dy": 2,
+     "angle": -1.6,
+     "pose": "talk",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "fietsruzie",
+   "start": 8,
+   "end": 22,
+   "minSeconds": 50,
+   "maxSeconds": 100,
+   "weight": 1.3,
+   "spot": "fietsenrek",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": true,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "eigenaar",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "angry",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "passant",
+     "dx": 1.6,
+     "dy": 0.4,
+     "angle": 2.641592653589793,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "eendenvoerders",
+   "start": 10,
+   "end": 19,
+   "minSeconds": 90,
+   "maxSeconds": 160,
+   "weight": 2,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "voerder",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "voerder",
+     "dx": 1.5,
+     "dy": 0.5,
+     "angle": 0.2,
+     "pose": "talk",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "schaakspelers",
+   "start": 10,
+   "end": 20,
+   "minSeconds": 140,
+   "maxSeconds": 240,
+   "weight": 1.8,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "speler",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "krabben",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "speler",
+     "dx": 0,
+     "dy": 1,
+     "angle": -1.5707963267948966,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "kijker",
+     "dx": 1.4,
+     "dy": 0.5,
+     "angle": 1.9415926535897932,
+     "pose": null,
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "yogagroepje",
+   "start": 6.5,
+   "end": 10,
+   "minSeconds": 100,
+   "maxSeconds": 170,
+   "weight": 1.5,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "docent",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "deelnemer",
+     "dx": 2,
+     "dy": -1,
+     "angle": 3.141592653589793,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 2
+    },
+    {
+     "role": "deelnemer",
+     "dx": 2.2,
+     "dy": 0.9,
+     "angle": 3.141592653589793,
+     "pose": "crouch",
+     "chance": 0.8,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "autowasser",
+   "start": 9,
+   "end": 17,
+   "minSeconds": 90,
+   "maxSeconds": 150,
+   "weight": 1.5,
+   "spot": "auto",
+   "dry": true,
+   "rain": false,
+   "weekend": true,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "wasser",
+     "dx": 0,
+     "dy": -0.9,
+     "angle": 1.5707963267948966,
+     "pose": "crouch",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "buurvrouw",
+     "dx": 0,
+     "dy": -2.8,
+     "angle": -1.5707963267948966,
+     "pose": "talk",
+     "chance": 0.7,
+     "lines": 2
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "busstop",
+   "start": 6,
+   "end": 23,
+   "minSeconds": 60,
+   "maxSeconds": 120,
+   "weight": 2.5,
+   "spot": "stoep",
+   "dry": false,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "wachtende",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wachtende",
+     "dx": 1,
+     "dy": 0.1,
+     "angle": 0,
+     "pose": "phone",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wachtende",
+     "dx": 2,
+     "dy": -0.1,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 0.6,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "avondwandelaars",
+   "start": 19.5,
+   "end": 23.5,
+   "minSeconds": 60,
+   "maxSeconds": 110,
+   "weight": 2,
+   "spot": "park",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "wandelaar",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "wandelaar",
+     "dx": 1.1,
+     "dy": 0.1,
+     "angle": 0.1,
+     "pose": null,
+     "chance": 1,
+     "lines": 3
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "fietstoeristen",
+   "start": 10,
+   "end": 18,
+   "minSeconds": 70,
+   "maxSeconds": 120,
+   "weight": 1.8,
+   "spot": "bezienswaardigheid",
+   "dry": true,
+   "rain": false,
+   "weekend": false,
+   "centre": false,
+   "area": null,
+   "dog": false,
+   "roles": [
+    {
+     "role": "toerist",
+     "dx": 0,
+     "dy": 0,
+     "angle": 0,
+     "pose": "horloge",
+     "chance": 1,
+     "lines": 3
+    },
+    {
+     "role": "toerist",
+     "dx": 1,
+     "dy": 0.5,
+     "angle": -2.4,
+     "pose": "talk",
+     "chance": 1,
+     "lines": 3
+    }
+   ],
+   "props": []
+  }
+ ]
+}

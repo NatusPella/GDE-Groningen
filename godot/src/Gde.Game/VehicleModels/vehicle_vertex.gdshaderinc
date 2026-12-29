@@ -1,0 +1,129 @@
+// Surfaces and motions as in MeshBuilder.cs; per instance state as packed by Models.Pack.
+
+uniform float night = 0.0;
+instance uniform vec4 state = vec4(12566463.0, 0.0, 0.0, 1.0);
+
+varying flat vec3 paint;
+varying flat int surface;
+varying flat int lights;
+varying flat int wear;
+varying vec3 model_at;
+
+float hash(vec3 p) {
+	return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+
+vec2 turn(vec2 p, float a) {
+	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
+}
+
+void vertex() {
+	vec4 s = INSTANCE_CUSTOM.a > 0.5 ? INSTANCE_CUSTOM : state;
+	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
+	// lights, then the arm and the bucket of the loader in six bits each
+	int packed = int(s.a + 0.5);
+	lights = (packed % 2048) - 1;
+	// the wear sits above the wheel angle, in steps of sixteen: that angle runs over two turns
+	wear = int(floor(s.g / 16.0));
+	float spin = s.g - float(wear) * 16.0;
+	float arm = float((packed / 2048) % 64) * 0.012;
+	int tipped = (packed / 131072) % 64;
+	float bucket = float(tipped > 31 ? tipped - 64 : tipped) * 0.03;
+	int code = int(UV.x + 0.5);
+	surface = code % 32;
+	int motion = (code / 32) % 16;
+	// a part that came off in a crash: the bits travel with the steering angle, two radians apart
+	int part = code / 512;
+	int packed_parts = int(floor(s.b / 2.0 + 0.5));
+	float steer = s.b - 2.0 * float(packed_parts);
+	int loose = packed_parts % 16;
+	// how far the doors of a bus are open, in sixteenths
+	float open = float(packed_parts / 16) / 15.0;
+	model_at = VERTEX;
+	int dents = (lights / 32) & 3;
+	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
+		// by place alone, so faces that share a corner stay together
+		vec3 cell = VERTEX * 3.1;
+		VERTEX += (vec3(hash(cell), hash(cell + 7.0), hash(cell + 13.0)) - 0.5) * 0.07 * float(dents - 1);
+	}
+	if (motion == 5) {
+		// the legs of a coupled trailer are drawn up
+		if ((lights & 512) != 0) {
+			VERTEX.y += 0.45;
+		}
+	} else if (motion == 10) {
+		// badly dented, the front bumper hangs down on one side
+		if (dents == 3) {
+			VERTEX.y -= clamp((VERTEX.x + 0.85) * 0.18, 0.0, 0.32);
+		}
+	} else if (motion == 8 || motion == 9 || motion == 11) {
+		// pedalling: the legs swing from the hips, the crank goes round
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		// half a turn of the pedals for one of the wheel
+		float round_ = spin * 0.5;
+		float a = motion == 11 ? round_ : 0.22 * sin(round_ + (motion == 9 ? PI : 0.0));
+		p.yz = turn(p.yz, a);
+		n.yz = turn(n.yz, a);
+		VERTEX = pivot + p;
+		NORMAL = n;
+	} else if (motion == 6 || motion == 7) {
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		if (motion == 7) {
+			// the bucket keeps its own tilt, whatever the arm does (laadarm3d.js)
+			p.yz = turn(p.yz, arm - bucket);
+			n.yz = turn(n.yz, arm - bucket);
+			// then along with the arm, round the hinge behind the cab
+			p += pivot - vec3(0.0, 1.75, -0.15);
+			pivot = vec3(0.0, 1.75, -0.15);
+		}
+		p.yz = turn(p.yz, -arm);
+		n.yz = turn(n.yz, -arm);
+		VERTEX = pivot + p;
+		NORMAL = n;
+	} else if (motion == 12) {
+		// handlebars, forks and rudders turn with the steering
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		p.zx = turn(p.zx, steer);
+		n.zx = turn(n.zx, steer);
+		VERTEX = pivot + p;
+		NORMAL = n;
+	} else if (motion != 0) {
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		if (motion <= 2) {
+			p.yz = turn(p.yz, spin);
+			n.yz = turn(n.yz, spin);
+			if (motion == 2) {
+				p.zx = turn(p.zx, steer);
+				n.zx = turn(n.zx, steer);
+			}
+		} else if (motion == 3) {
+			p.zx = turn(p.zx, spin);
+			n.zx = turn(n.zx, spin);
+		} else {
+			p.xy = turn(p.xy, spin);
+			n.xy = turn(n.xy, spin);
+		}
+		VERTEX = pivot + p;
+		NORMAL = n;
+	}
+	if (part == 6) {
+		// the landing gear folds up into the belly
+		VERTEX.y = mix(VERTEX.y, 0.9, open);
+		VERTEX.x = mix(VERTEX.x, VERTEX.x * 0.4, open);
+	} else if (part == 5) {
+		// the leaf slides along the flank, a little outwards
+		VERTEX.z += UV2.y * 0.56 * open;
+		VERTEX.x += sign(VERTEX.x) * 0.07 * min(open * 4.0, 1.0);
+	} else if (part > 0 && ((loose >> (part - 1)) & 1) == 1) {
+		// all three corners in one spot: nothing is drawn
+		VERTEX = vec3(0.0, 0.5, 0.0);
+	}
+}

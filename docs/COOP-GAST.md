@@ -660,6 +660,17 @@ Van wie: de wereld van wie het spel opende (de bussen en het verkeer zijn van de
 
 Waar een boot ligt of vaart bepaalt de wereld van wie het spel opende, deterministisch (kaart, vaarnet, ankers; zelfde seed, zelfde plekken); een gast ziet de boten via de snapshot en rekent zelf geen spawns uit. Een bijbaan- of missieboot schuift zo nodig naar de dichtstbijzijnde geldige plek (docs/BOOT-SPAWN-21-11.md).
 
+## Binnen samen zijn (Godot-versie)
+
+Wie ziet wie is op de host en bij een gast gelijk (`GameSession.SameSpace`); niets is alleen van de host.
+
+- **Verdiepingen en appartementen.** Je verdieping gaat als gewone toestand mee (`SetFloor`, snapshotsectie `game.interiors`). Boven de begane grond zie je een ander alleen in hetzelfde pand op dezelfde verdieping of in hetzelfde appartement: figuur, naam en wat hij vasthoudt. De begane grond en de straat zijn één ruimte (de muren doen de rest), zoals de kamercode van de JavaScript-versie. Spelers tegen elkaar (slaan, schieten) raakt niemand in een andere ruimte. Lift, trap, aanbellen, deuren, sloten en balies werken voor elke speler zelf; een opengebroken deur, de bewoner en de weggenomen buit zijn voor iedereen gelijk. Wat iemand op een andere verdieping doet, telt niet voor de bewoner of de buit beneden.
+- **Missiekamers.** Wie in jouw groep zit en in een missiekamer staat, zie je daar: de kamer van een teamgenoot gaat ook voor jou open als je op die plek staat, met dezelfde mensen.
+- **Thuis op bezoek.** Bij Samen spelen, Spelers, nodig je iemand thuis uit; de ander krijgt een regel op het scherm en de knop "Op bezoek". Je komt in de woning waar de uitnodiger staat, anders in zijn huurwoning, met zijn meubels. Als bezoeker kun je alleen weer naar buiten; bed, kast, koelkast en laptop zijn van de bewoner. In een huis uit het verhaal (Oma, de haven, de schuur) zijn alle bezoekers in dezelfde kamer. Wie in een woning is, staat voor de anderen niet op straat.
+- **Later aansluiten en weggaan.** De toestand staat in de momentopname, dus een laatkomer ziet meteen wie waar is. Gaat de uitnodiger weg, dan sta je weer buiten; uitnodigingen gelden alleen voor deze sessie en staan niet in de save. Geen beloning en geen voortgang.
+- **Beeld van de eigen speler.** De bezoekers in de verhaalwoningen lopen en de mensen achter een balie bewegen per scherm; wie ze zijn en hoe ze eruitzien is overal gelijk.
+- Tests: `GuestActionTests` (verdiepingen, thuisbezoek), `CombatTests.NothingReachesAnotherRoom`.
+
 ## Niet gedaan
 
 Een voertuig kopen of laten bezorgen, een helikopter of vliegtuig besturen (als passagier meerijden kan wel, #492), gesprekken met voorbijgangers, minigames die je lichaam of een voertuig verplaatsen en het stuur met een controller (Y heeft geen knop op een pad). Dat blijven aparte wensen.
@@ -1596,3 +1607,32 @@ Echte posities van verkeersborden en straatmeubilair (`mapillarysigns.js`) en ge
 ## Eén vraag tegelijk onderin (PR 1822)
 
 De kaart onderin (`.cp-meedoen`) toont één vraag: eerst de stemming, dan de verhaalgroep-uitnodiging, dan "Wachten op ..." en als laatste Meedoen? (`jnvraag.js activeCoopPrompt`). J en N gelden alleen voor de zichtbare kaart. Een wachtende vraag blijft staan; verloopt een uitnodiging achter een andere kaart, dan zegt het spel dat. Elke speler ziet en beantwoordt zijn eigen vragen; niets is alleen van de host. Test: `scripts/multiplayer_prompt_overlay_test.mjs`.
+
+## Forum Groningen (Godot, 28-12)
+
+Gebouw, verdiepingen, roltrappen, liftplekken en bezoekers komen uit een vaste plattegrond (`Gde.Forum.ForumPlan`, `ForumCrowd`) en zijn bij host en gast gelijk; de bezoekers lopen op de gedeelde spelklok. Er zijn geen beweegbare deuren. Alleen de eigen positie met hoogte gaat over het netwerk. De lift en de roltrap zijn een eigen keuze per speler, zonder stemming en zonder beloning; wie later aansluit of wegvalt verandert niets aan het gebouw.
+
+## Godot: besluiten van 28-12
+
+- **Vracht tussen spelers** (`FreightChainSystem`): van de wereld, geen hostrecht. Verzender, vervoerder en ontvanger zijn spelers; geld en goederen gaan per speler. Een gast ziet zijn eigen ketens in het werkrecord (`WorkState.Chains`). Valt de ontvanger weg, dan blijft de lading in het ruim; de ketens gaan mee in de save. Test: `FreightChainTests`.
+- **Wachten op een weggevallen speler** (`WaitSystem`): alleen na een groepsstemming; elke speler kan het wachten beëindigen; vijf minuten is het meest. Test: `WaitingTests`.
+- **Safehuizen**: de kamer is van de eigenaar, bezoek alleen op uitnodiging. Test: `GuestActionTests.GuestVisitsTheHostsSafehouse`.
+- **Ontdekte voertuigen, radiozender, kleine onderdelen van oude saves**: per speler.
+- **Trekker**: de bestuurder bedient aftakas en hef; de stand staat op het voertuig en iedereen ziet hem.
+- **Uitnodigingslink**: vult alleen de code in; meedoen is een eigen druk op de knop.
+
+## Gebouwen rond de Grote Markt en de Vismarkt (Godot, 28-12)
+
+Martinitoren, Martinikerk, Stadhuis, Goudkantoor, Korenbeurs en Der Aa-kerk komen uit vaste gegevens (`Gde.Markt.MarktData`) en de gedeelde spelklok (wijzers), en zijn bij host en gast gelijk. Er gaat niets extra over het netwerk, er is geen beloning en geen stemming; botsingen komen uit de wereldtegels en de zalen blijven zoals ze waren.
+
+## Station, museum, Academiegebouw en Euroborg (Godot, 28-12)
+
+De vier gebouwen en de zalen van station en museum komen uit vaste gegevens (`Gde.Game/Landmarks`) en zijn bij host en gast gelijk. Er zijn geen beweegbare delen en er gaat niets extra over het netwerk; lopen in de zalen gaat als voorheen via de hal-rechthoeken. Geen beloning of voortgang; wie later aansluit of wegvalt verandert niets.
+
+## Boeren met machines (Godot, 29-12)
+
+De machines op de akkers en buitenwegen zijn van de wereld (`FarmMachineSystem` en `PolderSystem`, één speler per sessie draait ze). Een gast ziet ze als gewone voertuigen (werktuig, vulstand, boer in de cabine) en via de boerensectie welke niet meer uit de klok getekend worden. Stelen is per speler (eigen gezocht-niveau). Niets wordt bewaard tot iemand een machine pakt; die staat dan als gewoon voertuig in de opslag. Geen hostrecht, geen stemming. Test: `FarmMachineTests` (zonder netwerk; een testbankstap met twee spelers is nog niet gedaan).
+
+## Parkeren onder het Forum (Godot, 29-12)
+
+Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en bij iedereen gelijk. Auto's en fietsen die daar staan zijn gewone voertuigen (van de wereld, met hoogte in de snapshot en in de save); een achtergelaten fiets schuift bij het afstappen in een vrij rek. Het rolpad draagt ieder die erop staat, ook de gast in zijn eigen spel. Stallen en ophalen via het bestaande parkeersysteem blijft per speler (eigen lijst, eigen geld).

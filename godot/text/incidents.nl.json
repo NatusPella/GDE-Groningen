@@ -1,0 +1,15 @@
+{
+ "incidents.morning": "Goedemorgen, dag {0}.",
+ "incidents.morning.earned": "Gisteren verdiende je €{0}.",
+ "incidents.morning.today": "Vandaag: {0}.",
+ "incidents.morning.coming": "Straks: {0}.",
+ "incidents.morning.party": "Vanavond lopen er vrijgezellen door de Stad.",
+ "incidents.bench.0": "In het gastenboek: \"Hier zat ik toen de fiets het opgaf. Het bankje deed dat niet.\"",
+ "incidents.bench.1": "In het gastenboek: \"Drie duiven, één boterham. De duiven wonnen. Eerlijk is eerlijk.\"",
+ "incidents.bench.2": "In het gastenboek: \"Wie hier gaat zitten, hoeft nergens meer te zijn. Even.\"",
+ "incidents.bench.3": "In het gastenboek: \"De lucht is hier groter dan thuis. Ik heb hem gemeten, met mijn duim.\"",
+ "incidents.bench.4": "In het gastenboek: \"Een hond bracht me een stok. Daarna liep hij door.\"",
+ "incidents.bench.5": "In het gastenboek: \"Ik zat een uur. Er kwam niemand langs en dat was precies de bedoeling.\"",
+ "incidents.bench.6": "In het gastenboek: \"Je kunt hier zien wat het weer morgen doet. Het weer ook.\"",
+ "incidents.bench.7": "In het gastenboek: \"Ik kwam voor een wandeling en bleef voor het bankje.\""
+}

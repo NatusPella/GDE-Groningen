@@ -35,7 +35,7 @@ export const LEADS = [
     storyRole: "held; rijdt, stuurt, ziet de mensen die niemand ziet; duivenfluisteraar (onverklaard)",
     needsFromDuo: "Tessa's plan en haar stem voor wat hij niet zegt",
     mapLink: "Paddepoel (flat, garage), Oosterparkwijk (jeugd), d'Olle Grieze als baken",
-    minigames: ["duivenmodus", "taxi en bijbanen", "KEI-race en andere races", "eierballen bakken", "voetbal (kan er niks van, helpt Tessa shinen)"],
+    minigames: ["duivenmodus", "taxi en bijbanen", "Kiezelrace en andere races", "eierballen bakken", "voetbal (kan er niks van, helpt Tessa shinen)"],
     canonNotes: "Besluit 21-11: 24, vijf jaar vrienden sinds de eerste Kiezelweek, vijf jaar stil verliefd; werkloos. Eigenaar: Tammo kan niks van voetbal en helpt Tessa shinen. Achternaam, ouders en opa-naam zijn voorstel. Stemtag zegt thirties: bewust zo gelaten.",
     sensitive: "n.v.t.; Beppe's overlijden met zorg (alleen tekst, rustig)",
     reveal: {},

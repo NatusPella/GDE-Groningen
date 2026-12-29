@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Gde.Core/Gde.Core.csproj" />
+    <ProjectReference Include="../Gde.Launcher/Gde.Launcher.csproj" />
+    <ProjectReference Include="../Gde.World/Gde.World.csproj" />
+    <ProjectReference Include="../Gde.Net/Gde.Net.csproj" />
+    <ProjectReference Include="../Gde.Simulation/Gde.Simulation.csproj" />
+    <ProjectReference Include="../Gde.Net/Gde.Net.csproj" />
+  </ItemGroup>
+</Project>

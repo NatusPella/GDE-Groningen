@@ -1,0 +1,104 @@
+# Every screen of the pause menu with nothing but a pad (PadTests): each tab and part has something in focus on
+# screen, B and Start lead back, and the on-screen keyboard types into the search field.
+until ready
+wait 3
+
+tap start
+wait 0.5
+expect menu nu/nu
+expect focus
+tap rt
+expect menu nu/meldingen
+expect focus
+tap b
+expect menu nu/nu
+tap b
+expect menu -
+
+tap start
+tap lb
+wait 0.5
+expect menu systeem/opslaan
+expect focus
+tap rt
+wait 0.5
+expect menu systeem/instellingen
+expect focus
+tap down 4
+expect focus
+tap rt
+wait 0.5
+expect menu systeem/moeilijkheid
+expect focus
+tap rt
+wait 0.5
+expect menu systeem/besturing
+expect focus
+tap rt
+wait 0.5
+expect menu systeem/over
+expect focus
+tap b
+tap b
+expect menu -
+
+tap start
+tap rb 2
+wait 0.5
+expect menu spelen
+expect focus
+tap rb
+wait 0.5
+expect menu bedrijven
+expect focus
+tap rb
+wait 0.5
+expect menu spullen
+expect focus
+tap rb
+wait 0.5
+expect menu samen
+expect focus
+tap start
+expect menu -
+
+tap view
+wait 1
+expect menu kaart
+expect focus
+tap left
+wait 0.5
+expect Verhaal
+tap down 2
+expect Winkels
+tap a
+wait 0.5
+tap right
+expect Winkels tonen
+tap b
+expect menu kaart
+expect focus
+tap ls
+wait 0.5
+expect Eten
+tap b
+expect menu kaart
+tap b
+expect menu -
+
+tap start
+tap y
+wait 0.5
+expect Button "A"
+tap right
+tap a
+tap b
+expect LineEdit
+tap start
+expect menu -
+
+tap down
+wait 0.5
+expect focus
+tap b
+quit

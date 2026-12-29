@@ -1,0 +1,2629 @@
+{
+ "format": 1,
+ "dressing": [
+  {
+   "mission": "M02",
+   "firstStage": 3,
+   "lastStage": 3,
+   "x": 235.26,
+   "y": 401.14,
+   "props": [
+    {
+     "kind": "spandoek",
+     "along": 12,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.pand-poen"
+    },
+    {
+     "kind": "kist",
+     "along": 8,
+     "side": -8.5,
+     "angle": 0.3
+    },
+    {
+     "kind": "kist",
+     "along": 9.4,
+     "side": -9.2,
+     "angle": -0.2
+    },
+    {
+     "kind": "ton",
+     "along": 7,
+     "side": 8.8,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 12,
+     "side": -6,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 10,
+     "side": 1.2,
+     "angle": 3.14
+    },
+    {
+     "kind": "speler",
+     "along": 7,
+     "side": -7,
+     "angle": 1.3
+    },
+    {
+     "kind": "kijker",
+     "along": 7.8,
+     "side": -6.2,
+     "angle": 1.1
+    }
+   ]
+  },
+  {
+   "mission": "M09",
+   "firstStage": 3,
+   "lastStage": 3,
+   "x": 1645,
+   "y": -20107,
+   "props": [
+    {
+     "kind": "kraam",
+     "along": 5.48,
+     "side": -10.72,
+     "angle": -0.45
+    },
+    {
+     "kind": "baal",
+     "along": 8.91,
+     "side": 6.47,
+     "angle": -0.25
+    },
+    {
+     "kind": "baal",
+     "along": 10.3,
+     "side": 7.04,
+     "angle": -0.25
+    },
+    {
+     "kind": "kist",
+     "along": 11.59,
+     "side": 4.85,
+     "angle": 0.05
+    },
+    {
+     "kind": "vaandel",
+     "along": 10.36,
+     "side": -7.85,
+     "angle": -0.25
+    },
+    {
+     "kind": "spandoek",
+     "along": 14.52,
+     "side": -3.77,
+     "angle": -0.25,
+     "text": "layers.banner.wierdemarkt"
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 6.52,
+     "side": -8.72,
+     "angle": 1.05
+    },
+    {
+     "kind": "kijker",
+     "along": 7.24,
+     "side": -9.52,
+     "angle": 0.95
+    },
+    {
+     "kind": "zwaaien",
+     "along": 10.32,
+     "side": 3.94,
+     "angle": -1.65
+    }
+   ]
+  },
+  {
+   "mission": "M09",
+   "firstStage": 4,
+   "lastStage": 4,
+   "x": 2779.1,
+   "y": -20401.5,
+   "props": [
+    {
+     "kind": "bank",
+     "along": 4.64,
+     "side": -9.99,
+     "angle": -0.25
+    },
+    {
+     "kind": "bank",
+     "along": 8.51,
+     "side": -10.99,
+     "angle": -0.25
+    },
+    {
+     "kind": "ton",
+     "along": 9.95,
+     "side": 6.51,
+     "angle": -0.25
+    },
+    {
+     "kind": "kist",
+     "along": 11.16,
+     "side": 5.57,
+     "angle": -0.05
+    },
+    {
+     "kind": "vaandel",
+     "along": 11.33,
+     "side": -8.11,
+     "angle": -0.25
+    },
+    {
+     "kind": "vaandel",
+     "along": 13.84,
+     "side": 1.57,
+     "angle": -0.25
+    }
+   ],
+   "people": [
+    {
+     "kind": "kijker",
+     "along": 9.09,
+     "side": -0.81,
+     "angle": 2.89
+    },
+    {
+     "kind": "speler",
+     "along": 4.34,
+     "side": -7.95,
+     "angle": 0.95
+    }
+   ]
+  },
+  {
+   "mission": "M10",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 2588,
+   "y": -20500.1,
+   "props": [
+    {
+     "kind": "tractor",
+     "along": 9,
+     "side": -8,
+     "angle": 0.3
+    },
+    {
+     "kind": "baal",
+     "along": 7,
+     "side": 8.6,
+     "angle": 0
+    },
+    {
+     "kind": "baal",
+     "along": 8.3,
+     "side": 9.4,
+     "angle": 0
+    },
+    {
+     "kind": "kist",
+     "along": 10,
+     "side": 7.6,
+     "angle": 0.3
+    },
+    {
+     "kind": "vaandel",
+     "along": 12,
+     "side": -4,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 7.5,
+     "side": -5.4,
+     "angle": 1.3
+    },
+    {
+     "kind": "kijker",
+     "along": 9.4,
+     "side": 6.2,
+     "angle": -1.4
+    }
+   ]
+  },
+  {
+   "mission": "M10",
+   "firstStage": 3,
+   "lastStage": 3,
+   "x": 5960.4,
+   "y": -21132.8,
+   "props": [
+    {
+     "kind": "baal",
+     "along": 6.3,
+     "side": -9.83,
+     "angle": -0.19
+    },
+    {
+     "kind": "baal",
+     "along": 7.44,
+     "side": -10.76,
+     "angle": -0.19
+    },
+    {
+     "kind": "kist",
+     "along": 8.45,
+     "side": 7.06,
+     "angle": 0.11
+    },
+    {
+     "kind": "vaandel",
+     "along": 12.9,
+     "side": 3.68,
+     "angle": -0.19
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 7.65,
+     "side": -8.05,
+     "angle": 1.21
+    },
+    {
+     "kind": "zwaaien",
+     "along": 8.48,
+     "side": -9.02,
+     "angle": 1.01
+    }
+   ]
+  },
+  {
+   "mission": "M12",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": -24226.73,
+   "y": -20277.75,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 0.58,
+     "side": -7.79,
+     "angle": -0.32
+    },
+    {
+     "kind": "kist",
+     "along": 0.96,
+     "side": -8.8,
+     "angle": 0.28
+    },
+    {
+     "kind": "kist",
+     "along": 0.73,
+     "side": -8.27,
+     "angle": -0.52,
+     "up": 0.75
+    },
+    {
+     "kind": "vaandel",
+     "along": 10.58,
+     "side": 1.04,
+     "angle": -0.62
+    },
+    {
+     "kind": "ton",
+     "along": 1.05,
+     "side": 8.35,
+     "angle": -0.62
+    },
+    {
+     "kind": "spandoek",
+     "along": 9.76,
+     "side": -6.98,
+     "angle": -0.62,
+     "text": "layers.banner.dijkstra-s-lunchservice"
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 0.86,
+     "side": -6.02,
+     "angle": 0.95
+    },
+    {
+     "kind": "zwaaien",
+     "along": 8,
+     "side": 0.19,
+     "angle": -2.19
+    }
+   ]
+  },
+  {
+   "mission": "M15",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 30022.27,
+   "y": 1551.69,
+   "props": [
+    {
+     "kind": "tractor",
+     "along": -0.3,
+     "side": -11.1,
+     "angle": 3.37
+    },
+    {
+     "kind": "baal",
+     "along": 3.94,
+     "side": 7.53,
+     "angle": 2.47
+    },
+    {
+     "kind": "baal",
+     "along": 3.98,
+     "side": 8.89,
+     "angle": 3.27
+    },
+    {
+     "kind": "baal",
+     "along": 3.99,
+     "side": 8.17,
+     "angle": 4.17,
+     "up": 0.9
+    },
+    {
+     "kind": "kist",
+     "along": 6.93,
+     "side": 0.49,
+     "angle": 1.87
+    },
+    {
+     "kind": "ton",
+     "along": -9.75,
+     "side": 3.64,
+     "angle": 2.17
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": -4.71,
+     "side": -0.19,
+     "angle": 0.6
+    },
+    {
+     "kind": "speler",
+     "along": -6.32,
+     "side": 0.05,
+     "angle": 0.2
+    }
+   ]
+  },
+  {
+   "mission": "M15",
+   "firstStage": 3,
+   "lastStage": 3,
+   "x": 30100.1,
+   "y": 1862.08,
+   "props": [
+    {
+     "kind": "tractor",
+     "along": -7.54,
+     "side": -8.15,
+     "angle": 2.65
+    },
+    {
+     "kind": "baal",
+     "along": 7.93,
+     "side": 3.06,
+     "angle": 1.75
+    },
+    {
+     "kind": "baal",
+     "along": 8.86,
+     "side": 4.06,
+     "angle": 2.55
+    },
+    {
+     "kind": "baal",
+     "along": 8.39,
+     "side": 3.51,
+     "angle": 3.45,
+     "up": 0.9
+    },
+    {
+     "kind": "kist",
+     "along": 5.53,
+     "side": -4.2,
+     "angle": 1.15
+    },
+    {
+     "kind": "ton",
+     "along": -4.93,
+     "side": 9.16,
+     "angle": 1.45
+    },
+    {
+     "kind": "spandoek",
+     "along": -2.14,
+     "side": 11.34,
+     "angle": 1.45,
+     "text": "layers.banner.welkom-terug-roelfien"
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": -3.67,
+     "side": 2.97,
+     "angle": -0.12
+    },
+    {
+     "kind": "juichen",
+     "along": -4.73,
+     "side": 4.2,
+     "angle": -0.52
+    }
+   ]
+  },
+  {
+   "mission": "M07",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 1905.2,
+   "y": 335.2,
+   "props": [
+    {
+     "kind": "spandoek",
+     "along": 13.94,
+     "side": -1.32,
+     "angle": -0.09,
+     "text": "layers.banner.groothandel-de-vetpot"
+    },
+    {
+     "kind": "ton",
+     "along": 7.21,
+     "side": -8.72,
+     "angle": -0.09
+    },
+    {
+     "kind": "ton",
+     "along": 8.12,
+     "side": -9.71,
+     "angle": -0.09
+    },
+    {
+     "kind": "ton",
+     "along": 6.32,
+     "side": -9.64,
+     "angle": -0.09
+    },
+    {
+     "kind": "ton",
+     "along": 9.91,
+     "side": 7.1,
+     "angle": -0.09
+    },
+    {
+     "kind": "ton",
+     "along": 8.8,
+     "side": 8.11,
+     "angle": -0.09
+    },
+    {
+     "kind": "kist",
+     "along": 10.38,
+     "side": -7.01,
+     "angle": 0.31
+    },
+    {
+     "kind": "kist",
+     "along": 11.56,
+     "side": 5.43,
+     "angle": -0.39
+    }
+   ],
+   "people": [
+    {
+     "kind": "kijker",
+     "along": 8.39,
+     "side": -6.82,
+     "angle": 1.11
+    },
+    {
+     "kind": "speler",
+     "along": 10.02,
+     "side": 5.08,
+     "angle": -1.39
+    }
+   ]
+  },
+  {
+   "mission": "M04",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": -46.9,
+   "y": 864.8,
+   "props": [
+    {
+     "kind": "kist",
+     "along": -7.46,
+     "side": -5.42,
+     "angle": -1.45
+    },
+    {
+     "kind": "kist",
+     "along": -8.85,
+     "side": -5.31,
+     "angle": -1.75
+    },
+    {
+     "kind": "kist",
+     "along": -8.17,
+     "side": -6.77,
+     "angle": -1.25
+    },
+    {
+     "kind": "bank",
+     "along": 7.46,
+     "side": -7.12,
+     "angle": -1.65
+    },
+    {
+     "kind": "vaandel",
+     "along": -5.78,
+     "side": -9.57,
+     "angle": -1.65
+    },
+    {
+     "kind": "spandoek",
+     "along": -1.04,
+     "side": -12.96,
+     "angle": -1.65,
+     "text": "layers.banner.duivenvereniging"
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": -6.34,
+     "side": -6.52,
+     "angle": -0.35
+    },
+    {
+     "kind": "speler",
+     "along": 5.85,
+     "side": -7.09,
+     "angle": -2.85
+    }
+   ]
+  },
+  {
+   "mission": "M11",
+   "firstStage": 7,
+   "lastStage": 7,
+   "x": 600,
+   "y": -23875,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 1.26,
+     "side": -5.19,
+     "angle": -0.43
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 0.82,
+     "side": -4.22,
+     "angle": 0.77
+    }
+   ]
+  },
+  {
+   "mission": "M11",
+   "firstStage": 8,
+   "lastStage": 8,
+   "x": 480,
+   "y": -23820,
+   "props": [
+    {
+     "kind": "ton",
+     "along": -1.25,
+     "side": 5.19,
+     "angle": 2.71
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": -0.81,
+     "side": 4.22,
+     "angle": 3.91
+    }
+   ]
+  },
+  {
+   "mission": "M11",
+   "firstStage": 9,
+   "lastStage": 9,
+   "x": 350,
+   "y": -23770,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": -1.08,
+     "side": 4.16,
+     "angle": 3.97
+    }
+   ]
+  },
+  {
+   "mission": "M11",
+   "firstStage": 10,
+   "lastStage": 10,
+   "x": 722,
+   "y": -23754,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 7.34,
+     "side": -7.69,
+     "angle": 0.24
+    },
+    {
+     "kind": "kist",
+     "along": 8.77,
+     "side": -8.43,
+     "angle": 0.64
+    },
+    {
+     "kind": "ton",
+     "along": 6.02,
+     "side": 8.87,
+     "angle": 0.04
+    },
+    {
+     "kind": "ton",
+     "along": 7.19,
+     "side": 9.72,
+     "angle": 0.04
+    },
+    {
+     "kind": "vaandel",
+     "along": 11.2,
+     "side": -4.52,
+     "angle": 0.04
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 8.24,
+     "side": -5.45,
+     "angle": 1.34
+    },
+    {
+     "kind": "kijker",
+     "along": 7.91,
+     "side": 6.95,
+     "angle": -1.26
+    },
+    {
+     "kind": "kijker",
+     "along": 9.27,
+     "side": 7.81,
+     "angle": -1.06
+    }
+   ]
+  },
+  {
+   "mission": "M13",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 18950.66,
+   "y": -25231.9,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M14",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 20273.77,
+   "y": -19363.58,
+   "props": [
+    {
+     "kind": "dranghek",
+     "along": 5,
+     "side": -7,
+     "angle": 0
+    },
+    {
+     "kind": "dranghek",
+     "along": 5,
+     "side": 7,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 8,
+     "side": -5,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 8,
+     "side": 5,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 12,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.beslag-op-de-dijk"
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 6.2,
+     "side": 3.4,
+     "angle": -1.97
+    },
+    {
+     "kind": "juichen",
+     "along": 7.8,
+     "side": -4.6,
+     "angle": 1.57
+    },
+    {
+     "kind": "zwaaien",
+     "along": 9,
+     "side": -5.6,
+     "angle": 1.87
+    }
+   ]
+  },
+  {
+   "mission": "M17",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 19359.93,
+   "y": 17800.5,
+   "props": [
+    {
+     "kind": "bank",
+     "along": 3.5,
+     "side": -6.5,
+     "angle": 1.57
+    },
+    {
+     "kind": "kist",
+     "along": 5,
+     "side": -7.8,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 7,
+     "side": 6.8,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 9,
+     "side": 5.5,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 12,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.elf-bruggen-een-vaarweg"
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 4.5,
+     "side": 4.6,
+     "angle": -1.87
+    },
+    {
+     "kind": "juichen",
+     "along": 6.4,
+     "side": -5.6,
+     "angle": 1.57
+    },
+    {
+     "kind": "speler",
+     "along": 7.6,
+     "side": -6.6,
+     "angle": 1.97
+    }
+   ]
+  },
+  {
+   "mission": "M18",
+   "firstStage": 11,
+   "lastStage": 11,
+   "x": -118.53,
+   "y": 3064.36,
+   "props": [
+    {
+     "kind": "bank",
+     "along": -5.13,
+     "side": 6.22,
+     "angle": -0.36
+    },
+    {
+     "kind": "ton",
+     "along": -6.97,
+     "side": 5.31,
+     "angle": 1.21
+    },
+    {
+     "kind": "ton",
+     "along": 9.58,
+     "side": 4.39,
+     "angle": 1.21
+    },
+    {
+     "kind": "spandoek",
+     "along": 3.54,
+     "side": 9.35,
+     "angle": 1.21,
+     "text": "layers.banner.wiebelwerk"
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": -3.21,
+     "side": 6.78,
+     "angle": -0.86
+    },
+    {
+     "kind": "kijker",
+     "along": -3.79,
+     "side": 8.07,
+     "angle": -0.56
+    },
+    {
+     "kind": "zwaaien",
+     "along": 7.69,
+     "side": 6.18,
+     "angle": 2.78
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 42400.47,
+   "y": 22844.48,
+   "props": [
+    {
+     "kind": "ton",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 4,
+   "lastStage": 4,
+   "x": 42385.5,
+   "y": 22793.64,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 10,
+   "lastStage": 10,
+   "x": 42511,
+   "y": 22761,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 12,
+   "lastStage": 12,
+   "x": 42537.01,
+   "y": 22796.98,
+   "props": [
+    {
+     "kind": "ton",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 14,
+   "lastStage": 14,
+   "x": 42536.99,
+   "y": 22777.05,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M20",
+   "firstStage": 16,
+   "lastStage": 16,
+   "x": 42499.02,
+   "y": 22877.97,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M21",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": -10486.13,
+   "y": -3078.59,
+   "props": [
+    {
+     "kind": "dranghek",
+     "along": 6.5,
+     "side": -2.5,
+     "angle": 1.57
+    },
+    {
+     "kind": "dranghek",
+     "along": 6.5,
+     "side": 2.5,
+     "angle": 1.57
+    },
+    {
+     "kind": "perronbord",
+     "along": 4.5,
+     "side": 4.6,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 8,
+     "side": -6,
+     "angle": 0
+    },
+    {
+     "kind": "bank",
+     "along": -3,
+     "side": 7.5,
+     "angle": -1.57
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 3.5,
+     "side": -5.5,
+     "angle": 0.97
+    },
+    {
+     "kind": "speler",
+     "along": 4.6,
+     "side": -6.4,
+     "angle": 0.67
+    }
+   ]
+  },
+  {
+   "mission": "M22",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": -10482.8,
+   "y": -3167.02,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 0.55,
+     "side": 4.27,
+     "angle": 3.59
+    }
+   ]
+  },
+  {
+   "mission": "M26",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 188.69,
+   "y": 65.04,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": -2.82,
+     "side": -3.25,
+     "angle": -0.14
+    }
+   ]
+  },
+  {
+   "mission": "M27",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 12039,
+   "y": -12622,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M27",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 12039,
+   "y": -12622,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M27",
+   "firstStage": 4,
+   "lastStage": 4,
+   "x": 12039,
+   "y": -12622,
+   "props": [],
+   "people": [
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M28",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 12304,
+   "y": -12722,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 5.56,
+     "side": 1.53,
+     "angle": -0.11
+    },
+    {
+     "kind": "kist",
+     "along": 6.7,
+     "side": 1.91,
+     "angle": -0.81
+    },
+    {
+     "kind": "bank",
+     "along": 3.74,
+     "side": -6.5,
+     "angle": -0.21
+    },
+    {
+     "kind": "spandoek",
+     "along": 8.27,
+     "side": -3.55,
+     "angle": -0.41,
+     "text": "layers.banner.wisselwoning"
+    }
+   ],
+   "people": [
+    {
+     "kind": "zwaaien",
+     "along": 3.96,
+     "side": -3.44,
+     "angle": 2.74
+    },
+    {
+     "kind": "zwaaien",
+     "along": 6.84,
+     "side": -0.54,
+     "angle": 2.74
+    },
+    {
+     "kind": "speler",
+     "along": 5.35,
+     "side": -5.78,
+     "angle": 2.74
+    },
+    {
+     "kind": "kijker",
+     "along": 5.89,
+     "side": 3.57,
+     "angle": -1.61
+    }
+   ]
+  },
+  {
+   "mission": "M29",
+   "firstStage": 1,
+   "lastStage": 1,
+   "x": 12071,
+   "y": -12647,
+   "props": [
+    {
+     "kind": "jurytafel",
+     "along": 6,
+     "side": -3,
+     "angle": 3.14
+    },
+    {
+     "kind": "jurytafel",
+     "along": 7.6,
+     "side": 3.6,
+     "angle": 3.14
+    },
+    {
+     "kind": "bank",
+     "along": 4.5,
+     "side": -7,
+     "angle": 1.4
+    },
+    {
+     "kind": "vaandel",
+     "along": 9,
+     "side": -7,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 9,
+     "side": 7,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 12,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.welkom-thuis-willemien"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.2,
+     "side": 0.4,
+     "angle": 3.14
+    },
+    {
+     "kind": "speler",
+     "along": 6.4,
+     "side": -5.2,
+     "angle": 1.2
+    },
+    {
+     "kind": "zwaaien",
+     "along": 7,
+     "side": 5.6,
+     "angle": -1.3
+    },
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M29",
+   "firstStage": 3,
+   "lastStage": 3,
+   "x": 12071,
+   "y": -12647,
+   "props": [
+    {
+     "kind": "jurytafel",
+     "along": 6,
+     "side": -3,
+     "angle": 3.14
+    },
+    {
+     "kind": "jurytafel",
+     "along": 7.6,
+     "side": 3.6,
+     "angle": 3.14
+    },
+    {
+     "kind": "bank",
+     "along": 4.5,
+     "side": -7,
+     "angle": 1.4
+    },
+    {
+     "kind": "vaandel",
+     "along": 9,
+     "side": -7,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 9,
+     "side": 7,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 12,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.welkom-thuis-willemien"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.2,
+     "side": 0.4,
+     "angle": 3.14
+    },
+    {
+     "kind": "speler",
+     "along": 6.4,
+     "side": -5.2,
+     "angle": 1.2
+    },
+    {
+     "kind": "zwaaien",
+     "along": 7,
+     "side": 5.6,
+     "angle": -1.3
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 2,
+   "lastStage": 2,
+   "x": 42468,
+   "y": 22640,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 4,
+   "lastStage": 4,
+   "x": 42505,
+   "y": 22712,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 6,
+   "lastStage": 6,
+   "x": 42574,
+   "y": 22729,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    },
+    {
+     "kind": "ton",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    },
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 8,
+   "lastStage": 8,
+   "x": 42580,
+   "y": 22889,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    },
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 10,
+   "lastStage": 10,
+   "x": 42375,
+   "y": 22792,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    },
+    {
+     "kind": "kist",
+     "along": 3.3,
+     "side": -4.2,
+     "angle": 0
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    },
+    {
+     "kind": "speler",
+     "along": 2.5,
+     "side": -3.5,
+     "angle": 1.2
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 12,
+   "lastStage": 12,
+   "x": 42490,
+   "y": 22868,
+   "props": [
+    {
+     "kind": "kist",
+     "along": 4.5,
+     "side": 4,
+     "angle": 0.4
+    },
+    {
+     "kind": "ton",
+     "along": 5.2,
+     "side": 4.9,
+     "angle": 0
+    },
+    {
+     "kind": "vaandel",
+     "along": 6,
+     "side": -4.2,
+     "angle": 0
+    },
+    {
+     "kind": "spandoek",
+     "along": 8,
+     "side": 0,
+     "angle": 0,
+     "text": "layers.banner.proefbeleg"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": 5.6,
+     "side": 3,
+     "angle": -0.6
+    }
+   ]
+  },
+  {
+   "mission": "M30",
+   "firstStage": 13,
+   "lastStage": 13,
+   "x": 42470,
+   "y": 22800,
+   "props": [
+    {
+     "kind": "bank",
+     "along": -5.11,
+     "side": -3.19,
+     "angle": -0.66
+    },
+    {
+     "kind": "bank",
+     "along": 2.47,
+     "side": -7.19,
+     "angle": -3.06
+    },
+    {
+     "kind": "ton",
+     "along": 0.12,
+     "side": -5.25,
+     "angle": -1.86
+    },
+    {
+     "kind": "kist",
+     "along": -3.24,
+     "side": -6.76,
+     "angle": -1.56
+    },
+    {
+     "kind": "vaandel",
+     "along": -8.68,
+     "side": -6.83,
+     "angle": -1.86
+    },
+    {
+     "kind": "vaandel",
+     "along": 3.6,
+     "side": -10.44,
+     "angle": -1.86
+    },
+    {
+     "kind": "spandoek",
+     "along": -3.1,
+     "side": -10.55,
+     "angle": -1.86,
+     "text": "layers.banner.eierballen-op-de-wal"
+    }
+   ],
+   "people": [
+    {
+     "kind": "juichen",
+     "along": -3.77,
+     "side": -4.31,
+     "angle": 0.66
+    },
+    {
+     "kind": "speler",
+     "along": 1.02,
+     "side": -7.18,
+     "angle": -4.26
+    },
+    {
+     "kind": "zwaaien",
+     "along": -6.75,
+     "side": -5.94,
+     "angle": -1.26
+    },
+    {
+     "kind": "speler",
+     "along": 2.08,
+     "side": -4.99,
+     "angle": -4.46
+    },
+    {
+     "kind": "zwaaien",
+     "along": -0.26,
+     "side": -8.68,
+     "angle": -4.86
+    },
+    {
+     "kind": "kijker",
+     "along": -7.45,
+     "side": -4.06,
+     "angle": -0.66
+    }
+   ]
+  }
+ ],
+ "figures": {
+  "M01": [
+   {
+    "speaker": "speaker.berend-bos",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M02": [
+   {
+    "speaker": "speaker.durk",
+    "action": "Move",
+    "along": 5.2,
+    "side": 1.6
+   },
+   {
+    "speaker": "speaker.douwe",
+    "action": "Move",
+    "along": 5.4,
+    "side": -0.4
+   }
+  ],
+  "M03": [
+   {
+    "speaker": "speaker.loketbediende",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M05": [
+   {
+    "speaker": "speaker.sjoerd",
+    "action": "Clap",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M09": [
+   {
+    "speaker": "speaker.geesje",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M10": [
+   {
+    "speaker": "speaker.jelle-terpstra",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   },
+   {
+    "speaker": "speaker.durk",
+    "action": "Move",
+    "along": 3,
+    "side": 1.5
+   },
+   {
+    "speaker": "speaker.douwe",
+    "action": "Move",
+    "along": 3,
+    "side": 2.9
+   }
+  ],
+  "M12": [
+   {
+    "speaker": "speaker.rotor-roelf",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M15": [
+   {
+    "speaker": "speaker.roelfien",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M08": [
+   {
+    "speaker": "speaker.oma-trijntje",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M04": [
+   {
+    "speaker": "speaker.duivenmelker-bert",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M11": [
+   {
+    "speaker": "speaker.kapitein-klaas",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M13": [
+   {
+    "speaker": "speaker.lammert",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M14": [
+   {
+    "speaker": "speaker.jelle-terpstra",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M16": [
+   {
+    "speaker": "speaker.geert",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M17": [
+   {
+    "speaker": "speaker.edzo",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M18": [
+   {
+    "speaker": "speaker.accountmanager",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M19": [
+   {
+    "speaker": "speaker.jurylid",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M20": [
+   {
+    "speaker": "speaker.berend-bos",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M22": [
+   {
+    "speaker": "speaker.henk",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M23": [
+   {
+    "speaker": "speaker.edzo",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M24": [
+   {
+    "speaker": "speaker.duivenmelker-bert",
+    "action": "Clap",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M25": [
+   {
+    "speaker": "speaker.jelle-terpstra",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   },
+   {
+    "speaker": "speaker.durk",
+    "action": "Move",
+    "along": 3,
+    "side": 1.5
+   },
+   {
+    "speaker": "speaker.douwe",
+    "action": "Move",
+    "along": 3,
+    "side": 2.9
+   }
+  ],
+  "M26": [
+   {
+    "speaker": "speaker.berend-bos",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   },
+   {
+    "speaker": "speaker.jelle-terpstra",
+    "action": "Move",
+    "along": 3,
+    "side": 1.5
+   },
+   {
+    "speaker": "speaker.durk",
+    "action": "Move",
+    "along": 3,
+    "side": 2.9
+   },
+   {
+    "speaker": "speaker.douwe",
+    "action": "Move",
+    "along": 3,
+    "side": 4.3
+   }
+  ],
+  "M27": [
+   {
+    "speaker": "speaker.willemien",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M28": [
+   {
+    "speaker": "speaker.willemien",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M29": [
+   {
+    "speaker": "speaker.willemien",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ],
+  "M30": [
+   {
+    "speaker": "speaker.berend-bos",
+    "action": "Move",
+    "along": 0,
+    "side": 0
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "fail:M01",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M01.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m0/fail_0_anita.mp3",
+     "seconds": 2.74
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M01.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_schrijft_er_vast_een_brief_o_10ea5381.mp3",
+     "seconds": 1.63
+    }
+   ]
+  },
+  {
+   "id": "fail:M02",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M02.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/mijn_pas_bij_de_pliesie_7eff25e1.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M02.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/daar_is_hij_tenminste_veilig_d7ff9c77.mp3",
+     "seconds": 1.46
+    }
+   ]
+  },
+  {
+   "id": "fail:M03",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M03.0",
+     "channel": "stem",
+     "seconds": 2.64
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M03.1",
+     "channel": "stem",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fail:M05",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M05.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m2/fail_0_tammo.mp3",
+     "seconds": 2.5
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M05.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m2/fail_1_anita.mp3",
+     "seconds": 2.08
+    }
+   ]
+  },
+  {
+   "id": "fail:M09",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M09.0",
+     "channel": "stem",
+     "seconds": 4.21
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M09.1",
+     "channel": "stem",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M09.2",
+     "channel": "stem",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fail:M10",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M10.0",
+     "channel": "stem",
+     "seconds": 4.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M10.1",
+     "channel": "stem",
+     "seconds": 2.79
+    }
+   ]
+  },
+  {
+   "id": "fail:M12",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M12.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/die_ballon_is_sneller_dan_hij_er_efd02f39.mp3",
+     "seconds": 2.59
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M12.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/alles_van_jelle_is_sneller_dan_h_80bd06d3.mp3",
+     "seconds": 2.77
+    }
+   ]
+  },
+  {
+   "id": "fail:M15",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M15.0",
+     "channel": "stem",
+     "seconds": 2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M15.1",
+     "channel": "stem",
+     "seconds": 1.93
+    }
+   ]
+  },
+  {
+   "id": "fail:M07",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M07.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/weg_is_het_vet_5e7397b4.mp3",
+     "seconds": 0.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M07.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_gaan_we_het_halen_nog_een_ke_eb567ada.mp3",
+     "seconds": 3
+    }
+   ]
+  },
+  {
+   "id": "fail:M08",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M08.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m6/fail_0_tammo.mp3",
+     "seconds": 2.24
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M08.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m6/fail_1_anita.mp3",
+     "seconds": 2.44
+    }
+   ]
+  },
+  {
+   "id": "fail:M04",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M04.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/hij_wilde_alleen_maar_brood_c76294dc.mp3",
+     "seconds": 1.73
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M04.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/jij_stuurt_tammo_niet_het_brood_f30be497.mp3",
+     "seconds": 2.28
+    }
+   ]
+  },
+  {
+   "id": "fail:M06",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M06.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/nou_zien_ze_ons_we_l_8692ca21.mp3",
+     "seconds": 3.83
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M06.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/drie_minuten_is_kort_4c41a096.mp3",
+     "seconds": 2.77
+    }
+   ]
+  },
+  {
+   "id": "fail:M11",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M11.0",
+     "channel": "stem",
+     "seconds": 3.21
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M11.1",
+     "channel": "stem",
+     "seconds": 2.79
+    }
+   ]
+  },
+  {
+   "id": "fail:M13",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M13.0",
+     "channel": "stem",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M13.1",
+     "channel": "stem",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fail:M14",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M14.0",
+     "channel": "stem",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M14.1",
+     "channel": "stem",
+     "seconds": 2.14
+    }
+   ]
+  },
+  {
+   "id": "fail:M16",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M16.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m5/fail_0_anita.mp3",
+     "seconds": 2.65
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M16.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/story/m5/fail_1_tammo.mp3",
+     "seconds": 1.77
+    }
+   ]
+  },
+  {
+   "id": "fail:M17",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M17.0",
+     "channel": "stem",
+     "seconds": 1.86
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M17.1",
+     "channel": "stem",
+     "seconds": 1.93
+    }
+   ]
+  },
+  {
+   "id": "fail:M18",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M18.0",
+     "channel": "stem",
+     "seconds": 2.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M18.1",
+     "channel": "stem",
+     "seconds": 2.93
+    }
+   ]
+  },
+  {
+   "id": "fail:M19",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M19.0",
+     "channel": "stem",
+     "seconds": 2.14
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M19.1",
+     "channel": "stem",
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "id": "fail:M20",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M20.0",
+     "channel": "stem",
+     "seconds": 3
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M20.1",
+     "channel": "stem",
+     "seconds": 3.07
+    }
+   ]
+  },
+  {
+   "id": "fail:M21",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M21.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/die_trein_wacht_niet_nog_een_kee_1b16d45c.mp3",
+     "seconds": 1.95
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M21.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_komt_terug_hij_mist_grunn_nu_c4581a54.mp3",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "fail:M22",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M22.0",
+     "channel": "stem",
+     "seconds": 2.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M22.1",
+     "channel": "stem",
+     "seconds": 2.14
+    }
+   ]
+  },
+  {
+   "id": "fail:M23",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M23.0",
+     "channel": "stem",
+     "seconds": 2.36
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M23.1",
+     "channel": "stem",
+     "seconds": 2.57
+    }
+   ]
+  },
+  {
+   "id": "fail:M24",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M24.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/die_meeuwen_waren_groter_dan_mij_57a7cbcf.mp3",
+     "seconds": 2.16
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M24.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/alles_is_groter_dan_een_duif_dui_0ada105a.mp3",
+     "seconds": 4.07
+    }
+   ]
+  },
+  {
+   "id": "fail:M25",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M25.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/omelet_achterin_overal_50b32ed9.mp3",
+     "seconds": 2.54
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M25.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_halen_we_nieuwe_die_kippen_l_ed98669e.mp3",
+     "seconds": 3.45
+    }
+   ]
+  },
+  {
+   "id": "fail:M26",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M26.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_is_weg_met_de_bal_plan_b_tam_cdf67fd2.mp3",
+     "seconds": 2.5
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M26.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/plan_a_is_ook_van_jou_0ede5c78.mp3",
+     "seconds": 2.05
+    }
+   ]
+  },
+  {
+   "id": "fail:M27",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M27.0",
+     "channel": "stem",
+     "seconds": 1.93
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M27.1",
+     "channel": "stem",
+     "seconds": 2.71
+    }
+   ]
+  },
+  {
+   "id": "fail:M28",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M28.0",
+     "channel": "stem",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M28.1",
+     "channel": "stem",
+     "seconds": 1.8
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M28.2",
+     "channel": "stem",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fail:M29",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M29.0",
+     "channel": "stem",
+     "seconds": 1.93
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M29.1",
+     "channel": "stem",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "fail:M30",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "layers.fail.M30.0",
+     "channel": "stem",
+     "seconds": 3.86
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "layers.fail.M30.1",
+     "channel": "stem",
+     "seconds": 3.07
+    }
+   ]
+  }
+ ],
+ "icons": {
+  "M01": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 17v-3a1 1 0 0 1 1-1h1.6l1.6-4.6a1 1 0 0 1 .9-.4H15a1 1 0 0 1 .8.4l2.8 4.6H21a1 1 0 0 1 1 1v3h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0zM7.3 9.5L6 13h5V9.5zM13 9.5V13h4.4l-2-3.5zM7 15.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17 15.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z\"/>",
+  "M02": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4 2.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM6 4.6v5h12v-5zM8 12.6V14h8v-1.4zM9 18h6v3.5H9z\"/>",
+  "M03": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 6h18v4.2a2 2 0 0 0 0 3.6V18H3v-4.2a2 2 0 0 0 0-3.6zM7 9v2h4V9zM7 13v2h6v-2zM15.5 9.5v5H17v-5z\"/>",
+  "M05": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 16m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M18 16m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M6 16l3.6-6.5h6.2L18 16M9.6 9.5l4 6.5H6M15.8 9.5l-1-3h2.6M8 7h3.2\"/>",
+  "M09": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 2.5c3.6 0 6.5 6 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 2.5 12 2.5zM9.4 7.6c-.9 1.4-1.4 3-1.5 4.4h1.6c.1-1.1.5-2.4 1.2-3.5z\"/>",
+  "M10": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 17v-3a1 1 0 0 1 1-1h1.6l1.6-4.6a1 1 0 0 1 .9-.4H15a1 1 0 0 1 .8.4l2.8 4.6H21a1 1 0 0 1 1 1v3h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0zM7.3 9.5L6 13h5V9.5zM13 9.5V13h4.4l-2-3.5zM7 15.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17 15.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z\"/>",
+  "M12": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 10h6a5 4 0 0 1 0 8H8a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM14 11.4v3h2.4a2.6 1.5 0 0 0 0-3zM1.5 12H6v1.6H1.5zM1.5 9.5h1.6V12H1.5zM5 6.5h14v1.4H5zM11.3 7.9h1.4V10h-1.4zM9 18h1.3v2H9zM15 18h1.3v2H15zM7 20h11v1.4H7z\"/>",
+  "M07": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 2.5c3.5 4.6 6.5 8.4 6.5 12a6.5 6.5 0 0 1-13 0c0-3.6 3-7.4 6.5-12zM8.6 14.5a3.4 3.4 0 0 0 3.4 3.4v-1.6a1.8 1.8 0 0 1-1.8-1.8z\"/>",
+  "M08": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M13.5 2.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12.6 8.4L10.6 14l3 2.2V21M10.6 14L8 20.6M12.6 8.4l3.4 3 3-.6M12.6 8.4l-3.8 1.8-1.2 3\"/>",
+  "M04": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 13c3-1 5.2-4 9-4 1.6 0 2.6-1.6 3.8-2.6 1.2-.9 2.9-.6 3.7.5l1.5.5-1.6.8c.2 3.7-2.3 7-6.4 7.8L10 20H7.5l1.8-3.4C6.6 16.4 4.4 15 3 13zM17.6 7.8a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z\"/>",
+  "M06": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 2.5L22 8H2zM4 9.5h2.5v8H4zM8.5 9.5H11v8H8.5zM13 9.5h2.5v8H13zM17.5 9.5H20v8h-2.5zM2 19h20v2.5H2z\"/>",
+  "M11": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 16h18l-3 4.5H6zM11 3h1.4v12.5H11zM12.8 4L20 14.5h-7.2zM10.6 6L5 14.5h5.6z\"/>",
+  "M16": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M5 5h11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 8v9h1.4V8zM11.6 8v9H13V8zM4.6 5a2.4 2.4 0 0 1 3.2-2.6 3 3 0 0 1 5.2 0A2.4 2.4 0 0 1 16.4 5zM16 8h2.5A2.5 2.5 0 0 1 21 10.5v3a2.5 2.5 0 0 1-2.5 2.5H16v-2h2.3a.7.7 0 0 0 .7-.7v-2.6a.7.7 0 0 0-.7-.7H16z\"/>",
+  "M21": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zM14.9 16.5l1.6-1.6 5.3 5.3-1.6 1.6z\"/>",
+  "M24": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M11 1.8L13 8H9zM9 8h4v13H9zM13 9h8l-2 3 2 3h-8zM10.3 11v2.4h1.4V11z\"/>",
+  "M25": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 2.5c3.6 0 6.5 6 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 2.5 12 2.5zM9.4 7.6c-.9 1.4-1.4 3-1.5 4.4h1.6c.1-1.1.5-2.4 1.2-3.5z\"/>",
+  "M26": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM10 6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM13.8 8.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zM11 10.2a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zM8 14.5h8l-1.6 3H9.6zM10.8 17.5h2.4v2h-2.4zM7.5 19.5h9v2h-9z\"/>",
+  "snackbaroverlast": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 9h4l5-4v14l-5-4H3z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M16 8.5a4.5 4.5 0 0 1 0 7M18.8 6a8 8 0 0 1 0 12\"/>",
+  "picknickgans": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 6a2 2 0 1 1 3 1.7V12c0 2 1.5 3 4 3h3a3 3 0 0 1-3 3H9a4 4 0 0 1-4-4M5 6.5H3.5\"/>",
+  "trouwfoto": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4 7h3l1.5-2h7L17 7h3v12H4z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6\"/>",
+  "vismarktkat": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 18c0-5 3-8 8-8s8 3 8 8zM6 9l1-4 3 3M18 9l-1-4-3 3\"/>",
+  "hangendekeuken": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 10h14l-1.5 8h-11zM9 6c0-2 3-2 3-4M14 6c0-2 3-2 3-4\"/>",
+  "schansbeleg": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 19V9l3 2 3-2 3 2 3-2 3 2v10zM8 19v-4h8v4\"/>",
+  "kwelderselfie": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 11a3 3 0 1 0 0 6a3 3 0 1 0 0-6\"/>",
+  "kanoinhaven": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2 14c6 4 14 4 20 0M5 13l14-3M2 19c3 1.5 6 1.5 9 0s6-1.5 9 0\"/>",
+  "havenmeeuw": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2 11c4-5 8-5 10 0 2-5 6-5 10 0M12 11v8\"/>",
+  "veenwagen": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 15h18v-5H8l-2 5M7 18a2 2 0 1 0 0 .1M17 18a2 2 0 1 0 0 .1\"/>",
+  "zernikeusb": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8 4h8v6H8zM9 10v10h6V10M10 6h4\"/>",
+  "stationskoffer": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 8h14v11H5zM9 8V5h6v3M5 13h14\"/>",
+  "pauwbijnienoord": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 20V9M12 9c-5-1-8-4-9-7 5 0 8 3 9 7zM12 9c5-1 8-4 9-7-5 0-8 3-9 7z\"/>",
+  "koefietspad": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 9h14v8H5zM5 9L3 6M19 9l2-3M8 17v3M16 17v3M9 12h.1M15 12h.1\"/>",
+  "aakerkklok": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3l7 5v3H5V8zM7 11v9h10v-9M12 14v3\"/>",
+  "wadfles": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10 3h4v3l2 3v11H8V9l2-3zM10 13h4\"/>",
+  "wadklomp": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 15h13c3 0 5-2 5-4h-6l-2-3H6l-3 4zM9 8V4l4 4\"/>",
+  "wadeenden": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 14a5 4 0 0 0 10 0zM14 11a2.5 2.5 0 1 1 3-3h3l-2 2M4 19c3 1.5 6 1.5 9 0s6-1.5 9 0\"/>",
+  "wadlamp": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3v4M8 7h8l-1 6H9zM12 13v8M5 4l1 1M19 4l-1 1\"/>",
+  "wadsok": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8 3h6v8l4 5a3 3 0 0 1-4 4l-6-6zM8 7h6\"/>",
+  "wadbel": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3v2M7 16V11a5 5 0 0 1 10 0v5l2 2H5zM10 20h4\"/>",
+  "hogbeschuit": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 12a8 4 0 0 0 16 0a8 4 0 0 0-16 0zM4 12v2a8 4 0 0 0 16 0v-2\"/>",
+  "hogtoeter": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 10h4l8-5v14l-8-5H3zM18 9l3-2M18 15l3 2\"/>",
+  "hograsnaam": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 4c4 0 7 3 7 7s-3 9-7 9-7-5-7-9 3-7 7-7zM10 10h.1M14 13h.1\"/>",
+  "hogbrug": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2 18h20M4 18v-6h7l6-6M17 6l3 3M2 21c3 1.5 6 1.5 9 0s6-1.5 9 0\"/>",
+  "hogproef": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 14h6M15 14h6M9 14h6M4 14a2.5 3 0 0 0 5 0M10 14a2.5 3 0 0 0 5 0M16 14a2.5 3 0 0 0 5 0\"/>",
+  "hogronde": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2 16h20v-6H9l-3 6M7 19a2 2 0 1 0 0 .1M17 19a2 2 0 1 0 0 .1M12 7h8\"/>",
+  "stkaasweger": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 20h16M12 20V6M5 9h14M5 9l-2 5h4zM19 9l-2 5h4z\"/>",
+  "stwoonboot": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 15h18l-2 4H5zM6 15v-5h8v5M10 10V4M10 4l8 3M12 5.5l-1 2M15 6.4l-1 2\"/>",
+  "stspandoek": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 5v15M21 5v15M3 7h18v7H3zM7 10.5h10\"/>",
+  "stzonnewijzer": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 13a8 8 0 1 0 0 .1M12 13l5-5M12 13V6\"/>",
+  "stlampionnen": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2 5c6 3 14 3 20 0M7 7v2M12 8v2M17 7v2M7 13a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4M12 14a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4M17 13a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4\"/>",
+  "strondleiding": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 11a6 6 0 0 1 12 0zM10 11v8a2 2 0 0 0 4 0M18 8l3-2M18 12h3\"/>",
+  "wkkloostertuin": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 21V11M12 11c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5z\"/>",
+  "wktoerclub": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 17a3 3 0 1 0 0 .1M18 17a3 3 0 1 0 0 .1M6 17l4-7h5l3 7M10 10l-1-3M14 4h6l-2 2 2 2h-6\"/>",
+  "wkmolen": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 21l1.5-9h3L15 21M12 12l-6-6M12 12l6-6M12 12l-6 6M12 12l6 6\"/>",
+  "wkstilleles": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 18c3 1.5 6 1.5 9 0s6-1.5 9 0M6 15h12l-2 2H8zM12 15V4l5 9h-5\"/>",
+  "wkcourgette": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 17c0-4 6-10 12-12 2 1 2 3 1 5-3 5-9 9-13 7zM17 5l2-2\"/>",
+  "wkvlieger": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 2l6 7-6 7-6-7zM12 16c-1 2 1 3 0 5M11 18h-2M13 20h2\"/>"
+ }
+}

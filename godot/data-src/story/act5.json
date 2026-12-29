@@ -1,0 +1,1238 @@
+{
+ "format": 1,
+ "act": 5,
+ "steps": [
+  {
+   "id": "F1",
+   "order": 261,
+   "kind": "activity",
+   "title": "story.F1.title",
+   "lead": "story.F1.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10066.26,
+      "y": -3129.09,
+      "radius": 500
+     },
+     "label": "story.F1.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "F1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M22",
+   "order": 262,
+   "kind": "mission",
+   "title": "story.M22.title",
+   "lead": "story.M22.lead",
+   "leadSpeaker": "speaker.tammo",
+   "reward": 500,
+   "start": {
+    "x": -10482.8,
+    "y": -3167.02,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M22.1"
+     ]
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10335.78,
+      "y": -3303.34,
+      "radius": 18
+     },
+     "label": "story.M22.stage1.label",
+     "ifTag": "bal",
+     "say": "story.M22.stage1.say"
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": -10482.8,
+      "y": -3167.02,
+      "radius": 10
+     },
+     "seconds": 6,
+     "label": "story.M22.stage2.label",
+     "say": "story.M22.stage2.say",
+     "ticks": [
+      "story.M22.stage2.tick0",
+      "story.M22.stage2.tick1"
+     ],
+     "card": {
+      "goal": "story.M22.stage2.card.goal"
+     }
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M22.2"
+     ],
+     "label": "story.M22.stage3.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "boarded:M22",
+     "count": 1,
+     "label": "story.M22.stage4.label",
+     "say": "story.M22.stage4.say"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10403.8,
+      "y": -3167.02,
+      "radius": 20
+     },
+     "mud": true,
+     "label": "story.M22.stage5.label",
+     "mode": "vehicle",
+     "say": "story.M22.stage5.say",
+     "card": {
+      "goal": "story.M22.stage5.card.goal",
+      "outcome": "story.M22.stage5.card.outcome"
+     }
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10344.8,
+      "y": -3233.02,
+      "radius": 20
+     },
+     "label": "story.M22.stage6.label",
+     "fails": [
+      {
+       "signal": "caught:M22",
+       "reason": "story.M22.stage6.fail0"
+      }
+     ],
+     "mode": "vehicle",
+     "say": "story.M22.stage6.say",
+     "pursuer": {
+      "behind": 35,
+      "cruise": 13,
+      "caught": 6,
+      "caughtFor": 5,
+      "shake": 140
+     }
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -10302.8,
+      "y": -3257.02,
+      "radius": 24
+     },
+     "mud": true,
+     "label": "story.M22.stage7.label",
+     "cues": [
+      "M22.3:0-4"
+     ],
+     "mode": "vehicle",
+     "say": "story.M22.stage7.say"
+    },
+    {
+     "kind": "signal",
+     "signal": "timing:M22",
+     "count": 3,
+     "label": "story.M22.stage8.label",
+     "cues": [
+      "M22.3:4-"
+     ],
+     "say": "story.M22.stage8.say"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M22.4"
+     ],
+     "label": "story.M22.stage9.label"
+    }
+   ],
+   "outro": [],
+   "fails": [
+    {
+     "signal": "vehicle:gone",
+     "reason": "story.M22.fail0"
+    },
+    {
+     "signal": "vehicle:wrecked",
+     "reason": "story.M22.fail1"
+    },
+    {
+     "signal": "vehicle:left",
+     "reason": "story.M22.fail2"
+    }
+   ]
+  },
+  {
+   "id": "d15x-pand",
+   "order": 263,
+   "kind": "activity",
+   "title": "story.d15x-pand.title",
+   "lead": "story.d15x-pand.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 224.24,
+      "y": 404.04,
+      "radius": 250
+     },
+     "label": "story.d15x-pand.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "d15x-pand"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h15-horloge",
+   "order": 264,
+   "kind": "activity",
+   "title": "story.h15-horloge.title",
+   "lead": "story.h15-horloge.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 224.24,
+      "y": 404.04,
+      "radius": 250
+     },
+     "label": "story.h15-horloge.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h15-horloge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h15y-geld",
+   "order": 265,
+   "kind": "activity",
+   "title": "story.h15y-geld.title",
+   "lead": "story.h15y-geld.lead",
+   "leadSpeaker": "speaker.tammo",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:studentenfeest",
+     "count": 3,
+     "label": "story.h15y-geld.goal"
+    }
+   ]
+  },
+  {
+   "id": "h15-jas",
+   "order": 266,
+   "kind": "activity",
+   "title": "story.h15-jas.title",
+   "lead": "story.h15-jas.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 350
+     },
+     "label": "story.h15-jas.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h15-jas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h15y-stoelen",
+   "order": 267,
+   "kind": "activity",
+   "title": "story.h15y-stoelen.title",
+   "lead": "story.h15y-stoelen.lead",
+   "leadSpeaker": "speaker.tessa",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:marktkraam",
+     "count": 3,
+     "label": "story.h15y-stoelen.goal"
+    }
+   ]
+  },
+  {
+   "id": "h15-brief",
+   "order": 268,
+   "kind": "activity",
+   "title": "story.h15-brief.title",
+   "lead": "story.h15-brief.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -1297.97,
+      "y": -1103.96,
+      "radius": 25
+     },
+     "label": "story.h15-brief.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h15-brief"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d15x-tamtes",
+   "order": 269,
+   "kind": "activity",
+   "title": "story.d15x-tamtes.title",
+   "lead": "story.d15x-tamtes.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -5337.77,
+      "y": 496.49,
+      "radius": 450
+     },
+     "label": "story.d15x-tamtes.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "d15x-tamtes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h15y-loket",
+   "order": 270,
+   "kind": "activity",
+   "title": "story.h15y-loket.title",
+   "lead": "story.h15y-loket.lead",
+   "leadSpeaker": "speaker.tessa",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:loket",
+     "count": 3,
+     "label": "story.h15y-loket.goal"
+    }
+   ]
+  },
+  {
+   "id": "h15y-zitting",
+   "order": 271,
+   "kind": "activity",
+   "title": "story.h15y-zitting.title",
+   "lead": "story.h15y-zitting.lead",
+   "leadSpeaker": "speaker.tammo",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:rechtbank",
+     "count": 2,
+     "label": "story.h15y-zitting.goal"
+    }
+   ]
+  },
+  {
+   "id": "h15y-uitnodigingen",
+   "order": 272,
+   "kind": "activity",
+   "title": "story.h15y-uitnodigingen.title",
+   "lead": "story.h15y-uitnodigingen.lead",
+   "leadSpeaker": "speaker.tessa",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:bezorger",
+     "count": 3,
+     "label": "story.h15y-uitnodigingen.goal"
+    }
+   ]
+  },
+  {
+   "id": "h15y-nachttaxi",
+   "order": 273,
+   "kind": "activity",
+   "title": "story.h15y-nachttaxi.title",
+   "lead": "story.h15y-nachttaxi.lead",
+   "leadSpeaker": "speaker.tammo",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:taxinacht",
+     "count": 3,
+     "label": "story.h15y-nachttaxi.goal"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "order": 274,
+   "kind": "activity",
+   "title": "story.F2.title",
+   "lead": "story.F2.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -5337.77,
+      "y": 496.49,
+      "radius": 450
+     },
+     "label": "story.F2.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "F2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d15x-eerstebak",
+   "order": 275,
+   "kind": "activity",
+   "title": "story.d15x-eerstebak.title",
+   "lead": "story.d15x-eerstebak.lead",
+   "leadSpeaker": "speaker.tessa",
+   "done": "story.d15x-eerstebak.done",
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:snackwagen",
+     "count": 3,
+     "label": "story.d15x-eerstebak.goal"
+    }
+   ]
+  },
+  {
+   "id": "d15x-proefdag",
+   "order": 276,
+   "kind": "activity",
+   "title": "story.d15x-proefdag.title",
+   "lead": "story.d15x-proefdag.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.d15x-proefdag.done",
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:snackwagen",
+     "count": 4,
+     "label": "story.d15x-proefdag.goal"
+    }
+   ]
+  },
+  {
+   "id": "d16x-route",
+   "order": 277,
+   "kind": "activity",
+   "title": "story.d16x-route.title",
+   "lead": "story.d16x-route.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 78.25,
+      "y": 179.36,
+      "radius": 250
+     },
+     "label": "story.d16x-route.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "d16x-route"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M23",
+   "order": 278,
+   "kind": "mission",
+   "title": "story.M23.title",
+   "lead": "story.M23.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 500,
+   "start": {
+    "x": -10482.8,
+    "y": -3167.02,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M23.1"
+     ]
+    },
+    {
+     "kind": "choice",
+     "label": "story.M23.stage1.label",
+     "question": "story.M23.stage1.question",
+     "options": [
+      {
+       "label": "story.M23.stage1.option0",
+       "reply": "story.M23.stage1.reply0",
+       "tag": "bond-bus"
+      },
+      {
+       "label": "story.M23.stage1.option1",
+       "reply": "story.M23.stage1.reply1",
+       "tag": "bond-trekker"
+      },
+      {
+       "label": "story.M23.stage1.option2",
+       "reply": "story.M23.stage1.reply2",
+       "tag": "bond-scooter"
+      }
+     ],
+     "say": "story.M23.stage1.say"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M23.6"
+     ],
+     "scenesByTag": [
+      {
+       "tag": "bond-bus",
+       "scene": "M23.6"
+      },
+      {
+       "tag": "bond-trekker",
+       "scene": "M23.7"
+      },
+      {
+       "tag": "bond-scooter",
+       "scene": "M23.8"
+      }
+     ],
+     "label": "story.M23.stage2.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "boarded:M23",
+     "count": 1,
+     "label": "story.M23.stage3.label",
+     "say": "story.M23.stage3.say"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -7074.33,
+      "y": -3951.88,
+      "radius": 45
+     },
+     "label": "story.M23.stage4.label",
+     "cues": [
+      "M23.2"
+     ],
+     "fails": [
+      {
+       "signal": "lost:M23",
+       "reason": "story.M23.stage4.fail0"
+      }
+     ],
+     "mode": "vehicle",
+     "say": "story.M23.stage4.say",
+     "card": {
+      "goal": "story.M23.stage4.card.goal",
+      "outcome": "story.M23.stage4.card.outcome"
+     }
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M23.3"
+     ],
+     "label": "story.M23.stage5.label"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4296.27,
+      "y": 447.11,
+      "radius": 45
+     },
+     "label": "story.M23.stage6.label",
+     "fails": [
+      {
+       "signal": "lost:M23",
+       "reason": "story.M23.stage6.fail0"
+      }
+     ],
+     "mode": "vehicle",
+     "say": "story.M23.stage6.say"
+    },
+    {
+     "kind": "goto",
+     "at": {
+      "x": 188.69,
+      "y": 65.04,
+      "radius": 30
+     },
+     "label": "story.M23.stage7.label",
+     "fails": [
+      {
+       "signal": "lost:M23",
+       "reason": "story.M23.stage7.fail0"
+      }
+     ],
+     "mode": "vehicle",
+     "say": "story.M23.stage7.say",
+     "card": {
+      "goal": "story.M23.stage7.card.goal",
+      "outcome": "story.M23.stage7.card.outcome"
+     }
+    }
+   ],
+   "outro": [
+    "M23.4"
+   ],
+   "fails": [
+    {
+     "signal": "vehicle:gone",
+     "reason": "story.M23.fail0"
+    },
+    {
+     "signal": "vehicle:wrecked",
+     "reason": "story.M23.fail1"
+    },
+    {
+     "signal": "vehicle:left",
+     "reason": "story.M23.fail2"
+    }
+   ],
+   "cues": [
+    {
+     "when": "after",
+     "scene": "R5.0"
+    }
+   ]
+  },
+  {
+   "id": "M24",
+   "order": 279,
+   "kind": "mission",
+   "title": "story.M24.title",
+   "lead": "story.M24.lead",
+   "leadSpeaker": "speaker.tammo",
+   "reward": 600,
+   "start": {
+    "x": 205.43,
+    "y": 49.3,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M24.1"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "pigeon:M24",
+     "count": 5,
+     "distinct": true,
+     "label": "story.M24.stage1.label",
+     "cues": [
+      "M24.2"
+     ],
+     "say": "story.M24.stage1.say"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M24.3"
+     ],
+     "label": "story.M24.stage2.label"
+    }
+   ],
+   "outro": [],
+   "cues": [
+    {
+     "when": "after",
+     "scene": "O10"
+    }
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.tammo",
+     "text": "story.M24.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.M24.app1"
+    }
+   ]
+  },
+  {
+   "id": "h16y-suiker",
+   "order": 280,
+   "kind": "activity",
+   "title": "story.h16y-suiker.title",
+   "lead": "story.h16y-suiker.lead",
+   "leadSpeaker": "speaker.tessa",
+   "done": "story.h16y-suiker.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:suikerbieten",
+     "count": 2,
+     "label": "story.h16y-suiker.goal"
+    }
+   ]
+  },
+  {
+   "id": "M25",
+   "order": 281,
+   "kind": "mission",
+   "title": "story.M25.title",
+   "lead": "story.M25.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 600,
+   "start": {
+    "x": -289.25,
+    "y": -106.7,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M25.1"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "bake:M25",
+     "count": 1,
+     "label": "story.M25.stage1.label",
+     "cues": [
+      "M25.2"
+     ],
+     "say": "story.M25.stage1.say",
+     "card": {
+      "goal": "story.M25.stage1.card.goal",
+      "outcome": "story.M25.stage1.card.outcome"
+     }
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M25.3"
+     ],
+     "label": "story.M25.stage2.label"
+    }
+   ],
+   "outro": [
+    "M25.4",
+    "M25.6"
+   ],
+   "cues": [
+    {
+     "when": "start",
+     "scene": "R5.2"
+    }
+   ]
+  },
+  {
+   "id": "h16y-school",
+   "order": 282,
+   "kind": "activity",
+   "title": "story.h16y-school.title",
+   "lead": "story.h16y-school.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.h16y-school.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:schoolrit",
+     "count": 2,
+     "label": "story.h16y-school.goal"
+    }
+   ]
+  },
+  {
+   "id": "d16x-taxi",
+   "order": 283,
+   "kind": "activity",
+   "title": "story.d16x-taxi.title",
+   "lead": "story.d16x-taxi.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 78.25,
+      "y": 179.36,
+      "radius": 250
+     },
+     "label": "story.d16x-taxi.goal"
+    },
+    {
+     "kind": "signal",
+     "signal": "sidejob:taxi",
+     "count": 3,
+     "label": "story.d16x-taxi.work"
+    }
+   ]
+  },
+  {
+   "id": "d16x-hindrik",
+   "order": 284,
+   "kind": "activity",
+   "title": "story.d16x-hindrik.title",
+   "lead": "story.d16x-hindrik.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 37.66,
+      "y": 230.11,
+      "radius": 200
+     },
+     "label": "story.d16x-hindrik.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "d16x-hindrik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M26",
+   "order": 285,
+   "kind": "mission",
+   "title": "story.M26.title",
+   "lead": "story.M26.lead",
+   "leadSpeaker": "speaker.tessa",
+   "reward": 4000,
+   "start": {
+    "x": 176.46,
+    "y": 116.21,
+    "radius": 5
+   },
+   "lateJoin": "open",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.1",
+      "M26.2"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "bake:M26",
+     "count": 3,
+     "label": "story.M26.stage1.label",
+     "cues": [
+      "M26.3:0-5"
+     ],
+     "say": "story.M26.stage1.say",
+     "card": {
+      "goal": "story.M26.stage1.card.goal",
+      "outcome": "story.M26.stage1.card.outcome"
+     }
+    },
+    {
+     "kind": "hold",
+     "at": {
+      "x": 188.69,
+      "y": 65.04,
+      "radius": 9
+     },
+     "seconds": 22,
+     "label": "story.M26.stage2.label",
+     "cues": [
+      "M26.3:5-"
+     ],
+     "mode": "foot",
+     "say": "story.M26.stage2.say",
+     "ticks": [
+      "story.M26.stage2.tick0",
+      "story.M26.stage2.tick1",
+      "story.M26.stage2.tick2"
+     ],
+     "card": {
+      "goal": "story.M26.stage2.card.goal"
+     },
+     "fireworks": {
+      "everyMin": 1,
+      "everyMax": 1.8,
+      "hit": 1.9,
+      "cost": 2
+     },
+     "hitText": "story.M26.stage2.hitText"
+    },
+    {
+     "kind": "signal",
+     "signal": "boarded:M26",
+     "count": 1,
+     "label": "story.M26.stage3.label",
+     "say": "story.M26.stage3.say"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.14"
+     ],
+     "scenesByTag": [
+      {
+       "tag": "bond-trekker",
+       "scene": "M26.15"
+      },
+      {
+       "tag": "bond-scooter",
+       "scene": "M26.16"
+      },
+      {
+       "tag": "bond-bus",
+       "scene": "M26.14"
+      }
+     ],
+     "label": "story.M26.stage4.label"
+    },
+    {
+     "kind": "signal",
+     "signal": "chase:M26",
+     "count": 1,
+     "label": "story.M26.stage5.label",
+     "cues": [
+      "M26.4:0-3"
+     ],
+     "fails": [
+      {
+       "signal": "lost:M26",
+       "reason": "story.M26.stage5.fail0"
+      }
+     ],
+     "say": "story.M26.stage5.say",
+     "card": {
+      "goal": "story.M26.stage5.card.goal",
+      "pressure": "story.M26.stage5.card.pressure",
+      "outcome": "story.M26.stage5.card.outcome"
+     }
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.4:7-14"
+     ],
+     "label": "story.M26.stage6.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.5"
+     ],
+     "label": "story.M26.stage7.label"
+    },
+    {
+     "kind": "choice",
+     "label": "story.M26.stage8.label",
+     "question": "story.M26.stage8.question",
+     "options": [
+      {
+       "label": "story.M26.stage8.option0",
+       "reply": "story.M26.stage8.reply0"
+      },
+      {
+       "label": "story.M26.stage8.option1",
+       "reply": "story.M26.stage8.reply1",
+       "tag": "fout1",
+       "wrong": true
+      },
+      {
+       "label": "story.M26.stage8.option2",
+       "reply": "story.M26.stage8.reply2",
+       "tag": "fout1",
+       "wrong": true
+      }
+     ]
+    },
+    {
+     "kind": "choice",
+     "label": "story.M26.stage9.label",
+     "question": "story.M26.stage9.question",
+     "options": [
+      {
+       "label": "story.M26.stage9.option0",
+       "reply": "story.M26.stage9.reply0"
+      },
+      {
+       "label": "story.M26.stage9.option1",
+       "reply": "story.M26.stage9.reply1",
+       "tag": "fout2",
+       "wrong": true
+      },
+      {
+       "label": "story.M26.stage9.option2",
+       "reply": "story.M26.stage9.reply2"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.6"
+     ],
+     "label": "story.M26.stage10.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.11"
+     ],
+     "label": "story.M26.stage11.label"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "M26.13"
+     ],
+     "label": "story.M26.stage12.label"
+    }
+   ],
+   "outro": [
+    "M26.18",
+    "M26.19",
+    "M26.20",
+    "M26.7",
+    "M26.17",
+    "M26.8"
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.tammo",
+     "text": "story.M26.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.mem",
+     "text": "story.M26.app1"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.M26.app2"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "order": 286,
+   "kind": "activity",
+   "title": "story.F3.title",
+   "lead": "story.F3.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -277.98,
+      "y": -607.34,
+      "radius": 250
+     },
+     "label": "story.F3.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "F3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "order": 287,
+   "kind": "activity",
+   "title": "story.F4.title",
+   "lead": "story.F4.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 240.5,
+      "y": -30.34,
+      "radius": 250
+     },
+     "label": "story.F4.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "F4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "order": 288,
+   "kind": "activity",
+   "title": "story.F5.title",
+   "lead": "story.F5.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -414.8,
+      "y": -805.47,
+      "radius": 250
+     },
+     "label": "story.F5.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "F5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h16-vrijdag",
+   "order": 289,
+   "kind": "activity",
+   "title": "story.h16-vrijdag.title",
+   "lead": "story.h16-vrijdag.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 240.5,
+      "y": -30.34,
+      "radius": 250
+     },
+     "label": "story.h16-vrijdag.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h16-vrijdag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h16-bankje",
+   "order": 290,
+   "kind": "activity",
+   "title": "story.h16-bankje.title",
+   "lead": "story.h16-bankje.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 350
+     },
+     "label": "story.h16-bankje.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h16-bankje"
+     ]
+    }
+   ],
+   "messages": [
+    {
+     "when": "after",
+     "from": "speaker.tessa",
+     "text": "story.h16-bankje.app0"
+    },
+    {
+     "when": "after",
+     "from": "speaker.tammo",
+     "text": "story.h16-bankje.app1"
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "order": 291,
+   "kind": "activity",
+   "title": "story.E.title",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "E1",
+      "E2",
+      "E3"
+     ]
+    }
+   ],
+   "outro": [
+    "h16-oudwoude.2"
+   ]
+  }
+ ]
+}

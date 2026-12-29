@@ -1,0 +1,109 @@
+{
+ "format": 1,
+ "places": {
+  "vismarkt": [
+   21.21,
+   245.59
+  ],
+  "grotemarkt": [
+   162.77,
+   76.17
+  ],
+  "nieuwemarkt": [
+   290,
+   74
+  ],
+  "plantsoen": [
+   120.88,
+   -725.14
+  ]
+ },
+ "events": [
+  {
+   "id": "markt",
+   "lines": [
+    "living.event.markt.0",
+    "living.event.markt.1",
+    "living.event.markt.2",
+    "living.event.markt.3",
+    "living.event.markt.4"
+   ],
+   "extra": [
+    "living.event.markt.role.0",
+    "living.event.markt.role.1"
+   ]
+  },
+  {
+   "id": "artiest",
+   "lines": [
+    "living.event.artiest.0",
+    "living.event.artiest.1",
+    "living.event.artiest.2",
+    "living.event.artiest.3",
+    "living.event.artiest.4"
+   ],
+   "extra": [
+    "living.event.artiest.role.0"
+   ]
+  },
+  {
+   "id": "studentenfeest",
+   "lines": [
+    "living.event.studentenfeest.0",
+    "living.event.studentenfeest.1",
+    "living.event.studentenfeest.2",
+    "living.event.studentenfeest.3",
+    "living.event.studentenfeest.4"
+   ],
+   "extra": [
+    "living.event.studentenfeest.role.0"
+   ]
+  },
+  {
+   "id": "kermis",
+   "lines": [
+    "living.event.kermis.0",
+    "living.event.kermis.1",
+    "living.event.kermis.2",
+    "living.event.kermis.3",
+    "living.event.kermis.4"
+   ],
+   "extra": [
+    "living.event.kermis.role.0"
+   ]
+  },
+  {
+   "id": "wandelgroep",
+   "lines": [
+    "living.event.wandelgroep.0",
+    "living.event.wandelgroep.1",
+    "living.event.wandelgroep.2",
+    "living.event.wandelgroep.3",
+    "living.event.wandelgroep.4"
+   ],
+   "extra": []
+  },
+  {
+   "id": "hardloper",
+   "lines": [
+    "living.event.hardloper.0",
+    "living.event.hardloper.1",
+    "living.event.hardloper.2",
+    "living.event.hardloper.3",
+    "living.event.hardloper.4"
+   ],
+   "extra": []
+  },
+  {
+   "id": "toerist",
+   "lines": [
+    "living.event.toerist.0",
+    "living.event.toerist.1",
+    "living.event.toerist.2",
+    "living.event.toerist.3",
+    "living.event.toerist.4"
+   ],
+   "extra": []
+  }
+ ]
+}

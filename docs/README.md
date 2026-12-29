@@ -40,6 +40,25 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 
 | Document | Waar het over gaat |
 |---|---|
+| [GODOT-ASSETS-ONDERZOEK.md](<GODOT-ASSETS-ONDERZOEK.md>) | Naslag. Zeventien assets uit de Godot Asset Store beoordeeld (28-12): nut, licentie, wat we al hebben, plan op volgorde en open vragen. |
+| [GODOT-AUDIO-RUIS.md](<GODOT-AUDIO-RUIS.md>) | Naslag. Welke opnamen ruis hadden, hoe ze zijn hersteld en welke opnieuw zijn ingesproken. |
+| [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
+| [GODOT-DOORLICHTING.md](<GODOT-DOORLICHTING.md>) | Naslag. Automatische beeldcontrole van een speelbeurt in de Godot-versie: opnemen, controles, verslag en beeldbladen. |
+| [issue-stand-0.75.md](<issue-stand-0.75.md>) | Stand per open issue op 29-12: klaar met bewijs, beeld ontbreekt, of nog werk. |
+| [EINDREVIEW-075.md](<EINDREVIEW-075.md>) | Eindreview voor 0.75.0 (29-12): elk open issue en de gesloten bugs tegen de Godot-code, met het resterende werk in pakketten. |
+| [GODOT-DEKKING-REST.md](<GODOT-DEKKING-REST.md>) | Naslag. De laatste onderdelen van de functie-inventaris en waar ze in de Godot-port zitten. |
+| [GODOT-METING.md](<GODOT-METING.md>) | Naslag. De nulmeting van de Godot-versie en de beeldregressie op vaste camerapunten (#1613, #1301). |
+| [GODOT-PORT-PLAN.md](<GODOT-PORT-PLAN.md>) | Concept 26-12: plan om het spel naar Godot (C#) te porten; na akkoord gaan de besluiten naar ADR's en de fasen naar GitHub. |
+| [GODOT-REGRESSIE.md](<GODOT-REGRESSIE.md>) | Regressiecontrole van de Godot-port: per gesloten bug en speeltestrisico ok, hersteld of hier niet te controleren. |
+| [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |
+| [GODOT-WERKELIJKHEID.md](<GODOT-WERKELIJKHEID.md>) | Naslag. De Godot-wereld naast zomerse straatfoto's: wat is aangepast en wat nog afwijkt. |
+| [GODOT-CONTROLLER-TEST.md](<GODOT-CONTROLLER-TEST.md>) | Checklist. De Godot-versie met een echte Xbox-controller nalopen, ongeveer tien minuten. |
+| [GODOT-INTERIEUR-CSHARP.md](<GODOT-INTERIEUR-CSHARP.md>) | Naslag. De interieurs van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-MODELLEN-CSHARP.md](<GODOT-MODELLEN-CSHARP.md>) | Naslag. De modellen van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
+| [GODOT-KAARTICONEN.md](<GODOT-KAARTICONEN.md>) | Naslag. De beeldtaal van de iconen op de kaart en minikaart van de Godot-versie. |
+| [GODOT-MODELLEN.md](<GODOT-MODELLEN.md>) | Naslag. Een bron per model: welke plekken zelf iets tekenen en wat ervoor in de plaats kwam. |
+| [GODOT-WEBBUILD.md](<GODOT-WEBBUILD.md>) | Naslag. Onderzoek en proef voor een webversie van de Godot-port. |
+| [GODOT-WERELDBOUW-CSHARP.md](<GODOT-WERELDBOUW-CSHARP.md>) | Naslag. De wereldbouw van de Godot-versie in C#. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
 | [SIM-CADANS-21-12.md](<SIM-CADANS-21-12.md>) | Naslag. Trage systemen op eigen cadans met een vaste 60-Hz-klok (#1760): tabel per systeem en wat bewust niet is omgezet |
 | [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (release op een tag, tests in delen, wereldbouw, zware audits, rooktest op Windows), wanneer ze draaien, hoe je een release proeft en wat ze kosten (#1505) |
@@ -57,6 +76,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BEELD-QA-29-11-mensen.md](<BEELD-QA-29-11-mensen.md>) | Beeld-QA van de mensen in het draaiende spel (29-11): Tammo en Tessa, koptelefoon van Rikus (gerepareerd), cutscenes zonder T-pose, zwemmen, hardlopen, wat niet is bekeken. |
 | [AI-TELLS-BEELD-23-11.md](<AI-TELLS-BEELD-23-11.md>) | Beeld-audit op AI-kenmerken (23-11): gevel, deur, markies, bord, bomen, straatgroen en schaal, met de meting en wat is aangepast. |
 | [ART-DIRECTION.md](<ART-DIRECTION.md>) | Canonieke stijlgids voor de 3D-wereld: kleurpaletten, licht, materialen, vormen en kwaliteitsnormen, met scripts/artdirection_audit.mjs als controle. |
+| [ANDROID-GODOT.md](<ANDROID-GODOT.md>) | Naslag. Testversie van de Godot-port op telefoon en Quest 3: welke bestanden en hoe je ze installeert. |
 | [ANDROID.md](<ANDROID.md>) | Lokaal bouwbare debug-APK van het spel (Capacitor-WebView rond de webversie). Alleen voor testen: niets upl… |
 | [ARCHITECTUUR-STAD-NAAR-TEGELS.md](<ARCHITECTUUR-STAD-NAAR-TEGELS.md>) | *Migratieplan voor issue #90, 17 oktober 2026 (stand 0.34 + Unreleased). Historisch: de migratie is |
 | [BAG-LOD22.md](<BAG-LOD22.md>) | Besluit van de eigenaar: de 3D BAG-modellen (LoD 2.2: echte daken met dakkapellen, overstekken en schoorste… |
@@ -239,6 +259,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASEGATE-0.70-11-12.md](<RELEASEGATE-0.70-11-12.md>) | Wat er voor 0.70.0 (kwaliteitsronde: verhaaleinde, bijbanen, politie, levende wereld, fietsen en snelreizen) is gedraaid en wat niet, met wat nog op een eigen branch staat. |
 | [RELEASE-0.71-STAND.md](<RELEASE-0.71-STAND.md>) | Stand van de voorbereiding van 0.71.0 (13-12): per pakket de branch, wat gemerged is en wat blokkeert, de rode punten uit de gerichte controles en de gate-checklist met status. |
 | [RELEASE-0.71-REVIEWPLAN.md](<RELEASE-0.71-REVIEWPLAN.md>) | Plan voor de AI-code-review van 0.71.0: per gebied (netwerk, saves, hostrechten, releaseketen, wereld, speltekst, audio) de bestanden en wat de reviewer naloopt.
+| [TRAILER-GODOT-28-12.md](<TRAILER-GODOT-28-12.md>) | Trailer van de Godot-versie (72 s): wat beter moest, script met shots, muziek en titels, en hoe je hem opnieuw maakt. |
 | [TRAILER-GAMEPLAY-30-11.md](<TRAILER-GAMEPLAY-30-11.md>) | De nieuwe gameplaytrailer voor YouTube (30-11): shotlijst op de Flow-trailertrack, dekking van loopbanen, voertuigen en plekken, wat ontbreekt en de gevonden spelfouten. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
@@ -412,6 +433,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [LOD-GEBOUWEN.md](<LOD-GEBOUWEN.md>) | Gebouwen met vier LOD-niveaus (detail, massa met dak, blok, HLOD per blok): grenzen per stand, de dither in de verre laag, metingen en wat de TOP-5000-agent moet registreren (#1460). |
 | [LOD-DEKKING-19-12.md](<LOD-DEKKING-19-12.md>) | De regel minstens 3 LOD-niveaus per massale of zware modelsoort: dekking per soort en de uitzonderingen met kosten S/M/L (#1460). |
 | [REGIE-RONDE-24-11.md](<REGIE-RONDE-24-11.md>) | De regieronde van 24-11 (#1323, #1325): shotlicht, coverage over de schouder, de nieuwe regieregels in de cutscene-lint met baseline en de contactvellen voor en na. |
+| [LETTERTYPE-LICENTIES.md](<LETTERTYPE-LICENTIES.md>) | Lettertypen met herkomst en licentie; Overpass voor alle borden in de wereld van de Godot-versie. |
 | [MODEL-LICENTIES.md](<MODEL-LICENTIES.md>) | Licenties van 3D-modellen van derden die (omgezet) in de repo staan: bron, licentie (CC0), auteurshandle en waar ze in het spel zitten. |
 | [MEUBEL-LICENTIES.md](<MEUBEL-LICENTIES.md>) | Licenties van de meubels in de flat en de keuken van akte 1 (omgezette CC0-modellen): bron, auteurshandle en waar ze staan. |
 | [MISSIE-AAA-AKTE1-2.md](<MISSIE-AAA-AKTE1-2.md>) | AAA voor akte 1 en 2 (#955, #963): auditkaart per missie (nu, mist, AAA-versie, kosten, stand), de tussen-beats en nasleep, de aankleding bij start en doel, wachten met een tweede wachtende, wat niet is gedaan of bekeken. |

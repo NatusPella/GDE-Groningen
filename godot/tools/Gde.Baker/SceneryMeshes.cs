@@ -1,0 +1,249 @@
+using System.Numerics;
+using Gde.World;
+
+namespace Gde.Baker;
+
+/// <summary>Boards, signs, marinas and decor of one tile. Board text is stored apart (BakedSign) and drawn by the game.</summary>
+internal sealed partial class TileBaker
+{
+    private static readonly uint SignWhite = Style.Rgb(0xf6f6f1), SignBlack = Style.Rgb(0x1d1d1b), SignBlue = Style.Rgb(0x1f4e9a),
+        SignBack = Style.Rgb(0x8a9096), PostGrey = Style.Rgb(0x9aa0a4), DeckWood = Style.Rgb(0x8c6b45), PostWood = Style.Rgb(0x3a2e24);
+
+    private void Scenery()
+    {
+        var tile = Heroes.Tile(originX + 500, originY + 500);
+        foreach (var sign in scenery.Signs[tile]) Traffic(sign);
+        foreach (var board in scenery.Places[tile]) PlaceName(board);
+        foreach (var post in scenery.Posts[tile]) Signpost(post);
+        foreach (var marina in scenery.Marinas[tile]) Jetties(marina);
+        foreach (var item in scenery.Decor[tile]) Decorate(item);
+    }
+
+    // yaw that turns +Z, the front of a line of text, to the given direction
+    private static float Facing(Vector2 normal) => MathF.Atan2(normal.X, normal.Y);
+
+    private void Text(BakedCell cell, Vector2 at, float height, Vector2 normal, float letters, float maxWidth, uint color, string text) =>
+        cell.Signs.Add(new BakedSign(at.X, height, at.Y, Facing(normal), letters, maxWidth, color, text));
+
+    /// <summary>A flat convex shape on a board: u to the right of who reads it, v up, pushed <paramref name="lift"/> towards the reader.</summary>
+    private static void Face(BakedMesh mesh, Vector2 at, float height, Vector2 normal, float lift, uint color, params ReadOnlySpan<Vector2> shape)
+    {
+        var right = new Vector2(normal.Y, -normal.X);
+        var origin = Geometry.At(at + normal * lift, height);
+        var n = new Vector3(normal.X, 0, normal.Y);
+        var r = new Vector3(right.X, 0, right.Y);
+        for (var i = 2; i < shape.Length; i++)
+        {
+            Vector3 P(Vector2 v) => origin + r * v.X + Vector3.UnitY * v.Y;
+            Geometry.Triangle(mesh, P(shape[0]), P(shape[i - 1]), P(shape[i]), n, color);
+        }
+    }
+
+    private static void Rectangle(BakedMesh mesh, Vector2 at, float height, Vector2 normal, float lift, float u, float v, float halfW, float halfH, uint color) =>
+        Face(mesh, at, height, normal, lift, color, new(u - halfW, v - halfH), new(u + halfW, v - halfH), new(u + halfW, v + halfH), new(u - halfW, v + halfH));
+
+    // a regular polygon that just fits a circle of the radius, first corner at the angle
+    private static Vector2[] Regular(int corners, float radius, float from) =>
+        Enumerable.Range(0, corners).Select(i => new Vector2(MathF.Cos(from + i * MathF.Tau / corners), MathF.Sin(from + i * MathF.Tau / corners)) * radius).ToArray();
+
+    private static Vector2[] Outline(SignType type)
+    {
+        float w = type.Width / 2, h = type.Height / 2;
+        return type.Shape switch
+        {
+            "round" => Regular(12, w, 0),
+            "oct" => Regular(8, w, MathF.PI / 8),
+            "tri" => [new(-w, -h), new(w, -h), new(0, h)],
+            "tridown" => [new(0, -h), new(w, h), new(-w, h)],
+            "diamond" => [new(0, -h), new(w, 0), new(0, h), new(-w, 0)],
+            _ => [new(-w, -h), new(w, -h), new(w, h), new(-w, h)],
+        };
+    }
+
+    private void Traffic(TrafficSign sign)
+    {
+        if (!scenery.Types.TryGetValue(sign.Id, out var type)) return;
+        var at = Local(new Point(sign.X, sign.Y));
+        var cell = Cell(at);
+        var mesh = Mesh(cell, MeshKind.Detail);
+        var normal = new Vector2(MathF.Cos(sign.Angle), MathF.Sin(sign.Angle));
+        var ground = Standing(at);
+        var middle = ground + sign.Clear + type.Height / 2;
+        Geometry.Box(mesh, at - normal * 0.05f, ground, middle, 0.038f, 0.038f, 0, PostGrey);
+
+        var outline = Outline(type);
+        if (type.Shape != "andreas") Face(mesh, at, middle, -normal, -0.016f, SignBack, outline.Select(p => new Vector2(-p.X, p.Y)).ToArray());
+        Art(cell, mesh, at, middle, normal, type.Art, 0.02f);
+    }
+
+    // the layers of a board in painting order, each a hair in front of the one before; the texts over all of them
+    private void Art(BakedCell cell, BakedMesh mesh, Vector2 at, float height, Vector2 normal, SignArt art, float lift)
+    {
+        foreach (var (colour, triangles) in art.Layers)
+        {
+            var paint = PackedColour(colour);
+            for (var i = 0; i + 2 < triangles.Length; i += 3) Face(mesh, at, height, normal, lift, paint, triangles[i], triangles[i + 1], triangles[i + 2]);
+            lift += 0.008f; // well over the 4 mm a tile rounds positions to
+        }
+        var across = new Vector2(normal.Y, -normal.X);
+        foreach (var (colour, text, x, y, size, maxWidth) in art.Texts)
+            Text(cell, at + normal * (lift + 0.006f) + across * x, height + y, normal, size, maxWidth, PackedColour(colour), text);
+    }
+
+    private static uint PackedColour(int colour) => Style.Rgb(colour);
+
+    private void PlaceName(PlaceBoard board)
+    {
+        var at = Local(new Point(board.X, board.Y));
+        var cell = Cell(at);
+        var mesh = Mesh(cell, MeshKind.Detail);
+        var travel = new Vector2(MathF.Cos(board.Angle), MathF.Sin(board.Angle));
+        var normal = -travel;
+        var across = new Vector2(normal.Y, -normal.X);
+        var ground = Standing(at);
+        const float width = 2.2f, height = 0.64f, middle = 1.85f;
+        foreach (var u in (ReadOnlySpan<float>)[-0.8f, 0.8f])
+            Geometry.Box(mesh, at + across * u - normal * 0.05f, ground, ground + middle, 0.045f, 0.045f, 0, PostGrey);
+        Rectangle(mesh, at, ground + middle, normal, 0.01f, 0, 0, width / 2, height / 2, SignWhite);
+        Rectangle(mesh, at, ground + middle, normal, 0.022f, 0, 0, width / 2 - 0.035f, height / 2 - 0.035f, SignBlue);
+        Rectangle(mesh, at, ground + middle, -normal, -0.006f, 0, 0, width / 2, height / 2, SignBack);
+        Text(cell, at + normal * 0.03f, ground + middle, normal, 0.3f, width - 0.25f, SignWhite, board.Name);
+        // leaving the place: the name struck through
+        if (board.Leaving)
+            Face(mesh, at, ground + middle, normal, 0.045f, Style.Rgb(0xc8161d),
+                new(-width / 2 + 0.1f, -height / 2 + 0.04f), new(-width / 2 + 0.24f, -height / 2 + 0.04f), new(width / 2 - 0.1f, height / 2 - 0.04f), new(width / 2 - 0.24f, height / 2 - 0.04f));
+    }
+
+    private void Signpost(Post post)
+    {
+        var at = Local(new Point(post.X, post.Y));
+        var cell = Cell(at);
+        var mesh = Mesh(cell, MeshKind.Detail);
+        var travel = new Vector2(MathF.Cos(post.Angle), MathF.Sin(post.Angle));
+        var normal = -travel;
+        var across = new Vector2(normal.Y, -normal.X);
+        var ground = Standing(at);
+        const float low = 2.2f;
+        var middle = ground + low + post.Height / 2;
+        foreach (var u in (ReadOnlySpan<float>)[-0.38f, 0.38f])
+            Geometry.Box(mesh, at + across * (u * post.Width) - normal * 0.05f, ground, middle, 0.045f, 0.045f, 0, PostGrey);
+        Rectangle(mesh, at, middle, -normal, -0.006f, 0, 0, post.Width / 2, post.Height / 2, SignBack);
+        Art(cell, mesh, at, middle, normal, post.Art, 0.01f);
+    }
+
+    private void Jetties(Marina marina)
+    {
+        var deck = WaterDefault + 0.4f;
+        foreach (var finger in marina.Fingers)
+        {
+            Vector2 a = Local(new Point(finger[0], finger[1])), b = Local(new Point(finger[2], finger[3]));
+            var length = Vector2.Distance(a, b);
+            if (length < 0.5f) continue;
+            var yaw = MathF.Atan2((b - a).Y, (b - a).X);
+            var level = WaterLevelAt(b, WaterDefault) + 0.4f;
+            deck = level;
+            var mesh = Mesh(Cell((a + b) / 2), MeshKind.Detail);
+            Geometry.Box(mesh, (a + b) / 2, level - 0.12f, level, length / 2, 0.45f, yaw, DeckWood);
+            foreach (var t in (ReadOnlySpan<float>)[0.12f, 0.98f]) Geometry.Box(mesh, Vector2.Lerp(a, b, t), level - 1, level + 0.55f, 0.08f, 0.08f, yaw, PostWood);
+        }
+        foreach (var (x, y, angle, kind) in marina.Berths) Boat(Local(new Point(x, y)), angle, kind);
+
+        // the name on a board on the quay, read from the land
+        var first = marina.Fingers[0];
+        Vector2 foot = Local(new Point(first[0], first[1])), end = Local(new Point(first[2], first[3]));
+        var normal = Vector2.Normalize(foot - end);
+        var at = foot + normal * 1.2f;
+        var cell = Cell(at);
+        var board = Mesh(cell, MeshKind.Detail);
+        var ground = Terrain(at);
+        Geometry.Box(board, at - normal * 0.06f, ground, ground + 1.9f, 0.06f, 0.06f, 0, PostWood);
+        Rectangle(board, at, ground + 1.9f, normal, 0.02f, 0, 0, 1.3f, 0.27f, SignWhite);
+        Rectangle(board, at, ground + 1.9f, -normal, -0.01f, 0, 0, 1.3f, 0.27f, DeckWood);
+        Text(cell, at + normal * 0.04f, ground + 1.9f, normal, 0.22f, 2.4f, SignBlue, marina.Name);
+    }
+
+    private void Boat(Vector2 at, float angle, string kind)
+    {
+        var (length, width, hull, inside, rise) = kind switch
+        {
+            "sloep" => (5.5f, 2.0f, 0xe8e4d8, 0x8c6b45, 0.55f),
+            "sloepGrijs" => (5.8f, 2.1f, 0x6a737a, 0x8c6b45, 0.55f),
+            "dinghy" => (2.8f, 1.25f, 0xf0f0ec, 0x5f7f9a, 0.35f),
+            "rubberboot" => (3.4f, 1.6f, 0x4a4d50, 0x2c2e30, 0.35f),
+            "kano" => (4.2f, 0.8f, 0xb0402c, 0x5a2a20, 0.25f),
+            "waterfiets" => (2.6f, 1.6f, 0xe0a020, 0x2f6fb8, 0.4f),
+            "kajak" => (3.6f, 0.66f, 0x2f7f50, 0x1c4a30, 0.22f),
+            _ => (4.5f, 1.8f, 0xe8e4d8, 0x8c6b45, 0.45f),
+        };
+        var level = WaterLevelAt(at, WaterDefault);
+        var mesh = Mesh(Cell(at), MeshKind.Detail);
+        var forward = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        var side = new Vector2(-forward.Y, forward.X);
+        Vector2 P(float f, float s) => at + forward * (f * length) + side * (s * width);
+        Span<Vector2> ring = [P(0.5f, 0), P(0.22f, 0.5f), P(-0.5f, 0.42f), P(-0.5f, -0.42f), P(0.22f, -0.5f)];
+        var color = Style.Rgb(hull);
+        for (var i = 0; i < ring.Length; i++)
+        {
+            Vector2 a = ring[i], b = ring[(i + 1) % ring.Length];
+            var outward = Vector2.Normalize(new Vector2((b - a).Y, -(b - a).X));
+            if (Vector2.Dot(outward, (a + b) / 2 - at) < 0) outward = -outward;
+            Geometry.Wall(mesh, a, b, level - 0.1f, level - 0.1f, level + rise, level + rise, outward, color);
+        }
+        Geometry.Polygon(mesh, ring.ToArray(), level + rise, color);
+        Span<Vector2> well = [P(0.2f, 0), P(0.08f, 0.32f), P(-0.4f, 0.3f), P(-0.4f, -0.3f), P(0.08f, -0.32f)];
+        Geometry.Polygon(mesh, well.ToArray(), level + rise + 0.015f, Style.Rgb(inside));
+    }
+
+    private void Decorate(Decor item)
+    {
+        var at = Local(new Point(item.X, item.Y));
+        var ground = Terrain(at);
+        var yaw = item.Angle;
+        var mesh = Mesh(Cell(at), MeshKind.Detail);
+        var forward = new Vector2(MathF.Cos(yaw), MathF.Sin(yaw));
+        var side = new Vector2(-forward.Y, forward.X);
+        var iron = Style.Rgb(0x2c2e30);
+        var oak = Style.Rgb(0x6e4a2c);
+        switch (item.Kind)
+        {
+            case "linde":
+                Instance(InstanceKind.Tree, at, ground, 0.8f, yaw);
+                break;
+            case "lantaarn":
+                Instance(InstanceKind.Lantern, at, ground, 1, yaw);
+                break;
+            case "bank":
+                Instance(InstanceKind.Bench, at, ground, 1, MathF.PI / 2 - yaw);
+                break;
+            case "kanon":
+                Geometry.Box(mesh, at + forward * 0.2f, ground + 0.55f, ground + 0.85f, 1, 0.16f, yaw, iron);
+                Geometry.Box(mesh, at - forward * 0.3f, ground + 0.25f, ground + 0.55f, 0.6f, 0.25f, yaw, oak);
+                foreach (var s in (ReadOnlySpan<float>)[-0.34f, 0.34f]) Geometry.Box(mesh, at - forward * 0.2f + side * s, ground, ground + 0.7f, 0.35f, 0.06f, yaw, oak);
+                break;
+            case "kogels":
+                Geometry.Box(mesh, at, ground, ground + 0.22f, 0.36f, 0.36f, yaw, iron);
+                Geometry.Box(mesh, at, ground + 0.22f, ground + 0.4f, 0.22f, 0.22f, yaw, iron);
+                Geometry.Box(mesh, at, ground + 0.4f, ground + 0.54f, 0.09f, 0.09f, yaw, iron);
+                break;
+            case "ton":
+                Geometry.Box(mesh, at, ground, ground + 0.9f, 0.32f, 0.32f, yaw, oak);
+                Geometry.Box(mesh, at, ground, ground + 0.9f, 0.32f, 0.32f, yaw + MathF.PI / 4, oak);
+                break;
+            case "vaandel":
+                Geometry.Box(mesh, at, ground, ground + 4.2f, 0.05f, 0.05f, 0, oak);
+                Rectangle(mesh, at, ground + 3.55f, forward, 0, 0.45f, 0, 0.4f, 0.55f, Style.Rgb(0xd0652a));
+                Rectangle(mesh, at, ground + 3.55f, -forward, 0, -0.45f, 0, 0.4f, 0.55f, Style.Rgb(0xd0652a));
+                break;
+        }
+    }
+
+    // the invented name on the sign band of a shop front (shopsign.js)
+    private void ShopSign(House h, Edge e, float s, float y, float span, int colour, string name)
+    {
+        // a landmark stands here: no board of our own in front of it
+        if (h.Near.Kind != MeshKind.BuildingNear || !h.Cell.Meshes.Contains(h.Near)) return;
+        var light = 0.2126f * (colour >> 16 & 255) + 0.7152f * (colour >> 8 & 255) + 0.0722f * (colour & 255) > 140;
+        var width = Math.Clamp(span - 0.6f, 0.8f, 5.5f);
+        Text(h.Cell, e.At(s, 0.135f), h.Ground + y, e.N, 0.26f, width, light ? SignBlack : Style.Rgb(0xf6f1e4), name);
+    }
+}

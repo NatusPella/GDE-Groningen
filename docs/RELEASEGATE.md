@@ -6,6 +6,11 @@
 > [`.specs-fire/standards/publicatie.md`](../.specs-fire/standards/publicatie.md). Bij verschil wint
 > `AGENTS.md`.
 
+## De Godot-release (vanaf 0.75.0)
+
+Voor de Godot-game is de gate `scripts/release/godot_gate.mjs` (ADR 0114); het draaiboek staat in
+[RELEASEN.md](RELEASEN.md). De rest van dit document gaat over de gate van het JavaScript-spel.
+
 ## Waarom
 
 Een release ging tot nu toe door als de tests groen waren. Maar de bestaande keten keek niet
@@ -576,3 +581,10 @@ Het cutscene-kwaliteitssysteem dwingt tekst, camera en visuele logica van cutsce
 **Nieuwe scènes regisseren niet met de hand.** Een spec met `direct: { lines: [{ on, emotion, kind, to, humor }] }` laat de regie-engine (`game/js/cutdirector.js`) de camera kiezen: schouder en tegenschouder, close-up op emotie, een reactie na een belofte of ontboezeming, ruimte na een punch. Het is opt-in; geen bestaande scène gebruikt het.
 
 Samen spelen: alleen data en scripts; een gast speelt dezelfde cutscene-data en wordt niet apart gecontroleerd.
+
+## Godot-port
+
+De Godot-release heeft een eigen gate met dezelfde vijf fasen: `scripts/release/godot_gate.mjs` (boven, "De Godot-release").
+`godot-release.yml` keurt dat bewijs (`release/gate-bewijs.json`) met `--verify --doel=godot`; het rapport van de
+JavaScript-gate telt daar niet. `static` draait de repocontroles, de regelaudit (ook `godot/src` en `godot/text`) en de
+beeldenregel; `world` bouwt en test de port met de gebakken wereld; `perf` en `visual` meten en bekijken het Godot-spel.

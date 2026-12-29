@@ -1,0 +1,20 @@
+{
+ "startMoney": 500,
+ "fines": { "arrestPerStar": 60, "arrestShare": 0.2, "hospitalShare": 0.1, "hospitalMax": 100, "paintBase": 60, "paintPerStar": 40 },
+ "pawn": { "perDay": 3, "resale": { "bike": 15, "scooter": 60, "hatch": 150, "sedan": 200, "wagon": 180, "van": 220, "sport": 350, "escort": 0, "police": 400 } },
+ "garage": { "deliverMin": 10, "deliverMax": 60, "deliverNearMetres": 300, "deliverFarMetres": 3000, "replaceShare": 0.15, "replaceMin": 40, "heliFerry": 60, "sellMin": 0.35, "sellMax": 0.6, "scrapShare": 0.05, "flatCar": 15, "flatTwoWheel": 3, "masterDiscount": 0.2 },
+ "jobs": { "payMultiplier": 1.5, "levelBonus": 0.15, "streakBonus": 0.06, "streakMax": 10, "stackMax": 3, "groupPerPlayer": 0.5, "groupMax": 1.5, "inviteSeconds": 20, "roundXp": 8, "flawlessXp": 2 },
+ "foodStashMax": 5,
+ "houses": { "prices": { "wijk": 1800, "woonplaats": 4200 }, "maxDiscount": 0.5 },
+ "parcels": {
+  "perHectare": { "w": 1500, "a": 2300, "b": 3200 },
+  "minPrice": 2400,
+  "district": { "hogeland": 1.15, "hunsingo": 1.15, "oldambt": 1.15, "eemsdelta": 1.1, "lauwerskust": 1.0, "westerkwartier": 0.9, "veenkolonien": 0.85, "westerwolde": 0.8, "overig": 1.0 },
+  "soil": { "hogeland": 0.85, "hunsingo": 0.85, "oldambt": 0.9, "eemsdelta": 0.8, "lauwerskust": 0.7, "westerkwartier": 0.55, "veenkolonien": 0.5, "westerwolde": 0.45, "overig": 0.6 },
+  "access": { "weg": 1.0, "pad": 0.92, "wegNabij": 0.85, "padNabij": 0.78 },
+  "scaleCap": 200,
+  "sellShare": 0.75,
+  "leaseRate": 0.005,
+  "passiveCapPerDay": 400
+ }
+}

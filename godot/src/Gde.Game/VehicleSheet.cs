@@ -1,0 +1,192 @@
+using Gde.Game.Ui;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>
+/// The review sheets of every vehicle (--voertuigen=dir, #1893): front and rear three quarter view with what shows
+/// through the glass, and with --only=mods the parts of the workshop on the cars, with
+/// --only=deuren somebody getting in by the door (#1533). No world is loaded.
+/// </summary>
+public partial class VehicleSheet(string output, string only) : Node3D
+{
+    private const int Columns = 5, Rows = 6;
+    // a chosen few are drawn twice as large
+    private int Wide => _close ? 768 : 384;
+    private int High => _close ? 480 : 240;
+    private bool _close;
+    private readonly List<(string Page, List<(string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw)> Cells)> _pages = [];
+    private SubViewport _view = null!;
+    private Camera3D _camera = null!;
+    private Label _label = null!;
+    private Node3D _stage = null!;
+    private TrafficInsides _insides = null!;
+    private VehicleDoorView _doors = null!;
+    private Characters.CharacterRenderer _people = null!;
+    private BoardPose? _pose;
+    private Image? _sheet;
+    private int _page, _cell, _frame;
+
+    public VehicleSheet() : this(".", "") { }
+
+    public override void _Ready()
+    {
+        Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen");
+        var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
+        _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        AddChild(_view);
+        _view.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.72f, 0.8f, 0.9f),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.8f, 0.83f, 0.9f), AmbientLightEnergy = 0.65f,
+                TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            },
+        });
+        _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.8f, 0.6f, 0), LightEnergy = 1.2f, ShadowEnabled = true });
+        _view.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(200, 200), Material = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.45f, 0.47f) } } });
+        _view.AddChild(_camera = new Camera3D { Current = true, Fov = 24 });
+        _view.AddChild(_stage = new Node3D());
+        _insides = new TrafficInsides(_view);
+        _view.AddChild(_doors = new VehicleDoorView());
+        _view.AddChild(_people = Characters.CharacterRenderer.Create());
+        _label = new Label { Position = new Vector2(4, 2) };
+        UiTheme.Tint(_label, "font_color", UiTheme.Ink);
+        _view.AddChild(_label);
+        Fill(catalog);
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+    }
+
+    private void Fill(VehicleCatalog catalog)
+    {
+        void Page(string name, IEnumerable<(string, VehicleSpec, string, TuningParts, float)> cells)
+        {
+            var all = cells.ToList();
+            for (var i = 0; i < all.Count; i += Columns * Rows)
+                _pages.Add(($"{name}-{i / (Columns * Rows) + 1}", all.Skip(i).Take(Columns * Rows).ToList()));
+        }
+
+        var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (wanted is ["mods"])
+        {
+            string[] looks =
+            [
+                "spoiler=lip", "spoiler=wing", "spoiler=gt", "spoiler=duck", "stripe=racing", "stripe=checker", "stripe=duo", "kit=sport", "kit=wide", "kit=rally",
+                "roof=rack", "roof=box", "roof=bike", "roof=surf", "diffuser=on", "exhaust=twin", "tow=caravan", "awning=zon", "display=vlaggen", "beacon=bak", "decal=grunn",
+            ];
+            foreach (var id in (string[])["escapade", "statig", "koopman", "landjonker", "wervelwind", "laadbak", "klusbus", "fjordfrituur"])
+                Page("mods-" + id, looks.Select((l, n) => ($"{id} {l}", catalog[id], l, TuningParts.None, n % 2 == 0 ? 35f : 145f))
+                    .Append(($"{id} werkplaats", catalog[id], "", (TuningParts)31, 145f)));
+            return;
+        }
+        if (wanted is ["deuren"])
+        {
+            string[] ids = ["escapade", "statig", "klusbus", "stadsbus", "trekker", "bakwagen"];
+            // at the door with it opening, half in, and shutting it
+            Page("deuren", ids.SelectMany(id => new[] { 0.62, 0.9, 1.1, 1.3, 1.4 }.Select(t => ($"{id} {t:0.0} s", catalog[id], "deur", TuningParts.None, id == "stadsbus" ? -55f : 55f))));
+            return;
+        }
+        if (wanted is ["instappen"])
+        {
+            // the kinds without a car door: on by stepping, over the side or into a cabin, and out again
+            string[] ids = ["stadsfiets", "brommer", "stormvogel", "roeiboot", "kist", "wiekenwubbo"];
+            Page("instappen", ids.SelectMany(id => new[] { ("deur", 0.45), ("deur", 0.75), ("deur", 0.95), ("uit", 0.15), ("uit", 0.6) }
+                .Select(t => ($"{id} {(t.Item1 == "uit" ? "uit" : "in")} {t.Item2:0.00} s", catalog[id], t.Item1, TuningParts.None, 70f))));
+            return;
+        }
+        if (wanted is ["zij"])
+        {
+            // square from the side, where floating and sunken parts show
+            string[] looks = ["exhaust=twin", "exhaust=big", "spoiler=gt", "spoiler=lip", "kit=rally", "roof=box", "roof=surf", "tow=caravan", "tow=kar"];
+            foreach (var id in (string[])["escapade", "statig", "klusbus", "wervelwind", "stadsbus"])
+                Page("zij-" + id, looks.Select(l => ($"{id} {l}", catalog[id], l, TuningParts.None, 90f))
+                    .Append(($"{id} werkplaats", catalog[id], "", (TuningParts)31, 90f)));
+            Page("zij-tweewieler", new[] { "stormvogel", "brommer", "stadsfiets" }.Where(id => catalog.TryGet(id, out _))
+                .Select(id => ($"{id} werkplaats", catalog[id], "", (TuningParts)31, 90f)));
+            return;
+        }
+        var picked = catalog.All.Where(s => wanted.Length == 0 || wanted.Contains(s.Id)).ToList();
+        foreach (var group in picked.GroupBy(s => s.Family switch
+        {
+            VehicleFamily.Car => "auto", VehicleFamily.Boat => "boot", VehicleFamily.Trailer => "aanhanger",
+            VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor => "zwaar", VehicleFamily.Plane or VehicleFamily.Helicopter => "lucht",
+            _ => "tweewieler",
+        }))
+            Page(group.Key, group.SelectMany(s => new[] { (s.Id + " voor", s, "", TuningParts.None, 35f), (s.Id + " achter", s, "", TuningParts.None, 145f) }));
+    }
+
+    private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
+    {
+        foreach (var child in _stage.GetChildren()) child.Free();
+        var paint = Models.DefaultPaint(cell.Spec);
+        void Add(Mesh mesh)
+        {
+            var node = new MeshInstance3D { Mesh = mesh };
+            _stage.AddChild(node);
+            Models.Apply(node, paint);
+        }
+        var body = Models.Mesh(cell.Spec);
+        Add(body);
+        _pose = null;
+        if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
+        else _doors.Draw(1, null, default, 0, 0);
+        if (cell.Look.Length > 0 && cell.Look is not ("deur" or "uit")) Add(Models.Look(cell.Spec, cell.Look));
+        if (cell.Kit != TuningParts.None) Add(Models.Kit(cell.Spec, cell.Kit));
+        _insides.Begin();
+        _insides.Add(1, cell.Spec, Transform3D.Identity, 0, 0);
+        _insides.End();
+        var box = body.GetAabb();
+        var middle = box.GetCenter();
+        var turn = Mathf.DegToRad(cell.Yaw);
+        var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * 0.85f;
+        var from = new Vector3(Mathf.Sin(turn), 0.34f, Mathf.Cos(turn)).Normalized();
+        _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
+        _label.Text = cell.Label;
+    }
+
+    // the nose of a mesh is along +Z, which the simulation calls heading 90 degrees
+    private void Board(VehicleSpec spec, double t, Color paint, bool exit)
+    {
+        var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0);
+        var door = Boarding.Door(spec, 0);
+        var approach = car.ToWorld(door.Approach);
+        var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf), t, car, 0, from, out var pose)) _pose = pose;
+        _doors.Draw(1, _pose, paint, 0, 0);
+    }
+
+    public override void _Process(double delta)
+    {
+        _people.Begin();
+        if (_pose is { } standing)
+        {
+            var (action, pace) = VehicleDoorView.ActionOf(standing);
+            _people.Set(1, standing.At, standing.Heading, pace, 4127, Gde.Pedestrians.AgeGroup.Adult, action);
+        }
+        // a fixed step, so a pose has blended in by the time the picture is taken
+        _people.Draw(1, 0, 0, _camera, 0.1);
+        if (_page == _pages.Count)
+        {
+            GetTree().Quit();
+            return;
+        }
+        var (page, cells) = _pages[_page];
+        if (_frame == 0) Put(cells[_cell]);
+        if (++_frame < 8) return;
+        _frame = 0;
+        _sheet ??= Image.CreateEmpty(Wide * Columns, High * ((cells.Count + Columns - 1) / Columns), false, Image.Format.Rgb8);
+        var shot = _view.GetTexture().GetImage();
+        shot.Convert(Image.Format.Rgb8);
+        _sheet.BlitRect(shot, new Rect2I(0, 0, Wide, High), new Vector2I(_cell % Columns * Wide, _cell / Columns * High));
+        if (++_cell < cells.Count) return;
+        Directory.CreateDirectory(output);
+        _sheet.SavePng(Path.Combine(output, page + ".png"));
+        GD.Print("voertuigen: " + page);
+        (_sheet, _cell) = (null, 0);
+        _page++;
+    }
+}

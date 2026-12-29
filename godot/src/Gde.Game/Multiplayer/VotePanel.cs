@@ -1,0 +1,259 @@
+using Gde.Core;
+using Gde.Environment;
+using Gde.Game.Controls;
+using Gde.Game.Ui;
+using Gde.Net;
+using Gde.Story;
+using Godot;
+
+namespace Gde.Game.Multiplayer;
+
+/// <summary>
+/// The yes or no questions of playing together: group votes, removing a player, "Meedoen?" and missions of
+/// others. Add one next to the LanGame; it listens by itself and takes J and N while a question is open.
+/// </summary>
+public partial class VotePanel : CanvasLayer
+{
+    private enum Kind { Vote, Mission, Time, Group, Dropped, Held }
+
+    private sealed class Question
+    {
+        public required Kind Kind;
+        public required int Id;
+        public required string Step, Text;
+        public PlayerId From;
+        public double Left;
+        /// <summary>The own answer once given; the line stays until the vote is decided.</summary>
+        public bool? Answer;
+        /// <summary>A vote that waits for others keeps its line; an answered invitation is gone at once.</summary>
+        public bool Mine;
+    }
+
+    private readonly LanGame _lan;
+    private readonly Texts _texts;
+    private readonly List<Question> _open = [];
+    private const int Wide = 900;
+    private PanelContainer _card = null!;
+    private Label _question = null!, _seconds = null!;
+    private HBoxContainer _dots = null!, _keys = null!;
+    private readonly List<PlayerView> _players = [];
+    private string _drawn = "";
+
+    public VotePanel(LanGame lan, Texts texts) => (_lan, _texts) = (lan, texts);
+
+    // one line at the bottom of the screen (.stem): it asks, it never takes the game over
+    public override void _Ready()
+    {
+        Layer = 10;
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(root);
+        var row = UiTheme.Row(24);
+        row.AddChild(UiKit.Picture("users-three", 57, UiTheme.Ink));
+        _question = UiTheme.Label("", 36, true);
+        _question.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(_question);
+        _dots = UiTheme.Row(9);
+        row.AddChild(_dots);
+        _keys = UiTheme.Row(12);
+        foreach (var (action, key, answer) in new[] { ("activity_yes", "J", "multiplayer.vote.yes"), ("activity_no", "N", "multiplayer.vote.no") })
+        {
+            // the player's own key or button; the headless test has no input layer
+            _keys.AddChild(UiTheme.KeyCap(GameInput.Shared is { } own && own.Glyphs.Of(action) is { } glyph ? Glyphs.Word(glyph, T) : key));
+            var word = UiTheme.Label(T(answer), UiTheme.TileSize, true);
+            word.VerticalAlignment = VerticalAlignment.Center;
+            _keys.AddChild(word);
+        }
+        row.AddChild(_keys);
+        _seconds = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.SoftInk);
+        _seconds.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(_seconds);
+        _card = UiTheme.Card(row);
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
+        (sheet.ContentMarginLeft, sheet.ContentMarginRight, sheet.ContentMarginTop, sheet.ContentMarginBottom) = (27, 27, 18, 18);
+        UiTheme.Panel(_card, sheet);
+        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 1, 1);
+        (_card.OffsetTop, _card.OffsetBottom) = (-180, -180);
+        _card.GrowHorizontal = Control.GrowDirection.Both;
+        _card.GrowVertical = Control.GrowDirection.Begin;
+        _card.Visible = false;
+        root.AddChild(_card);
+        _lan.Happened += Observe;
+    }
+
+    public override void _ExitTree() => _lan.Happened -= Observe;
+
+    private string T(string key) => _texts[new TextKey(key)];
+
+    private string PlayerName(PlayerId player) => _lan.NameOf(player) is { Length: > 0 } name ? name : T("multiplayer.anonymous");
+
+    private void Observe(IEvent happened)
+    {
+        var me = _lan.Me;
+        switch (happened)
+        {
+            // somebody fell away: whether to wait is a choice of who is still here
+            case PlayerDropped d when d.Player != me:
+                _open.RemoveAll(q => q.Kind == Kind.Dropped && q.Id == d.Player.Value);
+                _open.Add(new Question { Kind = Kind.Dropped, Id = d.Player.Value, Step = "", Text = string.Format(T("multiplayer.wait.ask"), PlayerName(d.Player)), Left = Protocol.ResumeWindow });
+                break;
+            case PlayerJoined j:
+                _open.RemoveAll(q => q.Kind == Kind.Dropped && q.Id == j.Player.Value);
+                break;
+            case WorldHeld h:
+                _open.RemoveAll(q => q.Kind is Kind.Dropped or Kind.Held);
+                if (h.Held) _open.Add(new Question { Kind = Kind.Held, Id = h.Player.Value, Step = "", Text = string.Format(T("multiplayer.wait.held"), PlayerName(h.Player)), Left = WaitSystem.MaxSeconds });
+                break;
+            // the own proposal: the line shows that the others are being asked
+            case VoteOpened v when v.Proposer == me && v.Kind != VoteKind.Participation:
+                _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = T("multiplayer.vote.mine"), Left = v.Seconds, From = me, Answer = true, Mine = true });
+                break;
+            case VoteOpened v when v.Proposer != me && !(v.Kind == VoteKind.Kick && v.Target == me):
+                var text = v.Kind switch
+                {
+                    VoteKind.Kick => string.Format(T("multiplayer.vote.kick"), PlayerName(v.Proposer), PlayerName(v.Target)),
+                    VoteKind.Participation when Trip(v.Topic) is { } trip => TripQuestion(PlayerName(v.Proposer), trip),
+                    VoteKind.Participation when v.Topic.StartsWith(CrewSystem.Prefix, StringComparison.Ordinal) =>
+                        string.Format(T("multiplayer.crew.ask." + v.Topic[CrewSystem.Prefix.Length..]), PlayerName(v.Proposer)),
+                    VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
+                    _ when WaitSystem.Of(v.Topic) is { } gone => string.Format(T("multiplayer.vote.wait"), PlayerName(v.Proposer), PlayerName(gone)),
+                    _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
+                        PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
+                    _ when Menu.ProfileSystem.OptionOf(v.Topic) is { } o => string.Format(T("multiplayer.vote.difficulty_option"),
+                        PlayerName(v.Proposer), T($"difficulty.{o.Option}.label"), T($"difficulty.{o.Option}.step.{o.Value}")),
+                    _ when CheatList.OfTopic(v.Topic) is { } cheat => string.Format(T("multiplayer.vote.cheat"),
+                        PlayerName(v.Proposer), T($"cheats.{cheat.Id}.name")),
+                    _ => string.Format(T("multiplayer.vote.group"), PlayerName(v.Proposer)),
+                };
+                _open.Add(new Question
+                {
+                    Kind = Kind.Vote, Id = v.Vote, Step = "", Text = text, Left = v.Seconds, From = v.Proposer, Mine = v.Kind != VoteKind.Participation,
+                });
+                break;
+            case TimeSkipProposed t when t.Proposer == me:
+                _open.RemoveAll(q => q.Kind == Kind.Time);
+                _open.Add(new Question { Kind = Kind.Time, Id = t.Proposal, Step = "", Text = T("multiplayer.vote.mine"), Left = t.Seconds, From = me, Answer = true, Mine = true });
+                break;
+            case TimeSkipProposed t when t.Proposer != me:
+                _open.RemoveAll(q => q.Kind == Kind.Time);
+                var skip = t.Kind == SkipKind.Sleep ? "multiplayer.vote.skip_sleep"
+                    : t.Hour == StoryFacts.NightFrom ? "multiplayer.vote.skip_night" : "multiplayer.vote.skip_wait";
+                _open.Add(new Question { Kind = Kind.Time, Id = t.Proposal, Step = "", Text = string.Format(T(skip), PlayerName(t.Proposer)), Left = t.Seconds, From = t.Proposer, Mine = true });
+                break;
+            case TimeSkipRejected or TimeSkipped:
+                _open.RemoveAll(q => q.Kind == Kind.Time);
+                break;
+            case GroupInvited g when g.Player == me:
+                _open.RemoveAll(q => q.Kind == Kind.Group && q.Id == g.From.Value);
+                _open.Add(new Question { Kind = Kind.Group, Id = g.From.Value, Step = "", Text = string.Format(T("multiplayer.groups.invite"), PlayerName(g.From)), Left = g.Seconds });
+                break;
+            case VoteResolved v:
+                _open.RemoveAll(q => q.Kind == Kind.Vote && q.Id == v.Vote);
+                break;
+            case MissionInvited m when m.Player == me:
+                _open.RemoveAll(q => q.Kind == Kind.Mission && q.Id == m.Mission);
+                var title = _lan.Session.StoryContent.Steps.FirstOrDefault(s => s.Id == m.Step)?.Title is { } key ? T(key) : m.Step;
+                var invite = string.Format(T("multiplayer.mission.invite"), PlayerName(m.From), title);
+                if (m.Spoiler) invite += " " + T("multiplayer.mission.spoiler");
+                _open.Add(new Question { Kind = Kind.Mission, Id = m.Mission, Step = m.Step, Text = invite, Left = StorySystem.JoinWindow, From = m.From });
+                break;
+            case MissionFailed f:
+                _open.RemoveAll(q => q.Step == f.Step);
+                break;
+            case StepCompleted s:
+                _open.RemoveAll(q => q.Step == s.Step);
+                break;
+        }
+    }
+
+    private Atlas.TripOffer? Trip(string topic)
+    {
+        var from = _lan.Session.Simulation.Find(_lan.Me)?.Position ?? default;
+        return _lan.Session.Map.Offer(topic, from, _lan.Me);
+    }
+
+    // where to and what it costs this player, before the yes
+    private string TripQuestion(string proposer, Atlas.TripOffer trip)
+    {
+        var name = trip.Name ?? T("multiplayer.vote.spot");
+        var km = (trip.Metres / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture);
+        if (trip.Option is not { } option) return string.Format(T("multiplayer.vote.trip_free"), proposer, name, km);
+        if (option.Blocked is { } why) return string.Format(T("multiplayer.vote.trip_blocked"), proposer, name, km, _texts[why]);
+        return string.Format(T("multiplayer.vote.trip"), proposer, name, km, option.Price, Math.Max(1, (int)Math.Round(option.Seconds / 60)));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_lan.Online) _open.Clear();
+        for (var i = _open.Count - 1; i >= 0; i--)
+            if ((_open[i].Left -= delta) <= 0) _open.RemoveAt(i);
+        _card.Visible = _open.Count > 0;
+        if (_open.Count == 0) return;
+        var q = Asked ?? _open[0];
+        if (_question.Text != q.Text)
+        {
+            _question.Text = q.Text;
+            // a long question wraps; a short one keeps the line as narrow as its words
+            // the label's own font: it is wider than the plain condensed one
+            var wide = _question.GetThemeFont("font").GetStringSize(q.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
+            _question.AutowrapMode = wide > Wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+            _question.CustomMinimumSize = new Vector2(wide > Wide ? Wide : 0, 0);
+            _card.ResetSize();
+        }
+        _keys.Visible = q.Answer is null;
+        _seconds.Text = string.Format(T("multiplayer.vote.seconds"), (int)Math.Ceiling(q.Left));
+        Dots(q);
+    }
+
+    // one mark per player: who proposed and the own answer are known, the rest still waits (raster)
+    private void Dots(Question q)
+    {
+        _lan.CopyPlayers(_players);
+        var drawn = $"{q.Id}|{q.Answer}" + string.Concat(_players.Where(p => p.Connected).Select(p => $"|{p.Id.Value}{_lan.Session.Colours.Of(p.Id)}"));
+        if (drawn == _drawn) return;
+        _drawn = drawn;
+        foreach (var child in _dots.GetChildren()) child.QueueFree();
+        foreach (var p in _players)
+        {
+            if (!p.Connected) continue;
+            bool? answer = p.Id == _lan.Me ? q.Answer : p.Id == q.From ? true : null;
+            _dots.AddChild(PlayerShapes.Badge(PlayerMark.Of(p.Id), answer is null ? null : PlayerShapes.Colour(_lan.Session.Colours, p.Id),
+                answer switch { true => "check", false => "x", _ => "" }, 39));
+        }
+    }
+
+    private Question? Asked => _open.Find(q => q.Answer is null);
+
+    public override void _Input(InputEvent happened)
+    {
+        if (Asked is null || GameInput.Shared is not { } input || GetViewport().GuiGetFocusOwner() is LineEdit) return;
+        var yes = input.Pressed(happened, "activity_yes");
+        if (!yes && !input.Pressed(happened, "activity_no")) return;
+        Answer(yes);
+        GetViewport().SetInputAsHandled();
+    }
+
+    /// <summary>Answers the question on screen; also for touch buttons.</summary>
+    public void Answer(bool yes)
+    {
+        if (Asked is not { } q) return;
+        // while the world waits only "no, play on" is an answer
+        if (q.Kind == Kind.Held && yes) return;
+        if (q.Kind is Kind.Dropped or Kind.Held)
+        {
+            _open.Remove(q);
+            if (q.Kind == Kind.Held) _lan.Submit(new ResumeWorldCommand(_lan.Me));
+            else if (yes) _lan.Submit(new ProposeGroupVoteCommand(_lan.Me, WaitSystem.Topic(new PlayerId(q.Id))));
+            return;
+        }
+        if (q.Mine) q.Answer = yes;
+        else _open.Remove(q);
+        _lan.Submit(q.Kind switch
+        {
+            Kind.Mission => new JoinMission(_lan.Me, q.Id, yes),
+            Kind.Time => new AnswerTimeSkipCommand(_lan.Me, q.Id, yes),
+            Kind.Group => new AnswerGroupInvite(_lan.Me, new PlayerId(q.Id), yes),
+            _ => new CastVoteCommand(_lan.Me, q.Id, yes),
+        });
+    }
+}

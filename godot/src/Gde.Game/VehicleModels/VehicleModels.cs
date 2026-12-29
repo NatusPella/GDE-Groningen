@@ -1,0 +1,451 @@
+using Gde.Vehicles;
+using Godot;
+using static Gde.Game.VehicleModels.MeshBuilder;
+
+namespace Gde.Game.VehicleModels;
+
+public enum VehicleLod { Near, Far }
+
+/// <summary>State of one vehicle that changes its looks.</summary>
+[Flags]
+public enum VehicleLights
+{
+    None = 0,
+    Braking = 1,
+    Left = 2,
+    Right = 4,
+    /// <summary>Blue (or amber) beacons flash.</summary>
+    Siren = 8,
+    /// <summary>Parked: no head, tail or cabin lights.</summary>
+    Off = 16,
+    /// <summary>Damage: none, scratched, dented or badly dented, as two bits.</summary>
+    Dented1 = 32,
+    Dented2 = 64,
+    Wrecked = 128,
+    HighBeam = 256,
+    /// <summary>A trailer behind its tractor: the legs are up.</summary>
+    Coupled = 512,
+}
+
+/// <summary>
+/// The low-poly model of every vehicle in the register, built once and shared. A mesh has one surface and one material,
+/// so a multimesh of it is one draw call. Paint, wheel angle, steering and lamps come per instance, packed by
+/// <see cref="Pack"/> into the multimesh custom data (or the "state" instance uniform of a MeshInstance3D).
+/// </summary>
+public static class Models
+{
+    private static readonly Dictionary<(string, VehicleLod, bool), ArrayMesh> Meshes = [];
+    private static readonly Dictionary<string, float> Radii = [];
+    private static ShaderMaterial? _material, _glass, _lined;
+    private static ModelPack? _pack;
+
+    public static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle.gdshader") };
+
+    private static ShaderMaterial LinedMaterial => _lined ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle_lined.gdshader") };
+
+    // up close you look through the windows into a road vehicle
+    private static bool Lined(VehicleSpec spec) =>
+        spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
+
+    /// <summary>The see-through windows: the second surface of a mesh that has them.</summary>
+    public static ShaderMaterial GlassMaterial => _glass ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle_glass.gdshader") };
+
+    /// <summary>The models of the JavaScript game (godot/tools/vehicle-bake).</summary>
+    public static ModelPack Pack3D
+    {
+        get
+        {
+            if (_pack is not null) return _pack;
+            using var file = File.OpenRead(GamePaths.DataSource("vehicles", "models.bin.gz"));
+            return _pack = ModelPack.Read(file);
+        }
+    }
+
+    /// <summary>0 by day, 1 at night: how bright lamps and cabin windows are.</summary>
+    public static void SetNight(float night)
+    {
+        Material.SetShaderParameter("night", night);
+        LinedMaterial.SetShaderParameter("night", night);
+        GlassMaterial.SetShaderParameter("night", night);
+    }
+
+    /// <summary>
+    /// Builds the meshes of every model now, behind the loading screen: the first sight of one costs up to 20 ms.
+    /// </summary>
+    public static void Prepare(VehicleCatalog catalog)
+    {
+        foreach (var spec in catalog.All)
+        foreach (var lod in (ReadOnlySpan<VehicleLod>)[VehicleLod.Near, VehicleLod.Far])
+        {
+            Mesh(spec, lod);
+            if (spec.TwoWheeled) Mesh(spec, lod, rider: true);
+        }
+    }
+
+    /// <summary>The shared mesh of a model. <paramref name="rider"/> puts someone on a two wheeler.</summary>
+    public static ArrayMesh Mesh(VehicleSpec spec, VehicleLod lod = VehicleLod.Near, bool rider = false)
+    {
+        rider &= spec.TwoWheeled;
+        if (!Meshes.TryGetValue((spec.Id, lod, rider), out var mesh))
+            {
+            Audit.AuditProbe.Loads?.Add("model " + spec.Id);
+            var data = Geometry(spec, lod, rider);
+            Radii[spec.Id] = data.WheelRadius;
+            Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
+        }
+        return mesh;
+    }
+
+    /// <summary>A shared mesh built once under a key of its own.</summary>
+    internal static ArrayMesh Cached(string key, Func<MeshData> make)
+    {
+        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make());
+        return mesh;
+    }
+
+    private static readonly Dictionary<string, bool> Wheeled = [];
+
+    /// <summary>Whether the model has vertices the shader turns as a wheel or rotor; for the audit.</summary>
+    public static bool HasWheels(VehicleSpec spec)
+    {
+        if (Wheeled.TryGetValue(spec.Id, out var known)) return known;
+        var mesh = (ArrayMesh)Mesh(spec);
+        var found = false;
+        for (var s = 0; s < mesh.GetSurfaceCount() && !found; s++)
+            foreach (var uv in mesh.SurfaceGetArrays(s)[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array())
+                // the motion sits above the surface in the same number (vehicle_vertex.gdshaderinc)
+                if ((int)(uv.X + 0.5f) / 32 % 16 is (int)Motion.Wheel or (int)Motion.SteeredWheel or (int)Motion.RotorUp or (int)Motion.RotorForward)
+                {
+                    found = true;
+                    break;
+                }
+        return Wheeled[spec.Id] = found;
+    }
+
+    /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
+    public static float WheelRadius(VehicleSpec spec) => Radii.GetValueOrDefault(spec.Id, 0.32f);
+
+    /// <summary>The radius of the wheels of a model outside the register.</summary>
+    public static float ExtraWheel(string key) => Pack3D.Models[key].Wheel;
+
+    /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
+    public static ArrayMesh Extra(string key, VehicleLod lod = VehicleLod.Near)
+    {
+        if (!Meshes.TryGetValue((key, lod, false), out var mesh))
+        {
+            var entry = Pack3D.Models[key];
+            // carriages are lit inside: their windows are the lit kind, not glass over a black panel
+            var rail = key.StartsWith("trein-");
+            var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
+            if (rail) TurnRailWheels(data);
+            Meshes[(key, lod, false)] = mesh = Upload(data);
+            Audit.AuditProbe.Loads?.Add("model " + key);
+        }
+        return mesh;
+    }
+
+    /// <summary>A model of the pack with one of its colours exchanged, for a shot that sees only that part.</summary>
+    public static ArrayMesh Dyed(string key, Color from, Color to)
+    {
+        if (!Meshes.TryGetValue((key + " " + to.ToHtml(), VehicleLod.Near, false), out var mesh))
+        {
+            var entry = Pack3D.Models[key];
+            var data = Unpack(entry.Near, entry.Wheel);
+            for (var i = 0; i < data.Colors.Count; i++)
+                if (data.Colors[i].ToRgba32() == from.ToRgba32()) data.Colors[i] = to;
+            Meshes[(key + " " + to.ToHtml(), VehicleLod.Near, false)] = mesh = Upload(data);
+        }
+        return mesh;
+    }
+
+    private static MeshData Unpack(int index, float wheel, bool lit = false)
+    {
+        var pack = Pack3D;
+        var data = new MeshData { WheelRadius = wheel };
+        for (var t = 0; t < pack.Triangles(index); t++)
+        {
+            var triangle = pack[index, t];
+            var (x0, y0, z0) = triangle.Corner(0);
+            var (x1, y1, z1) = triangle.Corner(1);
+            var (x2, y2, z2) = triangle.Corner(2);
+            Vector3 a = new(x0, y0, z0), b = new(x1, y1, z1), c = new(x2, y2, z2);
+            // wound clockwise, so the front is on the side of (c - a) x (b - a)
+            var normal = (c - a).Cross(b - a);
+            if (normal.LengthSquared() < 1e-14f) continue;
+            normal = normal.Normalized();
+            var (r, g, bl, alpha) = triangle.Color;
+            // lit windows are opaque: what has a see-through colour goes to the glass shader
+            var window = lit && triangle.Surface == 2;
+            var color = Color.Color8(r, g, bl, window ? byte.MaxValue : alpha);
+            var (px, py, pz) = triangle.Pivot;
+            // surface 2 is glass, 9 a lit window
+            var uv = new Vector2((window ? 9 : triangle.Surface) + 32 * triangle.Motion, px);
+            var uv2 = new Vector2(py, pz);
+            foreach (var v in (ReadOnlySpan<Vector3>)[a, b, c])
+            {
+                data.Vertices.Add(v);
+                data.Normals.Add(normal);
+                data.Colors.Add(color);
+                data.Uv.Add(uv);
+                data.Uv2.Add(uv2);
+            }
+        }
+        return data;
+    }
+
+    // the wheels of a carriage turn about their own axle (motion 1 of the shader)
+    private static void TurnRailWheels(MeshData mesh)
+    {
+        var wheels = new List<(int At, float Z)>();
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            Vector3 a = mesh.Vertices[i], b = mesh.Vertices[i + 1], c = mesh.Vertices[i + 2];
+            var colour = mesh.Colors[i];
+            if (RailWheels.Is((byte)colour.R8, (byte)colour.G8, (byte)colour.B8, Math.Min(Math.Abs(a.X), Math.Min(Math.Abs(b.X), Math.Abs(c.X))),
+                    Math.Max(Math.Abs(a.X), Math.Max(Math.Abs(b.X), Math.Abs(c.X))), Math.Max(a.Y, Math.Max(b.Y, c.Y))))
+                wheels.Add((i, (a.Z + b.Z + c.Z) / 3));
+        }
+        var axles = RailWheels.Axles(wheels.Select(w => w.Z));
+        foreach (var (at, z) in wheels)
+        {
+            var axle = axles.MinBy(x => Math.Abs(x - z));
+            for (var v = at; v < at + 3; v++)
+            {
+                mesh.Uv[v] = new Vector2(mesh.Uv[v].X % 32 + 32, 0);
+                mesh.Uv2[v] = new Vector2(RailWheels.Axle, axle);
+            }
+        }
+    }
+
+    // what hangs below the belly of an aircraft is its landing gear: the shader folds that part up (code part 6)
+    private static void MarkGear(MeshData mesh)
+    {
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            if (Math.Max(mesh.Vertices[i].Y, Math.Max(mesh.Vertices[i + 1].Y, mesh.Vertices[i + 2].Y)) > GearTop) continue;
+            for (var v = i; v < i + 3; v++) mesh.Uv[v] += new Vector2(512 * 6, 0);
+        }
+    }
+
+    private const float GearTop = 0.86f;
+
+    /// <summary>
+    /// The triangles of a model, without touching the engine: that of the JavaScript game, and for the few the
+    /// JavaScript game does not have (kipper, speedboat) built here.
+    /// </summary>
+    public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
+    {
+        if (Pack3D.Models.TryGetValue(spec.Id, out var entry))
+        {
+            var far = lod == VehicleLod.Far;
+            var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
+            var mesh = Unpack(index, entry.Wheel);
+            if (spec.Family == VehicleFamily.Plane) MarkGear(mesh);
+            return mesh;
+        }
+        var b = new MeshBuilder(lod == VehicleLod.Far);
+        var id = spec.Id;
+        float length = (float)spec.Length, width = (float)spec.Width, hl = length / 2;
+        switch (spec.Family)
+        {
+            case VehicleFamily.Car: Car(b, id, length, width, hl); break;
+            case VehicleFamily.Truck when TrafficRigs.Semi(id): TrailerShapes.Unit(b, id, length, width); break;
+            case VehicleFamily.Truck when id == "verhuiswagen": TrailerShapes.Removal(b, length, width); break;
+            case VehicleFamily.Truck: HeavyShapes.Truck(b, length, width, id == "tankwagen"); break;
+            case VehicleFamily.Bus: HeavyShapes.Bus(b, length, width); break;
+            case VehicleFamily.Tractor when id == "maaidorser": HeavyShapes.Combine(b, length, width); break;
+            case VehicleFamily.Tractor when id == "laadmachine": HeavyShapes.Loader(b, length, width); break;
+            case VehicleFamily.Tractor: HeavyShapes.Tractor(b, length, width); break;
+            case VehicleFamily.Trailer: HeavyShapes.Trailer(b, id, length, width, (float)spec.Axle); break;
+            case VehicleFamily.Motorcycle: TwoWheelShapes.Motorcycle(b, id, length, width, rider); break;
+            case VehicleFamily.Scooter when length < 1.4f: TwoWheelShapes.Step(b, length, width, rider); break;
+            case VehicleFamily.Scooter: TwoWheelShapes.Moped(b, length, width, id == "pruttelaar", rider); break;
+            case VehicleFamily.Bicycle: TwoWheelShapes.Bicycle(b, id, length, width, rider); break;
+            case VehicleFamily.Boat: CraftShapes.Boat(b, id, length, width); break;
+            case VehicleFamily.Plane: CraftShapes.Plane(b, length, width); break;
+            case VehicleFamily.Helicopter: CraftShapes.Helicopter(b, length, width); break;
+        }
+        return b.Data;
+    }
+
+    private static void Car(MeshBuilder b, string id, float length, float width, float hl)
+    {
+        switch (id)
+        {
+            case "politie": RoadShapes.Police(b, length, width); break;
+            case "ambulance": RoadShapes.Ambulance(b, length, width); break;
+            case "fjordfrituur": RoadShapes.Foodtruck(b, length, width); break;
+            case "quad": RoadShapes.Quad(b, length, width); break;
+            case "klusbus" or "pakezel" or "bezorgbus" or "wendbus" or "poen": RoadShapes.Van(b, length, width); break;
+            case "klusbus-ladders":
+                RoadShapes.Van(b, length, width);
+                TrailerShapes.Ladders(b, CarProfile.Van(hl).Roof, length, width);
+                break;
+            case "trekkerlimo":
+                // a stretched limousine on big farm wheels at the back
+                var limo = CarProfile.Sedan(hl) with { XD = -hl + 0.7f, XC = -hl + 1.0f, XB = hl - 2.4f, XA = hl - 1.8f, Wheel = 0.45f, Roof = 1.6f, Rear = -hl + 1.6f };
+                RoadShapes.Car(b, limo, length, width, boxy: true, chromeGrille: true);
+                foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Wheel(s * (width / 2 + 0.1f), 0.75f, -hl + 1.6f, 0.75f, 0.3f);
+                break;
+            case "taxi" or "nachtbraker":
+                var taxi = CarProfile.Sedan(hl);
+                RoadShapes.Car(b, taxi, length, width);
+                RoadShapes.TaxiSign(b, taxi);
+                break;
+            case "statig" or "kanselier" or "regent":
+                var sedan = CarProfile.Sedan(hl);
+                if (id == "statig") sedan = sedan with { Roof = 1.52f, XC = -hl + 1.1f };
+                RoadShapes.Car(b, sedan, length, width, boxy: id == "statig", chromeGrille: id != "statig");
+                break;
+            case "koopman" or "stationair": RoadShapes.Car(b, CarProfile.Wagon(hl), length, width, boxy: id == "stationair"); break;
+            case "landjonker" or "borgheer": RoadShapes.Car(b, CarProfile.Suv(hl), length, width, boxy: true, chromeGrille: id == "borgheer"); break;
+            case "laadbak" or "akkerbaas": RoadShapes.Car(b, CarProfile.Pickup(hl), length, width, boxy: true, chromeGrille: id == "akkerbaas"); break;
+            case "wervelwind" or "raket":
+                RoadShapes.Car(b, CarProfile.Sport(hl), length, width);
+                if (id == "raket") b.Paint(new Vector3(width * 0.8f, 0.06f, 0.3f), new Vector3(0, 1.04f, -hl + 0.2f), 0.7f);
+                break;
+            default:
+                var hatch = CarProfile.Hatch(hl);
+                if (id == "knakker") hatch = hatch with { Roof = 1.55f };
+                if (id == "pienter") hatch = hatch with { XA = hl - 0.8f, XB = hl - 1.6f };
+                RoadShapes.Car(b, hatch, length, width, boxy: id is "escapade" or "roestbak");
+                if (id != "roestbak" || b.Far) break;
+                var rust = Hex(0x7a4522);
+                foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+                {
+                    b.Box(new Vector3(0.012f, 0.16f, 0.5f), new Vector3(s * (width / 2 + 0.004f), 0.48f, 0.3f * s), rust);
+                    b.Box(new Vector3(0.012f, 0.2f, 0.24f), new Vector3(s * (width / 2 + 0.004f), 0.72f, -hl + 0.35f), rust);
+                }
+                break;
+        }
+    }
+
+    // the windows go in a surface of their own, the only one that is blended
+    private static ArrayMesh Upload(MeshData data, Material? body = null)
+    {
+        var mesh = new ArrayMesh();
+        Surface(mesh, data, false, body ?? Material);
+        Surface(mesh, data, true, GlassMaterial);
+        return mesh;
+    }
+
+    private static void Surface(ArrayMesh mesh, MeshData data, bool glass, Material material)
+    {
+        var picked = new List<int>(data.Vertices.Count);
+        for (var i = 0; i < data.Vertices.Count; i++)
+            if (data.Colors[i].A < 0.99f == glass) picked.Add(i);
+        if (picked.Count == 0) return;
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Godot.Mesh.ArrayType.Max);
+        arrays[(int)Godot.Mesh.ArrayType.Vertex] = picked.Select(i => data.Vertices[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.Normal] = picked.Select(i => data.Normals[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.Color] = picked.Select(i => data.Colors[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.TexUV] = picked.Select(i => data.Uv[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.TexUV2] = picked.Select(i => data.Uv2[i]).ToArray();
+        mesh.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
+    }
+
+    /// <summary>
+    /// Per instance state as the shader reads it: paint as one 24 bit number, wheel or rotor angle, steering angle
+    /// (positive is to the left) and the lights plus one, so zero means "not set".
+    /// </summary>
+    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0) =>
+        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, Mathf.PosMod(spin, 2 * Mathf.Tau) + 16 * wear, steer + 2 * loose, (int)lights + 1 + 2048 * arm);
+
+    /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
+    public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);
+
+    /// <summary>For a single MeshInstance3D; a multimesh takes <see cref="Pack"/> as custom data.</summary>
+    public static void Apply(GeometryInstance3D instance, Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0)
+    {
+        var s = Pack(paint, lights, spin, steer);
+        instance.SetInstanceShaderParameter("state", new Vector4(s.R, s.G, s.B, s.A));
+    }
+
+    /// <summary>The load on an open trailer, one shared mesh per model and cargo.</summary>
+    public static ArrayMesh Load(VehicleSpec spec, Cargo cargo)
+    {
+        var key = ($"{spec.Id}|load{(int)cargo}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh))
+        {
+            var b = new MeshBuilder(false);
+            TrailerShapes.Load(b, spec.Id, cargo, (float)spec.Length, (float)spec.Width, (float)spec.Axle);
+            Meshes[key] = mesh = Upload(b.Data);
+        }
+        return mesh;
+    }
+
+    /// <summary>Which model and paint an anonymous traffic vehicle gets; stable for one variant number.</summary>
+    public static (string Id, Color Paint) Traffic(bool bicycle, int variant)
+    {
+        var look = TrafficLooks.Of(bicycle, variant);
+        return (look.Model, PaintColor(look.Paint));
+    }
+
+    private static readonly string[] PoliceModels = ["politie", "achtervolger", "surveillant"];
+
+    /// <summary>The force drives three models (game/js/vehicle.js, POLICE_MODELLEN); a unit keeps its own.</summary>
+    public static string PoliceModel(long unit) => PoliceModels[(int)(Math.Abs(unit) % PoliceModels.Length)];
+
+    /// <summary>A paint as <see cref="Vehicle.Paint"/> counts them.</summary>
+    public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Colour(paint));
+
+    /// <summary>How the damage of a vehicle shows.</summary>
+    public static VehicleLights Damage(Vehicle vehicle) =>
+        (VehicleLights)(VehicleWear.Damage(vehicle) * (int)VehicleLights.Dented1) | (vehicle.Wrecked ? VehicleLights.Off : VehicleLights.None);
+
+    /// <summary>The added parts of an upgraded vehicle, one shared mesh per model and set of parts.</summary>
+    public static ArrayMesh Kit(VehicleSpec spec, TuningParts parts)
+    {
+        var key = ($"{spec.Id}|kit{(int)parts}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(TuningKit.Geometry(spec, parts));
+        return mesh;
+    }
+
+    /// <summary>The parts of one look, one shared mesh per model and look.</summary>
+    public static ArrayMesh Look(VehicleSpec spec, string look)
+    {
+        var key = ($"{spec.Id}|look{look}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(LookKit.Geometry(spec, look));
+        return mesh;
+    }
+
+    public static readonly Color DefaultGlider = new("f3f0e6");
+
+    /// <summary>The colour of this vehicle: its own paint, else that of the model.</summary>
+    public static Color PaintOf(Vehicle vehicle) => vehicle.Paint > 0 ? PaintColor(vehicle.Paint) : DefaultPaint(vehicle.Spec);
+
+    /// <summary>The colour a model has when nothing else says otherwise.</summary>
+    public static Color DefaultPaint(VehicleSpec spec) => new(spec.Id switch
+    {
+        "politie" => "eceae4",
+        "ambulance" => "f1d21c",
+        "escapade" => "a11f1f",
+        "taxi" or "nachtbraker" => "23262a",
+        "poen" => "4a4d52",
+        "fjordfrituur" => "2f6fb0",
+        "trekkerlimo" => "1b1c1f",
+        "tankwagen" => "1d4f9c",
+        "trekker" => "3f7d3a",
+        "trekker-klein" => "c8782a",
+        "trekker-groot" => "2f6fa8",
+        "maaidorser" => "c43d2b",
+        "bietenrooier" => "d97f1e",
+        "laadmachine" => "e0a92b",
+        "stadsbus" => "132a44",
+        "midibus" => "0f3a4a",
+        "quad" => "b8322a",
+        "politieboot" => "e8e6e0",
+        "wiekenwubbo" => "c94b3a",
+        "kist" or "caravan" or "aanhanger-gesloten" or "oplegger" or "koeloplegger" or "boottrailer" => "e8e6e0",
+        _ => (TrafficLooks.OwnColour(spec.Id) ?? TrafficLooks.Paints[Stable(spec.Id) % TrafficLooks.Standard]).ToString("x6"),
+    });
+
+    private static int Stable(string text)
+    {
+        var sum = 0;
+        foreach (var c in text) sum = (sum * 31 + c) & 0xffffff;
+        return sum;
+    }
+}

@@ -163,7 +163,7 @@ export const STORY = [
     look: "Kiezelweek-hesje, fluitje, fiets", outfitRole: 'student', outfitByAct: fixed("vast: Kiezel-hesje"),
     arc: { 1: "praat alleen met wie de Kiezelrace wint; zijn neef werkt 's nachts in het museum", 2: "n.v.t.", 3: "n.v.t.", 4: "n.v.t.", 5: "n.v.t.", 6: "n.v.t." },
     firstStep: 'M05', lastStep: 'M05', introducedBy: "Tammo kent hem van de Kiezelweek", storyRole: "geeft de tip over de camera's (drie minuten uit om twaalf uur)", needsFromDuo: "dat ze de race winnen",
-    mapLink: "de Kiezelrace (start bij de Kiezelweek-tent)", minigames: ["KEI-race / Kiezelrace"], canonNotes: "Bron: Kiezelcommissie, de neef in het museum. Leeftijd, achternaam en woning zijn voorstel.", sensitive: "n.v.t.",
+    mapLink: "de Kiezelrace (start bij de Kiezelweek-tent)", minigames: ["Kiezelrace"], canonNotes: "Bron: Kiezelcommissie, de neef in het museum. Leeftijd, achternaam en woning zijn voorstel.", sensitive: "n.v.t.",
     canon: ['work', 'employer', 'traits', 'tagline', 'habits', 'phrases', 'voice', 'voiceTag', 'arc', 'firstStep', 'lastStep', 'introducedBy', 'storyRole', 'mapLink', 'minigames', 'canonNotes'],
   }),
   card({

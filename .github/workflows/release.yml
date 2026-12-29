@@ -1,4 +1,5 @@
-# Release in Actions (#1505): de coördinator zet alleen een tag (bijvoorbeeld v0.71.0), de rest doet deze workflow.
+# Release van het JavaScript-spel (#1505). Sinds ADR 0114 is dit niet meer de releaselijn: een tag vX.Y.Z start
+# godot-release.yml. Deze workflow start alleen nog met de hand (een bugfix 0.74.x); versies vanaf 0.75.0 weigert hij.
 #
 #   1. plan       tag en versies controleren (CHANGELOG-sectie, package-versies), vorige release, waar de wereld vandaan komt
 #   2. bewijs     het gate-bewijs release/gate-bewijs.json keuren (de AI-review draait lokaal: ADR 0034, constitutie 5), plus de
@@ -13,8 +14,8 @@
 #   8. pages      de webversie op GitHub Pages, pas na een geslaagde release
 #
 # Starten:
-#   echte release   tag vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json (docs/ACTIONS.md)
-#   proef           tag vX.Y.Z-proef.N: alles, met een pre-release die als PROEF is gemerkt; geen updatebestand, geen comment, geen Pages
+#   echte release   workflow_dispatch op de tag vX.Y.Z (dry_run uit)
+#   proef           hetzelfde op een tag vX.Y.Z-proef.N: alles, met een pre-release die als PROEF is gemerkt; geen updatebestand, geen comment, geen Pages
 #   droogloop       push naar ci/release-proef of workflow_dispatch (dry_run): alles tot en met de notities, niets gepubliceerd
 #   herhalen        workflow_dispatch op de tag (dry_run uit): opnieuw na een mislukte run
 #
@@ -24,7 +25,6 @@ name: Release
 
 on:
   push:
-    tags: ['v*.*.*']
     # droogloop: bouwt en test alles, publiceert niets
     branches: ['ci/release-proef']
   workflow_dispatch:
@@ -108,6 +108,9 @@ jobs:
             if [ "$( (echo "$t"; echo "v$VERSIE") | sort -V | head -1)" = "$t" ]; then VORIGE="$t"; break; fi
           done
           echo "vorige release: ${VORIGE:-geen}"
+          if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" = "0.75.0" ]; then
+            echo "vanaf 0.75.0 is de release de Godot-game (godot-release.yml, ADR 0114)"; exit 1
+          fi
           # de wereld: opnieuw bouwen alleen als de wereldbouw is aangeraakt sinds de vorige release (dezelfde paden als world-build.yml)
           BRON="${WERELD_BRON:-auto}"
           if [ "$BRON" = "auto" ]; then
@@ -490,7 +493,6 @@ jobs:
     if: github.actor == github.repository_owner && !cancelled() && needs.publiceren.result == 'success' && needs.plan.outputs.soort == 'echt' && needs.plan.outputs.publiceren == 'true'
     uses: ./.github/workflows/pages-deploy.yml
     with:
-      ref: ${{ github.sha }}
       tag: ${{ needs.plan.outputs.volledige_tag }}
       opus_only: true
     permissions:

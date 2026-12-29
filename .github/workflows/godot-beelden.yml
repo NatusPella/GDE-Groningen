@@ -1,0 +1,168 @@
+# Screenshots van de Godot-port (godot/) op een Linux-runner: op de pc van de eigenaar mogen geen spelvensters.
+# Bouwt de C#-code, haalt de wereld uit een eerdere bouw (zoals beeld.yml), bakt de tegels en rendert onder xvfb
+# met software-Vulkan (lavapipe), anders OpenGL (compatibility). De scenes staan in godot/scripts/shots.sh.
+# Uitvoer: artifact `godot-beelden` (png's, logs en index.html). Eén standaard runner (docs/ACTIONS.md).
+# Starten: push naar ci/godot-beeld-*, of handmatig (pas zodra dit bestand op de standaardbranch staat).
+name: godot-beelden
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: 'Scenes uit godot/scripts/shots.sh, komma-gescheiden, ook met * (menu-*); "alles" = alle'
+        required: false
+        default: 'alles'
+        type: string
+      renderer:
+        description: 'vulkan (lavapipe, met terugval) of opengl3'
+        required: false
+        default: 'vulkan'
+        type: choice
+        options: ['vulkan', 'opengl3']
+      wereld_run:
+        description: 'Run-ID van een world-build-run: neem daarvan de artifact gde-world (gaat voor op wereld_tag)'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release waarvan gde-world.tgz de wereld levert; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: ['ci/godot-beeld-*']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: godot-beelden-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  beelden:
+    name: Godot-beelden
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      NODE_OPTIONS: --max-old-space-size=12288
+      GH_TOKEN: ${{ github.token }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      WERELD_TAG: ${{ inputs.wereld_tag }}
+      REF_NAME: ${{ github.ref_name }}
+      SCENES: ${{ inputs.scenes || 'alles' }}
+      GDE_RENDERER: ${{ inputs.renderer || 'vulkan' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Scenes controleren
+        run: bash godot/scripts/shots.sh --list --scenes="$SCENES"
+
+      - name: Xvfb en software-rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libfontconfig1
+
+      - uses: ./.github/actions/godot-setup
+
+      # vóór de wereld: stage maakt desktop/build opnieuw en zou hem wissen
+      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
+      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
+      - uses: actions/cache@v6
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
+      - name: three.js klaarzetten voor de bakker
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      # een world-build-run van deze branch, anders het asset van de (nieuwste) release
+      - name: World-build-run van deze branch zoeken
+        run: |
+          if [ -z "$WERELD_RUN" ] && [ -z "$WERELD_TAG" ]; then
+            WERELD_RUN=$(gh run list --workflow world-build.yml --branch "$REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' --repo "$GITHUB_REPOSITORY" || true)
+          fi
+          echo "WERELD_RUN=$WERELD_RUN" >> "$GITHUB_ENV"
+
+      - uses: ./.github/actions/godot-wereld
+        with:
+          run_id: ${{ env.WERELD_RUN }}
+          tag: ${{ env.WERELD_TAG }}
+
+      - name: Bouwen
+        run: dotnet build godot/src/Gde.Game/Gde.Game.csproj
+
+      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
+      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
+      - uses: actions/cache@v6
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
+      - name: three.js klaarzetten voor de bakker
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      # voor de gepinde tegels staat de grondkleur niet in de wereld (ADR 0111; alleen lezen, constitutie 4j)
+      - name: Luchtfoto voor de grondkleur
+        run: node scripts/world/aerialphoto.mjs --fetch --city
+
+      - name: Wereld bakken
+        run: |
+          set -o pipefail
+          bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
+          # een waarschuwing van de bakker hoort zichtbaar te zijn
+          grep '^warning:' "$RUNNER_TEMP/bake.log" | sed 's/^warning:/::warning::Bakker:/' || true
+
+      - name: Assets importeren
+        run: |
+          timeout 900 "$GODOT" --headless --path godot/src/Gde.Game --import
+
+      - name: Scenes naar screenshots (xvfb)
+        run: |
+          export GDE_SHOTS_SOURCE="$GDE_WERELD_BRON"
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash godot/scripts/shots.sh --scenes="$SCENES" "$GITHUB_WORKSPACE/godot-beelden"
+
+      # vaste camerapunten tegen godot/regressie/beelden (#1301). Een rapport, geen poort: software-rendering wijkt af
+      # van een videokaart, dus de verschillen moet iemand bekijken
+      - name: Beeldregressie
+        if: env.SCENES == 'alles'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" bash godot/scripts/image_regression.sh "$GITHUB_WORKSPACE/godot-beelden/regressie"
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          {
+            echo "## Godot-beelden"; echo; echo "${GDE_WERELD_BRON:-geen wereld}"; echo
+            echo '| scene | uitslag | seconden |'; echo '| --- | --- | --- |'
+            [ ! -f godot-beelden/uitslag.txt ] || awk -F'|' '{print "| " $1 " | " $2 " | " $3 " |"}' godot-beelden/uitslag.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-beelden
+          path: godot-beelden/*
+          if-no-files-found: warn
+          retention-days: 7

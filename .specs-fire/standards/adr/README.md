@@ -45,6 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0121 gebruikt | port-docs |
 
 ## Lijst
 
@@ -137,3 +138,25 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0090](0090-een-gebouwregister.md) | Eén gebouwregister: sleutel (BAG-id), vaste voorrang gameplay > hero > kit > top 5000 > profiel, `dubbel()` en rapport; de keuze van model, LOD, kleur en rol van een gebouw staat op één plek | voorgesteld |
 | [0095](0095-stabiel-60-fps-doel.md) | Prestatiedoel: stabiel 60 fps op het referentieprofiel (throttle 1,32x), regelaar op 16,7 ms met hysterese en vroege stappen, eerste start op de 1%-low; de harde grens van 0079 (geen beeld > 100 ms, geen dip onder 20 fps) blijft; werkt 0079 bij | besloten |
 | [0096](0096-zeven-tabs-en-beeld-eerst.md) | Zeven tabs, één menu per ding (doen en beheren samen), een klein pauzeblad met eerlijk stoppen, en beeld eerst: 60 woorden, geen percentages | besloten |
+| [0100](0100-godot-en-csharp-voor-de-port.md) | De port: Godot 4.8 met C# op een eigen branch (vervangt 0023 en de Godot-afwijzing in 0076, alleen voor `godot/`) | besloten |
+| [0101](0101-lagenopbouw-godot.md) | Lagen: Core, World, Simulation en Net zonder Godot; Game erbovenop | voorgesteld |
+| [0102](0102-commandos-events-vaste-tijdstap.md) | Commando's erin, events eruit, vaste tijdstap van 30 Hz | voorgesteld |
+| [0103](0103-saveformaat-godot.md) | Eigen save-formaat met migraties; JavaScript-exports blijven woordelijk bewaard | voorgesteld |
+| [0104](0104-gebakken-tegels-gtl.md) | De wereld wordt vooraf gebakken tot `.gtl`-tegels | voorgesteld |
+| [0105](0105-replicatie-eigen-protocol.md) | Replicatie: eigen protocol, delta-snapshots en overdracht van de host | voorgesteld |
+| [0106](0106-internet-spelen-enet-stun-brokers.md) | Internet spelen: ENet, STUN en versleutelde signalering; geen WebRTC | voorgesteld |
+| [0107](0107-figuren-gpu-instancing.md) | Mensen als GPU-instanties met een posetextuur | voorgesteld |
+| [0108](0108-eigen-testrunner-godot.md) | Eigen testrunner zonder pakketten voor de port | voorgesteld |
+| [0109](0109-stemcatalogus-uit-de-javascript-game.md) | De gesproken regels van de Godot-port komen als catalogus uit de JavaScript-game | besloten |
+| [0110](0110-dedicated-server-is-het-spel-headless.md) | De dedicated server is het spel zelf, headless in Godot | voorgesteld |
+| [0111](0111-een-wereld.md) | Er is één wereld: de provincie; de stad is een plek daarin | besloten |
+| [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
+| [0113](0113-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |
+| [0114](0114-releaselijn-is-godot.md) | De releaselijn is vanaf 0.75.0 de Godot-game: tag `v*`, installer en zip, eigen releasegate | voorgesteld |
+| [0115](0115-launcher-en-bijwerken.md) | Launcher die versies ophaalt, controleert, naast elkaar installeert en start; Android haalt de APK op en geeft hem aan het installatiescherm (verruimt 4e) | besloten |
+| [0116](0116-modelbouwers-in-csharp.md) | De modelbouwers van herkenningspunten en regio-kits worden in C# herschreven | geaccepteerd |
+| [0117](0117-figuren-dichtbij-animationtree-en-ik.md) | Figuren dichtbij: AnimationTree en TwoBoneIK3D, het resultaat in de posetextuur | besloten |
+| [0118](0118-herkenningspunten-bevroren.md) | De herkenningspunten van de Godot-wereld staan bevroren in git | vervangen door 0116 |
+| [0119](0119-wereldbouwer-in-csharp.md) | De wereldbouwer wordt C#; `game/js` bevriest met de webversie | besloten |
+| [0120](0120-shaders-van-anderen-in-de-port.md) | Elf shaderbestanden van anderen (CC0, MIT) in de Godot-port | besloten |
+| [0121](0121-echte-groningse-zon-godot.md) | Echte Groningse zon in de Godot-game, in zomertijd (met constitution 3) | besloten |

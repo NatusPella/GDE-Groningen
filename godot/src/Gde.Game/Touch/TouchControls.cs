@@ -1,0 +1,245 @@
+using Gde.Game.Controls;
+using Godot;
+
+namespace Gde.Game.Touch;
+
+/// <summary>
+/// Playing on a touch screen (game/js/touch.js): a stick on the left, buttons on the right, and dragging the rest of the right half
+/// turns the camera. Every button presses the same action a key would, so the rest of the game knows nothing of fingers.
+/// </summary>
+public partial class TouchControls : Control
+{
+    private const float Dead = 0.2f;
+    private float StickRadius = 90, Button = 52, _scale = 1;
+
+    private readonly record struct Spot(string Label, string Action, Vector2 FromCorner);
+
+    private static readonly Spot[] OnFoot =
+    [
+        new("touch.act", "foot_interact", new(-90, -170)), new("touch.jump", "foot_jump", new(-210, -150)), new("touch.run", "foot_run", new(-90, -300)),
+        new("touch.hit", "foot_attack", new(-220, -280)), new("touch.wheel", "foot_wheel", new(-340, -150)),
+    ];
+    private static readonly Spot[] Driving =
+    [
+        new("touch.gas", "vehicle_gas", new(-90, -170)), new("touch.brake", "vehicle_brake", new(-220, -140)), new("touch.act", "vehicle_interact", new(-90, -310)),
+        new("touch.handbrake", "vehicle_handbrake", new(-230, -260)), new("touch.horn", "vehicle_horn", new(-350, -140)), new("touch.wheel", "vehicle_wheel", new(-360, -260)),
+    ];
+
+    private readonly Dictionary<int, string> _held = [];
+    // every other action of the moment, on the sheet behind the "Meer" button (nothing needs a keyboard)
+    private const float CellWidth = 250, CellHeight = 76;
+    private const int CellColumns = 6;
+    private static readonly (string Context, string Up, string Down, string Left, string Right)[] Sticks =
+    [
+        ("foot", "foot_forward", "foot_back", "foot_left", "foot_right"),
+        ("vehicle", "", "", "vehicle_left", "vehicle_right"),
+        ("craft", "craft_up", "craft_down", "craft_left", "craft_right"),
+        ("air", "air_forward", "air_back", "air_left", "air_right"),
+        ("minigame", "minigame_up", "minigame_down", "minigame_left", "minigame_right"),
+    ];
+    private IReadOnlyList<(string Action, string Label)> _sheet = [];
+    private bool _sheetOpen;
+    private Func<string, string> _text = null!;
+    private int _stickFinger = -1, _lookFinger = -1, _wheelFinger = -1;
+    private Vector2 _stickAt, _stick;
+    private bool _driving;
+
+    /// <summary>A finger dragged over the free part of the screen, in pixels.</summary>
+    public event Action<Vector2>? Looked;
+    /// <summary>A finger dragged while it holds the wheel button.</summary>
+    public event Action<Vector2>? Pointed;
+
+    /// <summary>The contexts of the actions that do something right now (actions.json); the stick drives these too.</summary>
+    public Func<IReadOnlyList<string>> Contexts { get; set; } = static () => [];
+    /// <summary>What goes on the sheet for those contexts, with its label.</summary>
+    public Func<IReadOnlyList<string>, IReadOnlyList<(string Action, string Label)>> Sheet { get; set; } = static _ => [];
+
+    public static TouchControls Create(Func<string, string> text) => new() { _text = text };
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        Ui.SafeArea.Keep(this, Ui.Inset.Device);
+    }
+
+    /// <summary>"Knopgrootte" and "Knopdoorzicht".</summary>
+    public void Style(Gde.Settings.TouchSize size, Gde.Settings.TouchFade fade)
+    {
+        var scale = size switch { Gde.Settings.TouchSize.Large => 1.2f, Gde.Settings.TouchSize.Huge => 1.45f, _ => 1f };
+        var alpha = fade switch { Gde.Settings.TouchFade.Light => 0.75f, Gde.Settings.TouchFade.Strong => 0.45f, _ => 1f };
+        if (scale == _scale && Modulate.A == alpha) return;
+        (_scale, StickRadius, Button, Modulate) = (scale, 90 * scale, 52 * scale, new Color(1, 1, 1, alpha));
+        QueueRedraw();
+    }
+
+    /// <summary>Which buttons are wanted now; hidden (and released) while a menu or screen has the fingers.</summary>
+    public void Mode(bool shown, bool driving)
+    {
+        if (shown == Visible && driving == _driving) return;
+        ReleaseAll();
+        _sheetOpen = false;
+        (Visible, _driving) = (shown, driving);
+        // a tap on the world must not count as a mouse click there; menus do need it
+        Godot.Input.EmulateMouseFromTouch = !shown;
+        QueueRedraw();
+    }
+
+    private Spot[] Spots => _driving ? Driving : OnFoot;
+    private Vector2 Centre(Spot spot) => Size + spot.FromCorner * _scale;
+    private Vector2 MenuSpot => new(Size.X - 60, 60);
+    private Vector2 MoreSpot => new(Size.X - 180, 60);
+    private Vector2 StickHome => new(190, Size.Y - 460);
+
+    public override void _Input(InputEvent happened)
+    {
+        if (!Visible) return;
+        if (happened is InputEventScreenTouch touch)
+        {
+            if (touch.Pressed) Down(touch.Index, touch.Position);
+            else Up(touch.Index);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (happened is InputEventScreenDrag drag)
+        {
+            if (drag.Index == _stickFinger) Steer(drag.Position);
+            else if (drag.Index == _lookFinger) Looked?.Invoke(drag.Relative);
+            else if (drag.Index == _wheelFinger) Pointed?.Invoke(drag.Relative);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private Rect2 Cell(int index)
+    {
+        var columns = Math.Min(CellColumns, Math.Max(1, _sheet.Count));
+        var left = (Size.X - columns * CellWidth) / 2;
+        return new Rect2(left + index % columns * CellWidth, 130 + index / columns * CellHeight, CellWidth - 8, CellHeight - 8);
+    }
+
+    private void OpenSheet(bool open)
+    {
+        _sheetOpen = open;
+        _sheet = open ? Sheet(Contexts()) : [];
+        QueueRedraw();
+    }
+
+    private void Down(int finger, Vector2 at)
+    {
+        if (at.DistanceTo(MoreSpot) < Button)
+        {
+            OpenSheet(!_sheetOpen);
+            return;
+        }
+        if (_sheetOpen)
+        {
+            for (var i = 0; i < _sheet.Count; i++)
+            {
+                if (!Cell(i).HasPoint(at)) continue;
+                _held[finger] = _sheet[i].Action;
+                Press(_sheet[i].Action, 1);
+                QueueRedraw();
+                return;
+            }
+        }
+        if (at.DistanceTo(MenuSpot) < Button)
+        {
+            Press("pause", 1);
+            Press("pause", 0);
+            return;
+        }
+        foreach (var spot in Spots)
+        {
+            if (at.DistanceTo(Centre(spot)) > Button) continue;
+            _held[finger] = spot.Action;
+            if (spot.Action.EndsWith("_wheel", StringComparison.Ordinal)) _wheelFinger = finger;
+            Press(spot.Action, 1);
+            QueueRedraw();
+            return;
+        }
+        if (at.X < Size.X / 2 && at.Y > Size.Y / 3 && _stickFinger < 0)
+        {
+            (_stickFinger, _stickAt) = (finger, at);
+            QueueRedraw();
+        }
+        else if (_lookFinger < 0) _lookFinger = finger;
+    }
+
+    private void Up(int finger)
+    {
+        if (_held.Remove(finger, out var action))
+        {
+            Press(action, 0);
+            // one tap, one action: the sheet goes away again
+            if (_sheetOpen && _sheet.Any(cell => cell.Action == action)) OpenSheet(false);
+        }
+        if (finger == _stickFinger)
+        {
+            _stickFinger = -1;
+            Push(Vector2.Zero);
+        }
+        if (finger == _lookFinger) _lookFinger = -1;
+        if (finger == _wheelFinger) _wheelFinger = -1;
+        QueueRedraw();
+    }
+
+    private void Steer(Vector2 at) => Push(((at - _stickAt) / StickRadius).LimitLength(1));
+
+    private void Push(Vector2 stick)
+    {
+        _stick = stick;
+        var live = Contexts();
+        var own = _driving ? "vehicle" : "foot";
+        foreach (var s in Sticks)
+        {
+            // a released stick lets go of everything it may have held
+            if (stick != Vector2.Zero && s.Context != own && !live.Contains(s.Context)) continue;
+            Press(s.Left, -stick.X);
+            Press(s.Right, stick.X);
+            if (s.Up.Length == 0) continue;
+            Press(s.Up, -stick.Y);
+            Press(s.Down, stick.Y);
+        }
+        QueueRedraw();
+    }
+
+    private static void Press(string action, float strength) => Godot.Input.ParseInputEvent(new InputEventAction
+    {
+        Action = GameInput.ActionName(action), Pressed = strength > Dead, Strength = strength > Dead ? strength : 0,
+    });
+
+    private void ReleaseAll()
+    {
+        foreach (var action in _held.Values) Press(action, 0);
+        _held.Clear();
+        if (_stickFinger >= 0) Push(Vector2.Zero);
+        _stickFinger = _lookFinger = _wheelFinger = -1;
+    }
+
+    public override void _Draw()
+    {
+        var font = GetThemeDefaultFont();
+        var home = _stickFinger >= 0 ? _stickAt : StickHome;
+        DrawCircle(home, StickRadius, new Color(0, 0, 0, 0.25f));
+        DrawCircle(home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero), 36, new Color(1, 1, 1, 0.45f));
+        foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
+        Knob(font, MenuSpot, _text("touch.menu"), false);
+        Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
+        if (!_sheetOpen) return;
+        for (var i = 0; i < _sheet.Count; i++)
+        {
+            var cell = Cell(i);
+            var down = _held.ContainsValue(_sheet[i].Action);
+            DrawRect(cell, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.7f));
+            DrawRect(cell, new Color(1, 1, 1, 0.6f), false, 2);
+            DrawString(font, cell.Position + new Vector2(10, cell.Size.Y / 2 + 6), _sheet[i].Label, HorizontalAlignment.Center,
+                cell.Size.X - 20, 17, down ? Colors.Black : Colors.White);
+        }
+    }
+
+    private void Knob(Font font, Vector2 at, string text, bool down)
+    {
+        DrawCircle(at, Button, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.35f));
+        DrawArc(at, Button, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.6f), 2);
+        var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, 17).X;
+        DrawString(font, at + new Vector2(-width / 2, 6), text, HorizontalAlignment.Left, -1, 17, down ? Colors.Black : Colors.White);
+    }
+}

@@ -1,0 +1,69 @@
+config_version=5
+
+[application]
+config/name="GDE Groningen"
+config/description="GDE Groningen – Zomer vol misdaad"
+config/version="0.74.1"
+config/icon="res://branding/icon.png"
+config/windows_native_icon="res://branding/icon.ico"
+config/macos_native_icon="res://branding/icon.icns"
+boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
+boot_splash/image="res://branding/splash.png"
+boot_splash/stretch_mode=0
+run/main_scene="res://Main.tscn"
+config/quit_on_go_back=false
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+
+[audio]
+general/text_to_speech=true
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[dotnet]
+project/assembly_name="Gde.Game"
+
+[gui]
+theme/custom="res://Ui/gde_theme.tres"
+theme/custom_font="res://fonts/AtkinsonHyperlegible-Regular.ttf"
+
+[input_devices]
+
+pointing/android/enable_pan_and_scale_gestures=true
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+anti_aliasing/quality/msaa_3d=1
+; bands in the evening sky and in the haze
+anti_aliasing/quality/use_debanding=true
+; only on by default in projects made with 4.8: shadow sides kept the colour of what they are
+lights_and_shadows/multi_bounce_occlusion/enabled=true
+; one probe follows the camera (SkyProbe); the default atlas of 64 costs about 500 MB of video memory
+reflections/reflection_atlas/reflection_count=2
+; the OpenGL fallback of a phone without Vulkan: fewer lights, a lighter scene shader
+limits/opengl/max_renderable_lights.android=16
+limits/opengl/max_lights_per_object.android=4
+; asked for by the universal export for macOS
+textures/vram_compression/import_etc2_astc=true
+
+[threading]
+
+; Windows: Godot 4.8 corrupts the heap when several worker threads compile shaders at once (glslang parses
+; numbers through iostreams, whose setlocale calls on msvcrt are not thread safe). One worker serialises that.
+worker_pool/max_threads.windows=1
+
+[xr]
+
+; the export preset "Quest" (feature tag quest); the flat game never reads these. Elsewhere: --xr-mode on -- --vr
+openxr/enabled.quest=true
+openxr/reference_space.quest=2
+openxr/foveation_level.quest=3
+openxr/foveation_dynamic.quest=true
+openxr/extensions/hand_tracking.quest=true
+shaders/enabled.quest=true

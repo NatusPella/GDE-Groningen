@@ -6,8 +6,9 @@
 import fs from 'node:fs';
 
 /** Paden waarvan een wijziging zichtbaar kan zijn voor de speler (beeld, HUD, wereld, personages, kleur, licht, tekst op het scherm). */
-export const VISUEEL = [/^game\/(index\.html|css\/|img\/|models\/)/, /^game\/js\/(?!.*_test)/, /^game\/(storydata|textures|world)\//, /^game\/[^/]+\.(json|html)$/, /^desktop\/(main|preload)\.js$/, /^scripts\/(world|trailer)\/.*\.(mjs|js)$/];
-const NIET = [/^game\/audio\//, /^game\/js\/.*(audio|sound|voice|tts)/i];
+export const VISUEEL = [/^game\/(index\.html|css\/|img\/|models\/)/, /^game\/js\/(?!.*_test)/, /^game\/(storydata|textures|world)\//, /^game\/[^/]+\.(json|html)$/, /^desktop\/(main|preload)\.js$/, /^scripts\/(world|trailer)\/.*\.(mjs|js)$/,
+  /^godot\/(src\/Gde\.(Game|Launcher\.App)|text|data-src|tools\/Gde\.(Baker|WorldBuilder))\//];
+const NIET = [/^game\/audio\//, /^godot\/src\/Gde\.Game\/Audio\//, /^game\/js\/.*(audio|sound|voice|tts)/i];
 
 export const raaktBeeld = (files) => (files || []).some((f) => VISUEEL.some((r) => r.test(f)) && !NIET.some((r) => r.test(f)));
 

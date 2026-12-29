@@ -1,0 +1,994 @@
+{
+ "loket": [
+  {
+   "prompt": "sidejobs.q.loket.0",
+   "options": [
+    "sidejobs.q.loket.0.0",
+    "sidejobs.q.loket.0.1",
+    "sidejobs.q.loket.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.loket.1",
+   "options": [
+    "sidejobs.q.loket.1.0",
+    "sidejobs.q.loket.1.1",
+    "sidejobs.q.loket.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.loket.2",
+   "options": [
+    "sidejobs.q.loket.2.0",
+    "sidejobs.q.loket.2.1",
+    "sidejobs.q.loket.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.loket.3",
+   "options": [
+    "sidejobs.q.loket.3.0",
+    "sidejobs.q.loket.3.1",
+    "sidejobs.q.loket.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.loket.4",
+   "options": [
+    "sidejobs.q.loket.4.0",
+    "sidejobs.q.loket.4.1",
+    "sidejobs.q.loket.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.loket.5",
+   "options": [
+    "sidejobs.q.loket.5.0",
+    "sidejobs.q.loket.5.1",
+    "sidejobs.q.loket.5.2"
+   ]
+  }
+ ],
+ "studiestaat": [
+  {
+   "prompt": "sidejobs.q.studiestaat.0",
+   "options": [
+    "sidejobs.q.studiestaat.0.0",
+    "sidejobs.q.studiestaat.0.1",
+    "sidejobs.q.studiestaat.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studiestaat.1",
+   "options": [
+    "sidejobs.q.studiestaat.1.0",
+    "sidejobs.q.studiestaat.1.1",
+    "sidejobs.q.studiestaat.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studiestaat.2",
+   "options": [
+    "sidejobs.q.studiestaat.2.0",
+    "sidejobs.q.studiestaat.2.1",
+    "sidejobs.q.studiestaat.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studiestaat.3",
+   "options": [
+    "sidejobs.q.studiestaat.3.0",
+    "sidejobs.q.studiestaat.3.1",
+    "sidejobs.q.studiestaat.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studiestaat.4",
+   "options": [
+    "sidejobs.q.studiestaat.4.0",
+    "sidejobs.q.studiestaat.4.1",
+    "sidejobs.q.studiestaat.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studiestaat.5",
+   "options": [
+    "sidejobs.q.studiestaat.5.0",
+    "sidejobs.q.studiestaat.5.1",
+    "sidejobs.q.studiestaat.5.2"
+   ]
+  }
+ ],
+ "vigilantia": [
+  {
+   "prompt": "sidejobs.q.vigilantia.0",
+   "options": [
+    "sidejobs.q.vigilantia.0.0",
+    "sidejobs.q.vigilantia.0.1",
+    "sidejobs.q.vigilantia.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.vigilantia.1",
+   "options": [
+    "sidejobs.q.vigilantia.1.0",
+    "sidejobs.q.vigilantia.1.1",
+    "sidejobs.q.vigilantia.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.vigilantia.2",
+   "options": [
+    "sidejobs.q.vigilantia.2.0",
+    "sidejobs.q.vigilantia.2.1",
+    "sidejobs.q.vigilantia.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.vigilantia.3",
+   "options": [
+    "sidejobs.q.vigilantia.3.0",
+    "sidejobs.q.vigilantia.3.1",
+    "sidejobs.q.vigilantia.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.vigilantia.4",
+   "options": [
+    "sidejobs.q.vigilantia.4.0",
+    "sidejobs.q.vigilantia.4.1",
+    "sidejobs.q.vigilantia.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.vigilantia.5",
+   "options": [
+    "sidejobs.q.vigilantia.5.0",
+    "sidejobs.q.vigilantia.5.1",
+    "sidejobs.q.vigilantia.5.2"
+   ]
+  }
+ ],
+ "promotie": [
+  {
+   "prompt": "sidejobs.q.promotie.0",
+   "options": [
+    "sidejobs.q.promotie.0.0",
+    "sidejobs.q.promotie.0.1",
+    "sidejobs.q.promotie.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.promotie.1",
+   "options": [
+    "sidejobs.q.promotie.1.0",
+    "sidejobs.q.promotie.1.1",
+    "sidejobs.q.promotie.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.promotie.2",
+   "options": [
+    "sidejobs.q.promotie.2.0",
+    "sidejobs.q.promotie.2.1",
+    "sidejobs.q.promotie.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.promotie.3",
+   "options": [
+    "sidejobs.q.promotie.3.0",
+    "sidejobs.q.promotie.3.1",
+    "sidejobs.q.promotie.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.promotie.4",
+   "options": [
+    "sidejobs.q.promotie.4.0",
+    "sidejobs.q.promotie.4.1",
+    "sidejobs.q.promotie.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.promotie.5",
+   "options": [
+    "sidejobs.q.promotie.5.0",
+    "sidejobs.q.promotie.5.1",
+    "sidejobs.q.promotie.5.2"
+   ]
+  }
+ ],
+ "kamerkoning": [
+  {
+   "prompt": "sidejobs.q.kamerkoning.0",
+   "options": [
+    "sidejobs.q.kamerkoning.0.0",
+    "sidejobs.q.kamerkoning.0.1",
+    "sidejobs.q.kamerkoning.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.kamerkoning.1",
+   "options": [
+    "sidejobs.q.kamerkoning.1.0",
+    "sidejobs.q.kamerkoning.1.1",
+    "sidejobs.q.kamerkoning.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.kamerkoning.2",
+   "options": [
+    "sidejobs.q.kamerkoning.2.0",
+    "sidejobs.q.kamerkoning.2.1",
+    "sidejobs.q.kamerkoning.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.kamerkoning.3",
+   "options": [
+    "sidejobs.q.kamerkoning.3.0",
+    "sidejobs.q.kamerkoning.3.1",
+    "sidejobs.q.kamerkoning.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.kamerkoning.4",
+   "options": [
+    "sidejobs.q.kamerkoning.4.0",
+    "sidejobs.q.kamerkoning.4.1",
+    "sidejobs.q.kamerkoning.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.kamerkoning.5",
+   "options": [
+    "sidejobs.q.kamerkoning.5.0",
+    "sidejobs.q.kamerkoning.5.1",
+    "sidejobs.q.kamerkoning.5.2"
+   ]
+  }
+ ],
+ "wolkenhal": [
+  {
+   "prompt": "sidejobs.q.wolkenhal.0",
+   "options": [
+    "sidejobs.q.wolkenhal.0.0",
+    "sidejobs.q.wolkenhal.0.1",
+    "sidejobs.q.wolkenhal.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.wolkenhal.1",
+   "options": [
+    "sidejobs.q.wolkenhal.1.0",
+    "sidejobs.q.wolkenhal.1.1",
+    "sidejobs.q.wolkenhal.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.wolkenhal.2",
+   "options": [
+    "sidejobs.q.wolkenhal.2.0",
+    "sidejobs.q.wolkenhal.2.1",
+    "sidejobs.q.wolkenhal.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.wolkenhal.3",
+   "options": [
+    "sidejobs.q.wolkenhal.3.0",
+    "sidejobs.q.wolkenhal.3.1",
+    "sidejobs.q.wolkenhal.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.wolkenhal.4",
+   "options": [
+    "sidejobs.q.wolkenhal.4.0",
+    "sidejobs.q.wolkenhal.4.1",
+    "sidejobs.q.wolkenhal.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.wolkenhal.5",
+   "options": [
+    "sidejobs.q.wolkenhal.5.0",
+    "sidejobs.q.wolkenhal.5.1",
+    "sidejobs.q.wolkenhal.5.2"
+   ]
+  }
+ ],
+ "helix": [
+  {
+   "prompt": "sidejobs.q.helix.0",
+   "options": [
+    "sidejobs.q.helix.0.0",
+    "sidejobs.q.helix.0.1",
+    "sidejobs.q.helix.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.helix.1",
+   "options": [
+    "sidejobs.q.helix.1.0",
+    "sidejobs.q.helix.1.1",
+    "sidejobs.q.helix.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.helix.2",
+   "options": [
+    "sidejobs.q.helix.2.0",
+    "sidejobs.q.helix.2.1",
+    "sidejobs.q.helix.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.helix.3",
+   "options": [
+    "sidejobs.q.helix.3.0",
+    "sidejobs.q.helix.3.1",
+    "sidejobs.q.helix.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.helix.4",
+   "options": [
+    "sidejobs.q.helix.4.0",
+    "sidejobs.q.helix.4.1",
+    "sidejobs.q.helix.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.helix.5",
+   "options": [
+    "sidejobs.q.helix.5.0",
+    "sidejobs.q.helix.5.1",
+    "sidejobs.q.helix.5.2"
+   ]
+  }
+ ],
+ "niemeyer": [
+  {
+   "prompt": "sidejobs.q.niemeyer.0",
+   "options": [
+    "sidejobs.q.niemeyer.0.0",
+    "sidejobs.q.niemeyer.0.1",
+    "sidejobs.q.niemeyer.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.niemeyer.1",
+   "options": [
+    "sidejobs.q.niemeyer.1.0",
+    "sidejobs.q.niemeyer.1.1",
+    "sidejobs.q.niemeyer.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.niemeyer.2",
+   "options": [
+    "sidejobs.q.niemeyer.2.0",
+    "sidejobs.q.niemeyer.2.1",
+    "sidejobs.q.niemeyer.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.niemeyer.3",
+   "options": [
+    "sidejobs.q.niemeyer.3.0",
+    "sidejobs.q.niemeyer.3.1",
+    "sidejobs.q.niemeyer.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.niemeyer.4",
+   "options": [
+    "sidejobs.q.niemeyer.4.0",
+    "sidejobs.q.niemeyer.4.1",
+    "sidejobs.q.niemeyer.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.niemeyer.5",
+   "options": [
+    "sidejobs.q.niemeyer.5.0",
+    "sidejobs.q.niemeyer.5.1",
+    "sidejobs.q.niemeyer.5.2"
+   ]
+  }
+ ],
+ "bernard": [
+  {
+   "prompt": "sidejobs.q.bernard.0",
+   "options": [
+    "sidejobs.q.bernard.0.0",
+    "sidejobs.q.bernard.0.1",
+    "sidejobs.q.bernard.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.bernard.1",
+   "options": [
+    "sidejobs.q.bernard.1.0",
+    "sidejobs.q.bernard.1.1",
+    "sidejobs.q.bernard.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.bernard.2",
+   "options": [
+    "sidejobs.q.bernard.2.0",
+    "sidejobs.q.bernard.2.1",
+    "sidejobs.q.bernard.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.bernard.3",
+   "options": [
+    "sidejobs.q.bernard.3.0",
+    "sidejobs.q.bernard.3.1",
+    "sidejobs.q.bernard.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.bernard.4",
+   "options": [
+    "sidejobs.q.bernard.4.0",
+    "sidejobs.q.bernard.4.1",
+    "sidejobs.q.bernard.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.bernard.5",
+   "options": [
+    "sidejobs.q.bernard.5.0",
+    "sidejobs.q.bernard.5.1",
+    "sidejobs.q.bernard.5.2"
+   ]
+  }
+ ],
+ "energielabel": [
+  {
+   "prompt": "sidejobs.q.energielabel.0",
+   "options": [
+    "sidejobs.q.energielabel.0.0",
+    "sidejobs.q.energielabel.0.1",
+    "sidejobs.q.energielabel.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.1",
+   "options": [
+    "sidejobs.q.energielabel.1.0",
+    "sidejobs.q.energielabel.1.1",
+    "sidejobs.q.energielabel.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.2",
+   "options": [
+    "sidejobs.q.energielabel.2.0",
+    "sidejobs.q.energielabel.2.1",
+    "sidejobs.q.energielabel.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.3",
+   "options": [
+    "sidejobs.q.energielabel.3.0",
+    "sidejobs.q.energielabel.3.1",
+    "sidejobs.q.energielabel.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.4",
+   "options": [
+    "sidejobs.q.energielabel.4.0",
+    "sidejobs.q.energielabel.4.1",
+    "sidejobs.q.energielabel.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.5",
+   "options": [
+    "sidejobs.q.energielabel.5.0",
+    "sidejobs.q.energielabel.5.1",
+    "sidejobs.q.energielabel.5.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.6",
+   "options": [
+    "sidejobs.q.energielabel.6.0",
+    "sidejobs.q.energielabel.6.1",
+    "sidejobs.q.energielabel.6.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.energielabel.7",
+   "options": [
+    "sidejobs.q.energielabel.7.0",
+    "sidejobs.q.energielabel.7.1",
+    "sidejobs.q.energielabel.7.2"
+   ]
+  }
+ ],
+ "rechtbank": [
+  {
+   "prompt": "sidejobs.q.rechtbank.0",
+   "options": [
+    "sidejobs.q.rechtbank.0.0",
+    "sidejobs.q.rechtbank.0.1",
+    "sidejobs.q.rechtbank.0.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.eend.0",
+    "sidejobs.dossier.eend.1",
+    "sidejobs.dossier.eend.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.1",
+   "options": [
+    "sidejobs.q.rechtbank.1.0",
+    "sidejobs.q.rechtbank.1.1",
+    "sidejobs.q.rechtbank.1.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.eend.0",
+    "sidejobs.dossier.eend.1",
+    "sidejobs.dossier.eend.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.2",
+   "options": [
+    "sidejobs.q.rechtbank.2.0",
+    "sidejobs.q.rechtbank.2.1",
+    "sidejobs.q.rechtbank.2.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.eend.0",
+    "sidejobs.dossier.eend.1",
+    "sidejobs.dossier.eend.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.3",
+   "options": [
+    "sidejobs.q.rechtbank.3.0",
+    "sidejobs.q.rechtbank.3.1",
+    "sidejobs.q.rechtbank.3.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.fiets.0",
+    "sidejobs.dossier.fiets.1",
+    "sidejobs.dossier.fiets.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.4",
+   "options": [
+    "sidejobs.q.rechtbank.4.0",
+    "sidejobs.q.rechtbank.4.1",
+    "sidejobs.q.rechtbank.4.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.fiets.0",
+    "sidejobs.dossier.fiets.1",
+    "sidejobs.dossier.fiets.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.5",
+   "options": [
+    "sidejobs.q.rechtbank.5.0",
+    "sidejobs.q.rechtbank.5.1",
+    "sidejobs.q.rechtbank.5.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.fiets.0",
+    "sidejobs.dossier.fiets.1",
+    "sidejobs.dossier.fiets.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.6",
+   "options": [
+    "sidejobs.q.rechtbank.6.0",
+    "sidejobs.q.rechtbank.6.1",
+    "sidejobs.q.rechtbank.6.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.bank.0",
+    "sidejobs.dossier.bank.1",
+    "sidejobs.dossier.bank.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.7",
+   "options": [
+    "sidejobs.q.rechtbank.7.0",
+    "sidejobs.q.rechtbank.7.1",
+    "sidejobs.q.rechtbank.7.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.bank.0",
+    "sidejobs.dossier.bank.1",
+    "sidejobs.dossier.bank.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.8",
+   "options": [
+    "sidejobs.q.rechtbank.8.0",
+    "sidejobs.q.rechtbank.8.1",
+    "sidejobs.q.rechtbank.8.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.bank.0",
+    "sidejobs.dossier.bank.1",
+    "sidejobs.dossier.bank.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.9",
+   "options": [
+    "sidejobs.q.rechtbank.9.0",
+    "sidejobs.q.rechtbank.9.1",
+    "sidejobs.q.rechtbank.9.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.taart.0",
+    "sidejobs.dossier.taart.1",
+    "sidejobs.dossier.taart.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.10",
+   "options": [
+    "sidejobs.q.rechtbank.10.0",
+    "sidejobs.q.rechtbank.10.1",
+    "sidejobs.q.rechtbank.10.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.taart.0",
+    "sidejobs.dossier.taart.1",
+    "sidejobs.dossier.taart.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.11",
+   "options": [
+    "sidejobs.q.rechtbank.11.0",
+    "sidejobs.q.rechtbank.11.1",
+    "sidejobs.q.rechtbank.11.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.taart.0",
+    "sidejobs.dossier.taart.1",
+    "sidejobs.dossier.taart.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.12",
+   "options": [
+    "sidejobs.q.rechtbank.12.0",
+    "sidejobs.q.rechtbank.12.1",
+    "sidejobs.q.rechtbank.12.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.kikker.0",
+    "sidejobs.dossier.kikker.1",
+    "sidejobs.dossier.kikker.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.13",
+   "options": [
+    "sidejobs.q.rechtbank.13.0",
+    "sidejobs.q.rechtbank.13.1",
+    "sidejobs.q.rechtbank.13.2"
+   ],
+   "right": 1,
+   "facts": [
+    "sidejobs.dossier.kikker.0",
+    "sidejobs.dossier.kikker.1",
+    "sidejobs.dossier.kikker.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.rechtbank.14",
+   "options": [
+    "sidejobs.q.rechtbank.14.0",
+    "sidejobs.q.rechtbank.14.1",
+    "sidejobs.q.rechtbank.14.2"
+   ],
+   "right": 0,
+   "facts": [
+    "sidejobs.dossier.kikker.0",
+    "sidejobs.dossier.kikker.1",
+    "sidejobs.dossier.kikker.2"
+   ]
+  }
+ ],
+ "boa": [
+  {
+   "prompt": "sidejobs.q.boa.0",
+   "options": [
+    "sidejobs.q.boa.0.0",
+    "sidejobs.q.boa.0.1",
+    "sidejobs.q.boa.0.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.1",
+   "options": [
+    "sidejobs.q.boa.1.0",
+    "sidejobs.q.boa.1.1",
+    "sidejobs.q.boa.1.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.2",
+   "options": [
+    "sidejobs.q.boa.2.0",
+    "sidejobs.q.boa.2.1",
+    "sidejobs.q.boa.2.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.3",
+   "options": [
+    "sidejobs.q.boa.3.0",
+    "sidejobs.q.boa.3.1",
+    "sidejobs.q.boa.3.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.4",
+   "options": [
+    "sidejobs.q.boa.4.0",
+    "sidejobs.q.boa.4.1",
+    "sidejobs.q.boa.4.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.5",
+   "options": [
+    "sidejobs.q.boa.5.0",
+    "sidejobs.q.boa.5.1",
+    "sidejobs.q.boa.5.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.6",
+   "options": [
+    "sidejobs.q.boa.6.0",
+    "sidejobs.q.boa.6.1",
+    "sidejobs.q.boa.6.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.7",
+   "options": [
+    "sidejobs.q.boa.7.0",
+    "sidejobs.q.boa.7.1",
+    "sidejobs.q.boa.7.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.8",
+   "options": [
+    "sidejobs.q.boa.8.0",
+    "sidejobs.q.boa.8.1",
+    "sidejobs.q.boa.8.2"
+   ],
+   "right": 0
+  },
+  {
+   "prompt": "sidejobs.q.boa.9",
+   "options": [
+    "sidejobs.q.boa.9.0",
+    "sidejobs.q.boa.9.1",
+    "sidejobs.q.boa.9.2"
+   ],
+   "right": 0
+  }
+ ],
+ "snackoverlast": [
+  {
+   "prompt": "sidejobs.q.snackoverlast.0",
+   "options": [],
+   "points": 1,
+   "reply": "sidejobs.q.snackoverlast.0.reply", "kind": "praat"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.1",
+   "options": [],
+   "points": 1,
+   "reply": "sidejobs.q.snackoverlast.1.reply", "kind": "praat"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.2",
+   "options": [],
+   "points": 2,
+   "reply": "sidejobs.q.snackoverlast.2.reply", "kind": "actie"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.3",
+   "options": [],
+   "points": 2,
+   "reply": "sidejobs.q.snackoverlast.3.reply", "kind": "bord"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.4",
+   "options": [],
+   "points": 2,
+   "reply": "sidejobs.q.snackoverlast.4.reply", "kind": "bord"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.5",
+   "options": [],
+   "points": 3,
+   "reply": "sidejobs.q.snackoverlast.5.reply", "kind": "geluid"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.6",
+   "options": [],
+   "points": 2,
+   "reply": "sidejobs.q.snackoverlast.6.reply", "kind": "actie"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.7",
+   "options": [],
+   "points": 0,
+   "reply": "sidejobs.q.snackoverlast.7.reply", "kind": "geluid"
+  },
+  {
+   "prompt": "sidejobs.q.snackoverlast.8",
+   "options": [],
+   "points": 0,
+   "reply": "sidejobs.q.snackoverlast.8.reply", "kind": "praat"
+  }
+ ],
+ "studentenfeest": [
+  {
+   "prompt": "sidejobs.q.studentenfeest.0",
+   "options": [
+    "sidejobs.q.studentenfeest.0.0",
+    "sidejobs.q.studentenfeest.0.1",
+    "sidejobs.q.studentenfeest.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.1",
+   "options": [
+    "sidejobs.q.studentenfeest.1.0",
+    "sidejobs.q.studentenfeest.1.1",
+    "sidejobs.q.studentenfeest.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.2",
+   "options": [
+    "sidejobs.q.studentenfeest.2.0",
+    "sidejobs.q.studentenfeest.2.1",
+    "sidejobs.q.studentenfeest.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.3",
+   "options": [
+    "sidejobs.q.studentenfeest.3.0",
+    "sidejobs.q.studentenfeest.3.1",
+    "sidejobs.q.studentenfeest.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.4",
+   "options": [
+    "sidejobs.q.studentenfeest.4.0",
+    "sidejobs.q.studentenfeest.4.1",
+    "sidejobs.q.studentenfeest.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.5",
+   "options": [
+    "sidejobs.q.studentenfeest.5.0",
+    "sidejobs.q.studentenfeest.5.1",
+    "sidejobs.q.studentenfeest.5.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.6",
+   "options": [
+    "sidejobs.q.studentenfeest.6.0",
+    "sidejobs.q.studentenfeest.6.1",
+    "sidejobs.q.studentenfeest.6.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.studentenfeest.7",
+   "options": [
+    "sidejobs.q.studentenfeest.7.0",
+    "sidejobs.q.studentenfeest.7.1",
+    "sidejobs.q.studentenfeest.7.2"
+   ]
+  }
+ ],
+ "toeristengids": [
+  {
+   "prompt": "sidejobs.q.toeristengids.0",
+   "options": [
+    "sidejobs.q.toeristengids.0.0",
+    "sidejobs.q.toeristengids.0.1",
+    "sidejobs.q.toeristengids.0.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.toeristengids.1",
+   "options": [
+    "sidejobs.q.toeristengids.1.0",
+    "sidejobs.q.toeristengids.1.1",
+    "sidejobs.q.toeristengids.1.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.toeristengids.2",
+   "options": [
+    "sidejobs.q.toeristengids.2.0",
+    "sidejobs.q.toeristengids.2.1",
+    "sidejobs.q.toeristengids.2.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.toeristengids.3",
+   "options": [
+    "sidejobs.q.toeristengids.3.0",
+    "sidejobs.q.toeristengids.3.1",
+    "sidejobs.q.toeristengids.3.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.toeristengids.4",
+   "options": [
+    "sidejobs.q.toeristengids.4.0",
+    "sidejobs.q.toeristengids.4.1",
+    "sidejobs.q.toeristengids.4.2"
+   ]
+  },
+  {
+   "prompt": "sidejobs.q.toeristengids.5",
+   "options": [
+    "sidejobs.q.toeristengids.5.0",
+    "sidejobs.q.toeristengids.5.1",
+    "sidejobs.q.toeristengids.5.2"
+   ]
+  }
+ ]
+}

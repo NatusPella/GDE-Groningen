@@ -1,0 +1,460 @@
+using Gde.Core;
+using Gde.Game;
+using Gde.Game.Audio;
+using Gde.Game.Characters;
+using Gde.Game.Controls;
+using Gde.Game.Ui;
+using Gde.Story;
+using Godot;
+
+namespace Gde.Cutscenes;
+
+/// <summary>
+/// Plays the story's scenes for the local player: a film with camera, figures, voices and fades where the
+/// scene is staged, plain dialogue otherwise. Every player runs their own director and skips for
+/// themselves; nothing here touches the simulation or other players. Give it every SceneCued of the local
+/// player through Cue and turn Finished into SceneFinished (instead of Dialogue.Finished, which it wraps).
+/// </summary>
+public partial class CutsceneDirector : Node3D
+{
+    private const double FadeIn = 0.5, FadeOut = 0.5;
+    // into a film and back out of it through black (game/js/cinematics.js): the game is never cut away hard
+    private const double Leave = 0.35, Return = 0.5, SettleLeast = 0.2, SettleMost = 6;
+
+    private readonly List<SceneDef> _queue = [];
+    private CutsceneLibrary _library = null!;
+    private Texts _texts = null!;
+    private Hud _hud = null!;
+    private Dialogue _dialogue = null!;
+    private AudioDirector _audio = null!;
+    private Func<CutsceneSpot> _spot = null!;
+    private Func<(double X, double Y)> _origin = null!;
+    private CanvasLayer _overlay = null!;
+    private ColorRect _black = null!;
+    private CanvasLayer _veil = null!;
+    private ColorRect _veilBlack = null!;
+    private double _dark, _held;
+    private FilmPlates _plates = null!;
+
+    private CutsceneDef? _film;
+    private CutsceneView? _view;
+    private CharacterRenderer? _people;
+    private SceneDef[] _playing = [];
+    private Camera3D? _previousCamera;
+    private string? _spoken;
+    private double _time;
+    private int _line, _fx, _subtitled = -1;
+    private double _cardUntil;
+    private bool _waited;
+
+    /// <summary>A story scene was watched to the end or skipped.</summary>
+    public event Action<string>? Finished;
+
+    /// <summary>A film took over the camera (true) or gave it back (false).</summary>
+    public event Action<bool>? FilmingChanged;
+
+    /// <summary>A sound effect of the staging ("bell", "horn", "stap_klinkers", ...), where it is heard and how loud.</summary>
+    public event Action<string, WorldPos, double>? SoundRequested;
+
+    /// <summary>The light of the shot on screen, over the world's.</summary>
+    public ShotLight? Light => _view?.Light;
+
+    /// <summary>The ambience and the music of the film on screen; null outside a film or where it keeps what is there.</summary>
+    public string? Ambience => _film?.Ambience;
+
+    public string? Music => _film?.Music;
+
+    /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
+    public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
+
+    /// <summary>Is this within reach of the spot of the film on screen?</summary>
+    public bool Near(double x, double y, double reach) => _view?.Near(x, y, reach) ?? false;
+
+    /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
+    public CanvasLayer Overlay => _overlay;
+
+    public bool Filming => _film is not null;
+
+    /// <summary>Where the people of the film on screen walk, empty without one.</summary>
+    public IReadOnlyList<(double X, double Y)> Walked => _view?.Walked() ?? [];
+
+    /// <summary>The black between the game and a film; over the HUD, under the screens of the game.</summary>
+    public CanvasLayer Veil => _veil;
+
+    /// <summary>The keys of the game are not read: a film runs, or the picture is going to or coming from one.</summary>
+    public bool Locks => Filming || _dark > 0.5;
+
+    /// <summary>Is the world around the player on screen again after a film?</summary>
+    public Func<bool>? Settled { get; set; }
+    public bool Playing => Filming || _spoken is not null || _queue.Count > 0;
+
+    /// <summary>While true the film and its voice stand still (menu open).</summary>
+    public Func<bool>? Paused { get; set; }
+
+    /// <summary>A real building for a film with a set, as near as it happens; the city is cut away inside it.</summary>
+    public Func<CutsceneDef, CutsceneSpot, CutsceneSpot?>? RealSet { get; set; }
+    /// <summary>The film in a real building is over: give the city back.</summary>
+    public Action? RealSetDone { get; set; }
+
+    /// <summary>The baked meshes near a box of the scene.</summary>
+    public Action<Aabb, List<(Mesh, Transform3D)>>? Solids { get; set; }
+    /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
+    public Func<double, double, double, double, bool>? Clear { get; set; }
+    /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
+    public Func<double, double, double>? Ground { get; set; }
+    /// <summary>Water, a parked car or a fence: where no passer-by of a film may walk.</summary>
+    public Func<double, double, bool>? Unwalkable { get; set; }
+    private Gde.Vehicles.VehicleCatalog? _vehicles;
+    /// <summary>Is this spot inside a building?</summary>
+    public Func<double, double, bool>? Inside { get; set; }
+
+    /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
+    /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
+    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
+    {
+        (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
+        _vehicles = vehicles;
+        dialogue.Finished += id =>
+        {
+            if (id != _spoken) return;
+            _spoken = null;
+            Finished?.Invoke(id);
+        };
+    }
+
+    public override void _Ready()
+    {
+        // below the HUD (layer 1), so subtitles stay readable over the bars and the black
+        _overlay = new CanvasLayer { Layer = 0, Visible = false };
+        AddChild(_overlay);
+        _black = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _black.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _overlay.AddChild(_black);
+        foreach (var top in new[] { true, false })
+        {
+            var bar = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1, AnchorTop = top ? 0 : 0.9f, AnchorBottom = top ? 0.1f : 1 };
+            _overlay.AddChild(bar);
+        }
+        _overlay.AddChild(_plates = new FilmPlates(_texts));
+        AddChild(_veil = new CanvasLayer { Layer = 3, Visible = false });
+        _veil.AddChild(_veilBlack = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore });
+        _veilBlack.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    public void Cue(SceneDef scene) => _queue.Add(scene);
+
+    /// <summary>Plays a film that is not part of the story.</summary>
+    public void Play(CutsceneDef film, SceneDef spoken)
+    {
+        _library.Add(film);
+        _queue.Add(spoken);
+    }
+
+    // for looking at the films frame by frame (--film, Main.Test.cs)
+    public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
+    public string? Showing => _film?.Id;
+
+    /// <summary>The verdict of the view on who is talking, and a fresh look once the world has arrived.</summary>
+    public string Complaint => _view?.Complaint ?? "";
+
+    public void Recheck() => _view?.Recheck();
+
+    public void Seek(double time)
+    {
+        (_time, _fx, _cardUntil, _line, _subtitled) = (time, 0, 0, 0, -1);
+        while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
+    }
+
+    /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
+    public (double X, double Y)? Elsewhere => _film is not null && (_film.Travels || _away) ? _view!.Focus(_time) : null;
+
+    // a film far from the player that has to be played at its place all the same
+    private bool _away;
+
+    private readonly SkipHold _hold = new();
+
+    /// <summary>The skip key went down: a line of talk goes on at once, a film only when the key is held (#1551).</summary>
+    public void PressSkip()
+    {
+        if (_film is null) _dialogue.Skip();
+        else _hold.Press();
+    }
+
+    /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
+    public void Skip()
+    {
+        if (_film is null)
+        {
+            _dialogue.Skip();
+            return;
+        }
+        var opening = IsOpening(_film);
+        End();
+        while (opening && Next() is { } next && IsOpening(next))
+        {
+            foreach (var scene in _queue.Take(next.Scenes.Length).ToArray())
+            {
+                _queue.Remove(scene);
+                Finished?.Invoke(scene.Id);
+            }
+        }
+    }
+
+    /// <summary>Drops everything without finishing it, for when another game is loaded.</summary>
+    public void Reset()
+    {
+        _queue.Clear();
+        _spoken = null;
+        if (_film is not null) Close();
+        Darken(0);
+    }
+
+    private void Darken(double dark)
+    {
+        _dark = Math.Clamp(dark, 0, 1);
+        _veil.Visible = _dark > 0;
+        Gde.Game.Ui.ScreenTransition.Cover(_veilBlack, _dark, Gde.Game.Ui.Wipe.Diamonds);
+    }
+
+    // black stays until the world is there again, then the game comes back
+    private void Reveal(double delta)
+    {
+        if (_dark <= 0) return;
+        _held += delta;
+        if (_dark >= 1 && _held < SettleMost && !(_held >= SettleLeast && (Settled?.Invoke() ?? true))) return;
+        Darken(_dark - delta / Return);
+    }
+
+    // the title of the game stands in the middle of its own shot of the city; a name stands above the figures
+    private static double TitleAt(CutsceneDef film) =>
+        film.Id == "opening-1" ? film.Fx.FirstOrDefault(f => f.Text == "cutscenes.card.1")?.T ?? -1 : -1;
+
+    private static bool IsOpening(CutsceneDef film) => film.Id.StartsWith("opening-", StringComparison.Ordinal);
+
+    /// <summary>The film for the head of the queue, when all its scenes are there with the lines it was staged on.</summary>
+    private CutsceneDef? Next()
+    {
+        if (_queue.Count == 0 || _library.StartingWith(_queue[0].Id) is not { } film || _queue.Count < film.Scenes.Length) return null;
+        for (var i = 0; i < film.Scenes.Length; i++)
+            if (_queue[i].Id != film.Scenes[i]) return null;
+        foreach (var line in film.Lines)
+            if (_queue.Find(s => s.Id == line.Scene) is not { } scene || line.Line >= scene.Lines.Length) return null;
+        return film;
+    }
+
+    public override void _Process(double delta)
+    {
+        var paused = Paused?.Invoke() ?? false;
+        if (_film is not null) _audio.SpeechPaused = paused;
+        // the veil never lies over the menu or a loading screen
+        _veil.Visible = _dark > 0 && !paused;
+        if (_film is null || paused) _hold.Reset();
+        // on a pad the confirm button skips too: during a film nothing else listens to it
+        else if (_hold.Step(GameInput.Shared is { } input && (input.Held("dialogue_skip") || input.Held("menu_accept")), delta))
+        {
+            Skip();
+            return;
+        }
+        _plates.Hold(_hold.Progress);
+        if (paused)
+        {
+            // the world around the film is still loading: a picture, never a black screen
+            if (_film is not null && _time == 0)
+            {
+                _waited = true;
+                _plates.Wait(1);
+                _black.Color = Colors.Transparent;
+            }
+            return;
+        }
+        if (_film is null)
+        {
+            if (_spoken is not null || _dialogue.Playing || _queue.Count == 0)
+            {
+                Reveal(delta);
+                return;
+            }
+            if (Next() is { } film)
+            {
+                if (_dark < 1)
+                {
+                    Darken(_dark + delta / Leave);
+                    return;
+                }
+                // the film starts black itself
+                Darken(0);
+                Open(film);
+            }
+            else
+            {
+                Reveal(delta);
+                _spoken = _queue[0].Id;
+                _dialogue.Cue(_queue[0]);
+                _queue.RemoveAt(0);
+                return;
+            }
+        }
+        else
+        {
+            Advance(delta);
+        }
+
+        if (_time >= _film!.Duration)
+        {
+            End();
+            return;
+        }
+        var (originX, originY) = _origin();
+        _view!.Show(_time, originX, originY, Clear);
+        Speak();
+        for (; _fx < _film.Fx.Length && _film.Fx[_fx].T <= _time; _fx++)
+        {
+            var fx = _film.Fx[_fx];
+            if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
+            else if (fx.Text is not null)
+            {
+                _plates.Show(_texts[new TextKey(fx.Text)], IsOpening(_film) && fx.T == TitleAt(_film));
+                _cardUntil = fx.T + fx.Dur;
+            }
+        }
+        _plates.Update(_time < _cardUntil);
+        var start = 1 - _time / FadeIn;
+        _plates.Wait(_waited ? start : 0);
+        var alpha = Math.Max(_waited ? 0 : start, 1 - (_film.Duration - _time) / FadeOut);
+        if (_view.Black(_time)) alpha = 1;
+        _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
+    }
+
+    // a shop front stands against a real wall of the street the scene is played in
+    private CutsceneDef Snapped(CutsceneDef film, CutsceneSpot here)
+    {
+        if (Inside is null || film.Set is not null || !film.Props.Any(p => p.Kind == "winkelpui")) return film;
+        var (sin, cos) = Math.SinCos(here.Facing);
+        return film with
+        {
+            Props = [.. film.Props.Select(p =>
+            {
+                if (p.Kind != "winkelpui") return p;
+                double x = here.X + p.At[0] * cos - p.At[1] * sin, y = here.Y + p.At[0] * sin + p.At[1] * cos;
+                if (Gde.Ui.FacadeSnap.Against(here.X, here.Y, x, y, Inside) is not { } wall) return p;
+                double dx = wall.X - here.X, dy = wall.Y - here.Y;
+                return p with { At = [dx * cos + dy * sin, -dx * sin + dy * cos, p.At.Length > 2 ? p.At[2] : 0], Face = (wall.Facing - here.Facing) * 180 / Math.PI };
+            })],
+        };
+    }
+
+    private void Open(CutsceneDef film)
+    {
+        _playing = _queue.Take(film.Scenes.Length).ToArray();
+        _queue.RemoveRange(0, film.Scenes.Length);
+        var here = _spot();
+        // a fixed place is only used when the player is near it: the world there has to be loaded
+        var near = film.Place is { } spot && Math.Abs(spot.X - here.X) < 700 && Math.Abs(spot.Y - here.Y) < 700;
+        // a train, a bus or a car cannot be staged in whatever street the player happens to be
+        _away = !film.Travels && film.Place is not null && (AtPlace || !near && film.Set is null && film.Props.Any(p => FilmVehicles.Size(p.Kind) is not null));
+        if (film.Place is { } place && (film.Travels || near || _away))
+            here = new CutsceneSpot(place.X, place.Y, place.Facing);
+        else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
+        if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
+        if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside, Unwalkable);
+        (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        _confirmed = -1;
+        _hold.Reset();
+        _previousCamera = GetViewport().GetCamera3D();
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground) { Solids = Solids };
+        if (_vehicles is not null) _view.Boards(_vehicles);
+        AddChild(_view);
+        _view.Camera.MakeCurrent();
+        _overlay.Visible = true;
+        _plates.Update(false);
+        _waited = false;
+        _plates.Wait(0);
+        // no empty plate before the first line is spoken
+        _hud.Subtitle("");
+        FilmingChanged?.Invoke(true);
+    }
+
+    /// <summary>Reading time "no timer": a line without a voice stays until a key says go on (gesprekspoort.js).</summary>
+    public Func<bool>? WaitsForKey { get; set; }
+
+    /// <summary>Every film with a place is played there, however far: for pictures from the command line.</summary>
+    public bool AtPlace { get; set; }
+
+    private int _confirmed = -1;
+
+    private void Advance(double delta)
+    {
+        var lines = _film!.Lines;
+        if (_subtitled >= 0 && _subtitled != _confirmed && WaitsForKey?.Invoke() == true)
+        {
+            var cue = lines[_subtitled];
+            var spoken = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            if (spoken.Clip is null && cue.Dur >= 0.8 && _time + delta >= cue.At + cue.Dur)
+            {
+                if (!Input.IsActionJustPressed("ui_accept") && !Input.IsMouseButtonPressed(MouseButton.Left)) return;
+                _confirmed = _subtitled;
+            }
+        }
+        // a voice longer than its cue stretches the scene (game/js/voicetiming.js): the next line and the end wait for it
+        var next = _line < lines.Length ? lines[_line].At : _film.Duration;
+        if (_time + delta >= next && _audio.Speaking && _voiceWait < MostVoiceWait)
+        {
+            _voiceWait += delta;
+            return;
+        }
+        _voiceWait = 0;
+        _time += delta;
+    }
+
+    private const double MostVoiceWait = 8;
+    private double _voiceWait;
+
+    private void Speak()
+    {
+        var lines = _film!.Lines;
+        if (_line < lines.Length && lines[_line].At <= _time)
+        {
+            var cue = lines[_line];
+            var line = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            _subtitled = _line++;
+            _view!.Say(cue.Actor, _texts[new TextKey(line.Text)], cue.At + cue.Dur);
+            _hud.Subtitle($"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}");
+            // through the mixer: the voice slider, mute and ducking apply
+            if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
+            else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story);
+            if (_line < lines.Length && _playing.First(s => s.Id == lines[_line].Scene).Lines[lines[_line].Line].Clip is { } coming) _audio.Prewarm(coming);
+        }
+        else if (_subtitled >= 0 && _time > lines[_subtitled].At + lines[_subtitled].Dur + 0.25)
+        {
+            _subtitled = -1;
+            _hud.Subtitle("");
+        }
+    }
+
+    private void Close()
+    {
+        _audio.SpeechPaused = false;
+        _audio.StopSpeech();
+        _hud.Subtitle("");
+        _overlay.Visible = false;
+        _view!.Strike();
+        _view.QueueFree();
+        _view = null;
+        RealSetDone?.Invoke();
+        _film = null;
+        _previousCamera?.MakeCurrent();
+        FilmingChanged?.Invoke(false);
+    }
+
+    private void End()
+    {
+        var watched = _playing;
+        _playing = [];
+        Close();
+        _held = 0;
+        Darken(1);
+
+        foreach (var scene in watched) Finished?.Invoke(scene.Id);
+    }
+}

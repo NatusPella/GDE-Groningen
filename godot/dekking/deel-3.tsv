@@ -1,0 +1,536 @@
+module	feature	status	bewijs	reden	vraag
+game/js/kunst/kunstplan.js	Kunstwerken plaatsen en draaien	csharp	godot/tools/Gde.Baker/hero_export.mjs	de baker schuift een beeld uit gebouw, water of rijbaan en draait het naar de straat; werkt na de volgende wereldbouw	
+game/js/laadarm.js	Stand laadarm laadmachine	csharp	godot/src/Gde.Simulation/Vehicles/VehicleWear.cs ArmCode; godot/src/Gde.Simulation/Vehicles/VehicleWear.cs		
+game/js/laadarm3d.js	Bewegende arm en bak	csharp	godot/src/Gde.Game/VehicleModels/HeavyShapes.cs Motion.Bucket		
+game/js/lading.js	Lading op voertuigen	csharp	godot/src/Gde.Simulation/Vehicles/Cargo.cs		
+game/js/lading3d.js	Lading in beeld	csharp	godot/src/Gde.Game/VehicleModels/TrailerShapes.cs		
+game/js/landfeel.js	Stof en veren bij landen en wegrijden	csharp	godot/src/Gde.Simulation/Moves/LandDust.cs; godot/src/Gde.Game/Main.Body.cs; godot/src/Gde.Game/Effects/VehicleFx.cs	stof bij landen, wegrennen en rennen	
+game/js/landingchallenges.js	Landingsuitdagingen	csharp	godot/src/Gde.Simulation/Aviation/LandingGrade.cs LandingGrading		
+game/js/landinggrade.js	Landingscijfer en kaart	csharp	godot/src/Gde.Simulation/Aviation/LandingGrade.cs LandingGrading		
+game/js/landmarkkit.js	Herkenbare gebouwen uit kaartdata	csharp	godot/tools/Gde.Baker/hero_export.mjs loadKits (godot/tools/Gde.Baker/kit_export.mjs, tijdens bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarklayer3d.js	Landmarks tekenen met detailniveaus	csharp	godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarkmaterials.js	Materialen van landmarks	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarkmodels.js	Modellen van benoemde landmarks	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/academiegebouw.js	Academiegebouw	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/deraachurch.js	Der Aa-kerk	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/euroborg.js	Stadion	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/forum.js	Forum	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/goudkantoor.js	Goudkantoor	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herobuild.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_care.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_commerce.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_culture.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_data.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_education.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_geom.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_highrise.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_housing.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_kit.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_more.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_points.js	Ontdekpunten hero-gebouwen stad	csharp	godot/src/Gde.Game/Main.Talk.cs; godot/data-src/places/export.mjs		
+game/js/landmarks/herocity2_presets.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_registry.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_specs.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herocity2_sport.js	Grote gebouwen in de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herodedupe.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_churches.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_data.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_farms.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_index.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_lib.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_manors.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_mills.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_misc.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroerfgoed_towers.js	Erfgoed: kerken, molens, borgen, boerderijen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herofootprints.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herokit.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herolayer3d.js	Hero-modellen in de scene	csharp	godot/tools/Gde.Baker/Heroes.cs (bak van godot/tools/Gde.Baker/hero_export.mjs)		
+game/js/landmarks/herolod.js	LOD-regels hero-modellen	csharp	godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herooutline.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herooutlines.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_hal.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_kit.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_layer3d.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_looks.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_mast.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_points.js	Ontdekpunten haven en industrie met melding	csharp	godot/src/Gde.Game/Main.Talk.cs; godot/data-src/places/export.mjs	melding per punt via places.line	
+game/js/landmarks/heroprovincie_registry.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_rond.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroprovincie_sites.js	Haven, industrie en masten in de provincie	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/heroregistry.js	Bouwbibliotheek hero-gebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostationfootprints.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_buildings.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_canopies.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_layer3d.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_links.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_platform.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_registry.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herostations_sites.js	Stations en perronkappen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_core.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_data.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_flats.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_footprints.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_hallen.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_historisch.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_kit.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_look.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_markers.js	Kaartpunten gebouwen in de dorpen en steden	csharp	godot/data-src/places/export.mjs		
+game/js/landmarks/herosteden_ortho.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_palet.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_publiek.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_registry.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/herosteden_roof.js	Gebouwen in de steden buiten Groningen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/martinichurch.js	Martinikerk	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/martinitoren.js	Martinitoren	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/museum.js	Groninger Museum	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/peperbus.js	Sint-Jozefkathedraal	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/prinsenhof.js	Prinsenhof	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/provincehouse.js	Provinciehuis	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/railterminal.js	Hoofdstation	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3data.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3generic.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3kit.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3offices.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3places.js	Kaartplekken kantoorgebouwen met verzonnen namen	csharp	godot/data-src/places/export.mjs		
+game/js/landmarks/stad3registry.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stad3volumes.js	Moderne kantoorgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/stationkit.js	Onderdelen stationsmodellen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/theatre.js	Korenbeurs en Stadsschouwburg	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/townhall.js	Stadhuis	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks/warehouse.js	Pakhuizen	csharp	godot/tools/Gde.Baker/hero_export.mjs (voert de JS-bouwer uit tijdens het bakken); godot/tools/Gde.Baker/Heroes.cs		
+game/js/landmarks3d.js	Modellen landmarks	csharp	godot/tools/Gde.Baker/hero_export.mjs buildLandmarkGeometry; godot/tools/Gde.Baker/Heroes.cs		
+game/js/lanes.js	Strookindeling wegen	csharp	godot/tools/Gde.Baker/Roads.cs		
+game/js/lanetaper.js	Schuine strooklijnen bij strookwissel	csharp	godot/tools/Gde.Baker/Markings.cs	de strooklijn buigt naar de buurlijn; werkt na de volgende wereldbouw	
+game/js/latehooks.js	Lazy koppelingen tegen importcycli	niet-overgenomen		C# heeft dit niet nodig	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/launchchoice.js	Startkeuze Alleen of Samen	niet-overgenomen		vervangen door de knop Samen spelen op het titelscherm (godot/src/Gde.Game/Ui/TitleScreen.cs, LanGame)	Bevestigd door de eigenaar op 28-12 (vraag 4)
+game/js/launchchoiceui.js	Scherm Hoe wil je spelen	niet-overgenomen		zelfde als launchchoice	Bevestigd door de eigenaar op 28-12 (vraag 4)
+game/js/launchcompile.js	Shaders vooraf compileren	csharp	godot/src/Gde.World/Prejit.cs Prejit		
+game/js/leakwatch.js	Lektellers voor ontwikkeling	niet-overgenomen		dev-hulp; godot/src/Gde.Game/FrameStats.cs meet frames	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/leeftijd.js	Leeftijdsgroepen volwassenen	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs PickAge		
+game/js/leeftijdkleding.js	Kleding passend bij leeftijd	csharp	godot/src/Gde.Game/Characters/CharacterLook.cs		
+game/js/leeftijdverdeling.js	Leeftijdsmix per buurt, dag en plek	csharp	godot/src/Gde.Simulation/CityLife/Neighbourhoods.cs		
+game/js/legacysave.js	Kaart Nieuw verhaal bij oude save	csharp	godot/src/Gde.Game/Main.Events.cs	eenmalige kaart bij het overnemen van een oud spel; nieuw spel staat in het menu	
+game/js/legacysavecardui.js	Scherm voor oude save	csharp	godot/src/Gde.Game/Main.Events.cs	als melding in de HUD	
+game/js/lichtreactie.js	Verkeer en voetgangers reageren op richtingaanwijzer	csharp	godot/src/Gde.Simulation/Traffic/Blinkers.cs; godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs; godot/tests/Gde.Tests/BlinkerTests.cs		
+game/js/lifecycle.js	Alles terug in rust bij herladen	niet-overgenomen		architectuurregel van JS	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/liftpaneel.js	Verdieping kiezen in flatlift	csharp	godot/src/Gde.Game/Interiors/InteriorController.cs InteriorFloors		
+game/js/liftportaal3d.js	Bewegende liftdeuren en display	csharp	godot/src/Gde.Game/Interiors/InteriorView.cs; godot/src/Gde.Game/Audio/Pure/SoundTriggers.cs	schuifdeuren, verdiepingsnummer en liftgeluiden	
+game/js/lightcurve.js	Lichtcurve over de dag	csharp	godot/src/Gde.Game/Atmosphere/LightMood.cs		
+game/js/lightpatch.js	Shaderoptimalisatie three.js	niet-overgenomen		niet van toepassing in Godot	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/lightphase.js	Fase verkeerslichten per plek	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs PlaceHash		
+game/js/lijnbussen.js	Speler rijdt mee als echte lijndienst tussen AI-verkeer	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs		
+game/js/lijnloon.js	Loon buschauffeur	csharp	godot/src/Gde.Simulation/SideJobs/TimetableRun.cs		
+game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	csharp	godot/src/Gde.Game/Multiplayer/LanGame.Online.cs BusyWord; godot/src/Gde.Net/Online/PublicList.cs ListedBusy
+game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
+game/js/linkpoll.js	WebGL-shadercontrole	niet-overgenomen		alleen web	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	godot/src/Gde.Game/Ui/PauseMenu.cs	Godot Control-focus (ui_up/ui_down), PauseMenu	
+game/js/litpanes.js	Patroon van verlichte ramen	csharp	godot/src/Gde.Game/building.gdshader; godot/src/Gde.Game/interior.gdshaderinc	vaste rang per kamer tegen het aandeel van dat uur, ver weg gemiddeld	
+game/js/livebussen.js	Live buslocaties	csharp	godot/src/Gde.Simulation/Transit/Live/LiveBuses.cs		
+game/js/livestock.js	Vee houden en verkopen	csharp	godot/src/Gde.Simulation/Business/BusinessMessages.cs; godot/src/Gde.Game/Business/FarmPages.cs		
+game/js/livetrains.js	Live treinvertraging en uitval	csharp	godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs		
+game/js/livingworld.js	Wereld herkent je daden (mensen, radionieuws, buurtkrant)	csharp	godot/src/Gde.Simulation/CityLife/RecognitionSystem.cs		
+game/js/loaderror.js	Foutscherm bij laden	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
+game/js/loadgate.js	Doorlopende laadbalk	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
+game/js/loadlogic.js	Laadvarianten en stappen per sprong	csharp	godot/src/Gde.Game/Ui/Logic/LoadTrips.cs		
+game/js/loadrollback.js	Terugdraaien van half geladen toestand	csharp	godot/src/Gde.Core/Simulation.cs; godot/tests/Gde.Tests/LoadRollbackTests.cs		
+game/js/loadscene.js	Beeld per plek achter het laadscherm	csharp	godot/src/Gde.Game/Ui/LoadingArt.cs		
+game/js/loadscreen.js	Laadscherm	csharp	godot/src/Gde.Game/Ui/LoadingScreen.cs		
+game/js/loadwait.js	Meldingen uitstellen tot na laden	csharp	godot/src/Gde.Game/Ui/Logic/BigMoments.cs; godot/src/Gde.Game/Main.Title.cs	momenten wachten in de rij zolang iets ervoor ligt	
+game/js/lobby.js	Lobby, code en openbare lijst	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs; godot/src/Gde.Game/Multiplayer/LanGame.Online.cs		
+game/js/lobby_door.js	Deur heeft voorrang op voertuig	csharp	godot/src/Gde.Game/Main.Input.cs	de deur van thuis gaat in de actievolgorde voor het voertuig	
+game/js/lobbyui.js	Lobbyscherm	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs; godot/src/Gde.Game/Multiplayer/TogetherPanel.cs		
+game/js/localmap.js	Plattegrond bij voetbal, padel en kart	csharp	godot/src/Gde.Game/Ui/Logic/FieldPlan.cs		
+game/js/localmapdraw.js	Tekenen van die plattegrond	csharp	godot/src/Gde.Game/Map/Minimap.cs		
+game/js/localmapvelden.js	Drie veldkaarten	csharp	godot/src/Gde.Game/Ui/Logic/FieldPlan.cs		
+game/js/locks.js	Sluizen	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs		
+game/js/lod3d.js	Detailniveaus	godot	Godot mesh-LOD en VisibilityRange; godot/src/Gde.Game/TileStreamer.cs		
+game/js/lodkit3d.js	LOD-hulpjes three.js	niet-overgenomen		niet nodig in Godot	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/lodlevels.js	LOD-afstanden	godot	VisibilityRangeEnd (godot/src/Gde.Game/Atmosphere/LampField.cs, godot/src/Gde.Game/Effects/CityMood.cs)		
+game/js/lodpace.js	Detail aanpassen aan framerate	csharp	godot/src/Gde.Game/Atmosphere/QualityLevel.cs		
+game/js/lodregistry.js	Register van LOD-niveaus per model	niet-overgenomen		het register en de eis van 2 tot 3 niveaus zijn niet overgenomen	Bevestigd door de eigenaar op 28-12 (vraag 10)
+game/js/lodsimplify.js	Modellen vereenvoudigen	niet-overgenomen		bakker maakt verre cellen zelf	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/lodstable.js	Geen geflikker tussen niveaus	csharp	godot/src/Gde.Game/TileStreamer.cs		
+game/js/logo.js	Logo en titel	csharp	godot/src/Gde.Game/Ui/TitleArt.cs		
+game/js/loket3d.js	Wachtkamer van het Loket	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs set loket: balie met glas, nummerbord, bank, lijst en plant		
+game/js/lokgeluid.js	Vondsten lokken met geluid	csharp	godot/src/Gde.Simulation/Activities/Lure.cs (branch godot/issues-klein)		
+game/js/lookseed.js	Cache van uiterlijkgeometrie	niet-overgenomen		niet nodig in Godot	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/loonstapel.js	Loonstapeling	csharp	godot/src/Gde.Simulation/Economy/JobSystem.cs StackMax		
+game/js/loopbaan.js	19 vakken met niveaus en loon	csharp	godot/src/Gde.Simulation/Economy/CareerSystem.cs		
+game/js/loopbaanbarks.js	Opmerkingen na werk	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs loopbaanbarks		
+game/js/loopbaanbarks_data.js	Teksten van die opmerkingen	csharp	godot/data-src/talk/lines.json; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
+game/js/loopbaanhandel.js	Handel uit eigen oogst en goederen	csharp	godot/src/Gde.Simulation/Economy/TradeSystem.cs	ruil in een tick op de simulatie; niets staat onderweg	
+game/js/loopbaanhandelboer.js	Partijen verkopen als boer	csharp	godot/src/Gde.Simulation/Economy/TradeSystem.cs	oogst uit de eigen schuur is handelswaar	
+game/js/loopbaanhandelboerui.js	Blok Erf en opslag	csharp	godot/src/Gde.Game/Economy/TradePages.cs		
+game/js/loopbaanhandelnet.js	Netwerkberichten handel	niet-overgenomen		vervangen door de authoritative simulatie (commando's TradeSystem)	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/loopbaankaarten.js	Loopbaankaart bij de verhaalstap	csharp	godot/src/Gde.Game/Menu/CareerCardPages.cs		
+game/js/loopbaanlive.js	Werk telt mee voor de loopbaan	csharp	godot/src/Gde.Simulation/Economy/CareerSystem.cs Earn; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
+game/js/loopbaansamen.js	Samen werken als ploeg met teambonus	csharp	godot/src/Gde.Game/Multiplayer/Crew.cs		
+game/js/loopbaansamennet.js	Berichten en schermen ploegspel	csharp	godot/src/Gde.Game/Multiplayer/Crew.cs	uitnodigen, antwoord en bonus over het protocol	
+game/js/loopbaanui.js	Detailpaneel per vak	csharp	godot/src/Gde.Game/Menu/WorkPages.cs	per vak niveau, voortgang, loon en volgende titel; bijbanen met stand erboven	
+game/js/losbudget.js	Prestatiebudget losse voorwerpen	niet-overgenomen		JS-prestatiehulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/lowhealth.js	Beeld bij weinig leven	csharp	godot/src/Gde.Game/Combat/CombatHud.cs; godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs		
+game/js/lowhealthrules.js	Regels bij weinig leven	csharp	godot/src/Gde.Game/Ui/Logic/LowHealthPulse.cs; godot/src/Gde.Simulation/Combat/CombatMath.cs		
+game/js/lrucache.js	Cache-hulpklasse	niet-overgenomen		.NET-collecties volstaan	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/luchtverkeer.js	Parodie op het torenbord	csharp	godot/src/Gde.Game/Craft/FlightDutySystem.cs	torenregels bij de vliegdienst	
+game/js/machines.js	Landbouwmachines huren en kopen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs	kopen, of per klus huren	
+game/js/machineshare.js	Machines uitlenen en meerijden	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.Sharing.cs; godot/src/Gde.Game/Economy/TradePages.cs	lenen en geven met ja van de ontvanger; meerijden gaat met instappen als passagier	
+game/js/machinist.js	Zelf trein rijden	csharp	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs		
+game/js/machinistrules.js	Dienstregeling, snelheid, stop, medailles	csharp	godot/src/Gde.Simulation/SideJobs/Machinist.cs		
+game/js/main.js	Opstart en hoofdlus	csharp	godot/src/Gde.Game/Main.cs Main		
+game/js/mapborders.js	Buurtgrenzen op de kaart	csharp	godot/src/Gde.Game/Map/MapState.Overlay.cs		
+game/js/mapcache.js	Canvas-cache kaart	niet-overgenomen		web-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/mapdata.js	Kaartgegevens en punten	csharp	godot/src/Gde.Game/Map/MapData.cs		
+game/js/mapdeclutter.js	Kaartpunten uit elkaar houden	csharp	godot/src/Gde.Game/Map/MapScreen.cs	eetzaken die niet passen tellen mee in een getal	
+game/js/mapedge.js	Kaartrand en buurstreken	csharp	godot/src/Gde.Game/Map/MapScreen.cs	namen van buurstreken; buurdorpen uit places/areas.json	
+game/js/mapfilters.js	Kaartlagen aan en uit	csharp	godot/src/Gde.Game/Ui/Logic/MapLegend.cs		
+game/js/mapglyphs.js	Kaarttekens	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
+game/js/mapgoal.js	Eigen doel kiezen	csharp	godot/src/Gde.Game/Map/MapSystem.cs; godot/src/Gde.Game/GameSession.Modules.cs	de aangeklikte plek is het doel; uit een gebouw land je op de dichtstbijzijnde straat	
+game/js/mapiconhit.js	Aanklikken van kaartpunten	csharp	godot/src/Gde.Game/Map/MapScreen.cs	voorrang bij overlap; de minikaart is in deze versie niet aanklikbaar (de muis stuurt de camera)	
+game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
+game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
+game/js/mapmarkers.js	Markeringen op de kaart	csharp	godot/src/Gde.Game/Map/MapPins.cs		
+game/js/mapopenview.js	Kaart opent met speler en doel in beeld	csharp	godot/src/Gde.Game/Ui/Logic/MapOpenView.cs; godot/src/Gde.Game/Map/MapScreen.cs		
+game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	csharp	godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Menu/HelpPages.cs; godot/src/Gde.Game/Main.Klein.cs	gekleurde rand, pling, uitleg de eerste keer en een legenda onder Hulp	
+game/js/mapstyle.js	Kaartstijl	csharp	godot/src/Gde.Game/Map/MapStyle.cs; godot/src/Gde.Game/Map/MapScreen.cs	eigen kaartstijl: kleuren per wegsoort en zoomdrempels voor namen en tekens	
+game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs Tier		
+game/js/mapview.js	Grote kaart met lagen, zoeken en doelen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
+game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
+game/js/marinas3d.js	Steigers en boten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs Jetties		
+game/js/markerlook.js	Vorm van het doelbaken	csharp	godot/src/Gde.Game/Ui/Logic/MarkerLook.cs; godot/src/Gde.Game/Main.Hud.cs		
+game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/Props.Street.cs		
+game/js/marktfiets.js	Borden van de markt	csharp	godot/src/Gde.Game/Decor/MarktSigns.cs	borden aan de uiteinden van de fietsroute, uit de wegen van de gebouwde wereld	
+game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
+game/js/medalrules.js	Uitleg wat een medaille oplevert	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs; godot/src/Gde.Game/Activities/ActivitiesView.cs	medailles en wat de volgende vraagt	
+game/js/meerijden.js	Reisscene als je meerijdt	csharp	godot/src/Gde.Game/Main.RideShots.cs; godot/src/Gde.Game/Transit/RideCard.cs	eigen korte rit met vier camerastanden; reiskaart als er geen weg is	
+game/js/meerijhost.js	Stoelen voor meerijders	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
+game/js/meeuwzwerm.js	Meeuwen boven de ploeg	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	meeuwen verzamelen achter de ploeg en vliegen weg	
+game/js/meeuwzwerm3d.js	Tekenen van die zwerm	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	eigen multimesh met duikvlucht	
+game/js/melding.js	Meldingenbalk	csharp	godot/src/Gde.Game/Ui/HudView.cs		
+game/js/meldingsdoel.js	Kiezen bij welke melding je hoort	csharp	godot/src/Gde.Simulation/Services/EmergencyRules.cs		
+game/js/meleecombo.js	Combo's met slaan	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs Swing		
+game/js/meleecrime.js	Slaan als vergrijp	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs		
+game/js/memwatch.js	Geheugenmeting	niet-overgenomen		dev-hulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/menigtopkijken.js	Publiek kijkt op bij een knal	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
+game/js/menuachtergrond.js	Levende achtergrond titelscherm	csharp	godot/src/Gde.Game/Main.Title.cs (draait rond de Martinitoren)		
+game/js/menugate.js	Menu wacht op meldingen	niet-overgenomen		alleen voor pointer lock en Escape in de browser; Godot vangt de muis zelf en heeft geen dubbele bron	vraag 13 (bevestigd door de eigenaar op 28-12): browsertechniek mag vervallen
+game/js/menumelding.js	Melding binnen het menu	csharp	godot/src/Gde.Game/Progress/NoticeView.cs	meldingen liggen boven het open menu	
+game/js/menumodels.js	Lijsten garage en prestaties	csharp	godot/src/Gde.Game/Menu/TransportPages.cs; godot/src/Gde.Game/Progress/AchievementPages.cs	garage sorteren, prestaties filteren	
+game/js/menuniveau.js	Twee focusniveaus in menu's	csharp	godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
+game/js/menuplekken.js	Lijst standpunten voor de titelachtergrond	csharp	godot/src/Gde.Simulation/Places/MenuSpots.cs; godot/src/Gde.Game/Main.Title.cs; godot/tests/Gde.Tests/MenuSpotTests.cs	wisselende standpunten uit de hele provincie	
+game/js/menuready.js	Menu pas tonen als het klaar is	csharp	godot/src/Gde.Game/Main.Title.cs	de titel reageert pas als de wereld klaar is	
+game/js/menusession.js	Klein pauzeblad tijdens dienst	csharp	godot/src/Gde.Game/Ui/PauseSheet.cs		
+game/js/menushell.js	Menukader	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
+game/js/menusound.js	Menugeluiden	csharp	godot/src/Gde.Game/Audio/AudioDirector.Ui.cs		
+game/js/menutabs.js	Tabbladen van het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
+game/js/meshlod.js	Mesh-LOD	godot	godot/src/Gde.Game/TileStreamer.cs	Godot mesh-LOD	
+game/js/metgezelregels.js	Aanrijregel voor je metgezel	csharp	godot/src/Gde.Game/Story/StoryStage.cs	de metgezel heeft geen botsvorm: ze kan niet aangereden worden of in de weg staan	
+game/js/microinteractions.js	Kleine UI-animaties	godot	godot/src/Gde.Game/Ui/UiTheme.cs; godot/src/Gde.Game/Ui/UiKit.cs	Godot Tween; UiTheme	
+game/js/minigamekit.js	Prompt, bord, tekstballon bij minigames	csharp	godot/src/Gde.Game/Activities/ActivityPanel.cs; godot/src/Gde.Game/Activities/Painter.cs		
+game/js/minigamelines.js	Regels bij disc golf, kart, penalty, putten, skate	csharp	godot/src/Gde.Simulation/Activities/ActivityBanter.cs; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
+game/js/minigamelines2.js	Regels bij klimmen, zwemmen, waterski	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
+game/js/minigamelines3.js	Regels bij carillon, hengelen, pannenkoek, wandelen	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
+game/js/minimapcadence.js	Tekentempo minimap	niet-overgenomen		canvas-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/minimapfog.js	Mist op de minimap	csharp	godot/src/Gde.Game/Map/Minimap.cs		
+game/js/minimapstyle.js	Stijl, zoom en noordstand minimap	csharp	godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Settings/GameSettings.cs MinimapNorth		
+game/js/minimaptap.js	Tik op minimap opent kaart	csharp	godot/src/Gde.Game/Map/Minimap.cs Tapped		
+game/js/missie_snackbar.js	Zijmissie bij de snackbar	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
+game/js/missiedecor.js	Aankleding van missieplekken	csharp	godot/src/Gde.Simulation/Places/Dressing.cs; godot/tools/story/layers.mjs	vaste plannen in Dressing.cs, de rest via de convertor in layers.json	
+game/js/missiefeedback.js	Voortgang, wachtreden en tijd bij een missie	csharp	godot/src/Gde.Game/Main.Hud.cs	teller, meter en resterende tijd staan in de doelbalk	
+game/js/missiegroepen.js	Groepen met eigen missie tegelijk	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs		
+game/js/missielus.js	Missies bijwerken per tik	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs Tick		
+game/js/missiesfeer.js	Muziek en sfeer per missie	csharp	godot/data-src/audio/score.json; godot/src/Gde.Game/Audio/AudioDirector.cs		
+game/js/missiestart.js	Volgorde van HUD bij missiestart	niet-overgenomen		web-HUD	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/missievoertuig.js	Missievoertuig is geen diefstal	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs Foreign; godot/src/Gde.Simulation/Story/StoryWorld.cs
+game/js/missionbeats.js	Tussenmomenten en nasleep	csharp	godot/data-src/story/beats.json; godot/src/Gde.Simulation/Story/StorySystem.cs		
+game/js/missioncheckpoint.js	Herstarten bij checkpoint	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs; godot/src/Gde.Simulation/Story/StoryWorld.cs	stand, teller, schade en tijd uit Snapshot, plek uit LastPlace, voertuig opnieuw neergezet	
+game/js/missioncurve.js	Controle moeilijkheidscurve	niet-overgenomen		ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/missionduo.js	Missies buiten volgorde met z'n tweeen	niet-overgenomen		kan in de port niet voorkomen	Bevestigd door de eigenaar op 28-12 (vraag 6)
+game/js/missiongates.js	Voorwaarden om te starten met uitleg	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs; godot/src/Gde.Game/Main.Events.cs	melding wat nog ontbreekt en de winkel op de kaart	
+game/js/missionicons.js	Pictogram per missie (30)	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
+game/js/missionlanes.js	Fatbikes, kroegpubliek en andere gevaren	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs		
+game/js/missionmap.js	Kaartlagen van de lopende missie	csharp	godot/src/Gde.Simulation/Story/MissionMap.cs		
+game/js/missionmapdraw.js	Tekenen van lijnen en gebieden	csharp	godot/src/Gde.Game/Map/MapPins.cs		
+game/js/missionmaplive.js	Live stand op die lagen	csharp	godot/src/Gde.Game/Map/MapState.Overlay.cs		
+game/js/missionmarker3d.js	Markervormen en waypointstippen	csharp	godot/src/Gde.Game/Main.Hud.cs; godot/src/Gde.Game/Story/StoryGuideView.cs	ruit bij een start, pijl bij het doel, ringen op de plekken	
+game/js/missionplace.js	Plek zoeken voor rekwisieten	niet-overgenomen		vaste coordinaten in godot/data-src/story/world.json	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/missionposts.js	M30: drie bolwerken verdelen	csharp	godot/src/Gde.Simulation/Story/StorySystem.Posts.cs		
+game/js/missionquery.js	Doorgeefluik voor missievragen	niet-overgenomen		StorySystem en StoryFacts doen dit direct	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/missionrequirements.js	Eisen als boot, wapen, racewagen	csharp	godot/src/Gde.Simulation/Story/StoryFacts.cs; godot/tools/story/defs.mjs; godot/src/Gde.Game/Main.Events.cs	nacht en eigen fiets als eis; boot en kraakkleding zijn in Godot stappen in de missie zelf	
+game/js/missionrules.js	Wachttijden, vastlopen en opnieuw spawnen	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs; godot/src/Gde.Simulation/Story/StorySystem.cs	een achtervolgd voertuig rijdt zijn vaste pad en kan niet vastlopen; wachttijd op een geparkeerd doel toegevoegd	
+game/js/missions.js	Missiemotor	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs		
+game/js/missions_akte12.js	Aankleding start- en doelplekken akte 1 en 2	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missions_akte2.js	Missies akte 2	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
+game/js/missions_akte3.js	Extra laag M12 tot M16 (regelkaarten, wachtfiguren, decor)	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missions_akte4.js	Missies akte 4	csharp	godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Story/StorySystem.cs		
+game/js/missions_akte45.js	Extra laag M17 tot M26	csharp	godot/tools/story/layers.mjs; godot/tools/story/defs.mjs; godot/src/Gde.Simulation/Places/Dressing.cs	de laag zit in de defs: kaarten als brief-teksten, aankleding en wachtfiguren in layers.json	
+game/js/missions_akte5.js	Missies akte 5	csharp	godot/tools/story/defs.mjs		
+game/js/missions_akte6.js	Missies akte 6	csharp	godot/tools/story/defs.mjs		
+game/js/missions_defs.js	Missiedefinities	csharp	godot/tools/story/defs.mjs		
+game/js/missions_nieuw.js	Nieuwe missies	csharp	godot/tools/story/defs.mjs applyNieuw		
+game/js/missionsdata_zij.js	Zijmissies eerste reeks	csharp	godot/src/Gde.Simulation/Story/SideStories.cs; godot/data-src/story/sides.json		
+game/js/missionsdata_zij2.js	Zijmissies tweede reeks	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
+game/js/missionsdata_zij_gebied2.js	Zijmissies per gebied	csharp	godot/src/Gde.Simulation/Story/SideStories.cs		
+game/js/missionstats.js	Cijfers op de uitslagkaart	csharp	godot/src/Gde.Game/Main.Story.cs; godot/src/Gde.Game/Story/JournalPages.cs		
+game/js/missionstory.js	Figuranten: faalregels, houding, oogcontact	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte2.js	Figuur, pose en faalregel per missie akte 2	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte4.js	Figuur, pose en faalregel akte 4	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte5.js	Figuur, pose en faalregel akte 5	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missionstory_akte6.js	Figuur, pose en faalregel akte 6	csharp	godot/src/Gde.Simulation/Story/StoryLayers.cs		
+game/js/missiontarget.js	Doel op winkel, weg of verhuur bepalen tijdens spelen	csharp	godot/tools/story/defs.mjs	vaste plekken uit de convertor; winkeldoelen via het signaal arrive:shop	
+game/js/missionvehicleguard.js	Missievoertuig blijft instapbaar	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs	Place en Tick ruimen het oude voertuig op; elke poging krijgt een nieuw, heel voertuig	
+game/js/missionwindow.js	Tijdvensters in missies	csharp	godot/src/Gde.Simulation/Story/StoryData.cs WindowDef		
+game/js/modelquality.js	Kwaliteitsgetallen modellen	niet-overgenomen		audit	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/models/qcars.js	Autocarrosserieen	csharp	godot/tools/vehicle-bake/bake.mjs; godot/src/Gde.Game/VehicleModels/VehicleModels.cs		
+game/js/models3d_buildings.js	Gebouwen opbouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
+game/js/models3d_clothing.js	Sieraden en kleine kleding	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/models3d_hair.js	Kapsels	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/models3d_outfitdetail.js	Kledingdetails	csharp	godot/tools/wardrobe-bake/bake.mjs outfitdetail		
+game/js/models3d_people.js	Mensmodellen	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/models3d_spullen.js	Modellen in de Spullen-viewer	csharp	godot/src/Gde.Game/Menu/BagViews.cs	Spullen toont productplaten zoals de rij spullen3d; losse modellen voor geld, vis en kaarten horen niet bij de Godot-spullen	
+game/js/models3d_vehicles.js	Voertuigmodellen	csharp	godot/tools/vehicle-bake/bake.mjs		
+game/js/models3d_weapons.js	Wapenmodellen	csharp	godot/src/Gde.Game/Combat/WeaponModels.cs		
+game/js/modularlooks.js	Uiterlijk naar modulaire mensen	csharp	godot/tools/wardrobe-bake/bake.mjs; godot/src/Gde.Game/Characters/CharacterLook.cs		
+game/js/modularpeople.js	Modulaire mensen	csharp	godot/src/Gde.Game/Characters/CharacterRenderer.cs		
+game/js/modularwear.js	Kledingdelen op mensen	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/moneynorm.js	Notatie van geld	csharp	godot/src/Gde.Game/Ui/Shops/ShopModel.cs Money.Euro		
+game/js/monoaudio.js	Mono-geluid	csharp	godot/src/Gde.Game/Audio/AudioDirector.Mixing.cs Mono		
+game/js/monumentdecor.js	Decor bij monumenten	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
+game/js/monumentdecor3d.js	Historische figuranten en brandende lantaarns	csharp	godot/src/Gde.Game/Decor/DecorView.cs; godot/tools/Gde.Baker/SceneryMeshes.cs	vast decor in de bake, figuranten overdag in beeld, lantaarns als lampen	
+game/js/monumentkits3d.js	Bouwdozen monumenten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
+game/js/motion.js	Bewegingsinstellingen UI	godot	godot/src/Gde.Game/Ui/UiMotion.cs	Godot Tween; UiTheme.Calm	
+game/js/motomodels.js	Motoren	csharp	godot/tools/vehicle-bake/bake.mjs		
+game/js/motorpolice.js	Opgevoerde brommer valt op	csharp	TunedMopedSystem (branch godot/pariteit-politie); godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
+game/js/motortraffic.js	Motoren en brommers in het verkeer	csharp	godot/src/Gde.Simulation/Vehicles/TrafficLooks.cs; godot/src/Gde.Game/VehicleModels/TrafficRigDraw.cs	motoren en opgevoerde brommers met rijder in het verkeer	
+game/js/movablebridges.js	Beweegbare bruggen	csharp	godot/src/Gde.Simulation/Transit/BridgeSystem.cs		
+game/js/movablebridges3d.js	Brugtypes in beeld	csharp	godot/src/Gde.Game/Transit/BridgeMeshes.cs		
+game/js/muggingrules.js	Regels beroving	csharp	godot/src/Gde.Simulation/Police/MuggingRules.cs		
+game/js/muggings.js	Berovingen	csharp	godot/src/Gde.Simulation/Police/MuggingSystem.cs		
+game/js/muisbinds.js	Muisknoppen herbinden	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
+game/js/multidraw3d.js	Instanced tekenen	godot	godot/src/Gde.Game/Actors.cs	Godot MultiMesh	
+game/js/multiplayerballon.js	Gast in de ballon	csharp	godot/src/Gde.Game/Craft/BalloonSystem.cs Passenger		
+game/js/multiplayerbussen.js	Live bussen samen	csharp	godot/src/Gde.Game/Multiplayer/Replication.cs	LiveBusSection	
+game/js/multiplayerdressing.js	Stadsaankleding van de opener bij de gast	csharp	godot/src/Gde.Game/Main.Town.cs; godot/src/Gde.Game/Multiplayer/TownSection.cs; godot/src/Gde.Game/Multiplayer/GuestMirror.cs		
+game/js/multiplayerdrivebuttons.js	Claxon en sirene van de bestuurder	csharp	godot/src/Gde.Game/Main.Actions.cs	SoundHornCommand	
+game/js/multiplayerfeel.js	Speelgevoel per speler (schud, trilling)	csharp	godot/src/Gde.Game/Main.Events.cs; godot/src/Gde.Game/Multiplayer/Replication.cs	elke speler voelt de klap van zijn eigen voertuig	
+game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs		
+game/js/multiplayergelijken.js	Moi-toets en reizen naar een medespeler	csharp	godot/src/Gde.Game/Multiplayer/Together.cs; godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/data-src/input/actions.json	Moi-toets, reizen naar een speler en ping	
+game/js/multiplayergoal.js	Doel delen met J of N	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/src/Gde.Game/Multiplayer/Social.cs		
+game/js/multiplayerhostwisselui.js	Scherm bij hostwissel	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs	overdracht gaat vanzelf (geen hostrechten), met melding van wachten en overnemen	
+game/js/multiplayerinbraak.js	Opengebroken woning voor iedereen	csharp	godot/src/Gde.Simulation/Interiors/InteriorSystem.cs		
+game/js/multiplayerkick.js	Stemmen over verwijderen	csharp	godot/src/Gde.Net/Voting.cs		
+game/js/multiplayerlabels.js	Naamlabels verkleinen en afkorten	csharp	godot/src/Gde.Game/Ui/Logic/LabelScale.cs; godot/src/Gde.Game/Multiplayer/RemotePlayers.cs		
+game/js/multiplayerlaunchtiming.js	Meting startduur	niet-overgenomen		meetmodule	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/multiplayerloadsync.js	Wie is klaar met laden	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs; godot/tests/Gde.Tests/SocialTests.cs	de start wacht op wie nog laadt, hooguit 25 seconden	
+game/js/multiplayermeerijcam.js	Meerijcamera voor gast	csharp	godot/src/Gde.Game/Craft/ChaseCamera.cs		
+game/js/multiplayerparkeren.js	Parkeren per speler	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/multiplayerphrases.js	Vaste zinnen en emotes	csharp	godot/src/Gde.Game/Multiplayer/Social.cs Phrases		
+game/js/multiplayerphrasesradial.js	Wiel voor zinnen	csharp	godot/src/Gde.Game/Main.Extras.cs; godot/src/Gde.Game/Driving/ActionWheel.cs; godot/src/Gde.Game/Multiplayer/Social.cs	zinnen en gebaren op het actiewiel	
+game/js/multiplayerprelobby.js	Wachtkamer voor het laden	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs; godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	wachtkamer met klaar-vlag en start door iedereen; ieder houdt de eigen voortgang en moeilijkheid	
+game/js/multiplayerprelobbyflow.js	Hosten en meedoen zonder wereld	csharp	godot/src/Gde.Game/Multiplayer/Lobby.cs; godot/src/Gde.Game/Main.Lan.cs	van wachtkamer naar gezamenlijke start	
+game/js/multiplayerprelobbyui.js	Voorlaadscherm lobby	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs		
+game/js/multiplayerpvpwereld.js	PvP in de open wereld	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs; godot/src/Gde.Game/Combat/CombatView.cs		
+game/js/multiplayerreis.js	Ieder kiest zelf zijn reis	csharp	godot/src/Gde.Game/Map/MapSystem.cs	reizen is per speler: alleen wie instemt betaalt en reist, ook als gast	
+game/js/multiplayerroom.js	Kamer en verdieping van medespelers in flats	csharp	godot/src/Gde.Game/Multiplayer/RemotePlayers.cs; godot/src/Gde.Game/Multiplayer/InteriorSection.cs	wie in een ander appartement of op een andere verdieping is wordt niet getekend	
+game/js/multiplayersorry.js	Sorry-zeggen tegen een getuige	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs (eigen commando per speler, ook voor een gast)		
+game/js/multiplayersuccession.js	Hostwissel met aftelling	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs; godot/src/Gde.Net/HostSession.cs		
+game/js/multiplayervoorspel.js	Voorspelling bij de gast	niet-overgenomen		de gast loopt lokaal met eigen positie	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs DisguisedAt per player
+game/js/multiplayerwedstrijd.js	Meedoen aan wedstrijd, rematch, AI-aanvulling	csharp	godot/src/Gde.Simulation/Activities/ActivitySystem.cs	uitnodiging en gezamenlijke wedstrijd	
+game/js/multiplayerwizard.js	Stappen voor hosten en meedoen	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	stappen in de wachtkamer	
+game/js/multiplayerwizardui.js	Schermen van die wizard	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	stappen in de wachtkamer	
+game/js/museum3d.js	Inrichting museum van binnen	csharp	godot/src/Gde.Simulation/Interiors/Halls.cs; godot/tools/interior-bake/halls.mjs bakt museum3d.js		
+game/js/museumplan.js	Zalen, deuren en vitrine voor de roof	csharp	godot/src/Gde.Simulation/Story/HeistPlan.cs; godot/src/Gde.Game/Main.Klein.cs	zalen en deuren in HeistPlan; de zaalnaam bij het binnenlopen	
+game/js/musicpick.js	Muziekkeuze per programma	csharp	godot/src/Gde.Game/Audio/RadioModel.cs	gewogen keuze met dag en nacht, nieuw, lenen en niet dezelfde artiest	
+game/js/musicwatch.js	Muziek bewaken	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs		
+game/js/namecard.js	Naamkaart van Tessa en Tammo	csharp	data-src/cutscenes; godot/src/Gde.Game/Cutscenes/CutsceneView.cs		
+game/js/narration.js	Verteller	csharp	godot/src/Gde.Game/Ui/Narrator.cs		
+game/js/narrative.js	Centrale planner van verhaalmomenten	csharp	godot/src/Gde.Game/Ui/Logic/Notices.cs; godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs; godot/src/Gde.Game/Dialogue.cs	berichten en gesprekken komen na elkaar met voorrang en staan stil tijdens scenes	
+game/js/navgraph.js	Wegennet voor navigatie	csharp	godot/src/Gde.World/NavGraph.cs		
+game/js/navpijl.js	Pijl naar doel	csharp	godot/src/Gde.Game/Map/Minimap.cs		
+game/js/navtarget.js	Soorten doelen met voorrang en kleur	csharp	godot/src/Gde.Game/Main.Hud.cs; godot/src/Gde.Game/Map/MapState.cs	een actief doel (bijbaan, dan winkel, dan missie) met het eigen doel ernaast	
+game/js/net/brokers.js	Openbare brokers	csharp	godot/src/Gde.Net/Online/BrokerPool.cs		
+game/js/net/codec.js	Berichtformaat	csharp	godot/src/Gde.Net/Wire.cs		
+game/js/net/desync.js	Controle op uit de pas lopen	csharp	godot/src/Gde.Net/Snapshots.cs; godot/src/Gde.Net/ClientSession.cs; godot/tests/Gde.Tests/ResyncTests.cs	controlesom per seconde en volledige hersync	
+game/js/net/diagnose.js	Verbinding testen	csharp	godot/src/Gde.Net/Online/ConnectionCheck.cs		
+game/js/net/diagnoseenv.js	Metingen voor die test	csharp	godot/src/Gde.Net/Online/ConnectionCheck.cs		
+game/js/net/hub.js	Host verdeelt berichten	csharp	godot/src/Gde.Net/HostSession.cs		
+game/js/net/interp.js	Interpolatie	csharp	godot/src/Gde.Net/SnapshotView.cs InterpolationDelay		
+game/js/net/ipctransport.js	Electron-IPC-transport	niet-overgenomen		geen Electron meer; godot/src/Gde.Game/Multiplayer/EnetLink.cs	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/net/joingate.js	Aankloppen bij openbare sessie	csharp	godot/src/Gde.Net/Online/PublicList.cs		
+game/js/net/koploos.js	Dedicated server zonder lokale speler	csharp	godot/src/Gde.Game/Server/DedicatedServer.cs		
+game/js/net/memtransport.js	Testtransport in geheugen	csharp	godot/src/Gde.Net/Transport.cs		
+game/js/net/netconfig.js	STUN, brokers en terugval	csharp	godot/src/Gde.Net/Online/OnlineConfig.cs		
+game/js/net/pairing.js	Koppelcode GDE2 met sleutel	niet-overgenomen		vervangen door adres plus kamercode (JoinAddress)	Bevestigd door de eigenaar op 28-12 (vraag 4)
+game/js/net/protocol.js	Betrouwbare berichten	csharp	godot/src/Gde.Net/Protocol.cs		
+game/js/net/rtcroom.js	WebRTC-kamer	niet-overgenomen		vervangen door ENet met hole punching en STUN (godot/src/Gde.Game/Multiplayer/EnetLink.cs)	Bevestigd door de eigenaar op 28-12 (vraag 4)
+game/js/net/serverlijst.js	Openbare lijst met favorieten en sortering	csharp	godot/src/Gde.Net/Online/ListChoices.cs; godot/src/Gde.Game/Multiplayer/Pages.cs
+game/js/net/serverstaat.js	Wereld van dedicated server bewaren	csharp	godot/src/Gde.Game/Server/ServerState.cs		
+game/js/net/session.js	Sessie host en gast	csharp	godot/src/Gde.Net/HostSession.cs		
+game/js/net/sigcrypto.js	Versleutelde signalering	csharp	godot/src/Gde.Net/Crypto.cs		
+game/js/net/snaprem.js	Trage gast minder vaak bijwerken	csharp	godot/src/Gde.Net/HostSession.cs		
+game/js/net/speelklok.js	Gedeelde klok	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs		
+game/js/net/upnp.js	Poort openen met UPnP	csharp	godot/src/Gde.Game/Server/ServerNode.cs Upnp		
+game/js/net/voorspelling.js	Voertuig voorspellen	csharp	godot/src/Gde.Simulation/Vehicles/DrivePrediction.cs		
+game/js/net/wachtwoordrem.js	Rem op raden van wachtwoord	csharp	godot/src/Gde.Net/Protocol.cs GuessBrake remt per aanvrager		
+game/js/newgamesetupui.js	Scherm nieuw spel	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs		
+game/js/nieuwslink.js	Nieuws na beroving, achtervolging, brug	csharp	godot/src/Gde.Simulation/Services/NewsTicker.cs; godot/src/Gde.Game/Main.News.cs; godot/tests/Gde.Tests/NewsTickerTests.cs	nieuws na beroving, achtervolging en brug	
+game/js/nieuwsticker.js	Reagerend nieuws op de radio	csharp	godot/src/Gde.Simulation/Services/NewsTicker.cs; godot/src/Gde.Game/Main.News.cs; godot/tests/Gde.Tests/NewsTickerTests.cs	reagerend nieuws met verzonnen lezers	
+game/js/nightjobs.js	Nachtklussen	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs		
+game/js/nightlights3d.js	Nachtverlichting, koplampen, zoeklicht	csharp	godot/src/Gde.Game/Atmosphere/LampField.cs; godot/src/Gde.Game/Effects/VehicleLightField.cs		
+game/js/nightrules.js	Ramen en licht per uur en soort pand, maanfase	csharp	godot/src/Gde.Game/interior.gdshaderinc; godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	uurcurven per soort pand; de maanfase zat er al	
+game/js/noticetiming.js	Duur van meldingen	csharp	godot/src/Gde.Game/Progress/Notices.cs		
+game/js/notifydirector.js	Ritme van meldingen	csharp	godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs		
+game/js/notifyqueue.js	Wachtrij van meldingen	csharp	godot/src/Gde.Game/Progress/Notices.cs		
+game/js/npcinstap.js	Passagier stapt zichtbaar in en uit	csharp	godot/src/Gde.Game/Main.Boarding.cs; godot/src/Gde.Game/VehicleModels/VehicleDoorView.cs (branch godot/issues-zitten)		
+game/js/nutab.js	Nu-tab	csharp	godot/src/Gde.Game/Main.Spelen.cs		
+game/js/occlusionraster.js	Occlusie	godot	godot/src/Gde.Game/TileStreamer.cs	Godot occlusion culling / zichtbaarheid (niet apart ingesteld nodig)	
+game/js/occupants.js	Passagiers en wachtenden in auto's	csharp	godot/src/Gde.Simulation/Traffic/Occupants.cs		
+game/js/ochtendkaart.js	Ochtendkaart	csharp	godot/src/Gde.Game/Progress/Notices.cs; godot/src/Gde.Simulation/Incidents/IncidentSystem.cs		
+game/js/offences.js	Verkeersovertredingen	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
+game/js/office3d.js	Kantoor Wiebelwerk	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs set kantoor		
+game/js/offstagerun.js	Tegenstander rijdt door buiten beeld	csharp	godot/src/Gde.Simulation/Story/StoryWorld.cs	tegenstanders rijden in de simulatie langs hun route, ook zonder speler in de buurt	
+game/js/omakeuken3d.js	Keuken van oma Trijntje	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs set omakeuken met aanrecht, fornuis, kast, plank en klok		
+game/js/ommelandfun.js	Dorpsuitjes	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs		
+game/js/ommelandlandmarks.js	Kerken, molens en wierden buiten de stad	csharp	godot/tools/Gde.Baker/hero_export.mjs loadKits; godot/tools/Gde.Baker/Heroes.cs		
+game/js/ommelandlines.js	Teksten dorpen, wereldeindes en quiz	csharp	godot/text/barks.nl.json; godot/src/Gde.Game/GameSession.Surroundings.cs		
+game/js/ommelandmap.js	Kaartlaag uitjes	csharp	godot/src/Gde.Game/CityLife/CityLifePages.cs		
+game/js/ommelandpaspoort.js	Ommeland-paspoort	csharp	godot/src/Gde.Simulation/CityLife/Passport.cs		
+game/js/ommelandplace.js	Plekken van de extra's	csharp	godot/src/Gde.Simulation/CityLife/VillageSystem.cs		
+game/js/ommelandprops3d.js	Spullen bij de uitjes	csharp	godot/src/Gde.Game/CityLife/OutingProps.cs		
+game/js/ommelandtalk.js	Ingesproken ballonnen bij uitjes en kaartrand	csharp	godot/src/Gde.Game/Dialogue.cs; godot/src/Gde.Simulation/CityLife/VillageSystem.cs	ingesproken regels met naam via de gewone dialoog; de wereldeinden staan in deel 5	
+game/js/omverrijden.js	Geld voor omver rijden met limiet	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs; godot/src/Gde.Game/GameSession.Breakables.cs		
+game/js/omverrules.js	Puntenregels omver rijden	csharp	godot/src/Gde.Simulation/Breakables/KnockOverPay.cs (bak, fietsenrek en bank; stuntpunten niet)		
+game/js/onboarding.js	Lessen voor nieuwe spelers	csharp	godot/src/Gde.Game/Ui/Logic/Lessons.cs		
+game/js/onboardinglogic.js	Logica van de lessen	csharp	godot/src/Gde.Game/Ui/Logic/Lessons.cs		
+game/js/onderdelen.js	Onderdelen en Knutselwagen	csharp	godot/src/Gde.Simulation/Progress/PartsCar.cs		
+game/js/onderdelenlive.js	Onderdelen zoeken in de wereld	csharp	godot/src/Gde.Simulation/Progress/PartsCar.cs		
+game/js/onehandpresets.js	Eenhandsindelingen	csharp	godot/src/Gde.Game/Input/OneHandPresets.cs		
+game/js/onlineconsent.js	Toestemming voor online	csharp	godot/src/Gde.Net/Online/OnlineConfig.cs; godot/src/Gde.Game/Multiplayer/LanGame.Online.cs		
+game/js/onlineconsentui.js	Scherm toestemming	csharp	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs		
+game/js/onscreenkeyboard.js	Schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
+game/js/openair.js	Binnenplaatsen tellen als buiten	csharp	godot/src/Gde.Game/GameSession.Street.cs	binnen is alleen wat een begaanbare zaal is (Halls); de binnenplaatsen tellen als buiten	
+game/js/openingfilm.js	Openingsfilm	csharp	godot/data-src/cutscenes/export.mjs; godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
+game/js/openinghours.js	Openingstijden	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs		
+game/js/openingraam.js	Regie zolderraam, kiosk en telefoon	csharp	godot/data-src/cutscenes/opening.mjs	eigen regie van de shots c2-raam en c2-kom	
+game/js/openingreal.js	Echte openingstijden per pand	csharp	godot/src/Gde.Game/GameSession.StreetData.cs	echte openingstijden per pand	
+game/js/openingstart.js	Start van de opening	csharp	godot/src/Gde.Game/Main.Story.cs		
+game/js/opleggerplekken.js	Staanplaatsen opleggers	csharp	godot/src/Gde.Simulation/Vehicles/TrailerYards.cs		
+game/js/opslaglezen.js	localStorage lezen	niet-overgenomen		vervangen door SaveStore en JsImporter	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/oskmodel.js	Indelingen schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
+game/js/oskview.js	Weergave schermtoetsenbord	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
+game/js/oudmigratie.js	Heel oude saves omzetten	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs	oude versies lopen door de migraties; geld en spullen blijven, het verhaal begint opnieuw	
+game/js/oudwoude.js	Begraafplaats Oudwoude	csharp	godot/src/Gde.Game/Cutscenes/CutsceneView.cs	eigen afgesloten set met muur, kerkje, esdoorn, steen en bord	
+game/js/oudwoudescene.js	Scene op de begraafplaats met camera's	csharp	godot/data-src/cutscenes/cutscenes.act5.json; godot/data-src/cutscenes/export.mjs	de vier bij het graf en drie camerastanden	
+game/js/outfitatlas.js	Patronen en logo's op kleding	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/outfitdefs.js	Kledingstukken	csharp	godot/tools/wardrobe-bake/bake.mjs; godot/src/Gde.Game/Characters/PersonStyle.cs		
+game/js/outfitdetail.js	Kledingdetail	csharp	godot/tools/wardrobe-bake/bake.mjs		
+game/js/outfitgenerator.js	Kleding voor voorbijgangers	csharp	godot/src/Gde.Game/Characters/RoleOutfits.cs (branch godot/issues-klein)		
+game/js/outfitreact.js	Mensen reageren op je kleding	csharp	godot/src/Gde.Simulation/Wardrobe/ClothingRules.cs; godot/text/outfit.nl.json		
+game/js/outfitrol.js	Kleding die het beroep toont	csharp	godot/src/Gde.Game/Characters/RoleOutfits.cs (branch godot/issues-klein)		
+game/js/over.js	Wat is er nieuw	csharp	godot/src/Gde.Game/Ui/Logic/WhatsNew.cs		
+game/js/overlastronde.js	Wachtronde met bonus	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs	twaalf meldingen, boekje en bonus	
+game/js/overlastrondelive.js	Wachtronde in de wereld	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs	melding per plek in de wereld	
+game/js/overlayhold.js	DOM-overlays vasthouden	niet-overgenomen		DOM-specifiek	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/overlayrules.js	Voorrang tussen kaarten en panelen	csharp	godot/src/Gde.Game/Ui/Logic/BigMoments.cs; godot/src/Gde.Game/Ui/Logic/Notices.cs		
+game/js/ovhint.js	Tip van de ander bij een ver doel	csharp	godot/src/Gde.Game/Main.Talk.cs FarGoalHint		
+game/js/ovhintlines.js	Regels van die tip	csharp	godot/data-src/talk/lines.json		
+game/js/ovhintlive.js	Kaart met naam en stand bij die tip	csharp	godot/src/Gde.Game/Main.Talk.cs; godot/text/barks.nl.json	de ander zegt bij een ver doel dat het met taxi of bus kan, met grenzen aan hoe vaak; de kaartkeuze staat op de kaart zelf	
+game/js/ovkaart.js	OV-lijn op de kaart bij bestemmingskeuze	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/NavigationUi.cs	lijnen van trein en bus bij de gekozen bestemming, met de prijzen op de kaart	
+game/js/ovmissie.js	Bus- of treindienst starten bij elke halte en elk station	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs; godot/src/Gde.Game/Main.Input.cs; godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs	busdienst bij elke halte (overnemen of zelf starten, kijkrichting kiest lijn en kant); treindienst vanuit de cabine	
+game/js/ovopties.js	Vervoerskeuzes	csharp	godot/src/Gde.Simulation/Transit/TravelOptions.cs		
+game/js/ownedvehicles.js	Eigen voertuigen	csharp	godot/src/Gde.Simulation/Economy/GarageSystem.cs		
+game/js/padcombo.js	Controllercombinaties	csharp	godot/src/Gde.Game/Main.PadCombo.cs	LT met A herhaalt, LT met Y wisselt van voertuig	
+game/js/paddepoel3d.js	Dak winkelcentrum Paddepoel	csharp	godot/tools/Gde.Baker/DetailPlaces.cs		
+game/js/padel.js	Padelbanen met vaste paren en publiek	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
+game/js/padelclubavond.js	Clubavond met halve competitie	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
+game/js/padellines.js	Teksten van het padelpaar	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs padellines		
+game/js/padelmatch.js	Padelwedstrijd met slagsoorten en prijzen	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs	samen padellen met aanvulling door de computer	
+game/js/padelprofielen.js	Zes paren met stijl en niveau	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelEvening.cs		
+game/js/padelrules.js	Padelregels	csharp	godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs		
+game/js/padelstatus.js	Stappen en serveertimer	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs; godot/src/Gde.Simulation/Activities/Rules/PadelArena.cs	stand als regels en tekening	
+game/js/padlogic.js	Controllerlogica	csharp	godot/src/Gde.Game/Input/GameInput.cs		
+game/js/padmapnav.js	Kaart met controller	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
+game/js/padscreens.js	Testgraaf schermen	niet-overgenomen		ontwikkeltest	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/padtest.js	Scherm Controller testen	csharp	godot/src/Gde.Game/Input/PadTestView.cs; godot/src/Gde.Game/Ui/Pages.System.cs	knop bij Besturing	
+game/js/pandopdracht.js	Missiestap binnen in een pand	csharp	godot/src/Gde.Simulation/Story/BuildingVisit.cs; godot/src/Gde.Simulation/Story/StoryWorld.cs; godot/tests/Gde.Tests/BuildingVisitTests.cs		
+game/js/pandwacht.js	Waakhond vast in een pand	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs		
+game/js/paneuv.js	Shaderhulp ramen	niet-overgenomen		three.js-shadercode	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/pannenkoek.js	Pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs; godot/src/Gde.Game/Activities/Pictures.cs		
+game/js/pannenkoekenschip.js	Model restaurantschip	csharp	godot/src/Gde.Game/Decor/PancakeBoat.cs	vastliggend schip met verzonnen naam bij de kade van het spel	
+game/js/pannenkoekrules.js	Regels pannenkoekenspel	csharp	godot/src/Gde.Simulation/Activities/Rules/PancakeRun.cs		
+game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (branch godot/issues-klein)		
+game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
+game/js/parcelambience3d.js	Bermstroken en gewasvormen	csharp	godot/src/Gde.Game/Countryside/CountrysideView.cs; godot/src/Gde.Game/Countryside/FieldDecor.cs	gewassen per perceel, boeren aan het werk, hekken, balen en geparkeerde trekker; gekocht land blijft leeg	
+game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	csharp	godot/src/Gde.Game/GameSession.Holdings.cs; godot/src/Gde.Game/Countryside/FieldDecor.cs	puur uit perceel, dag en uur; gekocht land van elke speler krijgt geen decor	
+game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	csharp	godot/src/Gde.Simulation/Economy/ParcelCareSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs Care
+game/js/parcelfarm.js	Gewas op percelen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
+game/js/parcelfield.js	Hekken, drinkbakken, silo's, schuren op kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
+game/js/parcelfield3d.js	Tekenen van veld- en dierendecor	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
+game/js/parcelindex.js	Index van percelen	csharp	godot/src/Gde.Simulation/Economy/PropertySystem.cs		
+game/js/parceloutline.js	Randen van eigen percelen op de kaart	csharp	godot/src/Gde.Game/GameSession.Holdings.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/Minimap.cs	eigen randen geel en die van medespelers blauw, met de echte vorm uit de tegeldata, ook ver weg; geen verzonnen rechthoek	
+game/js/parked3d.js	Geparkeerde auto's in beeld	csharp	godot/src/Gde.Simulation/Vehicles/ParkingBays.cs		
+game/js/parkedcars.js	Vaste parkeerplekken	csharp	godot/src/Gde.Simulation/Vehicles/ParkingBays.cs		
+game/js/parkedfade.js	Infaden geparkeerde auto's	niet-overgenomen		render-truc van JS	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/parkedprebuild.js	Vooraf bouwen	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/parkedsyncguard.js	Bewaken synchroon laden	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/parkeerbeleid.js	Parkeertarieven gemeente	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
+game/js/parkeerbezetting.js	Drukte op parkeerplekken per tijd	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingOccupancy.cs; godot/src/Gde.Game/GameSession.Street.cs; godot/tests/Gde.Tests/ParkingTests.cs	plekken bezet naar uur en weekdag	
+game/js/parkeerbon.js	Parkeerbon	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/parkeerdata.js	Parkeergegevens	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/parkeergarage.js	Parkeergarages	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/parkeerpaal.js	Betalen bij de parkeerpaal	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/parkeerwacht.js	Parkeerwachter	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
+game/js/parkeerwacht3d.js	Parkeerwachter in beeld	csharp	godot/src/Gde.Game/Main.World.cs Parking.Walking		
+game/js/parkinglots.js	Parkeerterreinen	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
+game/js/parkinglots3d.js	Parkeerterreinen in beeld	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
+game/js/parkplekken.js	Banken en bakken in bekende parken	csharp	godot/src/Gde.Simulation/Places/ParkBenches.cs; godot/src/Gde.Game/Decor/DecorView.cs; godot/tests/Gde.Tests/ParkBenchTests.cs		
+game/js/partnerhud.js	Pijl, status en roepen van medespeler	csharp	godot/src/Gde.Game/Multiplayer/RemotePlayers.cs; godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Multiplayer/SocialPanel.cs; godot/src/Gde.Game/Multiplayer/Pages.cs	naam, plek op de kaart, roepen en verbindingsstand	
+game/js/partnership.js	Maatschap: samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
+game/js/partnershipui.js	Scherm maatschap	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
+game/js/passagecheck.js	Controle doorgangen	niet-overgenomen		audit	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/passages.js	Doorgangen door gebouwen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs		
+game/js/passanthulp.js	Voorbijgangers overeind helpen	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs; godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
+game/js/passanthulplive.js	Hulp in de wereld	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs		
+game/js/pathbudget.js	Rekenbudget routes	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 15)
+game/js/pathgraphbuild.js	Routegraaf opbouwen	csharp	godot/src/Gde.World/NavStreaming.cs		
+game/js/pathlane.js	Route rechts van de weg tekenen	csharp	godot/src/Gde.Game/Map/MapPainter.cs	route rechts van het midden getekend	
+game/js/pathribbonwatch.js	Waakhond routelint	niet-overgenomen		three.js	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/pausemenu.js	Pauzemenu met instellingen	csharp	godot/src/Gde.Game/Ui/SettingsPage.cs; godot/src/Gde.Game/Settings/GameSettings.cs (drukte, resolutie, helderheid, tekst en ondertitels)		
+game/js/pausesearch.js	Zoeken in het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuSearch.cs		
+game/js/pausesheet.js	Pauzeblad met Stoppen vasthouden	csharp	godot/src/Gde.Game/Ui/PauseSheet.cs		
+game/js/pausestate.js	Pauzetoestand bij meldingen	csharp	godot/src/Gde.Game/Ui/Hud.cs; godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
+game/js/pedalfeel.js	Gevoel van gas, rem en stuur	csharp	godot/src/Gde.Game/Input/Feel.cs Pedal
+game/js/pedcat.js	Leeftijdscategorie voetgangers	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs AgeGroup		
+game/js/pedconst.js	Constanten voetgangers	niet-overgenomen		waarden staan in C#-code	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/pedestrians.js	Voetgangers	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.RunOver.cs		
+game/js/pedfade.js	In- en uitfaden	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs	voorbijgangers verschijnen en verdwijnen alleen buiten beeld, een overgang is niet nodig	
+game/js/pedgeom.js	Rekenhulp voetgangers	niet-overgenomen		equivalenten in WalkNetwork	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/pedgreet.js	Groeten	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
+game/js/pedhorn.js	Reactie op claxon	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Reactions.cs		
+game/js/pedleeftijd.js	Leeftijd per plek en weekdag	csharp	godot/src/Gde.Simulation/Pedestrians/AgeMix.cs; godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs		
+game/js/pedlook.js	Uiterlijk voetgangers	csharp	godot/src/Gde.Game/Characters/CharacterLook.cs		
+game/js/pedlooks.js	Kleur- en huidpaletten	csharp	godot/src/Gde.Game/Characters/CharacterLook.cs		
+game/js/pedroutes.js	Wandelroutes, ritme en vaste bewoners	csharp	godot/src/Gde.Simulation/Pedestrians/WalkNetwork.cs; godot/src/Gde.Simulation/Pedestrians/Residents.cs		
+game/js/penalty.js	Penaltyspel met teksten	csharp	godot/src/Gde.Simulation/Activities/Rules/PenaltyRun.cs; godot/src/Gde.Game/Activities/Pictures.cs		
+game/js/penaltyrules.js	Regels penalty	csharp	godot/src/Gde.Simulation/Activities/Rules/PenaltyRun.cs		
+game/js/penaltystatus.js	Stappenstrook penalty	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs; godot/src/Gde.Game/Activities/Pictures.cs	stand als regels en tekening	
+game/js/perceelmap.js	Percelen op de kaart met koop en huur	csharp	godot/src/Gde.Game/Main.Map.cs; godot/src/Gde.Game/Ui/Logic/MapLegend.cs	percelen te koop, te huur, gehuurd, verpacht en oogstklaar op de kaart	
+game/js/percelen.js	Percelen en erven	csharp	godot/src/Gde.Simulation/Economy/PropertySystem.cs; godot/src/Gde.Game/Business/FarmPages.cs; godot/tests/Gde.Tests/EconomyTests.cs	kopen, huren en verpachten	
+game/js/perrons.js	Perrons beloopbaar op hoogte	csharp	godot/src/Gde.Simulation/Player/PlatformFloors.cs; godot/src/Gde.Game/Main.Body.cs; godot/tests/Gde.Tests/PlatformFloorTests.cs	perrons zijn beloopbaar	
+game/js/perrons3d.js	Perrons in beeld	csharp	godot/tools/Gde.Baker/DetailPlatforms.cs; godot/tools/Gde.Baker/Details.cs		
+game/js/personagedossier.js	Dossier per personage	csharp	godot/src/Gde.Game/Story/JournalPages.cs toont per personage rol, verhaal, band, citaat en feiten		
+game/js/personlod.js	Lichtere figuren op afstand	godot	Godot mesh-LOD; godot/src/Gde.Game/Characters/CharacterRenderer.cs		
+game/js/petfollow.js	Huisdier volgt	csharp	godot/src/Gde.Simulation/Countryside/CountrysideSystem.cs Pets		
+game/js/pets.js	Huisdieren	csharp	godot/src/Gde.Game/Menu/PetPages.cs		
+game/js/pg_bruggenrace.js	Elf Bruggenrace	csharp	godot/src/Gde.Simulation/Activities/Rules/BridgeRun.cs		
+game/js/pg_fierljep.js	Fierljeppen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs; godot/src/Gde.Game/Activities/SportPictures.cs		
+game/js/pg_fierljep_stappen.js	Stappenstrook fierljeppen	csharp	godot/src/Gde.Game/Activities/ActivitiesView.Views.cs	stand als regels op de kaart van de activiteit	
+game/js/pg_foodtruck.js	Foodtruck-spel	csharp	godot/src/Gde.Simulation/Activities/Rules/FjordRun.cs		
+game/js/pg_koe.js	Koe terugbrengen met verhaalfasen	csharp	godot/src/Gde.Simulation/Activities/Rules/SideLineRuns.cs; godot/src/Gde.Game/Activities/ActivitiesView.Views.cs		
+game/js/pg_lines.js	Teksten minigames	csharp	godot/text/activitiesui.nl.json; godot/src/Gde.Simulation/Activities/ActivityBanter.cs		
+game/js/pg_skutsje.js	Skutsjesprint met brug	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs		
+game/js/pg_skutsje_brug.js	Brugstrook in de sprint	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs; godot/src/Gde.Game/Activities/ActivitiesView.Views.cs	de sprint volgt nu de vaarweg met poortjes en beweegbare bruggen, met de brugstrook	
+game/js/pghost.js	Koppeling minigamemodules	niet-overgenomen		modulelijm	Bevestigd door de eigenaar op 28-12 (vraag 13)
+game/js/phone.js	Telefoon en contacten	csharp	godot/src/Gde.Game/Phone/PhoneScreen.cs; godot/src/Gde.Game/Phone/PhoneServices.cs		
+game/js/phoneapp.js	Telefoonapps	csharp	godot/src/Gde.Game/Phone/PhoneScreen.Apps.cs; godot/src/Gde.Game/Phone/PhoneScreen.cs	bellen en berichten zijn eigen tabbladen, vijf apps ernaast; de live-app had geen bron van berichten	
+game/js/phonediensten.js	Diensten bellen en voertuig laten brengen	csharp	godot/src/Gde.Game/Phone/PhoneServices.cs; godot/src/Gde.Simulation/Economy/GarageSystem.cs; godot/src/Gde.Game/GameSession.Delivery.cs		

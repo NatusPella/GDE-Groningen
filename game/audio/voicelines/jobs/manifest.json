@@ -117,7 +117,7 @@
 },
 "Planner Stadsvervoer|Dit komt in het rapport. Met een rode pen.": {
 "src": "bus/fail_0.mp3",
-"dur": 2.43
+"dur": 2.44
 },
 "Planner Stadsvervoer|Zo stipt heb ik nog nooit iemand zien rijden. Ik krijg er tranen van.": {
 "src": "bus/level_0.mp3",
@@ -185,7 +185,7 @@
 },
 "Tammo|Werken. Voor geld. Wat een concept.": {
 "src": "duo/tammo_start_0.mp3",
-"dur": 3.01
+"dur": 2.99
 },
 "Tammo|Genoeg gewerkt voor een week.": {
 "src": "duo/tammo_end_0.mp3",

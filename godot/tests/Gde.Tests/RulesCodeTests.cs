@@ -1,0 +1,144 @@
+using System.Text.RegularExpressions;
+
+namespace Gde.Tests;
+
+/// <summary>Code gates: no Dutch player text or Dutch names in code (ADR 0027), no Godot below the game layer.</summary>
+public static class RulesCodeTests
+{
+    /// <summary>Words that mark a literal as Dutch prose and do not occur in English code.</summary>
+    private static readonly Regex DutchProse = new(
+        @"\b(?:de|het|een|je|jij|niet|geen|naar|voor|wordt|deze|dit|maar|ook|nog|wel|kun|kunt|kan|moet|met|zijn|bij|uit|aan)\b", RegexOptions.IgnoreCase);
+
+    /// <summary>A literal put straight into a visible property: any word in it is player text.</summary>
+    private static readonly Regex VisibleProperty = new(@"\b(?:Text|TooltipText|PlaceholderText|Title|DialogText|OkButtonText)\s*=\s*$");
+
+    /// <summary>Dutch words that are no English words; a part of a camel-case name may not be one of these.</summary>
+    private static readonly HashSet<string> DutchWords = new((
+        "speler spelers voertuig voertuigen fiets fietser straat huis winkel geld missie verhaal opslaan bewaar tegel wereld brug sluis trein boer " +
+        "tijd uur dag nacht weer regen zon voetganger politie boete gezocht winst prijs bedrag koop verkoop tekst naam lijst aantal lengte " +
+        "breedte hoogte snelheid richting afstand bereken zoek maak haal geef krijg nieuwe oude eerste laatste volgende vorige klaar bezig " +
+        "wacht voorstel sessie verbinding bericht bestand knop venster scherm geluid kaart gebouw weg rijden lopen stuur toets instelling " +
+        "instellingen beloning voortgang gesprek telefoon zender verkeer stoplicht kruispunt voorrang dienst vliegen coop").Split(' '),
+        StringComparer.OrdinalIgnoreCase);
+
+    private static readonly string[] EngineFree = ["Gde.Core", "Gde.World", "Gde.Simulation", "Gde.Net", "Gde.Launcher"];
+
+    private static IEnumerable<string> Code() => RulesSource.Files("src", "*.cs").Concat(RulesSource.Files("tools", "*.cs"));
+
+    // names and signs of the world that the baker took over from the JavaScript game, painted into the tiles.
+    // At most this many per file, so nothing new slips in; moving them to data-src is still to be done.
+    private static readonly Dictionary<string, int> WorldNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["tools/Gde.Baker/DetailData.cs"] = 44,
+        ["tools/Gde.Baker/DetailFlavour.cs"] = 12,
+        ["tools/Gde.Baker/Halls/HallDetail.cs"] = 1,
+        ["tools/Gde.Baker/Halls/HallPlans.cs"] = 10,
+        ["tools/Gde.Baker/Halls/Home.cs"] = 1,
+        ["tools/Gde.Baker/Interiors/Flats.cs"] = 1,
+        ["tools/Gde.Baker/Interiors/OwnModel.cs"] = 1,
+        ["tools/Gde.Baker/Interiors/Places.cs"] = 25,
+        ["tools/Gde.Baker/models/Kits/LandmarkParams.Church.cs"] = 2,
+        ["tools/Gde.Baker/models/Markets/MarketModels.cs"] = 1,
+        // names on signs in the world and of places
+        ["src/Gde.Game/Cutscenes/CutsceneView.cs"] = 1,
+        ["src/Gde.Game/Decor/MarktSigns.cs"] = 1,
+        ["src/Gde.Game/Decor/PancakeBoat.cs"] = 1,
+        ["src/Gde.Game/Living/OpenAirPool.cs"] = 1,
+        ["src/Gde.Game/Living/TaxiRanks.cs"] = 1,
+        ["src/Gde.Simulation/Pedestrians/DistrictVoices.cs"] = 2,
+        // bynames of made-up farm hands
+        ["src/Gde.Simulation/Economy/FarmStaffSystem.cs"] = 6,
+        // a pattern over goal texts, not a text itself
+        ["src/Gde.Game/Ui/Logic/GoalPlace.cs"] = 1,
+        // told when the game itself is broken, the text tables maybe with it
+        ["src/Gde.Core/FrameGuard.cs"] = 16,
+    };
+
+    private static IEnumerable<string> DutchParts(string name) =>
+        Regex.Matches(name, @"\p{Lu}?\p{Ll}+|\p{Lu}+(?!\p{Ll})").Select(m => m.Value).Where(DutchWords.Contains);
+
+    private static bool IsPlayerText(string codeBefore, string literal)
+    {
+        var words = Regex.Replace(literal, @"\{[^{}]*\}", " ");
+        if (VisibleProperty.IsMatch(codeBefore)) return Regex.IsMatch(words, @"\p{L}{2,}");
+        return Regex.IsMatch(words, @"\p{L}+\s+\p{L}+") && DutchProse.IsMatch(words);
+    }
+
+    [Test]
+    public static void DetectorsWork()
+    {
+        var (code, literals) = RulesSource.Lex("// \"comment\"\nvar a = '\"'; label.Text = \"Opslaan\"; Log($\"Je hebt geen geld {a}\"); var voertuigLijst = @\"x\";");
+        Check.Equal(3, literals.Count, "literals");
+        Check.That(IsPlayerText(code[..literals[0].Index], literals[0].Text), "visible property");
+        Check.That(IsPlayerText(code[..literals[1].Index], literals[1].Text), "Dutch sentence");
+        Check.That(!IsPlayerText("", "tile is not on the road"), "English sentence");
+        Check.Equal(2, DutchParts("voertuigLijst").Count(), "Dutch name parts");
+    }
+
+    // the engine gets bare pointers: see MeshSurfaces, a direct call crashed the game in the tile upload
+    [Test]
+    public static void MeshSurfacesGoThroughTheSafeHelper() => RulesSource.NoFindings(
+        Code().Where(f => !f.EndsWith("MeshSurfaces.cs", StringComparison.Ordinal) && RulesSource.Lex(File.ReadAllText(f)).Code.Contains(".AddSurfaceFromArrays("))
+            .Select(RulesSource.Relative),
+        "AddSurfaceFromArrays; gebruik mesh.AddSurface (MeshSurfaces)");
+
+    // a small 3D picture has pipelines of its own: without the warm-up the first one opened stands still for seconds
+    [Test]
+    public static void EveryPreviewViewIsWarmedBehindTheLoadingScreen()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        RulesSource.NoFindings(
+            Code().SelectMany(f => Regex.Matches(RulesSource.Lex(File.ReadAllText(f)).Code, @"class (\w+)[^{;]*:\s*SubViewportContainer\b")
+                .Select(m => m.Groups[1].Value)).Where(name => !warm.Contains($"{name}(", StringComparison.Ordinal)),
+            "preview niet opgewarmd in Main.Warm.cs (PreviewWarmup)");
+    }
+
+    [Test]
+    public static void NoDutchPlayerTextInCode()
+    {
+        var findings = new List<string>();
+        foreach (var file in Code())
+        {
+            var (code, literals) = RulesSource.Lex(File.ReadAllText(file));
+            var found = literals.Where(l => IsPlayerText(code[..l.Index], l.Text))
+                .Select(l => $"{RulesSource.Relative(file)}:{l.Line}: \"{l.Text}\"").ToList();
+            if (found.Count > WorldNames.GetValueOrDefault(RulesSource.Relative(file))) findings.AddRange(found);
+        }
+        RulesSource.NoFindings(findings, "spelertekst als stringliteral; gebruik een TextKey");
+    }
+
+    [Test]
+    public static void NoDutchIdentifiers()
+    {
+        var findings = new List<string>();
+        foreach (var file in Code())
+        {
+            var (code, _) = RulesSource.Lex(File.ReadAllText(file));
+            findings.AddRange(from Match m in Regex.Matches(code, @"\b[\p{L}_]\w*")
+                              where DutchParts(m.Value).Any()
+                              select $"{RulesSource.Relative(file)}: {m.Value}");
+        }
+        RulesSource.NoFindings(findings, "Nederlandse of coop-identifier (ADR 0027)");
+    }
+
+    [Test]
+    public static void NoDutchFileNames() => RulesSource.NoFindings(
+        new[] { "src", "tools", "tests", "data-src", "text" }.SelectMany(d => RulesSource.Files(d, "*"))
+            .Select(RulesSource.Relative)
+            .Where(path => path.Split('/').Any(part => DutchParts(part.Split('.')[0].Replace('_', ' ')).Any())),
+        "Nederlandse of coop-bestandsnaam (ADR 0027)");
+
+    [Test]
+    public static void NoGodotBelowTheGame()
+    {
+        var findings = new List<string>();
+        foreach (var project in EngineFree)
+        {
+            foreach (var file in RulesSource.Files($"src/{project}", "*.cs"))
+                if (Regex.IsMatch(RulesSource.Lex(File.ReadAllText(file)).Code, @"\bGodot\b")) findings.Add(RulesSource.Relative(file));
+            foreach (var file in RulesSource.Files($"src/{project}", "*.csproj"))
+                if (Regex.IsMatch(File.ReadAllText(file), "Godot|Gde\\.Game")) findings.Add(RulesSource.Relative(file));
+        }
+        RulesSource.NoFindings(findings, "Godot-verwijzing in Core/World/Simulation/Net");
+    }
+}
