@@ -256,6 +256,9 @@ public static class HomeLivingTests
         w.Do(new HireTractorCommand(One));
         Check.That(w.Refused(Texts.Full), "three days at most");
         Check.Equal(2, w.Delivered.Count);
+        // the hire outlives a save, or the tractor would stay for good
+        var later = w.Reload();
+        Check.Equal(w.Leisure.TractorSecondsLeft(One, w.Sim.TickCount) > 0, later.Leisure.TractorSecondsLeft(One, later.Sim.TickCount) > 0);
         for (var i = 0; i < 3 * EconomyMath.DayTicks + 60; i++) w.Sim.Step();
         Check.Equal(0.0, w.Leisure.TractorSecondsLeft(One, w.Sim.TickCount));
         w.Do(new ReturnTractorCommand(One));

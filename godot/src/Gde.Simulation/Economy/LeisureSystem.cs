@@ -334,12 +334,14 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
     }
 
     // the stamps and the tackle stay; the hired boat is in here too, so that every screen knows who has one (the
-    // heist asks for it) and whoever takes over hosting still knows it. A hired tractor ends with the game.
+    // heist asks for it) and whoever takes over hosting still knows it. A hired tractor keeps its end time, or it would
+    // stay in the world for good after a load.
     public JsonNode Save() => SaveJson.Players(_players, s =>
     {
         var o = new JsonObject { ["stamps"] = s.Stamps, ["rod"] = s.Rod, ["upgrades"] = s.Upgrades };
         if (s.Bait is not null) (o["bait"], o["bites"]) = (s.Bait, s.Bites);
         if (s.Boat is { } boat) o["boat"] = boat.Value;
+        if (s.Tractor is { } tractor) (o["tractor"], o["until"]) = (tractor.Value, s.TractorUntil);
         return o;
     });
 
@@ -354,6 +356,8 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
             Upgrades = Math.Clamp(SaveJson.Int(o["upgrades"]), 0, LineUpgrades),
             Bait = bites > 0 ? bait : null, Bites = bait is null ? 0 : bites,
             Boat = SaveJson.Long(o["boat"]) is > 0 and var boat ? new EntityId(boat) : null,
+            Tractor = SaveJson.Long(o["tractor"]) is > 0 and var tractor ? new EntityId(tractor) : null,
+            TractorUntil = SaveJson.Long(o["until"]),
         };
     });
 }
