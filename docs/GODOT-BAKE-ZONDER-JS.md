@@ -25,12 +25,27 @@ Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en h
 `tools/{story,life,province,ui,flat-bake,vehicle-bake,wardrobe-bake}/`, `data-src/scenery/export.mjs` (bordencatalogus en winkeltypen), `tools/js-export-fixture.mjs` en
 `data-src/*/{export,extract,*}.mjs`. Ze gaan weg als de JavaScript-game niet langer de bron van die inhoud is.
 
-### Overig Node, buiten `bake.sh`
+### Alles wat de Godot-bouw, -bake, -test en -release nog van `game/js` nodig heeft (29-12)
 
-- De bouw van de bronwereld zelf (`desktop/build.mjs`, `scripts/world/`), ook via `play.sh`. Dat is de invoer van de
-  bake en valt niet onder dit plan; het is de grootste resterende afhankelijkheid.
-- CI (`godot-pakket.yml`): `npm run stage` (three.js), `aerialphoto.mjs`, `scripts/data_parts.mjs`.
-- `package.sh`: `scripts/audio_diet.mjs`, alleen met `GDE_AUDIO_SMALL=1`.
+Nagegaan met de importgraaf van elk script uit `bake.sh`, `play.sh`, `package.sh` en de `godot-*`-workflows, en door
+de C#-tests te draaien met `game/js` tijdelijk weggehaald (1550 geslaagd, 0 mislukt).
+
+| Waar | Wat | Gevolg zonder `game/js` | Nodig om het los te maken |
+|---|---|---|---|
+| De bronwereld (`desktop/build.mjs` + `scripts/world/`, ook via `play.sh` en de wereld-artifact van CI) | ongeveer 2100 modules | geen nieuwe wereld | C#-wereldbouwer P10 tot en met P13 ([GODOT-WERELDBOUW-CSHARP.md](GODOT-WERELDBOUW-CSHARP.md)) |
+| `scenery_export.mjs` (bake) | 114 modules: wereld laden, bordenplaatsing, plaatsnaamborden, vestingdecor, straatmeubilair | de bake stopt | de kaart, `junctions.js`, `roadsigns/`, `speedlimit.js`, `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` in C# |
+| `npm run stage -- --no-world` in de `godot-*`-workflows | three.js in `desktop/vendor-cache`, alleen voor `scenery_export.mjs` | de stap bouwt de JavaScript-game en faalt | vervalt met `scenery_export.mjs` |
+| `scripts/update_manifest.mjs` (`godot-release.yml`, `godot_workflow_test.mjs`) | `updatecheck.js` (versies vergelijken) | release en test falen | de twee functies en het voorvoegsel naar `scripts/` |
+| `scripts/spec_check.mjs`, `scripts/text_audit.mjs`, `scripts/lib/ds3_regels.mjs` (CI-poorten, ook `godot.yml`) | lezen bronbestanden van de game voor tellers en teksten | poorten falen of tellen niets | de specs en controles opschonen bij het verwijderen |
+| Verversgereedschap (niet in de bake): `hero_export.mjs`, `kit_export.mjs`, `models_export.mjs`, `model_data_export.mjs`, `tools/*/`, `data-src/*/*.mjs`, `godot/scripts/menu_icons.mjs` | de modelbouwers en gegevens van de game | de bevroren uitvoer is dan de bron | niets, of het gereedschap weghalen |
+
+Los sinds 29-12: de C#-tests (vergelijkingen met de game slaan zich over als `game/js` weg is) en
+`scripts/world/aerialphoto.mjs` (eigen kopie van het tegelraster, bewaakt door `scripts/aerialphoto_test.mjs`).
+
+Wat uit `game/` zelf gelezen blijft worden zijn gegevens en bestanden (`data/`, `facilities.json`, `shopplaces.json`,
+`marinas.json`, `stad.json`, `audio/`, `fonts/`, `models/`, `img/laad`). Die map mag dus niet in zijn geheel weg.
+
+Bij `package.sh` draait alleen `audio_diet.mjs` (en `zip.mjs`, `data_parts.mjs` voor Android): los van `game/js`.
 
 ## Volgorde
 
