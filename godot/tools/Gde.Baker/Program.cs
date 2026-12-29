@@ -106,7 +106,11 @@ var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) :
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, output);
-heroes.AddPlatformSets(Stations.Perrons(new DetailMap(jsWorld), jsWorld));
+var perrons = Stations.Perrons(new DetailMap(jsWorld), jsWorld);
+heroes.AddPlatformSets(perrons);
+// where the canopies stand, for the departure boards the game hangs under them (PlatformBoards.cs, #1740)
+File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
+    .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();

@@ -107,4 +107,17 @@ public static class StationDataTests
         StationBoards.Near(first.X + 5000, first.Y + 5000, found);
         Check.Equal(0, found.Count);
     }
+
+    [Test]
+    public static void PlatformBoardsAreTheNearestCanopiesOfTheFile()
+    {
+        var spots = PlatformBoards.Parse("[[0,0,1.02,0],[40,0,1.02,0],[10,0,1.02,0],[500,0,1.02,0],[1,2]]");
+        Check.Equal(4, spots.Length);
+        var found = new List<int>();
+        PlatformBoards.Near(spots, 0, 0, found);
+        Check.That(found.SequenceEqual([0, 2]), "the two nearest, nearest first");
+        PlatformBoards.Near(spots, 0, 300, found);
+        Check.Equal(0, found.Count);
+        Check.Equal(0, PlatformBoards.Load(Path.Combine(Repo(), "no-such-folder")).Length);
+    }
 }

@@ -16,6 +16,7 @@ public partial class Main
     private void SetupMovement(string dataDirectory, string worldDirectory)
     {
         _polder = new PolderTrafficView(this, _session.VehicleCatalog, worldDirectory, IsRealPolder);
+        if (_transit is not null) _transit.PlatformSpots = Transit.PlatformBoards.Load(dataDirectory);
         _rotors = new Rotors(this, dataDirectory);
         _tide = new TideView(this, dataDirectory);
     }
