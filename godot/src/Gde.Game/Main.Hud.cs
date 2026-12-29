@@ -84,6 +84,9 @@ public partial class Main
         var wheel = _driving && !_inRoom;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding && !_inRoom ? "ui.help_ride" : wheel ? "ui.help_drive" : "ui.help_foot",
             wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        var staged = _activities?.Staged ?? false;
+        _hud.Staged = staged;
+        if (_nav is not null) _nav.Staged = staged;
         _hud.MomentsWait = flying || wheel && Math.Abs(_speed) > 3 || _session.Activities.RunOf(Me) is not null;
         if (wheel && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);

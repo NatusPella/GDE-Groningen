@@ -175,7 +175,7 @@ public sealed partial class ActivitiesView
         CarillonRun c => p => Pictures.Carillon(p, c),
         FishingRun => p => Pictures.Fishing(p, _cues, this),
         PancakeRun pancake => p => Pictures.Pancake(p, pancake, _cues, this),
-        ClimbRun c => p => Pictures.Climb(p, c),
+        ClimbRun c => p => Pictures.Power(p, c.Arms),
         SwimRun s => p => Pictures.Swim(p, s),
         SkiRun s => p => Pictures.Ski(p, s),
         FierljepRun f => p => SportPictures.Fierljep(p, f),

@@ -99,6 +99,8 @@ public sealed partial class ActivitiesView : Node3D
     private readonly FerrisWheel _wheel = new();
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
     public bool HidesPlayer => _scene.HidesPlayer || _course.Active;
+    /// <summary>A board, lane or wall with its own camera stands in the picture.</summary>
+    public bool Staged => _course.Active;
 
     /// <summary>Where an activity starts, to try it out.</summary>
     /// <summary>Whether this player has a line in the water.</summary>

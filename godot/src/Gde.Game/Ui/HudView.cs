@@ -309,7 +309,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
+
+    /// <summary>A game with a camera of its own: the goal and the tips stay out of its picture.</summary>
+    public bool Quiet { private get; set; }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);
 

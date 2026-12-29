@@ -135,21 +135,6 @@ internal static class Pictures
         p.Text(0.05, 0.55, string.Format(view.Label("plate"), state.Plate));
     }
 
-    public static void Climb(Painter p, ClimbRun run)
-    {
-        p.Back(Dark);
-        var bottom = Math.Max(0, run.Body - 1);
-        (double, double) At(double x, double h) => (0.5 + x * 0.25, 0.92 - (h - bottom) / 4.5);
-        foreach (var hold in run.Holds)
-        {
-            var (x, y) = At(hold.X, hold.H);
-            if (y is > 0 and < 1) p.Dot(x, y, hold.Big ? 11 : 6, hold.Big ? Accent : Sand);
-        }
-        var (bx, by) = At(0, run.Body);
-        p.Dot(bx, by, 14, Ui.UiTheme.Ink);
-        p.Bar(0.03, 0.95, 0.4, run.Arms, run.Arms > 0.3 ? Green : Red);
-    }
-
     public static void Swim(Painter p, SwimRun run)
     {
         p.Back(Water);

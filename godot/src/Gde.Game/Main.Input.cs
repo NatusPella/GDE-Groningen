@@ -148,6 +148,8 @@ public partial class Main
         if (ParkingAction(at) is { } parking) return parking;
         // the cars, trains and buses outside are not offered through a wall
         if (UnderRoof) return null;
+        // in the middle of a game on foot the car next to it waits
+        if (_session.Activities.RunOf(Me) is not null) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;

@@ -19,7 +19,11 @@ internal sealed partial class CourseSet : Node3D
     private static readonly Color Wood = new("c89356"), Dark = new("6d4526"), Puck = new("3b2a1c"), Felt = new("3f8f4a"),
         Edge = new("e8dfc6"), Block = new("8a5a32"), Sail = new("d5382c"), White = new("f7f5ee"), Hole = new("14110e"), Arrow = new("ffd23a");
 
+    private static readonly Color Wall = new("b9a98c"), Shirt = new("2f6fb0"), Trousers = new("2b3550"), Skin = new("e0b08a");
+
     private readonly StageKit _kit = new();
+    private Node3D _body = null!;
+    private readonly MeshInstance3D[] _arms = new MeshInstance3D[2], _hands = new MeshInstance3D[2];
     private readonly Camera3D _camera = new() { Fov = 55, Near = 0.1f, Far = 1200 };
     private Camera3D? _before;
     private Node3D? _set;
@@ -43,7 +47,7 @@ internal sealed partial class CourseSet : Node3D
 
     public void Show(ActivityRun? run, WorldPos? spot, Aim aim, double originX, double originY, double delta)
     {
-        if (run is not (SjoelRun or MidgetRun) || run.Done || spot is not { } at)
+        if (run is not (SjoelRun or MidgetRun or ClimbRun) || run.Done || spot is not { } at)
         {
             Clear();
             return;
@@ -51,7 +55,7 @@ internal sealed partial class CourseSet : Node3D
         if (!ReferenceEquals(run, _built) || run is MidgetRun midget && midget.Lane != _lane) Build(run);
         _set!.Position = new Vector3((float)(at.X - originX), (float)(Ground?.Invoke(at.X, at.Y) ?? 0), (float)(at.Y - originY));
         _moving = Math.Max(0, _moving - delta);
-        var (eye, look) = run switch { SjoelRun s => Sjoel(s, aim), MidgetRun m => Midget(m, aim), _ => default };
+        var (eye, look) = run switch { SjoelRun s => Sjoel(s, aim), MidgetRun m => Midget(m, aim), ClimbRun c => Climb(c), _ => default };
         if (!_camera.Current)
         {
             _before = GetViewport().GetCamera3D();
@@ -81,7 +85,9 @@ internal sealed partial class CourseSet : Node3D
         _moving = 0;
         if (run is SjoelRun sjoel) BuildSjoel(sjoel);
         else if (run is MidgetRun midget) BuildLane(midget);
+        else if (run is ClimbRun climb) BuildWall(climb);
         _set.AddChild(_aim = new Node3D());
+        _aim.Visible = run is not ClimbRun;
         _kit.Box(_aim, new Vector3(0, 0, -0.3f), new Vector3(0.02f, 0.006f, 0.45f), Arrow, true);
     }
 
@@ -150,6 +156,68 @@ internal sealed partial class CourseSet : Node3D
         _aim.Position = start + new Vector3(0, 0, -0.05f);
         _aim.Visible = !sliding;
         return (new Vector3(0, 2.05f, 0.85f), new Vector3(0, Board, -1.45f));
+    }
+
+    // the climbing tower: a wall of 12 m with its holds, the big ones in another colour, and the climber on it
+    private const float WallZ = -0.3f;
+
+    private void BuildWall(ClimbRun run)
+    {
+        const float high = 12.6f, wide = 4.2f;
+        _kit.Box(_set!, new Vector3(0, high / 2, WallZ - 0.25f), new Vector3(wide, high, 0.5f), Wall);
+        foreach (var x in (ReadOnlySpan<float>)[-wide / 2 - 0.15f, wide / 2 + 0.15f])
+            _kit.Box(_set!, new Vector3(x, high / 2 + 0.2f, WallZ - 0.25f), new Vector3(0.3f, high + 0.4f, 0.6f), Dark);
+        _kit.Box(_set!, new Vector3(0, high + 0.2f, WallZ - 0.25f), new Vector3(wide + 0.9f, 0.3f, 1f), Sail);
+        for (var h = 3; h < 12; h += 3)
+            _kit.Box(_set!, new Vector3(0, h, WallZ + 0.01f), new Vector3(wide, 0.05f, 0.02f), Edge);
+        // the mat to fall on
+        _kit.Box(_set!, new Vector3(0, 0.12f, WallZ + 0.9f), new Vector3(wide, 0.24f, 1.8f), Felt);
+        for (var i = 0; i < run.Holds.Count; i++)
+        {
+            var hold = run.Holds[i];
+            var at = new Vector3((float)hold.X, (float)hold.H, WallZ + 0.06f);
+            _kit.Box(_set!, at, hold.Big ? new Vector3(0.28f, 0.14f, 0.14f) : new Vector3(0.13f, 0.09f, 0.1f),
+                hold.Big ? Arrow : i % 2 == 0 ? Sail : White);
+        }
+        _body = new Node3D();
+        _set!.AddChild(_body);
+        _kit.Box(_body, new Vector3(0, 0.98f, 0), new Vector3(0.42f, 0.58f, 0.24f), Shirt);
+        _kit.Ball(_body, new Vector3(0, 1.45f, 0), 0.27f, Skin);
+        _kit.Ball(_body, new Vector3(0, 1.54f, 0), 0.29f, Arrow);
+        for (var k = 0; k < 2; k++)
+        {
+            var side = k == 0 ? -1 : 1;
+            _arms[k] = _kit.Post(_body, Vector3.Zero, 0.1f, 1, Shirt);
+            _hands[k] = _kit.Ball(_body, Vector3.Zero, 0.12f, Skin);
+            Limb(_kit.Post(_body, Vector3.Zero, 0.14f, 1, Trousers), new Vector3(side * 0.12f, 0.72f, 0), new Vector3(side * 0.34f, 0.4f, -0.08f), 0.14f);
+            Limb(_kit.Post(_body, Vector3.Zero, 0.12f, 1, Trousers), new Vector3(side * 0.34f, 0.4f, -0.08f), new Vector3(side * 0.28f, 0.02f, -0.12f), 0.12f);
+        }
+    }
+
+    private static void Limb(MeshInstance3D bar, Vector3 from, Vector3 to, float thick)
+    {
+        var along = to - from;
+        var y = along.Normalized();
+        var x = y.Cross(Mathf.Abs(y.Y) > 0.99f ? Vector3.Right : Vector3.Forward).Normalized();
+        bar.Transform = new Transform3D(new Basis(x * thick, y * along.Length(), x.Cross(y) * thick), (from + to) / 2);
+    }
+
+    private (Vector3 Eye, Vector3 Look) Climb(ClimbRun run)
+    {
+        var height = (float)run.Body + 0.24f;
+        _body.Position = new Vector3(0, height, WallZ + 0.3f);
+        for (var k = 0; k < 2; k++)
+        {
+            var side = k == 0 ? -1 : 1;
+            var shoulder = new Vector3(side * 0.22f, 1.2f, 0);
+            // the hand on its hold, or hanging by the side
+            var hand = run.HandHold(k) is { } hold
+                ? new Vector3((float)hold.X, (float)hold.H - height, -0.18f)
+                : new Vector3(side * 0.38f, 0.72f, 0);
+            Limb(_arms[k], shoulder, hand, 0.1f);
+            _hands[k].Position = hand;
+        }
+        return (new Vector3(0.6f, height + 1.6f, 4.6f), new Vector3(0, height + 1.3f, WallZ));
     }
 
     // a point on the lane: x across, y along (north)

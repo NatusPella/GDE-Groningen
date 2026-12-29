@@ -606,6 +606,8 @@ public partial class Hud : CanvasLayer
 
     /// <summary>Gear and revs for the dial, from the speed of the vehicle.</summary>
     /// <summary>Driving, flying or in a game: the small cards of places and milestones wait.</summary>
+    public bool Staged { set => _view.Quiet = value; }
+
     public bool MomentsWait { set => _moment.Busy = value; }
 
     public void Engine(double speed, double? topSpeed) => _view.Engine(topSpeed is { } top ? HudText.Engine(speed, top) : (-1, 0));
