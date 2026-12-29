@@ -68,6 +68,19 @@ public static class FilmFramingTests
     }
 
     [Test]
+    public static void EveryShotWithALineShowsItsSpeakerUnobstructed()
+    {
+        var wrong = new List<string>();
+        foreach (var film in CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All)
+        {
+            var staged = new Choreography(film, film.Actors.Select(a => FilmHeads.Build(Rigs.Value, FilmHeads.Seed("speaker." + a.Id, a.Female))).ToArray());
+            foreach (var (shot, line) in SpeakerShots.Broken(film, staged))
+                wrong.Add($"{film.Id} shot {shot} {film.Shots[shot].Shot}: {film.Lines[line].Actor}");
+        }
+        None(wrong, "shots that lose their speaker");
+    }
+
+    [Test]
     public static void TheCameraIsNeverInsideAHead()
     {
         var wrong = new List<string>();

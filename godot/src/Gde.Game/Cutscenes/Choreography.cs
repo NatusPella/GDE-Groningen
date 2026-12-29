@@ -50,7 +50,7 @@ public readonly record struct ActorBuild(double HeadY, double HeadHalf, double S
 public sealed class Choreography
 {
     private const double WalkSpeed = 1.4, EyeHeight = 1.55, CameraClear = 1.5, PropClear = 0.7;
-    private const double RideSeat = 0.85, WidestFov = 70, NearestHead = 0.45;
+    private const double UnderCeiling = 2.5, RideSeat = 0.85, WidestFov = 70, NearestHead = 0.45;
     // the part of the frame a head has to stay in; the black bars take a tenth above and below
     private const double SafeX = 0.92, SafeY = 0.78;
 
@@ -478,8 +478,12 @@ public sealed class Choreography
                 pos = PushOut(pos, look, q.At, foot is null ? PropClear : Math.Max(foot[0], foot[1]) / 2 + PropClear);
             }
         }
-        return Frame(sh, t, new CameraPose(pos, look, fov));
+        var camera = Frame(sh, t, new CameraPose(Below(pos), look, fov));
+        return camera with { At = Below(camera.At) };
     }
+
+    // a camera above the ceiling of a room shows nothing but that ceiling
+    private Point Below(Point p) => _def.Set is null or "flat" or "oudwoude" or "garage" || p.H <= UnderCeiling ? p : p with { H = UnderCeiling };
 
     /// <summary>
     /// The actors this shot is about, by whose head has to be in the picture: none when it looks at a point,
