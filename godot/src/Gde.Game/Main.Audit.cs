@@ -13,8 +13,10 @@ namespace Gde.Game;
 /// <summary>
 /// The visual audit of a playthrough, for developers only (docs/GODOT-DOORLICHTING.md). --audit=dir records while the
 /// game is played, by a person or the play bot: a picture and a line of facts every second (--audit-every=s), thinned
-/// to what is new, with checks on what is drawn and a report. --audit-sheets=dir makes the review pack of a recording.
-/// Debug builds only; everything stays in the given folder and holds no names and no paths.
+/// to what is new, with checks on what is drawn and a report. Every frame over 50 ms is noted with what loaded in it;
+/// --audit-hitches does only that, so that nothing of the audit itself is in the way. --audit-sheets=dir makes the
+/// review pack of a recording. Debug builds and exports made for the audit only; everything stays in the given folder
+/// and holds no names and no paths.
 /// </summary>
 public partial class Main
 {
@@ -24,12 +26,22 @@ public partial class Main
     private AuditFindings? _audit;
     private readonly Thinner _thinner = new();
     private readonly Confirmer _confirmer = new();
+    private readonly MotionWatch _motion = new();
+    private readonly List<AuditHit> _auditGlides = [];
+    private HitchLog? _hitchLog;
+    private StreamWriter? _hitchRecords;
+    private bool _auditHitchesOnly;
+    private double _auditOwnMs, _auditJumpAt = double.MinValue;
+    private (double X, double Y) _auditWas;
+    private readonly int[] _auditCompiled = new int[5];
+    private int _auditCollections;
+    private double _auditPaused, _auditResources, _auditNodes;
     private readonly List<KeptFrame> _auditKept = [];
     private StreamWriter? _auditRecords;
     private Task _auditWrites = Task.CompletedTask;
     private Task<List<AuditHit>>? _laneScan;
     private double _auditEvery = 1, _auditClock, _auditNext, _auditSettle, _auditCaptureMs;
-    private int _auditSamples, _auditSkipFrames;
+    private int _auditSamples;
     private long _auditFrameAt;
     private bool _auditKeepAll;
     private Transform3D _auditCamera;
@@ -38,14 +50,24 @@ public partial class Main
     private readonly List<AuditHit> _auditStatic = [];
     private readonly List<Gde.Province.MsiPortal> _auditPortals = [];
 
+    // never in the program a player gets: an export needs the feature that scripts/audit.sh --release adds
+    private static bool AuditAllowed => OS.IsDebugBuild() || OS.HasFeature("gdeaudit");
+
     private void SetupAudit(Dictionary<string, string> args)
     {
-        if (!OS.IsDebugBuild() || !args.TryGetValue("--audit", out var directory) || directory.Length == 0) return;
+        if (!AuditAllowed || !args.TryGetValue("--audit", out var directory) || directory.Length == 0) return;
         _auditDirectory = Path.GetFullPath(directory);
         Directory.CreateDirectory(Path.Combine(_auditDirectory, "frames"));
         _auditEvery = Math.Max(0.2, Number(args, "--audit-every", 1));
         _auditKeepAll = args.ContainsKey("--audit-keep-all");
         _audit = new AuditFindings(T);
+        AuditProbe.Movers = [];
+        AuditProbe.Loads = [];
+        _hitchLog = new HitchLog(T);
+        _hitchRecords = new StreamWriter(Path.Combine(_auditDirectory, "haperingen.jsonl")) { AutoFlush = true };
+        _auditHitchesOnly = args.ContainsKey("--audit-hitches");
+        if (_auditHitchesOnly) AuditProbe.Movers = null;
+        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         _auditRecords = new StreamWriter(Path.Combine(_auditDirectory, "records.jsonl")) { AutoFlush = true };
     }
 
@@ -56,11 +78,22 @@ public partial class Main
         var frame = _auditFrameAt == 0 ? 0 : (now - _auditFrameAt) / (double)Stopwatch.Frequency;
         _auditFrameAt = now;
         _auditClock += delta;
-        // the surroundings still come in for a moment after a jump; loading is no hitch
-        _auditSettle = _ready && _warm <= 0 ? _auditSettle + delta : 0;
-        if (_auditSettle < 2) return;
-        if (_auditSkipFrames > 0) _auditSkipFrames--;
-        else if (frame > 0.25) AuditNote(new AuditHit("hitch", FocusX, FocusY, FocusZ, frame > 1 ? "> 1 s" : "0,25 - 1 s"));
+        var playing = _ready && _warm <= 0;
+        AuditHitch(frame * 1000, playing);
+        AuditProbe.Loads!.Clear();
+        _auditOwnMs = 0;
+        // the surroundings still come in for a moment after a jump; what is drawn is judged when they are in
+        _auditSettle = playing ? _auditSettle + delta : 0;
+        if (_auditHitchesOnly) return;
+        var own = Stopwatch.GetTimestamp();
+        if (_auditSettle >= 2) AuditMotion();
+        AuditProbe.Movers!.Clear();
+        if (_auditSettle >= 2) AuditPictures();
+        _auditOwnMs = Stopwatch.GetElapsedTime(own).TotalMilliseconds;
+    }
+
+    private void AuditPictures()
+    {
         if (_burst.Count > 0)
         {
             FlickerStep();
@@ -72,7 +105,55 @@ public partial class Main
         AuditSample();
         _auditSamples++;
         _auditCaptureMs += clock.Elapsed.TotalMilliseconds;
-        _auditSkipFrames = 2;
+    }
+
+    // the frame that just ended, without the work of the audit itself in it
+    private void AuditHitch(double milliseconds, bool playing)
+    {
+        // counted every frame, so that each number belongs to one frame
+        var loaded = new List<string>(AuditProbe.Loads!.Take(6));
+        if (AuditProbe.Loads!.Count > 6) loaded.Add($"en {AuditProbe.Loads.Count - 6} meer");
+        var compiled = 0;
+        for (var i = 0; i < _auditCompiled.Length; i++)
+        {
+            var total = (int)Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas + i);
+            compiled += total - _auditCompiled[i];
+            _auditCompiled[i] = total;
+        }
+        if (compiled > 0) loaded.Add($"{compiled} shaders gecompileerd");
+        var (collections, paused) = (GC.CollectionCount(0), GC.GetTotalPauseDuration().TotalMilliseconds);
+        if (collections > _auditCollections) loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)})");
+        (_auditCollections, _auditPaused) = (collections, paused);
+        var (resources, nodes) = (Performance.GetMonitor(Performance.Monitor.ObjectResourceCount), Performance.GetMonitor(Performance.Monitor.ObjectNodeCount));
+        if (resources - _auditResources > 20 || nodes - _auditNodes > 50) loaded.Add($"+{resources - _auditResources:0} resources, +{nodes - _auditNodes:0} nodes");
+        (_auditResources, _auditNodes) = (resources, nodes);
+
+        // a jump makes the world load again, so it is seen in those frames too and counts from when play goes on
+        if (Math.Abs(FocusX - _auditWas.X) + Math.Abs(FocusY - _auditWas.Y) > 100 || !playing && _auditClock - _auditJumpAt < 5) _auditJumpAt = _auditClock;
+        _auditWas = (FocusX, FocusY);
+        if (!playing) return;
+        var rest = milliseconds - _auditOwnMs;
+        if (!_hitchLog!.Add(rest)) return;
+        var viewport = GetViewport().GetViewportRid();
+        loaded.Add(FormattableString.Invariant(
+            $"script {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
+        if (_auditOwnMs > 5) loaded.Add($"tijdens een meting van {_auditOwnMs:0} ms, niet meegeteld");
+        var slow = new SlowFrame(Math.Round(_auditClock, 2), Math.Round(rest), PlaceName(FocusX, FocusY) ?? "Ommeland", AuditActivity(),
+            Math.Round(FocusX), Math.Round(FocusY), _auditClock - _auditJumpAt < 5, string.Join("; ", loaded));
+        _hitchLog.Keep(slow);
+        _hitchRecords!.WriteLine(JsonSerializer.Serialize(slow));
+    }
+
+    // every frame, from what the views drew in the last one: sliding shows only over successive frames
+    private void AuditMotion()
+    {
+        _auditGlides.Clear();
+        _motion.Feed(_auditClock, AuditProbe.Movers!, _auditGlides);
+        foreach (var hit in _auditGlides)
+        {
+            var seen = Math.Abs(hit.X - FocusX) < 60 && Math.Abs(hit.Y - FocusY) < 60;
+            AuditNote(hit, seen ? GetViewport().GetTexture().GetImage() : null);
+        }
     }
 
     private static byte[] Pixels(Image picture, int width, int height)
@@ -93,7 +174,6 @@ public partial class Main
             return;
         }
         using (var shot = GetViewport().GetTexture().GetImage()) _burst.Add(Pixels(shot, FlickerWidth, FlickerHeight));
-        _auditSkipFrames = 2;
         if (_burst.Count < 3) return;
         var share = AuditScreen.Flicker(_burst[0], _burst[1], _burst[2]);
         _burst.Clear();
@@ -368,7 +448,7 @@ public partial class Main
     }
 
     private void WriteAudit() => File.WriteAllText(Path.Combine(_auditDirectory!, "bevindingen.md"),
-        _audit!.Write(_auditClock, _auditSamples, _auditKept.Count, _auditSamples == 0 ? 0 : _auditCaptureMs / _auditSamples));
+        _audit!.Write(_auditClock, _auditSamples, _auditKept.Count, _auditSamples == 0 ? 0 : _auditCaptureMs / _auditSamples, _hitchLog!.Write()));
 
     private void FinishAudit()
     {
@@ -376,8 +456,12 @@ public partial class Main
         _auditWrites.Wait();
         WriteAudit();
         _auditRecords!.Dispose();
+        _hitchRecords!.Dispose();
+        GD.Print($"audit: {_hitchLog!.SlowFrames.Count} frames over 50 ms, {_hitchLog.SlowFrames.Count(f => f.Ms > HitchLog.Hang)} over 250 ms of {_hitchLog.Frames}");
         GD.Print($"audit: {_auditSamples} samples, {_auditKept.Count} pictures kept, {_audit.All.Count} findings in {_auditDirectory}");
         _audit = null;
+        AuditProbe.Movers = null;
+        AuditProbe.Loads = null;
     }
 
     /// <summary>--audit-sheets=dir: contact sheets and the checklist from a recording; needs a window, no world.</summary>

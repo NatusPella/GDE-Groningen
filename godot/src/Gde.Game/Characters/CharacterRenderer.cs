@@ -1187,6 +1187,20 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);
 
         person.Drawn = _draws;
+        if (Audit.AuditProbe.Movers is { } movers && level < 2 && !lying && person.Body is null && !person.Floating && !person.Airborne
+            && person.Anim.State is AnimState.Idle or AnimState.Locomotion)
+        {
+            var bones = _rigs[look.Rig];
+            var feet = new float[6];
+            for (var k = 0; k < 2; k++)
+            {
+                var bone = Array.IndexOf(bones.BoneNames, k == 0 ? "FootL" : "FootR");
+                if (bone < 0) continue;
+                var foot = mix.Bone(bones, _ragdolls.Rows[look.Rig], bone, _upperMask, _hips) * bones.BindPositions[bone];
+                (feet[k * 3], feet[k * 3 + 1], feet[k * 3 + 2]) = (foot.X, foot.Y, foot.Z);
+            }
+            movers.Add(new(("people" + GetHashCode(), person.Id), "persoon", person.Position.X, person.Position.Y, person.Position.Height, feet));
+        }
         Emit(person, level, at, sin, cos, wide, high, rows0, rows1, shares, extra);
 
         var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);

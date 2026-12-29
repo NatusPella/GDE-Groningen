@@ -69,7 +69,7 @@ public partial class Main : Node3D
         SetupTrailer(args);
         AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
         AskVr(args);
-        if (args.TryGetValue("--audit-sheets", out var recording) && OS.IsDebugBuild())
+        if (args.TryGetValue("--audit-sheets", out var recording) && AuditAllowed)
         {
             SetProcess(false);
             SetPhysicsProcess(false);

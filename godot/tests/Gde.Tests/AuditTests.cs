@@ -16,6 +16,61 @@ public static class AuditTests
     private static AuditCar Car(double x, double y, double heading = 0, double height = 0, bool driven = true) =>
         new(1, "politie", x, y, height, heading, 2.3, 0.95, true, false, false, driven);
 
+    // two seconds at sixty frames of one mover going east
+    private static List<AuditHit> Watched(double speed, Func<int, AuditMover, AuditMover> pose)
+    {
+        var watch = new MotionWatch();
+        var hits = new List<AuditHit>();
+        for (var i = 0; i < 120; i++)
+            watch.Feed(i / 60.0, [pose(i, new AuditMover(("test", 1), "trekker", speed * i / 60, 0, 0, null))], hits);
+        return hits;
+    }
+
+    [Test]
+    public static void A_tractor_driving_on_still_wheels_is_found()
+    {
+        var period = (float)(4 * Math.PI);
+        Check.Equal("glide", Watched(5, (_, m) => m with { Pose = [0f], Angle = period }).Single().Kind);
+        // no wheel in the model at all, whatever the angle says
+        Check.Equal(1, Watched(5, (i, m) => m with { Pose = [i * 0.2f % period], Angle = period, Animated = false }).Count);
+        // turning wheels, also where the angle wraps, and a parked one
+        Check.Equal(0, Watched(5, (i, m) => m with { Pose = [i * 0.26f % period], Angle = period }).Count);
+        Check.Equal(0, Watched(0, (_, m) => m with { Pose = [0f], Angle = period }).Count);
+    }
+
+    [Test]
+    public static void A_walker_without_steps_and_a_still_rotor_are_found()
+    {
+        Check.Equal(1, Watched(1.4, (_, m) => m with { Pose = [0.1f, 0f, 0.2f] }).Count);
+        Check.Equal(0, Watched(1.4, (i, m) => m with { Pose = [0.1f, 0f, MathF.Sin(i * 0.2f) * 0.3f] }).Count);
+        Check.Equal(1, Watched(0, (_, m) => m with { Pose = [2f], Working = true }).Count);
+        // a shader animation: only whether it is on
+        Check.Equal(1, Watched(1, (_, m) => m with { Animated = false }).Count);
+        Check.Equal(0, Watched(1, (_, m) => m).Count);
+    }
+
+    [Test]
+    public static void Being_put_somewhere_else_is_no_sliding()
+    {
+        var watch = new MotionWatch();
+        var hits = new List<AuditHit>();
+        for (var i = 0; i < 180; i++) watch.Feed(i / 60.0, [new AuditMover(("test", 1), "auto", i / 30 * 200, 0, 0, [0f])], hits);
+        Check.Equal(0, hits.Count);
+    }
+
+    [Test]
+    public static void Slow_frames_are_counted_at_the_top_of_the_report()
+    {
+        var log = new HitchLog(key => key);
+        Check.That(!log.Add(16), "a normal frame");
+        Check.That(log.Add(60) && log.Add(400), "slow frames");
+        log.Keep(new SlowFrame(3, 60, "Ommeland", "", 1, 2, false, "geluid a"));
+        log.Keep(new SlowFrame(9, 400, "Ommeland", "", 1, 2, false, ""));
+        var report = new AuditFindings(key => key).Write(10, 1, 0, 0, log.Write());
+        Check.That(report.Contains("audit.hitch.played: 2 > 50 ms, 1 > 250 ms"), report);
+        Check.That(report.IndexOf("400 ms", StringComparison.Ordinal) < report.IndexOf("audit.report.time", StringComparison.Ordinal), "on top");
+    }
+
     [Test]
     public static void Two_police_cars_inside_each_other_are_found()
     {

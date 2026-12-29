@@ -98,11 +98,12 @@ public sealed class AuditFindings(Func<string, string> words)
         return _found[key] = new AuditFinding { Kind = hit.Kind, Detail = hit.Detail, Activity = activity, X = hit.X, Y = hit.Y, Height = hit.Height, Seconds = seconds };
     }
 
-    public string Write(double seconds, int samples, int pictures, double captureMs)
+    public string Write(double seconds, int samples, int pictures, double captureMs, string top = "")
     {
         var text = new StringBuilder();
         var invariant = CultureInfo.InvariantCulture;
         text.Append("# ").AppendLine(words("audit.report.title")).AppendLine();
+        if (top.Length > 0) text.AppendLine(top);
         text.AppendLine(string.Create(invariant, $"- {words("audit.report.time")}: {seconds / 60:0.0} min"));
         text.AppendLine($"- {words("audit.report.samples")}: {samples}");
         text.AppendLine($"- {words("audit.report.pictures")}: {pictures}");

@@ -167,6 +167,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // two turns, so the pedals that go at half the pace do not jump
             turned %= 2 * MathF.Tau;
             _spinNext[id] = turned;
+            if (Audit.AuditProbe.Movers is { } movers && distance < 60 * 60 && spec.Family != VehicleFamily.Boat)
+                movers.Add(new(("fleet" + GetHashCode(), id), spec.Id, now.Position.X, now.Position.Y, now.Position.Height,
+                    [turned], Angle: 2 * MathF.Tau, Animated: Models.HasWheels(spec),
+                    Working: spec.Family == VehicleFamily.Helicopter && now.Speed != 0));
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
