@@ -341,9 +341,11 @@ public partial class Main
                     _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
+        // no steps under a passenger: the train and the bus carry the feet along
+        if (_driving || Carried || film is not null) _audio.RestFeet();
         if (_driving || film is not null) return;
         _audio.PhotoMode = _photo.Active;
-        _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
+        if (!Carried) _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching, FeetMode(), _stance.Rising);
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {

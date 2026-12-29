@@ -338,6 +338,7 @@ public partial class Main
         // the road is stepped: the camera looks at a height that goes over the steps evenly
         if (_driving) body.Y = (float)_focusHeight.Step(body.Y, delta);
         else _focusHeight.Reset();
+        if (!_driving && !Ui.UiTheme.ReducedMotion) body.Y -= (float)_landDip;
         var pivot = body + Vector3.Up * (float)rig.Eye;
         var arm = rig.Radius * _options.CameraDistance;
         if (_sitting && _seat is { } sat)

@@ -43,15 +43,46 @@ public sealed partial class AudioDirector
         }
     }
 
-    /// <summary>Where the local player walks, every frame on foot; the rhythm of the steps follows from the movement.</summary>
-    public void SetFeet(WorldPos position, string surface = "klinkers", bool crouching = false)
+    /// <summary>
+    /// Where the local player walks, every frame on foot; the rhythm of the steps follows from the movement, and
+    /// in the air or in the water there are none. Surface "water" is wading through it.
+    /// </summary>
+    public void SetFeet(WorldPos position, string surface = "klinkers", bool crouching = false, FootMode mode = FootMode.Ground, bool rising = false)
     {
         var delta = _now - _feetAt;
         _feetAt = _now;
         if (delta > 0.5) _feet.Reset();
-        if (_feet.Tick(position, delta, crouching) is not { } step) return;
-        var key = surface is "tile" or "parquet" or "carpet" ? "step_" + surface : _feet.Key(surface, step.Running, _random.NextDouble());
-        PlaySfx(key, null, step.Gain);
+        if (_feet.Move(mode, position, delta, crouching, rising) is not { } step) return;
+        switch (step.Kind)
+        {
+            case FootKind.Step:
+                Foot(surface, step.Running, step.Gain, 1);
+                break;
+            case FootKind.Jump:
+                Foot(surface, false, step.Gain, 1.12);
+                break;
+            case FootKind.Land:
+                Foot(surface, false, step.Gain, 0.85);
+                if (surface != "water") PlaySfx("synth_land", null, step.Gain * 0.6);
+                break;
+            case FootKind.Stroke:
+                PlaySfx("synth_swim");
+                break;
+            case FootKind.ClimbOut:
+                PlaySfx("synth_splashout", null, step.Gain);
+                break;
+        }
+    }
+
+    /// <summary>Forgets the feet: in a vehicle, carried as a passenger or in a film.</summary>
+    public void RestFeet() => _feet.Reset();
+
+    private void Foot(string surface, bool running, double gain, double pitch)
+    {
+        var key = surface == "water" ? "synth_wade"
+            : surface is "tile" or "parquet" or "carpet" ? "step_" + surface
+            : _feet.Key(surface, running, _random.NextDouble());
+        PlaySfx(key, null, gain, pitch);
     }
 
     /// <summary>The walkers around the player; now and then one of them says something.</summary>
