@@ -37,6 +37,7 @@ public sealed partial class InteriorController : Node3D
     public Func<int> Day { get; set; } = () => 1;
     // the floor chosen on the lift panel, or -1 for the next one up
     private int _chosen = -1;
+    private bool _zoned;
     private double _dingIn;
     private double _noticeLeft, _scan;
     private bool _sneaking;
@@ -85,15 +86,20 @@ public sealed partial class InteriorController : Node3D
         layer.AddChild(_notice);
         _prompt.AutowrapMode = TextServer.AutowrapMode.WordSmart; // an info board is a long line
         layer.AddChild(_bar);
-        UiZones.Adopt(_notice, UiZone.Bottom);
-        UiZones.Adopt(_prompt, UiZone.Bottom);
-        _bar.AddChild(_zone);
-        _bar.AddChild(_ticker);
         layer.AddChild(_meter);
         _meter.AddChild(_meterFill);
         layer.AddChild(_meterLine);
         layer.AddChild(_list);
         _list.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        // the job and the meter on plates of their own, above the notice and the prompt: bare over a pale floor they cannot be read
+        UiZones.Adopt(_list, UiZone.Bottom);
+        UiZones.Adopt(_meterLine, UiZone.Bottom);
+        _meter.CustomMinimumSize = _meter.Size;
+        _zoned = UiZones.Adopt((Control)_meter, UiZone.Bottom);
+        UiZones.Adopt(_notice, UiZone.Bottom);
+        UiZones.Adopt(_prompt, UiZone.Bottom);
+        _bar.AddChild(_zone);
+        _bar.AddChild(_ticker);
     }
 
     /// <summary>Plays a sound of the lift for this player only.</summary>
@@ -129,7 +135,7 @@ public sealed partial class InteriorController : Node3D
         _meter.Visible = _meterLine.Visible = meter is not null;
         if (meter is not { } m) return;
         var screen = GetViewport().GetVisibleRect().Size;
-        _meter.Position = new Vector2((screen.X - _meter.Size.X) / 2, screen.Y - 352);
+        if (!_zoned) _meter.Position = new Vector2((screen.X - _meter.Size.X) / 2, screen.Y - 352);
         _meterFill.Size = new Vector2((float)m.Fill * _meter.Size.X, _meter.Size.Y);
         // colour is never the only sign: the line says what happens
         _meterFill.Color = m.Seconds > 0 || m.Fill >= 0.66 ? new Color(0.85f, 0.25f, 0.2f) : new Color(0.9f, 0.7f, 0.2f);
@@ -150,6 +156,9 @@ public sealed partial class InteriorController : Node3D
     private InteriorPlan? Inside => _system.InsideOf(_me) is var id and not 0 ? _surroundings.Plan(id) : null;
 
     public bool Indoors => Inside is not null;
+
+    /// <summary>Where the stairs or the lift of the building stand, for --open=lift.</summary>
+    public WorldPos? WayAt => Current is { Floors.Way: not WayUp.None } view ? view.Plan.Frame.ToWorld(view.Floors.U, view.Floors.V) : null;
 
     /// <summary>The sort of room this player is in, for its sound.</summary>
     public string? RoomKind => Inside is { } plan ? (Audio.Soundscape.RoomTone(plan.Variant).MusicHz != Audio.Soundscape.RoomTone(null).MusicHz ? plan.Variant : plan.Kind) : null;
@@ -244,8 +253,9 @@ public sealed partial class InteriorController : Node3D
             }
             if ((view.Level == 0 || Flat(view) > 0) && _system.TryGetResident(view.Plan.Building, out var resident, out var spot, Flat(view)))
             {
-                var lying = resident.State is ResidentState.Asleep or ResidentState.Down;
-                Figure(Figures - 1 - v, spot, FloorOf(view.Plan), frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), lying ? CharacterAction.Down : CharacterAction.Move);
+                // asleep is not knocked out: the sleeper lies still, the knockdown is for who was struck
+                var pose = resident.State switch { ResidentState.Down => CharacterAction.Down, ResidentState.Asleep => CharacterAction.ReadProne, _ => CharacterAction.Move };
+                Figure(Figures - 1 - v, spot, FloorOf(view.Plan), frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), pose);
             }
         }
         if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, originX, originY, camera, delta);
