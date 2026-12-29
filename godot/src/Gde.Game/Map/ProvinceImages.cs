@@ -16,8 +16,7 @@ public sealed class ProvinceImages(ProvinceData province)
     private long _use;
     // decoded on a worker: reading and unpacking a picture on the game thread costs several milliseconds each
     private readonly Dictionary<(int, int, int), Task<Image?>> _decoding = [];
-    private byte[]? _pixels;
-    private ImageTexture? _fog;
+    private ArrayMesh? _fog;
     private FogMask? _fogOf;
     private int _fogStamp;
     private ulong _fogAt;
@@ -26,7 +25,8 @@ public sealed class ProvinceImages(ProvinceData province)
     public bool Base(CanvasItem canvas, in MapView view, float reach, int loads = LoadsPerDraw)
     {
         Ground(canvas, view);
-        if (pyramid is null) return true;
+        // never under the vector tiles: what shows between them is the flat land, not a blown-up picture
+        if (pyramid is null || view.Scale >= MapPainter.CountryScale) return true;
         var metres = reach / view.Scale;
         var want = pyramid.LevelFor(view.Scale);
         var complete = true;
@@ -188,27 +188,36 @@ public sealed class ProvinceImages(ProvinceData province)
     public void Fog(CanvasItem canvas, in MapView view, FogMask mask)
     {
         var now = Time.GetTicksMsec();
-        if (_fog is null || _fogOf != mask || (_fogStamp != mask.Stamp && now - _fogAt > 500))
+        if (_fogOf != mask || (_fogStamp != mask.Stamp && now - _fogAt > 500))
         {
-            const int count = FogMask.Width * FogMask.Height;
-            if (_pixels is null) _pixels = new byte[count * 4];
-            var paper = Mist;
             // no mist outside the province: there sea and land must stay apart
             _land ??= LandCells();
-            for (var i = 0; i < count; i++)
-            {
-                _pixels[i * 4] = (byte)paper.R8;
-                _pixels[i * 4 + 1] = (byte)paper.G8;
-                _pixels[i * 4 + 2] = (byte)paper.B8;
-                _pixels[i * 4 + 3] = mask.Cell(i) || !_land[i] ? (byte)0 : (byte)FogAlpha;
-            }
-            var image = Image.CreateFromData(FogMask.Width, FogMask.Height, false, Image.Format.Rgba8, _pixels);
-            if (_fog is null) _fog = ImageTexture.CreateFromImage(image);
-            else _fog.Update(image);
+            _fog = FogMesh(mask, _land);
             (_fogOf, _fogStamp, _fogAt) = (mask, mask.Stamp, now);
         }
-        canvas.DrawSetTransformMatrix(new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(FogMask.X0, FogMask.Y0)));
-        canvas.DrawTextureRect(_fog, new Rect2(0, 0, (float)(FogMask.Width * FogMask.Res), (float)(FogMask.Height * FogMask.Res)), false);
-        canvas.DrawSetTransformMatrix(Transform2D.Identity);
+        if (_fog is null) return;
+        canvas.DrawMesh(_fog, null, new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(FogMask.X0, FogMask.Y0)));
+    }
+
+    // shapes with a crisp edge in one flat tone: a picture of the cells, scaled up, gave soft gradients
+    private static ArrayMesh? FogMesh(FogMask mask, bool[] land)
+    {
+        var vertices = new List<Vector2>();
+        FogContour.Trace(FogMask.Width, FogMask.Height, (i, j) => !mask.Cell(j * FogMask.Width + i) && land[j * FogMask.Width + i], shape =>
+        {
+            for (var k = 2; k < shape.Length; k++)
+                foreach (var (x, y) in (ReadOnlySpan<(float, float)>)[shape[0], shape[k - 1], shape[k]])
+                    vertices.Add(new Vector2(x, y) * (float)FogMask.Res);
+        });
+        if (vertices.Count == 0) return null;
+        var colors = new Color[vertices.Count];
+        Array.Fill(colors, Color.Color8((byte)Mist.R8, (byte)Mist.G8, (byte)Mist.B8, FogAlpha));
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Color] = colors;
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        return mesh;
     }
 }

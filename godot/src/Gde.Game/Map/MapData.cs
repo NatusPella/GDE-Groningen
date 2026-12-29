@@ -175,17 +175,22 @@ public sealed partial class MapData
         // a shape is written into every tile it touches; only the tile of its first point draws it
         bool Mine(Gde.World.Point p) => p.X >= tile.X && p.X < tile.X + 1000 && p.Y >= tile.Y && p.Y < tile.Y + 1000;
         Vector2[] Local(Gde.World.Point[] points) => points.Select(p => new Vector2((float)(p.X - tile.X), (float)(p.Y - tile.Y))).ToArray();
-        IEnumerable<(Table, int, Vector2[])> Rows(int section)
+        // a large lake or wood reaches past the tiles round its first point, which may be out of sight: every tile it
+        // touches draws it too (opaque, so twice looks the same)
+        static bool Large(Gde.World.Point[] points) =>
+            points.Max(p => p.X) - points.Min(p => p.X) > 500 || points.Max(p => p.Y) - points.Min(p => p.Y) > 500;
+        IEnumerable<(Table, int, Vector2[])> Rows(int section, Func<Table, int, bool>? shared = null)
         {
             if (!tables.TryGetValue(section, out var t)) yield break;
             for (var r = 0; r < t.Rows; r++)
-                if (t.Points("pts", r) is { Length: > 1 } points && Mine(points[0])) yield return (t, r, Local(points));
+                if (t.Points("pts", r) is { Length: > 1 } points && (Mine(points[0]) || (shared?.Invoke(t, r) == true && Large(points))))
+                    yield return (t, r, Local(points));
         }
 
         // meadows first, so parks and woods lie on top of them
-        foreach (var (t, r, ring) in Rows(Gdt.Green).OrderBy(g => g.Item1.Text("kind", g.Item2) == "meadow" ? 0 : 1))
+        foreach (var (t, r, ring) in Rows(Gdt.Green, (t, r) => t.Text("kind", r) != "meadow").OrderBy(g => g.Item1.Text("kind", g.Item2) == "meadow" ? 0 : 1))
             Fill(tile, MapLayer.Green, ring, t.Text("kind", r) switch { "meadow" => MapStyle.Field, "forest" or "wood" => MapStyle.Wood, _ => MapStyle.Park });
-        foreach (var (_, _, ring) in Rows(Gdt.Water))
+        foreach (var (_, _, ring) in Rows(Gdt.Water, (_, _) => true))
         {
             Fill(tile, MapLayer.Water, ring, MapStyle.Water);
             // wide, for only the half outside the water shows: the fills lie on top (MapLayer)
