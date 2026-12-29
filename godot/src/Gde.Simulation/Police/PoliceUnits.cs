@@ -501,8 +501,32 @@ public sealed partial class PoliceSystem
             // a car drives round a corner, it does not jump to a new direction
             (u.Heading, var forward) = Gde.World.Bends.Turn(u.Heading, course, u.Speed, TurnCircle, delta);
             step *= forward;
+            var room = RoomAhead(u, !file.Searching && !ramming && distance < DeployRange + 10);
+            if (room < step) (step, u.Speed) = (room, room / delta);
         }
         u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, player.Position.Height);
+    }
+
+    private const double CarGap = 5.2, CarWidth = 1.9;
+
+    /// <summary>
+    /// The metres a police car has before it would stand in another car: always behind a police car, and near the one they
+    /// want behind any car of the world, so the cars never come to rest inside each other.
+    /// </summary>
+    private double RoomAhead(Unit car, bool arriving)
+    {
+        var room = arriving && CarRoom is { } world ? world(car.Position, car.Heading) : double.MaxValue;
+        double cos = Math.Cos(car.Heading), sin = Math.Sin(car.Heading);
+        foreach (var other in _units)
+        {
+            if (other == car || !other.Active || other.Kind is not (PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Roadblock)) continue;
+            double dx = other.Position.X - car.Position.X, dy = other.Position.Y - car.Position.Y;
+            // two on the very same spot: the one that came later waits
+            if (dx * dx + dy * dy < 0.25 && other.Id < car.Id) return 0;
+            var along = dx * cos + dy * sin;
+            if (along > 0.5 && Math.Abs(dy * cos - dx * sin) < CarWidth) room = Math.Min(room, Math.Max(0, along - CarGap));
+        }
+        return room;
     }
 
     private Unit? CarOf(Unit officer)

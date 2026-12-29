@@ -58,6 +58,12 @@ public partial class TractorGearView
         {
             AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+            // round and soft: the bare quad shows as a square
+            AlbedoTexture = new GradientTexture2D
+            {
+                Gradient = new Gradient { Offsets = [0.45f, 1], Colors = [Colors.White, new Color(1, 1, 1, 0)] },
+                Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1, 0.5f), Width = 32, Height = 32,
+            },
         };
         return new CpuParticles3D
         {

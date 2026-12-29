@@ -79,9 +79,9 @@ public partial class TractorGearView : Node3D
                 if (!gear.Combine) gear.Lift.AddChild((gear.Tool = Build(task)).Root);
                 else
                 {
-                    // the combine carries its grain in a tank on top
+                    // the combine carries its grain in a tank on top: open, on the hump of its body
                     gear.Tool = new Tool { Root = new Node3D() };
-                    gear.Tool.Heap = Bin(gear.Tool.Root, new Vector3((float)gear.Length / 2 - 0.4f, 3.1f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
+                    gear.Tool.Heap = Bin(gear.Tool.Root, new Vector3((float)gear.Length * 0.35f + 0.15f, 3.68f, 0), new Vector3(1.7f, 0.42f, 1.4f), Steel, Grain);
                     gear.Root.AddChild(gear.Tool.Root);
                 }
             }
@@ -91,12 +91,16 @@ public partial class TractorGearView : Node3D
         (gear.Was, gear.Placed) = (world, true);
         if (broken && gear.Smoke is null)
         {
-            gear.Smoke = Mist(new Color(0.15f, 0.15f, 0.16f, 0.6f), new Vector3(-1, 0.6f, 0), new Vector3(0.3f, 0.1f, 0.5f), 0.45f, new Vector3(0, 1.6f, 0));
+            // above the bins and rising: any lower and it stays inside the implement
+            gear.Smoke = Mist(new Color(0.15f, 0.15f, 0.16f, 0.6f), new Vector3(-1.2f, 1.3f, 0), new Vector3(0.3f, 0.1f, 0.5f), 0.45f, new Vector3(0, 1.2f, 0));
+            (gear.Smoke.Direction, gear.Smoke.Lifetime) = (Vector3.Up, 1.6);
             gear.Root.AddChild(gear.Smoke);
         }
         if (gear.Smoke is { } smoke) smoke.Emitting = broken;
         // broken: the implement hangs askew and nothing on it moves
         gear.Lift.Rotation = new Vector3(broken ? 0.16f : 0, broken ? 0.1f : 0, 0);
+        // a combine has no lift or shaft behind it
+        gear.Lift.Visible = gear.Shaft.Visible = !gear.Combine;
         if (gear.Tool is not { } tool) return;
         if (tool.Heap is { } heap) heap.Scale = new Vector3(1, Math.Max(0.02f, (float)load), 1);
         if (tool.Spray is { } spray) spray.Emitting = !broken && gear.Pto && load > 0 && moved > 0.5f;

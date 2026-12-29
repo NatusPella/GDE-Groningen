@@ -445,6 +445,9 @@ public sealed partial class TrafficSystem
     /// <summary>Cars that stand in the lane without being traffic, such as a double parked van: waited for and passed.</summary>
     public IReadOnlyList<(double X, double Y)>? StandingCars { get; set; }
 
+    /// <summary>Police cars that stand in the street, waited for like a double parked van.</summary>
+    public IReadOnlyList<(double X, double Y)>? PoliceCars { get; set; }
+
     /// <summary>Distance along the route to the first connected player standing in the way.</summary>
     private double PlayerAhead(int v, IReadOnlyList<Player> players, double lookahead, double time)
     {
@@ -455,11 +458,13 @@ public sealed partial class TrafficSystem
         var width = me.Kind == VehicleKind.Car ? 1.6 : 0.9;
         var best = double.MaxValue;
         var others = players.Count + _leftCount;
-        var still = others + (StandingCars?.Count ?? 0);
+        var police = others + (StandingCars?.Count ?? 0);
+        var still = police + (PoliceCars?.Count ?? 0);
         for (var p = passing ? still : 0; p < still + _horses.Count; p++)
         {
             if (p < players.Count && !players[p].Connected) continue;
-            var (px, py) = p < players.Count ? (players[p].Position.X, players[p].Position.Y) : p < others ? _left[p - players.Count] : p < still ? StandingCars![p - others] : _horses[p - still];
+            var (px, py) = p < players.Count ? (players[p].Position.X, players[p].Position.Y) : p < others ? _left[p - players.Count] : p < police ? StandingCars![p - others]
+                : p < still ? PoliceCars![p - police] : _horses[p - still];
             var reach = lookahead + 5;
             if ((px - x) * (px - x) + (py - y) * (py - y) > reach * reach) continue;
             var start = -me.S;

@@ -11,6 +11,7 @@ public sealed partial class InteriorView : Node3D
     private readonly MeshInstance3D _doorLeaf;
     private readonly MeshInstance3D _stain;
     private readonly Dictionary<int, MeshInstance3D> _loot = [];
+    private MeshInstance3D? _chair;
     private readonly MeshInstance3D?[] _rooms;
     private readonly InteriorWalkers?[] _walkers;
     private readonly PlanTable _table;
@@ -251,6 +252,7 @@ public sealed partial class InteriorView : Node3D
             _stain.Position = new Vector3((float)u, 0.01f, (float)v + 0.6f);
         }
         foreach (var node in _loot.Values) node.Visible = false;
+        ShowChair(system, flat, home);
         if (!home) return;
         foreach (var (spot, position) in system.LootSpots(Plan.Building, flat))
         {
@@ -258,10 +260,22 @@ public sealed partial class InteriorView : Node3D
             if (!_loot.TryGetValue(index, out var node))
             {
                 var (u, v) = Plan.Frame.ToLocal(position.X, position.Y);
-                _loot[index] = node = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.3f, 0.22f, 0.3f), new Color("e8b830")), Position = new Vector3((float)u, 0.02f, (float)v) };
+                _loot[index] = node = new MeshInstance3D { Mesh = InteriorMesh.Loot(system.LootId(Plan.Building, flat, spot)), Position = new Vector3((float)u, 0.02f, (float)v) };
                 AddChild(node);
             }
             node.Visible = true;
         }
+    }
+
+    // a resident who sleeps dozed off in an armchair: on the bare floor it read as somebody struck down
+    private void ShowChair(InteriorSystem system, int flat, bool home)
+    {
+        var asleep = system.TryGetResident(Plan.Building, out var resident, out var at, flat) && home && resident.State == ResidentState.Asleep;
+        if (_chair is null && asleep) AddChild(_chair = new MeshInstance3D { Mesh = InteriorMesh.Armchair() });
+        if (_chair is null) return;
+        _chair.Visible = asleep;
+        if (!asleep) return;
+        var (u, v) = Plan.Frame.ToLocal(at.X, at.Y);
+        _chair.Position = new Vector3((float)u, 0, (float)v);
     }
 }
