@@ -91,7 +91,10 @@ while (queue.length) {
 // a kept file that still loads the game is a lie about what works: say so
 const stale = [...keep].filter((f) => !KEEP_WHOLE.test(f) && /\.(mjs|cjs|js)$/.test(f) && NEEDS_GAME.test(read(f)));
 
-const remove = tracked.filter((f) => (f.startsWith('scripts/') ? !keep.has(f) : goesOutsideScripts(f)));
+// the Phosphor icons (MIT) are the source of the icon generators of the port: they move, not go
+const ICONS = 'game/js/phosphordata.js';
+const ICONS_TO = 'godot/data-src/ui/phosphordata.mjs';
+const remove = tracked.filter((f) => f !== ICONS && (f.startsWith('scripts/') ? !keep.has(f) : goesOutsideScripts(f)));
 
 // ---- report
 const group = (f) => f.split('/').slice(0, f.startsWith('game/') || f.startsWith('.github/') ? 2 : 1).join('/');
@@ -132,6 +135,19 @@ const dependabot = '.github/dependabot.yml';
 if (exists(dependabot)) {
   const [head, ...blocks] = read(dependabot).split(/^(?=  - package-ecosystem)/m);
   fs.writeFileSync(dependabot, head + blocks.filter((b) => !/directory: "\/(desktop|android|wasm)"/.test(b)).join(''));
+}
+if (exists(ICONS)) {
+  fs.mkdirSync(path.dirname(ICONS_TO), { recursive: true });
+  git('mv', ICONS, ICONS_TO);
+  for (const [file, from, to] of [
+    ['godot/scripts/menu_icons.mjs', '../../game/js/phosphordata.js', '../data-src/ui/phosphordata.mjs'],
+    ['godot/tools/ui/icons.mjs', '../../../game/js/phosphordata.js', '../../data-src/ui/phosphordata.mjs'],
+    ['docs/ICONEN-LICENTIE.md', ICONS, ICONS_TO],
+  ]) {
+    if (!exists(file)) continue;
+    fs.writeFileSync(file, read(file).replaceAll(from, to));
+    git('add', '--', file);
+  }
 }
 // in slices: a command line has a limit
 for (let i = 0; i < remove.length; i += 200) git('rm', '-q', '-r', '--', ...remove.slice(i, i + 200));
