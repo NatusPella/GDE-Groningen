@@ -117,7 +117,7 @@ public partial class Main : Node3D
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
-            LoadClock.Step("eerste beeld");
+            LoadClock.Step("first picture");
         }
         // a world that cannot be read says so: without this the loading screen stays up for ever
         try
@@ -149,7 +149,7 @@ public partial class Main : Node3D
         if (args.TryGetValue("--occlusion", out var occlusion)) _occlusion = occlusion != "off";
         _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
-        LoadClock.Step("modellen van de straat");
+        LoadClock.Step("street models");
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
@@ -159,7 +159,7 @@ public partial class Main : Node3D
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
         _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
-        LoadClock.Step("sessie");
+        LoadClock.Step("session");
         GuardSystems();
         Stamp(0.25f);
         _session.UseProps(data);
@@ -203,7 +203,7 @@ public partial class Main : Node3D
         SetupAudit(args);
         SetupPlayBot(args);
         _started = true;
-        LoadClock.Step("opgezet");
+        LoadClock.Step("set up");
     }
 
     // What a building hides is not drawn. Not on Ultra, where the test on the processor cost more than the graphics
@@ -299,7 +299,7 @@ public partial class Main : Node3D
             _warm = WarmFrames;
             if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
-            LoadClock.Step("tegels");
+            LoadClock.Step("tiles");
             return;
         }
 

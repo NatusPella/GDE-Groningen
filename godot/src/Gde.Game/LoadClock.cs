@@ -39,7 +39,7 @@ internal static class LoadClock
     public static void Done()
     {
         if (_done) return;
-        Step("opgewarmd");
+        Step("warmed up");
         _done = true;
         GD.Print("load (canvas/mesh/surface/draw/specialization):" + Steps);
     }
