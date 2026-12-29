@@ -507,6 +507,13 @@ public partial class Main
                 _towed = set.Contains("drive") ? tractor : null;
                 GD.Print($"implement: {tractor.Spec.Id} task {set[0]} at {tractor.X:0},{tractor.Y:0}");
                 break;
+            // --open=friend[:east/north]@15: a level camera on the companion, to judge how she stands
+            case "friend":
+                if (_stage.Mate is not { } mate) { GD.Print("friend: not here"); break; }
+                var off = name.Split('/') is [var e, var n] ? (double.Parse(e, CultureInfo.InvariantCulture), double.Parse(n, CultureInfo.InvariantCulture)) : (0.0, 2.6);
+                _cam = [mate.X + off.Item1, mate.Y + off.Item2, 1.1, Math.Atan2(-off.Item1, -off.Item2) * 180 / Math.PI, 0];
+                GD.Print($"friend: at {mate.X:0.0},{mate.Y:0.0}");
+                break;
             case "forum": ForumStand(name); break;
             // next to the nearest parked vehicle, so a script can get in
             case "beside":

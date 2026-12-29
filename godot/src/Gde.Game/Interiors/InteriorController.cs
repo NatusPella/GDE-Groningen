@@ -449,6 +449,10 @@ public sealed partial class InteriorController : Node3D
                 (u, v, height) = (seen.X, seen.Z, seen.Y + 0.25);
             }
         }
+        // pushed up against a wall it comes down too: looking steeply from close by, whoever stands beside you seems to
+        // topple over at the edge of the picture
+        var (mu, mv) = plan.Frame.ToLocal(x, y);
+        height = Math.Min(height, 1.2 + Math.Max(0.55, 0.45 * Math.Sqrt((u - mu) * (u - mu) + (v - mv) * (v - mv))) + Sitting.Lift);
         var at = plan.Frame.ToWorld(u, v);
         var floor = FloorOf(plan);
         position = new Vector3((float)(at.X - originX), (float)(floor + height), (float)(at.Y - originY));
