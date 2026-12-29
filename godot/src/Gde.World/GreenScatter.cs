@@ -15,6 +15,8 @@ public static class GreenScatter
 {
     /// <summary>A sixteenth of a tile cell, so that patches fit the cells exactly.</summary>
     public const float PatchSize = BakedTileFile.CellSize / 16f;
+    /// <summary>Set in the colour of a tuft that stands on unmapped ground: drawn only where the photo of the ground is green.</summary>
+    public const int WhereGreen = 0x1000000;
     private const int Side = 32;
     private const float Texel = PatchSize / Side;
 
@@ -132,8 +134,8 @@ public static class GreenScatter
             if (g.Tuft <= 0) continue;
             var clump = Noise((float)((worldX + px) % 4096) * 0.18f, (float)((worldY + pz) % 4096) * 0.18f);
             // longer grass along kerbs and path verges, where the mower does not reach
-            var edge = raster.At(px + 0.6f, pz) == GreenKind.Blocked || raster.At(px - 0.6f, pz) == GreenKind.Blocked
-                || raster.At(px, pz + 0.6f) == GreenKind.Blocked || raster.At(px, pz - 0.6f) == GreenKind.Blocked;
+            var edge = kind != GreenKind.Bare && (raster.At(px + 0.6f, pz) == GreenKind.Blocked || raster.At(px - 0.6f, pz) == GreenKind.Blocked
+                || raster.At(px, pz + 0.6f) == GreenKind.Blocked || raster.At(px, pz - 0.6f) == GreenKind.Blocked);
             if (!edge && random.NextSingle() * max > PerMetre(g, density) * (0.25f + clump * 1.1f)) continue;
             // towards a field, a road or bare ground the grass gets thinner and lower over a few metres, no straight edge
             var open = Open(raster, px, pz, random.NextSingle() * MathF.Tau);
@@ -141,11 +143,11 @@ public static class GreenScatter
             var y = raster.HeightAt(px, pz);
             // here and there the grass stands long, in drifts of ten metres and more, where nobody mows short
             var drift = Noise((float)((worldX + px) % 4096) * 0.11f + 11, (float)((worldY + pz) % 4096) * 0.11f);
-            var lush = Math.Clamp((drift - 0.5f) * 4, 0, 1) * (1 - g.Mow * 0.6f);
+            var lush = kind == GreenKind.Bare ? 0 : Math.Clamp((drift - 0.5f) * 4, 0, 1) * (1 - g.Mow * 0.6f);
             var tall = 0.14f + g.Wild * 0.2f + (1 - g.Mow) * 0.06f + lush * 0.22f + (edge ? 0.08f : 0);
             var height = tall * (0.75f + random.NextSingle() * 0.5f) * (0.8f + clump * 0.4f) * (0.55f + 0.45f * open);
             var width = 0.45f + random.NextSingle() * 0.25f + g.Wild * 0.1f;
-            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Blades(kind, g, lush, random)));
+            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Blades(kind, g, lush, random) | (kind == GreenKind.Bare ? WhereGreen : 0)));
             var flowers = g.Flower * g.Wild * 4;
             if (flowers <= 0 || random.NextSingle() >= flowers * 0.22f
                 || Noise((float)((worldX + px) % 4096) * 0.3f + 40, (float)((worldY + pz) % 4096) * 0.3f) <= 0.45f) continue;

@@ -47,6 +47,9 @@ public static class GreenKinds
         GreenKind.DogPark => new(1, 0.03f, 0, 0.8f, 0.3f, 0.75f, 0, 0.2f, 0.1f),
         GreenKind.Garden => new(1.4f, 0.12f, 0.01f, 0.35f, 0.5f, 0.15f, 0, 0.7f, 0.15f),
         GreenKind.Cemetery => new(0.7f, 0.02f, 0.006f, 0.2f, 0.6f, 0.05f, 0.15f, 1, 0),
+        // ground no map knows: most city grass (verges, courtyards, park fields) is this, and so are bare yards. Short
+        // mown grass that the game shows only where the aerial photo is green (GreenScatter.WhereGreen).
+        GreenKind.Bare => new(1.1f, 0, 0, 0.5f, 0.4f, 0.2f, 0, 0.75f, 0.1f),
         _ => default,
     };
 }
