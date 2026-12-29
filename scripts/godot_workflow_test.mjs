@@ -117,6 +117,14 @@ for (const naam of ['Linux', 'macOS', 'Windows-zip', 'Windows-installer']) {
 // OpenGL judges the Android run; the software Vulkan of the emulator only reports
 assert.match(rook, /renderer: \[opengl, vulkan\]/);
 assert.match(read('godot/scripts/smoke_android.sh'), /if \[ "\$renderer" = vulkan \]; then/);
+// adb waits forever for a device that is gone: every call has a limit
+assert.match(read('godot/scripts/smoke_android.sh'), /^adb\(\) \{ timeout -k 10 /m);
+for (const line of read('.github/workflows/godot-rook.yml').split('\n')) {
+  if (/^\s*adb /.test(line)) assert.fail(`adb without a time limit: ${line.trim()}`);
+}
+assert.match(read('.github/workflows/godot-rook.yml'), /Diagnose bij mislukking/);
+// not the legacy OpenGL ES of SwiftShader, which cannot link the scene shader
+assert.match(read('.github/workflows/godot-rook.yml'), /gpu=swangle$/m);
 assert.match(rook, /-feature -Vulkan/);
 // the arm64 macOS pool left every smoke job without a runner; the universal package also runs on Intel
 assert.doesNotMatch(rook, /runner: macos-latest/);
