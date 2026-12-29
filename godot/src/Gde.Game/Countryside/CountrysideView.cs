@@ -2,6 +2,10 @@ using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Countryside;
 using Gde.World;
+using Gde.Economy;
+using Gde.Game.Driving;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Game.Countryside;
@@ -40,11 +44,16 @@ public partial class CountrysideView : Node3D
     private readonly Dictionary<int, Figure> _figures = [];
     private readonly Dictionary<(AnimalKind, int), Stack<Figure>> _spare = [];
     private readonly Dictionary<(AnimalKind, int), MultiMesh> _still = [];
+    // the step of the animals that are drawn without a rig
+    private readonly Dictionary<int, float> _steps = [];
     private readonly Dictionary<(AnimalKind, int), int> _counts = [];
     private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
-    // one per machine: tractor, combine, beet harvester
-    private readonly MultiMesh[] _machines = new MultiMesh[3];
+    // the machines that are too far off to be vehicles of the simulation, with rolling and steering wheels, the
+    // implement at work and somebody in the seat
+    private VehicleFleet _machines = null!;
+    private TractorGearView _gear = null!;
+    private const double MachineSight = 600, MachineShadows = 120;
     // the farmers on foot, in the work clothes of the wardrobe
     private CharacterRenderer _people = null!;
     private readonly Dictionary<int, (double X, double Y)> _stood = [];
@@ -70,16 +79,22 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        for (var i = 0; i < _machines.Length; i++)
-        {
-            _machines[i] = ModelRegister.Fleet(i == 0 ? "trekker" : FarmRigs.SpecOf((FarmRig)i, 0), 32);
-            _machines[i].VisibleInstanceCount = 0;
-            AddChild(new MultiMeshInstance3D { Multimesh = _machines[i], CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
-        }
+        _machines = new VehicleFleet(this, ModelRegister.Vehicles) { MaxDistance = (float)MachineSight };
+        // a field is watched from further off than a yard: no plough or farmer that pops in
+        AddChild(_gear = new TractorGearView { Reach = 300 });
         _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         AddChild(_people = CharacterRenderer.Create());
         // the models of the animals now, not when the first cow of a kind comes into view
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
+    }
+
+    private MultiMesh AddWalker(Mesh mesh, float legTop)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Countryside/herd_walk.gdshader") };
+        material.SetShaderParameter("leg_top", legTop);
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = MaxStill, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = material, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
+        return multi;
     }
 
     private MultiMesh Add(Mesh mesh, int capacity)
@@ -126,7 +141,9 @@ public partial class CountrysideView : Node3D
             if (a.State == AnimalState.Rest && a.Kind != AnimalKind.Horse) at.Y -= (float)_data.Animals[(int)a.Kind].Shoulder * a.Size * 0.35f;
             var basis = new Basis(Vector3.Up, (float)-shown.Item3);
             var near = Math.Abs(a.X - focusX) < SkinnedReach && Math.Abs(a.Y - focusY) < SkinnedReach;
-            if (near && skinned < MaxSkinned && FigureFor(a) is { } figure)
+            var walking = a.Speed > 0.05 && a.State != AnimalState.Rest;
+            // a rig without a walk would slide: that one walks as the still meshes do
+            if (near && skinned < MaxSkinned && FigureFor(a) is { } figure && (!walking || figure.Player.HasAnimation("walk")))
             {
                 skinned++;
                 figure.Frame = _frame;
@@ -136,10 +153,16 @@ public partial class CountrysideView : Node3D
             }
             var key = (a.Kind, CoatOf(a));
             if (!_still.TryGetValue(key, out var multi))
-                _still[key] = multi = Add(a.Kind == AnimalKind.Horse && _meshes.HorseOf(key.Item2) is { } horse ? horse.Still : _meshes.Still(a.Kind), MaxStill);
+                _still[key] = multi = AddWalker(a.Kind == AnimalKind.Horse && _meshes.HorseOf(key.Item2) is { } horse ? horse.Still : _meshes.Still(a.Kind),
+                    (float)_data.Animals[(int)a.Kind].Shoulder * 0.55f);
             var count = _counts.GetValueOrDefault(key);
             if (count >= MaxStill) continue;
+            var step = _steps.GetValueOrDefault(a.Id);
+            if (walking) _steps[a.Id] = step = WalkStep.Advance(step, a.Speed * delta, _data.Animals[(int)a.Kind].Shoulder * a.Size);
+            // a hare goes in hops
+            if (walking && a.Kind == AnimalKind.Hare) at.Y += Math.Abs(MathF.Sin(step / 2)) * 0.18f;
             multi.SetInstanceTransform(count, new Transform3D(basis.Scaled(Vector3.One * a.Size), at));
+            multi.SetInstanceCustomData(count, new Color(walking ? 1 : 0, step, 0, 0));
             _counts[key] = count + 1;
         }
         foreach (var (key, multi) in _still) multi.VisibleInstanceCount = _counts.GetValueOrDefault(key);
@@ -157,6 +180,7 @@ public partial class CountrysideView : Node3D
             stack.Push(figure);
         }
         if (_shown.Count > n * 2 + 64) _shown.Clear();
+        if (_steps.Count > n * 2 + 64) _steps.Clear();
     }
 
     private Figure? FigureFor(in AnimalView a)
@@ -234,7 +258,7 @@ public partial class CountrysideView : Node3D
     private void DrawFarmers(double focusX, double focusY, double delta)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
-        Span<int> machines = stackalloc int[3];
+        _machines.Begin();
         _people.Begin();
         for (var i = 0; i < n; i++)
         {
@@ -243,9 +267,13 @@ public partial class CountrysideView : Node3D
             {
                 // a real vehicle draws itself and a stolen one is gone
                 if (f.State != MachineState.Clock) continue;
-                var basis = new Basis(Vector3.Up, (float)-f.Heading) * ModelRegister.AlongX;
-                var rig = (int)f.Rig;
-                _machines[rig].SetInstanceTransform(machines[rig]++, new Transform3D(basis, Place(f.X, f.Y)));
+                // the same model and work as the vehicle it becomes when somebody comes near
+                var setup = FarmRigs.InField(f.Parcel, f.Task, f.Rig, f.Progress);
+                var spec = ModelRegister.Spec(setup.Spec);
+                var at = new WorldPos(f.X, f.Y, _height(f.X, f.Y));
+                _machines.Set(f.Parcel, setup.Spec, at, f.Heading, Models.DefaultPaint(spec));
+                _gear.See(f.Parcel, spec.Length, at, f.Heading, setup.Lowered, setup.Pto, VehicleWear.ImplementCode(setup.Work, setup.Load, false),
+                    FarmDriveSystem.IsHarvester(setup.Spec), true);
                 if (MachineMoved(f))
                 {
                     Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
@@ -259,8 +287,10 @@ public partial class CountrysideView : Node3D
             _people.Set(i, new WorldPos(f.X, f.Y, _height(f.X, f.Y)), f.Heading, speed, FarmerSeed + i * 37);
             _people.Clothe(i, "loonwerker");
         }
-        for (var i = 0; i < _machines.Length; i++) _machines[i].VisibleInstanceCount = machines[i];
-        if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, _originX, _originY, camera, delta);
+        _gear.Advance(delta, _originX, _originY, focusX, focusY);
+        if (GetViewport().GetCamera3D() is not { } camera) return;
+        _machines.Draw(1, delta, _originX, _originY, camera.GlobalPosition, -camera.GlobalBasis.Z, (float)MachineShadows);
+        _people.Draw(1, _originX, _originY, camera, delta);
     }
 
     private const int FarmerSeed = 5200;

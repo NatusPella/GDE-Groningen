@@ -88,9 +88,10 @@ public sealed class PolderSystem(VehicleSystem vehicles, IClock clock) : ISystem
         if (Blocked(v, context))
         {
             shown.Lag += context.Delta;
-            v.Speed = 0;
+            (v.Speed, v.Steer) = (0, 0);
             return;
         }
+        v.Steer = Vehicle.SteerOfPath(Math.IEEERemainder(at.Heading - v.Heading, Math.Tau), at.Speed * context.Delta, v.Spec.Length);
         (v.X, v.Y, v.Heading, v.Speed, v.DriftX, v.DriftY, v.Spin) = (at.X, at.Y, at.Heading, at.Speed, 0, 0, 0);
         (shown.X, shown.Y) = (at.X, at.Y);
     }

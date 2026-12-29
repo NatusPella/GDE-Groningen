@@ -71,6 +71,13 @@ public sealed class Vehicle
     /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
     public double DriftX, DriftY;
     public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+
+    /// <summary>
+    /// The steering (-1..1, positive to the right) of a vehicle that is put along a path: from how it turned (radians,
+    /// counter clockwise) over the metres it rolled.
+    /// </summary>
+    public static double SteerOfPath(double turned, double rolled, double length) =>
+        rolled < 0.001 ? 0 : Math.Clamp(Math.Atan(length * 0.6 * turned / rolled) / 0.5, -1, 1);
     /// <summary>Speed of a vehicle that is only moved along a path (parking), so its wheels turn; 0 otherwise. Not saved.</summary>
     public double Rolling;
     /// <summary>Height above the road and its speed, while a bounced vehicle is in the air; not saved.</summary>

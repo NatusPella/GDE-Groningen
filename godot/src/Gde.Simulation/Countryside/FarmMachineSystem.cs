@@ -133,11 +133,13 @@ public sealed class FarmMachineSystem(CountrysideSystem countryside, VehicleSyst
         if (Blocked(v, context))
         {
             shown.Lag += context.Delta / HourSeconds;
-            (v.Speed, v.Pto) = (0, false);
+            (v.Speed, v.Pto, v.Steer) = (0, false, 0);
             return;
         }
         var pose = countryside.Fields.Pose(shown.Parcel, environment.Day, environment.Hour - shown.Lag, out var speed);
         var setup = FarmRigs.InField(shown.Parcel.Id, pose.Task, pose.Rig, pose.Progress);
+        // the front wheels follow the bend of the headland
+        v.Steer = Vehicle.SteerOfPath(Math.IEEERemainder(pose.Heading - v.Heading, Math.Tau), speed * context.Delta, v.Spec.Length);
         (v.X, v.Y, v.Heading, v.Speed, v.DriftX, v.DriftY, v.Spin) = (pose.X, pose.Y, pose.Heading, speed, 0, 0, 0);
         (v.Work, v.Load, v.Lowered, v.Pto) = (setup.Work, setup.Load, setup.Lowered, setup.Pto && speed > 0);
         (shown.X, shown.Y, shown.View) = (pose.X, pose.Y, pose with { State = MachineState.Real });

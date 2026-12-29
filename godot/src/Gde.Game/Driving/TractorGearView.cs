@@ -11,7 +11,10 @@ namespace Gde.Game.Driving;
 /// </summary>
 public partial class TractorGearView : Node3D
 {
-    private const float BeetLength = 9, Raised = 0.85f, Down = 0.2f, LiftSpeed = 0.9f, Turns = 14, Reach = 120;
+    private const float BeetLength = 9, Raised = 0.85f, Down = 0.2f, LiftSpeed = 0.9f, Turns = 14;
+
+    /// <summary>How far from the viewer implements and drivers are drawn, metres along each axis.</summary>
+    public double Reach = 120;
 
     private sealed class Gear
     {
