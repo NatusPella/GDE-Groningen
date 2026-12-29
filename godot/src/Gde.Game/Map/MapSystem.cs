@@ -78,6 +78,24 @@ public sealed class MapSystem : ISystem
 
     public WorldPos? Waypoint(PlayerId player) => _waypoints.TryGetValue(player, out var at) ? at : null;
 
+    /// <summary>How much land a terp or a dune shows around it: less than a built viewpoint.</summary>
+    public const double HighPlaceRadius = 900;
+    private readonly Dictionary<PlayerId, List<(double X, double Y)>> _high = [];
+
+    /// <summary>The high places this player stood on: viewpoints of their own on the map.</summary>
+    public IReadOnlyList<(double X, double Y)> HighPlaces(PlayerId player) => _high.TryGetValue(player, out var places) ? places : [];
+
+    /// <summary>Once per place; a guest calls this for itself, from the event the host sends.</summary>
+    public void RememberHighPlace(PlayerId player, double x, double y)
+    {
+        if (!OnTheMap(new WorldPos(x, y))) return;
+        if (!_high.TryGetValue(player, out var places)) _high[player] = places = [];
+        foreach (var (px, py) in places)
+            if (Math.Abs(px - x) < 1 && Math.Abs(py - y) < 1) return;
+        places.Add((x, y));
+        Explored(player).Fog.Reveal(x, y, HighPlaceRadius);
+    }
+
     public FogMask? Fog(PlayerId player) => _explored.TryGetValue(player, out var explorer) ? explorer.Fog : null;
 
     public static string TravelTopic(Destination destination) => TravelPrefix + destination.Id;
@@ -206,6 +224,11 @@ public sealed class MapSystem : ISystem
         if (happened is Gde.Football.FootballCareerStarted career && OnTheMap(new WorldPos(career.X, career.Y)))
             _waypoints[career.Player] = new WorldPos(career.X, career.Y);
         if (happened is VoteOpened { Kind: VoteKind.Participation } asked && asked.Topic.StartsWith(TravelPrefix, StringComparison.Ordinal)) Planning?.Invoke();
+        if (happened is Gde.Activities.HighPlaceReached high)
+        {
+            RememberHighPlace(high.Player, high.X, high.Y);
+            return;
+        }
         // a bought map of the area (the tobacconist): the surroundings of the counter for that player
         if (happened is Gde.Economy.AreaMapBought map)
         {
@@ -325,6 +348,10 @@ public sealed class MapSystem : ISystem
         var fog = new JsonObject();
         foreach (var (player, explorer) in _explored) fog[player.Value.ToString(CultureInfo.InvariantCulture)] = explorer.Fog.Encode();
         data["fog"] = fog;
+        var high = new JsonObject();
+        foreach (var (player, places) in _high)
+            high[player.Value.ToString(CultureInfo.InvariantCulture)] = new JsonArray(places.Select(p => (JsonNode)new JsonArray(p.X, p.Y)).ToArray());
+        data["high"] = high;
         return data;
     }
 
@@ -332,6 +359,7 @@ public sealed class MapSystem : ISystem
     {
         _waypoints.Clear();
         _explored.Clear();
+        _high.Clear();
         foreach (var (key, value) in data.AsObject())
         {
             if (key == "fog")
@@ -339,6 +367,12 @@ public sealed class MapSystem : ISystem
                 foreach (var (player, text) in value!.AsObject())
                     if (FogMask.Decode(text!.GetValue<string>()) is { } mask)
                         _explored[new PlayerId(int.Parse(player, CultureInfo.InvariantCulture))] = new Explorer { Fog = mask };
+            }
+            else if (key == "high")
+            {
+                foreach (var (player, places) in value!.AsObject())
+                    _high[new PlayerId(int.Parse(player, CultureInfo.InvariantCulture))] =
+                        places!.AsArray().Select(p => (p![0]!.GetValue<double>(), p[1]!.GetValue<double>())).ToList();
             }
             else _waypoints[new PlayerId(int.Parse(key, CultureInfo.InvariantCulture))] = new WorldPos(value![0]!.GetValue<double>(), value[1]!.GetValue<double>());
         }

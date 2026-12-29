@@ -10,6 +10,10 @@ public partial class PhoneScreen : Control
 {
     private sealed record Contact(string Id, TextKey Name, TextKey Sub, string[] Lines);
 
+    // the women among the residents one can phone (acq.name.*): their lines get the woman's take
+    private static readonly HashSet<string> Women =
+        ["Anita", "Annelies", "Femke", "Fenna", "Geertje", "Hanneke", "Iris", "Janna", "Lieke", "Marijke", "Mirjam", "Nienke", "Noor", "Roos", "Sanne", "Tineke", "Wilma", "Yara"];
+
     private const double RingSeconds = 0.9;
     // the design (.telefoon, .face, .gesprek) at one and a half times
     private const int Wide = 1500, High = 840, ListWide = 570, FaceSmall = 84, FaceBig = 168, NameSize = 31, NameBig = 48, BubbleSize = 31;
@@ -380,7 +384,7 @@ public partial class PhoneScreen : Control
         var (line, actions) = Service?.Invoke(contact.Id) ?? (null, []);
         var said = line ?? T(contact.Lines[_random.Below(contact.Lines.Length)]);
         Bubble(said);
-        ShownText.Say(said, SpeechClass.Call);
+        ShownText.Say(said, SpeechClass.Call, female: Women.Contains(_texts[contact.Name]));
         Button? first = null;
         foreach (var (label, command) in actions)
         {

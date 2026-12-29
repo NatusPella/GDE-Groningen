@@ -88,7 +88,7 @@ public static class Boarding
         var heading = walking ? Math.Atan2(b.Y - a.Y, b.X - a.X)
             : phase is BoardPhase.GetIn or BoardPhase.DoorShut ? vehicle.Heading
             : vehicle.Heading - door.Side * Math.PI / 2;
-        pose = new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t));
+        pose = new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t)) { Seated = chain.Exit && phase == BoardPhase.DoorOpen };
         return true;
     }
 }
@@ -143,7 +143,11 @@ public readonly record struct BoardVehicle(long Id, VehicleSpec Spec, WorldPos P
 }
 
 /// <summary>Where somebody getting in or out is: on the ground beside the vehicle, Height above that ground.</summary>
-public readonly record struct BoardPose(WorldPos At, double Heading, BoardPhase Phase, double Progress, BoardVehicle Vehicle, DoorSpec Door, double Swing);
+public readonly record struct BoardPose(WorldPos At, double Heading, BoardPhase Phase, double Progress, BoardVehicle Vehicle, DoorSpec Door, double Swing)
+{
+    /// <summary>Still in the seat while the door opens to get out: standing there would poke through the roof.</summary>
+    public bool Seated { get; init; }
+}
 
 /// <summary>
 /// Sees who sits where, and plays the chain when that changes. Every screen runs its own from what it knows of the

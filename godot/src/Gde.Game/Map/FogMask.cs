@@ -126,3 +126,49 @@ public sealed class FogMask
         return mask;
     }
 }
+
+/// <summary>
+/// The outline of a set of cells as convex shapes that do not overlap (marching squares over the cell middles), in
+/// cell units; a run of full squares in a row is one rectangle.
+/// </summary>
+public static class FogContour
+{
+    public static void Trace(int width, int height, Func<int, int, bool> set, Action<(float X, float Y)[]> shape)
+    {
+        var (above, below) = (new bool[width + 2], new bool[width + 2]);
+        Span<(float X, float Y)> corner = stackalloc (float, float)[4];
+        Span<bool> on = stackalloc bool[4];
+        var points = new List<(float, float)>(6);
+        for (var j = -1; j < height; j++)
+        {
+            for (var i = 0; i < width; i++) below[i + 1] = j + 1 < height && set(i, j + 1);
+            var (top, run) = (j + 0.5f, -1);
+            for (var i = 0; i <= width; i++)
+            {
+                (on[0], on[1], on[2], on[3]) = (above[i], above[i + 1], below[i + 1], below[i]);
+                var left = i - 0.5f;
+                if (on[0] && on[1] && on[2] && on[3])
+                {
+                    if (run < 0) run = i;
+                    continue;
+                }
+                if (run >= 0)
+                {
+                    shape([(run - 0.5f, top), (left, top), (left, top + 1), (run - 0.5f, top + 1)]);
+                    run = -1;
+                }
+                if (!(on[0] || on[1] || on[2] || on[3])) continue;
+                (corner[0], corner[1], corner[2], corner[3]) = ((left, top), (left + 1, top), (left + 1, top + 1), (left, top + 1));
+                points.Clear();
+                for (var k = 0; k < 4; k++)
+                {
+                    var next = (k + 1) % 4;
+                    if (on[k]) points.Add(corner[k]);
+                    if (on[k] != on[next]) points.Add(((corner[k].X + corner[next].X) / 2, (corner[k].Y + corner[next].Y) / 2));
+                }
+                shape([.. points]);
+            }
+            (above, below) = (below, above);
+        }
+    }
+}

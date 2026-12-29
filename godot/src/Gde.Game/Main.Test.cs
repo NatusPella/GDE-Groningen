@@ -130,6 +130,15 @@ public partial class Main
     // stands next to the first of a kind of outdoor figure and looks at it
     private void Watch()
     {
+        // implement:.../drive: the tractor rolls on by itself, so the discs turn and the sprayer sprays
+        if (_towed is { } rolling)
+        {
+            var step = 2 * GetProcessDeltaTime();
+            var (ox, oy) = (Math.Cos(rolling.Heading) * step, Math.Sin(rolling.Heading) * step);
+            (rolling.X, rolling.Y) = (rolling.X + ox, rolling.Y + oy);
+            if (_cam is { } c) (c[0], c[1]) = (c[0] + ox, c[1] + oy);
+        }
+        if (_watch == "crew") { WatchCrew(); return; }
         if (_watch is null || _clockStage is not null || _elapsed < 5 || _outdoor?.Current is not { } frame) return;
         (double X, double Y, double Heading)? found = null;
         foreach (var r in frame.Riders)
@@ -142,6 +151,49 @@ public partial class Main
         if (found is not var (x, y, heading)) return;
         var (dx, dy) = (Math.Cos(heading), Math.Sin(heading));
         _cam = [x + dx * 6 - dy * 4, y + dy * 6 + dx * 4, 2.2, Math.Atan2(-dx * 6 + dy * 4, -dy * 6 - dx * 4) * 180 / Math.PI, 12];
+    }
+
+    private int _crewShot;
+    private double _crewNext, _crewSeen = -1;
+    private long _crewCar;
+
+    // stands beside the first vehicle somebody gets out of or into and keeps taking pictures (crew-nn.png) until the run ends
+    private void WatchCrew()
+    {
+        if (_elapsed < 3 || VehicleModels.VehicleDoorView.Latest is not var (pose, frame) || Engine.GetProcessFrames() - frame > 2)
+        {
+            // over: the next one is watched afresh
+            if (_crewSeen >= 0 && _elapsed - _crewSeen > 2.5) (_crewSeen, _cam) = (-1, null);
+            return;
+        }
+        var car = pose.Vehicle;
+        if (_crewSeen < 0 || car.Id != _crewCar)
+        {
+            if (_crewSeen >= 0 && _elapsed - _crewSeen < 0.5) return;
+            var at = car.ToWorld((car.Spec.Length * 0.65 + 2.5, pose.Door.Side * 5.0));
+            var target = car.ToWorld((pose.Door.Along, pose.Door.Side * 1.0));
+            // never from inside a house: as close as the view is free
+            var floor = _session.World.GroundHeight(at.X, at.Y);
+            var free = Unblocked(Scene(target.X, target.Y, floor + 1.0), Scene(at.X, at.Y, floor + 2.0));
+            at = new Gde.Core.WorldPos(free.X + _originX, free.Z + _originY, at.Height);
+            _cam = [at.X, at.Y, 2.0, Math.Atan2(target.X - at.X, target.Y - at.Y) * 180 / Math.PI, 8];
+            (_crewCar, _crewNext) = (car.Id, _elapsed + 0.05);
+        }
+        _crewSeen = _elapsed;
+        if (_shots is null || _elapsed < _crewNext || _crewShot >= 30) return;
+        _crewNext = _elapsed + 0.2;
+        SavePicture(Path.Combine(_shots, $"crew-{_crewShot++:00}.png"));
+        GD.Print($"crew {_crewShot - 1} at {_elapsed:0.00} s: car {car.Id} {car.Spec.Id} {pose.Phase} {pose.Progress:0.00}");
+        // whatever stands close enough to be in the same spot, so a picture with two cars in one can be traced
+        void Near(string what, double x, double y)
+        {
+            var d = Math.Sqrt(Math.Pow(x - car.Position.X, 2) + Math.Pow(y - car.Position.Y, 2));
+            if (d is > 0.3 and < 4.5) GD.Print($"  near: {what} at {d:0.0} m");
+        }
+        for (var i = 0; i < _session.Police.UnitSlots; i++)
+            if (_session.Police.TryGetUnit(i, out var u) && u.Kind != Gde.Police.PoliceUnitKind.Foot) Near($"police {u.Id} {u.Kind} speed {u.Speed:0.0}", u.Position.X, u.Position.Y);
+        foreach (var v in _session.Traffic.Vehicles) Near($"traffic {v.Id} speed {v.Speed:0.0}", v.Position.X, v.Position.Y);
+        foreach (var v in _session.Vehicles.Vehicles) Near($"vehicle {v.Spec.Id} speed {v.Speed:0.0}", v.X, v.Y);
     }
 
     private bool Staged(double hour)
@@ -394,11 +446,83 @@ public partial class Main
                 _activities.Start(name);
                 break;
             case "door": GoToDoor(); break;
+            // --open=burgle:kick@5 kicks in the nearest door that can be burgled, burgle:enter@8 walks in behind it
+            case "burgle":
+                // burgle:look@20 holds the camera over the resident, from the side of the front door
+                if (name == "look")
+                {
+                    if (_burgled is { } lived && _session.Interiors.TryGetResident(lived.Building, out var sleeper, out var lies))
+                    {
+                        var (bx, by) = (lies.X + lived.Frame.Nx * 1.7, lies.Y + lived.Frame.Ny * 1.7);
+                        _cam = [bx, by, 2.3, Math.Atan2(lies.X - bx, lies.Y - by) * 180 / Math.PI, 45];
+                        GD.Print($"burgle: resident {sleeper.State} at {lies.X:0},{lies.Y:0}");
+                    }
+                    else GD.Print("burgle: nobody home");
+                    break;
+                }
+                if (name != "enter") GoToDoor();
+                var home = _session.InteriorSurroundings.Buildings;
+                var around = new List<long>();
+                home.Near(FocusX, FocusY, around);
+                var broken = name == "enter" ? _burgled : around.Select(home.Plan).Where(p => p is not null && _session.Interiors.CanBurgle(Me, p)).MinBy(p => p!.Door.DistanceTo(Focus));
+                if (broken is null) { GD.Print("burgle: no door"); break; }
+                if (name == "enter")
+                {
+                    var within = broken.Frame.ToWorld(0, 1.6);
+                    _interiors!.Step?.Invoke(within);
+                    Send(new Gde.Core.MoveCommand(Me, new Gde.Core.WorldPos(within.X, within.Y), 0));
+                    Send(new Gde.Interiors.EnterBuilding(Me, broken.Building));
+                    _cameraYaw = Math.Atan2(-broken.Frame.Nx, -broken.Frame.Ny);
+                }
+                else
+                {
+                    _burgled = broken;
+                    Send(new Gde.Core.MoveCommand(Me, new Gde.Core.WorldPos(broken.Door.X, broken.Door.Y), 0));
+                    Send(new Gde.Interiors.KickDoor(Me, broken.Building));
+                }
+                GD.Print($"burgle: {name} {broken.Kind} {broken.Building} at {broken.Door.X:0},{broken.Door.Y:0} broken {_session.Interiors.BrokenOpen(broken.Building)}");
+                break;
+            // beside the stairs or the lift of the building one is in
+            case "lift":
+                if (_interiors?.WayAt is { } way) _interiors.Step?.Invoke(way);
+                GD.Print("lift: " + (_interiors?.WayAt is { } at2 ? $"{at2.X:0},{at2.Y:0}" : "none here"));
+                break;
+            // --open=implement:task/load[/broken][/side] hangs an implement behind the nearest tractor, lowered and turning
+            case "implement":
+                var set = name.Split('/');
+                var tractor = _session.Vehicles.Vehicles.Where(v => v.Spec.Family == Gde.Vehicles.VehicleFamily.Tractor)
+                    .OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).FirstOrDefault();
+                if (tractor is null) { GD.Print("implement: no tractor"); break; }
+                (tractor.Work, tractor.Load, tractor.ImplementBroken) = ((byte)(int.Parse(set[0]) + 1), float.Parse(set[1], CultureInfo.InvariantCulture), set.Contains("broken"));
+                (tractor.Lowered, tractor.Pto) = (true, true);
+                // clear of whatever stands behind it where the cheat put it down
+                if (!set.Contains("stay") && _cleared.Add(tractor.Id.Value))
+                    (tractor.X, tractor.Y) = (tractor.X + Math.Cos(tractor.Heading) * 12, tractor.Y + Math.Sin(tractor.Heading) * 12);
+                var across = set.Contains("side") ? 1.0 : 0.6;
+                var bearing = tractor.Heading + Math.PI - across;
+                double cx = tractor.X + Math.Cos(bearing) * 6.5, cy = tractor.Y + Math.Sin(bearing) * 6.5;
+                var rear = (X: tractor.X - Math.Cos(tractor.Heading) * 2.5, Y: tractor.Y - Math.Sin(tractor.Heading) * 2.5);
+                var high = set.Contains("high");
+                _cam = [cx, cy, high ? 7.5 : 3.0, Math.Atan2(rear.X - cx, rear.Y - cy) * 180 / Math.PI, high ? 42 : 18];
+                _towed = set.Contains("drive") ? tractor : null;
+                GD.Print($"implement: {tractor.Spec.Id} task {set[0]} at {tractor.X:0},{tractor.Y:0}");
+                break;
+            // --open=friend[:east/north]@15: a level camera on the companion, to judge how she stands
+            case "friend":
+                if (_stage.Mate is not { } mate) { GD.Print("friend: not here"); break; }
+                var off = name.Split('/') is [var e, var n] ? (double.Parse(e, CultureInfo.InvariantCulture), double.Parse(n, CultureInfo.InvariantCulture)) : (0.0, 2.6);
+                _cam = [mate.X + off.Item1, mate.Y + off.Item2, 1.1, Math.Atan2(-off.Item1, -off.Item2) * 180 / Math.PI, 0];
+                GD.Print($"friend: at {mate.X:0.0},{mate.Y:0.0}");
+                break;
             case "forum": ForumStand(name); break;
             // next to the nearest parked vehicle, so a script can get in
             case "beside":
-                var car = _session.Vehicles.Vehicles.OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).First();
-                Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * 1.8, car.Y - Math.Sin(car.Heading) * 1.8, car.Z));
+                // beside:model takes the nearest of that model, at its side
+                var car = _session.Vehicles.Vehicles.Where(v => name.Length == 0 || v.Spec.Id == name).OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).FirstOrDefault();
+                if (car is null) { GD.Print($"beside: no {name}"); break; }
+                var aside = name.Length == 0 ? 1.8 : car.Spec.Width / 2 + 0.7;
+                Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * aside, car.Y - Math.Sin(car.Heading) * aside, car.Z));
+                if (name.Length > 0) GD.Print($"beside: {car.Spec.Id} at {car.X:0.0},{car.Y:0.0} manned {car.Manned}");
                 break;
             // --open=vehicle:model@5 (with --cheats) has one brought to the player
             case "vehicle": Send(new CheatCommand(Me, Cheats.Vehicle, name)); break;
@@ -433,6 +557,19 @@ public partial class Main
             case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
             case "mugging": _session.Muggings.Force(Me); break;
+            // the driver of a car a few metres ahead has it taken, or gets out angry (the nearest car of the traffic)
+            case "carjack":
+                var taken = new Gde.Core.WorldPos(FocusX + Math.Sin(_cameraYaw) * 7, FocusY + Math.Cos(_cameraYaw) * 7, FocusZ);
+                _session.Simulation.Publish(new Gde.Traffic.TrafficCarTaken(Me, taken, -_cameraYaw, name.Length > 0 ? int.Parse(name) : 3));
+                break;
+            case "rage":
+                Gde.Traffic.VehicleView? angry = null;
+                var near = double.MaxValue;
+                foreach (var v in _session.Traffic.Vehicles)
+                    if (v.Kind == Gde.Traffic.VehicleKind.Car && Math.Pow(v.Position.X - FocusX, 2) + Math.Pow(v.Position.Y - FocusY, 2) is var d && d < near) (angry, near) = (v, d);
+                if (angry is { } driver) _session.Rage.Start(Me, driver, null, new Gde.Core.SimContext(_session.Simulation));
+                GD.Print("rage: " + (angry is { } a ? $"car {a.Id} at {a.Position.X:0},{a.Position.Y:0}" : "no car"));
+                break;
             case "host": _lan!.Host("Tester"); break;
             // a second seat and a question, to see the panel with nobody else around
             case "vote": _lan!.Session.Simulation.Publish(new Gde.Net.VoteOpened(1, Gde.Net.VoteKind.Group, new(2), default, "travel:w", 30)); break;
@@ -447,6 +584,10 @@ public partial class Main
             $"orphans {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)}, money {_session.Economy.Wallet.Balance(Me)}, hour {_session.Clock.Hour:0.00}, cars {_session.Vehicles.Vehicles.Count}, tessa {_session.Story.IsTessa(Me)}, hero {_session.Wardrobe.HeroOf(Me)}");
         if (file.Length > 0) File.WriteAllText(file, _session.Simulation.Save().ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
     }
+
+    private readonly HashSet<long> _cleared = [];
+    private Gde.Vehicles.Vehicle? _towed;
+    private Gde.Interiors.InteriorPlan? _burgled;
 
     private void GoInside(string name)
     {

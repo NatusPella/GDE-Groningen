@@ -11,6 +11,13 @@ public interface IWalkerProps
     /// <summary>Moves (x, y) out of everything solid. Feet is the absolute height under the walker.</summary>
     void Push(ref double x, ref double y, double feet, double radius, double speed, bool pedestrian);
 
+    /// <summary>A standing thing at this spot, for whoever jumps at it; <paramref name="flat"/> when one can stand on it.</summary>
+    bool Solid(double x, double y, double radius, double feet, out Obstacle found, out bool flat)
+    {
+        (found, flat) = (default, false);
+        return false;
+    }
+
     /// <summary>Appends the terrace chairs that stand (not knocked over) within reach.</summary>
     void Chairs(double x, double y, double reach, List<Prop> into) { }
 }
@@ -210,6 +217,26 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
             var (nx, ny) = d > 1e-4 ? ((x - qx) / d, (y - qy) / d) : (1.0, 0.0);
             (x, y) = (qx + nx * reach, qy + ny * reach);
         }
+    }
+
+    public bool Solid(double x, double y, double radius, double feet, out Obstacle found, out bool flat)
+    {
+        _walk.Clear();
+        props.Near(x, y, radius + 2, _walk);
+        foreach (var p in _walk)
+        {
+            var c = p.Class;
+            var top = p.Z + c.Height;
+            if (c.Soft || top < feet + 0.3 || feet < p.Z - 2 || _broken.ContainsKey(p.Key)) continue;
+            double ex = 2 * p.Hx, ey = 2 * p.Hy, l2 = ex * ex + ey * ey, ax = p.X - p.Hx, ay = p.Y - p.Hy;
+            var t = l2 > 1e-12 ? Math.Clamp(((x - ax) * ex + (y - ay) * ey) / l2, 0, 1) : 0;
+            var reach = c.Radius + radius;
+            if (Square(x - ax - ex * t, y - ay - ey * t) >= reach * reach) continue;
+            (found, flat) = (new Obstacle(ax, ay, ax + ex, ay + ey, c.Radius, top), c == PropTable.Bale || c == PropTable.Skip || c == PropTable.PlayTower);
+            return true;
+        }
+        (found, flat) = (default, false);
+        return false;
     }
 
     private void Hit(Vehicle v, SimContext context)

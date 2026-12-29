@@ -116,6 +116,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         view.Options.Clear();
         (view.AtMarker, view.Aboard) = (SideJobLoad.None, SideJobLoad.None);
         (view.Marker, view.Prompt, view.TimeLeft, view.Quality, view.Meter, view.ShiftLeft) = (null, null, null, null, null, null);
+        view.WaitLeft = null;
         (view.Done, view.Total, view.Value, view.Target, view.MeterFrom, view.MeterTo, view.CanHelp) = (0, 0, 0, 0, 0, 0, false);
         (view.ShiftNumber, view.Round, view.Streak) = (0, 0, 0);
         if (Of(player) is not { } s || s.Closing) return false;
@@ -125,6 +126,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         if (s.Between)
         {
             view.Goal = Texts.Wait;
+            view.WaitLeft = Math.Max(0, s.Wait);
             return true;
         }
         view.TimeLeft = s.Run.TimeLeft;

@@ -161,7 +161,8 @@ public partial class CityView : Node3D
             if (shown == MaxBubbles) break;
             if (w.Line is not { } line || Math.Abs(w.X - focus.X) > BubbleReach || Math.Abs(w.Y - focus.Y) > BubbleReach) continue;
             Place(_bubbles[shown], _texts(line), grounded(new WorldPos(w.X, w.Y)), originX, originY);
-            ShownText.Overheard("walker", w.Id.Value, _texts(line), new WorldPos(w.X, w.Y));
+            ShownText.Overheard("walker", w.Id.Value, _texts(line), new WorldPos(w.X, w.Y),
+                StreetOutfits.Choose(w.LookSeed, w.Age).Female);
             shown++;
         }
         for (var i = shown; i < MaxBubbles; i++) _bubbles[i].Visible = false;
