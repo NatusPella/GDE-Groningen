@@ -137,6 +137,8 @@ if (matrixFile is not null && File.Exists(matrixFile))
     using var msi = System.Text.Json.JsonDocument.Parse(File.ReadAllText(matrixFile));
     matrixPortals.AddRange(msi.RootElement.GetProperty("portalen").EnumerateArray().Select(p => (p.GetProperty("x").GetDouble(), p.GetProperty("y").GetDouble())));
 }
+// where the land goes on beyond the province and the built world does not
+var worldEdge = Gde.Places.WorldEdge.Parse(File.ReadAllText(Path.Combine(input, "index.json")));
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long treesInBuildings = 0, treesOverCuttings = 0;
@@ -163,7 +165,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals,
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldEdge,
         StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
             .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);

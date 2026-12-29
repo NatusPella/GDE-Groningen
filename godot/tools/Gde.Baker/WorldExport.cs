@@ -152,7 +152,7 @@ internal static class WorldExport
     // the folder of a cache: from the environment, else in the repository of the source world or in this one
     private static string Cache(string variable, string source, string name)
     {
-        if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } set) return set;
+        if (System.Environment.GetEnvironmentVariable(variable) is { Length: > 0 } set) return set;
         // the source is <repo>/desktop/build/game/world
         var repos = new[] { Path.GetFullPath(Path.Combine(source, "..", "..", "..", "..")), Repository() };
         var found = repos.Where(r => r.Length > 0).Select(r => Path.Combine(r, "data", "cache", name)).FirstOrDefault(Directory.Exists);
