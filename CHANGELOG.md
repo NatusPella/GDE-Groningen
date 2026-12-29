@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): ook in filmpjes loopt wie instapt of uitstapt naar de deur, die open- en dichtgaat, en de open deur heeft nu een raam en een handgreep. Voertuigonderdelen (strepen, spoilers, dakspullen, luifel) liggen op de carrosserie van elk model in plaats van te zweven, de quad heeft geen autostoelen meer en de oudere automodellen hebben ronde koplampen die niet meer uitsteken. Samen spelen: alleen beeld, iedereen ziet hetzelfde.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): elk spel heeft een eigen stem, de eerste dienst van een bijbaan vertelt een verhaaltje, en in Dorpscafé De Zeedijk kun je sjoelen. Samen spelen: per speler; sjoelen speel je tegen elkaar.
 - Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.

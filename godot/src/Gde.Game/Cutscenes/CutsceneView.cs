@@ -46,6 +46,18 @@ public partial class CutsceneView : Node3D
     /// <summary>The light of the shot that is on screen; null is the light of the world.</summary>
     public ShotLight? Light { get; private set; }
 
+    private FilmBoarding? _boarding;
+    private Gde.Game.VehicleModels.VehicleDoorView? _doors;
+    private Gde.Vehicles.VehicleCatalog? _vehicles;
+
+    /// <summary>With the vehicles of the game, somebody who gets into one in a film uses its door (#1533).</summary>
+    public void Boards(Gde.Vehicles.VehicleCatalog vehicles)
+    {
+        _vehicles = vehicles;
+        _boarding = new FilmBoarding(_def, _choreography, vehicles);
+        if (_boarding.Rides.Count > 0) AddChild(_doors = new());
+    }
+
     /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
     /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
     public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model, Func<double, double, double>? ground = null)
@@ -110,6 +122,7 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < _def.Actors.Length; i++)
         {
             var pose = _choreography.Actor(i, t);
+            if (Door(i, t, originX, originY)) continue;
             var (x, y) = World(pose.At);
             var (wasX, wasY) = _stood[i];
             _stood[i] = (x, y);
@@ -150,6 +163,29 @@ public partial class CutsceneView : Node3D
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
         }
         _people.Draw(1, originX, originY, Camera, delta);
+    }
+
+    // somebody at a car door is drawn from the chain, not from the staging
+    private bool Door(int actor, double t, double originX, double originY)
+    {
+        if (_doors is null) return false;
+        if (!_boarding!.TryPose(actor, t, out var local))
+        {
+            _doors.Draw(actor, null, default, originX, originY);
+            return false;
+        }
+        WorldPos Staged(WorldPos p)
+        {
+            var (x, y) = World(new Point(p.X, p.Y, 0));
+            return new WorldPos(x, y, _base + p.Height);
+        }
+        var car = local.Vehicle with { Position = Staged(local.Vehicle.Position), Heading = local.Vehicle.Heading + _spot.Facing };
+        var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
+        var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
+        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
+        if (CharacterRenderer.FigureOf(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
+        _doors.Draw(actor, pose, Gde.Game.VehicleModels.Models.DefaultPaint(car.Spec), originX, originY);
+        return true;
     }
 
     public bool Black(double t) => _choreography.Black(t);

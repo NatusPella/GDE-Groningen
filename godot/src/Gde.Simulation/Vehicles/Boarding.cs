@@ -51,6 +51,43 @@ public static class Boarding
             _ => new(kind, side, spec.Family == VehicleFamily.Plane ? 0.15 : 0, 0, 0, 0, spec.Family == VehicleFamily.Plane ? 0.65 : half),
         };
     }
+
+    /// <summary>
+    /// Where somebody is at t seconds of a chain. <paramref name="other"/> is where they stood before (in) or end up
+    /// (out). False when the chain is over.
+    /// </summary>
+    public static bool Pose(BoardChain chain, double t, BoardVehicle vehicle, int seat, WorldPos other, out BoardPose pose)
+    {
+        pose = default;
+        if (!chain.At(t, out var phase, out var k)) return false;
+        var door = Door(vehicle.Spec, seat);
+        var sits = vehicle.ToWorld((vehicle.Spec.Seats > 1 ? door.Along : 0, door.Side * vehicle.Spec.Radius / 2));
+        WorldPos approach = vehicle.ToWorld(door.Approach), threshold = vehicle.ToWorld(door.Threshold);
+        WorldPos a, b;
+        var f = k;
+        switch (phase)
+        {
+            case BoardPhase.Approach: (a, b) = (other, approach); break;
+            case BoardPhase.DoorOpen when !chain.Exit: (a, b, f) = (approach, threshold, k / 2); break;
+            case BoardPhase.DoorOpen: (a, b, f) = (sits, sits, 0); break;
+            case BoardPhase.GetIn: (a, b) = (threshold, sits); break;
+            case BoardPhase.GetOut:
+                // first out of the seat, then away to where the simulation put them
+                var out1 = SitSeconds / (SitSeconds + chain.Walk);
+                if (k < out1) (a, b, f) = (sits, threshold, k / out1);
+                else (a, b, f) = (threshold, other, (k - out1) / (1 - out1));
+                break;
+            default: (a, b, f) = chain.Exit ? (other, other, 0) : (sits, sits, 0); break;
+        }
+        var at = new WorldPos(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f, a.Height + (b.Height - a.Height) * f);
+        // walking: look where you go; at the door: look at the vehicle
+        var walking = phase is BoardPhase.Approach or BoardPhase.GetOut && (a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) > 0.0025;
+        var heading = walking ? Math.Atan2(b.Y - a.Y, b.X - a.X)
+            : phase is BoardPhase.GetIn or BoardPhase.DoorShut ? vehicle.Heading
+            : vehicle.Heading - door.Side * Math.PI / 2;
+        pose = new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t));
+        return true;
+    }
 }
 
 /// <summary>One getting in or out, as phases in time. Walk is the time to the door (in) or away from it (out).</summary>
@@ -173,35 +210,7 @@ public sealed class BoardingWatch
     {
         pose = default;
         if (!_people.TryGetValue(id, out var p) || p.Chain is not { } chain) return false;
-        var t = now - p.Since;
-        if (!chain.At(t, out var phase, out var k)) return false;
-        var door = Boarding.Door(p.Vehicle.Spec, p.Seat);
-        var seat = p.Vehicle.ToWorld((p.Vehicle.Spec.Seats > 1 ? door.Along : 0, door.Side * p.Vehicle.Spec.Radius / 2));
-        WorldPos approach = p.Vehicle.ToWorld(door.Approach), threshold = p.Vehicle.ToWorld(door.Threshold);
-        WorldPos a, b;
-        var f = k;
-        switch (phase)
-        {
-            case BoardPhase.Approach: (a, b) = (p.Other, approach); break;
-            case BoardPhase.DoorOpen when !chain.Exit: (a, b, f) = (approach, threshold, k / 2); break;
-            case BoardPhase.DoorOpen: (a, b, f) = (seat, seat, 0); break;
-            case BoardPhase.GetIn: (a, b) = (threshold, seat); break;
-            case BoardPhase.GetOut:
-                // first out of the seat, then away to where the simulation put them
-                var out1 = Boarding.SitSeconds / (Boarding.SitSeconds + chain.Walk);
-                if (k < out1) (a, b, f) = (seat, threshold, k / out1);
-                else (a, b, f) = (threshold, p.Other, (k - out1) / (1 - out1));
-                break;
-            default: (a, b, f) = chain.Exit ? (p.Other, p.Other, 0) : (seat, seat, 0); break;
-        }
-        var at = new WorldPos(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f, a.Height + (b.Height - a.Height) * f);
-        // walking: look where you go; at the door: look at the vehicle
-        var heading = phase is BoardPhase.Approach or BoardPhase.GetOut && Distance(a, b) > 0.05
-            ? Math.Atan2(b.Y - a.Y, b.X - a.X)
-            : phase is BoardPhase.GetIn or BoardPhase.DoorShut ? p.Vehicle.Heading
-            : p.Vehicle.Heading - door.Side * Math.PI / 2;
-        pose = new BoardPose(at, heading, phase, k, p.Vehicle, door, chain.Swing(t));
-        return true;
+        return Boarding.Pose(chain, now - p.Since, p.Vehicle, p.Seat, p.Other, out pose);
     }
 
     private static double Distance(WorldPos a, WorldPos b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));

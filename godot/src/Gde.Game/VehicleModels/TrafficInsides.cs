@@ -41,6 +41,8 @@ public sealed class TrafficInsides
     /// <summary>Where the driver's wheel is in a model (+Z forward, +X left), or null without a cab.</summary>
     private static Vector3? Helm(VehicleSpec spec) => spec.Family switch
     {
+        // open on top, or driven from the tractor in front: no car seats
+        _ when spec.Id is "quad" or "trekkerlimo" => null,
         VehicleFamily.Car => new Vector3(0.38f, 0.98f, (float)spec.Length * 0.06f),
         VehicleFamily.Truck => new Vector3(0.55f, 1.95f, (float)spec.Length / 2 - 0.55f),
         VehicleFamily.Bus => new Vector3(0.7f, 1.45f, (float)spec.Length / 2 - 0.7f),
