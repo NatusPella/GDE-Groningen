@@ -53,5 +53,6 @@
   "street.visit.stove": "Er pruttelt iets. Het ruikt naar thuis.",
   "street.visit.radio": "De radio speelt zacht een oud zomerliedje.",
   "street.visit.bench": "Gereedschap op een rij. Tinus weet precies waar alles ligt.",
-  "street.visit.desk": "Papieren die niet van jou zijn. Je laat ze liggen."
+  "street.visit.desk": "Papieren die niet van jou zijn. Je laat ze liggen.",
+  "street.flat.door.lift": "{action:foot_interact}: met de lift naar beneden · {action:foot_use}: andere verdieping"
 }

@@ -156,6 +156,20 @@ public static class HomeLivingTests
     }
 
     [Test]
+    public static void AnApartmentOfTheTowerIsRentedAtTheLift()
+    {
+        var w = new World();
+        w.Give(One, 500);
+        w.Do(new RentHomeCommand(One, "tower:502"));
+        Check.That(w.Housing.Of(One).Count == 0, "far from the tower");
+        w.Sim.Find(One)!.Position = new WorldPos(Tower.LobbyX, Tower.LobbyY);
+        w.Do(new RentHomeCommand(One, "tower:502"));
+        Check.Equal("tower:502", w.Housing.MainHome(One));
+        Check.Equal(0, w.Housing.Of(Two).Count);
+        Check.Equal(1, w.Reload().Housing.Of(One).Count);
+    }
+
+    [Test]
     public static void UnpaidRentOnlyEndsTheContract()
     {
         var w = new World();

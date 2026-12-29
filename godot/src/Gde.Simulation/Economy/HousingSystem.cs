@@ -100,6 +100,7 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
                 if (home.Id == id) return HomeOffers.Start(home);
             return null;
         }
+        if (Tower.Parse(key) is { } flat) return Tower.Offer(flat);
         return long.TryParse(key, CultureInfo.InvariantCulture, out var building) ? OfferOfBuilding(building) : null;
     }
 

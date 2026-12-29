@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Godot-versie (in aanbouw, nog niet uitgegeven): wat je door een raam ziet past bij het pand: een supermarkt heeft schappen, een café een bar, een kerk een zaal, in dezelfde kleuren als binnen. Een raam brandt alleen als er iemand wakker is of de zaak open is, en binnen zijn de ruimtes mooier belicht, met schaduw in de hoeken en onder de meubels. Samen spelen: van de wereld, iedereen ziet hetzelfde.
+- Godot-versie (in aanbouw, nog niet uitgegeven): in House of Groningen kun je met de lift naar elke verdieping, elk appartement bekijken en er een huren; bij de voordeur en binnen bij de deur. Samen spelen: ieder kiest en huurt voor zichzelf, wie in hetzelfde appartement staat ziet elkaar.
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de rand van de weg ziet eruit zoals in Nederland: stoepbanden met voegen, een goot met kolken, zand en onkruid, een scheve of ontbrekende tegel en reparaties in het asfalt. De stoep loopt door over de uitrit van een 30-straat of woonerf, een woonerf is één straatvlak zonder band, bij oversteekplaatsen en parkeervakken is de band verzonken en langs een landweg gaat het asfalt rommelig over in zand en gras. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, iedereen ziet hetzelfde.

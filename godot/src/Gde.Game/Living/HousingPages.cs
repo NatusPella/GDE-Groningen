@@ -64,6 +64,7 @@ public sealed class HousingPages(GameSession session, Func<TextKey, string> text
     private string Name(string key)
     {
         if (key.StartsWith(HomeOffers.StartPrefix, StringComparison.Ordinal)) return T($"ui.home.{key[HomeOffers.StartPrefix.Length..]}");
+        if (Tower.Parse(key) is { } flat) return F("living.tower.name", flat.Number);
         if (session.Housing.Offer(key) is not { } offer) return T("living.board.home");
         var type = T($"living.type.{offer.Type}");
         return offer.District.Length > 0 ? F("living.board.in", type, offer.District) : type;
