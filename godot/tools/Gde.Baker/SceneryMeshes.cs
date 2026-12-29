@@ -121,7 +121,7 @@ internal sealed partial class TileBaker
 
     private void Signpost(Post post)
     {
-        var at = Local(new Point(post.X, post.Y));
+        var at = SignClearance.Aside(Local(new Point(post.X, post.Y)), post.Angle, Carriageways);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var travel = new Vector2(MathF.Cos(post.Angle), MathF.Sin(post.Angle));

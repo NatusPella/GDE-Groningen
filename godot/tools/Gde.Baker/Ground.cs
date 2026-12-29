@@ -30,7 +30,15 @@ internal sealed partial class TileBaker
         return angle;
     }
 
-    private float Terrain(Vector2 p) => (float)ground(originX + p.X, originY + p.Y);
+    // the ground as it is drawn: flat triangles between the corners of its grid, not the finer raster under it. A lawn or
+    // bank that took the raster height between two corners stood above the road that lies on the drawn ground.
+    // a tile without a raster of its own still meets the relief of the next tile along its far edges. One flat quad up to
+    // there tilted over the roads of the whole cell, so it gets the fine grid too.
+    private bool Relief => _relief ??= terrain is not null || new[] { (1, 0), (0, 1), (1, 1) }
+        .Any(n => rasters.ContainsKey((Heroes.Tile(originX, originY).Item1 + n.Item1, Heroes.Tile(originX, originY).Item2 + n.Item2)));
+    private bool? _relief;
+
+    private float Terrain(Vector2 p) => (float)Gde.World.RoadHeights.Ground(ground, originX + p.X, originY + p.Y);
 
     // the terrain at a world point, also over the border: a road goes on where the tile ends
     private double ground(double x, double y)
@@ -84,7 +92,7 @@ internal sealed partial class TileBaker
             if (piece.Count < 3 || Polygons.Area(piece) < 0.05f) continue;
             var mesh = Mesh(Cell(new Vector2((x + 0.5f) * size, (y + 0.5f) * size)), kind);
             foreach (var part in holes?.Carve(piece) ?? [piece])
-                if (follow && terrain is not null) Drape(mesh, part, lift, color);
+                if (follow && Relief) Drape(mesh, part, lift, color);
                 else Fan(mesh, part, lift, color, follow);
         }
     }
@@ -160,7 +168,7 @@ internal sealed partial class TileBaker
             var mesh = Mesh(Cell(new Vector2((cx + 0.5f) * size, (cy + 0.5f) * size)), MeshKind.Ground);
             Vector2 corner = new(cx * size, cy * size);
             // with relief the grid follows the raster; flat land without holes is one quad
-            var quads = terrain is not null ? GroundQuads : _holes.Touches(corner, corner + new Vector2(size)) ? 8 : 1;
+            var quads = Relief ? GroundQuads : _holes.Touches(corner, corner + new Vector2(size)) ? 8 : 1;
             var step = size / quads;
             for (var x = 0; x < quads; x++)
             for (var y = 0; y < quads; y++)
@@ -275,7 +283,7 @@ internal sealed partial class TileBaker
             foreach (var (a, b, c) in Polygons.Triangulate(ring))
             {
                 // a pitch lies under the draped turf of the detail layer: one big plane would rise above it between its corners
-                if (kind == "pitch" && terrain is not null) Draped(a, b, c, lift, color);
+                if (kind == "pitch" && Relief) Draped(a, b, c, lift, color);
                 else Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
                 if (far && kind == "forest") Coarse(_far, a, b, c, -0.25f, color);
             }

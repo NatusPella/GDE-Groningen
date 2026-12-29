@@ -13,6 +13,15 @@ internal static class SignClearance
 {
     private const float Margin = 0.3f, Reach = 14;
 
+    /// <summary>The posts of the street that a baked tile places as instances.</summary>
+    public static readonly Gde.World.InstanceKind[] Posts =
+    [
+        Gde.World.InstanceKind.Zone30Sign, Gde.World.InstanceKind.PrioritySign, Gde.World.InstanceKind.FietsstraatSign,
+        Gde.World.InstanceKind.ParkingSign, Gde.World.InstanceKind.BusSign, Gde.World.InstanceKind.Signpost, Gde.World.InstanceKind.VergePost,
+        Gde.World.InstanceKind.Hectometer, Gde.World.InstanceKind.GiveWaySign, Gde.World.InstanceKind.StopSign,
+        Gde.World.InstanceKind.SpeedCamera, Gde.World.InstanceKind.TrafficLight,
+    ];
+
     /// <summary>Metres from the point to the edge of the nearest carriageway, negative on one.</summary>
     public static float Off(Vector2 p, IReadOnlyList<Lane> lanes)
     {

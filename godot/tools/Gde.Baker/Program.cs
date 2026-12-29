@@ -32,7 +32,8 @@ if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAud
 if (args is ["surface-audit", var surfaceWorld, .. var surfaceOptions])
     return SurfaceAudit.Run(surfaceWorld, surfaceOptions.FirstOrDefault(a => a.StartsWith("--scenery="))?["--scenery=".Length..],
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal),
-        surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..]);
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--baked="))?["--baked=".Length..]);
 
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])

@@ -5,8 +5,8 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>
-/// `Gde.Baker surface-audit &lt;baked world&gt; [--scenery=file] [--only=tile,tile] [--out=list.tsv]`: holds the roads of the
-/// built world against what is on screen. Grass: points over every carriageway where a grass triangle of the baked tile
+/// `Gde.Baker surface-audit &lt;baked world&gt; [--baked=dir] [--scenery=file] [--only=tile,tile] [--out=list.tsv]`: holds
+/// the roads of the built world against what is on screen. Grass: points over every carriageway where a grass triangle of the baked tile
 /// lies above the paving. Signs (with the scenery export of the bake): boards whose post stands on a carriageway.
 /// </summary>
 internal static class SurfaceAudit
@@ -14,13 +14,19 @@ internal static class SurfaceAudit
     private const float Along = 2, Bucket = 4;
     // a grass level further above the paving than this is another storey: the field over a road below it
     private const float Storey = 1.5f;
+    // the ragged painted shoulder lies a few millimetres over the outermost 14 cm of its own road: that is its design
+    private const float Painted = 0.01f;
 
-    public static int Run(string world, string? sceneryFile, IReadOnlySet<string>? only, string? output)
+    public static int Run(string world, string? sceneryFile, IReadOnlySet<string>? only, string? output, string? baked = null)
     {
+        baked ??= world;
         var source = new Source(world);
-        var tiles = source.Tiles.Where(t => (only is null || only.Contains(t.Key)) && File.Exists(Path.Combine(world, t.Key + ".gtl"))).ToList();
+        var tiles = source.Tiles.Where(t => (only is null || only.Contains(t.Key)) && File.Exists(Path.Combine(baked, t.Key + ".gtl"))).ToList();
         var scenery = sceneryFile is null ? null : Scenery.Load(sceneryFile);
         var rows = new ConcurrentBag<string>();
+        long posts = 0;
+        var postsOnRoad = new ConcurrentDictionary<string, int>();
+        long edges = 0;
         long samples = 0, grass = 0, grassTiles = 0, signs = 0, onRoad = 0, stillOnRoad = 0;
         var roads = new ConcurrentDictionary<long, byte>();
         var types = new ConcurrentDictionary<string, long>();
@@ -47,7 +53,21 @@ internal static class SurfaceAudit
                     rows.Add(FormattableString.Invariant($"sign\t{tile.Key}\t{x:F1}\t{y:F1}\t{id}{(stays ? " stays" : "")}"));
                 }
 
-            var mesh = new Flat(BakedTileFile.Read(Path.Combine(world, tile.Key + ".gtl")));
+            var cells = BakedTileFile.Read(Path.Combine(baked, tile.Key + ".gtl"));
+            foreach (var cell in cells)
+            foreach (var (kind, instances) in cell.Instances)
+            {
+                if (!SignClearance.Posts.Contains(kind)) continue;
+                foreach (var i in instances)
+                {
+                    Interlocked.Increment(ref posts);
+                    // the edge itself is the kerb: only a post clearly on the lane counts
+                    if (SignClearance.Off(new(i.X, i.Z), lanes) >= -0.1f) continue;
+                    postsOnRoad.AddOrUpdate(kind.ToString(), 1, (_, n) => n + 1);
+                    rows.Add(FormattableString.Invariant($"post\t{tile.Key}\t{originX + i.X:F1}\t{originY + i.Z:F1}\t{kind}"));
+                }
+            }
+            var mesh = new Flat(cells);
             long here = 0;
             foreach (var lane in lanes)
             {
@@ -63,6 +83,11 @@ internal static class SurfaceAudit
                         if (mesh.Poke(p) is not var (seen, poke, colour)) continue;
                         Interlocked.Increment(ref samples);
                         if (!seen) continue;
+                        if (poke <= Painted)
+                        {
+                            Interlocked.Increment(ref edges);
+                            continue;
+                        }
                         Interlocked.Increment(ref grass);
                         here++;
                         roads[lane.Road] = 1;
@@ -75,9 +100,11 @@ internal static class SurfaceAudit
         Console.WriteLine($"tiles {tiles.Count}");
         Console.WriteLine($"carriageway points {samples}, with grass above the paving {grass} (roads {roads.Count}, tiles {grassTiles})");
         foreach (var (type, n) in types.OrderByDescending(t => t.Value)) Console.WriteLine($"  {type}: {n}");
+        Console.WriteLine($"painted edge within {Painted * 100:F0} cm of the paving (not counted): {edges}");
         if (scenery is not null) Console.WriteLine($"signs {signs}, post on a carriageway {onRoad}, after the step aside of the bake {stillOnRoad}");
+        Console.WriteLine($"street posts {posts}, on a carriageway {postsOnRoad.Values.Sum()}: {string.Join(", ", postsOnRoad.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}"))}");
         if (output is not null) File.WriteAllLines(output, rows.Order(StringComparer.Ordinal).Prepend("fault\ttile\tx\ty\tdetail"));
-        return grass + stillOnRoad == 0 ? 0 : 1;
+        return grass + stillOnRoad + postsOnRoad.Values.Sum() == 0 ? 0 : 1;
     }
 
     /// <summary>The segments that carry motor traffic at street level or above, in the space of the tile.</summary>
