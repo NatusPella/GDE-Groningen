@@ -11,26 +11,42 @@ namespace Gde.Game;
 public partial class Main
 {
     private const int WarmFrames = 40, CollectAt = 30;
+    // how long a picture stands before it may go: it has been drawn by then
+    private const int PictureFrames = 3;
+    // the share of the loading bar that the tiles fill at the start; the warm-up fills the rest
+    private const float TilesShare = 0.7f;
     private int _warm;
+    // everything is made once, at the first load; later loads only settle
+    private bool _warmed;
 
     private Node? _previews;
+    private Node3D? _parked;
+    private Control? _pictureHost;
+    private Queue<Func<Control>>? _toMake;
+    private readonly Queue<(Control Picture, long Frame)> _made = [];
+    private int _toMakeAtStart;
+    private long _warmFrame;
     // --load-report: a start as a player makes it, that ends once it has loaded
     private bool _loadReport;
 
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null) AddChild(_previews = PreviewWarmup());
+        if (_previews is null && !_warmed) StartWarmup();
+        LoadClock.Frame();
+        if (MakePictures()) return true;
         if (--_warm == WarmFrames - CollectAt)
         {
             // not on a phone: its runtime does not have these GC settings (see Main._Ready)
             if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
-        LoadClock.Frame();
         if (_warm > 0) return true;
-        _previews!.QueueFree();
-        _previews = null;
+        _previews?.QueueFree();
+        (_previews, _parked, _pictureHost, _toMake) = (null, null, null, null);
+        _made.Clear();
+        _warmed = true;
+        if (_loading is not null) _loading.Holds = false;
         LoadClock.Done();
         if (_loadReport) GetTree().Quit();
         if (_bench > 0)
@@ -41,39 +57,51 @@ public partial class Main
         return false;
     }
 
-    // The small 3D pictures of shops, menus and the journal have framebuffers of their own, so everything in them
-    // needs pipelines the game itself never made: the first one opened in play stood still for seconds. One of each is
-    // drawn here, out of sight; the pipelines stay after the nodes are gone.
-    private CanvasLayer PreviewWarmup()
+    // The small 3D pictures of shops, menus and the journal and the insides of the homes are small worlds of their own,
+    // and the vehicles of the side jobs come into the world only when a shift starts. All are made here, out of sight
+    // and one per frame; ShaderVariants keeps their shaders after the nodes are gone.
+    private void StartWarmup()
     {
         var layer = new CanvasLayer { Layer = -1 };
         var aside = new Control { Position = new Vector2(-4000, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         layer.AddChild(aside);
-        void Add(Control preview)
-        {
-            preview.CustomMinimumSize = preview.Size = new Vector2(340, 240);
-            aside.AddChild(preview);
-        }
-        foreach (var family in _session.VehicleCatalog.All.GroupBy(s => s.Family))
-            Add(new Ui.Shops.VehiclePreviewView(family.First(), Gde.Vehicles.TuningParts.None));
-        Add(new Ui.Shops.ItemPreviewView(GD.Load<Texture2D>(Ui.Shops.ShopArt.Folder + "eierbal.webp")));
-        Add(new Ui.Shops.WeaponView("pistol", false));
-        Add(new Business.PortraitPreview("tammo"));
-        Add(new Business.FarmPreview("melkvee"));
-        Add(new Wardrobe.FigurePreview(new WarmFigure()));
-        return layer;
+        AddChild(_previews = layer);
+        var jobs = _session.SideJobs.Data.Vehicles;
+        var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id)).ToList();
+        _toMake = new Queue<Func<Control>>(views);
+        _toMakeAtStart = views.Count;
+        _pictureHost = aside;
+        ParkJobVehicles(jobs);
     }
 
-    // asked for every frame of the warm-up: made once
-    private sealed class WarmFigure : Wardrobe.IFigurePages
+    // true while there is something left to make; the loading bar moves along
+    private bool MakePictures()
     {
-        private Characters.PersonStyle? _style;
+        _warmFrame++;
+        while (_made.TryPeek(out var old) && _warmFrame - old.Frame > PictureFrames) _made.Dequeue().Picture.QueueFree();
+        if (_toMake is null || !_toMake.TryDequeue(out var make)) return false;
+        var picture = make();
+        picture.CustomMinimumSize = picture.Size = new Vector2(340, 240);
+        _pictureHost!.AddChild(picture);
+        _made.Enqueue((picture, _warmFrame));
+        _loading?.Show(TilesShare + (1 - TilesShare) * (1 - (float)_toMake.Count / _toMakeAtStart));
+        return true;
+    }
 
-        public Characters.PersonStyle Figure()
+    // in front of the camera behind the loading screen, near for the full meshes and far for the plain ones
+    private void ParkJobVehicles(IReadOnlyList<string> jobs)
+    {
+        _previews!.AddChild(_parked = new Node3D());
+        var fleet = new VehicleModels.VehicleFleet(_parked, _session.VehicleCatalog);
+        var eye = _camera.GlobalPosition;
+        var ahead = -_camera.GlobalBasis.Z;
+        var right = _camera.GlobalBasis.X;
+        for (var i = 0; i < jobs.Count * 2; i++)
         {
-            if (_style is not null) return _style;
-            var catalog = Gde.Wardrobe.WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
-            return _style = Characters.PersonStyle.From(catalog, Gde.Wardrobe.Hero.Tammo, catalog.Data.DefaultWorn[Gde.Wardrobe.Heroes.Id(Gde.Wardrobe.Hero.Tammo)], null);
+            var far = i >= jobs.Count;
+            var at = eye + ahead * (far ? 150 : 30) + right * (i % jobs.Count - jobs.Count / 2f) * 4;
+            fleet.Set(i + 1, jobs[i % jobs.Count], new Gde.Core.WorldPos(_originX + at.X, _originY + at.Z, at.Y - 3), 0, Colors.White);
         }
+        fleet.Draw(1, 0, _originX, _originY, eye, ahead, _atmosphere.ShadowReach);
     }
 }

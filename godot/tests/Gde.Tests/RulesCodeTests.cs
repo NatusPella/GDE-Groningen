@@ -86,11 +86,46 @@ public static class RulesCodeTests
     [Test]
     public static void EveryPreviewViewIsWarmedBehindTheLoadingScreen()
     {
-        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Warmup.cs"));
         RulesSource.NoFindings(
             Code().SelectMany(f => Regex.Matches(RulesSource.Lex(File.ReadAllText(f)).Code, @"class (\w+)[^{;]*:\s*SubViewportContainer\b")
                 .Select(m => m.Groups[1].Value)).Where(name => !warm.Contains($"{name}(", StringComparison.Ordinal)),
-            "preview niet opgewarmd in Main.Warm.cs (PreviewWarmup)");
+            "preview niet opgewarmd in Warmup.cs (Views)");
+    }
+
+    // a file that makes a viewport of its own is warmed, or listed here with the reason why not
+    [Test]
+    public static void EveryViewportOfItsOwnIsWarmedOrKnown()
+    {
+        string[] known =
+        [
+            // warmed: the classes of these files are in Warmup.Views
+            "FarmPreview.cs", "PortraitPreview.cs", "ItemPreviewView.cs", "VehiclePreviewView.cs", "FigurePreview.cs", "HomeRoomView.cs",
+            // a flat picture of the plates, and pictures made while the world is drawn
+            "PlateDraw.cs", "Portraits.cs",
+            // tools of the tests and the audit
+            "Catalogue.cs", "VehicleSheet.cs", "Main.Audit.cs", "Main.Figures.cs", "Main.Riders.cs",
+        ];
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Warmup.cs"));
+        if (!warm.Contains("HomeRoomView.Rooms(", StringComparison.Ordinal)) throw new Exception("Warmup.cs warmt de woningen niet op");
+        RulesSource.NoFindings(
+            Code().Where(f => Regex.IsMatch(RulesSource.Lex(File.ReadAllText(f)).Code, @"new SubViewport\b(?!Container)") && !known.Contains(Path.GetFileName(f)))
+                .Select(RulesSource.Relative),
+            "eigen viewport zonder opwarmen: zet de view in Warmup.cs");
+    }
+
+    [Test]
+    public static void EveryJobVehicleIsWarmed()
+    {
+        var data = Path.Combine(RulesSource.Godot, "data-src");
+        var jobs = Gde.SideJobs.SideJobData.Load(Path.Combine(data, "sidejobs"));
+        var catalog = Gde.Vehicles.VehicleCatalog.Parse(File.ReadAllText(Path.Combine(data, "vehicles", "vehicles.json")));
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        if (!warm.Contains("SideJobs.Data.Vehicles", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt de voertuigen uit de data niet op");
+        RulesSource.NoFindings(
+            jobs.Jobs.Values.Where(j => j.Vehicle is not null && (!jobs.Vehicles.Contains(j.Vehicle) || catalog.All.All(s => s.Id != j.Vehicle)))
+                .Select(j => j.Id + ": " + j.Vehicle),
+            "voertuig van een bijbaan niet opgewarmd of niet in de catalogus");
     }
 
     [Test]

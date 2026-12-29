@@ -72,6 +72,60 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     /// <summary>The homes of the story with their own inside.</summary>
     public static IReadOnlyDictionary<string, VisitPlan> Visits => _visits ??= HomeVisits.Load(GamePaths.DataSource("home"));
 
+    /// <summary>
+    /// Every inside a home can have, each in a small world of its own: the flat of the tower, the homes of the story
+    /// and a home from its floor plan only. Built once behind the loading screen (Warmup).
+    /// </summary>
+    internal static IEnumerable<Func<Control>> Rooms(Func<PersonStyle> style)
+    {
+        yield return () => Room(viewport =>
+        {
+            var tower = new FlatScene([[0, 0, 12, 0], [12, 0, 12, 9], [12, 9, 0, 9], [0, 9, 0, 0]], Colors.White, 12, 9, 14);
+            tower.Ready += () => tower.Warm(style(), []);
+            viewport.AddChild(tower);
+        });
+        foreach (var visit in Visits.Values)
+            yield return () => Room(viewport =>
+            {
+                _plans ??= FlatModel.Load(GamePaths.DataSource("home", "plans.bin.gz"));
+                var home = new FlatScene(_plans[visit.Id], _plans.GetValueOrDefault(visit.Id + ":door"), visit.Walls, Colors.White, visit.Width, visit.Depth, 14, visit.Lights);
+                home.Ready += () => home.Warm(style(), visit.Folk);
+                viewport.AddChild(home);
+            });
+        yield return () => Room(viewport =>
+        {
+            Daylight(viewport);
+            Box(viewport, 0, 0, 0, 2, 1, 2, Colors.White);
+            viewport.AddChild(new WorldSign { Text = "?", Position = new Vector3(0, 1.2f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.003f, FontSize = 48, OutlineSize = 10 });
+            var camera = new Camera3D { Position = new Vector3(0, 6, 0), Rotation = new Vector3(-Mathf.Pi / 2, 0, 0), Current = true };
+            viewport.AddChild(camera);
+        });
+    }
+
+    private static SubViewportContainer Room(Action<SubViewport> fill)
+    {
+        var screen = new SubViewportContainer { Stretch = true };
+        var viewport = new SubViewport { OwnWorld3D = true };
+        Atmosphere.EdgeSmoothing.Apply(viewport);
+        screen.AddChild(viewport);
+        fill(viewport);
+        return screen;
+    }
+
+    // the light of a home that is only its floor plan
+    private static void Daylight(SubViewport viewport)
+    {
+        viewport.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.55f, 0.72f, 0.88f),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.6f,
+            },
+        });
+        viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
+    }
+
     private sealed class Folk(VisitFolk who, int seed, string figure)
     {
         public readonly VisitFolk Who = who;
@@ -264,15 +318,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
         else
         {
-            viewport.AddChild(new WorldEnvironment
-            {
-                Environment = new Godot.Environment
-                {
-                    BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.55f, 0.72f, 0.88f),
-                    AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.6f,
-                },
-            });
-            viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
+            Daylight(viewport);
             Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
             // the plan leaves the window side open; here it is a wall as well
             foreach (var w in plan.Walls.Append([0, 0, width, 0]))

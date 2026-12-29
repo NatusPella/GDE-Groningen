@@ -1,0 +1,46 @@
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>
+/// What is built once behind the loading screen, so that its pipelines are there before somebody opens or meets it.
+/// Every class with a small 3D picture is in <see cref="Views"/> (RulesCodeTests), and the vehicles come from the data:
+/// a new weapon, vehicle family or side job is warmed without a line here.
+/// </summary>
+internal static class Warmup
+{
+    /// <summary>The small 3D pictures of shops, menus and the journal and the insides of the homes, each made when its turn comes.</summary>
+    public static IEnumerable<Func<Control>> Views(VehicleCatalog vehicles, IEnumerable<string> jobVehicles, IEnumerable<string> weapons)
+    {
+        // turning on its floor for one of every family and for the side jobs; of the others the mesh is built here too
+        var turning = vehicles.All.GroupBy(s => s.Family).Select(g => g.First())
+            .Concat(jobVehicles.Select(id => vehicles[id])).ToHashSet();
+        foreach (var spec in vehicles.All)
+            yield return () => new Ui.Shops.VehiclePreviewView(spec, TuningParts.None, still: !turning.Contains(spec));
+        yield return () => new Ui.Shops.ItemPreviewView(GD.Load<Texture2D>(Ui.Shops.ShopArt.Folder + "eierbal.webp"));
+        foreach (var weapon in weapons)
+        {
+            yield return () => new Ui.Shops.WeaponView(weapon, false);
+            yield return () => new Ui.Shops.WeaponView(weapon, true);
+        }
+        yield return () => new Business.PortraitPreview("tammo");
+        yield return () => new Business.FarmPreview("melkvee");
+        var figure = new Figure();
+        yield return () => new Wardrobe.FigurePreview(figure);
+        foreach (var room in Street.HomeRoomView.Rooms(((Wardrobe.IFigurePages)figure).Figure)) yield return room;
+    }
+
+    // asked for every frame: made once
+    private sealed class Figure : Wardrobe.IFigurePages
+    {
+        private Characters.PersonStyle? _style;
+
+        Characters.PersonStyle Wardrobe.IFigurePages.Figure()
+        {
+            if (_style is not null) return _style;
+            var catalog = Gde.Wardrobe.WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
+            return _style = Characters.PersonStyle.From(catalog, Gde.Wardrobe.Hero.Tammo, catalog.Data.DefaultWorn[Gde.Wardrobe.Heroes.Id(Gde.Wardrobe.Hero.Tammo)], null);
+        }
+    }
+}
