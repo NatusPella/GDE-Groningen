@@ -102,20 +102,25 @@ trace_exit() {
     [ -x "$clang" ] || { note "geen NDK-compiler op de runner"; return 0; }
     "$clang" -shared -fPIC -o "$RUNNER_TEMP/libexittrap.so" "$(dirname "$0")/android_exit_trap.c" -llog -ldl || return 0
     adb shell am force-stop "$pkg"
-    adb push "$RUNNER_TEMP/libexittrap.so" /data/local/tmp/libexittrap.so > /dev/null || return 0
-    adb shell chmod 755 /data/local/tmp/libexittrap.so
-    # an app may not load a library from there with SELinux enforcing; this is a throwaway emulator
+    # in the app's own directory, the one place it may load a library from; wrap.* is only read on a rooted image
+    local lib="/data/data/$pkg/libexittrap.so" owner
+    adb push "$RUNNER_TEMP/libexittrap.so" "$lib" > /dev/null || return 0
+    owner="$(adb shell stat -c %u "/data/data/$pkg" | tr -d '\r')"
+    adb shell "chown $owner:$owner $lib && chmod 755 $lib && restorecon $lib" || return 0
     adb shell setenforce 0
-    adb shell setprop "wrap.$pkg" LD_PRELOAD=/data/local/tmp/libexittrap.so
+    adb shell setprop "wrap.$pkg" "LD_PRELOAD=$lib"
     start_log "$renderer-exit"
     launch
-    until grep -q 'exittrap' "$log" || [ "$waited" -ge 600 ]; do
+    # the tag, not the word: the file name is in the system log too
+    until grep -q -E ' E exittrap|FORTIFY: pthread' "$log" || [ "$waited" -ge 600 ]; do
         sleep 15
         waited=$((waited + 15))
         [ -n "$(adb shell pidof "$pkg" | tr -d '\r' || true)" ] || break
     done
     sleep 10
-    grep -a 'exittrap' "$log" | tee "$out/$renderer-exit-stack.txt" || note "de tweede start gaf geen aanroep van exit()"
+    grep -a -E ' [IE] exittrap|FORTIFY: pthread' "$log" | tee "$out/$renderer-exit-stack.txt" || true
+    grep -q ' I exittrap' "$out/$renderer-exit-stack.txt" || note "de vang is niet geladen"
+    grep -q ' E exittrap' "$out/$renderer-exit-stack.txt" || note "de tweede start gaf geen aanroep van exit()"
 }
 
 adb install -r "$apk"

@@ -25,6 +25,11 @@ static _Unwind_Reason_Code frame(struct _Unwind_Context *context, void *depth) {
     return number < 60 ? _URC_NO_REASON : _URC_END_OF_STACK;
 }
 
+// proof in the log that the trap is in place
+__attribute__((constructor)) static void loaded(void) {
+    __android_log_print(ANDROID_LOG_INFO, "exittrap", "loaded in %d", (int)getpid());
+}
+
 void exit(int status) {
     char name[17] = "";
     int depth = 0;
