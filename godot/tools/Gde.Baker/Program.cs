@@ -11,6 +11,13 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
     return 0;
 }
 
+// the street furniture, detail and clutter on their own (StreetExport.cs)
+if (args is ["street", var streetWorld, var streetFile])
+{
+    StreetExport.Write(streetFile, streetWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    return 0;
+}
+
 // the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with scenery_export.mjs)
 if (args is ["signs", var signWorld, var signFile, .. var signOptions])
 {
