@@ -23,7 +23,7 @@ export function godotStep(out) {
       kind: 'signal',
       signal: 'home:entered',
       count: 1,
-      at: { x: -1285.8, y: -1067.5, radius: 250 },
+      at: { x: -1285.8, y: -1067.5, radius: 10 },
       label: 'story.arrive.h1x-flat.goal',
     };
     out.done = 'story.arrive.h1x-flat.done';

@@ -93,6 +93,7 @@ public partial class Main
         _cameraYaw = AlongHomeFront;
         _walker.Rotation = new Vector3(0, (float)_heading, 0);
         (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
+        _startedOut |= OpeningAtDoor;
         _session.Vehicles.Spawn("escapade", HomeStart.CarX, HomeStart.CarY, HomeStart.CarAngle);
         _session.Simulation.Enqueue(new MoveCommand(Me, Focus, HomeStart.WalkAngle));
     }
@@ -296,6 +297,7 @@ public partial class Main
             PlaceVr(delta);
             return;
         }
+        OpeningHandOver();
         if (_director?.Filming ?? false) return;
         if (TrailerCamera() || TestCamera()) return;
         if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
@@ -441,12 +443,39 @@ public partial class Main
 
     private bool _wakeInside;
 
+    // the opening starts before the door: going in is the first thing to do
+    private bool OpeningAtDoor => !_session.Story.IsDone(Me, "h1x-flat");
+
+    private bool _openingFilms;
+
+    // the first hand-over after the opening: at eye height behind the player, looking at the own front door
+    private void OpeningHandOver()
+    {
+        if (_session.Story.ActivityOf(Me)?.Step.Id == "M00" || _openingFilms && (_director?.Playing ?? false))
+        {
+            _openingFilms = true;
+            return;
+        }
+        if (!_openingFilms) return;
+        _openingFilms = false;
+        var (dx, dy) = (HomeStart.DoorX - _walkX, HomeStart.DoorY - _walkY);
+        if (_driving || Carried || dx * dx + dy * dy > 30 * 30) return;
+        _heading = _cameraYaw = Math.Atan2(dx, dy);
+        _cameraPitch = EyePitch;
+        _snapCamera = true;
+        _walker.Rotation = new Vector3(0, (float)_heading, 0);
+        Send(new MoveCommand(Me, Focus, Math.PI / 2 - _heading));
+    }
+
+    /// <summary>The camera tilt at about eye height (the follow camera looks at 1.3 m).</summary>
+    private const double EyePitch = 0.09;
+
     // "Binnen starten" (spawnbinnen.js): at home one is upstairs, not before the lobby door
     private void WakeInside()
     {
         if (!_wakeInside || !_ready) return;
         _wakeInside = false;
-        if (!_options.StartInside || _driving || Carried || Guest || (_director?.Playing ?? false) || _session.Story.MissionOf(Me) is not null
+        if (OpeningAtDoor || !_options.StartInside || _driving || Carried || Guest || (_director?.Playing ?? false) || _session.Story.MissionOf(Me) is not null
             || _session.Police.Status(Me).Stars > 0 || _session.Economy.Home.Active(Me) != Gde.Economy.HomeSystem.Flat
             || Math.Abs(_walkX - HomeStart.WalkX) + Math.Abs(_walkY - HomeStart.WalkY) > 40) return;
         _room?.Show(Me);
@@ -474,6 +503,8 @@ public partial class Main
         _retry = null;
         ForgetLastGame();
         _wakeInside = true;
+        _startedOut |= OpeningAtDoor;
+        _openingFilms = false;
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
         // the world around the new place loads behind the loading screen
