@@ -35,25 +35,33 @@ internal static class SignClearance
         return best;
     }
 
-    /// <summary>The spot itself where it is clear, else the nearest clear one; facing is where the board looks.</summary>
-    public static Vector2 Aside(Vector2 at, float facing, IReadOnlyList<Lane> lanes)
+    /// <summary>As <see cref="Off"/>, for a board of this half width: it stands across the direction of travel.</summary>
+    public static float Footprint(Vector2 at, float facing, float half, IReadOnlyList<Lane> lanes)
+    {
+        var across = new Vector2(MathF.Sin(facing), -MathF.Cos(facing)) * half;
+        return half > 0 ? MathF.Min(Off(at, lanes), MathF.Min(Off(at + across, lanes), Off(at - across, lanes))) : Off(at, lanes);
+    }
+
+    /// <summary>The spot itself where the board is clear, else the nearest clear one; facing is where the board looks.</summary>
+    public static Vector2 Aside(Vector2 at, float facing, IReadOnlyList<Lane> lanes, float half = 0)
     {
         // only the roads that can matter: a tile has thousands of stretches
         var near = lanes.Where(l => Vector2.Min(l.A, l.B) is var min && Vector2.Max(l.A, l.B) is var max
             && at.X > min.X - Reach - l.Half && at.X < max.X + Reach + l.Half && at.Y > min.Y - Reach - l.Half && at.Y < max.Y + Reach + l.Half).ToList();
-        if (Off(at, near) >= Margin) return at;
+        bool Clear(Vector2 p) => Footprint(p, facing, half, near) >= Margin;
+        if (Clear(at)) return at;
         var right = new Vector2(MathF.Sin(facing), -MathF.Cos(facing));
         for (var d = 0.5f; d <= Reach; d += 0.5f)
         {
-            if (Off(at + right * d, near) >= Margin) return at + right * d;
-            if (Off(at - right * d, near) >= Margin) return at - right * d;
+            if (Clear(at + right * d)) return at + right * d;
+            if (Clear(at - right * d)) return at - right * d;
         }
         // a corner of a wide junction: nothing free beside it, so the nearest free spot in any direction
         for (var d = 2f; d <= Reach; d += 0.5f)
         for (var turn = 0; turn < 16; turn++)
         {
             var p = at + new Vector2(MathF.Cos(turn * MathF.PI / 8), MathF.Sin(turn * MathF.PI / 8)) * d;
-            if (Off(p, near) >= Margin) return p;
+            if (Clear(p)) return p;
         }
         return at;
     }

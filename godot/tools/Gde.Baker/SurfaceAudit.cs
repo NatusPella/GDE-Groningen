@@ -7,7 +7,7 @@ namespace Gde.Baker;
 /// <summary>
 /// `Gde.Baker surface-audit &lt;baked world&gt; [--baked=dir] [--scenery=file] [--only=tile,tile] [--out=list.tsv]`: holds
 /// the roads of the built world against what is on screen. Grass: points over every carriageway where a grass triangle of the baked tile
-/// lies above the paving. Signs (with the scenery export of the bake): boards whose post stands on a carriageway.
+/// lies above the paving. Signs (with the scenery export of the bake): boards of which a part stands over a carriageway.
 /// </summary>
 internal static class SurfaceAudit
 {
@@ -39,16 +39,16 @@ internal static class SurfaceAudit
 
             var key = Heroes.Tile(originX + 500, originY + 500);
             if (scenery is not null)
-                foreach (var (x, y, angle, id) in scenery.Signs[key].Select(s => (s.X, s.Y, s.Angle, s.Id))
-                    .Concat(scenery.Places[key].Select(p => (p.X, p.Y, p.Angle, Id: "plaatsnaam")))
-                    .Concat(scenery.Posts[key].Select(p => (p.X, p.Y, p.Angle, Id: "wegwijzer"))))
+                foreach (var (x, y, angle, half, id) in scenery.Signs[key].Select(s => (s.X, s.Y, s.Angle, Half: scenery.Types.TryGetValue(s.Id, out var type) ? type.Width / 2 : 0, s.Id))
+                    .Concat(scenery.Places[key].Select(p => (p.X, p.Y, p.Angle, Half: TileBaker.BoardWidth / 2, Id: "plaatsnaam")))
+                    .Concat(scenery.Posts[key].Select(p => (p.X, p.Y, p.Angle, Half: p.Width / 2, Id: "wegwijzer"))))
                 {
                     Interlocked.Increment(ref signs);
                     var at = new Vector2((float)(x - originX), (float)(y - originY));
-                    if (SignClearance.Off(at, lanes) >= 0) continue;
+                    if (SignClearance.Footprint(at, angle, half, lanes) >= 0) continue;
                     Interlocked.Increment(ref onRoad);
                     // as the bake draws it
-                    var stays = SignClearance.Off(SignClearance.Aside(at, angle, lanes), lanes) < 0;
+                    var stays = SignClearance.Footprint(SignClearance.Aside(at, angle, lanes, half), angle, half, lanes) < 0;
                     if (stays) Interlocked.Increment(ref stillOnRoad);
                     rows.Add(FormattableString.Invariant($"sign\t{tile.Key}\t{x:F1}\t{y:F1}\t{id}{(stays ? " stays" : "")}"));
                 }
