@@ -122,7 +122,7 @@ internal static class HallPlans
         [
             .. Pillars([-14, -10, -6, -2, 2, 6, 10, 14], 6, 0.55, 13),
             Pad("schip", 0, 0, 44, 1.6, 0x7a2a2a),
-            .. Pews("schip", [-15, -10.5, -6, -1.5, 3, 7.5, 12], 3.2, 1.1),
+            .. Pews("schip", [-13.5, -11.5, -9.5, -4.5, -2.5, -0.5, 1.5, 3.5, 10.5, 12.5, 14.5], 2.9, 3.4),
             At("altaar", "koor", -4.5, 0), At("kansel", "schip", -12, 5.6), Orgel("torenhal", 7.4, 0), At("vont", "torenhal", -2, 0),
             At("kaars", "koor", -3, -3), At("kaars", "koor", -3, 3),
         ],
@@ -196,7 +196,7 @@ internal static class HallPlans
         ],
         [
             Balie("stationshal", -7, 4, 7), Screen("stationshal", 6, 1, 8), Bank("stationshal", 8, -3, 2.4), Bank("stationshal", 11, -3, 2.4),
-            Zuil("stationshal", -10, -5, 0.4, 8.8), Zuil("stationshal", 10, 5, 0.4, 8.8), At("plant", "stationshal", 0, 0),
+            Zuil("stationshal", -10, -5, 0.4, 8.8), Zuil("stationshal", 10, 5, 0.4, 8.8), At("plant", "stationshal", -11.2, 6.4),
             Bank("wachtruimte", -4, 0, 2.4), Bank("wachtruimte", 2, 0, 2.4), Bank("wachtruimte", 8, 0, 2.4), Screen("wachtruimte", -4, 1, 4),
             Kraam("kiosken", -5, -2, 0xd9812b), Kraam("kiosken", 0, -2, 0x3d6fa5), Kraam("kiosken", 5, -2, 0x5f8f4a), At("tafel", "kiosken", 0, 2),
         ],

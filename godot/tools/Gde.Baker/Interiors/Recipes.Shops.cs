@@ -282,22 +282,32 @@ internal static partial class Recipes
         double x0 = left ? hall.U0 + 3.3 : hall.U0 + 0.9, x1 = left ? hall.U1 - 0.9 : hall.U1 - 3.3;
         var seats = new List<Item>();
         (double Du, double Dv, int Face)[] around = [(-0.65, 0, FE), (0.65, 0, FW), (0, 0.6, FD), (0, -0.6, FB)];
-        for (var v = hall.V0 + 2.0; v < hall.V1 - 1.2; v += 2.0)
-            for (var u = x0 + 0.9; u <= x1 - 0.5; u += 2.1)
+        var row = 0;
+        for (var v = hall.V0 + 2.0; v < hall.V1 - 1.2; v += 2.0, row++)
+            // every other row half a table aside, so a wide room is not a grid
+            for (var u = x0 + 0.9 + (row % 2) * 0.7; u <= x1 - 0.5; u += 2.1 + p.Rnd() * 0.5)
             {
-                if (!p.Chance(0.9)) continue;
-                var table = p.Add("table", u, v, 0.8, 0.8, FD, h: 0.75, round: p.Rnd() < 0.5);
+                if (!p.Chance(0.82)) continue;
+                var table = p.Add("table", u, v + (p.Rnd() - 0.5) * 0.3, 0.8, 0.8, FD, h: 0.75, round: p.Rnd() < 0.5);
                 if (table is null) continue;
                 foreach (var (du, dv, face) in around)
                 {
                     if (!p.Chance(0.75)) continue;
-                    if (p.Add("chair", u + du, v + dv, 0.42, 0.42, face, h: 0.9) is { } c) seats.Add(c);
+                    if (p.Add("chair", table.U + du, table.V + dv, 0.42, 0.42, face, h: 0.9) is { } c) seats.Add(c);
                 }
             }
         if (sub == "kroeg") p.Add("dartboard", 0, hall.V1 - 0.03, 0.5, 0.06, FD, h: 0.5, y0: 1.6, solid: false);
         else p.Add("poster", hall.U0 + w / 2, hall.V1 - 0.02, 1.4, 0.04, FD, h: 0.9, y0: 1.5, solid: false, color: 0xe8d9b0);
-        for (var i = 0; i < Math.Min(4, seats.Count); i++)
-            if (p.Rnd() < 0.7) p.NpcAt("gast", seats[i].U, seats[i].V, seats[i].Face, "sit", i);
+        // guests all through the room, more of them the more chairs there are, and two standing at the bar
+        var guests = Math.Min(14, seats.Count);
+        for (var i = 0; i < guests; i++)
+        {
+            var k = i * seats.Count / guests;
+            if (p.Rnd() < 0.7) p.NpcAt("gast", seats[k].U, seats[k].V, seats[k].Face, "sit", i);
+        }
+        if (bar is not null)
+            for (var i = 0; i < 2; i++)
+                if (p.Chance(0.7)) p.NpcAt("gast", left ? bu + 1.2 : bu - 1.2, b0 + bl * (0.2 + 0.6 * i), left ? FW : FE);
         p.Palette = new Palette
         {
             Wall = dark ? 0x7a3f34 : 0xf0d3a0, Floor = dark ? 0x5a3326 : 0xd9a05a, FloorPattern = 0,
