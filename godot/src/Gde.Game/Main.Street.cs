@@ -17,7 +17,7 @@ public partial class Main
     private void SetupStreet()
     {
         AddChild(_street = new StreetView(_session));
-        AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
+        AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y), (x, y) => _session.World.Terrain!.OnCarriageway(x, y), Path.Combine(_session.GameDirectory, "data", "mapillary_meubilair.json.gz")));
         _streamer.Signals = _signals;
         AddChild(_homeMark = HomeMark());
     }

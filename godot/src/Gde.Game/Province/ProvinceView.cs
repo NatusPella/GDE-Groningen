@@ -44,7 +44,7 @@ public sealed partial class ProvinceView : Node3D
     private readonly List<VanSite> _sites = [], _picked = [];
     private readonly Dictionary<VanSite, Node3D> _wagons = [];
     private readonly List<MsiPortal> _portals = [];
-    private readonly Dictionary<MsiPortal, (Node3D Node, Label3D[] Lanes, Node3D Upper, Node3D Lower)> _gantries = [];
+    private readonly Dictionary<MsiPortal, (Node3D Node, MeshInstance3D[] Lanes, Node3D Upper, Node3D Lower)> _gantries = [];
     private readonly Dictionary<MsiDrip, Node3D> _drips = [];
     private readonly List<(double X, double Y)> _wrecks = [];
     private readonly HashSet<MsiPortal> _warning = [];
@@ -113,7 +113,7 @@ public sealed partial class ProvinceView : Node3D
     {
         var label = new Label3D
         {
-            Text = text, Position = at, FontSize = size, PixelSize = 0.008f, Font = UiTheme.BodyBold, Modulate = colour, OutlineSize = 10,
+            Text = text, Position = at, FontSize = size, PixelSize = 0.008f, Font = UiTheme.RoadSign, Modulate = colour, OutlineSize = 10,
             Billboard = turning ? BaseMaterial3D.BillboardModeEnum.FixedY : BaseMaterial3D.BillboardModeEnum.Disabled,
         };
         parent.AddChild(label);
@@ -290,12 +290,12 @@ public sealed partial class ProvinceView : Node3D
             }
             var incident = MsiNetwork.Incident(portal, _wrecks);
             var shown = MsiNetwork.Show(portal, wet, incident?.Distance, MsiNetwork.Jam(portal, _slow));
-            var speed = shown.Kmh > 0 ? shown.Kmh.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            var speed = shown.Kmh > 0 ? shown.Kmh.ToString(System.Globalization.CultureInfo.InvariantCulture) : MsiPicture.Blank;
             for (var i = 0; i < gantry.Lanes.Length; i++)
             {
                 var image = MsiNetwork.LaneImage(i, incident);
-                gantry.Lanes[i].Text = image switch { MsiLane.Cross => "X", MsiLane.Left => "\u2199", MsiLane.Right => "\u2198", _ => speed };
-                gantry.Lanes[i].Modulate = image == MsiLane.Cross ? new Color(1, 0.2f, 0.15f) : image == MsiLane.Speed ? new Color(1, 0.85f, 0.35f) : Colors.White;
+                var picture = image switch { MsiLane.Cross => MsiPicture.Cross, MsiLane.Left => MsiPicture.Left, MsiLane.Right => MsiPicture.Right, _ => speed };
+                gantry.Lanes[i].Mesh = Cached("msi:" + picture, () => ProvinceMeshes.Leds(picture));
             }
             if (shown.Reason is MsiReason.Incident or MsiReason.Jam) _warning.Add(portal);
             else
@@ -330,51 +330,55 @@ public sealed partial class ProvinceView : Node3D
             else if (near && Ground.Ready(drip.X, drip.Y))
             {
                 node = Place(_signs, drip.X, drip.Y, Math.Atan2(-drip.Ux, -drip.Uy));
-                var steel = new Color(0.6f, 0.62f, 0.64f);
-                node.AddChild(new MeshInstance3D
-                {
-                    Mesh = ProvinceMeshes.Box([(new(0, 4, 0), new(4, 1.6f, 0.25f), new Color(0.07f, 0.08f, 0.09f)),
-                        (new(-1.4f, 1.6f, 0), new(0.18f, 3.2f, 0.18f), steel), (new(1.4f, 1.6f, 0), new(0.18f, 3.2f, 0.18f), steel)]),
-                });
+                // the text panel: a dark LED board on two posts in the verge, or higher up on a gantry
+                var high = drip.OverRoad ? 6.4f : 3.2f;
+                var parts = new List<(Vector3, Vector3, Color)> { (new(0, high, 0), new(4.1f, 1.7f, 0.45f), MsiHousing) };
+                foreach (var side in (ReadOnlySpan<float>)[-1.6f, 1.6f]) parts.Add((new(side, high / 2, 0), new(0.18f, high, 0.18f), MsiSteel));
+                node.AddChild(new MeshInstance3D { Mesh = ProvinceMeshes.Box([.. parts]) });
+                node.AddChild(new MeshInstance3D { Mesh = Cached("drip", ProvinceMeshes.DripLeds), Position = new Vector3(0, high, 0.235f) });
                 _drips[drip] = node;
             }
         }
     }
 
-    private (Node3D, Label3D[], Node3D, Node3D) Gantry(MsiPortal portal)
+    private static readonly Color MsiSteel = new(0.6f, 0.63f, 0.64f), MsiHousing = new(0.17f, 0.18f, 0.19f);
+
+    // a gantry of game/js/roadsigns/msi3d.js: over the carriageway, a housing with an LED face per lane and four flashers
+    private (Node3D, MeshInstance3D[], Node3D, Node3D) Gantry(MsiPortal portal)
     {
-        const float lane = 3.5f;
-        var half = portal.Lanes * lane / 2 + 1.4f;
-        // the boards face the traffic coming from behind: +Z looks against the direction of travel
+        const float panel = 1.3f;
+        // in a road tunnel the signs hang from the roof, without steelwork
+        var floor = Ground.TunnelFloor(portal.X, portal.Y, portal.Ux, portal.Uy);
+        var high = floor is null ? 6.4f : 4.1f;
+        // the same rule as for the exit gantries: the lanes of the road that is there, the legs beside it
+        var fit = GantryFit.Fit(Ground.OnRoad, Ground.OnRoad, portal.X, portal.Y, portal.Ux, portal.Uy, portal.Lanes);
+        var lanes = fit?.Lanes.Select(v => (float)v).ToArray() ?? Enumerable.Range(0, portal.Lanes).Select(i => (i - (portal.Lanes - 1) / 2f) * 3.5f).ToArray();
+        float left = (float)(fit?.LeftLeg ?? lanes[0] - 3), right = (float)(fit?.RightLeg ?? lanes[^1] + 3);
+        // the boards face the traffic coming from behind: +Z looks against the direction of travel, +X to its right
         var node = Place(_signs, portal.X, portal.Y, Math.Atan2(-portal.Ux, -portal.Uy));
-        var parts = new List<(Vector3, Vector3, Color)> { (new(0, 7.3f, 0), new(half * 2 + 0.4f, 0.5f, 0.5f), new Color(0.6f, 0.62f, 0.64f)) };
-        foreach (var side in (ReadOnlySpan<float>)[-1, 1]) parts.Add((new(half * side, 3.65f, 0), new(0.35f, 7.3f, 0.35f), new Color(0.6f, 0.62f, 0.64f)));
-        var labels = new Label3D[portal.Lanes];
+        var parts = new List<(Vector3, Vector3, Color)>();
+        var frame = GantryFrame.Members(left, right, 0, 0, high - 0.6f, high + 0.8f);
+        if (floor is null) node.AddChild(new MeshInstance3D { Mesh = ProvinceMeshes.Bars(frame.Select(m => (new Vector3(m.S0, m.H0, -0.15f), new Vector3(m.S1, m.H1, -0.15f), m.Half, MsiSteel))) });
+        if (floor is { } below) node.SetMeta("h", below);
+        Move(node);
+        var faces = new MeshInstance3D[portal.Lanes];
         for (var i = 0; i < portal.Lanes; i++)
         {
-            // lane 1 on the driver's left, which is -X of a board that faces the driver
-            var x = (i - (portal.Lanes - 1) / 2f) * lane;
-            parts.Add((new(x, 6.4f, 0.1f), new(1.45f, 1.45f, 0.45f), new Color(0.07f, 0.08f, 0.09f)));
-            labels[i] = Label(node, "", new Vector3(x, 6.4f, 0.35f), 96, new Color(1, 0.85f, 0.35f), false);
+            parts.Add((new(lanes[i], high, 0.05f), new(panel + 0.16f, panel + 0.16f, 0.45f), MsiHousing));
+            faces[i] = new MeshInstance3D { Mesh = Cached("msi:", () => ProvinceMeshes.Leds(MsiPicture.Blank)), Position = new Vector3(lanes[i], high, 0.285f) };
+            node.AddChild(faces[i]);
         }
         node.AddChild(new MeshInstance3D { Mesh = ProvinceMeshes.Box([.. parts]) });
-        // four amber lamps outside the corners of every board
-        var amber = new Color(1, 0.65f, 0.05f);
-        var glow = new StandardMaterial3D { AlbedoColor = amber, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         Node3D Lamps(float height)
         {
             var group = new Node3D { Visible = false };
-            for (var i = 0; i < portal.Lanes; i++)
-            foreach (var side in (ReadOnlySpan<float>)[-0.85f, 0.85f])
-                group.AddChild(new MeshInstance3D
-                {
-                    Mesh = new SphereMesh { Radius = 0.13f, Height = 0.26f, RadialSegments = 8, Rings = 4 },
-                    MaterialOverride = glow, Position = new Vector3((i - (portal.Lanes - 1) / 2f) * lane + side, height, 0.35f),
-                });
+            foreach (var x in lanes)
+            foreach (var side in (ReadOnlySpan<float>)[-panel / 2 - 0.05f, panel / 2 + 0.05f])
+                group.AddChild(new MeshInstance3D { Mesh = Cached("flasher", ProvinceMeshes.Flasher), Position = new Vector3(x + side, height, 0.3f) });
             node.AddChild(group);
             return group;
         }
-        return (node, labels, Lamps(7.0f), Lamps(5.8f));
+        return (node, faces, Lamps(high + panel / 2 + 0.05f), Lamps(high - panel / 2 - 0.05f));
     }
 
     private void UpdateParks()

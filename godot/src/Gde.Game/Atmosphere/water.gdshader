@@ -158,7 +158,8 @@ void fragment() {
     float leaf = 0.0;
     if (known) {
         float edge = 1.0 - smoothstep(1.0, 7.0, shore);
-        foam = (1.0 - smoothstep(0.0, 0.45 + 0.5 * ripple, shore)) * (0.25 + 0.2 * ripple);
+        // surf only on the sea: along a canal the line showed as white stripes wherever water areas overlap
+        foam = (flags & 4) != 0 ? (1.0 - smoothstep(0.0, 0.45 + 0.5 * ripple, shore)) * (0.25 + 0.2 * ripple) : 0.0;
         // duckweed gathers along the bank and covers much of a still ditch
         float patches = gde_noise(world * 0.12) * (0.55 + 0.45 * edge) + gde_noise(world * 2.5) * 0.08;
         weed = smoothstep(ditch ? 0.5 : 0.7, ditch ? 0.56 : 0.74, patches) * (ditch ? 1.0 : edge);

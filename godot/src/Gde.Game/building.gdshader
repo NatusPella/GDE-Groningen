@@ -407,6 +407,17 @@ void fragment() {
             colour *= 1.0 - smoothstep(0.55, 0.85, noise(p.xz * 0.23 + 20.0)) * 0.08;
             float vein = noise(p.xz * 0.6 + vec2(noise(p.xz * 1.9), noise(p.xz * 1.9 + 9.0)) * 0.8);
             colour *= 1.0 - (1.0 - smoothstep(0.002, 0.005, abs(vein - 0.5))) * smoothstep(0.66, 0.78, noise(p.xz * 0.05 + 11.0)) * fine * 0.3;
+            // now and then a repair: a rectangle of other asphalt with its seam sealed in tar
+            vec2 world = p.xz + gde_origin;
+            vec2 cell = floor(world / vec2(9.0, 13.0));
+            float pick = gde_fract_hash(cell);
+            if (pick > 0.9) {
+                vec2 half_size = vec2(0.6, 0.9) + vec2(hash21(cell + 3.1), hash21(cell + 5.7)) * vec2(1.6, 2.6);
+                vec2 from_middle = abs(world - (cell + 0.5) * vec2(9.0, 13.0)) - half_size;
+                float edge = max(from_middle.x, from_middle.y);
+                colour *= edge < 0.0 ? (pick > 0.95 ? 0.84 : 1.12) : 1.0;
+                colour *= 1.0 - (1.0 - smoothstep(0.02, 0.02 + fw, abs(edge))) * 0.45 * clamp(1.5 - fw * 8.0, 0.0, 1.0);
+            }
         }
         if (surface == 9) {
             float dash = step(abs(UV.y), 0.07) * step(fract(UV.x / 9.0), 0.33);
@@ -449,6 +460,18 @@ void fragment() {
         float shown = clamp(1.6 - pixel * 7.0, 0.0, 1.0);
         colour *= 0.86 + 0.28 * noise(p.xz * 0.13);
         colour *= mix(1.0, (0.9 + 0.18 * tone) * (1.0 - 0.3 * joint) * (1.0 - 0.14 * step(0.92, hash21(floor(q) + 3.3))), shown);
+        vec2 slab = floor((p.xz + gde_origin) / 0.3);
+        // one in some hundreds sits crooked (a dark side and a light side), one in a thousand is gone
+        float odd = gde_fract_hash(slab + 17.3);
+        if (odd > 0.996) {
+            vec2 in_slab = fract((p.xz + gde_origin) / 0.3);
+            colour *= mix(1.0, 0.72 + 0.45 * in_slab.x, shown);
+        }
+        if (odd < 0.0012) {
+            colour = mix(colour, vec3(0.17, 0.12, 0.07) * (0.7 + 0.6 * grain(p.xz * 30.0, fw * 30.0)), shown);
+        }
+        float weed = joint * smoothstep(0.74, 0.88, noise((p.xz + gde_origin) * 0.7)) * step(0.55, noise((p.xz + gde_origin) * 14.0));
+        colour = mix(colour, vec3(0.06, 0.1, 0.03), weed * shown * 0.55 * step(0.72, gde_fract_hash(floor((p.xz + gde_origin) / 0.15))));
     } else if (surface == 10 && style == 3) {
         // gravel and packed shells
         float shown = clamp(1.5 - length(fwidth(p.xz)) * 12.0, 0.0, 1.0);
@@ -460,6 +483,30 @@ void fragment() {
         colour *= 0.9 + 0.2 * noise(p.xz * 0.5) + (noise(p.xz * 20.0) - 0.5) * 0.12 * close_up;
         float joint = step(fract((p.x + p.z) / 5.0), 0.006) + step(fract((p.x - p.z) / 5.0), 0.006);
         colour *= 1.0 - 0.3 * min(joint, 1.0) * close_up;
+    } else if (surface == 10 && style == 5) {
+        // the gutter: two courses of bricks along the kerb (UV.x along, UV.y from the road to the kerb), sand and weeds
+        float shown = clamp(1.6 - fw * 9.0, 0.0, 1.0);
+        float course = floor(UV.y / 0.15);
+        float along = UV.x / 0.21 + course * 0.5;
+        float joint = max(1.0 - smoothstep(0.03, 0.03 + fw * 5.0, min(fract(along), 1.0 - fract(along))),
+                1.0 - smoothstep(0.04, 0.04 + fw * 7.0, min(fract(UV.y / 0.15), 1.0 - fract(UV.y / 0.15))));
+        colour *= mix(1.0, (0.82 + 0.34 * hash21(vec2(floor(along), course))) * (1.0 - 0.4 * joint), shown);
+        vec2 world = p.xz + gde_origin;
+        float silt = smoothstep(0.08, 0.3, UV.y) * smoothstep(0.35, 0.75, noise(world * 0.45) * 0.7 + noise(world * 3.0) * 0.3);
+        colour = mix(colour, vec3(0.16, 0.12, 0.065) * (0.75 + 0.5 * grain(p.xz * 28.0, fw * 28.0)), silt * 0.75);
+        float weed = smoothstep(0.22, 0.29, UV.y) * step(0.68, noise(world * 1.3 + 4.0)) * step(0.45, noise(world * 17.0));
+        colour = mix(colour, vec3(0.045, 0.1, 0.018), weed * shown);
+        rough = 0.93;
+    } else if (surface == 10 && style == 6) {
+        // the soft shoulder of a country road: crumbled asphalt, sand, then grass, with a ragged line between them
+        vec2 world = p.xz + gde_origin;
+        float ragged = UV.y + (noise(world * 2.3) - 0.5) * 0.55 + (noise(world * 9.0) - 0.5) * 0.25 * clamp(1.5 - fw * 6.0, 0.0, 1.0);
+        float speck = grain(p.xz * 30.0, fw * 30.0);
+        vec3 crumbs = vec3(0.075, 0.075, 0.08) * (0.7 + 0.6 * speck);
+        vec3 sand = vec3(0.21, 0.155, 0.085) * (0.75 + 0.5 * speck) * (0.85 + 0.3 * noise(world * 0.6));
+        vec3 turf = colour * (0.8 + 0.4 * noise(world * 5.0));
+        colour = mix(crumbs, mix(sand, turf, smoothstep(0.55, 0.7, ragged)), smoothstep(0.16, 0.24, ragged));
+        rough = 0.96;
     } else if (surface == 10) {
         vec2 unit = vec2(0.42, 0.21);
         vec4 b = bond(p.xz / unit, fwidth(p.xz) / unit, vec2(0.045, 0.09));
@@ -471,6 +518,19 @@ void fragment() {
         colour *= 0.75 + 0.5 * grain(p.xz * 14.0, fw * 14.0);
         float sleeper = step(fract(UV.x / 0.65), 0.38) * step(abs(UV.y), 1.25);
         colour = mix(colour, vec3(0.07, 0.045, 0.03), sleeper * clamp(1.5 - fw * 3.0, 0.0, 1.0));
+    } else if (surface == 12 && style == 1) {
+        // kerbstones of a metre (UV.x along the street, UV.y from the foot over the top), each with its own tone
+        float stone = floor(UV.x);
+        float shown = clamp(1.6 - fw * 6.0, 0.0, 1.0);
+        float joint = 1.0 - smoothstep(0.006, 0.006 + fwidth(UV.x), min(fract(UV.x), 1.0 - fract(UV.x)));
+        float tone = hash21(vec2(stone, 3.0));
+        colour *= (0.9 + 0.2 * tone) * (1.0 - 0.5 * joint * shown) * (0.9 + 0.2 * grain(p.xz * 25.0, fw * 25.0));
+        vec2 world = p.xz + gde_origin;
+        // dirt at the foot, a chipped stone now and then, moss or grass in some joints
+        colour = mix(colour, vec3(0.1, 0.08, 0.05), (1.0 - smoothstep(0.02, 0.09, UV.y)) * smoothstep(0.3, 0.7, noise(world * 0.8)) * 0.8);
+        colour *= 1.0 - step(0.965, tone) * step(0.55, noise(world * 11.0)) * 0.45 * shown;
+        colour = mix(colour, vec3(0.04, 0.09, 0.015), joint * step(0.8, hash21(vec2(stone, 9.0))) * step(0.3, noise(world * 40.0)) * shown);
+        rough = 0.9;
     } else if (surface == 12) {
         vec2 unit = vec2(0.24, 0.085);
         vec4 b = bond(vec2(level > 0.01 ? u : p.x, level > 0.01 ? p.y : p.z) / unit, vec2(fu, max(fy, fw * 0.5)) / unit, vec2(0.05, 0.17));

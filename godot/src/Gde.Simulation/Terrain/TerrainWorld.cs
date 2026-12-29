@@ -28,6 +28,46 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     private readonly record struct Cover(bool Road, GroundKind Kind);
 
+    /// <summary>Is there a mapped road here?</summary>
+    public bool OnRoad(double x, double y) => RoadAt(x, y).Road;
+
+    /// <summary>Is there a driving lane here: asphalt wider than a cycle path, not down in a tunnel?</summary>
+    public bool OnCarriageway(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        Need(i, j);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                if (s.Kind == GroundKind.Asphalt && s.Half >= 2.25 && !s.Tunnel && On(s, x, y, out _)) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>The floor of the road tunnel that runs this way under the spot, null where there is none.</summary>
+    public double? TunnelFloor(double x, double y, double ux, double uy)
+    {
+        var (i, j) = TileOf(x, y);
+        Need(i, j);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                double dx = s.Bx - s.Ax, dy = s.By - s.Ay, length = Math.Sqrt(dx * dx + dy * dy);
+                if (s.Tunnel && length > 0.01 && Math.Abs(dx * ux + dy * uy) / length > 0.7 && On(s, x, y, out var z)) return z;
+            }
+        }
+        return null;
+    }
+
     public Surface SurfaceAt(double x, double y)
     {
         // a mapped road lies over whatever the land use or the water under it says

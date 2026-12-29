@@ -103,7 +103,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     // one mesh per line of text on a board, shared by every board that says the same
     private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
-    private readonly Font _font = GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
+    private readonly Font _font = Ui.UiTheme.RoadSign;
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
 
     /// <summary>The grass, flowers and shrubs round the player, grown from the ground of the near tiles.</summary>
@@ -1045,12 +1045,13 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         const int size = 48;
         if (!_letters.TryGetValue((sign.Text, sign.Height, sign.Color), out var line))
         {
+            var font = sign.Text.Length <= 3 && sign.Text.All(char.IsAsciiDigit) ? Ui.UiTheme.RoadFigures : _font;
             var mesh = new TextMesh
             {
-                Text = sign.Text, Font = _font, FontSize = size, PixelSize = sign.Height / size, Depth = 0, CurveStep = 4,
+                Text = sign.Text, Font = font, FontSize = size, PixelSize = sign.Height / size, Depth = 0, CurveStep = 4,
                 Material = Ink(sign.Color),
             };
-            _letters[(sign.Text, sign.Height, sign.Color)] = line = (mesh, _font.GetStringSize(sign.Text, HorizontalAlignment.Left, -1, size).X * sign.Height / size);
+            _letters[(sign.Text, sign.Height, sign.Color)] = line = (mesh, font.GetStringSize(sign.Text, HorizontalAlignment.Left, -1, size).X * sign.Height / size);
         }
         var instance = RenderingServer.InstanceCreate2(line.Mesh.GetRid(), world.Scenario);
         RenderingServer.InstanceSetTransform(instance, Lettered(cell, sign));

@@ -5,7 +5,8 @@ namespace Gde.Baker;
 
 internal sealed partial class TileBaker
 {
-    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92), Wire = Style.Rgb(0x2c2e30);
+    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92), Wire = Style.Rgb(0x2c2e30),
+        Girder = Style.Rgb(0x4e5a57);
 
     private void Rails(Table t)
     {
@@ -43,9 +44,22 @@ internal sealed partial class TileBaker
                 along += length;
                 if (wired) Wires(Mesh(cell, MeshKind.Detail), a, b, ya, yb);
                 Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
-                if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
+                // over water the track always lies on a bridge, in pieces so that each bank gets its block
+                if (WaterUnder(a, b))
                 {
-                    if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
+                    var pieces = Math.Max(1, (int)MathF.Ceiling(length / 4));
+                    for (var k = 0; k < pieces; k++)
+                    {
+                        float t0 = (float)k / pieces, t1 = (float)(k + 1) / pieces;
+                        Vector2 p0 = Vector2.Lerp(a, b, t0), p1 = Vector2.Lerp(a, b, t1);
+                        if (!WaterUnder(p0, p1)) continue;
+                        RailBridge(mesh, p0, p1, Vector2.Lerp(sa, sb, t0), Vector2.Lerp(sa, sb, t1), ya + (yb - ya) * t0, ya + (yb - ya) * t1,
+                            !WaterUnder(p0 - (p1 - p0), p0), !WaterUnder(p1, p1 + (p1 - p0)));
+                    }
+                }
+                else if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
+                {
+                    if (NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
                     else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
@@ -58,6 +72,33 @@ internal sealed partial class TileBaker
                 pole -= length;
             }
         }
+    }
+
+    private bool WaterUnder(Vector2 a, Vector2 b)
+    {
+        var pieces = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / 3));
+        for (var k = 0; k <= pieces; k++)
+            if (_water.Contains(Vector2.Lerp(a, b, (float)k / pieces))) return true;
+        return false;
+    }
+
+    // a level track over water lies on a bridge: a plate girder on both sides, closed underneath, on a block at each bank
+    private void RailBridge(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb, bool first, bool last)
+    {
+        var side = Vector2.Normalize(sa + sb);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * 2.1f * sign, q = b + sb * 2.1f * sign;
+            foreach (var facing in (ReadOnlySpan<float>)[-1, 1])
+                Geometry.Wall(mesh, p, q, ya - 0.9f, yb - 0.9f, ya + 0.45f, yb + 0.45f, side * facing, Girder);
+            Ribbon(mesh, p, q, sa, sb, ya + 0.45f, yb + 0.45f, 0.12f, Girder);
+        }
+        Geometry.Quad(mesh, Geometry.At(a - sa * 2.1f, ya - 0.5f), Geometry.At(b - sb * 2.1f, yb - 0.5f), Geometry.At(b + sb * 2.1f, yb - 0.5f),
+            Geometry.At(a + sa * 2.1f, ya - 0.5f), -Vector3.UnitY, Girder);
+        var block = Style.WithSurface(Concrete, Surface.Brickwork);
+        var angle = MathF.Atan2((b - a).Y, (b - a).X);
+        if (first) Geometry.Box(mesh, a, ya - 3, ya - 0.5f, 0.6f, 2.4f, angle, block);
+        if (last) Geometry.Box(mesh, b, yb - 3, yb - 0.5f, 0.6f, 2.4f, angle, block);
     }
 
     // the contact wire over the middle of the track, its carrying wire and the droppers between them

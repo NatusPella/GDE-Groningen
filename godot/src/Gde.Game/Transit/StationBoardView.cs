@@ -57,7 +57,7 @@ internal sealed class StationBoardView(Node3D root, Func<double, double, double>
             var side = i == 0 ? 1 : -1;
             node.AddChild(faces[i] = new Label3D
             {
-                FontSize = 40, PixelSize = 0.0028f, OutlineSize = 0, Modulate = new Color(1f, 0.95f, 0.8f), DoubleSided = false,
+                Font = Ui.UiTheme.RoadSign, FontSize = 40, PixelSize = 0.0028f, OutlineSize = 0, Modulate = new Color(1f, 0.95f, 0.8f), DoubleSided = false,
                 Position = new Vector3(0, Centre, 0.035f * side), Rotation = new Vector3(0, i == 0 ? 0 : Mathf.Pi, 0),
                 Width = (Width - 0.1f) / 0.0028f, AutowrapMode = TextServer.AutowrapMode.WordSmart,
             });

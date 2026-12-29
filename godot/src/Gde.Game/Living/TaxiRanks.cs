@@ -28,7 +28,7 @@ public sealed partial class TaxiRanks(SiteIndex sites, Func<(double X, double Y)
             foreach (var side in (ReadOnlySpan<float>)[1f, -1f])
                 sign.AddChild(new Label3D
                 {
-                    Text = "TAXI", PixelSize = 0.004f, FontSize = 64, Modulate = new Color("1d1b17"), OutlineSize = 0, DoubleSided = false,
+                    Text = "TAXI", Font = Ui.UiTheme.RoadSign, PixelSize = 0.004f, FontSize = 64, Modulate = new Color("1d1b17"), OutlineSize = 0, DoubleSided = false,
                     Position = new Vector3(0, 2.5f, 0.035f * side), RotationDegrees = new Vector3(0, side > 0 ? 0 : 180, 0),
                 });
             AddChild(sign);

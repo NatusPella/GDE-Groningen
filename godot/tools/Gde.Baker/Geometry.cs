@@ -54,6 +54,22 @@ internal static class Geometry
         Quad(mesh, At(ring[0], top), At(ring[1], top), At(ring[2], top), At(ring[3], top), Vector3.UnitY, color);
     }
 
+    /// <summary>A square bar from one point to another, without ends.</summary>
+    public static void Beam(BakedMesh mesh, Vector3 a, Vector3 b, float half, uint color)
+    {
+        var along = b - a;
+        if (along.LengthSquared() < 1e-6f) return;
+        along = Vector3.Normalize(along);
+        var u = Vector3.Normalize(Vector3.Cross(along, MathF.Abs(along.Y) > 0.95f ? Vector3.UnitX : Vector3.UnitY)) * half;
+        var v = Vector3.Normalize(Vector3.Cross(along, u)) * half;
+        Span<Vector3> ring = [-u - v, u - v, u + v, -u + v];
+        for (var i = 0; i < 4; i++)
+        {
+            Vector3 p = ring[i], q = ring[(i + 1) % 4];
+            Quad(mesh, a + p, b + p, b + q, a + q, Vector3.Normalize(p + q), color);
+        }
+    }
+
     /// <summary>A sloping face; the normal is taken to the upper side.</summary>
     public static void Slope(BakedMesh mesh, Vector3 a, Vector3 b, Vector3 c, uint color, Vector2 ua = default, Vector2 ub = default, Vector2 uc = default)
     {

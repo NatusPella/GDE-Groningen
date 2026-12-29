@@ -105,8 +105,9 @@ public sealed class RailData
                 !r.TryGetProperty("light", out var light) || light.ValueKind != JsonValueKind.False,
                 r.TryGetProperty("beacons", out var beacons)
                     ? beacons.EnumerateArray().Select(e => new CrossingBeacon(e[0].GetDouble(), e[1].GetDouble(), e[2].GetDouble(), e[3].GetInt32())).ToList()
-                    : null)).ToList();
-            Crossings.Add(new CrossingSite(c.GetProperty("x").GetDouble(), c.GetProperty("y").GetDouble(), c.GetProperty("railAngle").GetDouble(), roads));
+                    : null));
+            Crossings.Add(new CrossingSite(c.GetProperty("x").GetDouble(), c.GetProperty("y").GetDouble(), c.GetProperty("railAngle").GetDouble(),
+                CrossingLayout.Merged(roads)));
         }
     }
 

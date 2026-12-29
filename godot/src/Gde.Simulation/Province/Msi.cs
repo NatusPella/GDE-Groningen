@@ -14,7 +14,7 @@ public enum MsiReason : byte { Blank, Regime, Rain, Jam, Incident }
 public enum MsiLane : byte { Speed, Cross, Left, Right }
 
 /// <summary>A text panel beside or over the road (the DRIPs of the NDW table); the live texts are not fetched.</summary>
-public sealed record MsiDrip(double X, double Y, double Ux, double Uy);
+public sealed record MsiDrip(double X, double Y, double Ux, double Uy, bool OverRoad = false);
 
 /// <summary>
 /// The matrix signs of game/js/roadsigns/msi.js. One rule for the board and the fine: an accident ahead 50 or 70, a jam 50 or
@@ -65,7 +65,8 @@ public sealed class MsiNetwork
             foreach (var d in list.EnumerateArray())
             {
                 var heading = d.GetProperty("hdg").GetDouble() * Math.PI / 180;
-                drips.Add(new MsiDrip(d.GetProperty("x").GetDouble(), d.GetProperty("y").GetDouble(), Math.Sin(heading), -Math.Cos(heading)));
+                drips.Add(new MsiDrip(d.GetProperty("x").GetDouble(), d.GetProperty("y").GetDouble(), Math.Sin(heading), -Math.Cos(heading),
+                    d.TryGetProperty("steun", out var support) && support.GetString() == "portaal"));
             }
         return new MsiNetwork(portals, drips);
     }

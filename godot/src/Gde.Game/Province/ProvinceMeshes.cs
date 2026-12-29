@@ -1,3 +1,4 @@
+using Gde.Province;
 using Godot;
 
 namespace Gde.Game.Province;
@@ -33,7 +34,94 @@ internal static class ProvinceMeshes
         return mesh;
     }
 
+    /// <summary>Square bars from one point to another.</summary>
+    public static ArrayMesh Bars(IEnumerable<(Vector3 From, Vector3 To, float Half, Color Colour)> bars)
+    {
+        var surface = new SurfaceTool();
+        surface.Begin(Mesh.PrimitiveType.Triangles);
+        var arrays = new BoxMesh { Size = Vector3.One }.GetMeshArrays();
+        var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        foreach (var (from, to, half, colour) in bars)
+        {
+            var along = to - from;
+            var u = along.Normalized().Cross(Mathf.Abs(along.Normalized().Y) > 0.95f ? Vector3.Right : Vector3.Up).Normalized();
+            var v = u.Cross(along.Normalized());
+            var basis = new Basis(along, v * (half * 2), u * (half * 2));
+            var turn = new Basis(along.Normalized(), v, u);
+            foreach (var i in indices)
+            {
+                surface.SetColor(colour);
+                surface.SetNormal(turn * normals[i]);
+                surface.AddVertex(basis * positions[i] + (from + to) / 2);
+            }
+        }
+        var mesh = surface.Commit();
+        mesh.SurfaceSetMaterial(0, Material);
+        return mesh;
+    }
+
     private static (Vector3, Vector3, Color) Part(float x, float y, float z, float w, float h, float d, Color c) => (new(x, y, z), new(w, h, d), c);
+
+    private static StandardMaterial3D? _lit;
+    private static StandardMaterial3D Lit => _lit ??= new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+
+    private static ArrayMesh Quads(List<(float X, float Y, float Z, float Size, Color Colour)> quads)
+    {
+        var surface = new SurfaceTool();
+        surface.Begin(Mesh.PrimitiveType.Triangles);
+        foreach (var (x, y, z, size, colour) in quads)
+        {
+            var h = size / 2;
+            foreach (var (dx, dy) in (ReadOnlySpan<(float, float)>)[(-h, -h), (-h, h), (h, h), (-h, -h), (h, h), (h, -h)])
+            {
+                surface.SetColor(colour);
+                surface.AddVertex(new Vector3(x + dx, y + dy, z));
+            }
+        }
+        var mesh = surface.Commit();
+        mesh.SurfaceSetMaterial(0, Lit);
+        return mesh;
+    }
+
+    private static readonly Color LedBoard = new(0.03f, 0.033f, 0.038f), LedOff = new(0.075f, 0.078f, 0.085f);
+
+    private static Color Led(MsiColour colour) => colour switch
+    {
+        MsiColour.Red => new Color(1, 0.16f, 0.1f),
+        MsiColour.Green => new Color(0.15f, 0.95f, 0.4f),
+        MsiColour.Amber => new Color(1, 0.75f, 0.1f),
+        _ => new Color(0.97f, 0.97f, 0.9f),
+    };
+
+    /// <summary>The face of one matrix sign, 1,3 m square: a dark board with a grid of LEDs, lit where the picture is.</summary>
+    public static ArrayMesh Leds(string picture)
+    {
+        const float panel = 1.3f, pitch = panel / MsiPicture.Size;
+        var lit = MsiPicture.Dots(picture).ToDictionary(d => (d.X, d.Y), d => d.Colour);
+        var quads = new List<(float, float, float, float, Color)> { (0, 0, 0, panel, LedBoard) };
+        for (var y = 0; y < MsiPicture.Size; y++)
+        for (var x = 0; x < MsiPicture.Size; x++)
+        {
+            var on = lit.TryGetValue((x, y), out var colour);
+            quads.Add(((x + 0.5f) * pitch - panel / 2, panel / 2 - (y + 0.5f) * pitch, 0.004f, pitch * (on ? 0.82f : 0.5f), on ? Led(colour) : LedOff));
+        }
+        return Quads(quads);
+    }
+
+    /// <summary>The unlit face of a text panel, 4 by 1,6 m: the live texts are not fetched.</summary>
+    public static ArrayMesh DripLeds()
+    {
+        const float pitch = 0.08f;
+        var quads = new List<(float, float, float, float, Color)>();
+        for (var y = 0; y < 20; y++)
+        for (var x = 0; x < 50; x++) quads.Add(((x - 24.5f) * pitch, (y - 9.5f) * pitch, 0, pitch * 0.5f, LedOff));
+        return Quads(quads);
+    }
+
+    /// <summary>One amber flasher of a matrix sign.</summary>
+    public static ArrayMesh Flasher() => Quads([(0, 0, 0, 0.2f, new Color(0.72f, 0.42f, 0)), (0, 0, 0.003f, 0.14f, Led(MsiColour.Amber))]);
 
     /// <summary>A street prop of a town profile (stadsplan.js PROP_BUILD).</summary>
     public static ArrayMesh Prop(string kind) => kind switch

@@ -12,6 +12,7 @@ run cp "$REPO_DIR"/licenses/*.txt "$dest/"
 # fonts, key glyphs, and the registers of sounds, models, animations and art with their authors (CC BY)
 run cp "$REPO_DIR/game/fonts/LICENSE.md" "$dest/LICENSE-fonts.md"
 run cp "$REPO_DIR/game/fonts/input/LICENSE-Kenney.txt" "$dest/"
+run cp "$GODOT_DIR/src/Gde.Game/fonts/OFL-Overpass.txt" "$dest/"
 run cp "$REPO_DIR"/docs/*LICENTIES.md "$dest/"
 [ "$DRY_RUN" != 1 ] || { echo "+ .NET-licenties en de onderdelen van derden in Godot naar $dest"; exit 0; }
 

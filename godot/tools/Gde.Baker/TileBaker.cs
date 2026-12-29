@@ -31,8 +31,10 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(parcels, out var parcel)) Areas(parcel, Parcel, "use", false);
         if (tables.TryGetValue(Gdt.Green, out var green)) Areas(green, Green, "kind", true);
         Roads();
+        Exits();
         // before the furniture: its own stop marks give way to these
         JunctionPaint(tables.GetValueOrDefault(junctions), tables.GetValueOrDefault(Gdt.Furniture));
+        Edges();
         if (tables.TryGetValue(rails, out var rail)) Rails(rail);
         if (tables.TryGetValue(passages, out var ways)) ReadPassageWays(ways);
         if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
@@ -44,6 +46,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Scenery();
         DrawDetails();
         Street();
+        RoadFeatureWorks();
         RoadsideWorks();
         Lamps();
         Markings();

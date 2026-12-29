@@ -71,6 +71,17 @@ public static class UiTheme
     public static Font Body => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Regular.ttf");
     public static Font BodyBold => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
 
+    private static Font? _roadSign, _roadFigures;
+
+    /// <summary>
+    /// Lettering on everything that stands along a road or a track: Overpass, the free face closest to that of Dutch
+    /// signs. Not the body font: its zero has a slash. The baker sizes its boards to this face (SignBoards.cs).
+    /// </summary>
+    public static Font RoadSign => _roadSign ??= GD.Load<Font>("res://fonts/Overpass-SemiBold.ttf");
+
+    /// <summary>The heavier figures of speed and distance signs.</summary>
+    public static Font RoadFigures => _roadFigures ??= GD.Load<Font>("res://fonts/Overpass-Bold.ttf");
+
     public static Theme Theme => GD.Load<Theme>(ThemePath);
 
     /// <summary>A sheet of paper with an ink edge and a hard shadow.</summary>
