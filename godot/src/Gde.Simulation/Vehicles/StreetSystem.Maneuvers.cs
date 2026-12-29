@@ -11,7 +11,7 @@ namespace Gde.Vehicles;
 public sealed partial class StreetSystem
 {
     private const int AtOnce = 3;
-    private const double Pause = 6, TurnSpeed = 1.8, DriveSpeed = 5.5, TooClose = 8, ArriveFrom = 15, Unseen = 60, Stuck = 40, Sample = 0.5;
+    private const double Pause = 6, TurnSpeed = 1.8, DriveSpeed = 5.5, TooClose = 8, ArriveFrom = 15, Unseen = 60, Gone = 400, Stuck = 40, Sample = 0.5;
     private const double DoubleShare = 0.004;
 
     private readonly record struct Step(double X, double Y, double Heading, bool Turning);
@@ -143,10 +143,12 @@ public sealed partial class StreetSystem
                 _moving.RemoveAt(i);
                 continue;
             }
+            // far from everybody (somebody travelled on): gone at once, driving there would read ground that is not loaded
+            var nobody = !AnyWithin(context, v.X, v.Y, Gone);
             var unseen = !AnyWithin(context, v.X, v.Y, Unseen);
             var index = (int)m.Along;
             var done = index >= m.Path.Count - 1;
-            if (m.Leaving && (done || m.Waited > Stuck) && unseen)
+            if (nobody || m.Leaving && (done || m.Waited > Stuck) && unseen)
             {
                 v.Indicator = 0;
                 _moving.RemoveAt(i);
