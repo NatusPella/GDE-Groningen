@@ -16,8 +16,8 @@ public sealed partial class FieldWorkView(GameSession session, PlayerId me, Func
     private const double Reach = 150, GuideSide = 4.5, GuideEnd = 3;
     private MeshInstance3D _guide = null!;
     private ParticlePool _dust = null!;
-    private const int Gulls = 7;
-    private readonly MeshInstance3D[] _gulls = new MeshInstance3D[Gulls];
+    /// <summary>Soil is turned here: the gulls of the bird view gather behind it.</summary>
+    public Action<double, double>? Ploughing { get; set; }
     private double _puff, _time;
 
     public override void _Ready()
@@ -32,8 +32,6 @@ public sealed partial class FieldWorkView(GameSession session, PlayerId me, Func
             },
         });
         AddChild(_dust = new ParticlePool(120, false));
-        var wing = new BoxMesh { Size = new Vector3(0.12f, 0.05f, 0.9f), Material = new StandardMaterial3D { AlbedoColor = new Color(0.96f, 0.96f, 0.94f) } };
-        for (var i = 0; i < Gulls; i++) AddChild(_gulls[i] = new MeshInstance3D { Mesh = wing, Visible = false });
     }
 
     public override void _Process(double delta)
@@ -59,23 +57,9 @@ public sealed partial class FieldWorkView(GameSession session, PlayerId me, Func
             else if (v.Lowered && Math.Abs(v.Speed) > 1) working ??= v;
         }
         _dust.Advance(delta, ox, oy);
-        Flock(working, ox, oy);
+        // turned soil only: a mower or a sprayer draws no gulls
+        if (working is { Lowered: true } && working.Work is 1 + (int)FarmTask.Plough or 1 + (int)FarmTask.Cultivate) Ploughing?.Invoke(working.X, working.Y);
         Guide(ox, oy);
-    }
-
-    // gulls circle behind whoever turns the soil
-    private void Flock(Vehicle? v, double ox, double oy)
-    {
-        for (var i = 0; i < Gulls; i++)
-        {
-            var gull = _gulls[i];
-            gull.Visible = v is not null;
-            if (v is null) continue;
-            var turn = _time * (0.9 + i * 0.07) + i * 0.9;
-            double x = v.X - Math.Cos(v.Heading) * 7 + Math.Cos(turn) * (2 + i % 3), y = v.Y - Math.Sin(v.Heading) * 7 + Math.Sin(turn) * (2 + i % 3);
-            gull.Position = new Vector3((float)(x - ox), (float)(v.Z + 1.5 + i % 4 + Math.Sin(_time * 3 + i)), (float)(y - oy));
-            gull.Rotation = new Vector3((float)(Math.Sin(_time * 9 + i) * 0.4), (float)-turn - Mathf.Pi / 2, 0);
-        }
     }
 
     private void Guide(double ox, double oy)

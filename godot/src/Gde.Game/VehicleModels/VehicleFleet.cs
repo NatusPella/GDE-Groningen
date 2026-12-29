@@ -52,6 +52,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
     private Dictionary<long, State> _previous = [], _current = [];
     private Dictionary<long, float> _spin = [], _spinNext = [];
+    private Dictionary<long, (double X, double Y)> _drawnAt = [], _drawnNext = [];
     private Dictionary<long, float> _ajar = [], _ajarNext = [];
     private const float DoorSeconds = 0.8f;
     private double _swell, _waveTime, _rain;
@@ -95,6 +96,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Where the actors of the film walk, in world metres (#861).</summary>
     public IReadOnlyList<(double X, double Y)> Actors { get; set; } = [];
 
+    /// <summary>Every vehicle as last set, for the audit (Main.Audit.cs).</summary>
+    public IEnumerable<(long Id, VehicleSpec Spec, WorldPos Position, double Heading, double Speed, float Size)> Current =>
+        _current.Select(s => (s.Key, catalog[s.Value.Model], s.Value.Position, s.Value.Heading, s.Value.Speed, s.Value.Size));
+
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
@@ -136,6 +141,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         _plates?.Begin();
         _quirks?.Begin();
         _spinNext.Clear();
+        _drawnNext.Clear();
         _ajarNext.Clear();
         _swell = (_swell + delta) % (200 * Math.Tau);
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
@@ -158,11 +164,20 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
             var batch = BatchFor(spec, now.Rider && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
             var turned = _spin.GetValueOrDefault(id);
-            if (!spec.Flies) turned += (float)(now.Speed * delta) / Models.WheelRadius(spec);
-            else if (now.Speed != 0) turned += (float)delta * 24;
-            // two turns, so the pedals that go at half the pace do not jump
-            turned %= 2 * MathF.Tau;
+            if (!spec.Flies)
+            {
+                // by where it was drawn last frame, for whoever moves a vehicle without telling its speed
+                double px = x + originX, py = y + originY;
+                var (lastX, lastY) = _drawnAt.GetValueOrDefault(id, (px, py));
+                turned = WheelSpin.Advance(turned, WheelSpin.Rolled(now.Speed, px - lastX, py - lastY, now.Heading, delta), Models.WheelRadius(spec));
+                _drawnNext[id] = (px, py);
+            }
+            else if (now.Speed != 0) turned = (turned + (float)delta * 24) % (2 * MathF.Tau);
             _spinNext[id] = turned;
+            if (Audit.AuditProbe.Movers is { } movers && distance < 60 * 60 && spec.Family != VehicleFamily.Boat)
+                movers.Add(new(("fleet" + GetHashCode(), id), spec.Id, now.Position.X, now.Position.Y, now.Position.Height,
+                    [turned], Angle: 2 * MathF.Tau, Animated: Models.HasWheels(spec),
+                    Working: spec.Family == VehicleFamily.Helicopter && now.Speed != 0));
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
@@ -236,6 +251,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         _insides.End();
         _plates?.End();
         (_spin, _spinNext) = (_spinNext, _spin);
+        (_drawnAt, _drawnNext) = (_drawnNext, _drawnAt);
         (_ajar, _ajarNext) = (_ajarNext, _ajar);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _kits.Values) batch.Mesh.VisibleInstanceCount = batch.Count;

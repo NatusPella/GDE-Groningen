@@ -91,6 +91,22 @@ public static class ActivityRuleTests
     }
 
     [Test]
+    public static void ClimbWithoutAClock()
+    {
+        var bed = new ActivityBed();
+        bed.Play(One, "klimtoren", option: 1);
+        var run = bed.Run<ClimbRun>(One);
+        bed.Send(new ActivityControls(One, 0, 0, Buttons.Left));
+        bed.Step(30);
+        bed.Send(new ActivityControls(One, 0, 0, Buttons.Left | Buttons.Right));
+        for (var t = 0; t < 4000 && !run.Done; t++) bed.Step();
+        Check.That(run.Done && run.Score == 0 && run.Arms == 1, $"{run.Body:0.0} m, score {run.Score}");
+        var done = bed.Events.OfType<ActivityFinished>().Single();
+        Check.That(done is { Medal: 0, Reward: 0, NewRecord: false }, "nothing counts");
+        Check.That(bed.System.Record(One, "klimtoren", option: 1) is null, "no record");
+    }
+
+    [Test]
     public static void Ski()
     {
         var bed = new ActivityBed();

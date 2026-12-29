@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Countryside;
 using Gde.Game.VehicleModels;
 using Gde.Traffic;
 using Gde.Vehicles;
@@ -15,8 +16,6 @@ namespace Gde.Game.Countryside;
 public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, string worldDirectory, Func<PolderVehicle, bool> real)
 {
     private const double Sight = 550, TileReach = 600;
-    private static readonly string[] Tractors = ["trekker", "trekker-klein", "trekker-groot"];
-
     private readonly VehicleFleet _fleet = new(parent, catalog) { MaxDistance = (float)Sight };
     private readonly Task<WorldIndex> _index = Task.Run(() => WorldIndex.Open(worldDirectory));
     private readonly Dictionary<(int, int), Task<List<PolderRoad>>> _tiles = [];
@@ -38,7 +37,7 @@ public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, strin
                 var at = new WorldPos(v.X, v.Y, ground(v.X, v.Y));
                 var (model, paint) = v.Kind switch
                 {
-                    PolderKind.Tractor => (Tractors[v.Variant % Tractors.Length], new Color(v.Variant % 2 == 0 ? "3f7d3a" : "b8322a")),
+                    PolderKind.Tractor when FarmRigs.OnRoad(v.Variant, seconds).Spec is var spec => (spec, Models.DefaultPaint(catalog[spec])),
                     PolderKind.Quad => ("quad", new Color(v.Variant % 2 == 0 ? "2f5fa8" : "c9a227")),
                     _ => Models.Traffic(v.Kind == PolderKind.Cyclist, v.Variant),
                 };

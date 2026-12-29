@@ -18,6 +18,22 @@ public sealed record PaceMilestoneReached(PlayerId Player, string Id, TextKey Na
 public sealed class PaceSystem(IWallet wallet) : ISystem
 {
     public const long Bonus = 100;
+    private const double StoryHours = 40;
+
+    /// <summary>The bonus of a milestone grows with where it falls in the story: €100 at the start, €400 at the end (#1682).</summary>
+    public static long BonusAt(double hour) => Bonus + (long)Math.Round(hour / StoryHours * 30) * 10;
+
+    /// <summary>
+    /// What amounts for finds are multiplied by: 1 at the start of the story, 3 at its end, by the furthest milestone
+    /// this player passed.
+    /// </summary>
+    public static double Growth(Func<string, bool> done)
+    {
+        var hour = 0.0;
+        foreach (var m in Milestones)
+            if (m.Hour > hour && done(m.Step)) hour = m.Hour;
+        return 1 + 2 * Math.Min(hour, StoryHours) / StoryHours;
+    }
     public const double MaxGapHours = 3.5;
 
     public static readonly PaceMilestone[] Milestones =
@@ -66,7 +82,8 @@ public sealed class PaceSystem(IWallet wallet) : ISystem
     public void On(IEvent happened, SimContext context)
     {
         if (happened is not StepCompleted done || Of(done.Step) is not { } m) return;
-        wallet.Earn(done.Player, Bonus, m.Name, context);
-        context.Publish(new PaceMilestoneReached(done.Player, m.Id, m.Name, Bonus));
+        var bonus = BonusAt(m.Hour);
+        wallet.Earn(done.Player, bonus, m.Name, context);
+        context.Publish(new PaceMilestoneReached(done.Player, m.Id, m.Name, bonus));
     }
 }

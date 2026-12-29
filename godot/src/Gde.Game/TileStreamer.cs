@@ -237,6 +237,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             }
             var before = Time.GetTicksUsec();
             Upload(tile, part);
+            Audit.AuditProbe.Loads?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"tegel {tile.X:0},{tile.Y:0} {(part.Mesh is null ? part.Kind.ToString() : part.MeshKind.ToString())} {(Time.GetTicksUsec() - before) / 1000.0:0} ms"));
             if (part.Detail != 0) tile.DetailPending--;
             else if (--tile.Pending == 0) Completed(tile, x, y);
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
