@@ -72,6 +72,24 @@ public sealed partial class TransportHub : Node
             }
             return count == 0 ? lines + "\n" + texts[new TextKey("transit.board.none")] : lines;
         };
+        // and beside the station shelters, with the rows of the departure panel
+        var stops = new List<int>();
+        var departures = new RealDeparture[4];
+        scene.StopBoardText = board =>
+        {
+            if (scene.Real is not { } real) return board.Stop;
+            StationBoards.Stops(real, board, stops);
+            var count = real.Departures(stops, session.Clock.Day, session.Clock.Hour, departures);
+            var lines = board.Stop;
+            for (var i = 0; i < count; i++)
+            {
+                var (line, train, destination, time) = departures[i];
+                lines += "\n" + string.Format(texts[new TextKey(train ? "transit.board.real_train" : "transit.board.real_bus")],
+                    $"{time / 3600 % 24:00}:{time / 60 % 60:00}", line, destination);
+                if (time >= 86400) lines += " " + texts[new TextKey("transit.board.tomorrow")];
+            }
+            return count == 0 ? lines + "\n" + texts[new TextKey("transit.board.none")] : lines;
+        };
         AddChild(_board = new BoardPanel(session, scene, texts, _live));
         AddChild(_boarding = new BoardingView(session, scene));
     }

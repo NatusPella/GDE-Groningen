@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): op elk perron staat nu een dak met klok, banken, lamp en borden, ook bij stations zonder stationsgebouw; alle stationsgebouwen hebben een stationshal met loket waar je in kunt, en waar een stationsabri staat verdwijnt de gewone abri van de straat. Naast die abri's hangt een vertrekbord met de eerstvolgende bussen op de spelklok, en de stationstunnels met hun trappen hebben tegelwanden, leuningen, traptreden en lampen. Samen spelen: de wereld is voor iedereen gelijk. De wereld en de interieurs moeten hiervoor opnieuw gebakken worden.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): elk spel heeft een eigen stem, de eerste dienst van een bijbaan vertelt een verhaaltje, en in Dorpscafé De Zeedijk kun je sjoelen. Samen spelen: per speler; sjoelen speel je tegen elkaar.
 - Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.

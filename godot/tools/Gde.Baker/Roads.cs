@@ -196,6 +196,7 @@ internal sealed partial class TileBaker
         var sides = Sides(road.Points);
         var along = 0f;
         var total = 0f;
+        var passage = road.Category is "foot" or "cycle" && road.Points.Any(p => StationData.IsStationPassage(originX + p.X, originY + p.Y));
         for (var i = 1; i < road.Points.Length; i++) total += Vector2.Distance(road.Points[i - 1], road.Points[i]);
         var (startMix, endMix) = (BlendAt(road, 0, color), BlendAt(road, road.Points.Length - 1, color));
         for (var i = 0; i < road.Points.Length - 1; i++)
@@ -224,6 +225,8 @@ internal sealed partial class TileBaker
             else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1]);
             else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
             else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
+            if (passage && structure is Profile.Tunnel or Profile.Cutting)
+                StationPassage(mesh, a, b, sa, sb, za + layer, zb + layer, half + 0.6f, structure == Profile.Tunnel);
         }
         if (road.Tunnel) return;
         EndCaps(road, color, layer, false);

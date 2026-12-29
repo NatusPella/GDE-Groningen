@@ -89,6 +89,7 @@ public sealed class TransitScene
         (_data, _bridges, _ground) = (data, bridges, ground);
         parent.AddChild(_root);
         _track = new TrackMesh(_root, data);
+        _stationBoards = new StationBoardView(_root, ground);
         _bridgeMeshes = new BridgeMeshes(_root, bridges, ground);
         _air = new AirView(_root);
         _cars = new ExtraFleet(_root, 168);
@@ -170,6 +171,7 @@ public sealed class TransitScene
 
         _buses.Begin();
         ShowStationBoard(clock, x, y);
+        _stationBoards.Tick(StopBoardText, clock.Day * 86400.0 + clock.DaySeconds, x, y);
         DrawJourneys();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
         var signs = 0;
@@ -198,6 +200,10 @@ public sealed class TransitScene
 
     /// <summary>What the departure board of a station reads.</summary>
     public Func<RailStation, string>? BoardText { get; set; }
+
+    /// <summary>What the board beside a station shelter reads.</summary>
+    public Func<StationBoard, string>? StopBoardText { get; set; }
+    private readonly StationBoardView _stationBoards;
 
     private const double BoardReach = 60, BoardEvery = 5;
     private Label3D? _departureBoard;
@@ -399,6 +405,7 @@ public sealed class TransitScene
         // no station name over a film: it would be cut off above the actors
         foreach (var (node, fx, fy, _) in _fixed)
             if (node is Label3D) node.Visible = !(TrainHidden?.Invoke(fx, fy) ?? false);
+        _stationBoards.Draw(originX, originY);
         if (_departureBoard is { Visible: true })
             _departureBoard.Position = new Vector3((float)(_boardPosition.X - originX), (float)_boardPosition.Height, (float)(_boardPosition.Y - originY));
         if ((_stopTimer -= delta) <= 0)

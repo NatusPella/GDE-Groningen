@@ -158,6 +158,25 @@ internal sealed class Heroes
         return heroes;
     }
 
+    /// <summary>A roof with clock, benches and boards on every platform strip, the country halts too (#1740).</summary>
+    public void AddPlatformSets(IEnumerable<Perron> rows)
+    {
+        var made = new Dictionary<(double, double), (int Near, int Far)>();
+        foreach (var spot in PlatformSets.On(rows.Select(r => (r.Id, r.Line))))
+        {
+            if (!made.TryGetValue((spot.Len, spot.Wid), out var model))
+            {
+                model = made[(spot.Len, spot.Wid)] = (Models.Count, Models.Count + 1);
+                foreach (var far in (ReadOnlySpan<bool>)[false, true])
+                    Models.Add(Finish(Gde.Baker.Models.StationModels.PlatformSetModel(spot.Len, spot.Wid, far), 0));
+            }
+            var tile = Tile(spot.X, spot.Y);
+            if (!_places.TryGetValue(tile, out var list)) _places[tile] = list = [];
+            list.Add(new Placement(spot.X, spot.Y, (float)spot.Z, (float)spot.Angle, model.Near, model.Far));
+            Places++;
+        }
+    }
+
     // vertices in columns and index deltas
     private static (byte Flags, Framing.Model Model) ReadModel(BinaryReader r)
     {
