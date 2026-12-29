@@ -29,6 +29,9 @@ public sealed partial class StreetSystem
     private readonly List<Maneuver> _moving = [];
     private readonly HashSet<long> _double = [];
     private readonly List<(double X, double Y)> _standing = [];
+    private readonly List<Vehicle> _others = [];
+    // places whose way in or out was blocked: asked again when the hour turns, not every sweep
+    private readonly Dictionary<long, int> _refused = [];
     private double _next;
 
     /// <summary>Where a car of the street stands or crawls in the lane, for the traffic to stop behind.</summary>
@@ -43,6 +46,14 @@ public sealed partial class StreetSystem
     }
 
     private bool MayStart(SimContext context) => _moving.Count < AtOnce && context.Tick * context.Delta >= _next;
+
+    private bool Refused(long key) => _refused.TryGetValue(key, out var hour) && hour == Hour;
+
+    private bool Refuse(long key)
+    {
+        _refused[key] = Hour;
+        return false;
+    }
 
     // a cubic curve from the place to the lane: points p0 to p3
     private static List<Step>? Turn(Bay bay, double x, double y, double heading, out int side)
@@ -103,9 +114,11 @@ public sealed partial class StreetSystem
 
     private bool StartLeaving(SimContext context, long key, Bay bay, Vehicle v)
     {
-        if (Turn(bay, v.X, v.Y, v.Heading, out var side) is not { } path) return false;
+        if (Refused(key) || Turn(bay, v.X, v.Y, v.Heading, out var side) is not { } path) return false;
         var end = path[^1];
         path.AddRange(Road(_bays.Drive((end.X, end.Y), bay.Lane!.Value, 90, back: false)));
+        // something in the way of the turn: the car stays and goes when nobody looks
+        if (!PathClear(path, v.Spec, v)) return Refuse(key);
         _moving.Add(new Maneuver { Key = key, Vehicle = v.Id, Path = path, Leaving = true, Side = side, X = v.X, Y = v.Y });
         _next = context.Tick * context.Delta + Pause;
         return true;
@@ -114,7 +127,7 @@ public sealed partial class StreetSystem
     // the same way as leaving, driven the other way round, after the road that leads to it
     private bool StartArriving(SimContext context, Bay bay)
     {
-        if (Plan(bay) is not var (model, paint, x, y, heading) || !vehicles.Catalog.TryGet(model, out var size) || !Room(x, y, heading, size)) return false;
+        if (Refused(bay.Key) || Plan(bay) is not var (model, paint, x, y, heading) || !vehicles.Catalog.TryGet(model, out var size) || !Room(x, y, heading, size)) return false;
         if (Turn(bay, x, y, heading, out var side) is not { } turn) return false;
         turn.Reverse();
         var line = _bays.Drive((turn[0].X, turn[0].Y), bay.Lane!.Value, 80, back: true);
@@ -122,6 +135,11 @@ public sealed partial class StreetSystem
         var path = Road(line);
         if (path.Count == 0) return false;
         path.AddRange(turn);
+        // checked from the place outwards, so what already stands close beside the place does not count
+        path.Reverse();
+        var clear = PathClear(path, size, null);
+        path.Reverse();
+        if (!clear) return Refuse(bay.Key);
         var v = Spawn(model, paint, path[0].X, path[0].Y, path[0].Heading);
         _held[bay.Key] = new Held(v.Id.Value, x, y);
         _placed[bay.Key] = bay;
@@ -139,7 +157,7 @@ public sealed partial class StreetSystem
             // taken, hit or gone: from here it is a car like any other
             if (v is null || Occupied(v, context) || Square(v.X - m.X, v.Y - m.Y) > 0.25 || v.Health < 100)
             {
-                if (v is not null) v.Indicator = 0;
+                if (v is not null) (v.Indicator, v.Rolling) = (0, 0);
                 _moving.RemoveAt(i);
                 continue;
             }
@@ -159,7 +177,7 @@ public sealed partial class StreetSystem
             }
             if (!m.Leaving && done)
             {
-                v.Indicator = 0;
+                (v.Indicator, v.Rolling, v.Steer) = (0, 0, 0);
                 v.Hazards = false;
                 _moving.RemoveAt(i);
                 continue;
@@ -168,6 +186,7 @@ public sealed partial class StreetSystem
             if (done || InTheWay(context, v, m.Path[Math.Min(index + 4, m.Path.Count - 1)]))
             {
                 m.Waited += context.Delta;
+                v.Rolling = 0;
                 v.Hazards = done || m.Waited > 3;
                 continue;
             }
@@ -185,8 +204,54 @@ public sealed partial class StreetSystem
             v.Heading = from.Heading + Math.IEEERemainder(to.Heading - from.Heading, 2 * Math.PI) * f;
             v.Z = world.GroundHeight(v.X, v.Y);
             v.Indicator = here.Turning ? m.Side : 0;
+            (v.Rolling, v.Steer) = Wheels(m.Path, at, v.Spec, speed);
             (m.X, m.Y) = (v.X, v.Y);
         }
+    }
+
+    // wheel speed (negative in reverse) and steering -1..1 from the next bit of the path
+    private static (double Rolling, double Steer) Wheels(List<Step> path, int at, VehicleSpec size, double speed)
+    {
+        var (from, to) = (path[at], path[Math.Min(at + 2, path.Count - 1)]);
+        double dx = to.X - from.X, dy = to.Y - from.Y, length = Math.Sqrt(dx * dx + dy * dy);
+        if (length < 0.01) return (0, 0);
+        var back = dx * Math.Cos(from.Heading) + dy * Math.Sin(from.Heading) < 0;
+        var turned = Math.IEEERemainder(to.Heading - from.Heading, 2 * Math.PI);
+        var steer = Math.Atan(size.Length * 0.6 * turned / (back ? -length : length)) / 0.5;
+        return (back ? -speed : speed, Math.Clamp(steer, -1, 1));
+    }
+
+    private const double PathStep = 0.8, PathChecked = 30, Brush = -0.15;
+
+    /// <summary>
+    /// Whether a car can be moved along this path from its start: no wall, water or other vehicle on the way. Only the
+    /// first stretch is looked at, further on it is the lane. What already touches it at the start does not count.
+    /// </summary>
+    private bool PathClear(List<Step> path, VehicleSpec size, Vehicle? self)
+    {
+        if (path.Count == 0) return false;
+        var start = path[0];
+        _others.Clear();
+        var list = vehicles.Vehicles;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var other = list[i];
+            if (other != self && Square(other.X - start.X, other.Y - start.Y) < (PathChecked + 8) * (PathChecked + 8)
+                && !Overlap(start.X, start.Y, start.Heading, size, other, Brush)) _others.Add(other);
+        }
+        double gone = 0, since = 0;
+        for (var i = 1; i < path.Count && gone < PathChecked; i++)
+        {
+            var step = path[i];
+            var d = Math.Sqrt(Square(step.X - path[i - 1].X, step.Y - path[i - 1].Y));
+            (gone, since) = (gone + d, since + d);
+            if (since < PathStep && i != path.Count - 1) continue;
+            since = 0;
+            if (!Free(step.X, step.Y, step.Heading, size, 0)) return false;
+            foreach (var other in _others)
+                if (Square(other.X - step.X, other.Y - step.Y) < 64 && Overlap(step.X, step.Y, step.Heading, size, other, Brush)) return false;
+        }
+        return true;
     }
 
     private static bool InTheWayOf(double x, double y, Vehicle v, Step to)
@@ -202,7 +267,11 @@ public sealed partial class StreetSystem
             if (players[i].Connected && InTheWayOf(players[i].Position.X, players[i].Position.Y, v, to)) return true;
         var list = vehicles.Vehicles;
         for (var i = 0; i < list.Count; i++)
-            if (list[i] != v && InTheWayOf(list[i].X, list[i].Y, v, to)) return true;
+        {
+            var other = list[i];
+            if (other != v && Square(other.X - to.X, other.Y - to.Y) < 64 && Overlap(to.X, to.Y, to.Heading, v.Spec, other, Brush)
+                && !Overlap(v.X, v.Y, v.Heading, v.Spec, other, Brush)) return true;
+        }
         return false;
     }
 

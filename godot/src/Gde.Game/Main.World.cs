@@ -192,7 +192,7 @@ public partial class Main
             var dress = v.StolenBy is null && !v.Passing ? _session.Looks.Of(v.Driver ?? Me, v.Spec.Id) : null;
             var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
-            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed,
+            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
                 (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,

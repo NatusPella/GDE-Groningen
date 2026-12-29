@@ -27,7 +27,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.String(v.Spec.Id);
             w.Position(v.Position);
             w.F32((float)v.Heading);
-            w.F32((float)v.Speed);
+            w.F32((float)(v.Speed != 0 ? v.Speed : v.Rolling));
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
             w.U16((ushort)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null && !(v.Spec.Family == Gde.Vehicles.VehicleFamily.Plane && !v.OnGround && !v.Input.GearDown) ? 0 : 8) | (v.Bike.Pitch > 0.15 ? 16 : v.Bike.Pitch < -0.1 ? 32 : 0) | (v.Driver is { } by && session.SideJobs.BusDoorsOpen(by) ? 64 : 0)
