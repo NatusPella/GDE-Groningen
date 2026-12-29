@@ -35,7 +35,6 @@ internal sealed partial class TileBaker
                 if (Side.ConcreteBarrier(work.X, work.Y))
                 {
                     ConcreteBarrier(a, b);
-                    Instance(InstanceKind.NoiseWall, at, ground, work.Length, -work.Angle);
                 }
                 else Pieces(InstanceKind.GuardRail, a, b);
                 break;

@@ -13,7 +13,7 @@ internal sealed partial class TileBaker
     private static readonly uint ScreenPost = Style.Rgb(0x3b3f42), PanelDark = Style.Rgb(0x55504a), PanelRib = Style.Rgb(0x6a645c),
         ScreenBase = Style.Rgb(0xb4b1a8), BrickWall = Style.Rgb(0x8b4c3a, Gde.World.Surface.Brickwork), ScreenCap = Style.Rgb(0xc4c0b6),
         GlassRail = Style.Rgb(0x9fc0c8), Barrier = Style.Rgb(0xc3c0b6);
-    private static readonly uint[] Leaves = [Style.Rgb(0x3f5f2c), Style.Rgb(0x4d7234), Style.Rgb(0x35502a), Style.Rgb(0x5b7a32), Style.Rgb(0x46682f)];
+    private static readonly uint[] Leaves = [Style.Rgb(0x466a30), Style.Rgb(0x4f7536), Style.Rgb(0x416330), Style.Rgb(0x567a34), Style.Rgb(0x4a6e32)];
 
     private const float LampReach = 10;
 
@@ -184,6 +184,8 @@ internal sealed partial class TileBaker
             case ScreenType.Green:
                 // a low concrete foot and ivy over the rest, in tufts of different greens
                 Cap(0, 0.7f, 0.22f, ScreenBase);
+                // closed from foot to top, the tufts stand proud of it
+                Both(a, b, ga, gb, 0.7f, height, 0.13f, Leaves[0]);
                 const float tile = 0.75f;
                 for (var s = 0f; s < length - 0.01f; s += tile)
                 {
@@ -192,7 +194,7 @@ internal sealed partial class TileBaker
                     for (var up = 0.7f; up < height - 0.01f; up += tile)
                     {
                         var h = Style.Unit(originX + p.X + up * 7.3, originY + p.Y, 21);
-                        Both(p, q, g, g, up, MathF.Min(height, up + tile), 0.14f + h * 0.14f, Leaves[(int)(h * 997) % Leaves.Length]);
+                        Both(p, q, g, g, up, MathF.Min(height, up + tile), 0.15f + h * 0.12f, Leaves[(int)(h * 997) % Leaves.Length]);
                     }
                 }
                 Cap(height, height + 0.1f, 0.3f, Leaves[2]);
@@ -215,6 +217,20 @@ internal sealed partial class TileBaker
     /// <summary>A concrete safety barrier along a to b.</summary>
     private void ConcreteBarrier(Vector2 a, Vector2 b)
     {
+        var count = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / PieceLength));
+        for (var i = 0; i < count; i++)
+        {
+            Vector2 p = Vector2.Lerp(a, b, (float)i / count), q = Vector2.Lerp(a, b, (float)(i + 1) / count);
+            // a line mapped across a road leaves the road open
+            if (NearestRoad((p + q) / 2, 1) is { } road && road.Distance < -0.5f) continue;
+            // nor does a barrier stand square to the road beside it
+            if (NearestRoad((p + q) / 2, 3) is { } beside && p != q && MathF.Abs(Vector2.Dot(Vector2.Normalize(q - p), Vector2.Normalize(beside.Direction))) < 0.5f) continue;
+            BarrierPiece(p, q);
+        }
+    }
+
+    private void BarrierPiece(Vector2 a, Vector2 b)
+    {
         var length = Vector2.Distance(a, b);
         if (length < 0.1f) return;
         var across = new Vector2(a.Y - b.Y, b.X - a.X) / length;
@@ -230,6 +246,7 @@ internal sealed partial class TileBaker
         }
         Geometry.Quad(mesh, Geometry.At(a - across * 0.12f, ga + 0.85f), Geometry.At(b - across * 0.12f, gb + 0.85f),
             Geometry.At(b + across * 0.12f, gb + 0.85f), Geometry.At(a + across * 0.12f, ga + 0.85f), Vector3.UnitY, Barrier);
+        Instance(InstanceKind.NoiseWall, mid, (ga + gb) / 2, length, -MathF.Atan2(b.Y - a.Y, b.X - a.X));
     }
 
     private bool RealLampNear(Vector2 p, float reach)

@@ -1,14 +1,15 @@
 {
   "about": "What a drive along the southern ring (reference pictures, not in the repository) showed that the BGT does not hold. World metres, y grows to the south. Heights are estimates.",
   "screens": [
-    { "from": [-2300, 2380], "to": [-1050, 2260], "side": "south", "type": "green", "height": 4, "why": "A7 west of the ring: planted wall on the right going east, before the BGT screen begins" },
-    { "from": [-640, 2010], "to": [-190, 1890], "side": "south", "type": "green", "height": 4, "why": "planted wall before Julianaplein" },
-    { "from": [-180, 1885], "to": [60, 1800], "side": "south", "type": "glass", "height": 3, "why": "glass screen with dark posts at Julianaplein" },
+    { "from": [-2300, 2674], "to": [-1850, 2664], "side": "south", "type": "green", "height": 4, "why": "A7 west of the ring: planted wall on the right going east, before the BGT screen begins" },
+    { "from": [-1850, 2664], "to": [-1100, 2303], "side": "south", "type": "green", "height": 4, "why": "the same wall round the bend" },
+    { "from": [-650, 2073], "to": [-200, 1891], "side": "south", "type": "green", "height": 4, "why": "planted wall before Julianaplein" },
+    { "from": [-200, 1891], "to": [60, 1810], "side": "south", "type": "glass", "height": 3, "why": "glass screen with dark posts at Julianaplein" },
     { "from": [70, 1795], "to": [480, 1650], "side": "both", "type": "green", "height": 4, "why": "Ring Zuid east of Julianaplein up to the first deck" }
   ],
   "trees": [
-    { "from": [-640, 2010], "to": [480, 1650], "side": "south", "why": "row of young poplars on the outer verge of Ring Zuid" },
-    { "from": [-640, 2000], "to": [-190, 1880], "side": "north", "why": "row of young poplars west of Julianaplein" },
+    { "from": [-650, 2073], "to": [480, 1650], "side": "south", "why": "row of young poplars on the outer verge of Ring Zuid" },
+    { "from": [-650, 2031], "to": [-200, 1880], "side": "north", "why": "row of young poplars west of Julianaplein" },
     { "from": [1400, 1020], "to": [2100, 650], "side": "south", "why": "row of young poplars past Europapark" }
   ],
   "screenTypes": [
