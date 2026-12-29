@@ -336,6 +336,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     /// <summary>Where the running shift wants the player, for the beacon and the maps; null without a shift.</summary>
     public WorldPos? GoalAt => Working ? View.Marker : null;
 
+    /// <summary>Where the beets of the running harvest shift are brought, null outside one.</summary>
+    public WorldPos? BeetHeap => Working && View.Job.Contains("bieten", StringComparison.Ordinal) ? jobs.Data.Jobs[View.Job].Start : null;
+
     /// <summary>The goal of the running shift in a few words; the whole sentence where there is no shorter one.</summary>
     public string ShortGoal(TextKey goal)
     {
