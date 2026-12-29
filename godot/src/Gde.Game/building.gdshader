@@ -26,8 +26,8 @@ float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(gde_fract_hash(i), gde_fract_hash(i + vec2(1.0, 0.0)), f.x),
-        mix(gde_fract_hash(i + vec2(0.0, 1.0)), gde_fract_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    return mix(mix(gde_corner_hash(i), gde_corner_hash(i + vec2(1.0, 0.0)), f.x),
+        mix(gde_corner_hash(i + vec2(0.0, 1.0)), gde_corner_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // noise with cells of 1 in p, fading to its mean when a cell gets smaller than a pixel

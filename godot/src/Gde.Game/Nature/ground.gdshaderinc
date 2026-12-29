@@ -5,8 +5,8 @@ float gde_ground_noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(gde_fract_hash(i), gde_fract_hash(i + vec2(1.0, 0.0)), f.x),
-        mix(gde_fract_hash(i + vec2(0.0, 1.0)), gde_fract_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    return mix(mix(gde_corner_hash(i), gde_corner_hash(i + vec2(1.0, 0.0)), f.x),
+        mix(gde_corner_hash(i + vec2(0.0, 1.0)), gde_corner_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 bool gde_is(vec3 rgb, vec3 bytes) {

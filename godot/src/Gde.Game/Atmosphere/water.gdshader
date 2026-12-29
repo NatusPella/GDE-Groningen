@@ -21,9 +21,6 @@ global uniform float gde_caustics;
 // The wave trains run one fixed way, the summer south-westerly. The wind of the day turns a little every tick, and its
 // direction times a position kilometres from the origin threw the phase of a wave about from frame to frame.
 const vec2 PREVAILING = vec2(0.76, 0.65);
-// the noise is read on grids turned away from the map, or its square cells show as a chequer on open water
-const mat2 TURN_A = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80));
-const mat2 TURN_B = mat2(vec2(0.34, 0.94), vec2(-0.94, 0.34));
 global uniform vec4 gde_wake0;
 global uniform vec4 gde_wake1;
 global uniform vec4 gde_wake2;
@@ -113,15 +110,15 @@ void fragment() {
     float cross_fade = abs(ph0 * 2.0 - 1.0);
     vec2 wind_dir = gde_wind.xy;
     vec2 drift = wind_dir * 5.0;
-    float r0 = gde_noise(TURN_A * (world - drift * ph0) * 0.9);
-    float r1 = gde_noise(TURN_B * (world - drift * ph1) * 0.9 + 17.0);
+    float r0 = gde_noise((world - drift * ph0) * 0.9);
+    float r1 = gde_noise((world - drift * ph1) * 0.9 + 17.0);
     float ripple = mix(r0, r1, cross_fade);
 
     // bent wave trains: straight ones crossing each other make a lattice of glints
-    vec2 bent = world + (vec2(gde_noise(TURN_A * world * 0.13), gde_noise(TURN_B * world * 0.11 + 31.0)) - 0.5) * 6.0;
+    vec2 bent = world + (vec2(gde_noise(world * 0.13), gde_noise(world * 0.11 + 31.0)) - 0.5) * 6.0;
     vec2 n = slope(bent, PREVAILING, 1.1, -CLOCK(13)) * 0.035 + slope(bent, vec2(-0.42, 0.91), 1.7, CLOCK(10)) * 0.03
         + slope(bent, vec2(0.6, -0.8), 3.4, CLOCK(21)) * 0.015;
-    n += (vec2(ripple, gde_noise(TURN_B * world * 1.9 + circling(CLOCK(3), 1.2))) - 0.5) * 0.09;
+    n += (vec2(ripple, gde_noise(world * 1.9 + circling(CLOCK(3), 1.2))) - 0.5) * 0.09;
     // a swell that only the light shows, more of it out on wide water
     n += slope(world, PREVAILING, 0.27, -CLOCK(11)) * 0.05 * smoothstep(6.0, 10.0, shore) * (0.5 + gde_wind.w);
     if (gde_rain > 0.05) {
