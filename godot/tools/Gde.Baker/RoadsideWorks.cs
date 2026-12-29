@@ -285,7 +285,7 @@ internal sealed partial class TileBaker
             {
                 var p = (a + b) / 2;
                 if (MappedScreenNear(new Point(originX + p.X, originY + p.Y), 2)) return;
-                if (NearestRoad(p, 2, (r, _) => Cars(r)) is not null) return;
+                if (NearestRoad(p, 2, (r, _) => Cars(r)) is not null || InBuilding(p)) return;
                 var h = Style.Unit(originX + p.X, originY + p.Y, 23);
                 Instance(InstanceKind.Poplar, p, Terrain(p), 0.55f + h * 0.2f, h * MathF.Tau);
             });

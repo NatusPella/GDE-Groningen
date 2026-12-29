@@ -349,6 +349,7 @@ internal sealed partial class TileBaker
             Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
             Geometry.Wall(mesh, p, q, za - 0.02f, zb - 0.02f, MathF.Max(ta, za), MathF.Max(tb, zb), -Vector2.Normalize(sa + sb) * sign, wall);
         }
+        SunShade(a, b, sa, sb, za, zb, ta, tb, half, covered);
         if (!covered) return;
         // portal faces, so that no gap shows between the ceiling and the ground where the tunnel opens
         Vector2 left = sa * half, right = sb * half;
@@ -359,6 +360,23 @@ internal sealed partial class TileBaker
             Geometry.Wall(mesh, p, q, y, y, top, top, -Vector2.Normalize(facing), wall);
         }
         Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, Style.Rgb(0x55534e));
+    }
+
+    // Ground meshes throw no shadow, so the sun shone through the earth: the trees above a tunnel or beside a cutting laid
+    // hard blots on the road below. The building meshes do cast: faces just behind the walls and in the roof, unseen.
+    private void SunShade(Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float ta, float tb, float half, bool covered)
+    {
+        var mesh = Mesh(Cell((a + b) / 2), MeshKind.BuildingNear);
+        var colour = Style.Rgb(0x55534e);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * (half + 0.08f) * sign, q = b + sb * (half + 0.08f) * sign;
+            var outward = Vector2.Normalize(sa + sb) * sign;
+            foreach (var facing in new[] { outward, -outward })
+                Geometry.Wall(mesh, p, q, za - 0.02f, zb - 0.02f, MathF.Max(ta, za), MathF.Max(tb, zb), facing, colour);
+        }
+        if (covered)
+            Geometry.Quad(mesh, Geometry.At(a - sa * half, ta + 0.01f), Geometry.At(b - sb * half, tb + 0.01f), Geometry.At(b + sb * half, tb + 0.01f), Geometry.At(a + sa * half, ta + 0.01f), Vector3.UnitY, colour);
     }
 
     // on a viaduct of a motorway: a steel rail inside the parapet and close bars in the railing
@@ -436,6 +454,7 @@ internal sealed partial class TileBaker
                 Geometry.Box(detail, at, g, g + 1.18f, 0.04f, 0.04f, 0, Rail);
             }
         }
+        SunShade(a, b, sa, sb, za, zb, ta, tb, half, covered);
         if (!covered) return;
         Vector2 left = sa * half, right = sb * half;
         foreach (var (p, q, y, top, facing) in new[] { (a - left, a + left, ta, Terrain(a) - 0.04f, a - b), (b - right, b + right, tb, Terrain(b) - 0.04f, b - a) })
