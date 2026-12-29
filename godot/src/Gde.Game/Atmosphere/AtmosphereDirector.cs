@@ -29,6 +29,7 @@ public partial class AtmosphereDirector : Node3D
     private const double SkyInterval = 0.5;
     private double _skyWait;
     private bool _cloudNoise;
+    private readonly bool _openGl = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
 
     private readonly LightMood _mood = new();
     private readonly Storm _storm = new();
@@ -422,7 +423,8 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("night", night);
             _skyMaterial.SetShaderParameter("cover", overcast);
             _skyMaterial.SetShaderParameter("storm", Math.Clamp((rain - 0.2f) * 1.6f, 0, 1));
-            _skyMaterial.SetShaderParameter("volume_steps", _level.Clouds ? _level.CloudSteps : 0);
+            // the OpenGL fallback has no quarter resolution pass: the sky would mix in an empty, black picture
+            _skyMaterial.SetShaderParameter("volume_steps", _level.Clouds && !_openGl ? _level.CloudSteps : 0);
             _skyMaterial.SetShaderParameter("clouds_on", _level.Clouds ? 1f : 0f);
             _skyMaterial.SetShaderParameter("cloud_detail", _level.RichSky ? 1f : 0f);
             _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);

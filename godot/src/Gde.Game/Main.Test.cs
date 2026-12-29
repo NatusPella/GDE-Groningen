@@ -60,8 +60,12 @@ public partial class Main
         return true;
     }
 
+    // --sky-check prints how bright the top of every picture of --shots is
+    private bool _skyCheck;
+
     private void ReadTestArguments(Dictionary<string, string> args)
     {
+        _skyCheck = args.ContainsKey("--sky-check");
         _shots = args.GetValueOrDefault("--shots");
         ReadPointArguments(args);
         _figureSheet = args.GetValueOrDefault("--figures");

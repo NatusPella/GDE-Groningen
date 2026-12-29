@@ -68,5 +68,17 @@ public partial class Main
         var image = GetViewport().GetTexture().GetImage();
         if (_shotSize != default) image.Resize(_shotSize.X, _shotSize.Y, Image.Interpolation.Lanczos);
         image.SavePng(file);
+        if (_skyCheck) GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"sky brightness {TopBrightness(image):0.00}"));
+    }
+
+    // mean brightness of the upper eighth of a picture that looks up: a sky that does not draw is black (shots.sh)
+    private static double TopBrightness(Image image)
+    {
+        double sum = 0;
+        var count = 0;
+        for (var y = 0; y < image.GetHeight() / 8; y += 4)
+        for (var x = 0; x < image.GetWidth(); x += 8, count++)
+            sum += image.GetPixel(x, y).Luminance;
+        return sum / Math.Max(1, count);
     }
 }

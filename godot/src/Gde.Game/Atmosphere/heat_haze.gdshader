@@ -14,6 +14,10 @@ void vertex() {
 
 void fragment() {
     float z = texture(depth, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+    // OpenGL counts depth from -1 to 1
+    z = z * 2.0 - 1.0;
+#endif
     vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
     view.xyz /= view.w;
     vec3 at = (INV_VIEW_MATRIX * vec4(view.xyz, 1.0)).xyz;
