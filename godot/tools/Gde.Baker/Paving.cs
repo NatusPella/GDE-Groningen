@@ -131,7 +131,10 @@ internal sealed partial class TileBaker
             var side = new Vector2(-outward.Y, outward.X);
             Vector2 At(int k) => p + (outward * MathF.Sin(k * MathF.PI / 8) + side * MathF.Cos(k * MathF.PI / 8)) * radius;
             for (var k = 0; k < 8; k++)
+            {
+                if (sidewalk && (Covers(road, (At(k) + At(k + 1)) / 2, y) || Covers(road, (p + At(k) + At(k + 1)) / 3, y))) continue;
                 Geometry.Triangle(mesh, Geometry.At(p, y), Geometry.At(At(k), y), Geometry.At(At(k + 1), y), Vector3.UnitY, color);
+            }
             if (MathF.Abs(road.Above[end]) > 0.2f && !sidewalk)
                 for (var k = 0; k < 8; k++)
                     Geometry.Triangle(Mesh(Cell(p), MeshKind.Drive), Geometry.At(p, y), Geometry.At(At(k), y), Geometry.At(At(k + 1), y), Vector3.UnitY, 0);
@@ -155,7 +158,7 @@ internal sealed partial class TileBaker
             var main = arms.Max(a => Priority(a.Road));
             foreach (var (road, vertex, d, rule, stop, enters) in arms)
             {
-                if (road.Tunnel || !Cars(road) || rule is not (SignalRule or YieldRule)) continue;
+                if (road.Tunnel || !Cars(road) || rule is not (SignalRule or YieldRule) || _exits.Contains((road, vertex))) continue;
                 var path = new Path(road, Sides(road.Points), Layer(road));
                 var node = 0f;
                 for (var i = 1; i <= vertex; i++) node += Vector2.Distance(road.Points[i - 1], road.Points[i]);

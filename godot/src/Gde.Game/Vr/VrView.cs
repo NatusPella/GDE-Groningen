@@ -46,7 +46,7 @@ public sealed partial class VrView : Node3D
             _hands[i].Visible = false;
         }
 
-        _wrist = new Label3D
+        _wrist = new WorldSign
         {
             PixelSize = 0.0006f, FontSize = 40, OutlineSize = 10, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0, 0.08f, 0.02f),

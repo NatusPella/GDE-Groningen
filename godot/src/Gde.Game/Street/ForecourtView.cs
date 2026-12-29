@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Street;
@@ -30,7 +31,7 @@ public sealed partial class ForecourtView : Node3D
             // the green edge with its lettering along the long sides of the canopy
             Box(new Vector3(12, 0.6f, 0.08f), new Vector3(0, 5.6f, side * 4.4f), "1d5f73");
             Box(new Vector3(12, 0.08f, 0.1f), new Vector3(0, 5.34f, side * 4.4f), "e0a526");
-            AddChild(new Label3D
+            AddChild(new WorldSign
             {
                 Text = fascia, FontSize = 96, PixelSize = 0.004f, Position = new Vector3(0, 5.62f, side * 4.46f),
                 Rotation = new Vector3(0, side > 0 ? 0 : MathF.PI, 0),
@@ -40,7 +41,7 @@ public sealed partial class ForecourtView : Node3D
         Box(new Vector3(0.45f, 7, 0.35f), new Vector3(8, 3.5f, -5), "0f7a3a");
         Box(new Vector3(1.5f, 2.7f, 0.3f), new Vector3(8, 5.2f, -5), "16191c");
         foreach (var face in (ReadOnlySpan<float>)[-1, 1])
-            AddChild(new Label3D
+            AddChild(new WorldSign
             {
                 Text = prices, FontSize = 64, PixelSize = 0.004f, Position = new Vector3(8, 5.2f, -5 + face * 0.17f),
                 Rotation = new Vector3(0, face > 0 ? 0 : MathF.PI, 0),

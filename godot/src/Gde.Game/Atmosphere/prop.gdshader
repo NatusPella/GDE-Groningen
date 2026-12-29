@@ -2,11 +2,16 @@
 shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
+#include "res://Nature/film.gdshaderinc"
 
 // vertex alpha 0 marks the parts of a kind with colour variants: they take the tint of the instance
 void vertex() {
 	if (COLOR.a < 0.5) {
 		COLOR.rgb *= INSTANCE_CUSTOM.rgb;
+	}
+	// a post, a sign or a lamp between a film's camera and its speaker is left out of the picture, not of the shade
+	if (distance(INV_VIEW_MATRIX[3].xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz) < 0.01) {
+		VERTEX *= gde_film_shown(MODEL_MATRIX[3].xyz, 0.5, MODEL_MATRIX[3].y + 8.0, 0.5);
 	}
 }
 

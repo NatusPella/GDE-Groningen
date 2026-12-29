@@ -71,7 +71,7 @@ public partial class Main
             inside.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             var box = category.Id == open ? UiTheme.Chosen(0) : UiTheme.Sheet(UiTheme.Paper, 0);
             if (category.Id != open) box.SetBorderWidthAll(0);
-            button.AddThemeStyleboxOverride("normal", box);
+            UiTheme.State(button, "normal", box);
             var id = category.Id;
             button.Pressed += () => { _category = id; redraw(); };
             if (mine.Any(a => a.Fresh)) UiKit.Pin(button, UiKit.Dot(21), 21, -3);

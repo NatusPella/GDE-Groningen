@@ -162,7 +162,12 @@ internal sealed partial class DetailParts
             if (Wanted("pitches"))
                 foreach (var pitch in pitches)
                     if (Inside(pitch.X, pitch.Y)) Field(pitch);
-            if (Wanted("squares")) Squares(Inside);
+            if (Wanted("squares"))
+            {
+                Squares(Inside);
+                FishMarket(Inside);
+                Footbridge(Inside);
+            }
             if (Wanted("flavour"))
             {
                 Billboards(map, Inside);
@@ -259,23 +264,119 @@ internal sealed partial class DetailParts
         Counts["records"] = _recordCount;
     }
 
+    // ---------------------------------------------------------------- the footbridge of Delfzijl West (#1740)
+
+    // over the track between the two stair towers, along the bridge outline of the map (OSM); 6.48 m is the upper
+    // landing of the tower (StationCanopies.StairTower)
+    private void Footbridge(Func<double, double, bool> inside)
+    {
+        const double ax = 22596, ay = -12956.5, bx = 22554, by = -12945, deck = 6.48, half = 1.5;
+        if (!inside(ax, ay)) return;
+        double length = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)), ux = (bx - ax) / length, uy = (by - ay) / length;
+        // a box along the bridge, from and to in metres along it, sideways and up; both sides of every face are drawn
+        void Beam(double from, double to, double left, double right, double low, double high, int colour)
+        {
+            P At(double along, double across, double up) => new(ax + ux * along - uy * across, up, ay + uy * along + ux * across);
+            void Face(P a, P b, P c, P d)
+            {
+                Quad(Near, Following, a, b, c, d, FromHex(colour));
+                Quad(Near, Following, d, c, b, a, FromHex(colour));
+            }
+            foreach (var up in (ReadOnlySpan<double>)[low, high]) Face(At(from, left, up), At(from, right, up), At(to, right, up), At(to, left, up));
+            foreach (var across in (ReadOnlySpan<double>)[left, right]) Face(At(from, across, low), At(from, across, high), At(to, across, high), At(to, across, low));
+            foreach (var along in (ReadOnlySpan<double>)[from, to]) Face(At(along, left, low), At(along, left, high), At(along, right, high), At(along, right, low));
+        }
+        Beam(0, length, -half, half, deck - 0.3, deck, 0x8d9094);
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            var edge = side * (half - 0.06);
+            Beam(0, length, edge - 0.04, edge + 0.04, deck + 1.05, deck + 1.12, 0x3f5a78);
+            Beam(0, length, edge - 0.02, edge + 0.02, deck + 0.55, deck + 0.6, 0x3f5a78);
+            for (var at = 0.1; at < length; at += 2) Beam(at, at + 0.07, edge - 0.035, edge + 0.035, deck, deck + 1.1, 0x3f5a78);
+        }
+        foreach (var at in (ReadOnlySpan<double>)[5, length - 5.4])
+            Beam(at, at + 0.4, -0.2, 0.2, 0, deck - 0.3, 0x6e7276);
+        Count("footbridges");
+    }
+
+    // ---------------------------------------------------------------- the floor of the Vismarkt (#1221)
+
+    // the pedestrian ring of the Vismarkt in the map (OSM): the open square between the Korenbeurs and the Herestraat
+    private static readonly (double X, double Y)[] FishSquare =
+    [
+        (76, 216), (64, 224), (53, 232), (31, 248), (8, 263), (-15, 278), (-39, 292), (-62, 306), (-77, 276), (-44, 260),
+        (-10, 244), (15, 230), (41, 216), (54, 208), (67, 200), (75, 200), (81, 206), (79, 214),
+    ];
+
+    private void FishMarket(Func<double, double, bool> inside)
+    {
+        if (!inside(0, 250)) return;
+        // yellow-brown bricks laid on edge, in courses along the length of the square, each course shifted half a brick
+        int[] bricks = [0xa98a5c, 0x9c7d52, 0xb29566, 0x93744c, 0xa4845a, 0x8d6e4a];
+        const double length = 0.62, width = 0.31, joint = 0.012;
+        const double ux = -0.8473, uy = 0.5311; // the long side of the square
+        bool On(double px, double py)
+        {
+            var within = false;
+            for (int i = 0, j = FishSquare.Length - 1; i < FishSquare.Length; j = i++)
+            {
+                var (a, b) = (FishSquare[i], FishSquare[j]);
+                if (a.Y > py != b.Y > py && px < (b.X - a.X) * (py - a.Y) / (b.Y - a.Y) + a.X) within = !within;
+            }
+            return within;
+        }
+        P At(double along, double across) => new(ux * along - uy * across, 0.05, 250 + uy * along + ux * across);
+        for (var row = -200; row <= 200; row++)
+        for (var k = -180; k <= 180; k++)
+        {
+            double a0 = k * length + (row & 1) * length / 2, o0 = row * width;
+            var middle = At(a0 + length / 2, o0 + width / 2);
+            if (!On(middle.X, middle.Y)) continue;
+            var seed = (row * 7919 + k * 104729) & 0x7fffffff;
+            Quad(Near, Following, At(a0 + joint, o0 + joint), At(a0 + joint, o0 + width - joint), At(a0 + length - joint, o0 + width - joint),
+                At(a0 + length - joint, o0 + joint), FromHex(bricks[seed % bricks.Length]));
+        }
+        Count("squareFloors");
+    }
+
     // ---------------------------------------------------------------- the square of Bourtange (heritagearea.js, the only one)
 
     private void Squares(Func<double, double, bool> inside)
     {
         const double x = 42470, y = 22806, radius = 21;
         if (!inside(x, y)) return;
-        // field stones, grey-brown as in summer pictures of the market square; tiles of 1 m, so that they read as cobbles
-        int[] cobbles = [0x7d7a73, 0x87837b, 0x716f6a, 0x8d857a, 0x79716a];
-        var rings = (int)Math.Ceiling((double)radius);
-        for (var r = 0; r < rings; r++)
+        // field stones, grey-brown as in summer pictures of the market square: small rounded stones close together in
+        // rings, with narrow sandy joints, so that it reads as cobbles and not as loose tiles
+        int[] cobbles = [0x86827a, 0x8c877e, 0x827d75, 0x8a837a, 0x807a72, 0x908a80];
+        const double step = 0.3, joint = 0.01, bed = 0.035, stone = 0.052;
+        P At(double rad, double angle, double up) => new(x + Math.Cos(angle) * rad, up, y + Math.Sin(angle) * rad);
+        for (var k = 0; k < 48; k++)
         {
-            double r0 = radius * r / rings, r1 = radius * (r + 1) / rings;
-            var n = (int)Math.Max(8, JsMath.Round(Math.PI * 2 * r1));
+            double a0 = k * Math.PI / 24, a1 = (k + 1) * Math.PI / 24;
+            Quad(Near, Following, At(0.01, a0, bed), At(0.01, a1, bed), At(radius, a1, bed), At(radius, a0, bed), FromHex(0x78726a));
+        }
+        for (var r = 0; (r + 1) * step <= radius; r++)
+        {
+            double r0 = r * step + joint, r1 = (r + 1) * step - joint;
+            var n = (int)Math.Max(6, JsMath.Round(Math.PI * 2 * (r0 + r1) / 2 / (step * 1.05)));
             for (var k = 0; k < n; k++)
             {
-                P At(double rad, int i) => new(x + Math.Cos((double)i / n * Math.PI * 2) * rad, 0.04, y + Math.Sin((double)i / n * Math.PI * 2) * rad);
-                Quad(Near, Following, At(r0, k), At(r0, k + 1), At(r1, k + 1), At(r1, k), FromHex(cobbles[(r * 3 + k * 7) % cobbles.Length]));
+                // every ring starts somewhere else and every stone is its own size, or the joints would line up
+                var seed = r * 7919 + k * 104729;
+                var turn = (r * 0.618 % 1 + k) / n * Math.PI * 2;
+                var length = Math.PI * 2 / n;
+                double a0 = turn + joint / r1, a1 = turn + length - joint / r1;
+                // a lumpy round stone of eight corners, each pushed in by its own amount: no two are alike and no grid shows
+                double middle = (r0 + r1) / 2, wide = (r1 - r0) / 2, arc = (a1 - a0) / 2, spin = (seed % 11) / 11.0 * 0.6;
+                var centre = At(middle, (a0 + a1) / 2, stone + 0.006);
+                P Rim(int c)
+                {
+                    var turned = (c + spin) * Math.PI / 4;
+                    var reach = 0.96 + 0.14 * ((seed + c * 37) % 9) / 8.0;
+                    return At(middle + Math.Sin(turned) * wide * reach, (a0 + a1) / 2 + Math.Cos(turned) * arc * reach, stone);
+                }
+                var colour = FromHex(cobbles[seed % cobbles.Length]);
+                for (var c = 0; c < 8; c++) Triangle(Near, Following, centre, Rim(c), Rim(c + 1 & 7), colour);
             }
         }
         Count("squareFloors");

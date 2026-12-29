@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Countryside;
 using Gde.Game.Characters;
@@ -81,7 +82,7 @@ public partial class LineUp : Node3D
             Print(name, mesh.GetAabb());
             AddChild(new MeshInstance3D { Mesh = mesh, Position = new Vector3(middle - box.GetCenter().X, lift, 0), Rotation = new Vector3(0, turn, 0) });
         }
-        AddChild(new Label3D { Text = name, Position = new Vector3(middle, -0.45f - (_frame++ % 2) * 0.55f, 1), PixelSize = 0.012f, FontSize = 36, Modulate = Colors.Black, OutlineSize = 0 });
+        AddChild(new WorldSign { Text = name, Position = new Vector3(middle, -0.45f - (_frame++ % 2) * 0.55f, 1), PixelSize = 0.012f, FontSize = 36, Modulate = Colors.Black, OutlineSize = 0 });
         _x += width + Gap;
         return middle;
     }
@@ -92,7 +93,7 @@ public partial class LineUp : Node3D
         for (var metre = 0; metre <= 8; metre++)
         {
             AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(width + 2, metre == 0 ? 0.06f : 0.02f, 0.02f), Material = Flat(0x8890a0) }, Position = new Vector3(width / 2, metre, -6) });
-            AddChild(new Label3D { Text = $"{metre} m", Position = new Vector3(-0.9f, metre + 0.2f, 0), PixelSize = 0.012f, FontSize = 36, Modulate = Colors.Black, OutlineSize = 0 });
+            AddChild(new WorldSign { Text = $"{metre} m", Position = new Vector3(-0.9f, metre + 0.2f, 0), PixelSize = 0.012f, FontSize = 36, Modulate = Colors.Black, OutlineSize = 0 });
         }
         var window = new Vector2I(1920, 640);
         DisplayServer.WindowSetSize(window);

@@ -149,13 +149,15 @@ public partial class Main
     /// The camera comes closer rather than look through a building: a ball swept from the player against the
     /// walls the streamer put in the physics server (what a SpringArm3D does, without its frame of delay).
     /// </summary>
-    private Vector3 Unblocked(Vector3 pivot, Vector3 wanted)
+    private Vector3 Unblocked(Vector3 pivot, Vector3 wanted) => pivot + (wanted - pivot) * (float)ClearShare(pivot, wanted);
+
+    /// <summary>The part of the way from the player to the camera that is free.</summary>
+    private double ClearShare(Vector3 pivot, Vector3 wanted)
     {
-        if (!_manual) return wanted;
+        if (!_manual) return 1;
         _sight ??= new PhysicsShapeQueryParameters3D { Shape = _lens };
         _sight.Transform = new Transform3D(Basis.Identity, pivot);
         _sight.Motion = wanted - pivot;
-        var safe = GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
-        return pivot + _sight.Motion * safe;
+        return GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
     }
 }

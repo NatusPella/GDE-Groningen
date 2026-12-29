@@ -232,7 +232,7 @@ public partial class Main
         ReleaseAll();
         if (_audit is not null) _director?.Reset();
         _sheet?.Close();
-        _counter.Close();
+        _counter?.Close();
         // a pigeon takes no job and starts no activity
         Send(new PigeonMode(Me, false));
         _hud?.SetMenu(false);

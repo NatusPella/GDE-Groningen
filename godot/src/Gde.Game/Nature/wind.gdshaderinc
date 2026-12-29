@@ -7,7 +7,9 @@ global uniform vec3 gde_focus;
 // Horizontal offset (east, south) for something at this world position, per metre of amplitude.
 vec2 gde_sway(vec2 world, float time) {
     vec2 dir = gde_wind.xy;
-    float gust = 0.55 + 0.45 * sin(dot(world, dir) * 0.09 - time * 1.3);
+    // the gusts travel a fixed way: dir turns a little every tick, and times a position kilometres from the origin that
+    // made grass and crowns tremble
+    float gust = 0.55 + 0.45 * sin(dot(world, vec2(0.76, 0.65)) * 0.09 - time * 1.3);
     float ph = world.x * 0.37 + world.y * 0.53;
     float sway = sin(time * 1.7 + ph) * 0.6 + sin(time * 2.9 + ph * 1.7) * 0.4;
     return dir * gust * (0.7 + 0.3 * sway) + vec2(-dir.y, dir.x) * sway * 0.3;

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
@@ -43,6 +44,14 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private readonly StandardMaterial3D _pulse = Unlit(Yellow with { A = 0.7f });
     private readonly StandardMaterial3D _spill = Unlit(new Color("fff0b0", 0), add: true);
 
+    /// <summary>The standing horse of the animal models, or null without them.</summary>
+    public Func<Mesh?> Horse = () => null;
+
+    // the horse and cart on the market square of Bourtange: a slow round that follows from the tick count, so it stands
+    // on the same spot in every game
+    private const double CartReach = 250;
+    private Node3D? _cart;
+
     /// <summary>Whether the player asked for less movement.</summary>
     public Func<bool> Calm = () => false;
 
@@ -66,6 +75,47 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         _spill.AlbedoColor = _spill.AlbedoColor with { A = 0.55f * (night ? 1 : 0.33f) * (0.8f + 0.2f * breath) };
         var (ox, oy) = origin();
         foreach (var g in _groups.Values) g.Root.Position = new Vector3((float)(g.X - ox), 0, (float)(g.Y - oy));
+        DriveCart(ox, oy);
+    }
+
+    private void DriveCart(double ox, double oy)
+    {
+        var (x, y) = focus();
+        var hour = session.Clock.Hour;
+        var out_ = BourtangeCart.Out(hour) && Math.Abs(BourtangeCart.X - x) < CartReach && Math.Abs(BourtangeCart.Y - y) < CartReach && session.World.Terrain is not null;
+        if (_cart is null && out_ && Horse() is { } horse) AddChild(_cart = Cart(horse));
+        if (_cart is null) return;
+        _cart.Visible = out_;
+        if (!out_) return;
+        var (px, py, heading) = BourtangeCart.At(session.Simulation.TickCount);
+        _cart.Position = new Vector3((float)(px - ox), Height(px, py), (float)(py - oy));
+        _cart.Rotation = new Vector3(0, -(float)heading, 0);
+    }
+
+    // the horse ahead (the models face +x), the flat cart with barrels and two spoked wheels behind it, shafts between
+    private static Node3D Cart(Mesh horse)
+    {
+        var root = new Node3D();
+        root.AddChild(new MeshInstance3D { Mesh = horse, Position = new Vector3(1.4f, 0, 0) });
+        var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
+        var shapes = new Countryside.AnimalMeshes.Shapes()
+            .Box(-1.4f, 0.8f, 0, 2.1f, 0.14f, 1.3f, 0x6e4a2a).Box(-1.4f, 1.02f, 0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630)
+            .Box(-1.4f, 1.02f, -0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630).Box(-2.42f, 1.02f, 0, 0.08f, 0.32f, 1.3f, 0x7d5630)
+            // the shafts run along both flanks up to the collar, with the straps that hold the horse in them
+            .Box(0.85f, 0.98f, 0.44f, 2.55f, 0.09f, 0.08f, 0x4a3322).Box(0.85f, 0.98f, -0.44f, 2.55f, 0.09f, 0.08f, 0x4a3322)
+            .Box(1.98f, 1.25f, 0.34f, 0.12f, 0.62f, 0.1f, 0x2a1c10).Box(1.98f, 1.25f, -0.34f, 0.12f, 0.62f, 0.1f, 0x2a1c10)
+            .Box(1.98f, 1.56f, 0, 0.12f, 0.1f, 0.78f, 0x2a1c10).Box(1.98f, 0.95f, 0, 0.12f, 0.1f, 0.78f, 0x2a1c10)
+            .Box(1.0f, 1.42f, 0, 0.14f, 0.07f, 0.92f, 0x2a1c10).Box(1.0f, 1.2f, 0.44f, 0.08f, 0.46f, 0.05f, 0x2a1c10)
+            .Box(1.0f, 1.2f, -0.44f, 0.08f, 0.46f, 0.05f, 0x2a1c10)
+            .Box(0.9f, 1.55f, 0.3f, 2.6f, 0.025f, 0.025f, 0x2a1c10).Box(0.9f, 1.55f, -0.3f, 2.6f, 0.025f, 0.025f, 0x2a1c10)
+            .Box(-1.9f, 1.18f, 0.28f, 0.5f, 0.6f, 0.5f, 0x8a5a2c).Box(-1.9f, 1.18f, -0.3f, 0.5f, 0.6f, 0.5f, 0x8a5a2c)
+            .Box(-1.1f, 1.05f, 0.05f, 0.7f, 0.35f, 0.9f, 0xb89a62).Box(-0.45f, 1.0f, 0, 0.22f, 0.12f, 1.1f, 0x4a3322);
+        foreach (var side in (ReadOnlySpan<float>)[-0.74f, 0.74f])
+            shapes.Box(-1.45f, 0.5f, side, 1.0f, 0.09f, 0.08f, 0x3a2a1c).Box(-1.45f, 0.5f, side, 0.09f, 1.0f, 0.08f, 0x3a2a1c)
+                .Box(-1.45f, 0.99f, side, 0.56f, 0.09f, 0.1f, 0x2a1e14).Box(-1.45f, 0.01f, side, 0.56f, 0.09f, 0.1f, 0x2a1e14)
+                .Box(-1.94f, 0.5f, side, 0.09f, 0.56f, 0.1f, 0x2a1e14).Box(-0.96f, 0.5f, side, 0.09f, 0.56f, 0.1f, 0x2a1e14);
+        root.AddChild(new MeshInstance3D { Mesh = shapes.Build(paint) });
+        return root;
     }
 
     /// <summary>Call between Begin and Draw of the renderer of people.</summary>
@@ -112,6 +162,29 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
 
     private float Height(double x, double y) => (float)session.World.Terrain!.TerrainHeight(x, y);
 
+    // never in the water or in a house; off the road as well where the plan says so, and then not on top of each other
+    private bool Stand(Gde.Places.Dressing set, List<(double X, double Y)> taken, double apart, ref double x, ref double y)
+    {
+        if (!set.OffRoad) return Free(x, y);
+        bool Open(double px, double py) => Free(px, py) && !session.World.Terrain!.OnRoad(px, py)
+            && taken.All(t => (t.X - px) * (t.X - px) + (t.Y - py) * (t.Y - py) >= apart * apart);
+        if (Gde.Places.Dressing.Beside(x, y, Open) is not { } spot) return false;
+        (x, y) = spot;
+        taken.Add(spot);
+        return true;
+    }
+
+    private readonly Dictionary<int, (double X, double Y, double Turn)?> _squares = [];
+
+    // an off-road set moves as one piece to the nearest open pavement; without one, piece by piece (Stand)
+    private (double X, double Y, double Turn)? Square(int index, Gde.Places.Dressing set)
+    {
+        if (!set.OffRoad) return null;
+        if (!_squares.TryGetValue(index, out var at))
+            _squares[index] = at = set.Square((x, y) => Free(x, y) && !session.World.Terrain!.OnRoad(x, y));
+        return at;
+    }
+
     private bool Free(double x, double y) => !session.World.Terrain!.InBuilding(x, y) && !session.World.Terrain.IsWater(x, y);
 
     private static MeshInstance3D Prop(Node3D on, string id, Vector3 at, double yaw, Color accent = default)
@@ -130,7 +203,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = own ?? material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
-    private static void Words(Node3D on, string text, Vector3 at, double yaw, Color colour, float size = 0.14f) => on.AddChild(new Label3D
+    private static void Words(Node3D on, string text, Vector3 at, double yaw, Color colour, float size = 0.14f) => on.AddChild(new WorldSign
     {
         Text = text, Position = at, Rotation = new Vector3(0, (float)yaw, 0), PixelSize = size / 48, FontSize = 48, Modulate = colour, OutlineSize = 0, DoubleSided = false,
         VisibilityRangeEnd = 60,
@@ -244,24 +317,31 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                 if (!set.Shows(run.Step.Id, run.Stage) || Math.Abs(set.X - x) > 300 || Math.Abs(set.Y - y) > 300) continue;
                 Show("mission" + index, set.X, set.Y, "", root =>
                 {
+                    var taken = new List<(double X, double Y)>();
                     foreach (var item in set.Props)
                     {
-                        var (px, py) = set.Spot(set.X, set.Y, item);
-                        // never in the water or in a house
-                        if (!Free(px, py)) continue;
-                        var node = Prop(root, item.Kind, new Vector3((float)item.Along, Height(px, py) + (float)item.Up, (float)item.Side), -item.Angle, new Color("c8261e"));
+                        var square = Square(index, set);
+                        var turn = square?.Turn ?? 0;
+                        var (px, py) = square is { } open ? Gde.Places.Dressing.Turned(open.X, open.Y, turn, item) : set.Spot(set.X, set.Y, item);
+                        if (square is null && !Stand(set, taken, 3, ref px, ref py)) continue;
+                        var node = Prop(root, item.Kind, new Vector3((float)(px - set.X), Height(px, py) + (float)item.Up, (float)(py - set.Y)), -(item.Angle + turn), new Color("c8261e"));
                         if (item.Kind != "spandoek") continue;
                         var banner = item.Text ?? "decor.banner." + set.Banner;
-                        node.Rotation = new Vector3(0, -Mathf.Pi / 2, 0);
-                        Words(node, words(new(banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
-                        Words(node, words(new(banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
+                        node.Rotation = new Vector3(0, -Mathf.Pi / 2 - (float)turn, 0);
+                        // as large as the cloth takes it
+                        var letters = Math.Min(0.6f, 7f / words(new(banner)).Length);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), letters);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), letters);
                     }
                 });
+                var crowd = new List<(double X, double Y)>();
                 for (var i = 0; i < set.People.Length; i++)
                 {
-                    var (px, py) = set.Spot(set.X, set.Y, set.People[i]);
-                    if (!Free(px, py)) continue;
-                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle, People + 100_000 + index * 100 + i,
+                    var square = Square(index, set);
+                    var turn = square?.Turn ?? 0;
+                    var (px, py) = square is { } open ? Gde.Places.Dressing.Turned(open.X, open.Y, turn, set.People[i]) : set.Spot(set.X, set.Y, set.People[i]);
+                    if (square is null && !Stand(set, crowd, 1, ref px, ref py)) continue;
+                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle + turn, People + 100_000 + index * 100 + i,
                         set.People[i].Kind switch
                         {
                             "speler" => CharacterAction.Talk,

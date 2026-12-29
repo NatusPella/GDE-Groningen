@@ -47,7 +47,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Vector2? _promptAt;
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
-    private bool _hasLesson;
+    private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
 
@@ -97,16 +97,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
         lesson.AddChild(_lessonIcon = Icons.Rect("idee", 36, UiTheme.Ink));
         lesson.AddChild(_lesson);
         topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
+        _lessonCard.AddToGroup(UiZones.Panels);
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         top.AddChild(_goal = new GoalBar());
+        _goal.AddToGroup(UiZones.Panels);
 
         // zone C
         var status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
+        topRight.AddToGroup(UiZones.Panels);
         _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
@@ -142,12 +145,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
         messages.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         bottom.AddChild(messages);
         _noticeCard = Add(messages, message, 16, 8);
+        _noticeCard.AddToGroup(UiZones.Panels);
         _noticeCard.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         var sel = UiTheme.Sheet(Selected, 4);
         (sel.ContentMarginLeft, sel.ContentMarginRight, sel.ContentMarginTop, sel.ContentMarginBottom) = (16, 16, 8, 8);
-        _noticeCard.AddThemeStyleboxOverride("panel", sel);
+        UiTheme.Panel(_noticeCard, sel);
         _prompt = UiTheme.Row(30);
         _promptCard = Add(bottom, _prompt, 21, 10);
+        _inviteCard.AddToGroup(UiZones.Panels);
+        _promptCard.AddToGroup(UiZones.Panels);
         _floating = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_floating);
         _floating.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -166,6 +172,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         arm.AddChild(_rounds);
         _weaponCard = Add(right, arm, 21, 9);
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
+        _weaponCard.AddToGroup(UiZones.Panels);
+        _speed.AddToGroup(UiZones.Panels);
 
         // zone F: you, to the right of the minimap
         _beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -175,6 +183,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
         blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
+        _healthCard.AddToGroup(UiZones.Panels);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);
         _areaCard = Add(you, _area, 21, 14);
@@ -282,7 +291,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var size = _promptCard.GetCombinedMinimumSize();
         var spot = _promptAt is { } at ? new Vector2(at.X - size.X / 2, at.Y - size.Y) : default;
         // low on the screen it would lie over the subtitles and the map: then it stays in its column, which they respect
-        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size));
+        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size))
+            && Uncovered(new ScreenPanel(spot.X, spot.Y, size.X, size.Y));
         var parent = there ? _floating : _low;
         if (_promptCard.GetParent() != parent)
         {
@@ -291,6 +301,21 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _promptCard.ResetSize();
         }
         if (there) _promptCard.Position = spot;
+    }
+
+    private readonly List<ScreenPanel> _taken = [];
+
+    // the key hint never lies over a card: then it stays in its own column
+    private bool Uncovered(ScreenPanel wanted)
+    {
+        _taken.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+            if (node is Control part && part != _promptCard && part.IsVisibleInTree() && part.Modulate.A > 0)
+            {
+                var at = part.GetGlobalRect();
+                if (at.HasArea()) _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+            }
+        return Overlap.Free(wanted, _taken);
     }
 
     private void ShowArea(double delta)
@@ -309,7 +334,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
+        _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
+
+    /// <summary>A big moment is up: the message under it waits.</summary>
+    public bool MomentUp { private get; set; }
+
+    /// <summary>A game with a camera of its own: the goal and the tips stay out of its picture.</summary>
+    public bool Quiet { private get; set; }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);
 
@@ -326,7 +359,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         var input = model.Input;
         var visible = model.Visible;
-        if (everything) _money.AddThemeColorOverride("font_color", UiTheme.Good);
+        if (everything) UiTheme.Tint(_money, "font_color", UiTheme.Good);
         if (everything || input.Money != _shown.Money)
         {
             _counting?.Kill();
@@ -340,7 +373,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _shownDelta = model.MoneyDelta;
             _delta.Visible = _shownDelta != 0;
             _delta.Text = _shownDelta == 0 ? "" : (_shownDelta > 0 ? "+" : "") + UiFormat.Money(_shownDelta);
-            _delta.AddThemeColorOverride("font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
+            UiTheme.Tint(_delta, "font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
         }
         if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes || input.Day != _shown.Day)
             _clock.Text = input.ClockMinutes is { } c ? input.Day is { } day ? $"{UiFormat.Clock(c)}  ·  {day}" : UiFormat.Clock(c) : "";
@@ -378,7 +411,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // saving says nothing: the sign is enough, a broken save keeps its words
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
-        _noticeCard.Visible = notice is not null && !saved;
+        _noticeWanted = notice is not null && !saved;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
         var why = notice is { } shown ? Gde.Ui.WantedWhyIcons.For(shown.Text.Id) : null;
         _noticeSign.Visible = why is null;
         _noticeWhy.Visible = why is not null;

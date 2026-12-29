@@ -18,7 +18,7 @@ public sealed record BigMoment(MomentKind Kind, TextKey Head, TextKey Line, stri
         MomentKind.Recap => 9,
         _ => 4.2,
     };
-    /// <summary>A band over the screen, a card in the upper part, or a tag at the edge.</summary>
+    /// <summary>The outcome of a mission, a place or milestone, or a flash at the edge; the first two are small cards.</summary>
     public MomentForm Form => Kind switch
     {
         MomentKind.Passed or MomentKind.Failed => MomentForm.Band,

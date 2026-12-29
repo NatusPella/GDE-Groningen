@@ -3,7 +3,7 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-/// <summary>Road paint, symbols, drains and kerbs (game/js/roadsurface.js markingGeometry and kerbInto).</summary>
+/// <summary>Road paint, symbols, and drains (game/js/roadsurface.js markingGeometry).</summary>
 internal sealed partial class TileBaker
 {
     private static readonly uint LaneRed = Style.Rgb(0x8e3a2e, Surface.Asphalt), Iron = Style.Rgb(0x2d2c2a), Slot = Style.Rgb(0x0d0d0c),
@@ -339,26 +339,5 @@ internal sealed partial class TileBaker
             Strip(path, a, b, (hw - width) * side, 0.08f, Paint, PaintLift);
             for (var s = a + 8; s < b - 3; s += 40) BusText(path, s, middle, side);
         }
-    }
-
-    /// <summary>A kerb of 13 cm along one side of a street segment, where the sidewalk is; open where a road joins.</summary>
-    private void Kerbs(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb)
-    {
-        var mesh = Mesh(cell, MeshKind.Detail);
-        var pieces = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / 4));
-        foreach (var side in (ReadOnlySpan<float>)[1, -1])
-            for (var k = 0; k < pieces; k++)
-            {
-                float t = (float)k / pieces, u = (float)(k + 1) / pieces;
-                Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * side, nb = Vector2.Lerp(sa, sb, u) * side;
-                float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
-                if (Crossed(road, (pa + pb) / 2 + (na + nb) / 2 * (road.Half + 0.3f), (ya + yb) / 2)) continue;
-                Vector2 p = pa + na * road.Half, q = pb + nb * road.Half, p1 = pa + na * (road.Half + 0.13f), q1 = pb + nb * (road.Half + 0.13f),
-                    p2 = pa + na * (road.Half + 0.45f), q2 = pb + nb * (road.Half + 0.45f);
-                Geometry.Wall(mesh, p, q, ya, yb, ya + 0.135f, yb + 0.135f, -Vector2.Normalize(na + nb), Kerb);
-                Geometry.Quad(mesh, Geometry.At(p, ya + 0.135f), Geometry.At(q, yb + 0.135f), Geometry.At(q1, yb + 0.135f), Geometry.At(p1, ya + 0.135f), Vector3.UnitY, Kerb);
-                Geometry.Slope(mesh, Geometry.At(p1, ya + 0.135f), Geometry.At(q1, yb + 0.135f), Geometry.At(q2, yb + 0.015f), Kerb);
-                Geometry.Slope(mesh, Geometry.At(p1, ya + 0.135f), Geometry.At(q2, yb + 0.015f), Geometry.At(p2, ya + 0.015f), Kerb);
-            }
     }
 }

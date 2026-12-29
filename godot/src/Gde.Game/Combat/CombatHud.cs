@@ -115,7 +115,7 @@ public partial class CombatHud : CanvasLayer
     private static Label Outlined(Control parent, int size)
     {
         var label = new Label();
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         parent.AddChild(label);
         return label;

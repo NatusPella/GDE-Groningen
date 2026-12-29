@@ -103,7 +103,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     // one mesh per line of text on a board, shared by every board that says the same
     private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
-    private readonly Font _font = GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
+    private readonly Font _font = Ui.UiTheme.RoadSign;
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
 
     /// <summary>The grass, flowers and shrubs round the player, grown from the ground of the near tiles.</summary>
@@ -290,7 +290,13 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var part in data.Parts)
         {
             if (part.Detail == 0) tile.Pending++;
-            else tile.DetailPending++;
+            // detail that was dropped while it was read is never uploaded: counted, the tile would never settle again
+            else if (part.Detail == tile.Detail) tile.DetailPending++;
+            else
+            {
+                part.Mesh?.Dispose();
+                continue;
+            }
             _uploads.Enqueue((tile, part));
         }
         // an empty tile has nothing to swap in
@@ -560,8 +566,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var most = 0;
         foreach (var m in cell.Meshes)
             if (m.Kind is MeshKind.Ground or MeshKind.BuildingNear) most += m.Indices.Count;
-        List<System.Numerics.Vector3> corners = new(most);
-        List<GreenKind> kinds = new(most / 3);
+        // borrowed: the split keeps a copy of what grows, and this runs for every cell that streams in
+        var corners = ArrayPool<System.Numerics.Vector3>.Shared.Rent(most);
+        var kinds = ArrayPool<GreenKind>.Shared.Rent(most / 3);
+        var triangles = 0;
         foreach (var m in cell.Meshes)
         {
             if (m.Kind is not (MeshKind.Ground or MeshKind.BuildingNear)) continue;
@@ -572,12 +580,14 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 if (m.Normals[first].Y < 0.3f) continue;
                 var colour = m.Colors[first];
                 var grass = m.Kind == MeshKind.Ground && ((colour >> 24) & 15) == Gde.World.Surface.Grass;
-                var kind = grass ? GreenKinds.Of((int)((colour & 255) << 16 | (colour & 0xff00) | ((colour >> 16) & 255))) : GreenKind.Blocked;
-                for (var k = 0; k < 3; k++) corners.Add(m.Positions[m.Indices[t + k]]);
-                kinds.Add(kind);
+                for (var k = 0; k < 3; k++) corners[3 * triangles + k] = m.Positions[m.Indices[t + k]];
+                kinds[triangles++] = grass ? GreenKinds.Of((int)((colour & 255) << 16 | (colour & 0xff00) | ((colour >> 16) & 255))) : GreenKind.Blocked;
             }
         }
-        return GreenScatter.Split([.. corners], [.. kinds], x, z);
+        var patches = GreenScatter.Split(corners.AsSpan(0, 3 * triangles), kinds.AsSpan(0, triangles), x, z);
+        ArrayPool<System.Numerics.Vector3>.Shared.Return(corners);
+        ArrayPool<GreenKind>.Shared.Return(kinds);
+        return patches;
     }
 
     // triangles in their own order, each chunk with only the vertices it uses
@@ -618,6 +628,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var picked = new T[at.Count];
         for (var i = 0; i < picked.Length; i++) picked[i] = from[at[i]];
         return picked;
+    }
+
+    /// <summary>The baked meshes that reach into a box of the scene; they are no nodes, a film cannot find them itself.</summary>
+    public void Solids(Aabb around, List<(Mesh Mesh, Transform3D At)> into)
+    {
+        foreach (var tile in _tiles.Values)
+            foreach (var cell in tile.Cells)
+                foreach (var resource in cell.Resources)
+                    if (resource is Mesh mesh && Place(cell.X, cell.Y) is var at && (at * mesh.GetAabb()).Intersects(around)) into.Add((mesh, at));
     }
 
     private Transform3D Place(double x, double y) => new(Basis.Identity, new Vector3((float)(x - _originX), 0, (float)(y - _originY)));
@@ -1039,12 +1058,13 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         const int size = 48;
         if (!_letters.TryGetValue((sign.Text, sign.Height, sign.Color), out var line))
         {
+            var font = sign.Text.Length <= 3 && sign.Text.All(char.IsAsciiDigit) ? Ui.UiTheme.RoadFigures : _font;
             var mesh = new TextMesh
             {
-                Text = sign.Text, Font = _font, FontSize = size, PixelSize = sign.Height / size, Depth = 0, CurveStep = 4,
+                Text = sign.Text, Font = font, FontSize = size, PixelSize = sign.Height / size, Depth = 0, CurveStep = 4,
                 Material = Ink(sign.Color),
             };
-            _letters[(sign.Text, sign.Height, sign.Color)] = line = (mesh, _font.GetStringSize(sign.Text, HorizontalAlignment.Left, -1, size).X * sign.Height / size);
+            _letters[(sign.Text, sign.Height, sign.Color)] = line = (mesh, font.GetStringSize(sign.Text, HorizontalAlignment.Left, -1, size).X * sign.Height / size);
         }
         var instance = RenderingServer.InstanceCreate2(line.Mesh.GetRid(), world.Scenario);
         RenderingServer.InstanceSetTransform(instance, Lettered(cell, sign));

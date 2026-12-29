@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Activities.Stage;
@@ -88,7 +89,7 @@ internal sealed class StageKit
 
     public Label3D Text(Node3D parent, Vector3 position, string text, float height, Color colour, bool billboard = true)
     {
-        var label = new Label3D
+        var label = new WorldSign
         {
             Text = text, Position = position, Modulate = colour, FontSize = 96, PixelSize = height / 96, OutlineSize = 12,
             Billboard = billboard ? BaseMaterial3D.BillboardModeEnum.Enabled : BaseMaterial3D.BillboardModeEnum.Disabled,

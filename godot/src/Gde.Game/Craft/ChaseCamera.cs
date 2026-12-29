@@ -14,12 +14,21 @@ public sealed class ChaseCamera
     private const double Rate = 4, MaxTurn = 2, FovRate = 3, GroundClear = 3, BalloonTurn = 0.55;
     private double _direction, _back, _up, _fov;
     private bool _placed;
+    // the ground under a craft is stepped: the camera's lowest height goes over the steps evenly
+    private readonly Driving.HeightEase _floor = new(), _rolling = new();
 
-    public void Reset() => _placed = false;
+    public void Reset()
+    {
+        _placed = false;
+        _floor.Reset();
+        _rolling.Reset();
+    }
 
     /// <param name="look">Extra yaw and pitch from the mouse, radians.</param>
-    public CameraPose Follow(Vehicle v, double groundHeight, double dt, double look = 0, double tilt = 0)
+    /// <param name="drawn">Where the craft is drawn this frame, between two ticks; its own state when not given.</param>
+    public CameraPose Follow(Vehicle v, double groundHeight, double dt, double look = 0, double tilt = 0, Driving.Pose? drawn = null)
     {
+        var (atX, atY, atZ, way) = drawn is { } d0 ? (d0.X, d0.Y, d0.Height, d0.Heading) : (v.X, v.Y, v.Z, v.Heading);
         var heli = v.Spec.Family == VehicleFamily.Helicopter;
         var speed = heli ? Math.Sqrt(v.DriftX * v.DriftX + v.DriftY * v.DriftY) : Math.Abs(v.Speed);
         var (back, up, ahead, fov) = v.Spec.Family switch
@@ -28,22 +37,26 @@ public sealed class ChaseCamera
             VehicleFamily.Plane => (18 + speed * 0.15, 5.0, 20.0, 60 + Math.Clamp(speed / 60, 0, 1) * 10),
             _ => (9 + v.Spec.Length + speed * 0.2, 3.5 + v.Spec.Length * 0.25, 8.0, 62.0),
         };
-        var direction = v.Heading;
+        var direction = way;
         if (heli && speed > 4)
         {
-            var d = Math.IEEERemainder(Math.Atan2(v.DriftY, v.DriftX) - v.Heading, Math.Tau);
+            var d = Math.IEEERemainder(Math.Atan2(v.DriftY, v.DriftX) - way, Math.Tau);
             var fade = Math.Clamp(1 - (Math.Abs(d) - 2.2) / 0.7, 0, 1);
             direction += Math.Clamp(d, -0.6, 0.6) * fade * Math.Clamp((speed - 4) / 14, 0, 1);
         }
         Ease(direction, back, up, fov, dt, MaxTurn);
-        return Pose(v.X, v.Y, v.Z, groundHeight, ahead, 1, look, tilt);
+        // taking off and landing roll over steps; in the air the camera keeps to the craft itself
+        if (v.OnGround) atZ = _rolling.Step(atZ, dt);
+        else _rolling.Reset();
+        return Pose(atX, atY, atZ, _floor.Step(groundHeight, dt), ahead, 1, look, tilt);
     }
 
-    public CameraPose Follow(Balloon b, double dt, double look = 0, double tilt = 0)
+    public CameraPose Follow(Balloon b, double dt, double look = 0, double tilt = 0, Driving.Pose? drawn = null)
     {
+        var (atX, atY, atZ) = drawn is { } d0 ? (d0.X, d0.Y, d0.Height) : (b.X, b.Y, b.GroundHeight + b.Altitude);
         var drift = b.Vx * b.Vx + b.Vy * b.Vy > 0.09 ? Math.Atan2(b.Vy, b.Vx) : _direction;
         Ease(drift, 22 + Math.Min(14, b.Altitude * 0.04), 9, 62, dt, BalloonTurn);
-        return Pose(b.X, b.Y, b.GroundHeight + b.Altitude, b.GroundHeight, 0, 4.5, look, tilt);
+        return Pose(atX, atY, atZ, _floor.Step(b.GroundHeight, dt), 0, 4.5, look, tilt);
     }
 
     private void Ease(double direction, double back, double up, double fov, double dt, double maxTurn)

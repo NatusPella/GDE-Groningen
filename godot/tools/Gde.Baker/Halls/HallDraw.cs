@@ -357,8 +357,6 @@ internal static class HallDraw
             var p = At(hall, a, 3.6, 0);
             b.Box(p.X, 1.0, p.Z, 1.4, 2.0, 0.5, 0x7a5a3c, GeoBuilder.Solid, 0, turn, 0);
         }
-        Seat(b, R("atrium"), 1.6, -5);
-        Seat(b, R("atrium"), 1.6, 5);
         var mesh = new List<Vert>();
         b.Build(mesh);
         Case(mesh);

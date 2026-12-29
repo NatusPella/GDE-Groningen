@@ -23,7 +23,14 @@ public partial class Main
     private void AfterTick()
     {
         WakeInside();
-        if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+        if (MyVehicle is { } driven)
+        {
+            TickOwn(driven);
+        }
+        if (Carried && _session.Simulation.Find(Me) is { } carried) TickCarried(carried.Position);
+        TickRides();
+        TickTruth();
+        CameraScene();
         FillActors();
         _counter?.OnEvents(_session.Simulation.LastEvents);
         foreach (var happened in _session.Simulation.LastEvents)

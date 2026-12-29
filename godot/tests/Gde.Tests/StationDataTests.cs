@@ -18,7 +18,7 @@ public static class StationDataTests
     private static List<StationRect> Rows(string file, params string[] types)
     {
         var rows = new List<StationRect>();
-        foreach (var line in File.ReadLines(Path.Combine(Repo(), "game/js/landmarks", file)))
+        foreach (var line in File.ReadLines(JavaScriptGame.File("landmarks/" + file)))
         {
             var type = Regex.Match(line, "\"type\":\"(\\w+)\"");
             if (!type.Success || !types.Contains(type.Groups[1].Value)) continue;
@@ -85,7 +85,7 @@ public static class StationDataTests
     public static void EveryStationBoardHasAShelterAndDepartures()
     {
         var real = Gde.Transit.RealTimetable.Load(Path.Combine(Repo(), "game/data/dienstregeling_groningen.json"));
-        var sites = File.ReadAllText(Path.Combine(Repo(), "game/js/landmarks/herostations_sites.js"));
+        var sites = File.ReadAllText(JavaScriptGame.File("landmarks/herostations_sites.js"));
         var names = Regex.Matches(sites, "\"board\":\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
         Check.That(names.SequenceEqual(StationBoards.All.Select(b => b.Stop)), "the stop names of the JavaScript game");
         var stops = new List<int>();
@@ -106,5 +106,18 @@ public static class StationDataTests
         Check.That(found.Count is >= 1 and <= StationBoards.Shown && found[0] == 0, "the board itself first");
         StationBoards.Near(first.X + 5000, first.Y + 5000, found);
         Check.Equal(0, found.Count);
+    }
+
+    [Test]
+    public static void PlatformBoardsAreTheNearestCanopiesOfTheFile()
+    {
+        var spots = PlatformBoards.Parse("[[0,0,1.02,0],[40,0,1.02,0],[10,0,1.02,0],[500,0,1.02,0],[1,2]]");
+        Check.Equal(4, spots.Length);
+        var found = new List<int>();
+        PlatformBoards.Near(spots, 0, 0, found);
+        Check.That(found.SequenceEqual([0, 2]), "the two nearest, nearest first");
+        PlatformBoards.Near(spots, 0, 300, found);
+        Check.Equal(0, found.Count);
+        Check.Equal(0, PlatformBoards.Load(Path.Combine(Repo(), "no-such-folder")).Length);
     }
 }

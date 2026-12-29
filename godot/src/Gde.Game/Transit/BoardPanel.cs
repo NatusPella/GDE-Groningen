@@ -28,6 +28,7 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
         _rows = UiTheme.Column(2);
         _panel.AddChild(_rows);
         root.AddChild(_panel);
+        _panel.AddToGroup(Ui.UiZones.Panels);
         _panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterRight, Control.LayoutPresetMode.Minsize, 24);
         _panel.GrowHorizontal = Control.GrowDirection.Begin;
         _panel.GrowVertical = Control.GrowDirection.Both;
@@ -37,6 +38,9 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
 
     public void Update(WorldPos at, bool show, double delta)
     {
+        // one card on the right at a time: what one is doing goes before the timetable
+        foreach (var node in GetTree().GetNodesInGroup(Ui.UiZones.Panels))
+            if (node is Activities.JobCard { Visible: true }) show = false;
         if (!show)
         {
             _panel.Visible = false;

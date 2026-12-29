@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Business;
@@ -23,9 +24,9 @@ public sealed partial class BakeRound : CanvasLayer
     {
         Layer = 9;
         ProcessMode = ProcessModeEnum.Always;
-        _label.AddThemeFontSizeOverride("font_size", 44);
+        UiTheme.SetSize(_label, 44);
         _label.AddThemeConstantOverride("outline_size", 12);
-        _label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        UiTheme.Tint(_label, "font_outline_color", UiTheme.Ink);
         AddChild(_label);
         _label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         _label.GrowHorizontal = Control.GrowDirection.Both;

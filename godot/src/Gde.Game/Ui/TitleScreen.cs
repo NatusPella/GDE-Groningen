@@ -235,10 +235,10 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         var focus = TitleArt.Box(Colors.Transparent, 0, P(5), radius + P(5));
         focus.BorderColor = ring;
         focus.SetExpandMarginAll(P(5));
-        button.AddThemeStyleboxOverride("normal", normal);
-        button.AddThemeStyleboxOverride("hover", normal);
-        button.AddThemeStyleboxOverride("pressed", TitleArt.Box(fill, 0, P(3), radius));
-        button.AddThemeStyleboxOverride("focus", focus);
+        UiTheme.State(button, "normal", normal);
+        UiTheme.State(button, "hover", normal);
+        UiTheme.State(button, "pressed", TitleArt.Box(fill, 0, P(3), radius));
+        UiTheme.State(button, "focus", focus);
         var index = _items.Count;
         button.Pressed += chosen;
         button.MouseEntered += button.GrabFocus;

@@ -236,7 +236,7 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         var pieces = c.Pieces.Distinct().ToList();
         var area = neighbourhoodOf?.Invoke(c.Shop);
         var today = day();
-        var stock = ShopStock.Stock(catalog, c.Shop, today, area);
+        var stock = ShopStock.Shelves(catalog, c.Shop, today, area);
         if (pieces.Count == 0 || !pieces.All(stock.Contains))
         {
             Refuse(c.Player, Texts.NotSold, context);

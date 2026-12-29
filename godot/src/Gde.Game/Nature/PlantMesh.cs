@@ -134,5 +134,6 @@ internal sealed class PlantMesh
         return mesh;
     }
 
-    public static Color Rgb(int hex) => Color.Color8((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
+    public static Color Rgb(int hex) => Color.Color8((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex,
+        (byte)((hex & Gde.World.GreenScatter.WhereGreen) != 0 ? 128 : 255));
 }

@@ -56,8 +56,8 @@ public static partial class Icons
         button.AddThemeConstantOverride("icon_max_width", size);
         button.AddThemeConstantOverride("h_separation", 8);
         foreach (var state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "focus", "hover_pressed"])
-            button.AddThemeColorOverride($"icon_{state}_color", UiTheme.Ink);
-        button.AddThemeColorOverride("icon_disabled_color", new Color(UiTheme.Ink, 0.45f));
+            UiTheme.Tint(button, $"icon_{state}_color", UiTheme.Ink);
+        UiTheme.Tint(button, "icon_disabled_color", new Color(UiTheme.Ink, 0.45f));
         return button;
     }
 }

@@ -96,11 +96,7 @@ public sealed partial class SideJobsView : Node3D
         var material = Unshaded(new Color(Map.MapStyle.Job, 0.85f));
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.8f, OuterRadius = 2.2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 3 }, Position = new Vector3(0, 1.5f, 0), MaterialOverride = material });
-        node.AddChild(new Label3D
-        {
-            Text = title, Position = new Vector3(0, 3.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 56, PixelSize = 0.01f, OutlineSize = 14,
-        });
+        node.AddChild(Ui.WorldText.Marker(title, 3.6f));
         return node;
     }
 
@@ -137,7 +133,7 @@ public sealed partial class SideJobsView : Node3D
     private static Label Centred(Control root, int size, float left, float top, float right, float bottom)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         Place(root, label, left, top, right, bottom);
         return label;

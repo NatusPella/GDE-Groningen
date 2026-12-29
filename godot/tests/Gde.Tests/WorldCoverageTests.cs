@@ -14,13 +14,15 @@ namespace Gde.Tests;
 public static class WorldCoverageTests
 {
     private static string Interiors => Path.Combine(Root(), "data", "wereld", "interiors");
-    private static string JavaScript => Path.Combine(Root(), "..", "game", "js");
+    // the hand made halls, frozen so the check stays when the JavaScript game is gone
+    private static readonly string[] Halls =
+        ["forum", "martinikerk", "aakerk", "korenbeurs", "hoofdstation", "jozefkathedraal", "schouwburg", "remonstrants", "goudkantoor", "groningermuseum"];
 
     [Test]
     public static void EveryGeometryModuleOfTheJavaScriptGameIsAccountedFor()
     {
         var shape = new Regex(@"new THREE\.(Mesh|InstancedMesh|BufferGeometry|[A-Za-z]+Geometry)\b|\b(BoxGeometry|CylinderGeometry)\(");
-        var modules = Directory.GetFiles(JavaScript, "*.js").Where(f => shape.IsMatch(File.ReadAllText(f))).Select(f => Path.GetFileName(f)!).ToHashSet();
+        var modules = Directory.GetFiles(JavaScriptGame.Folder, "*.js").Where(f => shape.IsMatch(File.ReadAllText(f))).Select(f => Path.GetFileName(f)!).ToHashSet();
         // loaded by a baker: its shapes (or its data) come across by baking
         var baked = Directory.GetFiles(Path.Combine(Root(), "tools"), "*.mjs", SearchOption.AllDirectories)
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"[A-Za-z0-9_]+\.js\b").Select(m => m.Value)).ToHashSet();
@@ -32,18 +34,24 @@ public static class WorldCoverageTests
                 : group.Value.EnumerateObject().Select(v => v.Name));
         var unknown = modules.Where(m => !baked.Contains(m) && !listed.Contains(m)).Order().ToList();
         Check.That(unknown.Count == 0, $"not in world-coverage.json: {string.Join(", ", unknown)}");
-        var gone = listed.Where(m => !File.Exists(Path.Combine(JavaScript, m))).ToList();
+        var gone = listed.Where(m => !File.Exists(Path.Combine(JavaScriptGame.Folder, m))).ToList();
         Check.That(gone.Count == 0, $"no longer in the game: {string.Join(", ", gone)}");
         Check.Equal(listed.Count, listed.Distinct().Count(), "listed once");
+    }
+
+    [Test]
+    public static void TheFrozenHallsAreThoseOfTheJavaScriptGame()
+    {
+        var ids = Regex.Matches(File.ReadAllText(JavaScriptGame.File("interieurplan.js")), @"INTERIEUREN\.push\(\{\s*id: '(\w+)'")
+            .Select(m => m.Groups[1].Value).Append("groningermuseum");
+        Check.That(ids.SequenceEqual(Halls), "halls of the game");
     }
 
     [Test]
     public static void EveryHandMadeHallIsBaked()
     {
         if (BakedStore.Open(Interiors) is null) return;
-        var wanted = Regex.Matches(File.ReadAllText(Path.Combine(JavaScript, "interieurplan.js")), @"INTERIEUREN\.push\(\{\s*id: '(\w+)'")
-            .Select(m => m.Groups[1].Value).Append("groningermuseum").ToList();
-        Check.That(wanted.Count >= 10, $"halls in the game {wanted.Count}");
+        var wanted = Halls;
         var baked = HallSet.Load(Path.Combine(Interiors, "halls.bin")).All;
         var missing = wanted.Where(id => !baked.Any(h => h.Id == id && h.Rooms.Length > 0 && h.Triangles.Length > 0)).ToList();
         Check.That(missing.Count == 0, $"halls missing: {string.Join(", ", missing)}");

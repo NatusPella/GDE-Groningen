@@ -127,22 +127,26 @@ public sealed class CutsceneLibrary
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, Converters = { new ShotConverter() } };
 
-    private readonly Dictionary<string, CutsceneDef> _byFirstScene = [];
+    private readonly Dictionary<string, Lazy<CutsceneDef>> _byFirstScene = [];
+    private readonly Lazy<CutsceneDef[]> _all;
 
-    public CutsceneDef[] All { get; }
+    public CutsceneDef[] All => _all.Value;
 
-    public CutsceneLibrary(IEnumerable<CutsceneDef> cutscenes)
+    /// <param name="direct">What is done to a film before it is shown, when it is first asked for: at the start of the
+    /// game it would take seconds for all of them.</param>
+    public CutsceneLibrary(IEnumerable<CutsceneDef> cutscenes, Func<CutsceneDef, CutsceneDef>? direct = null)
     {
-        All = cutscenes.ToArray();
+        var films = cutscenes.Select(c => (c.Scenes, Film: new Lazy<CutsceneDef>(() => direct?.Invoke(c) ?? c))).ToArray();
+        _all = new(() => [.. films.Select(f => f.Film.Value)]);
         // every film of the game has scenes; one without could only be played by name
-        foreach (var c in All.Where(c => c.Scenes.Length > 0)) _byFirstScene.TryAdd(c.Scenes[0], c);
+        foreach (var (scenes, film) in films.Where(f => f.Scenes.Length > 0)) _byFirstScene.TryAdd(scenes[0], film);
     }
 
     /// <summary>A film staged at run time.</summary>
-    public void Add(CutsceneDef film) => _byFirstScene[film.Scenes[0]] = film;
+    public void Add(CutsceneDef film) => _byFirstScene[film.Scenes[0]] = new(film);
 
     /// <summary>The film that starts with this story scene, or null when the scene is only spoken.</summary>
-    public CutsceneDef? StartingWith(string scene) => _byFirstScene.GetValueOrDefault(scene);
+    public CutsceneDef? StartingWith(string scene) => _byFirstScene.GetValueOrDefault(scene)?.Value;
 
     public static CutsceneLibrary Parse(string json)
     {
@@ -152,8 +156,13 @@ public sealed class CutsceneLibrary
     }
 
     /// <summary>The films of all acts, with the coverage of <see cref="Coverage"/> over the exported staging.</summary>
-    public static CutsceneLibrary Load(string directory) =>
-        new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All).Select(Coverage.Direct));
+    public static CutsceneLibrary Load(string directory)
+    {
+        // the rooms lie beside the directory of the films, and are only read when a film is first directed
+        var rooms = new Lazy<IReadOnlyDictionary<string, SetSight>>(() => SetSight.Load(Path.GetDirectoryName(Path.GetFullPath(directory))!));
+        return new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All),
+            film => Coverage.Direct(film, rooms.Value));
+    }
 }
 
 /// <summary>"from" is a point for a dolly and an actor for an over-the-shoulder shot.</summary>

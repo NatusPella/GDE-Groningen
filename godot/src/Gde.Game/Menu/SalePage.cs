@@ -37,12 +37,18 @@ public partial class Main
     private Control SaleView(Action redraw)
     {
         var all = ForSaleNow();
+        // "this building" holds only while you stand at one that is for sale
+        if (_saleKind == SaleKind.Building && all.All(i => i.Kind != SaleKind.Building)) _saleKind = null;
         var page = UiTheme.Column(21);
         var chips = new List<(string, string, bool, bool, Action)>();
         foreach (var (kind, icon, key) in new (SaleKind?, string, string)[] { (null, "squares-four", "all"), (SaleKind.House, "house-simple", "house"),
                      (SaleKind.Building, "storefront", "building"), (SaleKind.Land, "plant", "land") })
-            chips.Add((icon, $"{Word($"eco.sale.tab.{key}")} {all.Count(i => kind is null || i.Kind == kind)}", _saleKind == kind, false,
+        {
+            var count = all.Count(i => kind is null || i.Kind == kind);
+            if (count == 0 && kind == SaleKind.Building) continue;
+            chips.Add((icon, $"{Word($"eco.sale.tab.{key}")} {count}", _saleKind == kind, false,
                 () => { (_saleKind, _saleChosen, _saleArmed) = (kind, null, null); redraw(); }));
+        }
         page.AddChild(Menu.Kit.Head(chips));
         // the nearest ones: the map stays readable
         var shown = ForSale.Arrange(all, _saleKind, SaleSort.Distance).Take(PinsShown).ToList();
@@ -92,7 +98,7 @@ public partial class Main
         var frame = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 480) };
         var box = UiTheme.Sheet(MapStyle.Meadow, 0);
         box.SetContentMarginAll(UiTheme.Edge);
-        frame.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(frame, box);
         var view = new Control { ClipContents = true };
         frame.AddChild(view);
         var own = OwnPlaces().ToList();
@@ -150,7 +156,7 @@ public partial class Main
         var round = UiTheme.Sheet(fill, 4);
         round.SetCornerRadiusAll(size / 2);
         round.SetContentMarginAll(0);
-        foreach (var look in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(look, round);
+        foreach (var look in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, look, round);
         var picture = UiKit.Picture(icon, size / 2, ink);
         picture.MouseFilter = Control.MouseFilterEnum.Ignore;
         button.AddChild(picture);

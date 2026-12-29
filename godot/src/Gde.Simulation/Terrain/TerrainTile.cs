@@ -36,12 +36,15 @@ public sealed class TerrainTile
     internal readonly WaterBody[] Bodies;
     internal readonly RoadSegment[] Segments;
     internal readonly PassageSegment[] PassageSegments;
+    // railings and other low things of the museum deck: they stop a step or a wheel, not sight
+    internal readonly Obstacle[] Rails;
     internal readonly Point[] Pumps;
     internal readonly TerrainRaster? Raster;
 
     private TerrainTile(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster, IReadOnlyDictionary<long, RoadProfile>? profiles, Func<double, double, double>? terrain)
     {
         (I, J, Raster) = (i, j, raster);
+        Rails = ReadRails(tables);
         PassageSegments = ReadPassages(tables);
         PassageGrid = Index(PassageSegments.Length, (entries, n) =>
         {
@@ -165,10 +168,26 @@ public sealed class TerrainTile
                 var half = t.Text("hw", r) switch { "footway" or "path" or "steps" or "pedestrian" => 1.2, "cycleway" => 1.5, _ => 2.2 };
                 for (var i = 1; i < points.Length; i++) result.Add(new(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, half));
             }
-        if (tables.TryGetValue(Buildings, out var buildings))
-            foreach (var way in LandmarkWays.Of(buildings))
-                for (var i = 1; i < way.Points.Length; i++) result.Add(new(way.Points[i - 1].X, way.Points[i - 1].Y, way.Points[i].X, way.Points[i].Y, way.Half));
+        if (HasMuseum(tables))
+            foreach (var (from, to, half) in MuseumDeck.Doors) result.Add(new(from.X, from.Y, to.X, to.Y, half));
         return [.. result];
+    }
+
+    private static bool HasMuseum(Dictionary<int, Table> tables)
+    {
+        if (!tables.TryGetValue(Buildings, out var t)) return false;
+        for (var r = 0; r < t.Rows; r++)
+            if (t.Text("landmark", r) == MuseumDeck.Landmark) return true;
+        return false;
+    }
+
+    private static Obstacle[] ReadRails(Dictionary<int, Table> tables)
+    {
+        if (!HasMuseum(tables)) return [];
+        var (post, radius) = MuseumDeck.Post;
+        var (from, to) = MuseumDeck.Planter;
+        return [.. MuseumDeck.Rails.Select(r => new Obstacle(r.From.X, r.From.Y, r.To.X, r.To.Y, 0, MuseumDeck.RailHeight)),
+            new Obstacle(from.X, from.Y, to.X, to.Y, 0, MuseumDeck.RailHeight), Obstacle.Circle(post.X, post.Y, radius, 3)];
     }
 
     private (Obstacle[], ShapeLayer) ReadBuildings(Dictionary<int, Table> tables)
@@ -183,10 +202,15 @@ public sealed class TerrainTile
                 if (ring.Length < 3) continue;
                 // the home flat is its tower alone: the plinth is the garage one walks into (homefootprint.js)
                 ring = Gde.World.HomeFootprint.Trim(ring, t.Number("h", r, 0));
-                rings.Add(ring);
+                // the museum's one footprint covers its open deck too: only the buildings on it are walls
+                var shapes = t.Text("landmark", r) == MuseumDeck.Landmark ? MuseumDeck.Buildings : [ring];
                 var height = t.Number("hm", r, t.Number("h", r, 3) * 3.1) + t.Number("lift", r, 0);
                 var top = (Raster?.Sample(ring[0].X, ring[0].Y) ?? 0) + height;
-                for (var i = 0; i < ring.Length; i++) AddWall(walls, gaps, ring[i], ring[(i + 1) % ring.Length], top);
+                foreach (var shape in shapes)
+                {
+                    rings.Add(shape);
+                    for (var i = 0; i < shape.Length; i++) AddWall(walls, gaps, shape[i], shape[(i + 1) % shape.Length], top);
+                }
             }
         return ([.. walls], new ShapeLayer(rings));
     }
@@ -233,10 +257,11 @@ public sealed class TerrainTile
             if (profile?.Z.Length != points.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out, as in the baker
             if (tunnel && profile is null) continue;
-            var half = t.Number("width", r, 4) / 2;
+            var bridge = t.Get("bridge", r) is true;
+            var half = MuseumDeck.Width(t.Text("name", r), bridge, t.Number("width", r, 4)) / 2;
             var kind = Paving(t.Text("surf", r), t.Text("type", r));
             // the same heights as the baked road
-            var line = RoadHeights.Drape(points, profile?.Z ?? Rampart.Profile(points, t.Text("cat", r)), profile?.Structure, tunnel || t.Get("bridge", r) is true,
+            var line = RoadHeights.Drape(points, profile?.Z ?? Rampart.Profile(points, t.Text("cat", r)), profile?.Structure, tunnel || bridge,
                 RoadHeights.Reach(half, t.Number("kom", r, 0), t.Text("cat", r), t.Number("sw", r, 0)), terrain);
             for (var i = 1; i < line.Points.Length; i++)
             {

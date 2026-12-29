@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Wardrobe;
@@ -61,7 +62,7 @@ public partial class Catalogue(string output, string only) : Node3D
         }
         _people.HoldEyesOpen();
         _label = new Label { Position = new Vector2(4, 2) };
-        _label.AddThemeColorOverride("font_color", Colors.Black);
+        UiTheme.Tint(_label, "font_color", UiTheme.Ink);
         _view.AddChild(_label);
         _close = only.Split(',').Any(p => p is "portret" or "lijf" or "naden");
         _view.Size = new Vector2I(Wide, High);

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Decor;
@@ -47,7 +48,7 @@ public partial class PancakeBoat(GameSession session, Func<(double X, double Y)>
         Block(new(11.5f, 0.9f, 4.25f), new(-2, 2.45f, 0), "ffd98a", true);
         Block(new(0.12f, 2.4f, 0.12f), new(8, 2.3f, 0), "3a3a3a");
         foreach (var side in (ReadOnlySpan<int>)[-1, 1])
-            AddChild(new Label3D
+            AddChild(new WorldSign
             {
                 Text = "Het Pannenkoekenschip", FontSize = 64, PixelSize = 0.01f, DoubleSided = false, Modulate = new Color("f4f0e8"),
                 Position = new Vector3(-1, 0.4f, side * ((float)Beam / 2 + 0.03f)), Rotation = new Vector3(0, side > 0 ? 0 : Mathf.Pi, 0),

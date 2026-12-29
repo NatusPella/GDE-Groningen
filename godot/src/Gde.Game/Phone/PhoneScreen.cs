@@ -83,7 +83,7 @@ public partial class PhoneScreen : Control
         back.SetContentMarginAll(30);
         back.SetBorderWidthAll(9);
         back.SetCornerRadiusAll(30);
-        panel.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(panel, back);
         centre.AddChild(panel);
         var rows = UiTheme.Column(18);
         panel.AddChild(rows);
@@ -217,10 +217,10 @@ public partial class PhoneScreen : Control
     {
         var face = new PanelContainer { CustomMinimumSize = new Vector2(size, size), MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ShrinkCenter, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        var round = new StyleBoxFlat { BgColor = UiTheme.Green, BorderColor = UiTheme.Ink, AntiAliasing = true };
+        var round = new PrintBox { BgColor = UiTheme.Green, BorderColor = UiTheme.Ink, AntiAliasing = true };
         round.SetBorderWidthAll(UiTheme.Edge);
         round.SetCornerRadiusAll(size / 2);
-        face.AddThemeStyleboxOverride("panel", round);
+        UiTheme.Panel(face, round);
         if (icon.Length > 0)
         {
             var picture = UiKit.Picture(icon, size * 11 / 20, UiTheme.Paper);
@@ -278,7 +278,7 @@ public partial class PhoneScreen : Control
         else look.CornerRadiusBottomLeft = 0;
         look.ContentMarginLeft = look.ContentMarginRight = 18;
         look.ContentMarginTop = look.ContentMarginBottom = 12;
-        bubble.AddThemeStyleboxOverride("panel", look);
+        UiTheme.Panel(bubble, look);
         bubble.AddChild(label);
         _detail.AddChild(bubble);
     }

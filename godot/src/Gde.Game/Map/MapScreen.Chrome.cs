@@ -76,7 +76,7 @@ public partial class MapScreen
         _notePlate = Plate(_note, 12);
         _notePlate.Visible = false;
         _credit = UiTheme.Label(T("map.attribution"), 20, true);
-        _credit.AddThemeColorOverride("font_outline_color", MapStyle.Halo);
+        UiTheme.Tint(_credit, "font_outline_color", MapStyle.Halo);
         _credit.AddThemeConstantOverride("outline_size", 6);
         _credit.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_credit);
@@ -93,7 +93,7 @@ public partial class MapScreen
         var plate = new PanelContainer();
         var box = UiTheme.Sheet(UiTheme.Paper, 5);
         box.SetContentMarginAll(margin);
-        plate.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(plate, box);
         plate.AddChild(child);
         AddChild(plate);
         return plate;
@@ -314,13 +314,13 @@ public partial class MapScreen
     private static Button Stacked(string icon, string text, int iconSize, int textSize, bool off, bool open)
     {
         var button = new Button();
-        var box = new StyleBoxFlat { BgColor = off ? UiTheme.Paper2 : UiTheme.Selected, BorderColor = UiTheme.Green };
+        var box = new PrintBox { BgColor = off ? UiTheme.Paper2 : UiTheme.Selected, BorderColor = UiTheme.Green };
         box.SetCornerRadiusAll(10);
         box.SetBorderWidthAll(open ? UiTheme.Edge : 0);
-        foreach (var state in new[] { "normal", "pressed" }) button.AddThemeStyleboxOverride(state, box);
+        foreach (var state in new[] { "normal", "pressed" }) UiTheme.State(button, state, box);
         var over = (StyleBoxFlat)box.Duplicate();
         over.BgColor = UiTheme.Yellow;
-        button.AddThemeStyleboxOverride("hover", over);
+        UiTheme.State(button, "hover", over);
         if (off) UiKit.Raster(button, 0);
         var column = UiTheme.Column(0);
         column.Alignment = BoxContainer.AlignmentMode.Center;
@@ -348,10 +348,10 @@ public partial class MapScreen
         var box = UiTheme.Sheet(UiTheme.Paper, 5);
         box.SetCornerRadiusAll(side / 2);
         box.SetContentMarginAll(0);
-        foreach (var state in new[] { "normal", "pressed" }) button.AddThemeStyleboxOverride(state, box);
+        foreach (var state in new[] { "normal", "pressed" }) UiTheme.State(button, state, box);
         var over = (StyleBoxFlat)box.Duplicate();
         over.BgColor = UiTheme.Yellow;
-        button.AddThemeStyleboxOverride("hover", over);
+        UiTheme.State(button, "hover", over);
         Sit(button, icon, side / 2);
         button.Pressed += pressed;
         return button;
@@ -360,11 +360,11 @@ public partial class MapScreen
     private Button ZoomButton(string icon, string tip, Action pressed)
     {
         var button = new Button { TooltipText = T(tip), CustomMinimumSize = new Vector2(57, 57) };
-        var none = new StyleBoxEmpty();
-        foreach (var state in new[] { "normal", "pressed" }) button.AddThemeStyleboxOverride(state, none);
-        var over = new StyleBoxFlat { BgColor = UiTheme.Yellow };
+        var none = UiTheme.Nothing;
+        foreach (var state in new[] { "normal", "pressed" }) UiTheme.State(button, state, none);
+        var over = new PrintBox { BgColor = UiTheme.Yellow };
         over.SetCornerRadiusAll(29);
-        button.AddThemeStyleboxOverride("hover", over);
+        UiTheme.State(button, "hover", over);
         Sit(button, icon, 36);
         button.Pressed += pressed;
         return button;
@@ -494,7 +494,7 @@ public partial class MapScreen
     {
         var button = Stacked(icon, word, 48, 24, false, false);
         var box = chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
-        foreach (var state in new[] { "normal", "pressed" }) button.AddThemeStyleboxOverride(state, box);
+        foreach (var state in new[] { "normal", "pressed" }) UiTheme.State(button, state, box);
         button.CustomMinimumSize = new Vector2(117, 120);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         return button;

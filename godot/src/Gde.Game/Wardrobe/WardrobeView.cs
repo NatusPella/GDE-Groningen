@@ -49,7 +49,7 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(MirrorWide, 0) };
         var back = UiTheme.Sheet(UiTheme.Paper2, 0);
         back.SetContentMarginAll(UiTheme.Edge);
-        panel.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(panel, back);
         var room = new Control { ClipContents = true };
         room.Draw += () => room.DrawRect(new Rect2(0, room.Size.Y * 0.8f, room.Size.X, room.Size.Y * 0.2f), new Color("cfc29d"));
         panel.AddChild(room);
@@ -76,7 +76,7 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         var round = UiTheme.Sheet(UiTheme.Paper, 4);
         round.SetCornerRadiusAll(40);
         round.SetContentMarginAll(0);
-        foreach (var look in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(look, round);
+        foreach (var look in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, look, round);
         button.Pressed += pressed;
         return button;
     }
@@ -226,7 +226,7 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
                 dot.BorderColor = UiTheme.Green;
                 dot.SetBorderWidthAll(6);
             }
-            foreach (var look in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(look, dot);
+            foreach (var look in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, look, dot);
             if (swatch.Chosen)
             {
                 var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };

@@ -85,12 +85,12 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         keys = Choice(buttons, "besturing", "ui.part.besturing", () =>
         {
             _keys.Visible = !_keys.Visible;
-            foreach (var state in new[] { "normal", "hover" }) keys.AddThemeStyleboxOverride(state, Knob(_keys.Visible ? TitleArt.Selected : UiTheme.Paper));
+            foreach (var state in new[] { "normal", "hover" }) UiTheme.State(keys, state, Knob(_keys.Visible ? TitleArt.Selected : UiTheme.Paper));
         }, UiTheme.Paper);
         _stop = Choice(buttons, "stop", "title.sheet.stop", null, UiTheme.Paper, DangerInk);
         var danger = Knob(UiTheme.Paper);
         danger.BorderColor = danger.ShadowColor = UiTheme.Danger;
-        foreach (var state in new[] { "normal", "hover", "pressed" }) _stop.AddThemeStyleboxOverride(state, danger);
+        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(_stop, state, danger);
         _fill = new ColorRect { Color = new Color(UiTheme.Danger, 0.28f), MouseFilter = MouseFilterEnum.Ignore, Position = Vector2.One * P(3) };
         _stop.AddChild(_fill);
         Right(_stop, TitleArt.Label(texts[new("title.sheet.hold")], P(15), false, DangerInk));
@@ -191,17 +191,17 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
     private Button Choice(Container column, string icon, string key, Action? chosen, Color fill, Color? ink = null)
     {
         var button = new Button { Text = texts[new(key)], Icon = TitleArt.Icon(icon, P(26), ink), Alignment = HorizontalAlignment.Left, CustomMinimumSize = new Vector2(0, P(52)) };
-        button.AddThemeFontSizeOverride("font_size", P(22));
+        UiTheme.SetSize(button, P(22));
         button.AddThemeConstantOverride("h_separation", P(10));
         if (ink is { } color)
-            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" }) button.AddThemeColorOverride(state, color);
+            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" }) UiTheme.Tint(button, state, color);
         var box = Knob(fill);
-        button.AddThemeStyleboxOverride("normal", box);
-        button.AddThemeStyleboxOverride("hover", box);
+        UiTheme.State(button, "normal", box);
+        UiTheme.State(button, "hover", box);
         var focus = TitleArt.Box(Colors.Transparent, 0, P(4), P(14));
         focus.BorderColor = UiTheme.Green;
         focus.SetExpandMarginAll(P(4));
-        button.AddThemeStyleboxOverride("focus", focus);
+        UiTheme.State(button, "focus", focus);
         button.MouseEntered += button.GrabFocus;
         if (chosen is not null) button.Pressed += chosen;
         column.AddChild(button);

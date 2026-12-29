@@ -6,7 +6,7 @@ namespace Gde.Baker;
 /// <summary>Street detail, clutter and the works along the roads of one tile, laid out by street_export.mjs.</summary>
 internal sealed partial class TileBaker
 {
-    private static readonly uint Screen = Style.Rgb(0x6f7d68), GantryBlue = Style.Rgb(0x1f4e9a), Table = Style.Rgb(0x8a5a4a);
+    private static readonly uint GantryBlue = Style.Rgb(0x1f4e9a), Table = Style.Rgb(0x8a5a4a);
 
     private void Street()
     {
@@ -32,16 +32,16 @@ internal sealed partial class TileBaker
         {
             case "guardrail":
             {
-                Pieces(InstanceKind.GuardRail, a, b);
+                if (Side.ConcreteBarrier(work.X, work.Y))
+                {
+                    ConcreteBarrier(a, b);
+                }
+                else Pieces(InstanceKind.GuardRail, a, b);
                 break;
             }
             case "noise":
             {
-                var mesh = Mesh(cell, MeshKind.Detail);
-                Geometry.Wall(mesh, a, b, ground, ground, ground + work.Height, ground + work.Height, across, Screen);
-                Geometry.Wall(mesh, a, b, ground, ground, ground + work.Height, ground + work.Height, -across, Screen);
-                Geometry.Box(mesh, a, ground, ground + work.Height + 0.15f, 0.12f, 0.12f, work.Angle, Steel);
-                Pieces(InstanceKind.NoiseWall, a, b);
+                if (!MappedScreenNear(new Point(work.X, work.Y), 5)) ScreenPiece(a, b, Side.TypeAt(work.X, work.Y), work.Height);
                 break;
             }
             // a crossing seen in a street picture that the map does not know; Zebra skips one that is painted already
@@ -75,6 +75,7 @@ internal sealed partial class TileBaker
             }
             case "gantry":
             {
+                if (RealGantryNear(work.X, work.Y)) return;
                 var mesh = Mesh(cell, MeshKind.Detail);
                 var top = ground + work.Height;
                 foreach (var sign in (ReadOnlySpan<float>)[-1, 1])

@@ -85,6 +85,36 @@ public static class ShopStock
             .ToList();
     }
 
+    /// <summary>How many pieces a shelf shows at least, when the shop has a shelf for that slot at all.</summary>
+    public const int PerShelf = 3;
+
+    /// <summary>
+    /// What hangs in the shop: the stock of the day, with every shelf it has filled up to <see cref="PerShelf"/> pieces,
+    /// so no shelf offers a single hat. The stock itself stays as it was.
+    /// </summary>
+    public static IReadOnlyList<string> Shelves(WardrobeCatalog catalog, string shop, int day, string? neighbourhood = null)
+    {
+        var pieces = Stock(catalog, shop, day, neighbourhood).ToList();
+        var profiles = Profiles(catalog, shop, neighbourhood);
+        var r = Seeded($"rek|{shop}|{day}");
+        foreach (var slot in catalog.Data.Slots)
+        {
+            var here = pieces.Where(p => catalog.SlotOf(p) == slot).Select(p => catalog.Parse(p)!.Value.Item.Id).ToHashSet();
+            if (here.Count == 0) continue;
+            var rest = catalog.Data.Items.Where(i => !i.Npc && i.Slot == slot && !here.Contains(i.Id) && i.Profiles.Any(profiles.Contains)).ToList();
+            while (here.Count < PerShelf && rest.Count > 0)
+            {
+                var item = Pick(rest, r);
+                rest.Remove(item);
+                var colours = item.Colors.Select(c => $"{item.Id}.{c}").Where(p => !catalog.Data.Rewards.Contains(p)).ToList();
+                if (colours.Count == 0) continue;
+                here.Add(item.Id);
+                pieces.AddRange(colours);
+            }
+        }
+        return pieces.OrderBy(p => Array.IndexOf(catalog.Data.Slots, catalog.SlotOf(p))).ThenBy(p => p, StringComparer.Ordinal).ToList();
+    }
+
     /// <summary>Price in whole euros, the sale included. 0 for an unknown piece.</summary>
     public static int Price(WardrobeCatalog catalog, string piece, string shop, int day, string? neighbourhood = null)
     {

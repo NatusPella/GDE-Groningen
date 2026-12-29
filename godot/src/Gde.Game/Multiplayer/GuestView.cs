@@ -104,7 +104,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         if (vehicle.Seat != 0) _own.Stop();
         else _ride.Stop();
         if (_own.Active && _ownId == vehicle.Id.Value)
-            vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+            vehicle = vehicle with { Position = _own.Drawn, Heading = _own.DrawnHeading, Speed = _own.Speed };
         else if (_ride.Active && _rideId == vehicle.Id.Value)
             vehicle = vehicle with { Position = _ride.Position, Heading = _ride.Heading, Speed = _ride.Speed };
         return true;
@@ -323,6 +323,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         }
     }
 
+    /// <summary>Where the own vehicle is drawn this frame: between two ticks, where the camera looks.</summary>
+    internal (long Id, WorldPos At, double Heading)? OwnShown { get; set; }
+
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
         GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0,
@@ -393,7 +396,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
-            if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
+            if (OwnShown is { } shown && id == shown.Id) pose = new(shown.At, shown.Heading);
+            else if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
             else if (_ride.Active && id == _rideId) pose = new(_ride.Position, _ride.Heading);
             // dented and wrecked are the three bits from Dented1 up
             var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);

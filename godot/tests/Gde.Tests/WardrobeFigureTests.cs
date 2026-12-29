@@ -65,7 +65,7 @@ public static class WardrobeFigureTests
     [Test]
     public static void TheCatalogueOfTheJavaScriptGameIsBaked()
     {
-        var module = new Uri(Path.Combine(Root(), "..", "game", "js", "clothingdata.js")).AbsoluteUri;
+        var module = new Uri(JavaScriptGame.File("clothingdata.js")).AbsoluteUri;
         var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, UseShellExecute = false };
         start.ArgumentList.Add("-e");
         start.ArgumentList.Add($"import('{module}').then(d => console.log(JSON.stringify(d.ITEMS.map(i => [i.id, i.slot, i.colors.join(' ')]))))");

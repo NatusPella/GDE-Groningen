@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.CityLife;
 using Gde.Core;
 using Gde.Game.VehicleModels;
@@ -31,7 +32,7 @@ internal static class OutingProps
         });
 
     private static void Sign(this Node3D node, string text, Vector3 at, float pixel = 0.006f) =>
-        node.AddChild(new Label3D
+        node.AddChild(new WorldSign
         {
             Text = text, Position = at, PixelSize = pixel, FontSize = 48, OutlineSize = 12, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
             Modulate = new Color(1, 0.97f, 0.85f), OutlineModulate = new Color(0.1f, 0.18f, 0.12f),
@@ -122,7 +123,7 @@ internal static class OutingProps
             var turn = (float)-angle;
             var along = new Vector3(MathF.Cos((float)angle), 0, MathF.Sin((float)angle));
             node.Box(along.X * 0.8f, height, along.Z * 0.8f, 1.6f, 0.3f, 0.05f, White, turn);
-            node.AddChild(new Label3D
+            node.AddChild(new WorldSign
             {
                 Text = text, Position = new Vector3(along.X * 0.8f, height, along.Z * 0.8f), Rotation = new Vector3(0, turn, 0),
                 PixelSize = 0.0022f, FontSize = 48, Modulate = Dark, OutlineSize = 0, DoubleSided = true, RenderPriority = 1,

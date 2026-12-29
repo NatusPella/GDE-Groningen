@@ -10,9 +10,52 @@ public readonly record struct DressItem(string Kind, double Along, double Side, 
 /// </summary>
 public sealed record Dressing(string Mission, int FirstStage, int LastStage, double X, double Y, DressItem[] Props, DressItem[] People, string Banner = "square")
 {
+    /// <summary>True where the plan lands on a crossing: what would stand on a road moves to the side of it.</summary>
+    public bool OffRoad { get; init; }
+
     public bool Shows(string mission, int stage) => mission == Mission && stage >= FirstStage && stage <= LastStage;
 
+    /// <summary>
+    /// The nearest place to a spot where something may stand, looking in rings of a metre and a half; null when there
+    /// is none within reach.
+    /// </summary>
+    public static (double X, double Y)? Beside(double x, double y, Func<double, double, bool> free, double reach = 18)
+    {
+        for (var r = 0.0; r <= reach; r += 1.5)
+            for (var k = 0; k < (r == 0 ? 1 : 16); k++)
+            {
+                var (px, py) = (x + Math.Cos(k * Math.Tau / 16) * r, y + Math.Sin(k * Math.Tau / 16) * r);
+                if (free(px, py)) return (px, py);
+            }
+        return null;
+    }
+
     public (double X, double Y) Spot(double x, double y, in DressItem item) => (x + item.Along, y + item.Side);
+
+    /// <summary>
+    /// Where the whole set fits off the carriageway as it was drawn: the nearest shift and quarter turn at which every
+    /// thing and person has its own room free. Null if there is no such square within reach.
+    /// </summary>
+    public (double X, double Y, double Turn)? Square(Func<double, double, bool> free, double reach = 75)
+    {
+        for (var r = 0.0; r <= reach; r += 3)
+            for (var k = 0; k < (r == 0 ? 1 : 24); k++)
+            for (var quarter = 0; quarter < 4; quarter++)
+            {
+                var at = (X: X + Math.Cos(k * Math.Tau / 24) * r, Y: Y + Math.Sin(k * Math.Tau / 24) * r, Turn: quarter * Math.PI / 2);
+                bool Fits(DressItem item)
+                {
+                    var (x, y) = Turned(at.X, at.Y, at.Turn, item);
+                    var room = item.Kind switch { "spandoek" => 2.5, "kraam" => 2, "jurytafel" => 1.8, _ => 0.6 };
+                    return free(x, y) && free(x + room, y) && free(x - room, y) && free(x, y + room) && free(x, y - room);
+                }
+                if (Props.All(Fits) && People.All(Fits)) return at;
+            }
+        return null;
+    }
+
+    public static (double X, double Y) Turned(double x, double y, double turn, in DressItem item) =>
+        (x + item.Along * Math.Cos(turn) - item.Side * Math.Sin(turn), y + item.Along * Math.Sin(turn) + item.Side * Math.Cos(turn));
 
     private static DressItem[] Row(string kind, int count, double along, double side, double step) =>
         Enumerable.Range(0, count).Select(i => new DressItem(kind, along + i * step, side)).ToArray();
@@ -130,6 +173,12 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
             [new("tractor", -7.5, 7, 1.2), new("baal", 6, -7.5, 0.3), new("baal", 7, -8.4, 1.1), new("baal", 6.4, -8, 2, 0.9), new("kist", -4.5, -5.8, -0.3),
                 new("kist", -5.2, -6.6, 0.4), new("ton", -6, 5.4), new("bank", -3, 6.2, -1.2)],
             [new("kijker", -4, 4.8, 1.1), new("kijker", -4.8, 5.6, 1.3), new("kijker", 4.5, 5.6, -1.4)]),
+        // the square at the Oosterpoort where the hijacked tanker ends up, seen coming from the east
+        new("M07", 4, 4, 621.49, 662.56,
+            [new("jurytafel", -10, 0), new("kraam", -8, 9.5, -0.3), new("kraam", -11.5, 10.5, -0.1), new("kraam", -8, -9.5, 0.3),
+                new("kraam", -11.5, -10.5, 0.1), new("vaandel", -14, 6), new("vaandel", -14, -6), new("spandoek", -17, 0)],
+            [new("kijker", -11.3, 1.3), new("kijker", -11.3, 0), new("kijker", -11.3, -1.3), new("kijker", -9, 8.2, -1.7),
+                .. Ring("kijker", 16, 9).Select(p => p with { Along = p.Along - 12 })]) { OffRoad = true },
         // the square with the jury and the stalls
         new("M26", 1, 12, 188.69, 65.04,
             [new("jurytafel", 10, 0, Math.PI), new("kraam", 8, -9.5, -0.3), new("kraam", 11.5, -10.5, -0.1), new("kraam", 8, 9.5, 0.3),

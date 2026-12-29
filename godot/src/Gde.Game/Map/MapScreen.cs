@@ -82,7 +82,7 @@ public partial class MapScreen : Control
 
     private static readonly (string Key, double X, double Y)[] Regions =
     [
-        ("map.region.friesland", -36354, 5967), ("map.region.friesland", -30817, 24834), ("map.region.drenthe", 4223, 32153),
+        ("map.region.friesland", -36354, 5967), ("map.region.drenthe", 4223, 32153),
         ("map.region.duitsland", 51508, 14414), ("map.region.waddenzee", -10086, -27728), ("map.region.noordzee", 8202, -44725),
     ];
 
@@ -109,7 +109,7 @@ public partial class MapScreen : Control
         var zoom = MapIcons.Tier(_scale);
         _badges.Clear();
         _badges.Reserve(view.ToScreen(_state.At.X, _state.At.Y), 48);
-        var goal = MapRanks.Size(MapRank.Goal);
+        var goal = GoalSize(zoom);
         if (_state.Waypoint is { } wanted)
         {
             var spot = view.ToScreen(wanted.X, wanted.Y);
@@ -487,10 +487,13 @@ public partial class MapScreen : Control
         Redraw(delta);
     }
 
+    // on the whole province a full-size goal covered a town and its name
+    private static float GoalSize(int zoom) => MapRanks.Size(MapRank.Goal) * (zoom == 0 ? 0.55f : zoom == 1 ? 0.75f : 1);
+
     private void PaintBeat(MapCanvas canvas)
     {
         if (_state.Map is null) return;
-        var size = MapRanks.Size(MapRank.Goal);
+        var size = GoalSize(MapIcons.Tier(_scale));
         if (_state.Objective is { } objective) MapIcons.Pulse(canvas, View.ToScreen(objective.X, objective.Y), size * 0.9f);
         if (_state.Waypoint is { } goal) MapIcons.Pulse(canvas, View.ToScreen(goal.X, goal.Y), size * 0.5f);
     }
@@ -590,7 +593,7 @@ public partial class MapScreen : Control
             MapIcons.Teammate(canvas, at, other.Id, other.Name, _state.ColourOf?.Invoke(other.Id) ?? MapStyle.OtherSeat(other.Id), MateSize);
             MapPainter.Name(canvas, font, at + new Vector2(0, 46), other.Name, 24, MapStyle.Ink, MapStyle.Halo);
         }
-        var big = MapRanks.Size(MapRank.Goal);
+        var big = GoalSize(MapIcons.Tier(_scale));
         if (_state.Objective is { } objective) MapIcons.Objective(canvas, view.ToScreen(objective.X, objective.Y), big);
         if (_state.Waypoint is { } goal) MapIcons.Waypoint(canvas, view.ToScreen(goal.X, goal.Y), big * 0.85f);
         MapPainter.Arrow(canvas, me, _state.Heading, 0, MapStyle.Player, 57);

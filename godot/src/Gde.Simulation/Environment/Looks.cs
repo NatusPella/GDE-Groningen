@@ -87,7 +87,9 @@ public static class Looks
         while (i < Dayparts.GetLength(0) - 2 && elevation < Dayparts[i + 1, 0]) i++;
         var t = Clamp01((elevation - Dayparts[i, 0]) / (Dayparts[i + 1, 0] - Dayparts[i, 0]));
         double At(int column) => Dayparts[i, column] + (Dayparts[i + 1, column] - Dayparts[i, column]) * t;
-        var paper = At(1) + 0.25 * Clamp01(overcast) + 0.10 * Clamp01(mist) + 0.08 * Clamp01(heat) + 0.12 * Clamp01(summerGlow);
+        // the warm paper belongs to hazy and grey weather; on a clear day it turned the blue sky and the shade beige
+        var veil = Math.Max(Clamp01(overcast), Clamp01(mist));
+        var paper = At(1) * (0.4 + 0.6 * veil) + 0.25 * Clamp01(overcast) + 0.10 * Clamp01(mist) + 0.05 * Clamp01(heat) + 0.12 * Clamp01(summerGlow);
         var ink = At(2) + 0.04 * Clamp01(storm);
         var sat = At(3) + 0.03 * Clamp01(overcast) - 0.02 * Clamp01(heat);
         return new Grade(colourBlind ? 1 : Math.Clamp(1 - sat, 0.85, 1), Math.Clamp(1 + At(4), 1, 1.06),

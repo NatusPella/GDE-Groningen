@@ -14,6 +14,31 @@ public static class CrossingLayout
 
     public static bool FullBarrier(CrossingRoad r) => r.Barrier.Length > 0 ? r.Barrier == "full" && !r.OneWay : LeftUnit(r) && r.Category == "major";
 
+    /// <summary>
+    /// The data can name one road of a crossing up to three times (the ways that meet there): each would get its own
+    /// posts and booms. Two-way entries of one kind on the same line become one, with the span of the rails of both.
+    /// </summary>
+    public static List<CrossingRoad> Merged(IEnumerable<CrossingRoad> roads)
+    {
+        var kept = new List<CrossingRoad>();
+        foreach (var r in roads.OrderByDescending(r => r.To - r.From))
+        {
+            var k = kept.FindIndex(o => o.Category == r.Category && !o.OneWay && !r.OneWay && Math.Abs(Math.Sin(o.Angle - r.Angle)) < 0.2
+                && Math.Sqrt((o.X - r.X) * (o.X - r.X) + (o.Y - r.Y) * (o.Y - r.Y)) < Math.Max(o.Width, r.Width) / 2 + 0.5);
+            if (k < 0)
+            {
+                kept.Add(r);
+                continue;
+            }
+            var into = kept[k];
+            // the other span seen along the direction of the road that stays
+            var offset = (r.X - into.X) * Math.Cos(into.Angle) + (r.Y - into.Y) * Math.Sin(into.Angle);
+            var (from, to) = Math.Cos(r.Angle - into.Angle) > 0 ? (offset + r.From, offset + r.To) : (offset - r.To, offset - r.From);
+            kept[k] = into with { From = Math.Min(into.From, from), To = Math.Max(into.To, to), Beacons = into.Beacons ?? r.Beacons };
+        }
+        return kept;
+    }
+
     /// <summary>The posts in the order of the game: right of each approach first, then the left ones (full barriers before repeaters).</summary>
     public static List<CrossingPost> Posts(CrossingSite site)
     {

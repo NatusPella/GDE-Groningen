@@ -37,7 +37,7 @@ public static class CreditsTests
     public static void TestersOfTheJavaScriptGameAreThanked()
     {
         var page = Page(Manifest());
-        var source = File.ReadAllText(Path.Combine(RulesSource.Repo, "game", "js", "credits.js"));
+        var source = File.ReadAllText(JavaScriptGame.File("credits.js"));
         var handles = System.Text.RegularExpressions.Regex.Matches(source, "who: '([^' ]+)'").Select(m => m.Groups[1].Value).ToList();
         Check.That(handles.Count >= 10, "too few contributors read");
         foreach (var handle in handles) Check.That(page.Contains(handle), "not thanked: " + handle);

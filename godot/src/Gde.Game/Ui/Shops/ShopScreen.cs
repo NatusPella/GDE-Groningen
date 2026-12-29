@@ -242,7 +242,7 @@ public partial class ShopScreen : Control
         var frame = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var back = UiTheme.Sheet(UiTheme.Paper2, 0);
         back.SetContentMarginAll(UiTheme.Edge);
-        frame.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(frame, back);
         var floor = new Control { ClipContents = true };
         floor.Draw += () =>
         {
@@ -338,7 +338,7 @@ public partial class ShopScreen : Control
         foreach (var key in new[] { old, id })
             if (key is not null && _tiles.TryGetValue(key, out var tile) && Entries.FirstOrDefault(e => e.Id == key) is { Status: not EntryStatus.Locked })
                 foreach (var look in new[] { "normal", "hover", "pressed" })
-                    tile.AddThemeStyleboxOverride(look, key == id ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0));
+                    UiTheme.State(tile, look, key == id ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0));
         Detail();
     }
 
@@ -361,16 +361,11 @@ public partial class ShopScreen : Control
         room.AddChild(column);
 
         var dealer = _podium is not null;
-        // the dealer keeps price and button under the figures, in view in a small window too
-        Container bar = column;
-        if (dealer)
-        {
-            var under = new HFlowContainer();
-            under.AddThemeConstantOverride("h_separation", 18);
-            under.AddThemeConstantOverride("v_separation", 12);
-            stack.AddChild(under);
-            bar = under;
-        }
+        // price and button stay under the figures, never scrolled or cut away
+        var bar = new HFlowContainer();
+        bar.AddThemeConstantOverride("h_separation", 18);
+        bar.AddThemeConstantOverride("v_separation", 12);
+        stack.AddChild(bar);
         if (dealer) Podium(entry);
         else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, 240), _book));
 

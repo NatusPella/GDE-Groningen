@@ -271,7 +271,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         var (es0, es1) = (ForumPlan.Doors[0].S0, ForumPlan.Doors[0].S1);
         var face = ForumPlan.Doors[0].Edge;
         var normal = Out(face, (es0 + es1) / 2, 0.11);
-        into.AddChild(new Label3D
+        into.AddChild(new WorldSign
         {
             Text = texts[new TextKey("forum.sign.name")], PixelSize = 0.012f, FontSize = 72, OutlineSize = 14,
             Position = On(face, (es0 + es1) / 2, 5.0 / ForumPlan.Top, 0.35),
@@ -656,7 +656,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 Mesh = new QuadMesh { Size = new Vector2(width, 0.5f), Material = dark }, Position = P(u - faceU * 0.02, h, v - faceV * 0.02), Rotation = turn,
                 VisibilityRangeEnd = DetailTo,
             });
-            into.AddChild(new Label3D
+            into.AddChild(new WorldSign
             {
                 Text = texts[new TextKey(key)], Position = P(u, h, v), Rotation = turn, PixelSize = 0.0055f, FontSize = 48, OutlineSize = 6,
                 DoubleSided = false, VisibilityRangeEnd = DetailTo,

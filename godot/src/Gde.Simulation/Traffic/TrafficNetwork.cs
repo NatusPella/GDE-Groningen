@@ -36,6 +36,9 @@ public sealed class TrafficNetwork
     /// <summary>Metres from the end node of an edge back to its stop line.</summary>
     public double StopDistance(int edge) => Stop[edge];
 
+    /// <summary>Class of the road of an edge: major 3, normal 2, minor 1, other 0.</summary>
+    public int RoadRank(int edge) => Rank[edge];
+
     /// <summary>A part of at least this many nodes is driven on even when it does not reach the edge of the loaded area.</summary>
     private const int LooseNodes = 100;
 
@@ -102,7 +105,48 @@ public sealed class TrafficNetwork
         CarEdge = LargestComponent(Access.Car);
         BikeEdge = LargestComponent(Access.Bike);
         BuildGrid();
+        if (map is { FromTiles: true }) LoneLights(map);
         Signals = new TrafficSignals(this);
+    }
+
+    private const double LoneReach = 12;
+
+    // lights on their own, mostly signalled crossings: the junction tables only know the junctions. The road
+    // gets a stop line on both sides of the mapped spot (game/js/trafficlights.js approachesFromSignal)
+    private void LoneLights(TrafficMap map)
+    {
+        const double cell = 64;
+        static (int, int) Cell(double x, double y) => ((int)Math.Floor(x / cell), (int)Math.Floor(y / cell));
+        var signalled = new Dictionary<(int, int), List<NavNode>>();
+        void Mark(NavNode n) => (signalled.TryGetValue(Cell(n.X, n.Y), out var list) ? list : signalled[Cell(n.X, n.Y)] = []).Add(n);
+        var incoming = new Dictionary<(int, int), List<int>>();
+        for (var e = 0; e < Edges.Length; e++)
+        {
+            var end = Nodes[Edges[e].To];
+            if (Rule[e] == ArmRule.Signal) Mark(end);
+            if ((Edges[e].Access & Access.Car) != 0) (incoming.TryGetValue(Cell(end.X, end.Y), out var list) ? list : incoming[Cell(end.X, end.Y)] = []).Add(e);
+        }
+        static double Square(NavNode n, double x, double y) => (n.X - x) * (n.X - x) + (n.Y - y) * (n.Y - y);
+        IEnumerable<T> Around<T>(Dictionary<(int, int), List<T>> grid, double x, double y)
+        {
+            var (i, j) = Cell(x, y);
+            for (var a = i - 1; a <= i + 1; a++)
+            for (var b = j - 1; b <= j + 1; b++)
+                if (grid.TryGetValue((a, b), out var list))
+                    foreach (var item in list) yield return item;
+        }
+        foreach (var spot in map.MappedLights)
+        {
+            if (Around(signalled, spot.X, spot.Y).Any(n => Square(n, spot.X, spot.Y) <= TrafficMap.RealSignalReach * TrafficMap.RealSignalReach)) continue;
+            var node = -1;
+            var best = LoneReach * LoneReach;
+            foreach (var e in Around(incoming, spot.X, spot.Y))
+                if (Square(Nodes[Edges[e].To], spot.X, spot.Y) is var d && d < best) (best, node) = (d, Edges[e].To);
+            if (node < 0) continue;
+            foreach (var e in Around(incoming, spot.X, spot.Y))
+                if (Edges[e].To == node) (Rule[e], Stop[e]) = (ArmRule.Signal, 4f);
+            Mark(Nodes[node]);
+        }
     }
 
     /// <summary>

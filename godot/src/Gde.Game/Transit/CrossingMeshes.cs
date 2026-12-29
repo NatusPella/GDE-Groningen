@@ -145,9 +145,9 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
         var mesh = new SurfaceTool();
         mesh.Begin(Mesh.PrimitiveType.Triangles);
         var total = key / 10f;
-        for (var (from, band) = (0f, 0); from < total; (from, band) = (from + 0.6f, band + 1))
+        for (var (from, band) = (0f, 0); from < total; (from, band) = (from + 0.3f, band + 1))
         {
-            var piece = Math.Min(0.6f, total - from);
+            var piece = Math.Min(0.3f, total - from);
             Box(mesh, Transform3D.Identity, new Vector3(0.1f + from + piece / 2, 0, 0), new Vector3(piece, 0.09f, 0.07f), band % 2 == 0 ? Red : White);
         }
         var built = mesh.Commit();

@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Police;
 using Gde.Traffic;
 using Gde.Vehicles;
+using Access = Gde.World.Access;
 
 namespace Gde.Game;
 
@@ -54,7 +55,15 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights, Gde.Ped
         || Interiors.InsideOf(player) != 0 || Trains?.Rider(player) is not null || Buses?.Riding(player) is not null
         || Combat.IsDowned(player);
 
-    bool ILawSurroundings.RoadAt(WorldPos where, double heading, out RoadUnder road) => _roadProbe.TryFind(where, heading, out road);
+    bool ILawSurroundings.RoadAt(WorldPos where, double heading, out RoadUnder road)
+    {
+        if (!_roadProbe.TryFind(where, heading, out road)) return false;
+        // a car free street lets loading traffic in at set times (#1712)
+        if ((road.Access & Access.Car) == 0
+            && Gde.World.RoadFeatures.Shipped.Delivery(where.X, where.Y, Gde.Environment.Calendar.WeekdayOf(Clock.Day), Clock.Hour))
+            road = road with { Access = road.Access | Access.Car };
+        return true;
+    }
 
     bool Gde.Pedestrians.IPedestrianGate.MustWait(double x, double y, double aheadX, double aheadY) =>
         Trains is { } trains && CrossingGate.Entering(trains, x, y, aheadX, aheadY)

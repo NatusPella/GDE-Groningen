@@ -86,8 +86,8 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             var label = new Label { Text = row.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
             if (row.Heading)
             {
-                label.AddThemeFontOverride("font", UiTheme.Condensed);
-                label.AddThemeFontSizeOverride("font_size", 28);
+                UiTheme.Face(label, "font", UiTheme.Condensed);
+                UiTheme.SetSize(label, UiTheme.TileSize);
             }
             // the ring stands before its line
             Control text = label;
@@ -115,7 +115,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             foreach (var choice in row.Choices)
             {
                 var button = new Button { Text = choice.Label, Disabled = !choice.Enabled };
-                button.AddThemeFontSizeOverride("font_size", 22);
+                UiTheme.SetSize(button, UiTheme.HelpSize);
                 button.Pressed += () => Press(choice);
                 if (beside) box.AddChild(button);
                 else flow.AddChild(button);

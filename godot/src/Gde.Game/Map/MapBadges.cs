@@ -19,6 +19,8 @@ public sealed class MapBadges
         internal int Order;
     }
 
+    // on the whole province the badges are smaller, or they cover the places they stand for
+    private const float ProvinceShare = 0.62f, RoomShare = 0.72f;
     private readonly List<Sign> _asked = [], _shown = [];
     private readonly MapDeclutter _declutter = new();
     private readonly List<int> _spots = [];
@@ -70,7 +72,7 @@ public sealed class MapBadges
     public void Add(Vector2 at, string layer, bool mini, int zoom, PinTone tone = PinTone.Plain, string? label = null)
     {
         var rank = MapRanks.Of(layer, tone);
-        _asked.Add(new Sign(at, layer, tone, label) { Rank = rank, Size = MapRanks.Size(rank, mini, zoom), Alpha = 1, Count = 1, From = at, Order = _asked.Count });
+        _asked.Add(new Sign(at, layer, tone, label) { Rank = rank, Size = MapRanks.Size(rank, mini, zoom) * (!mini && zoom == 0 ? ProvinceShare : 1), Alpha = 1, Count = 1, From = at, Order = _asked.Count });
     }
 
     /// <summary>Places and draws; <paramref name="most"/> limits the signs below the second rank.</summary>
@@ -93,7 +95,9 @@ public sealed class MapBadges
                 // no room beside the goal: left out, never half under the drop
                 if (sign.Rank == MapRank.Work && (_declutter.UnderGoal(x, y, radius) || sign.From.DistanceTo(sign.At) > sign.Size * 1.5f)) continue;
             }
-            switch (_declutter.Place(sign.At.X, sign.At.Y, sign.Size / 2, sign.Rank, sign.Layer, out var winner))
+            // shops and small points ask room around them, so a busy square stays readable
+            var room = sign.Rank >= MapRank.Services ? sign.Size * RoomShare : sign.Size / 2;
+            switch (_declutter.Place(sign.At.X, sign.At.Y, room, sign.Rank, sign.Layer, out var winner))
             {
                 case PinFate.Show:
                     _spots.Add(_shown.Count);

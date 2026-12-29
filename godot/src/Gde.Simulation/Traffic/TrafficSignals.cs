@@ -159,6 +159,17 @@ public sealed class TrafficSignals
         return Phase(t - c.Start[phase], c.Green[phase], Amber);
     }
 
+    /// <summary>Do the left turners of this approach have an arrow of their own?</summary>
+    public bool HasLeftArrow(int edge) => _controller[edge] >= 0 && _left[edge] >= 0 && _left[edge] != _through[edge];
+
+    /// <summary>The colour of the pedestrian lights of a controller: green in the phase in which no car moves.</summary>
+    public SignalColour PedestrianColour(int controller, double time)
+    {
+        var c = _controllers[controller];
+        var t = (time + c.Offset) % c.Cycle - c.BikeStart;
+        return t >= 0 && t < BikeGreen ? SignalColour.Green : SignalColour.Red;
+    }
+
     /// <summary>
     /// Whether a move from one spot to the next crosses a stop line while its light is red (offences.js). The
     /// heading must agree with the approach; a spot more than 5 m beside the lane does not count.

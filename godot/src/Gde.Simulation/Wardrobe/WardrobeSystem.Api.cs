@@ -79,7 +79,7 @@ public sealed partial class WardrobeSystem
         return catalog.Appearance.HairColors.Select(c => c.Id).Where(x => x == basis || x == now || s.Closet.HairColors.Contains(x)).ToList();
     }
 
-    public IReadOnlyList<string> Stock(string shop) => ShopStock.Stock(catalog, shop, day(), neighbourhoodOf?.Invoke(shop));
+    public IReadOnlyList<string> Stock(string shop) => ShopStock.Shelves(catalog, shop, day(), neighbourhoodOf?.Invoke(shop));
     public int Price(string piece, string shop) => ShopStock.Price(catalog, piece, shop, day(), neighbourhoodOf?.Invoke(shop));
     public int SetPrice(PlayerId player, SetDef set) => ShopStock.SetPrice(catalog, set, Get(player).Closet.Owned);
 

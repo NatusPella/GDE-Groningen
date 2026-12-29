@@ -72,7 +72,7 @@ public sealed partial class PigeonScene(GameSession session, Texts texts) : Node
         while (_columns.Count < count)
         {
             var column = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 1.2f, BottomRadius = 1.2f, Height = 1, RadialSegments = 10, CapTop = false, CapBottom = false }, MaterialOverride = _yellow };
-            var name = new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.012f, OutlineSize = 10, NoDepthTest = true };
+            var name = new WorldSign { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.012f, OutlineSize = 10, NoDepthTest = true };
             AddChild(column);
             AddChild(name);
             _columns.Add((column, name));

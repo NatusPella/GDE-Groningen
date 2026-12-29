@@ -105,7 +105,8 @@ public sealed class BridgeMeshes(Node3D parent, BridgeSystem bridges, Func<doubl
         var root = new Node3D { Rotation = new Vector3(0, (float)-Math.Atan2(span.By - span.Ay, span.Bx - span.Ax), 0) };
         var two = span.Kind is "bascule" && length > DoubleFrom;
         var leaf = two ? length / 2 : length;
-        var mesh = LeafMesh(span.Category, leaf, half);
+        // the leaf by the museum is pale blue like the rest of its deck
+        var mesh = LeafMesh(span.Name == "H.N. Werkmanbrug" ? "museum" : span.Category, leaf, half);
         var leaves = new (Node3D, float, Vector3, float)[two ? 2 : 1];
         for (var k = 0; k < leaves.Length; k++)
         {
@@ -140,7 +141,7 @@ public sealed class BridgeMeshes(Node3D parent, BridgeSystem bridges, Func<doubl
             }
         }
         var wide = category is "major" or "normal" or "minor";
-        var road = category switch { "cycle" => 0xa54b3cu, "foot" => 0xb4a898u, _ => 0x55575cu };
+        var road = category switch { "museum" => 0xa9c0d0u, "cycle" => 0xa54b3cu, "foot" => 0xb4a898u, _ => 0x55575cu };
         Part(new(length, 0.3f, 2 * half), new(length / 2, -0.15f, 0), 0x8d887e);
         var carriage = wide ? 2 * half - 3.6f : 2 * half - 0.3f;
         Part(new(length, 0.04f, carriage), new(length / 2, 0.04f, 0), road);

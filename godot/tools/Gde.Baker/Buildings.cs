@@ -259,6 +259,7 @@ internal sealed partial class TileBaker
         else Facades(h, t, row, neighbours, listed);
         if (h.DoorWall is { } doorWall) _doorsteps.Add(doorWall.At(h.DoorAt, 0.5f));
         if (own && home is { } look) HomeTrim(h, look);
+        if (own && !site && !houseboat) HangingKitchens(h);
     }
 
     private const float CanopyHeight = 4.6f, CanopySlab = 0.3f, PostGap = 7, PostInset = 0.5f;

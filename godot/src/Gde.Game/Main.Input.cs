@@ -148,6 +148,8 @@ public partial class Main
         if (ParkingAction(at) is { } parking) return parking;
         // the cars, trains and buses outside are not offered through a wall
         if (UnderRoof) return null;
+        // in the middle of a game on foot the car next to it waits
+        if (_session.Activities.RunOf(Me) is not null) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;
@@ -209,6 +211,7 @@ public partial class Main
             {
                 // what the run is worth and how busy it is now (busdienstplan.js)
                 var stops = bus.Id.Direction < 0 ? bus.Stop : bus.Line.Stops.Count - 1 - bus.Stop;
+                if (stops <= 0) continue;
                 var hour = _session.Clock.Hour;
                 var busy = hour is >= 6.5 and < 9 or >= 15 and < 18.5 ? "spits" : hour < 6.5 ? "nacht" : hour >= 19 ? "rustig" : "gewoon";
                 var prompt = string.Format(T("ui.bus.take_over"), stops, stops * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), T("ui.bus.busy." + busy));
@@ -293,7 +296,7 @@ public partial class Main
         Send(new EnterVehicle(Me, near.Id));
         _audio?.PlayCarDoor(near.Position);
         (_x, _y, _z, _heading) = (near.X, near.Y, near.Z, Math.PI / 2 - near.Heading);
-        (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+        _ownPose.Reset();
     }
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));

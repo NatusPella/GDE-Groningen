@@ -121,6 +121,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
             ? routes.Result.Find(new Point(from.X, from.Y), new Point(to.X, to.Y), TravelMode.Car)?.Points.Select(p => new PointDef(p.X, p.Y)).ToArray()
             : null;
+        World.Terrain.LowWalls.Add(new Gde.Places.BourtangeCart(() => Simulation.TickCount, () => Clock.Hour));
         foreach (var b in StoryWorld.Blocks)
             World.Terrain.AddSolid(b.X - b.Length / 2, b.Y - BlockDef.HalfWidth, b.X + b.Length / 2, b.Y + BlockDef.HalfWidth);
         Simulation.Add(_imported);

@@ -16,7 +16,7 @@ public partial class RadioCardView : PanelContainer
         var box = UiTheme.Sheet(UiTheme.Paper, 4);
         box.SetCornerRadiusAll(10);
         box.SetContentMarginAll(14);
-        AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(this, box);
         var column = UiTheme.Column(2);
         AddChild(column);
         column.AddChild(_eyebrow = UiTheme.Label("", UiTheme.HelpSize, color: UiTheme.SoftInk));

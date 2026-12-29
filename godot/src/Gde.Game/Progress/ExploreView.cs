@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game.City;
 using Gde.Game.Controls;
@@ -42,7 +43,7 @@ public partial class ExploreView : Node3D
         AddChild(_finds = new CollectiblesView(_session, _me));
         AddChild(_machines = new VendingView(_session));
         AddChild(_pool = new PoolView());
-        AddChild(_heart = new Label3D
+        AddChild(_heart = new WorldSign
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.008f, FontSize = 72, OutlineSize = 16, Visible = false,
         });

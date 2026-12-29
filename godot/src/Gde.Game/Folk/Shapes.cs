@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Folk;
@@ -37,7 +38,7 @@ internal static class Shapes
 
     public static Label3D Words(Node3D parent, float height)
     {
-        var label = new Label3D
+        var label = new WorldSign
         {
             FontSize = 48, PixelSize = 0.006f, OutlineSize = 18, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Width = 520, AutowrapMode = TextServer.AutowrapMode.WordSmart, Position = new Vector3(0, height, 0), Visible = false,

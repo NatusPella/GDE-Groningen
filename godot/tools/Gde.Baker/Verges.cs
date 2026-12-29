@@ -72,6 +72,8 @@ internal sealed partial class TileBaker
                 var normal = new Vector2(-direction.Y, direction.X) * side;
                 var post = p + normal * (road.Half + 0.55f);
                 if (Monuments.At(originX + post.X, originY + post.Y)?.Drops("lamp") == true) return;
+                // where the registry has the real posts, the rule adds none
+                if (Motorway(road) && RealLampNear(post, 45)) return;
                 if (Lit(post) || _water.Contains(post) || NearestRoad(post, -0.05f, (r, _) => Cars(r)) is not null) return;
                 Take(post);
                 Instance(rule.Kind, post, road.Structure[segment] is Profile.Deck or Profile.Embankment ? z : Terrain(post), 1,
@@ -119,7 +121,8 @@ internal sealed partial class TileBaker
             {
                 if (road.Structure[i] != 0 || Vector2.DistanceSquared(road.Points[i], road.Points[i + 1]) < 0.01f) continue;
                 Vector2 a = road.Points[i], b = road.Points[i + 1];
-                Ribbon(Mesh(Cell((a + b) / 2), MeshKind.Ground), a, b, sides[i], sides[i + 1], road.Z[i] + 0.002f, road.Z[i + 1] + 0.002f, road.Half + width, grass);
+                // only beside the asphalt, and never over the lanes of another road
+                Beside(road, Mesh(Cell((a + b) / 2), MeshKind.Ground), a, b, sides[i], sides[i + 1], road.Z[i] + 0.002f, road.Z[i + 1] + 0.002f, width, grass, 0, Vector2.Distance(a, b));
             }
         }
     }

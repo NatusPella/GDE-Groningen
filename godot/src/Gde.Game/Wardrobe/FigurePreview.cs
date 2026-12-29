@@ -30,7 +30,7 @@ public sealed partial class FigurePreview : SubViewportContainer
     /// <summary>On the spot, to see how the clothes move.</summary>
     public bool Walking { get; set; }
 
-    private FigurePreview(IFigurePages pages) => _pages = pages;
+    internal FigurePreview(IFigurePages pages) => _pages = pages;
 
     public FigurePreview() => throw new NotSupportedException();
 

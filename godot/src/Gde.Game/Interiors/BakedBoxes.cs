@@ -16,12 +16,21 @@ public static class BakedBoxes
     {
         var boxes = new List<DressBox>(1024);
         Shell(boxes, interior, level);
+        // trolleys stand in a supermarket only: its racks hold food instead of the baked rows of books
+        var market = level.Layout.Items.Any(i => i.Type == "trolley");
+        var racks = new List<Box>();
+        var random = new Gde.Core.DeterministicRandom((ulong)level.Layout.Items.Count * 2654435761UL);
         foreach (var item in level.Layout.Items)
         {
             // InteriorView draws a bicycle as the fleet's own
             if (item.Type == "bike") continue;
             // a piece with a model is drawn from that
             if (modelled?.Invoke(item) == true) continue;
+            if (market && item.Type is "shelf" or "gondola")
+            {
+                InteriorFurnishing.Rack(racks, item, Hex(level.Layout.Palette.Accent), random);
+                continue;
+            }
             foreach (var b in shape(item.Shape))
             {
                 var (u0, v0) = Map(item, b.A0, b.C0);
@@ -29,6 +38,7 @@ public static class BakedBoxes
                 boxes.Add(new DressBox(new Rect(Math.Min(u0, u1), Math.Max(u0, u1), Math.Min(v0, v1), Math.Max(v0, v1)), b.Y0, b.Y1, b.Color, b.Material));
             }
         }
+        foreach (var b in racks) boxes.Add(new DressBox(b.Rect, (float)b.Y0, (float)b.Y1, b.Color, b.Glow ? Glow : Solid));
         if (dressing) boxes.AddRange(level.Dressing);
         if (level.Stairs is { } st && level.Floor == 0) Staircase(boxes, st);
         return boxes;

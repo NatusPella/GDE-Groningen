@@ -282,6 +282,8 @@ public partial class Main
         if (++_shot >= _shotAt.Length) Quit();
     }
 
+    private int _filmWaits, _filmTries;
+
     private void ShootFilms()
     {
         var id = _films.Peek();
@@ -306,6 +308,21 @@ public partial class Main
         }
         if (_director!.Showing != id)
         {
+            // something else holds the director (a talk that waits for a key): put it aside and ask again
+            if (++_filmWaits > 600)
+            {
+                GD.Print($"film {id} waited: playing {_director.Playing}, showing {_director.Showing}, scene known {film.Scenes.All(s => _session.StoryContent.Scene(s) is not null)}");
+                _filmWaits = 0;
+                _director.Reset();
+                if (++_filmTries > 2)
+                {
+                    GD.PushError("cannot show film " + id);
+                    _films.Dequeue();
+                    _filmTries = 0;
+                    if (_films.Count == 0) Quit();
+                }
+                return;
+            }
             if (_director.Playing) return;
             // a return scene is queued already
             foreach (var scene in film.Scenes)
@@ -313,6 +330,7 @@ public partial class Main
             (_filmShot, _filmFrames) = (-1, 0);
             return;
         }
+        (_filmWaits, _filmTries) = (0, 0);
         double Middle(int i) => (film.Shots[i].T + (i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration)) / 2;
         if (_filmShot >= 0)
         {
@@ -321,10 +339,12 @@ public partial class Main
             else _filmFrames++;
             // run up to the moment, so walking and sitting down have happened as in the film
             _director.Seek(Math.Max(0, Middle(_filmShot) - Math.Max(0, 40 - _filmFrames) / 30.0));
+            // what moved since the first frames is looked at once more, with the world around it loaded
+            if (_filmFrames == 20) _director.Recheck();
             if (_filmFrames < 40) return;
             Directory.CreateDirectory(_shots!);
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
-            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s");
+            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s {_director.Complaint}");
         }
         do _filmShot++; while (_filmShot < film.Shots.Length && !Wanted(_filmShot, film.Shots.Length));
         if (_filmShot < film.Shots.Length)
@@ -554,6 +574,9 @@ public partial class Main
                 var ahead = new Gde.Core.WorldPos(FocusX + Math.Sin(_cameraYaw) * 6, FocusY + Math.Cos(_cameraYaw) * 6, FocusZ);
                 HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
                 break;
+            // --open=moment:passed@5 queues a popup of that kind; --open=overlap@8 prints what on the HUD lies over something
+            case "moment": _hud.Show(Gde.Ui.BigMoment.Of(Enum.Parse<Gde.Ui.MomentKind>(name, true), name is "milestone" or "newarea" ? "Zuidhorn" : null, 250)); break;
+            case "overlap": GD.Print("overlap: ", _hud.Overlaps()); break;
             case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
             case "mugging": _session.Muggings.Force(Me); break;

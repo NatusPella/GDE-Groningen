@@ -13,10 +13,15 @@ internal sealed partial class TileBaker
         var clumps = new SortedDictionary<(int, int), (Vector2 Sum, float Height, int Count)>();
         for (var row = 0; row < t.Rows; row++)
         {
-            if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
+            if (t.Points("p", row) is not [var p, ..] || !Inside(p) || EeldeRunway.Clear(p.X, p.Y)) continue;
             var at = Local(p);
+            // no trunk through a roof, and no tree on the edge of a sunken road
+            if (InBuilding(at)) { TreesInBuildings++; continue; }
+            if (OverCutting(at)) { TreesOverCuttings++; continue; }
             // species index of game/js/greenery.js; height in decimetres
-            var species = TreeSpecies.All[TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
+            // the square of Bourtange is shaded by limes only, no white birch trunks between them
+            var species = TreeSpecies.All[Monuments.At(p.X, p.Y) is { Id: "bourtange" } ? TreeSpecies.Lime
+                : TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
             var kind = species.Kind;
             var height = (float)t.Number("h", row, 0);
             if (height <= 0) height = species.ReferenceHeight * 10;
@@ -36,6 +41,31 @@ internal sealed partial class TileBaker
             Instance(InstanceKind.FarTree, at, ground, scale, yaw);
             _farTrees.Add(new Instance(at.X, ground, at.Y, scale, yaw));
         }
+    }
+
+    private bool InBuilding(Vector2 p)
+    {
+        _footprintBounds ??= [.. _footprints.Select(Bounds)];
+        for (var i = 0; i < _footprints.Count; i++)
+        {
+            var (min, max) = _footprintBounds[i];
+            if (p.X >= min.X && p.X <= max.X && p.Y >= min.Y && p.Y <= max.Y && Contains(_footprints[i], p)) return true;
+        }
+        return false;
+    }
+
+    // a tree hanging over a sunken road, or close enough to lay the hard shadow of an unseen crown on it
+    private bool OverCutting(Vector2 p)
+    {
+        bool At(Vector2 q) => NearestRoad(q, 1, (r, i) => Cars(r) && r.Structure[i] == Profile.Cutting) is not null;
+        if (At(p)) return true;
+        for (var k = 0; k < 8; k++)
+        {
+            var (sin, cos) = MathF.SinCos(k * MathF.PI / 4);
+            foreach (var reach in (ReadOnlySpan<float>)[3.5f, 7])
+                if (At(p + new Vector2(cos, sin) * reach)) return true;
+        }
+        return false;
     }
 
     private void Furniture(Table t)
@@ -90,7 +120,7 @@ internal sealed partial class TileBaker
                 _ => (InstanceKind?)null,
             };
             if (kind is not { } wanted) continue;
-            if (wanted is InstanceKind.TrafficLight or InstanceKind.StopSign or InstanceKind.GiveWaySign && near is { } crossed)
+            if (wanted is InstanceKind.StopSign or InstanceKind.GiveWaySign && near is { } crossed)
                 StopMark(crossed, at, wanted == InstanceKind.GiveWaySign);
             if (wanted is InstanceKind.Lamp or InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.Mast) _lamps.Add(at);
             // mapped on the middle of the road, standing at its edge

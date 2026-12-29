@@ -105,6 +105,8 @@ public sealed class WorldEdge(IReadOnlyList<EdgeLine> coast, IReadOnlyList<EdgeL
             if (q.Distance <= warnFrom) return null;
             return new EdgeRule(q.Distance > limit, edge, Math.Atan2(q.Y - py, q.X - px), q.Distance, warnFrom);
         }
+        // the airport of Eelde lies in Drenthe and belongs to the world all the same: fly in, land and walk the runway (#1635)
+        if (OnEelde(x, y, travel)) return null;
         if (travel == EdgeTravel.Air)
             return Outside(x, y, coast.Concat(border)) is { } air ? Rule(air, x, y, "lucht", AirMetres, AirMetres - WarnMetres * 2) : null;
         if (travel == EdgeTravel.Water && Outside(x, y, coast) is { Distance: > 0 } sea
@@ -115,6 +117,18 @@ public sealed class WorldEdge(IReadOnlyList<EdgeLine> coast, IReadOnlyList<EdgeL
         // on the water the land beyond is a boat and buoys, not a barrier on the road
         var kind = travel == EdgeTravel.Water && land is "friesland" or "drenthe" or "duitsland" ? land + "_water" : land;
         return Rule(b, x, y, kind, b.Line.BufferMetres, Math.Max(0, b.Line.BufferMetres - WarnMetres));
+    }
+
+    private static bool OnEelde(double x, double y, EdgeTravel travel)
+    {
+        var strip = Gde.Aviation.Airfield.Runway;
+        var (mx, my) = Gde.Aviation.Airfield.Point(strip, strip.Length / 2);
+        // in the air the whole circuit round the field, on the ground the field itself
+        if (travel == EdgeTravel.Air) return (x - mx) * (x - mx) + (y - my) * (y - my) < 3000 * 3000;
+        var (ax, ay) = Gde.Aviation.Airfield.Point(strip, 0);
+        var (bx, by) = Gde.Aviation.Airfield.Point(strip, strip.Length);
+        double dx = bx - ax, dy = by - ay, t = Math.Clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
+        return travel == EdgeTravel.Land && Math.Pow(x - ax - t * dx, 2) + Math.Pow(y - ay - t * dy, 2) < 150 * 150;
     }
 
     /// <summary>Where a turn-back puts somebody: well inside, stepping further while the rule still bites.</summary>

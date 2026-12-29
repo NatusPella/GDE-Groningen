@@ -24,7 +24,7 @@ public sealed partial class StuntArenaView(
         _panel = new Label { OffsetLeft = 24, OffsetTop = 170, Visible = false, ThemeTypeVariation = "WorldLabel" };
         _popup = new Label
         {
-            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 0.3f, AnchorBottom = 0.3f, OffsetBottom = 40, Visible = false,
+            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 0.12f, AnchorBottom = 0.12f, OffsetBottom = 40, Visible = false,
             HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "WorldLabel",
         };
         layer.AddChild(_panel);

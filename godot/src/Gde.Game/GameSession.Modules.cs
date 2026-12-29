@@ -152,8 +152,7 @@ public sealed partial class GameSession
             player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
-        TerracePlaces = [.. Enumerable.Range(0, PlaceCatalog.Sites.Count).Select(i => PlaceCatalog.Sites[i])
-            .Where(s => s.Kind == SiteKind.Eatery).Select(s => (s.X, s.Y, s.Angle))];
+        TerracePlaces = PlaceCatalog.Terraces;
         Pedestrians.Terraces = new Gde.Pedestrians.TerraceSeats(TerracePlaces);
         foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
         RegisterParcels(index);

@@ -71,7 +71,7 @@ public partial class VotePanel : CanvasLayer
         _card = UiTheme.Card(row);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         (sheet.ContentMarginLeft, sheet.ContentMarginRight, sheet.ContentMarginTop, sheet.ContentMarginBottom) = (27, 27, 18, 18);
-        _card.AddThemeStyleboxOverride("panel", sheet);
+        UiTheme.Panel(_card, sheet);
         (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 1, 1);
         (_card.OffsetTop, _card.OffsetBottom) = (-180, -180);
         _card.GrowHorizontal = Control.GrowDirection.Both;

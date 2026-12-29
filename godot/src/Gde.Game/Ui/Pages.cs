@@ -61,15 +61,25 @@ public partial class Hud
     private Control NowPage()
     {
         var right = UiTheme.Column(15);
-        right.AddChild(UiKit.Caption("map-pin", _texts[new("ui.spelen.near_title")]));
+        var nearby = UiTheme.Column(15);
+        nearby.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        nearby.AddChild(UiKit.Caption("map-pin", _texts[new("ui.spelen.near_title")]));
         foreach (var near in _systems?.Nearby?.Invoke() ?? [])
-            right.AddChild(UiKit.RowButton(near.Icon, near.Name, near.Where, near.Mark, near.Icon == "question" ? TileState.Unknown : TileState.Normal));
-        right.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
-        // whatever a system added that has no place of its own yet
-        var more = new HFlowContainer();
+            nearby.AddChild(UiKit.RowButton(near.Icon, near.Name, near.Where, near.Mark, near.Icon == "question" ? TileState.Unknown : TileState.Normal));
+        right.AddChild(nearby);
+        // whatever a system added that has no place of its own waits behind "Meer", in place of what is near
+        var more = new GridContainer { Columns = 2, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         foreach (var (key, chosen, when) in _extra)
-            if (!Placed.Contains(key) && when?.Invoke() != false) more.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
-        right.AddChild(more);
+        {
+            if (Placed.Contains(key) || when?.Invoke() == false) continue;
+            var button = UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); });
+            button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            more.AddChild(button);
+        }
+        var sheet = Menu.Kit.Scroll(out var inside);
+        inside.AddChild(more);
+        sheet.Visible = false;
+        right.AddChild(sheet);
         var tiles = UiTheme.Row(15);
         right.AddChild(tiles);
 
@@ -84,6 +94,12 @@ public partial class Hud
         foreach (var (key, icon, label) in new[] { ("eco.menu.home", "house-simple", "ui.tile.home"), ("photo.menu", "camera", "ui.tile.photo"),
             ("moves.unstuck", "question", "ui.tile.stuck"), ("ui.wait_night", "moon", "ui.tile.night") })
             foreach (var chosen in Extra(key)) Tile(icon, label, () => { SetMenu(false); chosen(); });
+        if (more.GetChildCount() > 0)
+            Tile("dots-three", "ui.tile.more", () =>
+            {
+                (sheet.Visible, nearby.Visible) = (!sheet.Visible, !nearby.Visible);
+                if (sheet.Visible) more.GetChild<Button>(0).GrabFocus();
+            });
 
         var page = UiKit.Columns(PictureCard(), right, 600);
         return page;
@@ -101,7 +117,7 @@ public partial class Hud
         var chip = UiKit.Knob("book-open", _texts[new("ui.part.verhaal")], () => OpenMenu("spelen", "verhaal"));
         var round = UiTheme.Sheet(UiTheme.Paper, 6);
         round.SetCornerRadiusAll(24);
-        chip.AddThemeStyleboxOverride("normal", round);
+        UiTheme.State(chip, "normal", round);
 
         Button first;
         if (_goalAt is { } goal && _systems is not null)
@@ -140,7 +156,7 @@ public partial class Hud
             return empty;
         }
         _read = last;
-        var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var page = UiTheme.Column(12);
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         // room for the focus ring inside the scroll
@@ -165,11 +181,11 @@ public partial class Hud
         var card = new RoleCard { CustomMinimumSize = new Vector2(0, 90), FocusMode = Control.FocusModeEnum.All };
         var box = UiTheme.Sheet(UiTheme.Paper, 0);
         box.ContentMarginLeft = box.ContentMarginRight = 21;
-        card.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(card, box);
         var chosen = UiTheme.Chosen(0);
         chosen.ContentMarginLeft = chosen.ContentMarginRight = 21;
-        card.FocusEntered += () => card.AddThemeStyleboxOverride("panel", chosen);
-        card.FocusExited += () => card.AddThemeStyleboxOverride("panel", box);
+        card.FocusEntered += () => UiTheme.Panel(card, chosen);
+        card.FocusExited += () => UiTheme.Panel(card, box);
         var row = UiTheme.Row(21);
         card.AddChild(row);
         row.AddChild(UiKit.Picture(icon, 45, UiTheme.Ink));

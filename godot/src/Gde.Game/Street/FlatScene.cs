@@ -203,7 +203,7 @@ public sealed partial class FlatScene : Node3D
             Mesh = new QuadMesh { Size = new Vector2(text.Length * 40 * size, 64 * size), Material = new StandardMaterial3D { AlbedoColor = new Color("22262a") } },
             Position = at - new Basis(Vector3.Up, turn).Z * 0.004f, Rotation = new Vector3(0, turn, 0),
         });
-        on.AddChild(new Label3D { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
+        on.AddChild(new WorldSign { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
     }
 
     private bool Beyond(float[] line, Vector3 camera)
@@ -234,7 +234,10 @@ public sealed partial class FlatScene : Node3D
             wanted = near;
         }
         _camera.Position = wanted;
-        if (wanted.DistanceSquaredTo(pivot) > 0.01f) _camera.LookAt(pivot);
+        // straight above the player (at the glass) "up" has no direction: there the top of the picture is where the yaw looks
+        var away = wanted - pivot;
+        var up = new Vector2(away.X, away.Z).LengthSquared() > 0.001f ? Vector3.Up : new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw));
+        if (away.LengthSquared() > 0.01f) _camera.LookAt(pivot, up);
         for (var i = 0; i < _walls.Count; i++)
         {
             var (line, mesh, shown) = _walls[i];
