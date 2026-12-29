@@ -97,16 +97,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
         lesson.AddChild(_lessonIcon = Icons.Rect("idee", 36, UiTheme.Ink));
         lesson.AddChild(_lesson);
         topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
+        _lessonCard.AddToGroup(UiZones.Panels);
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         top.AddChild(_goal = new GoalBar());
+        _goal.AddToGroup(UiZones.Panels);
 
         // zone C
         var status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
+        topRight.AddToGroup(UiZones.Panels);
         _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
@@ -282,7 +285,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var size = _promptCard.GetCombinedMinimumSize();
         var spot = _promptAt is { } at ? new Vector2(at.X - size.X / 2, at.Y - size.Y) : default;
         // low on the screen it would lie over the subtitles and the map: then it stays in its column, which they respect
-        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size));
+        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size))
+            && Uncovered(new ScreenPanel(spot.X, spot.Y, size.X, size.Y));
         var parent = there ? _floating : _low;
         if (_promptCard.GetParent() != parent)
         {
@@ -291,6 +295,21 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _promptCard.ResetSize();
         }
         if (there) _promptCard.Position = spot;
+    }
+
+    private readonly List<ScreenPanel> _taken = [];
+
+    // the key hint never lies over a card: then it stays in its own column
+    private bool Uncovered(ScreenPanel wanted)
+    {
+        _taken.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+            if (node is Control part && part.IsVisibleInTree() && part.Modulate.A > 0)
+            {
+                var at = part.GetGlobalRect();
+                if (at.HasArea()) _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+            }
+        return Overlap.Free(wanted, _taken);
     }
 
     private void ShowArea(double delta)

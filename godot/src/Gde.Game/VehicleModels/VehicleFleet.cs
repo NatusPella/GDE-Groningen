@@ -92,6 +92,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
     public bool Filming { get; set; }
 
+    /// <summary>A game with a set of its own stands here: no vehicle is drawn over it.</summary>
+    public (double X, double Y)? Cleared { get; set; }
+    private const double ClearReach = 8;
+
     /// <summary>Where the actors of the film walk, in world metres (#861).</summary>
     public IReadOnlyList<(double X, double Y)> Actors { get; set; } = [];
 
@@ -151,6 +155,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // one multimesh has one box, so the engine cannot leave out single vehicles: do it here
             if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
             var off = at - camera;
+            if (Cleared is { } set && Math.Abs(now.Position.X - set.X) < ClearReach && Math.Abs(now.Position.Y - set.Y) < ClearReach) continue;
             if (Filming && Cutscenes.FilmClear.Hides(off.X, off.Y, off.Z, forward.X, forward.Y, forward.Z, now.Speed)) continue;
 
             var spec = catalog[now.Model];

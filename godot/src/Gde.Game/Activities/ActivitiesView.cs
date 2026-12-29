@@ -102,6 +102,8 @@ public sealed partial class ActivitiesView : Node3D
     /// <summary>A board, lane or wall with its own camera stands in the picture.</summary>
     public bool Staged => _course.Active;
 
+    public (double X, double Y)? StagedAt => _course.Spot;
+
     /// <summary>Where an activity starts, to try it out.</summary>
     /// <summary>Whether this player has a line in the water.</summary>
     public bool Fishing => _running.Length > 0 && _system.Data.Find(_running)?.Rules == "fishing";

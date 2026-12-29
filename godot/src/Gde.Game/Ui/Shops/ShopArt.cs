@@ -19,7 +19,9 @@ public static class ShopArt
         Control picture;
         // a width of 0 means "as wide as the tile": the height then says how large a sign is
         var side = size is { X: > 0, Y: > 0 } ? Math.Min(size.X, size.Y) : Math.Max(Math.Max(size.X, size.Y), 96);
-        if (kind == "item")
+        if (kind == "weapon")
+            picture = new WeaponView(name, false);
+        else if (kind == "item")
             picture = new TextureRect
             {
                 Texture = GD.Load<Texture2D>($"{Folder}{name}.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -46,6 +48,7 @@ public static class ShopArt
     /// <summary>The large picture of one article: a turning thing where there is a drawing of it.</summary>
     public static Control Product(string key, Vector2 size, ShopBook? vehicles = null)
     {
+        if (key.StartsWith("weapon:", StringComparison.Ordinal)) return new WeaponView(key[7..], true) { CustomMinimumSize = size };
         if (!key.StartsWith("item:", StringComparison.Ordinal) || !ResourceLoader.Exists($"{Folder}{key[5..]}.webp")) return Picture(key, size, vehicles);
         return new ItemPreviewView(GD.Load<Texture2D>($"{Folder}{key[5..]}.webp")) { CustomMinimumSize = size };
     }

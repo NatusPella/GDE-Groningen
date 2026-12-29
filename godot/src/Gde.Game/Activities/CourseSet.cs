@@ -40,6 +40,9 @@ internal sealed partial class CourseSet : Node3D
     /// <summary>A set stands and its camera looks at it: the walking figure stays out of the picture.</summary>
     public bool Active => _set is not null;
 
+    /// <summary>Where the set stands, in map metres.</summary>
+    public (double X, double Y)? Spot { get; private set; }
+
     /// <summary>The height of the land at a map point.</summary>
     public Func<double, double, double>? Ground { get; set; }
 
@@ -52,6 +55,7 @@ internal sealed partial class CourseSet : Node3D
             Clear();
             return;
         }
+        Spot = (at.X, at.Y);
         if (!ReferenceEquals(run, _built) || run is MidgetRun midget && midget.Lane != _lane) Build(run);
         _set!.Position = new Vector3((float)(at.X - originX), (float)(Ground?.Invoke(at.X, at.Y) ?? 0), (float)(at.Y - originY));
         _moving = Math.Max(0, _moving - delta);
@@ -67,6 +71,7 @@ internal sealed partial class CourseSet : Node3D
     private void Clear()
     {
         _built = null;
+        Spot = null;
         if (_set is null) return;
         _set.QueueFree();
         _set = null;
