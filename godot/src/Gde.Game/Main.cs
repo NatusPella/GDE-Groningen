@@ -33,6 +33,8 @@ public partial class Main : Node3D
     public override async void _Ready()
     {
         ErrorLog.Install();
+        // before anything is drawn: it keeps the shaders of everything that comes into the tree
+        AddChild(new Rendering.ShaderVariants());
         LoadClock.Step("start");
         // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
         // the runtime on a phone (Mono) has no latency modes and throws, which would end the start right here

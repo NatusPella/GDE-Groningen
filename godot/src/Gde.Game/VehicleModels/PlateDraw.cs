@@ -51,7 +51,7 @@ internal sealed class PlateDraw
             view.AddChild(cell);
         }
         parent.AddChild(view);
-        var material = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        var material = new ShaderMaterial { Shader = Rendering.ShaderVariants.Shared(Code) };
         material.SetShaderParameter("atlas", view.GetTexture());
         _mesh = new MultiMesh
         {

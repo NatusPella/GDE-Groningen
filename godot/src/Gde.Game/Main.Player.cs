@@ -313,7 +313,8 @@ public partial class Main
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
             _camera.Position = inside;
-            _camera.LookAt(target);
+            // somebody who stands where the camera looks from has no direction to look in
+            if (inside.DistanceSquaredTo(target) > 1e-4f) _camera.LookAt(target);
             return;
         }
         if (EyeCamera() || DirectorCamera()) return;
