@@ -40,6 +40,8 @@ public partial class Main : Node3D
         // started by an invitation link: nothing else on the command line counts
         if (Gde.Game.Release.InviteLink.Started(raw, out var invitation)) (raw, _invitation) = ([], invitation);
         var args = raw.Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        _ = Gde.World.Prejit.Start(typeof(Main).Assembly, typeof(Gde.Core.Simulation).Assembly, typeof(Gde.World.NavGraph).Assembly,
+            typeof(Gde.Vehicles.VehicleSystem).Assembly, typeof(Gde.Net.ProposeGroupVoteCommand).Assembly);
         // the dedicated server: the same game, without anything of the scene
         if (args.ContainsKey("--server"))
         {
@@ -95,7 +97,6 @@ public partial class Main : Node3D
             AddChild(new LineUp(lineup));
             return;
         }
-        _ = Prejit.Start();
         _manual = _trailer is null && (_vrAsked || Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title")));
 
         var world = GamePaths.World(args.GetValueOrDefault("--world"), data);
@@ -240,7 +241,7 @@ public partial class Main : Node3D
                 SimulateGuest(delta);
                 WatchTrips(_guestEvents);
             }
-            else if (!_trailerHeld) Simulate(delta);
+            else if (!_trailerHeld && !PointsHold) Simulate(delta);
         }
         _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? TitleView() ?? (FocusX, FocusY);

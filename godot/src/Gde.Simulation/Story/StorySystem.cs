@@ -722,10 +722,13 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     private PlayerId? AtFacade(StoryRun run, StageMode mode, AreaDef area, SimContext context)
     {
-        if (Solid is not { } solid || !solid(area.X, area.Y)) return null;
+        if (Solid is not { } solid) return null;
         for (var i = 0; i < run.MemberList.Count; i++)
         {
             if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, mode, context)) continue;
+            double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
+            // only near the goal: asking what stands on a far one reads its terrain inside the tick
+            if (dx * dx + dy * dy > GoalReach.Farthest * GoalReach.Farthest || !solid(area.X, area.Y)) continue;
             if (GoalReach.AtFacade(player.Position.X, player.Position.Y, area.X, area.Y, solid)) return player.Id;
         }
         return null;

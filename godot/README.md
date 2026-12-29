@@ -140,6 +140,8 @@ Opt-in (`--vr`, preset "Quest"); uitleg, testinstructie en wat er nodig is: [VR.
 godot/scripts/test.sh            # alles
 godot/scripts/test.sh Traffic    # alleen namen met "Traffic"
 godot/scripts/visual_test.sh     # speelt op een paar plekken en bewaart schermafbeeldingen
+godot/scripts/image_regression.sh  # vaste camerapunten, vergeleken met regressie/beelden (Node); --update na bekijken
+godot/scripts/measure.sh         # basismeting op de vaste route, zie docs/GODOT-METING.md
 ```
 
 Zonder gebouwde wereld worden de wereldtests overgeslagen. GitHub Actions (`.github/workflows/godot.yml`)

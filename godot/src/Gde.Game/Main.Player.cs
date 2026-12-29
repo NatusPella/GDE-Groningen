@@ -267,7 +267,7 @@ public partial class Main
         if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
-        if (!_driving && _storyRoom.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
+        if (!_driving && _storyRoom is { } room && room.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
         if (!InCabin && (_craft?.Camera(_camera, delta, _originX, _originY) ?? false)) return;
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;

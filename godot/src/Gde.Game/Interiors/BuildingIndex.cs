@@ -74,7 +74,11 @@ public sealed class BuildingIndex
         _around = (i, j);
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
-            if (_tiles.TryGetValue((a, b), out var tile) && _read.Add((a, b))) Read(tile);
+        {
+            if (!_tiles.TryGetValue((a, b), out var tile)) continue;
+            if (_read.Add((a, b))) Read(tile);
+            Baked?.Prefetch(tile.Key);
+        }
     }
 
     private void Read(WorldTile tile)

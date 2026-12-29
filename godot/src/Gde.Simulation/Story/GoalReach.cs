@@ -7,6 +7,9 @@ public static class GoalReach
 {
     public const double Reach = 8, Step = 0.5;
 
+    /// <summary>No hall is so big that its facade lies farther than this from the pin in it.</summary>
+    public const double Farthest = 200;
+
     /// <summary>Whether the wall between this spot and the goal is within reach.</summary>
     public static bool AtFacade(double x, double y, double goalX, double goalY, Func<double, double, bool> solid)
     {
