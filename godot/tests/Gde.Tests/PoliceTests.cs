@@ -125,6 +125,25 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void OfficersGetOutOfTheCarAndBackInBeforeItFollows()
+    {
+        var g = new Game();
+        var one = new PlayerId(1);
+        g.Star(one);
+        for (var i = 0; i < 1200 && !g.Units().Any(u => u.Kind == PoliceUnitKind.Foot && g.Units().Any(c => c.Kind == PoliceUnitKind.Patrol && c.Position.DistanceTo(u.Position) < 1.6)); i++) g.Step();
+        var (officer, car) = (from u in g.Units() where u.Kind == PoliceUnitKind.Foot
+                              from c in g.Units() where c.Kind == PoliceUnitKind.Patrol && c.Position.DistanceTo(u.Position) < 1.6
+                              select (u, c)).First();
+        g.Run(0.5);
+        Check.That(g.Units().Any(u => u.Id == officer.Id && u.Position.DistanceTo(officer.Position) < 0.01), "stands while getting out");
+        Check.That(g.Units().Any(u => u.Id == car.Id && u.Speed == 0), "the car waits");
+        // the chase is over: back in
+        g.Sim.Publish(new Gde.Economy.JobAccident(1, one, 0));
+        g.Run(3);
+        Check.That(g.Units().All(u => u.Id != officer.Id), "got back in");
+    }
+
+    [Test]
     public static void UnseenCrimeWithoutWitnessGivesNothing()
     {
         var g = new Game();

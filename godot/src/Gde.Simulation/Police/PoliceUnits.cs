@@ -14,6 +14,7 @@ public sealed partial class PoliceSystem
     private static readonly WorldPos CityCentre = new(191.86, 138.11);
     private const double DespawnRange = 260, IdleDespawnRange = 140, IdleLifetime = 30, FootDespawnRange = 140;
     private const double DirectRange = 30, FootStop = 6.5, CarStop = 4, DeployRange = 12, FootCopSpeed = 3.5;
+    private const double StepOutSeconds = 1.1, RecallRange = 25, RecallSeconds = 7, InReach = 1.6;
     private const int SpikesFrom = 4;
     // police.js: a boat from two stars, for whoever is on or beside the water
     private const int BoatFrom = 2;
@@ -24,7 +25,8 @@ public sealed partial class PoliceSystem
     {
         public bool Active, Sees, Deployed, Cutoff, Guard, Down, Dead;
         public double Health, DownUntil, AssaultAt, FireIn, RamUntil, RamReadyAt, RamBoost;
-        public int Id;
+        public int Id, Home;
+        public double BusyUntil, RecallUntil;
         public PoliceUnitKind Kind;
         public PlayerId Target;
         public WorldPos Position, SearchGoal;
@@ -83,6 +85,7 @@ public sealed partial class PoliceSystem
             (u.Health, u.DownUntil, u.AssaultAt) = (UnitHealth, 0, double.NegativeInfinity);
             u.RamUntil = u.RamReadyAt = u.RamBoost = 0;
             u.FireIn = -1;
+            (u.Home, u.BusyUntil, u.RecallUntil) = (0, 0, 0);
             u.RouteCount = u.RouteAt = 0;
             return u;
         }
@@ -317,6 +320,12 @@ public sealed partial class PoliceSystem
                 if (u.IdleSince == 0) u.IdleSince = now;
                 u.Speed = 0;
                 u.Sees = false;
+                // whoever got out walks back and gets in again
+                if (u.Kind == PoliceUnitKind.Foot && CarOf(u) is { } ride)
+                {
+                    WalkIn(u, ride, context);
+                    continue;
+                }
                 if (u.Kind == PoliceUnitKind.Helicopter || now - u.IdleSince > IdleLifetime || FarFromEveryone(u.Position, IdleDespawnRange, context)) u.Active = false;
                 continue;
             }
@@ -394,12 +403,31 @@ public sealed partial class PoliceSystem
         var onFoot = u.Kind == PoliceUnitKind.Foot;
         var targetInVehicle = _surroundings.InVehicle(file.Player);
 
+        // still getting out: the figure at the door and the officer of the simulation stay together
+        if (onFoot && now < u.BusyUntil) return;
+        if (onFoot && CarOf(u) is { RecallUntil: > 0 } back)
+        {
+            WalkIn(u, back, context);
+            return;
+        }
+        // the one they want drives off: the officers get back in before the car follows
+        if (u.Deployed && !onFoot && (SteppingOut(u, now) || Recalled(u, file, distance, now)))
+        {
+            u.Speed = 0;
+            return;
+        }
+
         if (!onFoot && u.Kind is not (PoliceUnitKind.Motor or PoliceUnitKind.Horse) && !u.Deployed && !file.Searching && distance < DeployRange && u.Speed < 1.5
             && (!targetInVehicle || file.Speed < Rules.CarBustMaxSpeed))
         {
             u.Deployed = true;
+            u.Speed = 0;
             for (var side = -1; side <= 1; side += 2)
-                Add(PoliceUnitKind.Foot, u.Target, new WorldPos(u.Position.X - Math.Sin(u.Heading) * 1.4 * side, u.Position.Y + Math.Cos(u.Heading) * 1.4 * side, u.Position.Height), player.Position);
+            {
+                var spot = new WorldPos(u.Position.X - Math.Sin(u.Heading) * 1.4 * side, u.Position.Y + Math.Cos(u.Heading) * 1.4 * side, u.Position.Height);
+                if (Add(PoliceUnitKind.Foot, u.Target, spot, player.Position) is { } officer) (officer.Home, officer.BusyUntil) = (u.Id, now + StepOutSeconds);
+            }
+            return;
         }
 
         var goal = player.Position;
@@ -474,6 +502,59 @@ public sealed partial class PoliceSystem
             step *= forward;
         }
         u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, player.Position.Height);
+    }
+
+    private Unit? CarOf(Unit officer)
+    {
+        if (officer.Home == 0) return null;
+        foreach (var u in _units)
+            if (u.Active && !u.Down && u.Id == officer.Home) return u;
+        return null;
+    }
+
+    private bool StillOut(Unit car)
+    {
+        foreach (var u in _units)
+            if (u.Active && !u.Down && u.Kind == PoliceUnitKind.Foot && u.Home == car.Id) return true;
+        return false;
+    }
+
+    private bool SteppingOut(Unit car, double now)
+    {
+        foreach (var u in _units)
+            if (u.Active && u.Home == car.Id && now < u.BusyUntil) return true;
+        return false;
+    }
+
+    // the car waits for its officers, not for ever; true while it stands
+    private bool Recalled(Unit car, PlayerFile file, double distance, double now)
+    {
+        if (car.RecallUntil == 0)
+        {
+            if (!_surroundings.InVehicle(file.Player) || file.Speed < Rules.CarBustMaxSpeed || distance < RecallRange) return false;
+            car.RecallUntil = now + RecallSeconds;
+        }
+        if (now < car.RecallUntil && StillOut(car)) return true;
+        // whoever did not make it stays behind on foot
+        foreach (var u in _units)
+            if (u.Home == car.Id) u.Home = 0;
+        (car.Deployed, car.RecallUntil) = (false, 0);
+        return false;
+    }
+
+    // straight back to the door; at the car they are in it (the screens play the getting in)
+    private void WalkIn(Unit u, Unit car, SimContext context)
+    {
+        var distance = u.Position.DistanceTo(car.Position);
+        if (distance <= InReach)
+        {
+            u.Active = false;
+            return;
+        }
+        u.Heading = Math.Atan2(car.Position.Y - u.Position.Y, car.Position.X - u.Position.X);
+        u.Speed = FootCopSpeed;
+        var step = Math.Min(distance - InReach + 0.05, FootCopSpeed * context.Delta);
+        u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, u.Position.Height);
     }
 
     /// <summary>PIT-style: a fleeing vehicle is rammed now and then, a two-wheeler far more often.</summary>

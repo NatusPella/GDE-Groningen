@@ -4,7 +4,7 @@
 // fit: de maten van de romp (hybridFit); zAt(x, y): de halve breedte van de romp op die plek of null; topAt(x): de hoogte van het dak op x.
 // De vormen zijn eigen vormen (een ring, een smalle balk, een blok); nooit de kenmerkende lamp- of grillevorm van een echt model.
 
-import { lowestY, topY, wrapStrip } from './vehicle_surface.js';
+import { endRange, lowestY, topY, wrapStrip } from './vehicle_surface.js';
 
 const ZWART = 0x1b1c1d, DONKER = 0x26282a, CHROOM = 0xb9bcc0;
 
@@ -33,9 +33,22 @@ export function trekOnderdelen(B, trek, fit, zAt, topAt, K, o) {
   const lp = o.lamp || { x: hl - 0.04, y: fit.nose + 0.04, z: W * 0.33, h: 0.14, w: 0.3 };
   // alles hieronder ligt op de romp zelf: de neus en kont zijn rond, een vaste x (±L/2) liet ze zweven
   const opNeus = (y, z, h, w, color, uit = 0.012) => wrapStrip(B, romp, { y, z0: z - w / 2, z1: z + w / 2, h, uit, color, dir: 1, n: 3 });
+  // een ronde lamp: een achtkante schijf recht vooruit, met een rand tot in de neus (#1893: stroken op de ronde hoek staken als
+  // getrapte blokken uit)
+  const rondje = (y, z, d, color, uit) => {
+    const r = endRange(romp, y, z, d / 2, d / 2, 1);
+    if (!r) return;
+    const x = (r.uit + r.in) / 2 + 0.02 + uit, achter = x - 0.09;
+    const punt = (i, px) => [px, y + (Math.sin(((i + 0.5) * Math.PI) / 4) * d) / 2, z + (Math.cos(((i + 0.5) * Math.PI) / 4) * d) / 2];
+    for (let i = 0; i < 8; i++) {
+      const uitwaarts = [0, Math.sin(((i + 1) * Math.PI) / 4), Math.cos(((i + 1) * Math.PI) / 4)];
+      B.triOut([x, y, z], punt(i, x), punt(i + 1, x), [1, 0, 0], color);
+      B.quadOut(punt(i, x), punt(i + 1, x), punt(i + 1, achter), punt(i, achter), uitwaarts, color);
+    }
+  };
   if (trek.lamp === 'rond') {
     const d = Math.max(0.12, Math.min(lp.h, lp.w) + 0.06);
-    for (const s of [1, -1]) { opNeus(lp.y, s * lp.z, d, d, CHROOM, 0.008); opNeus(lp.y, s * lp.z, d - 0.05, d - 0.05, 0x2a2c2f, 0.016); }
+    for (const s of [1, -1]) { rondje(lp.y, s * lp.z, d, CHROOM, 0.008); rondje(lp.y, s * lp.z, d - 0.05, 0x2a2c2f, 0.016); }
   } else if (trek.lamp === 'smal') {
     for (const s of [1, -1]) opNeus(lp.y + lp.h / 2 + 0.02, s * lp.z, 0.035, lp.w + 0.08, ZWART);
   } else if (trek.lamp === 'blok') {

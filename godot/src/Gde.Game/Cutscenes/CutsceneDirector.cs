@@ -102,6 +102,7 @@ public partial class CutsceneDirector : Node3D
     public Func<double, double, double>? Ground { get; set; }
     /// <summary>Water, a parked car or a fence: where no passer-by of a film may walk.</summary>
     public Func<double, double, bool>? Unwalkable { get; set; }
+    private Gde.Vehicles.VehicleCatalog? _vehicles;
     /// <summary>Is this spot inside a building?</summary>
     public Func<double, double, bool>? Inside { get; set; }
 
@@ -110,6 +111,7 @@ public partial class CutsceneDirector : Node3D
     public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
+        _vehicles = vehicles;
         dialogue.Finished += id =>
         {
             if (id != _spoken) return;
@@ -354,6 +356,7 @@ public partial class CutsceneDirector : Node3D
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground);
+        if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

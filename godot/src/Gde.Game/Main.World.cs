@@ -146,12 +146,14 @@ public partial class Main
         _audio?.BikeSpeakers(_session.Traffic.Vehicles);
         RowingCoaches();
         _sirenCount = 0;
+        CrewCars();
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
             if (!_session.Police.TryGetUnit(i, out var unit)) continue;
             if (unit.Kind == PoliceUnitKind.Foot)
             {
-                _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
+                if (CrewOut(PoliceFoot + unit.Id, 0, unit.Position, out var stepping)) CrewFigure(PoliceFoot + unit.Id, stepping, unit.Id);
+                else _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
                     action: unit.Down ? CharacterAction.Down : CharacterAction.Move);
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
@@ -169,8 +171,12 @@ public partial class Main
                 writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move);
         }
         foreach (var rage in _session.Rage.Rages)
-            _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
+        {
+            if (CrewOut(AngryDrivers + rage.Player.Value, rage.Car, rage.Position, out var stepping)) CrewFigure(AngryDrivers + rage.Player.Value, stepping, (int)rage.Car);
+            else _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
                 AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
+        }
+        CrewLeaving();
         var quake = _session.Services.Incidents.Quake;
         foreach (var v in _session.Vehicles.Vehicles)
         {

@@ -22,6 +22,62 @@ internal static class LookKit
         _ => paint,
     };
 
+    private static void Append(MeshData into, MeshData part, Vector3 move)
+    {
+        for (var i = 0; i < part.Vertices.Count; i++)
+        {
+            into.Vertices.Add(part.Vertices[i] + move);
+            into.Normals.Add(part.Normals[i]);
+            into.Colors.Add(part.Colors[i]);
+            into.Uv.Add(part.Uv[i]);
+            into.Uv2.Add(part.Uv2[i] + new Vector2(move.Y, move.Z));
+        }
+    }
+
+    // a white edged badge with a simple picture of its own, on the front door
+    private static void Sticker(MeshBuilder b, string id, float side, float x, Color colour)
+    {
+        const float y = 0.68f, z = 0.05f;
+        Color white = MeshBuilder.Hex(0xf2f0e8), dark = MeshBuilder.Hex(0x1d1b17);
+        var outward = new Vector3(side, 0, 0);
+        Vector3 P(float along, float up, int layer) => new(side * (x + layer * 0.004f), y + up, z + along);
+        void Rect(float along, float up, float wide, float high, int layer, Color c) =>
+            b.Quad(P(along - wide / 2, up - high / 2, layer), P(along + wide / 2, up - high / 2, layer), P(along + wide / 2, up + high / 2, layer), P(along - wide / 2, up + high / 2, layer), outward, c);
+        void Triangle(float a0, float u0, float a1, float u1, float a2, float u2, Color c) => b.Tri(P(a0, u0, 2), P(a1, u1, 2), P(a2, u2, 2), outward, c);
+        Rect(0, 0, 0.62f, 0.3f, 0, white);
+        Rect(0, 0, 0.57f, 0.25f, 1, colour);
+        switch (id)
+        {
+            case "grunn":
+                Rect(-0.08f, 0, 0.09f, 0.25f, 2, white);
+                Rect(0, 0, 0.57f, 0.09f, 2, white);
+                Rect(-0.08f, 0, 0.045f, 0.25f, 3, colour);
+                Rect(0, 0, 0.57f, 0.045f, 3, colour);
+                break;
+            case "frituur":
+                foreach (var (a, h) in (ReadOnlySpan<(float, float)>)[(-0.07f, 0.15f), (-0.02f, 0.19f), (0.03f, 0.16f), (0.08f, 0.18f)]) Rect(a, h / 2 - 0.04f, 0.035f, h, 2, MeshBuilder.Hex(0xfff1a8));
+                Triangle(-0.12f, 0.03f, 0.13f, 0.03f, 0.005f, -0.11f, MeshBuilder.Hex(0xc4221c));
+                break;
+            case "kwark":
+                Rect(0, -0.025f, 0.16f, 0.14f, 2, white);
+                Rect(0, 0.065f, 0.2f, 0.035f, 2, MeshBuilder.Hex(0x1f5f9a));
+                break;
+            case "wiebel":
+                for (var i = 0; i < 5; i++) Triangle(-0.25f + i * 0.1f, -0.04f, -0.15f + i * 0.1f, -0.04f, -0.2f + i * 0.1f, 0.07f, MeshBuilder.Hex(0xf9c80e));
+                break;
+            case "rally":
+                foreach (var a in (ReadOnlySpan<float>)[-0.12f, 0, 0.12f]) Triangle(a - 0.06f, -0.12f, a, -0.12f, a + 0.06f, 0.12f, white);
+                break;
+            case "vlam":
+                foreach (var (a, h) in (ReadOnlySpan<(float, float)>)[(-0.14f, 0.12f), (0, 0.22f), (0.14f, 0.15f)]) Triangle(a - 0.09f, -0.11f, a + 0.09f, -0.11f, a - 0.03f, h - 0.11f, MeshBuilder.Hex(0xd8341c));
+                break;
+            case "ster":
+                Triangle(-0.11f, -0.07f, 0.11f, -0.07f, 0, 0.11f, dark);
+                Triangle(-0.11f, 0.05f, 0.11f, 0.05f, 0, -0.11f, dark);
+                break;
+        }
+    }
+
     public static MeshData Geometry(VehicleSpec spec, string key)
     {
         var look = key.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2)).ToDictionary(p => p[0], p => p[1]);
@@ -29,7 +85,13 @@ internal static class LookKit
         float length = (float)spec.Length, width = (float)spec.Width, hl = length / 2, hw = width / 2;
         var two = spec.TwoWheeled;
         var tall = spec.Family is VehicleFamily.Truck or VehicleFamily.Bus;
-        var roof = tall ? 2.75f : 1.52f;
+        // parts lie on the bodywork of this model; the fixed numbers are for what has none there (a two wheeler)
+        var model = Models.Geometry(spec, VehicleLod.Near);
+        var body = new BodyShape(model);
+        var (roof, roofZ) = (two ? null : body.Roof(length)) ?? (tall ? 2.75f : 1.52f, -0.1f);
+        float SideAt(float y, float z) => body.Side(y, z) is { } x && x > hw * 0.5f ? x : hw;
+        float RearAt(float x, float y) => body.Rear(x, y) ?? -hl;
+        float FrontAt(float x, float y) => body.Front(x, y) ?? hl;
         Color black = MeshBuilder.Hex(0x161718), chrome = MeshBuilder.Hex(0xc4c8cc), white = MeshBuilder.Hex(0xf2f0e8);
         Color Of(string field, Color standard) => look.TryGetValue(field, out var hex) && Color.HtmlIsValid(hex) ? new Color(hex) : standard;
         string Is(string field) => look.GetValueOrDefault(field, "");
@@ -41,20 +103,47 @@ internal static class LookKit
         }
 
         var second = Of("color2", white);
+        // a strip along the top from nose to tail, over bonnet, roof and boot but not over the windows
+        void Along(float x, float wide, float from, float to, Color colour)
+        {
+            const float step = 0.08f;
+            for (var z = from; z < to - 0.001f; z += step)
+            {
+                var end = Math.Min(z + step, to);
+                if (body.Hit(1, x, z) is not { Glass: false } h0 || body.Hit(1, x, end) is not { Glass: false } h1 || Math.Abs(h0.At - h1.At) > 0.12f) continue;
+                Vector3 l0 = new(x - wide / 2, h0.At + 0.014f, z), r0 = new(x + wide / 2, h0.At + 0.014f, z), l1 = new(x - wide / 2, h1.At + 0.014f, end), r1 = new(x + wide / 2, h1.At + 0.014f, end);
+                b.Quad(l0, r0, r1, l1, Vector3.Up, colour);
+            }
+        }
+        // a strip along both flanks
+        void Flank(float y, float high, float half, Color colour)
+        {
+            const float step = 0.1f;
+            for (var z = -half; z < half - 0.001f; z += step)
+            {
+                var end = Math.Min(z + step, half);
+                if (body.Side(y, z) is not { } x0 || body.Side(y, end) is not { } x1 || x0 < hw * 0.6f || x1 < hw * 0.6f || Math.Abs(x0 - x1) > 0.09f) continue;
+                foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+                {
+                    Vector3 a0 = new(s * (x0 + 0.012f), y - high / 2, z), a1 = new(s * (x1 + 0.012f), y - high / 2, end), up = new(0, high, 0);
+                    b.Quad(a0, a1, a1 + up, a0 + up, new Vector3(s, 0, 0), colour);
+                }
+            }
+        }
         switch (Is("stripe"))
         {
             case "racing":
-                foreach (var x in (ReadOnlySpan<float>)[-0.2f, 0.2f]) Box(0.14f, 0.02f, length * 0.94f, x, roof, 0, second);
+                foreach (var x in (ReadOnlySpan<float>)[-0.2f, 0.2f]) Along(x, 0.14f, -length * 0.47f, length * 0.47f, second);
                 break;
-            case "flank": Sides(0.02f, 0.1f, length * 0.8f, hw + 0.012f, 0.72f, 0, second); break;
-            case "hood": Box(0.34f, 0.02f, length * 0.22f, 0, 0.98f, hl - length * 0.14f, second); break;
+            case "flank": Flank(0.72f, 0.1f, length * 0.4f, second); break;
+            case "hood": Along(0, 0.34f, hl - length * 0.25f, hl - length * 0.03f, second); break;
             case "duo":
-                Sides(0.02f, 0.07f, length * 0.8f, hw + 0.012f, 0.76f, 0, second);
-                Sides(0.02f, 0.07f, length * 0.8f, hw + 0.012f, 0.62f, 0, second);
+                Flank(0.76f, 0.07f, length * 0.4f, second);
+                Flank(0.62f, 0.07f, length * 0.4f, second);
                 break;
             case "checker":
                 for (var i = 0; i < 12; i++)
-                    Box(0.16f, 0.02f, 0.16f, -0.4f + (i % 4) * 0.27f, roof, -0.3f + (i / 4) * 0.3f, (i + i / 4) % 2 == 0 ? black : white);
+                    Along(-0.4f + (i % 4) * 0.27f, 0.16f, roofZ - 0.24f + (i / 4) * 0.16f, roofZ - 0.08f + (i / 4) * 0.16f, (i + i / 4) % 2 == 0 ? black : white);
                 break;
         }
         var sticker = Is("decal") switch
@@ -62,54 +151,106 @@ internal static class LookKit
             "frituur" => 0xf9c80eu, "kwark" => 0xf3ead3u, "wiebel" => 0x1d1b17u, "grunn" => 0x0e6b3cu,
             "rally" => 0xd8641cu, "vlam" => 0xff9a62u, "ster" => 0xfff1a8u, _ => 0u,
         };
-        if (sticker != 0) Sides(0.015f, 0.26f, 0.7f, hw + 0.016f, 0.68f, 0.05f, MeshBuilder.Hex(sticker));
-        switch (Is("spoiler"))
+        if (sticker != 0)
+            foreach (var s in (ReadOnlySpan<float>)[-1, 1]) Sticker(b, Is("decal"), s, SideAt(0.68f, 0.05f) + 0.016f, MeshBuilder.Hex(sticker));
+        if (Is("spoiler") is "lip" or "wing" or "gt" or "duck")
         {
-            case "lip": Box(width * 0.86f, 0.05f, 0.14f, 0, 1.04f, -hl + 0.08f, black); break;
-            case "wing": Box(width * 0.9f, 0.05f, 0.26f, 0, 1.22f, -hl + 0.18f, black); Sides(0.06f, 0.2f, 0.08f, hw * 0.55f, 1.11f, -hl + 0.18f, black); break;
-            case "gt": Box(width * 1.02f, 0.06f, 0.36f, 0, 1.46f, -hl + 0.2f, black); Sides(0.07f, 0.44f, 0.1f, hw * 0.5f, 1.24f, -hl + 0.2f, black); break;
-            case "duck": Box(width * 0.8f, 0.12f, 0.2f, 0, 1.08f, -hl + 0.1f, black); break;
+            // at the very tail, on whatever deck or roof edge is there
+            var z = RearAt(0, 0.8f) + 0.14f;
+            var deck = two ? 1.02f : new[] { -0.08f, 0, 0.08f }.Select(d => body.Top(0, z + d)).Max() ?? 1.02f;
+            void Wing(float wide, float deep, float thick, float high)
+            {
+                Box(wide, thick, deep, 0, deck + high, z, black);
+                if (high > 0.1f) Sides(0.06f, high, 0.08f, hw * 0.5f, deck + high / 2, z, black);
+            }
+            switch (Is("spoiler"))
+            {
+                case "lip": Wing(width * 0.84f, 0.14f, 0.05f, 0.025f); break;
+                case "wing": Wing(width * 0.9f, 0.26f, 0.05f, 0.18f); break;
+                case "gt": Wing(width * 1.02f, 0.36f, 0.06f, 0.36f); break;
+                case "duck": Wing(width * 0.8f, 0.2f, 0.12f, 0.05f); break;
+            }
         }
         switch (Is("kit"))
         {
-            case "sport": Sides(0.1f, 0.12f, length * 0.5f, hw + 0.03f, 0.3f, 0, black); Box(width, 0.08f, 0.2f, 0, 0.26f, hl - 0.02f, black); break;
+            case "sport": Sides(0.06f, 0.12f, length * 0.42f, SideAt(0.4f, 0) - 0.01f, 0.32f, 0, black); Box(width * 0.66f, 0.07f, 0.1f, 0, 0.3f, FrontAt(0, 0.45f) - 0.05f, black); break;
             case "wide":
-                foreach (var z in (ReadOnlySpan<float>)[-hl + 0.75f, hl - 0.8f]) Sides(0.14f, 0.16f, 0.8f, hw + 0.05f, 0.66f, z, black);
+                // flares that follow the wheel arches, on the skin of this model
+                foreach (var z in (ReadOnlySpan<float>)[-hl + 0.75f, hl - 0.8f])
+                    foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+                        for (var i = 0; i < 6; i++)
+                        {
+                            Vector3 At(int k)
+                            {
+                                var a = MathF.PI * (0.08f + 0.84f * k / 6);
+                                float y = 0.34f + 0.43f * MathF.Sin(a), at = z + 0.43f * MathF.Cos(a);
+                                return new Vector3(s * (SideAt(y, at) + 0.01f), y, at);
+                            }
+                            b.Beam(At(i), At(i + 1), 0.09f, black);
+                        }
                 break;
             case "rally":
-                Sides(0.28f, 0.3f, 0.04f, hw * 0.75f, 0.26f, -hl - 0.02f, MeshBuilder.Hex(0xc4221c));
-                Box(width * 0.7f, 0.09f, 0.1f, 0, roof + 0.07f, 0.35f, black);
-                for (var i = -2; i <= 2; i += 1) b.Cylinder(new Vector3(i * 0.2f, roof + 0.14f, 0.4f), 2, 0.07f, 0.08f, 8, MeshBuilder.Hex(0xfff3c0));
+                Sides(0.28f, 0.3f, 0.04f, hw * 0.75f, 0.28f, RearAt(hw * 0.6f, 0.45f) + 0.04f, MeshBuilder.Hex(0xc4221c));
+                Box(width * 0.6f, 0.09f, 0.1f, 0, roof + 0.05f, roofZ + 0.25f, black);
+                for (var i = -2; i <= 2; i += 1) b.Cylinder(new Vector3(i * 0.18f, roof + 0.12f, roofZ + 0.3f), 2, 0.07f, 0.08f, 8, MeshBuilder.Hex(0xfff3c0));
                 break;
         }
         if (Is("diffuser") == "on")
-            foreach (var x in (ReadOnlySpan<float>)[-0.3f, -0.1f, 0.1f, 0.3f]) Box(0.04f, 0.16f, 0.3f, x, 0.27f, -hl + 0.1f, black);
+        {
+            var z = RearAt(0, 0.45f) + 0.14f;
+            foreach (var x in (ReadOnlySpan<float>)[-0.3f, -0.1f, 0.1f, 0.3f]) Box(0.04f, 0.16f, 0.3f, x, 0.29f, z, black);
+        }
         switch (Is("roof"))
         {
-            case "rack": Sides(0.04f, 0.1f, 1.3f, hw * 0.6f, roof + 0.05f, -0.1f, black); Box(width * 0.65f, 0.04f, 0.06f, 0, roof + 0.1f, 0.3f, black); break;
-            case "box": Box(width * 0.55f, 0.32f, 1.35f, 0, roof + 0.2f, -0.15f, black); break;
-            case "bike":
-                foreach (var z in (ReadOnlySpan<float>)[-0.5f, 0.5f]) b.Cylinder(new Vector3(0, roof + 0.36f, z - 0.1f), 0, 0.28f, 0.03f, 12, black);
-                Box(0.05f, 0.05f, 0.95f, 0, roof + 0.45f, -0.1f, MeshBuilder.Hex(0xc4221c));
+            case "rack": Sides(0.04f, 0.1f, 1.2f, hw * 0.55f, roof + 0.03f, roofZ, black); Box(width * 0.6f, 0.04f, 0.06f, 0, roof + 0.08f, roofZ + 0.4f, black); Box(width * 0.6f, 0.04f, 0.06f, 0, roof + 0.08f, roofZ - 0.4f, black); break;
+            case "box":
+                b.Loft([Ring.Chamfer(roofZ - 0.7f, width * 0.34f, width * 0.24f, roof + 0.06f, roof + 0.2f, 0.06f), Ring.Chamfer(roofZ - 0.45f, width * 0.56f, width * 0.42f, roof + 0.04f, roof + 0.36f, 0.12f),
+                    Ring.Chamfer(roofZ + 0.3f, width * 0.54f, width * 0.4f, roof + 0.04f, roof + 0.33f, 0.12f), Ring.Chamfer(roofZ + 0.72f, width * 0.24f, width * 0.14f, roof + 0.08f, roof + 0.18f, 0.05f)], (_, _) => (black, Surface.Matte));
                 break;
-            case "surf": Box(0.55f, 0.08f, 2.1f, 0, roof + 0.1f, -0.1f, MeshBuilder.Hex(0x3fb6c4)); break;
+            case "bike":
+                {
+                    var red = MeshBuilder.Hex(0xc4221c);
+                    Vector3 At(float y, float z) => new(0, roof + y, roofZ + z);
+                    foreach (var z in (ReadOnlySpan<float>)[-0.48f, 0.48f])
+                        for (var i = 0; i < 12; i++)
+                        {
+                            float a0 = i * MathF.Tau / 12, a1 = (i + 1) * MathF.Tau / 12;
+                            b.Beam(At(0.33f + 0.27f * MathF.Sin(a0), z + 0.27f * MathF.Cos(a0)), At(0.33f + 0.27f * MathF.Sin(a1), z + 0.27f * MathF.Cos(a1)), 0.035f, black);
+                        }
+                    // the frame: two triangles, the fork, the saddle and the handlebar
+                    foreach (var (from, to) in (ReadOnlySpan<(Vector3, Vector3)>)[(At(0.33f, -0.48f), At(0.29f, -0.02f)), (At(0.33f, -0.48f), At(0.62f, -0.18f)),
+                        (At(0.29f, -0.02f), At(0.64f, -0.19f)), (At(0.29f, -0.02f), At(0.62f, 0.32f)), (At(0.62f, -0.18f), At(0.62f, 0.32f)), (At(0.72f, 0.29f), At(0.33f, 0.48f))])
+                        b.Beam(from, to, 0.035f, red);
+                    Box(0.09f, 0.04f, 0.2f, 0, roof + 0.68f, roofZ - 0.2f, black);
+                    Box(0.34f, 0.03f, 0.03f, 0, roof + 0.73f, roofZ + 0.29f, black);
+                    foreach (var z in (ReadOnlySpan<float>)[-0.48f, 0.48f]) Box(0.3f, 0.05f, 0.08f, 0, roof + 0.05f, roofZ + z, black);
+                }
+                break;
+            case "surf":
+                {
+                    Ring Board(float z, float wide) => Ring.Chamfer(roofZ + z, wide, wide * 0.9f, roof + 0.04f, roof + 0.11f, 0.03f);
+                    b.Loft([Board(-1.05f, 0.14f), Board(-0.8f, 0.42f), Board(-0.1f, 0.56f), Board(0.6f, 0.46f), Board(1.15f, 0.04f)], (_, _) => (MeshBuilder.Hex(0x3fb6c4), Surface.Matte));
+                    Box(0.04f, 0.012f, 1.7f, 0, roof + 0.115f, roofZ, white);
+                }
+                break;
         }
         var lamp = Of("lampColor", MeshBuilder.Hex(0xe8f4ff));
         switch (Is("lamps"))
         {
-            case "halo": foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.65f, 0.72f, hl + 0.01f), 2, 0.12f, 0.02f, 12, lamp); break;
-            case "slit": Sides(0.34f, 0.04f, 0.02f, hw * 0.62f, 0.76f, hl + 0.015f, lamp); break;
-            case "wide": Box(width * 0.86f, 0.06f, 0.02f, 0, 0.74f, hl + 0.015f, lamp); break;
+            case "halo": foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.65f, 0.72f, FrontAt(hw * 0.65f, 0.72f) + 0.01f), 2, 0.12f, 0.02f, 12, lamp); break;
+            case "slit": Sides(0.34f, 0.04f, 0.02f, hw * 0.62f, 0.76f, FrontAt(hw * 0.62f, 0.76f) + 0.015f, lamp); break;
+            case "wide": Box(width * 0.86f, 0.06f, 0.02f, 0, 0.74f, FrontAt(0, 0.74f) + 0.015f, lamp); break;
             case "angry":
                 foreach (var s in (ReadOnlySpan<float>)[-1, 1])
-                    b.Oriented(new Vector3(s * hw * 0.62f, 0.76f, hl + 0.015f), new Vector3(0.34f, 0.07f, 0.02f), new Basis(Vector3.Back, s * 0.25f), lamp, Surface.Matte);
+                    b.Oriented(new Vector3(s * hw * 0.62f, 0.76f, FrontAt(hw * 0.62f, 0.76f) + 0.015f), new Vector3(0.34f, 0.07f, 0.02f), new Basis(Vector3.Back, s * 0.25f), lamp, Surface.Matte);
                 break;
         }
+        var tail = RearAt(hw * 0.55f, 0.45f);
         switch (Is("exhaust"))
         {
-            case "twin": foreach (var x in (ReadOnlySpan<float>)[-0.12f, 0.12f]) b.Cylinder(new Vector3(hw * 0.55f + x, 0.34f, -hl - 0.05f), 2, 0.07f, 0.26f, 8, chrome, Surface.Chrome); break;
-            case "big": b.Cylinder(new Vector3(hw * 0.55f, 0.36f, -hl - 0.08f), 2, 0.14f, 0.34f, 10, chrome, Surface.Chrome); break;
-            case "side": Sides(0.1f, 0.1f, length * 0.4f, hw + 0.05f, 0.28f, -0.2f, chrome); break;
+            case "twin": foreach (var x in (ReadOnlySpan<float>)[-0.12f, 0.12f]) b.Cylinder(new Vector3(hw * 0.55f + x, 0.34f, tail - 0.05f), 2, 0.07f, 0.26f, 8, chrome, Surface.Chrome); break;
+            case "big": b.Cylinder(new Vector3(hw * 0.55f, 0.36f, tail - 0.08f), 2, 0.14f, 0.34f, 10, chrome, Surface.Chrome); break;
+            case "side": Sides(0.1f, 0.1f, length * 0.4f, SideAt(0.4f, -0.2f) + 0.02f, 0.32f, -0.2f, chrome); break;
             case "stack": foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.8f, roof - 0.1f, -0.7f), 1, 0.08f, 1.2f, 8, chrome, Surface.Chrome); break;
         }
         if (look.ContainsKey("glow")) Box(width * 1.1f, 0.01f, length * 0.9f, 0, 0.06f, 0, Of("glow", white));
@@ -139,26 +280,45 @@ internal static class LookKit
         }
         if (Is("tow") is "kar" or "caravan")
         {
-            var caravan = Is("tow") == "caravan";
-            Box(0.08f, 0.06f, 0.6f, 0, 0.4f, -hl - 0.3f, black);
-            Box(width * 0.85f, caravan ? 1.6f : 0.45f, caravan ? 2.6f : 1.4f, 0, caravan ? 1.2f : 0.62f, -hl - (caravan ? 1.9f : 1.3f), caravan ? white : MeshBuilder.Hex(0x6b6f74));
-            foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.85f, 0.3f, -hl - (caravan ? 1.9f : 1.3f)), 0, 0.3f, 0.18f, 10, black);
+            if (Is("tow") == "caravan")
+            {
+                // the same caravan as the one that stands on its own (vehicles.json), its tow ball behind the bumper
+                var cart = new MeshBuilder(false);
+                TrailerShapes.Cart(cart, "caravan", 4.6f, 2.1f, 3);
+                Append(b.Data, cart.Data, new Vector3(0, 0, RearAt(0, 0.5f) - 3));
+            }
+            else
+            {
+                Box(0.08f, 0.06f, 0.6f, 0, 0.4f, -hl - 0.3f, black);
+                Box(width * 0.85f, 0.06f, 1.4f, 0, 0.45f, -hl - 1.3f, black);
+                var grey = MeshBuilder.Hex(0x6b6f74);
+                Sides(0.05f, 0.34f, 1.4f, width * 0.42f, 0.65f, -hl - 1.3f, grey);
+                foreach (var z in (ReadOnlySpan<float>)[-0.68f, 0.68f]) Box(width * 0.85f, 0.34f, 0.05f, 0, 0.65f, -hl - 1.3f + z, grey);
+                foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Cylinder(new Vector3(s * hw * 0.85f, 0.3f, -hl - 1.3f), 0, 0.3f, 0.18f, 10, black);
+            }
         }
         var awning = Is("awning") switch { "zon" => 0xf9c80eu, "bos" => 0x2f7d46u, "roze" => 0xe07aa0u, _ => 0u };
-        if (awning != 0) Box(1.1f, 0.06f, length * 0.6f, hw + 0.5f, 2.15f, -0.3f, MeshBuilder.Hex(awning));
+        if (awning != 0)
+        {
+            // from the roof edge or above head height, on two poles to the street
+            var high = Math.Max(roof + 0.06f, 1.95f);
+            Box(1.1f, 0.06f, length * 0.6f, hw + 0.5f, high, -0.3f, MeshBuilder.Hex(awning));
+            foreach (var z in (ReadOnlySpan<float>)[-0.3f - length * 0.28f, -0.3f + length * 0.28f]) Box(0.04f, high, 0.04f, hw + 1.0f, high / 2, z, chrome);
+        }
         switch (Is("display"))
         {
             case "bord": Box(0.06f, 0.9f, 0.6f, hw + 1.1f, 0.45f, 0.6f, black); break;
             case "tafel": Box(0.7f, 0.06f, 0.7f, hw + 1.1f, 0.95f, -0.6f, white); Box(0.06f, 0.95f, 0.06f, hw + 1.1f, 0.47f, -0.6f, chrome); break;
             case "vlaggen":
-                Box(width, 0.02f, 0.02f, 0, 2.9f, -0.3f, black);
-                for (var i = 0; i < 6; i++) Box(0.16f, 0.18f, 0.01f, -hw + 0.2f + i * (width - 0.4f) / 5, 2.8f, -0.3f, i % 2 == 0 ? MeshBuilder.Hex(0xc4221c) : white);
+                Box(width, 0.02f, 0.02f, 0, roof + 1.1f, -0.3f, black);
+                Sides(0.02f, 1.1f, 0.02f, hw - 0.02f, roof + 0.55f, -0.3f, black);
+                for (var i = 0; i < 6; i++) Box(0.16f, 0.18f, 0.01f, -hw + 0.2f + i * (width - 0.4f) / 5, roof + 1.0f, -0.3f, i % 2 == 0 ? MeshBuilder.Hex(0xc4221c) : white);
                 break;
         }
         switch (Is("beacon"))
         {
-            case "bak": Box(0.5f, 0.16f, 0.24f, 0, 2.66f, 0.4f, MeshBuilder.Hex(0xf0a21a)); break;
-            case "ring": b.Cylinder(new Vector3(0, 2.66f, 0.4f), 1, 0.22f, 0.1f, 12, MeshBuilder.Hex(0xf0a21a)); break;
+            case "bak": Box(0.5f, 0.16f, 0.24f, 0, roof + 0.08f, roofZ, MeshBuilder.Hex(0xf0a21a)); break;
+            case "ring": b.Cylinder(new Vector3(0, roof + 0.06f, roofZ), 1, 0.22f, 0.1f, 12, MeshBuilder.Hex(0xf0a21a)); break;
         }
         switch (Is("air"))
         {
@@ -170,7 +330,6 @@ internal static class LookKit
         var film = Is("tint") switch { "1" => 0.25f, "2" => 0.45f, "3" => 0.65f, _ => 0 };
         if (film > 0)
         {
-            var model = Models.Geometry(spec, VehicleLod.Near);
             for (var i = 0; i < model.Vertices.Count; i++)
             {
                 if (model.Colors[i].A >= 0.99f) continue;

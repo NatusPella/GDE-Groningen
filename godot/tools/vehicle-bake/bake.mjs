@@ -272,7 +272,7 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
   const central = [...simple].some((o) => o.name !== 'lod1');
   const tris = [];
   const walk = (o, inherited, within = 0) => {
-    if (o === ud.riderMesh && !rider) return;
+    if ((o === ud.riderMesh || o.userData.metRijder) && !rider) return;
     const jockey = group.userData.cart && o.isMesh && Math.abs(o.position.x + 0.35) < 1e-6;
     const own =
       motion.get(o) || (o.userData.steunpoot || jockey ? [M.leg, o.getWorldPosition(new THREE.Vector3())] : inherited);
@@ -292,7 +292,7 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
           tris[i].pivot = new THREE.Vector3(x < middle ? -1 : 1, 0, 0);
         }
       for (let i = from, a = o; ud.riderMesh && a; a = a.parent)
-        if (a === ud.riderMesh) {
+        if (a === ud.riderMesh || a.userData.metRijder) {
           for (; i < tris.length; i++) tris[i].rider = true;
         }
     }

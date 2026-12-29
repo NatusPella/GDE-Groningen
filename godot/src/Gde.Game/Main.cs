@@ -77,6 +77,15 @@ public partial class Main : Node3D
             AddChild(new Catalogue(catalogue, args.GetValueOrDefault("--only") ?? ""));
             return;
         }
+        if (args.TryGetValue("--voertuigen", out var sheets))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new VehicleSheet(sheets, args.GetValueOrDefault("--only") ?? ""));
+            return;
+        }
         if (args.TryGetValue("--lineup", out var lineup))
         {
             SetProcess(false);
