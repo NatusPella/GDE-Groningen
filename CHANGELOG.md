@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): opgepakt worden of knock-out gaan laat de opdracht mislukken, en een nieuwe poging krijgt weer de tijd van het begin van de stap in plaats van het restje van het moment van falen. Samen spelen: de opdracht loopt door zolang er nog een medespeler aan meedoet; neergaan door een medespeler telt niet.
 - Godot-versie (in aanbouw, nog niet uitgegeven): slapen kan niet zolang de politie je op de hielen zit en beëindigt geen achtervolging; een vliegtuig of helikopter in de lucht wordt niet vanaf de grond gearresteerd of geramd. Samen spelen: per speler, ook je sterren.
 - Godot-versie (in aanbouw, nog niet uitgegeven): een geleend voertuig (opdracht, bijbaan, les, verhuur) wordt nooit meer je eigen voertuig: schade eraan sloopt je eigen auto niet en je zet het niet in een garage. Een gehuurde tractor verdwijnt ook na opslaan en laden op tijd, en een opdracht mislukt als het voertuig al kapot is voor iemand instapt. Samen spelen: voertuigen en huur zijn van de wereld, eigendom blijft per speler.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
