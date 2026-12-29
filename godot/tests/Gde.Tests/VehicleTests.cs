@@ -120,6 +120,24 @@ public static class VehicleTests
         Check.That(v.Wrecked, "not wrecked");
     }
 
+    // passive mode covers property: what others shoot or blow up leaves a guarded vehicle as it is
+    [Test]
+    public static void AGuardedVehicleIsNotShotOrBlownUp()
+    {
+        var (sim, vehicles) = New();
+        var v = vehicles.Spawn("mug", 0, 0);
+        var whole = v.Health;
+        var other = new PlayerId(2);
+        vehicles.Guarded = (attacker, _) => attacker == other;
+        sim.Publish(new Gde.Combat.VehicleStruck(other, v.Id, 10_000));
+        sim.Publish(new Gde.Combat.Explosion(other, new WorldPos(0, 0), true));
+        sim.Step();
+        Check.Equal(whole, v.Health);
+        sim.Publish(new Gde.Combat.VehicleStruck(One, v.Id, 5));
+        sim.Step();
+        Check.Equal(whole - 5, v.Health);
+    }
+
     private static (Simulation Sim, VehicleSystem Vehicles) New(TestWorld? world = null, IWallet? wallet = null)
     {
         var sim = new Simulation(seed: 7);
