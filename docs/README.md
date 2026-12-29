@@ -44,6 +44,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-AUDIO-RUIS.md](<GODOT-AUDIO-RUIS.md>) | Naslag. Welke opnamen ruis hadden, hoe ze zijn hersteld en welke opnieuw zijn ingesproken. |
 | [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
 | [GODOT-DOORLICHTING.md](<GODOT-DOORLICHTING.md>) | Naslag. Automatische beeldcontrole van een speelbeurt in de Godot-versie: opnemen, controles, verslag en beeldbladen. |
+| [issue-stand-0.75.md](<issue-stand-0.75.md>) | Stand per open issue op 29-12: klaar met bewijs, beeld ontbreekt, of nog werk. |
 | [EINDREVIEW-075.md](<EINDREVIEW-075.md>) | Eindreview voor 0.75.0 (29-12): elk open issue en de gesloten bugs tegen de Godot-code, met het resterende werk in pakketten. |
 | [GODOT-DEKKING-REST.md](<GODOT-DEKKING-REST.md>) | Naslag. De laatste onderdelen van de functie-inventaris en waar ze in de Godot-port zitten. |
 | [GODOT-METING.md](<GODOT-METING.md>) | Naslag. De nulmeting van de Godot-versie en de beeldregressie op vaste camerapunten (#1613, #1301). |

@@ -10,7 +10,8 @@ export function parseVersie(s) {
 
 // true if a is newer than b; unreadable never counts as newer.
 export function isNieuwer(a, b) {
-  const x = parseVersie(a), y = parseVersie(b);
+  const x = parseVersie(a),
+    y = parseVersie(b);
   if (!x || !y) return false;
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
   return false;

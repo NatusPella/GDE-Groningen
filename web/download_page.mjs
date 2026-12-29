@@ -21,9 +21,13 @@ export function main(argv = process.argv.slice(2)) {
     console.error('usage: node web/download_page.mjs <built site with play/> [--manifest=<file>] [--proef]');
     return 2;
   }
-  const file = argv.find((a) => a.startsWith('--manifest='))?.slice(11) || path.join(HERE, '..', 'update', 'latest.json');
-  const html = downloadPage(fs.readFileSync(path.join(HERE, 'start', 'downloads.html'), 'utf8'),
-    fs.readFileSync(file, 'utf8'), { proef: argv.includes('--proef') });
+  const file =
+    argv.find((a) => a.startsWith('--manifest='))?.slice(11) || path.join(HERE, '..', 'update', 'latest.json');
+  const html = downloadPage(
+    fs.readFileSync(path.join(HERE, 'start', 'downloads.html'), 'utf8'),
+    fs.readFileSync(file, 'utf8'),
+    { proef: argv.includes('--proef') },
+  );
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   console.log(`download page written to ${path.join(dir, 'index.html')}`);
   return 0;
