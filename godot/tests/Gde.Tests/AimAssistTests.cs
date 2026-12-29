@@ -59,9 +59,47 @@ public static class AimAssistTests
         aim.Update(Frame, Here, 0, 30, true, 0, true, people);
         Check.Equal(new EntityId(1), aim.Locked!.Value, "the key goes round");
         aim.Update(1, Here, 0, 30, true, -(AimAssist.FlickPixels + 5), false, people);
-        Check.That(aim.Locked is null, "a flick with nothing beside it frees the aim");
+        Check.Equal(new EntityId(1), aim.Locked!.Value, "a nudge with nothing beside it is only correcting");
+        aim.Update(1, Here, 0, 30, true, -(AimAssist.ReleasePixels + 5), false, people);
+        Check.That(aim.Locked is null, "a long sweep with nothing beside it frees the aim");
         aim.Update(Frame, Here, 0, 30, true, 0, false, people);
         Check.That(aim.Locked is null, "and it stays free");
+    }
+
+    [Test]
+    public static void AFreedAimTakesHoldAgainWhenTheHandRestsOnSomebody()
+    {
+        var aim = new AimAssist(new Wall());
+        AimTarget[] one = [Man(1, 10, 0)];
+        aim.Update(Frame, Here, 0, 30, true, 0, false, one);
+        aim.Update(Frame, Here, 0, 30, true, AimAssist.ReleasePixels + 5, false, one);
+        for (var i = 0; i < 40; i++) aim.Update(Frame, Here, 1.2, 30, true, 0, false, one);
+        Check.That(aim.Locked is null, "not while the crosshair is elsewhere");
+        aim.Update(Frame, Here, 0, 30, true, 0, false, one);
+        Check.Equal(new EntityId(1), aim.Locked!.Value);
+    }
+
+    [Test]
+    public static void WhenTheTargetIsGoneTheAimDoesNotWanderOnToABystander()
+    {
+        var aim = new AimAssist(new Wall());
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(1, 8, 0, true), Man(2, 10, 1)]);
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1)]);
+        Check.That(aim.Locked is null, "a bystander is not taken by itself");
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1), Man(3, 9, -1, true)]);
+        Check.Equal(new EntityId(3), aim.Locked!.Value, "the next attacker is");
+        aim.Update(Frame, Here, 0, 30, false, 0, false, []);
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1)]);
+        Check.Equal(new EntityId(2), aim.Locked!.Value, "a new press aims at anybody");
+    }
+
+    [Test]
+    public static void UpCloseAndOnAControllerTheHipShotBendsFurther()
+    {
+        var aim = new AimAssist(new Wall());
+        Check.That(Math.Abs(aim.FireAngle(Here, 0, 55, 30, [Man(1, 3, 0.6)]) - Math.Atan2(0.6, 3)) < 0.06, "a person at three metres is hit");
+        Check.That(aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 1.4)], pad: true) > 0.1, "the controller bends further");
+        Check.Equal(0.0, aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 1.6)]), "the mouse needs less");
     }
 
     [Test]
