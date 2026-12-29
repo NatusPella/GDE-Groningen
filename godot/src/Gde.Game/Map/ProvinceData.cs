@@ -118,26 +118,26 @@ public sealed class ProvinceData
         var chain = sorted[0][0].X >= sorted[0][^1].X ? sorted[0] : [.. Enumerable.Reverse(sorted[0])];
         Coast = [.. chain];
         var (east, west) = (chain[0], chain[^1]);
-        // east to west along the coast, then on past the province (the neighbour's shore, roughly: west it falls off to
-        // the south, east it climbs north), then far round the north, so the sea ends nowhere in a straight edge
-        var westward = Shore(west, -1, 0.22);
-        var eastward = Shore(east, 1, -0.3);
-        eastward.Reverse();
+        // east to west along the coast, then on past the province along the neighbours' real shores, then far round the
+        // north, so the sea ends nowhere in a straight edge
+        var westward = WestOfTheProvince.ToList();
+        var eastward = EastOfTheProvince.Reverse().ToList();
         Sea = [.. eastward, .. chain, .. westward, new(westward[^1].X - 250000, westward[^1].Y), new(westward[^1].X - 250000, -250000),
             new(eastward[0].X + 250000, -250000), new(eastward[0].X + 250000, eastward[0].Y)];
         Shoreline = [.. eastward, .. chain, .. westward];
         Islands.AddRange(sorted.Skip(1).Where(p => p[0] == p[^1] && Length(p) > 2000).Select(p => p.ToArray()));
     }
 
-    // from the end of the coast 80 km on, with bays of a few kilometres that are the same every time
-    private static List<Gde.World.Point> Shore(Gde.World.Point from, int way, double fall)
-    {
-        const double step = 2500;
-        var line = new List<Gde.World.Point>();
-        for (var i = 1; i <= 32; i++)
-            line.Add(new(from.X + way * step * i, from.Y + step * i * fall + 1400 * Math.Sin(i * 0.9) + 700 * Math.Sin(i * 2.3)));
-        return line;
-    }
+    // The shores next door, from the places on them in game/borderplaces.json (a kilometre or so to seaward of each),
+    // turned into game metres with a fit on the places both lists know. Past the last place the line runs straight on.
+    // Friesland: Peazens, Wierum, Ternaard, Holwert, on towards Harlingen.
+    private static readonly Gde.World.Point[] WestOfTheProvince =
+        [new(-32500, -20700), new(-37100, -20700), new(-40500, -18500), new(-44400, -16900), new(-76000, 6000), new(-95000, 20000)];
+
+    // East Frisia: the Dollard, Pogum, Emden, Rysum, Manslagt, Greetsiel, Leybuchtpolder, Lütetsburg, Arle, Dunum.
+    private static readonly Gde.World.Point[] EastOfTheProvince =
+        [new(46500, -6000), new(46000, -11900), new(42300, -16800), new(30200, -18400), new(31600, -27000), new(33700, -32400),
+         new(37600, -34700), new(39200, -37700), new(44500, -44300), new(54400, -45600), new(62700, -45500), new(75000, -44800), new(110000, -44800)];
 
     /// <summary>Land of the province: inside its border and not at sea (the islands are land).</summary>
     public bool IsProvinceLand(double x, double y) =>
