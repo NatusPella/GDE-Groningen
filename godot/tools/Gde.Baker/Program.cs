@@ -20,6 +20,9 @@ if (args is ["signs", var signWorld, var signFile])
 
 if (args is ["compare-signs", var expectedSigns, var madeSigns, .. var knownSigns]) return SignCompare.Run(expectedSigns, madeSigns, knownSigns.FirstOrDefault());
 
+// StreetDetail.cs against game/js/streetdetail.js on the same rows (street_detail_reference.mjs)
+if (args is ["compare-street-detail", var streetCases]) return StreetDetailCompare.Run(streetCases);
+
 // data-src/roads from an OpenStreetMap extract that is on disk already (OsmRoadFeatures.cs)
 if (args is ["osm-roads", var extract, var features])
 {

@@ -20,6 +20,15 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
 
+### Straatmeubilair: stand per deel
+
+Het script gaat pas weg als alle delen in C# staan. Elk deel heeft een eigen vergelijking met de module van de game op
+dezelfde rijen uit echte tegels (`bash godot/scripts/street_equivalence_test.sh <JS-wereld>`), zonder toleranties.
+
+| Deel | Module | Stand |
+|---|---|---|
+| Straatdetail (tuinen, kliko's, fietsen, hekken, borden) | `streetdetail.js` | om: `StreetDetail.cs`; 305 tegels, 309.832 stukken, 0 verschillen (29-12); nog niet aangesloten op de bake |
+
 ### Buiten de bake: uitvoer staat al bevroren in git
 
 Deze scripts draaien alleen als de maker de gegevens wil verversen; de bake en het spel lezen alleen het resultaat:
