@@ -35,7 +35,9 @@ const KEEP_EXPLICIT = [
   'secrets_scan', 'secrets_scan_test', 'spec_check', 'spec_check_test', 'text_audit', 'docs_index_test',
   'ai_tells_scan', 'ai_tells_scan_test', 'godot_workflow_test', 'godot_gate_test', 'pages_deploy_test', 'pages_downloadpagina_test', 'pages_site_check', 'install_hooks',
   'release_gate', 'update_manifest', 'release_hashes',
-].map((n) => `scripts/${n}.mjs`);
+].map((n) => `scripts/${n}.mjs`)
+// the git hook (secrets scan before every commit) and the syntax check it imports
+KEEP_EXPLICIT.push('scripts/hooks/pre-commit', 'scripts/lib/syntaxcheck.mjs');
 const KEEP_PATTERNS = [
   /^scripts\/[^/]*(tts|voice)[^/]*\.(mjs|json)$/i,
   /^scripts\/(audio|tts_rondes)\//,
