@@ -22,9 +22,13 @@ public sealed partial class VehicleDoorView : Node3D
 
     public BoardingWatch Watch { get; } = new();
 
+    /// <summary>The last pose of somebody getting in or out that was drawn, for --watch=crew.</summary>
+    public static (BoardPose Pose, ulong Frame)? Latest { get; private set; }
+
     /// <summary>The door of one person, every frame; no pose closes it.</summary>
     public void Draw(long id, in BoardPose? posed, Color paint, double originX, double originY)
     {
+        if (posed is { } any) Latest = (any, Engine.GetProcessFrames());
         if (posed is not { Swing: > 0, Door.HasLeaf: true } pose)
         {
             if (_doors.TryGetValue(id, out var shut)) shut.Root.Visible = false;
@@ -94,6 +98,7 @@ public sealed partial class VehicleDoorView : Node3D
     public static (CharacterAction Action, double Speed) ActionOf(in BoardPose pose) => pose.Phase switch
     {
         BoardPhase.Approach => (CharacterAction.Move, Boarding.WalkSpeed),
+        BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
         BoardPhase.GetIn => (pose.Progress > 0.5 ? CharacterAction.Sit : CharacterAction.Move, 0),
         _ => (pose.Progress < 0.3 ? CharacterAction.Sit : CharacterAction.Move, pose.Progress < 0.3 ? 0 : Boarding.WalkSpeed),

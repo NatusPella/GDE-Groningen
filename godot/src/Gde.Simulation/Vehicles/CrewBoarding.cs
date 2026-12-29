@@ -25,7 +25,8 @@ public sealed class CrewBoarding
     private readonly Dictionary<long, Person> _people = [];
     private readonly Dictionary<long, BoardVehicle> _cars = [];
     private readonly List<long> _gone = [];
-    private readonly Dictionary<long, (WorldPos At, double Time, double Speed)> _moved = [];
+    // the sample the speed is measured from, and where the car was last round
+    private readonly Dictionary<long, (WorldPos At, double Time, double Speed, WorldPos Last, double LastTime)> _moved = [];
     private bool _running;
 
     /// <summary>A new round: the cars first, then the people, then <see cref="Leaving"/>.</summary>
@@ -39,14 +40,19 @@ public sealed class CrewBoarding
     public void Car(long id, VehicleSpec spec, WorldPos at, double heading, double now)
     {
         if (Boarding.KindOf(spec) == BoardKind.None) return;
-        var speed = 0.0;
-        if (!_moved.TryGetValue(id, out var was)) _moved[id] = (at, now, 0);
-        else if (now - was.Time < 0.05) speed = was.Speed;
-        else
+        double speed;
+        if (!_moved.TryGetValue(id, out var was)) speed = 0;
+        // the same place a moment later stands, however short the moment: officers appear on the very tick their car stops
+        else if (now > was.LastTime && at.DistanceTo(was.Last) < 0.001) speed = 0;
+        else if (now - was.Time < 0.05)
         {
-            speed = at.DistanceTo(was.At) / (now - was.Time);
-            _moved[id] = (at, now, speed);
+            _moved[id] = (was.At, was.Time, was.Speed, at, now);
+            speed = was.Speed;
+            _cars[id] = new BoardVehicle(id, spec, at, heading, speed);
+            return;
         }
+        else speed = at.DistanceTo(was.At) / (now - was.Time);
+        _moved[id] = (at, now, speed, at, now);
         _cars[id] = new BoardVehicle(id, spec, at, heading, speed);
     }
 
