@@ -448,6 +448,7 @@ public sealed partial class LanGame
     private void StartHosting()
     {
         (_rules.Hosting, _rules.Local) = (true, Me);
+        _session.Combat.ViewLag = player => _host?.ViewLag(player) ?? 0;
         _rules.Settled(Me);
         _beacon = RoomBeacon.Start(RoomCode, _link!.Port, _bind);
         Role = LanRole.Hosting;

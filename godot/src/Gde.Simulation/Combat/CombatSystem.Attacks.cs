@@ -36,6 +36,32 @@ public sealed partial class CombatSystem
     private readonly NpcTarget[] _near = new NpcTarget[NpcBuffer];
     private int _bulletCount, _thrownCount;
 
+    // where every player stood the last steps, to judge a hit by what the attacker saw
+    private const int Remembered = 16;
+    private const double Jumped = 20;
+    private readonly Dictionary<int, (long Tick, WorldPos At)[]> _stood = [];
+
+    /// <summary>
+    /// How many steps behind a player saw the others when it attacked. A host sets this for its guests; a hit on
+    /// another player is then judged where that one stood then.
+    /// </summary>
+    public Func<PlayerId, int>? ViewLag { get; set; }
+
+    private void Remember(Player player, long tick)
+    {
+        if (!_stood.TryGetValue(player.Id.Value, out var trail)) _stood[player.Id.Value] = trail = new (long, WorldPos)[Remembered];
+        trail[tick % Remembered] = (tick, player.Position);
+    }
+
+    private WorldPos AsSeenBy(PlayerId attacker, Player other, long tick)
+    {
+        var back = Math.Min(ViewLag?.Invoke(attacker) ?? 0, Remembered - 1);
+        if (back <= 0 || !_stood.TryGetValue(other.Id.Value, out var trail)) return other.Position;
+        var (when, at) = trail[((tick - back) % Remembered + Remembered) % Remembered];
+        // not after a jump elsewhere, such as to the hospital
+        return when == tick - back && at.DistanceTo(other.Position) <= Jumped ? at : other.Position;
+    }
+
     public int BulletCount => _bulletCount;
     public int ThrownCount => _thrownCount;
 
@@ -115,8 +141,9 @@ public sealed partial class CombatSystem
             var other = context.Players[p];
             if (!other.Connected || other.Id == f.Id) continue;
             var target = Get(other.Id);
-            if (target.InVehicle || Math.Abs(other.Position.Height - from.Height) > 3
-                || !InCone(from, other.Position.X, other.Position.Y, aim, w.Range, cone) || !PvpAllowed(f, target, context)) continue;
+            var seen = AsSeenBy(f.Id, other, context.Tick);
+            if (target.InVehicle || Math.Abs(seen.Height - from.Height) > 3
+                || !InCone(from, seen.X, seen.Y, aim, w.Range, cone) || !PvpAllowed(f, target, context)) continue;
             var blocked = BlockActive(target);
             PvpHit(f, target, damage, DamageKind.Melee, dirX, dirY, context);
             landed = blocked ? HitSurface.Block : HitSurface.Body;
@@ -251,8 +278,9 @@ public sealed partial class CombatSystem
             var other = context.Players[p];
             if (!other.Connected || other.Id == b.Owner) continue;
             var target = Get(other.Id);
-            if (target.InVehicle || target.Downed > 0 || Math.Abs(other.Position.Height + 1.2 - b.Height) > 3) continue;
-            if (CombatMath.SegmentDistance(other.Position.X, other.Position.Y, from.X, from.Y, to.X, to.Y, out var u) > 0.47 || u >= best) continue;
+            var seen = AsSeenBy(b.Owner, other, context.Tick);
+            if (target.InVehicle || target.Downed > 0 || Math.Abs(seen.Height + 1.2 - b.Height) > 3) continue;
+            if (CombatMath.SegmentDistance(seen.X, seen.Y, from.X, from.Y, to.X, to.Y, out var u) > 0.47 || u >= best) continue;
             // water never hurts, and a bullet goes straight through a passive or protected player
             if (w.Kind == WeaponKind.Water || !PvpAllowed(shooter, target, context)) continue;
             (best, surface, victim) = (u, HitSurface.Body, target);
