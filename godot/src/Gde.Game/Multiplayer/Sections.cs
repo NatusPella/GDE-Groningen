@@ -142,9 +142,10 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             w.Byte((byte)(question?.Options.Length ?? 0));
             if (question is not null)
                 foreach (var option in question.Options) w.String(option.Label);
-            var target = stage?.At ?? (stage is null ? step?.Start : null);
+            var target = session.StepGoalFor(player.Id, player.Position)
+                ?? (stage is null && step?.Start is { } begin ? new WorldPos(begin.X, begin.Y) : stage?.At is { } area ? new WorldPos(area.X, area.Y) : null);
             w.Bool(target is not null);
-            if (target is not null) w.Position(new WorldPos(target.X, target.Y));
+            if (target is { } goal) w.Position(goal);
             Write(w, Around(player));
         }
     }

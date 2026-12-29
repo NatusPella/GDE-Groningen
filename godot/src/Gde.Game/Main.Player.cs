@@ -298,7 +298,7 @@ public partial class Main
         }
         if (_director?.Filming ?? false) return;
         if (TrailerCamera() || TestCamera()) return;
-        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
+        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta) || LookCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
         if (!_driving && _storyRoom is { } room && room.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;

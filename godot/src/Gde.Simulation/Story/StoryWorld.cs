@@ -43,6 +43,9 @@ public sealed class StoryGuide
 /// </summary>
 public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
 {
+    /// <summary>The tasks, shops and landmarks, so a stage can be pointed at (<see cref="StepGoal"/>).</summary>
+    public StoryWorldData Data => data;
+
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
     private const double DamagePerImpact = 20;
     private const double HelpZone = 0.08, HomeReach = 60;

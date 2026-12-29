@@ -81,6 +81,10 @@ public partial class Main
         if (!HoldMail(happened)) Present(happened);
     }
 
+    // a scene of a talk stage: lines in the middle of an action keep the player in the game
+    private bool IsTalk(string scene) => !scene.StartsWith("h1x", StringComparison.Ordinal)
+        && _session.StoryContent.Steps.Any(s => s.Stages.Any(t => t.Kind == StageKind.Scene && t.Scenes.Contains(scene)));
+
     private void Present(IEvent happened)
     {
         _combat?.Handle(happened);
@@ -97,6 +101,7 @@ public partial class Main
         _transport?.Handle(happened);
         _stunt?.Handle(happened);
         RevealOn(happened);
+        LookOn(happened);
         if (happened is ActivityStarted started && started.Player == Me) _explain?.Explain("m-" + started.Activity);
         _audio?.Handle(happened);
         if (happened is GameImported taken && taken.Player == Me)
@@ -173,7 +178,9 @@ public partial class Main
                 if (_session.StoryContent.Scene(cued.Scene) is not { } scene) break;
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
-                _director.Cue(scene);
+                // on foot a talk is played out in picture; under way it stays in the bar
+                if (!_driving && !Carried && !(_craft?.Active ?? false) && IsTalk(scene.Id)) _director.Stage(scene, Gde.Game.Story.StoryStage.Woman);
+                else _director.Cue(scene);
                 break;
             case GearRefused gear when gear.Player == Me:
                 _hud?.Say("vehicle.msg.gear_refused");

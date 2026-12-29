@@ -5,6 +5,7 @@
     {"id": "photo_mode", "context": "global", "group": "menu", "keys": ["key:F8"], "pad": []},
     {"id": "quick_save", "context": "global", "group": "menu", "keys": ["key:F5"], "pad": []},
     {"id": "quick_load", "context": "global", "group": "menu", "keys": ["key:F9"], "pad": []},
+    {"id": "story_travel", "context": "global", "group": "menu", "keys": ["key:F4"], "pad": []},
     {"id": "business_toggle", "context": "global", "group": "menu", "keys": ["key:B"], "pad": []},
     {"id": "craft_engine", "context": "craft", "group": "action", "keys": ["key:K"], "pad": ["pad:rb"]},
     {"id": "craft_gear", "context": "craft", "group": "action", "keys": ["key:G"], "pad": ["pad:rs"]},

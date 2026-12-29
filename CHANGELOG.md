@@ -9,6 +9,18 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Godot-versie (in aanbouw, nog niet uitgegeven): elk deel van elke missie heeft een doel met baken, route en meters; bij een bijbaan wijst het naar de start van die klus en bij een zoektocht naar de dichtstbijzijnde. Samen spelen: ieder ziet zijn eigen doel, een gast ook.
+- Godot-versie (in aanbouw, nog niet uitgegeven): sta je voor een gesprek, dan moet je dichter bij de ander zijn voordat het begint. Samen spelen: per speler hetzelfde.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de herinnering zegt hoe ver en welke kant op, en wie rondjes draait zonder dichterbij te komen krijgt ook een hint. Samen spelen: ieder voor zich.
+- Godot-versie (in aanbouw, nog niet uitgegeven): ligt je doel ver weg, dan staat bij het doel "Reis erheen" (F4, of LT en X), tegen de gewone ritprijs. Samen spelen: ieder reist zelf.
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij een nieuwe stap staat even bij het doel waarom je erheen gaat, en een kaart zegt wat je begint. Na afloop toont de kaart de stap, tijd, verwondingen, je keuze en wat hierna komt; klussen krijgen een kleine kaart. Samen spelen: ieder ziet zijn eigen kaarten.
+- Godot-versie (in aanbouw, nog niet uitgegeven): na een missie zonder filmpje draait de camera even om je heen, bij een nieuw doel kijkt hij die kant op, en zwijgt het einde, dan zwaait of klapt iemand. Samen spelen: alleen op je eigen scherm.
+- Godot-versie (in aanbouw, nog niet uitgegeven): na het laden verschijnt de samenvatting nog maar een keer. Samen spelen: ieder voor zich.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de lijst met klussen is korter, toont alleen wat open staat, met afstand en beloning, de dichtstbijzijnde eerst. Samen spelen: ieder zijn eigen lijst.
+- Godot-versie (in aanbouw, nog niet uitgegeven): wacht een missie op de nacht, dan kun je bij het startpunt "Wacht tot vanavond" kiezen; door te tikken loopt een gewone wachtring twee keer zo snel. Samen spelen: wie in de ring staat mag meetikken, en de tijd vooruitzetten blijft een keuze van de groep.
+- Godot-versie (in aanbouw, nog niet uitgegeven): is het doel dichtbij en ben je te voet, dan loopt je maat een paar meter voor je uit. Samen spelen: op ieders eigen scherm.
+- Godot-versie (in aanbouw, nog niet uitgegeven): gesprekken zonder filmpje worden te voet in beeld gespeeld, met de camera op wie praat, en zwijgt de muziek onder een filmpje, dan klinkt er zacht een bestaande loop. Na drie beelden over de schouder volgt een close-up. Samen spelen: ieder kijkt zijn eigen filmpje.
+- Godot-versie (in aanbouw, nog niet uitgegeven): op lange ritten naar een verhaaldoel praten Tammo en Tessa vaker, zonder herhaling. Samen spelen: ieder hoort zijn eigen gesprek.
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de rand van de weg ziet eruit zoals in Nederland: stoepbanden met voegen, een goot met kolken, zand en onkruid, een scheve of ontbrekende tegel en reparaties in het asfalt. De stoep loopt door over de uitrit van een 30-straat of woonerf, een woonerf is één straatvlak zonder band, bij oversteekplaatsen en parkeervakken is de band verzonken en langs een landweg gaat het asfalt rommelig over in zand en gras. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, iedereen ziet hetzelfde.

@@ -73,6 +73,7 @@ public partial class Main
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is("route_goal")) RouteToGoal();
+        else if (Is("story_travel")) TravelToGoal();
         else if (Is("quick_save")) _hud?.SaveQuick();
         else if (Is("quick_load")) _hud?.LoadQuick();
         else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
@@ -84,6 +85,7 @@ public partial class Main
     // an own marker on the current goal; the same key takes it away again
     private void RouteToGoal()
     {
+        _hud?.Brief();
         if (_session.Map.Waypoint(Me) is { } marked && (_goalMarker is not { } goal || Math.Abs(marked.X - goal.X) + Math.Abs(marked.Y - goal.Y) < 1))
             Send(new Gde.Atlas.ClearWaypoint(Me));
         else if (_goalMarker is { } to) Send(new Gde.Atlas.SetWaypoint(Me, to.X, to.Y));
@@ -123,6 +125,7 @@ public partial class Main
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
         if (DrachtenAction() is { } ride) return ride;
+        if (WaitAction() is { } wait) return wait;
         if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
@@ -175,6 +178,18 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    // waiting for the story, on foot: wait for the night at the start of the step, or tap along with a hold
+    private (string Prompt, Action Do)? WaitAction()
+    {
+        if (_driving || Carried || (_craft?.Active ?? false)) return null;
+        if (_session.Story.MissionOf(Me) is null && _session.Story.Missing(Me) == "night"
+            && _session.Story.CurrentStep(Me) is { Start: { } start } && start.Contains(Focus))
+            return (T("ui.story.wait_tonight"), WaitForNight);
+        if (_session.Story.CanHurry(Me, Focus))
+            return (T("ui.story.hurry"), () => Send(new HurryStoryHold(Me)));
+        return null;
+    }
 
     private readonly Gde.Cutscenes.SkipHold _rideHold = new();
 

@@ -25,6 +25,8 @@ public sealed class UiSystems
 {
     /// <summary>The text of a finished story step, null for a step without one.</summary>
     public Func<string, Gde.Core.TextKey?>? DoneText { get; init; }
+    /// <summary>The card of a step that started or was finished by this player (<see cref="ResultCard"/>); null for none.</summary>
+    public Func<Gde.Core.IEvent, BigMoment?>? StepCard { get; init; }
     public required Sim Simulation { get; init; }
     public required PlayerId Player { get; init; }
     public required string PlayerName { get; init; }

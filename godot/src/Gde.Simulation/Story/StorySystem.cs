@@ -118,6 +118,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             case SceneFinished scene: Watched(State(scene.Player), scene.Scene, context); break;
             case ChooseOption choice: Choose(State(choice.Player), choice.Option, context); break;
             case PickStoryStep pick: Pick(State(pick.Player), pick.Step); break;
+            case HurryStoryHold hurry: Hurry(State(hurry.Player), context); break;
         }
     }
 
@@ -611,7 +612,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (AnyWorking(run, stage.At!, context) && (!onFoot || !AnyHas(run, stage.NoFact) || run.StageAge > VehicleGrace))
                 {
                     var before = run.Held;
-                    if ((run.Held += context.Delta) < stage.Seconds)
+                    var rate = run.Hurried > 0 ? HoldHurry.Factor : 1;
+                    run.Hurried -= context.Delta;
+                    if ((run.Held += context.Delta * rate) < stage.Seconds)
                     {
                         Ticked(run, stage, before, context);
                         break;
@@ -629,6 +632,18 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
         }
+    }
+
+    /// <summary>Whether this player's tap would help the wait they stand in along.</summary>
+    public bool CanHurry(PlayerId player, WorldPos at) =>
+        (MissionOf(player) ?? ActivityOf(player)) is { Ended: false, Current: { Kind: StageKind.Hold, At: { } area } } run
+        && HoldHurry.Allowed(run.Step, run.Stage, content.Beats) && area.Contains(at);
+
+    private void Hurry(PlayerStory p, SimContext context)
+    {
+        if (context.Find(p.Id) is not { Connected: true } player || !CanHurry(p.Id, player.Position)) return;
+        var run = p.Mission ?? p.Activity!;
+        if (MayWork is null || MayWork(run, p.Id, context)) run.Hurried = HoldHurry.Boost;
     }
 
     private void Beat(StoryRun run, SimContext context)
@@ -704,7 +719,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Arrive(StoryRun run, StageDef stage, SimContext context)
     {
         var area = stage.At!;
-        if ((Doer(run, stage.Mode, area.X, area.Y, area.Radius, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
+        if ((Arrived(run, stage, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
         {
             run.Held = 0;
             return;
@@ -715,6 +730,20 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
         if ((run.Held += context.Delta) >= stage.Stop) NextStage(run, context);
+    }
+
+    // as Doer, with each member's own circle: smaller on foot than in a vehicle when a talk follows
+    private PlayerId? Arrived(StoryRun run, StageDef stage, SimContext context)
+    {
+        var area = stage.At!;
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, stage.Mode, context)) continue;
+            var radius = ArrivalCircle.Radius(run.Step, run.Stage, stage.Mode == StageMode.Boat || facts.Has(player.Id, StoryFacts.Driving));
+            double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
+            if (dx * dx + dy * dy <= radius * radius) return player.Id;
+        }
+        return null;
     }
 
     /// <summary>Whether a building stands at this spot; unset: nothing does.</summary>

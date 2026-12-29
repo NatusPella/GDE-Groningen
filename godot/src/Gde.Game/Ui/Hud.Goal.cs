@@ -11,10 +11,19 @@ namespace Gde.Game.Ui;
 /// </summary>
 public partial class Hud
 {
-    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress, Gde.Game.SideJobs.SideJobGoal? Shift) _goalKey;
+    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress, Gde.Game.SideJobs.SideJobGoal? Shift, bool Brief, string Travel) _goalKey;
     private GoalView? _goalView;
     private string _progress = "";
     private Gde.Game.SideJobs.SideJobGoal? _shift;
+    private readonly StepBrief _brief = new();
+
+    private string _travel = "";
+
+    /// <summary>The line that offers the trip to a far goal; empty when there is none.</summary>
+    public void Travel(string line) => _travel = line;
+
+    /// <summary>The goal key: the reason of the current step shows again.</summary>
+    public void Brief() => _brief.Recall();
 
     /// <summary>What the running mission counts: how far, how long still and what the damage costs.</summary>
     public void Progress(string text) => _progress = text;
@@ -54,7 +63,7 @@ public partial class Hud
     /// <summary>Where on screen the thing to use is; null puts the key hint low in the middle.</summary>
     public void PromptAt(Godot.Vector2? at) => _view.PromptAt(at);
 
-    private void ShowGoal(in HudInput input)
+    private void ShowGoal(in HudInput input, double delta)
     {
         var story = _systems?.Story;
         var run = story?.MissionOf(_systems!.Player) ?? story?.ActivityOf(_systems!.Player);
@@ -62,11 +71,15 @@ public partial class Hud
         // the pushed text carries the distance, which changes all the time: only used without a story
         var shift = run is null ? _shift : null;
         var pushed = run is null && step is null ? input.ObjectiveText : null;
-        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress, shift);
+        _brief.Tick(run?.Step.Id ?? step?.Id, delta, !_view.Visible);
+        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress, shift, _brief.Showing, _travel);
         if (key != _goalKey)
         {
             _goalKey = key;
             _goalView = GoalFor(run, step, input, pushed, shift);
+            // not over the police or a shift: only under the goal of the story
+            if (_travel.Length > 0 && input.Stars == 0 && shift is null && _goalView is { } view)
+                _goalView = view with { Sub = view.Sub.Length > 0 ? view.Sub + "\n" + _travel : _travel };
         }
         _view.SetGoal(_goalView);
     }
@@ -82,18 +95,29 @@ public partial class Hud
             if (stage is { Kind: StageKind.Choice, Question: { } question })
                 sub += (sub.Length > 0 ? "\n" : "") + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
             var (done, total) = HudText.Dots(run.Stage, run.Step.Stages.Length);
-            return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total, run.Step.Id);
+            var title = T(stage.Label ?? run.Step.Title);
+            if (_brief.Showing && Why(run.Step) is { } why)
+            {
+                // the title of the step over what to do now: why comes first
+                sub = why + (stage.Label is null ? "" : "\n" + title) + (sub.Length > 0 ? "\n" + sub : "");
+                title = T(run.Step.Title);
+            }
+            return new GoalView(HudIcon.Mission, title, sub, done, total, run.Step.Id);
         }
         if (shift is not null)
         {
             var (done, total) = HudText.Dots(shift.Done, shift.Total);
             return new GoalView(HudIcon.Goal, shift.Title, "", done, total);
         }
-        if (step is not null) return new GoalView(HudIcon.Story, T(step.Title));
+        if (step is not null) return new GoalView(HudIcon.Story, T(step.Title), _brief.Showing ? Why(step) ?? "" : "");
         var lines = HudText.GoalLines(pushed ?? "");
         if (lines.Length > 0) return new GoalView(HudIcon.Goal, lines[^1], "");
         return input.Objective is { } objective ? new GoalView(HudIcon.Goal, _texts[objective]) : null;
     }
+
+    // the first sentence of the lead, with who says it
+    private string? Why(StepDef step) => step.Lead is not { } lead ? null
+        : (step.LeadSpeaker is { } who ? T(who) + ": " : "") + StepBrief.FirstSentence(T(lead));
 
     private string T(string key) => _texts[new TextKey(key)];
 }

@@ -44,6 +44,22 @@ public sealed partial class ActivitySystem
 
     public bool HasFound(PlayerId player, string set, string id) => _found.TryGetValue(player.Value, out var f) && f.Contains($"{set}/{id}");
 
+    /// <summary>The nearest item of a set this player has not found yet, or null.</summary>
+    public WorldPos? NearestUnfound(PlayerId player, string set, WorldPos from)
+    {
+        _found.TryGetValue(player.Value, out var have);
+        var items = Items();
+        WorldPos? best = null;
+        var near = double.PositiveInfinity;
+        for (var i = 0; i < items.Length; i++)
+        {
+            var item = items[i];
+            if (item.Set != set || double.IsNaN(item.X) || have?.Contains(item.Key) == true) continue;
+            if (from.DistanceTo(new WorldPos(item.X, item.Y)) is var d && d < near) (best, near) = (new WorldPos(item.X, item.Y), d);
+        }
+        return best;
+    }
+
     public (int Found, int Total) Progress(PlayerId player, string set)
     {
         var total = data.Collections.TryGetValue(set, out var c) ? c.Items.Length : 0;

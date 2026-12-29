@@ -61,13 +61,15 @@ public partial class Main
         var job = _sideJobs?.Controller;
         // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
         var missing = stage is null ? _session.Story.Missing(Me) : null;
-        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (stage is null ? null : _session.StepGoalFor(Me, Focus))
+            ?? (target is null ? null : new WorldPos(target.X, target.Y));
         // a freight run shows its turns too (game/js/vrachtnav.js)
         goalAt ??= FreightGoal();
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt, stage is null && job is null && missing is null);
+        TravelOffer(job is null && step is not null ? goalAt : null);
         WaitRing(stage);
         var mission = _session.Story.MissionOf(Me);
         if (_stageSting.Passed(mission?.Step.Id, mission?.Stage ?? 0, mission?.Current?.Kind is Gde.Story.StageKind.Scene or Gde.Story.StageKind.Choice))
@@ -313,7 +315,9 @@ public partial class Main
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;
         _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
-        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music);
+        // never dead silent under a film: a soft loop where the staging turns the music off
+        _audio.SilentFilm = film?.Music == "uit" ? film.Showing : null;
+        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music == "uit" ? "laag" : film?.Music);
         if (film is not null)
         {
             _audio.SetVehicle(null);

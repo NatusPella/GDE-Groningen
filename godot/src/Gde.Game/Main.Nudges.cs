@@ -45,7 +45,17 @@ public partial class Main
         var step = _session.Story.CurrentStep(me);
         var busy = mission is not null || work is { Working: true } || (_director?.Playing ?? false) || _hud.MenuOpen;
         var due = _nudges.Remind(step?.Id, busy, delta);
-        if (due >= 0 && step is not null) _hud.SayText(string.Format(T($"nudges.remind.{due}"), T(step.Title)));
+        if (due >= 0 && step is not null)
+        {
+            var reminder = string.Format(T($"nudges.remind.{due}"), T(step.Title));
+            if (StoryGoal().Goal is { } goal)
+            {
+                var way = Gde.Ui.Bearing.To(Focus.X, Focus.Y, goal.X, goal.Y, 0);
+                if (way.Metres > Gde.Ui.Bearing.Near)
+                    reminder += " " + string.Format(T("nudges.where"), Gde.Game.Feedback.Nudges.Distance(way.Metres), T($"nudges.wind.{way.Wind}"));
+            }
+            _hud.SayText(reminder);
+        }
 
         var talking = busy || _dialogue.Playing || _session.Police.Status(me).Stars > 0;
         if (_bridges.Take(talking, delta) is { } id && _session.StoryContent.Scene(id) is { } scene) _dialogue.Cue(scene);
