@@ -88,6 +88,7 @@ public static class Models
         rider &= spec.TwoWheeled;
         if (!Meshes.TryGetValue((spec.Id, lod, rider), out var mesh))
             {
+            Audit.AuditProbe.Loads?.Add("model " + spec.Id);
             var data = Geometry(spec, lod, rider);
             Radii[spec.Id] = data.WheelRadius;
             Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
@@ -103,6 +104,25 @@ public static class Models
     }
 
     /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
+    private static readonly Dictionary<string, bool> Wheeled = [];
+
+    /// <summary>Whether the model has vertices the shader turns as a wheel or rotor; for the audit.</summary>
+    public static bool HasWheels(VehicleSpec spec)
+    {
+        if (Wheeled.TryGetValue(spec.Id, out var known)) return known;
+        var mesh = (ArrayMesh)Mesh(spec);
+        var found = false;
+        for (var s = 0; s < mesh.GetSurfaceCount() && !found; s++)
+            foreach (var uv in mesh.SurfaceGetArrays(s)[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array())
+                // the motion sits above the surface in the same number (vehicle_vertex.gdshaderinc)
+                if ((int)(uv.X + 0.5f) / 32 % 16 is (int)Motion.Wheel or (int)Motion.SteeredWheel or (int)Motion.RotorUp or (int)Motion.RotorForward)
+                {
+                    found = true;
+                    break;
+                }
+        return Wheeled[spec.Id] = found;
+    }
+
     public static float WheelRadius(VehicleSpec spec) => Radii.GetValueOrDefault(spec.Id, 0.32f);
 
     /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
@@ -113,6 +133,7 @@ public static class Models
             var entry = Pack3D.Models[key];
             // carriages are lit inside: their windows are the lit kind, not glass over a black panel
             Meshes[(key, lod, false)] = mesh = Upload(Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, key.StartsWith("trein-")));
+            Audit.AuditProbe.Loads?.Add("model " + key);
         }
         return mesh;
     }

@@ -282,6 +282,10 @@ public partial class WildlifeView : Node3D
         if (c.Kind == FaunaKind.Fish) height += 0.015f;
         else if (c.Kind == FaunaKind.Seal && !c.Ashore) height -= 0.22f;
         var stride = c.Kind switch { FaunaKind.Cat => pose.Walk >= 1 ? 16 : 9, FaunaKind.Fish => 14, _ => 6 };
+        // swimming and floating need no steps; over land or in the air the shader has to walk or flap
+        if (Audit.AuditProbe.Movers is { } movers && c.Kind is not (FaunaKind.Fish or FaunaKind.Seal)
+            && _session.World.Terrain!.SurfaceAt(pose.X, pose.Y) is not (Gde.Vehicles.Surface.Water or Gde.Vehicles.Surface.OpenWater))
+            movers.Add(new(("wild", unchecked((long)c.Id)), c.Kind.ToString(), pose.X, pose.Y, height, null, pose.Walk > 0.05f || pose.Flap > 0.05f));
         Put(mesh, pose, height, originX, originY, c.Id & 63, stride);
     }
 

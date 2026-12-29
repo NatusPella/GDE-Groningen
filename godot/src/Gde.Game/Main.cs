@@ -69,6 +69,15 @@ public partial class Main : Node3D
         SetupTrailer(args);
         AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
         AskVr(args);
+        if (args.TryGetValue("--audit-sheets", out var recording) && AuditAllowed)
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            MakeSheets(recording);
+            return;
+        }
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -184,6 +193,8 @@ public partial class Main : Node3D
             if (_bench > 0) FrameProbe.Mark(FramePart.Tick);
             WatchTrips(_session.Simulation.LastEvents);
         };
+        _auditData = data;
+        SetupAudit(args);
         SetupPlayBot(args);
         _started = true;
     }
@@ -219,6 +230,8 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (!_started) return;
+        // first in the frame: what was drawn last, the laid out texts and the state then belong together
+        AuditFrame(delta);
         PlayBotFrame(delta);
         if (_botFinished) return;
         FrameProbe.Begin();
@@ -342,6 +355,7 @@ public partial class Main : Node3D
     // a host saves the world as it is before handing it on; a guest first gets the own game back
     private void LeaveAndSave()
     {
+        FinishAudit();
         if (_leftForGood) return;
         _leftForGood = true;
         var guest = Guest;
