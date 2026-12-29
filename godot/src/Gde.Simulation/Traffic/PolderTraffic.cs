@@ -30,8 +30,13 @@ public sealed class PolderRoad
 
     private readonly double _minX, _maxX, _minY, _maxY;
 
-    private PolderRoad(List<Point> points)
+    /// <summary>A country road of 60 km/h or more all the way: wide machines keep off village streets.</summary>
+    public bool Rural { get; }
+    private const double RuralSpeed = 15;
+
+    private PolderRoad(List<Point> points, bool rural)
     {
+        Rural = rural;
         _points = [.. points];
         (_minX, _maxX, _minY, _maxY) = (_points.Min(p => p.X), _points.Max(p => p.X), _points.Min(p => p.Y), _points.Max(p => p.Y));
         _along = new double[_points.Length];
@@ -82,11 +87,13 @@ public sealed class PolderRoad
         var chain = new List<Point>();
         var road = int.MinValue;
         var bridge = false;
+        var rural = true;
         void Close()
         {
-            if (chain.Count > 1 && !bridge && new PolderRoad(chain) is { Length: >= Shortest } done) roads.Add(done);
+            if (chain.Count > 1 && !bridge && new PolderRoad(chain, rural) is { Length: >= Shortest } done) roads.Add(done);
             chain.Clear();
             bridge = false;
+            rural = true;
         }
         foreach (var row in rows)
         {
@@ -102,6 +109,7 @@ public sealed class PolderRoad
             }
             chain.Add(new Point(row.B.X, row.B.Y));
             bridge |= row.Bridge;
+            rural &= row.SpeedMps >= RuralSpeed;
         }
         Close();
         return roads;
@@ -112,7 +120,7 @@ public sealed class PolderRoad
     {
         if (Roll(1) >= Math.Min(0.45, Length / 1500)) return null;
         var pick = Roll(2);
-        var kind = pick < 0.4 ? PolderKind.Tractor : pick < 0.68 ? PolderKind.Cyclist : pick < 0.76 ? PolderKind.Quad : PolderKind.Car;
+        var kind = pick < 0.4 && Rural ? PolderKind.Tractor : pick < 0.68 ? PolderKind.Cyclist : pick < 0.76 ? PolderKind.Quad : PolderKind.Car;
         var speed = kind switch
         {
             PolderKind.Tractor => 6 + 3 * Roll(3),

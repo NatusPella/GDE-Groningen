@@ -12,6 +12,8 @@ public sealed class ExtraFleet(Node parent, int capacity)
     private Dictionary<long, (string Model, WorldPos Position, double Heading, Color Paint, float Ajar)> _previous = [], _current = [];
     private readonly Dictionary<(string Model, VehicleLod Lod), (MultiMesh Mesh, int Count)> _batches = [];
     private readonly List<(string, VehicleLod)> _keys = [];
+    // where each was drawn last and how far its wheels have turned
+    private Dictionary<long, (double X, double Y, double Heading, float Turned, float Steer)> _drawn = [], _drawnNext = [];
     private const double FarDistance = 150;
 
     /// <summary>Call once per simulation tick, then <see cref="Set"/> for everything that exists.</summary>
@@ -35,6 +37,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
     public void Draw(float blend, double x0, double y0, double originX, double originY)
     {
         foreach (var key in _keys) _batches[key] = (_batches[key].Mesh, 0);
+        _drawnNext.Clear();
         foreach (var (id, now) in _current)
         {
             var lod = Math.Abs(now.Position.X - x0) > FarDistance || Math.Abs(now.Position.Y - y0) > FarDistance ? VehicleLod.Far : VehicleLod.Near;
@@ -47,7 +50,18 @@ public sealed class ExtraFleet(Node parent, int capacity)
             var height = was.Position.Height + (now.Position.Height - was.Position.Height) * blend;
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
             batch.Mesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y)));
-            batch.Mesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, loose: 16 * (int)MathF.Round(now.Ajar * 15)));
+            // wheels by the way it went, the front wheels by how it turned
+            var (lastX, lastY, lastHeading, turned, steer) = _drawn.GetValueOrDefault(id, (x + originX, y + originY, heading, 0, 0));
+            var rolled = WheelSpin.Rolled(0, x + originX - lastX, y + originY - lastY, heading, 0);
+            if (rolled != 0)
+            {
+                turned = WheelSpin.Advance(turned, rolled, Models.ExtraWheel(now.Model));
+                steer = WheelAngle.FromPath(Math.IEEERemainder(heading - lastHeading, Math.Tau), rolled, 8);
+                _drawnNext[id] = (x + originX, y + originY, heading, turned, steer);
+            }
+            // standing still keeps the point it was last seen rolling from, so a crawl adds up
+            else _drawnNext[id] = (lastX, lastY, lastHeading, turned, steer);
+            batch.Mesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, spin: turned, steer: steer, loose: 16 * (int)MathF.Round(now.Ajar * 15)));
             _batches[key] = (batch.Mesh, batch.Count + 1);
             // no wheel angle goes to the shader here: what rolls over road or rail slides
             if (Audit.AuditProbe.Movers is { } movers && lod == VehicleLod.Near && !now.Model.Contains("boot")
@@ -55,6 +69,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
                 movers.Add(new(("extra" + GetHashCode(), id), now.Model, now.Position.X, now.Position.Y, now.Position.Height, [0f]));
         }
         foreach (var key in _keys) _batches[key].Mesh.VisibleInstanceCount = _batches[key].Count;
+        (_drawn, _drawnNext) = (_drawnNext, _drawn);
     }
 
     private (MultiMesh Mesh, int Count) Add(string model, VehicleLod lod)

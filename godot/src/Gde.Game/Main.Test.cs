@@ -517,8 +517,12 @@ public partial class Main
             case "forum": ForumStand(name); break;
             // next to the nearest parked vehicle, so a script can get in
             case "beside":
-                var car = _session.Vehicles.Vehicles.OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).First();
-                Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * 1.8, car.Y - Math.Sin(car.Heading) * 1.8, car.Z));
+                // beside:model takes the nearest of that model, at its side
+                var car = _session.Vehicles.Vehicles.Where(v => name.Length == 0 || v.Spec.Id == name).OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).FirstOrDefault();
+                if (car is null) { GD.Print($"beside: no {name}"); break; }
+                var aside = name.Length == 0 ? 1.8 : car.Spec.Width / 2 + 0.7;
+                Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * aside, car.Y - Math.Sin(car.Heading) * aside, car.Z));
+                if (name.Length > 0) GD.Print($"beside: {car.Spec.Id} at {car.X:0.0},{car.Y:0.0} manned {car.Manned}");
                 break;
             // --open=vehicle:model@5 (with --cheats) has one brought to the player
             case "vehicle": Send(new CheatCommand(Me, Cheats.Vehicle, name)); break;

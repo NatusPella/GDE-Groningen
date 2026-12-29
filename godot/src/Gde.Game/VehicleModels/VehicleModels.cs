@@ -103,7 +103,6 @@ public static class Models
         return mesh;
     }
 
-    /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
     private static readonly Dictionary<string, bool> Wheeled = [];
 
     /// <summary>Whether the model has vertices the shader turns as a wheel or rotor; for the audit.</summary>
@@ -123,7 +122,11 @@ public static class Models
         return Wheeled[spec.Id] = found;
     }
 
+    /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
     public static float WheelRadius(VehicleSpec spec) => Radii.GetValueOrDefault(spec.Id, 0.32f);
+
+    /// <summary>The radius of the wheels of a model outside the register.</summary>
+    public static float ExtraWheel(string key) => Pack3D.Models[key].Wheel;
 
     /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
     public static ArrayMesh Extra(string key, VehicleLod lod = VehicleLod.Near)
@@ -132,7 +135,10 @@ public static class Models
         {
             var entry = Pack3D.Models[key];
             // carriages are lit inside: their windows are the lit kind, not glass over a black panel
-            Meshes[(key, lod, false)] = mesh = Upload(Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, key.StartsWith("trein-")));
+            var rail = key.StartsWith("trein-");
+            var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
+            if (rail) TurnRailWheels(data);
+            Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
         }
         return mesh;
@@ -185,6 +191,30 @@ public static class Models
             }
         }
         return data;
+    }
+
+    // the wheels of a carriage turn about their own axle (motion 1 of the shader)
+    private static void TurnRailWheels(MeshData mesh)
+    {
+        var wheels = new List<(int At, float Z)>();
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            Vector3 a = mesh.Vertices[i], b = mesh.Vertices[i + 1], c = mesh.Vertices[i + 2];
+            var colour = mesh.Colors[i];
+            if (RailWheels.Is((byte)colour.R8, (byte)colour.G8, (byte)colour.B8, Math.Min(Math.Abs(a.X), Math.Min(Math.Abs(b.X), Math.Abs(c.X))),
+                    Math.Max(Math.Abs(a.X), Math.Max(Math.Abs(b.X), Math.Abs(c.X))), Math.Max(a.Y, Math.Max(b.Y, c.Y))))
+                wheels.Add((i, (a.Z + b.Z + c.Z) / 3));
+        }
+        var axles = RailWheels.Axles(wheels.Select(w => w.Z));
+        foreach (var (at, z) in wheels)
+        {
+            var axle = axles.MinBy(x => Math.Abs(x - z));
+            for (var v = at; v < at + 3; v++)
+            {
+                mesh.Uv[v] = new Vector2(mesh.Uv[v].X % 32 + 32, 0);
+                mesh.Uv2[v] = new Vector2(RailWheels.Axle, axle);
+            }
+        }
     }
 
     // what hangs below the belly of an aircraft is its landing gear: the shader folds that part up (code part 6)
@@ -401,6 +431,7 @@ public static class Models
         "trekker-klein" => "c8782a",
         "trekker-groot" => "2f6fa8",
         "maaidorser" => "c43d2b",
+        "bietenrooier" => "d97f1e",
         "laadmachine" => "e0a92b",
         "stadsbus" => "132a44",
         "midibus" => "0f3a4a",

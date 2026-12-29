@@ -5,6 +5,27 @@ public sealed partial class CountrysideSystem
 {
     private const double FarmerReach = 300;
 
+    /// <summary>The machines that are a real vehicle or were taken from their field; set by the host's session.</summary>
+    public FarmMachineSystem? Machines { get; set; }
+
+    /// <summary>Animals graze here: no machine works it.</summary>
+    public bool Grazed(Parcel parcel)
+    {
+        foreach (var tile in _tiles)
+            foreach (var herd in tile.Herds)
+                if (herd.Parcel == parcel) return true;
+        return false;
+    }
+
+    /// <summary>Whether the machine of this parcel is still the drawn one of the clock.</summary>
+    public MachineState StateOf(long parcel)
+    {
+        if (!_mirroring) return Machines?.StateOf(parcel) ?? MachineState.Clock;
+        foreach (var farmer in _mirrorFarmers)
+            if (farmer.Machine && farmer.Parcel == parcel) return farmer.State;
+        return MachineState.Clock;
+    }
+
     /// <summary>The farmers within reach of a point, computed from the loaded parcels, the clock and the weather.</summary>
     public int CopyFarmers(double x, double y, Span<FarmerView> buffer)
     {
@@ -16,6 +37,7 @@ public sealed partial class CountrysideSystem
             return n;
         }
         var day = _environment.Day;
+        n = Machines?.CopyEjected(x, y, FarmerReach, buffer) ?? 0;
         double hour = _environment.Hour, wetness = _environment.Wetness;
         foreach (var tile in _tiles)
         {
@@ -23,7 +45,10 @@ public sealed partial class CountrysideSystem
             {
                 if (n == buffer.Length) return n;
                 if (parcel.Area < MinHerdArea || Math.Abs(parcel.CentreX - x) > FarmerReach || Math.Abs(parcel.CentreY - y) > FarmerReach) continue;
-                if (_fields.Worked(parcel, day, hour, wetness)) buffer[n++] = _fields.Pose(parcel, day, hour);
+                var state = Machines?.StateOf(parcel.Id) ?? MachineState.Clock;
+                if (state == MachineState.Gone) buffer[n++] = new FarmerView(parcel.Id, FieldTask.None, parcel.CentreX, parcel.CentreY, 0, true, 0, State: state);
+                else if (state == MachineState.Real) buffer[n++] = Machines!.ViewOf(parcel.Id);
+                else if (_fields.Worked(parcel, day, hour, wetness) && !Grazed(parcel)) buffer[n++] = _fields.Pose(parcel, day, hour);
             }
             if (hour is not (>= 6 and < 8 or >= 16 and < 18)) continue;
             foreach (var herd in tile.Herds)

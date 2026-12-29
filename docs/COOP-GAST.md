@@ -1628,3 +1628,7 @@ Martinitoren, Martinikerk, Stadhuis, Goudkantoor, Korenbeurs en Der Aa-kerk kome
 ## Station, museum, Academiegebouw en Euroborg (Godot, 28-12)
 
 De vier gebouwen en de zalen van station en museum komen uit vaste gegevens (`Gde.Game/Landmarks`) en zijn bij host en gast gelijk. Er zijn geen beweegbare delen en er gaat niets extra over het netwerk; lopen in de zalen gaat als voorheen via de hal-rechthoeken. Geen beloning of voortgang; wie later aansluit of wegvalt verandert niets.
+
+## Boeren met machines (Godot, 29-12)
+
+De machines op de akkers en buitenwegen zijn van de wereld (`FarmMachineSystem` en `PolderSystem`, één speler per sessie draait ze). Een gast ziet ze als gewone voertuigen (werktuig, vulstand, boer in de cabine) en via de boerensectie welke niet meer uit de klok getekend worden. Stelen is per speler (eigen gezocht-niveau). Niets wordt bewaard tot iemand een machine pakt; die staat dan als gewoon voertuig in de opslag. Geen hostrecht, geen stemming. Test: `FarmMachineTests` (zonder netwerk; een testbankstap met twee spelers is nog niet gedaan).
