@@ -36,7 +36,7 @@ public sealed partial class CityLifeView : Node3D
     private TennisLesson? _lesson;
     private Label? _panel;
     private string _lessonAt = "";
-    private readonly Camera3D _view = new() { Fov = 55, Far = 4000 };
+    private readonly Camera3D _view = new() { Fov = 55, Near = 0.2f, Far = 4000 };
     private VillageDef? _shown;
     private double _shownFor, _shownLength, _lineLeft, _scan, _time;
     private bool _asked;

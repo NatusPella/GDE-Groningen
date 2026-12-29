@@ -221,7 +221,7 @@ public sealed partial class ForumView
             var places = ForumGarage.Bays.Where(b => b.Level == level && b.Taken).GroupBy(_ => ids.Length == 0 ? "" : ids[random.Next(ids.Length)]);
             foreach (var group in places)
                 if (catalog.TryGet(group.Key, out var spec))
-                    Stand(parent, spec, [.. group.Select(b => (b.U, f, b.V, b.AlongV ? 0.0 : Math.PI / 2, random.Next()))], 70);
+                    Stand(parent, spec, [.. group.Select(b => (b.U, f, b.V, b.AlongV ? 0.0 : Math.PI / 2, random.Next()))], 70, cars: true);
         }
         // the ribbon of light, wavy, hanging in the void from the top level down
         if (level == 1)
@@ -246,7 +246,7 @@ public sealed partial class ForumView
     }
 
     // parked vehicles as instances of the fleet's own meshes; far meshes beyond a short distance
-    private static void Stand(Node3D parent, VehicleSpec spec, (double U, double H, double V, double Turn, int Seed)[] places, float visibleTo)
+    private void Stand(Node3D parent, VehicleSpec spec, (double U, double H, double V, double Turn, int Seed)[] places, float visibleTo, bool cars = false)
     {
         if (places.Length == 0) return;
         var middle = new Vector3((float)places.Average(p => p.U), (float)places[0].H, (float)places.Average(p => p.V));
@@ -263,6 +263,10 @@ public sealed partial class ForumView
                 multi.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, (float)p.Turn), new Vector3((float)p.U, (float)p.H, (float)p.V) - middle));
                 var paint = Color.FromHsv((p.Seed % 97) / 97f, p.Seed % 3 == 0 ? 0.6f : 0.12f, 0.25f + p.Seed % 5 * 0.14f);
                 multi.SetInstanceCustomData(i, Models.Pack(paint, VehicleLights.None, 0, 0, 0, 0, 0));
+                if (!cars) continue;
+                var (wx, wy) = ForumPlan.ToWorld(p.U, p.V);
+                _cars.Add(new ParkedCar(CarKey(wx, wy, p.H), wx, wy, p.H, Heading(p.U, p.V, p.Turn), spec.Id, (int)(paint.ToRgba32() >> 8), multi, i,
+                    multi.GetInstanceTransform(i)));
             }
             parent.AddChild(new MultiMeshInstance3D { Multimesh = multi, Position = middle, VisibilityRangeBegin = from, VisibilityRangeEnd = to });
         }
@@ -323,11 +327,8 @@ public sealed partial class ForumView
         {
             string[] ids = ["omafiets", "stadsfiets", "herenfiets", "transportfiets"];
             var random = new Random(77);
-            var taken = BikeStall.Slots.Where(x => x.Taken)
-                .Select(x => (Id: ids[random.Next(ids.Length)], Slot: x, Seed: random.Next())).GroupBy(x => (x.Id, x.Slot.U));
-            foreach (var row in taken)
-                if (catalog.TryGet(row.Key.Id, out var spec))
-                    Stand(parent, spec, [.. row.Select(x => (x.Slot.U, f + x.Slot.Tier * 1.15 + 0.05, x.Slot.V, (x.Seed & 1) == 0 ? Math.PI / 2 : -Math.PI / 2, x.Seed))], 60);
+            foreach (var x in BikeStall.Slots.Where(x => x.Taken))
+                _stalls.Add((x.U, f + x.Tier * 1.15 + 0.05, x.V, (random.Next() & 1) == 0 ? Math.PI / 2 : -Math.PI / 2));
         }
         Put(parent, solid, Under);
         Put(parent, bright, Under);

@@ -346,6 +346,7 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        if (InForum(at.X, at.Y, _walkZ) && SceneryAction(at) is { } stored) return stored;
         if (UnderRoof) return null;
         if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
             return (T("ui.enter"), () =>
@@ -355,14 +356,11 @@ public partial class Main
                 (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
                 _ownPose.Reset();
             });
+        if (near.Police is { } unit) return TakePolice(at, unit, near.PoliceHorse);
+        if (SceneryAction(at) is { } scenery) return scenery;
         if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;
-        if (near.Car is { } car)
-            return (T("street.take"), () =>
-            {
-                Send(new TakeTrafficCar(Me, car));
-                _audio?.PlayCarDoor(at);
-            });
+        if (near.Car is { } car) return TakeFromTraffic(at, car, near.Bike);
         if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
         // at the sign without a bus: pick a destination on the map (fasttravellive.js)

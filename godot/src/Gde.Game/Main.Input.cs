@@ -146,11 +146,15 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        // the racks and parked cars of the Forum, also under its roof
+        if (InForum(at.X, at.Y, _walkZ) && SceneryAction(at) is { } stored) return stored;
         // the cars, trains and buses outside are not offered through a wall
         if (UnderRoof) return null;
         // in the middle of a game on foot the car next to it waits
         if (_session.Activities.RunOf(Me) is not null) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (PoliceAction(at) is { } police) return police;
+        if (SceneryAction(at) is { } scenery) return scenery;
         if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;

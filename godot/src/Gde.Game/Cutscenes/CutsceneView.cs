@@ -35,7 +35,7 @@ public partial class CutsceneView : Node3D
     private readonly Func<double, double, double>? _ground;
     private bool _grounded;
 
-    public Camera3D Camera { get; } = new() { Far = 3000 };
+    public Camera3D Camera { get; } = new() { Near = 0.15f, Far = 3000 };
 
     // ids of the film's people in their renderer
     private const long Cast = 1;

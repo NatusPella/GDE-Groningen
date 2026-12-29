@@ -192,13 +192,8 @@ public partial class Main
         return new WorldPos(plan.X, plan.Y);
     }
 
-    private (string Prompt, Action Do)? TakeAction(WorldPos at) => _street.CarToTake(at) is { } car
-        ? (T("street.take"), () =>
-        {
-            Send(new TakeTrafficCar(Me, car));
-            _audio?.PlayCarDoor(at);
-        })
-        : null;
+    private (string Prompt, Action Do)? TakeAction(WorldPos at) =>
+        _street.CarToTake(at) is var (car, bike) ? TakeFromTraffic(at, car, bike) : null;
 
     private void HandleStreet(IEvent happened)
     {
@@ -210,7 +205,7 @@ public partial class Main
         switch (happened)
         {
             case TrafficCarTaken taken when taken.Player == Me:
-                _hud?.Say("street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
+                _hud?.Say(taken.Bike ? "street.victim.bike." + (1 + (taken.Variant & 1)) : "street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
                 break;
             case Gde.Story.StepCompleted done when done.Player == Me:
                 _day.Mission();

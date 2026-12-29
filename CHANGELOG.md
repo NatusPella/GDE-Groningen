@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): wat je op straat ziet rijden of staan, kun je nu ook meenemen: politieauto's, politiemotoren en de politieboot die stilstaan (dan zoeken ze je met minstens twee sterren), fietsers die langzaam rijden, geparkeerde fietsen en scooters, fietsen in de rekken van het Forum, langs de gracht bij het museum en in straattaferelen, recreatieve fietsers en motorrijders, en de auto's in de garage onder het Forum (op slot). Een aangereden of van zijn fiets geslagen fietser laat een echte fiets achter. Een politiepaard, een helikopter in de lucht en spullen van verhaal en bijbanen blijven van hun eigenaar. Samen spelen: van de wereld; wat iemand meeneemt, is voor iedereen weg, en het gezocht-niveau is alleen van de dief.
+- Godot-versie (in aanbouw, nog niet uitgegeven): wegmarkering, bestrating en water flikkeren in de verte veel minder, doordat de camera dichtbij minder ver doorkijkt dan nodig was. Samen spelen: in ieders eigen beeld.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, in het eigen beeld.

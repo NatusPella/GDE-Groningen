@@ -66,7 +66,8 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
                 Remove(key);
             }
             foreach (var (key, broken) in breakables.Broken)
-                if (Knock(key, true) is { } fallen) Throw(fallen, broken);
+                // a taken one is simply gone, nothing flies
+                if (Knock(key, true) is { } fallen && broken.Speed >= 0) Throw(fallen, broken);
         }
         var (ox, oy) = origin();
         for (var i = _bodies.Count - 1; i >= 0; i--)
