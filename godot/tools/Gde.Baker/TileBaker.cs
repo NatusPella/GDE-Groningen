@@ -50,6 +50,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         RoadsideWorks();
         Lamps();
         Markings();
+        Plateaus();
         Roundabouts();
         RoadNames(tables.GetValueOrDefault(Gdt.Buildings));
         Verges();
