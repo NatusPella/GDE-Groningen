@@ -40,6 +40,9 @@ public readonly struct Painter(Control board)
         board.DrawString(font, At(x, y), text, HorizontalAlignment.Left, -1, size, Ui.UiTheme.Ink);
     }
 
+    /// <summary>The ink edge of a sheet, as every panel of the game has.</summary>
+    public void Edge(double x, double y, double w, double h) => board.DrawRect(new Rect2(At(x, y), At(w, h)), Ui.UiTheme.Ink, false, Ui.UiTheme.Edge);
+
     public void Bar(double x, double y, double w, double value, Color colour)
     {
         Rect(x, y, w, 0.04, Ui.UiTheme.Paper2);

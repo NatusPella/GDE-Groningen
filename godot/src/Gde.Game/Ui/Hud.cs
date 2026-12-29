@@ -602,6 +602,7 @@ public partial class Hud : CanvasLayer
         UpdateAids(delta, input);
         _view.Point(_bearing);
         _moment.Advance(delta, !_view.Visible);
+        _view.MomentUp = _moment.Showing;
     }
 
     /// <summary>Gear and revs for the dial, from the speed of the vehicle.</summary>

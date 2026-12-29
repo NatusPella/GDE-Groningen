@@ -57,7 +57,9 @@ internal sealed partial class CourseSet : Node3D
         }
         Spot = (at.X, at.Y);
         if (!ReferenceEquals(run, _built) || run is MidgetRun midget && midget.Lane != _lane) Build(run);
-        _set!.Position = new Vector3((float)(at.X - originX), (float)(Ground?.Invoke(at.X, at.Y) ?? 0), (float)(at.Y - originY));
+        // the lane lies on the ground itself: a little higher, or paving covers its felt
+        var lift = run is MidgetRun ? 0.14 : 0;
+        _set!.Position = new Vector3((float)(at.X - originX), (float)((Ground?.Invoke(at.X, at.Y) ?? 0) + lift), (float)(at.Y - originY));
         _moving = Math.Max(0, _moving - delta);
         var (eye, look) = run switch { SjoelRun s => Sjoel(s, aim), MidgetRun m => Midget(m, aim), ClimbRun c => Climb(c), _ => default };
         if (!_camera.Current)

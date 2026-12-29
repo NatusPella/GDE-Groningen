@@ -166,7 +166,7 @@ public sealed partial class ActivitiesView : Node3D
         foreach (var (spot, node) in _markers)
         {
             // no start rings across a set that is being played on
-            var near = _frame.Kind == SceneKind.None && !_course.Active
+            var near = _frame.Kind == SceneKind.None && !_course.Active && _system.RunOf(_me) is null
                 && Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
             node.Visible = near;
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));

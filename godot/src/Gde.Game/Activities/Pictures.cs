@@ -91,7 +91,7 @@ internal static class Pictures
     // the board and the lane stand in the world (CourseSet); over them only the power, green where a throw goes through
     public static void Throw(Painter p, Aim aim) => p.Bar(0.2, 0.95, 0.6, aim.Power, aim.Power is >= SjoelRun.MinPower and <= SjoelRun.MaxPower ? Green : Accent);
 
-    public static void Power(Painter p, double power) => p.Bar(0.2, 0.95, 0.6, power, Accent);
+    public static void Power(Painter p, double power) => p.Bar(0.2, 0.06, 0.6, power, Accent);
 
     public static void Carillon(Painter p, CarillonRun run)
     {
@@ -111,6 +111,7 @@ internal static class Pictures
     public static void Fishing(Painter p, CueState state, ActivitiesView view)
     {
         p.Rect(0.15, 0.89, 0.7, 0.09, state.Line == Line.Bite ? Red : Dark);
+        p.Edge(0.15, 0.89, 0.7, 0.09);
         p.Text(0.19, 0.95, view.Label("fishing." + (int)state.Line), 24);
     }
 

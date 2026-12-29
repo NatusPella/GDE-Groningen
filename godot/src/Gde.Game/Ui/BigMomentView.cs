@@ -27,6 +27,9 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
+    /// <summary>A moment is on screen: the messages wait for it.</summary>
+    public bool Showing => Visible && _card is not null && IsInstanceValid(_card);
+
     /// <summary>Call every frame; <paramref name="held"/> hides it and stops its time.</summary>
     public void Advance(double delta, bool held)
     {

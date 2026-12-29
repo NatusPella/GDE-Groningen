@@ -45,7 +45,7 @@ public partial class Main
                     Plain("list-checks", Word("ui.tile.todo"), () => Screen(new Progress.TodoPages(_session, Translate, () => _hud!.Say("menu.marked")))),
                     .. jobs.Where(t => t.Tile.Known).Take(AllShown - 1).Select(t => t.Tile),
                 ]),
-                ("compass", Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Take(AllShown).Select(t => t.Tile)]),
+                ("compass", Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Select(t => t.Tile).DistinctBy(t => t.Where).Take(AllShown)]),
             ];
         }, Word, StoryBand(), 150);
         ui.Pages["vervoer"] = () => new TilePage(() =>
@@ -76,7 +76,7 @@ public partial class Main
     private static IReadOnlyList<GameTile> Grid(IEnumerable<(SideJobDef Job, GameTile Tile, double Far)> jobs)
     {
         var sorted = jobs.OrderBy(t => t.Far).Select(t => t.Tile).ToList();
-        return [.. sorted.Where(t => t.Known), .. sorted.Where(t => !t.Known).Take(UnknownShown)];
+        return [.. sorted.Where(t => t.Known), .. sorted.Where(t => !t.Known).DistinctBy(t => t.Where).Take(UnknownShown)];
     }
 
     private IEnumerable<(SideJobDef Job, GameTile Tile, double Far)> JobTiles(Func<SideJobDef, bool> wanted)

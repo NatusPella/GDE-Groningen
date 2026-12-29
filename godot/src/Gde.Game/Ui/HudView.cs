@@ -47,7 +47,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Vector2? _promptAt;
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
-    private bool _hasLesson;
+    private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
 
@@ -328,8 +328,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
+
+    /// <summary>A big moment is up: the message under it waits.</summary>
+    public bool MomentUp { private get; set; }
 
     /// <summary>A game with a camera of its own: the goal and the tips stay out of its picture.</summary>
     public bool Quiet { private get; set; }
@@ -401,7 +405,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // saving says nothing: the sign is enough, a broken save keeps its words
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
-        _noticeCard.Visible = notice is not null && !saved;
+        _noticeWanted = notice is not null && !saved;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
         var why = notice is { } shown ? Gde.Ui.WantedWhyIcons.For(shown.Text.Id) : null;
         _noticeSign.Visible = why is null;
         _noticeWhy.Visible = why is not null;

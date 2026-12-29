@@ -141,7 +141,8 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         _driving = speed is not null || service is not null;
         _lineLeft -= delta;
 
-        _prompting = _onFoot && !Controlling && speed is null;
+        // during a game of its own nothing else asks for a key
+        _prompting = _onFoot && !Controlling && speed is null && session.Activities.RunOf(id) is null;
         Say(_prompt, !_prompting ? null
             : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
             : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")
