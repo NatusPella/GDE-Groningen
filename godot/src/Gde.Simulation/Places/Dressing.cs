@@ -130,6 +130,12 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
             [new("tractor", -7.5, 7, 1.2), new("baal", 6, -7.5, 0.3), new("baal", 7, -8.4, 1.1), new("baal", 6.4, -8, 2, 0.9), new("kist", -4.5, -5.8, -0.3),
                 new("kist", -5.2, -6.6, 0.4), new("ton", -6, 5.4), new("bank", -3, 6.2, -1.2)],
             [new("kijker", -4, 4.8, 1.1), new("kijker", -4.8, 5.6, 1.3), new("kijker", 4.5, 5.6, -1.4)]),
+        // the square at the Oosterpoort where the hijacked tanker ends up, seen coming from the east
+        new("M07", 4, 4, 621.49, 662.56,
+            [new("jurytafel", -10, 0), new("kraam", -8, 9.5, -0.3), new("kraam", -11.5, 10.5, -0.1), new("kraam", -8, -9.5, 0.3),
+                new("kraam", -11.5, -10.5, 0.1), new("vaandel", -14, 6), new("vaandel", -14, -6), new("spandoek", -17, 0)],
+            [new("kijker", -11.3, 1.3), new("kijker", -11.3, 0), new("kijker", -11.3, -1.3), new("kijker", -9, 8.2, -1.7),
+                .. Ring("kijker", 16, 9).Select(p => p with { Along = p.Along - 12 })]),
         // the square with the jury and the stalls
         new("M26", 1, 12, 188.69, 65.04,
             [new("jurytafel", 10, 0, Math.PI), new("kraam", 8, -9.5, -0.3), new("kraam", 11.5, -10.5, -0.1), new("kraam", 8, 9.5, 0.3),
