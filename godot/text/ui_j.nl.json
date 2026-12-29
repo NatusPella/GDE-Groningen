@@ -1,5 +1,6 @@
 {
   "phone.call_button": "Bellen",
+  "photo.key.camera": "Camera",
   "photo.key.walk": "Lopen",
   "photo.key.look": "Kijken",
   "photo.key.up": "Omhoog",
@@ -10,6 +11,6 @@
   "photo.key.filter": "Filter",
   "photo.key.hide": "Tekst weg",
   "photo.key.home": "Terug",
-  "photo.key.folder": "Fotomap openen",
+  "photo.key.folder": "Fotomap",
   "photo.key.stop": "Stoppen"
 }

@@ -6,7 +6,9 @@ namespace Gde.Game.Ui;
 /// <summary>Name, genre, dial and record of the station this player just picked. Local: it shows nothing of others.</summary>
 public partial class RadioCardView : PanelContainer
 {
-    private Label _eyebrow = null!, _name = null!, _genre = null!, _now = null!, _hint = null!;
+    private const int Wide = 390;
+    private Label _eyebrow = null!, _name = null!, _now = null!;
+    private HFlowContainer _hint = null!;
     private Dial _dial = null!;
     private double _left;
 
@@ -17,23 +19,25 @@ public partial class RadioCardView : PanelContainer
         box.SetCornerRadiusAll(10);
         box.SetContentMarginAll(14);
         UiTheme.Panel(this, box);
-        var column = UiTheme.Column(2);
+        var column = UiTheme.Column(4);
         AddChild(column);
-        column.AddChild(_eyebrow = UiTheme.Label("", UiTheme.HelpSize, color: UiTheme.SoftInk));
+        column.AddChild(_eyebrow = UiTheme.Label("", UiTheme.TextSize, color: UiTheme.SoftInk));
         column.AddChild(_name = UiTheme.Label("", UiTheme.ButtonSize, true));
-        column.AddChild(_genre = UiTheme.Label("", UiTheme.HelpSize));
-        column.AddChild(_dial = new Dial { CustomMinimumSize = new Vector2(360, 22) });
-        column.AddChild(_now = UiTheme.Label("", UiTheme.HelpSize, true));
-        column.AddChild(_hint = UiTheme.Label("", UiTheme.HelpSize, color: UiTheme.SoftInk));
-        (AnchorLeft, AnchorTop, AnchorRight, AnchorBottom) = (0.5f, 0, 0.5f, 0);
-        GrowHorizontal = GrowDirection.Both;
-        OffsetTop = 90;
+        column.AddChild(_dial = new Dial { CustomMinimumSize = new Vector2(Wide, 22) });
+        column.AddChild(_now = UiTheme.Label("", UiTheme.TextSize, true));
+        _now.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _now.CustomMinimumSize = new Vector2(Wide, 0);
+        column.AddChild(_hint = KeyText.Flow("", w => w, UiTheme.HelpSize, color: UiTheme.SoftInk));
+        _hint.CustomMinimumSize = new Vector2(Wide, 0);
         Visible = false;
+        // a card of what just happened stands top left with the other cards, never over the goal bar
+        Callable.From(() => UiZones.Adopt(this, UiZone.TopLeft)).CallDeferred();
     }
 
-    public void Show(RadioCardModel model, string eyebrow, string name, string genre, string hint)
+    public void Show(RadioCardModel model, string eyebrow, string name, string hint, Func<string, string> words)
     {
-        (_eyebrow.Text, _name.Text, _genre.Text, _hint.Text) = (eyebrow, name, genre, hint);
+        (_eyebrow.Text, _name.Text) = (eyebrow, name);
+        KeyText.Fill(_hint, hint, words, UiTheme.HelpSize, color: UiTheme.SoftInk);
         _hint.Visible = hint.Length > 0;
         _dial.Set(model);
         _now.Text = "";

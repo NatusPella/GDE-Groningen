@@ -14,7 +14,7 @@ public partial class ActionWheel : Control
     private const float Dead = 45, Reach = 120;
     // the design (.wiel) at one and a half times
     private const float Radius = 330, Button = 78, Grow = 1.14f;
-    private const int Sign = 72, NameSize = 48, NameWide = 300;
+    private const int Sign = 72, NameSize = 48, NameWide = 300, WordSize = 27;
 
     // the sign of every word the game can put on the wheel; kept here because the items come as words
     private static readonly (string Key, string Icon)[] Signs =
@@ -173,6 +173,19 @@ public partial class ActionWheel : Control
             if (i < _backs.Length && _backs[i] is { } back) DrawCircle(at, Button * scale - (chosen ? 16 : 5), back, true, -1, true);
             var side = new Vector2(Sign, Sign) * scale;
             if (_icons[i] is ({ } icon, var tint)) DrawTextureRect(icon, new Rect2(at - side / 2, side), false, tint);
+        }
+        // a sign never stands alone: its word on a paper strip under each button
+        var small = UiTheme.Condensed;
+        var strip = UiTheme.Sheet(UiTheme.Paper, 3);
+        var picked = UiTheme.Sheet(UiTheme.Yellow, 3);
+        for (var i = 0; i < _items.Count; i++)
+        {
+            var at = middle + Way(i) * Radius;
+            var word = _items[i].Label;
+            var wide = small.GetStringSize(word, HorizontalAlignment.Left, -1, WordSize).X + 24;
+            var box = new Rect2(at.X - wide / 2, at.Y + Button - 6, wide, WordSize + 14);
+            DrawStyleBox(i == Selected ? picked : strip, box);
+            DrawString(small, new Vector2(box.Position.X + 12, box.Position.Y + WordSize + 3), word, HorizontalAlignment.Left, -1, WordSize, UiTheme.Ink);
         }
         if (Selected < 0) return;
         var font = UiTheme.Condensed;

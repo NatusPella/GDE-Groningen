@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): het beeld tijdens het spelen, de menu's en de winkels volgen nu overal dezelfde drukstijl. Toetsen staan als pictogrammen op toetsjes, kaarten en meldingen staan opzij in plaats van midden in beeld, elk teken heeft zijn woord, en schermen die niet pasten (actiewiel, kaartsleutel, moeilijkheid, winkels) passen nu. Samen spelen: het beeld en de menu's zijn van elke speler zelf, er wordt niets extra gedeeld; de stemvraag staat boven je eigen meldingen.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, in het eigen beeld.

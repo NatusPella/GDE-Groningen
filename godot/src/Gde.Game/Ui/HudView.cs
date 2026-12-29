@@ -28,7 +28,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Refresh(true);
     }
 
-    private Label _money = null!, _delta = null!, _clock = null!, _notice = null!, _invite = null!, _lesson = null!;
+    private Label _money = null!, _delta = null!, _clock = null!, _notice = null!, _invite = null!;
+    private HFlowContainer _lesson = null!;
+    private string _lessonText = "";
     private Control _noticeSign = null!;
     private TextureRect _noticeWhy = null!;
     private Control _moneyCard = null!, _clockCard = null!, _wantedCard = null!, _healthCard = null!,
@@ -36,6 +38,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _weaponCard = null!, _areaCard = null!;
     private WantedView _wanted = null!;
     private BlocksView _health = null!, _armor = null!;
+    // a message of more than this is no line in the middle: it is a card top left (DESIGN_SYSTEM.md, 14-word budget)
+    private const int LineWords = 14, CardWords = 30;
+    private Control _storyCard = null!;
+    private Label _story = null!;
+    private bool _long;
     private Label _weapon = null!, _rounds = null!, _area = null!;
     private string _areaName = "", _name = "";
     private double _areaLeft;
@@ -90,14 +97,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // zone A: an explanation, as a card top left
         var cards = Screen();
         var topLeft = Zone(cards, SizeFlags.ShrinkBegin, SizeFlags.ShrinkBegin);
-        _lesson = UiTheme.Label("", UiTheme.TextSize);
-        _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _lesson = KeyText.Flow("", texts.Word);
         _lesson.CustomMinimumSize = new Vector2(CardWidth, 0);
         var lesson = UiTheme.Row(14);
         lesson.AddChild(_lessonIcon = Icons.Rect("idee", 36, UiTheme.Ink));
         lesson.AddChild(_lesson);
         topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
         _lessonCard.AddToGroup(UiZones.Panels);
+
+        _story = UiTheme.Label("", UiTheme.TextSize);
+        _story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _story.CustomMinimumSize = new Vector2(CardWidth, 0);
+        topLeft.AddChild(_storyCard = HudStyle.Plate(_story, 18, 12));
+        _storyCard.AddToGroup(UiZones.Panels);
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
@@ -198,14 +210,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
             var narrow = Size.X < Narrow || HudModel.CardsUnderGoal(Size.X, goal, topLeft.GetCombinedMinimumSize().X,
                 SafeArea.Margins(Inset.Edge).Left, HudStyle.Gap);
             _narrow = narrow;
-            var into = narrow ? (Container)top : cards;
-            if (topLeft.GetParent() != into)
-            {
-                topLeft.GetParent().RemoveChild(topLeft);
-                into.AddChild(topLeft);
-                topLeft.SizeFlagsHorizontal = narrow ? SizeFlags.ShrinkCenter : SizeFlags.ShrinkBegin;
-                if (narrow) top.MoveChild(topLeft, 1);
-            }
+            // narrow or large text: the cards stay top left, but start under the goal bar
+            cards.AddThemeConstantOverride("margin_top", SafeArea.Margins(Inset.Edge).Top is var edge && narrow
+                ? (int)(edge + _goal.GetCombinedMinimumSize().Y) + HudStyle.Gap : (int)edge);
             var middle = top.GetCombinedMinimumSize();
             var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - SafeArea.Margins(Inset.Edge).Right - topRight.GetCombinedMinimumSize().X;
             var down = narrow && beyond ? (int)middle.Y + HudStyle.Gap : 0;
@@ -263,6 +270,14 @@ public partial class HudView(HudModel model, Texts texts) : Control
     // a message is one line; only a long one wraps
     private void Say(string text)
     {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _long = words.Length > LineWords;
+        if (_long)
+        {
+            _story.Text = words.Length > CardWords ? string.Join(' ', words.Take(CardWords)) + "…" : text;
+            _notice.Text = "";
+            return;
+        }
         var wide = UiTheme.Condensed.GetStringSize(text, HorizontalAlignment.Left, -1, UiTheme.TextSize).X > NoticeWidth;
         _notice.AutowrapMode = wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
         _notice.CustomMinimumSize = new Vector2(wide ? NoticeWidth : 0, 0);
@@ -325,7 +340,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         if (_areaLeft > 0) _areaLeft -= delta;
         if (_area.Text != name) _area.Text = name;
         // health has the same place and goes first
-        _areaCard.Visible = _areaLeft > 0 && !_healthCard.Visible;
+        _areaCard.Visible = _areaLeft > 0 && name.Length > 0 && !_healthCard.Visible;
     }
 
     // in a small window the cards share the middle with the messages: a message passes, so it goes first
@@ -334,7 +349,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
-        _noticeCard.Visible = _noticeWanted && !MomentUp;
+        _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;
+        _storyCard.Visible = _noticeWanted && _long && !MomentUp;
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
 
@@ -352,7 +368,13 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         _hasLesson = lesson is not null;
         // the text follows the device in use; a label only changes when it differs
-        if (lesson is { } key) _lesson.Text = title is { } t ? $"{texts[t]}\n{texts[key]}" : texts[key];
+        if (lesson is not { } key) return;
+        var raw = title is { } t ? $"{texts.Raw(t)} · {texts.Raw(key)}" : texts.Raw(key);
+        // texts[key] changes with the device, so it tells when the caps have to be drawn again
+        var said = texts[key] + raw;
+        if (said == _lessonText) return;
+        _lessonText = said;
+        KeyText.Fill(_lesson, raw, texts.Word);
     }
 
     public void Refresh(bool everything = false)
@@ -412,7 +434,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
         _noticeWanted = notice is not null && !saved;
-        _noticeCard.Visible = _noticeWanted && !MomentUp;
         var why = notice is { } shown ? Gde.Ui.WantedWhyIcons.For(shown.Text.Id) : null;
         _noticeSign.Visible = why is null;
         _noticeWhy.Visible = why is not null;
@@ -423,7 +444,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
             Say(_shownMore == 0 ? texts.Format(n)
                 : string.Format(texts[new(_shownMore > NoticeQueue.MostCounted ? "ui.notice.much_more" : "ui.notice.more")], texts.Format(n), _shownMore));
         }
-        if (!everything && notice is { } fresh && !saved && fresh != _shownNotice) UiMotion.Appear(_noticeCard, UiMotion.Slow, 0.9f);
+        _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;
+        _storyCard.Visible = _noticeWanted && _long && !MomentUp;
+        if (!everything && notice is { } fresh && !saved && fresh != _shownNotice) UiMotion.Appear(_long ? _storyCard : _noticeCard, UiMotion.Slow, 0.9f);
         _shownNotice = notice;
         UiMotion.Show(_lessonCard, _hasLesson, UiMotion.Slow);
         _lessonIcon.Visible = LessonIcons;

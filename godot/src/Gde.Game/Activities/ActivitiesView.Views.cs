@@ -173,7 +173,6 @@ public sealed partial class ActivitiesView
         PenaltyRun => p => Pictures.Penalty(p, _aim),
         ClosestRun => p => Pictures.Closest(p, _system.Data.Courses.Discgolf[0], _aim),
         CarillonRun c => p => Pictures.Carillon(p, c),
-        FishingRun => p => Pictures.Fishing(p, _cues, this),
         PancakeRun pancake => p => Pictures.Pancake(p, pancake, _cues, this),
         ClimbRun c => p => Pictures.Power(p, c.Arms),
         SwimRun s => p => Pictures.Swim(p, s),
