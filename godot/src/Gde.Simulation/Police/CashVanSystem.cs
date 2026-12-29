@@ -16,7 +16,7 @@ public sealed record CashBagTaken(PlayerId Player, long Amount, WorldPos Where) 
 /// shot it or drove it into the ground, nobody's when the traffic did it. The bag is for whoever reaches it first, at
 /// most <see cref="PerDay"/> bags per player per day. Nobody is shown hurt. Bags are not saved.
 /// </summary>
-public sealed class CashVanSystem(VehicleSystem vehicles, IWallet wallet, PoliceSystem police, Func<int> day) : ISystem
+public sealed class CashVanSystem(VehicleSystem vehicles, IWallet wallet, PoliceSystem police) : ISystem
 {
     public const string Van = "poen";
     public const double Reach = 4, Life = 150, SeenAt = 120;
@@ -88,7 +88,7 @@ public sealed class CashVanSystem(VehicleSystem vehicles, IWallet wallet, Police
             {
                 var player = players[j];
                 if (!player.Connected || player.Position.DistanceTo(bag.At) > Reach) continue;
-                var had = _taken.TryGetValue(player.Id, out var q) && q.Day == day() ? q.Count : 0;
+                var had = _taken.TryGetValue(player.Id, out var q) && q.Day == Gde.Economy.EconomyMath.PlayedDay(context.Tick) ? q.Count : 0;
                 if (had >= PerDay)
                 {
                     // said once per bag that stays
@@ -97,7 +97,7 @@ public sealed class CashVanSystem(VehicleSystem vehicles, IWallet wallet, Police
                     context.Publish(new PoliceNotice(player.Id, PoliceText.CashVanFull));
                     continue;
                 }
-                _taken[player.Id] = (day(), had + 1);
+                _taken[player.Id] = (Gde.Economy.EconomyMath.PlayedDay(context.Tick), had + 1);
                 _bags.RemoveAt(i);
                 _pay.Add((player.Id, bag.At, context.Tick + 2));
                 context.Publish(new PoliceOffence(player.Id, Offence.CashVanLoot, bag.At));

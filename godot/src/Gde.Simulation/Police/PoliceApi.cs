@@ -12,6 +12,8 @@ public interface IPoliceSurroundings
     /// <summary>A bystander within range who can see this spot.</summary>
     bool WitnessNear(WorldPos where, double range) => false;
     bool InVehicle(PlayerId player) => false;
+    /// <summary>In an aircraft that is off the ground: no arrest and no ramming from the road.</summary>
+    bool Airborne(PlayerId player) => false;
     /// <summary>On a bicycle, moped or motorbike: rammed far more often.</summary>
     bool OnTwoWheels(PlayerId player) => false;
     /// <summary>Identifies vehicle and paint, or the clothes on foot. A change makes the description wrong.</summary>
@@ -52,6 +54,8 @@ public enum Offence
     RefusedFine,
     /// <summary>Too long on a road that is not for you, with an officer watching: one star, never more.</summary>
     CyclePath, FootwayCar, FootwayBike, Motorway, NoEntry,
+    /// <summary>A knocked-out resident came round and phoned: one star more, and a search at the address.</summary>
+    ResidentReport,
 }
 
 /// <summary>Published by whoever saw it happen. Severity above zero overrides the table (a louder gun counts more).</summary>
@@ -91,7 +95,7 @@ public static class PoliceText
         HintRespray = new("police.hint.respray"), HintRun = new("police.hint.run"), HintSearch = new("police.hint.search"),
         HintOtherVehicle = new("police.hint.otherVehicle"), HintOnFoot = new("police.hint.onFoot"), HintOutfit = new("police.hint.outfit"),
         WitnessCalling = new("police.witnessCalling"), Escaped = new("police.escaped"), Swapped = new("police.swapped"),
-        BoxedIn = new("police.boxedIn"), Arrested = new("police.arrested"), StatusChase = new("police.status.chase"),
+        BoxedIn = new("police.boxedIn"), Arrested = new("police.arrested"), FineWaived = new("police.fine.waived"), WhyResident = new("police.why.resident"), StatusChase = new("police.status.chase"),
         StatusSearch = new("police.status.search"), CameraWarning = new("police.camera.warning"), CameraFine = new("police.camera.fine"),
         Speeding = new("police.offence.speeding"), FineArrest = new("police.fine.arrest"), FineCamera = new("police.fine.camera"),
         FineSpeeding = new("police.fine.speeding"),

@@ -5,8 +5,8 @@ using Gde.Economy;
 namespace Gde.Business;
 
 /// <summary>
-/// Closes the books of each connected player once per game day. Buildings, cattle and staffed wagons are passive income
-/// under one soft cap; the own wagon has its own cap.
+/// Closes the books of each player once per day of play; a night slept through does not count. Buildings, cattle and
+/// staffed wagons are passive income under one soft cap; the own wagon has its own cap.
 /// </summary>
 public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, ReputationSystem reputation,
     PremisesSystem premises, SnackWagonSystem wagons, HerdSystem herds, LoanSystem loans) : ISystem
@@ -29,8 +29,7 @@ public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, R
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
         {
-            // with a clock the books close when the night passes, without one after a day connected
-            if (!players[i].Connected || context.Clock is not null) continue;
+            if (!players[i].Connected) continue;
             var id = players[i].Id;
             if (!_books.TryGetValue(id, out var books)) _books[id] = books = new Books();
             if (++books.Ticks < EconomyMath.DayTicks) continue;
@@ -41,19 +40,6 @@ public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, R
 
     /// <summary>The player's own reward option.</summary>
     public Func<PlayerId, double>? IncomeScale { get; set; }
-
-    public void On(IEvent happened, SimContext context)
-    {
-        if (happened is not NightPassed) return;
-        var players = context.Players;
-        for (var i = 0; i < players.Count; i++)
-        {
-            if (!players[i].Connected) continue;
-            var id = players[i].Id;
-            if (!_books.TryGetValue(id, out var books)) _books[id] = books = new Books();
-            Close(id, books, context);
-        }
-    }
 
     private void Close(PlayerId player, Books books, SimContext context)
     {

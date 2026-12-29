@@ -36,7 +36,7 @@ public sealed partial class InteriorSystem
             {
                 ["id"] = h.Building, ["flat"] = h.Flat, ["open"] = h.Open, ["loud"] = h.Loud, ["seen"] = h.Seen, ["kicks"] = h.Kicks, ["tossed"] = h.Tossed, ["taken"] = h.Taken,
                 ["state"] = (int)r.State, ["sleep"] = r.Sleep, ["seeing"] = r.Seeing, ["call"] = r.CallLeft, ["alert"] = r.Alert,
-                ["distracted"] = r.Distracted, ["appeased"] = new JsonArray(h.Appeased.Select(a => (JsonNode)a).ToArray()),
+                ["distracted"] = r.Distracted, ["reportIn"] = h.ReportIn, ["reportAbout"] = h.ReportAbout, ["appeased"] = new JsonArray(h.Appeased.Select(a => (JsonNode)a).ToArray()),
             });
         }
         var players = new JsonArray();
@@ -85,6 +85,7 @@ public sealed partial class InteriorSystem
             home.Kicks = h["kicks"].Int();
             home.Tossed = h["tossed"] is not null && h["tossed"].Flag();
             home.Taken = h["taken"].Int();
+            (home.ReportIn, home.ReportAbout) = (h["reportIn"]?.Num() ?? 0, h["reportAbout"]?.Int() ?? 0);
             home.Appeased = h["appeased"].Items().Select(a => a.Int()).ToList();
             _homes[(id, flat)] = home;
         }

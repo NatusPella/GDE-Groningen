@@ -12,7 +12,7 @@ internal static class HomeStart
     /// <summary>
     /// The lobby door itself, on the wall of the tower behind that spot (home.js lobby), and the direction it faces.
     /// </summary>
-    public const double LobbyX = -1286.48, LobbyY = -1068.6, LobbyNx = 0.4902, LobbyNy = 0.8716;
+    public const double LobbyX = Gde.Economy.Tower.LobbyX, LobbyY = Gde.Economy.Tower.LobbyY, LobbyNx = 0.4902, LobbyNy = 0.8716;
 
     public const double WalkX = -1286.46, WalkY = -1065.23, WalkAngle = 2.2;
 

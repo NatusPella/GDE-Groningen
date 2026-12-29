@@ -18,6 +18,8 @@ public sealed record HomeRented(PlayerId Player, string Key, long PerDay) : IEve
 public sealed record HomeListedBought(PlayerId Player, string Key, long Price) : IEvent;
 public sealed record HomeEnded(PlayerId Player, string Key, bool Unpaid) : IEvent;
 public sealed record RentPaid(PlayerId Player, long Amount) : IEvent;
+/// <summary>Tomorrow's rent is more than the player has: the contract ends then.</summary>
+public sealed record RentShort(PlayerId Player, long PerDay) : IEvent;
 
 /// <summary>What one building is offered for. Type is the type of the building in the map.</summary>
 public sealed record HomeOffer(string Key, bool ForRent, string Type, string District, int M2, int Rooms, long Price, long RentPerDay, double X, double Y);
@@ -100,6 +102,7 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
                 if (home.Id == id) return HomeOffers.Start(home);
             return null;
         }
+        if (Tower.Parse(key) is { } flat) return Tower.Offer(flat);
         return long.TryParse(key, CultureInfo.InvariantCulture, out var building) ? OfferOfBuilding(building) : null;
     }
 
@@ -116,7 +119,7 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
         return s;
     }
 
-    private static long DayOf(SimContext context) => context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
+    private static long DayOf(SimContext context) => EconomyMath.PlayedDay(context.Tick);
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -184,6 +187,8 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
         var today = DayOf(context);
         foreach (var (player, state) in _players)
         {
+            // a save from before days of play starts counting today
+            state.Day ??= today;
             if (state.Day is not { } paid || paid >= today || context.Find(player) is not { Connected: true }) continue;
             Charge(player, state, Math.Max(paid, today - CatchUpDays), today, context);
         }
@@ -197,7 +202,8 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             foreach (var (key, c) in order)
             {
                 // the day of signing is already paid
-                if (c.Since >= day || !state.Homes.ContainsKey(key)) continue;
+                // a day of signing in the old numbering of nights lies in the future and is ignored
+                if (c.Since >= day && c.Since <= today || !state.Homes.ContainsKey(key)) continue;
                 if (wallet.TrySpend(player, c.Amount, Texts.Lease, context)) total += c.Amount;
                 else
                 {
@@ -207,6 +213,11 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             }
         state.Day = today;
         if (total > 0) context.Publish(new RentPaid(player, total));
+        // a lease ends without warning the day it cannot be paid: say so the day before
+        long due = 0;
+        foreach (var c in state.Homes.Values)
+            if (c.Rented) due += c.Amount;
+        if (due > wallet.Balance(player)) context.Publish(new RentShort(player, due));
     }
 
     /// <summary>A contract of an old game (woningmarkt.js). Never takes anything away.</summary>
@@ -225,13 +236,13 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             homes[key] = new JsonObject { ["rent"] = c.Rented, ["amount"] = c.Amount, ["since"] = c.Since, ["x"] = c.X, ["y"] = c.Y };
         var o = new JsonObject { ["homes"] = homes };
         if (s.Main is not null) o["main"] = s.Main;
-        if (s.Day is { } day) o["day"] = day;
+        if (s.Day is { } day) o["played"] = day;
         return o;
     });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _players, o =>
     {
-        var s = new State { Day = o["day"] is null ? null : SaveJson.Long(o["day"]) };
+        var s = new State { Day = o["played"] is null ? null : SaveJson.Long(o["played"]) };
         foreach (var (key, c) in o["homes"] as JsonObject ?? [])
             if (c is not null && SaveJson.Long(c["amount"]) > 0)
                 s.Homes[key] = new HomeContract(SaveJson.Bool(c["rent"]), SaveJson.Long(c["amount"]), SaveJson.Long(c["since"]), SaveJson.Double(c["x"]), SaveJson.Double(c["y"]));

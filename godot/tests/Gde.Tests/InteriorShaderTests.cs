@@ -42,7 +42,7 @@ public static class InteriorShaderTests
         var building = Shader("building.gdshader");
         // one rule for near, far and the lowest level: room_light and room_lamp * room_lit
         Check.Equal(4, Regex.Matches(building, @"room_lit\(").Count, "a fallback for every kind of window");
-        Check.Equal(true, Shader("interior.gdshaderinc").Contains("float lit = room_lit(seed, kind, night);"), "near rooms use it too");
+        Check.Equal(true, Shader("interior.gdshaderinc").Contains("float lit = room_lit(seed, kind, front.light, night);"), "near rooms use it too");
     }
 
     [Test]

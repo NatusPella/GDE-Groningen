@@ -19,6 +19,14 @@ public static class RulesContentTests
         ["Madonna"] = "titel van een beeld, niet de zangeres",
     };
 
+    // the launcher has to name the player's own system to explain its warning
+    private static readonly HashSet<string> PlatformNotes =
+    [
+        "text/launcher.nl.json launcher.unsigned.windows Windows",
+        "text/launcher.nl.json launcher.unsigned.mac macOS",
+        "text/launcher.nl.json launcher.unsigned.linux Linux",
+    ];
+
     private static readonly string Audit = File.ReadAllText(Path.Combine(RulesSource.Repo, "scripts", "text_audit.mjs"));
 
     private static readonly List<Regex> Brands = Regex.Matches(Audit, @"\bB\('[^']*',\s*\[(?<words>.*?)\](?:,\s*\{\s*cs:\s*(?<cs>true|false)\s*\})?\)")
@@ -53,7 +61,7 @@ public static class RulesContentTests
         from c in Content()
         from rule in rules
         from Match m in rule.Matches(c.Text)
-        where !Allowed.ContainsKey(m.Value)
+        where !Allowed.ContainsKey(m.Value) && !PlatformNotes.Contains($"{c.Where} {m.Value}")
         select $"{c.Where}: '{m.Value}' in \"{c.Text}\"";
 
     [Test]

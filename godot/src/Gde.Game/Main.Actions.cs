@@ -58,6 +58,7 @@ public partial class Main
         if (_driving)
             return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.PaintBoothAt(_x, _y) && !(_craft?.Active ?? false)
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
+        if (AtTowerDoor(Focus)) return (T("living.tower.open"), OpenTower);
         if (LivingAction(Focus) is { } living) return living;
         if (StreetAction(Focus) is { } deed) return deed;
         if (TownAction(Focus) is { } town) return town;

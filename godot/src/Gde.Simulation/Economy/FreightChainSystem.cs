@@ -33,7 +33,8 @@ public sealed class FreightChainSystem(WalletSystem wallet, FarmSystem farm, Sho
 {
     public const int MaxChains = 12, MaxAmount = 400;
     public const long MaxFee = 5000;
-    public const double QuayReach = 25, MooredSpeed = 1.5, KiloValue = 1.5, PieceValue = 6;
+    private static readonly TextKey CarrierFar = new("eco.chain.far");
+    public const double HandoverReach = 25, QuayReach = 25, MooredSpeed = 1.5, KiloValue = 1.5, PieceValue = 6;
 
     private readonly List<FreightChain> _chains = [];
     private int _next;
@@ -123,6 +124,8 @@ public sealed class FreightChainSystem(WalletSystem wallet, FarmSystem farm, Sho
     {
         var at = Find(c.Chain);
         if (at < 0 || _chains[at] is not { Phase: ChainPhase.Sent } chain || chain.To != c.Player) return;
+        // over land the carrier drives it there: the pay is for the trip
+        if (!chain.Water && !Delivered(chain, context)) { context.Publish(new Refused(c.Player, CarrierFar)); return; }
         var food = chain.Crop is null ? chain.Good[TradeSystem.FoodPrefix.Length..] : null;
         if (chain.Crop is not null && !farm.CanStore(c.Player, chain.Crop)) context.Publish(new Refused(c.Player, Texts.ShedFull));
         else if (food is not null && shop.Food(c.Player, food) + chain.Amount > catalog.Rules.FoodStashMax) context.Publish(new Refused(c.Player, Texts.Full));
@@ -136,6 +139,13 @@ public sealed class FreightChainSystem(WalletSystem wallet, FarmSystem farm, Sho
             else shop.AddFood(c.Player, food, chain.Amount);
             context.Publish(new FreightChainNotice(chain.Carrier, new TextKey("eco.chain.notice.paid")));
         }
+    }
+
+    private bool Delivered(FreightChain chain, SimContext context)
+    {
+        if (context.Find(chain.Carrier) is not { Connected: true } || context.Find(chain.To) is not { } to || vehicles.VehicleOf(chain.Carrier) is not { } truck) return false;
+        var (dx, dy) = (truck.X - to.Position.X, truck.Y - to.Position.Y);
+        return dx * dx + dy * dy <= HandoverReach * HandoverReach;
     }
 
     private void Refuse(RefuseFreightCommand c, SimContext context)

@@ -108,6 +108,7 @@
   "env.skip.sleep": "Slapen tot {0}?",
   "env.skip.wait": "De tijd vooruitzetten tot {0}?",
   "env.skip.refused_busy": "Er loopt al een stemming",
+  "env.skip.refused_police": "Slapen kan niet zolang de politie meekijkt",
   "env.skip.rejected": "De tijd blijft zoals hij is",
   "env.sleep.morning": "Goeiemorgen, Grunn!",
   "transit.bridge.opens": "Brug gaat open",

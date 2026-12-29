@@ -50,7 +50,7 @@ public sealed class Vehicle
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = InDitch = Manned = false;
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Lent = Street = Passing = Locked = InDitch = Manned = false;
         (SailTrim, Capsized) = (0.6, 0);
         (Flare, FlareUsed) = (0, false);
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
@@ -114,6 +114,8 @@ public sealed class Vehicle
     internal double CleanHealth;
     /// <summary>The police said something about this smoking engine.</summary>
     internal bool Preached;
+    /// <summary>Lent for a mission, job, hire or lesson: never anybody's own, so no books, parking or garage.</summary>
+    public bool Lent;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>
     public bool Foreign;
     /// <summary>It came off the street or out of the traffic: such a vehicle carries its dirt and rust, also once taken.</summary>

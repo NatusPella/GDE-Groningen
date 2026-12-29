@@ -64,6 +64,7 @@ public sealed partial class GameSession
 
         public void Tick(SimContext context)
         {
+            Starters(context);
             if (context.Tick % DistanceEvery != 0) return;
             var list = Vehicles.Vehicles;
             for (var i = 0; i < list.Count; i++)
@@ -73,6 +74,41 @@ public sealed partial class GameSession
                 if (trade is null || v.Driver is not { } driver || Math.Abs(v.Speed) < 0.5 || context.Find(driver) is not { Connected: true }) continue;
                 context.Publish(new DistanceTravelled(driver, trade, Math.Abs(v.Speed) * DistanceEvery * context.Delta));
             }
+        }
+
+        // new games, older saves and a guest who joins: everybody has the car of the story
+        private void Starters(SimContext context)
+        {
+            var players = context.Players;
+            for (var i = 0; i < players.Count; i++)
+                if (players[i].Connected && Garage.GiveStarters(players[i].Id)) Claim(players[i].Id, context);
+        }
+
+        // the one already standing around becomes theirs, so that no second one appears beside it
+        private void Claim(PlayerId player, SimContext context)
+        {
+            var list = Vehicles.Vehicles;
+            for (var i = 0; i < list.Count; i++)
+            {
+                var v = list[i];
+                if (Garage.Find(player, v.Spec.Id) is null || session.Economy.Catalog.Vehicles.GetValueOrDefault(v.Spec.Id) is not { Starter: true }
+                    || _mine.ContainsKey(v.Id.Value) || v.StolenBy is not null || v.Wrecked || session.StoryWorld.IsMissionVehicle(v.Id)) continue;
+                _mine[v.Id.Value] = player;
+                if (!HomeGaragePlan.Inside(v.Position.X, v.Position.Y)) context.Publish(new VehicleParked(player, v.Spec.Id, v.Position));
+                return;
+            }
+        }
+
+        // a player has one of each: where the new one is put, the old empty one goes
+        private void Replace(PlayerId player, Vehicle placed)
+        {
+            foreach (var (entity, owner) in _mine.ToArray())
+                if (owner == player && entity != placed.Id.Value && Vehicles.Find(new EntityId(entity)) is { } v && v.Spec.Id == placed.Spec.Id
+                    && Array.TrueForAll(v.Occupants, o => o is null))
+                {
+                    _mine.Remove(entity);
+                    Vehicles.Remove(v.Id);
+                }
         }
 
         public void Handle(ICommand command, SimContext context)
@@ -124,11 +160,12 @@ public sealed partial class GameSession
         {
             switch (happened)
             {
-                case VehicleEntered { Seat: 0 } e when Vehicles.Find(e.Vehicle) is { StolenBy: null } v && Garage.Find(e.Player, v.Spec.Id) is { Lost: false }:
+                case VehicleEntered { Seat: 0 } e when Vehicles.Find(e.Vehicle) is { StolenBy: null, Lent: false } v && Garage.Find(e.Player, v.Spec.Id) is { Lost: false }:
                     _mine[v.Id.Value] = e.Player;
                     Upgrade(e.Player, v);
                     break;
                 case VehiclePlaced p when Vehicles.Find(p.Entity) is { } v && Garage.Find(p.Player, v.Spec.Id) is { } record:
+                    Replace(p.Player, v);
                     _mine[v.Id.Value] = p.Player;
                     (v.Health, v.FlatTyre) = (Math.Max(1, record.Health), record.FlatTyre);
                     if (record.Paint > 0) v.Paint = record.Paint;
@@ -144,7 +181,7 @@ public sealed partial class GameSession
                 case VehicleWrecked e: Damaged(e.Vehicle, context); break;
                 case ItemBought e: Reupgrade(e.Player); break;
                 // a new colour stays with the vehicle, also when it is brought again
-                case VehicleResprayed e when Vehicles.VehicleOf(e.Player) is { } v && Garage.Find(e.Player, v.Spec.Id) is { } record:
+                case VehicleResprayed e when Vehicles.VehicleOf(e.Player) is { Lent: false } v && Garage.Find(e.Player, v.Spec.Id) is { } record:
                     if (Gde.Vehicles.TrafficLooks.ShopPaint(e.Paint) is > 0 and var colour) record.Paint = colour;
                     break;
                 case VehicleRepaired e: Mend(e.Player, e.Vehicle); break;

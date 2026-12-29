@@ -50,6 +50,7 @@ public sealed partial class GameSession : IPoliceSurroundings
     private bool Below(WorldPos at) => Math.Abs(at.X - Gde.Forum.ForumPlan.CentreX) < 80 && Math.Abs(at.Y - Gde.Forum.ForumPlan.CentreY) < 65
         && at.Height < World.GroundHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY) + Gde.Forum.ForumGarage.Under;
     bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
+    bool IPoliceSurroundings.Airborne(PlayerId player) => Vehicles.VehicleOf(player) is { Spec.Flies: true, OnGround: false };
 
     // another vehicle or colour, or on foot other clothes
     int IPoliceSurroundings.Appearance(PlayerId player) =>

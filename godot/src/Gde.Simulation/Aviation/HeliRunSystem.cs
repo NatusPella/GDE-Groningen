@@ -161,7 +161,7 @@ public sealed class HeliRunSystem(VehicleSystem vehicles, Func<double, double, d
         double x = HeliPlan.PadX - Math.Sin(heading) * side, y = HeliPlan.PadY + Math.Cos(heading) * side;
         (x, y) = HeliSpot.Find(x, y, heading, [.. vehicles.Vehicles.Where(v => v.Spec.Family == Gde.Vehicles.VehicleFamily.Helicopter).Select(v => (v.X, v.Y))]);
         var run = new Run { Player = id, Variant = variant, From = player.Position, Race = race, TimeLeft = variant.TimeLimit };
-        var heli = vehicles.Spawn(Model, x, y, heading);
+        var heli = vehicles.Spawn(Model, x, y, heading, lent: true);
         run.Heli = heli.Id;
         player.Position = new WorldPos(x, y, heli.Z);
         vehicles.Handle(new EnterVehicle(id, heli.Id, 0), context);

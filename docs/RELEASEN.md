@@ -6,7 +6,7 @@ Een release is een pre-release in de priv√©-repo (AGENTS.md, "Releases"). De co√
 
 ## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
-Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android, de data-zips en de
+Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux (AppImage en tar.gz), Android, de data-zips en de
 launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
 
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait

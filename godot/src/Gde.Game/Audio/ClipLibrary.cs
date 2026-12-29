@@ -67,7 +67,7 @@ public sealed class ClipLibrary
         if (_cache.TryGetValue(cached, out var known)) return known!;
         Audit.AuditProbe.Loads?.Add("geluid " + key);
         var (_, samples) = Synth.Render(key);
-        return _cache[cached] = Wav(samples, 22050, loop);
+        return _cache[cached] = Wav(samples, Synth.Rate(key), loop);
     }
 
     private static AudioStreamWav Wav(float[] samples, int rate, bool loop)

@@ -66,7 +66,7 @@ public sealed class BeppeSystem(TownData data, Func<PlayerId, string, bool> done
             if (marks.Visits < 1000) marks.Visits++;
             return;
         }
-        var night = context.Clock?.Nights ?? 0;
+        var night = Gde.Economy.EconomyMath.PlayedDay(context.Tick);
         if (marks.SoupDay == night) return;
         marks.SoupDay = night;
         context.Publish(new HealPlayer(command.Player, Heal));

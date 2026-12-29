@@ -50,6 +50,8 @@ public sealed record PlayerPlunged(PlayerId Player, EntityId Vehicle, bool Small
 public sealed record TyrePunctured(EntityId Vehicle) : IEvent;
 
 public sealed record FuelEmpty(EntityId Vehicle) : IEvent;
+/// <summary>The tank dropped under <see cref="VehicleSystem.FuelLowShare"/>: time to find a pump.</summary>
+public sealed record FuelLow(EntityId Vehicle) : IEvent;
 
 /// <summary>Sink, Speed and the point are those of the touchdown.</summary>
 public sealed record AircraftLanded(EntityId Vehicle, bool Hard, double Sink = 0, double Speed = 0, double X = 0, double Y = 0) : IEvent;

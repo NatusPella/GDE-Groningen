@@ -33,6 +33,25 @@ run cp "$REPO_DIR/game/img/laad/vismarkt.jpg" "$app/branding/"
 run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICENSE.md" "$GODOT_DIR/src/Gde.Game/fonts/OFL-Overpass.txt" "$app/fonts/"
 [ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
 
+# the version of the release in the project (the settings page shows it) and in the program; put back afterwards
+stamped=""
+restore() {
+    [ -n "$stamped" ] || return 0
+    cp "$stamped/project.godot" "$stamped/export_presets.cfg" "$app/"
+    rm -rf "$stamped"
+}
+if [ "$DRY_RUN" = 1 ]; then
+    echo "+ zet versie $version in project.godot en export_presets.cfg"
+else
+    stamped="$(mktemp -d)"
+    cp "$app/project.godot" "$app/export_presets.cfg" "$stamped/"
+    trap restore EXIT
+    sed -e "s#^config/version=\".*\"#config/version=\"$version\"#" "$stamped/project.godot" > "$app/project.godot"
+    # the Windows and macOS export take these from the preset
+    sed -e "s#^application/copyright=.*#&\napplication/file_version=\"$version\"\napplication/product_version=\"$version\"\napplication/short_version=\"$version\"\napplication/version=\"$version\"#" \
+        "$stamped/export_presets.cfg" > "$app/export_presets.cfg"
+fi
+
 ensure_nuget_config
 run "$DOTNET" build -m:1 "$app/Gde.Launcher.App.csproj"
 run "$GODOT" --headless --path "$app" --import
@@ -47,4 +66,6 @@ if [ "$DRY_RUN" != 1 ]; then
     [ -n "$(find "$out" -name Gde.Launcher.dll -print -quit)" ] || die "export zonder C#-code."
 fi
 run bash "$GODOT_DIR/scripts/licenses.sh" "$out"
+# what a player reads before the program can say anything: how to get past the warning of an unsigned program
+run cp "$GODOT_DIR/text/launcher-leesmij.txt" "$out/LEESMIJ.txt"
 echo "Launcher $version: $out"

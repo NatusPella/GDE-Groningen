@@ -156,6 +156,20 @@ public static class HomeLivingTests
     }
 
     [Test]
+    public static void AnApartmentOfTheTowerIsRentedAtTheLift()
+    {
+        var w = new World();
+        w.Give(One, 500);
+        w.Do(new RentHomeCommand(One, "tower:502"));
+        Check.That(w.Housing.Of(One).Count == 0, "far from the tower");
+        w.Sim.Find(One)!.Position = new WorldPos(Tower.LobbyX, Tower.LobbyY);
+        w.Do(new RentHomeCommand(One, "tower:502"));
+        Check.Equal("tower:502", w.Housing.MainHome(One));
+        Check.Equal(0, w.Housing.Of(Two).Count);
+        Check.Equal(1, w.Reload().Housing.Of(One).Count);
+    }
+
+    [Test]
     public static void UnpaidRentOnlyEndsTheContract()
     {
         var w = new World();
@@ -174,7 +188,7 @@ public static class HomeLivingTests
     {
         var w = new World();
         w.Give(One, 1_000_000);
-        var cars = w.Economy.Catalog.Vehicles.Values.Where(v => v.Kind == "car" && v.Unlock is null).OrderBy(v => v.Id, StringComparer.Ordinal).ToList();
+        var cars = w.Economy.Catalog.Vehicles.Values.Where(v => v.Kind == "car" && v.Unlock is null && !v.Starter).OrderBy(v => v.Id, StringComparer.Ordinal).ToList();
         foreach (var car in cars) w.Do(new BuyCommand(One, car.Shop, car.Id));
         var garage = w.Life.Garage(One);
         Check.Equal(cars.Count, garage.Count);
@@ -230,7 +244,7 @@ public static class HomeLivingTests
     }
 
     [Test]
-    public static void BargainsTackleBoatsAndTractor()
+    public static void LogicFixBargainsTackleBoatsAndTractor()
     {
         var w = new World();
         w.Give(One, 10000);
@@ -256,6 +270,7 @@ public static class HomeLivingTests
         w.Do(new HireTractorCommand(One));
         Check.That(w.Refused(Texts.Full), "three days at most");
         Check.Equal(2, w.Delivered.Count);
+        Check.That(w.Reload().Leisure.TractorSecondsLeft(One, w.Sim.TickCount) > 0, "LogicFix: the hire is gone after a load");
         for (var i = 0; i < 3 * EconomyMath.DayTicks + 60; i++) w.Sim.Step();
         Check.Equal(0.0, w.Leisure.TractorSecondsLeft(One, w.Sim.TickCount));
         w.Do(new ReturnTractorCommand(One));
@@ -279,7 +294,7 @@ public static class HomeLivingTests
     {
         var w = new World();
         w.Give(One, 100000);
-        var car = w.Economy.Catalog.Vehicles.Values.First(v => v.Kind == "car" && v.Unlock is null && LookCatalog.KindOf(v) == "auto");
+        var car = w.Economy.Catalog.Vehicles.Values.First(v => v.Kind == "car" && v.Unlock is null && !v.Starter && LookCatalog.KindOf(v) == "auto");
         w.Do(new SetLookCommand(One, car.Id, "spoiler", "wing"));
         Check.That(w.Refused(Texts.Unknown), "not without owning it");
         w.Do(new BuyCommand(One, car.Shop, car.Id));
