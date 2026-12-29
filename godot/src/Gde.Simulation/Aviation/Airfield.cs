@@ -12,6 +12,10 @@ public static class Airfield
     private const double LampGap = 30, LampOutside = 2.2, PapiAlong = 0.12, PapiAside = 13, PapiSpacing = 8;
     private const double PapiReach = 1800, Glide = 3, Spread = 0.33;
 
+    /// <summary>The real runway of Eelde (<see cref="Gde.World.EeldeRunway"/>): a field to land on and with its own PAPI.</summary>
+    public static readonly AirStrip Runway = new(Gde.World.EeldeRunway.Id, Gde.World.EeldeRunway.Strip.X, Gde.World.EeldeRunway.Strip.Y,
+        Gde.World.EeldeRunway.Strip.Heading, Gde.World.EeldeRunway.Strip.Length, Gde.World.EeldeRunway.Strip.Width);
+
     public static (double X, double Y) Point(AirStrip strip, double along, double across = 0)
     {
         double c = Math.Cos(strip.Heading), s = Math.Sin(strip.Heading);

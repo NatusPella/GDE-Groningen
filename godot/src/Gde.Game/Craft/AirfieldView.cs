@@ -47,14 +47,14 @@ public partial class AirfieldView : Node3D
     public void Sync(Func<double, double, double?> height, Camera3D? camera, double night, double windAngle, double windStrength,
         double originX, double originY)
     {
-        foreach (var strip in _data.Strips)
+        foreach (var strip in _data.Strips.Select(s => new AirStrip(s.Id, s.X, s.Y, s.Heading, s.Length, s.Width)).Append(Airfield.Runway))
         {
-            var (mx, my) = Airfield.Point(new AirStrip(strip.Id, strip.X, strip.Y, strip.Heading, strip.Length, strip.Width), strip.Length / 2);
+            var (mx, my) = Airfield.Point(strip, strip.Length / 2);
             var distance = Math.Sqrt((mx - originX) * (mx - originX) + (my - originY) * (my - originY));
             if (!_built.TryGetValue(strip.Id, out var field))
             {
                 if (distance > DrawReach || height(mx, my) is null) continue;
-                _built[strip.Id] = field = Build(new(strip.Id, strip.X, strip.Y, strip.Heading, strip.Length, strip.Width), height);
+                _built[strip.Id] = field = Build(strip, height);
                 AddChild(field.Root);
             }
             else if (distance > DropReach)
@@ -102,7 +102,7 @@ public partial class AirfieldView : Node3D
         root.AddChild(new MultiMeshInstance3D { Multimesh = many, MaterialOverride = glow });
 
         var paint = Flat(new Color(0.93f, 0.93f, 0.93f));
-        foreach (var (x, y) in Airfield.Stripes(strip)) Box(root, At(x, y, 0.08), new Vector3(12, 0.04f, 0.5f), paint, along);
+        foreach (var (x, y) in Airfield.Stripes(strip)) Box(root, At(x, y, 0.16), new Vector3(12, 0.04f, 0.5f), paint, along);
 
         var (wx, wy) = Airfield.Windsock(strip);
         Box(root, At(wx, wy, 3), new Vector3(0.16f, 6, 0.16f), _metal);
@@ -111,7 +111,8 @@ public partial class AirfieldView : Node3D
         for (var i = 0; i < 4; i++)
             Box(sock, new Vector3(0.3f + i * 0.6f, 0, 0), new Vector3(0.6f, 0.75f - i * 0.12f, 0.75f - i * 0.12f), i % 2 == 0 ? _orange : _white);
 
-        for (var i = 0; i < 4; i++)
+        // no club flags along the real runway
+        for (var i = 0; strip.Id != Airfield.Runway.Id && i < 4; i++)
         {
             var (x, y) = Airfield.Flag(strip, i);
             Box(root, At(x, y, 3.5), new Vector3(0.12f, 7, 0.12f), _metal);

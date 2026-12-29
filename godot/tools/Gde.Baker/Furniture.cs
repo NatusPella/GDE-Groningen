@@ -13,13 +13,15 @@ internal sealed partial class TileBaker
         var clumps = new SortedDictionary<(int, int), (Vector2 Sum, float Height, int Count)>();
         for (var row = 0; row < t.Rows; row++)
         {
-            if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
+            if (t.Points("p", row) is not [var p, ..] || !Inside(p) || EeldeRunway.Clear(p.X, p.Y)) continue;
             var at = Local(p);
             // no trunk through a roof, and no tree on the edge of a sunken road
             if (InBuilding(at)) { TreesInBuildings++; continue; }
             if (OverCutting(at)) { TreesOverCuttings++; continue; }
             // species index of game/js/greenery.js; height in decimetres
-            var species = TreeSpecies.All[TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
+            // the square of Bourtange is shaded by limes only, no white birch trunks between them
+            var species = TreeSpecies.All[Monuments.At(p.X, p.Y) is { Id: "bourtange" } ? TreeSpecies.Lime
+                : TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
             var kind = species.Kind;
             var height = (float)t.Number("h", row, 0);
             if (height <= 0) height = species.ReferenceHeight * 10;

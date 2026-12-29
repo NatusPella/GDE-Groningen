@@ -185,20 +185,33 @@ internal sealed partial class MarketModels
         }
     }
 
-    // the former V&D: closed upper walls of grey mosaic, some panels opened up, a glazed ground floor and an atrium roof
+    // the former V&D: light brick with big windows, a glazed ground floor, a flat roof and an atrium (#1504: it was one grey block)
     private static void TradeHouse(GeoBuilder b, Building building)
     {
         var ring = building.Ring;
         double eave = Math.Max(15, building.H * Level);
         const double gf = 5;
         var edges = MarketKit.Edges(ring);
-        MarketKit.Walls(b, ring, 0, _ => eave, 0x8c9195, Plain);
+        MarketKit.Walls(b, ring, 0, _ => eave, 0xc9a577, Brick);
         MarketKit.Cap(b, ring, _ => eave, 0x5d5f62, Plain);
         MarketKit.Band(b, edges, eave - 0.6, 0.62, 0.25, 0xc4c2bb);
         MarketKit.Band(b, edges, gf, 0.5, 0.3, 0xc4c2bb);
         foreach (var e in edges)
         {
-            if (e.Len < 4) continue;
+            if (e.Len < 1.4) continue;
+            // the curved front is a row of short edges: one pane per edge and floor, or it stays a blank wall
+            if (e.Len < 4)
+            {
+                var storeys = (int)Math.Max(2, Jm.Round((eave - gf - 1) / 3.6));
+                var high = (eave - gf - 1) / storeys;
+                MarketKit.Ebox(b, e, e.Len / 2, 0, e.Len - 0.25, gf - 0.2, 0.06, PaneColour, Glass, 0.03);
+                for (var f = 0; f < storeys; f++)
+                {
+                    MarketKit.Ebox(b, e, e.Len / 2, gf + 1.15 + f * high, e.Len - 0.3, high - 0.8, 0.04, 0xeae6dc, Plain, 0.02);
+                    MarketKit.Ebox(b, e, e.Len / 2, gf + 1.25 + f * high, e.Len - 0.5, high - 1.0, 0.06, PaneColour, Glass, 0.04);
+                }
+                continue;
+            }
             MarketKit.Ebox(b, e, e.Len / 2, 0, e.Len - 0.6, gf - 0.2, 0.06, PaneColour, Glass, 0.03);
             foreach (var t in MarketKit.Slots(e.Len, 6, 0.3)) MarketKit.Ebox(b, e, t - 3, 0, 0.35, gf, 0.12, 0x3a3d40, Metal, 0.02);
             var pos = MarketKit.Slots(e.Len, 3.0, 1.0);
@@ -210,8 +223,17 @@ internal sealed partial class MarketModels
                     var t = pos[i];
                     var y = gf + 0.8 + f * fh;
                     var h = Jm.Hash2(t * 3.1 + e.A.X, f * 7.7 + e.A.Y);
-                    if ((i + f) % 3 == 1) MarketKit.Ebox(b, e, t, y + 0.3, 1.9, fh - 0.8, 0.06, PaneColour, Glass, 0.03);
-                    else MarketKit.Ebox(b, e, t, y + 0.1, 2.7, fh - 0.3, 0.04, h < 0.5 ? 0x7f8589 : h < 0.85 ? 0x969ca0 : 0x6d7377, Plain, 0.02);
+                    // every fourth bay is a red brick panel with a narrow window, the rest is glass in a pale frame
+                    if ((i + f / 2) % 4 == 0)
+                    {
+                        MarketKit.Ebox(b, e, t, y, 3.0, fh, 0.04, h < 0.5 ? 0xa5523c : 0x97492f, Brick, 0.02);
+                        MarketKit.Ebox(b, e, t, y + 0.5, 1.0, fh - 1.1, 0.06, PaneColour, Glass, 0.04);
+                    }
+                    else
+                    {
+                        MarketKit.Ebox(b, e, t, y + 0.35, 2.5, fh - 0.8, 0.04, 0xeae6dc, Plain, 0.02);
+                        MarketKit.Ebox(b, e, t, y + 0.45, 2.3, fh - 1.0, 0.06, PaneColour, Glass, 0.04);
+                    }
                 }
         }
         MapEdge? main = null;

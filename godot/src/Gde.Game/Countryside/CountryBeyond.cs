@@ -54,6 +54,14 @@ public sealed partial class CountryBeyond(WorldEdge edge, Func<(double X, double
         _land.Position = new Vector3((float)(at.Item1 * Cell - ox), 0, (float)(at.Item2 * Cell - oy));
     }
 
+    private static bool NearRunway(double x, double y)
+    {
+        var s = Gde.World.EeldeRunway.Strip;
+        double dx = x - s.X, dy = y - s.Y, c = Math.Cos(s.Heading), n = Math.Sin(s.Heading);
+        double along = Math.Clamp(dx * c + dy * n, 0, s.Length);
+        return Math.Sqrt(Math.Pow(dx - along * c, 2) + Math.Pow(dy - along * n, 2)) < Cell;
+    }
+
     private void Build(int ci, int cj)
     {
         int fields = 0, trees = 0;
@@ -62,6 +70,8 @@ public sealed partial class CountryBeyond(WorldEdge edge, Func<(double X, double
         {
             var (a, b) = (ci + i, cj + j);
             if (edge.PastLandBorder((a + 0.5) * Cell, (b + 0.5) * Cell) < Clear) continue;
+            // the airport of Eelde lies out there: no made up parcel or tree row over its runway
+            if (NearRunway((a + 0.5) * Cell, (b + 0.5) * Cell)) continue;
             var hash = Parcel.Hash((ulong)(uint)a, (ulong)(uint)b);
             var middle = new Vector3((float)((i + 0.5) * Cell), 0.15f, (float)((j + 0.5) * Cell));
             _fields.SetInstanceTransform(fields, new Transform3D(Basis.Identity, middle));

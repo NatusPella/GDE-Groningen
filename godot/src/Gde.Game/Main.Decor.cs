@@ -20,6 +20,7 @@ public partial class Main
         AddChild(new MarktSigns(_session, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(new PancakeBoat(_session, () => (_originX, _originY), () => (FocusX, FocusY)));
         _decor!.Calm = () => _options.ReduceMotion;
+        _decor.Horse = () => _countrysideView?.Meshes.HorseOf(0)?.Still;
         Ui.ScreenTransition.Calm = () => _options.ReduceMotion;
         AddChild(_breeze = new SummerBreeze());
     }

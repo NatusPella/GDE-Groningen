@@ -12,7 +12,7 @@ public sealed class CraftModule
         (Data, Vehicles, World) = (data, vehicles, world);
         Berths = new BerthSystem(data.Berths, vehicles, world);
         School = new FlightSchoolSystem(data, vehicles, world, wallet);
-        Aviation = new AviationSystem([.. data.Strips.Select(s => new AirStrip(s.Id, s.X, s.Y, s.Heading, s.Length, s.Width))], vehicles, world, wallet)
+        Aviation = new AviationSystem([.. data.Strips.Select(s => new AirStrip(s.Id, s.X, s.Y, s.Heading, s.Length, s.Width)), Airfield.Runway], vehicles, world, wallet)
         {
             Excluded = School.Flies,
         };

@@ -22,6 +22,7 @@ internal sealed partial class TileBaker
         bool Free(Vector2 p)
         {
             if (!Inside(p) || _water.Contains(p) || NearestRoad(p, 4.5f) is not null) return false;
+            if (EeldeRunway.Clear(originX + p.X, originY + p.Y)) return false;
             foreach (var f in footprints)
                 if (Vector2.DistanceSquared(f.Centre, p) < (f.Radius + 3) * (f.Radius + 3)) return false;
             foreach (var track in tracks)

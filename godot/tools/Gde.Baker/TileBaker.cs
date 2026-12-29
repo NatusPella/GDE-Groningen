@@ -53,6 +53,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Roundabouts();
         RoadNames(tables.GetValueOrDefault(Gdt.Buildings));
         Verges();
+        Culverts();
         DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         Rural(tables.GetValueOrDefault(Gdt.Buildings), tables.GetValueOrDefault(rails), tables.GetValueOrDefault(parcels), tables.GetValueOrDefault(Gdt.Green));
         foreach (var cell in _cells.Values)
