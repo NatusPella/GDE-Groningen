@@ -78,6 +78,12 @@ public static class TalkTests
         Check.That(all.All(c => Diary.Facts(c, _ => true).Count() >= Diary.Facts(c, _ => false).Count()), "facts only grow");
     }
 
+    // never the dice of the talk about nothing
+    private sealed class NoSmallTalk : Random
+    {
+        public override double NextDouble() => 1;
+    }
+
     private static List<SpokenLine> Ride(Banter banter, double seconds, BanterInput input)
     {
         var said = new List<SpokenLine>();
@@ -86,6 +92,30 @@ public static class TalkTests
     }
 
     private static BanterInput Driving => new() { Together = true, Speed = 10 };
+
+    [Test]
+    public static void ALongRideHasAShorterPauseBetweenTalks()
+    {
+        var places = Talk.Value.Banter.Exchanges.Where(e => e.Trigger.StartsWith("place:"))
+            .Select(e => e.Trigger[6..]).Distinct()
+            .Where(p => new Banter(Talk.Value, One, _ => true, [], () => 1000, new Random(1)).Eligible("place:" + p).Any()).Take(2).ToArray();
+        int Second(bool far)
+        {
+            var banter = new Banter(Talk.Value, One, _ => true, [], () => 1000, new NoSmallTalk());
+            var on = new BanterInput { Together = true, Speed = 10, Long = far };
+            // the first talk about a place comes after the long pause, on any ride
+            Ride(banter, 160, on);
+            banter.Near(places[0]);
+            Ride(banter, 2, on);
+            while (banter.Talking) Ride(banter, 1, on);
+            Ride(banter, 70, on);
+            banter.Near(places[1]);
+            return Ride(banter, 2, on).Count;
+        }
+
+        Check.That(Second(true) > 0, $"a long ride talks again after seventy seconds ({string.Join(" ", places)})");
+        Check.Equal(0, Second(false));
+    }
 
     [Test]
     public static void TalkBanterFollowsAMissionAndStopsAtACrash()
