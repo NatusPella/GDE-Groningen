@@ -38,6 +38,8 @@ public abstract class ActivityRun
     /// <summary>Finished without a result: no record, medal or reward.</summary>
     public bool Failed { get; protected set; }
     public double Score { get; protected set; }
+    /// <summary>Done for the pleasure of it: no score, record, medal or money.</summary>
+    public virtual bool Unranked => false;
 
     /// <summary>A medal the rules decide themselves; null lets the definition's thresholds decide.</summary>
     public virtual int? Medal => null;

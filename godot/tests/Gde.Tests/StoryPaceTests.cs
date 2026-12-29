@@ -35,3 +35,29 @@ public static class StoryPaceTests
         Check.Equal(VehicleSystem.DitchTop, VehicleSystem.DitchDragSpeed(3.1, 1), "never past the crawl:");
     }
 }
+
+/// <summary>Amounts that grow with the story and the order of play (issue 1682).</summary>
+public static class StoryAmountTests
+{
+    [Test]
+    public static void AmountsGrowWithTheStory()
+    {
+        Check.Equal(100L, PaceSystem.BonusAt(0.5), "the first job:");
+        Check.Equal(400L, PaceSystem.BonusAt(40), "the end:");
+        Check.Equal(1.0, PaceSystem.Growth(_ => false), "a new game:");
+        Check.Equal(2.0, PaceSystem.Growth(step => step == "L2"), "halfway:");
+        Check.Equal(3.0, PaceSystem.Growth(_ => true), "after the story:");
+    }
+
+    [Test]
+    public static void NoStepAsksForALaterOne()
+    {
+        var content = StoryContent.Load(Path.Combine(ActivityBed.Root(), "data-src", "story"));
+        var order = content.Steps.ToDictionary(s => s.Id, s => s.Order);
+        // a requirement is a step ("done:id" or its bare id) or a fact of the player, which has no place in the order
+        var backwards = content.Steps.SelectMany(s => s.Requires.Where(r => order.TryGetValue(r.StartsWith("done:") ? r[5..] : r, out var o) && o >= s.Order)
+            .Select(r => $"{s.Id}<-{r}")).ToList();
+        Check.That(content.Steps.SelectMany(s => s.Requires).Where(r => r.StartsWith("done:")).All(r => order.ContainsKey(r[5..])), "a step that does not exist");
+        Check.That(backwards.Count == 0, string.Join(" ", backwards));
+    }
+}

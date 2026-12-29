@@ -65,6 +65,19 @@ public static class MapTests
     }
 
     [Test]
+    public static void AHighPlaceStaysOnTheMapOfThatPlayer()
+    {
+        var map = new MapSystem();
+        map.RememberHighPlace(new PlayerId(1), 1000, 2000);
+        map.RememberHighPlace(new PlayerId(1), 1000.2, 2000);
+        var loaded = new MapSystem();
+        loaded.Load(map.Save());
+        Check.Equal(1, loaded.HighPlaces(new PlayerId(1)).Count, "once");
+        Check.Equal(0, loaded.HighPlaces(new PlayerId(2)).Count, "per player");
+        Check.That(loaded.Fog(new PlayerId(1)) is not null, "the land around it is shown");
+    }
+
+    [Test]
     public static void ExploringDoesNotAllocatePerTick()
     {
         var (sim, map) = Session(new WorldPos(1000, 1000));
