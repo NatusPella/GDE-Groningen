@@ -391,7 +391,7 @@ public sealed partial class ActivitiesView : Node3D
         if (def.Medals is { } medals && !free)
             for (var i = medals.Length - 1; i >= 0; i--)
                 _card.Rows.Add(new CardRow(F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]))));
-        if (def.Together != Together.Solo) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
+        if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
         if (!free && _system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
             _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
     }
