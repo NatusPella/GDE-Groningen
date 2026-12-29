@@ -59,6 +59,8 @@ public static class RuleBook
         "football" => option >= 0 && option < 4 && data.Football is not null,
         // 0 a match, 1 the club evening
         "padel" => option is 0 or 1,
+        // 0 against the clock, 1 without
+        "climb" => option is 0 or 1,
         _ => option == 0,
     };
 

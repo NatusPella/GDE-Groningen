@@ -212,7 +212,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" => 2, _ => 1 };
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" or "climb" => 2, _ => 1 };
 
     private string Prompt()
     {
@@ -223,7 +223,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" ? def.Rules : "tune")}.{_option % Options(def)}");
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" or "climb" ? def.Rules : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
@@ -370,6 +370,12 @@ public sealed partial class ActivitiesView : Node3D
         if (finished.Place > 0) _ranking.Add(finished);
         if (finished.Player != _me) return;
         var def = _system.Data.Find(finished.Activity)!;
+        // the climb without a clock has no result card: the top and the view are the reward
+        if (def.Rules == "climb" && _runningOption == 1)
+        {
+            Toast(T("activitiesui.climb.top"), 8);
+            return;
+        }
         _result = finished;
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
@@ -381,11 +387,12 @@ public sealed partial class ActivitiesView : Node3D
     {
         Head(def);
         _card.Rows.Add(new CardRow(T(def.Goal)));
-        if (def.Medals is { } medals)
+        var free = def.Rules == "climb" && _option % Options(def) == 1;
+        if (def.Medals is { } medals && !free)
             for (var i = medals.Length - 1; i >= 0; i--)
                 _card.Rows.Add(new CardRow(F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]))));
-        if (def.Together != Together.Solo) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
-        if (_system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
+        if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
+        if (!free && _system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
             _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
     }
 
@@ -407,7 +414,7 @@ public sealed partial class ActivitiesView : Node3D
         else if (run is not null && _system.Data.Find(_running) is { } def)
         {
             Head(def);
-            if (def.Medals is not null)
+            if (def.Medals is not null && !run.Unranked)
             {
                 var medal = _system.Record(_me, def.Id, _runningDifficulty, _runningOption)?.Medal ?? 0;
                 _card.Medals = medal;
@@ -417,7 +424,7 @@ public sealed partial class ActivitiesView : Node3D
             }
             if (run is CheckpointRun { Time: > 0 } race) _card.Clock = ActivityFormat.Time(race.Time);
             // a game on a field counts in its own status line
-            if (_frame.Kind == SceneKind.None) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
+            if (_frame.Kind == SceneKind.None && !run.Unranked) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
             Lines(_frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus());
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())

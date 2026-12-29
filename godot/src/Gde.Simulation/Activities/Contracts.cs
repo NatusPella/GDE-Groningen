@@ -47,7 +47,7 @@ public sealed record ActivityFinished(PlayerId Player, string Activity, double S
 public sealed record ActivityXp(PlayerId Player, string Trade, int Xp) : IEvent;
 
 /// <summary>Standing for the first time on a terp, dyke, dune or hill: Kind is "terp", "dijk", "duin" or "heuvel".</summary>
-public sealed record HighPlaceReached(PlayerId Player, string Kind) : IEvent;
+public sealed record HighPlaceReached(PlayerId Player, string Kind, double X, double Y) : IEvent;
 public sealed record ItemDiscovered(PlayerId Player, string Set, string Item, int Found, int Total, long Reward) : IEvent;
 public sealed record AnimalPetted(PlayerId Player, EntityId Animal, int Health) : IEvent;
 

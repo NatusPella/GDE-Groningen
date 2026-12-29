@@ -385,6 +385,11 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         // what sort of work this is, with its trade (game/js/sidejobprofiel.js)
         _card.Rows.Add(new CardRow(T(new TextKey(def.Kind == "desk" ? "sidejobs.family.desk" : "sidejobs.family.shift")), def.Kind == "desk" ? "briefcase" : "clock"));
         if (!goalInBar) _card.Rows.Add(new CardRow(ShortGoal(v.Goal), "navigation-arrow"));
+        // never a silent wait: how long until the next one (game/js/missiefeedback.js)
+        if (v.WaitLeft is { } wait) _card.Rows.Add(new CardRow(F("sidejobsui.next_in", CardModel.Time(wait)), "hourglass"));
+        // the level of the dots in a word too: colour is never the only meaning
+        if (v.Quality is { } level && v.Job != "soep")
+            _card.Rows.Add(new CardRow(T(new TextKey(level >= 0.6 ? "sidejobsui.level.good" : level >= 0.3 ? "sidejobsui.level.careful" : "sidejobsui.level.low")), _card.PipsIcon));
         // the soup in the pan, with a word about the driving (game/js/soepstatus.js)
         if (v.Job == "soep" && v.Quality is { } soup)
             _card.Rows.Add(new CardRow(T(new TextKey(soup < 0.3 ? "sidejobs.soup.empty" : soup < 0.65 ? "sidejobs.soup.careful" : soup < 0.97 ? "sidejobs.soup.spilled" : "sidejobs.soup.calm"))));

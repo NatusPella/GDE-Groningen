@@ -119,6 +119,7 @@ public sealed partial class GameSession
         Pedestrians.Cleared = clear;
         Football = new FootballCareerSystem(FootballData.Load(Data("football")), Economy.Wallet);
         Activities.Fixtures = Football;
+        Activities.Growth = player => Gde.Story.PaceSystem.Growth(step => Story.IsDone(player, step));
         Simulation.Add(Activities);
         Simulation.Add(Football);
         CollectionRewards = new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities")));
