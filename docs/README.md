@@ -43,6 +43,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-ASSETS-ONDERZOEK.md](<GODOT-ASSETS-ONDERZOEK.md>) | Naslag. Zeventien assets uit de Godot Asset Store beoordeeld (28-12): nut, licentie, wat we al hebben, plan op volgorde en open vragen. |
 | [GODOT-AUDIO-RUIS.md](<GODOT-AUDIO-RUIS.md>) | Naslag. Welke opnamen ruis hadden, hoe ze zijn hersteld en welke opnieuw zijn ingesproken. |
 | [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
+| [EINDREVIEW-075.md](<EINDREVIEW-075.md>) | Eindreview voor 0.75.0 (29-12): elk open issue en de gesloten bugs tegen de Godot-code, met het resterende werk in pakketten. |
 | [GODOT-DEKKING-REST.md](<GODOT-DEKKING-REST.md>) | Naslag. De laatste onderdelen van de functie-inventaris en waar ze in de Godot-port zitten. |
 | [GODOT-METING.md](<GODOT-METING.md>) | Naslag. De nulmeting van de Godot-versie en de beeldregressie op vaste camerapunten (#1613, #1301). |
 | [GODOT-PORT-PLAN.md](<GODOT-PORT-PLAN.md>) | Concept 26-12: plan om het spel naar Godot (C#) te porten; na akkoord gaan de besluiten naar ADR's en de fasen naar GitHub. |
