@@ -191,6 +191,7 @@ public static class PredictionTests
     {
         var rig = new Rig(latency: 1.2);
         // on this line getting in takes longer than Seat waits
+        rig.Run(3);
         var car = rig.Vehicles.Spawn("mug", 0, 0);
         rig.Sim.Enqueue(new EnterVehicle(rig.Client.Player, car.Id));
         rig.Run(4);
