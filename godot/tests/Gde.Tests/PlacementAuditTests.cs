@@ -113,13 +113,16 @@ public static class PlacementAuditTests
         }
         Console.WriteLine($"  bike posts (by rule): {posts.Count(p => p.Kind == SignalPostKind.Bike)}");
         var terrain = TerrainWorld.Open(world);
-        var inside = posts.Where(p => terrain.OnCarriageway(p.X, p.Y)).ToList();
-        var moved = inside.Select(p => (From: p, To: SignalPlacement.OffRoad(p, terrain.OnCarriageway))).ToList();
-        var far = moved.Count(m => Distance(m.From.X, m.From.Y, m.To.X, m.To.Y) > 3);
-        Console.WriteLine($"  posts in a driving lane: {inside.Count} of {posts.Count} ({inside.Count(p => p.Real)} of them on a pictured spot), "
-            + $"{moved.Count(m => terrain.OnCarriageway(m.To.X, m.To.Y))} after moving them aside, {far} moved more than 3 m");
-        var stands = Grid(posts.Where(p => p.Kind == SignalPostKind.Car).Select(p => SignalPlacement.OffRoad(p, terrain.OnCarriageway)), p => (p.X, p.Y));
-        Console.WriteLine($"  after moving aside: {pictured.Count(t => t.Kind == "verkeerslicht" && Around(stands, t.X, t.Y).Any(p => Distance(p.X, p.Y, t.X, t.Y) <= 3))} pictured car lights with a post within 3 m");
+        var (planned, _) = SignalPlacement.Plan(network, pictured, terrain.OnCarriageway);
+        var inside = posts.Count(p => terrain.OnCarriageway(p.X, p.Y));
+        Console.WriteLine($"  in a driving lane: {inside} of {posts.Count} posts as pictured or ruled, "
+            + $"{planned.Count(p => terrain.OnCarriageway(p.X, p.Y))} of {planned.Count} after moving them aside");
+        var cars = Grid(planned.Where(p => p.Kind == SignalPostKind.Car), p => (p.X, p.Y));
+        Console.WriteLine($"  after moving aside: {pictured.Count(t => t.Kind == "verkeerslicht" && Around(cars, t.X, t.Y).Any(p => Distance(p.X, p.Y, t.X, t.Y) <= 3))} pictured car lights with a post within 3 m");
+        Console.WriteLine($"  car posts on a pictured spot: {planned.Count(p => p.Kind == SignalPostKind.Car && p.Real)} of {planned.Count(p => p.Kind == SignalPostKind.Car)}");
+        var (poles, pairs, clusters, largest) = Clusters(planned);
+        Console.WriteLine($"  poles: {poles}, {pairs} pairs within {SignalPlacement.OnePole} m of each other, {clusters} clusters of more than 3 poles (3 m apart), largest {largest}");
+        Check.Equal(0, pairs, "poles standing doubled");
         Check.Equal(0, unreal, "controllers without a real light");
         Check.That(covered >= osm.Count * 7 / 10, $"only {covered} of {osm.Count} mapped lights work");
     }
@@ -290,6 +293,30 @@ public static class PlacementAuditTests
             + $"{narrow} on a road too narrow for their lanes, {outside} without a road");
         foreach (var line in worst.Take(10)) Console.WriteLine($"    {line}");
         Check.That(after <= spots.Count / 20, $"{after} gantries fail");
+    }
+
+    // poles are distinct spots; a cluster is a chain of poles each within 3 m of another
+    private static (int Poles, int Pairs, int Clusters, int Largest) Clusters(IEnumerable<SignalPost> posts)
+    {
+        var poles = posts.Select(p => (p.X, p.Y)).Distinct().ToList();
+        var grid = Grid(poles, p => (p.X, p.Y));
+        var pairs = poles.Sum(p => Around(grid, p.X, p.Y).Count(q => q != p && Distance(p.X, p.Y, q.X, q.Y) < SignalPlacement.OnePole)) / 2;
+        var seen = new HashSet<(double, double)>();
+        var (clusters, largest) = (0, 0);
+        foreach (var start in poles)
+        {
+            if (!seen.Add(start)) continue;
+            var (size, open) = (0, new Stack<(double X, double Y)>([start]));
+            while (open.TryPop(out var p))
+            {
+                size++;
+                foreach (var q in Around(grid, p.X, p.Y))
+                    if (Distance(p.X, p.Y, q.X, q.Y) < 3 && seen.Add(q)) open.Push(q);
+            }
+            if (size > 3) clusters++;
+            largest = Math.Max(largest, size);
+        }
+        return (poles.Count, pairs, clusters, largest);
     }
 
     private static string World()
