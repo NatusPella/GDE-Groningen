@@ -44,6 +44,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-AUDIO-RUIS.md](<GODOT-AUDIO-RUIS.md>) | Naslag. Welke opnamen ruis hadden, hoe ze zijn hersteld en welke opnieuw zijn ingesproken. |
 | [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
 | [GODOT-DEKKING-REST.md](<GODOT-DEKKING-REST.md>) | Naslag. De laatste onderdelen van de functie-inventaris en waar ze in de Godot-port zitten. |
+| [GODOT-METING.md](<GODOT-METING.md>) | Naslag. De nulmeting van de Godot-versie en de beeldregressie op vaste camerapunten (#1613, #1301). |
 | [GODOT-PORT-PLAN.md](<GODOT-PORT-PLAN.md>) | Concept 26-12: plan om het spel naar Godot (C#) te porten; na akkoord gaan de besluiten naar ADR's en de fasen naar GitHub. |
 | [GODOT-REGRESSIE.md](<GODOT-REGRESSIE.md>) | Regressiecontrole van de Godot-port: per gesloten bug en speeltestrisico ok, hersteld of hier niet te controleren. |
 | [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |

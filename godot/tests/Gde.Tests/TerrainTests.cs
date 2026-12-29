@@ -113,6 +113,17 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void TerrainFacadeCountsForAGoalInsideABuilding()
+    {
+        var world = World();
+        var reach = Gde.Story.GoalReach.Reach;
+        Check.That(world.OutlineDistance(405, 220, 405, 220) < reach, "inside, next to a wall");
+        Check.That(world.OutlineDistance(405, 220, 395, 220) < reach, "outside the near wall, away from the pin's direction too");
+        Check.That(world.OutlineDistance(405, 220, 300, 220) > reach, "too far from the building");
+        Check.That(double.IsPositiveInfinity(world.OutlineDistance(300, 220, 301, 220)), "a pin in no building");
+    }
+
+    [Test]
     public static void TerrainFuel()
     {
         var world = World();

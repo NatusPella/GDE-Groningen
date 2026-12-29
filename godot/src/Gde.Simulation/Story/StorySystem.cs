@@ -718,18 +718,18 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     /// <summary>Whether a building stands at this spot; unset: nothing does.</summary>
-    public Func<double, double, bool>? Solid { get; set; }
+    public Func<double, double, double, double, double>? Outline { get; set; }
 
     private PlayerId? AtFacade(StoryRun run, StageMode mode, AreaDef area, SimContext context)
     {
-        if (Solid is not { } solid) return null;
+        if (Outline is not { } outline) return null;
         for (var i = 0; i < run.MemberList.Count; i++)
         {
             if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, mode, context)) continue;
             double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
             // only near the goal: asking what stands on a far one reads its terrain inside the tick
-            if (dx * dx + dy * dy > GoalReach.Farthest * GoalReach.Farthest || !solid(area.X, area.Y)) continue;
-            if (GoalReach.AtFacade(player.Position.X, player.Position.Y, area.X, area.Y, solid)) return player.Id;
+            if (dx * dx + dy * dy > GoalReach.Farthest * GoalReach.Farthest) continue;
+            if (outline(area.X, area.Y, player.Position.X, player.Position.Y) < GoalReach.Reach) return player.Id;
         }
         return null;
     }
