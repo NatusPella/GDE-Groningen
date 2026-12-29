@@ -116,6 +116,13 @@ var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, outpu
 heroes.AddPlatformSets(Stations.Perrons(new DetailMap(jsWorld), jsWorld));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
+var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
+var matrixPortals = new List<(double X, double Y)>();
+if (matrixFile is not null && File.Exists(matrixFile))
+{
+    using var msi = System.Text.Json.JsonDocument.Parse(File.ReadAllText(matrixFile));
+    matrixPortals.AddRange(msi.RootElement.GetProperty("portalen").EnumerateArray().Select(p => (p.GetProperty("x").GetDouble(), p.GetProperty("y").GetDouble())));
+}
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
@@ -141,7 +148,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 

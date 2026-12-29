@@ -119,7 +119,8 @@ internal sealed partial class TileBaker
             {
                 if (road.Structure[i] != 0 || Vector2.DistanceSquared(road.Points[i], road.Points[i + 1]) < 0.01f) continue;
                 Vector2 a = road.Points[i], b = road.Points[i + 1];
-                Ribbon(Mesh(Cell((a + b) / 2), MeshKind.Ground), a, b, sides[i], sides[i + 1], road.Z[i] + 0.002f, road.Z[i + 1] + 0.002f, road.Half + width, grass);
+                // only beside the asphalt, and never over the lanes of another road
+                Beside(road, Mesh(Cell((a + b) / 2), MeshKind.Ground), a, b, sides[i], sides[i + 1], road.Z[i] + 0.002f, road.Z[i + 1] + 0.002f, width, grass, 0, Vector2.Distance(a, b));
             }
         }
     }

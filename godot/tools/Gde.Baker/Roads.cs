@@ -192,7 +192,7 @@ internal sealed partial class TileBaker
     private void Road(Road road)
     {
         var (color, layer) = (SurfaceColour(road), Layer(road));
-        var sidewalk = road.Sidewalk && road.BuiltUp && road.Category is "major" or "normal" or "minor";
+        var sidewalk = road.Sidewalk && road.BuiltUp && !Motorway(road) && road.Category is "major" or "normal" or "minor";
         var sides = Sides(road.Points);
         var along = 0f;
         var total = 0f;
@@ -212,7 +212,7 @@ internal sealed partial class TileBaker
             Blended(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, length, total, startMix, endMix);
             if (sidewalk && structure is not (Profile.Tunnel or Profile.Cutting))
             {
-                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + SidewalkWidth, YellowBrick(road) ? YellowPaving : Sidewalk, along, along + length);
+                Beside(road, mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, SidewalkWidth, YellowBrick(road) ? YellowPaving : Sidewalk, along, length);
                 if (road.Category is "major" or "normal") Kerbs(road, cell, a, b, sa, sb, za, zb);
             }
             along += length;
@@ -222,9 +222,10 @@ internal sealed partial class TileBaker
                 Ribbon(_far, a, b, sa, sb, za - 0.1f, zb - 0.1f, half, Asphalt);
 
             if (road.Bridge || structure == Profile.Deck) Deck(road, cell, a, b, sa, sb, za + layer, zb + layer);
-            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1]);
+            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1], road);
             else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
             else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
+            if (structure == Profile.Tunnel && road.Category == "major") ExitSigns(cell, a, b, za, zb, half + 0.6f, along - length, length);
             if (passage && structure is Profile.Tunnel or Profile.Cutting)
                 StationPassage(mesh, a, b, sa, sb, za + layer, zb + layer, half + 0.6f, structure == Profile.Tunnel);
         }
@@ -320,18 +321,73 @@ internal sealed partial class TileBaker
         }
     }
 
-    private void Embankment(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half, float upA, float upB)
+    private void Embankment(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half, float upA, float upB, Road? road = null)
     {
+        var pieces = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / 4));
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
-        {
-            Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
-            var p0 = p + sa * sign * MathF.Max(0, upA) * 1.4f;
-            var q0 = q + sb * sign * MathF.Max(0, upB) * 1.4f;
-            float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
-            var grass = Style.WithSurface(Verge, Surface.Grass);
-            Geometry.Slope(mesh, Geometry.At(p, za), Geometry.At(q, zb), Geometry.At(q0, gb), grass, p, q, q0);
-            Geometry.Slope(mesh, Geometry.At(p, za), Geometry.At(q0, gb), Geometry.At(p0, ga), grass, p, q0, p0);
-        }
+            for (var k = 0; k < pieces; k++)
+            {
+                float t = (float)k / pieces, u = (float)(k + 1) / pieces;
+                Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * sign, nb = Vector2.Lerp(sa, sb, u) * sign;
+                float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
+                Vector2 p = pa + na * half, q = pb + nb * half;
+                var p0 = p + na * MathF.Max(0, upA + (upB - upA) * t) * 1.4f;
+                var q0 = q + nb * MathF.Max(0, upA + (upB - upA) * u) * 1.4f;
+                float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
+                // no bank over the lanes of the road beside it, level or lower
+                bool Lane(Vector2 at) => NearestRoad(at, -0.1f, (r, i) => r != road && Cars(r) && r.Z[i] < ya + 0.3f && r.Z[i] > ya - 6) is not null;
+                if (Lane((p + q) / 2 + (na + nb) * 0.2f) || Lane((p + q + p0 + q0) / 4) || Lane((p0 + q0) / 2)) continue;
+                var grass = Style.WithSurface(Verge, Surface.Grass);
+                Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q, yb), Geometry.At(q0, gb), grass, p, q, q0);
+                Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q0, gb), Geometry.At(p0, ga), grass, p, q0, p0);
+            }
+    }
+
+    // a strip beside the asphalt on both sides (pavement, verge), in short pieces, left out where it would lie over
+    // another carriageway
+    private void Beside(Road road, BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float width, uint color, float along, float length)
+    {
+        var pieces = Math.Max(1, (int)MathF.Ceiling(length / 2));
+        float inner = MathF.Max(0, road.Half - 0.15f), outer = road.Half + width;
+        foreach (var side in (ReadOnlySpan<float>)[1, -1])
+            for (var k = 0; k < pieces; k++)
+            {
+                float t = (float)k / pieces, u = (float)(k + 1) / pieces;
+                Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * side, nb = Vector2.Lerp(sa, sb, u) * side;
+                float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
+                Vector2 middle = (pa + pb) / 2, out_ = (na + nb) / 2;
+                if (Covers(road, middle + out_ * (road.Half + 0.2f), ya) || Covers(road, middle + out_ * (road.Half + width / 2), ya) || Covers(road, middle + out_ * (outer - 0.1f), ya)) continue;
+                Vector2 p = pa + na * inner, q = pb + nb * inner, q1 = pb + nb * outer, p1 = pa + na * outer;
+                float u0 = along + length * t, u1 = along + length * u;
+                if (side > 0) Geometry.Quad(mesh, Geometry.At(p, ya), Geometry.At(q, yb), Geometry.At(q1, yb), Geometry.At(p1, ya), Vector3.UnitY, color, new(u0, inner), new(u1, inner), new(u1, outer), new(u0, outer));
+                else Geometry.Quad(mesh, Geometry.At(p1, ya), Geometry.At(q1, yb), Geometry.At(q, yb), Geometry.At(p, ya), Vector3.UnitY, color, new(u0, -outer), new(u1, -outer), new(u1, -inner), new(u0, -inner));
+            }
+    }
+
+    // is this spot on the carriageway of another road at about this height?
+    private bool Covers(Road road, Vector2 p, float height) =>
+        NearestRoad(p, -0.1f, (r, i) => r != road && Cars(r) && MathF.Abs(r.Z[i] - height) < 2) is not null;
+
+    // green "emergency exit" signs with the running figure on both walls of a road tunnel, every 50 m
+    private void ExitSigns(BakedCell cell, Vector2 a, Vector2 b, float za, float zb, float half, float from, float length)
+    {
+        var mesh = Mesh(cell, MeshKind.Detail);
+        var along = (b - a) / length;
+        var side = new Vector2(-along.Y, along.X);
+        uint green = Style.Rgb(0x1f8a4c), white = Style.Rgb(0xf6f6f1);
+        for (var s = MathF.Ceiling(from / 50) * 50; s < from + length; s += 50)
+            foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+            {
+                var at = a + along * (s - from) + side * ((half - 0.04f) * sign);
+                var height = za + (zb - za) * (s - from) / length + 1.5f;
+                var normal = -side * sign;
+                Rectangle(mesh, at, height, normal, 0.01f, 0, 0, 0.55f, 0.28f, green);
+                Rectangle(mesh, at, height, normal, 0.02f, -0.28f, 0.14f, 0.05f, 0.05f, white);
+                Rectangle(mesh, at, height, normal, 0.02f, -0.28f, -0.02f, 0.05f, 0.1f, white);
+                Rectangle(mesh, at, height, normal, 0.02f, -0.32f, -0.17f, 0.04f, 0.07f, white);
+                Rectangle(mesh, at, height, normal, 0.02f, -0.22f, -0.17f, 0.04f, 0.07f, white);
+                Rectangle(mesh, at, height, normal, 0.02f, 0.18f, 0, 0.18f, 0.05f, white);
+            }
     }
 
     private void Trench(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half, bool covered)

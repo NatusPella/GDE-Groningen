@@ -1,9 +1,26 @@
+using Gde.Province;
 using Gde.World;
 
 namespace Gde.Tests;
 
 public static class RoadFeatureTests
 {
+    [Test]
+    public static void EveryMatrixPictureLightsItsOwnDots()
+    {
+        var pictures = new[] { "50", "60", "70", "80", "90", "100", "120", MsiPicture.Cross, MsiPicture.Left, MsiPicture.Right, MsiPicture.Open, MsiPicture.End };
+        var seen = new HashSet<string>();
+        foreach (var picture in pictures)
+        {
+            var dots = MsiPicture.Dots(picture);
+            Check.That(dots.Count > 30, $"{picture}: {dots.Count} dots");
+            Check.Equal(dots.Count, dots.Select(d => (d.X, d.Y)).Distinct().Count(), $"{picture}: one LED per place");
+            Check.That(dots.All(d => d.X is >= 0 and < MsiPicture.Size && d.Y is >= 0 and < MsiPicture.Size), $"{picture} stays on the board");
+            Check.That(seen.Add(string.Join(' ', dots.Select(d => $"{d.X},{d.Y},{d.Colour}"))), $"{picture} looks like another");
+        }
+        Check.Equal(0, MsiPicture.Dots(MsiPicture.Blank).Count, "a blank board is dark");
+    }
+
     [Test]
     public static void ALoadingWindowOpensAtItsTimesOnly()
     {

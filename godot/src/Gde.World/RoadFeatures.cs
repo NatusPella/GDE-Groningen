@@ -11,7 +11,11 @@ public readonly record struct RoadSpot(double X, double Y, double Ux, double Uy)
 /// lanes go on and how many leave, and where its boards stand (null when the carriageway is too short upstream).
 /// </summary>
 public sealed record MotorwayExit(string Number, string Name, string Road, string ExitRoad, string[] Destinations, string[] Through,
-    int ThroughLanes, int ExitLanes, RoadSpot Split, RoadSpot Gore, RoadSpot? Gantry, RoadSpot? At500, RoadSpot? At1000);
+    int ThroughLanes, int ExitLanes, RoadSpot Split, RoadSpot Gore, RoadSpot? Gantry, RoadSpot? At500, RoadSpot? At1000, BesideRoad? Beside = null);
+
+/// <summary>A second carriageway for the same direction left of the one with the exit, under the same gantry: how far its
+/// centre line lies to the right (negative: left), its lanes and what OpenStreetMap says it leads to.</summary>
+public sealed record BesideRoad(double Offset, int Lanes, string Road, string[] Destinations);
 
 /// <summary>A traffic island: the ring of its kerb, world metres.</summary>
 public sealed record TrafficIsland(Point[] Ring);
@@ -228,7 +232,30 @@ public sealed class RoadFeatures
             var destinations = Names(link.Text("destination"));
             result.Exits.Add(new MotorwayExit(number, junction.GetProperty("name").GetString()!, main.Text("ref").Split(';')[0], link.Text("destination:ref").Split(';')[0],
                 destinations.Length > 0 ? destinations : [junction.GetProperty("name").GetString()!], onward, Math.Clamp(throughLanes, 1, 4), Math.Clamp(right, 1, 2),
-                at, gore, gantry, at500?.Spot, at1000 is { Passed: false } ? at1000.Value.Spot : null));
+                at, gore, gantry, at500?.Spot, at1000 is { Passed: false } ? at1000.Value.Spot : null, gantry is { } over ? Beside(over) : null));
+
+            BesideRoad? Beside(RoadSpot spot)
+            {
+                BesideRoad? best = null;
+                foreach (var way in ways)
+                {
+                    if (way.Link || way.Text("destination").Length == 0 || !way.Tags.TryGetProperty("oneway", out var one) || !one.GetBoolean()) continue;
+                    for (var i = 1; i < way.Points.Length; i++)
+                    {
+                        Point a = way.Points[i - 1], b = way.Points[i];
+                        double dx = b.X - a.X, dy = b.Y - a.Y, length = Math.Sqrt(dx * dx + dy * dy);
+                        if (length < 0.01 || (dx * spot.Ux + dy * spot.Uy) / length < 0.95) continue;
+                        // where this piece crosses the line of the gantry
+                        var t = ((spot.X - a.X) * spot.Ux + (spot.Y - a.Y) * spot.Uy) / (dx * spot.Ux + dy * spot.Uy);
+                        if (t is < 0 or > 1) continue;
+                        var offset = (a.X + dx * t - spot.X) * -spot.Uy + (a.Y + dy * t - spot.Y) * spot.Ux;
+                        if (offset > -6 || offset < -18 || best is not null && offset <= best.Offset) continue;
+                        best = new(offset, int.TryParse(way.Text("lanes"), out var count) ? Math.Clamp(count, 1, 3) : 2,
+                            way.Text("ref").Split(';')[0], Names(way.Text("destination")));
+                    }
+                }
+                return best;
+            }
         }
         return result;
     }

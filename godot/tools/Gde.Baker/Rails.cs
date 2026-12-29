@@ -44,15 +44,26 @@ internal sealed partial class TileBaker
                 along += length;
                 if (wired) Wires(Mesh(cell, MeshKind.Detail), a, b, ya, yb);
                 Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
-                if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
+                // over water the track always lies on a bridge, in pieces so that each bank gets its block
+                if (WaterUnder(a, b))
                 {
-                    if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
+                    var pieces = Math.Max(1, (int)MathF.Ceiling(length / 4));
+                    for (var k = 0; k < pieces; k++)
+                    {
+                        float t0 = (float)k / pieces, t1 = (float)(k + 1) / pieces;
+                        Vector2 p0 = Vector2.Lerp(a, b, t0), p1 = Vector2.Lerp(a, b, t1);
+                        if (!WaterUnder(p0, p1)) continue;
+                        RailBridge(mesh, p0, p1, Vector2.Lerp(sa, sb, t0), Vector2.Lerp(sa, sb, t1), ya + (yb - ya) * t0, ya + (yb - ya) * t1,
+                            !WaterUnder(p0 - (p1 - p0), p0), !WaterUnder(p1, p1 + (p1 - p0)));
+                    }
+                }
+                else if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
+                {
+                    if (NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
                     else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
                 }
-                else if (_water.Contains((a + b) / 2)) RailBridge(mesh, a, b, sa, sb, ya, yb,
-                    !_water.Contains(a - (b - a)), !_water.Contains(b + (b - a)));
                 for (; wired && pole < length; pole += 55)
                 {
                     var at = Vector2.Lerp(a, b, pole / length) + sa * 2.6f;
@@ -61,6 +72,14 @@ internal sealed partial class TileBaker
                 pole -= length;
             }
         }
+    }
+
+    private bool WaterUnder(Vector2 a, Vector2 b)
+    {
+        var pieces = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / 3));
+        for (var k = 0; k <= pieces; k++)
+            if (_water.Contains(Vector2.Lerp(a, b, (float)k / pieces))) return true;
+        return false;
     }
 
     // a level track over water lies on a bridge: a plate girder on both sides, closed underneath, on a block at each bank

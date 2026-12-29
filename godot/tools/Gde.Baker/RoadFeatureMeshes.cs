@@ -13,6 +13,8 @@ internal sealed partial class TileBaker
         KerbWhite = Style.Rgb(0xd9d7cf);
 
     public RoadFeatures? Features { get; init; }
+    public IReadOnlyList<(double X, double Y)> MatrixPortals { get; init; } = [];
+    private static readonly uint MatrixBox = Style.Rgb(0x34373a), MatrixFace = Style.Rgb(0x0e0f10), SignGreen = Style.Rgb(0x1e8c52);
 
     private bool Here(double x, double y) => Heroes.Tile(x, y) == Heroes.Tile(originX + 500, originY + 500);
 
@@ -122,53 +124,106 @@ internal sealed partial class TileBaker
         Board(mesh, at, middle, normal, 0.85f, 0.6f);
         NumberPlate(cell, mesh, at, middle, normal, -0.2f, 0.12f, exit.Number);
         ArrowMark(mesh, at, middle, normal, 0.52f, 0, 0.75f, 45);
+        // the tall green board with white chevrons just before it, in the nose of the split
+        var nose = at + normal * 3;
+        if (NearestRoad(nose, 0.3f, (r, _) => r.Category is "major" or "normal") is not null) return;
+        var foot = Standing(nose);
+        var centre = foot + 2.3f;
+        Geometry.Box(mesh, nose - normal * 0.08f, foot, centre - 1.3f, 0.07f, 0.07f, 0, PostGrey);
+        Rectangle(mesh, nose, centre, normal, 0.01f, 0, 0, 0.5f, 1.35f, SignGreen);
+        Rectangle(mesh, nose, centre, -normal, 0, 0, 0, 0.5f, 1.35f, SignBack);
+        foreach (var v in (ReadOnlySpan<float>)[-0.85f, -0.05f, 0.75f])
+        {
+            Face(mesh, nose, centre, normal, 0.02f, SignWhite, new(-0.5f, v - 0.25f), new(0, v + 0.15f), new(0, v + 0.5f), new(-0.5f, v + 0.1f));
+            Face(mesh, nose, centre, normal, 0.02f, SignWhite, new(0, v + 0.15f), new(0.5f, v - 0.25f), new(0.5f, v + 0.1f), new(0, v + 0.5f));
+        }
     }
 
-    // over the carriageway before the split: the way on over its lanes, the exit over the right one
+    // over the carriageway before the split: every lane has its arrow above it, the way on over the left lanes and the
+    // exit over the right ones. Where the exit lane has not started yet at the usual distance, the gantry moves on
+    // towards the split until the road is wide enough for all of them
     private void ExitGantry(MotorwayExit exit, RoadSpot spot)
     {
         var travel = new Vector2((float)spot.Ux, (float)spot.Uy);
         var right = new Vector2(-travel.Y, travel.X);
-        var centre = Local(new Point(spot.X, spot.Y));
-        if (NearestRoad(centre, 4, (r, _) => r.Category is "major" or "normal") is not { } near) return;
-        centre = near.Closest;
-        var half = near.Road.Half;
-        var normal = -travel;
-        var cell = Cell(centre);
-        var mesh = Mesh(cell, MeshKind.Detail);
-        var road = near.Height;
-        var angle = MathF.Atan2(travel.Y, travel.X);
-        foreach (var side in (ReadOnlySpan<float>)[-1, 1])
-        {
-            var post = centre + right * (side * (half + 1.3f));
-            Geometry.Box(mesh, post, MathF.Min(Standing(post), road), road + 7.6f, 0.16f, 0.16f, angle, Steel);
-        }
-        Geometry.Box(mesh, centre - travel * 0.1f, road + 7.45f, road + 7.6f, 0.1f, half + 1.3f, angle, Steel);
         var lanes = exit.ThroughLanes + exit.ExitLanes;
-        var lane = 2 * half / lanes;
+        (GantrySpan Span, Near Road, Vector2 Centre)? found = null;
+        var reach = (float)Math.Sqrt((exit.Split.X - spot.X) * (exit.Split.X - spot.X) + (exit.Split.Y - spot.Y) * (exit.Split.Y - spot.Y));
+        for (var forward = 0f; forward < reach - 20; forward += 10)
+        {
+            var at = Local(new Point(spot.X, spot.Y)) + travel * forward;
+            if (NearestRoad(at, 4, (r, _) => r.Category is "major" or "normal") is not { } near) continue;
+            var centre = near.Closest;
+            bool Along(Road r, int i) => Cars(r) && MathF.Abs(r.Z[i] - near.Height) < 2
+                && Vector2.Dot(Vector2.Normalize(r.Points[i + 1] - r.Points[i]), travel) is var dot && (r.OneWay ? dot > 0.9f : MathF.Abs(dot) > 0.9f);
+            var span = GantryFit.Fit((x, y) => NearestRoad(new((float)x, (float)y), 0, Along) is not null,
+                (x, y) => NearestRoad(new((float)x, (float)y), 0.3f, (r, _) => Cars(r)) is not null,
+                centre.X, centre.Y, travel.X, travel.Y, lanes);
+            if (span is null) continue;
+            if (found is null || span.Width > found.Value.Span.Width + 0.5) found = (span, near, centre);
+            if (span.Width >= lanes * 3) break;
+        }
+        // a road too narrow for all the lanes gets no boards over the wrong ones
+        if (found is not ({ } fit, { } road0, var middle0) || fit.LaneWidth < GantryFit.LeastLane) return;
+        var normal = -travel;
+        var cell = Cell(middle0);
+        var mesh = Mesh(cell, MeshKind.Detail);
+        var road = road0.Height;
+        var angle = MathF.Atan2(travel.Y, travel.X);
+        float leftLeg = (float)fit.LeftLeg, rightLeg = (float)fit.RightLeg;
+        // a second carriageway this way on the left comes under the same gantry, with its own board
+        (GantrySpan Span, float Offset, BesideRoad Road)? other = null;
+        if (exit.Beside is { } side2 && NearestRoad(middle0 + right * (float)side2.Offset, 4, (r, _) => r.Category is "major" or "normal") is { } second
+            && MathF.Abs(second.Height - road) < 1.5f && Vector2.Dot(second.Closest - middle0, right) is var shift && shift < -5 && shift > -22)
+        {
+            var span = GantryFit.Fit((x, y) => NearestRoad(new((float)x, (float)y), 0, (r, i) => Cars(r) && MathF.Abs(r.Z[i] - road) < 2) is not null,
+                (x, y) => NearestRoad(new((float)x, (float)y), 0.3f, (r, _) => Cars(r)) is not null, second.Closest.X, second.Closest.Y, travel.X, travel.Y, side2.Lanes);
+            if (span is not null && span.LaneWidth >= GantryFit.LeastLane && shift + span.Lanes[^1] < fit.Lanes[0] - GantryFit.LeastLane)
+            {
+                other = (span, shift, side2);
+                leftLeg = MathF.Min(leftLeg, shift + (float)span.LeftLeg);
+            }
+        }
+        float Foot(float side) => MathF.Min(Standing(middle0 + right * side), road);
+        Vector3 At3(float side, float height) => Geometry.At(middle0 + right * side + travel * 0.15f, height);
+        foreach (var m in GantryFrame.Members(leftLeg, rightLeg, Foot(leftLeg), Foot(rightLeg), road + 5.6f, road + 7f))
+            Geometry.Beam(mesh, At3(m.S0, m.H0), At3(m.S1, m.H1), m.Half, Steel);
+        // the signal boxes under the boards, one a lane, dark while nothing is on; a matrix gantry of its own nearby has them already
+        var bare = MatrixPortals.Any(p => Vector2.DistanceSquared(Local(new Point(p.X, p.Y)), middle0) < 60 * 60);
+        var lane = (float)fit.LaneWidth;
         void Panel(int first, int count, bool leaves)
         {
-            var width = MathF.Max(3.4f, count * lane - 0.25f);
-            var middle = -half + lane * (first + count / 2f);
-            if (leaves) middle = MathF.Max(middle, -half + lane * first + 0.15f + width / 2);
-            else middle = MathF.Min(middle, -half + lane * (first + count) - 0.15f - width / 2);
-            var at = centre + right * middle;
-            var height = road + 6.55f;
-            Board(mesh, at, height, normal, width / 2, 1.05f);
+            var centreOf = (float)(fit.Lanes[first] + fit.Lanes[first + count - 1]) / 2;
+            var width = count * lane - 0.15f;
+            var at = middle0 + right * centreOf;
+            var height = road + 7.05f;
+            if (!bare)
+            {
+                Rectangle(mesh, at, road + 5.25f, normal, 0.02f, 0, 0, width / 2, 0.55f, MatrixBox);
+                for (var k = 0; k < count; k++) Rectangle(mesh, at, road + 5.25f, normal, 0.04f, (float)fit.Lanes[first + k] - centreOf, 0, 0.45f, 0.45f, MatrixFace);
+            }
+            Board(mesh, at, height, normal, width / 2, 1.2f);
             var names = leaves ? exit.Destinations : exit.Through;
+            var letters = width < 3.4f ? 0.3f : 0.36f;
             for (var i = 0; i < Math.Min(2, names.Length); i++)
-                Text(cell, at + normal * 0.05f, height + 0.68f - i * 0.45f, normal, 0.36f, width - 0.35f, SignWhite, names[i]);
-            if (leaves)
-            {
-                NumberPlate(cell, mesh, at, height, normal, -width / 2 + 0.62f, -0.55f, exit.Number);
-                ArrowMark(mesh, at, height, normal, width / 2 - 0.6f, -0.52f, 0.85f, 45);
-            }
-            else
-            {
-                RoutePlate(cell, mesh, at, height, normal, -width / 2 + 0.7f, -0.3f, exit.Road);
-                for (var k = 0; k < count; k++)
-                    ArrowMark(mesh, at, height, normal, -half + lane * (first + k + 0.5f) - middle, -0.65f, 0.65f, 180);
-            }
+                Text(cell, at + normal * 0.05f, height + 0.86f - i * 0.44f, normal, letters, width - 0.3f, SignWhite, names[i]);
+            // one arrow right above the middle of each lane, the number or the route in the corner above the arrows
+            for (var k = 0; k < count; k++)
+                ArrowMark(mesh, at, height, normal, (float)fit.Lanes[first + k] - centreOf, -0.74f, 0.72f, leaves ? 135 : 180);
+            if (leaves) NumberPlate(cell, mesh, at, height, normal, -width / 2 + 0.58f, -0.15f, exit.Number);
+            else RoutePlate(cell, mesh, at, height, normal, -width / 2 + 0.65f, -0.15f, exit.Road);
+        }
+        if (other is var (beside, offset, onward))
+        {
+            var width = (float)(beside.LaneWidth * beside.Lanes.Length) - 0.15f;
+            var centreOf = offset + (float)(beside.Lanes[0] + beside.Lanes[^1]) / 2;
+            var at = middle0 + right * centreOf;
+            var height = road + 7.05f;
+            Board(mesh, at, height, normal, width / 2, 1.2f);
+            for (var i = 0; i < Math.Min(2, onward.Destinations.Length); i++)
+                Text(cell, at + normal * 0.05f, height + 0.86f - i * 0.44f, normal, width < 3.4f ? 0.3f : 0.36f, width - 0.3f, SignWhite, onward.Destinations[i]);
+            foreach (var l in beside.Lanes) ArrowMark(mesh, at, height, normal, offset + (float)l - centreOf, -0.74f, 0.72f, 180);
+            RoutePlate(cell, mesh, at, height, normal, -width / 2 + 0.65f, -0.15f, onward.Road);
         }
         Panel(0, exit.ThroughLanes, false);
         Panel(exit.ThroughLanes, exit.ExitLanes, true);
@@ -182,9 +237,12 @@ internal sealed partial class TileBaker
         var centre = Centre(ring);
         var cell = Cell(centre);
         var mesh = Mesh(cell, MeshKind.Ground);
+        // an island lies between lanes: one whose middle is well inside a carriageway of one direction is left out,
+        // and no piece of it lies well inside one
+        if (NearestRoad(centre, -0.8f, (r, _) => Cars(r) && r.OneWay) is not null) return;
         var top = Deck(centre) + 0.16f;
         foreach (var (a, b, c) in Polygons.Triangulate(ring))
-            Geometry.Triangle(mesh, Geometry.At(a, top), Geometry.At(b, top), Geometry.At(c, top), Vector3.UnitY, IslandTop);
+            if (NearestRoad((a + b + c) / 3, -0.5f, (r, _) => Cars(r) && r.OneWay) is null) Geometry.Triangle(mesh, Geometry.At(a, top), Geometry.At(b, top), Geometry.At(c, top), Vector3.UnitY, IslandTop);
         for (var i = 0; i < ring.Count; i++)
         {
             var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);

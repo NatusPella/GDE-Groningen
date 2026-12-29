@@ -117,3 +117,10 @@ Onze renders van dezelfde elementen staan in de [galerij](verkeersborden-galerij
 - **Laadvenster:** borden aan beide einden; binnen de tijden is een auto er niet in overtreding.
 - **Tunnels en spoorbruggen:** uit de wegtabel en de sporen, zonder extra gegevens.
 - **Niet in de gegevens:** spitsstroken (OSM heeft in Groningen geen `lanes:conditional` op een autosnelweg) en toeritdosering (geen `ramp_meter`). Nodig: de lijst van Rijkswaterstaat of NDW met spitsstroken en toeritdoseerinstallaties.
+
+### Portalen, lichten en echte plekken (29-12)
+
+- **Portalen** (afritten en matrix, één regel: `Gde.World/GantryFit.cs`): de poten staan naast elke rijbaan, elke strook heeft haar pijl of bord recht boven zich. Ligt links een tweede rijbaan in dezelfde richting, dan krijgt die op hetzelfde portaal een eigen bord. Het staalwerk is een vakwerkligger op A-vormige poten; onder de afritborden hangen (gedoofde) matrixkasten, tenzij het NDW-matrixportaal er al staat.
+- **Verkeerslichten:** de plek komt van OpenStreetMap (hele provincie) en, in de stad, van de gefotografeerde palen (Mapillary); de fasen zijn een verzonnen vaste regeling per kruispunt, voor alle spelers gelijk.
+- **Controles** (op een gebakken wereld, `GDE_WORLD`, voor de borden ook `GDE_SCENERY`): `Gde.Tests.dll PlacementAuditTests` (borden, lichten, overwegen, matrix, portalen, niets over de stroken van hoofdwegen) en `SignalTests` (geen twee kruisende stromen tegelijk groen).
+- **Niet in de gegevens:** echte fasen en aftellers; echte lichten en borden buiten de stad (Mapillary dekt alleen de stad); fietslichten; teksten van de DRIP-panelen.

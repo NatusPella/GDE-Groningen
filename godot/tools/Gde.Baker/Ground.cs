@@ -199,7 +199,8 @@ internal sealed partial class TileBaker
             var length = Vector2.Distance(from, to);
             if (length < 0.2f) continue;
             var outward = new Vector2((to - from).Y, -(to - from).X) / length;
-            var pieces = (int)MathF.Ceiling(length / 8);
+            // short pieces, so that the top edge follows the land and does not zigzag
+            var pieces = (int)MathF.Ceiling(length / 3);
             for (var k = 0; k < pieces; k++)
             {
                 var a = Vector2.Lerp(from, to, (float)k / pieces);
@@ -211,8 +212,15 @@ internal sealed partial class TileBaker
                 if (_water.Contains(middle + outward * 0.4f)) continue;
                 var mesh = Mesh(Cell(middle), MeshKind.Ground);
                 float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
-                Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, quay ? Stone : Bank, 0, Vector2.Distance(a, b), level - 0.6f, ta);
-                if (!quay) continue;
+                if (!quay)
+                {
+                    // a natural bank slopes into the water; only a quay stands upright
+                    Vector2 inA = a - outward * 0.9f, inB = b - outward * 0.9f;
+                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(b, tb), Bank, inA, inB, b);
+                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(b, tb), Geometry.At(a, ta), Bank, inA, b, a);
+                    continue;
+                }
+                Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, Stone, 0, Vector2.Distance(a, b), level - 0.6f, ta);
                 var edge = Mesh(Cell(middle), MeshKind.Detail);
                 Geometry.Wall(edge, a, b, ta, tb, ta + 0.14f, tb + 0.14f, -outward, Coping);
                 Geometry.Quad(edge, Geometry.At(a, ta + 0.14f), Geometry.At(b, tb + 0.14f), Geometry.At(b + outward * 0.35f, tb + 0.14f), Geometry.At(a + outward * 0.35f, ta + 0.14f), Vector3.UnitY, Coping);
