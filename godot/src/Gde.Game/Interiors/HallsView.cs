@@ -65,6 +65,11 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 if (distance <= DropAt) continue;
                 built.Node.QueueFree();
                 _built.Remove(hall.Id);
+                if (hall.Id == "thuis")
+                {
+                    _garageDoor = null;
+                    _lid.Clear();
+                }
                 _changed = true;
             }
             else if (distance < BuildAt)
@@ -77,9 +82,70 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
             }
         }
         Cuts(originX, originY);
+        Garage(x, y);
     }
 
-    private static Node3D Build(Hall hall)
+    // the private garage at home: the roof goes when one is inside, the door goes up when somebody is near
+    private const float DoorTop = (float)Gde.Vehicles.HomeGaragePlan.Height - 0.1f;
+    private readonly List<Node3D> _lid = [];
+    private Node3D? _garageDoor;
+    private float _open;
+
+    /// <summary>Whether anybody, on foot or driving, wants the garage door up.</summary>
+    public Func<bool>? GarageOpen { get; set; }
+
+    private void Garage(double x, double y)
+    {
+        var inside = Gde.Vehicles.HomeGaragePlan.Inside(x, y);
+        foreach (var lid in _lid) lid.Visible = !inside;
+        if (_garageDoor is null) return;
+        _open = Mathf.MoveToward(_open, GarageOpen?.Invoke() == true ? 1 : 0, (float)GetProcessDeltaTime() / 1.2f);
+        // rolled up: the leaf shrinks against the lintel
+        var left = 1 - 0.97f * _open;
+        _garageDoor.Scale = new Vector3(1, left, 1);
+        _garageDoor.Position = new Vector3(0, DoorTop * (1 - left), 0);
+    }
+
+    private static MeshInstance3D Triangles(Vector3[] points, Color[] colours)
+    {
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = points;
+        arrays[(int)Mesh.ArrayType.Color] = colours;
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(0, Material);
+        return new MeshInstance3D { Mesh = mesh };
+    }
+
+    private void AddGarage(Node3D node, Hall hall, Vector3[] points, Color[] colours)
+    {
+        List<Vector3>[] at = [[], [], []];
+        List<Color>[] hue = [[], [], []];
+        (double, double, double) World(Vector3 p) => (hall.X + p.X, hall.Y + p.Z, p.Y);
+        for (var i = 0; i + 2 < points.Length; i += 3)
+        {
+            var part = (int)Gde.Vehicles.HomeGaragePlan.PartOf(World(points[i]), World(points[i + 1]), World(points[i + 2]));
+            for (var k = i; k < i + 3; k++)
+            {
+                at[part].Add(points[k]);
+                hue[part].Add(colours[k]);
+            }
+        }
+        var lid = new Node3D { Name = "lid" };
+        for (var part = 0; part < at.Length; part++)
+        {
+            if (at[part].Count == 0) continue;
+            var mesh = Triangles([.. at[part]], [.. hue[part]]);
+            if (part == (int)Gde.Vehicles.GaragePart.Lid) lid.AddChild(mesh);
+            else node.AddChild(mesh);
+            if (part == (int)Gde.Vehicles.GaragePart.Door) _garageDoor = mesh;
+        }
+        node.AddChild(lid);
+        _lid.Add(lid);
+    }
+
+    private Node3D Build(Hall hall)
     {
         var node = new Node3D { Name = hall.Id };
         // the station and the museum draw their rooms themselves (Gde.Game.Landmarks); the walls are still cut away here
@@ -106,26 +172,23 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 }
                 else if (v.Material != 0) colours[i] = color;
             }
-            var arrays = new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = points;
-            arrays[(int)Mesh.ArrayType.Color] = colours;
-            var mesh = new ArrayMesh();
-            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
-            mesh.SurfaceSetMaterial(0, Material);
-            node.AddChild(new MeshInstance3D { Mesh = mesh });
+            if (hall.Id != "thuis") node.AddChild(Triangles(points, colours));
+            else AddGarage(node, hall, points, colours);
         }
         foreach (var sign in hall.Signs)
         {
+            // the board over the garage door stands on the parapet and goes with it
+            var parent = hall.Id == "thuis" && Gde.Vehicles.HomeGaragePlan.DoorCentre is var (dx, dy)
+                && Math.Abs(hall.X + sign.X - dx) < 1 && Math.Abs(hall.Y + sign.Y - dy) < 1 ? _lid[^1] : node;
             var turn = new Vector3(0, Mathf.Atan2((float)sign.FaceX, (float)sign.FaceY), 0);
             // the board behind the letters, so that they read on any wall
-            node.AddChild(new MeshInstance3D
+            parent.AddChild(new MeshInstance3D
             {
                 Mesh = new QuadMesh { Size = new Vector2((float)sign.Width, (float)sign.Width / 4), Material = Board },
                 Position = new Vector3((float)(sign.X - sign.FaceX * 0.01), (float)sign.Height, (float)(sign.Y - sign.FaceY * 0.01)),
                 Rotation = turn,
             });
-            node.AddChild(new Label3D
+            parent.AddChild(new Label3D
             {
                 Text = sign.Text,
                 Position = new Vector3((float)sign.X, (float)sign.Height, (float)sign.Y),

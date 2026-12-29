@@ -295,6 +295,9 @@ public partial class Main
             body.Y = surface;
             pitch = Math.Max(pitch, Mathf.DegToRad(4));
         }
+        // in the private garage the roof is off: look down over its walls
+        var garaged = Gde.Vehicles.HomeGaragePlan.Inside(FocusX, FocusY);
+        if (garaged) pitch = Math.Max(pitch, Mathf.DegToRad(38));
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * (float)rig.Eye;
         var arm = rig.Radius * _options.CameraDistance;
@@ -304,6 +307,7 @@ public partial class Main
             arm = Math.Min(arm, longest);
             pivot += Vector3.Up * (float)lift;
         }
+        if (garaged) arm = Math.Min(arm, 5.5);
         var wanted = pivot + back * (float)arm;
         // looking back is rigid: a lagging camera would trail the car and look forward again
         var eased = _ready && !cut && !LookingBack ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;

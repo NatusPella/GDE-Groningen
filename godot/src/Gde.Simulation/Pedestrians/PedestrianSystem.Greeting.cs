@@ -31,7 +31,10 @@ public sealed partial class PedestrianSystem
         var i = _caller;
         if (i < 0 || _callPlayer != player.Id || !_alive[i] || _id[i] != _callerId || _mood[i] != Mood.Call) return false;
         if (Sq(_x[i] - player.Position.X) + Sq(_y[i] - player.Position.Y) > SorryReach * SorryReach) return false;
-        if (Wallet is null || !Wallet.TrySpend(player.Id, SorryFee(_callKind), Sorry, context)) return false;
+        // somebody who knows you asks less, unless the police are on their way anyway (kennissen.js sorryKorting)
+        var share = _environment.Wanted(player.Id) ? 1 : Acquaintances.SorryShare(StandingOf(i, player.Id));
+        var fee = Math.Max(1, (long)Math.Round(SorryFee(_callKind) * share));
+        if (Wallet is null || !Wallet.TrySpend(player.Id, fee, Sorry, context)) return false;
         _caller = -1;
         Calm(i);
         Face(i, player.Position.X, player.Position.Y);
@@ -109,23 +112,34 @@ public sealed partial class PedestrianSystem
         var pose = stares ? Pose.LookAround : Pose.Wave;
         if (_mood[best] == Mood.Stand) _pose[best] = pose;
         else Stand(best, pose, 1.8, context);
-        if (!stares && !_environment.Wanted(id) && GreetAsResident(best, id, context))
+        var group = stares || _environment.Wanted(id) ? null : GreetAsGroup(best, id, context);
+        // somebody who knows you has a word for you even with the police after you
+        if (!stares && (!_environment.Wanted(id) || StandingOf(best, id) != Standing.Stranger) && GreetAsResident(best, player, context, true))
         {
+            if (group is { } called) Say(best, called, context, ResidentLineSeconds);
             _greetAt[best] = context.Tick + Ticks(90);
             _bumpAt[best] = context.Tick + Ticks(6);
             context.Publish(new PlayerGreeted(id, true));
             return;
         }
         // talking back (game/js/praatterug.js): wanted people are avoided, otherwise a greeting or a bit of small talk
-        var group = _environment.Wanted(id) ? LineGroup.Fear
+        if (group is { } together)
+        {
+            Say(best, together, context, 2.6);
+            _greetAt[best] = context.Tick + Ticks(90);
+            _bumpAt[best] = context.Tick + Ticks(6);
+            context.Publish(new PlayerGreeted(id, true));
+            return;
+        }
+        var mood = _environment.Wanted(id) ? LineGroup.Fear
             : stares ? LineGroup.Stare
             : _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance ? LineGroup.Mayor
             : context.Random.NextDouble() < ChatChance ? LineGroup.Chat : LineGroup.Greet;
-        if (group is LineGroup.Greet or LineGroup.Chat && _life is not null
+        if (mood is LineGroup.Greet or LineGroup.Chat && _life is not null
             && Neighbourhoods?.At(player.Position.X, player.Position.Y) is { } mix && DistrictVoices.Of(mix.Name) is { } voice
             && context.Random.NextDouble() < DistrictVoices.Chance)
             Say(best, voice[context.Random.Below(voice.Length)], context, 2.6);
-        else Say(best, group, context, 2.6);
+        else Say(best, mood, context, 2.6);
         _greetAt[best] = context.Tick + Ticks(90);
         _bumpAt[best] = context.Tick + Ticks(6);
         context.Publish(new PlayerGreeted(id, true));
