@@ -243,7 +243,7 @@ public partial class Main
         // the farm has a face of its own: a straw yellow band with its stamp (ctxidentiteit.js)
         var stamped = UiTheme.Column(8);
         var band = new PanelContainer();
-        band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Yellow, ContentMarginLeft = 14, ContentMarginTop = 4, ContentMarginBottom = 4 });
+        UiTheme.Panel(band, new PrintBox { BgColor = UiTheme.Yellow, ContentMarginLeft = 14, ContentMarginTop = 4, ContentMarginBottom = 4 });
         band.AddChild(UiTheme.Label(Word("businessui.farm.stamp"), UiTheme.ButtonSize, true));
         stamped.AddChild(band);
         menu.SizeFlagsVertical = Control.SizeFlags.ExpandFill;

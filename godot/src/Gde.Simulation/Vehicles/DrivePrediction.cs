@@ -33,10 +33,16 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
     private double _impact, _quiet;
     private int _stamp;
     private bool _aligned;
+    // what a correction moved and the picture has not yet caught up with
+    private double _slackX, _slackY, _slackZ, _slackTurn;
+    private const double Ease = 5, FarSlack = 3;
 
     public bool Active => _car is not null;
     public WorldPos Position => _car!.Position;
     public double Heading => _car!.Heading;
+    /// <summary>Where it is drawn: a correction of the host is eased in here instead of shaking the picture.</summary>
+    public WorldPos Drawn => new(_car!.X + _slackX, _car.Y + _slackY, _car.Z + _slackZ);
+    public double DrawnHeading => _car!.Heading + _slackTurn;
     public double Speed => _car!.Speed;
     /// <summary>How far a bike is up on one wheel.</summary>
     public double Tilt => _car!.Bike.Pitch;
@@ -57,6 +63,8 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
         // the same threshold and pause as the host has between two bangs
         if (closing >= 3 && _quiet <= 0) (_impact, _quiet) = (Math.Min(1, closing / 14), 0.35);
         _stamp = input.Stamp;
+        var left = Math.Exp(-Ease * dt);
+        (_slackX, _slackY, _slackZ, _slackTurn) = (_slackX * left, _slackY * left, _slackZ * left, _slackTurn * left);
         _trail[_next] = Now();
         _next = (_next + 1) % History;
         _count = Math.Min(_count + 1, History);
@@ -105,6 +113,8 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
         var turn = Math.IEEERemainder(heading - near.Heading, Math.Tau) * pull;
         var ds = (stamp != 0 || flight is not null || best > 0.25) ? (speed - near.Speed) * pull : 0;
         var d = flight is { } f ? Difference(f, near.Flight, pull) : default;
+        (_slackX, _slackY, _slackZ, _slackTurn) = (_slackX - dx, _slackY - dy, _slackZ - dz, _slackTurn - turn);
+        if (Square(_slackX) + Square(_slackY) + Square(_slackZ) > FarSlack * FarSlack) (_slackX, _slackY, _slackZ, _slackTurn) = (0, 0, 0, 0);
         _car.X += dx;
         _car.Y += dy;
         _car.Z += dz;
@@ -210,10 +220,11 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
     private void Restart(EntityId id, string spec, WorldPos at, double heading, double speed, CraftFlightState? flight)
     {
         _car = // the guest has the upgrades from the shared save of the host
-        vehicles.Ghost(spec, at.X, at.Y, heading, speed, vehicles.Find(id)?.Boost ?? DriveBoost.None);
+        vehicles.Ghost(spec, at.X, at.Y, heading, speed, vehicles.Find(id)?.Boost ?? DriveBoost.None, at.Height);
         if (flight is { } f) VehicleSystem.SetFlight(_car, at.Height, f);
         _id = id;
         (_count, _next, _impact, _stamp, _aligned) = (0, 0, 0, 0, false);
+        (_slackX, _slackY, _slackZ, _slackTurn) = (0, 0, 0, 0);
     }
 
     private static double Square(double v) => v * v;

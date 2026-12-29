@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Activities;
 using Gde.Football;
 using Gde.Game.Characters;
@@ -218,7 +219,7 @@ internal sealed partial class FootballStage : ActivityStage
     {
         if (!_numbers.TryGetValue(actor, out var label))
         {
-            AddChild(label = new Label3D { Text = number.ToString(), PixelSize = 0.006f, FontSize = 40, OutlineSize = 8, DoubleSided = false });
+            AddChild(label = new WorldSign { Text = number.ToString(), PixelSize = 0.006f, FontSize = 40, OutlineSize = 8, DoubleSided = false });
             _numbers[actor] = label;
         }
         var back = -Forward(heading);

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Anim;
 using Gde.Core;
 using Gde.Countryside;
@@ -54,7 +55,7 @@ public partial class OutdoorView : Node3D
     {
         (_life, _sky, _ground, _water, _animals) = (life, sky, ground, water, animals);
         for (var i = 0; i < _signs.Length; i++)
-            AddChild(_signs[i] = new Label3D
+            AddChild(_signs[i] = new WorldSign
             {
                 Text = iceSign, FontSize = 64, PixelSize = 0.005f, OutlineSize = 16, Modulate = new Color("d94f70"), OutlineModulate = Colors.White,
                 Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Visible = false,

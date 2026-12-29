@@ -18,8 +18,11 @@ public readonly record struct MapView(double X, double Y, Vector2 Centre, float 
 /// <summary>Drawing shared by the minimap and the big map.</summary>
 public static class MapPainter
 {
-    /// <summary>Below this scale the base map images say enough and vector tiles are left out.</summary>
-    public const float TileScale = 0.08f, CountryScale = 0.3f;
+    /// <summary>
+    /// Below TileScale the base map images say enough and vector tiles are left out. From CountryScale on the vectors
+    /// cover the countryside too and the images are not drawn: their 20 m pixels would smear under the flat fills.
+    /// </summary>
+    public const float TileScale = 0.08f, CountryScale = 0.15f;
 
     // drawn every frame: kept, and only used on the main thread. The draw calls copy what they are given.
     private static readonly List<(MapData.Tile Tile, Transform2D Transform)> _visible = [];

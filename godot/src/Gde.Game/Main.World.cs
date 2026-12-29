@@ -221,12 +221,36 @@ public partial class Main
         _street.FillActors(_people);
         if (_sideJobs?.Controller is { Working: true } harvest)
             Gde.Game.SideJobs.HarvestCrowd.Fill(_people, harvest.View, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
+        HarvestBeside();
         _decor?.Actors();
         _baskets?.Actors();
         _servicesView?.OnTick();
         StoryTick();
         TrailerActors();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
+    }
+
+    private Gde.Game.SideJobs.HarvestYard? _harvestYard;
+
+    // the weighbridge and the tipping trailer of the beet shift, built when the shift starts and gone with it
+    private void HarvestBeside()
+    {
+        if (_sideJobs?.Controller.BeetHeap is not { } heap)
+        {
+            _harvestYard?.QueueFree();
+            _harvestYard = null;
+            return;
+        }
+        var terrain = _session.World.Terrain!;
+        if (_harvestYard is null)
+        {
+            AddChild(_harvestYard = new Gde.Game.SideJobs.HarvestYard());
+            // the way in is where the player comes from at the start of the shift
+            _harvestYard.Build(heap, Math.Atan2(FocusY - heap.Y, FocusX - heap.X), (x, y) => !terrain.InBuilding(x, y) && !terrain.IsWater(x, y),
+                terrain.TerrainHeight, T("sidejobs.harvest.weighbridge"));
+        }
+        _harvestYard.Position = new Vector3((float)(heap.X - _originX), 0, (float)(heap.Y - _originY));
+        _harvestYard.Tip(Math.Sqrt((FocusX - heap.X) * (FocusX - heap.X) + (FocusY - heap.Y) * (FocusY - heap.Y)), GetProcessDeltaTime());
     }
 
     // around the stadium on a home match day some passers-by wear the club shirt; chosen when they appear
@@ -254,6 +278,7 @@ public partial class Main
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
         LeanCamera(delta);
+        LogCamera(delta);
         ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
@@ -287,6 +312,7 @@ public partial class Main
         }
         var (windX, windY) = _session.Weather.WindVelocity(FocusX, FocusY);
         _fleet.Wind = Math.Clamp(Math.Sqrt(windX * windX + windY * windY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1);
+        _fleet.Cleared = _activities?.StagedAt;
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);

@@ -189,11 +189,11 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     {
         var shadow = new ColorRect { Color = UiTheme.Pink, MouseFilter = Control.MouseFilterEnum.Ignore };
         var band = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var yellow = new StyleBoxFlat { BgColor = UiTheme.Yellow, BorderColor = UiTheme.Ink };
+        var yellow = new PrintBox { BgColor = UiTheme.Yellow, BorderColor = UiTheme.Ink };
         yellow.BorderWidthTop = yellow.BorderWidthBottom = (int)(5 * _s);
         yellow.ContentMarginLeft = yellow.ContentMarginRight = 120 * _s;
         yellow.ContentMarginTop = yellow.ContentMarginBottom = 26 * _s;
-        band.AddThemeStyleboxOverride("panel", yellow);
+        UiTheme.Panel(band, yellow);
 
         var row = UiTheme.Row((int)(20 * _s));
         var faces = UiTheme.Row((int)(-44 * _s));
@@ -239,7 +239,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     {
         var size = 118 * _s;
         var face = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(size, size) };
-        face.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Green, 0, (int)(4 * _s), (int)(size / 2)));
+        UiTheme.Panel(face, TitleArt.Box(UiTheme.Green, 0, (int)(4 * _s), (int)(size / 2)));
         face.AddChild(LoadingSigns.Rect("user", (int)(70 * _s), UiTheme.Paper));
         return face;
     }
@@ -261,7 +261,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         var column = Headed(_s, "samen", T("multiplayer.joining"));
         var stop = UiTheme.Button(T("multiplayer.leave"), Cancel!, true);
         stop.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        stop.AddThemeFontSizeOverride("font_size", (int)(22 * _s));
+        UiTheme.SetSize(stop, (int)(22 * _s));
         column.AddChild(stop);
         Strip(_back, column, _s);
         MouseGrab.Release();
@@ -324,7 +324,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         var column = UiTheme.Column((int)(14 * s));
         var head = UiTheme.Row((int)(18 * s));
         var sign = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        sign.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s), (int)(12 * s), (int)(12 * s)));
+        UiTheme.Panel(sign, TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s), (int)(12 * s), (int)(12 * s)));
         sign.AddChild(LoadingSigns.Rect(icon, (int)(48 * s)));
         head.AddChild(sign);
         var label = TitleArt.Label(title, (int)(60 * s));

@@ -15,6 +15,9 @@ public sealed partial class ActivitySystem
 
     private sealed record Item(string Set, string Id, string Key, double X, double Y, double Radius, double Depth, long Reward, bool Night, bool Dive, string? Anchor);
 
+    /// <summary>The factor of this player on money for finds; the game wires the story to it.</summary>
+    public Func<PlayerId, double>? Growth { get; set; }
+
     private Item[]? _items;
     private readonly Dictionary<int, HashSet<string>> _found = [];
     private readonly Dictionary<int, HashSet<string>> _catches = [];
@@ -121,7 +124,7 @@ public sealed partial class ActivitySystem
         _highCell[player.Id.Value] = cell;
         if (!_high.TryGetValue(player.Id.Value, out var seen)) _high[player.Id.Value] = seen = new(StringComparer.Ordinal);
         if (seen.Add(FormattableString.Invariant($"{cx}:{cy}")))
-            context.Publish(new HighPlaceReached(player.Id, above >= 12 ? "heuvel" : above >= 6 ? "duin" : above >= 3.5 ? "terp" : "dijk"));
+            context.Publish(new HighPlaceReached(player.Id, above >= 12 ? "heuvel" : above >= 6 ? "duin" : above >= 3.5 ? "terp" : "dijk", player.Position.X, player.Position.Y));
     }
 
     private void Collect(PlayerId player, Item item, SimContext context)
@@ -129,7 +132,8 @@ public sealed partial class ActivitySystem
         if (!_found.TryGetValue(player.Value, out var found)) _found[player.Value] = found = new(StringComparer.Ordinal);
         found.Add(item.Key);
         var progress = Progress(player, item.Set);
-        var reward = item.Reward + (progress.Found == progress.Total ? data.Collections[item.Set].AllBonus : 0);
+        // a find pays more the further the story of this player is, in whole fives
+        var reward = (long)Math.Round(item.Reward * (Growth?.Invoke(player) ?? 1) / 5) * 5 + (progress.Found == progress.Total ? data.Collections[item.Set].AllBonus : 0);
         if (reward > 0) wallet.Earn(player, reward, Find, context);
         context.Publish(new ItemDiscovered(player, item.Set, item.Id, progress.Found, progress.Total, reward));
     }

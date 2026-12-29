@@ -24,9 +24,10 @@ public sealed partial class JobCard : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
+        AddToGroup(UiZones.Panels);
         var paper = UiTheme.Sheet(UiTheme.Paper, 6);
         (paper.ContentMarginLeft, paper.ContentMarginRight, paper.ContentMarginTop, paper.ContentMarginBottom) = (24, 24, 18, 18);
-        AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(this, paper);
         CustomMinimumSize = new Vector2(Least, 0);
         AddChild(_column = UiTheme.Column(Gap));
         _extra = extra ?? new Control { Visible = false };
@@ -45,6 +46,12 @@ public sealed partial class JobCard : PanelContainer
     public void Below(float taken)
     {
         var top = Top + (taken > 0 ? taken + HudStyle.Gap : 0);
+        // a second card (a job and a game at once) goes under the first, never over it
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+        {
+            if (node == this) break;
+            if (node is JobCard { Visible: true } other) top += other.Size.Y + HudStyle.Gap;
+        }
         if (Mathf.IsEqualApprox(top, OffsetTop)) return;
         (OffsetTop, OffsetBottom) = (top, top);
         ResetSize();

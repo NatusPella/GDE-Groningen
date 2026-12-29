@@ -71,6 +71,17 @@ public static class UiTheme
     public static Font Body => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Regular.ttf");
     public static Font BodyBold => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
 
+    private static Font? _roadSign, _roadFigures;
+
+    /// <summary>
+    /// Lettering on everything that stands along a road or a track: Overpass, the free face closest to that of Dutch
+    /// signs. Not the body font: its zero has a slash. The baker sizes its boards to this face (SignBoards.cs).
+    /// </summary>
+    public static Font RoadSign => _roadSign ??= GD.Load<Font>("res://fonts/Overpass-SemiBold.ttf");
+
+    /// <summary>The heavier figures of speed and distance signs.</summary>
+    public static Font RoadFigures => _roadFigures ??= GD.Load<Font>("res://fonts/Overpass-Bold.ttf");
+
     public static Theme Theme => GD.Load<Theme>(ThemePath);
 
     /// <summary>A sheet of paper with an ink edge and a hard shadow.</summary>
@@ -88,6 +99,15 @@ public static class UiTheme
         box.SetCornerRadiusAll(Corner);
         box.SetContentMarginAll(Corner);
         return box;
+    }
+
+    /// <summary>A line straight over the world, white with a black edge: read over any ground, also when tinted.</summary>
+    public static void OverGround(Label label, int size)
+    {
+        label.AddThemeColorOverride("font_color", Colors.White);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.AddThemeFontSizeOverride("font_size", size);
     }
 
     public static Label Label(string text, int size = TextSize, bool condensed = false, Color? color = null)
@@ -177,17 +197,17 @@ public static class UiTheme
 
     // ---- text size and calm print: the theme and the labels that carry their own size
 
-    private const string SizeMeta = "gde_size";
+    private const string SizeMeta = "gde_size_";
     private static float _textFactor = 1;
     /// <summary>The setting "Rustig drukwerk": no raster, no misprint, no shadows.</summary>
     public static bool Calm { get; private set; }
     private static readonly Dictionary<StyleBoxFlat, (int Shadow, int Border)> _plates = [];
 
     /// <summary>A font size that follows the setting "Tekstgrootte".</summary>
-    public static void SetSize(Control control, int size)
+    public static void SetSize(Control control, int size, string name = "font_size")
     {
-        control.SetMeta(SizeMeta, size);
-        control.AddThemeFontSizeOverride("font_size", (int)Math.Round(size * _textFactor));
+        control.SetMeta(SizeMeta + name, size);
+        control.AddThemeFontSizeOverride(name, (int)Math.Round(size * _textFactor));
     }
 
     public static void UseText(Node root, float factor)
@@ -203,8 +223,10 @@ public static class UiTheme
         Resize(root);
         static void Resize(Node node)
         {
-            if (node is Control control && control.HasMeta(SizeMeta))
-                control.AddThemeFontSizeOverride("font_size", (int)Math.Round(control.GetMeta(SizeMeta).AsInt32() * _textFactor));
+            if (node is Control control)
+                foreach (var meta in control.GetMetaList())
+                    if (meta.ToString() is var key && key.StartsWith(SizeMeta, StringComparison.Ordinal))
+                        control.AddThemeFontSizeOverride(key[SizeMeta.Length..], (int)Math.Round(control.GetMeta(meta).AsInt32() * _textFactor));
             foreach (var child in node.GetChildren()) Resize(child);
         }
     }
@@ -227,6 +249,37 @@ public static class UiTheme
         }
     }
 
+    // ---- the one way a view dresses a control: what it gives is brought to the design here
+
+    /// <summary>Nothing drawn: a control that takes its look from what lies under it.</summary>
+    public static StyleBoxEmpty Nothing => new();
+
+    /// <summary>The sheet of a panel, with the ink edge and round corner of the design.</summary>
+    public static void Panel(Control control, StyleBox box) => State(control, "panel", box);
+
+    /// <summary>The sheet of one state of a control ("normal", "hover", ...), brought to the design as well.</summary>
+    public static void State(Control control, string state, StyleBox box)
+    {
+        if (box is StyleBoxFlat flat) Square(flat);
+        control.AddThemeStyleboxOverride(state, box);
+    }
+
+    // one edge width and one corner: a thin or a heavy edge and a corner of nearly 15 are the same design; bars, dots
+    // and one-sided rules keep their own shape
+    private static void Square(StyleBoxFlat box)
+    {
+        var edge = box.BorderWidthLeft;
+        if (edge is 2 or 3 or 5 && box.BorderWidthTop == edge && box.BorderWidthRight == edge && box.BorderWidthBottom == edge && box.CornerRadiusTopLeft >= 8)
+            box.SetBorderWidthAll(Edge);
+        if (box.CornerRadiusTopLeft is > 8 and < 22 && box.CornerRadiusBottomRight == box.CornerRadiusTopLeft) box.SetCornerRadiusAll(Corner);
+    }
+
+    /// <summary>A colour of the design on a control.</summary>
+    public static void Tint(Control control, string name, Color color) => control.AddThemeColorOverride(name, color);
+
+    /// <summary>One of the three faces on a control.</summary>
+    public static void Face(Control control, string name, Font font) => control.AddThemeFontOverride(name, font);
+
     public static PanelContainer Card(Control child)
     {
         var card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -247,4 +300,10 @@ public static class UiTheme
         box.AddThemeConstantOverride("separation", separation);
         return box;
     }
+}
+
+/// <summary>A box a view draws with its own fill: ink edges, no grey default.</summary>
+public partial class PrintBox : StyleBoxFlat
+{
+    public PrintBox() => BorderColor = UiTheme.Ink;
 }

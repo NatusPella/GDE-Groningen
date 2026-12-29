@@ -16,7 +16,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     /// <summary>Told the loose parts of every vehicle it draws.</summary>
     public Action<long, Gde.Vehicles.LooseParts, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Parts;
     /// <summary>Every tractor drawn, with its lift and PTO.</summary>
-    public Action<long, double, WorldPos, double, bool, bool, int, bool>? Gear { get; set; }
+    public Action<long, double, WorldPos, double, bool, bool, int, bool, bool>? Gear { get; set; }
 
     private readonly TrafficRigDraw _rigs = new();
     private const long Own = 1L << 40, PoliceFleet = 1L << 41;
@@ -104,7 +104,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         if (vehicle.Seat != 0) _own.Stop();
         else _ride.Stop();
         if (_own.Active && _ownId == vehicle.Id.Value)
-            vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+            vehicle = vehicle with { Position = _own.Drawn, Heading = _own.DrawnHeading, Speed = _own.Speed };
         else if (_ride.Active && _rideId == vehicle.Id.Value)
             vehicle = vehicle with { Position = _ride.Position, Heading = _ride.Heading, Speed = _ride.Speed };
         return true;
@@ -323,6 +323,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         }
     }
 
+    /// <summary>Where the own vehicle is drawn this frame: between two ticks, where the camera looks.</summary>
+    internal (long Id, WorldPos At, double Heading)? OwnShown { get; set; }
+
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
         GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0,
@@ -393,12 +396,13 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
-            if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
+            if (OwnShown is { } shown && id == shown.Id) pose = new(shown.At, shown.Heading);
+            else if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
             else if (_ride.Active && id == _rideId) pose = new(_ride.Position, _ride.Heading);
             // dented and wrecked are the three bits from Dented1 up
             var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);
             var driven = b.Occupants.Length > 0 && b.Occupants[0] is not null;
-            if (spec.HasImplements) Gear?.Invoke(id, spec.Length, grounded(pose.Position), pose.Heading, (b.Lamps & 1024) != 0, (b.Lamps & 2048) != 0, b.Arm, b.Spec == Gde.Economy.FarmDriveSystem.Combine);
+            if (spec.HasImplements) Gear?.Invoke(id, spec.Length, grounded(pose.Position), pose.Heading, (b.Lamps & 1024) != 0, (b.Lamps & 2048) != 0, b.Arm, Gde.Economy.FarmDriveSystem.IsHarvester(b.Spec), (b.Lamps & 4096) != 0);
             Parts?.Invoke(id, (Gde.Vehicles.LooseParts)(b.Looks >> 4), grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,

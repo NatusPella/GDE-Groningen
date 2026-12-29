@@ -108,6 +108,35 @@ internal static class HallDetail
         for (var k = -8; k <= 8; k++) t.P(5.65, k * 0.5, 3.05, 0.1, 0.8, 0.12, Gold, tower);
         for (var k = -5; k <= 5; k++)
             t.P(6.55, k * 0.55, 3.7 + (5 - Math.Abs(k)) * 0.22, 0.2, 2.0 + (5 - Math.Abs(k)) * 0.45, 0.24, 0xd9d6cc, tower);
+        // at eye height: the painted brick bands on the columns and along the foot of the walls, and the brass
+        // chandeliers low over the pews, so the church is recognised without looking up
+        const int Brick = 0xa4523a, Brass = 0xd6a84a;
+        for (var a = -14; a <= 14; a += 4)
+            foreach (var side in (int[])[-1, 1])
+            {
+                foreach (var y in (double[])[0.35, 1.9, 2.5, 3.1]) t.P(a, side * 6, y, 1.16, y < 1 ? 0.7 : 0.16, 1.16, Brick);
+                t.P(a, side * 6, 5.4, 1.35, 0.3, 1.35, Gold);
+            }
+        foreach (var side in (int[])[-1, 1])
+            for (var a = -21; a <= 21; a += 2)
+            {
+                // the doors stay free
+                if (Math.Abs(a - side * 8) < 3.5) continue;
+                t.P(a, side * (nave.Hw - 0.06), 0.7, 2, 1.4, 0.06, Brick);
+                t.P(a, side * (nave.Hw - 0.08), 1.45, 2, 0.12, 0.1, Stone);
+            }
+        foreach (var a in (double[])[-11, -1, 9])
+        {
+            t.P(a, 0, 9, 0.05, 8.6, 0.05, Dark);
+            t.P(a, 0, 4.7, 0.3, 0.5, 0.3, Brass);
+            foreach (var (da, dc) in new (double, double)[] { (0.9, 0), (-0.9, 0), (0, 0.9), (0, -0.9), (0.65, 0.65), (-0.65, 0.65), (0.65, -0.65), (-0.65, -0.65) })
+            {
+                t.P(a + da / 2, dc / 2, 4.5, Math.Max(0.06, Math.Abs(da)), 0.06, Math.Max(0.06, Math.Abs(dc)), Brass);
+                t.P(a + da, dc, 4.62, 0.18, 0.06, 0.18, Brass);
+                t.P(a + da, dc, 4.8, 0.07, 0.3, 0.07, White);
+                t.P(a + da, dc, 5.0, 0.08, 0.12, 0.08, 0xffd27a, null, GeoBuilder.Lamp);
+            }
+        }
         // grave slabs in the floor, beside the runner
         double[] slabs = [-17, -8, 1, 9, 18];
         for (var i = 0; i < slabs.Length; i++)

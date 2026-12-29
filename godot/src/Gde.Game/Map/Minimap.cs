@@ -35,6 +35,7 @@ public partial class Minimap : Control
     public Minimap(MapState state, Texts texts)
     {
         (_state, _texts) = (state, texts);
+        AddToGroup(Ui.UiZones.Panels);
         MouseFilter = MouseFilterEnum.Pass;
         SetAnchorsPreset(LayoutPreset.BottomLeft);
         OffsetLeft = Edge;
@@ -44,9 +45,9 @@ public partial class Minimap : Control
 
         var clip = new Panel { MouseFilter = MouseFilterEnum.Ignore, ClipChildren = ClipChildrenMode.Only };
         clip.SetAnchorsPreset(LayoutPreset.FullRect);
-        var paper = new StyleBoxFlat { BgColor = MapStyle.Meadow };
+        var paper = new PrintBox { BgColor = MapStyle.Meadow };
         paper.SetCornerRadiusAll(Corner);
-        clip.AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(clip, paper);
         _land = new MapCanvas(Paint);
         clip.AddChild(_land);
         AddChild(clip);
@@ -166,7 +167,7 @@ public partial class Minimap : Control
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
-    // the circle of the police: hatched while they see you, dashed around where they look once they lost you
+    // the circle of the police: hatched around where they last saw you, dashed around where they look once they lost you
     private void PaintSearch(MapCanvas canvas)
     {
         foreach (var area in _state.Areas)
@@ -179,7 +180,8 @@ public partial class Minimap : Control
                 canvas.DrawArc(centre, reach, i * MathF.Tau / 16, (i + 1.2f) * MathF.Tau / 16, 8, MapStyle.Police, 6, true);
             return;
         }
-        var (at, radius) = (_view.Centre, Ring / 2);
+        // it starts at the crime and only moves when the police spot the player again
+        var (at, radius) = (_state.PoliceAt is var (x, y) ? _view.ToScreen(x, y) : _view.Centre, Ring / 2);
         canvas.DrawCircle(at, radius, new Color(MapStyle.Police, 0.16f));
         var along = new Vector2(1, -1).Normalized();
         var across = along.Orthogonal();

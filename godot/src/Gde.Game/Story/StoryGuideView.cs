@@ -42,6 +42,7 @@ public partial class StoryGuideView : Node3D
         _bar.AnchorLeft = _bar.AnchorRight = 0.5f;
         _bar.AnchorTop = _bar.AnchorBottom = 1;
         (_bar.OffsetLeft, _bar.OffsetRight, _bar.OffsetTop, _bar.OffsetBottom) = (-200, 200, -175, -153);
+        Ui.UiTheme.OverGround(_status, 22);
         layer.AddChild(_status);
         _status.AnchorLeft = _status.AnchorRight = 0.5f;
         _status.AnchorTop = _status.AnchorBottom = 1;
@@ -68,8 +69,12 @@ public partial class StoryGuideView : Node3D
     /// <summary>What the running stage asks right now, for the maps; null when it asks nothing.</summary>
     public StoryGuide? Guide => _active ? _guide : null;
 
+    private const double LimoNear = 12, LimoFar = 80;
+    private WorldPos _player;
+
     public void Update(WorldPos player, double originX, double originY)
     {
+        _player = player;
         _active = _session.StoryWorld.Describe(_me, _session.StoryWorld.Now(_session.Simulation.TickCount), _guide, player);
         var spots = _active ? _guide.Spots.Count : 0;
         while (_spots.Count < spots)
@@ -154,6 +159,17 @@ public partial class StoryGuideView : Node3D
                 status += "\n" + string.Format(_text("story.rule.speed"), Math.Round(Math.Abs(Speed) * 3.6), Math.Round(limit * 3.6));
             }
         }
+        // how close whoever is on your tail is (game/js/hud_panel.js updateLimoMeter): the block fills as it closes in
+        if (_active)
+            foreach (var m in _guide.Movers)
+            {
+                if (m.Kind != MoverKind.Pursuer) continue;
+                var gap = Math.Sqrt((m.X - _player.X) * (m.X - _player.X) + (m.Y - _player.Y) * (m.Y - _player.Y));
+                rough |= gap < LimoNear;
+                status += (status.Length > 0 ? "\n" : "")
+                    + string.Format(_text("story.rule.limo"), Gde.Ui.HudText.BlockText(Math.Clamp(1 - gap / LimoFar, 0, 1)), (int)gap);
+                break;
+            }
         _status.Modulate = rough ? UiTheme.Alert : Colors.White;
         if (_active && _guide.Alert > 0) status += $"  ! {Gde.Ui.HudText.BlockText(_guide.Alert)}";
         if (_active && _guide.TargetHeight > 0) status += $"  ↑ {(int)_guide.TargetHeight} m";
@@ -167,8 +183,8 @@ public partial class StoryGuideView : Node3D
     {
         while (_cars.Count <= slot)
         {
-            var node = new MeshInstance3D { Mesh = Gde.Game.VehicleModels.Models.Mesh(_session.VehicleCatalog["trekkerlimo"]), Visible = false };
-            Gde.Game.VehicleModels.Models.Apply(node, new Color("1b1c1f"));
+            var node = ModelRegister.Vehicle("trekkerlimo", new Color("1b1c1f"));
+            node.Visible = false;
             AddChild(node);
             _cars.Add(node);
         }

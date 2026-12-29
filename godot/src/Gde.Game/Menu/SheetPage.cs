@@ -43,7 +43,7 @@ public sealed partial class SheetPage(Pages pages, int[]? only = null) : VBoxCon
         foreach (var index in tabs.Length > 1 ? tabs : [])
         {
             var button = new Button { Text = pages.Tabs[index], ToggleMode = true, ButtonGroup = group, ButtonPressed = index == tabs[0] };
-            button.AddThemeFontSizeOverride("font_size", 22);
+            UiTheme.SetSize(button, UiTheme.HelpSize);
             button.Pressed += () =>
             {
                 _list.Tab = index;

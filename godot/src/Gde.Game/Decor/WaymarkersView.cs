@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Decor;
@@ -36,7 +37,7 @@ public sealed partial class WaymarkersView(Func<(double X, double Y)> origin, Fu
             _rings[i].AddChild(new MeshInstance3D { Name = "pole", Mesh = pole });
         }
         AddChild(_pad = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 7, BottomRadius = 7, Height = 0.05f, Material = beam }, Visible = false });
-        AddChild(_sign = new Label3D { FontSize = 72, PixelSize = 0.012f, OutlineSize = 24, OutlineModulate = new Color(0.18f, 0.37f, 0.66f), Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Visible = false });
+        AddChild(_sign = new WorldSign { FontSize = 72, PixelSize = 0.012f, OutlineSize = 24, OutlineModulate = new Color(0.18f, 0.37f, 0.66f), Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Visible = false });
     }
 
     public override void _Process(double delta)

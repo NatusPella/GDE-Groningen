@@ -27,6 +27,7 @@ public sealed partial class ActivitiesView : Node3D
     private readonly ActivityProps _props = new();
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
+    private readonly CourseSet _course = new();
     private readonly SceneFrame _frame = new();
 
     /// <summary>What this player sees of a running game; Kind is None without one.</summary>
@@ -83,7 +84,7 @@ public sealed partial class ActivitiesView : Node3D
     {
         set
         {
-            _scene.Ground = _groundOf = value;
+            _scene.Ground = _course.Ground = _groundOf = value;
             if (_ghost is not null) _ghost.Ground = value;
         }
     }
@@ -97,7 +98,11 @@ public sealed partial class ActivitiesView : Node3D
     private GhostCar _ghost = null!;
     private readonly FerrisWheel _wheel = new();
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
-    public bool HidesPlayer => _scene.HidesPlayer;
+    public bool HidesPlayer => _scene.HidesPlayer || _course.Active;
+    /// <summary>A board, lane or wall with its own camera stands in the picture.</summary>
+    public bool Staged => _course.Active;
+
+    public (double X, double Y)? StagedAt => _course.Spot;
 
     /// <summary>Where an activity starts, to try it out.</summary>
     /// <summary>Whether this player has a line in the water.</summary>
@@ -111,6 +116,8 @@ public sealed partial class ActivitiesView : Node3D
     /// <summary>Starts an activity as the start prompt would (for tests from the command line).</summary>
     public void Start(string activity)
     {
+        // one at a time: the game still running (and its camera) goes first
+        if (_system.RunOf(_me) is not null) _send(new QuitActivity(_me));
         (_running, _runningDifficulty, _runningOption) = (activity, Difficulty.Normal, 0);
         _send(new StartActivity(_me, activity));
     }
@@ -121,6 +128,7 @@ public sealed partial class ActivitiesView : Node3D
         AddChild(_sports);
         AddChild(_ghost = new GhostCar(_system, _me) { Ground = _groundOf });
         AddChild(_scene);
+        AddChild(_course);
         AddChild(_wheel);
         _panel = new ActivityPanel();
         AddChild(_panel);
@@ -143,11 +151,7 @@ public sealed partial class ActivitiesView : Node3D
         var material = new StandardMaterial3D { AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 2f }, Position = new Vector3(0, 0.15f, 0), MaterialOverride = material });
         node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 4 }, Position = new Vector3(0, 2, 0), MaterialOverride = material });
-        node.AddChild(new Label3D
-        {
-            Text = title, Position = new Vector3(0, 4.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 64, PixelSize = 0.01f, OutlineSize = 16,
-        });
+        node.AddChild(Ui.WorldText.Marker(title, 4.6f));
         return node;
     }
 
@@ -162,7 +166,7 @@ public sealed partial class ActivitiesView : Node3D
         foreach (var (spot, node) in _markers)
         {
             // no start rings across a set that is being played on
-            var near = _frame.Kind == SceneKind.None
+            var near = _frame.Kind == SceneKind.None && !_course.Active && _system.RunOf(_me) is null
                 && Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
             node.Visible = near;
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
@@ -183,6 +187,7 @@ public sealed partial class ActivitiesView : Node3D
         _near = run is null && _frame.Kind == SceneKind.None && !_system.IsBusy(_me) ? Nearest() : null;
         _scene.Show(_frame, originX, originY, delta, T);
         _props.Show(run, _system.Data, originX, originY);
+        _course.Show(run, run is null || _system.ActivityOf(_me) is not { } playing ? null : SpotOf(playing), _aim, originX, originY, delta);
         _sports.Show(run, originX, originY);
         _ghost.Show(originX, originY);
         _wheel.Show(run is WheelRun { Done: false } || run is null && _frame.Activity == "hoogvlieger", originX, originY, focusX, focusY, delta, _groundOf);
@@ -212,7 +217,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" => 2, _ => 1 };
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" or "climb" => 2, _ => 1 };
 
     private string Prompt()
     {
@@ -223,7 +228,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" ? def.Rules : "tune")}.{_option % Options(def)}");
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" or "climb" ? def.Rules : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
@@ -370,6 +375,12 @@ public sealed partial class ActivitiesView : Node3D
         if (finished.Place > 0) _ranking.Add(finished);
         if (finished.Player != _me) return;
         var def = _system.Data.Find(finished.Activity)!;
+        // the climb without a clock has no result card: the top and the view are the reward
+        if (def.Rules == "climb" && _runningOption == 1)
+        {
+            Toast(T("activitiesui.climb.top"), 8);
+            return;
+        }
         _result = finished;
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
@@ -381,11 +392,12 @@ public sealed partial class ActivitiesView : Node3D
     {
         Head(def);
         _card.Rows.Add(new CardRow(T(def.Goal)));
-        if (def.Medals is { } medals)
+        var free = def.Rules == "climb" && _option % Options(def) == 1;
+        if (def.Medals is { } medals && !free)
             for (var i = medals.Length - 1; i >= 0; i--)
                 _card.Rows.Add(new CardRow(F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]))));
-        if (def.Together != Together.Solo) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
-        if (_system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
+        if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
+        if (!free && _system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
             _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
     }
 
@@ -407,7 +419,7 @@ public sealed partial class ActivitiesView : Node3D
         else if (run is not null && _system.Data.Find(_running) is { } def)
         {
             Head(def);
-            if (def.Medals is not null)
+            if (def.Medals is not null && !run.Unranked)
             {
                 var medal = _system.Record(_me, def.Id, _runningDifficulty, _runningOption)?.Medal ?? 0;
                 _card.Medals = medal;
@@ -417,7 +429,7 @@ public sealed partial class ActivitiesView : Node3D
             }
             if (run is CheckpointRun { Time: > 0 } race) _card.Clock = ActivityFormat.Time(race.Time);
             // a game on a field counts in its own status line
-            if (_frame.Kind == SceneKind.None) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
+            if (_frame.Kind == SceneKind.None && !run.Unranked) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
             Lines(_frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus());
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())

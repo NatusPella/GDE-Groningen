@@ -32,7 +32,7 @@ public sealed partial class ShopFrame : Control
         AddChild(_podium);
 
         var head = new PanelContainer();
-        head.AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 6));
+        UiTheme.Panel(head, UiTheme.Sheet(UiTheme.Paper, 6));
         _podium.AddChild(head);
         var headRoom = new MarginContainer();
         foreach (var side in new[] { "margin_left", "margin_right" }) headRoom.AddThemeConstantOverride(side, 21);
@@ -43,7 +43,7 @@ public sealed partial class ShopFrame : Control
         _main = new PanelContainer { ClipContents = true };
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         sheet.SetContentMarginAll(27);
-        _main.AddThemeStyleboxOverride("panel", sheet);
+        UiTheme.Panel(_main, sheet);
         _podium.AddChild(_main);
         Place(_main, HeadTop + HeadHigh + Gap, -(FootBottom + FootHigh + 12), true);
 
@@ -55,11 +55,11 @@ public sealed partial class ShopFrame : Control
         var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         foot.AddChild(spacer);
         _toast = new PanelContainer { Visible = false, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        _toast.AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 4));
+        UiTheme.Panel(_toast, UiTheme.Sheet(UiTheme.Paper, 4));
         _toast.AddChild(_status = UiTheme.Label("", UiTheme.TextSize));
         foot.AddChild(_toast);
         var keys = _keys = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        keys.AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 4));
+        UiTheme.Panel(keys, UiTheme.Sheet(UiTheme.Paper, 4));
         keys.AddChild(_hints = UiTheme.Row(21));
         foot.AddChild(keys);
         Resized += Arrange;
@@ -125,7 +125,7 @@ public sealed partial class ShopFrame : Control
     public void Say(string message, bool good = false)
     {
         _status.Text = message;
-        _status.AddThemeColorOverride("font_color", good ? UiTheme.Green : UiTheme.Ink);
+        UiTheme.Tint(_status, "font_color", good ? UiTheme.Green : UiTheme.Ink);
         _toast.Visible = message.Length > 0;
         _quiet = 5;
     }

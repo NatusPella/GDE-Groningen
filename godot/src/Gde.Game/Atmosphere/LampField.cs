@@ -42,7 +42,7 @@ public partial class LampField : Node3D
 
     // where the glass sits on each prop (Props.Create)
     private static readonly Vector3[] Street = [new(0, 6.85f, 1.55f)], Lantern = [new(0, 4.5f, 0)], Path = [new(0, 4.3f, 0)],
-        Mast = [new(-0.7f, 11.85f, 0), new(0.7f, 11.85f, 0)];
+        Mast = [new(0, 11.95f, -2.4f), new(0, 11.95f, 2.4f)];
 
     private static Vector3[] HeadsOf(InstanceKind kind) => kind switch
     {

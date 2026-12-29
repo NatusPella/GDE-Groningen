@@ -82,6 +82,17 @@ public static class RulesCodeTests
             .Select(RulesSource.Relative),
         "AddSurfaceFromArrays; gebruik mesh.AddSurface (MeshSurfaces)");
 
+    // a small 3D picture has pipelines of its own: without the warm-up the first one opened stands still for seconds
+    [Test]
+    public static void EveryPreviewViewIsWarmedBehindTheLoadingScreen()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        RulesSource.NoFindings(
+            Code().SelectMany(f => Regex.Matches(RulesSource.Lex(File.ReadAllText(f)).Code, @"class (\w+)[^{;]*:\s*SubViewportContainer\b")
+                .Select(m => m.Groups[1].Value)).Where(name => !warm.Contains($"{name}(", StringComparison.Ordinal)),
+            "preview niet opgewarmd in Main.Warm.cs (PreviewWarmup)");
+    }
+
     [Test]
     public static void NoDutchPlayerTextInCode()
     {

@@ -2,7 +2,10 @@ using Gde.Core;
 
 namespace Gde.Activities;
 
-/// <summary>Twelve metres up: hold Left or Right to reach and grip with that hand; arms tire, big holds rest.</summary>
+/// <summary>
+/// Twelve metres up: hold Left or Right to reach and grip with that hand; arms tire, big holds rest. Option 1 is the
+/// climb without a clock: nothing counts, the arms last, and at the top there is the view.
+/// </summary>
 public sealed class ClimbRun : ActivityRun
 {
     private const double Height = 12, HalfWidth = 1.6, RowGap = 0.6, ReachTime = 0.7, AutoReach = 1.2, ReachUp = 0.85,
@@ -31,9 +34,14 @@ public sealed class ClimbRun : ActivityRun
     public IReadOnlyList<Hold> Holds => _holds;
     public double Body => _body;
     public double Arms => _arms;
+    /// <summary>The hold the left (0) or right (1) hand has or is reaching for.</summary>
+    public Hold? HandHold(int hand) => _hands[hand].Target ?? _hands[hand].Hold;
+    private readonly bool _free;
+    public override bool Unranked => _free;
 
     public ClimbRun(RunSetup setup)
     {
+        _free = setup.Option == 1;
         // one route per game day; a contest always climbs the first
         var rng = new DeterministicRandom(Seeds[Math.Max(0, setup.World.Day - 1) % Seeds.Length]);
         var holds = new List<Hold>();
@@ -85,7 +93,7 @@ public sealed class ClimbRun : ActivityRun
         if (!_started && !Holding(Buttons.Left | Buttons.Right)) return;
         _started = true;
         _time += dt;
-        Score = _time;
+        if (!_free) Score = _time;
         if (Holding(Buttons.Secondary) && !_chalked) { _chalked = true; _arms = Math.Min(1, _arms + Chalk); Cue("chalk"); }
         var gripped = 0;
         var fresh = false;
@@ -125,6 +133,7 @@ public sealed class ClimbRun : ActivityRun
             else if (gripped == 2) _arms = Math.Max(0, _arms - Both * (bigOne ? 0.5 : 1) * dt);
             else if (gripped == 1) _arms = Math.Max(0, _arms - One * (bigOne ? 0.55 : 1) * dt);
         }
+        if (_free) _arms = 1;
         var high = Math.Max(_hands[0].Hold?.H ?? -1, _hands[1].Hold?.H ?? -1);
         if (high >= 0)
         {
@@ -134,7 +143,7 @@ public sealed class ClimbRun : ActivityRun
         }
         _ground = _body < 0.25;
         if (!_ground && (gripped == 0 || _arms <= 0)) { Fall(); return; }
-        if (high >= Height - 0.01) { Finish(_time + _penalty); return; }
+        if (high >= Height - 0.01) { Cue("top"); Finish(_free ? 0 : _time + _penalty); return; }
         if (!fresh && Holding(Buttons.Left) && Holding(Buttons.Right) && gripped == 2)
         {
             var a = _hands[0].Hold!;
@@ -154,6 +163,6 @@ public sealed class ClimbRun : ActivityRun
         _body = 0;
         _arms = 1;
         _chalked = false;
-        if (_falls >= Tries) Finish(_time + _penalty, failed: true);
+        if (_falls >= Tries && !_free) Finish(_time + _penalty, failed: true);
     }
 }

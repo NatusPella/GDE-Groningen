@@ -28,6 +28,9 @@ public static class ModelRegister
     /// <summary>The converted animal models with their skeletons.</summary>
     public static AnimalMeshes Animals => _animals ??= new(GamePaths.Asset("models", "dieren"));
 
+    /// <summary>The vehicles of the register, for a fleet of them.</summary>
+    public static VehicleCatalog Vehicles => Catalog;
+
     private static VehicleCatalog Catalog => _catalog ??= VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
 
     private static Mesh Once(string key, Func<FaunaMeshes.Builder> build, Basis? turn = null)
@@ -152,8 +155,9 @@ public static class ModelRegister
     public static MeshInstance3D Vehicle(string id, Color? paint = null, VehicleLod lod = VehicleLod.Near, VehicleLights lights = VehicleLights.None)
     {
         var spec = Catalog[id];
-        var instance = new MeshInstance3D { Mesh = Models.Mesh(spec, lod) };
-        Models.Apply(instance, paint ?? Models.DefaultPaint(spec), lights);
+        var colour = paint ?? Models.DefaultPaint(spec);
+        var instance = new RollingVehicle { Mesh = Models.Mesh(spec, lod), Spec = spec, Paint = colour, Lights = lights };
+        Models.Apply(instance, colour, lights);
         return instance;
     }
 

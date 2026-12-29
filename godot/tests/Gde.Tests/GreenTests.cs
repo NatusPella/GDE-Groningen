@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Gde.World;
 
 namespace Gde.Tests;
@@ -35,6 +36,21 @@ public static class GreenTests
     }
 
     [Test]
+    public static void UnmappedGroundGetsShortGrassThatFollowsThePhoto()
+    {
+        List<Vector3> corners = [];
+        List<GreenKind> kinds = [];
+        Square(corners, kinds, 0, 0, 250, 250, 0, GreenKind.Bare);
+        Square(corners, kinds, 6, 0, 10, 250, 0.05f, GreenKind.Blocked);
+        var plants = new List<Plant>();
+        GreenScatter.Plan(GreenScatter.Split([.. corners], [.. kinds], 0, 0)[0], 0, 0, 1000, 2000, 1, 6, plants);
+        Check.That(plants.Count > 100, $"tufts {plants.Count}");
+        Check.That(plants.All(p => p.Type == GreenType.Grass && (p.Colour & GreenScatter.WhereGreen) != 0), "only marked tufts");
+        Check.That(plants.All(p => p.Height < 0.3f), "mown short, also along the kerb");
+        Check.That(plants.All(p => p.X <= 6.3f || p.X >= 9.7f), "no grass on the road");
+    }
+
+    [Test]
     public static void TheSamePatchGivesTheSamePlants()
     {
         List<Plant> one = [], two = [];
@@ -44,6 +60,23 @@ public static class GreenTests
         two.Clear();
         GreenScatter.Plan(Meadow(), 0, 0, 1000, 2000, 0.45f, 0, two);
         Check.That(two.All(p => p.Type == GreenType.Shrub), "only shrubs in the outer ring");
+    }
+
+    // runs for every cell that streams in: only what it keeps may be new, not a growing list per patch
+    [Test]
+    public static void SplittingACellAllocatesLittleMoreThanItKeeps()
+    {
+        List<Vector3> corners = [];
+        List<GreenKind> kinds = [];
+        for (var x = 0; x < 100; x++)
+        for (var z = 0; z < 100; z++)
+            Square(corners, kinds, x * 2.5f, z * 2.5f, x * 2.5f + 2.4f, z * 2.5f + 2.4f, 0, GreenKind.Meadow);
+        Vector3[] all = [.. corners];
+        GreenKind[] of = [.. kinds];
+        GreenScatter.Ground[] split = [];
+        var allocated = Check.Allocated(() => split = GreenScatter.Split(all, of, 0, 0));
+        var kept = split[0].Corners.Length * 12 + split[0].Kinds.Length * Unsafe.SizeOf<GreenKind>() + split.Sum(p => p.Triangles.Length * 4);
+        Check.That(allocated < kept + 64 * 1024, $"allocated {allocated} bytes for {kept} kept");
     }
 
     [Test]

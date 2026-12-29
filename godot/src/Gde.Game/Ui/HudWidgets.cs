@@ -18,7 +18,7 @@ public static class HudStyle
         var card = UiTheme.Card(content);
         var box = UiTheme.Sheet(UiTheme.Paper, 4);
         (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (horizontal, horizontal, vertical, vertical);
-        card.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(card, box);
         card.Visible = false;
         return card;
     }
@@ -124,7 +124,7 @@ public partial class BlocksView(HudIcon sign, Color full) : Control
         for (var i = 0; i < Total; i++)
         {
             var box = new Rect2(Icon + 12 + i * (Block + Gap), (Icon - High) / 2, Block, High);
-            var plate = new StyleBoxFlat { BgColor = i < _filled ? color : UiTheme.Paper2, BorderColor = UiTheme.Ink };
+            var plate = new PrintBox { BgColor = i < _filled ? color : UiTheme.Paper2, BorderColor = UiTheme.Ink };
             plate.SetBorderWidthAll(3);
             plate.SetCornerRadiusAll(5);
             DrawStyleBox(plate, box);

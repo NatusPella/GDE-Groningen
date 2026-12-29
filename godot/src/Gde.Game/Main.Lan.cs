@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
+using Gde.Game.Settings;
 using Gde.Net;
 using Gde.Net.Online;
 using Gde.Story;
@@ -179,6 +180,7 @@ public partial class Main
                 // the train or bus moves this player: where it is drawn here, else where the host has this player
                 var at = CarriedHere() ?? me.Position;
                 (_walkX, _walkY, _walkZ, _driving) = (at.X, at.Y, at.Height, false);
+                TickCarried(at);
             }
             else if (guest.TryGetMyVehicle(out var mine))
             {
@@ -192,14 +194,33 @@ public partial class Main
                 }
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
-                (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
+                // the command above drove the own prediction one step: that is the state of this tick
+                if (guest.TryGetMyVehicle(out var after)) mine = after;
+                _ownPose.Tick(mine.Id.Value, new(mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading));
+                _speed = mine.Speed;
             }
             else
             {
                 if (_driving) (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
+                _ownPose.Reset();
                 Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
+            TickRides();
+            CameraScene();
+            TickTruth();
         }
+        // between the last two ticks, as the host and an offline game draw it
+        guest.OwnShown = null;
+        if (_craft is not null) _craft.Blend = _accumulator / Simulation.TickSeconds;
+        if (_driving && guest.TryGetMyVehicle(out var shown) && _ownPose.Holds(shown.Id.Value))
+        {
+            ShowOwn();
+            _speed = shown.Speed;
+            // the camera swings in behind, as for the host
+            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * Handling.Recenter(_options.CameraBack));
+            guest.OwnShown = (shown.Id.Value, new WorldPos(_x, _y, _z), Math.PI / 2 - _heading);
+        }
+        else ShowCarried();
         // not before the screens are this player's own: a scene cued before that was lost with the old director
         if (!_guestEntered) return;
         _guestEvents.Clear();
@@ -332,7 +353,7 @@ public partial class Main
                 Send(new EnterVehicle(Me, vehicle.Id));
                 _audio?.PlayCarDoor(vehicle.Position);
                 (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
-                (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+                _ownPose.Reset();
             });
         if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;

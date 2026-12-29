@@ -153,7 +153,7 @@ public partial class AtmosphereDirector : Node3D
             AdjustmentEnabled = true,
             SsrMaxSteps = 32,
             SsaoRadius = 1.2f,
-            SsaoIntensity = 2.6f,
+            SsaoIntensity = 1.8f,
             SsaoPower = 1.6f,
             SsaoLightAffect = 0.15f,
             SsilRadius = 4,
@@ -346,7 +346,7 @@ public partial class AtmosphereDirector : Node3D
         _light.LightColor = mood.Sun.Lerp(new Color(1, 0.97f, 0.88f), heat * 0.6f);
         _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f) * (1 + 0.3f * heat);
         _environment.AmbientLightColor = mood.AmbientGround.Lerp(mood.AmbientSky, 0.7f).Lerp(Colors.White, flash * 0.6f);
-        _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.7f * (1 + overcast * 0.2f * day) + flash;
+        _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.875f * (1 + overcast * 0.2f * day) + flash;
         _environment.TonemapExposure = mood.Exposure * (1 + 0.07f * heat);
 
         if (Film is { } film) Grade(film, camera, elevation);
@@ -364,6 +364,9 @@ public partial class AtmosphereDirector : Node3D
         // the low sun lights more dust, and a hot afternoon is hazier
         var lowSun = (float)Looks.LowSun(elevation, night);
         var haze = 0.00035f * HazeShare * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
+        // on a hot day the distance bleaches to a warm white, so that the heat is seen and not only felt
+        var bleach = heat * day;
+        fog = fog.Lerp(Bleached, bleach * 0.45f);
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
@@ -409,7 +412,7 @@ public partial class AtmosphereDirector : Node3D
         {
             _skyWait = SkyInterval;
             _skyMaterial.SetShaderParameter("zenith", mood.Zenith.Lerp(Grey(mood.Zenith), overcast * 0.7f));
-            _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), overcast * 0.6f));
+            _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), overcast * 0.6f).Lerp(Bleached, bleach * 0.6f));
             _skyMaterial.SetShaderParameter("ground", fog);
             _skyMaterial.SetShaderParameter("glow", mood.Glow);
             _skyMaterial.SetShaderParameter("glow_strength", glow);
@@ -512,6 +515,8 @@ public partial class AtmosphereDirector : Node3D
     public float SkylineFogDensity { get; private set; }
     /// <summary>Factor on the haze of a clear day, lower with a wider view distance (ViewRange).</summary>
     public float HazeShare { get; set; } = 1;
+
+    private static readonly Color Bleached = new(0.93f, 0.91f, 0.84f);
 
     private static Color Grey(Color c)
     {

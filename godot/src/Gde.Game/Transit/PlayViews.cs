@@ -71,10 +71,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private static Label Banner(Control.LayoutPreset preset, float top)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", 24);
-        label.AddThemeColorOverride("font_color", UiTheme.Paper);
-        label.AddThemeColorOverride("font_outline_color", UiTheme.Ink);
-        label.AddThemeConstantOverride("outline_size", 8);
+        label.ThemeTypeVariation = "WorldLabel";
         label.SetAnchorsAndOffsetsPreset(preset);
         label.GrowHorizontal = Control.GrowDirection.Both;
         label.OffsetTop = label.OffsetBottom = top;
@@ -130,9 +127,26 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         GetViewport().SetInputAsHandled();
     }
 
-    public void Update(WorldPos at, bool onFoot, bool blocked, double originX, double originY, double delta)
+    // the glider or the pigeon of this player between its last two ticks
+    private readonly Driving.TickPose _flown = new();
+    private double _blend;
+    private Vector3 _wantedBefore;
+
+    /// <summary>After every tick.</summary>
+    public void Tick()
+    {
+        var id = me();
+        if (session.Craft.Gliders.Of(id) is { } glider)
+            _flown.Tick(1, new(glider.X, glider.Y, session.World.GroundHeight(glider.X, glider.Y) + glider.Altitude + 1.2, glider.Heading));
+        else if (session.Craft.Pigeons.Of(id) is { } bird)
+            _flown.Tick(2, new(bird.X, bird.Y, session.World.GroundHeight(bird.X, bird.Y) + bird.Altitude, bird.Heading));
+        else _flown.Reset();
+    }
+
+    public void Update(WorldPos at, bool onFoot, bool blocked, double originX, double originY, double delta, double blend = 1)
     {
         (_at, _onFoot, _blocked) = (at, onFoot && !blocked, blocked);
+        _blend = blend;
         var id = me();
         var input = GameInput.Shared;
         double Axis(string plus, string minus) => input.Strength(plus) - input.Strength(minus);
@@ -144,7 +158,8 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         _driving = speed is not null || service is not null;
         _lineLeft -= delta;
 
-        _prompting = _onFoot && !Controlling && speed is null;
+        // during a game of its own nothing else asks for a key
+        _prompting = _onFoot && !Controlling && speed is null && session.Activities.RunOf(id) is null;
         Say(_prompt, !_prompting ? null
             : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
             : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")
@@ -170,7 +185,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         {
             send(new GliderControl(id, Axis("air_right", "air_left"), Axis("air_back", "air_forward")));
             var ground = session.World.GroundHeight(glider.X, glider.Y);
-            Fly(_glider, glider.X, glider.Y, ground + glider.Altitude + 1.2, glider.Heading, (float)(-glider.Turn * 0.4), 18, 5, originX, originY, delta);
+            Fly(1, _glider, new(glider.X, glider.Y, ground + glider.Altitude + 1.2, glider.Heading), (float)(-glider.Turn * 0.4), 18, 5, originX, originY, delta);
             Say(_info, T("transit.glider.hud", (int)glider.Altitude, (int)(glider.Speed * 3.6), (-glider.Sink).ToString("0.0", Gde.Core.DutchCulture.Culture)));
         }
         else if (bird is not null)
@@ -178,7 +193,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             var drop = input.Strength("foot_use") > 0.5;
             send(new PigeonControl(id, Axis("air_right", "air_left"), input.Strength("air_up") - input.Strength("air_down"), drop));
             var ground = session.World.GroundHeight(bird.X, bird.Y);
-            Fly(_bird, bird.X, bird.Y, ground + bird.Altitude, bird.Heading, (float)(-bird.Turn * 0.6), 2.2f, 0.7f, originX, originY, delta);
+            Fly(2, _bird, new(bird.X, bird.Y, ground + bird.Altitude, bird.Heading), (float)(-bird.Turn * 0.6), 2.2f, 0.7f, originX, originY, delta);
             Say(_info, T("transit.pigeon.hud", bird.Score, (int)bird.Altitude, bird.Fries) + "\n" + _pigeons.Lines(bird));
         }
         else if (atc is not null)
@@ -227,8 +242,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         return board + line + "\n" + T("sidejobsui.train.keys");
     }
 
-    private void Fly(Node3D model, double x, double y, double height, double heading, float roll, float back, float up, double originX, double originY, double delta)
+    private void Fly(long key, Node3D model, Driving.Pose now, float roll, float back, float up, double originX, double originY, double delta)
     {
+        var (x, y, height, heading) = _flown.Holds(key) ? _flown.At(_blend) : now;
         var position = new Vector3((float)(x - originX), (float)height, (float)(y - originY));
         var forward = new Vector3((float)Math.Cos(heading), 0, (float)Math.Sin(heading));
         model.Position = position;
@@ -241,7 +257,14 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             _camera.MakeCurrent();
         }
         // the world origin shifts while flying: never lag more than the arm
-        else _camera.Position = _camera.Position.DistanceTo(wanted) > back ? wanted : _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8));
+        else if (_camera.Position.DistanceTo(wanted) > back) _camera.Position = wanted;
+        else
+        {
+            static System.Numerics.Vector3 N(Vector3 v) => new(v.X, v.Y, v.Z);
+            var to = Driving.FollowEase.Step(N(_camera.Position), N(_wantedBefore), N(wanted), delta);
+            _camera.Position = new Vector3(to.X, to.Y, to.Z);
+        }
+        _wantedBefore = wanted;
         _camera.LookAt(position + forward * 4);
     }
 }

@@ -79,7 +79,7 @@ public partial class Hud
             var knobs = UiTheme.Row(21);
             var controller = UiKit.Knob("game-controller", Word("ui.k.controller"), () => { pad = !pad; Show("controller"); });
             if (pad)
-                foreach (var state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) controller.AddThemeStyleboxOverride(state, UiTheme.Chosen(6));
+                foreach (var state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) UiTheme.State(controller, state, UiTheme.Chosen(6));
             knobs.AddChild(controller);
             knobs.AddChild(UiKit.Knob("hand", Word("ui.k.touch"), () => { _focusSetting = "touch"; OpenMenu("systeem", "instellingen"); }));
             knobs.AddChild(UiKit.Knob("graduation-cap", Word(_practice.Active ? "ui.k.practice.stop" : "ui.k.practice"), TogglePractice));

@@ -27,12 +27,33 @@ public static class CrewBoardingTests
         crew.Begin();
         crew.Car(5, spec, new WorldPos(0, 0), 0, 0.1);
         Check.That(crew.Seen(9, 0, beside, 0.1, out var pose) && pose.Door.Side == -1 && pose.Phase == BoardPhase.DoorOpen, "gets out by the left door");
+        Check.That(pose.Seated, "stays in the seat while the door opens");
         crew.Leaving(0.1, leaving, done);
         Round(5, true);
         Round(5.1, false);
         Check.That(leaving.Count == 1 && leaving[0].Item2.Phase is BoardPhase.Approach or BoardPhase.DoorOpen, "gets in again");
         Round(9, false);
         Check.That(leaving.Count == 0 && done.Contains(9), "and is gone");
+    }
+
+    [Test]
+    public static void SomebodyGetsOutOfACarThatHasOnlyJustStopped()
+    {
+        var crew = new CrewBoarding();
+        var spec = Car();
+        var leaving = new List<(long, BoardPose)>();
+        var done = new List<long>();
+        // a patrol car creeping to a stop: the officers appear on the very tick it stands
+        const double tick = 1.0 / 60;
+        for (var i = 0; i < 30; i++)
+        {
+            crew.Begin();
+            crew.Car(5, spec, new WorldPos(i * 1.4 * tick, 0), 0, i * tick);
+            crew.Leaving(i * tick, leaving, done);
+        }
+        crew.Begin();
+        crew.Car(5, spec, new WorldPos(29 * 1.4 * tick, 0), 0, 30 * tick);
+        Check.That(crew.Seen(9, 0, new WorldPos(29 * 1.4 * tick, -1.4), 30 * tick, out _), "gets out although the car drove a moment ago");
     }
 
     [Test]

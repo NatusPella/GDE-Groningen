@@ -41,7 +41,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         var layer = new CanvasLayer();
         AddChild(layer);
         _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
-        _card.AddThemeFontSizeOverride("font_size", 34);
+        UiTheme.SetSize(_card, UiTheme.ButtonSize);
         _card.ThemeTypeVariation = "WorldLabel";
         layer.AddChild(_card);
     }

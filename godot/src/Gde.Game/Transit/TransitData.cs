@@ -174,10 +174,13 @@ public sealed class TransitData
                 var points = roads.Points("pts", r);
                 if (points.Length < 2) continue;
                 Point a = points[0], b = points[^1];
+                // only the middle of the bridge by the museum opens; the rest is the fixed deck
+                var werkman = roads.Text("name", r) == "H.N. Werkmanbrug";
+                if (werkman) (a, b) = (MuseumDeck.LeafSouth, MuseumDeck.LeafNorth);
                 double x = (a.X + b.X) / 2, y = (a.Y + b.Y) / 2;
                 if (Distance((a.X, a.Y), (b.X, b.Y)) < 3) continue;
                 var wide = roads.Text("cat", r) is "major" or "normal" or "minor";
-                var half = roads.Number("width", r, 4) / 2 + (wide ? 1.8 : 0.15);
+                var half = werkman ? MuseumDeck.BridgeHalf : roads.Number("width", r, 4) / 2 + (wide ? 1.8 : 0.15);
                 // the id follows from the place, so saves and other players agree on it
                 (long, long) key = ((long)Math.Round(x), (long)Math.Round(y));
                 bridges.TryAdd(key, new BridgeSpan((key.Item1 + 1_000_000) * 4_000_000 + key.Item2 + 1_000_000, a.X, a.Y, b.X, b.Y, half, roads.Text("name", r), kinds[r], roads.Text("cat", r)));

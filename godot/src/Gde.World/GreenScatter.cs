@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Numerics;
 
 namespace Gde.World;
@@ -15,6 +16,8 @@ public static class GreenScatter
 {
     /// <summary>A sixteenth of a tile cell, so that patches fit the cells exactly.</summary>
     public const float PatchSize = BakedTileFile.CellSize / 16f;
+    /// <summary>Set in the colour of a tuft that stands on unmapped ground: drawn only where the photo of the ground is green.</summary>
+    public const int WhereGreen = 0x1000000;
     private const int Side = 32;
     private const float Texel = PatchSize / Side;
 
@@ -22,47 +25,71 @@ public static class GreenScatter
     /// shared by the patches of a cell, and the triangles that reach this patch.</summary>
     public sealed record Ground(Vector3[] Corners, GreenKind[] Kinds, int[] Triangles);
 
-    /// <summary>Sorts the triangles of a cell, with its corner at (x0, z0), over its 16 x 16 patches (row z, then x).</summary>
-    public static Ground[] Split(Vector3[] corners, GreenKind[] kinds, float x0, float z0)
+    /// <summary>
+    /// Sorts the triangles of a cell, with its corner at (x0, z0), over its 16 x 16 patches (row z, then x). Runs for every
+    /// cell that streams in, so the lists are counted first and only what stays is allocated; the input may be borrowed.
+    /// </summary>
+    public static Ground[] Split(ReadOnlySpan<Vector3> corners, ReadOnlySpan<GreenKind> kinds, float x0, float z0)
     {
-        var lists = new List<int>[16 * 16];
-        for (var i = 0; i < lists.Length; i++) lists[i] = [];
+        const int across = 16;
+        Span<int> counts = stackalloc int[across * across];
+        Span<bool> grows = stackalloc bool[across * across];
+        counts.Clear();
+        grows.Clear();
         for (var t = 0; t < kinds.Length; t++)
         {
-            Vector3 a = corners[3 * t], b = corners[3 * t + 1], c = corners[3 * t + 2];
-            var min = Vector3.Min(a, Vector3.Min(b, c));
-            var max = Vector3.Max(a, Vector3.Max(b, c));
-            for (var j = Math.Max(0, (int)MathF.Floor((min.Z - z0) / PatchSize)); j <= Math.Min(15, (int)MathF.Floor((max.Z - z0) / PatchSize)); j++)
-            for (var i = Math.Max(0, (int)MathF.Floor((min.X - x0) / PatchSize)); i <= Math.Min(15, (int)MathF.Floor((max.X - x0) / PatchSize)); i++)
-                lists[j * 16 + i].Add(t);
-        }
-        // only what a patch with something growing needs is kept: a cell of streets costs next to nothing
-        var remap = new int[kinds.Length];
-        Array.Fill(remap, -1);
-        List<Vector3> kept = [];
-        List<GreenKind> keptKinds = [];
-        var picked = new int[lists.Length][];
-        for (var i = 0; i < lists.Length; i++)
-        {
-            var grows = lists[i].Exists(t => GreenKinds.Grows(kinds[t]).Tuft > 0);
-            picked[i] = grows ? new int[lists[i].Count] : [];
-            for (var n = 0; n < picked[i].Length; n++)
+            var (i0, i1, j0, j1) = Reach(corners, t, x0, z0);
+            var grown = GreenKinds.Grows(kinds[t]).Tuft > 0;
+            for (var j = j0; j <= j1; j++)
+            for (var i = i0; i <= i1; i++)
             {
-                var t = lists[i][n];
-                if (remap[t] < 0)
-                {
-                    remap[t] = keptKinds.Count;
-                    kept.Add(corners[3 * t]);
-                    kept.Add(corners[3 * t + 1]);
-                    kept.Add(corners[3 * t + 2]);
-                    keptKinds.Add(kinds[t]);
-                }
-                picked[i][n] = remap[t];
+                counts[j * across + i]++;
+                grows[j * across + i] |= grown;
             }
         }
-        var shared = kept.ToArray();
-        var sharedKinds = keptKinds.ToArray();
-        return picked.Select(p => new Ground(shared, sharedKinds, p)).ToArray();
+        // only what a patch with something growing needs is kept: a cell of streets costs next to nothing
+        var picked = new int[across * across][];
+        for (var p = 0; p < picked.Length; p++) picked[p] = grows[p] ? new int[counts[p]] : [];
+        counts.Clear();
+        for (var t = 0; t < kinds.Length; t++)
+        {
+            var (i0, i1, j0, j1) = Reach(corners, t, x0, z0);
+            for (var j = j0; j <= j1; j++)
+            for (var i = i0; i <= i1; i++)
+                if (grows[j * across + i]) picked[j * across + i][counts[j * across + i]++] = t;
+        }
+        var remap = ArrayPool<int>.Shared.Rent(kinds.Length);
+        remap.AsSpan(0, kinds.Length).Fill(-1);
+        var kept = 0;
+        foreach (var patch in picked)
+            foreach (var t in patch)
+                if (remap[t] < 0) remap[t] = kept++;
+        var shared = new Vector3[kept * 3];
+        var sharedKinds = new GreenKind[kept];
+        for (var t = 0; t < kinds.Length; t++)
+        {
+            if (remap[t] < 0) continue;
+            corners.Slice(3 * t, 3).CopyTo(shared.AsSpan(3 * remap[t]));
+            sharedKinds[remap[t]] = kinds[t];
+        }
+        var patches = new Ground[picked.Length];
+        for (var p = 0; p < picked.Length; p++)
+        {
+            for (var n = 0; n < picked[p].Length; n++) picked[p][n] = remap[picked[p][n]];
+            patches[p] = new Ground(shared, sharedKinds, picked[p]);
+        }
+        ArrayPool<int>.Shared.Return(remap);
+        return patches;
+    }
+
+    // the patches the box of a triangle reaches, both ends included
+    private static (int I0, int I1, int J0, int J1) Reach(ReadOnlySpan<Vector3> corners, int t, float x0, float z0)
+    {
+        Vector3 a = corners[3 * t], b = corners[3 * t + 1], c = corners[3 * t + 2];
+        var min = Vector3.Min(a, Vector3.Min(b, c));
+        var max = Vector3.Max(a, Vector3.Max(b, c));
+        return (Math.Max(0, (int)MathF.Floor((min.X - x0) / PatchSize)), Math.Min(15, (int)MathF.Floor((max.X - x0) / PatchSize)),
+            Math.Max(0, (int)MathF.Floor((min.Z - z0) / PatchSize)), Math.Min(15, (int)MathF.Floor((max.Z - z0) / PatchSize)));
     }
 
     public sealed class Raster
@@ -132,8 +159,8 @@ public static class GreenScatter
             if (g.Tuft <= 0) continue;
             var clump = Noise((float)((worldX + px) % 4096) * 0.18f, (float)((worldY + pz) % 4096) * 0.18f);
             // longer grass along kerbs and path verges, where the mower does not reach
-            var edge = raster.At(px + 0.6f, pz) == GreenKind.Blocked || raster.At(px - 0.6f, pz) == GreenKind.Blocked
-                || raster.At(px, pz + 0.6f) == GreenKind.Blocked || raster.At(px, pz - 0.6f) == GreenKind.Blocked;
+            var edge = kind != GreenKind.Bare && (raster.At(px + 0.6f, pz) == GreenKind.Blocked || raster.At(px - 0.6f, pz) == GreenKind.Blocked
+                || raster.At(px, pz + 0.6f) == GreenKind.Blocked || raster.At(px, pz - 0.6f) == GreenKind.Blocked);
             if (!edge && random.NextSingle() * max > PerMetre(g, density) * (0.25f + clump * 1.1f)) continue;
             // towards a field, a road or bare ground the grass gets thinner and lower over a few metres, no straight edge
             var open = Open(raster, px, pz, random.NextSingle() * MathF.Tau);
@@ -141,11 +168,11 @@ public static class GreenScatter
             var y = raster.HeightAt(px, pz);
             // here and there the grass stands long, in drifts of ten metres and more, where nobody mows short
             var drift = Noise((float)((worldX + px) % 4096) * 0.11f + 11, (float)((worldY + pz) % 4096) * 0.11f);
-            var lush = Math.Clamp((drift - 0.5f) * 4, 0, 1) * (1 - g.Mow * 0.6f);
+            var lush = kind == GreenKind.Bare ? 0 : Math.Clamp((drift - 0.5f) * 4, 0, 1) * (1 - g.Mow * 0.6f);
             var tall = 0.14f + g.Wild * 0.2f + (1 - g.Mow) * 0.06f + lush * 0.22f + (edge ? 0.08f : 0);
             var height = tall * (0.75f + random.NextSingle() * 0.5f) * (0.8f + clump * 0.4f) * (0.55f + 0.45f * open);
             var width = 0.45f + random.NextSingle() * 0.25f + g.Wild * 0.1f;
-            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Blades(kind, g, lush, random)));
+            into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Blades(kind, g, lush, random) | (kind == GreenKind.Bare ? WhereGreen : 0)));
             var flowers = g.Flower * g.Wild * 4;
             if (flowers <= 0 || random.NextSingle() >= flowers * 0.22f
                 || Noise((float)((worldX + px) % 4096) * 0.3f + 40, (float)((worldY + pz) % 4096) * 0.3f) <= 0.45f) continue;

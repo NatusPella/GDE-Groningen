@@ -122,7 +122,7 @@ public sealed partial class SignalLamps(Func<double, double, double> ground, Fun
         if (_built != network)
         {
             _pictured ??= pictures is not null && System.IO.File.Exists(pictures) ? StreetPictureData.Read(pictures) : [];
-            (_posts, _lines) = SignalPlacement.Plan(network, _pictured);
+            (_posts, _lines) = SignalPlacement.Plan(network, _pictured, paved);
             (_built, _placed) = (network, (double.NaN, 0, 0, 0));
         }
         if (double.IsNaN(_placed.X) || originX != _placed.OriginX || originY != _placed.OriginY || Math.Abs(focusX - _placed.X) + Math.Abs(focusY - _placed.Y) > 25)
@@ -162,7 +162,7 @@ public sealed partial class SignalLamps(Func<double, double, double> ground, Fun
     }
 
     // over a main road the post carries an arm with a head above the lane; the arm reaches from the kerb to the left of the traffic
-    private static bool Armed(TrafficNetwork network, SignalPost post) => post.Kind == SignalPostKind.Car && !post.Real && network.RoadRank(post.Edge) >= 3;
+    private static bool Armed(TrafficNetwork network, SignalPost post) => post.Kind == SignalPostKind.Car && network.RoadRank(post.Edge) >= 3;
 
     private void Stand(TrafficNetwork network, double originX, double originY, double focusX, double focusY)
     {
@@ -173,7 +173,7 @@ public sealed partial class SignalLamps(Func<double, double, double> ground, Fun
         foreach (var found in _posts)
         {
             if (Math.Abs(found.X - focusX) > Reach || Math.Abs(found.Y - focusY) > Reach || _near.Count == Most) continue;
-            var post = SignalPlacement.OffRoad(found, paved);
+            var post = found;
             var height = (float)ground(post.X, post.Y);
             _near.Add((post, height));
             var at = At(post.X, post.Y, height, post.Fx, post.Fy, originX, originY);

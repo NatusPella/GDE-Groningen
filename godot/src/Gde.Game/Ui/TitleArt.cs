@@ -84,7 +84,7 @@ internal static partial class TitleArt
     public static PanelContainer Plate(Control child, int padX = 16, int padY = 8, int shadow = 4, int border = 3)
     {
         var plate = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        plate.AddThemeStyleboxOverride("panel", Box(UiTheme.Paper, shadow, border, 10, padX, padY));
+        UiTheme.Panel(plate, Box(UiTheme.Paper, shadow, border, 10, padX, padY));
         plate.AddChild(child);
         return plate;
     }
@@ -99,7 +99,7 @@ internal static partial class TitleArt
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.CustomMinimumSize = new Vector2(20 * s, 0);
         var cap = Plate(label, (int)(6 * s), (int)(2 * s), 0, 2);
-        cap.AddThemeStyleboxOverride("panel", Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
+        UiTheme.Panel(cap, Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
         cap.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         return cap;
     }
@@ -115,7 +115,7 @@ internal static partial class TitleArt
             sign.DrawPolyline([new(8 * s, 6 * s), new(4 * s, 10 * s), new(8 * s, 14 * s)], UiTheme.Ink, wide, true);
         };
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        cap.AddThemeStyleboxOverride("panel", Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
+        UiTheme.Panel(cap, Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
         cap.AddChild(sign);
         return cap;
     }
@@ -135,14 +135,14 @@ internal static partial class TitleArt
         var column = UiTheme.Column((int)(4 * scale));
         column.MouseFilter = Control.MouseFilterEnum.Ignore;
         var mark = Label("GDE", (int)(72 * scale));
-        mark.AddThemeFontOverride("font", Wordmark);
-        mark.AddThemeColorOverride("font_shadow_color", UiTheme.Pink);
+        UiTheme.Face(mark, "font", Wordmark);
+        UiTheme.Tint(mark, "font_shadow_color", UiTheme.Pink);
         mark.AddThemeConstantOverride("shadow_offset_x", (int)MathF.Round(3 * scale));
         mark.AddThemeConstantOverride("shadow_offset_y", (int)MathF.Round(2 * scale));
         mark.AddThemeConstantOverride("line_spacing", 0);
         column.AddChild(mark);
         var sign = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin, MouseFilter = Control.MouseFilterEnum.Ignore };
-        sign.AddThemeStyleboxOverride("panel", Box(UiTheme.Green, (int)(2 * scale), (int)(2 * scale), (int)(4 * scale), (int)(12 * scale), 0));
+        UiTheme.Panel(sign, Box(UiTheme.Green, (int)(2 * scale), (int)(2 * scale), (int)(4 * scale), (int)(12 * scale), 0));
         sign.AddChild(Spaced(Label("GRONINGEN", (int)(30 * scale), true, Colors.White), 3 * scale));
         column.AddChild(sign);
         column.AddChild(Spaced(Label(subtitle.ToUpperInvariant(), (int)(17 * scale)), 2 * scale));
@@ -151,7 +151,7 @@ internal static partial class TitleArt
 
     private static Label Spaced(Label label, float spacing)
     {
-        label.AddThemeFontOverride("font", new FontVariation { BaseFont = UiTheme.Condensed, SpacingGlyph = (int)MathF.Round(spacing) });
+        UiTheme.Face(label, "font", new FontVariation { BaseFont = UiTheme.Condensed, SpacingGlyph = (int)MathF.Round(spacing) });
         return label;
     }
 }

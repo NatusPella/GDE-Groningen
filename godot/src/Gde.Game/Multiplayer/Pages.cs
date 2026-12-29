@@ -126,10 +126,10 @@ public abstract partial class LanPage : VBoxContainer
         box.SetContentMarginAll(17);
         var lit = (StyleBoxFlat)box.Duplicate();
         lit.BgColor = UiTheme.Yellow;
-        foreach (var look in new[] { "normal", "pressed", "disabled" }) button.AddThemeStyleboxOverride(look, box);
-        foreach (var look in new[] { "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(look, lit);
+        foreach (var look in new[] { "normal", "pressed", "disabled" }) UiTheme.State(button, look, box);
+        foreach (var look in new[] { "hover", "hover_pressed" }) UiTheme.State(button, look, lit);
         // the files are white, for tinting
-        foreach (var look in new[] { "normal", "pressed", "hover", "focus", "hover_pressed" }) button.AddThemeColorOverride($"icon_{look}_color", UiTheme.Ink);
+        foreach (var look in new[] { "normal", "pressed", "hover", "focus", "hover_pressed" }) UiTheme.Tint(button, $"icon_{look}_color", UiTheme.Ink);
         button.Pressed += pressed;
         UiMotion.Pressable(button);
         return button;
@@ -139,8 +139,8 @@ public abstract partial class LanPage : VBoxContainer
     protected static Button Switch(string text, bool on, Action<bool> changed)
     {
         var button = new Button { ToggleMode = true, ButtonPressed = on, CustomMinimumSize = new Vector2(0, 75), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var clear = new StyleBoxFlat { BgColor = Colors.Transparent };
-        foreach (var look in new[] { "normal", "pressed", "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(look, clear);
+        var clear = new PrintBox { BgColor = Colors.Transparent };
+        foreach (var look in new[] { "normal", "pressed", "hover", "hover_pressed" }) UiTheme.State(button, look, clear);
         var row = UiTheme.Row(24);
         row.MouseFilter = MouseFilterEnum.Ignore;
         var label = UiTheme.Label(text, UiTheme.TileSize, true);
@@ -262,12 +262,12 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         var open = UiKit.Tile("lock-simple-open", T("multiplayer.host"), () => Show(View.Open));
         // the one yellow button of this screen
         var yellow = UiTheme.Sheet(UiTheme.Yellow, 6);
-        open.AddThemeStyleboxOverride("normal", yellow);
-        open.AddThemeStyleboxOverride("hover", yellow);
+        UiTheme.State(open, "normal", yellow);
+        UiTheme.State(open, "hover", yellow);
         open.AddToGroup(PauseMenu.Primary);
         var join = UiKit.Tile("key", T("multiplayer.join"), () => Show(View.Join));
         // no second yellow tile under the mouse
-        join.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Selected, 0));
+        UiTheme.State(join, "hover", UiTheme.Sheet(UiTheme.Selected, 0));
         foreach (var tile in new[] { Named(open, "open"), Named(join, "join") })
         {
             tile.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -498,7 +498,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var right = UiTheme.Column(15);
         right.AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.HelpSize));
         var code = Named(UiTheme.Button(Code, () => DisplayServer.ClipboardSet(Lan.RoomCode)), "code");
-        code.AddThemeFontSizeOverride("font_size", 54);
+        UiTheme.SetSize(code, 54);
         code.SizeFlagsHorizontal = SizeFlags.Fill;
         code.TooltipText = T("multiplayer.page.copy");
         right.AddChild(code);
@@ -512,9 +512,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         right.AddChild(Named(UiKit.Knob("sign-out", T("multiplayer.leave"), Lan.Leave), "leave"));
 
         var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        var edge = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthLeft = UiTheme.Edge };
+        var edge = new PrintBox { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthLeft = UiTheme.Edge };
         edge.ContentMarginLeft = 30;
-        line.AddThemeStyleboxOverride("panel", edge);
+        UiTheme.Panel(line, edge);
         line.AddChild(right);
         AddChild(UiKit.Columns(left, line, 465));
         _Process(0);
@@ -527,9 +527,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         // wide enough for a mission title and "in jouw groep"
         var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(270, CardHeight), Name = "player" + p.Id.Value };
         var box = !mine && p.Id == _chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
-        button.AddThemeStyleboxOverride("normal", box);
-        button.AddThemeStyleboxOverride("pressed", box);
-        button.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Yellow, 0));
+        UiTheme.State(button, "normal", box);
+        UiTheme.State(button, "pressed", box);
+        UiTheme.State(button, "hover", UiTheme.Sheet(UiTheme.Yellow, 0));
         if (!mine) button.Pressed += () => _chosen = p.Id;
         var column = UiTheme.Column(9);
         column.Alignment = BoxContainer.AlignmentMode.Center;
@@ -669,7 +669,7 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
         }
         var left = UiTheme.Column(21);
         var box = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        box.AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 6));
+        UiTheme.Panel(box, UiTheme.Sheet(UiTheme.Paper, 6));
         var code = UiTheme.Label(Code, 84, true);
         code.HorizontalAlignment = HorizontalAlignment.Center;
         code.CustomMinimumSize = new Vector2(0, 135);
@@ -733,9 +733,9 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         {
             var number = i;
             var swatch = new Button { CustomMinimumSize = new Vector2(96, 96), Name = "colour" + i, TooltipText = T("colour." + i) };
-            var clear = i == chosen ? UiTheme.Chosen(0) : new StyleBoxFlat { BgColor = Colors.Transparent };
-            swatch.AddThemeStyleboxOverride("normal", clear);
-            swatch.AddThemeStyleboxOverride("pressed", clear);
+            var clear = i == chosen ? UiTheme.Chosen(0) : new PrintBox { BgColor = Colors.Transparent };
+            UiTheme.State(swatch, "normal", clear);
+            UiTheme.State(swatch, "pressed", clear);
             // the own shape in that colour: colour is never the only difference, the chosen one has a tick
             var badge = PlayerShapes.Badge(PlayerMark.Of(Lan.Me), new Color((uint)(Gde.Moves.ColourSystem.Colours[i] << 8 | 0xff)), i == chosen ? "check" : "", 66);
             swatch.AddChild(badge);

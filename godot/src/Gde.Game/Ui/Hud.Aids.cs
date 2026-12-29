@@ -62,15 +62,16 @@ public partial class Hud
         _subtitlePlate = UiTheme.Card(_spoken);
         _subtitlePlate.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _subtitlePlate.Visible = false;
+        _subtitlePlate.AddToGroup(UiZones.Panels);
         _subtitles.AddChild(_subtitlePlate);
         _root.AddChild(_subtitles);
         _root.MoveChild(_subtitles, index);
 
         _dot = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        var round = new StyleBoxFlat { BgColor = UiTheme.Paper, BorderColor = UiTheme.Ink };
+        var round = new PrintBox { BgColor = UiTheme.Paper, BorderColor = UiTheme.Ink };
         round.SetCornerRadiusAll(5);
         round.SetBorderWidthAll(2);
-        _dot.AddThemeStyleboxOverride("panel", round);
+        UiTheme.Panel(_dot, round);
         (_dot.AnchorLeft, _dot.AnchorTop, _dot.AnchorRight, _dot.AnchorBottom) = (0.5f, 0.5f, 0.5f, 0.5f);
         (_dot.OffsetLeft, _dot.OffsetTop, _dot.OffsetRight, _dot.OffsetBottom) = (-5, -5, 5, 5);
         _root.AddChild(_dot);
@@ -111,16 +112,16 @@ public partial class Hud
     {
         // high contrast: white on a solid plate with heavier letters
         var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.86f, SubtitleBack.Full => 1f, _ => _filming ? 0.55f : 0f };
-        var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
+        var box = new PrintBox { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
         box.SetCornerRadiusAll(12);
         (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (SubtitleSide, SubtitleSide, 14, 14);
-        _subtitlePlate.AddThemeStyleboxOverride("panel", box);
-        _spoken.AddThemeColorOverride("default_color", settings.SubtitleContrast ? Colors.White : UiTheme.Paper);
-        _spoken.AddThemeFontOverride("normal_font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Body);
-        _spoken.AddThemeFontOverride("bold_font", UiTheme.BodyBold);
+        UiTheme.Panel(_subtitlePlate, box);
+        UiTheme.Tint(_spoken, "default_color", settings.SubtitleContrast ? UiTheme.Paper : UiTheme.Paper);
+        UiTheme.Face(_spoken, "normal_font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Body);
+        UiTheme.Face(_spoken, "bold_font", UiTheme.BodyBold);
         // without a plate the letters carry their own edge
         _spoken.AddThemeConstantOverride("outline_size", alpha > 0 ? 0 : 8);
-        _spoken.AddThemeColorOverride("font_outline_color", Colors.Black);
+        UiTheme.Tint(_spoken, "font_outline_color", UiTheme.Ink);
         ShowSubtitle();
     }
 
@@ -148,7 +149,7 @@ public partial class Hud
         var wide = Math.Max(font.GetStringSize(whole, HorizontalAlignment.Left, -1, _subtitleSize).X, font.GetStringSize(dutch, HorizontalAlignment.Left, -1, small).X);
         var most = SubtitleWide * Math.Max(1, _subtitleSize / (float)SubtitleBase) - 2 * SubtitleSide;
         _spoken.CustomMinimumSize = new Vector2(Math.Min(MathF.Ceiling(wide) + 2, most), 0);
-        foreach (var size in (ReadOnlySpan<string>)["normal_font_size", "bold_font_size"]) _spoken.AddThemeFontSizeOverride(size, _subtitleSize);
+        foreach (var size in (ReadOnlySpan<string>)["normal_font_size", "bold_font_size"]) UiTheme.SetSize(_spoken, _subtitleSize, size);
         var yellow = SpeakerColors.Of(name) ?? UiTheme.Yellow.ToHtml(false);
         _spoken.Text = (name.Length > 0 ? $"[b][color=#{yellow}]{Plain(name)}[/color][/b] " : "") + Plain(line)
             + (dutch.Length > 0 ? $"\n[font_size={small}]{Plain(dutch)}[/font_size]" : "");

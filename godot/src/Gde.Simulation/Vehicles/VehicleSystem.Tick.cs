@@ -119,7 +119,7 @@ public sealed partial class VehicleSystem
             }
             if (v.Sink != SinkPhase.None) return;
         }
-        if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
+        if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y, v.Z);
         if (!spec.Flies && spec.Family != VehicleFamily.Boat) Bounced(v, dt);
         if (spec.Family == VehicleFamily.Bicycle && (v.Input.Trick || !v.Bike.Idle))
         {

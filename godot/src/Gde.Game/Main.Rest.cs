@@ -156,7 +156,9 @@ public partial class Main
         var (sin, cos) = Math.SinCos(Math.PI / 2 - _heading);
         double x = FocusX, y = FocusY;
         var water = _session.World.Terrain!.TerrainHeight(x + cos * 5, y + sin * 5);
-        _extras!.Rod(x + cos * 0.3, y + sin * 0.3, FocusZ + 1.1, x + cos * 1.8, y + sin * 1.8, FocusZ + 2.1, x + cos * 5, y + sin * 5, water + 0.06);
+        // held out to one side, so the camera behind the player sees it and it is not end-on
+        _extras!.Rod(x + cos * 0.2 - sin * 0.35, y + sin * 0.2 + cos * 0.35, FocusZ + 1.0, x + cos * 1.7 - sin * 1.3, y + sin * 1.7 + cos * 1.3, FocusZ + 2.0,
+            x + cos * 4.6 - sin * 2.2, y + sin * 4.6 + cos * 2.2, water + 0.06);
     }
 
     private Gde.Ui.DiveState _dive = Gde.Ui.DiveState.Start;

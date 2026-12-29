@@ -38,6 +38,16 @@ if (args is ["osm-roads", var extract, var features])
     return 0;
 }
 
+// what stands along the roads, from a BGT download that is on disk already (RoadsideExport.cs)
+if (args is ["roadside", var bgt, var roadWorld, var roadsideFile])
+{
+    RoadsideExport.Run(bgt, roadWorld, roadsideFile);
+    return 0;
+}
+
+// do the baked tiles hold the noise screens (ScreenAudit.cs)
+if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAudit.Run(screenWorld, screenBaked);
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {
@@ -56,6 +66,8 @@ if (args is ["detail-parts", var world, var file, .. var chosen])
 
 // the C# port of the interiors against a trace of the JavaScript game (tools/interior-bake/trace.mjs)
 if (args is ["interior-check", var trace]) return Gde.Baker.Interiors.Check.Run(trace);
+// where the safehouses and terraces stand (PlaceSpots.cs)
+if (args is ["place-spots", var spotWorld, var placesData]) return PlaceSpots.Run(spotWorld, placesData);
 // every door against the meshes on screen (DoorAudit.cs)
 if (args is ["door-audit", var auditWorld, .. var auditOptions])
     return DoorAudit.Run(auditWorld, auditOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
@@ -133,9 +145,17 @@ var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) :
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, output);
-heroes.AddPlatformSets(Stations.Perrons(new DetailMap(jsWorld), jsWorld));
+var perrons = Stations.Perrons(new DetailMap(jsWorld), jsWorld);
+heroes.AddPlatformSets(perrons);
+// where the canopies stand, for the departure boards the game hangs under them (PlatformBoards.cs, #1740)
+File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
+    .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
+// the parking bays along the street, in world metres: the kerb is flush there
+var streetParking = game is null || !File.Exists(Path.Combine(game, "facilities.json")) ? []
+    : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
+        .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
 var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
 var matrixPortals = new List<(double X, double Y)>();
 if (matrixFile is not null && File.Exists(matrixFile))
@@ -145,6 +165,7 @@ if (matrixFile is not null && File.Exists(matrixFile))
 }
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
+long treesInBuildings = 0, treesOverCuttings = 0;
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
 var routeRoads = new List<(string, Point[][])>();
 var photos = new ConcurrentDictionary<(int, int), byte[]>();
@@ -168,7 +189,9 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals,
+        StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
+            .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -196,6 +219,8 @@ Parallel.ForEach(tiles, tile =>
         if (tables.TryGetValue(Gdt.Buildings, out var b)) buildings += b.Rows;
         if (tables.TryGetValue(Gdt.Roads, out var roadTable)) roads += roadTable.Rows;
         trees += baker.Trees_;
+        treesInBuildings += baker.TreesInBuildings;
+        treesOverCuttings += baker.TreesOverCuttings;
         bytes += new FileInfo(path).Length;
         farBytes += new FileInfo(farPath).Length;
         vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
@@ -247,6 +272,8 @@ Console.WriteLine(JsonSerializer.Serialize(new
     details = details.Summary,
     roads,
     trees,
+    treesInBuildings,
+    treesOverCuttings,
     roadProfiles = heights.Count,
     viaductDips = viaducts.Filled,
     groundTiles,

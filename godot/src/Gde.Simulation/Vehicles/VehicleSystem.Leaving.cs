@@ -29,7 +29,7 @@ public sealed partial class VehicleSystem
             if (Blocked(v, x, y)) continue;
             v.Occupants[seat] = null;
             if (seat == 0) v.Input = default;
-            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(x, y));
+            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(x, y, v.Z));
             _left[id] = (v.Id, player.Position, context.Tick + (long)(LateMoveSeconds / Simulation.TickSeconds));
             context.Publish(new VehicleExited(id, v.Id));
             return;

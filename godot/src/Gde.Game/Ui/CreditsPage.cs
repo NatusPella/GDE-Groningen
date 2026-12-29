@@ -32,8 +32,8 @@ public static class CreditsPage
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
         };
-        page.AddThemeColorOverride("default_color", UiTheme.Ink);
-        page.AddThemeFontSizeOverride("normal_font_size", makersOnly ? UiTheme.TextSize : UiTheme.HelpSize);
+        UiTheme.Tint(page, "default_color", UiTheme.Ink);
+        UiTheme.SetSize(page, makersOnly ? UiTheme.TextSize : UiTheme.HelpSize, "normal_font_size");
         return page;
     }
 

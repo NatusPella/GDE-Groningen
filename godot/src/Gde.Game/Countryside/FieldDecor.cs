@@ -21,6 +21,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     private readonly MultiMeshInstance3D[] _nodes = new MultiMeshInstance3D[Caps.Length];
     private readonly int[] _counts = new int[Caps.Length];
     private readonly List<Parcel> _parcels = [];
+    private readonly List<(long Parcel, MachineState State)> _tractors = [];
     private readonly List<(double X, double Y, double Angle)> _bales = [];
     private double _x = double.MaxValue, _y = double.MaxValue, _originX, _originY;
     private int _day, _hour, _revision;
@@ -32,25 +33,37 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
     {
         if (_meshes[0] is null) Build();
         // the tiles stream in one a tick: what was drawn before the last one came is not what stands here
-        if (system.Revision == _revision && originX == _originX && originY == _originY && day == _day && (int)hour == _hour && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
+        if (system.Revision == _revision && !Changed(system) && originX == _originX && originY == _originY && day == _day && (int)hour == _hour && Math.Abs(focusX - _x) < 40 && Math.Abs(focusY - _y) < 40) return;
         (_originX, _originY, _x, _y, _day, _hour) = (originX, originY, focusX, focusY, day, (int)hour);
         _revision = system.Revision;
         Array.Clear(_counts);
         system.ParcelsNear(focusX, focusY, Reach, _parcels);
         // the closest parcels get their share of the caps first
         _parcels.Sort((a, b) => Square(a).CompareTo(Square(b)));
+        _tractors.Clear();
         foreach (var p in _parcels)
         {
             if (Bought?.Invoke(p) == true) continue;
             Furnish(p);
             Fields.Bales(p, day, _bales);
             foreach (var bale in _bales) Put(Piece.Bale, At(bale.X, bale.Y), new Basis(Vector3.Up, -(float)bale.Angle));
-            if (system.Fields.ParkedTractor(p, day, hour, wetness) is { } parked)
+            if (system.Fields.ParkedTractor(p, day, hour, wetness) is not { } parked) continue;
+            var state = system.StateOf(p.Id);
+            _tractors.Add((p.Id, state));
+            if (state == MachineState.Clock)
                 Put(Piece.Tractor, At(parked.X, parked.Y), new Basis(Vector3.Up, -(float)parked.Heading) * ModelRegister.AlongX);
         }
         for (var i = 0; i < _meshes.Length; i++) _meshes[i].VisibleInstanceCount = _counts[i];
 
         double Square(Parcel p) => (p.CentreX - focusX) * (p.CentreX - focusX) + (p.CentreY - focusY) * (p.CentreY - focusY);
+    }
+
+    /// <summary>A parked tractor drawn here became a vehicle, or one that was is free again.</summary>
+    private bool Changed(CountrysideSystem system)
+    {
+        foreach (var (parcel, state) in _tractors)
+            if (system.StateOf(parcel) != state) return true;
+        return false;
     }
 
     private static float Roll(Parcel p, int what) => Parcel.Hash((ulong)p.Id, (ulong)what) % 1000 / 1000f;

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Vehicles;
 using Godot;
 
@@ -18,8 +19,8 @@ public partial class Main
             var layer = new CanvasLayer { Layer = 90 };
             AddChild(layer);
             layer.AddChild(_carDebug = new Label { Position = new Vector2(16, 390) });
-            _carDebug.AddThemeColorOverride("font_color", Colors.White);
-            _carDebug.AddThemeColorOverride("font_outline_color", Colors.Black);
+            UiTheme.Tint(_carDebug, "font_color", UiTheme.Paper);
+            UiTheme.Tint(_carDebug, "font_outline_color", UiTheme.Ink);
             _carDebug.AddThemeConstantOverride("outline_size", 6);
         }
         _carDebug.Visible = _driving && MyVehicle is not null;

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Services;
 using Godot;
@@ -95,7 +96,7 @@ public sealed partial class ServicesView
                 node.AddChild(new MeshInstance3D { Mesh = _disc, Scale = new Vector3((float)patch.Radius, 1, (float)patch.Radius), Position = new Vector3(0, 0.05f, 0) });
                 // one warning per lake
                 if (signed.Add(patch.Lake))
-                    node.AddChild(new Label3D
+                    node.AddChild(new WorldSign
                     {
                         Text = T(new TextKey("services.algae.sign.title")) + "\n" + T(new TextKey("services.algae.sign.body")),
                         Position = new Vector3(0, 2, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.01f, OutlineSize = 14,

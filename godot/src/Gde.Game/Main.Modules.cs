@@ -352,6 +352,7 @@ public partial class Main
             Unwalkable = Unwalkable,
         };
         _director.RealSet = FilmBuilding;
+        _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
@@ -512,7 +513,7 @@ public partial class Main
         DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
-        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
+        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         _stage.Draw(_originX, _originY);
         _storyRoom.Draw(_originX, _originY);
         DrawDrachtenCones();
@@ -532,6 +533,8 @@ public partial class Main
         MapPins(delta);
         _craft!.Assist = Gde.Game.Settings.Handling.FlightAssist(_options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard, _session.Craft.School.LessonOf(Me)?.Def.Id);
         _craft.Refresh(Focus, _originX, _originY);
+        var (gustX, gustY) = _session.Weather.WindVelocity(FocusX, FocusY);
+        _craft.Fields(Math.Atan2(gustY, gustX), Math.Clamp(Math.Sqrt(gustX * gustX + gustY * gustY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1), _originX, _originY);
         if (_forecourt is null && _session.World.Terrain is { } ground)
             AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
         _forecourt?.Place(_originX, _originY);

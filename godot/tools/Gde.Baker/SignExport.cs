@@ -176,6 +176,13 @@ internal static class SignExport
         for (var d = 0.5; d <= VergeReach; d += 0.5)
             foreach (var side in (double[])[d, -d])
                 if (!SignRules.OnCarriageway(map, x + rx * side, y + ry * side)) return (x + rx * side, y + ry * side);
+        // a corner of a wide junction: nothing free beside it, so the nearest free spot in any direction
+        for (var d = 2.0; d <= VergeReach; d += 0.5)
+            for (var turn = 0; turn < 16; turn++)
+            {
+                double x1 = x + Gde.WorldBuilder.FdLibm.Cos(turn * Math.PI / 8) * d, y1 = y + Gde.WorldBuilder.FdLibm.Sin(turn * Math.PI / 8) * d;
+                if (!SignRules.OnCarriageway(map, x1, y1)) return (x1, y1);
+            }
         return null;
     }
 

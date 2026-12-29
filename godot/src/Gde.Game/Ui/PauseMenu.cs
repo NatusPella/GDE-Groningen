@@ -110,7 +110,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var paper = UiTheme.Sheet(UiTheme.Paper, 6);
         paper.SetContentMarginAll(UiTheme.Edge);
         paper.ContentMarginLeft = 12;
-        strip.AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(strip, paper);
         strip.AddChild(top);
         _column.AddChild(strip);
         _column.AddChild(Space(30));
@@ -119,13 +119,13 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var body = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         sheet.SetContentMarginAll(UiTheme.Edge);
-        body.AddThemeStyleboxOverride("panel", sheet);
+        UiTheme.Panel(body, sheet);
         var halves = UiTheme.Row(0);
         body.AddChild(halves);
         _column.AddChild(body);
         _railSheet = new PanelContainer { CustomMinimumSize = new Vector2(RailWide, 0) };
-        var edge = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthRight = UiTheme.Edge, ContentMarginRight = UiTheme.Edge };
-        _railSheet.AddThemeStyleboxOverride("panel", edge);
+        var edge = new PrintBox { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthRight = UiTheme.Edge, ContentMarginRight = UiTheme.Edge };
+        UiTheme.Panel(_railSheet, edge);
         _rail = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever };
         _side = UiTheme.Column(RailGap);
         _side.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -176,7 +176,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var hints = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         var plate = UiTheme.Sheet(UiTheme.Paper, 5);
         (plate.ContentMarginLeft, plate.ContentMarginRight, plate.ContentMarginTop, plate.ContentMarginBottom) = (21, 21, 10, 10);
-        hints.AddThemeStyleboxOverride("panel", plate);
+        UiTheme.Panel(hints, plate);
         hints.AddChild(_hints);
         foot.AddChild(hints);
         Resized += Fit;
@@ -350,9 +350,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     private Button TabButton(MenuTab tab, bool on)
     {
-        var flat = new StyleBoxFlat { BgColor = on ? UiTheme.Green : Colors.Transparent };
+        var flat = new PrintBox { BgColor = on ? UiTheme.Green : Colors.Transparent };
         if (on) (flat.BorderColor, flat.BorderWidthLeft, flat.BorderWidthRight) = (UiTheme.Ink, UiTheme.Edge, UiTheme.Edge);
-        var over = new StyleBoxFlat { BgColor = UiTheme.Yellow };
+        var over = new PrintBox { BgColor = UiTheme.Yellow };
         over.SetCornerRadiusAll(12);
         var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, 26, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
         button.CustomMinimumSize = new Vector2(111, 0);
@@ -364,7 +364,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     private Button RailButton(MenuPart item, bool on)
     {
-        var box = new StyleBoxFlat { BgColor = on ? UiTheme.Selected : Colors.Transparent, BorderColor = UiTheme.Green };
+        var box = new PrintBox { BgColor = on ? UiTheme.Selected : Colors.Transparent, BorderColor = UiTheme.Green };
         box.SetCornerRadiusAll(12);
         box.SetBorderWidthAll(on ? UiTheme.Edge : 0);
         var over = (StyleBoxFlat)box.Duplicate();
@@ -400,8 +400,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     // every state, also the unused ones: a Button is as large as its largest stylebox
     private static void Looks(Button button, StyleBox box, StyleBox hover)
     {
-        foreach (var state in new[] { "normal", "pressed", "disabled" }) button.AddThemeStyleboxOverride(state, box);
-        foreach (var state in new[] { "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(state, hover);
+        foreach (var state in new[] { "normal", "pressed", "disabled" }) UiTheme.State(button, state, box);
+        foreach (var state in new[] { "hover", "hover_pressed" }) UiTheme.State(button, state, hover);
     }
 
     private void Focus(Control page, Button? current)

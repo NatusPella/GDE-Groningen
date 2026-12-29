@@ -84,6 +84,10 @@ public partial class Main
         var wheel = _driving && !_inRoom;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding && !_inRoom ? "ui.help_ride" : wheel ? "ui.help_drive" : "ui.help_foot",
             wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        var staged = _activities?.Staged ?? false;
+        _hud.Staged = staged;
+        if (_nav is not null) _nav.Staged = staged;
+        _hud.MomentsWait = flying || wheel && Math.Abs(_speed) > 3 || _session.Activities.RunOf(Me) is not null;
         if (wheel && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
         _hud.Turn(UnderRoof ? null : _nav?.Turn);
@@ -167,7 +171,8 @@ public partial class Main
         if (stage is { Kind: StageKind.Hold, Seconds: > 0 } && run.Held > 0)
         {
             var filled = Math.Clamp((int)(run.Held / stage.Seconds * 10), 0, 10);
-            parts.Add(string.Format(T("ui.goal.hold"), new string('▮', filled) + new string('▯', 10 - filled)));
+            var rest = (int)Math.Ceiling(Math.Max(0, stage.Seconds - run.Held));
+            parts.Add(string.Format(T("ui.goal.hold"), $"{new string('▮', filled)}{new string('▯', 10 - filled)} {rest / 60}:{rest % 60:00}"));
         }
         var total = stage.Kind switch { StageKind.Route => stage.Points.Length, StageKind.Signal => stage.Count, _ => 0 };
         if (total > 1) parts.Add(string.Format(T("ui.goal.count"), Math.Min(run.Count, total), total));

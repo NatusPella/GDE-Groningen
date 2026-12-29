@@ -42,7 +42,7 @@ public partial class RebindScreen : PanelContainer
 
     public override void _Ready()
     {
-        if (Embedded) AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        if (Embedded) UiTheme.Panel(this, UiTheme.Nothing);
         else SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
         _column = UiTheme.Column(15);
         AddChild(_column);

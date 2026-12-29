@@ -12,6 +12,9 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
     public int Trees_ { get; private set; }
+    public int TreesInBuildings { get; private set; }
+    public int TreesOverCuttings { get; private set; }
+    private (Vector2 Min, Vector2 Max)[]? _footprintBounds;
     public Viaducts? Decks { get; init; }
     public IReadOnlyList<WaterPatch> Patches { get; init; } = [];
 
@@ -28,8 +31,10 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(parcels, out var parcel)) Areas(parcel, Parcel, "use", false);
         if (tables.TryGetValue(Gdt.Green, out var green)) Areas(green, Green, "kind", true);
         Roads();
+        Exits();
         // before the furniture: its own stop marks give way to these
         JunctionPaint(tables.GetValueOrDefault(junctions), tables.GetValueOrDefault(Gdt.Furniture));
+        Edges();
         if (tables.TryGetValue(rails, out var rail)) Rails(rail);
         if (tables.TryGetValue(passages, out var ways)) ReadPassageWays(ways);
         if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
@@ -42,11 +47,13 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         DrawDetails();
         Street();
         RoadFeatureWorks();
+        RoadsideWorks();
         Lamps();
         Markings();
         Roundabouts();
         RoadNames(tables.GetValueOrDefault(Gdt.Buildings));
         Verges();
+        Culverts();
         DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         Rural(tables.GetValueOrDefault(Gdt.Buildings), tables.GetValueOrDefault(rails), tables.GetValueOrDefault(parcels), tables.GetValueOrDefault(Gdt.Green));
         foreach (var cell in _cells.Values)

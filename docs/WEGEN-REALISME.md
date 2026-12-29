@@ -204,3 +204,17 @@ overwegen draaien bij wie het spel opende, de gast ziet de bomen via het bestaan
 - BGT/NWB (PDOK): niet gebruikt; de breedte komt uit OSM en de gevels. Een BGT-wegdeelvlak zou de stegenregel exact maken.
 - Spitsstrook, parkeervakken, invalidenplaats, bushaltemarkering, drempels, verkeerseilanden: niet getekend.
 - Niet in beeld bekeken (geen Electron in deze ronde).
+
+## Godot-versie: de rand van de weg (#1712)
+
+`godot/tools/Gde.Baker/Streetscape.cs` legt de randen, `building.gdshader` tekent de slijtage (geen extra driehoeken). Alles volgt uit de kaartgegevens; de hoogtes van de wereld veranderen niet, dus rijden en lopen blijft gelijk.
+
+| Vorm | Waar |
+|---|---|
+| Stoepband met voegen, goot met zand en onkruid, kolken | straten met stoep binnen de bebouwde kom |
+| Verzonken band | zebra, dwarsend voet- of fietspad, parkeervak langs de straat |
+| Doorlopende stoep met inritbanden (geen haaientanden) | woonerf of 30-straat die uitkomt op een grotere weg |
+| Een straatvlak zonder band | `living_street` |
+| Rommelige overgang naar zand en gras | asfalt buiten de bebouwde kom, niet op snelwegen |
+
+Niet gedaan: verhoogde kruisingsplateaus. De kaartgegevens in de repo kennen geen `traffic_calming`; een regel op wegtype alleen zou ze op verzonnen plekken leggen. Nodig: die OSM-tag ophalen bij het bouwen (ADR 0070 noemt nu PDOK, Kadaster en RCE; akkoord van de eigenaar nodig).

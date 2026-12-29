@@ -72,6 +72,8 @@ internal sealed partial class TileBaker
                 var normal = new Vector2(-direction.Y, direction.X) * side;
                 var post = p + normal * (road.Half + 0.55f);
                 if (Monuments.At(originX + post.X, originY + post.Y)?.Drops("lamp") == true) return;
+                // where the registry has the real posts, the rule adds none
+                if (Motorway(road) && RealLampNear(post, 45)) return;
                 if (Lit(post) || _water.Contains(post) || NearestRoad(post, -0.05f, (r, _) => Cars(r)) is not null) return;
                 Take(post);
                 Instance(rule.Kind, post, road.Structure[segment] is Profile.Deck or Profile.Embankment ? z : Terrain(post), 1,

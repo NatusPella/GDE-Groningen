@@ -10,6 +10,10 @@ public partial class PhoneScreen : Control
 {
     private sealed record Contact(string Id, TextKey Name, TextKey Sub, string[] Lines);
 
+    // the women among the residents one can phone (acq.name.*): their lines get the woman's take
+    private static readonly HashSet<string> Women =
+        ["Anita", "Annelies", "Femke", "Fenna", "Geertje", "Hanneke", "Iris", "Janna", "Lieke", "Marijke", "Mirjam", "Nienke", "Noor", "Roos", "Sanne", "Tineke", "Wilma", "Yara"];
+
     private const double RingSeconds = 0.9;
     // the design (.telefoon, .face, .gesprek) at one and a half times
     private const int Wide = 1500, High = 840, ListWide = 570, FaceSmall = 84, FaceBig = 168, NameSize = 31, NameBig = 48, BubbleSize = 31;
@@ -79,7 +83,7 @@ public partial class PhoneScreen : Control
         back.SetContentMarginAll(30);
         back.SetBorderWidthAll(9);
         back.SetCornerRadiusAll(30);
-        panel.AddThemeStyleboxOverride("panel", back);
+        UiTheme.Panel(panel, back);
         centre.AddChild(panel);
         var rows = UiTheme.Column(18);
         panel.AddChild(rows);
@@ -213,10 +217,10 @@ public partial class PhoneScreen : Control
     {
         var face = new PanelContainer { CustomMinimumSize = new Vector2(size, size), MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ShrinkCenter, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        var round = new StyleBoxFlat { BgColor = UiTheme.Green, BorderColor = UiTheme.Ink, AntiAliasing = true };
+        var round = new PrintBox { BgColor = UiTheme.Green, BorderColor = UiTheme.Ink, AntiAliasing = true };
         round.SetBorderWidthAll(UiTheme.Edge);
         round.SetCornerRadiusAll(size / 2);
-        face.AddThemeStyleboxOverride("panel", round);
+        UiTheme.Panel(face, round);
         if (icon.Length > 0)
         {
             var picture = UiKit.Picture(icon, size * 11 / 20, UiTheme.Paper);
@@ -274,7 +278,7 @@ public partial class PhoneScreen : Control
         else look.CornerRadiusBottomLeft = 0;
         look.ContentMarginLeft = look.ContentMarginRight = 18;
         look.ContentMarginTop = look.ContentMarginBottom = 12;
-        bubble.AddThemeStyleboxOverride("panel", look);
+        UiTheme.Panel(bubble, look);
         bubble.AddChild(label);
         _detail.AddChild(bubble);
     }
@@ -380,7 +384,7 @@ public partial class PhoneScreen : Control
         var (line, actions) = Service?.Invoke(contact.Id) ?? (null, []);
         var said = line ?? T(contact.Lines[_random.Below(contact.Lines.Length)]);
         Bubble(said);
-        ShownText.Say(said, SpeechClass.Call);
+        ShownText.Say(said, SpeechClass.Call, female: Women.Contains(_texts[contact.Name]));
         Button? first = null;
         foreach (var (label, command) in actions)
         {

@@ -111,9 +111,9 @@ public sealed partial class ProvinceView : Node3D
 
     private static Label3D Label(Node3D parent, string text, Vector3 at, int size, Color colour, bool turning = true)
     {
-        var label = new Label3D
+        var label = new WorldSign
         {
-            Text = text, Position = at, FontSize = size, PixelSize = 0.008f, Font = UiTheme.BodyBold, Modulate = colour, OutlineSize = 10,
+            Text = text, Position = at, FontSize = size, PixelSize = 0.008f, Font = UiTheme.RoadSign, Modulate = colour, OutlineSize = 10,
             Billboard = turning ? BaseMaterial3D.BillboardModeEnum.FixedY : BaseMaterial3D.BillboardModeEnum.Disabled,
         };
         parent.AddChild(label);

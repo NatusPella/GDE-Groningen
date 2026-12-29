@@ -136,6 +136,10 @@ internal sealed class Heroes
         for (var n = r.ReadInt32(); n > 0; n--)
         {
             var place = new Placement(r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32());
+            // the game draws the museum itself, round its open deck (LandmarkView): the city model of it stays out, while
+            // its footprint stays replaced so that no plain block rises on the deck either
+            var at = new Point(place.X, place.Y);
+            if (MuseumDeck.IsModelSpot(at.X, at.Y) && !heroes._art.ContainsKey(Key(at))) continue;
             var tile = Tile(place.X, place.Y);
             if (!heroes._places.TryGetValue(tile, out var list)) heroes._places[tile] = list = [];
             list.Add(place);

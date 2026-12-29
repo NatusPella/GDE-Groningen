@@ -54,7 +54,7 @@ public sealed partial class Blocks : Control
         for (var i = filled; i < total; i++)
         {
             var empty = new Panel { MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(i * (Wide + Gap), 0), Size = new Vector2(Wide, High) };
-            empty.AddThemeStyleboxOverride("panel", Block(UiTheme.Paper));
+            UiTheme.Panel(empty, Block(UiTheme.Paper));
             UiKit.Raster(empty, 3);
             AddChild(empty);
         }
@@ -62,7 +62,7 @@ public sealed partial class Blocks : Control
 
     private static StyleBoxFlat Block(Color fill)
     {
-        var box = new StyleBoxFlat { BgColor = fill, BorderColor = UiTheme.Ink };
+        var box = new PrintBox { BgColor = fill, BorderColor = UiTheme.Ink };
         box.SetBorderWidthAll(3);
         box.SetCornerRadiusAll(5);
         return box;

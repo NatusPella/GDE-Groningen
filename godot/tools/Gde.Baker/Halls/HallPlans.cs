@@ -122,7 +122,7 @@ internal static class HallPlans
         [
             .. Pillars([-14, -10, -6, -2, 2, 6, 10, 14], 6, 0.55, 13),
             Pad("schip", 0, 0, 44, 1.6, 0x7a2a2a),
-            .. Pews("schip", [-15, -10.5, -6, -1.5, 3, 7.5, 12], 3.2, 1.1),
+            .. Pews("schip", [-13.5, -11.5, -9.5, -4.5, -2.5, -0.5, 1.5, 3.5, 10.5, 12.5, 14.5], 2.9, 3.4),
             At("altaar", "koor", -4.5, 0), At("kansel", "schip", -12, 5.6), Orgel("torenhal", 7.4, 0), At("vont", "torenhal", -2, 0),
             At("kaars", "koor", -3, -3), At("kaars", "koor", -3, 3),
         ],
@@ -196,7 +196,7 @@ internal static class HallPlans
         ],
         [
             Balie("stationshal", -7, 4, 7), Screen("stationshal", 6, 1, 8), Bank("stationshal", 8, -3, 2.4), Bank("stationshal", 11, -3, 2.4),
-            Zuil("stationshal", -10, -5, 0.4, 8.8), Zuil("stationshal", 10, 5, 0.4, 8.8), At("plant", "stationshal", 0, 0),
+            Zuil("stationshal", -10, -5, 0.4, 8.8), Zuil("stationshal", 10, 5, 0.4, 8.8), At("plant", "stationshal", -11.2, 6.4),
             Bank("wachtruimte", -4, 0, 2.4), Bank("wachtruimte", 2, 0, 2.4), Bank("wachtruimte", 8, 0, 2.4), Screen("wachtruimte", -4, 1, 4),
             Kraam("kiosken", -5, -2, 0xd9812b), Kraam("kiosken", 0, -2, 0x3d6fa5), Kraam("kiosken", 5, -2, 0x5f8f4a), At("tafel", "kiosken", 0, 2),
         ],
@@ -294,16 +294,13 @@ internal static class HallPlans
 
     public static readonly Room[] MuseumRooms =
     [
-        Museum("noord", 62.44, 786.8, 4.2, 15.4, 4.0, 0xe7b7a8, 0x6a6e72, 0xf0e6dc, "Fietspassage", true),
-        Museum("atrium", 64.82, 803.57, 6.0, 20.4, 4.4, 0xf1e3c8, 0xcfc8bb, 0xe9eef2, "Atrium"),
-        Museum("atriumW", 61.92, 803.62, 2.4, 12.0, 4.4, 0xf1e3c8, 0xcfc8bb, 0xe9eef2, "Atrium"),
-        Museum("zuid", 64.4, 820.49, 4.0, 15.4, 4.0, 0xe7b7a8, 0x6a6e72, 0xf0e6dc, "Fietspassage", true),
-        Museum("gang", 72.33, 802.74, 10.2, 3.2, 3.4, 0xcdb9df, 0xcfc8bb, 0xf2efe8, "Entree"),
+        // the porch from the deck into the tower (the rest of the island is open deck: MuseumDeck)
+        Museum("gang", 75.5, 802.6, 4.2, 3.0, 3.4, 0xcdb9df, 0xcfc8bb, 0xf2efe8, "Entree"),
         Museum("entreehal", 86.25, 802.11, 19.0, 9.6, 6.0, 0xf2d56b, 0xd8d2c4, 0xf6f1e4, "Entreehal"),
         Museum("zaal1", 84.4, 787.04, 11.6, 16.0, 4.8, 0xeeeae2, 0x9b7650, 0xf4f2ee, "Zaal 1"),
         Museum("zaal3", 86.59, 816.6, 10.6, 15.6, 4.8, 0x7e2a2a, 0x5e4432, 0x2b2522, "Zaal 3"),
         Museum("deur1", 83.95, 796.41, 2.4, 3.2, 3.0, 0xe8e2d6, 0xcfc8bb, 0xe8e2d6),
         Museum("deur3", 85.14, 807.77, 2.4, 3.2, 3.0, 0xe8e2d6, 0xcfc8bb, 0xe8e2d6),
-        Museum("achterdeur", 71.54, 785.24, 15.6, 2.2, 3.0, 0xb9b3a8, 0x8d8a84, 0xd9d4ca, "Achteringang"),
+        Museum("achterdeur", 78.3, 785.1, 2.6, 2.2, 3.0, 0xb9b3a8, 0x8d8a84, 0xd9d4ca, "Achteringang"),
     ];
 }

@@ -28,7 +28,8 @@ public enum AnimalState : byte { Graze, Walk, Flee, Rest, Watch, Attack }
 public readonly record struct AnimalView(int Id, AnimalKind Kind, AnimalState State, double X, double Y, double Heading, double Speed, float Size, PlayerId? Owner);
 
 /// <summary>A farmer at work, on foot or on a machine.</summary>
-public readonly record struct FarmerView(long Parcel, FieldTask Task, double X, double Y, double Heading, bool Machine, double Progress);
+public readonly record struct FarmerView(long Parcel, FieldTask Task, double X, double Y, double Heading, bool Machine, double Progress,
+    FarmRig Rig = FarmRig.Tractor, MachineState State = MachineState.Clock);
 
 public sealed record AdoptPetCommand(PlayerId Player, AnimalKind Kind) : ICommand;
 

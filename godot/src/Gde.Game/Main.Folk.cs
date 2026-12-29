@@ -1,6 +1,8 @@
 using Gde.Game.Audio;
+using Gde.Game.Characters;
 using Gde.Core;
 using Gde.Folk;
+using Gde.Pedestrians;
 using Gde.Game.Folk;
 using Gde.Game.Map;
 using Gde.Game.Transit;
@@ -15,6 +17,14 @@ namespace Gde.Game;
 public partial class Main
 {
     private TrainRideView? _rideView;
+
+    // what of the rides is drawn between two ticks
+    private void TickRides()
+    {
+        _rideView?.Tick();
+        _transport?.TickRides();
+        _craft?.Tick();
+    }
     private FolkView? _folk;
     private ShippingView? _shipping;
     private BirdView? _meadowBirds;
@@ -57,7 +67,7 @@ public partial class Main
     {
         // a film of the story has the camera and the picture
         var filming = _director?.Filming ?? false;
-        _rideView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta);
+        _rideView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         if (_rideView is { Inside: true }) _people.Hide(Me);
         _folk!.Update(_camera, Focus, _originX, _originY, delta);
         _shipping!.Update(Focus, _originX, _originY);
@@ -97,6 +107,9 @@ public partial class Main
                 break;
             case Gde.Vehicles.HitchSaid hitch when hitch.Player == Me:
                 _hud?.Subtitle(string.Format(T(hitch.Line.Id), hitch.Place));
+                // a sentence with the name of a place is not recorded; the voice fits the figure that was picked up
+                ShownText.Say(SpokenPart(T(hitch.Line.Id)), SpeechClass.Job,
+                    female: StreetOutfits.Choose(_session.Hitchhiker?.Seed ?? 0, AgeGroup.Adult).Female);
                 break;
             case Gde.Vehicles.HitchRide ride when ride.Player == Me:
                 Send(new Gde.Atlas.SetWaypoint(Me, ride.X, ride.Y));
@@ -116,4 +129,7 @@ public partial class Main
                 break;
         }
     }
+
+    private static string SpokenPart(string line) =>
+        string.Join(' ', System.Text.RegularExpressions.Regex.Split(line, "(?<=[.?!]) +").Where(s => !s.Contains('{')));
 }

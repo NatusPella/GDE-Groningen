@@ -59,7 +59,7 @@ public partial class CraftHud : CanvasLayer
         Ui.SafeArea.Keep(root, Ui.Inset.Hud);
         _panel = Text(root, 24, 0.74f, 0.55f, 0.98f, 0.82f, HorizontalAlignment.Right);
         _warning = Text(root, 32, 0.2f, 0.14f, 0.8f, 0.22f, HorizontalAlignment.Center);
-        _warning.AddThemeColorOverride("font_color", new Color(1f, 0.45f, 0.3f));
+        UiTheme.Tint(_warning, "font_color", Ui.UiTheme.Bad);
         _board = Text(root, 22, 0.02f, 0.34f, 0.34f, 0.64f, HorizontalAlignment.Left);
         _message = Text(root, 28, 0.15f, 0.22f, 0.85f, 0.32f, HorizontalAlignment.Center);
         _prompt = Text(root, 30, 0.2f, 0.8f, 0.8f, 0.86f, HorizontalAlignment.Center);
@@ -74,7 +74,7 @@ public partial class CraftHud : CanvasLayer
         (_shape.OffsetLeft, _shape.OffsetTop, _shape.OffsetRight, _shape.OffsetBottom) = (-160, 0, 0, 96);
         root.AddChild(_shape);
         // the lines of boat and aircraft share the places of the HUD, so they stack instead of overlapping
-        if (Ui.UiZones.Adopt(_warning, Ui.UiZone.Top, Ui.UiTheme.ButtonSize)) _warning.AddThemeColorOverride("font_color", new Color(0.7f, 0.15f, 0.05f));
+        if (Ui.UiZones.Adopt(_warning, Ui.UiZone.Top, Ui.UiTheme.ButtonSize)) UiTheme.Tint(_warning, "font_color", Ui.UiTheme.Bad);
         Ui.UiZones.Adopt(_message, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
         Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom);
         _horizon = new Horizon { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -86,7 +86,7 @@ public partial class CraftHud : CanvasLayer
     private static Label Text(Control root, int size, float left, float top, float right, float bottom, HorizontalAlignment align)
     {
         var label = new Label { HorizontalAlignment = align, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         root.AddChild(label);
         (label.AnchorLeft, label.AnchorTop, label.AnchorRight, label.AnchorBottom) = (left, top, right, bottom);

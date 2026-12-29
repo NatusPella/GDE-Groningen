@@ -37,6 +37,19 @@ public static class MapTests
     [Test]
     public static void WaterEdgesLieUnderTheWater() => Check.That(MapLayer.WaterEdge < MapLayer.Water, "outlines show across the water");
 
+    // a lake cut open to an island runs along its cut twice: the whole of it must still be filled
+    [Test]
+    public static void ARingCutOpenToAnIslandIsFilled()
+    {
+        System.Numerics.Vector2[] ring =
+        [
+            new(0, 0), new(50, 0), new(100, 0), new(100, 100), new(0, 100), new(0, 0),
+            new(40, 40), new(40, 60), new(60, 60), new(60, 40), new(40, 40),
+        ];
+        var filled = Gde.World.Polygons.Triangulate(ring).Sum(t => Gde.World.Polygons.Cross(t.B - t.A, t.C - t.A) / 2);
+        Check.That(Math.Abs(filled - 9600) < 1, "filled " + filled);
+    }
+
     [Test]
     public static void FogSurvivesEncoding()
     {
@@ -47,6 +60,34 @@ public static class MapTests
         Check.Equal(mask.Count, copy.Count);
         Check.That(copy.IsRevealed(20000, 10000) && !copy.IsRevealed(-20000, 0), "wrong cells");
         Check.That(FogMask.Decode("nonsense!") is null && FogMask.Decode("AQ==") is null, "damaged data accepted");
+    }
+
+    // translucent mist: shapes that overlap or leave holes would show as darker or lighter patches
+    [Test]
+    public static void FogShapesCoverTheirAreaOnce()
+    {
+        const int width = 12, height = 9;
+        var random = new Random(3);
+        var set = new bool[width, height];
+        for (var i = 0; i < width; i++)
+        for (var j = 0; j < height; j++) set[i, j] = random.Next(3) > 0;
+        var shapes = new List<(float X, float Y)[]>();
+        FogContour.Trace(width, height, (i, j) => set[i, j], shapes.Add);
+        static bool Inside((float X, float Y)[] shape, float x, float y)
+        {
+            for (var k = 0; k < shape.Length; k++)
+            {
+                var (a, b) = (shape[k], shape[(k + 1) % shape.Length]);
+                if ((b.X - a.X) * (y - a.Y) - (b.Y - a.Y) * (x - a.X) <= 0) return false;
+            }
+            return true;
+        }
+        for (var i = 0; i < width; i++)
+        for (var j = 0; j < height; j++)
+        {
+            var found = shapes.Count(s => Inside(s, i + 0.51f, j + 0.52f));
+            Check.Equal(set[i, j] ? 1 : 0, found);
+        }
     }
 
     [Test]
@@ -62,6 +103,19 @@ public static class MapTests
         loaded.Load(map.Save());
         Check.Equal(map.Fog(a)!.Count, loaded.Fog(a)!.Count);
         Check.Equal(new WorldPos(5, 6), loaded.Waypoint(a)!.Value);
+    }
+
+    [Test]
+    public static void AHighPlaceStaysOnTheMapOfThatPlayer()
+    {
+        var map = new MapSystem();
+        map.RememberHighPlace(new PlayerId(1), 1000, 2000);
+        map.RememberHighPlace(new PlayerId(1), 1000.2, 2000);
+        var loaded = new MapSystem();
+        loaded.Load(map.Save());
+        Check.Equal(1, loaded.HighPlaces(new PlayerId(1)).Count, "once");
+        Check.Equal(0, loaded.HighPlaces(new PlayerId(2)).Count, "per player");
+        Check.That(loaded.Fog(new PlayerId(1)) is not null, "the land around it is shown");
     }
 
     [Test]

@@ -142,6 +142,9 @@ internal sealed partial class TileBaker
     /// </summary>
     private static bool InOldCity(double x, double y) => x is > -420 and < 560 && y is > -380 and < 520;
 
+    // the forecourt of the tunnel on the south side of the main station is paved too (StationData.Mouths, Groningen)
+    private static bool AtStationTunnel(double x, double y) => double.Hypot(x + 39.91, y - 1110.01) < 40;
+
     private static readonly uint CityPaving = Style.Rgb(0x8a7a6b, (byte)(Gde.World.Surface.Paving | RoadStyle));
 
     // open country that no parcel or green area covers grows grass too, instead of lying bare (#1884)
@@ -163,7 +166,8 @@ internal sealed partial class TileBaker
             for (var y = 0; y < quads; y++)
             {
                 Vector2 o = corner + new Vector2(x, y) * step;
-                var paved = InOldCity(originX + o.X + step / 2, originY + o.Y + step / 2);
+                var paved = InOldCity(originX + o.X + step / 2, originY + o.Y + step / 2)
+                    || AtStationTunnel(originX + o.X + step / 2, originY + o.Y + step / 2);
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
                     Fan(mesh, part, -0.04f, paved ? CityPaving : land, true);
             }

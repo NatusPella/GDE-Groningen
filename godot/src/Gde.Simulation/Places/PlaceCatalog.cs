@@ -46,6 +46,11 @@ public sealed class PlaceCatalog
     public static PlaceCatalog Parse(Func<string, string> read)
     {
         T Get<T>(string file) => JsonSerializer.Deserialize<T>(read(file), Options) ?? throw new InvalidDataException($"{file}: empty");
+        T? Optional<T>(string file) where T : class
+        {
+            try { return JsonSerializer.Deserialize<T>(read(file), Options); }
+            catch (FileNotFoundException) { return null; }
+        }
         static TextKey Name(int index) => index >= 0 ? new TextKey("places.name." + index) : throw new InvalidDataException("places: name missing");
 
         var catalog = new PlaceCatalog();
@@ -66,10 +71,18 @@ public sealed class PlaceCatalog
                 shaped ? p[5].GetDouble() : 0, shaped ? p[6].GetDouble() : 0, shaped ? p[7].GetDouble() : 0));
         }
 
+        // the content holds the middle of the area; the door found in the built world wins (Gde.Baker place-spots)
+        var doors = Optional<Dictionary<string, double[]>>("safehouse_doors.json") ?? [];
         catalog.Safehouses = [.. Get<SafehouseFile>("safehouses.json").Safehouses.Select(s =>
-            catalog._areas.ContainsKey(s.Area)
-                ? new Safehouse(s.Id, s.Area, Name(s.Name), Name(s.Address), Name(s.Agent), s.X, s.Y)
-                : throw new InvalidDataException($"safehouse {s.Id}: unknown area"))];
+        {
+            if (!catalog._areas.ContainsKey(s.Area)) throw new InvalidDataException($"safehouse {s.Id}: unknown area");
+            var (x, y) = doors.TryGetValue(s.Id, out var door) ? (door[0], door[1]) : (s.X, s.Y);
+            return new Safehouse(s.Id, s.Area, Name(s.Name), Name(s.Address), Name(s.Agent), x, y);
+        })];
+        var eateries = sites.Where(s => s.Kind == SiteKind.Eatery).ToList();
+        catalog.Terraces = Optional<double[][]>("terraces.json") is { } spots
+            ? [.. spots.Select(t => (t[1], t[2], t[3]))]
+            : [.. eateries.Select(s => (s.X, s.Y, s.Angle))];
         var land = Get<LandFile>("land.json");
         catalog.Parcels = [.. land.Parcels.Select(p => new LandParcel(p.Id, Name(p.Name), p.Kind, Name(p.Place), p.X, p.Y, p.Ha, p.Soil,
             p.Price, p.RentPerDay, Name(p.Owner), Enum.Parse<LandOffer>(p.Offer, true)))];
@@ -82,6 +95,9 @@ public sealed class PlaceCatalog
         catalog.Sites = new SiteIndex(sites);
         return catalog;
     }
+
+    /// <summary>The wall each café terrace stands against and the way it looks from there (radians).</summary>
+    public IReadOnlyList<(double X, double Y, double Angle)> Terraces { get; private set; } = [];
 
     public IEnumerable<Area> Areas => _areas.Values;
     public Area? Area(string id) => _areas.GetValueOrDefault(id);

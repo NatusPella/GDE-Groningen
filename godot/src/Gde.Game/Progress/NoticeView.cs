@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Progress;
@@ -18,7 +19,7 @@ public sealed partial class NoticeView : CanvasLayer
     public override void _Ready()
     {
         _label = new Label { HorizontalAlignment = HorizontalAlignment.Right, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _label.AddThemeFontSizeOverride("font_size", Ui.UiTheme.TextSize);
+        UiTheme.SetSize(_label, Ui.UiTheme.TextSize);
         _label.ThemeTypeVariation = "WorldLabel";
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(root);

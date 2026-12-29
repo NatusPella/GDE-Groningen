@@ -80,7 +80,7 @@ public partial class PhotoMode : Node
         _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide, Control.LayoutPresetMode.Minsize, 24);
         _help.GrowVertical = Control.GrowDirection.Begin;
         _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, UiTheme.ButtonSize));
-        _note.AddThemeFontOverride("font", UiTheme.Condensed);
+        UiTheme.Face(_note, "font", UiTheme.Condensed);
         // the camera sign stands before what the mode says
         var sign = Icons.Picture("camera", 32);
         _note.AddChild(sign);
@@ -91,8 +91,8 @@ public partial class PhotoMode : Node
     {
         // ink on a paper strip, like every other screen
         var label = new Label { Theme = UiTheme.Theme };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Paper, 3));
+        UiTheme.SetSize(label, size);
+        UiTheme.State(label, "normal", UiTheme.Sheet(UiTheme.Paper, 3));
         label.SetAnchorsAndOffsetsPreset(where, Control.LayoutPresetMode.KeepSize, 24);
         label.GrowVertical = Control.GrowDirection.End;
         label.GrowHorizontal = Control.GrowDirection.Both;
@@ -131,7 +131,7 @@ public partial class PhotoMode : Node
             var block = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
             var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
             sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
-            block.AddThemeStyleboxOverride("panel", sheet);
+            UiTheme.Panel(block, sheet);
             var row = UiTheme.Row(12);
             row.AddChild(UiTheme.KeyCap(Cap(glyphs, _pad ? pad : key)));
             row.AddChild(UiTheme.Label(_text($"photo.key.{word}"), UiTheme.TextSize));

@@ -37,7 +37,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 24);
-        AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 5));
+        UiTheme.Panel(this, UiTheme.Sheet(UiTheme.Paper, 5));
         var column = UiTheme.Column(8);
         AddChild(column);
         column.AddChild(UiTheme.Title("t-shirt", T("wardrobeui.creator.title")));
@@ -151,9 +151,9 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
 
     private static void Chosen(Button button)
     {
-        foreach (var state in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(state, UiTheme.Sheet(UiTheme.Green, 0));
+        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, UiTheme.Sheet(UiTheme.Green, 0));
         foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
-            button.AddThemeColorOverride(state, UiTheme.Paper);
+            UiTheme.Tint(button, state, UiTheme.Paper);
     }
 
     private static void Clear(Node node)
@@ -230,13 +230,13 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         var box = UiTheme.Sheet(color, 0);
         box.SetCornerRadiusAll(26);
         box.SetBorderWidthAll(on ? 5 : 2);
-        foreach (var state in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(state, box);
+        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, box);
         var focus = UiTheme.Sheet(Colors.Transparent, 0);
         focus.BorderColor = UiTheme.Green;
         focus.SetBorderWidthAll(4);
         focus.SetCornerRadiusAll(30);
         focus.SetExpandMarginAll(4);
-        button.AddThemeStyleboxOverride("focus", focus);
+        UiTheme.State(button, "focus", focus);
         if (on)
         {
             button.Icon = Icons.Get("check", 24, color.Luminance > 0.5f ? UiTheme.Ink : UiTheme.Paper);

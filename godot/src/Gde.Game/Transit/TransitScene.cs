@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Environment;
 using Gde.Game.VehicleModels;
@@ -89,7 +90,11 @@ public sealed class TransitScene
         (_data, _bridges, _ground) = (data, bridges, ground);
         parent.AddChild(_root);
         _track = new TrackMesh(_root, data);
-        _stationBoards = new StationBoardView(_root, ground);
+        _stationBoards = new StationBoardView(_root, StationBoards.Near, i => StationBoards.All[i],
+            i => ground(StationBoards.All[i].Post.X, StationBoards.All[i].Post.Y));
+        // a board of length -2.2 has its post on its own spot (StationBoard.Post)
+        _platformBoards = new StationBoardView(_root, (x, y, found) => PlatformBoards.Near(PlatformSpots, x, y, found),
+            i => new StationBoard(PlatformSpots[i].X, PlatformSpots[i].Y, -2.2, PlatformSpots[i].Angle, ""), i => PlatformSpots[i].Floor);
         _bridgeMeshes = new BridgeMeshes(_root, bridges, ground);
         _air = new AirView(_root);
         _cars = new ExtraFleet(_root, 168);
@@ -149,7 +154,7 @@ public sealed class TransitScene
     private void Sign(RailStation station)
     {
         var height = _data.RailHeight(station.X, station.Y);
-        var label = new Label3D { Text = station.Name, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
+        var label = new WorldSign { Font = Ui.UiTheme.RoadSign, Text = station.Name, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
         _root.AddChild(label);
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
@@ -172,6 +177,7 @@ public sealed class TransitScene
         _buses.Begin();
         ShowStationBoard(clock, x, y);
         _stationBoards.Tick(StopBoardText, clock.Day * 86400.0 + clock.DaySeconds, x, y);
+        _platformBoards.Tick(BoardText is null ? null : PlatformText, clock.Day * 86400.0 + clock.DaySeconds, x, y);
         DrawJourneys();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
         var signs = 0;
@@ -203,7 +209,13 @@ public sealed class TransitScene
 
     /// <summary>What the board beside a station shelter reads.</summary>
     public Func<StationBoard, string>? StopBoardText { get; set; }
-    private readonly StationBoardView _stationBoards;
+    private readonly StationBoardView _stationBoards, _platformBoards;
+
+    /// <summary>The canopies of the platforms (platforms.json of the bake): each gets a departure board (#1740).</summary>
+    public PlatformBoards.Spot[] PlatformSpots { get; set; } = [];
+    private readonly List<int> _platformNear = [];
+
+    private string PlatformText(StationBoard board) => StationAt(board.X, board.Y, 300) is { } station ? BoardText!(station) : "";
 
     private const double BoardReach = 60, BoardEvery = 5;
     private Label3D? _departureBoard;
@@ -214,6 +226,9 @@ public sealed class TransitScene
     private void ShowStationBoard(ClockSystem clock, double x, double y)
     {
         var station = BoardText is null ? null : StationAt(x, y, BoardReach);
+        // real boards on the platform replace the floating one
+        PlatformBoards.Near(PlatformSpots, x, y, _platformNear);
+        if (_platformNear.Count > 0) station = null;
         if (station is null)
         {
             if (_departureBoard is not null) _departureBoard.Visible = false;
@@ -221,9 +236,9 @@ public sealed class TransitScene
             return;
         }
         if (_departureBoard is null)
-            _root.AddChild(_departureBoard = new Label3D
+            _root.AddChild(_departureBoard = new WorldSign
             {
-                FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
+                Font = Ui.UiTheme.RoadSign, FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
                 Modulate = new Color(1f, 0.82f, 0.25f), OutlineModulate = new Color(0.06f, 0.14f, 0.25f),
             });
         var at = clock.Day * 86400.0 + clock.DaySeconds;
@@ -272,7 +287,7 @@ public sealed class TransitScene
     {
         if (index == _signs.Count)
         {
-            var label = new Label3D
+            var label = new WorldSign
             {
                 FontSize = 72, PixelSize = 0.006f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 18,
                 Modulate = new Color(1f, 0.72f, 0.2f),
@@ -406,6 +421,7 @@ public sealed class TransitScene
         foreach (var (node, fx, fy, _) in _fixed)
             if (node is Label3D) node.Visible = !(TrainHidden?.Invoke(fx, fy) ?? false);
         _stationBoards.Draw(originX, originY);
+        _platformBoards.Draw(originX, originY);
         if (_departureBoard is { Visible: true })
             _departureBoard.Position = new Vector3((float)(_boardPosition.X - originX), (float)_boardPosition.Height, (float)(_boardPosition.Y - originY));
         if ((_stopTimer -= delta) <= 0)

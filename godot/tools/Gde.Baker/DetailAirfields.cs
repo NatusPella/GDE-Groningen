@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Gde.World;
 
 namespace Gde.Baker;
 
@@ -20,6 +21,8 @@ internal sealed partial class DetailParts
     private static List<Runway> Runways(string game)
     {
         var strips = new List<Runway> { new("eelde", 1764.51 + Math.Cos(1.2) * 70, 9959.94 + Math.Sin(1.2) * 70, 0, 520, 34) };
+        var real = EeldeRunway.Strip;
+        strips.Add(new(EeldeRunway.Id, real.X, real.Y, real.Heading, real.Length, real.Width));
         using var file = Json(Path.Combine(game, "vliegplekken.json"));
         static double Value(JsonElement e, string key, double fallback) =>
             e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : fallback;
@@ -37,10 +40,49 @@ internal sealed partial class DetailParts
     private static int Flags(string field) => field switch
     {
         "eelde" => 4,
+        EeldeRunway.Id => 0,
         "glimmen" or "tupi" or "noordlaren" => 2,
         "neerwold" => 3,
         _ => 1,
     };
+
+    // the paved runway 05/23 itself: asphalt in pieces that follow the ground, edge lines, threshold bars and the number
+    private void Paved(Runway strip)
+    {
+        void Slab(double along, double across, double length, double width, double up, int colour)
+        {
+            P At(double a, double o)
+            {
+                var (x, y) = strip.Point(a, o);
+                return new(x, up, y);
+            }
+            double o0 = across - width / 2, o1 = across + width / 2;
+            // in pieces of a few metres: a big quad only follows the ground at its corners and disappears into any bump.
+            // This order of the corners faces up (as the cobbles of the square)
+            int across_ = (int)Math.Ceiling(width / 4), down = (int)Math.Ceiling(length / 4);
+            for (var i = 0; i < down; i++)
+            for (var j = 0; j < across_; j++)
+            {
+                double a0 = along + length * i / down, a1 = along + length * (i + 1) / down;
+                double b0 = o0 + (o1 - o0) * j / across_, b1 = o0 + (o1 - o0) * (j + 1) / across_;
+                Quad(Near, Following, At(a0, b0), At(a0, b1), At(a1, b1), At(a1, b0), FromHex(colour));
+            }
+        }
+        const double piece = 20;
+        for (double a = -30; a < strip.Length + 30; a += piece)
+        {
+            var length = Math.Min(piece, strip.Length + 30 - a);
+            foreach (var across in (ReadOnlySpan<double>)[-0.375, -0.125, 0.125, 0.375])
+                Slab(a, across * strip.Width, length, strip.Width / 4, 0.12, 0x3f4144);
+            foreach (var side in (ReadOnlySpan<int>)[-1, 1]) Slab(a, side * (strip.Width / 2 - 1.2), length, 0.9, 0.15, 0xe8e6df);
+        }
+        for (var k = -5; k <= 5; k++)
+        {
+            if (k == 0) continue;
+            Slab(6, k * 3.4, 30, 1.8, 0.15, 0xe8e6df);
+            Slab(strip.Length - 36, k * 3.4, 30, 1.8, 0.15, 0xe8e6df);
+        }
+    }
 
     private void Airfield(Runway strip)
     {
@@ -51,6 +93,7 @@ internal sealed partial class DetailParts
         void Lamp(double x, double y, int colour) => Block(colour, Cm(x), 0.35, Cm(y), 0.45, 0.5, 0.45);
         const int white = 0xfff4d0, green = 0x3cff6a, red = 0xff4030;
 
+        if (strip.Name == EeldeRunway.Id) Paved(strip);
         var half = strip.Width / 2 + 2.2;
         var lamps = (int)Math.Max(2, JsMath.Round(strip.Length / 30));
         for (var i = 0; i <= lamps; i++)

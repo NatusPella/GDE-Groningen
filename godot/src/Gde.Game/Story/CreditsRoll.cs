@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using System.Text.Json;
 using Gde.Core;
 using Godot;
@@ -43,8 +44,8 @@ public partial class CreditsRoll : CanvasLayer
         box.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         (box.OffsetLeft, box.OffsetRight) = (80, -80);
         AddChild(box);
-        _big.AddThemeFontSizeOverride("font_size", 40);
-        _small.AddThemeFontSizeOverride("font_size", 22);
+        UiTheme.SetSize(_big, 40);
+        UiTheme.SetSize(_small, UiTheme.HelpSize);
         box.AddChild(_big);
         box.AddChild(_small);
         var hint = new Label { Text = _texts(new("credits.end.skip")), HorizontalAlignment = HorizontalAlignment.Center };
