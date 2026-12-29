@@ -8,6 +8,9 @@ namespace Gde.Launcher;
 public sealed class LauncherException(string reason, Exception? inner = null) : Exception(reason, inner)
 {
     public string Reason { get; } = reason;
+
+    /// <summary>The disk is full: ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL or ENOSPC.</summary>
+    public static bool Full(IOException e) => (e.HResult & 0xFFFF) is 39 or 112 or 28;
 }
 
 /// <summary>Plain GET requests, without cookies or anything about the player. Every address, also after a redirect, is checked.</summary>
@@ -49,6 +52,8 @@ public sealed class Downloads(Origin origin) : IDisposable
         try
         {
             using var answer = await Send(url, 0, cancel).ConfigureAwait(false);
+            // GitHub allows a limited number of questions per hour from one address
+            if (answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new LauncherException("limit");
             answer.EnsureSuccessStatusCode();
             var bytes = new MemoryStream();
             await Copy(answer, bytes, SmallMax, null, cancel).ConfigureAwait(false);
@@ -101,7 +106,7 @@ public sealed class Downloads(Origin origin) : IDisposable
         }
         catch (Exception e) when (Network(e, cancel))
         {
-            throw new LauncherException(e is IOException io && (io.HResult & 0xFFFF) is 112 or 28 ? "space" : "network", e);
+            throw new LauncherException(e is IOException io && LauncherException.Full(io) ? "space" : "network", e);
         }
     }
 

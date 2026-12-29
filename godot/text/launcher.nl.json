@@ -60,5 +60,14 @@
   "launcher.error.saves": "De veiligheidskopie van je savegames lukte niet. Het spel is daarom niet gestart.",
   "launcher.error.warning": "Lees eerst de waarschuwing over het oude spel.",
   "launcher.error.start": "Het spel kon niet worden gestart.",
-  "launcher.error.running": "De launcher staat al open."
+  "launcher.error.running": "De launcher staat al open.",
+  "launcher.error.game": "Het spel draait al. Sluit het eerst en probeer het opnieuw.",
+  "launcher.error.limit": "GitHub vraagt even geduld: er is te vaak gezocht. Probeer het later opnieuw. Wat al geïnstalleerd is kun je gewoon spelen.",
+  "launcher.unsigned.title": "Goed om te weten",
+  "launcher.unsigned.text": "Het spel en de launcher zijn niet ondertekend met een betaald certificaat. Je systeem kan daarom waarschuwen dat de maker onbekend is.\n\nDe launcher haalt alles op van de GitHub-pagina van het spel en controleert elk bestand met de controlesom die daar staat. Dat vangt kapotte en afgebroken downloads op; het is geen handtekening.",
+  "launcher.unsigned.windows": "Windows: zie je “Windows heeft uw pc beveiligd”, klik dan op “Meer info” en “Toch uitvoeren”. Bij Samen spelen kan de firewall om toestemming vragen.",
+  "launcher.unsigned.mac": "macOS: houdt macOS het spel tegen, ga dan naar Systeeminstellingen > Privacy en beveiliging en kies “Toch openen”.",
+  "launcher.unsigned.linux": "Linux: je hoeft niets toe te staan. Bij Samen spelen kan je firewall in de weg zitten.",
+  "launcher.unsigned.accept": "Begrepen, installeren",
+  "launcher.own.version": "Launcher versie {0}. Hij werkt zichzelf niet bij; een nieuwere staat op de GitHub-pagina."
 }

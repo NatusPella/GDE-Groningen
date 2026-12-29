@@ -125,10 +125,10 @@ public partial class Main : Control
             _offline = false;
             Say("");
         }
-        catch (LauncherException)
+        catch (LauncherException e)
         {
             _offline = true;
-            Say(Offline());
+            Say(e.Reason == "limit" ? T("error.limit") : Offline());
         }
         _searching = false;
         _refresh.Disabled = false;
@@ -234,7 +234,29 @@ public partial class Main : Control
         if (!plan.Installed && plan.Release is null) Search();
         else if (plan.Target is null) return;
         else if (plan.Installed) AfterWarning(plan.Target, () => Start(plan.Target));
-        else if (plan.Release is { } release) AfterWarning(plan.Target, () => Install(release));
+        else if (plan.Release is { } release) AfterWarning(plan.Target, () => AfterUnsigned(() => Install(release)));
+    }
+
+    /// <summary>Before the first install: what the system may ask, since nothing is signed with a paid certificate.</summary>
+    private void AfterUnsigned(Action then)
+    {
+        if (_core!.State.UnsignedRead)
+        {
+            then();
+            return;
+        }
+        var (body, buttons) = OpenDialog(T("unsigned.title"), "info");
+        Look.Text(body, T("unsigned.text"));
+        Look.Text(body, T("unsigned." + _core.Platform switch { Platform.Windows => "windows", Platform.MacOS => "mac", _ => "linux" }));
+        Look.Button(buttons, T("no"), Redraw);
+        var accept = Look.Button(buttons, T("unsigned.accept"), () =>
+        {
+            Try(_core.AcknowledgeUnsigned);
+            Redraw();
+            if (_core.State.UnsignedRead) then();
+        });
+        Look.Primary(accept);
+        accept.GrabFocus();
     }
 
     /// <summary>An old version shows its warning once, before anything happens.</summary>
@@ -267,7 +289,7 @@ public partial class Main : Control
         Look.Danger(Look.Button(buttons, T("yes"), () =>
         {
             Say("");
-            Try(() => _core.Installer.Remove(version));
+            Try(() => _core.Remove(version));
             Redraw();
         }));
     }
@@ -348,7 +370,14 @@ public partial class Main : Control
     private void Report(Exception e)
     {
         GD.PrintErr(e.ToString());
-        Say(T("error." + (e is LauncherException l ? l.Reason : e is IOException or UnauthorizedAccessException ? "disk" : "start")), "x-circle", true);
+        var reason = e switch
+        {
+            LauncherException l => l.Reason,
+            IOException io when LauncherException.Full(io) => "space",
+            IOException or UnauthorizedAccessException => "disk",
+            _ => "start",
+        };
+        Say(T("error." + reason), "x-circle", true);
     }
 
     private void Try(Action action)
@@ -541,6 +570,8 @@ public partial class Main : Control
         _remove = Look.Button(column, "", AskRemove, "x-circle");
         foreach (var button in new[] { _refresh, _restore, _remove }) button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         Look.Text(column, T("privacy"), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
+        var own = ProjectSettings.GetSetting("application/config/version").AsString();
+        Look.Text(column, T("own.version", own), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
     }
 
     private void BuildBar(Container screen)
