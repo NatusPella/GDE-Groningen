@@ -63,6 +63,7 @@ public partial class Main
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
+        ReadPointArguments(args);
         _figureSheet = args.GetValueOrDefault("--figures");
         _riderDir = args.GetValueOrDefault("--riders");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
@@ -218,9 +219,13 @@ public partial class Main
             ShootFilms();
             return;
         }
+        if (_shots is not null && _points is not null)
+        {
+            RunPoints();
+            return;
+        }
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
-        Directory.CreateDirectory(_shots);
-        GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, $"shot-{_shot}.png"));
+        SavePicture(Path.Combine(_shots, $"shot-{_shot}.png"));
         GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0}k triangles, {_session.Pedestrians?.Count} walkers (target {_session.Pedestrians?.CrowdTarget(FocusX, FocusY, 1)}), outdoor {_outdoor?.Current.People.Count} on foot {_outdoor?.Current.Riders.Count} riding");
         if (++_shot >= _shotAt.Length) Quit();
     }

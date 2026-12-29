@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): minder haperingen bij een nieuwe activiteit of missiestap, bij een botsing tegen een winkelpui en op een dedicated server; bij een doel in een gebouw telt alleen de gevel als je er ook echt in de buurt bent. Samen spelen: voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): elk spel heeft een eigen stem, de eerste dienst van een bijbaan vertelt een verhaaltje, en in Dorpscafé De Zeedijk kun je sjoelen. Samen spelen: per speler; sjoelen speel je tegen elkaar.
 - Godot-versie (in aanbouw, nog niet uitgegeven): kunstwerken staan niet meer op de weg en muurschilderingen hangen aan gevels, met een boekje en ontdekken met een foto. Samen spelen: voor iedereen gelijk, ontdekken per speler.

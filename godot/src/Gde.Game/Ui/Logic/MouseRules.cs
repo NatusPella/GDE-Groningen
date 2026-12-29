@@ -9,6 +9,7 @@ public static class MouseRules
         "--shots", "--shot-at", "--bench", "--demo", "--bot", "--bot-seconds", "--gcstress", "--press", "--open", "--at", "--hud",
         "--cam", "--eye", "--look", "--goto", "--film", "--film-shots", "--trailer", "--trailer-report", "--figures", "--riders",
         "--catalogue", "--lineup", "--scenario", "--role", "--check", "--server", "--report", "--touch", "--no-error-log", "--pad",
+        "--points", "--shot-size",
     ];
 
     public static bool Automated(IEnumerable<string> userArgs, IEnumerable<string> engineArgs, string? noMouse) =>
