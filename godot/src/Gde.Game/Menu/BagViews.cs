@@ -32,7 +32,11 @@ public partial class Main
         page.HeadOfBag(_bagKind, Word, kind => { (_bagKind, _bagChosen) = (kind, null); redraw(); });
         if (items.Count == 0)
         {
-            page.AddChild(Empty("backpack", Word("menu.bag.none")));
+            var empty = (VBoxContainer)Empty("backpack", Word("menu.bag.empty"));
+            var go = Menu.Kit.Main("map-trifold", Word("menu.bag.shops"), () => _hud!.OpenMenu("kaart"));
+            go.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+            empty.AddChild(go);
+            page.AddChild(empty);
             return page;
         }
         var chosen = items.FirstOrDefault(i => i.Id == _bagChosen) ?? items[0];
@@ -71,7 +75,7 @@ public partial class Main
         {
             var parts = row.Text.Split(": ", 2);
             var choice = row.Choices[0];
-            var button = UiKit.Tile("t-shirt", parts[0], () =>
+            var button = UiKit.Tile(SlotIcon(parts[0]), parts[0], () =>
             {
                 choice.Local?.Invoke();
                 if (choice.Command is { } command) Choose(command);
@@ -87,6 +91,14 @@ public partial class Main
         page.AddChild(row);
         return page;
     }
+
+    // every place on the body has its own sign
+    private string SlotIcon(string name) => _session.Wardrobe.Catalog.Data.Slots.FirstOrDefault(s => Word($"wardrobe.slot.{s}.name") == name) switch
+    {
+        "hat" => "crown-simple", "face" => "user", "glasses" => "sunglasses", "shoes" => "sneaker", "back" => "backpack", "hands" => "hand",
+        "bottom" or "legs" => "person-simple-walk", "outer" => "cloud-rain", "neck" => "medal", "jewel" => "star", "wrist" => "clock",
+        "guard" => "shield", "prop" => "shopping-bag", _ => "t-shirt",
+    };
 
     private static string VehicleIcon(string kind) => kind switch
     {

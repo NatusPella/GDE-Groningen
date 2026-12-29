@@ -21,7 +21,8 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
     public override void _Ready()
     {
         Stretch = true;
-        CustomMinimumSize = new Vector2(0, 240);
+        // a picture on a tile keeps to the size of its tile
+        if (!still) CustomMinimumSize = new Vector2(0, 240);
         _viewport = new SubViewport
         {
             OwnWorld3D = true, TransparentBg = true,

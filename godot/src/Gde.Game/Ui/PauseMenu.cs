@@ -21,7 +21,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     // the menu is laid out on at least this much room and scaled down on a smaller window
     private const float MinWide = 1600, MinHigh = 900;
     // the measures of the design on 1920 by 1080: bar at y 36 and 117 high, one sheet from 183 to 969, foot 981 to 1059
-    private const int SideMargin = 48, TopMargin = 36, BottomMargin = 21, BarHigh = 117, RailWide = 156, RailHigh = 138, RailLow = 99, RailGap = 9, RailPad = 12;
+    private const int SideMargin = 48, TopMargin = 36, BottomMargin = 21, BarHigh = 117, RailWide = 156, RailHigh = 138, RailLow = 84, RailGap = 9, RailPad = 12;
 
     // the world behind the menu: blurred and at 42 percent, from the smaller copies of the screen
     private const string Behind = """
@@ -253,6 +253,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         foreach (var part in parts)
         {
             // with large text the longest word sets the width of the rail
+            var low = high < 99;
+            if (part.GetChild(0).GetChild(0) is Control sign) sign.CustomMinimumSize = new Vector2(low ? 36 : 51, low ? 36 : 51);
+            part.GetChild<BoxContainer>(0).AddThemeConstantOverride("separation", low ? 0 : 6);
             var size = new Vector2(part.GetChild<Control>(0).GetCombinedMinimumSize().X + 2 * UiTheme.Edge + 8, MathF.Floor(high));
             if (part.CustomMinimumSize != size) part.CustomMinimumSize = size;
         }

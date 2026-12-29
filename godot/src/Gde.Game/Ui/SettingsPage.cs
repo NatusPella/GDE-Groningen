@@ -117,11 +117,8 @@ public static partial class SettingsPage
             {
                 var on = id == group;
                 var name = T($"ui.group.{id}");
-                var chip = UiKit.Chip(Looks[id].Icon, on ? name : "", on, () => Show(id, null, true));
+                var chip = UiKit.Chip(Looks[id].Icon, name, on, () => Show(id, null, true));
                 chip.Name = id;
-                chip.TooltipText = name;
-                // read aloud, not shown
-                if (!on) chip.AddChild(new Label { Text = name, Visible = false });
                 chip.AccessibilityName = on ? $"{name}, {T("ui.a11y.chosen")}" : name;
                 if (on) chosen = chip;
                 chips.AddChild(chip);

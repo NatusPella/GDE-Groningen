@@ -123,7 +123,7 @@ public partial class ShopScreen : Control
     private static long Now => System.Environment.TickCount64;
 
     // key hints in shared texts, such as {R}, show as the bare key name until key glyphs exist here
-    private string Text(Line line) => line.Resolve(_text).Replace("{", "").Replace("}", "");
+    private string Text(Line line) => line.Resolve(_text).Replace("{RMB}", _text(new TextKey("input.key.mouse_right")).ToLowerInvariant()).Replace("{", "").Replace("}", "");
 
     private string T(string key, params object[] args) => Text(Line.Of(key, args));
 
@@ -165,8 +165,9 @@ public partial class ShopScreen : Control
             Focus();
             return;
         }
-        if (_screen.Sections.Count > 1) _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"), ([Cap("menu_prev", "Q"), Cap("menu_next", "E")], "shops.ui.sort"), ([Cap("menu_cancel", "Esc")], "shops.ui.leave"));
-        else _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"), ([Cap("menu_cancel", "Esc")], "shops.ui.leave"));
+        // "Naar buiten" stands once, on its button
+        if (_screen.Sections.Count > 1) _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"), ([Cap("menu_prev", "Q"), Cap("menu_next", "E")], "shops.ui.sort"));
+        else _frame.Hints(([Cap("menu_accept", "Enter")], "shops.ui.choose"));
         _frame.Show(Entries.Any(e => e.Preview is not null) ? Dealer() : Shelf());
         Detail();
         Focus();
@@ -297,15 +298,16 @@ public partial class ShopScreen : Control
     {
         var column = UiTheme.Column(6);
         var picture = ShopArt.Picture(entry.Picture ?? "package", new Vector2(0, named ? 144 : 0), _book);
+        column.ClipContents = true;
         picture.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(picture);
         if (named)
         {
-            var name = UiTheme.Label(Text(entry.Title), UiTheme.TileSize, true);
+            var name = UiTheme.Label(Text(entry.Title), UiTheme.TextFactor > 1 ? UiTheme.HelpSize - 3 : UiTheme.TileSize, true);
             name.HorizontalAlignment = HorizontalAlignment.Center;
             name.VerticalAlignment = VerticalAlignment.Center;
             name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            name.MaxLinesVisible = 2;
+            name.MaxLinesVisible = 3;
             name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             name.CustomMinimumSize = new Vector2(0, 66);
             column.AddChild(name);
@@ -367,7 +369,7 @@ public partial class ShopScreen : Control
         bar.AddThemeConstantOverride("v_separation", 12);
         stack.AddChild(bar);
         if (dealer) Podium(entry);
-        else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, 240), _book));
+        else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, UiTheme.TextFactor > 1 ? 120 : 240), _book));
 
         var name = UiTheme.Label(Text(entry.Title), dealer ? UiTheme.HeadingSize : 48, true);
         name.ThemeTypeVariation = UiTheme.Misprint;

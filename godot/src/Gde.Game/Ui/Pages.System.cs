@@ -54,10 +54,7 @@ public partial class Hud
             {
                 var index = i;
                 var name = Word($"ui.k.mode.{Modes[i].Name}");
-                var chip = UiKit.Chip(Modes[i].Icon, i == _controlMode ? name : "", i == _controlMode, () => { _controlMode = index; Show("chip"); });
-                chip.TooltipText = name;
-                if (i != _controlMode) chip.AddChild(new Label { Text = name, Visible = false });
-                chips.Add(chip);
+                chips.Add(UiKit.Chip(Modes[i].Icon, name, i == _controlMode, () => { _controlMode = index; Show("chip"); }));
             }
             body.AddChild(UiKit.Chips([.. chips]));
 

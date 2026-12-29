@@ -55,7 +55,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         _wait = RefreshSeconds;
         if (_list is null) return;
         var sheet = pages.Build(_tab);
-        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Figure}|{r.Meter:0.00}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Command}"))}"));
+        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Figure}|{r.Meter:0.00}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Chosen}{c.Command}"))}"));
         if (signature == _drawn) return;
         _drawn = signature;
 
@@ -66,8 +66,11 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             _list.RemoveChild(child);
             child.QueueFree();
         }
+        Container into = _list;
         foreach (var row in sheet.Rows)
         {
+            if (row.Heading) into = Card();
+            var target = into != _list || row.Choices.Count == 0 && row.Meter is null ? into : Card();
             if (row.Entry is { } typed)
             {
                 var entry = new HBoxContainer();
@@ -75,12 +78,12 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
                 var field = new LineEdit { MaxLength = 8, CustomMinimumSize = new Vector2(220, 0) };
                 field.TextSubmitted += text => Press(typed(text));
                 entry.AddChild(field);
-                _list.AddChild(entry);
+                target.AddChild(entry);
                 continue;
             }
             if (row.Figure is { } figure)
             {
-                _list.AddChild(new PortraitPreview(figure));
+                target.AddChild(new PortraitPreview(figure));
                 continue;
             }
             var label = new Label { Text = row.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -102,7 +105,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             }
             if (row.Choices.Count == 0)
             {
-                _list.AddChild(text);
+                target.AddChild(text);
                 continue;
             }
             // one short choice stands beside its line, more of them flow under it
@@ -116,15 +119,34 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             {
                 var button = new Button { Text = choice.Label, Disabled = !choice.Enabled };
                 UiTheme.SetSize(button, UiTheme.HelpSize);
+                // what is chosen now is marked, not greyed out
+                if (choice.Chosen)
+                {
+                    button.Icon = Icons.Get("check", 27);
+                    UiTheme.State(button, "normal", UiTheme.Chosen(3));
+                }
                 button.Pressed += () => Press(choice);
                 if (beside) box.AddChild(button);
                 else flow.AddChild(button);
                 _buttons.Add(button);
             }
             if (!beside) box.AddChild(flow);
-            _list.AddChild(box);
+            target.AddChild(box);
         }
         if (focused >= 0 && _buttons.Count > 0) _buttons[Math.Min(focused, _buttons.Count - 1)].GrabFocus();
+    }
+
+    private VBoxContainer Card()
+    {
+        var panel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var box = UiTheme.Sheet(UiTheme.Paper, 3);
+        (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (18, 18, 12, 12);
+        UiTheme.Panel(panel, box);
+        var rows = new VBoxContainer();
+        rows.AddThemeConstantOverride("separation", 9);
+        panel.AddChild(rows);
+        _list.AddChild(panel);
+        return rows;
     }
 
     /// <summary>Focus on the first button that can be pressed, for a pad.</summary>
