@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using System.Globalization;
 using Gde.Core;
 using Gde.Economy;
@@ -280,7 +281,11 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         else simulation.Enqueue(command);
     }
 
-    private void Say(string text, double seconds = MessageSeconds) => (Message, _messageLeft) = (text, seconds);
+    private void Say(string text, double seconds = MessageSeconds)
+    {
+        (Message, _messageLeft) = (text, seconds);
+        ShownText.Say(text, SpeechClass.Job);
+    }
 
     private string Summary(string key) => F(key, _earned, _rounds);
 

@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Folk;
 using Gde.Game.Folk;
@@ -96,6 +97,7 @@ public partial class Main
                 break;
             case FolkSaid said when said.Player == Me:
                 _hud?.Subtitle(T(said.Line));
+                ShownText.Say(T(said.Line));
                 break;
             case ParadeStarted film when film.Player == Me && !_noFilms:
                 _parade?.Start(film);

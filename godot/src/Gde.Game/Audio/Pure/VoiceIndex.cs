@@ -53,6 +53,34 @@ public sealed class VoiceIndex
     /// <summary>A recording of exactly this text, whoever speaks it: for text that is shown without a speaker.</summary>
     public bool TryFindText(string text, out Recording recording) => _byText.TryGetValue(text, out recording);
 
+    /// <summary>
+    /// A recording for text as it stands on screen: with or without "Name: " and quotes in front, spoken by that name, by
+    /// the player (<paramref name="hero"/>), by a passer-by or by whoever recorded exactly these words.
+    /// </summary>
+    public bool TryFindShown(string shown, string hero, bool female, out Recording recording)
+    {
+        var first = shown.IndexOf('\n');
+        return TryShownLine(shown, hero, female, out recording) || (first > 0 && TryShownLine(shown[..first], hero, female, out recording));
+    }
+
+    private bool TryShownLine(string shown, string hero, bool female, out Recording recording)
+    {
+        var colon = shown.IndexOf(": ", StringComparison.Ordinal);
+        var named = colon is >= 2 and <= 40;
+        var rest = named ? Unquoted(shown[(colon + 2)..]) : "";
+        if (named && TryFind(shown[..colon], rest, out recording)) return true;
+        var text = Unquoted(shown);
+        return TryFind(hero, text, out recording) || TryExact(female ? "~f" : "~m", text, out recording)
+            || TryExact(female ? "~m" : "~f", text, out recording) || TryFindText(text, out recording)
+            || (named && TryFindText(rest, out recording));
+    }
+
+    private static string Unquoted(string text)
+    {
+        text = text.Trim();
+        return text.Length > 2 && text[0] is '"' or '“' or '‘' && text[^1] is '"' or '”' or '’' ? text[1..^1] : text;
+    }
+
     private static readonly Dictionary<string, string> Senders = new()
     {
         ["Kiekdoar"] = "Kiekdoar-redactie", ["GDE"] = "Ubbo", ["Bank"] = "Ubbo", ["snackwagen"] = "Ubbo",

@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Activities;
 using Gde.Core;
 using Gde.Countryside;
@@ -27,6 +28,10 @@ public partial class Main
         {
             // the story and the films have the subtitle line first
             if (!(_director?.Filming ?? false)) _hud?.Subtitle($"{T(speaker)}: {T(line)}");
+        };
+        ShownText.Sink = (text, speech, at, female) =>
+        {
+            if (!(_director?.Filming ?? false)) _audio.SayOnScreen(text, speech, at, female);
         };
         _audio.SubtitleCleared += () =>
         {

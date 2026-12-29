@@ -42,13 +42,23 @@ const ALIAS = { Tessa: 'Anita', Berend: 'Berend Bos', Jelle: 'Jelle Terpstra' };
 const HERO = ['Tammo', 'Anita'];
 // the same person under another name: cast as before, the key keeps the name the game asks for
 const SAME = {
-  Jochem: 'Jochem Luiken',
   Klaas: 'Kapitein Klaas',
   Bert: 'Duivenmelker Bert',
-  'Schipper Wiebe': 'Schipper Wiebe (megafoon)',
   Aaltje: 'Koe Aaltje',
   Grietje: 'Koe Grietje',
 };
+// cast by the JavaScript game, which shows these lines without a recording (funlines.js)
+const CANON = {
+  Hilje: ['Despina', 'old farmer woman from Groningen, quick-witted'],
+  Jan: ['Zubenelgenubi', 'loud, jovial fairground boss behind the microphone of the bumper cars'],
+};
+const CANON_BANK = { Roelf: ['Charon', 'old farmer from Groningen on his yard, sober and dry'] };
+// briefing moments that describe what happens instead of being said, or mix two speakers
+const NARRATION = new Set(
+  ['M04.moment0', 'M05.moment0', 'M07.moment0', 'M07.verdict', 'M08.moment0', 'M09.verdict', 'M10.moment0', 'M10.verdict', 'M11.moment0'].map(
+    (k) => `brief.${k}`,
+  ),
+);
 const BUBBLES = ['~m', '~f'];
 // Orus is Tammo and Callirrhoe is Tessa: new characters never get those
 const MALE = ['Sadaltager', 'Iapetus', 'Charon', 'Rasalgethi', 'Sadachbia', 'Achird', 'Alnilam', 'Umbriel'];
@@ -72,6 +82,7 @@ function cast(speaker, key) {
     return { voice: pick(f ? FEMALE : MALE, key), who: `${f ? 'woman' : 'man'} from Groningen in the street`, accent: STANDAARD };
   }
   if (casting.has(speaker)) return casting.get(speaker);
+  if (CANON[speaker]) return { voice: CANON[speaker][0], who: CANON[speaker][1], accent: STANDAARD };
   const own = takes[speaker] ?? takes[SAME[speaker]];
   let c;
   if (own) {
@@ -106,9 +117,10 @@ function split(value) {
   return m && names.has(m[1]) ? { speaker: m[1], text: unquote(m[2]) } : { speaker: null, text: unquote(value) };
 }
 
-function add(group, speakers, id, spoken, tag = 'natuurlijk, in het moment') {
+function add(group, speakers, id, spoken, tag = 'natuurlijk, in het moment', casted) {
   const raw = texts[id] ?? id;
   const parts = split(raw);
+  if ([...NARRATION].some((k) => texts[k] && split(texts[k]).text === parts.text)) return void stats.mixed.add(id);
   const text = spoken ?? parts.text;
   if (text.startsWith('Chat:')) return;
   if (/\{[^}]*\}/.test(text)) return void stats.templated.add(id);
@@ -121,7 +133,7 @@ function add(group, speakers, id, spoken, tag = 'natuurlijk, in het moment') {
       stats.covered++;
       continue;
     }
-    const c = cast(speaker, key);
+    const c = casted ?? cast(speaker, key);
     const dir = speaker.startsWith('~') ? `bubbles/${speaker[1]}` : slug(speaker);
     jobs.set(key, {
       key,
@@ -158,7 +170,8 @@ for (const [bank, lines] of Object.entries(read('godot/data-src/talk/lines.json'
     const named = bank.match(/^(?:funlines\.(?:carbid|kermis)-lines|padellines\.padel-pair)\.([a-z]+)/)?.[1];
     const fallback = named ? named[0].toUpperCase() + named.slice(1) : bank === 'streetbarks.cop-lines' ? 'Agent' : HERO;
     const who = line.speaker ? speakerName(line.speaker) : fallback;
-    add(`lines.${bank.split('.')[0]}`, who, line.text);
+    const canon = bank.startsWith('funlines.carbid') && CANON_BANK[named?.[0].toUpperCase() + named?.slice(1)];
+    add(`lines.${bank.split('.')[0]}`, who, line.text, undefined, undefined, canon ? { voice: canon[0], who: canon[1], accent: STANDAARD } : undefined);
   }
 
 // 2. every {speaker, text} pair of the data files (dialogue, briefing, scenes, layers)
@@ -236,7 +249,7 @@ for (const id of keys(/^living\.resident\.\d+$/)) add('living', /Moi! (\S+) hier
 
 // 6. whatever is left with "Name: sentence" in front of it
 // journal and menu text, and labels that only look like "Name: sentence"
-const NOT_SPEECH = /^(sidestory|story\.[^.]+\.app|diary|sidejobs\.q|activities\.item|wardrobe\.set|bark)\b|\.(lead|name|label|title)$/;
+const NOT_SPEECH = /^(sidestory|story\.[^.]+\.app|diary|sidejobs\.q|activities\.item|wardrobe\.set|bark)\b|\.(lead|name|label|title|goal)$/;
 for (const [id, value] of Object.entries(texts)) {
   const { speaker, text } = split(value);
   if (!speaker || NOT_SPEECH.test(id)) continue;

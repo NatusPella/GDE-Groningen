@@ -133,15 +133,14 @@
   "text": "Wacht nou ais even op t gas!",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.early.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Wacht nou ais even op t gas!",
   "file": "hilje/r16_wacht_nou_ais_even_op_t_gas_d335c455.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Doar kinnen ze in Stad nog wat van leren.",
@@ -149,15 +148,14 @@
   "text": "Doar kinnen ze in Stad nog wat van leren.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.endGood.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Doar kinnen ze in Stad nog wat van leren.",
   "file": "hilje/r16_doar_kinnen_ze_in_stad_nog_wat_v_6fe92a4d.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|t Was gezellig. Dat is ook wat.",
@@ -165,15 +163,14 @@
   "text": "t Was gezellig. Dat is ook wat.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.endPoor.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "t Was gezellig. Dat is ook wat.",
   "file": "hilje/r16_t_was_gezellig_dat_is_ook_wat_841c421a.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Hai vlugt! Hai vlugt!",
@@ -181,15 +178,14 @@
   "text": "Hai vlugt! Hai vlugt!",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.good.2",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Hai vlugt! Hai vlugt!",
   "file": "hilje/r16_hai_vlugt_hai_vlugt_f4e26955.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Dat ton ligt om! Mooi zo.",
@@ -197,15 +193,14 @@
   "text": "Dat ton ligt om! Mooi zo.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.hit.2",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Dat ton ligt om! Mooi zo.",
   "file": "hilje/r16_dat_ton_ligt_om_mooi_zo_a9c393af.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Doe stoist te soezen, jong.",
@@ -213,15 +208,14 @@
   "text": "Doe stoist te soezen, jong.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.late.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Doe stoist te soezen, jong.",
   "file": "hilje/r16_doe_stoist_te_soezen_jong_58ab8462.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Dat deksel ligt nou bie de buurman.",
@@ -229,15 +223,14 @@
   "text": "Dat deksel ligt nou bie de buurman.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.miss.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Dat deksel ligt nou bie de buurman.",
   "file": "hilje/r16_dat_deksel_ligt_nou_bie_de_buurm_e37dee2e.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Hilje|Doe mor normaal, den dousto al gek genog.",
@@ -245,15 +238,14 @@
   "text": "Doe mor normaal, den dousto al gek genog.",
   "group": "activities.banter",
   "textKey": "activities.banter.carbid.start.2",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Doe mor normaal, den dousto al gek genog.",
   "file": "hilje/r16_doe_mor_normaal_den_dousto_al_ge_ad6b8c6f.mp3",
-  "voice": "Sulafat",
-  "who": "woman from Groningen (Hilje)",
+  "voice": "Despina",
+  "who": "old farmer woman from Groningen, quick-witted",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woman from Groningen (Hilje). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer woman from Groningen, quick-witted. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Mulder|Boven water, en met iets in je handen dat geen wier is.",
@@ -1470,22 +1462,6 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Loketbeambte). Tone: natuurlijk, in het moment."
  },
  {
-  "key": "Meeuw|Je hebt geen brood bij je. Hij kijkt je lang aan.",
-  "speaker": "Meeuw",
-  "text": "Je hebt geen brood bij je. Hij kijkt je lang aan.",
-  "group": "brief",
-  "textKey": "brief.M04.moment0",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Je hebt geen brood bij je. Hij kijkt je lang aan.",
-  "file": "meeuw/r16_je_hebt_geen_brood_bij_je_hij_ki_fead5959.mp3",
-  "voice": "Iapetus",
-  "who": "man from Groningen (Meeuw)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Meeuw). Tone: natuurlijk, in het moment."
- },
- {
   "key": "Bert|Mevrouw Pieper heeft het goed gedaan. Ze eet vanavond twee keer.",
   "speaker": "Bert",
   "text": "Mevrouw Pieper heeft het goed gedaan. Ze eet vanavond twee keer.",
@@ -1501,22 +1477,6 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oude Groningse duivenmelker, zacht en wijs. Tone: natuurlijk, in het moment."
  },
  {
-  "key": "Eerstejaars|Een eerstejaars fietst tegen een paaltje. \"Ik zag hem wel!\"",
-  "speaker": "Eerstejaars",
-  "text": "Een eerstejaars fietst tegen een paaltje. \"Ik zag hem wel!\"",
-  "group": "brief",
-  "textKey": "brief.M05.moment0",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Een eerstejaars fietst tegen een paaltje. \"Ik zag hem wel!\"",
-  "file": "eerstejaars/r16_een_eerstejaars_fietst_tegen_een_e4c2c70b.mp3",
-  "voice": "Achird",
-  "who": "man from Groningen (Eerstejaars)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Eerstejaars). Tone: natuurlijk, in het moment."
- },
- {
   "key": "Sjoerd|Podium is podium. De taart gaat in de Kiezelweek.",
   "speaker": "Sjoerd",
   "text": "Podium is podium. De taart gaat in de Kiezelweek.",
@@ -1530,53 +1490,6 @@
   "who": "Groningse wedstrijdleider, droog",
   "tag": "natuurlijk, in het moment",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; Groningse wedstrijdleider, droog. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Durk|Dat is niet jouw vet! Douwe: \"Het is van Grunn!\"",
-  "speaker": "Durk",
-  "text": "Dat is niet jouw vet! Douwe: \"Het is van Grunn!\"",
-  "group": "brief",
-  "textKey": "brief.M07.moment0",
-  "out": "lines",
-  "lang": "own",
-  "say": "Dat is niet jouw vet! Douwe: \"Het is van Grunn!\"",
-  "file": "durk/r16_dat_is_niet_jouw_vet_douwe_het_i_ccf0951c.mp3",
-  "voice": "Algieba",
-  "who": "grote, trage Friese handlanger, spreekt Nederlands met een zwaar Fries accent",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in Dutch with a heavy Frisian accent, slow; grote, trage Friese handlanger, spreekt Nederlands met een zwaar Fries accent. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Oosterpoort-publiek|Iemand vraagt of het vet gratis is. Niemand antwoordt.",
-  "speaker": "Oosterpoort-publiek",
-  "text": "Iemand vraagt of het vet gratis is. Niemand antwoordt.",
-  "group": "brief",
-  "textKey": "brief.M07.verdict",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Iemand vraagt of het vet gratis is. Niemand antwoordt.",
-  "file": "oosterpoort_publiek/r16_iemand_vraagt_of_het_vet_gratis__580d17e3.mp3",
-  "voice": "Charon",
-  "who": "man from Groningen (Oosterpoort-publiek)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Oosterpoort-publiek). Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Fatbiker|Een fatbike scheurt langs, met een meloen op het stuur.",
-  "speaker": "Fatbiker",
-  "text": "Een fatbike scheurt langs, met een meloen op het stuur.",
-  "group": "brief",
-  "textKey": "brief.M08.moment0",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Een fatbike scheurt langs, met een meloen op het stuur.",
-  "file": "fatbiker/r16_een_fatbike_scheurt_langs_met_ee_c2db97bf.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Fatbiker)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Fatbiker). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Oma Trijntje|Je loopt als een echte Ommelander: rechtdoor, zonder te kijken.",
@@ -1607,69 +1520,6 @@
   "who": "Groningse radiopresentatrice van praatzender Radio Proat, warm en droog",
   "tag": "natuurlijk, in het moment",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; Groningse radiopresentatrice van praatzender Radio Proat, warm en droog. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Koster|Hij telt de eieren twee keer, voor de zekerheid.",
-  "speaker": "Koster",
-  "text": "Hij telt de eieren twee keer, voor de zekerheid.",
-  "group": "brief",
-  "textKey": "brief.M09.verdict",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Hij telt de eieren twee keer, voor de zekerheid.",
-  "file": "koster/r16_hij_telt_de_eieren_twee_keer_voo_35103faf.mp3",
-  "voice": "Alnilam",
-  "who": "man from Groningen (Koster)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Koster). Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Chauffeur|De limo toetert en zwaait vriendelijk. Dat is het engste.",
-  "speaker": "Chauffeur",
-  "text": "De limo toetert en zwaait vriendelijk. Dat is het engste.",
-  "group": "brief",
-  "textKey": "brief.M10.moment0",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "De limo toetert en zwaait vriendelijk. Dat is het engste.",
-  "file": "chauffeur/r16_de_limo_toetert_en_zwaait_vriend_e43c413b.mp3",
-  "voice": "Achird",
-  "who": "man from Groningen (Chauffeur)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Chauffeur). Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Jelle Terpstra|Hij zwaait vanaf de sloot. Je zwaait niet terug.",
-  "speaker": "Jelle Terpstra",
-  "text": "Hij zwaait vanaf de sloot. Je zwaait niet terug.",
-  "group": "brief",
-  "textKey": "brief.M10.verdict",
-  "out": "lines",
-  "lang": "own",
-  "say": "Hij zwaait vanaf de sloot. Je zwaait niet terug.",
-  "file": "jelle_terpstra/r16_hij_zwaait_vanaf_de_sloot_je_zwa_bf4a6c5b.mp3",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Zeehond|Een zeehond kijkt alsof jij op zijn plek staat.",
-  "speaker": "Zeehond",
-  "text": "Een zeehond kijkt alsof jij op zijn plek staat.",
-  "group": "brief",
-  "textKey": "brief.M11.moment0",
-  "newVoice": true,
-  "out": "lines",
-  "lang": "own",
-  "say": "Een zeehond kijkt alsof jij op zijn plek staat.",
-  "file": "zeehond/r16_een_zeehond_kijkt_alsof_jij_op_z_b5b96619.mp3",
-  "voice": "Rasalgethi",
-  "who": "man from Groningen (Zeehond)",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Zeehond). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Klaas|Geleend is niet gestolen. Hooguit lang gebruikt.",
@@ -4807,10 +4657,10 @@
   "lang": "own",
   "say": "Te vroug, jong. Dat was n scheetje.",
   "file": "roelf/r16_te_vroug_jong_dat_was_n_scheetje_49c60d23.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Volgend joar beter. Of t joar doarnoa.",
@@ -4822,10 +4672,10 @@
   "lang": "own",
   "say": "Volgend joar beter. Of t joar doarnoa.",
   "file": "roelf/r16_volgend_joar_beter_of_t_joar_doa_9f3acf75.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Wat n knaal!",
@@ -4837,10 +4687,10 @@
   "lang": "own",
   "say": "Wat n knaal!",
   "file": "roelf/r16_wat_n_knaal_858cd3d5.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Kiek uut, hai gaait!",
@@ -4852,10 +4702,10 @@
   "lang": "own",
   "say": "Kiek uut, hai gaait!",
   "file": "roelf/r16_kiek_uut_hai_gaait_e1e097b4.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Midden in de baal!",
@@ -4867,10 +4717,10 @@
   "lang": "own",
   "say": "Midden in de baal!",
   "file": "roelf/r16_midden_in_de_baal_6be9596b.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Raak! Dat heurt ze in Winsum.",
@@ -4882,10 +4732,10 @@
   "lang": "own",
   "say": "Raak! Dat heurt ze in Winsum.",
   "file": "roelf/r16_raak_dat_heurt_ze_in_winsum_acf8faf4.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Te loat! t Gas is der al oet.",
@@ -4897,10 +4747,10 @@
   "lang": "own",
   "say": "Te loat! t Gas is der al oet.",
   "file": "roelf/r16_te_loat_t_gas_is_der_al_oet_efdb0097.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Mis. Mor t geluud was goud.",
@@ -4912,10 +4762,10 @@
   "lang": "own",
   "say": "Mis. Mor t geluud was goud.",
   "file": "roelf/r16_mis_mor_t_geluud_was_goud_267f3b86.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Moi! De melkbus ligt kloar. Nait te veul wotter, hè.",
@@ -4927,10 +4777,10 @@
   "lang": "own",
   "say": "Moi! De melkbus ligt kloar. Nait te veul wotter, hè.",
   "file": "roelf/r16_moi_de_melkbus_ligt_kloar_nait_t_ea397afc.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Roelf|Kom mor gaauw, t wordt al schemerg.",
@@ -4942,10 +4792,10 @@
   "lang": "own",
   "say": "Kom mor gaauw, t wordt al schemerg.",
   "file": "roelf/r16_kom_mor_gaauw_t_wordt_al_schemer_3819dd7c.mp3",
-  "voice": "Iapetus",
-  "who": "oudere man, brommerig, zegt weinig",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; oudere man, brommerig, zegt weinig. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jan|Afstappen, de tied is om!",
@@ -4953,15 +4803,14 @@
   "text": "Afstappen, de tied is om!",
   "group": "lines.funlines",
   "textKey": "bark.funlines.kermis-lines.jan.end.0",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Afstappen, de tied is om!",
   "file": "jan/r16_afstappen_de_tied_is_om_cb875ad9.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Jan)",
+  "voice": "Zubenelgenubi",
+  "who": "loud, jovial fairground boss behind the microphone of the bumper cars",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jan). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; loud, jovial fairground boss behind the microphone of the bumper cars. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jan|Leste rondje, mensen!",
@@ -4969,15 +4818,14 @@
   "text": "Leste rondje, mensen!",
   "group": "lines.funlines",
   "textKey": "bark.funlines.kermis-lines.jan.last.0",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Leste rondje, mensen!",
   "file": "jan/r16_leste_rondje_mensen_41f6e4b8.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Jan)",
+  "voice": "Zubenelgenubi",
+  "who": "loud, jovial fairground boss behind the microphone of the bumper cars",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jan). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; loud, jovial fairground boss behind the microphone of the bumper cars. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jan|Instappen, instappen! Botsen mag, kopstoten nait!",
@@ -4985,15 +4833,14 @@
   "text": "Instappen, instappen! Botsen mag, kopstoten nait!",
   "group": "lines.funlines",
   "textKey": "bark.funlines.kermis-lines.jan.start.0",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Instappen, instappen! Botsen mag, kopstoten nait!",
   "file": "jan/r16_instappen_instappen_botsen_mag_k_0e23e858.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Jan)",
+  "voice": "Zubenelgenubi",
+  "who": "loud, jovial fairground boss behind the microphone of the bumper cars",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jan). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; loud, jovial fairground boss behind the microphone of the bumper cars. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jan|Nog één rondje! Wie dut mit?",
@@ -5001,15 +4848,14 @@
   "text": "Nog één rondje! Wie dut mit?",
   "group": "lines.funlines",
   "textKey": "bark.funlines.kermis-lines.jan.start.1",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Nog één rondje! Wie dut mit?",
   "file": "jan/r16_nog_een_rondje_wie_dut_mit_07cb5b30.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Jan)",
+  "voice": "Zubenelgenubi",
+  "who": "loud, jovial fairground boss behind the microphone of the bumper cars",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jan). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; loud, jovial fairground boss behind the microphone of the bumper cars. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jan|Gratis rondje, jong! Bots die twij reuzen mor oet mien baan.",
@@ -5017,15 +4863,14 @@
   "text": "Gratis rondje, jong! Bots die twij reuzen mor oet mien baan.",
   "group": "lines.funlines",
   "textKey": "bark.funlines.kermis-lines.jan.story.0",
-  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Gratis rondje, jong! Bots die twij reuzen mor oet mien baan.",
   "file": "jan/r16_gratis_rondje_jong_bots_die_twij_b919d932.mp3",
-  "voice": "Sadaltager",
-  "who": "man from Groningen (Jan)",
+  "voice": "Zubenelgenubi",
+  "who": "loud, jovial fairground boss behind the microphone of the bumper cars",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jan). Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; loud, jovial fairground boss behind the microphone of the bumper cars. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Wiebe|ACE! Dat hoort heel de wijk vanavond.",
@@ -6049,14 +5894,15 @@
   "text": "Onder par, vakwerk.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.birdie.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Onder par, vakwerk.",
   "file": "jochem/r16_onder_par_vakwerk_5bb782bb.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Bijna. De green trekt naar links, vergeet dat niet.",
@@ -6064,14 +5910,15 @@
   "text": "Bijna. De green trekt naar links, vergeet dat niet.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.bogey.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Bijna. De green trekt naar links, vergeet dat niet.",
   "file": "jochem/r16_bijna_de_green_trekt_naar_links__e5e77dc5.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Zand. Dat blijft aan je schoenen plakken.",
@@ -6079,14 +5926,15 @@
   "text": "Zand. Dat blijft aan je schoenen plakken.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.bunker.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Zand. Dat blijft aan je schoenen plakken.",
   "file": "jochem/r16_zand_dat_blijft_aan_je_schoenen__4eea55fc.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Mooie ronde. De greenkeeper is tevreden.",
@@ -6094,14 +5942,15 @@
   "text": "Mooie ronde. De greenkeeper is tevreden.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.endgood.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Mooie ronde. De greenkeeper is tevreden.",
   "file": "jochem/r16_mooie_ronde_de_greenkeeper_is_te_b2971a75.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|De holes lopen niet weg. Probeer het nog eens.",
@@ -6109,14 +5958,15 @@
   "text": "De holes lopen niet weg. Probeer het nog eens.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.endpoor.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "De holes lopen niet weg. Probeer het nog eens.",
   "file": "jochem/r16_de_holes_lopen_niet_weg_probeer__0cef3259.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|In één! Dat zie je hier niet vaak.",
@@ -6124,14 +5974,15 @@
   "text": "In één! Dat zie je hier niet vaak.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.hole1.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "In één! Dat zie je hier niet vaak.",
   "file": "jochem/r16_in_een_dat_zie_je_hier_niet_vaak_f0eb1120.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Par. Zo hoort het.",
@@ -6139,14 +5990,15 @@
   "text": "Par. Zo hoort het.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.par.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Par. Zo hoort het.",
   "file": "jochem/r16_par_zo_hoort_het_0febe82a.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Naast de green. De hei is niet zacht.",
@@ -6154,14 +6006,15 @@
   "text": "Naast de green. De hei is niet zacht.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.rough.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Naast de green. De hei is niet zacht.",
   "file": "jochem/r16_naast_de_green_de_hei_is_niet_za_2d130d27.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Moi! Zes holes, korte grassprietjes. Let op het talud op de green.",
@@ -6169,14 +6022,15 @@
   "text": "Moi! Zes holes, korte grassprietjes. Let op het talud op de green.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.start.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Moi! Zes holes, korte grassprietjes. Let op het talud op de green.",
   "file": "jochem/r16_moi_zes_holes_korte_grassprietje_76d748fe.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Jochem|Kijk naar de pijltjes op de green: daar loopt de bal naartoe.",
@@ -6184,14 +6038,15 @@
   "text": "Kijk naar de pijltjes op de green: daar loopt de bal naartoe.",
   "group": "lines.minigamelines",
   "textKey": "bark.minigamelines.putt-lines.start.1",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Kijk naar de pijltjes op de green: daar loopt de bal naartoe.",
   "file": "jochem/r16_kijk_naar_de_pijltjes_op_de_gree_52a31a02.mp3",
-  "voice": "Rasalgethi",
-  "who": "strakke, vriendelijke stationschef van 49, zakelijk",
+  "voice": "Sadachbia",
+  "who": "man from Groningen (Jochem)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; strakke, vriendelijke stationschef van 49, zakelijk. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jochem). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Luuk|Au, dat deed pijn.",
@@ -6727,14 +6582,15 @@
   "text": "Schoon geland. Zo hoort het.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.clean.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Schoon geland. Zo hoort het.",
   "file": "schipper_wiebe/r16_schoon_geland_zo_hoort_het_27ad3687.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Strak. Doe dat nog een keer.",
@@ -6742,14 +6598,15 @@
   "text": "Strak. Doe dat nog een keer.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.clean.1",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Strak. Doe dat nog een keer.",
   "file": "schipper_wiebe/r16_strak_doe_dat_nog_een_keer_cf8ba66b.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Mooie ronde. Het meer was blij.",
@@ -6757,14 +6614,15 @@
   "text": "Mooie ronde. Het meer was blij.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.endgood.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Mooie ronde. Het meer was blij.",
   "file": "schipper_wiebe/r16_mooie_ronde_het_meer_was_blij_af17d880.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Nog een keer? De boot wacht.",
@@ -6772,14 +6630,15 @@
   "text": "Nog een keer? De boot wacht.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.endpoor.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Nog een keer? De boot wacht.",
   "file": "schipper_wiebe/r16_nog_een_keer_de_boot_wacht_54c3beab.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Plons! Het meer is ook maar water.",
@@ -6787,14 +6646,15 @@
   "text": "Plons! Het meer is ook maar water.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.fall.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Plons! Het meer is ook maar water.",
   "file": "schipper_wiebe/r16_plons_het_meer_is_ook_maar_water_8e124f23.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Ski kwijt? Gelukkig drijft hij.",
@@ -6802,14 +6662,15 @@
   "text": "Ski kwijt? Gelukkig drijft hij.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.fall.1",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Ski kwijt? Gelukkig drijft hij.",
   "file": "schipper_wiebe/r16_ski_kwijt_gelukkig_drijft_hij_8ccda361.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Netjes om de boei.",
@@ -6817,14 +6678,15 @@
   "text": "Netjes om de boei.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.gate.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Netjes om de boei.",
   "file": "schipper_wiebe/r16_netjes_om_de_boei_b926e0cc.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Over de golf! Mooie sprong.",
@@ -6832,14 +6694,15 @@
   "text": "Over de golf! Mooie sprong.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.jump.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Over de golf! Mooie sprong.",
   "file": "schipper_wiebe/r16_over_de_golf_mooie_sprong_d49910cf.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Hoog! Houd je ski recht voor de landing.",
@@ -6847,14 +6710,15 @@
   "text": "Hoog! Houd je ski recht voor de landing.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.jump.1",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Hoog! Houd je ski recht voor de landing.",
   "file": "schipper_wiebe/r16_hoog_houd_je_ski_recht_voor_de_l_cf813f1a.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Moi! Houd de lijn strak en leun met A en D. Over de golven met Spatie.",
@@ -6862,14 +6726,15 @@
   "text": "Moi! Houd de lijn strak en leun met A en D. Over de golven met Spatie.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.start.0",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Moi! Houd de lijn strak en leun met A en D. Over de golven met Spatie.",
   "file": "schipper_wiebe/r16_moi_houd_de_lijn_strak_en_leun_m_29ce6e58.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Schipper Wiebe|Zwaai ruim om de boeien. Ik vaar rustig.",
@@ -6877,14 +6742,15 @@
   "text": "Zwaai ruim om de boeien. Ik vaar rustig.",
   "group": "lines.minigamelines2",
   "textKey": "bark.minigamelines2.ski-lines.start.1",
+  "newVoice": true,
   "out": "lines",
   "lang": "own",
   "say": "Zwaai ruim om de boeien. Ik vaar rustig.",
   "file": "schipper_wiebe/r16_zwaai_ruim_om_de_boeien_ik_vaar__47b52135.mp3",
   "voice": "Alnilam",
-  "who": "woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon",
+  "who": "man from Groningen (Schipper Wiebe)",
   "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; woedende Groningse rondvaartschipper die zijn boot achterna zit, roept door een megafoon. Tone: natuurlijk, in het moment."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Schipper Wiebe). Tone: natuurlijk, in het moment."
  },
  {
   "key": "Beiaardier Geert|Dat hoorde heel Grunn. Mooi gedaan.",
@@ -27047,36 +26913,6 @@
   "who": "gezellige, stipte man van de rijdende winkel op het Hogeland",
   "tag": "natuurlijk, in het moment",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; gezellige, stipte man van de rijdende winkel op het Hogeland. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Anita|naar de overweg bij Zuidhorn",
-  "speaker": "Anita",
-  "text": "naar de overweg bij Zuidhorn",
-  "group": "prefixed.story",
-  "textKey": "story.M21.stage1.card.goal",
-  "out": "lines",
-  "lang": "own",
-  "say": "naar de overweg bij Zuidhorn",
-  "file": "anita/r16_naar_de_overweg_bij_zuidhorn_04ed945e.mp3",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: natuurlijk, in het moment."
- },
- {
-  "key": "Tammo|naar Tinus' schuur bij Zuidhorn",
-  "speaker": "Tammo",
-  "text": "naar Tinus' schuur bij Zuidhorn",
-  "group": "prefixed.story",
-  "textKey": "story.M21.stage6.card.goal",
-  "out": "lines",
-  "lang": "own",
-  "say": "naar Tinus' schuur bij Zuidhorn",
-  "file": "tammo/r16_naar_tinus_schuur_bij_zuidhorn_2b200672.mp3",
-  "voice": "Orus",
-  "who": "dry, deadpan man in his thirties",
-  "tag": "natuurlijk, in het moment",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: natuurlijk, in het moment."
  },
  {
   "key": "Edzo|Een bus is breed. Ik zet hem dwars als het moet.",

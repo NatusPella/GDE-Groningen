@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Game.Characters;
 using Gde.Game.Controls;
 using Gde.Core;
@@ -672,7 +673,11 @@ public sealed partial class InteriorController : Node3D
     {
         if (happened is not InteriorNotice notice || notice.Player != _me) return;
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
-        if (Spoken(notice.Text) is { } line) _notice.Text += "\n\"" + Text(line) + "\"";
+        if (Spoken(notice.Text) is { } line)
+        {
+            _notice.Text += "\n\"" + Text(line) + "\"";
+            ShownText.Say(Text(line));
+        }
         _noticeLeft = 4;
     }
 

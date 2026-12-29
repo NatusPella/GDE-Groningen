@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Folk;
 using Godot;
@@ -14,6 +15,7 @@ public sealed partial class ParadeFilm(Func<TextKey, string> texts, Func<double,
 
     private ParadeStarted? _film;
     private double _time;
+    private int _said = -1;
     private Label _title = null!, _line = null!;
 
     public bool Playing => _film is not null;
@@ -39,7 +41,7 @@ public sealed partial class ParadeFilm(Func<TextKey, string> texts, Func<double,
 
     public void Start(ParadeStarted film)
     {
-        (_film, _time, Visible) = (film, 0, true);
+        (_film, _time, _said, Visible) = (film, 0, -1, true);
         _title.Text = $"{texts(film.Title)} · {texts(film.Name)}";
     }
 
@@ -65,5 +67,6 @@ public sealed partial class ParadeFilm(Func<TextKey, string> texts, Func<double,
         camera.Position = eye;
         camera.LookAt(new Vector3((float)(stop.X - originX), (float)(ground + Math.Max(3, stop.Height * 0.5)), (float)(stop.Y - originY)));
         _line.Text = i < film.Lines.Length ? $"{texts(film.Speakers[i])}: {texts(film.Lines[i])}\n{texts(new TextKey("folk.parade.skip"))}" : texts(new TextKey("folk.parade.skip"));
+        if (i < film.Lines.Length && i != _said) ShownText.Say(texts(film.Lines[_said = i]), SpeechClass.Story);
     }
 }

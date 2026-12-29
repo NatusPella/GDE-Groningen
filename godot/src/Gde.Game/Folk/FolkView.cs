@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Folk;
 using Gde.Game.Characters;
@@ -132,6 +133,7 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
                     FolkKind.Asker => $"folk.coin.ask.{slot / 2 % 3}",
                     _ => $"folk.carrier.{who.Carried}",
                 });
+            if (call.Visible) ShownText.Overheard("folk", i, call.Text, new WorldPos(who.X, who.Y));
         }
     }
 
@@ -206,6 +208,7 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
             label.Visible = cheering || slot % 2 == 0;
             label.Position = Scene(ground(new WorldPos(members[0].X, members[0].Y)), originX, originY, 2.5);
             label.Text = T(cheering ? "folk.party.cheer" : slot % 4 == 0 ? $"folk.party.bride.{slot / 4 % 4}" : $"folk.party.guest.{slot / 4 % 4}");
+            if (label.Visible) ShownText.Overheard("party", p, label.Text, new WorldPos(members[0].X, members[0].Y));
         }
     }
 
