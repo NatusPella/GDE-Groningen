@@ -21,7 +21,6 @@ if [ -n "$world" ]; then
 else
     world="$(find_world)" || die "geen gebouwde wereld gevonden; start play.sh of zet GDE_WORLD (zie godot/README.md)."
 fi
-command -v node >/dev/null 2>&1 || die "Node is nodig om de wereld te bakken."
 
 need_dotnet
 ensure_nuget_config

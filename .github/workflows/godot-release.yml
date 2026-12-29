@@ -152,14 +152,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: npm ci en stage (three.js, zonder wereld)
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
 
       # Zonder groen bewijs op deze commit (en de eigenaar-review) is er geen release. Bij een proef of droogloop meldt de stap het
       # alleen, zodat de workflow zelf te beproeven is op een commit zonder bewijs.

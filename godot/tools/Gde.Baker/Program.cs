@@ -18,7 +18,7 @@ if (args is ["street", var streetWorld, var streetFile])
     return 0;
 }
 
-// the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with scenery_export.mjs)
+// the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with the script of before the port)
 if (args is ["signs", var signWorld, var signFile, .. var signOptions])
 {
     SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"),
@@ -150,7 +150,7 @@ heroes.AddPlatformSets(perrons);
 // where the canopies stand, for the departure boards the game hangs under them (PlatformBoards.cs, #1740)
 File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
     .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
-var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
+var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input, output);
 var details = LoadDetails(game, jsWorld, output);
 // the parking bays along the street, in world metres: the kerb is flush there
 var streetParking = game is null || !File.Exists(Path.Combine(game, "facilities.json")) ? []
@@ -338,34 +338,27 @@ static Heroes LoadLandmarks(string? file, string? game, string output)
     return Heroes.Load(file);
 }
 
-// signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)
-static Scenery LoadScenery(string? file, string? game, string input, string world)
+// street furniture, signs, shop names and marinas, by the rules that were the JavaScript game's (StreetExport.cs,
+// SignExport.cs, SceneryExport.cs)
+static Scenery LoadScenery(string? file, string? game, string input, string world, string output)
 {
     if (file is not null) return Scenery.Load(file);
-    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "scenery_export.mjs"));
-    if (script is not null && File.Exists(script))
+    if (game is null) throw new InvalidOperationException("no street furniture, signs, shop names or marinas (game directory not found; pass --game= or --scenery=)");
+    // beside the bake and not in the temp directory: there Windows has refused the write of a freshly built exe
+    var export = Path.GetFullPath(Path.Combine(output, $"gde-scenery-{Path.GetRandomFileName()}.json"));
+    Directory.CreateDirectory(output);
+    try
     {
-        var export = Path.GetTempFileName();
-        try
-        {
-            var arguments = new List<string> { "--max-old-space-size=8000", script, input, export };
-            using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
-            node.WaitForExit();
-            if (node.ExitCode == 0)
-            {
-                SignExport.Write(export, input, game!);
-                SceneryExport.Complete(export, world, game!);
-                return Scenery.Load(export);
-            }
-        }
-        catch (System.ComponentModel.Win32Exception) { }
-        finally
-        {
-            File.Delete(export);
-            File.Delete(export + ".street");
-        }
+        StreetExport.Write(export, input, game);
+        SignExport.Write(export, input, game);
+        SceneryExport.Complete(export, world, game);
+        return Scenery.Load(export);
     }
-    throw new InvalidOperationException("no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
+    finally
+    {
+        File.Delete(export);
+        File.Delete(export + ".street");
+    }
 }
 
 // platforms, horeca, parking, the sea and the rest of what no table of the tiles holds (DetailParts.cs)
@@ -374,7 +367,9 @@ static Details LoadDetails(string? game, string input, string output)
     // the numbers of the bake, for the coverage test; a failed bake must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
     File.Delete(counts);
-    var file = Path.GetTempFileName();
+    // beside the bake: see LoadScenery
+    Directory.CreateDirectory(output);
+    var file = Path.GetFullPath(Path.Combine(output, $"gde-details-{Path.GetRandomFileName()}.tmp"));
     try
     {
         var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), file,

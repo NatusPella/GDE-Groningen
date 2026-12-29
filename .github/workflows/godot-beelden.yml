@@ -79,20 +79,6 @@ jobs:
 
       - uses: ./.github/actions/godot-setup
 
-      # vóór de wereld: stage maakt desktop/build opnieuw en zou hem wissen
-      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
-      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
-      - uses: actions/cache@v6
-        with:
-          path: desktop/vendor-cache
-          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
-
-      - name: three.js klaarzetten voor de bakker
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
       # een world-build-run van deze branch, anders het asset van de (nieuwste) release
       - name: World-build-run van deze branch zoeken
         run: |
@@ -108,19 +94,6 @@ jobs:
 
       - name: Bouwen
         run: dotnet build godot/src/Gde.Game/Gde.Game.csproj
-
-      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
-      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
-      - uses: actions/cache@v6
-        with:
-          path: desktop/vendor-cache
-          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
-
-      - name: three.js klaarzetten voor de bakker
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
 
       # voor de gepinde tegels staat de grondkleur niet in de wereld (ADR 0111; alleen lezen, constitutie 4j)
       - name: Luchtfoto voor de grondkleur

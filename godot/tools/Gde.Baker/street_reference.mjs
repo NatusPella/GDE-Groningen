@@ -16,7 +16,113 @@ const { detailForTile } = await js('streetdetail.js');
 const cityprops = await js('cityprops.js');
 const clutter = await js('streetclutter.js');
 const { GameMap } = await js('mapdata.js');
-const { protoTable, cellRecords } = await import('./street_export.mjs');
+// front along +Z in the older Godot meshes, along +X in the new ones
+const PLUS_Z = new Set(['Bench', 'Bin', 'Shelter', 'ChargePost', 'Playground']);
+
+// prototype geometry -> [kind, variant] (variant undefined: the kind has one look)
+function protoTable(clutter, cityprops) {
+  clutter.initClutter();
+  const P = clutter.clutterProtos();
+  const C = cityprops.cityPropProtos();
+  const protos = new Map();
+  const one = (geo, kind, variant) => protos.set(geo, [kind, variant]);
+  // the colour lists of Props.Tints, in the same order
+  P.bikes.slice(0, 10).forEach((g, i) => {
+    one(g, 'Bike', [0, 0, 0, 1, 2, 3, 4, 5, 6, 7][i]);
+  });
+  one(P.bikes[10], 'BikeCrate', 0);
+  one(P.bikes[11], 'BikeCrate', 1);
+  one(P.bikes[12], 'BikeBags', 2);
+  one(P.bikes[13], 'BikeBasket', 6);
+  one(P.bikes[14], 'BikeCrate', 0);
+  one(P.bikes[15], 'BikeBags', 3);
+  P.scooters.forEach((g, i) => {
+    one(g, 'Scooter', i);
+  });
+  P.klikos.forEach((g, i) => {
+    one(g, 'Kliko', [1, 2, 0, 1][i]);
+  });
+  P.containers.forEach((g, i) => {
+    one(g, 'WasteColumn', i);
+  });
+  P.bollards.forEach((g, i) => {
+    one(g, 'StreetBollard', i);
+  });
+  one(P.planters[0], 'Planter');
+  one(P.planters[1], 'PlanterFlowers');
+  one(P.planterTree, 'PlanterTree');
+  one(P.zuil, 'AdColumn');
+  one(P.abri, 'Shelter');
+  P.elecBoxes.forEach((g, i) => {
+    one(g, 'Cabinet', i);
+  });
+  one(P.fietsstraat, 'FietsstraatSign');
+  one(P.parkeren, 'ParkingSign');
+  one(P.busSign, 'BusSign');
+  P.stoepborden.forEach((g, i) => {
+    one(g, 'SandwichBoard', i);
+  });
+  one(P.kiosk, 'Kiosk');
+  one(P.nietje, 'BikeHoop');
+  one(P.railing, 'Railing');
+  P.butts.forEach((g) => {
+    one(g, 'Butts');
+  });
+  P.cans.forEach((g, i) => {
+    one(g, 'Can', Math.floor(i / 2));
+  });
+  one(P.cup, 'Cup');
+  P.flyers.forEach((g, i) => {
+    one(g, 'Flyer', i);
+  });
+  one(P.binBag, 'BinBag');
+  P.wheels.forEach((g, i) => {
+    one(g, 'BikeWheel', i);
+  });
+  one(P.saddle, 'Saddle');
+  P.stickers.forEach((g, i) => {
+    one(g, 'Sticker', i);
+  });
+  one(C.bench, 'Bench');
+  one(C.bin, 'Bin');
+  C.bikes.forEach((g, i) => {
+    one(g, 'Bike', [0, 0, 1, 2, 3, 4][i]);
+  });
+  C.rails.forEach((g, i) => {
+    one(g, 'BikeRack', ((i + 3) * 0.7) / 2);
+  });
+  one(C.table, 'CafeTable');
+  C.chairs.forEach((g, i) => {
+    one(g, 'CafeChair', i);
+  });
+  C.parasols.forEach((g, i) => {
+    one(g, 'Parasol', i);
+  });
+  C.stalls.forEach((g, i) => {
+    one(g, 'MarketStall', i);
+  });
+  one(C.sunkenBike, 'BikeDown', 8);
+  return protos;
+}
+
+// The records of one clutter cell (cityprops.js cellLayout).
+function cellRecords(protos, cell, record) {
+  for (const it of cell.items.concat(cell.market)) {
+    let to = protos.get(it.geo);
+    const e = it.m.elements;
+    if (!to) continue;
+    let [kind, variant] = to;
+    // e[5] is the up axis of the prop: a bike lying flat has it near zero
+    if (Math.abs(e[5]) < 0.5 && /^Bike/.test(kind)) kind = 'BikeDown';
+    const yaw = Math.atan2(-e[2], e[0]);
+    const face = it.prop ? it.prop.face : -yaw;
+    if (kind === 'BikeRack') record(kind, e[12], e[14], e[13], -it.prop.axis, variant);
+    else if (PLUS_Z.has(kind))
+      record(kind, e[12], e[14], e[13], kind === 'Shelter' ? yaw + Math.PI / 2 : Math.PI / 2 - face);
+    else record(kind, e[12], e[14], e[13], yaw, variant === undefined ? 1 : 1 + variant);
+  }
+}
+
 const protos = protoTable(clutter, cityprops);
 const { furnitureForTile } = await js('streetfurniture.js');
 const { setWorldPlaces, worldSignPlaces } = await js('worldplaces.js');

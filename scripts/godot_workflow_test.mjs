@@ -93,12 +93,9 @@ assert.ok(
   'Godot alleen via godot-setup',
 );
 
-for (const n of ['godot-beelden', 'godot-pakket']) {
-  const yml = code(workflow(n));
-  assert.ok(
-    yml.indexOf('npm run stage') < yml.indexOf('actions/godot-wereld'),
-    `${n}: stage wist de wereld, dus eerst`,
-  );
+// the bake needs no code of the JavaScript game, so no staged build of it either
+for (const n of ['godot-beelden', 'godot-pakket', 'godot-release']) {
+  assert.ok(!code(workflow(n)).includes('npm run stage'), `${n}: geen stage van de JavaScript-game`);
 }
 
 // the smoke test of the packages (godot-rook.yml): its own branch or by hand, every platform, no secrets

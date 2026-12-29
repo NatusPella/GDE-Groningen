@@ -64,8 +64,8 @@ Er is één wereld: de provincie, met de stad als plek daarin (ADR 0111). De bak
 tegels en de interieurs. Dat is de enige map die het spel, de server, de tests en het pakket lezen. Ontbreekt er iets,
 dan zegt het spel dat de wereld niet compleet is.
 
-Nodig: Node, `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`; herkenningspunten, borden, winkels en straatmeubilair
-komen uit code van de JavaScript-game) en de luchtfotocache (`data/cache/luchtfoto` van deze repo of die van de
+Nodig: de gebouwde wereld van het JavaScript-spel (de bake zelf gebruikt geen Node en geen code van de game; alleen de
+wereld bouwen doet dat nog) en de luchtfotocache (`data/cache/luchtfoto` van deze repo of die van de
 bronwereld, of `GDE_AERIAL_DIR`), zodat elke tegel dezelfde grondkleur krijgt. Ontbreekt dat, dan stopt de bake.
 
 Voor ontwikkelaars: `bake.sh --proefgebied=234_581,235_581` bakt alleen die tegels met beeld, met dezelfde code in

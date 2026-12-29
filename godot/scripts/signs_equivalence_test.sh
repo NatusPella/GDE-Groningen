@@ -11,8 +11,10 @@ need_dotnet
 work="$(mktemp -d)"
 # beside the current script, for its relative imports
 script="$GODOT_DIR/tools/Gde.Baker/scenery_export_reference_tmp.mjs"
-trap 'rm -rf "$work" "$script"' EXIT
-git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/scenery_export.mjs" > "$script"
+street="$GODOT_DIR/tools/Gde.Baker/street_export_reference_tmp.mjs"
+trap 'rm -rf "$work" "$script" "$street"' EXIT
+git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/street_export.mjs" > "$street"
+git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/scenery_export.mjs" | sed 's/street_export\.mjs/street_export_reference_tmp.mjs/' > "$script"
 node --max-old-space-size=8000 "$script" "$world" "$work/script.json"
 cd "$GODOT_DIR"
 "$DOTNET" run --project tools/Gde.Baker -c Release -- signs "$world" "$work/baker.json" --first-block-junctions

@@ -14,23 +14,35 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 | Herkenningspunten | `Heroes.cs`, `Framing.cs` | per sleutel in C# (`Models/`, ADR 0116), de rest bevroren gegevens (`godot/data-src/landmarks/`) | driehoeken per pand | om; verversen met `hero_export.mjs` en `kit_export.mjs` (niet in de bake) |
 | Winkels, winkeltypen, wegwijzers, jachthavens, bordenvlakken | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/`, `facilities.json`, `shopplaces.json`, `marinas.json`, `wegwijzers.json.gz`) | in het scenerybestand | om: `SceneryExport.cs`, `Shops.cs`, `SignBoards.cs`, `Earcut.cs`, `RdNew.cs` |
 | Verkeersborden (plaatsing), plaatsnaamborden, vestingdecor | stap "scenery" van de baker | alleen gegevens (`data-src/scenery/signs.json`, `game/data/mapillary_borden.json.gz`, `facilities.json`) | in het scenerybestand | om: `SignExport.cs`, `SignRules.cs`, `SignRoads.cs`, `SpeedLimit.cs`, `Mapillary.cs`, `MonumentDecor.cs` |
-| Straatmeubilair | `scenery_export.mjs`, `street_export.mjs` | `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` en het laden van de wereld (`tileworld.js`) | straatsoorten, wegwerken en een binair straatbestand | open |
+| Straatmeubilair (detail, rommel, wegwerken, straatbeeld) | stap "scenery" van de baker | alleen gegevens (`game/data/`, `facilities.json`) | straatsoorten, wegwerken en een binair straatbestand | om: `StreetExport.cs`, `StreetFurniture.cs`, `StreetDetail.cs`, `StreetClutter.cs`, `StreetClutterRoads.cs`, `Hedges.cs` |
 | Details | `Detail*.cs` (was `detail_export.mjs`) | niets; vaste vormen staan bevroren in `models/` | driehoeken, `rotors.json`, `flats.json` | om: helemaal C# |
 | Interieurs | `scripts/bake_interiors.sh` | niets meer; de tabellen van de herkenningspunten staan in `own_models.json` | `interiors/` (hangt van de wereld af) | om: `Gde.Baker interiors`, zie [GODOT-INTERIEUR-CSHARP.md](GODOT-INTERIEUR-CSHARP.md) |
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
 
-### Straatmeubilair: stand per deel
+### Straatmeubilair
 
-Het script gaat pas weg als alle delen in C# staan. Elk deel heeft een eigen vergelijking met de module van de game op
-dezelfde rijen uit echte tegels (`bash godot/scripts/street_equivalence_test.sh <JS-wereld>`), zonder toleranties.
+Sinds 29-12 in C#; `scenery_export.mjs` en `street_export.mjs` zijn weg. De regels hebben elk een vergelijking met de
+module van de game op dezelfde rijen uit echte tegels (`bash godot/scripts/street_equivalence_test.sh <JS-wereld>`),
+zonder toleranties: straatdetail over de hele provincie (1.647.727 stukken), de meubilairregels (429.539) en de losse
+rommel op 73 steekproeftegels (61.993), alle met 0 verschillen.
 
-| Deel | Module | Stand |
-|---|---|---|
-| Straatdetail (tuinen, kliko's, fietsen, hekken, borden) | `streetdetail.js` | om: `StreetDetail.cs`; hele provincie (3.018 tegels), 1.647.727 stukken, 0 verschillen (29-12); nog niet aangesloten op de bake |
-| Regels uit straatmeubilair die de bake meeneemt (vangrail, geluidsscherm, drempel, portaal, hectometerpaal, gemapte heg en hek) | `streetfurniture.js` | om: `StreetFurniture.cs`; hele provincie, 429.539 stukken, 0 verschillen (29-12); nog niet aangesloten |
-| Straatrommel (fietsen, kliko's, terrassen, markt) | `streetclutter.js`, `cityprops.js` (`cellLayout`) | open |
-| Straatbeeld-meubilair (Mapillary), aansluiten op de kaart en `scenery_export.mjs` weg | `street_export.mjs` | open |
+Het hele straatbestand is niet gelijk aan dat van het script. Gemeten op 29-12 (script / C#): 1.995.784 / 1.994.359
+stukken, 8.015 alleen in het script en 6.590 alleen in C#; wegwerken 169.040 / 169.076 (ongeveer 1.300 vangrailstukken
+anders, meest 1 tot 7 cm verschoven). Twee runs van het script zelf verschillen ongeveer 600 stukken. Oorzaken, op
+drie tegels nagegaan (invoer van beide kanten naast elkaar):
+
+- **BGT-hekken.** Die rijen hebben geen gid. Het spel houdt rijen op gid bij (`tileworld.js`), dus van alle hekken
+  zonder gid komt er maar een in de kaart. C# houdt ze allemaal, en laat daarom het verzonnen tuinhek of de tuinhaag
+  weg waar al een echt hek staat (de bake tekent die hekken uit de tegels). Vandaar minder `GardenHedge` (-462),
+  `PicketFence` (-154), `IndustrialFence` (-105) en `SiteFence` (-48). Bewuste afwijking.
+- **Volgorde.** Wegen, water, gebouwen en bomen zijn gelijk, maar komen in een andere volgorde dan uit het raster van
+  het spel. De rommel trekt zijn toevalsgetallen in die volgorde, dus peuken, blikjes, containers en banken staan deels
+  op een andere plek, in vrijwel dezelfde aantallen.
+- Op een van de drie tegels had C# een fietspad als brug met hoogteprofiel en het spel niet. Niet uitgezocht; `Railing`
+  wijkt 232 stuks (0,2%) af.
+
+Nog niet in beeld bekeken.
 
 ### Buiten de bake: uitvoer staat al bevroren in git
 
@@ -46,8 +58,6 @@ de C#-tests te draaien met `game/js` tijdelijk weggehaald (1550 geslaagd, 0 misl
 | Waar | Wat | Gevolg zonder `game/js` | Nodig om het los te maken |
 |---|---|---|---|
 | De bronwereld (`desktop/build.mjs` + `scripts/world/`, ook via `play.sh` en de wereld-artifact van CI) | ongeveer 2100 modules | geen nieuwe wereld | C#-wereldbouwer P10 tot en met P13 ([GODOT-WERELDBOUW-CSHARP.md](GODOT-WERELDBOUW-CSHARP.md)) |
-| `scenery_export.mjs` (bake) | wereld laden en straatmeubilair | de bake stopt | `streetfurniture.js`, `streetdetail.js`, `cityprops.js`, `streetclutter.js` (samen ongeveer 3400 regels, plus wat ze importeren) in C# |
-| `npm run stage -- --no-world` in de `godot-*`-workflows | three.js in `desktop/vendor-cache`, alleen voor `scenery_export.mjs` | de stap bouwt de JavaScript-game en faalt | vervalt met `scenery_export.mjs` |
 | `scripts/spec_check.mjs`, `scripts/text_audit.mjs`, `scripts/lib/ds3_regels.mjs` (CI-poorten, ook `godot.yml`) | lezen bronbestanden van de game voor tellers en teksten | poorten falen of tellen niets | de specs en controles opschonen bij het verwijderen |
 | Verversgereedschap (niet in de bake): `hero_export.mjs`, `kit_export.mjs`, `models_export.mjs`, `model_data_export.mjs`, `tools/*/`, `data-src/*/*.mjs`, `godot/scripts/menu_icons.mjs` | de modelbouwers en gegevens van de game | de bevroren uitvoer is dan de bron | niets, of het gereedschap weghalen |
 
@@ -84,9 +94,7 @@ Bij `package.sh` draait alleen `audio_diet.mjs` (en `zip.mjs`, `data_parts.mjs` 
 ## Volgorde
 
 1. Wereld samenvoegen en grondkleur (gedaan).
-2. `sign_faces.mjs` en `street_export.mjs` met `scenery_export.mjs`: regels over kaartgegevens, weinig 3D. Winkels,
-   wegwijzers, jachthavens en bordenvlakken zijn gedaan; de plaatsing van verkeersborden en het straatmeubilair niet.
-   Daarvoor is eerst de kaart van de JavaScript-game in C# nodig (`roadsNear`, `buildingsNear`, `waterNear`, de rasters).
+2. Winkels, wegwijzers, jachthavens, bordenvlakken, verkeersborden en straatmeubilair (gedaan).
 3. `detail_export.mjs`, per systeem: eerst het systeem in C#, dan uit de `.mjs` halen (gedaan, het script is weg).
 4. Herkenningspunten (gedaan, ADR 0118): bevroren, met kozijnen en deuren in C#. De modelbouwers gaan daarna per sleutel naar C# (ADR 0116, [GODOT-MODELLEN-CSHARP.md](GODOT-MODELLEN-CSHARP.md)).
 5. Interieurs.
@@ -150,7 +158,3 @@ De vaste vormen in `models/` maak je opnieuw met `node tools/Gde.Baker/models_ex
 Script en C#-stap draaien op dezelfde gebouwde wereld, elk in een eigen map onder `.scr`, en de uitvoer wordt
 vergeleken: bestanden op hash; tegels op de uitgepakte inhoud (`raw`, `hash` in `index.json`), omdat Node en .NET
 anders comprimeren; meshes op hoekpunten en kleuren. Pas daarna gaat het script weg.
-
-Het straatmeubilair uit `scenery_export.mjs` is niet van run tot run gelijk: twee runs van hetzelfde script op dezelfde
-wereld verschillen in ongeveer 90 van de 424.000 stukken (containers, peuken, banken) en in de volgorde van borden.
-Een port hiervan is dus alleen op aantallen en op de plek binnen die marge te vergelijken.
