@@ -44,6 +44,8 @@ public sealed class ProvinceData
     /// <summary>The land inside the province border, the sea north of the coast, and the islands in it (regions.js).</summary>
     public List<Gde.World.Point[]> Outline { get; } = [];
     public Gde.World.Point[] Sea { get; private set; } = [];
+    /// <summary>The line between sea and land, past the province too.</summary>
+    public Gde.World.Point[] Shoreline { get; private set; } = [];
     public List<Gde.World.Point[]> Islands { get; } = [];
     public Gde.World.Point[] Coast { get; private set; } = [];
 
@@ -116,9 +118,25 @@ public sealed class ProvinceData
         var chain = sorted[0][0].X >= sorted[0][^1].X ? sorted[0] : [.. Enumerable.Reverse(sorted[0])];
         Coast = [.. chain];
         var (east, west) = (chain[0], chain[^1]);
-        // east to west along the coast, then round the north; far out both ways, so the sea has no edge on screen
-        Sea = [.. chain, new(west.X - 250000, west.Y), new(west.X - 250000, -250000), new(east.X + 250000, -250000), new(east.X + 250000, east.Y)];
+        // east to west along the coast, then on past the province (the neighbour's shore, roughly: west it falls off to
+        // the south, east it climbs north), then far round the north, so the sea ends nowhere in a straight edge
+        var westward = Shore(west, -1, 0.22);
+        var eastward = Shore(east, 1, -0.3);
+        eastward.Reverse();
+        Sea = [.. eastward, .. chain, .. westward, new(westward[^1].X - 250000, westward[^1].Y), new(westward[^1].X - 250000, -250000),
+            new(eastward[0].X + 250000, -250000), new(eastward[0].X + 250000, eastward[0].Y)];
+        Shoreline = [.. eastward, .. chain, .. westward];
         Islands.AddRange(sorted.Skip(1).Where(p => p[0] == p[^1] && Length(p) > 2000).Select(p => p.ToArray()));
+    }
+
+    // from the end of the coast 80 km on, with bays of a few kilometres that are the same every time
+    private static List<Gde.World.Point> Shore(Gde.World.Point from, int way, double fall)
+    {
+        const double step = 2500;
+        var line = new List<Gde.World.Point>();
+        for (var i = 1; i <= 32; i++)
+            line.Add(new(from.X + way * step * i, from.Y + step * i * fall + 1400 * Math.Sin(i * 0.9) + 700 * Math.Sin(i * 2.3)));
+        return line;
     }
 
     /// <summary>Land of the province: inside its border and not at sea (the islands are land).</summary>

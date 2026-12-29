@@ -288,6 +288,7 @@ public partial class Main
         }
         var (windX, windY) = _session.Weather.WindVelocity(FocusX, FocusY);
         _fleet.Wind = Math.Clamp(Math.Sqrt(windX * windX + windY * windY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1);
+        _fleet.Cleared = _activities?.StagedAt;
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);

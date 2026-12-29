@@ -47,7 +47,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Vector2? _promptAt;
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
-    private bool _hasLesson;
+    private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
 
@@ -97,16 +97,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
         lesson.AddChild(_lessonIcon = Icons.Rect("idee", 36, UiTheme.Ink));
         lesson.AddChild(_lesson);
         topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
+        _lessonCard.AddToGroup(UiZones.Panels);
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         top.AddChild(_goal = new GoalBar());
+        _goal.AddToGroup(UiZones.Panels);
 
         // zone C
         var status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
+        topRight.AddToGroup(UiZones.Panels);
         _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
@@ -282,7 +285,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var size = _promptCard.GetCombinedMinimumSize();
         var spot = _promptAt is { } at ? new Vector2(at.X - size.X / 2, at.Y - size.Y) : default;
         // low on the screen it would lie over the subtitles and the map: then it stays in its column, which they respect
-        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size));
+        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size))
+            && Uncovered(new ScreenPanel(spot.X, spot.Y, size.X, size.Y));
         var parent = there ? _floating : _low;
         if (_promptCard.GetParent() != parent)
         {
@@ -291,6 +295,21 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _promptCard.ResetSize();
         }
         if (there) _promptCard.Position = spot;
+    }
+
+    private readonly List<ScreenPanel> _taken = [];
+
+    // the key hint never lies over a card: then it stays in its own column
+    private bool Uncovered(ScreenPanel wanted)
+    {
+        _taken.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+            if (node is Control part && part.IsVisibleInTree() && part.Modulate.A > 0)
+            {
+                var at = part.GetGlobalRect();
+                if (at.HasArea()) _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+            }
+        return Overlap.Free(wanted, _taken);
     }
 
     private void ShowArea(double delta)
@@ -309,7 +328,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
+        _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
+
+    /// <summary>A big moment is up: the message under it waits.</summary>
+    public bool MomentUp { private get; set; }
+
+    /// <summary>A game with a camera of its own: the goal and the tips stay out of its picture.</summary>
+    public bool Quiet { private get; set; }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);
 
@@ -378,7 +405,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // saving says nothing: the sign is enough, a broken save keeps its words
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
-        _noticeCard.Visible = notice is not null && !saved;
+        _noticeWanted = notice is not null && !saved;
+        _noticeCard.Visible = _noticeWanted && !MomentUp;
         var why = notice is { } shown ? Gde.Ui.WantedWhyIcons.For(shown.Text.Id) : null;
         _noticeSign.Visible = why is null;
         _noticeWhy.Visible = why is not null;

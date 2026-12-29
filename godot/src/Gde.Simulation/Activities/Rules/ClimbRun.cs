@@ -34,6 +34,8 @@ public sealed class ClimbRun : ActivityRun
     public IReadOnlyList<Hold> Holds => _holds;
     public double Body => _body;
     public double Arms => _arms;
+    /// <summary>The hold the left (0) or right (1) hand has or is reaching for.</summary>
+    public Hold? HandHold(int hand) => _hands[hand].Target ?? _hands[hand].Hold;
     private readonly bool _free;
     public override bool Unranked => _free;
 

@@ -66,7 +66,7 @@ public static partial class SettingsPage
         var chips = UiTheme.Row(12);
         page.AddChild(chips);
         var left = UiTheme.Column(9);
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { ScrollHintMode = ScrollContainer.ScrollHintModeEnum.All, SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         left.AddChild(scroll);
         var list = UiTheme.Column(0);
         list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;

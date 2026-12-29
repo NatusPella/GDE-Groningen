@@ -14,6 +14,9 @@ public static partial class UiZones
 
     private static readonly HashSet<Container> Single = [];
 
+    /// <summary>The group of everything that stands on the screen and may not be covered.</summary>
+    public const string Panels = "hud-panel";
+
     /// <summary>With <paramref name="oneAtATime"/> the box shows only the first of its plates that has something to say.</summary>
     public static void Register(UiZone zone, Container box, bool oneAtATime = false)
     {
@@ -55,7 +58,11 @@ public static partial class UiZones
     {
         public override void _Process(double delta)
         {
-            if (!GodotObject.IsInstanceValid(plate)) return;
+            if (!GodotObject.IsInstanceValid(plate))
+            {
+                QueueFree();
+                return;
+            }
             var show = shown();
             if (show && plate.GetParent() is Container box && Single.Contains(box))
                 for (var i = 0; i < plate.GetIndex() && show; i++)

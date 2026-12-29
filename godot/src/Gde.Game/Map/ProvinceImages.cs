@@ -62,7 +62,7 @@ public sealed class ProvinceImages(ProvinceData province)
         canvas.DrawMesh(_ground, null, transform);
         // the lines are turned into points once; only the width follows the zoom
         _borders ??= [.. province.Outline.Select(Points)];
-        _coast ??= Points(province.Coast);
+        _coast ??= Points(province.Shoreline);
         canvas.DrawSetTransformMatrix(transform);
         var width = 2 / view.Scale;
         foreach (var ring in _borders) canvas.DrawPolyline(ring, MapStyle.Rail, width);

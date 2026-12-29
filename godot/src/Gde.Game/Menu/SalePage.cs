@@ -41,8 +41,13 @@ public partial class Main
         var chips = new List<(string, string, bool, bool, Action)>();
         foreach (var (kind, icon, key) in new (SaleKind?, string, string)[] { (null, "squares-four", "all"), (SaleKind.House, "house-simple", "house"),
                      (SaleKind.Building, "storefront", "building"), (SaleKind.Land, "plant", "land") })
-            chips.Add((icon, $"{Word($"eco.sale.tab.{key}")} {all.Count(i => kind is null || i.Kind == kind)}", _saleKind == kind, false,
+        {
+            var count = all.Count(i => kind is null || i.Kind == kind);
+            // "this building" is only there while you stand at one that is for sale
+            if (count == 0 && kind == SaleKind.Building && _saleKind != kind) continue;
+            chips.Add((icon, $"{Word($"eco.sale.tab.{key}")} {count}", _saleKind == kind, false,
                 () => { (_saleKind, _saleChosen, _saleArmed) = (kind, null, null); redraw(); }));
+        }
         page.AddChild(Menu.Kit.Head(chips));
         // the nearest ones: the map stays readable
         var shown = ForSale.Arrange(all, _saleKind, SaleSort.Distance).Take(PinsShown).ToList();

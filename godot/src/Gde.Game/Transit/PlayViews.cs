@@ -71,10 +71,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private static Label Banner(Control.LayoutPreset preset, float top)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", 24);
-        label.AddThemeColorOverride("font_color", UiTheme.Paper);
-        label.AddThemeColorOverride("font_outline_color", UiTheme.Ink);
-        label.AddThemeConstantOverride("outline_size", 8);
+        label.ThemeTypeVariation = "WorldLabel";
         label.SetAnchorsAndOffsetsPreset(preset);
         label.GrowHorizontal = Control.GrowDirection.Both;
         label.OffsetTop = label.OffsetBottom = top;
@@ -161,7 +158,8 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         _driving = speed is not null || service is not null;
         _lineLeft -= delta;
 
-        _prompting = _onFoot && !Controlling && speed is null;
+        // during a game of its own nothing else asks for a key
+        _prompting = _onFoot && !Controlling && speed is null && session.Activities.RunOf(id) is null;
         Say(_prompt, !_prompting ? null
             : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
             : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")

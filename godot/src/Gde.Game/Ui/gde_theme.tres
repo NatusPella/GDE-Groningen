@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=62 format=3]
+[gd_resource type="Theme" load_steps=64 format=3]
 
 [ext_resource type="FontFile" path="res://fonts/AtkinsonHyperlegible-Regular.ttf" id="body"]
 [ext_resource type="FontFile" path="res://fonts/AtkinsonHyperlegible-Bold.ttf" id="bold"]
@@ -680,7 +680,19 @@ shadow_color = Color(0.0549, 0.4196, 0.2353, 1.0)
 shadow_size = 1
 shadow_offset = Vector2(5, 5)
 
+[sub_resource type="Gradient" id="fade_colors"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.953, 0.918, 0.827, 1, 0.953, 0.918, 0.827, 0.85, 0.953, 0.918, 0.827, 0)
+
+[sub_resource type="GradientTexture2D" id="fade"]
+gradient = SubResource("fade_colors")
+width = 8
+height = 66
+fill_to = Vector2(0, 1)
+
 [resource]
+ScrollContainer/colors/scroll_hint_vertical_color = Color(1, 1, 1, 1)
+ScrollContainer/icons/scroll_hint_vertical = SubResource("fade")
 default_font = ExtResource("body")
 default_font_size = 24
 AlarmBar/base_type = &"ProgressBar"

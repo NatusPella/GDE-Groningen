@@ -87,6 +87,9 @@ public partial class NavigationUi : CanvasLayer
         ? (turn.Metres, turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1) : null;
 
     /// <summary>The goal bar already shows the next corner.</summary>
+    /// <summary>A game with a camera of its own has the picture.</summary>
+    public bool Staged { private get; set; }
+
     public bool TurnShownAbove { set => _state.TurnShownAbove = value; }
     /// <summary>The running game, when there is one.</summary>
     public Gde.Activities.SceneFrame? Field { set => _state.Field = value; }
@@ -317,7 +320,7 @@ public partial class NavigationUi : CanvasLayer
 
     public override void _Process(double delta)
     {
-        _minimap.Visible = ShowMinimap && Enabled && !Capturing;
+        _minimap.Visible = ShowMinimap && Enabled && !Capturing && !Staged;
         _card.Modulate = new Color(1, 1, 1, Enabled && !Capturing ? 1 : 0);
     }
 

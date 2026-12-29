@@ -361,16 +361,11 @@ public partial class ShopScreen : Control
         room.AddChild(column);
 
         var dealer = _podium is not null;
-        // the dealer keeps price and button under the figures, in view in a small window too
-        Container bar = column;
-        if (dealer)
-        {
-            var under = new HFlowContainer();
-            under.AddThemeConstantOverride("h_separation", 18);
-            under.AddThemeConstantOverride("v_separation", 12);
-            stack.AddChild(under);
-            bar = under;
-        }
+        // price and button stay under the figures, never scrolled or cut away
+        var bar = new HFlowContainer();
+        bar.AddThemeConstantOverride("h_separation", 18);
+        bar.AddThemeConstantOverride("v_separation", 12);
+        stack.AddChild(bar);
         if (dealer) Podium(entry);
         else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, 240), _book));
 

@@ -95,9 +95,11 @@ public sealed partial class ShopBook(Simulation simulation, EconomyModule econom
     // the picture of an item: its own model, or the one it looks like; a sign when the design has none
     private static string ItemPicture(ItemDef i) => i.Id switch
     {
-        "pistol" or "uzi" or "revolver" => "item:w_pistol",
-        "shotgun" or "dubbelloops" => "item:w_shotgun",
-        "jachtgeweer" or "karabijn" or "mitrailleur" => "item:w_jachtgeweer",
+        "pistol" => "item:w_pistol",
+        "shotgun" => "item:w_shotgun",
+        "jachtgeweer" => "item:w_jachtgeweer",
+        // no picture of their own: shown as the model one holds, never as another weapon
+        "uzi" or "revolver" or "karabijn" or "mitrailleur" or "dubbelloops" or "frituurschep" => "weapon:" + i.Id,
         "waterpistool" or "carbidbus" or "vuurwerk" or "knuppel" or "hockeystick" or "bezem" or "fietspomp" or "klomp" or "polsstok" => "item:w_" + i.Id,
         "krentenbol" or "koffie" or "drop" or "energie" or "ehbo" or "kroket" or "frikandel" or "eierbal" or "kapsalon" => "item:" + i.Id,
         "oorlog" => "item:patat",
@@ -108,7 +110,6 @@ public sealed partial class ShopBook(Simulation simulation, EconomyModule econom
         "eikea_hotdog" => "item:hotdog",
         "bodywarmer" or "vest" or "tweedehandsvest" => "item:vest",
         "eikea_tas" => "shopping-bag",
-        "frituurschep" => "cooking-pot",
         _ => i.Kind == "food" ? "fork-knife" : "package",
     };
 

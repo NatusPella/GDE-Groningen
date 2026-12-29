@@ -602,9 +602,15 @@ public partial class Hud : CanvasLayer
         UpdateAids(delta, input);
         _view.Point(_bearing);
         _moment.Advance(delta, !_view.Visible);
+        _view.MomentUp = _moment.Showing;
     }
 
     /// <summary>Gear and revs for the dial, from the speed of the vehicle.</summary>
+    /// <summary>Driving, flying or in a game: the small cards of places and milestones wait.</summary>
+    public bool Staged { set => _view.Quiet = value; }
+
+    public bool MomentsWait { set => _moment.Busy = value; }
+
     public void Engine(double speed, double? topSpeed) => _view.Engine(topSpeed is { } top ? HudText.Engine(speed, top) : (-1, 0));
 
     public void Limit(int kmh, bool over) => _view.Limit(kmh, over);

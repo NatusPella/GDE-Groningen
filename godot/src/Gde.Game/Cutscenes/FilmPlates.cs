@@ -10,7 +10,7 @@ namespace Gde.Cutscenes;
 public sealed partial class FilmPlates : Control
 {
     // the design of 1280x720 at one and a half: the name sign (.bordje) and the key block
-    private const int NameSize = 84, LongNameSize = 56, LineSize = 33, SkipSize = 25, LongName = 36;
+    private const int NameSize = 52, LongNameSize = 44, LineSize = 33, SkipSize = 25, LongName = 36;
 
     private readonly Texts _texts;
     private readonly Label _name = UiTheme.Label("", NameSize, true), _line = UiTheme.Label("", LineSize);
