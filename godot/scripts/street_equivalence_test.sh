@@ -12,5 +12,5 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 command -v cygpath >/dev/null 2>&1 && work="$(cygpath -m "$work")"
 cd "$GODOT_DIR"
-node --max-old-space-size=8000 tools/Gde.Baker/street_detail_reference.mjs "$world" "$work/detail.jsonl" "${2:-12}"
-"$DOTNET" run --project tools/Gde.Baker -c Release -- compare-street-detail "$work/detail.jsonl"
+node --max-old-space-size=8000 tools/Gde.Baker/street_reference.mjs "$world" "$work/street.jsonl" "${2:-12}"
+"$DOTNET" run --project tools/Gde.Baker -c Release -- compare-street-rules "$work/street.jsonl"
