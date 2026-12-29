@@ -145,12 +145,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
         messages.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         bottom.AddChild(messages);
         _noticeCard = Add(messages, message, 16, 8);
+        _noticeCard.AddToGroup(UiZones.Panels);
         _noticeCard.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         var sel = UiTheme.Sheet(Selected, 4);
         (sel.ContentMarginLeft, sel.ContentMarginRight, sel.ContentMarginTop, sel.ContentMarginBottom) = (16, 16, 8, 8);
-        _noticeCard.AddThemeStyleboxOverride("panel", sel);
+        UiTheme.Panel(_noticeCard, sel);
         _prompt = UiTheme.Row(30);
         _promptCard = Add(bottom, _prompt, 21, 10);
+        _inviteCard.AddToGroup(UiZones.Panels);
+        _promptCard.AddToGroup(UiZones.Panels);
         _floating = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_floating);
         _floating.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -169,6 +172,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         arm.AddChild(_rounds);
         _weaponCard = Add(right, arm, 21, 9);
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
+        _weaponCard.AddToGroup(UiZones.Panels);
+        _speed.AddToGroup(UiZones.Panels);
 
         // zone F: you, to the right of the minimap
         _beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -178,6 +183,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
         blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
+        _healthCard.AddToGroup(UiZones.Panels);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);
         _areaCard = Add(you, _area, 21, 14);
@@ -304,7 +310,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         _taken.Clear();
         foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
-            if (node is Control part && part.IsVisibleInTree() && part.Modulate.A > 0)
+            if (node is Control part && part != _promptCard && part.IsVisibleInTree() && part.Modulate.A > 0)
             {
                 var at = part.GetGlobalRect();
                 if (at.HasArea()) _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
@@ -353,7 +359,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         var input = model.Input;
         var visible = model.Visible;
-        if (everything) _money.AddThemeColorOverride("font_color", UiTheme.Good);
+        if (everything) UiTheme.Tint(_money, "font_color", UiTheme.Good);
         if (everything || input.Money != _shown.Money)
         {
             _counting?.Kill();
@@ -367,7 +373,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _shownDelta = model.MoneyDelta;
             _delta.Visible = _shownDelta != 0;
             _delta.Text = _shownDelta == 0 ? "" : (_shownDelta > 0 ? "+" : "") + UiFormat.Money(_shownDelta);
-            _delta.AddThemeColorOverride("font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
+            UiTheme.Tint(_delta, "font_color", _shownDelta < 0 ? UiTheme.Bad : UiTheme.Good);
         }
         if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes || input.Day != _shown.Day)
             _clock.Text = input.ClockMinutes is { } c ? input.Day is { } day ? $"{UiFormat.Clock(c)}  ·  {day}" : UiFormat.Clock(c) : "";

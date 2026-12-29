@@ -60,7 +60,7 @@ public sealed partial class CityLifeView : Node3D
         AddChild(layer);
         _panel = new Label
         {
-            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 0.68f, AnchorBottom = 0.68f, OffsetBottom = 90, Visible = false,
+            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 0.86f, AnchorBottom = 0.86f, OffsetBottom = 90, Visible = false,
             HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "WorldLabel",
         };
         layer.AddChild(_panel);

@@ -35,6 +35,7 @@ public partial class Minimap : Control
     public Minimap(MapState state, Texts texts)
     {
         (_state, _texts) = (state, texts);
+        AddToGroup(Ui.UiZones.Panels);
         MouseFilter = MouseFilterEnum.Pass;
         SetAnchorsPreset(LayoutPreset.BottomLeft);
         OffsetLeft = Edge;
@@ -44,9 +45,9 @@ public partial class Minimap : Control
 
         var clip = new Panel { MouseFilter = MouseFilterEnum.Ignore, ClipChildren = ClipChildrenMode.Only };
         clip.SetAnchorsPreset(LayoutPreset.FullRect);
-        var paper = new StyleBoxFlat { BgColor = MapStyle.Meadow };
+        var paper = new PrintBox { BgColor = MapStyle.Meadow };
         paper.SetCornerRadiusAll(Corner);
-        clip.AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(clip, paper);
         _land = new MapCanvas(Paint);
         clip.AddChild(_land);
         AddChild(clip);

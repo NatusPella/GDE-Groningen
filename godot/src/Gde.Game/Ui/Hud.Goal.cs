@@ -31,6 +31,26 @@ public partial class Hud
     /// <summary>The player is put somewhere else: what was about the old place goes.</summary>
     public void Jumped() => _moments.Jumped();
 
+    /// <summary>For the test runs: a popup without the event that brings it.</summary>
+    public void Show(BigMoment moment) => _moments.Add(moment);
+
+    /// <summary>For the test runs: every two panels that lie over each other, and what lies over the player.</summary>
+    public string Overlaps()
+    {
+        var panels = new List<(string Name, ScreenPanel At)>();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels).Concat(_moment.GetChildren()))
+            if (node is Godot.Control part && part.IsVisibleInTree() && part.Modulate.A > 0 && part.GetGlobalRect() is var at && at.HasArea())
+                panels.Add(($"{part.GetType().Name}({(int)at.Position.X},{(int)at.Position.Y} {(int)at.Size.X}x{(int)at.Size.Y})",
+                    new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y)));
+        var view = _moment.Size;
+        var player = Overlap.Player(view.X, view.Y);
+        var found = panels.Where(p => p.At.Over(player)).Select(p => p.Name + " over the player").ToList();
+        for (var i = 0; i < panels.Count; i++)
+        for (var j = i + 1; j < panels.Count; j++)
+            if (panels[i].At.Over(panels[j].At)) found.Add($"{panels[i].Name} x {panels[j].Name}");
+        return $"{panels.Count} panels on {view.X}x{view.Y}: {(found.Count == 0 ? "clear" : string.Join("; ", found))}";
+    }
+
     /// <summary>Where on screen the thing to use is; null puts the key hint low in the middle.</summary>
     public void PromptAt(Godot.Vector2? at) => _view.PromptAt(at);
 

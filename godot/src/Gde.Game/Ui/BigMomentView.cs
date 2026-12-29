@@ -4,13 +4,14 @@ using Godot;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// Draws the moment of the queue as one small card in the column of the messages: a new place, a discovery, a
-/// milestone, a shift, the recap and the outcome of a mission alike. It covers nothing, takes no input, never pauses
-/// the game and waits while one drives or plays (DESIGN_SYSTEM.md, "Big moments").
+/// Draws the moment of the queue as one small card in a column at the edge of the screen: a new place, a discovery, a
+/// milestone, a shift, the recap and the outcome of a mission alike. It never lies over the player or a panel, takes
+/// no input, never pauses the game and waits while there is no room or one drives or plays (DESIGN_SYSTEM.md, "Big moments").
 /// </summary>
 public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : Control
 {
-    private const int Wide = 520;
+    private const int Wide = 380, Gap = 12;
+    private readonly List<ScreenPanel> _taken = [];
 
     /// <summary>Something else has the screen (wheel, vote, arrest, loading): the moment waits.</summary>
     public bool Blocked { get; set; }
@@ -36,31 +37,39 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         held |= Blocked || Busy;
         // a place one drove past has no name to give any more
         if (Busy) queue.Jumped();
-        queue.Tick(delta, held);
+        queue.Tick(delta, held || Waiting);
         Visible = !held;
         if (queue.Current != _shown)
         {
             _shown = queue.Current;
             Leave(_card);
-            _card = _shown is null ? null : Put(Build(_shown));
+            _card = _shown is null ? null : Build(_shown);
+            if (_card is not null) AddChild(_card);
         }
-        if (_card is not null && IsInstanceValid(_card)) _card.Modulate = _card.Modulate with { A = held ? 0 : 1 };
+        Place(held);
     }
 
-    // among the messages, first in line: they wait while the card is there
-    private Control Put(PanelContainer card)
+    // no room in either column: the card waits unseen and its time stands still
+    private bool Waiting;
+
+    private void Place(bool held)
     {
-        if (!UiZones.Adopt(card, UiZone.Top, () => card.Modulate.A > 0))
-        {
-            (card.AnchorLeft, card.AnchorRight, card.GrowHorizontal) = (0.5f, 0.5f, GrowDirection.Both);
-            card.AnchorTop = card.AnchorBottom = 0.14f;
-            AddChild(card);
-            return card;
-        }
-        var box = card.GetParent();
-        box.MoveChild(box.GetChild(card.GetIndex() - 1), 0);
-        box.MoveChild(card, 1);
-        return card;
+        Waiting = false;
+        if (_card is null || !IsInstanceValid(_card)) return;
+        _taken.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+            if (node is Control part && part.IsVisibleInTree() && part.Modulate.A > 0 && part.GetGlobalRect() is var at && at.HasArea())
+                _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+        var width = Math.Min(Wide, Size.X * 0.27f);
+        foreach (var child in _card.GetChild(0).GetChildren())
+            if (child is Label label) label.CustomMinimumSize = new Vector2(width - 2 * UiTheme.Edge - 2 * UiTheme.Corner, 0);
+        var size = _card.GetCombinedMinimumSize();
+        var spot = Overlap.Column(Size.X, Size.Y, Math.Max(width, size.X), size.Y, SafeArea.Margins(Inset.Edge).Right, Gap, _taken);
+        Waiting = spot is null;
+        _card.Modulate = _card.Modulate with { A = held || spot is null ? 0 : 1 };
+        if (spot is not { } free) return;
+        _card.Position = new Vector2(free.X, free.Y);
+        _card.Size = size;
     }
 
     private static void Leave(Control? card)
@@ -90,7 +99,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         var sheet = UiTheme.Sheet(moment.Kind == MomentKind.Failed ? UiTheme.Paper : UiTheme.Yellow, 4);
         sheet.SetContentMarginAll(UiTheme.Edge);
         var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        plate.AddThemeStyleboxOverride("panel", sheet);
+        UiTheme.Panel(plate, sheet);
         plate.AddChild(column);
         return plate;
     }
@@ -100,7 +109,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         var label = UiTheme.Label(text, size, title, UiTheme.Ink);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(Wide, 0);
+        label.CustomMinimumSize = new Vector2(Wide - 2 * UiTheme.Edge - 2 * UiTheme.Corner, 0);
         return label;
     }
 }
