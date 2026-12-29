@@ -43,6 +43,14 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private readonly StandardMaterial3D _pulse = Unlit(Yellow with { A = 0.7f });
     private readonly StandardMaterial3D _spill = Unlit(new Color("fff0b0", 0), add: true);
 
+    /// <summary>The standing horse of the animal models, or null without them.</summary>
+    public Func<Mesh?> Horse = () => null;
+
+    // the horse and cart on the market square of Bourtange: a slow round that follows from the tick count, so it stands
+    // on the same spot in every game
+    private const double CartX = 42470, CartY = 22806, CartRound = 14, CartSpeed = 1.1, CartReach = 250;
+    private Node3D? _cart;
+
     /// <summary>Whether the player asked for less movement.</summary>
     public Func<bool> Calm = () => false;
 
@@ -66,6 +74,42 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         _spill.AlbedoColor = _spill.AlbedoColor with { A = 0.55f * (night ? 1 : 0.33f) * (0.8f + 0.2f * breath) };
         var (ox, oy) = origin();
         foreach (var g in _groups.Values) g.Root.Position = new Vector3((float)(g.X - ox), 0, (float)(g.Y - oy));
+        DriveCart(ox, oy);
+    }
+
+    private void DriveCart(double ox, double oy)
+    {
+        var (x, y) = focus();
+        var hour = session.Clock.Hour;
+        var out_ = hour is >= 9 and <= 20 && Math.Abs(CartX - x) < CartReach && Math.Abs(CartY - y) < CartReach && session.World.Terrain is not null;
+        if (_cart is null && out_ && Horse() is { } horse) AddChild(_cart = Cart(horse));
+        if (_cart is null) return;
+        _cart.Visible = out_;
+        if (!out_) return;
+        var angle = session.Simulation.TickCount * Gde.Core.Simulation.TickSeconds * CartSpeed / CartRound % Math.Tau;
+        double px = CartX + Math.Cos(angle) * CartRound, py = CartY + Math.Sin(angle) * CartRound;
+        _cart.Position = new Vector3((float)(px - ox), Height(px, py), (float)(py - oy));
+        _cart.Rotation = new Vector3(0, -(float)(angle + Math.PI / 2), 0);
+    }
+
+    // the horse ahead (the models face +x), the flat cart with barrels and two spoked wheels behind it, shafts between
+    private static Node3D Cart(Mesh horse)
+    {
+        var root = new Node3D();
+        root.AddChild(new MeshInstance3D { Mesh = horse, Position = new Vector3(1.5f, 0, 0) });
+        var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
+        var shapes = new Countryside.AnimalMeshes.Shapes()
+            .Box(-1.4f, 0.8f, 0, 2.1f, 0.14f, 1.3f, 0x6e4a2a).Box(-1.4f, 1.02f, 0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630)
+            .Box(-1.4f, 1.02f, -0.62f, 2.1f, 0.32f, 0.08f, 0x7d5630).Box(-2.42f, 1.02f, 0, 0.08f, 0.32f, 1.3f, 0x7d5630)
+            .Box(0.35f, 0.82f, 0.42f, 1.5f, 0.08f, 0.08f, 0x4a3322).Box(0.35f, 0.82f, -0.42f, 1.5f, 0.08f, 0.08f, 0x4a3322)
+            .Box(-1.9f, 1.18f, 0.28f, 0.5f, 0.6f, 0.5f, 0x8a5a2c).Box(-1.9f, 1.18f, -0.3f, 0.5f, 0.6f, 0.5f, 0x8a5a2c)
+            .Box(-1.1f, 1.05f, 0.05f, 0.7f, 0.35f, 0.9f, 0xb89a62).Box(-0.45f, 1.0f, 0, 0.22f, 0.12f, 1.1f, 0x4a3322);
+        foreach (var side in (ReadOnlySpan<float>)[-0.74f, 0.74f])
+            shapes.Box(-1.45f, 0.5f, side, 1.0f, 0.09f, 0.08f, 0x3a2a1c).Box(-1.45f, 0.5f, side, 0.09f, 1.0f, 0.08f, 0x3a2a1c)
+                .Box(-1.45f, 0.99f, side, 0.56f, 0.09f, 0.1f, 0x2a1e14).Box(-1.45f, 0.01f, side, 0.56f, 0.09f, 0.1f, 0x2a1e14)
+                .Box(-1.94f, 0.5f, side, 0.09f, 0.56f, 0.1f, 0x2a1e14).Box(-0.96f, 0.5f, side, 0.09f, 0.56f, 0.1f, 0x2a1e14);
+        root.AddChild(new MeshInstance3D { Mesh = shapes.Build(paint) });
+        return root;
     }
 
     /// <summary>Call between Begin and Draw of the renderer of people.</summary>
