@@ -18,6 +18,7 @@
  "eco.chain.notice.coming": "Er komt vracht voor je aan. Kijk bij handel, Vracht.",
  "eco.chain.notice.paid": "Vracht afgeleverd: je vrachtloon is binnen.",
  "eco.chain.notice.stranded": "De ontvanger nam de vracht niet aan. Kies een ander.",
+ "eco.chain.far": "De vervoerder staat nog niet met een voertuig bij je (binnen 25 meter)",
  "eco.policy.flits.name": "Soepel flitsbeleid",
  "eco.policy.flits.text": "Verkeersboetes zijn 25 procent lager.",
  "eco.policy.subsidie.name": "Bijbaansubsidie",

@@ -84,7 +84,7 @@ public static class WorkAndCrimeTests
     public static void ShootingTheCashVanOpenDropsABagWorthAStarsMoney()
     {
         var g = new Game();
-        var vans = new CashVanSystem(g.Vehicles, g.Economy.Wallet, g.Police, () => 1);
+        var vans = new CashVanSystem(g.Vehicles, g.Economy.Wallet, g.Police);
         g.Sim.Add(vans);
         g.Step();
         var van = g.Vehicles.Spawn(CashVanSystem.Van, 20, 0);
@@ -125,7 +125,7 @@ public static class WorkAndCrimeTests
     public static void AVanWreckedByNobodyIsNoCrime()
     {
         var g = new Game();
-        var vans = new CashVanSystem(g.Vehicles, g.Economy.Wallet, g.Police, () => 1);
+        var vans = new CashVanSystem(g.Vehicles, g.Economy.Wallet, g.Police);
         g.Sim.Add(vans);
         g.Step();
         var van = g.Vehicles.Spawn(CashVanSystem.Van, 20, 0);

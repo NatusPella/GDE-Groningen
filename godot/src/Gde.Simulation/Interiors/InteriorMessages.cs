@@ -63,7 +63,7 @@ public static class InteriorText
         PickMiss = new("interiors.pick.miss"), PickBroken = new("interiors.pick.broken"), Woke = new("interiors.resident.woke"),
         Saw = new("interiors.resident.saw"), Calling = new("interiors.resident.calling"), Police = new("interiors.resident.police"),
         Bought = new("interiors.counter.bought"), Short = new("interiors.counter.short"),
-        Down = new("interiors.resident.down"), TalkShort = new("interiors.talk.short"), TalkPlain = new("interiors.talk.plain"),
+        Down = new("interiors.resident.down"), ComeRound = new("interiors.resident.comeround"), TalkShort = new("interiors.talk.short"), TalkPlain = new("interiors.talk.plain"),
         TalkShy = new("interiors.talk.shy"), TalkApp = new("interiors.talk.app"), Agreed = new("interiors.talk.agreed"),
         Loot = new("interiors.loot.taken"), LootClean = new("interiors.loot.clean"), BagFull = new("interiors.loot.full"),
         Quota = new("interiors.loot.quota"), Empty = new("interiors.loot.empty"), Secured = new("interiors.loot.secured"),

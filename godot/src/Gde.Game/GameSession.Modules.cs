@@ -167,6 +167,8 @@ public sealed partial class GameSession
         RegisterBusinesses(buildingIndex);
         RegisterHoldings(dataDirectory);
         Economy.Jobs.Reputation = Business.Reputation.JobFactor;
+        Economy.Garage.NetPrice = Business.Reputation.DiscountedPrice;
+        Clock.Watched = player => Police.Status(player) is { Stars: > 0, Phase: Gde.Police.PolicePhase.Chase };
         Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
         Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
@@ -255,7 +257,10 @@ public sealed partial class GameSession
             : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
         Map.DropOff = at => World.Terrain is { } terrain && terrain.InBuilding(at.X, at.Y) && terrain.NearestRoad(at.X, at.Y, out var street, out _) ? street : at;
-        Map.JumpBlock = player => Story.MissionOf(player) is not null ? new TextKey("map.travel.jump_mission") : null;
+        Map.JumpBlock = player => Story.MissionOf(player) is not null ? new TextKey("map.travel.jump_mission")
+            // a jump would win the round or the match: work and games are travelled
+            : SideJobs.RunOf(player) is not null || Economy.Jobs.CurrentShift(player) is not null || Kade.Busy(player) || Sailing.Busy(player)
+                || Freight.Run(player) is not null || Activities.IsBusy(player) ? new TextKey("map.travel.jump_busy") : null;
     }
 
     private TransitData LoadTransit() => TransitData.Load(WorldDirectory, GameDirectory);

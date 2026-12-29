@@ -398,7 +398,7 @@ public sealed partial class ActivitiesView : Node3D
             {
                 var row = F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]));
                 // what it pays, so the medal is worth going for; the fixed prize of every run has its own row
-                var prize = def.Payout is Payout.PerRun or Payout.FromBronze ? 0 : _system.PrizeFor(def, _me, i + 1, _difficulty, _option % Options(def));
+                var prize = def.Payout is Payout.PerRun or Payout.FromBronze ? 0 : _system.PrizeFor(def, _me, i + 1, _difficulty, _option % Options(def), _simulation.TickCount);
                 _card.Rows.Add(new CardRow(prize > 0 ? F("activitiesui.card.prize", row, prize) : row));
             }
         if (def.Payout is Payout.PerRun or Payout.FromBronze && def.Premium > 0 && !free)

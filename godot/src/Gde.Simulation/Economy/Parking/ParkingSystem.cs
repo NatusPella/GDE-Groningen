@@ -296,7 +296,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         var fine = Math.Min(ParkingRules.Fine(warden.Ticket), wallet.Balance(warden.Owner));
         var reason = new TextKey("parking.ticket." + warden.Ticket.ToString().ToLowerInvariant());
         if (fine > 0) wallet.TrySpend(warden.Owner, fine, reason, context);
-        context.Publish(new ParkingNotice(warden.Owner, reason, fine));
+        context.Publish(new ParkingNotice(warden.Owner, fine > 0 ? reason : new TextKey("parking.ticket.waived"), fine));
         warden.Leaving = true;
         return false;
     }

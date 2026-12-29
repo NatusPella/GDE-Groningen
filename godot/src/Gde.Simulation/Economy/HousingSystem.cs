@@ -118,7 +118,7 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
         return s;
     }
 
-    private static long DayOf(SimContext context) => context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
+    private static long DayOf(SimContext context) => EconomyMath.PlayedDay(context.Tick);
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -186,6 +186,8 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
         var today = DayOf(context);
         foreach (var (player, state) in _players)
         {
+            // a save from before days of play starts counting today
+            state.Day ??= today;
             if (state.Day is not { } paid || paid >= today || context.Find(player) is not { Connected: true }) continue;
             Charge(player, state, Math.Max(paid, today - CatchUpDays), today, context);
         }
@@ -199,7 +201,8 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             foreach (var (key, c) in order)
             {
                 // the day of signing is already paid
-                if (c.Since >= day || !state.Homes.ContainsKey(key)) continue;
+                // a day of signing in the old numbering of nights lies in the future and is ignored
+                if (c.Since >= day && c.Since <= today || !state.Homes.ContainsKey(key)) continue;
                 if (wallet.TrySpend(player, c.Amount, Texts.Lease, context)) total += c.Amount;
                 else
                 {
@@ -232,13 +235,13 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             homes[key] = new JsonObject { ["rent"] = c.Rented, ["amount"] = c.Amount, ["since"] = c.Since, ["x"] = c.X, ["y"] = c.Y };
         var o = new JsonObject { ["homes"] = homes };
         if (s.Main is not null) o["main"] = s.Main;
-        if (s.Day is { } day) o["day"] = day;
+        if (s.Day is { } day) o["played"] = day;
         return o;
     });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _players, o =>
     {
-        var s = new State { Day = o["day"] is null ? null : SaveJson.Long(o["day"]) };
+        var s = new State { Day = o["played"] is null ? null : SaveJson.Long(o["played"]) };
         foreach (var (key, c) in o["homes"] as JsonObject ?? [])
             if (c is not null && SaveJson.Long(c["amount"]) > 0)
                 s.Homes[key] = new HomeContract(SaveJson.Bool(c["rent"]), SaveJson.Long(c["amount"]), SaveJson.Long(c["since"]), SaveJson.Double(c["x"]), SaveJson.Double(c["y"]));

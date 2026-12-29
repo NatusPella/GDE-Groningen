@@ -448,7 +448,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             if (run is SkateRun skate && def.Id == "skatepark") KeepCombo(p.Id, skate.BestChain, Math.Max(medal, old?.Medal ?? 0), context);
 
             var table = !contest && raced && def.RivalPrizes.Length > 0 ? def.RivalPrizes : def.PlacePrizes;
-            var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, medal, old?.Medal ?? 0));
+            var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, session.Option, medal, old?.Medal ?? 0, Gde.Economy.EconomyMath.PlayedDay(context.Tick)));
             // work that belongs to today's event pays more
             if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
@@ -466,22 +466,28 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     private static long At(long[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
     private static long At(int[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
 
-    private long Prize(ActivityDefinition def, PlayerId player, int medal, int before)
+    private long Prize(ActivityDefinition def, PlayerId player, int option, int medal, int before, int playedDay)
     {
-        var money = PrizeAt(def, player, medal, before);
+        var money = PrizeAt(def, player, option, medal, before, playedDay);
         // the day's prize is paid once
         if (def.Payout == Payout.DailyMedal && medal > 0 && money > 0 || def.Payout == Payout.DailyGold && medal == 3)
-            _quota[(player.Value, def.Id)] = _world.Day;
+            _quota[(player.Value, def.Id)] = playedDay;
+        // a challenge remembers what it has paid
+        if (def.Payout == Payout.NewSteps)
+        {
+            var challenge = (player.Value, RecordKey(def.Id, Difficulty.Normal, option));
+            if (medal > Math.Max(before, _paid.GetValueOrDefault(challenge))) _paid[challenge] = medal;
+        }
         return money;
     }
 
     /// <summary>What reaching this medal pays the player now, before any event factor. For the card before a run.</summary>
-    public long PrizeFor(ActivityDefinition def, PlayerId player, int medal, Difficulty difficulty = Difficulty.Normal, int option = 0) =>
-        PrizeAt(def, player, medal, Record(player, def.Id, difficulty, option)?.Medal ?? 0);
+    public long PrizeFor(ActivityDefinition def, PlayerId player, int medal, Difficulty difficulty = Difficulty.Normal, int option = 0, long tick = 0) =>
+        PrizeAt(def, player, option, medal, Record(player, def.Id, difficulty, option)?.Medal ?? 0, Gde.Economy.EconomyMath.PlayedDay(tick));
 
-    private long PrizeAt(ActivityDefinition def, PlayerId player, int medal, int before)
+    private long PrizeAt(ActivityDefinition def, PlayerId player, int option, int medal, int before, int playedDay)
     {
-        var paidToday = _quota.GetValueOrDefault((player.Value, def.Id), int.MinValue) == _world.Day;
+        var paidToday = _quota.GetValueOrDefault((player.Value, def.Id), int.MinValue) == playedDay;
         switch (def.Payout)
         {
             case Payout.PerMedal: return At(def.Prizes, medal);
@@ -489,8 +495,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             case Payout.FromBronze: return medal > 0 ? def.Premium : 0;
             case Payout.FirstMedal: return before == 0 ? At(def.Prizes, medal) : 0;
             case Payout.NewSteps:
+                // paid once per challenge (and lesson or route), whatever the difficulty it was won on
+                var challenge = (player.Value, RecordKey(def.Id, Difficulty.Normal, option));
+                var had = Math.Max(before, _paid.GetValueOrDefault(challenge));
                 long sum = 0;
-                for (var m = Math.Max(before, _paid.GetValueOrDefault((player.Value, def.Id))) + 1; m <= medal; m++) sum += At(def.Prizes, m);
+                for (var m = had + 1; m <= medal; m++) sum += At(def.Prizes, m);
                 return sum;
             case Payout.DailyMedal: return medal == 0 || paidToday ? 0 : At(def.Prizes, medal);
             case Payout.DailyGold: return medal == 3 && !paidToday ? At(def.Prizes, 3) : Math.Min(At(def.Prizes, medal), def.Premium);
@@ -541,6 +550,13 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             _quota[(q["player"].Int(), q["key"].Text())] = q["day"].Int();
         foreach (var p in node["paid"].Items())
             _paid[(p["player"].Int(), p["key"].Text())] = p["medal"].Int();
+        // older saves kept what was paid per difficulty only: the best medal of any of them counts as paid
+        foreach (var ((player, key), record) in _records)
+        {
+            var id = key.StartsWith("difficulty:", StringComparison.Ordinal) ? key[(key.IndexOf(':', "difficulty:".Length) + 1)..] : key;
+            if (record.Medal > 0 && data.Find(id.Split('#')[0]) is { Payout: Payout.NewSteps })
+                _paid[(player, id)] = Math.Max(_paid.GetValueOrDefault((player, id)), record.Medal);
+        }
         LoadFound(node["found"].Items());
         _highCell.Clear();
         LoadSets(_high, node["high"].Items());

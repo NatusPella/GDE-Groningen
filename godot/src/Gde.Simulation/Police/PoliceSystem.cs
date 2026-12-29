@@ -247,6 +247,19 @@ public sealed partial class PoliceSystem : ISystem
     {
         if (context.Find(offence.Player) is not { Connected: true } player) return;
         var file = File(offence.Player);
+        if (offence.Kind == Police.Offence.ResidentReport)
+        {
+            SetStars(file, Math.Min(Rules.MaxStars, file.Stars + 1), context);
+            context.Publish(new PoliceNotice(file.Player, PoliceText.WhyResident));
+            // only somebody the police can still see is found at once; the rest is looked for around the address
+            if (PoliceSees(player.Position)) MarkSeen(file, player);
+            else
+            {
+                Describe(file);
+                StartSearch(file, offence.Where, Rules.Level(1).SearchRadius);
+            }
+            return;
+        }
         var weight = Rules.Weight(offence.Kind);
         if (offence.Severity > 0) weight.Heat = offence.Severity;
 
@@ -609,6 +622,7 @@ public sealed partial class PoliceSystem : ISystem
         SetStars(file, 0, context);
         file.KnownUntil = Now(context) + Rules.KnownSeconds;
         context.Publish(new PoliceNotice(file.Player, PoliceText.Arrested));
+        if (fine == 0 && stars > 0 && !_surroundings.ArrestIsFree(file.Player)) context.Publish(new PoliceNotice(file.Player, PoliceText.FineWaived));
         // never more than is in the pocket, and failing during a mission costs nothing
         var seized = Now(context) - file.LootAt <= Rules.LootSeconds && !_surroundings.ArrestIsFree(file.Player) ? Math.Min(file.Loot, _wallet.Balance(file.Player)) : 0;
         file.Loot = 0;

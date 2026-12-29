@@ -75,6 +75,8 @@ public sealed class FootballCareer
     public required string Club { get; set; }
     public required string Division { get; set; }
     public required ulong Seed { get; init; }
+    /// <summary>Matches of this season the player played, not simulated: title money asks for half of them.</summary>
+    public int PlayedByHand;
     public int Season = 1, Round, Matches, Goals, Assists, Titles, Fatigue, InjuredDays;
     public bool TrainedToday;
     public readonly double[] Attributes = new double[5];
