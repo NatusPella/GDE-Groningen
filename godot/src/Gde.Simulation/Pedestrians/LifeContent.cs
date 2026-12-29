@@ -29,11 +29,13 @@ public sealed record AcquaintanceLines(
     IReadOnlyDictionary<Standing, NamedLine[]> Greet,
     IReadOnlyDictionary<(Notice, Standing), NamedLine[]> React,
     IReadOnlyDictionary<Standing, TextKey[]> Group,
-    TextKey All)
+    TextKey All,
+    TextKey[] Ask,
+    TextKey[] Thanks)
 {
     public IEnumerable<TextKey> TextKeys() =>
         Greet.Values.Concat(React.Values).SelectMany(l => l.SelectMany(n => new[] { n.Tammo, n.Tessa }))
-            .Concat(Group.Values.SelectMany(g => g)).Append(All);
+            .Concat(Group.Values.SelectMany(g => g)).Append(All).Concat(Ask).Concat(Thanks);
 }
 
 public sealed record ClerkLines(TextKey[] Regular, TextKey[] Friend, TextKey[] Wanted, TextKey[] Shady);
@@ -94,7 +96,9 @@ public sealed class LifeContent
                     .SelectMany(n => n.Value.EnumerateObject().Select(p => (Key: (Enum.Parse<Notice>(n.Name, ignoreCase: true), Stand(p)), p.Value)))
                     .ToDictionary(x => x.Key, x => x.Value.EnumerateArray().Select(Named).ToArray()),
                 voices.GetProperty("group").EnumerateObject().ToDictionary(Stand, p => Keys(p.Value)),
-                Key(voices.GetProperty("all"))),
+                Key(voices.GetProperty("all")),
+                Keys(voices.GetProperty("ask")),
+                Keys(voices.GetProperty("thanks"))),
             Clerk = new ClerkLines(Keys(clerk.GetProperty("regular")), Keys(clerk.GetProperty("friend")), Keys(clerk.GetProperty("wanted")), Keys(clerk.GetProperty("shady"))),
             Events = events.GetProperty("events").EnumerateArray().ToDictionary(e => e.GetProperty("id").GetString()!, e => new DayEventLines(Keys(e.GetProperty("lines")), Keys(e.GetProperty("extra")))),
             Places = events.GetProperty("places").EnumerateObject().ToDictionary(p => p.Name, p => (p.Value[0].GetDouble(), p.Value[1].GetDouble())),

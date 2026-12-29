@@ -28,6 +28,9 @@ public interface IPedestrianEnvironment
     bool Tessa(PlayerId player) => false;
     /// <summary>0 to 100.</summary>
     double Health(PlayerId player) => 100;
+    /// <summary>How many of this snack the player carries, and handing one over.</summary>
+    int Carries(PlayerId player, string food) => 0;
+    void HandOver(PlayerId player, string food) { }
     /// <summary>What their name does to a greeting: below 1 people often walk on.</summary>
     double GreetFactor(PlayerId player) => 1;
     /// <summary>The chance that somebody stares at this player instead of greeting.</summary>

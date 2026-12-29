@@ -89,9 +89,26 @@ public sealed partial class PedestrianSystem
                 ? _life.Voices.React[(notice, standing)] : _life.Voices.Greet[standing];
             line = lines[context.Random.Below(lines.Length)].For(_environment.Tessa(player.Id));
         }
+        if (asked && Favour(r, player.Id, standing, context) is { } favour) line = favour;
+        if (asked && Acquaintances.Of(days + 1) >= Standing.Good) context.Publish(new ContactGiven(player.Id, r));
         Say(i, line, context, ResidentLineSeconds);
         if (asked) context.Publish(new ResidentMet(player.Id, r, days));
         return true;
+    }
+
+    // bringing something: hand over what was asked for, or ask now and then once they know the player
+    private TextKey? Favour(int r, PlayerId player, Standing standing, SimContext context)
+    {
+        var wish = _known!.Wish(player, r);
+        if (wish >= 0)
+        {
+            if (_environment.Carries(player, Acquaintances.Treats[wish]) <= 0) return null;
+            _environment.HandOver(player, Acquaintances.Treats[wish]);
+            _known.Fulfil(player, r, Meeting(r), _environment.Day);
+            return _life!.Voices.Thanks[context.Random.Below(_life.Voices.Thanks.Length)];
+        }
+        if (standing < Standing.Known || (wish = _known.Ask(player, r, _environment.Day)) < 0) return null;
+        return _life!.Voices.Ask[wish];
     }
 
     /// <summary>

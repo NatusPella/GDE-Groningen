@@ -236,7 +236,7 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
 internal sealed class ExtraPeopleSection(GameSession session) : ISnapshotSection
 {
     public const string Key_ = "game.extrapeople";
-    public const long Wardens = 1L << 45, AngryDrivers = 1L << 46;
+    public const long Wardens = 1L << 45, AngryDrivers = 1L << 46, Hitchhiker = 1L << 47;
 
     public string Key => Key_;
 
@@ -246,6 +246,7 @@ internal sealed class ExtraPeopleSection(GameSession session) : ISnapshotSection
         foreach (var warden in session.Parking.Walking.OrderBy(w => w.Vehicle))
             Write(records, Wardens + warden.Vehicle, new WorldPos(warden.Position.X, warden.Position.Y), warden.Heading,
                 (int)warden.Vehicle, !warden.Leaving && warden.Writing > 0, 1.5);
+        if (session.Hitchhiker is { Waiting: { } thumb } hitch) Write(records, Hitchhiker, thumb, 0, hitch.Seed, true, 0);
         foreach (var rage in session.Rage.Rages.OrderBy(r => r.Player.Value))
             Write(records, AngryDrivers + rage.Player.Value, rage.Position, rage.Heading, (int)rage.Car, rage.Shouting, 3);
     }

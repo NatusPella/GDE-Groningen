@@ -139,7 +139,7 @@ public static class SavingSafetyTests
             "traffic", "traffic.cyclists", "traffic.rage", "trafficlaw", "transit.bridges", "transit.buses", "transit.journeys",
             "transit.locks", "transit.trains", "vehicles", "vehicles.street",
             // the own choices and messages, and what stands or runs in the host's world
-            "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned", "game.homegarage",
+            "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned", "game.homegarage", "vehicles.hitchhiker",
             // the round belongs to the train of the host's world, and the street folk only keep which line comes next
             "transit.crew", "folk.street",
             // only what was played last, to jump back to it

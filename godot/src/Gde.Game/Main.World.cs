@@ -20,7 +20,7 @@ public partial class Main
     private static bool GearUp(Gde.Vehicles.Vehicle v) => v.Spec.Family == Gde.Vehicles.VehicleFamily.Plane && !v.OnGround && !v.Input.GearDown;
 
     private readonly TrafficRigDraw _rigs = new();
-    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = Gde.Police.PoliceIds.First, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
+    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = Gde.Police.PoliceIds.First, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44, Hitchhikers = 1L << 47;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
     private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
     private static readonly Color WardenShirt = new("c9d23a");
@@ -170,6 +170,8 @@ public partial class Main
             _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
                 writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move);
         }
+        if (_session.Hitchhiker is { Waiting: { } thumb } hitch)
+            _people.Set(Hitchhikers, Grounded(thumb), 0, 0, hitch.Seed, AgeGroup.Adult, CharacterAction.Talk);
         foreach (var rage in _session.Rage.Rages)
         {
             if (CrewOut(AngryDrivers + rage.Player.Value, rage.Car, rage.Position, out var stepping)) CrewFigure(AngryDrivers + rage.Player.Value, stepping, (int)rage.Car);

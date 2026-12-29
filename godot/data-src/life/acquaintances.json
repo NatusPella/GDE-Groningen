@@ -288,5 +288,17 @@
    "acq.group.friend.1"
   ]
  },
- "all": "acq.group.all"
+ "all": "acq.group.all",
+ "ask": [
+  "acq.favour.ask.0",
+  "acq.favour.ask.1",
+  "acq.favour.ask.2",
+  "acq.favour.ask.3",
+  "acq.favour.ask.4"
+ ],
+ "thanks": [
+  "acq.favour.thanks.0",
+  "acq.favour.thanks.1",
+  "acq.favour.thanks.2"
+ ]
 }
