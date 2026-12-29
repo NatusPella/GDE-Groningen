@@ -18,6 +18,8 @@ public sealed record HomeRented(PlayerId Player, string Key, long PerDay) : IEve
 public sealed record HomeListedBought(PlayerId Player, string Key, long Price) : IEvent;
 public sealed record HomeEnded(PlayerId Player, string Key, bool Unpaid) : IEvent;
 public sealed record RentPaid(PlayerId Player, long Amount) : IEvent;
+/// <summary>Tomorrow's rent is more than the player has: the contract ends then.</summary>
+public sealed record RentShort(PlayerId Player, long PerDay) : IEvent;
 
 /// <summary>What one building is offered for. Type is the type of the building in the map.</summary>
 public sealed record HomeOffer(string Key, bool ForRent, string Type, string District, int M2, int Rooms, long Price, long RentPerDay, double X, double Y);
@@ -207,6 +209,11 @@ public sealed class HousingSystem(HomeCatalog catalog, WalletSystem wallet) : IS
             }
         state.Day = today;
         if (total > 0) context.Publish(new RentPaid(player, total));
+        // a lease ends without warning the day it cannot be paid: say so the day before
+        long due = 0;
+        foreach (var c in state.Homes.Values)
+            if (c.Rented) due += c.Amount;
+        if (due > wallet.Balance(player)) context.Publish(new RentShort(player, due));
     }
 
     /// <summary>A contract of an old game (woningmarkt.js). Never takes anything away.</summary>

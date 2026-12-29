@@ -199,6 +199,26 @@ public static class ActivityRuleTests
         Check.Equal(bed.System.FishBook(One).Count, copy.System.FishBook(One).Count);
     }
 
+    // ten minutes at the water, casting again at once and striking 0.4 s after the bite
+    [Test]
+    public static void FishingPaysAModestWage()
+    {
+        var bed = new ActivityBed();
+        bed.Play(One, "hengelen-vrij");
+        var (seen, ticks) = (0, 0);
+        while (ticks < 18000)
+        {
+            Press(bed, Buttons.Primary);
+            while (ticks++ < 18000 && !bed.Events.Skip(seen).OfType<ActivityCue>().Any(c => c.Cue is "bite")) bed.Step();
+            seen = bed.Events.Count;
+            bed.Step(12);
+            ticks += 12;
+            Press(bed, Buttons.Primary);
+        }
+        var perMinute = bed.Money.Balance(One) / 10.0;
+        Check.That(perMinute is >= 10 and <= 20, $"{perMinute:0.0} euro a minute");
+    }
+
     // five fixed shots
     private static void CarbidRound(ActivityBed bed)
     {

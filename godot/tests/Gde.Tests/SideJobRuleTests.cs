@@ -46,6 +46,8 @@ public static class SideJobRuleTests
         foreach (var g in runs)
         {
             var (id, level, script) = (g!["id"]!.GetValue<string>(), g["level"]!.GetValue<int>(), g["script"]!.GetValue<string>());
+            // rebalanced on purpose (owner, 29-12): see FairPaysAboutWhatATaxiDoes
+            if (id == "kermisdraai") continue;
             var name = $"{id} {level} {script}";
             var rules = JobRules.Create(id, level, Lcg(level * 1000 + 7));
             var (passes, segments) = Scripts[script];
@@ -75,6 +77,28 @@ public static class SideJobRuleTests
             Check.Equal(g["flawless"]!.GetValue<bool>(), result.Flawless, name + " flawless");
             Check.Equal(g["failed"]!.GetValue<bool>(), result.Failed, name + " failed");
             Check.Equal(g["text"]!.GetValue<string>(), texts.GetValueOrDefault(result.Text.Id, result.Text.Id).Replace("{0}", result.Value.ToString()), name + " text");
+        }
+    }
+}
+
+public static class SideJobBalanceTests
+{
+    // a player who presses once in every phase, as soon as the green starts
+    [Test]
+    public static void FairPaysAboutWhatATaxiDoes()
+    {
+        const double PayMultiplier = 1.5, LevelBonus = 0.15, Tick = 1.0 / 30;
+        foreach (var level in new[] { 1, 5 })
+        {
+            var rules = (FairRules)JobRules.Create("kermisdraai", level, () => 0.5);
+            var seconds = SideJobSystem.NextRoundDelay;
+            for (var i = 0; i < 6000 && !rules.Over; i++, seconds += Tick)
+                rules.Step(new RuleInput(Act: rules.Clock >= rules.From + 0.2 && rules.Clock < rules.From + 0.3), Tick);
+            var result = rules.Result();
+            Check.That(!result.Failed && result.Flawless, $"level {level} clean");
+            var pay = Math.Round(result.Base * PayMultiplier * (1 + LevelBonus * (level - 1))) + result.Tip;
+            var perMinute = pay / seconds * 60;
+            Check.That(perMinute is >= 30 and <= 45, $"level {level}: {perMinute:0} euro a minute");
         }
     }
 }

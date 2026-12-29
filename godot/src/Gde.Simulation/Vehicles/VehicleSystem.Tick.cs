@@ -186,14 +186,19 @@ public sealed partial class VehicleSystem
         return Math.Max(meadow, Math.Min(top, Math.Abs(v.Speed) - 2.5 * Simulation.TickSeconds));
     }
 
+    public const double FuelLowShare = 0.15;
+
     private void Burnfuel(Vehicle v, bool manned, SimContext context)
     {
         var spec = v.Spec;
         if (spec.TankLitres <= 0 || v.Fuel <= 0 || !manned) return;
         var metres = Math.Abs(v.Speed) * context.Delta;
         var hourly = Math.Abs(v.Speed) > 0.3 ? spec.LitresPerHourDrive : spec.LitresPerHourIdle;
+        var had = v.Fuel;
         v.Fuel = Math.Max(0, v.Fuel - metres / 1000 * spec.LitresPerKm - hourly * context.Delta / GameHourSeconds);
+        var low = spec.TankLitres * FuelLowShare;
         if (v.Fuel <= 0) context.Publish(new FuelEmpty(v.Id));
+        else if (had >= low && v.Fuel < low) context.Publish(new FuelLow(v.Id));
     }
 
     // the arm of a lowered level crossing stops a driven vehicle; above this speed it snaps off (vehicle.js resolveBoomCollisions)
