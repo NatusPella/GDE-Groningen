@@ -11,6 +11,16 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
     return 0;
 }
 
+// what stands along the roads, from a BGT download that is on disk already (RoadsideExport.cs)
+if (args is ["roadside", var bgt, var roadWorld, var roadsideFile])
+{
+    RoadsideExport.Run(bgt, roadWorld, roadsideFile);
+    return 0;
+}
+
+// do the baked tiles hold the noise screens (ScreenAudit.cs)
+if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAudit.Run(screenWorld, screenBaked);
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {
