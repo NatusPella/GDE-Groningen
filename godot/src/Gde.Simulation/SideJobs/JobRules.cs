@@ -226,8 +226,13 @@ public sealed class BaleRules(double k) : JobRules
 
 public enum FairPhase : byte { Boarding, Turning, Leaving }
 
+/// <summary>
+/// Pays about what a taxi does per minute (owner, 29-12): a good press counts, but the phase runs its full length.
+/// In the JavaScript game it skips the rest of the phase, which made this pay over 500 euros a minute.
+/// </summary>
 public sealed class FairRules(double k) : JobRules
 {
+    public const int PayStart = 3, PayPerRide = 3, TipHappy = 6;
     public FairPhase Phase { get; private set; }
     public double Clock { get; private set; }
     public double From { get; } = 1.2;
@@ -236,7 +241,7 @@ public sealed class FairRules(double k) : JobRules
     public int Target { get; } = 3 + Whole(k * 3);
     public double Happy { get; private set; } = 1;
     private bool _hit;
-    private int _tillRide = -1;
+    private int _tillRide = -1, _misses;
     public override int Total => Target;
     public override int At => Rides;
 
@@ -245,15 +250,17 @@ public sealed class FairRules(double k) : JobRules
     private void Miss()
     {
         Happy = Math.Clamp(Happy - 0.12, 0, 1);
+        _misses++;
         Events.Add(RuleEvent.Wrong);
     }
 
     protected override void Tick(in RuleInput i, double dt)
     {
         Clock += dt;
-        if (i.Act)
+        // one good press per phase; after it the button does nothing until the next one
+        if (i.Act && !_hit)
         {
-            if (Clock >= From && Clock <= Span + From) { _hit = true; Events.Add(RuleEvent.Good); Clock = Length(Phase); }
+            if (Clock >= From && Clock <= Span + From) { _hit = true; Events.Add(RuleEvent.Good); }
             else Miss();
         }
         if (Clock >= Length(Phase))
@@ -273,7 +280,7 @@ public sealed class FairRules(double k) : JobRules
     }
 
     public override RuleResult Result() => Rides >= Target
-        ? Pay(15 + Rides * 12, Happy * 20 + HelpTip, Happy > 0.9, "de_kermis_draait_weer")
+        ? Pay(PayStart + Rides * PayPerRide, Happy * TipHappy + HelpTip, _misses == 0, "de_kermis_draait_weer")
         : Nothing("de_rij_is_naar_de_botsautos");
 
     public override TextKey? CannotHelp(in HelpInput h) => !(h.Beside <= PostRange) ? Lit("kom_bij_de_attractie_staan_om_te")
