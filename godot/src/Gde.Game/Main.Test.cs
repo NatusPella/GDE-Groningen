@@ -130,6 +130,14 @@ public partial class Main
     // stands next to the first of a kind of outdoor figure and looks at it
     private void Watch()
     {
+        // implement:.../drive: the tractor rolls on by itself, so the discs turn and the sprayer sprays
+        if (_towed is { } rolling)
+        {
+            var step = 2 * GetProcessDeltaTime();
+            var (ox, oy) = (Math.Cos(rolling.Heading) * step, Math.Sin(rolling.Heading) * step);
+            (rolling.X, rolling.Y) = (rolling.X + ox, rolling.Y + oy);
+            if (_cam is { } c) (c[0], c[1]) = (c[0] + ox, c[1] + oy);
+        }
         if (_watch == "crew") { WatchCrew(); return; }
         if (_watch is null || _clockStage is not null || _elapsed < 5 || _outdoor?.Current is not { } frame) return;
         (double X, double Y, double Heading)? found = null;
@@ -176,6 +184,16 @@ public partial class Main
         _crewNext = _elapsed + 0.2;
         SavePicture(Path.Combine(_shots, $"crew-{_crewShot++:00}.png"));
         GD.Print($"crew {_crewShot - 1} at {_elapsed:0.00} s: car {car.Id} {car.Spec.Id} {pose.Phase} {pose.Progress:0.00}");
+        // whatever stands close enough to be in the same spot, so a picture with two cars in one can be traced
+        void Near(string what, double x, double y)
+        {
+            var d = Math.Sqrt(Math.Pow(x - car.Position.X, 2) + Math.Pow(y - car.Position.Y, 2));
+            if (d is > 0.3 and < 4.5) GD.Print($"  near: {what} at {d:0.0} m");
+        }
+        for (var i = 0; i < _session.Police.UnitSlots; i++)
+            if (_session.Police.TryGetUnit(i, out var u) && u.Kind != Gde.Police.PoliceUnitKind.Foot) Near($"police {u.Id} {u.Kind} speed {u.Speed:0.0}", u.Position.X, u.Position.Y);
+        foreach (var v in _session.Traffic.Vehicles) Near($"traffic {v.Id} speed {v.Speed:0.0}", v.Position.X, v.Position.Y);
+        foreach (var v in _session.Vehicles.Vehicles) Near($"vehicle {v.Spec.Id} speed {v.Speed:0.0}", v.X, v.Y);
     }
 
     private bool Staged(double hour)
@@ -477,11 +495,16 @@ public partial class Main
                 if (tractor is null) { GD.Print("implement: no tractor"); break; }
                 (tractor.Work, tractor.Load, tractor.ImplementBroken) = ((byte)(int.Parse(set[0]) + 1), float.Parse(set[1], CultureInfo.InvariantCulture), set.Contains("broken"));
                 (tractor.Lowered, tractor.Pto) = (true, true);
+                // clear of whatever stands behind it where the cheat put it down
+                if (!set.Contains("stay") && _cleared.Add(tractor.Id.Value))
+                    (tractor.X, tractor.Y) = (tractor.X + Math.Cos(tractor.Heading) * 12, tractor.Y + Math.Sin(tractor.Heading) * 12);
                 var across = set.Contains("side") ? 1.0 : 0.6;
                 var bearing = tractor.Heading + Math.PI - across;
-                double cx = tractor.X + Math.Cos(bearing) * 7.5, cy = tractor.Y + Math.Sin(bearing) * 7.5;
-                var rear = (X: tractor.X - Math.Cos(tractor.Heading) * 2, Y: tractor.Y - Math.Sin(tractor.Heading) * 2);
-                _cam = [cx, cy, 3.0, Math.Atan2(rear.X - cx, rear.Y - cy) * 180 / Math.PI, 18];
+                double cx = tractor.X + Math.Cos(bearing) * 6.5, cy = tractor.Y + Math.Sin(bearing) * 6.5;
+                var rear = (X: tractor.X - Math.Cos(tractor.Heading) * 2.5, Y: tractor.Y - Math.Sin(tractor.Heading) * 2.5);
+                var high = set.Contains("high");
+                _cam = [cx, cy, high ? 7.5 : 3.0, Math.Atan2(rear.X - cx, rear.Y - cy) * 180 / Math.PI, high ? 42 : 18];
+                _towed = set.Contains("drive") ? tractor : null;
                 GD.Print($"implement: {tractor.Spec.Id} task {set[0]} at {tractor.X:0},{tractor.Y:0}");
                 break;
             case "forum": ForumStand(name); break;
@@ -551,6 +574,8 @@ public partial class Main
         if (file.Length > 0) File.WriteAllText(file, _session.Simulation.Save().ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
     }
 
+    private readonly HashSet<long> _cleared = [];
+    private Gde.Vehicles.Vehicle? _towed;
     private Gde.Interiors.InteriorPlan? _burgled;
 
     private void GoInside(string name)
