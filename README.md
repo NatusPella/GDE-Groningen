@@ -173,7 +173,7 @@ en lees je in bij Opgeslagen spellen. Systeemeisen en installatiehulp staan in d
 
 ## Documentatie, hulp en dit project
 
-- **Spelen:** [de oude webversie](https://natuspella.github.io/GDE-Groningen/play/),- **Oude webversie:** [in je browser](https://natuspella.github.io/GDE-Groningen/play/),
+- **Spelen:** [downloads](https://natuspella.github.io/GDE-Groningen/), de [oude webversie](https://natuspella.github.io/GDE-Groningen/play/),
   [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
 - **Hulp:** de [spelersgids](docs/SPELERSGIDS.md), de [speelgids voor vier spelers](docs/SPEELGIDS-VIER-SPELERS.md)
   en [problemen melden](../../issues).
