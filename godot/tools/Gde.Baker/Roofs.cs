@@ -145,7 +145,7 @@ internal sealed partial class TileBaker
 
         PitchedRoof(h.Near, h, r, height, hip, kind == 2 ? 0.2f : 0.3f, stepped, detail: true);
         if (h.Far is not null) PitchedRoof(h.Far, h, r, height, hip, 0.1f, [false, false], detail: false);
-        if (chimney is not null) ChimneyStack(h, r, height, chimney);
+        if (chimney is not null) ChimneyStack(h, r, height, chimney, hip);
         foreach (var dormer in dormers) DormerWindow(h, r, height, dormer);
         if (kind == 1) Gutters(h, r, height);
         return new Roofing(r, height, hip, chimney, stepped);
@@ -265,13 +265,19 @@ internal sealed partial class TileBaker
         Geometry.Box(h.Near, at, h.Ground + top, h.Ground + top + 0.08f, 0.36f, 0.36f, yaw, Paint3(CopingStone));
     }
 
-    private void ChimneyStack(House h, Frame r, float height, Chimney chimney)
+    private void ChimneyStack(House h, Frame r, float height, Chimney chimney, bool hip)
     {
         var along = r.A0 + r.Length * (0.2f + 0.6f * chimney.Along);
         var across = r.Middle + chimney.Side * MathF.Min(0.7f, r.Half * 0.35f);
         var top = h.Depth + height;
-        Stack(h, r.At(along, across), r.A, top - MathF.Abs(across - r.Middle) * height / r.Half - 0.4f, top + 0.9f);
+        var roof = top - MathF.Abs(across - r.Middle) * height / r.Half;
+        if (hip) roof = MathF.Min(roof, HipHeight(h, height, MathF.Min(along - r.A0, r.A1 - along), r.Half, r.Length));
+        Stack(h, r.At(along, across), r.A, roof - 0.4f, MathF.Min(top + 0.9f, roof + 1.3f));
     }
+
+    // the height of a hipped end at this distance from it: a chimney near the end stands on that slope, not under the ridge
+    private static float HipHeight(House h, float height, float fromEnd, float half, float length) =>
+        h.Depth + height * Math.Clamp(fromEnd / MathF.Max(0.1f, MathF.Min(half, length / 2)), 0, 1);
 
     private void DormerWindow(House h, Frame r, float height, Dormer d)
     {
@@ -356,7 +362,12 @@ internal sealed partial class TileBaker
         var at = main.AlongU ? plan.ToWorld(along, across, 0) : plan.ToWorld(across, along, 0);
         var axis = main.AlongU ? plan.ToWorld(1, 0, 0) : plan.ToWorld(0, 1, 0);
         var top = h.Depth + height;
-        Stack(h, new(at.X, at.Z), new(axis.X, axis.Z), top - MathF.Abs(across - middle) * height / half - 0.4f, top + 0.9f);
+        var roof = top - MathF.Abs(across - middle) * height / half;
+        // only the free ends of a wing are hipped (Wing)
+        var end = MathF.Min(main.EndStart && !main.AbutStart ? along - main.A0 : float.MaxValue,
+            main.EndFinish && !main.AbutFinish ? main.A1 - along : float.MaxValue);
+        if (hipped && end < float.MaxValue) roof = MathF.Min(roof, HipHeight(h, height, end, half, main.A1 - main.A0));
+        Stack(h, new(at.X, at.Z), new(axis.X, axis.Z), roof - 0.4f, MathF.Min(top + 0.9f, roof + 1.3f));
     }
 
     private void Wing(BakedMesh mesh, House h, RoofPlan plan, Wing w, float height, bool hipped, float overhang, float gableOverhang, bool soffit, bool detail)
