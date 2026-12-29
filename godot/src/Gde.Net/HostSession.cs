@@ -125,10 +125,13 @@ public sealed class HostSession
     /// <summary>Guest packets that were dropped by the rate limit.</summary>
     public long Throttled { get; private set; }
 
-    /// <summary>Seats a player on this machine. The token lets it return as a guest after handing over the session.</summary>
-    public (PlayerId Player, string Token) JoinLocal(string name)
+    /// <summary>
+    /// Seats a player on this machine, in <paramref name="seat"/> when the loaded game is played by that one. The token
+    /// lets it return as a guest after handing over the session.
+    /// </summary>
+    public (PlayerId Player, string Token) JoinLocal(string name, PlayerId? seat = null)
     {
-        var id = new PlayerId(_nextPlayerId++);
+        var id = seat ?? new PlayerId(_nextPlayerId++);
         var token = Protocol.NewToken();
         _seats[Protocol.HashToken(token)] = id;
         _sim.Join(id, CleanName(name));

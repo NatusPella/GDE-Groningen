@@ -5,6 +5,29 @@ using Gde.Core;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
+/// When the own game of a guest, merged with what the visit brought, is due to be written: every so often, and at once
+/// when money left the wallet, so that closing the game never gives back what somebody else already got.
+/// </summary>
+public sealed class VisitSaves
+{
+    public const double Every = 30;
+    private double _next;
+    private long? _money;
+
+    public bool Due(double now, long money)
+    {
+        var spent = money < _money;
+        if (_money is null) _next = now + Every;
+        _money = money;
+        if (!spent && now < _next) return false;
+        _next = now + Every;
+        return true;
+    }
+
+    public void Reset() => _money = null;
+}
+
+/// <summary>
 /// What a guest earned, bought and got done in somebody else's game, brought into the guest's own, as the JavaScript game does.
 /// The host gives a guest a fresh seat, so only the change since joining counts: the own game never loses by a visit.
 /// The host's world (vehicles, streets, clock) and running jobs stay with the host.

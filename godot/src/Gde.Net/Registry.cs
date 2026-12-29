@@ -88,6 +88,10 @@ public sealed class NetRegistry
             static (w, e) => { w.Player(e.Player); w.I64(e.Delta); w.String(e.Reason.Id); },
             static (ref PacketReader r) => new MoneyChanged(r.Player(), r.I64(), new TextKey(r.String())));
         VoteCodecs.Register(registry);
+        registry.Command<ResumeWorldCommand>("net.resume", static (_, _) => { }, static (ref PacketReader _, PlayerId p) => new ResumeWorldCommand(p));
+        registry.Event<PlayerDropped>("net.dropped", static (w, e) => w.Player(e.Player), static (ref PacketReader r) => new PlayerDropped(r.Player()));
+        registry.Event<WorldHeld>("net.held", static (w, e) => { w.Player(e.Player); w.Bool(e.Held); },
+            static (ref PacketReader r) => new WorldHeld(r.Player(), r.Bool()));
         registry.Section(new PlayerSection(authority));
         return registry;
     }

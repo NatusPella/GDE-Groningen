@@ -183,4 +183,31 @@ public static class NetVoteTests
         for (var i = 0; i < 100 && late.Offer is null; i++) rig.Run(0.1);
         Check.That(late.Offer is not null, "no handover");
     }
+
+    [Test]
+    public static void TheOthersHearThatSomebodyDropped()
+    {
+        var rig = new NetRig();
+        var stays = rig.Add("Een");
+        rig.Add("Twee");
+        rig.Run(1);
+        rig.Links[1].Down = true;
+        rig.Run(Protocol.LostAfter + 1);
+        Check.That(rig.Events[0].OfType<PlayerDropped>().Any(), "nobody was told");
+        stays.Submit(new ResumeWorldCommand(stays.Player));
+    }
+
+    // a loaded game that is played by the second seat: hosting it must not hand out the first one
+    [Test]
+    public static void TheHostKeepsTheSeatOfTheLoadedGame()
+    {
+        var rig = new NetRig();
+        rig.Side.Sim.Join(new PlayerId(1), "Een");
+        rig.Side.Sim.Join(new PlayerId(2), "Twee");
+        var (player, _) = rig.Host.JoinLocal("Twee", new PlayerId(2));
+        Check.Equal(new PlayerId(2), player);
+        var guest = rig.Add("Drie");
+        rig.Run(1);
+        Check.Equal(new PlayerId(3), guest.Player);
+    }
 }

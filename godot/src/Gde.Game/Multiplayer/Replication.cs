@@ -55,6 +55,7 @@ public static class Replication
         typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleNotice), typeof(VehicleAlarm), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
         typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
         typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
+        typeof(ResumeWorldCommand), typeof(PlayerDropped), typeof(WorldHeld),
         typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged), typeof(BringOwnCommand),
     ];
 

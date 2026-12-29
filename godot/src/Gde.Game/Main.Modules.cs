@@ -246,6 +246,9 @@ public partial class Main
         };
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
+        _lan!.LoadOwn = hud.LoadOwnGame;
+        _lan.Reseated = hud.PlayAs;
+        _lan.KeepVisit = hud.KeepVisit;
         hud.AddMenu("ui.story.errands", ShowErrands);
         SetupEconomy(hud);
         hud.AddMenu("city.pet.menu", () => Open(_petPages));

@@ -258,6 +258,7 @@ public partial class Hud : CanvasLayer
     public void ShowTitle()
     {
         if (_title is not null) return;
+        _ownLoaded = false;
         _menuModel.Close();
         _menuModel.Prestart = true;
         _wasOnline = Online?.Invoke() ?? false;
@@ -404,12 +405,26 @@ public partial class Hud : CanvasLayer
         else sheet.FocusClose();
     }
 
-    // playing together is done with one's own game: what is earned there goes back into it
-    private void TakeOwnGameAlong()
+    private bool _ownLoaded;
+
+    /// <summary>From the title screen: the own game is loaded before a session opens or is joined.</summary>
+    public void LoadOwnGame()
     {
+        if (_title is null || _ownLoaded) return;
+        _ownLoaded = true;
         var name = _systems!.Simulation.Find(_systems.Player)?.Name;
         Continue();
         if (name is not null && _systems.Simulation.Find(_systems.Player) is { } me) me.Name = name;
+    }
+
+    /// <summary>This side plays another seat from now on (it took over hosting).</summary>
+    public void PlayAs(Gde.Core.PlayerId seat) => _saves?.PlayAs(seat);
+
+    // playing together is done with one's own game: what is earned there goes back into it
+    private void TakeOwnGameAlong()
+    {
+        LoadOwnGame();
+        _ownLoaded = false;
         if (_title is not null) CloseTitle();
         OpenMenu("samen");
     }
@@ -644,9 +659,12 @@ public partial class Hud : CanvasLayer
     /// <summary>The autosave of a game that is being closed; nothing on the title screen or as a guest.</summary>
     public SaveResult SaveOnExit()
     {
-        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true)
-            return new(true, SaveMenu.Saved);
-        var result = _saves.Auto(_texts[new("ui.save.auto")]);
+        if (_saves is null || !_settings.Current.Autosave || _title is not null) return new(true, SaveMenu.Saved);
+        // a guest keeps the own game with what the visit brought, never the group's world
+        var visiting = _systems?.Guest?.Invoke() == true;
+        var own = visiting ? _systems!.GuestSave?.Invoke() : null;
+        if (visiting && own is null) return new(true, SaveMenu.Saved);
+        var result = _saves.Auto(_texts[new("ui.save.auto")], own);
         if (!result.Ok) GD.PushWarning($"autosave on exit: {result.Message.Id}");
         return result;
     }
@@ -657,6 +675,12 @@ public partial class Hud : CanvasLayer
         var saved = SaveOnExit();
         if (_saves is null || _saves.MayLeave(saved)) leave();
         else SayText($"{_texts[saved.Message]} {_texts[new("ui.save.leave_again")]}");
+    }
+
+    /// <summary>The own game of a guest, during the visit.</summary>
+    public void KeepVisit(System.Text.Json.Nodes.JsonObject state)
+    {
+        if (_settings.Current.Autosave && _systems?.NoAutosave?.Invoke() != true) KeepOwnGame(state);
     }
 
     /// <summary>Puts away the player's own game while another one runs.</summary>

@@ -8,7 +8,8 @@ namespace Gde.Game.Multiplayer;
 /// What the simulation needs once others can join: a place and a car for a newcomer, the progress they bring, and
 /// traffic offences of every driver. Add it after all other systems.
 /// </summary>
-internal sealed class HostRules : ISystem
+// runs while the world waits: somebody who joins then brings the own progress all the same
+internal sealed class HostRules : ISystem, IRunsWhileHeld
 {
     private readonly GameSession _session;
     private readonly List<PlayerId> _newcomers = [];
