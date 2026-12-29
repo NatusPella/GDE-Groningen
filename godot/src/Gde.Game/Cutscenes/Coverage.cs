@@ -25,8 +25,11 @@ public static class Coverage
     {
         if (film.Id.StartsWith("opening-", StringComparison.Ordinal) || film.Travels || film.Actors.Length < 2 || film.Shots.Length == 0
             || film.Shots.Any(s => s.Shot == "black")) return film;
-        film = Step(film);
+        if (Recipes.All.TryGetValue(film.Id, out var recipes)) film = Cook(film, recipes);
+        film = Introduce(film);
+        film = Block(film);
         film = Breathe(film);
+        film = ShowThings(film);
         film = Vary(film);
         film = LateCuts(film);
         film = Establish(film);
@@ -37,10 +40,12 @@ public static class Coverage
     /// What the direction added but this place has no room for: passers-by who would walk through a house are left out,
     /// and a shot whose camera would stand in one gives way to the shot of the staging.
     /// </summary>
-    public static CutsceneDef ClearOf(CutsceneDef film, CutsceneSpot spot, Func<double, double, bool> inside)
+    public static CutsceneDef ClearOf(CutsceneDef film, CutsceneSpot spot, Func<double, double, bool> inside, Func<double, double, bool>? unwalkable = null)
     {
         var (sin, cos) = Math.SinCos(spot.Facing);
-        bool Inside(Point p) => inside(spot.X + p.F * cos - p.S * sin, spot.Y + p.F * sin + p.S * cos);
+        (double X, double Y) World(Point p) => (spot.X + p.F * cos - p.S * sin, spot.Y + p.F * sin + p.S * cos);
+        bool Inside(Point p) => World(p) is var (x, y) && inside(x, y);
+        bool Stopped(Point p) => Inside(p) || unwalkable is not null && World(p) is var (x, y) && unwalkable(x, y);
         var staged = new Choreography(film);
         var blocked = new HashSet<string>();
         for (var i = 0; i < film.Actors.Length; i++)
@@ -48,7 +53,7 @@ public static class Coverage
             if (!IsPasser(film.Actors[i])) continue;
             for (var t = 0.0; t <= film.Duration; t += 0.25)
             {
-                if (!Inside(staged.Actor(i, t).At)) continue;
+                if (!Stopped(staged.Actor(i, t).At)) continue;
                 blocked.Add(film.Actors[i].Id);
                 break;
             }
@@ -77,80 +82,288 @@ public static class Coverage
         return film with { Shots = shots };
     }
 
+    /// <summary>Does this fence, hedge, wall or piece of furniture stand on the spot?</summary>
+    public static bool Hits(in Gde.Breakables.Prop prop, double x, double y)
+    {
+        double dx = x - prop.X, dy = y - prop.Y, length = prop.Hx * prop.Hx + prop.Hy * prop.Hy;
+        var along = length > 0 ? Math.Clamp((dx * prop.Hx + dy * prop.Hy) / length, -1, 1) : 0;
+        return Math.Sqrt(Math.Pow(dx - prop.Hx * along, 2) + Math.Pow(dy - prop.Hy * along, 2)) < 0.5;
+    }
+
     private static bool IsPasser(ActorDef a) => a.Id.StartsWith(Passer, StringComparison.Ordinal);
 
     private static Ref Named(string name) => new(null, name, null);
 
     private static int Index(CutsceneDef film, string? actor) => actor is null ? -1 : Array.FindIndex(film.Actors, a => a.Id == actor);
 
-    // one who speaks steps towards the other, in a film in the street where nobody walks
-    private static CutsceneDef Step(CutsceneDef film)
+    // with more than three voices (CS-T04) the fourth one is shown when first heard, so you see who it is
+    private static CutsceneDef Introduce(CutsceneDef film)
     {
-        if (film.Set is not null || film.Lines.Length < 4 || film.Cues.Any(c => c.Walk is not null || c.Carry is not null || c.Sit is > 0))
-            return film;
-        var staged = new Choreography(film);
-        foreach (var line in film.Lines.Skip(1).OrderByDescending(l => l.Dur))
+        var speakers = film.Lines.Where(l => Index(film, l.Actor) >= 0).DistinctBy(l => l.Actor).Skip(3).ToArray();
+        foreach (var line in speakers.Reverse())
         {
-            var me = Index(film, line.Actor);
-            var other = Index(film, film.Lines.FirstOrDefault(l => l.Actor is not null && l.Actor != line.Actor)?.Actor);
-            if (me < 0 || other < 0 || film.Actors[me].Sit > 0 || film.Actors[other].Sit > 0 || film.Actors[me].Anim == "ride") continue;
-            var (a, b) = (staged.Actor(me, line.At), staged.Actor(other, line.At));
-            if (!a.Visible || !b.Visible) continue;
-            double df = b.At.F - a.At.F, ds = b.At.S - a.At.S, far = Math.Sqrt(df * df + ds * ds);
-            if (far < 0.5) continue;
-            // towards the other where there is room, else a shift of the weight to the side
-            var (stepF, stepS) = far > 1.6 ? (df / far * 0.45, ds / far * 0.45) : (-ds / far * 0.3, df / far * 0.3);
-            var cue = new CueDef { T = line.At + 0.3, Actor = line.Actor, Walk = [[a.At.F + stepF, a.At.S + stepS]], Speed = 0.6 };
-            var face = new CueDef { T = line.At + 0.35, Actor = line.Actor, Face = Named("actor:" + film.Actors[other].Id) };
-            return film with { Cues = [.. film.Cues.Append(cue).Append(face).OrderBy(c => c.T)] };
+            if (!new Choreography(film).Visible(Index(film, line.Actor), line.At)) continue;
+            var now = film.Shots.Last(s => s.T <= line.At + 1e-6);
+            if (now.Shot == "close" && now.Target?.Name == "actor:" + line.Actor) continue;
+            film = Cut(film, line, new ShotDef { Shot = "close", Target = Named(line.Actor!), Dist = 1.6, Side = 0.2, Fov = 34 });
         }
         return film;
     }
 
-    // silences after the longest turns, each with a look at who takes it in, or at the thing on the table
+    // those who speak move: a step towards the other, in a film where nobody walks yet; a room allows a shorter one
+    private static CutsceneDef Block(CutsceneDef film)
+    {
+        if (film.Lines.Length < 2 || film.Cues.Any(c => c.Walk is not null)) return film;
+        var staged = new Choreography(film);
+        var most = film.Lines.Length >= 10 ? 2 : 1;
+        var moved = new HashSet<string>();
+        foreach (var line in film.Lines.OrderByDescending(l => l.Dur))
+        {
+            if (moved.Count >= most) break;
+            var me = Index(film, line.Actor);
+            if (me < 0 || moved.Contains(line.Actor!) || !Stands(film, staged, me, line.At)) continue;
+            var other = Index(film, film.Lines.FirstOrDefault(l => l.Actor is not null && l.Actor != line.Actor)?.Actor);
+            if (other < 0) other = me == 0 ? 1 : 0;
+            film = Walk(film, staged, me, other, line.At, film.Set is null ? 0.45 : 0.25);
+            moved.Add(line.Actor!);
+        }
+        return film;
+    }
+
+    private static bool Stands(CutsceneDef film, Choreography staged, int actor, double t)
+    {
+        var pose = staged.Actor(actor, t);
+        return pose.Visible && pose.Sit <= 0 && pose.Anim is not ("ride" or "carry" or "rest")
+            && !film.Cues.Any(c => c.Actor == film.Actors[actor].Id && (c.Sit is > 0 || c.Carry is not null));
+    }
+
+    // a walk of one towards another (or away, for a negative distance), facing them
+    private static CutsceneDef Walk(CutsceneDef film, Choreography staged, int me, int other, double t, double far, Point? goal = null)
+    {
+        var a = staged.Actor(me, t).At;
+        var b = goal ?? staged.Actor(other, t).At;
+        double df = b.F - a.F, ds = b.S - a.S, apart = Math.Sqrt(df * df + ds * ds);
+        if (apart < 0.2) return film;
+        // too close to come nearer: a shift of the weight to the side
+        // a thing is walked up to, not into
+        if (goal is not null && far > 0) far = Math.Min(far, apart - 2);
+        if (goal is not null && far <= 0) return film;
+        var (stepF, stepS) = far < 0 || apart - far > 0.7 ? (df / apart * far, ds / apart * far) : (-ds / apart * 0.25, df / apart * 0.25);
+        var id = film.Actors[me].Id;
+        // walks follow each other in the order they are given: none before one that is still to come
+        if (film.Cues.Any(c => c.Actor == id && c.Walk is not null && c.T > t - 4)) return film;
+        var cues = film.Cues.Append(new CueDef { T = t + 0.3, Actor = id, Walk = [[a.F + stepF, a.S + stepS]], Speed = Math.Abs(far) > 1 ? 1.2 : 0.6 });
+        if (far >= 0 && other >= 0) cues = cues.Append(new CueDef { T = t + 0.35, Actor = id, Face = Named("actor:" + film.Actors[other].Id) });
+        return film with { Cues = [.. cues.OrderBy(c => c.T)] };
+    }
+
+    // the hand-made direction of a key scene
+    private static CutsceneDef Cook(CutsceneDef film, Recipe[] recipes)
+    {
+        // from the last line to the first, so the pauses do not move what still has to be placed
+        foreach (var r in recipes.OrderByDescending(r => r.Line).ThenBy(r => r.Take == Take.React ? 0 : 1))
+        {
+            if (r.Line >= film.Lines.Length) continue;
+            var line = film.Lines[r.Line];
+            var staged = new Choreography(film);
+            var who = r.Who.Split(',').Select(n => Index(film, n)).Where(i => i >= 0).ToArray();
+            var was = film.Shots.Last(s => s.T <= line.At + 1e-6);
+            switch (r.Take)
+            {
+                case Take.Anim when who.Length > 0:
+                    film = film with { Cues = [.. film.Cues.Append(new CueDef { T = line.At, Actor = r.Who, Anim = r.To }).OrderBy(c => c.T)] };
+                    break;
+                case Take.Step when who.Length > 0:
+                    var prop = Array.FindIndex(film.Props, p => p.Id == r.To);
+                    var other = Index(film, r.To);
+                    if (other < 0 && prop < 0) break;
+                    film = Walk(film, staged, who[0], other, line.At, r.Far, prop >= 0 ? staged.Prop(prop, line.At).At : null);
+                    break;
+                case Take.React when who.Length > 0:
+                    var p = r.Line + 1 < film.Lines.Length ? film.Lines[r.Line + 1].At : line.At + line.Dur + LineGap;
+                    film = Silence(film, p, new ShotDef { Shot = "reaction", Target = Named(film.Actors[who[0]].Id), Dist = 1.8, Fov = 36 });
+                    break;
+                case Take.Close when who.Length > 0:
+                    film = Cut(film, line, new ShotDef { Shot = "close", Target = Named(film.Actors[who[0]].Id), Dist = 1.35, Side = 0.2, Fov = 30 });
+                    break;
+                case Take.Duo when who.Length == 2:
+                    if (TwoShot(film, staged, was with { T = line.At }, who[0], who[1], 8) is { } two) film = Cut(film, line, two);
+                    break;
+                case Take.Group when who.Length > 0:
+                    var seen = who.Where(i => staged.Visible(i, line.At)).Select(i => staged.Actor(i, line.At).At).ToArray();
+                    if (seen.Length > 0) film = Cut(film, line, Over(film, staged, seen, line.At));
+                    break;
+                case Take.Show:
+                    var thing = Array.FindIndex(film.Props, q => q.Id == r.Who);
+                    if (thing >= 0 && staged.Prop(thing, line.At).Visible) film = Cut(film, line, Look(film, staged, thing, line.At));
+                    break;
+            }
+        }
+        return film;
+    }
+
+    // everybody of a group in one picture, from the side the camera is on
+    private static ShotDef Over(CutsceneDef film, Choreography staged, Point[] group, double t)
+    {
+        double f = group.Average(p => p.F), s = group.Average(p => p.S);
+        var spread = group.Max(p => Math.Sqrt(Math.Pow(p.F - f, 2) + Math.Pow(p.S - s, 2)));
+        var camera = staged.Camera(t).At;
+        double df = camera.F - f, ds = camera.S - s, d = Math.Sqrt(df * df + ds * ds);
+        (df, ds) = d < 0.1 ? (-1, 0) : (df / d, ds / d);
+        var far = Math.Max(3.6, spread * 1.5 + 2.5);
+        if (film.Set is not null) far = Math.Min(far, 3.2);
+        return new ShotDef
+        {
+            Shot = "dolly", FromPoint = [f + df * (far + 0.5), s + ds * (far + 0.5), 2.2], To = [f + df * far, s + ds * far, 2],
+            Look = new Ref(null, null, [f, s, 1.25]), Fov = film.Set is null ? 50 : 58,
+        };
+    }
+
+    // a thing: close by for what fits in the hand, the whole of it for a vehicle
+    private static ShotDef Look(CutsceneDef film, Choreography staged, int thing, double t)
+    {
+        var at = staged.Prop(thing, t).At;
+        var foot = film.Props[thing].Foot;
+        var size = foot is null ? 0.4 : Math.Max(foot[0], foot[1]);
+        var camera = staged.Camera(t).At;
+        var towards = Math.Atan2(at.S - camera.S, at.F - camera.F) * 180 / Math.PI;
+        var target = Named("prop:" + film.Props[thing].Id);
+        return size > 1.6
+            ? new ShotDef { Shot = "insert", At = target, Angle = towards, Dist = size + 2.5, HEye = 1.4, Fov = 46 }
+            : new ShotDef { Shot = "insert", At = target, Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
+    }
+
+    // puts a shot on a line; the picture of before comes back when the line is over
+    private static CutsceneDef Cut(CutsceneDef film, LineCue line, ShotDef shot)
+    {
+        var start = line.At < ShortestShot ? 0 : line.At;
+        var end = Math.Min(film.Duration, line.At + Math.Max(line.Dur, ShortestShot) + LineGap);
+        var was = film.Shots.Last(s => s.T <= start + 1e-6);
+        var plain = was.Instead ?? was;
+        var back = film.Shots.Last(s => s.T < end - 1e-6);
+        var shots = film.Shots.Where(s => s.T < start - ShortestShot + 1e-6 || s.T >= end - 1e-6 || s.T == 0 && start > 0).ToList();
+        shots.Add(shot with { T = start, Light = plain.Light, Instead = plain });
+        var after = shots.Where(s => s.T >= end - 1e-6).OrderBy(s => s.T).FirstOrDefault();
+        if (after is not null && after.T < end + ShortestShot)
+        {
+            // the next cut comes to the end of this picture; a breath stays where it is
+            if (after.Shot is not ("reaction" or "insert")) shots[shots.IndexOf(after)] = after with { T = end };
+        }
+        else if (end < film.Duration - ShortestShot) shots.Add((back.Instead ?? back) with { T = end });
+        return film with { Shots = [.. shots.OrderBy(s => s.T)] };
+    }
+
+    // a breath at p with a picture of its own: everything from p on comes later
+    private static CutsceneDef Silence(CutsceneDef film, double p, ShotDef look)
+    {
+        var from = p - LineGap;
+        var kept = film.Shots.Where(s => s.T == 0 || !(s.T > from - ShortestShot && s.T < p - 1e-6)).ToList();
+        var was = kept.Last(s => s.T < p - 1e-6);
+        var plain = was.Instead ?? was;
+        double Shift(double t) => t >= p - 1e-6 ? t + Pause : t;
+        var shots = kept.Select(s => s with { T = Shift(s.T) }).ToList();
+        var after = shots.FindIndex(s => s.T >= p + Pause - 1e-6);
+        // a cut that comes soon after the line comes at its start, else the shot of before comes back
+        if (after >= 0 && shots[after].T < p + Pause + ShortestShot) shots[after] = shots[after] with { T = p + Pause };
+        else shots.Add(was with { T = p + Pause });
+        shots.Add(look with { T = from, Light = was.Light, Instead = plain });
+        return film with
+        {
+            Duration = film.Duration + Pause,
+            Lines = [.. film.Lines.Select(l => l with { At = Shift(l.At) })],
+            Cues = [.. film.Cues.Select(q => q with { T = Shift(q.T) })],
+            Fx = [.. film.Fx.Select(f => f with { T = Shift(f.T) })],
+            Shots = [.. shots.OrderBy(s => s.T)],
+        };
+    }
+
+    /// <summary>The things of a film that are there to be seen and are in no picture; one of a kind is enough.</summary>
+    public static IReadOnlyList<int> Unseen(CutsceneDef film, Choreography staged)
+    {
+        var seen = new bool[film.Props.Length];
+        var there = new bool[film.Props.Length];
+        for (var i = 0; i < film.Shots.Length; i++)
+        {
+            var end = i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration;
+            foreach (var t in new[] { film.Shots[i].T + 0.05, (film.Shots[i].T + end) / 2, end - 0.05 })
+            {
+                var camera = staged.Camera(t);
+                for (var p = 0; p < film.Props.Length; p++)
+                {
+                    var prop = staged.Prop(p, t);
+                    if (!prop.Visible) continue;
+                    there[p] = true;
+                    var (x, y, depth) = camera.Project(prop.At with { H = prop.At.H + 0.4 });
+                    if (depth > 0.2 && Math.Abs(x) < 1 && Math.Abs(y) < 0.8) seen[p] = true;
+                }
+            }
+        }
+        return [.. Enumerable.Range(0, film.Props.Length)
+            .Where(p => there[p] && !Enumerable.Range(0, film.Props.Length).Any(q => seen[q] && film.Props[q].Kind == film.Props[p].Kind))
+            .DistinctBy(p => film.Props[p].Kind)];
+    }
+
+    // what the director put in the scene gets its own picture, in a breath after a line
+    private static CutsceneDef ShowThings(CutsceneDef film)
+    {
+        if (film.Lines.Length == 0) return film;
+        var taken = new HashSet<int>();
+        foreach (var id in Unseen(film, new Choreography(film)).Select(i => film.Props[i].Id).ToArray())
+        {
+            var staged = new Choreography(film);
+            var thing = Array.FindIndex(film.Props, q => q.Id == id);
+            // after the latest free line during which the thing is there
+            for (var i = film.Lines.Length - 1; i >= 0; i--)
+            {
+                var p = i + 1 < film.Lines.Length ? film.Lines[i + 1].At : film.Lines[i].At + film.Lines[i].Dur + LineGap;
+                if (taken.Contains(i) || !staged.Prop(thing, p).Visible || Breathes(film, p)) continue;
+                taken.Add(i);
+                film = Silence(film, p, Look(film, staged, thing, p));
+                break;
+            }
+        }
+        return film;
+    }
+
+    // is there a breath near p already?
+    private static bool Breathes(CutsceneDef film, double p) =>
+        film.Shots.Any(s => s.Shot is "reaction" or "insert" && Math.Abs(s.T - p) < Pause + ShortestShot);
+
     private static CutsceneDef Breathe(CutsceneDef film)
     {
         var lines = film.Lines;
-        if (lines.Length < 6 || lines.Select(l => l.Actor).OfType<string>().Distinct().Count() < 2) return film;
+        if (lines.Length < 6 || lines.Select(l => l.Actor).Distinct().Count() < 2) return film;
         var staged = new Choreography(film);
-        var chosen = new List<int>();
+        var chosen = new List<(int Line, string Listener)>();
         var most = Math.Clamp(lines.Length / 6, 1, 3);
         foreach (var i in Enumerable.Range(0, lines.Length - 1).OrderByDescending(i => lines[i].Dur))
         {
             if (chosen.Count >= most) break;
             var (now, next) = (lines[i], lines[i + 1]);
             var listener = Index(film, next.Actor);
-            if (now.Actor is null || listener < 0 || now.Actor == next.Actor || now.Dur < 1.8 || chosen.Any(c => Math.Abs(c - i) < 3)) continue;
+            if (now.Actor is null || listener < 0 || now.Actor == next.Actor || now.Dur < 1.8 || chosen.Any(c => Math.Abs(c.Line - i) < 3)) continue;
             var p = next.At;
-            if (!staged.Visible(listener, p) || film.Shots.Any(s => s.T > p - LineGap - ShortestShot && s.T < p - 1e-6)) continue;
-            chosen.Add(i);
+            if (!staged.Visible(listener, p) || Breathes(film, p) || film.Shots.Any(s => s.T > p - LineGap - ShortestShot && s.T < p - 1e-6)) continue;
+            chosen.Add((i, next.Actor!));
         }
-        chosen.Sort();
+        // no clean turn anywhere: after the longest line, whoever stands there listening
+        if (chosen.Count == 0 && !film.Shots.Any(s => s.Shot is "reaction" or "insert"))
+            foreach (var i in Enumerable.Range(0, lines.Length).OrderByDescending(i => lines[i].Dur))
+            {
+                var p = i + 1 < lines.Length ? lines[i + 1].At : lines[i].At + lines[i].Dur + LineGap;
+                var listener = Enumerable.Range(0, film.Actors.Length)
+                    .Where(a => film.Actors[a].Id != lines[i].Actor && staged.Visible(a, p)).DefaultIfEmpty(-1).First();
+                if (listener < 0 || Breathes(film, p)) continue;
+                chosen.Add((i, film.Actors[listener].Id));
+                break;
+            }
         var shown = 0;
         // from the back, so the times of the earlier lines stay what they were
-        for (var c = chosen.Count - 1; c >= 0; c--)
+        foreach (var (i, listener) in chosen.OrderByDescending(c => c.Line))
         {
-            var i = chosen[c];
-            var p = film.Lines[i + 1].At;
-            var listener = film.Lines[i + 1].Actor!;
-            var before = film.Shots.Last(s => s.T < p - 1e-6);
+            var p = i + 1 < film.Lines.Length ? film.Lines[i + 1].At : film.Lines[i].At + film.Lines[i].Dur + LineGap;
             var thing = shown++ % 2 == 1 ? Insert(film, p) : null;
-            var look = thing ?? new ShotDef { Shot = "reaction", Target = Named(listener), Dist = 1.8, Fov = 36 };
-            double Shift(double t) => t >= p - 1e-6 ? t + Pause : t;
-            var shots = film.Shots.Select(s => s with { T = Shift(s.T) }).ToList();
-            var after = shots.FindIndex(s => s.T >= p + Pause - 1e-6);
-            // a cut that comes soon after the line comes at its start, else the shot of before comes back
-            if (after >= 0 && shots[after].T < p + Pause + ShortestShot) shots[after] = shots[after] with { T = p + Pause };
-            else shots.Add(before with { T = p + Pause });
-            shots.Add(look with { T = p - LineGap, Light = before.Light, Instead = before });
-            film = film with
-            {
-                Duration = film.Duration + Pause,
-                Lines = [.. film.Lines.Select(l => l with { At = Shift(l.At) })],
-                Cues = [.. film.Cues.Select(q => q with { T = Shift(q.T) })],
-                Fx = [.. film.Fx.Select(f => f with { T = Shift(f.T) })],
-                Shots = [.. shots.OrderBy(s => s.T)],
-            };
+            film = Silence(film, p, thing ?? new ShotDef { Shot = "reaction", Target = Named(listener), Dist = 1.8, Fov = 36 });
         }
         return film;
     }
@@ -203,12 +416,12 @@ public static class Coverage
     private static string Bare(string name) => name.StartsWith("actor:", StringComparison.Ordinal) ? name[6..] : name;
 
     // from the side of the line between the two where the camera stood already: nobody jumps across the picture
-    private static ShotDef? TwoShot(CutsceneDef film, Choreography staged, ShotDef was, int from, int target)
+    private static ShotDef? TwoShot(CutsceneDef film, Choreography staged, ShotDef was, int from, int target, double longest = 4)
     {
         var t = was.T + 0.05;
         var (a, b) = (staged.Actor(from, t).At, staged.Actor(target, t).At);
         double df = b.F - a.F, ds = b.S - a.S, len = Math.Sqrt(df * df + ds * ds);
-        if (len is < 0.6 or > 4) return null;
+        if (len < 0.6 || len > longest) return null;
         var side = Side(staged.Camera(t).At, a, b);
         var d = Math.Max(2.6, len * 1.6);
         if (film.Set is not null) d = Math.Min(d, 2.8);
@@ -269,35 +482,45 @@ public static class Coverage
     {
         var staged = new Choreography(film);
         if (Enumerable.Range(0, film.Shots.Length).Any(i => IsWide(film, staged, i))) return film;
-        var first = film.Shots[0];
-        var (f, s, n) = Middle(film, staged, 0);
-        if (n == 0) return film;
-        var reach = film.Set is null ? 6.0 : 2.9;
-        var camera = staged.Camera(0).At;
-        double df = camera.F - f, ds = camera.S - s, d = Math.Sqrt(df * df + ds * ds);
-        (df, ds) = d < 0.1 ? (-1, 0) : (df / d, ds / d);
-        ShotDef wide;
-        if (first.FromPoint is { } from && first.To is { } to)
+        // the opening is the best place; else the longest picture that can hold everybody
+        double Length(int i) => (i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration) - film.Shots[i].T;
+        foreach (var i in Enumerable.Range(1, film.Shots.Length - 1).Where(i => film.Shots[i].Shot is not ("reaction" or "insert" or "black"))
+            .OrderByDescending(Length).Prepend(0))
         {
-            // the move of the director, only further out
-            double[] Out(double[] p)
+            var first = film.Shots[i];
+            var (f, s, n) = Middle(film, staged, i);
+            if (n == 0) continue;
+            var reach = film.Set is null ? 6.0 : 2.9;
+            var camera = staged.Camera(first.T).At;
+            double df = camera.F - f, ds = camera.S - s, d = Math.Sqrt(df * df + ds * ds);
+            (df, ds) = d < 0.1 ? (-1, 0) : (df / d, ds / d);
+            ShotDef wide;
+            if (first.FromPoint is { } from && first.To is { } to)
             {
-                double pf = p[0] - f, ps = p[1] - s, far = Math.Max(0.1, Math.Sqrt(pf * pf + ps * ps));
-                var more = Math.Max(1, reach / far);
-                return [f + pf * more, s + ps * more, p[2]];
+                // the move of the director, only further out
+                double[] Out(double[] p)
+                {
+                    double pf = p[0] - f, ps = p[1] - s, far = Math.Max(0.1, Math.Sqrt(pf * pf + ps * ps));
+                    var more = Math.Max(1, reach / far);
+                    return [f + pf * more, s + ps * more, p[2]];
+                }
+                wide = first with { FromPoint = Out(from), To = Out(to), Fov = Math.Max(first.Fov ?? 46, 54) };
             }
-            wide = first with { FromPoint = Out(from), To = Out(to), Fov = Math.Max(first.Fov ?? 46, 54) };
-        }
-        else
-        {
-            var h = film.Set is null ? 2.6 : 2.2;
-            wide = new ShotDef
+            else
             {
-                Shot = "dolly", FromPoint = [f + df * (reach + 0.8), s + ds * (reach + 0.8), h + 0.3], To = [f + df * reach, s + ds * reach, h],
-                Look = new Ref(null, null, [f, s, 1.2]), Fov = 56, Light = first.Light,
-            };
+                var h = film.Set is null ? 2.6 : 2.2;
+                wide = new ShotDef
+                {
+                    T = first.T, Shot = "dolly", FromPoint = [f + df * (reach + 0.8), s + ds * (reach + 0.8), h + 0.3], To = [f + df * reach, s + ds * reach, h],
+                    Look = new Ref(null, null, [f, s, 1.2]), Fov = 56, Light = first.Light,
+                };
+            }
+            var shots = film.Shots.ToArray();
+            shots[i] = wide with { Instead = first.Instead ?? first };
+            var widened = film with { Shots = shots };
+            if (IsWide(widened, new Choreography(widened), i)) return widened;
         }
-        return film with { Shots = [wide with { Instead = first }, .. film.Shots.Skip(1)] };
+        return film;
     }
 
     // life behind the talkers: passers-by in a street of town or village, a colleague in the office

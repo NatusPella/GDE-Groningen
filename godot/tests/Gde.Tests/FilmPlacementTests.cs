@@ -27,7 +27,7 @@ public static class FilmPlacementTests
         {
             if (def.Place is not { } place || def.Set is not null) continue;
             world.Preload(place.X, place.Y);
-            var played = Coverage.ClearOf(def, new CutsceneSpot(place.X, place.Y, place.Facing), world.InBuilding);
+            var played = Coverage.ClearOf(def, new CutsceneSpot(place.X, place.Y, place.Facing), world.InBuilding, (x, y) => Drowned(world, x, y));
             found.AddRange(Faults(played, place, world, rails).Select(f => $"{def.Id}: {f}"));
             world.Trim([new WorldPos(place.X, place.Y)], 600);
         }

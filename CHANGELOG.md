@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): de belangrijkste filmpjes hebben eigen camerawerk naar de regie, spullen uit een scène komen in beeld, bijna overal beweegt er iemand, een vierde spreker zie je zodra hij begint, en voorbijgangers lopen niet door water, auto's of hekken. Samen spelen: per speler; wat er in de wereld staat kan per speler net verschillen.
+- Godot-versie (in aanbouw, nog niet uitgegeven): een voltooide stap van een missie klinkt, en bij de zoutkuipen en aan de Noorderhaven staan wachtende mensen. Samen spelen: het geluid per speler bij de eigen missie; de mensen zijn van de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): filmpjes zijn gevarieerder gefilmd: een totaalbeeld bij aankomst, reactiebeelden en details in een korte stilte, minder over de schouder, af en toe een stapje, gezichten die meedoen en voorbijgangers op de achtergrond. Samen spelen: per speler, uit dezelfde gegevens dus voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): ook bij de laatste hoofdmissies en de kleine verhalen staan nu spullen en mensen rond de plek van de missie. Samen spelen: van de wereld, iedereen ziet hetzelfde.
 - Godot-versie (in aanbouw, nog niet uitgegeven): na een zijverhaal belt de figuur later nog eens en kun je langsgaan; wie je bezocht kan bij je zaak solliciteren. Samen spelen: per speler; ook een gast hoort het telefoontje en ziet de speld.

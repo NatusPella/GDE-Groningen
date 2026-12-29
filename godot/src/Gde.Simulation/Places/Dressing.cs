@@ -60,7 +60,9 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
         new("M06", 11, 12, 86.56, 818.57, [new("kist", 4.5, 4.5, -0.4), new("ton", 5.5, 5.2), new("baal", -5, -4.5, 0.6)], [new("kijker", -6, 5, -0.9)]),
         // the delivery door
         new("M08", 1, 1, -289.25, -106.7, [new("kist", 5, -4.5, 0.2), new("kist", 6.2, -4.8, 0.8), new("ton", 5.5, 5), new("bank", -6, 4)],
-            [new("kijker", 7, 3.5, -2.6), new("kijker", -5.5, -4.5, 0.7)]),
+            [new("kijker", 7, 3.5, -2.6), new("kijker", -5.5, -4.5, 0.7), new("zwaaien", 3.8, 1.4, Math.PI)]),
+        // at the last salt kettle the captain has a farmer to talk to (#963); he himself is in layers.json
+        new("M11", 9, 9, 350, -23770, [new("baal", -2.4, 4.8, 0.4)], [new("kijker", 0.1, 4.6, 2.9)]),
         // the start of the ride at the farm shop
         new("M16", 1, 1, 31565.25, 7784.85, [new("kraam", 7.5, -6.5, -0.2), new("baal", 5, 6.5, 0.4), new("baal", 6, 7.2, 1.2), new("kist", -5, -5.5)],
             [new("kijker", 6.5, -5, 1.6), new("kijker", -6, 5, -1)]),

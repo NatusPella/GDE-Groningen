@@ -40,7 +40,7 @@ public static class CoverageTests
         Check.That(after.Size <= 1, $"one size {after.Size}");
         Check.That(after.OnLine <= 0, $"cuts on the line {after.OnLine}");
         Check.That(after.NoWide <= 2, $"no wide shot {after.NoWide}");
-        Check.That(after.NoReaction <= 12, $"no reaction {after.NoReaction}");
+        Check.That(after.NoReaction <= 2, $"no reaction {after.NoReaction}");
     }
 
     [Test]
@@ -53,7 +53,7 @@ public static class CoverageTests
                 if (f.Shots[i].Shot != "reaction") continue;
                 reactions++;
                 var (start, end) = (f.Shots[i].T, i + 1 < f.Shots.Length ? f.Shots[i + 1].T : f.Duration);
-                Check.That(end - start <= 1.6, $"{f.Id}: reaction of {end - start:0.0} s");
+                Check.That(end - start <= 1.6, $"{f.Id}: reaction of {end - start:0.0} s at {start}: {string.Join(" ", f.Shots.Where(s => Math.Abs(s.T - start) < 6).Select(s => $"{s.Shot}@{s.T:0.00}"))} lines {string.Join(" ", f.Lines.Select((l, n) => $"{n}@{l.At:0.00}+{l.Dur:0.00}").Where((_, n) => Math.Abs(f.Lines[n].At - start) < 6))}");
                 Check.That(!f.Lines.Any(l => start < l.At + l.Dur - 0.05 && end > l.At + 0.05), $"{f.Id}: reaction while somebody talks at {start:0.0}");
             }
         Check.That(reactions > 100, $"only {reactions} reactions");
@@ -84,5 +84,61 @@ public static class CoverageTests
         var cleared = Coverage.ClearOf(film, spot, (_, _) => true);
         Check.That(cleared.Actors.All(a => !a.Id.StartsWith(Coverage.Passer, StringComparison.Ordinal)), "still walking");
         Check.That(cleared.Cues.All(c => c.Actor is null || !c.Actor.StartsWith(Coverage.Passer, StringComparison.Ordinal)), "cues left");
+    }
+
+    [Test]
+    public static void TheThingsOfASceneAreInThePicture()
+    {
+        int Count(CutsceneDef[] films) => films.Count(f => !f.Id.StartsWith("opening-", StringComparison.Ordinal) && Coverage.Unseen(f, new Choreography(f)).Count > 0);
+        var (before, after) = (Count(Exported()), Count(Directed()));
+        Console.WriteLine($"  films with a thing in no picture: {before} -> {after}");
+        Check.That(after <= 1, $"{after} films hide a thing");
+    }
+
+    [Test]
+    public static void SomebodyMovesInEveryFilmThatAllowsIt()
+    {
+        int Still(CutsceneDef[] films) => films.Count(f => f.Actors.Length >= 2 && !f.Cues.Any(c => c.Walk is not null));
+        var (before, after) = (Still(Exported()), Still(Directed()));
+        Console.WriteLine($"  films in which nobody moves: {before} -> {after}");
+        Check.That(after <= 7, $"{after} films stand still");
+    }
+
+    [Test]
+    public static void EveryRecipeFindsItsScene()
+    {
+        var films = Exported().ToDictionary(f => f.Id);
+        foreach (var (id, recipes) in Recipes.All)
+        {
+            Check.That(films.TryGetValue(id, out var f), "no film " + id);
+            foreach (var r in recipes)
+            {
+                Check.That(r.Line < f!.Lines.Length, $"{id}: no line {r.Line}");
+                if (r.Take == Take.Show) Check.That(f.Props.Any(p => p.Id == r.Who), $"{id}: no prop {r.Who}");
+                else Check.That(r.Who.Split(',').All(w => f.Actors.Any(a => a.Id == w)), $"{id}: no actor in {r.Who}");
+                if (r.Take == Take.Step) Check.That(f.Actors.Any(a => a.Id == r.To) || f.Props.Any(p => p.Id == r.To), $"{id}: no goal {r.To}");
+            }
+        }
+    }
+
+    [Test]
+    public static void AFenceStandsInTheWay()
+    {
+        var fence = new Gde.Breakables.Prop(1, Gde.World.InstanceKind.PicketFence, null!, 10, 10, 0, 2, 0);
+        Check.That(Coverage.Hits(fence, 11.5, 10.2), "on the fence");
+        Check.That(!Coverage.Hits(fence, 10, 11), "beside it");
+        Check.That(!Coverage.Hits(fence, 13, 10), "past its end");
+    }
+
+    [Test]
+    public static void AStageThatIsDoneSounds()
+    {
+        var sting = new Gde.Linked.Audio.StageSting();
+        Check.That(!sting.Passed("M07", 0, true), "a mission begins");
+        Check.That(!sting.Passed("M07", 1, false), "after its film");
+        Check.That(sting.Passed("M07", 2, false), "a stage done");
+        Check.That(!sting.Passed("M07", 2, false), "once");
+        Check.That(!sting.Passed("M08", 3, false), "another mission");
+        Check.That(!sting.Passed(null, 0, false), "none");
     }
 }
