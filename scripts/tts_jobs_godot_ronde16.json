@@ -4663,6 +4663,21 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
  },
  {
+  "key": "Roelf|Kon minder.",
+  "speaker": "Roelf",
+  "text": "Kon minder.",
+  "group": "lines.funlines",
+  "textKey": "bark.funlines.carbid-lines.roelf.endgood.0",
+  "out": "lines",
+  "lang": "own",
+  "say": "Kon minder.",
+  "file": "roelf/r16_kon_minder_786c5dee.mp3",
+  "voice": "Charon",
+  "who": "old farmer from Groningen on his yard, sober and dry",
+  "tag": "natuurlijk, in het moment",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; old farmer from Groningen on his yard, sober and dry. Tone: natuurlijk, in het moment."
+ },
+ {
   "key": "Roelf|Volgend joar beter. Of t joar doarnoa.",
   "speaker": "Roelf",
   "text": "Volgend joar beter. Of t joar doarnoa.",

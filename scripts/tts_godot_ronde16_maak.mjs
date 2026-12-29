@@ -129,7 +129,7 @@ function add(group, speakers, id, spoken, tag = 'natuurlijk, in het moment', cas
     const speaker = ALIAS[name] ?? name;
     const key = `${speaker}|${text}`;
     if (jobs.has(key)) continue;
-    if (recorded.has(key) || (!speaker.startsWith('~') && !HERO.includes(speaker) && recordedText.has(text))) {
+    if (recorded.has(key) || (!casted && !speaker.startsWith('~') && !HERO.includes(speaker) && recordedText.has(text))) {
       stats.covered++;
       continue;
     }
