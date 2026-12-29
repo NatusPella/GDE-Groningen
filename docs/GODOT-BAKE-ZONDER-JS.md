@@ -27,8 +27,8 @@ dezelfde rijen uit echte tegels (`bash godot/scripts/street_equivalence_test.sh 
 
 | Deel | Module | Stand |
 |---|---|---|
-| Straatdetail (tuinen, kliko's, fietsen, hekken, borden) | `streetdetail.js` | om: `StreetDetail.cs`; 305 tegels, 309.832 stukken, 0 verschillen (29-12); nog niet aangesloten op de bake |
-| Regels uit straatmeubilair die de bake meeneemt (vangrail, geluidsscherm, drempel, portaal, hectometerpaal, gemapte heg en hek) | `streetfurniture.js` | om: `StreetFurniture.cs`; 305 tegels, 72.658 stukken, 0 verschillen (29-12); nog niet aangesloten |
+| Straatdetail (tuinen, kliko's, fietsen, hekken, borden) | `streetdetail.js` | om: `StreetDetail.cs`; hele provincie (3.018 tegels), 1.647.727 stukken, 0 verschillen (29-12); nog niet aangesloten op de bake |
+| Regels uit straatmeubilair die de bake meeneemt (vangrail, geluidsscherm, drempel, portaal, hectometerpaal, gemapte heg en hek) | `streetfurniture.js` | om: `StreetFurniture.cs`; hele provincie, 429.539 stukken, 0 verschillen (29-12); nog niet aangesloten |
 | Straatrommel (fietsen, kliko's, terrassen, markt) | `streetclutter.js`, `cityprops.js` (`cellLayout`) | open |
 | Straatbeeld-meubilair (Mapillary), aansluiten op de kaart en `scenery_export.mjs` weg | `street_export.mjs` | open |
 
