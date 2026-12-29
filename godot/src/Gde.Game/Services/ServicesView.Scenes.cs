@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Services;
@@ -48,6 +49,7 @@ public sealed partial class ServicesView
             _balloons.Add(balloon = new Balloon { Label = label });
         }
         (balloon.Where, balloon.Until, balloon.Speaker, balloon.Label.Text) = (where, _time + BalloonSeconds, speaker, text);
+        ShownText.Say(text, SpeechClass.Ambient, where, (speaker & 1) == 1);
     }
 
     private void SceneLine(StreetSceneLine line)

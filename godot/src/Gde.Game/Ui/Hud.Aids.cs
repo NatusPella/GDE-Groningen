@@ -1,3 +1,4 @@
+using Gde.Game.Audio;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Game.Controls;
@@ -217,7 +218,11 @@ public partial class Hud
         if (_model.Notices.Current is { } notice && notice != _spokenNotice)
         {
             if (_settings.Current.Narration) _narrator.Say(_texts.Format(notice));
-            else Accessibility.Announce(_texts.Format(notice));
+            else
+            {
+                Accessibility.Announce(_texts.Format(notice));
+                ShownText.Say(_texts.Format(notice));
+            }
         }
         _spokenNotice = _model.Notices.Current;
         if (!_settings.Current.Narration) return;
