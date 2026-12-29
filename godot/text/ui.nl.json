@@ -236,6 +236,8 @@
   "ui.load.searched": "Gezocht in: {0}",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",
   "ui.tile.unknown": "Onbekend",
+  "ui.spelen.unknown_near": "Nog niet ontdekt",
+  "ui.tile.more": "Meer",
   "ui.spelen.known": "Dit ken je al",
   "ui.spelen.near": "Nog te ontdekken",
   "ui.spelen.near_title": "Dichtbij",

@@ -120,11 +120,8 @@ public sealed partial class ServicesView
             scene.Crowd.Add((new WorldPos(x, y), heading, seed, action));
         }
         if (e.Kind.Traffic <= 0) Barriers(scene.Root, e);
-        scene.Root.AddChild(new Label3D
-        {
-            Text = T(e.Name), Position = new Vector3(0, 9, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 64, PixelSize = 0.015f, OutlineSize = 16,
-        });
+        // a whole event is found from further off than a spot to start at
+        scene.Root.AddChild(Ui.WorldText.Marker(T(e.Name), 9, 0.009f, 150));
         return scene;
     }
 

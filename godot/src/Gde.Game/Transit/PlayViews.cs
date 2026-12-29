@@ -71,10 +71,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private static Label Banner(Control.LayoutPreset preset, float top)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", 24);
-        label.AddThemeColorOverride("font_color", UiTheme.Paper);
-        label.AddThemeColorOverride("font_outline_color", UiTheme.Ink);
-        label.AddThemeConstantOverride("outline_size", 8);
+        label.ThemeTypeVariation = "WorldLabel";
         label.SetAnchorsAndOffsetsPreset(preset);
         label.GrowHorizontal = Control.GrowDirection.Both;
         label.OffsetTop = label.OffsetBottom = top;

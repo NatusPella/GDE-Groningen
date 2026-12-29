@@ -24,8 +24,15 @@ public partial class Main
 
     private void SpelenPages(UiSystems ui)
     {
-        ui.Nearby = () => [.. JobTiles(_ => true).OrderBy(t => t.Far).Take(NearShown).Select(t => new NearRow(t.Tile.Known ? t.Tile.Icon : "question",
-            t.Tile.Known ? t.Tile.Name : Word("ui.tile.unknown"), t.Tile.Where, () => Mark(t.Job.Spot[0], t.Job.Spot[1])))];
+        ui.Nearby = () =>
+        {
+            // what you know first; of what is still to be found one row, under the name of its place
+            var jobs = JobTiles(_ => true).OrderBy(t => t.Far).ToList();
+            var near = jobs.Where(t => t.Tile.Known).Take(NearShown - 1).ToList();
+            near.AddRange(jobs.Where(t => !t.Tile.Known).Take(1));
+            return [.. near.Select(t => new NearRow(t.Tile.Known ? t.Tile.Icon : "question", t.Tile.Known ? t.Tile.Name : t.Tile.Where,
+                t.Tile.Known ? t.Tile.Where : Word("ui.spelen.unknown_near"), () => Mark(t.Job.Spot[0], t.Job.Spot[1])))];
+        };
         _hud!.WireMenu();
         ui.Pages["alles"] = () => new TilePage(() =>
         {
@@ -40,7 +47,7 @@ public partial class Main
                 ]),
                 ("compass", Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Take(AllShown).Select(t => t.Tile)]),
             ];
-        }, Word, StoryBand(), 171);
+        }, Word, StoryBand(), 150);
         ui.Pages["vervoer"] = () => new TilePage(() =>
         [
             ("car", Word("ui.spelen.yours"),
@@ -202,7 +209,7 @@ public partial class Main
     private Control StoryBand()
     {
         var step = _session.Story.CurrentStep(Me);
-        var band = new PanelContainer { CustomMinimumSize = new Vector2(0, 192) };
+        var band = new PanelContainer { CustomMinimumSize = new Vector2(0, 165) };
         var back = UiTheme.Sheet(UiTheme.Ink, 0);
         back.SetContentMarginAll(UiTheme.Edge);
         band.AddThemeStyleboxOverride("panel", back);

@@ -22,14 +22,10 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
     {
         if (all.Find(id) is not { } found || !_seen.Add(id)) return;
         using (var file = Godot.FileAccess.Open(Seen, Godot.FileAccess.ModeFlags.Write)) file?.StoreString(string.Join('\n', _seen));
-        _card?.QueueFree();
+        Drop();
         _moving.Clear();
         _left = Seconds;
-        _card = new PanelContainer
-        {
-            AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1, GrowHorizontal = Control.GrowDirection.Both,
-            GrowVertical = Control.GrowDirection.Begin, OffsetBottom = -150, MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
+        _card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         var box = new VBoxContainer();
         var (texts, explanation) = found;
         if (explanation.Title) box.AddChild(new Label { Text = words($"explain.{texts}.title"), HorizontalAlignment = HorizontalAlignment.Center });
@@ -61,7 +57,17 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         if (explanation.More)
             box.AddChild(new Label { Text = words($"explain.{texts}.more"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0), Modulate = new Color(1, 1, 1, 0.75f) });
         _card.AddChild(box);
+        // in the HUD it stacks over the messages and goes away with it (title, menu); without a HUD it stands alone
+        if (UiZones.Adopt(_card, UiZone.Bottom)) return;
+        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom, _card.OffsetBottom) = (0.5f, 0.5f, 1, 1, -150);
+        (_card.GrowHorizontal, _card.GrowVertical) = (Control.GrowDirection.Both, Control.GrowDirection.Begin);
         AddChild(_card);
+    }
+
+    private void Drop()
+    {
+        if (_card is not null && IsInstanceValid(_card)) _card.QueueFree();
+        _card = null;
     }
 
     public override void _Process(double delta)
@@ -72,11 +78,11 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             _situation = now;
             if (now is not null) Explain(now);
         }
-        if (_card is null) return;
+        // hidden behind the title or a menu its time stands still
+        if (_card is null || !_card.IsVisibleInTree()) return;
         if ((_left -= delta) <= 0)
         {
-            _card.QueueFree();
-            _card = null;
+            Drop();
             _moving.Clear();
             return;
         }

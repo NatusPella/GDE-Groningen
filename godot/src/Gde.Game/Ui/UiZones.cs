@@ -55,7 +55,11 @@ public static partial class UiZones
     {
         public override void _Process(double delta)
         {
-            if (!GodotObject.IsInstanceValid(plate)) return;
+            if (!GodotObject.IsInstanceValid(plate))
+            {
+                QueueFree();
+                return;
+            }
             var show = shown();
             if (show && plate.GetParent() is Container box && Single.Contains(box))
                 for (var i = 0; i < plate.GetIndex() && show; i++)

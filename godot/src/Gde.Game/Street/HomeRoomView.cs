@@ -167,8 +167,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             AddChild(_caption = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center });
             _caption.AddThemeFontSizeOverride("font_size", 72);
-            _caption.AddThemeColorOverride("font_color", new Color("f3ead3"));
-            _caption.AddThemeColorOverride("font_outline_color", new Color("1d1b17"));
+            _caption.AddThemeColorOverride("font_color", Ui.UiTheme.Paper);
+            _caption.AddThemeColorOverride("font_outline_color", Ui.UiTheme.Ink);
             _caption.AddThemeConstantOverride("outline_size", 16);
         }
         MoveChild(_caption, -1);

@@ -209,6 +209,7 @@ public partial class Main
             {
                 // what the run is worth and how busy it is now (busdienstplan.js)
                 var stops = bus.Id.Direction < 0 ? bus.Stop : bus.Line.Stops.Count - 1 - bus.Stop;
+                if (stops <= 0) continue;
                 var hour = _session.Clock.Hour;
                 var busy = hour is >= 6.5 and < 9 or >= 15 and < 18.5 ? "spits" : hour < 6.5 ? "nacht" : hour >= 19 ? "rustig" : "gewoon";
                 var prompt = string.Format(T("ui.bus.take_over"), stops, stops * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), T("ui.bus.busy." + busy));
