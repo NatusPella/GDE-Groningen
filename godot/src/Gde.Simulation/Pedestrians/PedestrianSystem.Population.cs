@@ -32,6 +32,8 @@ public sealed partial class PedestrianSystem
     {
         var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
+        // the two market squares are where the town is busiest
+        if (Sq(x - 190) + Sq(y - 60) < 110 * 110 || Sq(x - 21) + Sq(y - 246) < 70 * 70) place = 1.7;
         var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
         place *= Neighbourhoods?.At(x, y)?.Crowd ?? 1;
