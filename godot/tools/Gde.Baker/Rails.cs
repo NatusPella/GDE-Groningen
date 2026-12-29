@@ -5,7 +5,8 @@ namespace Gde.Baker;
 
 internal sealed partial class TileBaker
 {
-    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92), Wire = Style.Rgb(0x2c2e30);
+    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92), Wire = Style.Rgb(0x2c2e30),
+        Girder = Style.Rgb(0x4e5a57);
 
     private void Rails(Table t)
     {
@@ -50,6 +51,8 @@ internal sealed partial class TileBaker
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
                     else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
                 }
+                else if (_water.Contains((a + b) / 2)) RailBridge(mesh, a, b, sa, sb, ya, yb,
+                    !_water.Contains(a - (b - a)), !_water.Contains(b + (b - a)));
                 for (; wired && pole < length; pole += 55)
                 {
                     var at = Vector2.Lerp(a, b, pole / length) + sa * 2.6f;
@@ -58,6 +61,25 @@ internal sealed partial class TileBaker
                 pole -= length;
             }
         }
+    }
+
+    // a level track over water lies on a bridge: a plate girder on both sides, closed underneath, on a block at each bank
+    private void RailBridge(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb, bool first, bool last)
+    {
+        var side = Vector2.Normalize(sa + sb);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * 2.1f * sign, q = b + sb * 2.1f * sign;
+            foreach (var facing in (ReadOnlySpan<float>)[-1, 1])
+                Geometry.Wall(mesh, p, q, ya - 0.9f, yb - 0.9f, ya + 0.45f, yb + 0.45f, side * facing, Girder);
+            Ribbon(mesh, p, q, sa, sb, ya + 0.45f, yb + 0.45f, 0.12f, Girder);
+        }
+        Geometry.Quad(mesh, Geometry.At(a - sa * 2.1f, ya - 0.5f), Geometry.At(b - sb * 2.1f, yb - 0.5f), Geometry.At(b + sb * 2.1f, yb - 0.5f),
+            Geometry.At(a + sa * 2.1f, ya - 0.5f), -Vector3.UnitY, Girder);
+        var block = Style.WithSurface(Concrete, Surface.Brickwork);
+        var angle = MathF.Atan2((b - a).Y, (b - a).X);
+        if (first) Geometry.Box(mesh, a, ya - 3, ya - 0.5f, 0.6f, 2.4f, angle, block);
+        if (last) Geometry.Box(mesh, b, yb - 3, yb - 0.5f, 0.6f, 2.4f, angle, block);
     }
 
     // the contact wire over the middle of the track, its carrying wire and the droppers between them

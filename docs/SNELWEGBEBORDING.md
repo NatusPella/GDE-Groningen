@@ -108,3 +108,12 @@ Wereldmeters (x oost, y zuid, vanaf het midden van de stad). Elk punt dag en nac
 - [Nederlands verkeersbord H1](https://commons.wikimedia.org/wiki/File:Nederlands_verkeersbord_H1.svg) (publiek domein)
 
 Onze renders van dezelfde elementen staan in de [galerij](verkeersborden-galerij.html) onder "Matrixborden met en zonder flitsers".
+
+## Godot-versie: afritten, heuvels, laadvensters en tunnels (29-12, #1712 en #1714)
+
+- **Bron:** het al aanwezige OpenStreetMap-uittreksel (ODbL), zonder nieuwe download: `Gde.Baker osm-roads <groningen.osm.pbf> godot/data-src/roads/osm-road-features.json`.
+- **Afritten** (`Gde.World/RoadFeatures.cs`, getekend door `Gde.Baker/RoadFeatureMeshes.cs`): per genummerd knooppunt met een afrit een bord op 1000 en 500 m in de rechterberm, een portaal 150 m voor de splitsing (doorgaande stroken met pijl omlaag, de afrit met nummer en schuine pijl; vervangt daar het verzonnen portaal) en een bordje in de punt. Bestemmingen komen uit `destination`; ontbreken ze, dan staat de naam van het knooppunt er.
+- **Verkeersheuvels:** gemapte vlakken, en op een tweerichtingsweg van 5,5 m of breder twee halve heuvels met pijlbord bij `crossing:island=yes`.
+- **Laadvenster:** borden aan beide einden; binnen de tijden is een auto er niet in overtreding.
+- **Tunnels en spoorbruggen:** uit de wegtabel en de sporen, zonder extra gegevens.
+- **Niet in de gegevens:** spitsstroken (OSM heeft in Groningen geen `lanes:conditional` op een autosnelweg) en toeritdosering (geen `ramp_meter`). Nodig: de lijst van Rijkswaterstaat of NDW met spitsstroken en toeritdoseerinstallaties.

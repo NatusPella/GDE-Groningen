@@ -75,6 +75,7 @@ internal sealed partial class TileBaker
             }
             case "gantry":
             {
+                if (RealGantryNear(work.X, work.Y)) return;
                 var mesh = Mesh(cell, MeshKind.Detail);
                 var top = ground + work.Height;
                 foreach (var sign in (ReadOnlySpan<float>)[-1, 1])

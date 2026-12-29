@@ -41,6 +41,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Scenery();
         DrawDetails();
         Street();
+        RoadFeatureWorks();
         Lamps();
         Markings();
         Roundabouts();
