@@ -110,7 +110,7 @@ internal sealed class HostRules : ISystem
             var at = other.Position;
             player.Position = new WorldPos(at.X + 2.5, at.Y + 1.5 * (id.Value % 5), at.Height);
             player.Heading = other.Heading;
-            _session.Vehicles.Spawn("mug", player.Position.X + 2.5, player.Position.Y, other.Heading);
+            _session.Vehicles.Spawn("mug", player.Position.X + 2.5, player.Position.Y, other.Heading, lent: true);
             return true;
         }
         return false;

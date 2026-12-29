@@ -25,7 +25,8 @@ public static class PoliceTests
 
     private sealed class Surroundings : IPoliceSurroundings
     {
-        public bool Blind, Witness, Vehicle, Untouchable;
+        public bool Blind, Witness, Vehicle, Untouchable, Flying;
+        public bool Airborne(PlayerId player) => Flying;
         public bool CannotBeArrested(PlayerId player) => Untouchable;
         public int Look;
         public bool SightClear(WorldPos from, WorldPos to) => !Blind;
@@ -349,6 +350,27 @@ public static class PoliceTests
         g.Star(One);
         g.Run(90);
         Check.Equal(640L, g.Wallet.Balance(One));
+    }
+
+    [Test]
+    public static void LogicFixAHoveringHelicopterIsNotArrestedFromTheGround()
+    {
+        var g = new Game();
+        g.Around.Vehicle = g.Around.Flying = true;
+        g.Star(One);
+        g.Run(90);
+        Check.That(!g.Events.OfType<PlayerArrested>().Any(), "arrested in the air");
+    }
+
+    [Test]
+    public static void LogicFixSleepingDoesNotEndAChase()
+    {
+        var g = new Game();
+        g.Star(One);
+        Check.Equal(PolicePhase.Chase, g.Police.Status(One).Phase);
+        g.Sim.Publish(new Gde.Environment.TimeSkipped(Gde.Environment.SkipKind.Sleep, 1, 23, 2, 7));
+        g.Step();
+        Check.Equal(1, g.Stars(One));
     }
 
     [Test]

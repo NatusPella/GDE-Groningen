@@ -230,7 +230,7 @@ public static class HomeLivingTests
     }
 
     [Test]
-    public static void BargainsTackleBoatsAndTractor()
+    public static void LogicFixBargainsTackleBoatsAndTractor()
     {
         var w = new World();
         w.Give(One, 10000);
@@ -256,6 +256,7 @@ public static class HomeLivingTests
         w.Do(new HireTractorCommand(One));
         Check.That(w.Refused(Texts.Full), "three days at most");
         Check.Equal(2, w.Delivered.Count);
+        Check.That(w.Reload().Leisure.TractorSecondsLeft(One, w.Sim.TickCount) > 0, "LogicFix: the hire is gone after a load");
         for (var i = 0; i < 3 * EconomyMath.DayTicks + 60; i++) w.Sim.Step();
         Check.Equal(0.0, w.Leisure.TractorSecondsLeft(One, w.Sim.TickCount));
         w.Do(new ReturnTractorCommand(One));

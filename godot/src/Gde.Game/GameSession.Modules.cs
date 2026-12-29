@@ -226,6 +226,8 @@ public sealed partial class GameSession
         Economy.Farm.WagonRoom = Business.Wagons.FarmRoom;
         // a goal inside a building is reached at its wall
         Clock.InScene = p => Story.MissionOf(p)?.Current.Kind == Gde.Story.StageKind.Scene;
+        // no hiding in bed while the police are on your heels (safehuizen.js policeWatching)
+        Clock.SleepRefused = p => Police.Status(p).Phase == Gde.Police.PolicePhase.Chase ? new TextKey("env.skip.refused_police") : null;
         Story.Outline = (pinX, pinY, x, y) => World.Terrain?.OutlineDistance(pinX, pinY, x, y) ?? double.PositiveInfinity;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
         Simulation.Add(Playlists);
@@ -280,7 +282,7 @@ public sealed partial class GameSession
         Machinist.DriverFor = player => Trains.Rider(player) is { } rider && Crew?.ConductorOf(rider.Train) == player ? Trains.DriverOf(rider.Train) : null;
         Simulation.Add(Machinist);
         Simulation.Add(Buses);
-        LineShifts = new LineShiftSystem(Buses, (at, heading) => Vehicles.Spawn("streekbus", at.X, at.Y, heading).Id,
+        LineShifts = new LineShiftSystem(Buses, (at, heading) => Vehicles.Spawn("streekbus", at.X, at.Y, heading, lent: true).Id,
             id =>
             {
                 if (Vehicles.Find(id) is not { } left) return true;

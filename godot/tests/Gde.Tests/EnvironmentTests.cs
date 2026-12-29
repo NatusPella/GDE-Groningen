@@ -111,6 +111,17 @@ public static class EnvironmentTests
     }
 
     [Test]
+    public static void LogicFixNobodyGoesToBedWhileThePoliceLook()
+    {
+        var (sim, clock, _) = Game();
+        clock.SleepRefused = _ => new TextKey("env.skip.refused_police");
+        sim.Enqueue(new ProposeTimeSkipCommand(One, SkipKind.Sleep, 8));
+        sim.Step();
+        Check.Equal(1, clock.Day);
+        Check.That(sim.LastEvents.OfType<TimeSkipRefused>().Any(), "no refusal");
+    }
+
+    [Test]
     public static void WaitingUntilLaterTodayKeepsTheDay()
     {
         var (sim, clock, _) = Game();

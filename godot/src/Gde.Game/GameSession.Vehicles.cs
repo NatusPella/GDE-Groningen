@@ -160,7 +160,7 @@ public sealed partial class GameSession
         {
             switch (happened)
             {
-                case VehicleEntered { Seat: 0 } e when Vehicles.Find(e.Vehicle) is { StolenBy: null } v && Garage.Find(e.Player, v.Spec.Id) is { Lost: false }:
+                case VehicleEntered { Seat: 0 } e when Vehicles.Find(e.Vehicle) is { StolenBy: null, Lent: false } v && Garage.Find(e.Player, v.Spec.Id) is { Lost: false }:
                     _mine[v.Id.Value] = e.Player;
                     Upgrade(e.Player, v);
                     break;
@@ -181,7 +181,7 @@ public sealed partial class GameSession
                 case VehicleWrecked e: Damaged(e.Vehicle, context); break;
                 case ItemBought e: Reupgrade(e.Player); break;
                 // a new colour stays with the vehicle, also when it is brought again
-                case VehicleResprayed e when Vehicles.VehicleOf(e.Player) is { } v && Garage.Find(e.Player, v.Spec.Id) is { } record:
+                case VehicleResprayed e when Vehicles.VehicleOf(e.Player) is { Lent: false } v && Garage.Find(e.Player, v.Spec.Id) is { } record:
                     if (Gde.Vehicles.TrafficLooks.ShopPaint(e.Paint) is > 0 and var colour) record.Paint = colour;
                     break;
                 case VehicleRepaired e: Mend(e.Player, e.Vehicle); break;

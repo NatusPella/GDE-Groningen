@@ -105,6 +105,7 @@ public sealed class ClockSystem : ISystem, IClock
             case ProposeTimeSkipCommand c:
                 if (!double.IsFinite(c.Hour) || c.Hour is < 0 or >= 24 || !Enum.IsDefined(c.Kind)) return;
                 if (_proposal != 0) { context.Publish(new TimeSkipRefused(c.Player, new TextKey("env.skip.refused_busy"))); return; }
+                if (c.Kind == SkipKind.Sleep && SleepRefused?.Invoke(c.Player) is { } refused) { context.Publish(new TimeSkipRefused(c.Player, refused)); return; }
                 (_proposal, _proposer, _kind, _target) = (_nextProposal++, c.Player, c.Kind, c.Hour);
                 _deadline = context.Tick + (long)Math.Round(VoteSeconds / Simulation.TickSeconds);
                 _answers.Clear();
@@ -124,6 +125,9 @@ public sealed class ClockSystem : ISystem, IClock
                 break;
         }
     }
+
+    /// <summary>Why this player cannot go to bed now, or null; set by the game.</summary>
+    public Func<PlayerId, TextKey?>? SleepRefused { get; set; }
 
     /// <summary>A streek holds the clock at this hour; null lets it run.</summary>
     public double? Held { get; set; }
