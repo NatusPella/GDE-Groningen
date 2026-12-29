@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Gde.Economy;
 
 public sealed record ShopDef(string Id, string Name, string Label, string Tagline);
-public sealed record VehicleDef(string Id, string Kind, string Shop, int Price, string Upgrades, string Name, string Desc, string? Unlock = null);
+public sealed record VehicleDef(string Id, string Kind, string Shop, int Price, string Upgrades, string Name, string Desc, string? Unlock = null,
+    bool Starter = false, int Replace = 0);
 public sealed record UpgradeDef(string Class, string Id, int Price, Dictionary<string, double> Mult, string Name, string Desc);
 public sealed record ItemDef(string Id, string Kind, string[] Shops, int Price, string Name, string Desc,
     bool Melee = false, int AmmoPrice = 0, int Ammo = 0, int Cap = 0, int Health = 0, int Armor = 0);
@@ -101,8 +102,9 @@ public sealed class EconomyCatalog
 
         foreach (var v in Vehicles.Values)
         {
-            Need(Shops.ContainsKey(v.Shop), $"vehicle {v.Id}: unknown shop {v.Shop}");
-            Need(v.Price > 0 ^ v.Unlock is not null, $"vehicle {v.Id}: needs either a price or an unlock");
+            // one every player starts with is sold nowhere and costs nothing
+            Need(v.Starter || Shops.ContainsKey(v.Shop), $"vehicle {v.Id}: unknown shop {v.Shop}");
+            Need(v.Starter ? v.Price == 0 && v.Unlock is null : v.Price > 0 ^ v.Unlock is not null, $"vehicle {v.Id}: needs either a price or an unlock");
             Need(Upgrades.Any(u => u.Class == v.Upgrades), $"vehicle {v.Id}: unknown upgrade class {v.Upgrades}");
         }
         foreach (var i in Items.Values)

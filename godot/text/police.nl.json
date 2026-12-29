@@ -21,6 +21,8 @@
   "police.swapped": "Ander voertuig, uit het zicht: een ster minder",
   "police.boxedIn": "Je bent klemgereden, wegwezen!",
   "police.arrested": "Opgepakt door de politie",
+  "police.why.resident": "De bewoner heeft je signalement doorgegeven",
+  "police.fine.waived": "Je hebt geen geld op zak: de boete is kwijtgescholden",
   "police.status.chase": "Ze zien je",
   "police.status.search": "Ze zoeken je",
   "police.camera.warning": "Flitspaal: je reed te hard. Dit is een waarschuwing; volgende keer een boete.",

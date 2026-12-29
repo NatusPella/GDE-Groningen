@@ -42,7 +42,7 @@ public sealed class SideJobHost(VehicleSystem vehicles, SideJobSystem jobs, Acti
             case SideJobVehicleRequested r:
                 // beside the start spot, not on top of who stands there; a boat has to stay on its water
                 var offset = vehicles.Catalog[r.Model].Family == VehicleFamily.Boat ? 0 : ParkOffset;
-                _placed.Add((r.Shift, vehicles.Spawn(r.Model, r.Where.X + offset, r.Where.Y).Id));
+                _placed.Add((r.Shift, vehicles.Spawn(r.Model, r.Where.X + offset, r.Where.Y, lent: true).Id));
                 break;
             case SideJobVehicleReleased r:
                 for (var i = _placed.Count - 1; i >= 0; i--)

@@ -48,11 +48,11 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
     {
         if (!berth.OnWater)
         {
-            vehicles.Spawn(berth.Vehicle, berth.X, berth.Y, berth.Heading);
+            vehicles.Spawn(berth.Vehicle, berth.X, berth.Y, berth.Heading, lent: true);
             return;
         }
         var length = vehicles.Catalog[berth.Vehicle].Length;
-        if (FindWater(world, berth.X, berth.Y, berth.Heading, length) is var (x, y, heading)) vehicles.Spawn(berth.Vehicle, x, y, heading);
+        if (FindWater(world, berth.X, berth.Y, berth.Heading, length) is var (x, y, heading)) vehicles.Spawn(berth.Vehicle, x, y, heading, lent: true);
     }
 
     private static bool Wet(IVehicleWorld world, double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;

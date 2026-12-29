@@ -164,10 +164,10 @@ public sealed partial class PoliceSystem : ISystem
                 if (Now(context) - taker.LootAt > Rules.LootSeconds) taker.Loot = 0;
                 (taker.Loot, taker.LootAt) = (taker.Loot + got.Delta, Now(context));
                 break;
-            // a night indoors: the police have lost whoever they were after (safehuizen.js onderduiken)
+            // a night indoors: the police have lost whoever they were searching for, not whoever they are chasing
             case Gde.Environment.TimeSkipped { Kind: Gde.Environment.SkipKind.Sleep }:
                 for (var i = 0; i < _files.Count; i++)
-                    if (_files[i].Stars > 0) Clear(_files[i], context);
+                    if (_files[i] is { Stars: > 0, Searching: true } hidden) Clear(hidden, context);
                 break;
             // taken to hospital: the police are done; a fellow player downing you changes nothing
             case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
@@ -247,6 +247,19 @@ public sealed partial class PoliceSystem : ISystem
     {
         if (context.Find(offence.Player) is not { Connected: true } player) return;
         var file = File(offence.Player);
+        if (offence.Kind == Police.Offence.ResidentReport)
+        {
+            SetStars(file, Math.Min(Rules.MaxStars, file.Stars + 1), context);
+            context.Publish(new PoliceNotice(file.Player, PoliceText.WhyResident));
+            // only somebody the police can still see is found at once; the rest is looked for around the address
+            if (PoliceSees(player.Position)) MarkSeen(file, player);
+            else
+            {
+                Describe(file);
+                StartSearch(file, offence.Where, Rules.Level(1).SearchRadius);
+            }
+            return;
+        }
         var weight = Rules.Weight(offence.Kind);
         if (offence.Severity > 0) weight.Heat = offence.Severity;
 
@@ -567,7 +580,7 @@ public sealed partial class PoliceSystem : ISystem
     private void UpdateArrest(PlayerFile file, Player player, SimContext context)
     {
         var mode = 0;
-        if (!_surroundings.CannotBeArrested(file.Player))
+        if (!_surroundings.CannotBeArrested(file.Player) && !_surroundings.Airborne(file.Player))
         {
             var inVehicle = _surroundings.InVehicle(file.Player);
             if (file.Speed < (inVehicle ? Rules.CarBustMaxSpeed : Rules.FootBustMaxSpeed))
@@ -609,6 +622,7 @@ public sealed partial class PoliceSystem : ISystem
         SetStars(file, 0, context);
         file.KnownUntil = Now(context) + Rules.KnownSeconds;
         context.Publish(new PoliceNotice(file.Player, PoliceText.Arrested));
+        if (fine == 0 && stars > 0 && !_surroundings.ArrestIsFree(file.Player)) context.Publish(new PoliceNotice(file.Player, PoliceText.FineWaived));
         // never more than is in the pocket, and failing during a mission costs nothing
         var seized = Now(context) - file.LootAt <= Rules.LootSeconds && !_surroundings.ArrestIsFree(file.Player) ? Math.Min(file.Loot, _wallet.Balance(file.Player)) : 0;
         file.Loot = 0;

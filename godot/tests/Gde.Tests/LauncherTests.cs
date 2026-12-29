@@ -19,6 +19,8 @@ public static class LauncherTests
         public readonly List<(string Path, string? Range)> Requests = [];
         /// <summary>Cut the answer of this path off after so many bytes, once.</summary>
         public (string Path, int After)? Break;
+        /// <summary>Answer everything with this status instead.</summary>
+        public int? Status;
         public readonly string Base;
 
         public Server()
@@ -51,6 +53,7 @@ public static class LauncherTests
                         answer.StatusCode = 302;
                         answer.RedirectLocation = "http://example.invalid/x";
                     }
+                    else if (Status is { } status) answer.StatusCode = status;
                     else if (!Files.TryGetValue(path, out var bytes)) answer.StatusCode = 404;
                     else
                     {
@@ -80,7 +83,7 @@ public static class LauncherTests
         }
 
         /// <summary>Publishes a Linux release; data with the same content gives the same zip.</summary>
-        public void Publish(string version, string data = "world", bool badSum = false, string? tag = null)
+        public void Publish(string version, string data = "world", bool badSum = false, string? tag = null, bool uploading = false)
         {
             var files = new Dictionary<string, byte[]>
             {
@@ -89,6 +92,8 @@ public static class LauncherTests
                 ["launcher.json"] = Encoding.UTF8.GetBytes("""{"schema":1,"protocol":15}"""),
             };
             var sums = string.Concat(files.Select(f => $"{(badSum && f.Key.Contains("data") ? new string('0', 64) : Sha(f.Value))}  {f.Key}\n"));
+            // the second data part is listed but not attached yet
+            if (uploading) sums += $"{new string('1', 64)}  GDE-Groningen-{version}-data-2.zip\n";
             files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes(sums);
             foreach (var (name, bytes) in files) Files[$"{version}/{name}"] = bytes;
             _releases.Add(new
@@ -343,6 +348,9 @@ public static class LauncherTests
         Check.That(news[1].Length <= 240 && news[1].EndsWith("..."), "cut off on a word");
         Check.Equal("boven", ReleaseList.News("- boven\n## Installeren\n- zo").Single());
         Check.Equal(0, ReleaseList.News("").Count);
+        Check.Equal(new string('x', 237) + "...", ReleaseList.News("- " + new string('x', 500)).Single());
+        var pairs = ReleaseList.News("- " + string.Concat(Enumerable.Repeat("\ud83d\ude00", 200))).Single();
+        Check.That(pairs.Length == 239 && !char.IsHighSurrogate(pairs[^4]), "no half character");
     }
 
     [Test]
@@ -375,7 +383,7 @@ public static class LauncherTests
         rig.Core.Launch = start =>
         {
             started = start;
-            return System.Diagnostics.Process.GetCurrentProcess();
+            return Ended();
         };
         var before = System.Environment.GetEnvironmentVariable("GDE_WORLD");
         System.Environment.SetEnvironmentVariable("GDE_WORLD", "elsewhere");
@@ -511,10 +519,85 @@ public static class LauncherTests
         }
     }
 
+    /// <summary>A process that is over already, so no game counts as running.</summary>
+    private static System.Diagnostics.Process Ended()
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet", "--version")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+        };
+        var process = System.Diagnostics.Process.Start(start)!;
+        process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        return process;
+    }
+
+    [Test]
+    public static void NotWhileTheGameRuns()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Server.Publish("0.76.0");
+        rig.Install("0.75.0");
+        rig.Install("0.76.0");
+        // this test process plays the part of the running game
+        rig.Core.Launch = _ => System.Diagnostics.Process.GetCurrentProcess();
+        rig.Core.Start(new(0, 76, 0));
+        // also for a launcher that was closed and opened again
+        rig.Core.Dispose();
+        rig.Core = rig.Open();
+        Check.Equal(new Version(0, 76, 0), rig.Core.Running());
+        Check.Equal("game", Fails(() => rig.Core.Start(new(0, 75, 0))));
+        Check.Equal("game", Fails(() => rig.Core.Remove(new(0, 76, 0))));
+        rig.Core.Remove(new(0, 75, 0));
+        // the number of a process that ended, or that another one has now
+        File.WriteAllText(Path.Combine(rig.Home, "running"), $"0.76.0|{System.Environment.ProcessId}|1");
+        Check.That(rig.Core.Running() is null, "another start time");
+        File.WriteAllText(Path.Combine(rig.Home, "running"), "rubbish");
+        Check.That(rig.Core.Running() is null, "unreadable");
+        rig.Core.Remove(new(0, 76, 0));
+        Check.Equal(0, rig.Core.Installer.Installed().Count);
+    }
+
+    [Test]
+    public static void RefusesAReleaseThatIsStillUploading()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0", uploading: true);
+        Check.Equal("incomplete", Fails(() => rig.Install("0.75.0")));
+        Check.Equal(0, rig.Core.Installer.Installed().Count);
+    }
+
+    [Test]
+    public static void SaysWhenGitHubAsksForPatience()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        foreach (var status in new[] { 403, 429 })
+        {
+            rig.Server.Status = status;
+            Check.Equal("limit", Fails(() => rig.Core.Refresh().GetAwaiter().GetResult()));
+        }
+        rig.Server.Status = 500;
+        Check.Equal("network", Fails(() => rig.Core.Refresh().GetAwaiter().GetResult()));
+    }
+
+    [Test]
+    public static void LeavesNoHalfVersionAndKnowsAFullDisk()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0", badSum: true);
+        Check.Equal("checksum", Fails(() => rig.Install("0.75.0")));
+        Check.Equal(0, Directory.GetDirectories(Path.Combine(rig.Home, "versions")).Length);
+        foreach (var code in new[] { 39, 112, 28 }) Check.That(LauncherException.Full(new IOException("x", unchecked((int)0x80070000) | code)), "full " + code);
+        Check.That(!LauncherException.Full(new IOException("x", unchecked((int)0x80070020))), "in use is not full");
+    }
+
     [Test]
     public static void EveryReasonHasAText()
     {
-        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning" })
+        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning", "game", "limit" })
             Check.That(LauncherTexts.Get("launcher.error." + reason) != "launcher.error." + reason, reason);
     }
 }

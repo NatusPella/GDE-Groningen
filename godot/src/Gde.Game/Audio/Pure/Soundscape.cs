@@ -55,6 +55,8 @@ public static class Soundscape
     /// <summary>The least seconds between two of the same interface sounds.</summary>
     public static double Cooldown(string key) => key switch
     {
-        "synth_ui_deny" => 0.6, "synth_ui_toast" => 1.2, "synth_ui_discover" => 2.5, "synth_ui_rank" => 4, "synth_ui_join" => 1.5, _ => 0,
+        "synth_ui_deny" => 0.6, "synth_ui_toast" => 1.2, "synth_ui_discover" => 2.5, "synth_ui_rank" => 4, "synth_ui_join" => 1.5,
+        // asked for every frame while the plane hangs slow: once per playing, not sixty voices a second
+        "vliegtuig_overtrek" => 3.1, _ => 0,
     };
 }

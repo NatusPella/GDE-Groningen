@@ -82,7 +82,8 @@ public static class WheelRollTests
         string[] allowed =
         [
             "Activities/GhostCar.cs", // a see-through ghost of an earlier lap
-            "Catalogue.cs", "Combat/CyclistView.cs", "LineUp.cs", "Main.Garage.cs", "Main.Player.cs", "Province/ProvinceView.cs",
+            "Catalogue.cs", "Combat/CyclistView.cs", "Forum/ForumView.Under.cs", // parked in the car park and the bike store
+             "LineUp.cs", "Main.Garage.cs", "Main.Player.cs", "Province/ProvinceView.cs",
             "Register/ModelRegister.cs", "SideJobs/SideJobsView.cs", "Ui/Shops/VehiclePreviewView.cs", "VehicleModels/BikeModels.cs",
             "VehicleModels/VehicleFleet.cs", "VehicleSheet.cs",
             "Props.cs", "TileStreamer.cs", "VehicleModels/ParkedBikes.cs", // parked bikes

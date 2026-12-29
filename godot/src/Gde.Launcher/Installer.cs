@@ -101,6 +101,10 @@ public sealed class Installer(string home, Platform platform, Downloads download
     public async Task Install(Release release, Action<InstallProgress>? progress = null, CancellationToken cancel = default)
     {
         var sums = ReleaseList.Checksums(await downloads.Text(release.Sums.Url, cancel).ConfigureAwait(false));
+        // a release that is still being uploaded lists parts in the checksums that are not there yet
+        var stem = $"GDE-Groningen-{release.Version.ToString(3)}-data-";
+        if (!release.Old && sums.Keys.Count(n => n.StartsWith(stem, StringComparison.Ordinal) && n.EndsWith(".zip", StringComparison.Ordinal)) > release.Data.Count)
+            throw new LauncherException("incomplete");
         var files = release.Data.Prepend(release.Program).ToArray();
         var wanted = files.Select(f => Expected(f, sums)).ToArray();
         var installed = Installed().Where(i => i.Version != release.Version).ToArray();
@@ -116,9 +120,24 @@ public sealed class Installer(string home, Platform platform, Downloads download
             if (!wanted.Contains(Path.GetFileNameWithoutExtension(file))) File.Delete(file);
         Delete(staging);
         Directory.CreateDirectory(staging);
-        // the zips and what comes out of them; data is compressed already
-        if (Free() is { } free && free < total * 2 + total / 5) throw new LauncherException("space");
+        // the zips and what comes out of them; data is compressed already. What an earlier try fetched is there already
+        var fetched = Directory.EnumerateFiles(cache).Sum(f => new FileInfo(f).Length);
+        if (Free() is { } free && free < total * 2 + total / 5 - fetched) throw new LauncherException("space");
 
+        try
+        {
+            await Build(release, files, wanted, reuse, total, cache, staging, progress, cancel).ConfigureAwait(false);
+        }
+        finally
+        {
+            // after a failure the half-built version would only take room; the downloads stay for the next try
+            Delete(staging);
+        }
+    }
+
+    private async Task Build(Release release, ReleaseFile[] files, string[] wanted, (string Folder, InstalledPart Part)?[] reuse, long total,
+        string cache, string staging, Action<InstallProgress>? progress, CancellationToken cancel)
+    {
         var parts = new List<InstalledPart>();
         long before = 0;
         for (var i = 0; i < files.Length; i++)
@@ -198,7 +217,7 @@ public sealed class Installer(string home, Platform platform, Downloads download
         }
         catch (IOException e)
         {
-            throw new LauncherException((e.HResult & 0xFFFF) is 112 or 28 ? "space" : "disk", e);
+            throw new LauncherException(LauncherException.Full(e) ? "space" : "disk", e);
         }
     }
 

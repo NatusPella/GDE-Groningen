@@ -8,7 +8,7 @@ public sealed partial class AudioDirector
     [
         "zomer_vogels", "zomer_stadsvogels", "zomer_insecten", "regen_motregen", "regen_bui", "regen_plens", "regen_auto", "regen_dak",
         "stad_nacht_nl", "wind_gras", "golfjes_oever", "menigte_gemurmel", "kikkers_nacht", "ruimte_binnen", "kermis_lawaai",
-        "synth_traffic", "synth_industry", "synth_surf", "synth_reed", "synth_water", "synth_terrace", "synth_bikes", "synth_machine",
+        "synth_traffic", "synth_industry", "synth_surf", "synth_reed", "synth_harbour", "synth_terrace", "synth_bikes", "synth_machine",
     ];
 
     private readonly Loop[] _beds = new Loop[(int)Bed.Count];
@@ -83,6 +83,6 @@ public sealed partial class AudioDirector
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
         // the surroundings give way to speech, down to under half
-        BusLevel(_ambienceBus, Ambience ? Mix.Ambience * (1 - 0.55 * _speechLevel) : 0);
+        BusLevel(_ambienceBus, Ambience ? Mix.Ambience * (1 - 0.55 * _speechLevel) * (1 - _bang) : 0);
     }
 }

@@ -102,7 +102,18 @@ public static partial class ReleaseList
         return [.. part.Where(l => l.StartsWith("- ", StringComparison.Ordinal) || l.StartsWith("* ", StringComparison.Ordinal))
             .Select(l => Link().Replace(l[2..], "$1").Replace("**", "").Replace("`", "").Trim())
             .Where(l => l.Length > 0).Take(12)
-            .Select(l => l.Length <= 240 ? l : l[..l.LastIndexOf(' ', 237)] + "...")];
+            .Select(Shorten)];
+    }
+
+    /// <summary>On a word where there is one; a long address or a run of characters without spaces is cut anywhere.</summary>
+    private static string Shorten(string line)
+    {
+        if (line.Length <= 240) return line;
+        var space = line.LastIndexOf(' ', 237);
+        var end = space > 0 ? space : 237;
+        // not in the middle of a character of two halves
+        if (char.IsHighSurrogate(line[end - 1])) end--;
+        return line[..end] + "...";
     }
 
     private static string? Text(JsonElement of, string name) =>

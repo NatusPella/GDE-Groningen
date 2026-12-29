@@ -370,6 +370,10 @@ export function getSaveStore() {
   return store;
 }
 
+export function getSaveIdbBackend() {
+  return makeSaveBackendFrom(getSaveOpener());
+}
+
 let slotBackend;
 // The single top-level slot IndexedDB backend of this window (or null without IndexedDB).
 export function getSlotIdbBackend() {

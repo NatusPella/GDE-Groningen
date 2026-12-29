@@ -29,7 +29,20 @@ public sealed partial class InteriorSystem
             if (v.Bag.Count > 0) GetAway(player, v, context);
         }
         foreach (var home in _homes.Values)
+        {
             if (home.Open) TickResident(home, context, dt);
+            if (home.ReportIn > 0 && (home.ReportIn -= dt) <= 0) ComeRound(home, context);
+        }
+    }
+
+    // knocking somebody down only buys a minute (ADR 0068: nothing more is shown)
+    private void ComeRound(Home home, SimContext context)
+    {
+        home.ReportIn = 0;
+        if (!_visitors.TryGetValue(home.ReportAbout, out var v)) return;
+        Notice(context, v.Id, InteriorText.ComeRound);
+        context.Publish(new PoliceOffence(new PlayerId(v.Id), Offence.ResidentReport, home.Plan.Door));
+        Remember(v, home, context);
     }
 
     private void GetAway(Player player, Visitor v, SimContext context)

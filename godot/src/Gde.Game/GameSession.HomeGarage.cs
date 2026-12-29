@@ -59,7 +59,9 @@ public sealed class HomeGarageStock(GameSession session) : ISystem
         foreach (var (spec, record) in mine)
         {
             if (record.Parked is not null || record.Lost || !Fits(spec) || Present(owner, spec)) continue;
-            if (FreeBay() is not { } bay) return;
+            // the car of the story has its own bay straight behind the door
+            var hero = spec == "escapade" && Clear(HomeGaragePlan.HeroBay) ? HomeGaragePlan.HeroBay : ((double X, double Y, double Heading)?)null;
+            if ((hero ?? FreeBay()) is not { } bay) return;
             var placed = Vehicles.Spawn(spec, bay.X, bay.Y, bay.Heading).Id;
             _stocked.Add(placed.Value);
             context.Publish(new VehiclePlaced(owner, placed));
@@ -92,14 +94,16 @@ public sealed class HomeGarageStock(GameSession session) : ISystem
     private (double X, double Y, double Heading)? FreeBay()
     {
         foreach (var bay in HomeGaragePlan.Bays)
-        {
-            var free = true;
-            var list = Vehicles.Vehicles;
-            for (var i = 0; i < list.Count; i++)
-                if (Math.Abs(list[i].Position.X - bay.X) < Taken && Math.Abs(list[i].Position.Y - bay.Y) < Taken) free = false;
-            if (free) return bay;
-        }
+            if (Clear(bay)) return bay;
         return null;
+    }
+
+    private bool Clear((double X, double Y, double Heading) bay)
+    {
+        var list = Vehicles.Vehicles;
+        for (var i = 0; i < list.Count; i++)
+            if (Math.Abs(list[i].Position.X - bay.X) < Taken && Math.Abs(list[i].Position.Y - bay.Y) < Taken) return false;
+        return true;
     }
 
     private void Empty()

@@ -392,6 +392,15 @@ public partial class Main
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;
+            // --open=tower:5@5 opens the lift of the home tower on that floor, apartment:502@5 rides up to that flat
+            case "tower":
+                OpenTower();
+                _towerPages.Floor = int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0;
+                return;
+            case "apartment":
+                _sheet?.Close();
+                _room!.ToApartment(Me, "tower:" + name, false);
+                return;
             // after host: --open=mate:home:toren@5 puts a second player in that room, to see the two of them
             case "mate":
                 var second = new Gde.Core.PlayerId(2);
@@ -647,6 +656,9 @@ public partial class Main
             GD.Print("inside: " + string.Join(' ', found.GroupBy(p => p.Key).Select(g => $"{g.Key}={g.Count()}")));
             return;
         }
+        // for a picture of the same building from the street: where its door is and which way it faces
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"inside: {plan.Key} door {plan.Door.X:0.0},{plan.Door.Y:0.0} faces {plan.Frame.Nx:0.00},{plan.Frame.Ny:0.00}"));
         var at = plan.Frame.ToWorld(0, 1.4);
         Relocate(new Gde.Core.WorldPos(at.X, at.Y));
         _cameraYaw = Math.Atan2(-plan.Frame.Nx, -plan.Frame.Ny) + yaw;

@@ -60,6 +60,7 @@ public sealed partial class AudioDirector : Node
     private WorldPos _listener;
     private AudioListener3D _ears = null!;
     private int _nextSpatial, _nextFlat;
+    private double _bang;
     private double _now, _speechLevel, _master = 1, _music = 1, _sfxVolume = Mix.DefaultSfxSlider, _voiceVolume = 1;
     private bool _muted;
 
@@ -197,7 +198,7 @@ public sealed partial class AudioDirector : Node
     private bool Sound(string key, WorldPos? position, double gain, bool arrived, double pitch = 1)
     {
         var synthetic = key.StartsWith("synth_", StringComparison.Ordinal);
-        if (!synthetic && !_sfx.ContainsKey(key)) key = Variant(key);
+        if (!_sfx.ContainsKey(key) && (!synthetic || Array.IndexOf(Synth.Keys, key) < 0)) key = Variant(key);
         if (!_sfx.TryGetValue(key, out var info))
         {
             if (!synthetic || Array.IndexOf(Synth.Keys, key) < 0) return false;
@@ -216,6 +217,9 @@ public sealed partial class AudioDirector : Node
         if (gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < gap) return false;
         if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
+        // a shot close by pushes the surroundings back for a moment (duckAmbience of game/js/audio.js)
+        if (distance < 12 && key.StartsWith("synth_gun_", StringComparison.Ordinal) && key != "synth_gun_echo")
+            _bang = Math.Max(_bang, key.StartsWith("synth_gun_shotgun", StringComparison.Ordinal) ? 0.55 : 0.3);
         Sounded?.Invoke(key, position);
         // a little variation each time: pitch 4 percent, level 1.5 dB
         var rate = (float)((1 + (_random.NextDouble() * 2 - 1) * 0.04) * pitch);
@@ -249,7 +253,7 @@ public sealed partial class AudioDirector : Node
     private string Variant(string group)
     {
         if (!_variants.TryGetValue(group, out var keys))
-            _variants[group] = keys = _sfx.Keys.Where(k => k.StartsWith(group + "_", StringComparison.Ordinal) && int.TryParse(k.AsSpan(group.Length + 1), out _)).ToList();
+            _variants[group] = keys = (group.StartsWith("synth_", StringComparison.Ordinal) ? Synth.Keys : (IEnumerable<string>)_sfx.Keys).Where(k => k.StartsWith(group + "_", StringComparison.Ordinal) && int.TryParse(k.AsSpan(group.Length + 1), out _)).ToList();
         if (keys.Count == 0) return group;
         var index = _random.Next(keys.Count);
         if (keys.Count > 1 && index == _lastVariant.GetValueOrDefault(group, -1)) index = (index + 1) % keys.Count;
@@ -335,6 +339,7 @@ public sealed partial class AudioDirector : Node
         UpdateChatter(delta);
         UpdateOneShots(delta);
         DuckCategories();
+        _bang = Math.Max(0, _bang - delta * 1.2);
     }
 
     /// <summary>The radio choices to keep in the save game.</summary>

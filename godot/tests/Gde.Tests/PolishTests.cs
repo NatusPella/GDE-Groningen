@@ -81,4 +81,12 @@ public static class PolishTests
         Check.That(Math.Abs(Pixels(200) - LabelScale.MinPixels) < 0.01, $"far {Pixels(200)}");
         Check.Equal(LabelScale.MaxLetters, LabelScale.Short(new string('a', 60)).Length);
     }
+
+    [Test]
+    public static void AMarkerNeverGrowsOverTheViewCloseBy()
+    {
+        double Pixels(double distance) => 0.384 * 1080 / (2 * distance * Math.Tan(Math.PI * 65 / 360)) * LabelScale.Marker(distance, 65, 1080, 0.384);
+        Check.That(Math.Abs(Pixels(2) - LabelScale.MarkerShare * 1080) < 0.01, $"close {Pixels(2)}");
+        Check.Equal(1.0, LabelScale.Marker(30, 65, 1080, 0.384), "far off it keeps its own size");
+    }
 }

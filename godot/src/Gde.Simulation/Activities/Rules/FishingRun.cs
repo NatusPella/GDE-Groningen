@@ -6,7 +6,8 @@ namespace Gde.Activities;
 public sealed class FishingRun : ActivityRun
 {
     private const double WaitMin = 2.5, WaitMax = 7, CastTime = 0.8, ScareTime = 1.6, Base = 0.2, PerKg = 0.2,
-        PriceScale = 0.6, GrowthPerSpecies = 0.03, GrowthMax = 1.8;
+        // about 12 to 20 euros a minute, under a taxi (owner, 29-12; the JavaScript game pays 0.6)
+        PriceScale = 1.8, GrowthPerSpecies = 0.03, GrowthMax = 1.8;
     private const int NewSpeciesXp = 6;
     private static readonly double[] RarityValue = [1, 1.6, 3, 8];
     private static readonly int[] RarityXp = [1, 2, 6, 15];

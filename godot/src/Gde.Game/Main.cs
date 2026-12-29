@@ -149,7 +149,7 @@ public partial class Main : Node3D
         if (args.TryGetValue("--occlusion", out var occlusion)) _occlusion = occlusion != "off";
         _stand = args.ContainsKey("--stand");
         _streamer.PrepareProps();
-        LoadClock.Step("street models");
+        LoadClock.Step("street-models");
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);

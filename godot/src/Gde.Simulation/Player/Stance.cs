@@ -18,6 +18,8 @@ public sealed class Stance
     /// <summary>Height above the ground of a jump.</summary>
     public double Height { get; private set; }
     public bool Airborne => Height > 0 || _rising > 0;
+    /// <summary>A jump on its way up.</summary>
+    public bool Rising => _rising > 0;
     public bool Crouching { get; private set; }
 
     public double Eye => (Crouching ? CrouchEye : StandEye) + Height;

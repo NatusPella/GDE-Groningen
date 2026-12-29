@@ -10,6 +10,7 @@ import { launcherManifest } from '../godot/scripts/launcher_manifest.mjs';
 import { dataScript } from '../godot/scripts/installer_data.mjs';
 import { checkRelease } from './release/ci_checks.mjs';
 import { bouwManifest } from './update_manifest.mjs';
+import * as releaseversion from './lib/releaseversion.mjs';
 import { buildNotes, main as notities } from './release/release_notes.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -147,6 +148,26 @@ for (const arg of ['--shots', '--shot-at', '--press', '--open', '--title', '--de
   assert.ok(testArgs.includes(`"${arg}"`), `het spel leest ${arg}`);
 }
 
+// update_manifest does not need game/js; as long as the JavaScript game exists, both copies must agree
+if (fs.existsSync(new URL('../game/js/updatecheck.js', import.meta.url))) {
+  const js = await import('../game/js/updatecheck.js');
+  assert.equal(releaseversion.RELEASE_PREFIX, js.RELEASE_PREFIX);
+  for (const v of ['0.75.0', 'v1.2.3-proef.1', 'dev', ''])
+    assert.deepEqual(releaseversion.parseVersie(v), js.parseVersie(v), v);
+  assert.ok(releaseversion.isNieuwer('0.75.0', '0.74.1') && !releaseversion.isNieuwer('0.74.1', '0.75.0'));
+}
+assert.ok(!read('scripts/update_manifest.mjs').includes('../game/js/'), 'update_manifest zonder game/js');
+
+// the AppImage: pinned tools with checksums, the tar.gz stays (the launcher installs that one)
+const pakket = workflow('godot-pakket');
+assert.ok(pakket.includes('godot/scripts/appimage.sh'), 'de pakketworkflow maakt de AppImage');
+for (const pin of [/APPIMAGETOOL_SHA256: [0-9a-f]{64}\n/, /RUNTIME_SHA256: [0-9a-f]{64}\n/]) assert.match(pakket, pin);
+assert.ok(!/releases\/download\/continuous/.test(pakket), 'vaste versies');
+assert.match(read('godot/scripts/appimage.sh'), /--runtime-file "\$APPIMAGE_RUNTIME"/);
+assert.match(read('godot/src/Gde.Game/GamePaths.cs'), /"APPIMAGE"/);
+const appimage = buildNotes({ godot: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] }).notes;
+assert.ok(appimage.includes('GDE-Groningen-1.2.3-x86_64.AppImage') && appimage.includes('linux.tar.gz'));
+
 const files = [
   { file: 'gde/data/wereld/manifest.json', bytes: 1 },
   { file: 'gde/data/wereld/1_1.gtl', bytes: 60 },
@@ -176,8 +197,15 @@ const full = bouwManifest({
   datum: '2026-01-01',
   assets: [...assets, 'GDE-Groningen-1.2.3-windows-setup.exe', 'GDE-Groningen-1.2.3-android.apk'],
 });
-assert.ok(full.downloads.windows.endsWith('-windows-setup.exe') && full.downloads.android.endsWith('.apk'));
+assert.ok(full.downloads.windows.endsWith('-windows-setup.exe') && full.downloads.android === full.pagina);
 assert.ok(!full.downloads['windows-portable'], 'geen portable');
+const split = bouwManifest({
+  tag: 'v1.2.3',
+  datum: '2026-01-01',
+  assets: [...assets, 'GDE-Groningen-1.2.3-android.apk'],
+});
+assert.equal(split.downloads['windows-zip'], split.pagina, 'een zip zonder wereld: de releasepagina');
+assert.equal(split.downloads.android, split.pagina, 'eerst de saves exporteren: de releasepagina');
 const both = bouwManifest({
   tag: 'v1.2.3',
   datum: '2026-01-01',

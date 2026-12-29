@@ -48,6 +48,9 @@ public static class CombatMath
         return new RiderInjury(tier, Math.Round(damage), lie, shown ? blood : 0, shown ? spray : 0, limp);
     }
 
+    /// <summary>How hard the view kicks for a shot of this gun, next to a pistol.</summary>
+    public static double Recoil(WeaponDef weapon) => Math.Clamp(0.4 + weapon.Damage * weapon.Pellets / 40, 0.5, 2.5);
+
     /// <summary>Spread factor of the shooter's stance: crouched and still is steadiest, a sprint the wildest.</summary>
     public static double Steadiness(double speed, bool crouching, bool inVehicle)
     {

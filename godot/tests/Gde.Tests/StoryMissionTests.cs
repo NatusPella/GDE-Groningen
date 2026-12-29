@@ -188,6 +188,19 @@ public static class StoryMissionTests
     }
 
     [Test]
+    public static void LogicFixAMissionVehicleWrittenOffBeforeAnybodyGotInFails()
+    {
+        var g = Game();
+        var run = g.Reach("M01", 0);
+        for (var i = 0; i < 30 * 120 && (run.Current.Kind == StageKind.Scene || !g.Vehicles.Vehicles.Any(v => v.Lent)); i++) g.Step();
+        var vehicle = g.Vehicles.Vehicles.First(v => v.Lent);
+        Check.That(vehicle.Driver is null, "nobody got in yet");
+        vehicle.Wrecked = true;
+        g.Step(5);
+        Check.That(Failed(g, "M01.fail1"), string.Join(",", g.Failures));
+    }
+
+    [Test]
     public static void ThreeStudentsHomeFirstLosesTheRace()
     {
         var g = Game();

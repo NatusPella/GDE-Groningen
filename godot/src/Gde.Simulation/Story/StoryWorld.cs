@@ -345,7 +345,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             (x, y) = (member.Position.X + 3, member.Position.Y);
         }
         var heading = spec.Model == "sloep" && Water is { } water ? BoatHeading.Pick(x, y, spec.Heading, water) : spec.Heading;
-        state.Vehicle = vehicles.Spawn(spec.Model, x, y, heading).Id;
+        state.Vehicle = vehicles.Spawn(spec.Model, x, y, heading, lent: true).Id;
     }
 
     private static Player? Member(StoryRun run, SimContext context)
@@ -376,10 +376,11 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (v is not null)
             foreach (var m in run.Members)
                 if (v.SeatOf(m) >= 0) state.Boarded = true;
-        if (!state.Boarded || run.Current.Kind is StageKind.Scene or StageKind.Choice) return;
+        if (run.Current.Kind is StageKind.Scene or StageKind.Choice) return;
+        // lost or written off before anybody got in fails as well: there is nothing left to get into
         if (v is null) Report(run, member.Id, "vehicle:gone", context);
         else if (v.Wrecked || v.Disabled) Report(run, member.Id, "vehicle:wrecked", context);
-        else
+        else if (state.Boarded)
         {
             var near = false;
             foreach (var m in run.Members)
@@ -525,7 +526,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (state.Chased is not null) return;
             var (sx, sy) = (task.Path[0].X, task.Path[0].Y);
             var next = task.Path[1];
-            v = vehicles.Spawn(task.Look!, sx, sy, Math.Atan2(next.Y - sy, next.X - sx));
+            v = vehicles.Spawn(task.Look!, sx, sy, Math.Atan2(next.Y - sy, next.X - sx), lent: true);
             state.Chased = v.Id;
         }
         if (Member(run, context) is not { } any) return;

@@ -96,6 +96,9 @@ export function downloadKnoppen(html, manifestTekst) {
     macos: downloads.mac,
     linux: downloads.linux,
     android: downloads.android,
+    'launcher-windows': m && m.launcher && m.launcher.windows,
+    'launcher-macos': m && m.launcher && m.launcher.mac,
+    'launcher-linux': m && m.launcher && m.launcher.linux,
   };
   return String(html).replace(/(data-dl="([a-z-]+)" href=")([^"]*)"/g, (_, voor, sleutel, oud) => {
     const url = isGeldigeReleaseUrl(bestand[sleutel]) ? bestand[sleutel] : pagina || oud;

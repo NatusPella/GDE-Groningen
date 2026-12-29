@@ -13,7 +13,9 @@ public static class InviteRegistration
     public static void Install()
     {
         if (!OS.HasFeature("linux") || OS.HasFeature("android") || !OS.HasFeature("template") || !GamePaths.Packaged || DisplayServer.GetName() == "headless") return;
-        if (InviteLink.DesktopEntry(OS.GetExecutablePath()) is not { } entry) return;
+        // an AppImage runs from a mount that is gone afterwards: register the file itself
+        var program = System.Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image ? image : OS.GetExecutablePath();
+        if (InviteLink.DesktopEntry(program) is not { } entry) return;
         var folder = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "applications");
         var path = System.IO.Path.Combine(folder, File);
         try

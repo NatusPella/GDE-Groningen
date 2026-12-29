@@ -142,7 +142,7 @@ internal sealed class SoakRig : IDisposable
         var catalog = Session.Economy.Catalog;
         _foods = catalog.Items.Values.Where(i => i.Kind == "food").Select(i => i.Id).Order(StringComparer.Ordinal).ToArray();
         _weapons = catalog.Items.Values.Where(i => i.Kind == "weapon").Select(i => i.Id).Order(StringComparer.Ordinal).ToArray();
-        _shopVehicles = catalog.Vehicles.Values.Where(v => v.Shop is not null).Select(v => v.Id).Order(StringComparer.Ordinal).ToArray();
+        _shopVehicles = catalog.Vehicles.Values.Where(v => !v.Starter).Select(v => v.Id).Order(StringComparer.Ordinal).ToArray();
         _jobs = catalog.Jobs.Keys.Order(StringComparer.Ordinal).ToArray();
         for (var i = 1; i <= players; i++)
         {

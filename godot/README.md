@@ -251,7 +251,8 @@ Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Su
 Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
 in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de
 tekstsleutels om aan te klikken, bijvoorbeeld `tab.settings,old.restore`) en `GDE_LAUNCHER_SHOT` (pad van de PNG).
-Kopieer eerst `branding/` en `fonts/` zoals `package_launcher.sh` doet.
+Kopieer eerst `branding/` en `fonts/` zoals `package_launcher.sh` doet. `scripts/launcher_fake_releases.mjs` is zo'n
+releaselijst op 127.0.0.1 (ook traag of met een foute controlesom); er wordt niets gepubliceerd.
 
 ## Saves en samen spelen
 

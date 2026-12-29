@@ -1,7 +1,7 @@
 namespace Gde.Game.Audio;
 
 /// <summary>Sounds the game has no recording for (the JavaScript game renders these itself). Pure; -1..1 per sample.</summary>
-public static class Synth
+public static partial class Synth
 {
     // the tune of the advertising taxi (reklametaxi.js): per note the sixteenth it starts on, its MIDI number and its length
     private static readonly (int Step, int Midi, int Steps)[] JingleLead =
@@ -31,7 +31,9 @@ public static class Synth
 
     public static readonly string[] Keys =
     [
-        "synth_pistol", "synth_rapid", "synth_shotgun", "synth_explosion", "synth_carbid", "synth_crash", "synth_punch",
+        "synth_gun_pistol_0", "synth_gun_pistol_1", "synth_gun_pistol_2", "synth_gun_rapid_0", "synth_gun_rapid_1", "synth_gun_rapid_2",
+        "synth_gun_shotgun_0", "synth_gun_shotgun_1", "synth_gun_echo", "synth_dry", "synth_reload", "synth_hit_body", "synth_hit_mark", "synth_kill",
+        "synth_land", "synth_wade_0", "synth_wade_1", "synth_wade_2", "synth_swim_0", "synth_swim_1", "synth_harbour", "synth_explosion", "synth_carbid", "synth_crash", "synth_punch",
         "synth_swing", "synth_clank", "synth_ricochet", "synth_water", "synth_bell", "synth_howl", "synth_heron", "synth_seal", "synth_purr", "synth_yip", "synth_quake", "synth_rumble",
         "synth_lure0", "synth_lure1", "synth_lure2", "synth_pickup", "synth_heartbeat", "synth_breath",
         "synth_sting_start", "synth_sting_step", "synth_sting_fail", "synth_sting_medal",
@@ -44,10 +46,12 @@ public static class Synth
 
     /// <summary>The beds that are played round and round.</summary>
     public static bool Loops(string key) =>
-        key is "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine";
+        key is "synth_harbour" or "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine";
 
-    public static (double Seconds, float[] Samples) Render(string key, int rate = 22050)
+    public static (double Seconds, float[] Samples) Render(string key, int rate = 0)
     {
+        if (rate <= 0) rate = Rate(key);
+        if (Effect(key, rate) is { } made) return (made.Length / (double)rate, Level(made));
         var seconds = key switch
         {
             "synth_pistol" => 0.3, "synth_rapid" => 0.16, "synth_shotgun" => 0.6, "synth_explosion" => 1.8, "synth_carbid" => 2.2,
@@ -55,7 +59,7 @@ public static class Synth
             "synth_sting_start" or "synth_sting_medal" => 1.4, "synth_sting_fail" or "synth_ui_rank" => 1, "synth_sting_step" or "synth_ui_discover" => 0.6,
             "synth_jingle" => 8.6,
             "synth_whistle_three" => 1.6, "synth_burner" => 1.5, "synth_splashout" or "synth_chain" => 0.7,
-            "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine" => 4,
+            "synth_harbour" or "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine" => 4,
             "synth_heartbeat" => 0.4, "synth_breath" => 1.2,
             _ => 0.25,
         };
@@ -136,6 +140,8 @@ public static class Synth
                 "synth_splashout" => (noise - low * 0.5) * (Decay(0.18) + 0.3 * Math.Exp(-Math.Abs(t - 0.35) / 0.06)) * 0.3,
                 "synth_burner" => (low * 2 + noise * 0.25) * Math.Sin(Math.PI * t / seconds) * 0.5,
                 // beds of the surroundings; each loops
+                // water slapping a quay: a low wash with a soft slap now and then, nothing that hisses
+                "synth_harbour" => lower * 2.2 * (0.5 + 0.5 * Swell(3)) + soft * 0.35 * Swell(5) * Swell(5) * Swell(2),
                 "synth_heli" => (lower * 6 + low * 0.4) * Math.Pow(0.5 + 0.5 * Math.Sin(Math.Tau * 15.5 * t), 3) * 0.8,
                 "synth_traffic" => (lower * 4 + low * 0.25 * Swell(3)) * 0.5,
                 "synth_industry" => (Tone(50) * 0.4 + Tone(100) * 0.25 + lower * 2) * 0.35,
@@ -158,7 +164,7 @@ public static class Synth
             }
             // no click at the end
             var fade = key is "synth_rumble" or "synth_crackle" || seconds >= 4 && key != "synth_quake" ? 1 : Math.Min(1, (seconds - t) / 0.02);
-            var sample = (float)Math.Clamp(value * fade, -1, 1);
+            var sample = (float)(value * fade);
             if (i < samples.Length) samples[i] = sample;
             else surplus[i - samples.Length] = sample;
         }
@@ -167,14 +173,35 @@ public static class Synth
             var w = (float)i / seam;
             samples[i] = samples[i] * w + surplus[i] * (1 - w);
         }
-        return (seconds, samples);
+        return (seconds, Level(samples));
     }
+
+    // nothing is ever cut off at full scale: a sound that would be is turned down as a whole
+    private static float[] Level(float[] samples)
+    {
+        var peak = 0f;
+        foreach (var s in samples) peak = Math.Max(peak, Math.Abs(s));
+        if (peak > Ceiling)
+            for (var i = 0; i < samples.Length; i++) samples[i] *= Ceiling / peak;
+        return samples;
+    }
+
+    private const float Ceiling = 0.89f;
 
     /// <summary>Level, reference distance and range in metres, and minimum gap, like an entry of sfx.json.</summary>
     public static (string Category, double Gain, double Reference, double Range, double Gap) Info(string key) => key switch
     {
-        "synth_pistol" or "synth_rapid" => ("wapen", 0.8, 12, 300, key == "synth_rapid" ? 0.05 : 0.08),
-        "synth_shotgun" => ("wapen", 0.9, 14, 350, 0.1),
+        _ when key.StartsWith("synth_gun_rapid", StringComparison.Ordinal) => ("wapen", 0.8, 12, 300, 0.05),
+        "synth_gun_echo" => ("wapen", 1, 20, 350, 0.18),
+        _ when key.StartsWith("synth_gun_", StringComparison.Ordinal) => ("wapen", 0.9, 14, 350, 0.06),
+        "synth_dry" => ("wapen", 0.5, 4, 30, 0.25),
+        "synth_reload" => ("wapen", 0.6, 4, 40, 0.3),
+        "synth_hit_body" => ("wapen", 0.7, 8, 120, 0.04),
+        "synth_hit_mark" => ("ui", 0.45, 5, 60, 0.06),
+        "synth_kill" => ("ui", 0.6, 5, 60, 0.1),
+        "synth_land" => ("voetstap", 0.9, 3, 30, 0.1),
+        _ when key.StartsWith("synth_wade", StringComparison.Ordinal) => ("voetstap", 0.8, 3, 30, 0),
+        _ when key.StartsWith("synth_swim", StringComparison.Ordinal) => ("water", 0.55, 4, 40, 0.2),
         "synth_explosion" or "synth_carbid" => ("explosie", 1, 25, 900, 0.1),
         "synth_crash" => ("voertuig", 0.9, 10, 160, 0.25),
         "synth_bell" => ("spoor", 0.6, 8, 180, 1),
