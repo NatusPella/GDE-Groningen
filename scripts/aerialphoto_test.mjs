@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { decodeJpeg } from './lib/jpeg_baseline.mjs';
-import { aerialPixels, polygonMedianRgb, tileRdBbox, getMapUrl, aerialPath } from './world/aerialphoto.mjs';
+import { aerialPixels, polygonMedianRgb, tileRdBbox, getMapUrl, aerialPath, GRID } from './world/aerialphoto.mjs';
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
@@ -83,6 +83,17 @@ try {
   ok(m && m.rgb.every((v, k) => Math.abs(v - expected[k]) <= 1), `mediaan linksonder ${m && m.rgb} != ${expected}`);
   ok(polygonMedianRgb([[-600, 100], [-500, 100], [-500, 200]], opts) === null, 'geen foto: geen mediaan');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+
+// the copy of the grid in aerialphoto.mjs is that of the game, as long as the game is there (#1919)
+if (fs.existsSync(new URL('../game/js/gdt.js', import.meta.url))) {
+  const gdt = await import('../game/js/gdt.js'), rd = await import('../game/js/rdnew.js');
+  ok(GRID.TILE_M === gdt.TILE_M && GRID.RD_ORIGIN_X === rd.RD_ORIGIN_X && GRID.RD_ORIGIN_Y === rd.RD_ORIGIN_Y, 'tile size and origin as in the game');
+  for (const [x, y] of [[0, 0], [-670.5, 75], [12345.6, -9876.5]]) {
+    const i = GRID.tileIndexX(x), j = GRID.tileIndexY(y);
+    ok(i === gdt.tileIndexX(x) && j === gdt.tileIndexY(y) && GRID.tileKey(i, j) === gdt.tileKey(i, j), `tile of ${x},${y}`);
+    ok(String(GRID.tileOrigin(i, j)) === String(gdt.tileOrigin(i, j)) && String(GRID.tileFromKey(gdt.tileKey(i, j))) === String([i, j]), `origin and key of ${x},${y}`);
+  }
+}
 
 if (fails) { console.log(`aerialphoto_test: ${fails} fout(en)`); process.exit(1); }
 console.log('aerialphoto_test: ALLES OK');
