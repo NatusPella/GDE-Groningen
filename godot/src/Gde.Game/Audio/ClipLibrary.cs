@@ -75,10 +75,12 @@ public sealed class ClipLibrary
             data[i * 2] = (byte)value;
             data[i * 2 + 1] = (byte)(value >> 8);
         }
+        // Godot plays up to and including LoopEnd. One further reads past the buffer, which the allocator of Android
+        // answers with a crash on the audio thread as soon as a long loop comes round.
         return new AudioStreamWav
         {
             Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data,
-            LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled, LoopEnd = loop ? samples.Length : 0,
+            LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled, LoopEnd = loop ? samples.Length - 1 : 0,
         };
     }
 
