@@ -118,4 +118,26 @@ public static class HomeGarageTests
         open = true;
         Check.Equal(shut - 1, walls.Walls(dx, dy, 1.5, found), "the leaf is gone when it is up");
     }
+
+    [Test]
+    public static void TheCarOfTheStoryDrivesStraightOutOfTheGarage()
+    {
+        var data = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src"));
+        var session = new GameSession(Check.World(), data, Path.GetTempPath());
+        var me = new PlayerId(1);
+        var (bx, by, heading) = HomeGaragePlan.HeroBay;
+        var player = session.Simulation.Join(me, "een");
+        player.Position = new WorldPos(bx, by);
+        for (var i = 0; i < 90; i++) session.Step();
+        var car = session.Vehicles.Spawn("mug", bx, by, heading);
+        session.Simulation.Enqueue(new EnterVehicle(me, car.Id, 0));
+        session.Step();
+        Check.That(session.Vehicles.VehicleOf(me) is not null, "got in");
+        for (var i = 0; i < 240 && HomeGaragePlan.Inside(car.X, car.Y); i++)
+        {
+            session.Simulation.Enqueue(new DriveCommand(me, 0.4, 0, 0, 0, 0, false, false, false, 0, false, false));
+            session.Step();
+        }
+        Check.That(!HomeGaragePlan.Inside(car.X, car.Y), $"out of the garage, stands at {car.X - bx:0.0}, {car.Y - by:0.0} from its bay");
+    }
 }
