@@ -14,7 +14,8 @@ runs:
       env:
         GODOT_VERSION: '4.8'
         GODOT_SHA_LINUX: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
-        GODOT_SHA_MACOS: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
+        GODOT_SHA_MACOS_ARM64: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
+        GODOT_SHA_MACOS_X86_64: f3f4ef15a630ca09ab8fb10d33aa962e157e7a0db3b4ee4ed3131322905ea635
         GODOT_SHA_TEMPLATES: f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd
         SJABLONEN: ${{ inputs.sjablonen }}
       run: |
@@ -29,8 +30,10 @@ runs:
         }
         mkdir -p "$RUNNER_TEMP/godot"
         if [ "$RUNNER_OS" = macOS ]; then
-          editor="${name}_macos.arm64.zip"
-          fetch "$editor" "$GODOT_SHA_MACOS"
+          # one editor per architecture; an arm64 one does not start on an Intel runner
+          if [ "$RUNNER_ARCH" = X64 ]; then arch=x86_64 sha="$GODOT_SHA_MACOS_X86_64"; else arch=arm64 sha="$GODOT_SHA_MACOS_ARM64"; fi
+          editor="${name}_macos.$arch.zip"
+          fetch "$editor" "$sha"
           program="$RUNNER_TEMP/godot/Godot_mono.app/Contents/MacOS/Godot"
           templates="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable.mono"
         else

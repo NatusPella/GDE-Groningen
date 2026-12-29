@@ -148,7 +148,7 @@ game/js/tessarules.js	Boerenregels van Tessa bij mijlpalen	csharp	godot/src/Gde.
 game/js/testmenu.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/testmenulogic.js	Testmenu met URL-schakelaars	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Webontwikkelhulp	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/textfield.js	Tekstvelden voor code en adres	godot	godot/src/Gde.Game/Multiplayer/Pages.cs:LineEdit godot/src/Gde.Game/Touch/ScreenKeyboard.cs		
-game/js/texturewarm.js	Texturen en shaders vooraf klaarzetten	godot	godot/src/Gde.Game/Prejit.cs:Prejit		
+game/js/texturewarm.js	Texturen en shaders vooraf klaarzetten	godot	godot/src/Gde.World/Prejit.cs:Prejit		
 game/js/theme.js	Themanummer bij start van het spel	csharp	godot/src/Gde.Game/Audio/AudioDirector.Score.cs	PlayTheme speelt het themanummer bij Doorgaan of Nieuw spel	
 game/js/thermiek.js	Thermiekbellen	csharp	godot/src/Gde.Game/Craft/GliderSystem.cs:GliderSystem		
 game/js/thermiek3d.js	Wolkjes boven de thermiek	csharp	godot/src/Gde.Game/Craft/CraftView.cs	Wolkjes boven de thermiek zolang iemand zweeft	

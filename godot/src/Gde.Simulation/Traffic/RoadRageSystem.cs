@@ -27,6 +27,7 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
 {
     public const double Grace = 45, Cooldown = 70, CrashSpeed = 4.5, CrashChance = 0.2, HornChance = 0.12, ArmedShare = 0.3;
     private const double WalkSpeed = 3.4, ReturnSpeed = 2.6, Reach = 1.3, HitEvery = 1.4, GiveUpAfter = 16, GiveUpDistance = 32;
+    private const double StepOutSeconds = 0.9;
     private const double MercyHealth = 25, MeleeReach = 2.2, HornSeconds = 1.2, MissSpeed = 10, MissGap = 1.5;
     private const int PaidPerDay = 3;
 
@@ -223,6 +224,8 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
         if (context.Find(rage.Player) is not { Connected: true } player) return true;
         rage.Time += context.Delta;
         if (!traffic.Hold(rage.Car, 2)) return true;
+        // still getting out of the car
+        if (rage.Time < StepOutSeconds) return false;
         var to = rage.Leaving ? rage.Door : player.Position;
         double dx = to.X - rage.Position.X, dy = to.Y - rage.Position.Y, distance = Math.Sqrt(dx * dx + dy * dy);
         if (!rage.Leaving && (rage.Time >= GiveUpAfter || distance >= GiveUpDistance))

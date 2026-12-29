@@ -41,7 +41,9 @@ public sealed class BakedStore
     // only where each building is; the records themselves would be well over a hundred megabytes around the city
     private readonly Dictionary<long, (int File, int Offset)> _records = [];
     private readonly List<string> _files = [];
-    private readonly HashSet<string> _read = [];
+    // per file the records, in the order of the file
+    private readonly List<(int Offset, long Id)[]> _order = [];
+    private readonly Dictionary<string, int> _read = new(StringComparer.Ordinal);
     // the tiles of the buildings asked for last, unpacked: the ones round a player
     private const int Unpacked = 4;
     private readonly List<(int File, byte[] Data)> _recent = [];
@@ -67,7 +69,7 @@ public sealed class BakedStore
     /// <summary>Reads the buildings of a tile, such as "c_226_564". False when that tile was not baked.</summary>
     public bool ReadTile(string name)
     {
-        if (_read.Contains(name)) return true;
+        if (_read.ContainsKey(name)) return true;
         var file = Path.Combine(_directory, name + ".gin");
         if (!File.Exists(file)) return false;
         // the list of buildings is at the start of the file, the rest is left packed
@@ -82,16 +84,19 @@ public sealed class BakedStore
             zipped.ReadExactly(list);
             var r = new Reader(list, 0);
             var start = 8 + count * 16;
+            var order = new List<(int Offset, long Id)>(count);
             for (var i = 0; i < count; i++)
             {
                 var id = (long)r.U64();
                 var offset = (int)r.U32();
                 r.U32();
-                _records.TryAdd(id, (_files.Count, start + offset));
+                if (_records.TryAdd(id, (_files.Count, start + offset))) order.Add((start + offset, id));
             }
+            order.Sort();
+            _order.Add([.. order]);
             _files.Add(file);
         }
-        _read.Add(name);
+        _read.Add(name, _files.Count - 1);
         return true;
     }
 
@@ -100,33 +105,40 @@ public sealed class BakedStore
     public BakedInterior? Get(long building) =>
         _records.TryGetValue(building, out var at) ? Decode(new Reader(Tile(at.File), at.Offset)) : null;
 
-    // the fronts asked for; a collision may not unpack a tile once per building around it
-    private readonly Dictionary<long, BakedFront> _fronts = [];
-    private readonly HashSet<int> _fronted = [];
+    // the fronts per file, read on a worker: parsing a tile of them would cost milliseconds and hundreds of
+    // kilobytes inside a tick
+    private readonly Dictionary<int, Task<Dictionary<long, BakedFront>>> _fronts = [];
 
-    /// <summary>
-    /// Only the frame and the windows of a building, without decoding its rooms. The first one asked of a tile reads
-    /// all of that tile in one pass, so the rest costs nothing.
-    /// </summary>
-    public BakedFront? Front(long building)
+    /// <summary>Starts reading the fronts of a tile that was read, ahead of the first collision there.</summary>
+    public void Prefetch(string name)
     {
-        if (_fronts.TryGetValue(building, out var known)) return known;
-        if (_records.TryGetValue(building, out var at) && _fronted.Add(at.File)) ReadFronts(at.File);
-        return _fronts.GetValueOrDefault(building);
+        if (_read.TryGetValue(name, out var file)) Fronts(file);
     }
 
-    // one pass through a small window: unpacking a whole tile would cost megabytes in the middle of a collision
-    private const int HeadBytes = 8192;
-    private byte[] _window = [];
+    /// <summary>
+    /// Only the frame and the windows of a building, without decoding its rooms. A tile that was not prefetched is
+    /// read now, all of it in one pass, and waited for.
+    /// </summary>
+    public BakedFront? Front(long building) =>
+        _records.TryGetValue(building, out var at) ? Fronts(at.File).GetAwaiter().GetResult().GetValueOrDefault(building) : null;
 
-    private void ReadFronts(int file)
+    private Task<Dictionary<long, BakedFront>> Fronts(int file)
     {
-        var records = new List<(int Offset, long Id)>();
-        foreach (var (id, record) in _records)
-            if (record.File == file) records.Add((record.Offset, id));
-        records.Sort();
-        if (_window.Length == 0) _window = new byte[HeadBytes * 8];
-        using var zipped = new GZipStream(File.OpenRead(_files[file]), CompressionMode.Decompress);
+        if (!_fronts.TryGetValue(file, out var reading)) _fronts[file] = reading = Start(_files[file], _order[file]);
+        return reading;
+    }
+
+    // apart, or the closure is made on every call of Fronts
+    private static Task<Dictionary<long, BakedFront>> Start(string file, (int Offset, long Id)[] records) => Task.Run(() => ReadFronts(file, records));
+
+    // one pass through a small window: unpacking a whole tile would cost megabytes
+    private const int HeadBytes = 8192;
+
+    private static Dictionary<long, BakedFront> ReadFronts(string file, (int Offset, long Id)[] records)
+    {
+        var fronts = new Dictionary<long, BakedFront>(records.Length);
+        var window = new byte[HeadBytes * 8];
+        using var zipped = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
         // the window holds the bytes from start to start + length of the unpacked file
         int start = 0, length = 0;
         foreach (var (offset, id) in records)
@@ -134,17 +146,18 @@ public sealed class BakedStore
             if (offset + HeadBytes > start + length)
             {
                 var keep = Math.Max(0, start + length - offset);
-                if (keep > 0) Buffer.BlockCopy(_window, offset - start, _window, 0, keep);
+                if (keep > 0) Buffer.BlockCopy(window, offset - start, window, 0, keep);
                 for (var skip = offset - (start + length); skip > 0;)
                 {
-                    var read = zipped.Read(_window, 0, Math.Min(skip, _window.Length));
-                    if (read == 0) throw new InvalidDataException(_files[file]);
+                    var read = zipped.Read(window, 0, Math.Min(skip, window.Length));
+                    if (read == 0) throw new InvalidDataException(file);
                     skip -= read;
                 }
-                (start, length) = (offset, keep + zipped.ReadAtLeast(_window.AsSpan(keep), _window.Length - keep, throwOnEndOfStream: false));
+                (start, length) = (offset, keep + zipped.ReadAtLeast(window.AsSpan(keep), window.Length - keep, throwOnEndOfStream: false));
             }
-            _fronts[id] = Head(new Reader(_window, offset - start));
+            fronts[id] = Head(new Reader(window, offset - start));
         }
+        return fronts;
     }
 
     private static BakedFront Head(Reader r)

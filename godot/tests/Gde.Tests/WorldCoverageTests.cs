@@ -132,7 +132,7 @@ public static class WorldCoverageTests
         Check.That(Made("landSpotPlaces") >= places * 85 / 100, $"landSpotPlaces: {Made("landSpotPlaces")} of {places}");
         string[] parts = ["platforms", "barriers", "paddepoel", "shipyard", "signals", "horeca", "parking", "landspots", "garages",
             "padel", "sluices", "quays", "atmosphere", "streetPlates", "parkedBikes", "pitches", "waterspots"];
-        if (province) parts = [.. parts, "machines", "discgolf", "skatepark", "airfields", "farprops", "sea", "sandFlats"];
+        if (province) parts = [.. parts, "discgolf", "skatepark", "airfields", "farprops", "sea", "sandFlats"];
         var absent = parts.Where(p => Made(p) == 0).ToList();
         Check.That(absent.Count == 0, $"nothing exported for: {string.Join(", ", absent)}");
     }

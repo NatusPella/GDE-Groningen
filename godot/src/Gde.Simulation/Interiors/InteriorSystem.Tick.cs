@@ -5,6 +5,9 @@ namespace Gde.Interiors;
 
 public sealed partial class InteriorSystem
 {
+    // further in one tick than anybody walks or runs, and further from the door than any building is deep
+    private const double Jumped = 150;
+
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
@@ -12,7 +15,10 @@ public sealed partial class InteriorSystem
         {
             var player = context.Players[p];
             if (!player.Connected || !_visitors.TryGetValue(player.Id.Value, out var v)) continue;
-            v.Moving = player.Position.DistanceTo(v.LastPosition) / dt > 0.3;
+            var moved = player.Position.DistanceTo(v.LastPosition);
+            v.Moving = moved / dt > 0.3;
+            // taken away from inside (fast travel, a story warp): the building does not come along
+            if (moved > Jumped && v.Inside != 0 && _surroundings.Plan(v.Inside) is { } left && player.Position.DistanceTo(left.Door) > Jumped) Leave(v, context);
             v.LastPosition = player.Position;
             if (v.Pick is { } pick)
             {

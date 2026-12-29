@@ -52,6 +52,8 @@ internal sealed partial class TileBaker
                 if (k is "hedge" or "fence" or "guard_rail") continue;
             }
             if (Monuments.At(source[0].X, source[0].Y)?.Drops(k) == true) continue;
+            // no two shelters at one stop: the station model stands there
+            if (k == "shelter" && StationData.ShelterNear(source[0].X, source[0].Y)) continue;
             var at = Local(source[0]);
             var near = NearestRoad(at, 10);
             // things along a road face it

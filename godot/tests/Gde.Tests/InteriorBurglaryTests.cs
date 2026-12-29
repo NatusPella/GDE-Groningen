@@ -22,6 +22,18 @@ public static class InteriorBurglaryTests
     }
 
     [Test]
+    public static void TakenFarAwayFromInsideLeavesTheBuilding()
+    {
+        var rig = new Rig();
+        rig.KickOpen();
+        rig.Enter();
+        Check.That(rig.System.InsideOf(rig.Me) == rig.Home.Building, "inside");
+        rig.Put(rig.Me, new WorldPos(rig.Home.Door.X + 5000, rig.Home.Door.Y));
+        rig.Step();
+        Check.Equal(0L, rig.System.InsideOf(rig.Me));
+    }
+
+    [Test]
     public static void PickingOpensTheLockQuietly()
     {
         var rig = new Rig();

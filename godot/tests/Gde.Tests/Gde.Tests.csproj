@@ -16,7 +16,7 @@
     <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs;../../src/Gde.Game/HomeStart.cs" />
     <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Activities/CardModel.cs;../../src/Gde.Game/Activities/MatchBoard.cs;../../src/Gde.Game/Menu/PausedChoices.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
-    <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs;../../src/Gde.Game/Transit/StationBoards.cs" />
     <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs;../../src/Gde.Game/SideJobs/SideJobController.cs" />
     <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Business/EstateChores.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/PigeonGuide.cs;../../src/Gde.Game/Craft/AtcSystem.cs;../../src/Gde.Game/Craft/FlightDutySystem.cs" />
@@ -82,9 +82,10 @@
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
     <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Cutscenes/SpokenLines.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
     <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
-    <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
+    <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Coverage.cs;../../src/Gde.Game/Cutscenes/Recipes.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmBoarding.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
+    <Compile Include="../../tools/Gde.Baker/Models/Stations/StationData.cs;../../tools/Gde.Baker/Models/Stations/PlatformSets.cs" LinkBase="Baker" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
   </ItemGroup>

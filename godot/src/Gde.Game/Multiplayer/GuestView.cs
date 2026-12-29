@@ -257,7 +257,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
-        GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0)
+        GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0,
+        CrewDoors? crew = null, double now = 0, double originX = 0, double originY = 0)
     {
         sirenCount = 0;
         police.Begin();
@@ -271,6 +272,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var bike = (Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike;
             _rigs.Set(fleet, id, bike, rest.I32(), grounded(pose.Position), pose.Heading, 8);
         }
+        // the cars of the officers and the angry drivers, before the people who get out of them
+        if (crew is not null) CrewCars(crew, catalog, grounded, now, originX, originY);
         client.View.Ids(SectionKeys.Police, _ids);
         foreach (var id in _ids)
         {
@@ -282,7 +285,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             if (kind == Gde.Police.PoliceUnitKind.Foot)
             {
                 var officer = Gde.Police.PoliceIds.Unit((int)id).Value;
-                people.Set(officer, grounded(pose.Position), pose.Heading, down ? 0 : 3, (int)id,
+                if (crew is not null && crew.Out(officer, 0, pose.Position, out var stepping)) CrewFigure(people, grounded, officer, stepping, (int)id);
+                else people.Set(officer, grounded(pose.Position), pose.Heading, down ? 0 : 3, (int)id,
                     action: down ? CharacterAction.Down : CharacterAction.Move);
                 people.Police(officer);
                 continue;
@@ -300,9 +304,19 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var seed = rest.I32();
             var talking = rest.Bool();
             if (id < ExtraPeopleSection.AngryDrivers) people.Dress(id, outfits.WardenShirt, outfits.Trousers);
-            people.Set(id, grounded(pose.Position), pose.Heading, rest.F32(), seed, Gde.Pedestrians.AgeGroup.Adult,
+            var speed = rest.F32();
+            if (crew is not null && id >= ExtraPeopleSection.AngryDrivers && crew.Out(id, seed, pose.Position, out var stepping))
+                CrewFigure(people, grounded, id, stepping, seed);
+            else people.Set(id, grounded(pose.Position), pose.Heading, speed, seed, Gde.Pedestrians.AgeGroup.Adult,
                 talking ? CharacterAction.Talk : CharacterAction.Move);
         }
+        if (crew is not null)
+            foreach (var (person, pose) in crew.Leaving())
+            {
+                var officer = Gde.Police.PoliceIds.TryUnit(new EntityId(person), out var unit);
+                CrewFigure(people, grounded, person, pose, officer ? (int)unit : (int)pose.Vehicle.Id);
+                if (officer) people.Police(person);
+            }
         client.View.Ids(SectionKeys.Vehicles, _ids);
         foreach (var id in _ids)
         {
@@ -331,6 +345,39 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
                     | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
+        }
+    }
+
+    private static void CrewFigure(CharacterRenderer people, Func<WorldPos, WorldPos> grounded, long person, in Gde.Vehicles.BoardPose pose, int seed)
+    {
+        var (action, speed) = VehicleDoorView.ActionOf(pose);
+        people.Set(person, grounded(new WorldPos(pose.At.X, pose.At.Y)), pose.Heading, speed, seed, action: action);
+    }
+
+    private void CrewCars(CrewDoors crew, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded, double now, double originX, double originY)
+    {
+        crew.Begin(now, originX, originY);
+        client.View.Ids(SectionKeys.Police, _ids);
+        foreach (var id in _ids)
+        {
+            if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
+            var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
+            rest.I32();
+            rest.Bool();
+            if (rest.Bool() || kind is not (Gde.Police.PoliceUnitKind.Patrol or Gde.Police.PoliceUnitKind.Interceptor or Gde.Police.PoliceUnitKind.Roadblock)) continue;
+            crew.Car(PoliceFleet + id, catalog[Models.PoliceModel(id)], grounded(new WorldPos(pose.Position.X, pose.Position.Y)), pose.Heading, PolicePaint);
+        }
+        client.View.Ids(ExtraPeopleSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (id < ExtraPeopleSection.AngryDrivers || !TryPose(ExtraPeopleSection.Key_, id, out _, out var rest)) continue;
+            var car = rest.I32();
+            if (!TryPose(SectionKeys.Traffic, car, out var pose, out var traffic)) continue;
+            traffic.Byte();
+            var variant = traffic.I32();
+            var spec = catalog[Gde.Vehicles.TrafficRigs.Of(variant).Model];
+            var paint = Gde.Vehicles.TrafficLooks.Of(false, variant).Paint;
+            crew.Car(car, spec, grounded(pose.Position), pose.Heading, paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec));
         }
     }
 

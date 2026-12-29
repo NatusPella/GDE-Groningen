@@ -223,7 +223,7 @@ public sealed partial class GameSession
         Economy.Farm.WagonRoom = Business.Wagons.FarmRoom;
         // a goal inside a building is reached at its wall
         Clock.InScene = p => Story.MissionOf(p)?.Current.Kind == Gde.Story.StageKind.Scene;
-        Story.Solid = (x, y) => World.Terrain?.InBuilding(x, y) ?? false;
+        Story.Outline = (pinX, pinY, x, y) => World.Terrain?.OutlineDistance(pinX, pinY, x, y) ?? double.PositiveInfinity;
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
         Simulation.Add(Playlists);
 

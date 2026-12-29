@@ -100,6 +100,9 @@ public partial class CutsceneDirector : Node3D
     public Func<double, double, double, double, bool>? Clear { get; set; }
     /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
     public Func<double, double, double>? Ground { get; set; }
+    /// <summary>Water, a parked car or a fence: where no passer-by of a film may walk.</summary>
+    public Func<double, double, bool>? Unwalkable { get; set; }
+    private Gde.Vehicles.VehicleCatalog? _vehicles;
     /// <summary>Is this spot inside a building?</summary>
     public Func<double, double, bool>? Inside { get; set; }
 
@@ -108,6 +111,7 @@ public partial class CutsceneDirector : Node3D
     public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
+        _vehicles = vehicles;
         dialogue.Finished += id =>
         {
             if (id != _spoken) return;
@@ -345,12 +349,14 @@ public partial class CutsceneDirector : Node3D
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
+        if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside, Unwalkable);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground);
+        if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

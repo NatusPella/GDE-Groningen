@@ -58,7 +58,7 @@ jobs:
           - preset: Windows
             runner: ubuntu-latest
           - preset: macOS
-            runner: macos-latest
+            runner: macos-15-intel
     env:
       PRESET: ${{ matrix.preset }}
     steps:
@@ -90,7 +90,8 @@ jobs:
   desktop:
     name: Rooktest ${{ matrix.naam }}
     needs: [pakket, launcher]
-    if: github.actor == github.repository_owner
+    # each platform on its own: a runner that never came (macOS) must not skip the others
+    if: github.actor == github.repository_owner && !cancelled()
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
@@ -104,7 +105,7 @@ jobs:
           - naam: macOS
             preset: macOS
             vorm: archief
-            runner: macos-latest
+            runner: macos-15-intel
           - naam: Windows-zip
             preset: Windows
             vorm: archief
@@ -137,7 +138,9 @@ jobs:
           name: build-godot-data
           path: delen
 
+      # without the launcher of this system the game is still tested (the launcher job is red by itself)
       - uses: actions/download-artifact@v8
+        continue-on-error: true
         with:
           name: rook-launcher-${{ matrix.preset }}
           path: launcher
@@ -152,7 +155,7 @@ jobs:
           [ "$RUNNER_OS" != Windows ] || tmp="$(cygpath -u "$RUNNER_TEMP")"
           game="$tmp/spel"
           mkdir -p "$game" "$tmp/starter"
-          tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
+          [ ! -f launcher/launcher.tar.gz ] || tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
           if [ "$VORM" = installer ]; then
             mv delen/*.zip in/
             setup="$(ls in/*-windows-setup.exe)"
@@ -160,11 +163,16 @@ jobs:
             MSYS2_ARG_CONV_EXCL='*' "$setup" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -w "$game")"
           else
             case "$PRESET" in
-              Windows) unzip -q "$(ls in/*-windows.zip | grep -v server)" -d "$game" ;;
+              # the Git Bash of the Windows runners has no unzip; 7z is there
+              Windows) 7z x -y "-o$(cygpath -w "$game")" "$(ls in/*-windows.zip | grep -v server)" > /dev/null ;;
               Linux) tar xzf in/*-linux.tar.gz -C "$game" ;;
               macOS) tar xzf in/*-mac.tar.gz -C "$game"; codesign --verify --deep "$game/GDE Groningen.app" ;;
             esac
-            for zip in delen/*.zip; do unzip -q "$zip" -d "$game"; rm "$zip"; done
+            for zip in delen/*.zip; do
+              if [ "$RUNNER_OS" = Windows ]; then 7z x -y "-o$(cygpath -w "$game")" "$zip" > /dev/null
+              else unzip -q "$zip" -d "$game"; fi
+              rm "$zip"
+            done
           fi
           rm -rf in
           case "$PRESET" in
@@ -173,7 +181,7 @@ jobs:
             macOS)
               echo "SPEL=$game/GDE Groningen.app/Contents/MacOS/GDE Groningen"
               echo "STARTER=$tmp/starter/GDE Groningen Launcher.app/Contents/MacOS/GDE Groningen Launcher" ;;
-          esac >> "$GITHUB_ENV"
+          esac | { if [ -f launcher/launcher.tar.gz ]; then cat; else grep -v '^STARTER='; fi; } >> "$GITHUB_ENV"
 
       - name: Spel starten
         shell: bash
@@ -199,13 +207,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+  # OpenGL judges. The Vulkan of the emulator is software (SwiftShader) behind a translation layer, so that leg only
+  # warns. Neither says what a phone with a graphics chip does.
   android:
-    name: Rooktest Android (emulator)
+    name: Rooktest Android (emulator, ${{ matrix.renderer }})
     needs: pakket
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [opengl, vulkan]
     env:
+      RENDERER: ${{ matrix.renderer }}
       IMAGE: system-images;android-34;google_apis;x86_64
       # without this avdmanager and the emulator do not always look in the same place
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -240,31 +255,38 @@ jobs:
       - name: Emulator starten
         run: |
           set -euo pipefail
+          # without Vulkan in the device the game uses its OpenGL renderer
+          features=()
+          [ "$RENDERER" = vulkan ] || features=(-feature -Vulkan)
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$sdk/sdkmanager" --licenses > /dev/null || true
           "$sdk/sdkmanager" "platform-tools" "emulator" "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$sdk/avdmanager" create avd --force --name rook --package "$IMAGE"
           printf '%s\n' 'hw.ramSize=8192' 'vm.heapSize=576' 'disk.dataPartition.size=12G' 'hw.keyboard=yes' \
-            'hw.lcd.width=1280' 'hw.lcd.height=720' 'hw.lcd.density=240' 'hw.initialOrientation=landscape' \
+            'hw.lcd.width=854' 'hw.lcd.height=480' 'hw.lcd.density=160' 'hw.initialOrientation=landscape' \
             >> "$ANDROID_AVD_HOME/rook.avd/config.ini"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd rook -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            -gpu swiftshader_indirect ${features[@]+"${features[@]}"} -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           adb root
           timeout 120 adb wait-for-device
+          # boot_completed comes before the system is done: apps still change under it, which rebuilds the activity of
+          # a game that has just started, and Godot then quits
+          timeout 600 adb shell cmd activity wait-for-broadcast-idle || true
+          sleep 60
           # a slow emulator shows "not responding" dialogs over the game
           adb shell settings put global hide_error_dialogs 1
           adb shell input keyevent 82
 
       - name: Spel testen
         run: |
-          echo "## Rooktest Android (emulator, geen GPU)" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Rooktest Android (emulator, $RENDERER, geen GPU)" >> "$GITHUB_STEP_SUMMARY"
           apk="$(ls zips/*-android-debug.apk)"
-          bash godot/scripts/smoke_android.sh "$apk" zips rook
+          bash godot/scripts/smoke_android.sh "$apk" zips rook "$RENDERER"
 
       - name: Emulatorlog bewaren
         if: always()
@@ -275,7 +297,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: rook-Android
+          name: rook-Android-${{ matrix.renderer }}
           path: rook/**
           if-no-files-found: warn
           retention-days: 3

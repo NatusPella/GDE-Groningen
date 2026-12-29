@@ -37,7 +37,7 @@ for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
   if (/workflow_dispatch:\n\s+inputs:/.test(txt)) {
     const jobs = txt.split(/^jobs:\s*$/m)[1] || '';
     const jobCount = (jobs.match(/^ {2}[A-Za-z0-9_-]+:\s*$/gm) || []).length;
-    const guards = (jobs.match(/^ {4}if: github\.actor == github\.repository_owner/gm) || []).length;
+    const guards = (jobs.match(/^ {4}if: (\$\{\{ !cancelled\(\) && )?github\.actor == github\.repository_owner/gm) || []).length;
     assert.equal(guards, jobCount, `${f}: elke taak heeft de owner-guard (${guards}/${jobCount})`);
   }
   n++;

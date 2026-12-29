@@ -104,7 +104,7 @@ game/js/lanetaper.js	Schuine strooklijnen bij strookwissel	csharp	godot/tools/Gd
 game/js/latehooks.js	Lazy koppelingen tegen importcycli	niet-overgenomen		C# heeft dit niet nodig	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/launchchoice.js	Startkeuze Alleen of Samen	niet-overgenomen		vervangen door de knop Samen spelen op het titelscherm (godot/src/Gde.Game/Ui/TitleScreen.cs, LanGame)	Bevestigd door de eigenaar op 28-12 (vraag 4)
 game/js/launchchoiceui.js	Scherm Hoe wil je spelen	niet-overgenomen		zelfde als launchchoice	Bevestigd door de eigenaar op 28-12 (vraag 4)
-game/js/launchcompile.js	Shaders vooraf compileren	csharp	godot/src/Gde.Game/Prejit.cs Prejit		
+game/js/launchcompile.js	Shaders vooraf compileren	csharp	godot/src/Gde.World/Prejit.cs Prejit		
 game/js/leakwatch.js	Lektellers voor ontwikkeling	niet-overgenomen		dev-hulp; godot/src/Gde.Game/FrameStats.cs meet frames	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/leeftijd.js	Leeftijdsgroepen volwassenen	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Population.cs PickAge		
 game/js/leeftijdkleding.js	Kleding passend bij leeftijd	csharp	godot/src/Gde.Game/Characters/CharacterLook.cs		
@@ -474,7 +474,7 @@ game/js/parkedfade.js	Infaden geparkeerde auto's	niet-overgenomen		render-truc v
 game/js/parkedprebuild.js	Vooraf bouwen	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/parkedsyncguard.js	Bewaken synchroon laden	niet-overgenomen		JS-prestatie	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/parkeerbeleid.js	Parkeertarieven gemeente	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
-game/js/parkeerbezetting.js	Drukte op parkeerplekken per tijd	csharp	godot/src/Gde.Simulation/Vehicles/ParkingFill.cs; godot/src/Gde.Game/GameSession.Street.cs; godot/tests/Gde.Tests/ParkingFillTests.cs	plekken bezet naar uur en weekdag	
+game/js/parkeerbezetting.js	Drukte op parkeerplekken per tijd	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingOccupancy.cs; godot/src/Gde.Game/GameSession.Street.cs; godot/tests/Gde.Tests/ParkingTests.cs	plekken bezet naar uur en weekdag	
 game/js/parkeerbon.js	Parkeerbon	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
 game/js/parkeerdata.js	Parkeergegevens	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		
 game/js/parkeergarage.js	Parkeergarages	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingSystem.cs		

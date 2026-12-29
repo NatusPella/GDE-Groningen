@@ -69,6 +69,9 @@ public partial class Main
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt, stage is null && job is null && missing is null);
         WaitRing(stage);
+        var mission = _session.Story.MissionOf(Me);
+        if (_stageSting.Passed(mission?.Step.Id, mission?.Stage ?? 0, mission?.Current?.Kind is Gde.Story.StageKind.Scene or Gde.Story.StageKind.Choice))
+            _audio?.PlayFx("synth_sting_step");
         if (_nav is not null) _nav.Objective = goalAt;
         _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -197,6 +200,7 @@ public partial class Main
     }
 
     private Story.WaitCircle? _waitCircle;
+    private readonly Gde.Game.Audio.StageSting _stageSting = new();
 
     private WorldPos? FreightGoal()
     {

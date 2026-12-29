@@ -91,6 +91,64 @@ internal static class CraftShapes
         b.Box(new Vector3(width + 0.1f, height * 0.16f, front - back + 0.1f), new Vector3(0, floor + height * 0.9f, mid), Head);
     }
 
+    // a planing hull with a crowned foredeck, a sunken cockpit and a wrapped windscreen
+    private static void Speedboat(MeshBuilder b, float length, float width)
+    {
+        float hl = length / 2, hw = width / 2;
+        ReadOnlySpan<float> stations = b.Far ? [0, 0.4f, 0.75f, 1]
+            : [0, 0.04f, 0.14f, 0.16f, 0.25f, 0.34f, 0.43f, 0.5f, 0.52f, 0.6f, 0.68f, 0.75f, 0.82f, 0.88f, 0.93f, 0.97f, 1];
+        var rings = new Ring[stations.Length];
+        var sunk = new bool[stations.Length];
+        for (var i = 0; i < stations.Length; i++)
+        {
+            var t = stations[i];
+            var f = t < 0.45f ? 0.9f + 0.1f * MathF.Sin(t / 0.45f * MathF.PI / 2) : MathF.Pow(MathF.Max(0, MathF.Cos((t - 0.45f) / 0.55f * MathF.PI / 2)), 0.75f);
+            var half = MathF.Max(0.03f, hw * f);
+            var top = 0.52f + 0.2f * t * t;
+            var rise = MathF.Pow(MathF.Max(0, (t - 0.6f) / 0.4f), 2) * 0.5f;
+            sunk[i] = !b.Far && t is > 0.15f and < 0.51f;
+            var deck = sunk[i] ? top - 0.22f : top + 0.13f * f;
+            var shoulder = sunk[i] ? top + 0.02f : top + 0.09f * f;
+            var inside = sunk[i] ? half * 0.8f : half * 0.55f;
+            rings[i] = new Ring((t - 0.5f) * length, [new(half * 0.5f, -0.2f + rise), new(half * 0.9f, -0.02f + rise * 0.7f), new(half, top), new(inside, shoulder),
+                new(0, deck), new(-inside, shoulder), new(-half, top), new(-half * 0.9f, -0.02f + rise * 0.7f), new(-half * 0.5f, -0.2f + rise)]);
+        }
+        var cockpit = sunk;
+        b.Loft(rings, (r, e) => e is 0 or 7 or 8 ? (Keel, Surface.Matte)
+            : e is 3 or 4 && cockpit[r] ? (Wood, Surface.Matte) : e is 3 or 4 ? (Deck, Surface.Matte) : (White, Surface.Paint));
+        if (b.Far)
+        {
+            b.Box(new Vector3(width * 0.6f, 0.3f, 0.05f), new Vector3(0, 0.82f, 0.05f), Glass, Surface.Glass);
+            Outboard(b, -hl, 0.45f);
+            return;
+        }
+        // windscreen in three panes on a chrome frame
+        var screen = 0.04f;
+        b.Oriented(new Vector3(0, 0.86f, screen + 0.12f), new Vector3(width * 0.42f, 0.34f, 0.025f), new Basis(Vector3.Right, -0.6f), Glass, Surface.Glass);
+        b.Beam(new Vector3(-width * 0.21f, 1.0f, screen + 0.02f), new Vector3(width * 0.21f, 1.0f, screen + 0.02f), 0.035f, Chrome, Surface.Chrome);
+        foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+        {
+            b.Oriented(new Vector3(s * width * 0.29f, 0.84f, screen + 0.04f), new Vector3(width * 0.2f, 0.28f, 0.025f),
+                new Basis(Vector3.Up, s * 0.7f) * new Basis(Vector3.Right, -0.55f), Glass, Surface.Glass);
+            b.Beam(new Vector3(s * width * 0.21f, 1.0f, screen + 0.02f), new Vector3(s * width * 0.37f, 0.93f, screen - 0.14f), 0.035f, Chrome, Surface.Chrome);
+            // bucket seats
+            b.Loft(new[] { Ring.Chamfer(-length * 0.24f, 0.36f, 0.3f, 0.34f, 0.92f, 0.12f), Ring.Chamfer(-length * 0.2f, 0.4f, 0.34f, 0.34f, 0.9f, 0.12f) }
+                .Select(r => new Ring(r.Z, r.Points.Select(p => p + new Vector2(s * 0.33f, 0)).ToArray())).ToArray(), (_, _) => (Head, Surface.Matte));
+            b.Box(new Vector3(0.38f, 0.12f, 0.34f), new Vector3(s * 0.33f, 0.44f, -length * 0.155f), Head);
+            // a stripe along the topsides and a rail on the foredeck
+            b.Beam(new Vector3(s * hw * 0.99f, 0.36f, -hl + 0.1f), new Vector3(s * hw * 0.99f, 0.4f, -0.3f), 0.05f, NavRed);
+            b.Beam(new Vector3(s * hw * 0.62f, 0.76f, hl * 0.34f), new Vector3(s * hw * 0.18f, 0.84f, hl * 0.82f), 0.03f, Chrome, Surface.Chrome);
+            foreach (var z in (ReadOnlySpan<float>)[0.34f, 0.82f])
+                b.Box(new Vector3(0.025f, 0.14f, 0.025f), new Vector3(s * hw * (z < 0.5f ? 0.62f : 0.18f), z < 0.5f ? 0.69f : 0.77f, hl * z), Chrome, Surface.Chrome);
+        }
+        b.Cylinder(new Vector3(-0.33f, 0.72f, screen - 0.3f), 2, 0.13f, 0.03f, 10, Trim);
+        // the outboard motor with a rounded cowl
+        b.Loft([Ring.Chamfer(-hl - 0.32f, 0.2f, 0.16f, 0.58f, 0.86f, 0.1f), Ring.Chamfer(-hl - 0.18f, 0.3f, 0.26f, 0.52f, 0.96f, 0.12f),
+            Ring.Chamfer(-hl + 0.02f, 0.26f, 0.2f, 0.54f, 0.9f, 0.1f)], (_, _) => (Trim, Surface.Matte));
+        b.Box(new Vector3(0.09f, 0.62f, 0.12f), new Vector3(0, 0.22f, -hl - 0.16f), Chrome, Surface.Chrome);
+        NavLights(b, length, width, 0.76f);
+    }
+
     public static void Boat(MeshBuilder b, string id, float length, float width)
     {
         float hl = length / 2, hw = width / 2;
@@ -143,12 +201,7 @@ internal static class CraftShapes
                     b.Box(new Vector3(0.22f, 0.14f, 0.18f), new Vector3(s * 0.13f, 1.5f, -0.6f), Hex(0x1d55ff), s > 0 ? Surface.BeaconA : Surface.BeaconB);
                 break;
             case "speedboot":
-                Hull(b, length, width, Plan.Sloop, 0.55f, -0.2f, false);
-                b.Box(new Vector3(width * 0.66f, 0.06f, length * 0.34f), new Vector3(0, 0.62f, -length * 0.16f), Trim);
-                b.Oriented(new Vector3(0, 0.82f, 0.15f), new Vector3(width * 0.7f, 0.36f, 0.04f), new Basis(Vector3.Right, -0.5f), Glass, Surface.Glass);
-                foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Box(new Vector3(0.4f, 0.45f, 0.14f), new Vector3(s * 0.35f, 0.8f, -length * 0.22f), Head);
-                Outboard(b, -hl, 0.45f);
-                NavLights(b, length, width, 0.72f);
+                Speedboat(b, length, width);
                 break;
             case "zeilboot":
                 Hull(b, length, width, Plan.Sloop, 0.5f, -0.25f, true);

@@ -1,5 +1,8 @@
 using Gde.Core;
+using Gde.Game.Multiplayer;
 using Gde.Game.VehicleModels;
+using Gde.Police;
+using Gde.Traffic;
 using Gde.Vehicles;
 using Godot;
 
@@ -9,6 +12,58 @@ namespace Gde.Game;
 public partial class Main
 {
     private VehicleDoorView? _boarding;
+    private CrewDoors? _crewDoors;
+
+    private CrewDoors Crew
+    {
+        get
+        {
+            if (_crewDoors is null) AddChild(_crewDoors = new CrewDoors());
+            return _crewDoors;
+        }
+    }
+
+    /// <summary>The cars officers and angry drivers get out of, before <see cref="FillActors"/> draws them.</summary>
+    private void CrewCars()
+    {
+        Crew.Begin(_session.Simulation.TickCount * Simulation.TickSeconds, _originX, _originY);
+        for (var i = 0; i < _session.Police.UnitSlots; i++)
+            if (_session.Police.TryGetUnit(i, out var unit) && !unit.Down
+                && unit.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Roadblock)
+                Crew.Car(PoliceFleet + unit.Id, _session.VehicleCatalog[Models.PoliceModel(unit.Id)],
+                    Grounded(new WorldPos(unit.Position.X, unit.Position.Y)), unit.Heading, PolicePaint);
+        foreach (var rage in _session.Rage.Rages)
+            foreach (var v in _session.Traffic.Vehicles)
+                if (v.Id == rage.Car)
+                {
+                    var paint = TrafficLooks.Of(false, v.Variant).Paint;
+                    var spec = _session.VehicleCatalog[TrafficRigs.Of(v.Variant).Model];
+                    Crew.Car(v.Id, spec, Grounded(v.Position), v.Heading, paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec));
+                }
+    }
+
+    private bool CrewOut(long person, long car, WorldPos at, out BoardPose pose)
+    {
+        pose = default;
+        return _options.BoardAnimation && Crew.Out(person, car, at, out pose);
+    }
+
+    private void CrewFigure(long person, in BoardPose pose, int seed)
+    {
+        var (action, speed) = VehicleDoorView.ActionOf(pose);
+        _people.Set(person, Grounded(new WorldPos(pose.At.X, pose.At.Y)), pose.Heading, speed, seed, action: action);
+    }
+
+    private void CrewLeaving()
+    {
+        if (!_options.BoardAnimation) return;
+        foreach (var (person, pose) in Crew.Leaving())
+        {
+            var officer = person < ExtraPeopleSection.AngryDrivers;
+            CrewFigure(person, pose, officer ? (int)(person - PoliceFoot) : (int)pose.Vehicle.Id);
+            if (officer) _people.Police(person);
+        }
+    }
 
     private VehicleDoorView Boarders
     {

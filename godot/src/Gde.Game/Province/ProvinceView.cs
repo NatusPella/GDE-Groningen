@@ -138,6 +138,7 @@ public sealed partial class ProvinceView : Node3D
             UpdateSigns();
             UpdateParks();
             UpdateGarages();
+            UpdateDiscSigns();
         }
         Blink();
         UpdateAnimals(delta);
@@ -412,6 +413,26 @@ public sealed partial class ProvinceView : Node3D
                 if (Ground.IsWater(x, y)) continue;
                 people.Set(CrowdIds + park.Id * 8L + i, new WorldPos(x, y, Ground.TerrainHeight(x, y)), Math.Atan2(-cos, sin), 0, (int)(park.Id % 100000) * 31 + i);
             }
+        }
+    }
+
+    private readonly Dictionary<(double, double), Node3D> _discSigns = [];
+
+    private void UpdateDiscSigns()
+    {
+        foreach (var at in _session.Parking.Map.DiscSigns)
+        {
+            var near = Math.Abs(at.X - _focusX) < 150 && Math.Abs(at.Y - _focusY) < 150;
+            if (!near)
+            {
+                if (_discSigns.Remove(at, out var old)) old.QueueFree();
+                continue;
+            }
+            if (_discSigns.ContainsKey(at) || !Ground.Ready(at.X, at.Y)) continue;
+            var node = Place(_garages, at.X, at.Y, 0);
+            node.AddChild(new MeshInstance3D { Mesh = Cached("discsign", ProvinceMeshes.DiscSign), VisibilityRangeEnd = 150 });
+            Label(node, "P", new Vector3(0, 2.86f, 0.05f), 60, UiTheme.Paper, false);
+            _discSigns[at] = node;
         }
     }
 

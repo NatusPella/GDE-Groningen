@@ -8,7 +8,6 @@ public partial class AdTaxiView : Node3D
 {
     private const int Window = 18;
 
-    private readonly Label3D _band = Sign(0.0035f, new Color(0.1f, 0.1f, 0.1f));
     private readonly Label3D _shout = Sign(0.006f, Colors.White);
     private double _scroll;
     private string _text = "";
@@ -24,7 +23,8 @@ public partial class AdTaxiView : Node3D
         AddChild(box);
         foreach (var side in new[] { 1, -1 })
         {
-            var face = (Label3D)_band.Duplicate();
+            // no template node kept on the side: a node outside the tree is never freed and crashed the game at quit
+            var face = Sign(0.0035f, new Color(0.1f, 0.1f, 0.1f));
             face.Position = new Vector3(0, 1.75f, 0.11f * side);
             face.Rotation = new Vector3(0, side > 0 ? 0 : Mathf.Pi, 0);
             face.Name = side > 0 ? "Front" : "Back";

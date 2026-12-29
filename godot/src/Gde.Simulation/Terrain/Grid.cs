@@ -94,6 +94,21 @@ internal sealed class Shape
         return ((int)Math.Floor(Math.Min(a, b) / Row) - _row0, (int)Math.Floor(Math.Max(a, b) / Row) - _row0);
     }
 
+    /// <summary>The distance from a point to the outline, 0 on a wall; inside it counts to the nearest wall too.</summary>
+    public double OutlineDistance(double x, double y)
+    {
+        var best = double.PositiveInfinity;
+        for (var i = 0; i < _ring.Length; i++)
+        {
+            Point a = _ring[i], b = _ring[(i + 1) % _ring.Length];
+            double dx = b.X - a.X, dy = b.Y - a.Y, length = dx * dx + dy * dy;
+            var t = length > 0 ? Math.Clamp(((x - a.X) * dx + (y - a.Y) * dy) / length, 0, 1) : 0;
+            double px = a.X + dx * t - x, py = a.Y + dy * t - y;
+            best = Math.Min(best, px * px + py * py);
+        }
+        return Math.Sqrt(best);
+    }
+
     public bool Contains(double x, double y)
     {
         if (x < MinX || x > MaxX || y < MinY || y > MaxY) return false;
@@ -147,6 +162,8 @@ internal sealed class ShapeLayer
         }
         _grid = Grid.Build(entries);
     }
+
+    public Shape this[int index] => _shapes[index];
 
     /// <summary>Index of the first polygon that contains the point, or -1.</summary>
     public int Find(double x, double y)

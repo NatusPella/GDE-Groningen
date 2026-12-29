@@ -62,7 +62,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         if (@event is not InputEventKey { Pressed: true, Echo: false } key || _hintKeys.Count == 0 || !_promptCard.IsVisibleInTree()) return;
         var name = OS.GetKeycodeString(key.Keycode);
-        foreach (var hint in _hintKeys)
+        // a copy: keeping the use may rewrite the list of hints
+        foreach (var hint in _hintKeys.ToArray())
             if (string.Equals(hint, name, StringComparison.OrdinalIgnoreCase)) KeyUsed?.Invoke(hint);
     }
     public bool LessonIcons { get; set; } = true;

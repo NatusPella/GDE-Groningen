@@ -269,6 +269,21 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return true;
     }
 
+    /// <summary>
+    /// The distance from a spot to the outline of the building that holds the pin (goalreach.js), infinity when the pin
+    /// stands in no building. A passage through the building does not matter here.
+    /// </summary>
+    public double OutlineDistance(double pinX, double pinY, double x, double y)
+    {
+        var (i, j) = TileOf(pinX, pinY);
+        var best = double.PositiveInfinity;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (Tile(a, b) is { } tile && tile.Footprints.Find(pinX, pinY) is >= 0 and var n)
+                best = Math.Min(best, tile.Footprints[n].OutlineDistance(x, y));
+        return best;
+    }
+
     /// <summary>Inside a footprint and not in a passage through it.</summary>
     public bool InBuilding(double x, double y)
     {

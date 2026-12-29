@@ -63,6 +63,16 @@ if [ "$mode" = launcher ]; then
     exit 0
 fi
 
+# Windows writes the faulting module and the exception code of a crash to the event log
+windows_events() {
+    [ "$os" = Windows ] || return 0
+    powershell -NoProfile -Command 'Get-WinEvent -FilterHashtable @{LogName="Application"; Id=1000,1026; StartTime=(Get-Date).AddMinutes(-10)} -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { "{0} {1}`n{2}" -f $_.TimeCreated, $_.ProviderName, $_.Message }' \
+        | tee "$1" || true
+}
+
+# set when the game did its work and then crashed while closing: the test goes on and fails at the end
+quit_crash=""
+
 # one run of the game; fails on a non-zero exit, a hang, a crash line or a missing picture
 # Usage: play <name> <seconds> <last shot number> <game arguments...>   (engine arguments in the array "driver")
 play() {
@@ -75,12 +85,38 @@ play() {
     cat "$out/$name/uitvoer.log"
     # a Windows program without a console writes only to the log file
     cat "$out/$name/uitvoer.log" "$out/$name/godot.log" > "$out/$name/alles.log" 2>/dev/null || true
-    [ "$status" = 0 ] || { echo "$name: code $status (124 = tijdslimiet)"; return 1; }
+    if [ "$status" != 0 ]; then
+        echo "$name: code $status (124 = tijdslimiet)"
+        windows_events "$out/$name/windows-events.txt"
+        [ "$status" != 124 ] && [ -s "$out/$name/shot-$last.png" ] || return 1
+        echo "::error::$name: het spel crashte bij het afsluiten (code $status)"
+        note "**$name: crash bij het afsluiten** (code $status)"
+        # is it the own error logger (a C# Logger still registered while the engine shuts down)?
+        if [ -z "$quit_crash" ]; then
+            local again=0
+            limited "$seconds" "$out/$name/zonder-foutlog.log" "$program" --log-file "$(native "$out/$name/zonder-foutlog-godot.log")" \
+                --resolution 1280x720 ${driver[@]+"${driver[@]}"} -- --quality=Laag "$@" --no-error-log \
+                "--shots=$(native "$out/$name/zonder-foutlog")" || again=$?
+            note "zelfde run met --no-error-log: code $again"
+        fi
+        quit_crash="$name"
+    fi
     grep -q 'ready after' "$out/$name/alles.log" || { echo "$name: de wereld is niet geladen"; return 1; }
     ! grep -E "$CRASH" "$out/$name/alles.log" || { echo "$name: fouten in het log"; return 1; }
     [ -s "$out/$name/shot-$last.png" ] || { echo "$name: geen schermafbeelding"; return 1; }
-    # an empty black or one-colour frame compresses to a few kB
-    [ "$(wc -c < "$out/$name/shot-$last.png")" -gt 50000 ] || { echo "$name: het beeld is (vrijwel) leeg"; return 1; }
+    # An empty black or one-colour frame compresses to a few kB, the loading curtain of a film to some 44 kB. A new
+    # game that runs behind a curtain that is still closed is the slowness of a runner without a graphics chip.
+    local size
+    size="$(wc -c < "$out/$name/shot-$last.png")"
+    if [ "$size" -le 50000 ]; then
+        if [ "$name" = nieuwspel ] && [ "$size" -gt 20000 ] && grep -q 'title False' "$out/$name/alles.log"; then
+            echo "::warning::$name: het openingsgordijn is nog dicht in de laatste opname (runner zonder GPU)"
+            note "**$name**: het spel draait, maar de laatste opname toont nog het openingsgordijn"
+        else
+            echo "$name: het beeld is (vrijwel) leeg"
+            return 1
+        fi
+    fi
 }
 
 compat=(--rendering-method gl_compatibility)
@@ -111,7 +147,7 @@ if [ -z "$working" ]; then
         -- --demo --bench=5 || status=$?
     cat "$out/headless.log" "$out/headless-godot.log" > "$out/headless-alles.log" 2>/dev/null || true
     cat "$out/headless-alles.log"
-    [ "$status" = 0 ] || { echo "::error::het spel stopte zonder venster met code $status"; exit 1; }
+    [ "$status" = 0 ] || { windows_events "$out/windows-events.txt"; echo "::error::het spel stopte zonder venster met code $status"; exit 1; }
     grep -q 'ready after' "$out/headless-alles.log" || { echo "::error::de wereld is niet geladen"; exit 1; }
     ! grep -E "$CRASH" "$out/headless-alles.log" || { echo "::error::fouten zonder venster"; exit 1; }
     echo "::warning::op deze runner geen beeld; alleen zonder venster getest"
@@ -122,11 +158,13 @@ fi
 grep -q 'title True' "$out/titel-$working/alles.log" || { echo "::error::het titelscherm stond niet voor"; exit 1; }
 note "titelscherm bereikt (renderer: $working)"
 
-# Enter takes the yellow card of the title screen and the primary button of the screens after it
-play nieuwspel 2400 3 --title --press=Enter@6,Enter@14,Enter@22 --open=state@38 --shot-at=4,11,19,40 \
+# Enter takes the yellow card of the title screen and the difficulty in focus; the creator after that opens on its
+# first tab, so its skip button is pressed by its words
+play nieuwspel 2400 4 --title --press=Enter@6,Enter@14 --open=press:Overslaan@22,state@38 --shot-at=4,11,19,40,90 \
     || { echo "::error::nieuw spel mislukte"; exit 1; }
 if grep -q 'title False' "$out/nieuwspel/alles.log"; then note "nieuw spel gestart"
 else
-    echo "::warning::na drie keer Enter staat het titelscherm nog voor"
+    echo "::warning::na moeilijkheid en personage staat het titelscherm nog voor"
     note "**nieuw spel niet bereikt**: bekijk de beelden"
 fi
+[ -z "$quit_crash" ] || { echo "::error::crash bij het afsluiten ($quit_crash)"; exit 1; }

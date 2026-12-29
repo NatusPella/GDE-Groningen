@@ -7,10 +7,6 @@ using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Cutscenes;
 
-/// <summary>Where a film is played: a point in the world and the direction "forward" looks (radians, from +x towards +y).</summary>
-/// <param name="Grounded">A film with a set that plays in a real building stands on its floor, not high above the town.</param>
-public sealed record CutsceneSpot(double X, double Y, double Facing, bool Grounded = false);
-
 /// <summary>The figures, props, set and camera of one running film.</summary>
 public partial class CutsceneView : Node3D
 {
@@ -45,6 +41,18 @@ public partial class CutsceneView : Node3D
 
     /// <summary>The light of the shot that is on screen; null is the light of the world.</summary>
     public ShotLight? Light { get; private set; }
+
+    private FilmBoarding? _boarding;
+    private Gde.Game.VehicleModels.VehicleDoorView? _doors;
+    private Gde.Vehicles.VehicleCatalog? _vehicles;
+
+    /// <summary>With the vehicles of the game, somebody who gets into one in a film uses its door (#1533).</summary>
+    public void Boards(Gde.Vehicles.VehicleCatalog vehicles)
+    {
+        _vehicles = vehicles;
+        _boarding = new FilmBoarding(_def, _choreography, vehicles);
+        if (_boarding.Rides.Count > 0) AddChild(_doors = new());
+    }
 
     /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
     /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
@@ -84,10 +92,14 @@ public partial class CutsceneView : Node3D
         return _walked;
     }
 
+    // the face the last line had, for who takes it in
+    private Expression? _heard;
+
     /// <summary>The line this actor speaks sets their face until a moment after it (cutface.js).</summary>
     public void Say(string? actor, string text, double until)
     {
-        if (actor is not null && LineMood.Of(text) is { } face) _faces[actor] = (face, until + LineMood.Tail);
+        _heard = LineMood.Of(text);
+        if (actor is not null && _heard is { } face) _faces[actor] = (face, until + LineMood.Tail);
         // a line long enough for it gets a gesture that fits how it ends (cuegestures.js), unless the scene has its own
         if (actor is not null && text.Length >= 24)
         {
@@ -110,6 +122,7 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < _def.Actors.Length; i++)
         {
             var pose = _choreography.Actor(i, t);
+            if (Door(i, t, originX, originY)) continue;
             var (x, y) = World(pose.At);
             var (wasX, wasY) = _stood[i];
             _stood[i] = (x, y);
@@ -148,8 +161,35 @@ public partial class CutsceneView : Node3D
             if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
+            else if (Reacting(t, i) && _heard is { } heard) _people.Feel(Cast + i, LineMood.Answer(heard));
+            else if (pose.Anim is "laugh" or "cheer") _people.Feel(Cast + i, Expression.Happy);
         }
         _people.Draw(1, originX, originY, Camera, delta);
+    }
+
+    private bool Reacting(double t, int actor) =>
+        _def.Shots[_choreography.ShotIndex(t)] is { Shot: "reaction", Target.Name: { } name } && name == _def.Actors[actor].Id;
+    // somebody at a car door is drawn from the chain, not from the staging
+    private bool Door(int actor, double t, double originX, double originY)
+    {
+        if (_doors is null) return false;
+        if (!_boarding!.TryPose(actor, t, out var local))
+        {
+            _doors.Draw(actor, null, default, originX, originY);
+            return false;
+        }
+        WorldPos Staged(WorldPos p)
+        {
+            var (x, y) = World(new Point(p.X, p.Y, 0));
+            return new WorldPos(x, y, _base + p.Height);
+        }
+        var car = local.Vehicle with { Position = Staged(local.Vehicle.Position), Heading = local.Vehicle.Heading + _spot.Facing };
+        var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
+        var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
+        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
+        if (CharacterRenderer.FigureOf(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
+        _doors.Draw(actor, pose, Gde.Game.VehicleModels.Models.DefaultPaint(car.Spec), originX, originY);
+        return true;
     }
 
     public bool Black(double t) => _choreography.Black(t);

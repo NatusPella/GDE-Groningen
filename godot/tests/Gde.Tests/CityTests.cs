@@ -183,7 +183,8 @@ public static class CityTests
         var answered = sim.LastEvents.OfType<PlayerGreeted>().ToList();
         Check.That(answered is [{ Answered: true }], "answered");
         count = walkers.CopyTo(views, sim.TickCount);
-        Check.That(views.Take(count).Any(v => v.Line is { } line && line.Id.StartsWith("ped.greet.")), "with a greeting");
+        // a greeting or a bit of small talk (praatterug.js); which one depends on the dice and so on the world
+        Check.That(views.Take(count).Any(v => v.Line is { } line && (line.Id.StartsWith("ped.greet.") || line.Id.StartsWith("ped.chat."))), "with a greeting");
 
         day.Mayor = true;
         var mayor = false;
