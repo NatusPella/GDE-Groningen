@@ -43,8 +43,7 @@ public partial class ActionWheel : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    /// <param name="signs">A sign per item, for words the wheel does not know.</param>
-    public void Show(IReadOnlyList<(string Label, Action Do)> items, string unknown = "question", IReadOnlyList<string>? signs = null)
+    public void Show(IReadOnlyList<(string Label, Action Do)> items, string unknown = "question")
     {
         if (items.Count == 0) return;
         if (_byWord is null)
@@ -53,7 +52,7 @@ public partial class ActionWheel : Control
             _byWord = Signs.ToDictionary(s => texts[new TextKey(s.Key)], s => s.Icon);
         }
         (_items, _aim, Selected, Visible, _backs) = (items, Vector2.Zero, -1, true, []);
-        _icons = [.. items.Select((item, i) => Picture(signs is not null && Icons.Has(signs[i]) ? signs[i] : _byWord.GetValueOrDefault(item.Label, unknown)))];
+        _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, unknown)))];
         AccessibilityName = string.Join(", ", items.Select(i => i.Label));
         Accessibility.Announce(AccessibilityName);
         // nothing else on screen while the wheel is open

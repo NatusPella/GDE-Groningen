@@ -9,6 +9,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Controls;
 using Gde.Game.Interaction;
+using Gde.Game.Ui;
 using Gde.Interiors;
 using Gde.Pedestrians;
 using Gde.Places;
@@ -39,18 +40,21 @@ public partial class Main
     private PromptView? _prompts;
     private Thing? _focus;
     private double _boardAgain;
-    private bool _interactWheel;
+    private RingWheel? _choiceWheel;
     private string _heldKey = "";
     private List<Choice> _heldChoices = [];
     private Choice? _heldTap;
 
     private void SetupInteraction()
     {
-        _interactWheel = false;
         _holdWheel.Cancel();
         _picker.Forget();
         _focus = null;
-        if (_prompts is null) AddChild(_prompts = new PromptView());
+        if (_prompts is not null) return;
+        AddChild(_prompts = new PromptView());
+        var layer = new CanvasLayer { Layer = 6 };
+        AddChild(layer);
+        layer.AddChild(_choiceWheel = new RingWheel());
     }
 
     /// <summary>Every frame, after the HUD: the board a few times a second, the card and the dots with the picture.</summary>
@@ -60,7 +64,11 @@ public partial class Main
         PromptStyle.InWorld = _options.WorldPrompts;
         var open = _ready && _loading is null && !(_director?.Filming ?? false) && !(_lan?.InLobby ?? false) && !_hud.MenuOpen
             && !(_sheet?.Visible ?? false) && !_counter.IsOpen && !(_nav?.Capturing ?? false) && !_photo.Active && !_inRoom && _room is not { Open: true };
-        if (!open) _holdWheel.Cancel();
+        if (!open)
+        {
+            _holdWheel.Cancel();
+            _choiceWheel!.Cancel();
+        }
         else HoldStep(delta);
         if ((_boardAgain -= delta) <= 0)
         {
@@ -69,7 +77,7 @@ public partial class Main
             else _board.Clear();
             _focus = Pick(_picker, _board.Things);
         }
-        _prompts.Visible = open && _wheel is not { Open: true };
+        _prompts.Visible = open && _wheel is not { Open: true } && _choiceWheel is not { Open: true };
         Narrate();
         if (!_prompts.Visible || _camera is null)
         {
@@ -174,20 +182,30 @@ public partial class Main
 
     private void HoldStep(double delta)
     {
+        if (_choiceWheel!.Open)
+        {
+            var (x, y) = _input.RightStick();
+            _choiceWheel.Stick(new Vector2((float)x, (float)y));
+            if (!_input.Held(_heldKey)) _choiceWheel.Release();
+            return;
+        }
         if (!_holdWheel.Waiting) return;
         var (tap, wheel) = _holdWheel.Step(_input.Held(_heldKey), delta);
         if (tap)
         {
             if (_heldTap is { Run: { } run } first) Do(first, run);
         }
-        else if (wheel)
-        {
-            (_interactWheel, _radioWheel) = (true, false);
-            var choices = _heldChoices;
-            _wheel.Show([.. choices.Select(c => (c.Reason is { } why ? $"{c.Verb}: {why}" : c.Verb, (Action)(() => Do(c, c.Run!))))],
-                "hand", [.. choices.Select(c => c.Icon)]);
-        }
+        else if (wheel) OpenChoices();
     }
+
+    // the sector wheel of the radio and the weapons, held open by the same key
+    private void OpenChoices() => _choiceWheel!.Show(
+        [.. _heldChoices.Select(c => new RingSector(c.Verb,
+            [new RingChoice(c.Verb, c.Reason ?? "", Sign(c.Icon), UiTheme.Yellow, () => Do(c, c.Run!), c.Reason is not null)], false))],
+        _focus?.Name ?? "", T("interact.wheel.hint"), "", "", latched: false);
+
+    private static (Texture2D? Texture, Color Tint) Sign(string name) =>
+        RingSigns.Get(Icons.Has(name) || ResourceLoader.Exists($"res://Ui/icons/{name}.svg") ? name : "hand", UiTheme.Ink);
 
     // ---- the board ----
 
