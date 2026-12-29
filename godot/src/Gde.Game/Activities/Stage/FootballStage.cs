@@ -272,7 +272,7 @@ internal sealed partial class FootballStage : ActivityStage
             Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
                 : replay is not null ? CharacterAction.Move
                 : happy || (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp
-                : actor.Tilt > 0.5f ? CharacterAction.Crouch : actor.Tilt < -0.5f ? CharacterAction.Kick : CharacterAction.Move);
+                : actor.Tilt > 0.5f ? CharacterAction.Crouch : actor.Tilt < -0.5f ? CharacterAction.Kick : CharacterAction.Move, (actor.Flags & SceneFlags.Mine) != 0);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             var kit = actor.Team == 0 ? frame.HomeKit : frame.AwayKit;
             var (pattern, accent) = actor.Team == 0 ? frame.HomeStripes : frame.AwayStripes;

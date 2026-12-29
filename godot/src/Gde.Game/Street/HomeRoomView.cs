@@ -399,6 +399,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         var others = Others?.Invoke(_room) ?? [];
         // the other hero played by somebody stands there already: no companion beside them
         var taken = others.Any(o => o.Tessa != _tessa);
+        // asked again every frame: the closet opens over the room, and the change has to show at once
+        if (_flat is not null && Who is not null) (_style, _tessa) = Who(_me);
         if (_flat is not null)
             _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null && !taken ? _companion : null, _yaw, _pitch, delta,
                 [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))], others);

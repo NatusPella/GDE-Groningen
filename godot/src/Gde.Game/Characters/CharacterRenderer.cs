@@ -55,6 +55,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public long Id;
         public CharacterLook Look;
         public string Style = "";
+        /// <summary>The wardrobe style behind <see cref="Style"/>.</summary>
+        public PersonStyle? Own;
         /// <summary>The clothes: one mesh of the figure pack.</summary>
         public Outfit Outfit = null!;
         /// <summary>The colours of <see cref="Dress"/> this person wears now.</summary>
@@ -78,6 +80,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         /// <summary>The face of this moment; null is the face of the look.</summary>
         public Expression? Felt;
         public UpperAction Doing;
+        /// <summary>What they do with their hands is for show: the thing itself is drawn by somebody else.</summary>
+        public bool Bare;
+        /// <summary>Where the last <see cref="Draw"/> put this figure.</summary>
+        public Transform3D Placed;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
         /// <summary>The <see cref="Draw"/> that put this person on screen last.</summary>
@@ -203,6 +209,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private static readonly int TammoSeed = Gde.Cutscenes.FilmHeads.Seed("speaker.tammo", false);
     private static readonly int TessaSeed = Gde.Cutscenes.FilmHeads.Seed("speaker.tessa", true);
 
+    /// <summary>Which of the two this player plays, for a scene that stands in for them (a game, a match, a dive).</summary>
+    public static Func<Gde.Wardrobe.Hero>? OwnHero { get; set; }
+
+    /// <summary>The seed that draws this player's own figure; null where no game runs.</summary>
+    public static int? OwnSeed => OwnHero is null ? null : OwnHero() == Gde.Wardrobe.Hero.Tammo ? TammoSeed : TessaSeed;
+
     private static PersonStyle? Lead(int seed) =>
         seed == TammoSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Tammo) : seed == TessaSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Anita) : null;
 
@@ -256,7 +268,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         var rig = style.Female ? 1 : 0;
         return new Outfit(key ?? style.MeshKey, rig, _figures!.HeadOf(style.Female, style.HairStyle),
-            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rigs[rig], false), Grip(rigs[rig], true), style.Eyes));
+            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rigs[rig], false), Grip(rigs[rig], true), style.Eyes, BagGrip(rigs[rig])));
     }
 
     private static Figure Assemble(CharacterRig[] rigs, Outfit outfit, int level)
@@ -365,13 +377,23 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Gives a walker fixed colours (a team kit, the shirt of a shop) instead of their own clothes.</summary>
     public void Dress(long id, Color shirt, Color trousers, bool sport = false) => _dressed[id] = (shirt, trousers, sport);
 
-    // a person of the story, the police and a role keep their own clothes
+    /// <summary>Takes the fixed colours away again: who wore them is back in their own clothes at the next <see cref="Set"/>.</summary>
+    public void Undress(long id)
+    {
+        if (!_dressed.Remove(id) || !_walkers.TryGetValue(id, out var person)) return;
+        (person.Kit, person.Style, person.Seed) = (null, "", int.MinValue);
+    }
+
+    // a person of the story, the police and a role keep their own clothes; who wears a wardrobe style keeps head,
+    // hair and body, and changes only for a sport
     private void Kit(Person person)
     {
         if (person.Player || person.Cast is not null || person.Role is not null || !_dressed.TryGetValue(person.Id, out var kit) || person.Kit == kit) return;
+        if (person.Style.Length > 0 && (!kit.Sport || person.Own is null)) return;
         static int Rgb(Color c) => (int)(c.ToRgba32() >> 8);
         var female = person.Look.Rig == 1;
-        person.Outfit = Worn(_rigs, StreetOutfits.Colours(_wardrobe!, female, female ? "ponytail" : "short", Rgb(kit.Shirt), Rgb(kit.Trousers), kit.Sport));
+        var plain = StreetOutfits.Colours(_wardrobe!, female, female ? "ponytail" : "short", Rgb(kit.Shirt), Rgb(kit.Trousers), kit.Sport);
+        person.Outfit = Worn(_rigs, person.Style.Length > 0 ? StreetOutfits.SportOn(person.Own!, plain) : plain);
         person.Kit = kit;
     }
 
@@ -445,6 +467,29 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>The figure of the story for a speaker ("sander-poelman"), or null.</summary>
     public static string? FigureOf(string speaker) => _figures?.FigureOf(speaker);
 
+    /// <summary>The figure of the story for an actor of a film ("jelle", "veldkamp"), or null.</summary>
+    public static string? FigureFor(string actor) => _figures?.FigureFor(actor);
+
+    /// <summary>The key of the clothes a walker wears now, for the checks; "" for a passer-by.</summary>
+    public string StyleOf(long id) => _walkers.TryGetValue(id, out var person) ? person.Style : "";
+
+    /// <summary>Where the feet of a walker stood in the last picture.</summary>
+    public Vector3 Where(long id) => _walkers.TryGetValue(id, out var person) ? person.Placed.Origin : default;
+
+    /// <summary>The palm of a walker as the last <see cref="Draw"/> showed it; false for who was not drawn.</summary>
+    public bool Palm(long id, bool left, out Vector3 at)
+    {
+        at = default;
+        if (!_walkers.TryGetValue(id, out var person) || person.Drawn != _draws) return false;
+        var rig = _rigs[person.Look.Rig];
+        var side = left ? "L" : "R";
+        int wrist = Array.IndexOf(rig.BoneNames, "Wrist" + side), elbow = Array.IndexOf(rig.BoneNames, "LowerArm" + side);
+        Vector3 Bone(int bone) => person.Mix.Bone(rig, _ragdolls.Rows[person.Look.Rig], bone, _upperMask, _hips) * rig.BindPositions[bone];
+        var hand = Bone(wrist);
+        at = person.Placed * (hand + (hand - Bone(elbow)).Normalized() * 0.075f);
+        return true;
+    }
+
     /// <summary>A foot of a nearby walker comes down: where and how fast it goes.</summary>
     public Action<WorldPos, double>? Stepped { get; set; }
 
@@ -458,6 +503,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         person ??= _walkers[id] = New(id);
         person.Felt = null;
         person.Doing = UpperAction.None;
+        person.Bare = false;
         person.Floating = false;
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
         if (Lead(seed) is { } lead)
@@ -501,9 +547,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     };
 
     /// <summary>What a walker (after <see cref="Set"/>) eats or drinks until it is set again.</summary>
-    public void Busy(long id, UpperAction what)
+    public void Busy(long id, UpperAction what, bool bare = false)
     {
-        if (_walkers.TryGetValue(id, out var person)) person.Doing = what;
+        if (_walkers.TryGetValue(id, out var person)) (person.Doing, person.Bare) = (what, bare);
     }
 
     /// <summary>Turns a walker's head (radians, positive to the right) instead of what they would look at themselves.</summary>
@@ -533,9 +579,25 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private void Wear(Person person, PersonStyle style, int identity)
     {
         if (person.Style == style.Key) return;
-        (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
+        (person.Style, person.Own, person.Kit, person.Look, person.Seed) = (style.Key, style, null, CharacterLook.From(_rigs, style), int.MinValue);
         Identify(person, identity);
         person.Outfit = Worn(_rigs, style);
+    }
+
+    // a bag hangs in the left hand, so the right one stays free; its mesh is already turned like the figure
+    private static Grip BagGrip(CharacterRig bones)
+    {
+        var bone = Array.IndexOf(bones.BoneNames, "WristL");
+        var rest = bones.Pose(0, bone);
+        var hand = rest * bones.BindPositions[bone];
+        var elbow = Array.IndexOf(bones.BoneNames, "LowerArmL");
+        var palm = hand + (hand - bones.Pose(0, elbow) * bones.BindPositions[elbow]).Normalized() * 0.075f;
+        var back = rest.AffineInverse();
+        return new Grip(bone, (x, y, z) =>
+        {
+            var p = back * (palm + new Vector3(x, y, z));
+            return (p.X, p.Y, p.Z);
+        });
     }
 
     /// <summary>Where a carried thing sits: in the right hand or on the ground before the feet, upright in the idle pose.</summary>
@@ -1203,7 +1265,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
         Emit(person, level, at, sin, cos, wide, high, rows0, rows1, shares, extra);
 
-        var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
+        var instance = person.Placed = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
         var live = _ragdolls.Rows[look.Rig];
         if (UmbrellaUp(person) && !lying && person.Anim.State != AnimState.Swim) HoldUmbrella(person, rig, instance, live);
         else if (level < 2 && !lying) Hold(person, rig, instance, live);
@@ -1295,7 +1357,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             return;
         }
         var action = person.Anim.Upper;
-        if (action == UpperAction.None || person.Anim.UpperWeight < 0.5f || !AnimTable.Allows(action, person.Anim.State)) return;
+        if (action == UpperAction.None || person.Bare && action == person.Doing || person.Anim.UpperWeight < 0.5f || !AnimTable.Allows(action, person.Anim.State)) return;
         var side = person.Anim.LeftHanded && action is UpperAction.Phone or UpperAction.Drink or UpperAction.Eat or UpperAction.Bag ? "L" : "R";
         int wrist = Array.IndexOf(rig.BoneNames, "Wrist" + side), elbow = Array.IndexOf(rig.BoneNames, "LowerArm" + side);
         Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];

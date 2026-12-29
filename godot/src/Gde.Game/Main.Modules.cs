@@ -339,7 +339,10 @@ public partial class Main
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
-        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe, Me, hero);
+        // the other hero as whoever plays them made them; without such a player as my own closet has them
+        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe,
+            Gde.Wardrobe.Heroes.PlayedBy(hero, Me, _session.Wardrobe.HeroOf, _session.Simulation.Players.Where(p => p.Connected).Select(p => p.Id)), hero);
+        Characters.CharacterRenderer.OwnHero = () => _session.Wardrobe.HeroOf(Me);
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
