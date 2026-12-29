@@ -116,6 +116,10 @@ var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, outpu
 heroes.AddPlatformSets(Stations.Perrons(new DetailMap(jsWorld), jsWorld));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
+// the parking bays along the street, in world metres: the kerb is flush there
+var streetParking = game is null || !File.Exists(Path.Combine(game, "facilities.json")) ? []
+    : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
+        .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
 var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
 var matrixPortals = new List<(double X, double Y)>();
 if (matrixFile is not null && File.Exists(matrixFile))
@@ -148,7 +152,9 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals,
+        StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
+            .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 

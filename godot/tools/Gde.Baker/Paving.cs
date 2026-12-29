@@ -158,7 +158,7 @@ internal sealed partial class TileBaker
             var main = arms.Max(a => Priority(a.Road));
             foreach (var (road, vertex, d, rule, stop, enters) in arms)
             {
-                if (road.Tunnel || !Cars(road) || rule is not (SignalRule or YieldRule)) continue;
+                if (road.Tunnel || !Cars(road) || rule is not (SignalRule or YieldRule) || _exits.Contains((road, vertex))) continue;
                 var path = new Path(road, Sides(road.Points), Layer(road));
                 var node = 0f;
                 for (var i = 1; i <= vertex; i++) node += Vector2.Distance(road.Points[i - 1], road.Points[i]);

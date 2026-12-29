@@ -194,7 +194,8 @@ internal sealed partial class TileBaker
     private void Road(Road road)
     {
         var (color, layer) = (SurfaceColour(road), Layer(road));
-        var sidewalk = road.Sidewalk && road.BuiltUp && !Motorway(road) && road.Category is "major" or "normal" or "minor";
+        var sidewalk = Sidewalked(road);
+        var shared = Shared(road) && road.BuiltUp;
         var sides = Sides(road.Points);
         var along = 0f;
         var total = 0f;
@@ -215,8 +216,10 @@ internal sealed partial class TileBaker
             if (sidewalk && structure is not (Profile.Tunnel or Profile.Cutting))
             {
                 Beside(road, mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, SidewalkWidth, YellowBrick(road) ? YellowPaving : Sidewalk, along, length);
-                if (road.Category is "major" or "normal") Kerbs(road, cell, a, b, sa, sb, za, zb);
             }
+            // in a woonerf the street runs on to the houses, in one paving and without a step
+            else if (shared && structure is not (Profile.Tunnel or Profile.Cutting))
+                Beside(road, mesh, a, b, sa, sb, za + layer - 0.003f, zb + layer - 0.003f, SidewalkWidth, color, along, length);
             along += length;
 
             if (MathF.Abs(road.Above[i]) > 0.2f || MathF.Abs(road.Above[i + 1]) > 0.2f) Ribbon(Mesh(cell, MeshKind.Drive), a, b, sa, sb, za + layer, zb + layer, half, 0);
