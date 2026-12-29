@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Godot-versie (in aanbouw, nog niet uitgegeven): het radiowiel is terug, nu als een echt wiel met alle zenders, hun naam en frequentie, welke nu aanstaat, wat er speelt en een vak Uit. Houd R (controller RB in een voertuig) vast, wijs met de muis of de rechterstick en laat los; loslaten zonder te wijzen verandert niets, een tik geeft zoals eerder de volgende zender, ook te voet. Er is ook een wapenwiel met vaste vakken (lege handen, slaan, pistolen, geweren, gooien, eten) met kogels en aantallen: houd Tab of LB/RB vast; muiswiel of pijlen op en neer bladeren binnen een vak, een tik wisselt snel van wapen. Het spel loopt door en sturen en lopen blijven werken. Samen spelen: iedereen heeft zijn eigen wielen; er gaat niets nieuws over het net, een meerijder die een zender kiest doet dat net als eerder als wens bij de bestuurder.
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - De downloadpagina heeft ook knoppen voor de launcher en legt uit wat je met de losse bestanden en de oude telefoonapp moet doen; de updatemelding stuurt je voor de telefoon en de zip naar de releasepagina.

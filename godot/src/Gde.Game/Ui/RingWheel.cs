@@ -270,7 +270,7 @@ public partial class RingWheel : Control
         // a group with more in it shows how many
         if (sector.Choices.Count < 2) return;
         for (var i = 0; i < sector.Choices.Count && sector.Choices.Count <= 8; i++)
-            DrawCircle(new Vector2(at.X + (i - (sector.Choices.Count - 1) / 2f) * 13 * k, y + detailSize + 12), 4.5f * k, i == sector.At ? UiTheme.Ink : new Color(UiTheme.Ink, 0.3f), true, -1, true);
+            DrawCircle(new Vector2(at.X + (i - (sector.Choices.Count - 1) / 2f) * 13 * k, y + (detail.Length > 0 ? detailSize + 12 : 10)), 4.5f * k, i == sector.At ? UiTheme.Ink : new Color(UiTheme.Ink, 0.3f), true, -1, true);
     }
 
     private void Centre(Vector2 middle, float radius, float k)

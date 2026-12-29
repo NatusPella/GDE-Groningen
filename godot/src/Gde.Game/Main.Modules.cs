@@ -495,7 +495,8 @@ public partial class Main
         FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
-        var (lookYaw, lookPitch) = _input.Look(delta);
+        // the right stick points on an open wheel, it does not turn the view then
+        var (lookYaw, lookPitch) = _ring is { Open: true } ? default : _input.Look(delta);
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, MinPitch, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);

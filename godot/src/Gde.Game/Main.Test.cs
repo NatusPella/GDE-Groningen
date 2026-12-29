@@ -400,6 +400,8 @@ public partial class Main
                     ? (home.Entry.X + 0.9, home.Entry.Z - 0.7) : (Gde.Rooms.FlatModel.Entry.X - 0.7, Gde.Rooms.FlatModel.Entry.Z - 1.6);
                 _session.Simulation.Enqueue(new Gde.Interiors.HomeStand(second, name, mx, mz, -1.6, 0));
                 return;
+            // --open=ring:arm@4 fills the pockets; ring:radio/3@6 and ring:weapons/2@6 open a wheel with that sector pointed at
+            case "ring": Ring(name.Split('/')); return;
             // --open=room:loket@5 puts a room of a mission step round the player
             case "room":
                 var view = name.Split('~');
