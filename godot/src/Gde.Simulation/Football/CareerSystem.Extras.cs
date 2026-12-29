@@ -119,13 +119,14 @@ public sealed partial class FootballCareerSystem
         // a draw goes to penalties
         var through = scored > conceded || (scored == conceded && context.Random.NextDouble() < 0.5);
         PlayRound(player, cup, c.Club, scored, conceded, through, context.Random);
-        wallet.Earn(player, (europe ? EuropePlayed : CupPlayed) + (scored > conceded ? europe ? EuropeWin : CupWin : 0), CupMoney, context);
+        if (played is not null) c.PlayedByHand++;
+        if (played is not null) wallet.Earn(player, (europe ? EuropePlayed : CupPlayed) + (scored > conceded ? europe ? EuropeWin : CupWin : 0), CupMoney, context);
         var round = cup.Round;
         var won = cup.Winner == c.Club;
         if (won)
         {
             c.Cups++;
-            wallet.Earn(player, europe ? EuropePrize : CupPrize, CupMoney, context);
+            if (PlayedHalf(c)) wallet.Earn(player, europe ? EuropePrize : CupPrize, CupMoney, context);
         }
         if (!through)
             while (cup.Alive.Count > 1) PlayRound(player, cup, null, 0, 0, false, context.Random);

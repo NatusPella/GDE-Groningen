@@ -1,6 +1,6 @@
 # Besluiten uit de logicacontrole (29-12): economie en tijd
 
-Per punt de aanbeveling. Aan deze regels is niets gewijzigd; de eigenaar kiest.
+Per punt de aanbeveling. De eigenaar heeft ze alle zes goedgekeurd (29-12) en ze zijn gebouwd.
 
 ## 16. "Seizoen simuleren" is onbeperkt direct geld
 

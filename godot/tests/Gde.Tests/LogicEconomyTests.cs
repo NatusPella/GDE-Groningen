@@ -114,6 +114,29 @@ public static class LogicEconomyTests
     }
 
     [Test]
+    public static void WithTwoPlayersBothSayYesToSleep()
+    {
+        var w = new World();
+        w.Sim.Join(Two, "twee");
+        w.Do(new ProposeTimeSkipCommand(One, SkipKind.Sleep, 7));
+        w.Step((int)((ClockSystem.VoteSeconds + 1) / Simulation.TickSeconds));
+        Check.Equal(0, w.Clock.Nights, "silence is no");
+        w.Do(new ProposeTimeSkipCommand(One, SkipKind.Sleep, 7));
+        w.Do(new AnswerTimeSkipCommand(Two, w.Clock.OpenProposal, true));
+        Check.Equal(1, w.Clock.Nights);
+    }
+
+    [Test]
+    public static void AResidentsReportIsOneStar()
+    {
+        var w = new World();
+        var police = new Gde.Police.PoliceSystem(w.Economy.Wallet);
+        w.Sim.Add(police);
+        w.Happen(new Gde.Police.PoliceOffence(One, Gde.Police.Offence.ResidentReport, new WorldPos(0, 0)));
+        Check.Equal(1, police.Status(One).Stars);
+    }
+
+    [Test]
     public static void AChallengePaysOnceWhateverTheDifficulty()
     {
         var data = () => ActivityBed.Data(json => json.Replace("\"Rules\": \"lesson\"", "\"Rules\": \"outcome\""));

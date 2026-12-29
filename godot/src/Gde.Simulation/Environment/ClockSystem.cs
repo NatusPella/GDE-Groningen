@@ -170,6 +170,16 @@ public sealed class ClockSystem : ISystem, IClock
             else if (answer.Value) yes++;
             else no++;
         var total = yes + no + waiting;
+        // two players: sleeping takes the night from both, so both say yes out loud
+        var here = 0;
+        for (var i = 0; i < context.Players.Count; i++)
+            if (context.Players[i].Connected) here++;
+        if (_kind == SkipKind.Sleep && here == 2)
+        {
+            if (yes == 2) Skip(context);
+            else if (expired || no > 0 || waiting == 0) Reject(context);
+            return;
+        }
         if (total > 0 && yes * 2 >= total) Skip(context);
         else if (expired || total == 0 || (total - no) * 2 < total) Reject(context);
     }
