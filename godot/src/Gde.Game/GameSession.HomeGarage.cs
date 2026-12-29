@@ -6,6 +6,18 @@ using Gde.Vehicles;
 
 namespace Gde.Game;
 
+public sealed partial class GameSession
+{
+    /// <summary>The door of the home garage is up: a player is near it or inside.</summary>
+    public bool HomeGarageOpen()
+    {
+        var players = Simulation.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Connected && HomeGaragePlan.OpensFor(players[i].Position.X, players[i].Position.Y)) return true;
+        return false;
+    }
+}
+
 /// <summary>
 /// The own vehicles that are at home stand in the bays of the private garage while their owner is around, and go when
 /// everybody has left (game/js/home.js). Part of the world: it runs where the world runs, a guest sees the vehicles.

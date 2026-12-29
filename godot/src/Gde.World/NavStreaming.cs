@@ -78,7 +78,7 @@ public sealed class WorldIndex
         {
             buildings = new Point[b.Rows][];
             types = new string[b.Rows];
-            for (var r = 0; r < b.Rows; r++) (buildings[r], types[r]) = (b.Points("pts", r), b.Text("type", r));
+            for (var r = 0; r < b.Rows; r++) (buildings[r], types[r]) = (HomeFootprint.Trim(b.Points("pts", r), b.Number("h", r, 0)), b.Text("type", r));
         }
         Point[][] water = [];
         if (tables.TryGetValue(Gdt.Water, out var w))
@@ -95,7 +95,7 @@ public sealed class WorldIndex
         for (var r = 0; r < nav.Rows; r++)
         {
             var p = nav.Points("p", r);
-            if (p.Length < 2) continue;
+            if (p.Length < 2 || HomeFootprint.Crosses(p[0].X, p[0].Y, p[^1].X, p[^1].Y)) continue;
             var cls = nav.Text("cls", r);
             byte rank = cls switch { "major" => 3, "normal" => 2, "minor" => 1, _ => 0 };
             rows.Add(new NavRow(new NavNode(p[0].X, p[0].Y), new NavNode(p[^1].X, p[^1].Y), nav.Number("len", r, 0), nav.Number("spd", r, 30),

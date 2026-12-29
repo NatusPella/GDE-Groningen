@@ -106,4 +106,16 @@ public static class HomeGarageTests
         Check.Equal(0, InGarage(), "everybody left");
         Check.That(session.Economy.Garage.Find(guest, "mug")!.Parked is null, "still at home");
     }
+
+    [Test]
+    public static void TheDoorIsAWallWhileItIsDown()
+    {
+        var open = false;
+        var walls = new HomeGarageWalls((_, _) => 0, () => open);
+        var (dx, dy) = HomeGaragePlan.DoorCentre;
+        Span<Obstacle> found = stackalloc Obstacle[16];
+        var shut = walls.Walls(dx, dy, 1.5, found);
+        open = true;
+        Check.Equal(shut - 1, walls.Walls(dx, dy, 1.5, found), "the leaf is gone when it is up");
+    }
 }

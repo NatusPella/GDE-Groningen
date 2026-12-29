@@ -1,3 +1,5 @@
+using Gde.World;
+
 namespace Gde.Vehicles;
 
 /// <summary>What a triangle of the drawn garage belongs to: what stays, what hides when one is inside, or the door.</summary>
@@ -11,14 +13,11 @@ public static class HomeGaragePlan
 {
     public const double Height = 3.4, DoorReach = 14, BayWidth = 2.8, BayDepth = 5.5;
 
-    /// <summary>A point inside the tower, to know its row in the tiles.</summary>
-    public const double ProbeX = -1289.19, ProbeY = -1082.05;
+    public const double ProbeX = HomeFootprint.ProbeX, ProbeY = HomeFootprint.ProbeY;
 
-    public static readonly (double X, double Y)[] Tower =
-        [(-1303.66, -1090.58), (-1291.84, -1097.21), (-1285.79, -1100.63), (-1272.27, -1076.59), (-1290.35, -1066.43)];
+    public static readonly (double X, double Y)[] Tower = HomeFootprint.Tower;
 
-    public static readonly (double X, double Y)[] Plinth =
-        [(-1319.65, -1081.66), (-1303.66, -1090.58), (-1290.35, -1066.43), (-1292.23, -1065.4), (-1293.33, -1064.77), (-1291.22, -1058.16), (-1290.79, -1056.76), (-1309.84, -1051.02)];
+    public static readonly (double X, double Y)[] Plinth = HomeFootprint.Plinth;
 
     // u along the west wall, v across towards the door
     private static readonly (double X, double Y) U = Unit(Plinth[7].X - Plinth[0].X, Plinth[7].Y - Plinth[0].Y);
@@ -48,14 +47,7 @@ public static class HomeGaragePlan
         .. Enumerable.Range(0, 8).Select(k => Bay(2.0 + BayWidth * k, 15.35, Math.PI)),
     ];
 
-    public static bool Inside(double x, double y)
-    {
-        var inside = false;
-        for (int i = 0, j = Plinth.Length - 1; i < Plinth.Length; j = i++)
-            if (Plinth[i].Y > y != Plinth[j].Y > y && x < (Plinth[j].X - Plinth[i].X) * (y - Plinth[i].Y) / (Plinth[j].Y - Plinth[i].Y) + Plinth[i].X)
-                inside = !inside;
-        return inside;
-    }
+    public static bool Inside(double x, double y) => HomeFootprint.InPlinth(x, y);
 
     /// <summary>The door goes up for who is near it or in the garage.</summary>
     public static bool OpensFor(double x, double y)
@@ -117,8 +109,11 @@ public static class HomeGaragePlan
     }
 }
 
-/// <summary>The walls of the garage as low obstacles. The door is left open: it is up whenever somebody is near.</summary>
-public sealed class HomeGarageWalls(Func<double, double, double> height) : IWallSource
+/// <summary>
+/// The walls of the garage as low obstacles, and the door while it is down. It is up whenever a player is near
+/// (<see cref="HomeGaragePlan.OpensFor"/>); without <paramref name="open"/> it is left open.
+/// </summary>
+public sealed class HomeGarageWalls(Func<double, double, double> height, Func<bool>? open = null) : IWallSource
 {
     private const double Middle = 50;
     private Obstacle[]? _walls;
@@ -130,11 +125,14 @@ public sealed class HomeGarageWalls(Func<double, double, double> height) : IWall
         if (_walls is null)
         {
             var top = height(cx, cy) + HomeGaragePlan.Height;
-            _walls = [.. HomeGaragePlan.Walls.Select(w => new Obstacle(w.A.X, w.A.Y, w.B.X, w.B.Y, 0, top))];
+            _walls = [.. HomeGaragePlan.Walls.Append(HomeGaragePlan.Door).Select(w => new Obstacle(w.A.X, w.A.Y, w.B.X, w.B.Y, 0, top))];
         }
         var count = 0;
-        foreach (var w in _walls)
+        var shut = open is not null && !open();
+        // the last one is the door
+        for (var i = 0; i < _walls.Length - (shut ? 0 : 1); i++)
         {
+            var w = _walls[i];
             if (count == found.Length) break;
             double dx = w.Bx - w.Ax, dy = w.By - w.Ay;
             var t = Math.Clamp(((x - w.Ax) * dx + (y - w.Ay) * dy) / (dx * dx + dy * dy), 0, 1);
