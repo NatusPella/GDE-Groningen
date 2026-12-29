@@ -280,7 +280,7 @@ public partial class Main : Node3D
         {
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
-            if (_land) _walkZ = _session.World.GroundHeight(_walkX, _walkY);
+            if (_land) Land();
             _land = false;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0)

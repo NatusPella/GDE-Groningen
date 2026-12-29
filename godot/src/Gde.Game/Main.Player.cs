@@ -420,6 +420,14 @@ public partial class Main
         _hud?.Jumped();
     }
 
+    // once the ground of a jump is in. A spot chosen before that may lie inside a building (the police station where an
+    // arrest drops you is one): while its tile was not loaded nothing stood there, so step out now.
+    private void Land()
+    {
+        (_walkX, _walkY) = _session.World.Terrain!.OutOfBuilding(_walkX, _walkY);
+        _walkZ = _session.World.GroundHeight(_walkX, _walkY);
+    }
+
     // what this screen remembers of the game before: after "Nieuw spel" or a load it must not carry on
     private void ForgetLastGame()
     {

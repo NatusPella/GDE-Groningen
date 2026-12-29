@@ -29,6 +29,7 @@ SCENES=(
     "dorp-niehove|12|--at=-14186,-7197 --no-films --hud"
     "veld|12|--at=-9652,-2189 --no-films --hud"
     "water|12|--at=154,6546 --no-films --hud"
+    "lucht|12|--at=190,30 --cam=190,30,6,200,-30 --day=6 --hour=13 --weather=helder --no-films --sky-check"
 )
 
 out="$GODOT_DIR/reports/shots"
@@ -128,6 +129,24 @@ for scene in "${selected[@]}"; do
     echo "$name: $status ($((SECONDS - started)) s)"
     results+=("$name|$status|$((SECONDS - started))|$args")
 done
+# the OpenGL fallback of older phones once drew a black sky: a clear noon sky drawn with it has to be light
+dark_sky=""
+for scene in "${selected[@]}"; do
+    [ "${scene%%|*}" = lucht ] || continue
+    IFS='|' read -r name seconds args <<< "$scene"
+    renderer=opengl3
+    shoot lucht-opengl "$seconds" "$args" || true
+    [ "$DRY_RUN" = 1 ] && continue
+    sky="$(sed -n 's/^sky brightness \([0-9.]*\).*/\1/p' "$out/lucht-opengl.log" | tail -1)"
+    status="goed, lucht $sky"
+    if ! awk -v s="${sky:-0}" 'BEGIN { exit !(s >= 0.3) }'; then
+        status="donkere of ontbrekende lucht (${sky:-niet gemeten})"
+        dark_sky="$status"
+    fi
+    echo "lucht-opengl: $status"
+    results+=("lucht-opengl|$status|0|$args")
+    rm -f "$out/lucht-opengl.code"
+done
 [ "$DRY_RUN" = 1 ] && exit 0
 
 {
@@ -146,3 +165,4 @@ printf '%s\n' "${results[@]}" > "$out/uitslag.txt"
 git -C "$REPO_DIR" rev-parse HEAD > "$out/commit.txt"
 echo "$good van ${#selected[@]} scenes met beeld: $out/index.html"
 [ "$good" -gt 0 ] || die "geen enkele scene gaf een beeld."
+[ -z "$dark_sky" ] || die "OpenGL: $dark_sky."
