@@ -24,7 +24,9 @@ internal static class SignExport
     private static double Round(double v) => JsMath.Round(v * 100) / 100;
 
     /// <param name="file">The scenery file; made when it is not there.</param>
-    public static void Write(string file, string jsWorld, string game)
+    /// <param name="firstBlockJunctions">As the old script did: build the junctions once, from the roads of the first block, so
+    /// that the signs of the junction rules are missing outside it. Only to compare with that script.</param>
+    public static void Write(string file, string jsWorld, string game, bool firstBlockJunctions = false)
     {
         var scenery = File.Exists(file) && new FileInfo(file).Length > 0 ? JsonNode.Parse(File.ReadAllBytes(file))!.AsObject() : [];
         var catalog = JsonNode.Parse(File.ReadAllBytes(Path.Combine(game, "..", "godot", "data-src", "scenery", "signs.json")))!.AsObject()
@@ -51,8 +53,7 @@ internal static class SignExport
         var posts = new List<(string Id, double X, double Y, double A)>();
         var fort = MonumentDecor.Items();
 
-        // the junctions are those of the first block
-        if (blocks.Count > 0)
+        if (firstBlockJunctions && blocks.Count > 0)
         {
             map.Block(blocks[0].I * Block, blocks[0].J * Block, Block, withPinned: true);
             rules.Prepare(map, map.Roads().Select(Of).ToList());
@@ -63,6 +64,8 @@ internal static class SignExport
             roadCache.Clear();
             map.Block(bi * Block, bj * Block, Block, withPinned: true);
             var roads = map.Roads().Select(Of).ToList();
+            // the junctions of the roads of this block
+            if (!firstBlockJunctions) rules.Prepare(map, roads);
             bool Inside(double x, double y) => Math.Floor(Math.Floor((x - OriginX) / 1000) / Block) == bi && Math.Floor(Math.Floor((y - OriginY) / 1000) / Block) == bj;
 
             var planned = rules.Plan(map, roads, crossings, Of);

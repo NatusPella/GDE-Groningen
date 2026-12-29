@@ -71,9 +71,10 @@ runs ook (13 verschillen, onder meer bij overwegen).
 Straatmeubilair na het uitkleden van het script: 1.995.720 stukken in het oude, 1.995.727 in het nieuwe, 760 records anders,
 wegwerken gelijk (169.040). Twee runs van het oude script: 1.995.720 en 1.995.776, 768 records anders.
 
-De knooppunten hangen, zoals in het script, aan de wegen die bij het eerste blok geladen zijn: buiten de stad en dat blok
-komen de borden uit de straatbeelden, zebra's, overwegen, parkeerplaatsen en fietspaden, niet uit de knooppuntregels. Dat is
-een fout van het oude script die bewust is overgenomen.
+Het oude script bouwde de knooppunten uit de wegen van het eerste blok, zodat de borden van de knooppuntregels daarbuiten
+ontbraken. De C#-bouw doet dat sinds 29-12 per blok: 46.325 borden in plaats van 26.784 (19.578 erbij, 37 weg), vooral B1,
+B6, snelheidsborden, C2/C3, L8 en D1; plaatsnaamborden, vestingdecor en echte borden uit straatbeelden gelijk, geen nieuwe
+dubbele borden. Nog niet in beeld bekeken. De vergelijking met het script gebruikt `--first-block-junctions`.
 
 Wat uit `game/` zelf gelezen blijft worden zijn gegevens en bestanden (`data/`, `facilities.json`, `shopplaces.json`,
 `marinas.json`, `stad.json`, `audio/`, `fonts/`, `models/`, `img/laad`). Die map mag dus niet in zijn geheel weg.

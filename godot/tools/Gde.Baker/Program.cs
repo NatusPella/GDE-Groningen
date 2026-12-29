@@ -12,9 +12,10 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
 }
 
 // the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with scenery_export.mjs)
-if (args is ["signs", var signWorld, var signFile])
+if (args is ["signs", var signWorld, var signFile, .. var signOptions])
 {
-    SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"),
+        signOptions.Contains("--first-block-junctions"));
     return 0;
 }
 

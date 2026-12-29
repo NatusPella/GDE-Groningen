@@ -21,8 +21,8 @@ internal sealed record Sign(string Id, double X, double Y, double Angle, double 
 
 internal sealed record Crossing(double X, double Y, List<(double X, double Y, double Angle, double From, double To, bool Oneway)> Roads);
 
-/// <summary>Which traffic sign stands where (game/js/junctions.js and roadsigns/placement.js). The junctions are those of
-/// the roads that were loaded when the first block was planned: the game builds them once and keeps them.</summary>
+/// <summary>Which traffic sign stands where (game/js/junctions.js and roadsigns/placement.js). Prepare builds the junctions
+/// from the roads of one block; Plan gives the signs of that block.</summary>
 internal sealed class SignRules
 {
     private const double SignHalf = 0.3, Lateral = 0.6 + SignHalf, ClearFoot = 2.2, ClearVerge = 1.5, SignalReach = 30, AutoGap = 70;
@@ -176,7 +176,7 @@ internal sealed class SignRules
         return Math.Abs(h);
     }
 
-    /// <summary>The junctions, the extra lights and the arms that give way: built once, from the roads loaded then.</summary>
+    /// <summary>The junctions, the extra lights and the arms that give way, from the roads of a block.</summary>
     public void Prepare(DetailMap map, IReadOnlyList<SignRoad> roads)
     {
         _nodes = Junctions(roads);

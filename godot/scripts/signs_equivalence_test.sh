@@ -15,5 +15,5 @@ trap 'rm -rf "$work" "$script"' EXIT
 git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/scenery_export.mjs" > "$script"
 node --max-old-space-size=8000 "$script" "$world" "$work/script.json"
 cd "$GODOT_DIR"
-"$DOTNET" run --project tools/Gde.Baker -c Release -- signs "$world" "$work/baker.json"
+"$DOTNET" run --project tools/Gde.Baker -c Release -- signs "$world" "$work/baker.json" --first-block-junctions
 "$DOTNET" run --project tools/Gde.Baker -c Release -- compare-signs "$work/script.json" "$work/baker.json" tools/Gde.Baker/signs-known-differences.txt
