@@ -234,7 +234,10 @@ public sealed partial class FlatScene : Node3D
             wanted = near;
         }
         _camera.Position = wanted;
-        if (wanted.DistanceSquaredTo(pivot) > 0.01f) _camera.LookAt(pivot);
+        // straight above the player (at the glass) "up" has no direction: there the top of the picture is where the yaw looks
+        var away = wanted - pivot;
+        var up = new Vector2(away.X, away.Z).LengthSquared() > 0.001f ? Vector3.Up : new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw));
+        if (away.LengthSquared() > 0.01f) _camera.LookAt(pivot, up);
         for (var i = 0; i < _walls.Count; i++)
         {
             var (line, mesh, shown) = _walls[i];
