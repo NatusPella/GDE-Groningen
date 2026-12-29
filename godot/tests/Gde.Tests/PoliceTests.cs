@@ -25,7 +25,8 @@ public static class PoliceTests
 
     private sealed class Surroundings : IPoliceSurroundings
     {
-        public bool Blind, Witness, Vehicle;
+        public bool Blind, Witness, Vehicle, Untouchable;
+        public bool CannotBeArrested(PlayerId player) => Untouchable;
         public int Look;
         public bool SightClear(WorldPos from, WorldPos to) => !Blind;
         public bool WitnessNear(WorldPos where, double range) => Witness;
@@ -105,6 +106,29 @@ public static class PoliceTests
             Run(PoliceRules.CallMax + 1);
             Around.Witness = false;
         }
+    }
+
+    [Test]
+    public static void PoliceCarsNeverStandInsideEachOther()
+    {
+        var game = new Game();
+        // nobody is arrested, so the cars keep coming to where the player stands
+        game.Around.Untouchable = true;
+        for (var i = 0; i < 3; i++) game.Star(One);
+        var closest = double.MaxValue;
+        var most = 0;
+        // look all the while the chase lasts
+        for (var t = 0; t < 400 && game.Stars(One) > 0; t++)
+        {
+            game.Run(0.2);
+            var standing = game.Police.Standing;
+            most = Math.Max(most, standing.Count);
+            for (var a = 0; a < standing.Count; a++)
+                for (var b = a + 1; b < standing.Count; b++)
+                    closest = Math.Min(closest, Math.Sqrt(Math.Pow(standing[a].X - standing[b].X, 2) + Math.Pow(standing[a].Y - standing[b].Y, 2)));
+        }
+        Check.That(most > 1, "more than one car arrived: " + most);
+        Check.That(closest > 1.8, "the cars keep beside or behind each other, closest " + closest.ToString("0.0"));
     }
 
     [Test]
@@ -242,6 +266,20 @@ public static class PoliceTests
         Check.That(g.Noticed(One, PoliceText.Escaped), "no escape notice");
         g.Run(31);
         Check.Equal(0, g.Units().Count);
+    }
+
+    [Test]
+    public static void TheSpotOfThePoliceStaysPutWhileThePlayerIsOutOfSight()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Around.Blind = true;
+        g.Run(1);
+        var spot = g.Police.Status(One).LastSeen;
+        g.Run(5);
+        Check.Equal(PolicePhase.Search, g.Police.Status(One).Phase);
+        Check.Equal(spot, g.Police.Status(One).LastSeen);
+        Check.Equal(spot, g.Police.Status(One).SearchCenter);
     }
 
     [Test]

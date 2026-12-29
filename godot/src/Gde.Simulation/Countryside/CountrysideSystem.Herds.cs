@@ -6,6 +6,8 @@ namespace Gde.Countryside;
 public sealed partial class CountrysideSystem
 {
     private const double HerdIn = 200, HerdOut = 270, MinHerdArea = 2000;
+    /// <summary>Smaller parcels have no machine at work.</summary>
+    public const double MinWorkedArea = MinHerdArea;
     private const int MaxHerdAnimals = 120;
 
     private sealed class Herd

@@ -79,22 +79,67 @@ public sealed class Fields(CountrysideData data)
         return angle;
     }
 
-    /// <summary>
-    /// Where the machine is: up and down rows that cover the parcel (rowPose of parcelfarm.js), the whole field in one
-    /// working day. Rows are clipped to a square of the parcel's area around its centre.
-    /// </summary>
-    public FarmerView Pose(Parcel parcel, int day, double hour)
+    /// <summary>Walking pace of a machine in the field in m/s: low enough to step in (VehicleSystem's enter speed).</summary>
+    public const double TopPace = 2.8;
+    private const double HourSeconds = Gde.Environment.DayClock.DaySeconds / 24, Turn = Math.PI * RowSpacing / 2;
+    private static readonly double[] Fits = [1, 0.8, 0.65, 0.5, 0.35];
+    private readonly Dictionary<long, double> _sides = [];
+
+    /// <summary>Side of the square of rows: the largest one whose corners and headlands stay on the parcel.</summary>
+    private double SideOf(Parcel parcel)
     {
-        var side = Math.Min(Math.Sqrt(parcel.Area) * 0.8, 300);
+        if (_sides.TryGetValue(parcel.Id, out var known)) return known;
+        var full = Math.Min(Math.Sqrt(parcel.Area) * 0.8, 300);
+        var angle = RowAngle(parcel);
+        double cos = Math.Cos(angle), sin = Math.Sin(angle), side = full * Fits[^1];
+        foreach (var fit in Fits)
+        {
+            var half = full * fit / 2;
+            var inside = true;
+            foreach (var (u, v) in (ReadOnlySpan<(double, double)>)[(-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)])
+            {
+                double a = u * (half + RowSpacing / 2), b = v * half;
+                inside &= parcel.Contains(parcel.CentreX + a * cos - b * sin, parcel.CentreY + a * sin + b * cos);
+            }
+            if (!inside) continue;
+            side = full * fit;
+            break;
+        }
+        return _sides[parcel.Id] = side;
+    }
+
+    /// <summary>
+    /// Where the machine is: up and down rows that cover the parcel (rowPose of parcelfarm.js) with a turn on the
+    /// headland, at a real pace from the start of the working day. A big field is not finished in one day.
+    /// </summary>
+    public FarmerView Pose(Parcel parcel, int day, double hour) => Pose(parcel, day, hour, out _);
+
+    public FarmerView Pose(Parcel parcel, int day, double hour, out double speed)
+    {
+        var side = SideOf(parcel);
         var rows = Math.Max(1, (int)(side / RowSpacing));
-        var progress = Math.Clamp((hour - WorkFrom) / (WorkUntil - WorkFrom), 0, 1);
-        var distance = progress * rows * side;
-        var row = Math.Min(rows - 1, (int)(distance / side));
-        var along = distance - row * side;
-        var u = row % 2 == 0 ? along - side / 2 : side / 2 - along;
+        var period = side + Turn;
+        var total = rows * period - Turn;
+        var seconds = (WorkUntil - WorkFrom) * HourSeconds;
+        var pace = Math.Min(total / seconds, TopPace);
+        var distance = Math.Clamp((hour - WorkFrom) * HourSeconds * pace, 0, total);
+        speed = distance < total ? pace : 0;
+        var row = Math.Min(rows - 1, (int)(distance / period));
+        var along = distance - row * period;
+        var way = row % 2 == 0 ? 1 : -1;
         var v = (row - (rows - 1) / 2.0) * RowSpacing;
+        double u, local;
+        if (along <= side) (u, local) = (way * (along - side / 2), way > 0 ? 0 : Math.PI);
+        else
+        {
+            var bend = (along - side) / Turn * Math.PI;
+            u = way * (side / 2 + Math.Sin(bend) * RowSpacing / 2);
+            v += (1 - Math.Cos(bend)) * RowSpacing / 2;
+            local = way > 0 ? bend : Math.PI - bend;
+        }
         var angle = RowAngle(parcel);
         double x = parcel.CentreX + u * Math.Cos(angle) - v * Math.Sin(angle), y = parcel.CentreY + u * Math.Sin(angle) + v * Math.Cos(angle);
-        return new FarmerView(parcel.Id, TaskOf(parcel, day), x, y, row % 2 == 0 ? angle : angle + Math.PI, true, progress);
+        var task = TaskOf(parcel, day);
+        return new FarmerView(parcel.Id, task, x, y, angle + local, true, total > 0 ? distance / total : 1, FarmRigs.RigFor(CropOf(parcel), task));
     }
 }

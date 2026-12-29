@@ -103,7 +103,8 @@ internal sealed class FarmersSection(GameSession session, Interest interest) : I
                 var w = records.Begin(id);
                 w.Position(new WorldPos(f.X, f.Y));
                 w.F32((float)f.Heading);
-                w.Byte((byte)f.Task);
+                // task in the low three bits, then the machine and whether it is still the clock's
+                w.Byte((byte)((int)f.Task | (int)f.Rig << 3 | (int)f.State << 5));
                 // how far the harvest is, in half percents: a record is not sent again for every step
                 w.Byte((byte)Math.Clamp(Math.Round(f.Progress * 200), 0, 200));
             }
@@ -115,9 +116,9 @@ internal sealed class FarmersSection(GameSession session, Interest interest) : I
         var r = new PacketReader(data);
         var at = r.Position();
         var heading = r.F32();
-        var task = (FieldTask)r.Byte();
+        var packed = r.Byte();
         var progress = r.Byte() / 200.0;
-        return new FarmerView(id >> 1, task, at.X, at.Y, heading, (id & 1) != 0, progress);
+        return new FarmerView(id >> 1, (FieldTask)(packed & 7), at.X, at.Y, heading, (id & 1) != 0, progress, (FarmRig)(packed >> 3 & 3), (MachineState)(packed >> 5 & 3));
     }
 }
 

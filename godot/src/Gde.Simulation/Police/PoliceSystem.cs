@@ -48,6 +48,14 @@ public sealed partial class PoliceSystem : ISystem
 
     public IReadOnlyList<SpeedCamera> Cameras => _cameras;
 
+    /// <summary>The metres a police car has before it reaches another car of the world, from its place and heading; set by the game.</summary>
+    public Func<WorldPos, double, double>? CarRoom { get; set; }
+
+    /// <summary>The police cars that stand still, as of the last tick: the traffic waits behind them.</summary>
+    public IReadOnlyList<(double X, double Y)> Standing => _standing;
+
+    private readonly List<(double X, double Y)> _standing = [];
+
     /// <summary>Share of a traffic fine this player pays (council policy); set by the game.</summary>
     public Func<PlayerId, double> FineFactor { get; set; } = static _ => 1;
 
@@ -109,6 +117,10 @@ public sealed partial class PoliceSystem : ISystem
             UpdateArrest(file, player, context);
         }
         UpdateUnits(context);
+        _standing.Clear();
+        foreach (var u in _units)
+            if (u.Active && u.Speed < 1 && u.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Roadblock)
+                _standing.Add((u.Position.X, u.Position.Y));
         Crashes(context);
         UpdateShots(context);
     }

@@ -9,6 +9,8 @@ public sealed partial class AudioDirector
 
     // a line that was just heard is not said again because it is also shown
     private const double HeardAgain = 30;
+    // for checking playback from the log: GDE_SPEECH_LOG=1
+    private static readonly bool SpeechLog = System.Environment.GetEnvironmentVariable("GDE_SPEECH_LOG") == "1";
 
     private readonly Dictionary<string, double> _heardAt = [];
 
@@ -35,6 +37,7 @@ public sealed partial class AudioDirector
         var token = _speech.Begin(speech, stream.GetLength(), _now, FinishVoice);
         if (token == 0) return false;
         _heardAt[clipPath] = _now;
+        if (SpeechLog) Godot.GD.Print($"SPEECH {speech} {clipPath} {stream.GetLength():0.00}s");
         // a line that ran out without being reported yet
         FinishVoice();
         (_voiceToken, _voiceEnd) = (token, onEnd);

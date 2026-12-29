@@ -35,6 +35,7 @@ public sealed class ClipLibrary
     {
         var key = loop ? "loop:" + path : path;
         if (cache && _cache.TryGetValue(key, out var known)) return known;
+        Audit.AuditProbe.Loads?.Add("geluid " + path);
         var full = Path.Combine(Root, path);
         AudioStream? stream = null;
         if (File.Exists(full))
@@ -62,6 +63,7 @@ public sealed class ClipLibrary
     {
         var cached = loop ? "loop:" + key : key;
         if (_cache.TryGetValue(cached, out var known)) return known!;
+        Audit.AuditProbe.Loads?.Add("geluid " + key);
         var (_, samples) = Synth.Render(key);
         return _cache[cached] = Wav(samples, 22050, loop);
     }
