@@ -13,7 +13,7 @@ internal sealed partial class TileBaker
         var clumps = new SortedDictionary<(int, int), (Vector2 Sum, float Height, int Count)>();
         for (var row = 0; row < t.Rows; row++)
         {
-            if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
+            if (t.Points("p", row) is not [var p, ..] || !Inside(p) || EeldeRunway.Clear(p.X, p.Y)) continue;
             var at = Local(p);
             // species index of game/js/greenery.js; height in decimetres
             var species = TreeSpecies.All[TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
