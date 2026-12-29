@@ -128,7 +128,9 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             var weather = session.Weather.At(player.Position.X, player.Position.Y);
             var w = records.Begin(player.Id.Value);
             w.I64(session.Economy.Wallet.Balance(player.Id));
-            w.Byte((byte)session.Police.Status(player.Id).Stars);
+            var police = session.Police.Status(player.Id);
+            w.Byte((byte)police.Stars);
+            w.Byte((byte)Math.Ceiling(police.ArrestProgress * 255));
             w.F32((float)session.Clock.Hour);
             w.F32((float)session.Clock.SunElevation);
             w.F32((float)session.Clock.Night);
@@ -224,12 +226,13 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
         var r = new PacketReader(data);
         var money = r.I64();
         int stars = r.Byte();
+        var arrest = r.Byte() / 255.0;
         double hour = r.F32(), sun = r.F32(), night = r.F32(), overcast = r.F32(), rain = r.F32(), mist = r.F32();
         string title = r.String(), label = r.String(), question = r.String();
         var options = new string[r.Byte()];
         for (var i = 0; i < options.Length; i++) options[i] = r.String();
         WorldPos? target = r.Bool() ? r.Position() : null;
-        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target, ReadNear(ref r));
+        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target, ReadNear(ref r), arrest);
     }
 }
 

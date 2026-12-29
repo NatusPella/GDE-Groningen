@@ -132,6 +132,9 @@ public sealed class HudModel(PlayerId player)
             {
                 case MoneyChanged m when m.Player == Player: _moneyAge = 0; break;
                 case PoliceNotice n when n.Player == Player: Add(new(n.Text, Priority: Notice.Urgent), length); break;
+                // why the legs give way during a chase
+                case PlayerStumbled g when g.Player == Player: Add(new(PoliceText.Stumbled, Priority: Notice.Urgent), length); break;
+                case PlayerWinded w when w.Player == Player && w.Tired: Add(new(PoliceText.Winded, Priority: Notice.Urgent), length); break;
                 case SpeedCameraRecord r when r.Player == Player:
                     Add(new(new($"police.flits.{(r.First ? "first" : "better")}.{r.Medal}"), Amount: r.Kmh, Priority: Notice.Mission), length);
                     break;

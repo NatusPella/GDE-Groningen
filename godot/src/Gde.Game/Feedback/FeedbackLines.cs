@@ -92,6 +92,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         PurchaseSettled e when e.Player == Me => e.Pieces.Count > 0 ? F("feedback.clothes", e.Pieces.Count) : T("feedback.hair"),
         SupplyDayClosed e when e.Player == Me => F(e.Net >= 0 ? "feedback.supply.earned" : "feedback.supply.cost", Math.Abs(e.Net)),
         RentPaid e when e.Player == Me => F("feedback.rent.paid", e.Amount),
+        HomeEnded e when e.Player == Me && e.Unpaid => T("feedback.rent.ended"),
         HomeRented e when e.Player == Me => F("feedback.rent.started", e.PerDay),
         RecipeLearned e when e.Player == Me && Recipe(e.Recipe) is { } dish => F("feedback.recipe", T(dish)),
         PieceGranted e when e.Player == Me && Piece(e.Piece) is { } piece => F("feedback.piece", T(piece)),

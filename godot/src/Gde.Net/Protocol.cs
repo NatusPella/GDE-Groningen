@@ -27,7 +27,7 @@ public sealed record HandshakeInfo(string Version, string Tiles = "-", string St
 
 public static class Protocol
 {
-    public const int Version = 19;
+    public const int Version = 20;
     private const byte Magic = 0x47;
 
     public const int SnapshotHz = 20;

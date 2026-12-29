@@ -12,7 +12,7 @@ public class HelpPages(Func<TextKey, string> texts) : Pages(texts)
     /// <summary>Topic and how many lines it has in text/help.nl.json.</summary>
     public static readonly (string Id, int Lines)[] Topics =
     [
-        ("doel", 2), ("kaart", 2), ("geld", 2), ("voertuigen", 2), ("mislukt", 2), ("vast", 1), ("samen", 2),
+        ("doel", 2), ("mensen", 3), ("politie", 4), ("kaart", 2), ("geld", 2), ("voertuigen", 2), ("mislukt", 2), ("vast", 1), ("samen", 2),
         ("opslaan", 1), ("toetsen", 1), ("geluid", 1),
     ];
 
