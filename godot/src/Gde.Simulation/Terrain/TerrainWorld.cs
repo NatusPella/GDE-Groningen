@@ -28,9 +28,6 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     private readonly record struct Cover(bool Road, GroundKind Kind);
 
-    /// <summary>Is there a mapped road here?</summary>
-    public bool OnRoad(double x, double y) => RoadAt(x, y).Road;
-
     /// <summary>Is there a driving lane here: asphalt wider than a cycle path, not down in a tunnel?</summary>
     public bool OnCarriageway(double x, double y)
     {
