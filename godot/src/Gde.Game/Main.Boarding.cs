@@ -79,7 +79,10 @@ public partial class Main
         if (!Guest)
             return _session.Vehicles.VehicleOf(player) is { } v
                 ? (new BoardVehicle(v.Id.Value, v.Spec, v.Position, v.Heading, v.Speed), v.SeatOf(player)) : null;
-        return _lan!.Guest!.TryGetVehicleOf(player, out var seen)
+        var seated = _lan!.Guest!.TryGetVehicleOf(player, out var seen);
+        // the own door swings as soon as it was asked for
+        if (player == Me && _lan.Mirror!.Boarding(seated) is { } asked) seated = _lan.Guest.TryGetVehicle(asked, out seen);
+        return seated
             ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], seen.Position, seen.Heading, seen.Speed), seen.Seat) : null;
     }
 

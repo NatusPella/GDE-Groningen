@@ -10,6 +10,7 @@ namespace Gde.Launcher;
 public sealed class OldProfile(string real, string home)
 {
     private const int Keep = 10;
+    private const string Stamp = "yyyyMMdd-HHmmss-fff";
 
     // rebuilt by Chromium, or tied to the running process (the list of desktop/userdata.js of the JavaScript game)
     private static readonly HashSet<string> Skip = new(StringComparer.OrdinalIgnoreCase)
@@ -71,9 +72,14 @@ public sealed class OldProfile(string real, string home)
     private void Backup(string reason)
     {
         if (!Directory.Exists(real) || !Directory.EnumerateFileSystemEntries(real).Any()) return;
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var name = $"{stamp} {reason}";
-        for (var i = 2; Directory.Exists(Path.Combine(Backups, name)); i++) name = $"{stamp} {reason} {i}";
+        // the name gives the order, also for the pruning below: always after the newest, also within one millisecond or
+        // when the clock went back (end of summer time)
+        var at = DateTime.Now;
+        if (List() is [var newest, ..] && newest.Length >= Stamp.Length
+            && DateTime.TryParseExact(newest[..Stamp.Length], Stamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out var last)
+            && at < last.AddMilliseconds(1))
+            at = last.AddMilliseconds(1);
+        var name = $"{at.ToString(Stamp, CultureInfo.InvariantCulture)} {reason}";
         Copy(real, Path.Combine(Backups, name));
         foreach (var old in List().Skip(Keep)) Directory.Delete(Path.Combine(Backups, old), true);
     }

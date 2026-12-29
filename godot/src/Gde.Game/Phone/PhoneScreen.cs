@@ -62,6 +62,8 @@ public partial class PhoneScreen : Control
         .. Known?.Invoke("jelle") == true
             ? new Contact[] { new("jelle", new("phone.contact.jelle"), new("phone.sub.jelle"), ["phone.call.jelle.1", "phone.call.jelle.2", "phone.call.jelle.3"]) }
             : [],
+        .. _phone.Contacts(Me).Select(r => new Contact($"resident{r}", new($"acq.name.{r}"), new("acq.phone.sub"),
+            ["acq.phone.call.0", "acq.phone.call.1", "acq.phone.call.2"])),
     ];
 
     public override void _Ready()

@@ -19,7 +19,11 @@ public sealed partial class GameSession
     private void AddLife(string dataDirectory)
     {
         var content = LifeContent.Load(Path.Combine(dataDirectory, "life"));
-        Acquaintances = new Acquaintances(content);
+        Acquaintances = new Acquaintances(content)
+        {
+            Day = () => Clock.Day,
+            Gift = (player, food) => Economy.Shop.AddFood(player, food, 1),
+        };
         Simulation.Add(Acquaintances);
         Pedestrians.Use(content, ResidentPool(), Acquaintances);
         RegionLife = new RegionLifeSystem(content, StreekAt, Economy.Wallet,

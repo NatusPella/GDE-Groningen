@@ -351,6 +351,7 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
         {
             var player = players[i];
             if (!player.Connected) continue;
+            Remember(player, context.Tick);
             var f = Get(player.Id);
             if (f.Downed > 0)
             {

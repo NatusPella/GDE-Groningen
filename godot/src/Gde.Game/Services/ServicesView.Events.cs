@@ -19,6 +19,8 @@ public sealed partial class ServicesView
         public required Node3D Root;
         public readonly List<Node3D> Carousels = [];
         public bool Lit;
+        /// <summary>Seconds since the event ended, below zero while it runs.</summary>
+        public double Over = -1;
         public readonly List<(WorldPos Where, double Heading, int Seed, CharacterAction Action)> Crowd = [];
     }
 
@@ -35,23 +37,45 @@ public sealed partial class ServicesView
             var e = all[i];
             var distance = FromFocus(e.Where);
             var built = _events.TryGetValue(i, out var scene);
-            if (!_services.Agenda.IsRunning(i) || distance > EventDropRange)
+            var running = _services.Agenda.IsRunning(i);
+            if (!built)
             {
-                if (!built) continue;
-                scene!.Root.QueueFree();
+                if (!running || distance > EventBuildRange) continue;
+                AddChild((_events[i] = scene = Build(e, i)).Root);
+            }
+            var standing = scene!.Crowd.Count;
+            if (running && scene.Over >= 0)
+            {
+                // it started again while the last visitors were still there
+                scene.Root.QueueFree();
                 _events.Remove(i);
                 continue;
             }
-            if (!built)
+            if (!running)
             {
-                if (distance > EventBuildRange) continue;
-                AddChild((_events[i] = scene = Build(e, i)).Root);
+                // the stalls go at once, the public stays a while
+                if (scene.Over < 0)
+                {
+                    foreach (var child in scene.Root.GetChildren()) child.QueueFree();
+                    scene.Carousels.Clear();
+                    scene.Over = 0;
+                }
+                else scene.Over += delta;
+                standing = EventLinger.Remaining(standing, scene.Over);
             }
-            scene!.Root.Position = Scene(e.Where);
+            if (distance > EventDropRange || standing == 0 && !running)
+            {
+                scene.Root.QueueFree();
+                _events.Remove(i);
+                continue;
+            }
+            scene.Root.Position = Scene(e.Where);
             foreach (var carousel in scene.Carousels) carousel.RotateY((float)delta * 0.6f);
-            for (var k = 0; k < scene.Crowd.Count; k++)
+            for (var k = 0; k < standing; k++)
             {
                 var (where, heading, seed, action) = scene.Crowd[k];
+                // afterwards nobody dances or waves at an empty stage
+                if (!running) action = k % 3 == 0 ? CharacterAction.Talk : CharacterAction.Move;
                 _people.Set(CrowdIds + i * EventLayout.MaxCrowd + k, where, heading, 0, seed, action: action);
             }
         }

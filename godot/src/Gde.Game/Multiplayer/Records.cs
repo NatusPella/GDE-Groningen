@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Net;
 using Gde.Transit;
+using Gde.Vehicles;
 
 namespace Gde.Game.Multiplayer;
 
@@ -17,7 +18,7 @@ public sealed record GuestStatus(long Money, int Stars, double Hour, double SunE
 public sealed record NearBy(bool Carried, long? Car, TrainId? Train, BusId? Bus, long? Animal, WorldPos AnimalAt);
 
 internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants, ushort Lamps,
-    byte Paint, byte Tuning, byte Looks, int Arm)
+    byte Paint, byte Tuning, byte Looks, int Arm, CraftFlightState? Flight = null, int Stamp = 0)
 {
     public static VehicleRecord Read(ReadOnlySpan<byte> data)
     {
@@ -31,7 +32,41 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
             var id = r.I32();
             seats[i] = id == 0 ? null : new PlayerId(id);
         }
-        return new VehicleRecord(spec, position, heading, speed, seats, r.U16(), r.Byte(), r.Byte(), r.Byte(), r.I32());
+        var record = new VehicleRecord(spec, position, heading, speed, seats, r.U16(), r.Byte(), r.Byte(), r.Byte(), r.I32());
+        // only who predicts needs what follows: an aircraft its dials, a driver elsewhere the number of its input
+        if (r.Remaining == 0) return record;
+        var extras = r.Byte();
+        if ((extras & 2) != 0) record = record with { Stamp = r.I32() + r.Byte() - 1 };
+        if ((extras & 1) == 0) return record;
+        double lever = r.F32(), rotor = r.F32(), climb = r.F32(), pitch = r.F32(), roll = r.F32(), driftX = r.F32(), driftY = r.F32(), spin = r.F32();
+        var flags = r.Byte();
+        return record with
+        {
+            Flight = new CraftFlightState(lever, rotor, climb, pitch, roll, driftX, driftY, spin, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0),
+        };
+    }
+
+    public static void WritePredicted(PacketWriter w, Vehicle vehicle)
+    {
+        var stamped = vehicle.Driver is not null && vehicle.Input.Stamp != 0 && vehicle.StampSteps > 0;
+        if (!vehicle.Spec.Flies && !stamped) return;
+        w.Byte((byte)((vehicle.Spec.Flies ? 1 : 0) | (stamped ? 2 : 0)));
+        if (stamped)
+        {
+            w.I32(vehicle.Input.Stamp);
+            w.Byte((byte)Math.Min(255, vehicle.StampSteps));
+        }
+        if (!vehicle.Spec.Flies) return;
+        var f = VehicleSystem.FlightOf(vehicle);
+        w.F32((float)f.Lever);
+        w.F32((float)f.Rotor);
+        w.F32((float)f.VerticalSpeed);
+        w.F32((float)f.Pitch);
+        w.F32((float)f.Roll);
+        w.F32((float)f.DriftX);
+        w.F32((float)f.DriftY);
+        w.F32((float)f.Spin);
+        w.Byte((byte)((f.OnGround ? 1 : 0) | (f.ClimbOut ? 2 : 0) | (f.Disabled ? 4 : 0)));
     }
 
     public int SeatOf(PlayerId player) => Array.IndexOf(Occupants, player);
