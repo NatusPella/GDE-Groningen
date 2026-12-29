@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Game.Audio;
 using Gde.Core;
 using Gde.Game.Characters;
@@ -40,7 +41,7 @@ public sealed partial class ServicesView
         var balloon = _balloons.FirstOrDefault(b => b.Speaker == speaker) ?? _balloons.FirstOrDefault(b => b.Until <= _time);
         if (balloon is null)
         {
-            var label = new Label3D
+            var label = new WorldSign
             {
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.006f, OutlineSize = 14,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 600,

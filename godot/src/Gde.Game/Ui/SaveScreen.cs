@@ -218,7 +218,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
     {
         var column = UiTheme.Column(9);
         var blank = new PanelContainer { CustomMinimumSize = new Vector2(0, PhotoHigh) };
-        blank.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Paper2 });
+        UiTheme.Panel(blank, new PrintBox { BgColor = UiTheme.Paper2 });
         UiKit.Raster(blank, 0);
         var plus = UiKit.Picture("plus", 90, UiTheme.Ink);
         plus.StretchMode = TextureRect.StretchModeEnum.KeepCentered;
@@ -257,7 +257,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         _selected = row;
         foreach (var (slot, card) in _cards)
             foreach (var state in new[] { "normal", "hover", "pressed" })
-                if (slot == row.Slot) card.AddThemeStyleboxOverride(state, UiTheme.Chosen(6));
+                if (slot == row.Slot) UiTheme.State(card, state, UiTheme.Chosen(6));
                 else card.RemoveThemeStyleboxOverride(state);
         if (!same) Actions();
     }
@@ -270,7 +270,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         if (_selected is { } row)
         {
             if (_cards.TryGetValue(row.Slot, out var card))
-                foreach (var state in new[] { "normal", "hover", "pressed" }) card.AddThemeStyleboxOverride(state, UiTheme.Chosen(6));
+                foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(card, state, UiTheme.Chosen(6));
             if (row.CanLoad && !NoLoad) _actions.AddChild(UiKit.Knob("play", T("ui.load"), () => Load(row.Slot), true));
             if (!LoadOnly && row.CanOverwrite) _actions.AddChild(Hold("floppy-disk", "ui.save.over", () => Report(saves.Save(row.Slot, row.Name))));
             if (row.CanLoad)
@@ -304,7 +304,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         var button = new HoldButton { Text = T(key), Icon = UiKit.Picture(icon, 39, UiTheme.Ink).Texture, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         button.AddThemeConstantOverride("icon_max_width", 39);
         foreach (var state in new[] { "icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color" })
-            button.AddThemeColorOverride(state, UiTheme.DangerInk);
+            UiTheme.Tint(button, state, UiTheme.DangerInk);
         button.Held += () => Callable.From(done).CallDeferred();
         return button;
     }
@@ -363,7 +363,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         else
         {
             var blank = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-            blank.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Paper2 });
+            UiTheme.Panel(blank, new PrintBox { BgColor = UiTheme.Paper2 });
             frame.AddChild(blank);
             blank.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             UiKit.Raster(blank, 0);
@@ -388,7 +388,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         var box = UiTheme.Sheet(UiTheme.Paper, 0);
         box.SetCornerRadiusAll(35);
         box.SetContentMarginAll(0);
-        face.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(face, box);
         var letter = UiTheme.Label(name[..1], 39, true);
         (letter.HorizontalAlignment, letter.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
         face.AddChild(letter);
@@ -401,7 +401,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         row.AddChild(UiKit.Picture(icon, 33, UiTheme.Ink));
         row.AddChild(UiTheme.Label(text, UiTheme.TextSize, true));
         var chip = new PanelContainer { Position = new Vector2(18, 18), MouseFilter = MouseFilterEnum.Ignore };
-        chip.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Paper, 0, UiTheme.Edge, UiTheme.Corner, 17, 10));
+        UiTheme.Panel(chip, TitleArt.Box(UiTheme.Paper, 0, UiTheme.Edge, UiTheme.Corner, 17, 10));
         chip.AddChild(row);
         return chip;
     }

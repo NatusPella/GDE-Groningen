@@ -395,7 +395,7 @@ Four moments get the full treatment; all respect Rustig drukwerk (no slow motion
 
 | Moment | Form |
 |---|---|
-| Mission passed or failed | a small `zomergeel` card among the messages (Godot, owner 29 December: a moment never covers the view, never takes input and waits while one drives or plays) |
+| Mission passed or failed | a small `zomergeel` card in a column at the right edge, else the left one (Godot, owner 29 December: a popup never covers the middle, the player or vehicle, the minimap, the hint bar or the subtitles; it never takes input and waits while one drives or plays, or while neither column has room) |
 | Opgepakt (busted) or knocked out | a stamp on a fine or a receipt with what it cost; no violence shown (constitution rule 6) |
 | New area or village | a place-name stamp like a postcard on the first visit |
 | Wanted up or down | a short misregistration flash at the edge next to the stars, not full screen, no flash above three a second |

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Game.VehicleModels;
@@ -178,7 +179,7 @@ public partial class Main
         {
             if (i == _trailerNames.Count)
             {
-                var label = new Label3D
+                var label = new WorldSign
                 {
                     Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, OutlineSize = 16,
                     PixelSize = 0.006f, NoDepthTest = true,

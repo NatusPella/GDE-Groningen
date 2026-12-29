@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Moves;
 using Gde.Game.Characters;
@@ -104,7 +105,7 @@ public partial class StoryStage : Node3D
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.96f, 0.94f, 0.88f) },
             });
             foreach (var side in new[] { 1f, -1f })
-                _banner.AddChild(new Label3D
+                _banner.AddChild(new WorldSign
                 {
                     Text = _text("story.world.banner"), FontSize = 96, PixelSize = 0.012f, DoubleSided = false, Modulate = new Color(0.78f, 0.15f, 0.12f),
                     Position = new Vector3(0, 0, side * 0.05f), Rotation = new Vector3(0, side > 0 ? 0 : Mathf.Pi, 0),

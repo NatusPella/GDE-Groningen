@@ -203,7 +203,7 @@ public sealed partial class FlatScene : Node3D
             Mesh = new QuadMesh { Size = new Vector2(text.Length * 40 * size, 64 * size), Material = new StandardMaterial3D { AlbedoColor = new Color("22262a") } },
             Position = at - new Basis(Vector3.Up, turn).Z * 0.004f, Rotation = new Vector3(0, turn, 0),
         });
-        on.AddChild(new Label3D { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
+        on.AddChild(new WorldSign { Text = text, Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 48, Modulate = new Color("f1efe9"), OutlineSize = 0, DoubleSided = false });
     }
 
     private bool Beyond(float[] line, Vector3 camera)

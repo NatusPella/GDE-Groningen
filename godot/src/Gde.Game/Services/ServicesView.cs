@@ -55,7 +55,7 @@ public sealed partial class ServicesView : Node3D
     private static Label ScreenLabel(Control root, int size, float left, float top, float right, float bottom)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         root.AddChild(label);
         (label.AnchorLeft, label.AnchorTop, label.AnchorRight, label.AnchorBottom) = (left, top, right, bottom);

@@ -133,7 +133,7 @@ public sealed partial class MarktView(Texts texts, Func<double, double, double> 
         _shownHour = -1;
     }
 
-    private void Sign(Node3D into, string key, Vector3 at, float turn, float size) => into.AddChild(new Label3D
+    private void Sign(Node3D into, string key, Vector3 at, float turn, float size) => into.AddChild(new WorldSign
     {
         Text = texts[new TextKey(key)], Position = at, Rotation = new Vector3(0, turn, 0), PixelSize = size, FontSize = 64,
         OutlineSize = 0, Modulate = C(0x3a2a18), DoubleSided = false, VisibilityRangeEnd = 80,

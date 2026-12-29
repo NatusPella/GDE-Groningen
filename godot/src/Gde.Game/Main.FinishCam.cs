@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Activities;
 using Gde.Core;
 using Gde.Story;
@@ -54,7 +55,7 @@ public partial class Main
         box.AddChild(new ColorRect { Color = new Color(what == "outing.snackbar" ? "f9c80e" : what == "outing.safehouse" ? "2f7d46" : "c8102e"), CustomMinimumSize = new Vector2(320, 6) });
         box.AddChild(new Label { Text = _texts[new TextKey("outing.kicker")], HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "WorldLabel" });
         var title = new Label { Text = _texts[new TextKey(what)], HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 34);
+        UiTheme.SetSize(title, UiTheme.ButtonSize);
         box.AddChild(title);
         _revealCard.AddChild(box);
         layer.AddChild(_revealCard);

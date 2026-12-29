@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using System.Globalization;
 using Gde.Core;
 using Gde.Game.Atmosphere;
@@ -69,7 +70,7 @@ public partial class Main
         var origin = new XROrigin3D();
         AddChild(origin);
         origin.AddChild(new XRCamera3D());
-        origin.AddChild(new Label3D { Text = Ui.Texts.Load()[new TextKey("vr.no_data")], Position = new Vector3(0, 1.5f, -2), PixelSize = 0.002f });
+        origin.AddChild(new WorldSign { Text = Ui.Texts.Load()[new TextKey("vr.no_data")], Position = new Vector3(0, 1.5f, -2), PixelSize = 0.002f });
         GetViewport().UseXR = true;
     }
 

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Progress;
 using Godot;
@@ -54,7 +55,7 @@ public partial class VendingView : Node3D
         Box(new(0.9f, 1.8f, 0.6f), new(0, 0.9f, 0), new("b3261e"));
         Box(new(0.62f, 0.8f, 0.02f), new(0, 1.2f, 0.31f), new("ffe9a8"), lit: true);
         Box(new(0.5f, 0.18f, 0.02f), new(0, 0.5f, 0.31f), new("2a2220"));
-        node.AddChild(new Label3D
+        node.AddChild(new WorldSign
         {
             Text = _texts[new("city.board.snack")], Position = new(0, 1.68f, 0.32f), PixelSize = 0.0026f, FontSize = 48, Modulate = new("f6e7b8"), OutlineSize = 0,
         });

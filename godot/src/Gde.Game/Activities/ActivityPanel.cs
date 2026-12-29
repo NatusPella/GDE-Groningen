@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -43,7 +44,7 @@ public sealed partial class ActivityPanel : CanvasLayer
     private static Label Centred(Control root, int size, float left, float top, float right, float bottom)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         Anchor(root, label, left, top, right, bottom);
         return label;

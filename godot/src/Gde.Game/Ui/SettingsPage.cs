@@ -82,7 +82,7 @@ public static partial class SettingsPage
         var edge = UiTheme.Sheet(UiTheme.Paper2, 0);
         edge.SetCornerRadiusAll(12);
         edge.SetContentMarginAll(UiTheme.Edge);
-        frame.AddThemeStyleboxOverride("panel", edge);
+        UiTheme.Panel(frame, edge);
         var photo = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered };
         frame.AddChild(photo);
         right.AddChild(frame);
@@ -226,11 +226,11 @@ public static partial class SettingsPage
         { Name = row.Id, CustomMinimumSize = new Vector2(0, RowHigh), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var rule = Rule(Colors.Transparent);
         var lit = Rule(UiTheme.Selected);
-        foreach (var state in (ReadOnlySpan<string>)["normal", "pressed", "disabled"]) line.AddThemeStyleboxOverride(state, rule);
-        foreach (var state in (ReadOnlySpan<string>)["hover", "hover_pressed"]) line.AddThemeStyleboxOverride(state, lit);
+        foreach (var state in (ReadOnlySpan<string>)["normal", "pressed", "disabled"]) UiTheme.State(line, state, rule);
+        foreach (var state in (ReadOnlySpan<string>)["hover", "hover_pressed"]) UiTheme.State(line, state, lit);
 
         // the focus ring of the theme falls outside the row, where the scroll cuts it off: this one is drawn inside
-        line.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        UiTheme.State(line, "focus", UiTheme.Nothing);
         var ink = Ring(UiTheme.Ink, 0, 11);
         var yellow = Ring(UiTheme.Yellow, 3, 6);
         line.Draw += () =>
@@ -383,7 +383,7 @@ public static partial class SettingsPage
 
     private static StyleBoxFlat Ring(Color color, int inset, int width)
     {
-        var ring = new StyleBoxFlat { DrawCenter = false, BorderColor = color };
+        var ring = new PrintBox { DrawCenter = false, BorderColor = color };
         ring.SetBorderWidthAll(width);
         ring.SetCornerRadiusAll(UiTheme.Corner - inset);
         ring.SetExpandMarginAll(-inset);
@@ -403,7 +403,7 @@ public static partial class SettingsPage
         var box = UiTheme.Sheet(UiTheme.Paper, 0);
         box.SetCornerRadiusAll(12);
         box.SetContentMarginAll(UiTheme.Edge);
-        frame.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(frame, box);
         var parts = UiTheme.Row(0);
         frame.AddChild(parts);
         var buttons = new List<Button>();
@@ -414,17 +414,17 @@ public static partial class SettingsPage
             UiTheme.SetSize(button, UiTheme.CapSize);
             StyleBoxFlat Part(Color fill)
             {
-                var part = new StyleBoxFlat { BgColor = fill, BorderColor = UiTheme.Ink, BorderWidthLeft = index == 0 ? 0 : 3 };
+                var part = new PrintBox { BgColor = fill, BorderColor = UiTheme.Ink, BorderWidthLeft = index == 0 ? 0 : 3 };
                 (part.ContentMarginLeft, part.ContentMarginRight, part.ContentMarginTop, part.ContentMarginBottom) = (15, 15, 9, 9);
                 return part;
             }
             var plain = Part(Colors.Transparent);
             var green = Part(UiTheme.Green);
-            foreach (var state in (ReadOnlySpan<string>)["normal", "disabled"]) button.AddThemeStyleboxOverride(state, plain);
-            button.AddThemeStyleboxOverride("hover", Part(UiTheme.Yellow));
-            foreach (var state in (ReadOnlySpan<string>)["pressed", "hover_pressed"]) button.AddThemeStyleboxOverride(state, green);
-            foreach (var state in (ReadOnlySpan<string>)["font_color", "font_hover_color"]) button.AddThemeColorOverride(state, UiTheme.Ink);
-            foreach (var state in (ReadOnlySpan<string>)["font_pressed_color", "font_hover_pressed_color"]) button.AddThemeColorOverride(state, UiTheme.Paper);
+            foreach (var state in (ReadOnlySpan<string>)["normal", "disabled"]) UiTheme.State(button, state, plain);
+            UiTheme.State(button, "hover", Part(UiTheme.Yellow));
+            foreach (var state in (ReadOnlySpan<string>)["pressed", "hover_pressed"]) UiTheme.State(button, state, green);
+            foreach (var state in (ReadOnlySpan<string>)["font_color", "font_hover_color"]) UiTheme.Tint(button, state, UiTheme.Ink);
+            foreach (var state in (ReadOnlySpan<string>)["font_pressed_color", "font_hover_pressed_color"]) UiTheme.Tint(button, state, UiTheme.Paper);
             button.Pressed += () => set(index);
             buttons.Add(button);
             parts.AddChild(button);
@@ -460,7 +460,7 @@ public static partial class SettingsPage
 
         public override void _Draw()
         {
-            var box = new StyleBoxFlat { BgColor = _on ? UiTheme.Good : UiTheme.Paper2, BorderColor = UiTheme.Ink };
+            var box = new PrintBox { BgColor = _on ? UiTheme.Good : UiTheme.Paper2, BorderColor = UiTheme.Ink };
             box.SetBorderWidthAll(UiTheme.Edge);
             box.SetCornerRadiusAll(24);
             DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
@@ -496,7 +496,7 @@ public static partial class SettingsPage
             var filled = (int)Math.Round(_share * Count);
             for (var i = 0; i < Count; i++)
             {
-                var box = new StyleBoxFlat { BgColor = i < filled ? UiTheme.Good : UiTheme.Paper, BorderColor = UiTheme.Ink };
+                var box = new PrintBox { BgColor = i < filled ? UiTheme.Good : UiTheme.Paper, BorderColor = UiTheme.Ink };
                 box.SetBorderWidthAll(3);
                 box.SetCornerRadiusAll(3);
                 DrawStyleBox(box, new Rect2(i * (Wide + Gap), 0, Wide, Size.Y));

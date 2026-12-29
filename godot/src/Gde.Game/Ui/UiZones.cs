@@ -30,9 +30,9 @@ public static partial class UiZones
         if (!Zones.TryGetValue(zone, out var box) || !GodotObject.IsInstanceValid(box)) return false;
         label.ThemeTypeVariation = "";
         label.RemoveThemeColorOverride("font_color");
-        label.AddThemeFontOverride("font", UiTheme.BodyBold);
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", UiTheme.Ink);
+        UiTheme.Face(label, "font", UiTheme.BodyBold);
+        UiTheme.SetSize(label, size);
+        UiTheme.Tint(label, "font_color", UiTheme.Ink);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var narrow = zone is UiZone.TopRight or UiZone.TopLeft or UiZone.AboveSpeed;
         if (label.AutowrapMode != TextServer.AutowrapMode.Off) label.CustomMinimumSize = new Vector2(narrow ? 320 : zone == UiZone.Top ? 440 : 380, 0);

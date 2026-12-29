@@ -117,7 +117,7 @@ public partial class Hud
         var chip = UiKit.Knob("book-open", _texts[new("ui.part.verhaal")], () => OpenMenu("spelen", "verhaal"));
         var round = UiTheme.Sheet(UiTheme.Paper, 6);
         round.SetCornerRadiusAll(24);
-        chip.AddThemeStyleboxOverride("normal", round);
+        UiTheme.State(chip, "normal", round);
 
         Button first;
         if (_goalAt is { } goal && _systems is not null)
@@ -181,11 +181,11 @@ public partial class Hud
         var card = new RoleCard { CustomMinimumSize = new Vector2(0, 90), FocusMode = Control.FocusModeEnum.All };
         var box = UiTheme.Sheet(UiTheme.Paper, 0);
         box.ContentMarginLeft = box.ContentMarginRight = 21;
-        card.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(card, box);
         var chosen = UiTheme.Chosen(0);
         chosen.ContentMarginLeft = chosen.ContentMarginRight = 21;
-        card.FocusEntered += () => card.AddThemeStyleboxOverride("panel", chosen);
-        card.FocusExited += () => card.AddThemeStyleboxOverride("panel", box);
+        card.FocusEntered += () => UiTheme.Panel(card, chosen);
+        card.FocusExited += () => UiTheme.Panel(card, box);
         var row = UiTheme.Row(21);
         card.AddChild(row);
         row.AddChild(UiKit.Picture(icon, 45, UiTheme.Ink));

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using System.Diagnostics;
 using System.Text.Json;
 using Gde.Core;
@@ -497,7 +498,7 @@ public partial class Main
                     Texture = texture, Position = at + new Vector2(0, caption), Size = new Vector2(width - 4, height - 4),
                 });
                 var label = new Label { ClipText = true, Text = $"{i + 1}  {ReviewPack.Caption(sheets[s][i])}", Position = at + new Vector2(8, 6), Size = new Vector2(width - 16, caption - 8) };
-                label.AddThemeFontSizeOverride("font_size", 22);
+                UiTheme.SetSize(label, UiTheme.HelpSize);
                 page.AddChild(label);
             }
             for (var wait = 0; wait < 2; wait++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

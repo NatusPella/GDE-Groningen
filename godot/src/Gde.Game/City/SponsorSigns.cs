@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Places;
 using Godot;
@@ -43,7 +44,7 @@ public partial class SponsorSigns(GameSession session, PlayerId me, Func<TextKey
                 var site = session.PlaceCatalog.Sites[found];
                 (x, y) = (site.X, site.Y);
             }
-            var sign = new Label3D
+            var sign = new WorldSign
             {
                 Text = string.Join(" ", new[] { "a" + sponsor.First, "b" + sponsor.Second }.Select(part => texts(new TextKey($"football.sponsor.{sponsor.Sort}.{part}")))),
                 FontSize = 64, PixelSize = 0.012f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Vehicles;
 using Godot;
 
@@ -152,8 +153,8 @@ internal sealed class PlateDraw
             Text = plate, Position = new Vector2(36, 0), Size = new Vector2(CellWidth - 36, CellHeight),
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         };
-        text.AddThemeFontSizeOverride("font_size", 36);
-        text.AddThemeColorOverride("font_color", new Color("1b1b1c"));
+        UiTheme.SetSize(text, UiTheme.ButtonSize);
+        UiTheme.Tint(text, "font_color", new Color("1b1b1c"));
         cell.AddChild(text);
         return cell;
     }

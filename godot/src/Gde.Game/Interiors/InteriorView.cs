@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Interiors;
 using Gde.Game.VehicleModels;
 using Gde.Vehicles;
@@ -92,7 +93,7 @@ public sealed partial class InteriorView : Node3D
             if (Floors.Way == WayUp.Lift && Floors.Gallery(_level) < 0)
             {
                 var floor = Floors.FloorNumber(_level);
-                mesh.AddChild(new Label3D
+                mesh.AddChild(new WorldSign
                 {
                     Text = floor <= 0 ? "B" : floor.ToString(), Position = new Vector3((float)Floors.U, 2.3f, (float)Floors.V),
                     Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, PixelSize = 0.004f, FontSize = 64, Modulate = new Color("ff6a2a"),
@@ -160,7 +161,7 @@ public sealed partial class InteriorView : Node3D
             if (plate is null) continue;
             // it looks into the corridor, where one stands to ring
             var side = bell.U > plate.U ? 1 : -1;
-            room.AddChild(new Label3D
+            room.AddChild(new WorldSign
             {
                 Text = bell.Name.Length > 0 ? $"{bell.Number}\n{bell.Name}" : bell.Number.ToString(),
                 Position = new Vector3((float)plate.U + side * 0.035f, 1.52f, (float)plate.V), Rotation = new Vector3(0, side * Mathf.Pi / 2, 0),
@@ -202,7 +203,7 @@ public sealed partial class InteriorView : Node3D
                 _leaves[i].Position = new Vector3((i == 0 ? -1 : 1) * 0.275f, 0, -0.045f);
                 door.AddChild(_leaves[i]);
             }
-            door.AddChild(_floorSign = new Label3D
+            door.AddChild(_floorSign = new WorldSign
             {
                 Position = new Vector3(0, 2.25f, -0.05f), Rotation = new Vector3(0, Mathf.Pi, 0), PixelSize = 0.003f, FontSize = 48,
                 Modulate = new Color("ff9d2e"), DoubleSided = false,

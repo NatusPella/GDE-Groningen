@@ -15,4 +15,29 @@ public static class Overlap
             if (wanted.Over(taken[i])) return false;
         return true;
     }
+
+    /// <summary>Where you and what you ride stand in the picture of the camera behind you: no popup comes there.</summary>
+    public static ScreenPanel Player(float width, float height) => new(width * 0.3f, height * 0.25f, width * 0.4f, height * 0.75f);
+
+    /// <summary>
+    /// A spot for a card in a column at the right edge, else at the left one: the highest that is clear of every
+    /// panel and of the player. Null when neither column has room, and then the card waits.
+    /// </summary>
+    public static ScreenPanel? Column(float width, float height, float cardWidth, float cardHeight, float margin, float gap, IReadOnlyList<ScreenPanel> taken)
+    {
+        var player = Player(width, height);
+        foreach (var x in (ReadOnlySpan<float>)[width - margin - cardWidth, margin])
+        {
+            // a free spot begins at the top or just under something that is there
+            var best = float.MaxValue;
+            for (var i = -1; i < taken.Count; i++)
+            {
+                var y = i < 0 ? margin : taken[i].Y + taken[i].Height + gap;
+                var card = new ScreenPanel(x, y, cardWidth, cardHeight);
+                if (y < best && y >= margin && y + cardHeight <= height - margin && !card.Over(player) && Free(card, taken)) best = y;
+            }
+            if (best < float.MaxValue) return new ScreenPanel(x, best, cardWidth, cardHeight);
+        }
+        return null;
+    }
 }

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Transit;
@@ -59,7 +60,7 @@ internal sealed class StationBoardView(Node3D root, Action<double, double, List<
         for (var i = 0; i < 2; i++)
         {
             var side = i == 0 ? 1 : -1;
-            node.AddChild(faces[i] = new Label3D
+            node.AddChild(faces[i] = new WorldSign
             {
                 Font = Ui.UiTheme.RoadSign, FontSize = 40, PixelSize = 0.0028f, OutlineSize = 0, Modulate = new Color(1f, 0.95f, 0.8f), DoubleSided = false,
                 Position = new Vector3(0, Centre, 0.035f * side), Rotation = new Vector3(0, i == 0 ? 0 : Mathf.Pi, 0),

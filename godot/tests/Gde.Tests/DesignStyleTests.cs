@@ -3,12 +3,16 @@ using System.Text.RegularExpressions;
 namespace Gde.Tests;
 
 /// <summary>
-/// The look comes from the theme and <c>UiTheme</c> (DESIGN_SYSTEM.md). A view that makes its own style box, font
-/// size or colour on screen is counted; the counts in data-src/ui/own-styles.txt only go down.
+/// The look comes from the theme and <c>UiTheme</c> (DESIGN_SYSTEM.md). A view never overrides a style or makes a
+/// world label itself: it asks UiTheme (Panel, State, Tint, Face, SetSize) or uses WorldSign. A view that draws a box
+/// with its own fill (<c>PrintBox</c>) is counted; the counts in data-src/ui/own-styles.txt only go down.
 /// </summary>
 public static partial class DesignStyleTests
 {
-    [GeneratedRegex("""new StyleBox\w+|AddTheme(FontSize|Color|Font|Stylebox)Override|new Label3D""")]
+    [GeneratedRegex("""new StyleBox\w+|AddTheme(FontSize|Color|Font|Stylebox)Override|new Label3D(?!\[)""")]
+    private static partial Regex Raw();
+
+    [GeneratedRegex("""new PrintBox\b""")]
     private static partial Regex Own();
 
     // where the styles of the game are made
@@ -27,9 +31,11 @@ public static partial class DesignStyleTests
         {
             var name = Path.GetRelativePath(game, file).Replace('\\', '/');
             if (name.StartsWith("obj/") || name.StartsWith(".godot/") || Makers.Contains(name)) continue;
-            var found = Own().Count(File.ReadAllText(file));
+            var code = File.ReadAllText(file);
+            if (Raw().IsMatch(code)) over.Add($"{name} overrides a style or makes a label itself");
+            var found = Own().Count(code);
             if (found > allowed.GetValueOrDefault(name)) over.Add($"{name} {found} (allowed {allowed.GetValueOrDefault(name)})");
         }
-        Check.That(over.Count == 0, "own styles outside the theme: " + string.Join(", ", over));
+        Check.That(over.Count == 0, "styles outside the theme: " + string.Join(", ", over));
     }
 }

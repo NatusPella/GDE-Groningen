@@ -25,7 +25,7 @@ public partial class TitleSheet : PanelContainer
         var box = UiTheme.Sheet(UiTheme.Paper, 7);
         box.ContentMarginLeft = box.ContentMarginRight = 42;
         box.ContentMarginTop = box.ContentMarginBottom = 36;
-        AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(this, box);
         var column = UiTheme.Column(27);
         AddChild(column);
 
@@ -37,7 +37,7 @@ public partial class TitleSheet : PanelContainer
         _close = new Button { CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter, AccessibilityName = Texts.Load()[new("ui.a11y.close")] };
         var round = UiTheme.Sheet(UiTheme.Paper, 5);
         round.SetCornerRadiusAll(36);
-        foreach (var state in new[] { "normal", "hover", "pressed" }) _close.AddThemeStyleboxOverride(state, round);
+        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(_close, state, round);
         var cross = UiKit.Picture("x", 36, UiTheme.Ink);
         cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         cross.StretchMode = TextureRect.StretchModeEnum.KeepCentered;
@@ -124,7 +124,7 @@ public partial class NewGameScreen : TitleSheet
     {
         var button = new Button { CustomMinimumSize = new Vector2(0, 405), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         if (level == _choices.Difficulty)
-            foreach (var state in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(state, UiTheme.Chosen(6));
+            foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, UiTheme.Chosen(6));
         var column = UiTheme.Column(21);
         column.Alignment = BoxContainer.AlignmentMode.Center;
         column.MouseFilter = MouseFilterEnum.Ignore;
@@ -159,10 +159,10 @@ public partial class NewGameScreen : TitleSheet
     private static Control Block(bool full)
     {
         var block = new Panel { CustomMinimumSize = new Vector2(33, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
-        var box = new StyleBoxFlat { BgColor = full ? UiTheme.Ink : UiTheme.Paper, BorderColor = UiTheme.Ink };
+        var box = new PrintBox { BgColor = full ? UiTheme.Ink : UiTheme.Paper, BorderColor = UiTheme.Ink };
         box.SetBorderWidthAll(3);
         box.SetCornerRadiusAll(5);
-        block.AddThemeStyleboxOverride("panel", box);
+        UiTheme.Panel(block, box);
         if (!full) UiKit.Raster(block, 3);
         return block;
     }

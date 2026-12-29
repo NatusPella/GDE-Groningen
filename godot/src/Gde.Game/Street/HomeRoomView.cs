@@ -166,9 +166,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         if (_caption is null)
         {
             AddChild(_caption = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center });
-            _caption.AddThemeFontSizeOverride("font_size", 72);
-            _caption.AddThemeColorOverride("font_color", Ui.UiTheme.Paper);
-            _caption.AddThemeColorOverride("font_outline_color", Ui.UiTheme.Ink);
+            UiTheme.SetSize(_caption, 72);
+            UiTheme.Tint(_caption, "font_color", Ui.UiTheme.Paper);
+            UiTheme.Tint(_caption, "font_outline_color", Ui.UiTheme.Ink);
             _caption.AddThemeConstantOverride("outline_size", 16);
         }
         MoveChild(_caption, -1);
@@ -262,7 +262,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             {
                 pieces.Add(box);
                 Box(viewport, (float)box.X, tall / 2, (float)box.Z, (float)(box.X1 - box.X0), tall, (float)(box.Z1 - box.Z0), colour);
-                viewport.AddChild(new Label3D
+                viewport.AddChild(new WorldSign
                 {
                     Text = texts(piece.Name), Position = new Vector3((float)box.X, tall + 0.2f, (float)box.Z),
                     Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.003f, FontSize = 48, OutlineSize = 10,

@@ -33,7 +33,7 @@ public partial class GoalBar : PanelContainer
         // 96 high with its edge (.doel)
         var paper = UiTheme.Sheet(UiTheme.Paper, 6);
         paper.SetContentMarginAll(UiTheme.Edge);
-        AddThemeStyleboxOverride("panel", paper);
+        UiTheme.Panel(this, paper);
         var row = UiTheme.Row(0);
         AddChild(row);
 
@@ -136,7 +136,7 @@ public partial class GoalBar : PanelContainer
     private void DrawSign()
     {
         var police = _view.Icon == HudIcon.Police;
-        var fill = new StyleBoxFlat { BgColor = _turnWay != 0 ? UiTheme.Green : police ? UiTheme.Alert : UiTheme.Yellow };
+        var fill = new PrintBox { BgColor = _turnWay != 0 ? UiTheme.Green : police ? UiTheme.Alert : UiTheme.Yellow };
         (fill.CornerRadiusTopLeft, fill.CornerRadiusBottomLeft) = (UiTheme.Corner - UiTheme.Edge, UiTheme.Corner - UiTheme.Edge);
         _sign.DrawStyleBox(fill, new Rect2(Vector2.Zero, _sign.Size));
         _sign.DrawRect(new Rect2(_sign.Size.X - UiTheme.Edge, 0, UiTheme.Edge, _sign.Size.Y), UiTheme.Ink);

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Living;
@@ -57,7 +58,7 @@ public sealed partial class OpenAirPool(Func<(double X, double Y)> origin, Func<
         foreach (var dz in (ReadOnlySpan<float>)[-0.4f, 0.4f]) Box(chair, new(0.08f, 1.5f, 0.08f), new(dx, 0.75f, 10.4f + dz));
         foreach (var post in (ReadOnlySpan<float>)[-1.9f, 1.9f]) Box(new("4a4e52"), new(0.1f, 2.6f, 0.1f), new(-Length / 2 - 4 + post, 1.3f, 8.8f));
         Box(new("2f9fd0"), new(4.2f, 1.4f, 0.08f), new(-Length / 2 - 4, 2.6f, 8.8f));
-        AddChild(new Label3D
+        AddChild(new WorldSign
         {
             Text = "ZWEMBAD\nHet Natte Papier", PixelSize = 0.008f, FontSize = 56, DoubleSided = false,
             Position = new Vector3(-Length / 2 - 4, 2.6f, 8.85f),

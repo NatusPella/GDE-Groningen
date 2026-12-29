@@ -193,7 +193,7 @@ public partial class Main
                         MaterialOverride = new StandardMaterial3D { AlbedoColor = Color.FromHsv(i * 0.31f % 1, 0.75f, 0.9f) },
                     });
             if (change.Sign is { } sign)
-                thing.AddChild(new Label3D { Text = T(sign), Position = new Vector3(0, height + size.Y / 2 + 0.3f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.008f, OutlineSize = 14 });
+                thing.AddChild(new WorldSign { Text = T(sign), Position = new Vector3(0, height + size.Y / 2 + 0.3f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.008f, OutlineSize = 14 });
         }
     }
 }

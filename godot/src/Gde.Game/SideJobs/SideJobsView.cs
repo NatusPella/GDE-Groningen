@@ -133,7 +133,7 @@ public sealed partial class SideJobsView : Node3D
     private static Label Centred(Control root, int size, float left, float top, float right, float bottom)
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
+        UiTheme.SetSize(label, size);
         label.ThemeTypeVariation = "WorldLabel";
         Place(root, label, left, top, right, bottom);
         return label;

@@ -1,110 +1,34 @@
-# Own styles per file, outside the theme (DesignStyleTests). Lower a number when a view moves to the theme; never raise one.
-Activities/ActivityPanel.cs 1
-Activities/JobCard.cs 1
-Activities/Stage/FootballStage.cs 1
-Activities/Stage/StageKit.cs 1
-Business/BakeRound.cs 2
-Business/SheetList.cs 3
-Business/SheetScreen.cs 1
-Catalogue.cs 1
-City/CityView.cs 1
-City/SponsorSigns.cs 1
-City/VendingView.cs 1
-CityLife/OutingProps.cs 2
-Combat/CombatHud.cs 1
-Craft/AirfieldView.cs 1
-Craft/CraftHud.cs 3
-Craft/CraftView.cs 1
-Cutscenes/CutsceneView.cs 1
-Decor/DecorView.cs 1
-Decor/MarktSigns.cs 1
-Decor/PancakeBoat.cs 1
-Decor/SwimmersView.cs 2
-Decor/WaymarkersView.cs 1
-Decor/WorldEndsView.cs 1
-Driving/CockpitView.cs 1
-Economy/CareerFilms.cs 1
-Effects/CityMood.cs 1
-Folk/FolkView.cs 2
-Folk/Shapes.cs 1
-Forum/ForumView.cs 2
+# Boxes with a fill of their own per file (DesignStyleTests), with why the theme has none for it. Lower a number when a
+# view moves to the theme; never raise one.
+# key cap drawn to the size of the key
 Input/KeyCap.cs 1
-Input/RebindScreen.cs 2
-Interiors/HallsView.cs 1
-Interiors/InteriorView.cs 3
-Leisure/OutdoorView.cs 2
-LineUp.cs 2
-Living/OpenAirPool.cs 1
-Living/TaxiRanks.cs 1
-Main.CarDebug.cs 2
-Main.FinishCam.cs 1
-Main.Spelen.cs 1
-Main.Street.cs 1
-Main.Town.cs 1
-Main.Trailer.cs 3
-Main.TrailerStage.cs 1
-Main.Vr.cs 1
-Map/MapScreen.Chrome.cs 12
-Map/Minimap.cs 2
-Markt/MarktView.cs 1
-Menu/AlbumPage.cs 1
-Menu/DesignParts.cs 4
-Menu/GameMenus.cs 2
-Menu/SalePage.cs 2
-Menu/SheetPage.cs 1
-Menu/StoryPageView.cs 1
-Multiplayer/LobbyPanel.cs 1
-Multiplayer/Pages.cs 18
-Multiplayer/RemotePlayers.cs 1
-Multiplayer/VotePanel.cs 1
-Phone/PhoneCard.cs 6
-Phone/PhoneScreen.cs 4
-Photo/PhotoMode.cs 4
-Progress/ExploreView.cs 1
-Progress/NoticeView.cs 1
-Province/ProvinceView.cs 2
-Services/ServicesView.Incidents.cs 1
-Services/ServicesView.Scenes.cs 1
-Services/ServicesView.cs 1
-SideJobs/SideJobsView.cs 1
-Story/CreditsRoll.cs 2
-Story/StoryStage.cs 1
-Street/FlatScene.cs 1
-Street/ForecourtView.cs 2
-Street/HomeRoomView.cs 4
-Touch/ScreenKeyboard.cs 2
-Transit/PigeonScene.cs 1
-Transit/StationBoardView.cs 2
-Transit/TransitScene.cs 3
-Ui/BigMomentView.cs 1
-Ui/CreditsPage.cs 2
-Ui/ExplainCard.cs 1
-Ui/GoalBar.cs 2
-Ui/HoldButton.cs 2
-Ui/Hud.Aids.cs 9
-Ui/Hud.cs 1
-Ui/HudView.cs 3
-Ui/HudWidgets.cs 2
-Ui/Icons.cs 2
-Ui/LoadingScreen.cs 5
-Ui/NewGameScreen.cs 5
-Ui/PadHints.cs 1
-Ui/Pages.System.cs 1
-Ui/Pages.cs 4
-Ui/PauseMenu.cs 10
-Ui/PauseSheet.cs 7
-Ui/RadioCardView.cs 1
-Ui/Ring.cs 2
-Ui/SaveScreen.cs 9
-Ui/SettingsPage.cs 15
-Ui/Shops/ShopArt.cs 3
-Ui/Shops/ShopFrame.cs 5
-Ui/Shops/ShopScreen.cs 2
-Ui/TitleArt.cs 7
-Ui/TitleScreen.cs 4
-Ui/UiZones.cs 3
-VehicleModels/PlateDraw.cs 2
-VehicleSheet.cs 1
-Vr/VrView.cs 1
-Wardrobe/CreatorScreen.cs 5
-Wardrobe/WardrobeView.cs 3
+# map tool buttons and filter rail, drawn over the map
+Map/MapScreen.Chrome.cs 2
+# paper of the minimap in the map green
+Map/Minimap.cs 1
+# one-sided rule of the design
+Menu/DesignParts.cs 1
+# yellow band without edge
+Menu/GameMenus.cs 1
+# see-through buttons, rule, colour swatch
+Multiplayer/Pages.cs 3
+# round face of a caller
+Phone/PhoneScreen.cs 1
+# progress fill that changes colour
+Ui/GoalBar.cs 1
+# centre dot and subtitle plate (opacity is a setting)
+Ui/Hud.Aids.cs 2
+# health blocks
+Ui/HudWidgets.cs 1
+# band of the loading picture, scaled with the screen
+Ui/LoadingScreen.cs 1
+# step blocks
+Ui/NewGameScreen.cs 1
+# rail tabs and marks
+Ui/PauseMenu.cs 4
+# blocks of the choice ring
+Ui/Ring.cs 1
+# empty photo placeholder
+Ui/SaveScreen.cs 2
+# switch, stepper bar, segmented choice
+Ui/SettingsPage.cs 4

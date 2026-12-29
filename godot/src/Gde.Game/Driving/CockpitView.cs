@@ -82,7 +82,7 @@ public partial class CockpitView : Node3D
     private void AddReadout()
     {
         _readout = new Label { HorizontalAlignment = HorizontalAlignment.Right, Visible = false };
-        _readout.AddThemeFontSizeOverride("font_size", 18);
+        UiTheme.SetSize(_readout, UiTheme.HelpSize);
         _readout.ThemeTypeVariation = "WorldLabel";
         _readoutLayer.AddChild(_readout);
         _readout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);

@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
@@ -202,7 +203,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = own ?? material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
-    private static void Words(Node3D on, string text, Vector3 at, double yaw, Color colour, float size = 0.14f) => on.AddChild(new Label3D
+    private static void Words(Node3D on, string text, Vector3 at, double yaw, Color colour, float size = 0.14f) => on.AddChild(new WorldSign
     {
         Text = text, Position = at, Rotation = new Vector3(0, (float)yaw, 0), PixelSize = size / 48, FontSize = 48, Modulate = colour, OutlineSize = 0, DoubleSided = false,
         VisibilityRangeEnd = 60,
