@@ -38,6 +38,7 @@ public static class Program
     public static int Main(string[] args)
     {
         var filter = args.Length > 0 ? args[0] : "";
+        if (!CanWriteTemp()) return 2;
         int passed = 0, failed = 0, skipped = 0;
         var tests = Assembly.GetExecutingAssembly().GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
@@ -65,5 +66,21 @@ public static class Program
         }
         Console.WriteLine($"{passed} passed, {failed} failed, {skipped} skipped");
         return failed > 0 || passed + skipped == 0 ? 1 : 0;
+    }
+
+    // A folder with a low integrity label (a sandboxed checkout on Windows) gives that level to Gde.Tests.exe, which then
+    // cannot write %TEMP% or open a local server: many tests fail for that reason alone.
+    private static bool CanWriteTemp()
+    {
+        try
+        {
+            Directory.CreateTempSubdirectory("gde-probe-").Delete();
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine("Cannot write the temp folder. On Windows, check `icacls Gde.Tests.exe` for a low integrity label and run `dotnet Gde.Tests.dll` instead.");
+            return false;
+        }
     }
 }
