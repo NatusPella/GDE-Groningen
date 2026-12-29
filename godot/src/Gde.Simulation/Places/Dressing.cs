@@ -34,8 +34,84 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
         [new("kist", 4.5, 4, 0.4), new("ton", 5.2, 4.9), new("vaandel", 6, -4.2), new("spandoek", 8, 0)],
         [new("speler", 5.6, 3, -0.6)], "test");
 
+    // what stands round the spot of a small story, by the kind of place (#955); nothing within four metres of the marker
+    private static readonly (DressItem[] Props, DressItem[] People) Wad = (
+        [new("kist", 5.5, -5, 0.3), new("ton", 6.6, -4.2), new("baal", -5, 5.5, 0.8)], [new("kijker", 6.5, 5, -2.2)]);
+    private static readonly (DressItem[] Props, DressItem[] People) Market = (
+        [new("kraam", 8, -7.5, -0.3), new("kist", 5.5, -6, 0.5), new("ton", -5.5, 6)], [new("kijker", 7.5, -5.5, 1.6), new("kijker", 6, 6.5, -1.9)]);
+    private static readonly (DressItem[] Props, DressItem[] People) Street = (
+        [new("bank", 6, -6, 0.4), new("kist", -5, 5, -0.4), new("ton", 7, 5.5)], [new("kijker", 6.5, -4.5, 2.1), new("kijker", -5.5, -5, 0.8)]);
+    private static readonly (DressItem[] Props, DressItem[] People) Village = (
+        [new("bank", 6, 6, -0.4), new("baal", -5.5, -5, 0.2), new("baal", -6.4, -5.6, 1.1), new("kist", 7, -5)], [new("kijker", 5.5, 4.5, -2.4)]);
+
+    private static Dressing Side(string mission, double x, double y, (DressItem[] Props, DressItem[] People) set) =>
+        new(mission, 1, 2, x, y, set.Props, set.People);
+
     public static readonly Dressing[] All =
     [
+        // the queue outside the counter hall
+        new("M03", 1, 2, 108, 108, [new("bank", 6, -5.5, 0.3), new("bank", 8, 5.5, -0.3), new("ton", 5, 6.5)],
+            [.. Row("kijker", 4, 5, -7, 1.3), new("kijker", 7, 6.5, -2)]),
+        // the terrace party where the drive starts
+        new("M05", 1, 1, -111.34, 46.83, [new("jurytafel", 7, -5), new("kraam", 9, 6, 0.3), new("vaandel", -6, 6)],
+            [new("kijker", 6, -3.8, 2), new("kijker", 8, -3.6, 1.2), new("kijker", 7.5, 4.2, -1.8)]),
+        // the back streets of the job
+        new("M06", 3, 4, 54.35, 764.56, [new("kist", 4.5, -4.5, 0.4), new("kist", 5.6, -5, -0.3), new("ton", -4.5, 4.5)], [new("kijker", 7, 5, -2.4)]),
+        new("M06", 11, 12, 86.56, 818.57, [new("kist", 4.5, 4.5, -0.4), new("ton", 5.5, 5.2), new("baal", -5, -4.5, 0.6)], [new("kijker", -6, 5, -0.9)]),
+        // the delivery door
+        new("M08", 1, 1, -289.25, -106.7, [new("kist", 5, -4.5, 0.2), new("kist", 6.2, -4.8, 0.8), new("ton", 5.5, 5), new("bank", -6, 4)],
+            [new("kijker", 7, 3.5, -2.6), new("kijker", -5.5, -4.5, 0.7), new("zwaaien", 3.8, 1.4, Math.PI)]),
+        // at the last salt kettle the captain has a farmer to talk to (#963); he himself is in layers.json
+        new("M11", 9, 9, 350, -23770, [new("baal", -2.4, 4.8, 0.4)], [new("kijker", 0.1, 4.6, 2.9)]),
+        // the start of the ride at the farm shop
+        new("M16", 1, 1, 31565.25, 7784.85, [new("kraam", 7.5, -6.5, -0.2), new("baal", 5, 6.5, 0.4), new("baal", 6, 7.2, 1.2), new("kist", -5, -5.5)],
+            [new("kijker", 6.5, -5, 1.6), new("kijker", -6, 5, -1)]),
+        // the party waiting on the square at the end of the drive
+        new("M23", 7, 7, 188.69, 65.04, [new("vaandel", 8, -7), new("vaandel", 8, 7), new("kraam", 9, -9, -0.2)],
+            [.. Ring("juichen", 8, 9)]),
+        new("M24", 1, 1, 205.43, 49.3, [new("jurytafel", 6, 5, Math.PI), new("bank", 7, -5.5, 0.3), new("ton", -5, 5)],
+            [new("kijker", 6.5, 3.8, -2), new("kijker", -6, -4, 0.6), new("kijker", 8, -3.5, 2.4)]),
+        new("M25", 1, 1, -289.25, -106.7, [new("kist", 4.5, -5, 0.3), new("kraam", 8, 6, 0.3), new("ton", -5.5, -4.5)],
+            [new("kijker", 7, -4, 2.3), new("kijker", 6, 4.5, -2)]),
+        Side("snackbaroverlast", 100, 76, Street),
+        Side("picknickgans", -637.7, -380, Village),
+        Side("trouwfoto", 200.4, 122.7, Street),
+        Side("vismarktkat", 17, 276, Market),
+        Side("hangendekeuken", 19302.3, -11408.3, Village),
+        Side("schansbeleg", 42532.8, 22763.5, Village),
+        Side("kwelderselfie", -349.6, -17247.3, Wad),
+        Side("kanoinhaven", -18545.6, -12276, Wad),
+        Side("havenmeeuw", 23721.5, -12992.4, Wad),
+        Side("veenwagen", 21138.8, 12265.1, Village),
+        Side("zernikeusb", -1973.8, -2227.4, Street),
+        Side("stationskoffer", -38.5, 1009.3, Street),
+        Side("pauwbijnienoord", -12272, 6362.7, Village),
+        Side("koefietspad", -4610.7, 2154.9, Village),
+        Side("aakerkklok", -195.1, 379.5, Street),
+        Side("wadfles", 773.5, -23769, Wad),
+        Side("wadklomp", -17942.7, -12859.1, Wad),
+        Side("wadeenden", -23982.3, -20425.2, Wad),
+        Side("wadlamp", -23316.3, -19433.4, Wad),
+        Side("wadsok", -14321, -20427.5, Wad),
+        Side("wadbel", 793.8, -23747, Wad),
+        Side("hogbeschuit", 2718.5, -20573.5, Market),
+        Side("hogtoeter", -7170, -15821.6, Market),
+        Side("hograsnaam", 20216.2, 15334.1, Market),
+        Side("hogbrug", 30563.8, 31436.2, Market),
+        Side("hogproef", 26720.4, 24968.1, Market),
+        Side("hogronde", 7097.4, -20931.6, Market),
+        Side("stkaasweger", -8, 246, Street),
+        Side("stwoonboot", -278, -201.1, Street),
+        Side("stspandoek", 1711.6, 1410.5, Street),
+        Side("stzonnewijzer", 261.5, -200.9, Street),
+        Side("stlampionnen", 1375.4, -521, Street),
+        Side("strondleiding", 178.7, 80, Street),
+        Side("wkkloostertuin", -7088.7, -4018.5, Village),
+        Side("wktoerclub", -10716.1, -2819.3, Village),
+        Side("wkmolen", -20002.7, 8689, Village),
+        Side("wkstilleles", 7633.7, 12224.9, Village),
+        Side("wkcourgette", 4692.9, 8714.8, Village),
+        Side("wkvlieger", 2721, -2419, Village),
         // the stunt arena on the Grote Markt
         new("M01", 1, 1, 168.69, 70.04, [.. Ring("dranghek", 12, 14), new("spandoek", 0, -17)],
             [new("kijker", 0, -12.3, 1.57), new("kijker", -10, 7.2, -0.9), new("kijker", 9, 8.6, -2.2)], "arena"),

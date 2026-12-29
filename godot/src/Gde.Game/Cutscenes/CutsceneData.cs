@@ -25,6 +25,10 @@ public sealed class RefConverter : JsonConverter<Ref>
 
 public sealed record PlaceDef(double X, double Y, double Facing);
 
+/// <summary>Where a film is played: a point in the world and the direction "forward" looks (radians, from +x towards +y).</summary>
+/// <param name="Grounded">A film with a set that plays in a real building stands on its floor, not high above the town.</param>
+public sealed record CutsceneSpot(double X, double Y, double Facing, bool Grounded = false);
+
 public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor);
 
 public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden, bool Female = false);
@@ -84,6 +88,9 @@ public sealed record ShotDef
     public double? Face { get; init; }
     public double? Amount { get; init; }
     public double Shake { get; init; }
+    /// <summary>The shot of the staging this one replaces, for a place that has no room for it (<see cref="Coverage"/>).</summary>
+    [JsonIgnore]
+    public ShotDef? Instead { get; init; }
     public string? Ease { get; init; }
     /// <summary>The light of this shot over the light of the world; null keeps the world's.</summary>
     public ShotLight? Light { get; init; }
@@ -144,9 +151,9 @@ public sealed class CutsceneLibrary
         return new CutsceneLibrary(file.Cutscenes);
     }
 
-    /// <summary>The films of all acts.</summary>
+    /// <summary>The films of all acts, with the coverage of <see cref="Coverage"/> over the exported staging.</summary>
     public static CutsceneLibrary Load(string directory) =>
-        new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All));
+        new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All).Select(Coverage.Direct));
 }
 
 /// <summary>"from" is a point for a dolly and an actor for an over-the-shoulder shot.</summary>

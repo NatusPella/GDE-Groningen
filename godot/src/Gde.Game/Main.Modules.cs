@@ -317,6 +317,25 @@ public partial class Main
             ? _texts[praise] : null;
     }
 
+    private readonly List<Gde.Breakables.Prop> _underFoot = [];
+
+    // where a passer-by of a film would walk through water, a parked car, a fence or street furniture
+    private bool Unwalkable(double x, double y)
+    {
+        var terrain = _session.World.Terrain!;
+        if (terrain.IsWater(x, y) && terrain.GroundHeight(x, y) <= terrain.WaterLevel(x, y) + 0.3) return true;
+        foreach (var v in _session.Vehicles.Vehicles)
+            if (Math.Abs(v.Position.X - x) < 3 && Math.Abs(v.Position.Y - y) < 3) return true;
+        var field = _session.Breakables.Field;
+        // not read yet: rather no passer-by than one through a fence
+        if (!field.Loaded(x, y, 6)) return true;
+        _underFoot.Clear();
+        field.Near(x, y, 1, _underFoot);
+        foreach (var prop in _underFoot)
+            if (Coverage.Hits(prop, x, y)) return true;
+        return false;
+    }
+
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
@@ -330,6 +349,7 @@ public partial class Main
             Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
+            Unwalkable = Unwalkable,
         };
         _director.RealSet = FilmBuilding;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
