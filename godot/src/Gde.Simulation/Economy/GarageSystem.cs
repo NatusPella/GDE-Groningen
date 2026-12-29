@@ -90,7 +90,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     public bool CanPawn(PlayerId player, SimContext context) =>
         !_garages.TryGetValue(player, out var g) || g.PawnDay != Day(context) || g.PawnCount < catalog.Rules.Pawn.PerDay;
 
-    private static long Day(SimContext context) => context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
+    private static long Day(SimContext context) => EconomyMath.PlayedDay(context.Tick);
 
     /// <summary>A vehicle from a shop, or one that is unlocked (then it costs nothing). One of each per player.</summary>
     public void Buy(PlayerId player, VehicleDef v, SimContext context)
@@ -121,7 +121,10 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         return true;
     }
 
-    /// <summary>A minute to take back the last upgrade or colour, for the full price (game/js/purchaseundo.js).</summary>
+    /// <summary>What a price comes down to once the discount of a good name has been paid back.</summary>
+    public Func<PlayerId, long, long>? NetPrice { get; set; }
+
+    /// <summary>A minute to take back the last upgrade or colour, for what was really paid (game/js/purchaseundo.js).</summary>
     private const int UndoTicks = 30 * 60;
     private readonly Dictionary<PlayerId, (long Deadline, string? Vehicle, string? Upgrade, long Paid)> _undo = [];
 
@@ -184,7 +187,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         else
         {
             vehicle.Installed.Add(upgrade.Id);
-            _undo[c.Player] = (context.Tick + UndoTicks, def.Id, upgrade.Id, upgrade.Price);
+            _undo[c.Player] = (context.Tick + UndoTicks, def.Id, upgrade.Id, NetPrice?.Invoke(c.Player, upgrade.Price) ?? upgrade.Price);
             context.Publish(new ItemBought(c.Player, upgrade.Id, upgrade.Price));
         }
     }

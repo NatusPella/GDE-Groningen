@@ -157,7 +157,7 @@ public static class FeedbackTests
     }
 
     [Test]
-    public static void An_own_link_pays_the_extra_at_night_and_survives_a_save()
+    public static void An_own_link_pays_the_extra_each_day_and_survives_a_save()
     {
         var w = new World();
         w.Happen(new SharedReward([One], 2_000_000, Gde.Economy.Texts.Sale));
@@ -170,7 +170,8 @@ public static class FeedbackTests
         Check.Equal(0L, w.Supply.Of(Two, SupplyChain.Find("kaas")!).Buildings[1]);
         w.Do(new BindSupplyLinkCommand(One, "kaas", "kaasmakerij", Works));
         var before = w.Ledger.Totals(One).FirstOrDefault(l => l.Category == "business").In;
-        for (var i = 1; i <= 4; i++) w.Happen(new NightPassed(i));
+        for (var i = 0; i < 4 * EconomyMath.DayTicks; i++) w.Sim.Step();
+        w.Step();
         var chain = w.Supply.Of(One, SupplyChain.Find("kaas")!);
         Check.That(chain.LastNet > 0, $"cheese sold with a margin, got {chain.LastNet}");
         Check.That(w.Ledger.Totals(One).First(l => l.Category == "business").In > before, "booked");

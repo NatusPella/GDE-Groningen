@@ -167,6 +167,8 @@ public sealed partial class GameSession
         RegisterBusinesses(buildingIndex);
         RegisterHoldings(dataDirectory);
         Economy.Jobs.Reputation = Business.Reputation.JobFactor;
+        Economy.Garage.NetPrice = Business.Reputation.DiscountedPrice;
+        Clock.Watched = player => Police.Status(player) is { Stars: > 0, Phase: Gde.Police.PolicePhase.Chase };
         Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
         Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,

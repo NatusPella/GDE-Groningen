@@ -7,6 +7,9 @@ public static class EconomyMath
     public const long DayTicks = 24 * 60 * 30;   // a game day is 24 real minutes
     public const long HourTicks = DayTicks / 24;
 
+    /// <summary>The number of the day of play. Income, costs and daily limits close on it: sleeping does not move it.</summary>
+    public static int PlayedDay(long tick) => (int)(tick / DayTicks);
+
     public static long Round(double value) => double.IsFinite(value) ? (long)Math.Floor(value + 0.5) : 0;
     public static long Round5(double value) => Round(value / 5) * 5;
 
@@ -57,7 +60,8 @@ public static class EconomyMath
     {
         if (w.Melee) return Round(w.Price * 0.4);
         var perRound = Math.Min(0.4, (double)w.AmmoPrice / Math.Max(1, w.Ammo));
-        return Round(w.Price * 0.3 + Math.Max(0, rounds) * perRound);
+        // picked up rounds are free: with them the sale stays under what the gun costs
+        return Round(w.Price * 0.3 + Math.Min(w.Price * 0.6, Math.Max(0, rounds) * perRound));
     }
 
     public static double GroupBonus(JobRules r, int players) => Math.Min(r.GroupMax, 1 + r.GroupPerPlayer * (Math.Max(1, players) - 1));

@@ -513,7 +513,12 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         NewTable(career);
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        // one training per day of play: a night's sleep rests the legs but gives no extra training
+        if (context.Tick % Gde.Economy.EconomyMath.DayTicks != 0) return;
+        foreach (var career in _careers.Values) career.TrainedToday = false;
+    }
 
     public void On(IEvent happened, SimContext context)
     {
@@ -531,7 +536,6 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                     NextBeat(new PlayerId(id), career, context);
                     career.Fatigue = Math.Max(0, career.Fatigue - 35);
                     career.InjuredDays = Math.Max(0, career.InjuredDays - 1);
-                    career.TrainedToday = false;
                 }
                 break;
         }

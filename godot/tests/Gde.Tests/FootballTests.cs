@@ -94,8 +94,7 @@ public static class FootballTests
         Check.Equal(1, bed.Events.OfType<FootballSeasonEnded>().Count());
         Check.Equal(14, c.Matches);
         Check.That(bed.Money.Balance(ActivityBed.One) >= 14 * 60, "no allowance for every round (voetbalcarriere.js PAY.terp)");
-        bed.Sim.Publish(new NightPassed(1));
-        bed.Step(2);
+        bed.Step((int)Gde.Economy.EconomyMath.DayTicks);
         Check.That(!c.TrainedToday, "not rested");
     }
 

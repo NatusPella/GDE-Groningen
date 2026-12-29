@@ -232,7 +232,7 @@ public static class ActivityRuleTests
         var bed = new ActivityBed(data: ActivityBed.Data(json => json.Replace("\"Medals\": [45, 80, 120]", "\"Medals\": [0, 0, 0]")));
         var first = Round(bed);
         var second = Round(bed);
-        bed.Surroundings.Day = 2;
+        bed.Step((int)Gde.Economy.EconomyMath.DayTicks);
         var third = Round(bed);
         Check.Equal(90L, first.Reward);
         Check.Equal(15L, second.Reward);
