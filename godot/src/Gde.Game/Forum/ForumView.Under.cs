@@ -92,7 +92,7 @@ public sealed partial class ForumView
 
     private static Label3D Write(Node3D parent, string text, double u, double h, double v, float size, Color colour, float turn = 0)
     {
-        var label = new Label3D
+        var label = new Ui.WorldSign
         {
             Text = text, Position = P(u, h, v), Rotation = new Vector3(0, turn, 0), FontSize = 64, PixelSize = size / 64, Modulate = colour,
             OutlineSize = 0, DoubleSided = false, VisibilityRangeEnd = 60,
