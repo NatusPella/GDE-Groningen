@@ -191,14 +191,32 @@ internal sealed partial class TileBaker
         MathF.Abs(a.X - b.X) < 0.02f && (MathF.Abs(a.X) < 0.02f || MathF.Abs(a.X - 1000) < 0.02f) ||
         MathF.Abs(a.Y - b.Y) < 0.02f && (MathF.Abs(a.Y) < 0.02f || MathF.Abs(a.Y - 1000) < 0.02f);
 
-    private void Banks(List<Vector2> ring, float level, bool quay)
+    private static Vector2 Outward(Vector2 from, Vector2 to) => Vector2.Normalize(new Vector2(to.Y - from.Y, from.X - to.X));
+
+    /// <summary>The shift of a ring point that keeps both sides one metre away: neighbouring bank pieces then meet without a wedge.</summary>
+    private static Vector2 Miter(Vector2 first, Vector2 second)
     {
+        var sum = first + second;
+        if (sum.LengthSquared() < 0.04f) return second;
+        sum = Vector2.Normalize(sum);
+        return sum / MathF.Max(0.5f, Vector2.Dot(sum, second));
+    }
+
+    private void Banks(List<Vector2> full, float level, bool quay)
+    {
+        // points on top of each other would give a corner without a direction
+        var ring = new List<Vector2>(full.Count);
+        foreach (var p in full)
+            if (ring.Count == 0 || Vector2.Distance(ring[^1], p) >= 0.2f) ring.Add(p);
+        if (ring.Count > 1 && Vector2.Distance(ring[^1], ring[0]) < 0.2f) ring.RemoveAt(ring.Count - 1);
+        if (ring.Count < 3) return;
         for (var i = 0; i < ring.Count; i++)
         {
             var (from, to) = (ring[i], ring[(i + 1) % ring.Count]);
             var length = Vector2.Distance(from, to);
-            if (length < 0.2f) continue;
-            var outward = new Vector2((to - from).Y, -(to - from).X) / length;
+            var outward = Outward(from, to);
+            var atFrom = Miter(Outward(ring[(i + ring.Count - 1) % ring.Count], from), outward);
+            var atTo = Miter(Outward(to, ring[(i + 2) % ring.Count]), outward);
             // short pieces, so that the top edge follows the land and does not zigzag
             var pieces = (int)MathF.Ceiling(length / 3);
             for (var k = 0; k < pieces; k++)
@@ -215,9 +233,12 @@ internal sealed partial class TileBaker
                 if (!quay)
                 {
                     // a natural bank slopes into the water; only a quay stands upright
-                    Vector2 inA = a - outward * 0.9f, inB = b - outward * 0.9f;
-                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(b, tb), Bank, inA, inB, b);
-                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(b, tb), Geometry.At(a, ta), Bank, inA, b, a);
+                    Vector2 na = k == 0 ? atFrom : outward, nb = k == pieces - 1 ? atTo : outward;
+                    Vector2 inA = a - na * 0.9f, inB = b - nb * 0.9f;
+                    // the top runs a little under the land, so that no slit shows between bank and ground
+                    Vector2 topA = a + na * 0.15f, topB = b + nb * 0.15f;
+                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(topB, tb), Bank, inA, inB, topB);
+                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(topB, tb), Geometry.At(topA, ta), Bank, inA, topB, topA);
                     continue;
                 }
                 Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, Stone, 0, Vector2.Distance(a, b), level - 0.6f, ta);
