@@ -95,6 +95,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Where the actors of the film walk, in world metres (#861).</summary>
     public IReadOnlyList<(double X, double Y)> Actors { get; set; } = [];
 
+    /// <summary>Every vehicle as last set, for the audit (Main.Audit.cs).</summary>
+    public IEnumerable<(long Id, VehicleSpec Spec, WorldPos Position, double Heading, double Speed, float Size)> Current =>
+        _current.Select(s => (s.Key, catalog[s.Value.Model], s.Value.Position, s.Value.Heading, s.Value.Speed, s.Value.Size));
+
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {

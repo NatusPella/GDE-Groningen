@@ -69,6 +69,15 @@ public partial class Main : Node3D
         SetupTrailer(args);
         AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
         AskVr(args);
+        if (args.TryGetValue("--audit-sheets", out var recording) && OS.IsDebugBuild())
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            MakeSheets(recording);
+            return;
+        }
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {
@@ -184,6 +193,8 @@ public partial class Main : Node3D
             if (_bench > 0) FrameProbe.Mark(FramePart.Tick);
             WatchTrips(_session.Simulation.LastEvents);
         };
+        _auditData = data;
+        SetupAudit(args);
         SetupPlayBot(args);
         _started = true;
     }
@@ -294,6 +305,7 @@ public partial class Main : Node3D
         // the settings of the player turn vsync on again; with a sleeping screen that holds a test run at 4 to 8 fps
         if (TestRun && !_benchVsync && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled)
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        AuditFrame(delta);
         RunTest();
         RunBot();
         RunTrailer(focusX, focusY);
@@ -339,6 +351,7 @@ public partial class Main : Node3D
     // a host saves the world as it is before handing it on; a guest first gets the own game back
     private void LeaveAndSave()
     {
+        FinishAudit();
         if (_leftForGood) return;
         _leftForGood = true;
         var guest = Guest;

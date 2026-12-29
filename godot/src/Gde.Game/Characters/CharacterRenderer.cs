@@ -80,6 +80,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public UpperAction Doing;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
+        /// <summary>The <see cref="Draw"/> that put this person on screen last.</summary>
+        public int Drawn;
         public CharacterRagdolls.Body? Body;
         /// <summary>The last blow: which way it threw and how.</summary>
         public Vector2 Blow;
@@ -728,6 +730,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Call every frame. <paramref name="camera"/> in scene space, <paramref name="blend"/> between the last two ticks.</summary>
     public void Draw(float blend, double originX, double originY, Camera3D camera, double delta)
     {
+        _draws++;
         foreach (var batch in _outfits.Values) batch.Count = 0;
         _items.Begin();
         _umbrellas.Begin();
@@ -1183,12 +1186,36 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         float rows0 = mix.Row0 * 4096 + mix.Row1, rows1 = mix.Row2 * 4096 + mix.UpperRow;
         float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);
 
+        person.Drawn = _draws;
         Emit(person, level, at, sin, cos, wide, high, rows0, rows1, shares, extra);
 
         var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
         var live = _ragdolls.Rows[look.Rig];
         if (UmbrellaUp(person) && !lying && person.Anim.State != AnimState.Swim) HoldUmbrella(person, rig, instance, live);
         else if (level < 2 && !lying) Hold(person, rig, instance, live);
+    }
+
+    private int _draws;
+
+    /// <summary>
+    /// The people the last <see cref="Draw"/> showed, for the audit: where they are and how far the line from hips to
+    /// head leans from upright, as drawn. Upright: standing or walking, so a lean is a fault. Grounded: feet on the floor.
+    /// </summary>
+    public IEnumerable<(long Id, WorldPos Position, double Tilt, bool Upright, bool Grounded)> OnScreen()
+    {
+        foreach (var person in _walkers.Values.Concat(_shown.Values))
+        {
+            if (person.Drawn != _draws) continue;
+            var rig = _rigs[person.Look.Rig];
+            int head = Array.IndexOf(rig.BoneNames, "Head"), hips = Array.IndexOf(rig.BoneNames, "Hips");
+            var live = _ragdolls.Rows[person.Look.Rig];
+            Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];
+            var spine = At(head) - At(hips);
+            var tilt = spine.LengthSquared() < 1e-6f ? 0 : (new Basis(Vector3.Back, (float)person.Lean) * spine).AngleTo(Vector3.Up);
+            var onFeet = person.Body is null && !person.Floating && !person.Airborne && person.Anim.State is AnimState.Idle or AnimState.Locomotion;
+            var upright = onFeet && person.Speed < 2.5 && person.Action is CharacterAction.Move or CharacterAction.Talk or CharacterAction.LookAround or CharacterAction.Phone or CharacterAction.Wave;
+            yield return (person.Id, person.Position, tilt, upright && person.Age != AgeGroup.Elderly, onFeet);
+        }
     }
 
     private void Emit(Person person, int level, Vector3 at, float sin, float cos, float wide, float high, float rows0, float rows1, float shares, int extra)
