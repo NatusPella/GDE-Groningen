@@ -265,17 +265,31 @@ internal sealed partial class DetailParts
     {
         const double x = 42470, y = 22806, radius = 21;
         if (!inside(x, y)) return;
-        // field stones, grey-brown as in summer pictures of the market square; tiles of 1 m, so that they read as cobbles
-        int[] cobbles = [0x7d7a73, 0x87837b, 0x716f6a, 0x8d857a, 0x79716a];
-        var rings = (int)Math.Ceiling((double)radius);
-        for (var r = 0; r < rings; r++)
+        // field stones, grey-brown as in summer pictures of the market square: a dark joint bed with loose stones of
+        // about 35 cm in rings on it, so that it reads as cobbles and not as fields
+        int[] cobbles = [0x8a857b, 0x989288, 0x78766f, 0x958a7d, 0x837a70, 0xa29a8c];
+        const double step = 0.42, joint = 0.035, bed = 0.035, stone = 0.055;
+        P At(double rad, double angle, double up) => new(x + Math.Cos(angle) * rad, up, y + Math.Sin(angle) * rad);
+        for (var k = 0; k < 48; k++)
         {
-            double r0 = radius * r / rings, r1 = radius * (r + 1) / rings;
-            var n = (int)Math.Max(8, JsMath.Round(Math.PI * 2 * r1));
+            double a0 = k * Math.PI / 24, a1 = (k + 1) * Math.PI / 24;
+            Quad(Near, Following, At(0.01, a0, bed), At(0.01, a1, bed), At(radius, a1, bed), At(radius, a0, bed), FromHex(0x4d493f));
+        }
+        for (var r = 0; (r + 1) * step <= radius; r++)
+        {
+            double r0 = r * step + joint, r1 = (r + 1) * step - joint;
+            var n = (int)Math.Max(6, JsMath.Round(Math.PI * 2 * (r0 + r1) / 2 / step));
             for (var k = 0; k < n; k++)
             {
-                P At(double rad, int i) => new(x + Math.Cos((double)i / n * Math.PI * 2) * rad, 0.04, y + Math.Sin((double)i / n * Math.PI * 2) * rad);
-                Quad(Near, Following, At(r0, k), At(r0, k + 1), At(r1, k + 1), At(r1, k), FromHex(cobbles[(r * 3 + k * 7) % cobbles.Length]));
+                // every ring starts somewhere else and every stone is its own size, or the joints would line up
+                var seed = r * 7919 + k * 104729;
+                var turn = (r * 0.618 % 1 + k) / n * Math.PI * 2;
+                var length = Math.PI * 2 / n;
+                var gap = joint / r1 + length * 0.04 * (seed % 5) / 5;
+                double a0 = turn + gap, a1 = turn + length - gap;
+                var rough = 0.03 * (seed % 7) / 7;
+                Quad(Near, Following, At(r0 + rough, a0, stone), At(r0, a1, stone), At(r1 - rough, a1, stone), At(r1, a0, stone),
+                    FromHex(cobbles[seed % cobbles.Length]));
             }
         }
         Count("squareFloors");
