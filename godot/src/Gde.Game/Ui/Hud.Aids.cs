@@ -195,7 +195,7 @@ public partial class Hud
         else
         {
             if (!_practice.Active)
-                _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked);
+                _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _missionDone, InSession, riding, _missionDone || _systems?.Story?.IsDone(_systems.Player, "M01") == true), blocked);
             var holding = vehicle is null && _systems?.Weapon?.Invoke() is not null ? "wapen" : null;
             _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family) ?? holding, blocked || _practice.Active || _lessons.Current is not null);
         }

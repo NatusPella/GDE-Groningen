@@ -25,6 +25,11 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private VBoxContainer _nav = null!, _choices = null!;
     private FigurePreview _preview = null!;
 
+    /// <summary>Only the character being made, without the choice who to play.</summary>
+    public bool Single { get; init; }
+    /// <summary>False where there is nothing to go back to: then only "Overslaan" and "Klaar".</summary>
+    public bool CanGoBack { get; init; } = true;
+
     public event Action? Done;
     public event Action? Skipped;
     public event Action? Cancelled;
@@ -80,7 +85,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
 
         var foot = UiTheme.Row(10);
         right.AddChild(foot);
-        foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
+        if (CanGoBack) foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
         foot.AddChild(UiTheme.Button(T("wardrobeui.creator.skip"), () => Skipped?.Invoke()));
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         foot.AddChild(_hints = UiTheme.Row(18));
@@ -171,7 +176,8 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         Clear(_nav);
         Clear(_choices);
 
-        foreach (var hero in new[] { Hero.Tammo, Hero.Anita })
+        if (Single) _who.AddChild(UiTheme.Label(T(creator.Hero.Name()), UiTheme.ButtonSize, true, UiTheme.Green));
+        else foreach (var hero in creator.Who(false))
         {
             var button = Small(T(hero.Name()), "who:" + hero, creator.Hero == hero, () => { creator.Hero = hero; Rebuild(); });
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
