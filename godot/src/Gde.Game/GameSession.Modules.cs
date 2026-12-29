@@ -192,6 +192,7 @@ public sealed partial class GameSession
         Countryside = new CountrysideSystem(CountrysideData, CountrysideMap, this, this);
         Simulation.Add(Countryside);
         World.Terrain!.LowWalls.Add(new Gde.Places.ContainerYard(World.Terrain.TerrainHeight));
+        World.Terrain!.LowWalls.Add(new HomeGarageWalls(World.Terrain.TerrainHeight));
         // hedges, fences and bales stop cars and walkers as they are drawn
         World.Terrain!.LowWalls.Add(new FieldWalls(Countryside.ParcelsNear, () => Clock.Day, World.Terrain.TerrainHeight)
         {

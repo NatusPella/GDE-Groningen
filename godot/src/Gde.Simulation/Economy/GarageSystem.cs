@@ -54,6 +54,11 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     public OwnedVehicle? Find(PlayerId player, string vehicle) =>
         _garages.TryGetValue(player, out var g) ? g.Vehicles.GetValueOrDefault(vehicle) : null;
 
+    /// <summary>Whether a spot is in the garage at home: a vehicle left there is at home, not parked outside.</summary>
+    public Func<WorldPos, bool>? AtHome { get; set; }
+
+    public IReadOnlyDictionary<string, OwnedVehicle>? Of(PlayerId player) => _garages.GetValueOrDefault(player)?.Vehicles;
+
     /// <summary>Which catalogue vehicle a vehicle in the world is; set by the game.</summary>
     public Func<EntityId, string?>? SpecOf { get; set; }
 
@@ -267,7 +272,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
                 Get(u.Player).Unlocks.Add(u.Unlock);
                 break;
             case VehicleParked p when Find(p.Player, p.Vehicle) is { } v:
-                v.Parked = p.Where;
+                v.Parked = AtHome?.Invoke(p.Where) == true ? null : p.Where;
                 break;
             case VehicleDamaged d when Find(d.Player, d.Vehicle) is { } v:
                 (v.Health, v.Dents, v.FlatTyre, v.Lost) = (Math.Clamp(d.Health, 0, 100), Math.Clamp(d.Dents, 0, 3), d.FlatTyre, d.Lost);

@@ -76,9 +76,21 @@ public sealed partial class InteriorController : Node3D
         return _surroundings.Buildings.Halls.At(x, y) is { } hall ? Ground(hall.X, hall.Y) + 0.03 : null;
     }
 
+    // anybody of the group, on foot or at the wheel
+    private bool GarageWanted()
+    {
+        var players = _simulation.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Connected && Gde.Vehicles.HomeGaragePlan.OpensFor(players[i].Position.X, players[i].Position.Y)) return true;
+        return false;
+    }
+
     public override void _Ready()
     {
-        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls, (x, y) => Ground(x, y)) { Cut = (a, b, n) => Cut?.Invoke(a, b, n) });
+        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls, (x, y) => Ground(x, y))
+        {
+            Cut = (a, b, n) => Cut?.Invoke(a, b, n), GarageOpen = GarageWanted,
+        });
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_prompt);

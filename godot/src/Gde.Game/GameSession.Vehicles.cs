@@ -24,6 +24,8 @@ public sealed partial class GameSession
         Economy.Garage.SpecOf = id => Vehicles.Find(id)?.Spec.Id;
         Owned = new OwnedVehicleSystem(this, steps);
         Simulation.Add(Owned);
+        Economy.Garage.AtHome = at => HomeGaragePlan.Inside(at.X, at.Y);
+        Simulation.Add(new HomeGarageStock(this));
     }
 
     private TextKey? PaintRefused(PlayerId player, string paint)
