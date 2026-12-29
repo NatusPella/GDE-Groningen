@@ -30,7 +30,7 @@ public sealed partial class ForumView
         var eye = GetViewport().GetCamera3D()?.Position.Y - at.Y ?? 0;
         var below = near && eye < ForumGarage.Under;
         _under.Visible = near;
-        for (var l = 1; l <= ForumGarage.Levels; l++) _decks[l - 1].Visible = below ? Math.Abs(ForumGarage.LevelAt(eye - 1.6) - l) <= 1 : l == 1 && distance < 60;
+        for (var l = 1; l <= ForumGarage.Levels; l++) _decks[l - 1].Visible = below || l == 1 && distance < 60;
         _stall!.Visible = below || distance < 80;
     }
 
