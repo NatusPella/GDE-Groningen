@@ -42,7 +42,7 @@ verwisseling zit in `hero_export.mjs` (`SURFACE[group.materialIndex]` voor de fa
 
 | Fout | Oplossing |
 |---|---|
-| Te koop toonde "Safehouse Centrum bij Centrum" | De plaats wordt niet herhaald als de naam erop eindigt (`Menu/SalePage.cs`, `Economy/ForSalePages.cs`) |
+| Te koop toonde "Safehouse Centrum bij Centrum" | De plaats wordt niet herhaald als de naam erop eindigt (`Menu/SalePage.cs`, `Economy/ForSalePages.cs`); gebouwd (0 fouten), daarna niet opnieuw in beeld bekeken |
 
 ![Te koop, voor de oplossing](14-te-koop-centrum.jpg)
 
