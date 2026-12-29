@@ -97,7 +97,7 @@ if (changed.length && !hasFfmpeg()) {
 }
 // the known ones may only get fewer
 const known = Object.values(baseline).filter((e) => e.length > 1).length;
-const LIMIT = 74;
+const LIMIT = 25;
 ok(known <= LIMIT, `de basislijn telt ${known} opnamen met een melding, hooguit ${LIMIT}`);
 
 console.log(failed ? `${failed} controles mislukt` : `audiokwaliteit ok (${changed.length} gemeten)`);
