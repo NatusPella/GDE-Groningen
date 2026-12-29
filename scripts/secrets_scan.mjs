@@ -17,7 +17,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { REPO, SECRET_PATTERNS, PRIVATE_FILE_RES } from './publish_check.mjs';
 
-const TEXT_EXT = /\.(md|txt|js|mjs|cjs|json|yml|yaml|html|css|sh|bat|py|toml|cfg|csv|overpass|gdt|svg|plist|properties|gradle|xml|ini|env)$/i;
+const TEXT_EXT = /\.(md|txt|js|mjs|cjs|json|yml|yaml|html|css|sh|bat|py|toml|cfg|csv|overpass|gdt|svg|plist|properties|gradle|xml|ini|env|cs|csproj|props|targets|slnx|sln|gd|godot|tscn|tres|gdshader|gdshaderinc|iss|ps1|cmd|java|kt|c)$/i;
 const ENV_EXAMPLE = /(^|\/)\.env\.(example|sample|template)$/;
 const MAX_BLOB = 8 * 1048576;
 const SELF = /^scripts\/(publish_check|secrets_scan)(_test)?\.mjs$/;

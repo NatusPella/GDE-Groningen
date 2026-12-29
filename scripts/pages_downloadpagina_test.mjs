@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { downloadKnoppen, noemtGodotRelease } from '../web/seo.mjs';
 import { bouwManifest } from './update_manifest.mjs';
+import { downloadPage } from '../web/download_page.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const html = read('web/start/downloads.html');
@@ -48,14 +49,27 @@ const echt = [
   'android-audio.zip',
   'server-windows.zip',
 ].map((n) => `GDE-Groningen-0.75.0-${n}`);
+for (const n of ['windows.zip', 'mac.tar.gz', 'linux.tar.gz']) echt.push(`GDE-Groningen-Launcher-0.75.0-${n}`);
 const rel = bouwManifest({ tag: 'v0.75.0', datum: '2027-01-01', assets: echt });
 const pag = downloadKnoppen(html, JSON.stringify(rel));
 assert.match(link('windows-setup', pag), /v0\.75\.0\/GDE-Groningen-0\.75\.0-windows-setup\.exe$/);
-assert.match(link('windows-zip', pag), /-0\.75\.0-windows\.zip$/);
-assert.match(link('android', pag), /-android\.apk$/);
+// neither is enough on its own with separate data zips: the release page
+assert.equal(link('windows-zip', pag), rel.pagina);
+assert.equal(link('android', pag), rel.pagina);
 assert.equal(link('linux', pag), rel.pagina);
+assert.match(link('launcher-windows', pag), /-Launcher-0\.75\.0-windows\.zip$/);
+assert.match(link('launcher-macos', pag), /-Launcher-0\.75\.0-mac\.tar\.gz$/);
+assert.match(link('launcher-linux', pag), /-Launcher-0\.75\.0-linux\.tar\.gz$/);
+// a release without a launcher: the release page
+assert.equal(link('launcher-linux'), manifest.pagina);
 assert.match(
   read('.github/workflows/pages-deploy.yml'),
   /GDE_PAGES_DOWNLOADPAGINA: \$\{\{ vars\.GDE_PAGES_DOWNLOADPAGINA \}\}/,
 );
+// the overlay used by pages-deploy.yml on a site built from an older ref
+const over = downloadPage(html, JSON.stringify(rel));
+assert.ok(over.includes('rel="canonical"') && !over.includes('<!--GDE_SEO-->'));
+assert.match(link('windows-setup', over), /-0\.75\.0-windows-setup\.exe$/);
+assert.throws(() => downloadPage(html, JSON.stringify({ tag: 'v0.74.0' })), /Godot release/);
+assert.ok(downloadPage(html, '{}', { proef: true }).includes('data-dl="windows-setup"'));
 console.log('pages_downloadpagina_test: ok');

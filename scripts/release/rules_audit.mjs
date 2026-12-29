@@ -14,7 +14,7 @@
 // van git of van de schijf af. Alleen de CLI haalt de diff op en leest het merkenregister.
 //
 // Scope-keuzes (bewust, om vals alarm te voorkomen): de tekstregels (winter, 'de Grunn', merken)
-// gelden voor spelinhoud onder game/ en web/; hulpmiddelen (scripts/, .github/), tests
+// gelden voor spelinhoud onder game/, web/, godot/src/ (in C# alleen de strings) en godot/text/; hulpmiddelen (scripts/, .github/), tests
 // (_test.*) en documentatie (docs/) bevatten de verboden woorden zelf als detectielijst,
 // fixture of uitleg en zijn geen speltekst. De netwerkregel geldt alleen voor game/js.
 // Persoonsnamen zijn hier niet opnieuw opgesomd: die dekt scripts/text_audit.mjs (PEOPLE).
@@ -33,7 +33,13 @@ import { HOME_PATH_RE } from '../publish_check.mjs';
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // Spelinhoud waar de taal- en merkenregels voor gelden.
-const CONTENT = /^(?:game|web)\//;
+const CONTENT = /^(?:(?:game|web|godot\/text)\/|godot\/src\/.+\.(?:cs|tscn|json)$)/;
+// month names for date formatting, not a season in the game
+const CALENDAR = new Set(['godot/src/Gde.Core/DutchCulture.cs']);
+// In C# only the string literals reach the player: identifiers and comments are English ("ice", "snow").
+const CSHARP = /\.cs$/i;
+const GODOT_CS = /^godot\/src\/.+\.cs$/;
+const csStrings = (clean) => [...clean.matchAll(/"((?:\\.|[^"\\])*)"/g)].map((m) => m[1]).join(' ');
 const GAME_JS = /^game\/js\/.+\.(?:m?js|cjs)$/;
 const CODE_FILE = /\.(?:m?js|cjs|ts|py|sh|bat|ps1|json|ya?ml)$/i;
 const TOOLING = /^(?:scripts\/|\.github\/|docs\/reviews\/)/;
@@ -405,7 +411,8 @@ export function auditLines(addedLines = [], addedFiles = [], options = {}) {
 
     // Tekstregels: alleen op spelinhoud (geen tooling, tests of documentatie).
     if (CONTENT.test(file)) {
-      const clean = stripComments(text, file);
+      const stripped = stripComments(text, file);
+      const clean = CSHARP.test(file) ? csStrings(stripped) : stripped;
       perRegel.winter += 1;
       perRegel.merken += 1;
       if (/grunn/i.test(clean)) perRegel.grunn += 1;
@@ -419,7 +426,7 @@ export function auditLines(addedLines = [], addedFiles = [], options = {}) {
         }), 'grunn');
       }
 
-      const winter = WINTER.filter((re) => re.test(clean)).map((re) => re.exec(clean)[0]);
+      const winter = CALENDAR.has(file) ? [] : WINTER.filter((re) => re.test(clean)).map((re) => re.exec(clean)[0]);
       if (winter.length) {
         voegToe(finding({
           file, line, text, ernst: 'blokkerend', categorie: 'constitutie',
@@ -452,6 +459,17 @@ export function auditLines(addedLines = [], addedFiles = [], options = {}) {
           fix: 'Controleer of de naam hier bewust staat en werk docs/MERKENREGISTER.md bij, of gebruik een eigen naam.',
         }), 'merken');
       }
+    }
+
+    // The Godot game: a new web address in a string is for the reviewer to judge (constitution 4).
+    if (GODOT_CS.test(file) && URL_ANY.test(csStrings(stripComments(text, file)).replace(/http:\/\/www\.w3\.org\/\S*/g, ''))) {
+      perRegel.netwerk += 1;
+      voegToe(finding({
+        file, line, text, ernst: 'belangrijk', categorie: 'privacy',
+        titel: 'Webadres in de Godot-game',
+        beschrijving: 'Het spel haalt alleen op wat AGENTS.md constitutie 4 toestaat. Controleer of dit adres onder een uitzondering valt.',
+        fix: 'Gebruik een goedgekeurde bron of leg eerst een besluit van de eigenaar vast.',
+      }), 'netwerk');
     }
 
     // Netwerk: geen nieuwe externe verbindingen in game/js (constitutie 4/5).
