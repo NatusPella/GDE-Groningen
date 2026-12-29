@@ -273,6 +273,7 @@ public sealed partial class GameSession
             ? (s.Position.X, s.Position.Y) : null));
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;
+        WirePoliceCars();
         World.Trains = Trains;
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
         Machinist.DriverFor = player => Trains.Rider(player) is { } rider && Crew?.ConductorOf(rider.Train) == player ? Trains.DriverOf(rider.Train) : null;

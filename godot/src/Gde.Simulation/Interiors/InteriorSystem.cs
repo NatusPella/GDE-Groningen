@@ -179,6 +179,10 @@ public sealed partial class InteriorSystem : ISystem
     /// <summary>Somebody talked their way out here: the resident no longer minds this player (not mirrored to a guest).</summary>
     public bool Appeased(PlayerId player, long building, int flat = 0) => _homes.TryGetValue((building, flat), out var h) && h.Appeased.Contains(player.Value);
 
+    /// <summary>What lies on a loot spot, for the screens to draw; null where no home is.</summary>
+    public string? LootId(long building, int flat, int index) =>
+        _homes.TryGetValue((building, flat), out var h) ? _rules.Loot(h.Plan.Seed, index).Kind.Id : null;
+
     /// <summary>Loot spots of a broken-open home that still hold something.</summary>
     public IEnumerable<(int Index, WorldPos Position)> LootSpots(long building, int flat = 0)
     {

@@ -11,7 +11,7 @@ namespace Gde.Game.Driving;
 /// </summary>
 public partial class TractorGearView : Node3D
 {
-    private const float Raised = 0.85f, Down = 0.2f, LiftSpeed = 0.9f, Turns = 14, Reach = 120;
+    private const float BeetLength = 9, Raised = 0.85f, Down = 0.2f, LiftSpeed = 0.9f, Turns = 14, Reach = 120;
 
     private sealed class Gear
     {
@@ -91,7 +91,9 @@ public partial class TractorGearView : Node3D
         (gear.Was, gear.Placed) = (world, true);
         if (broken && gear.Smoke is null)
         {
-            gear.Smoke = Mist(new Color(0.15f, 0.15f, 0.16f, 0.6f), new Vector3(-1, 0.6f, 0), new Vector3(0.3f, 0.1f, 0.5f), 0.45f, new Vector3(0, 1.6f, 0));
+            // above the bins and rising: any lower and it stays inside the implement
+            gear.Smoke = Mist(new Color(0.15f, 0.15f, 0.16f, 0.6f), new Vector3(-1.2f, 1.3f, 0), new Vector3(0.3f, 0.1f, 0.5f), 0.45f, new Vector3(0, 1.2f, 0));
+            (gear.Smoke.Direction, gear.Smoke.Lifetime) = (Vector3.Up, 1.6);
             gear.Root.AddChild(gear.Smoke);
         }
         if (gear.Smoke is { } smoke) smoke.Emitting = broken;
@@ -118,12 +120,13 @@ public partial class TractorGearView : Node3D
         if (gear.Manned && gear.Driver is null)
         {
             // forward is +X and the node sits at the back of the machine
-            var x = gear.Harvester ? (float)gear.Length - 2.4f : (float)gear.Length / 2 - 0.35f;
-            var y = gear.Harvester ? 2.3f : 1.55f;
+            var beets = gear.Length > BeetLength;
+            var x = gear.Harvester ? (float)gear.Length / 2 + (beets ? 2.15f : 1.85f) : (float)gear.Length / 2 - 0.35f;
+            var y = gear.Harvester ? beets ? 2.62f : 2.5f : 1.55f;
             var driver = new Node3D { Position = new Vector3(x, y, 0) };
-            driver.AddChild(Box(new Vector3(0.28f, 0.55f, 0.46f), new Vector3(0, 0.28f, 0), Overalls));
-            driver.AddChild(Box(new Vector3(0.24f, 0.26f, 0.24f), new Vector3(0.02f, 0.7f, 0), Skin));
-            driver.AddChild(Box(new Vector3(0.3f, 0.08f, 0.3f), new Vector3(0.04f, 0.86f, 0), Green));
+            driver.AddChild(Box(new Vector3(0.28f, 0.48f, 0.5f), new Vector3(0, 0.24f, 0), Overalls));
+            driver.AddChild(Box(new Vector3(0.26f, 0.24f, 0.26f), new Vector3(0.02f, 0.6f, 0), Skin));
+            driver.AddChild(Box(new Vector3(0.32f, 0.08f, 0.32f), new Vector3(0.04f, 0.75f, 0), Green));
             gear.Root.AddChild(gear.Driver = driver);
         }
         if (gear.Driver is { } seated) seated.Visible = gear.Manned;

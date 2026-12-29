@@ -380,6 +380,7 @@ public static class Models
         "trekker-klein" => "c8782a",
         "trekker-groot" => "2f6fa8",
         "maaidorser" => "c43d2b",
+        "bietenrooier" => "d97f1e",
         "laadmachine" => "e0a92b",
         "stadsbus" => "132a44",
         "midibus" => "0f3a4a",

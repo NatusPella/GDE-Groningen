@@ -7,7 +7,7 @@ namespace Gde.Game.Interiors;
 /// One interior as a single mesh with baked vertex colours (ADR 0078: one shared material, no lights).
 /// Built in the door frame: x = u along the facade, y up, z = v into the building.
 /// </summary>
-public static class InteriorMesh
+public static partial class InteriorMesh
 {
     private static readonly StandardMaterial3D Material = new()
     {

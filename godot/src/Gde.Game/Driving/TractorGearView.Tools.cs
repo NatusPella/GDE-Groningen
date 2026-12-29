@@ -21,7 +21,7 @@ public partial class TractorGearView
     }
 
     private static readonly StandardMaterial3D Steel = Paint("4a4d52"), Yellow = Paint("e0a82e"), Red = Paint("b8382c"), Green = Paint("3f7d3a"),
-        Dark = Paint("25272b"), Overalls = Paint("2f5a8a"), Skin = Paint("c99672"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
+        Dark = Paint("25272b"), Overalls = Paint("2f5a8a"), CombinePaint = Paint("c43d2b"), BeetPaint = Paint("d97f1e"), Skin = Paint("c99672"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
 
     private static StandardMaterial3D Paint(string colour) => new() { AlbedoColor = new Color(colour), Roughness = 0.7f };
 
@@ -58,6 +58,12 @@ public partial class TractorGearView
         {
             AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+            // round and soft: the bare quad shows as a square
+            AlbedoTexture = new GradientTexture2D
+            {
+                Gradient = new Gradient { Offsets = [0.45f, 1], Colors = [Colors.White, new Color(1, 1, 1, 0)] },
+                Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1, 0.5f), Width = 32, Height = 32,
+            },
         };
         return new CpuParticles3D
         {
@@ -85,27 +91,43 @@ public partial class TractorGearView
         return tool;
     }
 
-    // the reel in front of a combine or the lifting discs of a beet harvester, and the tank that fills on top
+    // the moving head of a harvester and the tank that fills: an open rim on the roof of its body, in its own paint
     private static Tool HarvestHead(double length)
     {
         var tool = new Tool { Root = new Node3D() };
         var root = tool.Root;
-        var nose = (float)length + 0.2f;
-        var reel = new Node3D { Position = new Vector3(nose, 0.75f, 0) };
-        for (var i = 0; i < 4; i++)
+        var beets = length > BeetLength;
+        if (beets)
         {
-            var angle = i * Mathf.Pi / 2;
-            reel.AddChild(Box(new Vector3(0.07f, 0.07f, 3.4f), new Vector3(MathF.Cos(angle) * 0.45f, MathF.Sin(angle) * 0.45f, 0), Yellow));
+            foreach (var side in (ReadOnlySpan<float>)[-0.8f, 0.8f])
+            {
+                var disc = new Node3D { Position = new Vector3((float)length - 0.1f, 0.3f, side) };
+                disc.AddChild(new MeshInstance3D { Mesh = Disc(0.55f, 0.05f), MaterialOverride = Steel });
+                disc.AddChild(Box(new Vector3(1.15f, 0.06f, 0.1f), new Vector3(0, 0.04f, 0), Dark));
+                root.AddChild(disc);
+                tool.Rotors.Add(disc);
+            }
         }
-        foreach (var side in (ReadOnlySpan<float>)[-1.7f, 0, 1.7f])
+        else
         {
-            reel.AddChild(Box(new Vector3(0.9f, 0.06f, 0.06f), new Vector3(0, 0, side), Dark));
-            reel.AddChild(Box(new Vector3(0.06f, 0.9f, 0.06f), new Vector3(0, 0, side), Dark));
+            var reel = new Node3D { Position = new Vector3((float)length + 0.2f, 0.75f, 0) };
+            for (var i = 0; i < 4; i++)
+            {
+                var angle = i * Mathf.Pi / 2;
+                reel.AddChild(Box(new Vector3(0.07f, 0.07f, 3.2f), new Vector3(MathF.Cos(angle) * 0.45f, MathF.Sin(angle) * 0.45f, 0), Yellow));
+            }
+            foreach (var side in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f])
+            {
+                reel.AddChild(Box(new Vector3(0.9f, 0.06f, 0.06f), new Vector3(0, 0, side), Dark));
+                reel.AddChild(Box(new Vector3(0.06f, 0.9f, 0.06f), new Vector3(0, 0, side), Dark));
+            }
+            root.AddChild(reel);
+            tool.Rotors.Add(reel);
         }
-        root.AddChild(reel);
-        // one child per blade, so Turn() spins it round the axle across the machine
-        tool.Rotors.Add(reel);
-        tool.Heap = Bin(root, new Vector3((float)length * 0.35f, 3.52f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
+        // the roof of the model: its height, the middle from the back and the size (maaidorser and bietenrooier of the pack)
+        var roof = beets ? new Vector3((float)length / 2 - 0.6f, 3.27f, 0) : new Vector3((float)length / 2 - 0.55f, 3.48f, 0);
+        var size = beets ? new Vector3(3.6f, 0.36f, 2.4f) : new Vector3(2.3f, 0.34f, 1.7f);
+        tool.Heap = Bin(root, roof, size, beets ? BeetPaint : CombinePaint, Grain);
         return tool;
     }
 
