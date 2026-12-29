@@ -9,6 +9,8 @@ public struct DriveInput
     public int Flaps;
     /// <summary>The trick key of a bicycle.</summary>
     public bool Trick;
+    /// <summary>The number a driver elsewhere gave this input, 0 when it counts for nothing.</summary>
+    public int Stamp;
 }
 
 /// <summary>What the upgrades of its owner do to a vehicle (factors on the catalogue figures).</summary>
@@ -57,6 +59,7 @@ public sealed class Vehicle
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
         (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
+        StampSteps = 0;
     }
 
     public EntityId Id { get; private set; }
@@ -138,6 +141,8 @@ public sealed class Vehicle
     public PlayerId?[] Occupants { get; }
     public EntityId? Towing, TowedBy;
     public DriveInput Input;
+    /// <summary>The steps driven with the current stamped input; not saved.</summary>
+    public int StampSteps;
     public AirFault Air;
 
     internal double PedalTime, HoldStill, HoldSign, HitCooldown;

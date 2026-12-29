@@ -64,6 +64,8 @@ public sealed partial class LanGame
     private bool _sentOwn;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
+    /// <summary>What this guest showed before the host told it.</summary>
+    private readonly List<IEvent> _foreseen = [];
 
     /// <summary>Every event of the session as this side sees it, host or guest.</summary>
     public event Action<IEvent>? Happened;
@@ -232,9 +234,19 @@ public sealed partial class LanGame
             case LanRole.Offline: _session.Simulation.Enqueue(command); break;
             case LanRole.Hosting: _host!.Submit(command); break;
             case LanRole.Guest:
+                if (command is DriveCommand steering) command = Guest!.Stamped(steering);
                 _client!.Submit(command);
-                // the guest sends one of these per fixed step while at the wheel
-                if (command is DriveCommand drive) Guest!.Predict(drive);
+                // the guest sends one of these per fixed step while in a vehicle
+                if (command is DriveCommand drive)
+                {
+                    Guest!.Predict(drive);
+                    if (Guest.TakeImpact() is { } bump)
+                    {
+                        Mirror!.Foresaw(bump);
+                        _foreseen.Add(bump);
+                    }
+                }
+                else if (Mirror!.Foresee(command) is { } seen) _foreseen.Add(seen);
                 break;
         }
     }
@@ -560,6 +572,9 @@ public sealed partial class LanGame
         if (_client is null) return;
         _drained.Clear();
         _client.DrainEvents(_drained);
+        _drained.RemoveAll(e => !Mirror!.Heard(e));
+        _drained.InsertRange(0, _foreseen);
+        _foreseen.Clear();
         into.AddRange(_drained);
         if (Happened is { } heard)
             foreach (var e in _drained) heard(e);
@@ -585,6 +600,7 @@ public sealed partial class LanGame
         _online = false;
         (_connecting, _away) = (0, 0);
         StopSearch();
+        _foreseen.Clear();
         _beacon?.Dispose();
         _link?.Dispose();
         _spare?.Dispose();

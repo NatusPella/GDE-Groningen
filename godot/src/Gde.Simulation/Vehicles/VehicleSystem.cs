@@ -310,8 +310,10 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (VehicleOf(c.Player) is not { } v || v.Driver != c.Player) return;
         static double Axis(double a) => double.IsFinite(a) ? Math.Clamp(a, -1, 1) : 0;
+        v.StampSteps = 0;
         v.Input = new DriveInput
         {
+            Stamp = c.Stamp,
             Throttle = Axis(c.Throttle), Steer = Axis(c.Steer), Brake = Math.Max(0, Axis(c.Brake)), Pitch = Axis(c.Pitch), Yaw = Axis(c.Yaw),
             Sprint = c.Sprint, Assist = c.Assist, Horn = c.Horn, Flaps = c.Flaps, GearDown = c.GearDown, Trick = c.Trick,
         };
