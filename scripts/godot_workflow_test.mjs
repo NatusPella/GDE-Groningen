@@ -87,7 +87,7 @@ assert.ok(
   read('godot/src/Gde.Game/Gde.Game.csproj').includes(`Godot.NET.Sdk/${version}.0"`),
   'Godot-versie gelijk aan het project',
 );
-assert.equal((setup.match(/GODOT_SHA_\w+: [0-9a-f]{64}/g) || []).length, 3, 'controlesommen vastgezet');
+assert.equal((setup.match(/GODOT_SHA_\w+: [0-9a-f]{64}/g) || []).length, 4, 'controlesommen vastgezet');
 assert.ok(
   !/godot(engine)?\/releases\/download/.test(code(workflow('godot-pakket') + workflow('godot-beelden'))),
   'Godot alleen via godot-setup',
@@ -120,6 +120,10 @@ assert.match(read('godot/scripts/smoke_android.sh'), /if \[ "\$renderer" = vulka
 assert.match(rook, /-feature -Vulkan/);
 // the arm64 macOS pool left every smoke job without a runner; the universal package also runs on Intel
 assert.doesNotMatch(rook, /runner: macos-latest/);
+// so does the macOS package, which stays universal
+assert.doesNotMatch(workflow('godot-pakket'), /runner: macos-latest/);
+assert.match(workflow('godot-pakket'), /lipo -archs/);
+assert.match(read('.github/actions/godot-setup/action.yml'), /RUNNER_ARCH/);
 for (const script of ['smoke_desktop.sh game', 'smoke_desktop.sh launcher', 'smoke_android.sh']) {
   assert.ok(rook.includes(script), `de rooktest draait ${script}`);
 }
