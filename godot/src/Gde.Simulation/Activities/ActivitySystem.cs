@@ -90,6 +90,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     private readonly List<Session> _sessions = [];
     private readonly Dictionary<(int Player, string Key), ActivityRecord> _records = [];
     private readonly Dictionary<(int Player, string Key), int> _quota = [];
+    // medal tiers of a challenge that were paid in the JavaScript game, whatever the difficulty
+    private readonly Dictionary<(int Player, string Key), int> _paid = [];
 
     public string Key => "activities";
     public ActivityData Data => data;
@@ -147,6 +149,14 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     {
         if (data.Find(activity) is null || !double.IsFinite(best)) return;
         _records.TryAdd((player.Value, RecordKey(activity, difficulty, 0)), new ActivityRecord(best, Math.Clamp(medal, 0, 3), Math.Max(0, runs), true));
+    }
+
+    /// <summary>The highest medal tier a challenge already paid in the JavaScript game; those tiers are not paid again.</summary>
+    public void ImportPaid(PlayerId player, string activity, int medal)
+    {
+        if (data.Find(activity) is not { Payout: Payout.NewSteps } || medal <= 0) return;
+        var key = (player.Value, activity);
+        _paid[key] = Math.Max(_paid.GetValueOrDefault(key), Math.Min(medal, 3));
     }
 
     private Participant? Seat(PlayerId player, out Session? session)
@@ -466,7 +476,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             case Payout.FirstMedal: return before == 0 ? At(def.Prizes, medal) : 0;
             case Payout.NewSteps:
                 long sum = 0;
-                for (var m = before + 1; m <= medal; m++) sum += At(def.Prizes, m);
+                for (var m = Math.Max(before, _paid.GetValueOrDefault((player.Value, def.Id))) + 1; m <= medal; m++) sum += At(def.Prizes, m);
                 return sum;
             case Payout.DailyMedal:
                 var day = (player.Value, def.Id);
@@ -510,7 +520,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["high"] = SaveSets(_high), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
+        var paid = new JsonArray();
+        foreach (var ((player, key), medal) in _paid) paid.Add(new JsonObject { ["player"] = player, ["key"] = key, ["medal"] = medal });
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["paid"] = paid, ["found"] = SaveFound(), ["high"] = SaveSets(_high), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
     }
 
     public void Load(JsonNode node)
@@ -518,11 +530,14 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         _sessions.Clear();
         _records.Clear();
         _quota.Clear();
+        _paid.Clear();
         foreach (var r in node["records"].Items())
             _records[(r["player"].Int(), r["key"].Text())] =
                 new ActivityRecord(r["best"].Num(), r["medal"].Int(), r["runs"].Int(), true);
         foreach (var q in node["quota"].Items())
             _quota[(q["player"].Int(), q["key"].Text())] = q["day"].Int();
+        foreach (var p in node["paid"].Items())
+            _paid[(p["player"].Int(), p["key"].Text())] = p["medal"].Int();
         LoadFound(node["found"].Items());
         _highCell.Clear();
         LoadSets(_high, node["high"].Items());

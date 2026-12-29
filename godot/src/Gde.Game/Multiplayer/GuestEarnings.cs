@@ -43,6 +43,7 @@ public static class GuestEarnings
         new("activities", "ghosts", "key", (_, now, had, _) => now),
         new("activities", "records", "key", Record),
         new("activities", "quota", "key", (_, now, had, _) => Number(had?["day"]) > Number(now["day"]) ? had : now),
+        new("activities", "paid", "key", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
         new("activities", "found", null, (was, now, had, _) => Joined(was, now, had, "items")),
         new("activities", "catches", null, (was, now, had, _) => Joined(was, now, had, "items")),
         new("activities", "tackle", null, Tackle),
