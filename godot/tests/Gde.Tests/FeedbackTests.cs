@@ -85,6 +85,8 @@ public static class FeedbackTests
             new Gde.Services.QuakeAlarms(), new Gde.Services.StreetSceneStarted(1, "x"), new Gde.Services.StreetSceneEnded(1, "x", false),
             new Gde.Services.StreetSceneWitnessed(One, "x"), new VehicleDisabled(new EntityId(7)), new FuelEmpty(new EntityId(7)),
             new Gde.Wardrobe.AppearanceChanged(One), new Gde.Wardrobe.PurchaseSettled(One, ["a"], null), new SupplyDayClosed(One, -5),
+            new FuelLow(new EntityId(7)), new RentShort(One, 40), new HomeEnded(One, "a", true), new HomeListedBought(One, "a", 1800),
+            new ActPerkBought(One, "stamkaart"), new Gde.Football.ClubDividend(One, 25),
         ];
         foreach (var e in heard) Check.That(lines.For(e) is { Length: > 0 }, $"silent: {e}");
 
@@ -92,6 +94,7 @@ public static class FeedbackTests
         foreach (var e in new IEvent[] { new TradeOffered(One, 1), new PlayerFined(One, 100, new TextKey("police.fine.speeding")) })
             Check.That(lines.For(e) is null, $"told to the wrong player: {e}");
         Check.That(lines.For(new FuelEmpty(new EntityId(8))) is null, "somebody else's tank");
+        Check.That(lines.For(new RentShort(One, 40)) is null && lines.For(new HomeEnded(Two, "a", false)) is null, "a home given up by choice says nothing");
     }
 
     [Test]
@@ -99,7 +102,7 @@ public static class FeedbackTests
     {
         IEvent[] sent =
         [
-            new FuelEmpty(new EntityId(7)), new SupplyDayClosed(Two, 12),
+            new FuelEmpty(new EntityId(7)), new SupplyDayClosed(Two, 12), new FuelLow(new EntityId(7)), new RentShort(Two, 40),
             new Gde.Services.EmergencyCallEnded(1, Gde.Services.ServiceKind.Fire, new WorldPos(3, 4), true),
         ];
         foreach (var e in sent) Check.Equal(e, (IEvent?)JsonCodecs.Read(e.GetType(), JsonCodecs.Write(e)), "over the network");
