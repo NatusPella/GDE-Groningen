@@ -223,8 +223,11 @@ internal sealed partial class TileBaker
 
             if (road.Bridge || structure == Profile.Deck) Deck(road, cell, a, b, sa, sb, za + layer, zb + layer);
             else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1]);
-            else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
-            else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
+            else if (structure is Profile.Cutting or Profile.Tunnel)
+            {
+                if (Motorway(road)) RingTrench(road, cell, a, b, sa, sb, za, zb, along - length, structure == Profile.Tunnel);
+                else Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, structure == Profile.Tunnel);
+            }
             if (passage && structure is Profile.Tunnel or Profile.Cutting)
                 StationPassage(mesh, a, b, sa, sb, za + layer, zb + layer, half + 0.6f, structure == Profile.Tunnel);
         }
@@ -301,6 +304,7 @@ internal sealed partial class TileBaker
             for (var s = 0.5f; s < length; s += 2.4f)
                 Geometry.Box(detail, Vector2.Lerp(p, q, s / length), ya + (yb - ya) * s / length, ya + (yb - ya) * s / length + 1, 0.05f, 0.05f, 0, Rail);
         }
+        if (Motorway(road)) Guard(road, detail, a, b, sa, sb, ya, yb);
         if (!high) return;
         // the underside, and a pier now and then where nothing runs below
         Geometry.Quad(mesh, Geometry.At(a - sa * half, ya - 0.7f), Geometry.At(b - sb * half, yb - 0.7f), Geometry.At(b + sb * half, yb - 0.7f), Geometry.At(a + sa * half, ya - 0.7f), -Vector3.UnitY, concrete);
@@ -355,6 +359,113 @@ internal sealed partial class TileBaker
             Geometry.Wall(mesh, p, q, y, y, top, top, -Vector2.Normalize(facing), wall);
         }
         Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, Style.Rgb(0x55534e));
+    }
+
+    // on a viaduct of a motorway: a steel rail inside the parapet and close bars in the railing
+    private void Guard(Road road, BakedMesh detail, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb)
+    {
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * (road.Half + 0.05f) * sign, q = b + sb * (road.Half + 0.05f) * sign;
+            var inward = -Vector2.Normalize(sa + sb) * sign;
+            if (NearestRoad((p + q) / 2 - inward * 0.6f, 0.1f, (r, i) => r != road && (r.Bridge || r.Structure[i] == Profile.Deck) && MathF.Abs(r.Z[i] - ya) < 1) is not null) continue;
+            Geometry.Wall(detail, p, q, ya + 0.45f, yb + 0.45f, ya + 0.75f, yb + 0.75f, inward, Steel);
+            Vector2 x = a + sa * (road.Half + 0.15f) * sign, y = b + sb * (road.Half + 0.15f) * sign;
+            var length = Vector2.Distance(x, y);
+            for (var s = 0.2f; s < length; s += 0.6f)
+            {
+                var at = Vector2.Lerp(x, y, s / length);
+                var next = Vector2.Lerp(x, y, MathF.Min(1, (s + 0.06f) / length));
+                var g = ya + (yb - ya) * s / length;
+                Geometry.Wall(detail, at, next, g + 0.12f, g + 0.12f, g + 0.95f, g + 0.95f, inward, Coping);
+                Geometry.Wall(detail, at, next, g + 0.12f, g + 0.12f, g + 0.95f, g + 0.95f, -inward, Coping);
+            }
+        }
+    }
+
+    private static readonly uint CladBrick = Style.Rgb(0x8b4c3a, Gde.World.Surface.Brickwork), CladDark = Style.Rgb(0x6f6b66),
+        CladRib = Style.Rgb(0x5a5753), TunnelWall = Style.Rgb(0xbcb390), TunnelRoof = Style.Rgb(0x8a8678), LampGlow = Style.Rgb(0xfff0b0, 1 << 4);
+
+    /// <summary>
+    /// A sunken motorway: clad walls with a coping and a fence, a low concrete barrier where the other carriageway lies
+    /// beside it, and in a tunnel pale walls under two rows of lamps.
+    /// </summary>
+    private void RingTrench(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float along, bool covered)
+    {
+        var mesh = Mesh(cell, MeshKind.Ground);
+        var detail = Mesh(cell, MeshKind.Detail);
+        var half = road.Half + 0.6f;
+        Ribbon(mesh, a, b, sa, sb, za - 0.02f, zb - 0.02f, half, Style.Rgb(0x6a6862));
+        float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
+        if (covered) (ta, tb) = (MathF.Min(ta, za + 4.8f), MathF.Min(tb, zb + 4.8f));
+        var mid = (a + b) / 2;
+        var brick = Side.BrickCladding(originX + mid.X, originY + mid.Y);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
+            var outward = Vector2.Normalize(sa + sb) * sign;
+            // the other carriageway in the same cutting: no wall between them, only a low barrier
+            if (!covered && NearestRoad((p + q) / 2 + outward * 2, 2, (r, i) => r != road && Motorway(r)
+                    && r.Structure[i] is Profile.Cutting && MathF.Abs(r.Z[i] - za) < 1.5f) is not null)
+            {
+                ConcreteKerb(detail, p, q, za, zb, outward);
+                continue;
+            }
+            float topA = MathF.Max(ta, za), topB = MathF.Max(tb, zb);
+            Geometry.Wall(mesh, p, q, za - 0.02f, zb - 0.02f, topA, topB, -outward, covered ? TunnelWall : brick ? CladBrick : CladDark);
+            // a light foot, as along the whole ring
+            Geometry.Wall(detail, p - outward * 0.04f, q - outward * 0.04f, za, zb, za + 0.9f, zb + 0.9f, -outward, Barrier);
+            if (covered) continue;
+            var length = Vector2.Distance(p, q);
+            if (!brick)
+                for (var s = 1.4f - along % 1.4f; s < length; s += 1.4f)
+                {
+                    Vector2 x = Vector2.Lerp(p, q, s / length), y = Vector2.Lerp(p, q, MathF.Min(1, (s + 0.25f) / length));
+                    float low = za + (zb - za) * s / length, high = topA + (topB - topA) * s / length;
+                    if (high - low > 1.2f) Geometry.Wall(detail, x - outward * 0.05f, y - outward * 0.05f, low + 0.9f, low + 0.9f, high, high, -outward, CladRib);
+                }
+            if (topA - za < 1 && topB - zb < 1) continue;
+            // the coping and a fence on top of the wall
+            Geometry.Wall(detail, p - outward * 0.1f, q - outward * 0.1f, topA - 0.1f, topB - 0.1f, topA + 0.2f, topB + 0.2f, -outward, Coping);
+            Geometry.Wall(detail, p, q, topA + 1.1f, topB + 1.1f, topA + 1.18f, topB + 1.18f, -outward, Rail);
+            Geometry.Wall(detail, p, q, topA + 1.1f, topB + 1.1f, topA + 1.18f, topB + 1.18f, outward, Rail);
+            for (var s = 1f; s < length; s += 2.5f)
+            {
+                var at = Vector2.Lerp(p, q, s / length);
+                var g = topA + (topB - topA) * s / length;
+                Geometry.Box(detail, at, g, g + 1.18f, 0.04f, 0.04f, 0, Rail);
+            }
+        }
+        if (!covered) return;
+        Vector2 left = sa * half, right = sb * half;
+        foreach (var (p, q, y, top, facing) in new[] { (a - left, a + left, ta, Terrain(a) - 0.04f, a - b), (b - right, b + right, tb, Terrain(b) - 0.04f, b - a) })
+        {
+            if (top - y < 0.05f) continue;
+            var face = brick ? CladBrick : CladDark;
+            Geometry.Wall(mesh, p, q, y, y, top, top, Vector2.Normalize(facing), face);
+            Geometry.Wall(mesh, p, q, y, y, top, top, -Vector2.Normalize(facing), face);
+        }
+        Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, TunnelRoof);
+        // two rows of lamps under the roof, one every six metres
+        var run = Vector2.Distance(a, b);
+        var direction = (b - a) / run;
+        for (var s = 6 - along % 6; s < run; s += 6)
+        {
+            var at = Vector2.Lerp(a, b, s / run);
+            var height = float.Lerp(ta, tb, s / run) - 0.06f;
+            foreach (var row in (ReadOnlySpan<float>)[-0.45f, 0.45f])
+            {
+                var centre = at + new Vector2(-direction.Y, direction.X) * (road.Half * row);
+                Vector2 x = direction * 0.8f, y = new Vector2(-direction.Y, direction.X) * 0.18f;
+                Geometry.Quad(detail, Geometry.At(centre - x - y, height), Geometry.At(centre + x - y, height), Geometry.At(centre + x + y, height), Geometry.At(centre - x + y, height), -Vector3.UnitY, LampGlow);
+            }
+        }
+    }
+
+    private static void ConcreteKerb(BakedMesh mesh, Vector2 p, Vector2 q, float za, float zb, Vector2 outward)
+    {
+        Geometry.Wall(mesh, p, q, za, zb, za + 0.85f, zb + 0.85f, -outward, Barrier);
+        Geometry.Wall(mesh, p, q, za, zb, za + 0.85f, zb + 0.85f, outward, Barrier);
     }
 
     private void Zebra(Vector2 p)

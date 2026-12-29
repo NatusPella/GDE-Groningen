@@ -146,7 +146,9 @@ public static partial class Props
                 b.Post(0, 0, 0, 4.2f, 0.06f, Metal).Box(0, 4.3f, 0, 0.3f, 0.2f, 0.3f, Light);
                 break;
             case InstanceKind.Mast:
-                b.Post(0, 0, 0, 12, 0.16f, Metal, 0.09f).Box(0, 12, 0, 1.6f, 0.1f, 0.1f, Metal).Box(-0.7f, 11.9f, 0, 0.4f, 0.15f, 0.3f, Light).Box(0.7f, 11.9f, 0, 0.4f, 0.15f, 0.3f, Light);
+                // a mast between the carriageways: an arm to either side, across the road
+                b.Post(0, 0, 0, 11.7f, 0.16f, Metal, 0.09f).Bar(new(0, 11.6f, 0), new(0, 12.05f, 2.3f), 0.06f, Metal).Bar(new(0, 11.6f, 0), new(0, 12.05f, -2.3f), 0.06f, Metal)
+                    .Box(0, 12.02f, 2.4f, 0.3f, 0.15f, 0.55f, Light).Box(0, 12.02f, -2.4f, 0.3f, 0.15f, 0.55f, Light);
                 break;
             case InstanceKind.Bench:
                 b.Box(0, 0.45f, 0, 1.8f, 0.07f, 0.45f, Wood).Box(0, 0.8f, -0.24f, 1.8f, 0.3f, 0.06f, Wood).Box(-0.75f, 0.22f, 0, 0.08f, 0.45f, 0.4f, Dark).Box(0.75f, 0.22f, 0, 0.08f, 0.45f, 0.4f, Dark);
