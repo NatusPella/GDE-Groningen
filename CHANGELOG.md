@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): als in een filmpje de spreker toch achter een muur, paal of buiten beeld valt, kiest de camera een vrij standpunt, mensen en spullen zakken niet meer in de grond en de melding hoe dicht de limo zit is beter leesbaar. Samen spelen: beeld per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het filmpje van de eerste rit van M09 eindigt met een vlucht over de weg die je gaat rijden, en bij de eerste tent van M16 klinkt de toost als filmpje terwijl de klok stilstaat. Samen spelen: filmpjes per speler; de klok hoort bij de missie van wie haar speelt.
 - Godot-versie (in aanbouw, nog niet uitgegeven): in filmpjes staat minder vaak een muur of paal voor wie praat, Beppe heeft een voordeur achter zich, verre filmpjes blijven niet meer hangen en het buurtfeest van M07 staat naast de rijbaan. Samen spelen: beeld per speler; het feest staat voor iedereen op dezelfde plek.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij een dienst in de bietencampagne liggen er een weegbrug en een kipoplegger naast de bietenhoop, die kiept als je aan komt rijden. Samen spelen: per speler, alleen beeld bij je eigen dienst.

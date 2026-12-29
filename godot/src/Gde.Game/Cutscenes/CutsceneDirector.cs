@@ -96,6 +96,8 @@ public partial class CutsceneDirector : Node3D
     /// <summary>The film in a real building is over: give the city back.</summary>
     public Action? RealSetDone { get; set; }
 
+    /// <summary>The baked meshes near a box of the scene.</summary>
+    public Action<Aabb, List<(Mesh, Transform3D)>>? Solids { get; set; }
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
     /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
@@ -151,6 +153,11 @@ public partial class CutsceneDirector : Node3D
     // for looking at the films frame by frame (--film, Main.Test.cs)
     public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
     public string? Showing => _film?.Id;
+
+    /// <summary>The verdict of the view on who is talking, and a fresh look once the world has arrived.</summary>
+    public string Complaint => _view?.Complaint ?? "";
+
+    public void Recheck() => _view?.Recheck();
 
     public void Seek(double time)
     {
@@ -355,7 +362,7 @@ public partial class CutsceneDirector : Node3D
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground);
+        _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground) { Solids = Solids };
         if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
         _view.Camera.MakeCurrent();
