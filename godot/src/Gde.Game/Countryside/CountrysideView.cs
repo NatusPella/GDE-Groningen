@@ -128,8 +128,12 @@ public partial class CountrysideView : Node3D
                 figure.Frame = _frame;
                 figure.Root.Transform = new Transform3D(basis.Scaled(Vector3.One * a.Size), at);
                 Animate(figure, a);
+                Watch(figure, a, shown.Item1, shown.Item2, at.Y, focusX, focusY);
                 continue;
             }
+            // drawn as a still shape: one that travels near by slides
+            if (Audit.AuditProbe.Movers is { } movers && Math.Abs(a.X - focusX) < 60 && Math.Abs(a.Y - focusY) < 60)
+                movers.Add(new(("animal", a.Id), a.Kind.ToString(), shown.Item1, shown.Item2, at.Y, [0f]));
             var key = (a.Kind, CoatOf(a));
             if (!_still.TryGetValue(key, out var multi))
                 _still[key] = multi = Add(a.Kind == AnimalKind.Horse && _meshes.HorseOf(key.Item2) is { } horse ? horse.Still : _meshes.Still(a.Kind), MaxStill);
@@ -153,6 +157,20 @@ public partial class CountrysideView : Node3D
             stack.Push(figure);
         }
         if (_shown.Count > n * 2 + 64) _shown.Clear();
+    }
+
+    private void Watch(Figure figure, in AnimalView a, double x, double y, double height, double focusX, double focusY)
+    {
+        if (Audit.AuditProbe.Movers is not { } movers || Math.Abs(x - focusX) > 60 || Math.Abs(y - focusY) > 60) return;
+        var bones = figure.Skeleton.GetBoneCount();
+        var pose = new float[bones * 3];
+        for (var i = 0; i < bones; i++)
+        {
+            var turn = figure.Skeleton.GetBonePoseRotation(i);
+            (pose[i * 3], pose[i * 3 + 1], pose[i * 3 + 2]) = (turn.X, turn.Y, turn.Z);
+        }
+        // grazing and looking round move bones too, but no legs
+        movers.Add(new(("animal", a.Id), a.Kind.ToString(), x, y, height, pose, Animated: figure.Clip is not ("idle" or "idle2" or "low" or "eat")));
     }
 
     private Figure? FigureFor(in AnimalView a)
@@ -239,6 +257,8 @@ public partial class CountrysideView : Node3D
             {
                 var basis = new Basis(Vector3.Up, (float)-f.Heading) * ModelRegister.AlongX;
                 _machines.SetInstanceTransform(machines++, new Transform3D(basis, Place(f.X, f.Y)));
+                Audit.AuditProbe.Movers?.Add(new(("machine", f.Parcel.GetHashCode()), "landbouwmachine (" + f.Task + ")", f.X, f.Y,
+                    _height(f.X, f.Y), [_machines.GetInstanceCustomData(machines - 1).G]));
                 if (MachineMoved(f))
                 {
                     Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);

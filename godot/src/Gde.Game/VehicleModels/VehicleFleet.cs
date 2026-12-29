@@ -95,6 +95,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Where the actors of the film walk, in world metres (#861).</summary>
     public IReadOnlyList<(double X, double Y)> Actors { get; set; } = [];
 
+    /// <summary>Every vehicle as last set, for the audit (Main.Audit.cs).</summary>
+    public IEnumerable<(long Id, VehicleSpec Spec, WorldPos Position, double Heading, double Speed, float Size)> Current =>
+        _current.Select(s => (s.Key, catalog[s.Value.Model], s.Value.Position, s.Value.Heading, s.Value.Speed, s.Value.Size));
+
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
@@ -163,6 +167,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // two turns, so the pedals that go at half the pace do not jump
             turned %= 2 * MathF.Tau;
             _spinNext[id] = turned;
+            if (Audit.AuditProbe.Movers is { } movers && distance < 60 * 60 && spec.Family != VehicleFamily.Boat)
+                movers.Add(new(("fleet" + GetHashCode(), id), spec.Id, now.Position.X, now.Position.Y, now.Position.Height,
+                    [turned], Angle: 2 * MathF.Tau, Animated: Models.HasWheels(spec),
+                    Working: spec.Family == VehicleFamily.Helicopter && now.Speed != 0));
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away

@@ -49,6 +49,10 @@ public sealed class ExtraFleet(Node parent, int capacity)
             batch.Mesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y)));
             batch.Mesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, loose: 16 * (int)MathF.Round(now.Ajar * 15)));
             _batches[key] = (batch.Mesh, batch.Count + 1);
+            // no wheel angle goes to the shader here: what rolls over road or rail slides
+            if (Audit.AuditProbe.Movers is { } movers && lod == VehicleLod.Near && !now.Model.Contains("boot")
+                && Math.Abs(now.Position.X - x0) < 60 && Math.Abs(now.Position.Y - y0) < 60)
+                movers.Add(new(("extra" + GetHashCode(), id), now.Model, now.Position.X, now.Position.Y, now.Position.Height, [0f]));
         }
         foreach (var key in _keys) _batches[key].Mesh.VisibleInstanceCount = _batches[key].Count;
     }
