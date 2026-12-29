@@ -18,7 +18,7 @@ public sealed record GuestStatus(long Money, int Stars, double Hour, double SunE
 public sealed record NearBy(bool Carried, long? Car, TrainId? Train, BusId? Bus, long? Animal, WorldPos AnimalAt);
 
 internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants, ushort Lamps,
-    byte Paint, byte Tuning, byte Looks, int Arm, CraftFlightState? Flight = null, int Stamp = 0)
+    byte Paint, byte Tuning, byte Looks, int Arm, ushort Broken, CraftFlightState? Flight = null, int Stamp = 0)
 {
     public static VehicleRecord Read(ReadOnlySpan<byte> data)
     {
@@ -32,7 +32,7 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
             var id = r.I32();
             seats[i] = id == 0 ? null : new PlayerId(id);
         }
-        var record = new VehicleRecord(spec, position, heading, speed, seats, r.U16(), r.Byte(), r.Byte(), r.Byte(), r.I32());
+        var record = new VehicleRecord(spec, position, heading, speed, seats, r.U16(), r.Byte(), r.Byte(), r.Byte(), r.I32(), r.U16());
         // only who predicts needs what follows: an aircraft its dials, a driver elsewhere the number of its input
         if (r.Remaining == 0) return record;
         var extras = r.Byte();

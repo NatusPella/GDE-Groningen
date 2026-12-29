@@ -141,6 +141,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Find(id) is not { } v) return;
         v.Health = 100;
         v.Dents = default;
+        v.Lamps = LampParts.None;
         v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
         v.AlarmLeft = 0;
         v.BurnLeft = 0;
@@ -206,8 +207,34 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private void Shot(VehicleStruck struck, SimContext context)
     {
         if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
+        if (struck.Where is { } at)
+        {
+            var (ahead, right) = Local(v, at.X, at.Y);
+            v.Lamps |= VehicleLamps.Shot(ahead, right, v.Lamps);
+        }
         v.Health = Math.Max(0, v.Health - struck.Damage);
         if (v.Health <= 0) Wreck(v, context);
+    }
+
+    /// <summary>A hit from the world at (x, y): breaks the lamps on that corner.</summary>
+    internal static void Strike(Vehicle v, double x, double y, double closing)
+    {
+        var (ahead, right) = Local(v, x, y);
+        var hit = VehicleLamps.Crash(ahead, right, closing);
+        if ((hit & ~v.Lamps) == 0) return;
+        v.Lamps |= hit;
+        // a broken lamp is work for the garage, however soft the knock was
+        v.Health = Math.Min(v.Health, 99);
+    }
+
+    // the direction towards a point, as (ahead, right) with the longer of the two at most one
+    private static (double Ahead, double Right) Local(Vehicle v, double x, double y)
+    {
+        double dx = x - v.X, dy = y - v.Y, c = Math.Cos(v.Heading), s = Math.Sin(v.Heading);
+        double half = Math.Max(0.3, v.Spec.Length / 2), wide = Math.Max(0.2, v.Spec.Radius);
+        double ahead = (dx * c + dy * s) / half, right = (-dx * s + dy * c) / wide;
+        var over = Math.Max(1, Math.Max(Math.Abs(ahead), Math.Abs(right)));
+        return (ahead / over, right / over);
     }
 
     private const int DouseHits = 28;
@@ -233,6 +260,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
             double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > reach) continue;
             var k = 1 - d / reach;
+            Strike(v, blast.Where.X, blast.Where.Y, 14 * k * scale);
             if (d > 0.1) { v.DriftX += dx / d * 4 * k; v.DriftY += dy / d * 4 * k; }
             if (v.Disabled) { v.BurnLeft -= 6 * k; continue; }
             v.Health = Math.Max(0, v.Health - 90 * k * scale);

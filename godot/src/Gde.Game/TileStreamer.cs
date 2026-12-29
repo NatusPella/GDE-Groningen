@@ -694,8 +694,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         var tints = Props.Tints(part.Kind);
         var stretched = Props.Stretched(part.Kind);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0, Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
-        var stride = tints.Length > 0 ? 16 : 12;
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0 || IsLamp(part.Kind), Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
+        var stride = multi.UseCustomData ? 16 : 12;
         var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
@@ -734,6 +734,33 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // where the props that are down stood
     private readonly Dictionary<(MultiMesh, int), Transform3D> _stood = [];
     private readonly HashSet<long> _down = [];
+    // street lamps that stand with their light shot out
+    private readonly HashSet<long> _dark = [];
+    // the glass of a dead lamp, read by prop.gdshader
+    public static readonly Color DeadLamp = new(0, 0, 0, -1);
+
+    public IReadOnlyCollection<long> Dark => _dark;
+
+    /// <summary>Puts the light of a street lamp out, or back on.</summary>
+    public void Darken(long key, bool dark)
+    {
+        if (!(dark ? _dark.Add(key) : _dark.Remove(key)) || !_furniture.TryGetValue(key, out var list)) return;
+        foreach (var s in list)
+        {
+            if (s.Multi is null || !IsLamp(s.Kind)) continue;
+            s.Multi.SetInstanceCustomData(s.Index, dark ? DeadLamp : default);
+            Relight(s.Cell);
+        }
+    }
+
+    public static bool IsLamp(InstanceKind kind) => kind is InstanceKind.Lamp or InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.Mast;
+
+    private void Relight(Cell cell)
+    {
+        Lamps?.RemoveLamps(cell);
+        Signals?.Remove(cell);
+        foreach (var (kind, items) in cell.Lit) Light(cell, kind, items);
+    }
 
     private void Park(Cell cell, InstanceKind kind, Instance[] items)
     {
@@ -764,6 +791,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         else _furniture[key] = [.. list, standing];
         standing.Cell.Furniture.Add(key);
         if (_down.Contains(key)) Lay(standing);
+        if (_dark.Contains(key)) standing.Multi?.SetInstanceCustomData(standing.Index, DeadLamp);
     }
 
     private void Lay(Standing s)
@@ -780,7 +808,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private void Light(Cell cell, InstanceKind kind, Instance[] items)
     {
         var up = items;
-        if (_down.Count > 0) up = items.Where(i => !_down.Contains(Prop.KeyOf(kind, cell.X + i.X, cell.Y + i.Z))).ToArray();
+        if (_down.Count > 0 || _dark.Count > 0)
+            up = items.Where(i => Prop.KeyOf(kind, cell.X + i.X, cell.Y + i.Z) is var key && !_down.Contains(key) && !_dark.Contains(key)).ToArray();
         Lamps?.AddLamps(cell, cell.X, cell.Y, kind, up);
         Signals?.Add(cell, cell.X, cell.Y, kind, up);
     }
@@ -818,10 +847,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 tint = s.Multi.UseCustomData ? s.Multi.GetInstanceCustomData(s.Index) : Colors.White;
             }
             fallen = new Fallen(s.Kind, s.Cell.X + at.Origin.X, s.Cell.Y + at.Origin.Z, at.Basis, at.Origin.Y, tint, mesh);
-            if (!Props.Glows(s.Kind)) continue;
-            Lamps?.RemoveLamps(s.Cell);
-            Signals?.Remove(s.Cell);
-            foreach (var (kind, items) in s.Cell.Lit) Light(s.Cell, kind, items);
+            if (Props.Glows(s.Kind)) Relight(s.Cell);
         }
         return fallen;
     }

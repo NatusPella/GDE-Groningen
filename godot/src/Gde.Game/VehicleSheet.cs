@@ -34,7 +34,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen");
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen");
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -71,6 +71,21 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
 
         var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (wanted is ["lampen", ..])
+        {
+            // every lamp at dusk: front and rear with everything burning, then with the left side broken
+            Models.SetNight(0.7f);
+            var road = catalog.All.Where(s => s.Family is not (VehicleFamily.Plane or VehicleFamily.Boat or VehicleFamily.Helicopter)
+                && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            var number = 0;
+            foreach (var chunk in road.Chunk(8))
+                Page("lampen-" + ++number, chunk.SelectMany(s => new[]
+                {
+                    (s.Id + " voor", s, "lamp", TuningParts.None, 15f), (s.Id + " achter", s, "lamp", TuningParts.None, 165f),
+                    (s.Id + " kapot", s, "stuk", TuningParts.None, 165f),
+                }));
+            return;
+        }
         if (wanted is ["mods"])
         {
             string[] looks =
@@ -127,14 +142,17 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             var node = new MeshInstance3D { Mesh = mesh };
             _stage.AddChild(node);
-            Models.Apply(node, paint);
+            var lights = cell.Look is not ("lamp" or "stuk") ? VehicleLights.None
+                : VehicleLights.Braking | VehicleLights.Reversing | VehicleLights.Left | VehicleLights.Right | VehicleLights.Siren;
+            if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
+            Models.Apply(node, paint, lights);
         }
         var body = Models.Mesh(cell.Spec);
         Add(body);
         _pose = null;
         if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
         else _doors.Draw(1, null, default, 0, 0);
-        if (cell.Look.Length > 0 && cell.Look is not ("deur" or "uit")) Add(Models.Look(cell.Spec, cell.Look));
+        if (cell.Look.Length > 0 && cell.Look is not ("deur" or "uit" or "lamp" or "stuk")) Add(Models.Look(cell.Spec, cell.Look));
         if (cell.Kit != TuningParts.None) Add(Models.Kit(cell.Spec, cell.Kit));
         _insides.Begin();
         _insides.Add(1, cell.Spec, Transform3D.Identity, 0, 0);

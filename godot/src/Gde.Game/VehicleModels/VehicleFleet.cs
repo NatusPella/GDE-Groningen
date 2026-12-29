@@ -54,6 +54,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Dictionary<long, float> _spin = [], _spinNext = [];
     private Dictionary<long, (double X, double Y)> _drawnAt = [], _drawnNext = [];
     private Dictionary<long, float> _ajar = [], _ajarNext = [];
+    // who is drawn with the far mesh: a little room round the switch, so nobody flips to and fro on it
+    private readonly HashSet<long> _distant = [];
     private const float DoorSeconds = 0.8f;
     private double _swell, _waveTime, _rain;
 
@@ -167,7 +169,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var spec = catalog[now.Model];
             if (Filming && Cutscenes.FilmClear.InTheWay(now.Position.X, now.Position.Y, now.Heading, spec.Length / 2 * now.Size, spec.Radius * now.Size, Actors)) continue;
             var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
-            var batch = BatchFor(spec, now.Rider && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
+            var coarse = distance > far * (_distant.Contains(id) ? 0.9f : 1.1f);
+            if (coarse) _distant.Add(id);
+            else _distant.Remove(id);
+            var batch = BatchFor(spec, now.Rider && !people, coarse ? VehicleLod.Far : VehicleLod.Near);
             var turned = _spin.GetValueOrDefault(id);
             if (!spec.Flies)
             {

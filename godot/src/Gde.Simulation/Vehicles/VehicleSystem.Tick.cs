@@ -248,6 +248,7 @@ public sealed partial class VehicleSystem
             if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
             Impact(v, closing, context);
             v.Dents.Add(v.Heading, nx, ny, closing);
+            Strike(v, v.X - nx * v.Spec.Length, v.Y - ny * v.Spec.Length, closing);
             var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
             Damage(v, damage, context);
         }
@@ -282,6 +283,8 @@ public sealed partial class VehicleSystem
             PoliceCarHit(b, a, closing, context);
             a.Dents.Add(a.Heading, nx, ny, closing);
             b.Dents.Add(b.Heading, -nx, -ny, closing);
+            Strike(a, b.X, b.Y, closing);
+            Strike(b, a.X, a.Y, closing);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
             Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
         }

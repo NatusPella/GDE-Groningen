@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): voertuigen hebben echte lampen: koplampen, achterlichten, remlichten, knipperlichten en achteruitrijlichten zitten los van elkaar en op de juiste hoogte, en witte panelen en reflectoren gloeien niet meer als lamp. Elke lamp kan apart kapot door een botsing of een schot, geeft dan geen licht meer en is na een reparatie weer heel. Koplampen en zwaailichten flikkeren niet meer als het verkeer langs elkaar schuift. Straatlantaarns kun je uitschieten: ze blijven donker tot ze later hersteld zijn. Samen spelen: van de wereld, iedereen ziet dezelfde kapotte lampen.
 - Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 - Godot-versie (in aanbouw, nog niet uitgegeven): de naamborden boven bijbanen, activiteiten en evenementen worden kleiner als je er vlak bij staat en vullen niet meer het beeld. Samen spelen: per speler, in het eigen beeld.

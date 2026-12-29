@@ -59,6 +59,7 @@ public sealed class Vehicle
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
         (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
+        Lamps = LampParts.None;
         StampSteps = 0;
     }
 
@@ -89,6 +90,8 @@ public sealed class Vehicle
     public double Fuel;
     /// <summary>Where it was hit; decides the loose parts.</summary>
     public VehicleDents Dents;
+    /// <summary>The lamps that are broken.</summary>
+    public LampParts Lamps;
     public BikeTricks Bike;
     public double BurnLeft;
     /// <summary>Drops of water that hit the fire; not saved.</summary>
