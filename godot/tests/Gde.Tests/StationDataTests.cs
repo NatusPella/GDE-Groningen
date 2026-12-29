@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Gde.Baker;
+using Gde.Linked.Transit;
 
 namespace Gde.Tests;
 
@@ -33,6 +34,7 @@ public static class StationDataTests
         Check.That(StationData.Buildings.SequenceEqual(Rows("herostationfootprints.js", "streekstation", "stationsgebouw")), "station buildings");
         Check.That(StationData.Roofs.SequenceEqual(Rows("herostationfootprints.js", "perrondak")), "platform roofs");
         Check.That(StationData.Shelters.SequenceEqual(Rows("herostations_sites.js", "busoverkapping")), "shelters");
+        Check.That(StationData.Mouths.SequenceEqual(Rows("herostations_sites.js", "liftkoker")), "tunnel mouths");
     }
 
     [Test]
@@ -77,5 +79,32 @@ public static class StationDataTests
         Check.That(!StationData.ShelterNear(s.X + 40, s.Y), "further away");
         var b = StationData.Buildings[0];
         Check.That(StationData.IsStationBuilding(b.X + 3, b.Y) && !StationData.IsStationBuilding(b.X + 30, b.Y), "station building");
+    }
+
+    [Test]
+    public static void EveryStationBoardHasAShelterAndDepartures()
+    {
+        var real = Gde.Transit.RealTimetable.Load(Path.Combine(Repo(), "game/data/dienstregeling_groningen.json"));
+        var sites = File.ReadAllText(Path.Combine(Repo(), "game/js/landmarks/herostations_sites.js"));
+        var names = Regex.Matches(sites, "\"board\":\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Check.That(names.SequenceEqual(StationBoards.All.Select(b => b.Stop)), "the stop names of the JavaScript game");
+        var stops = new List<int>();
+        foreach (var board in StationBoards.All)
+        {
+            Check.That(Rows("herostations_sites.js", "busoverkapping").Any(r => r.X == board.X && r.Y == board.Y), board.Stop);
+            StationBoards.Stops(real, board, stops);
+            Check.That(stops.Count > 0, "a stop for " + board.Stop);
+        }
+    }
+
+    [Test]
+    public static void AtMostTwoBoardsNearestFirst()
+    {
+        var found = new List<int>();
+        var first = StationBoards.All[0];
+        StationBoards.Near(first.X, first.Y, found);
+        Check.That(found.Count is >= 1 and <= StationBoards.Shown && found[0] == 0, "the board itself first");
+        StationBoards.Near(first.X + 5000, first.Y + 5000, found);
+        Check.Equal(0, found.Count);
     }
 }

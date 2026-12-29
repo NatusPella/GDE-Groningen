@@ -98,10 +98,23 @@ internal static class StationData
         new(26709.46, 25385.51, 8, 2.6, 0.798), // Stadskanaal busstation
     ];
 
-    private const double BuildingReach = 8, ShelterReach = 4.5;
+    /// <summary>The lift heads at the mouths of the station tunnels.</summary>
+    public static readonly StationRect[] Mouths =
+    [
+        new(-39.91, 1110.01, 4, 3, 1.263), // Groningen
+        new(1445.33, 1610.02, 4, 3, -2.614), // Groningen Europapark
+        new(1479.13, 1594.11, 4, 3, -1.001), // Groningen Europapark
+        new(1405.11, 1648.79, 4, 3, 2.111), // Groningen Europapark
+        new(31683.14, 8348.8, 4, 3, 1.661), // Winschoten
+    ];
+
+    private const double BuildingReach = 8, ShelterReach = 4.5, MouthReach = 60;
 
     /// <summary>Whether the building with this middle is a station building (herostations_registry.js, MATCH_R).</summary>
     public static bool IsStationBuilding(double x, double y) => Buildings.Any(r => double.Hypot(r.X - x, r.Y - y) < BuildingReach);
+
+    /// <summary>Whether a footpath or cycle path with this point is a station tunnel, which is finished inside.</summary>
+    public static bool IsStationPassage(double x, double y) => Mouths.Any(r => double.Hypot(r.X - x, r.Y - y) < MouthReach);
 
     /// <summary>Whether a station shelter stands here, so that the plain one of the street is left out.</summary>
     public static bool ShelterNear(double x, double y) => Shelters.Any(r => r.Distance(x, y) < ShelterReach);
