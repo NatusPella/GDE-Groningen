@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): op toestellen die op de OpenGL-terugval draaien is de lucht niet meer zwart, en wie na een arrestatie of andere verplaatsing in een gebouw terecht zou komen staat nu ernaast. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het land ziet er zomerser uit, met lichtere schaduwen en een hete dag die wit waast; de golven op het water schokken niet meer; er staat gras op meer onbebouwde grond; safehouses liggen weer bij een huis; er staan terrassen bij de horeca, het is drukker op de Grote Markt en Vismarkt, en in het café, de supermarkt en de Martinikerk is meer te zien. Samen spelen: beeld is per speler, plekken en interieurs zijn voor iedereen gelijk en voorbijgangers draait de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bekenden in de buurt, de lifter en de boer van wie je de trekker meeneemt zijn nu ook te horen, en de stem van een voorbijganger past bij hoe hij eruitziet. Samen spelen: per speler, ieder hoort het op het eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de minikaart en de grote kaart tonen overal dezelfde vlakke kleuren, zonder vage vlekken, verlopen of zachte mistranden, ook ingezoomd en onderweg. Samen spelen: iedereen ziet de eigen eigen kaart en mist.

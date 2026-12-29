@@ -306,6 +306,21 @@ public sealed partial class TerrainWorld : IVehicleWorld
     }
 
     /// <summary>
+    /// The nearest place to stand for someone who turns out to be inside a building: a spot picked before its tile was
+    /// loaded. Outside a building the point is returned as it is.
+    /// </summary>
+    public (double X, double Y) OutOfBuilding(double x, double y)
+    {
+        for (var reach = 2.0; InBuilding(x, y) && reach <= 60; reach += 2)
+        for (var turn = 0; turn < 16; turn++)
+        {
+            var (px, py) = (x + reach * Math.Cos(turn * Math.Tau / 16), y + reach * Math.Sin(turn * Math.Tau / 16));
+            if (CanStand(px, py, GroundHeight(px, py))) return (px, py);
+        }
+        return (x, y);
+    }
+
+    /// <summary>
     /// Whether a walker at this height can be here: not in a building, and not in water too deep to wade unless a bridge or
     /// quay at that height carries them.
     /// </summary>
