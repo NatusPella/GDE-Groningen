@@ -230,7 +230,15 @@ public static class Coverage
         var target = Named("prop:" + film.Props[thing].Id);
         return size > 1.6
             ? new ShotDef { Shot = "insert", At = target, Angle = towards, Dist = size + 2.5, HEye = 1.4, Fov = 46 }
-            : new ShotDef { Shot = "insert", At = target, Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
+            : Near(film, thing, at, towards);
+    }
+
+    // close by a small thing; a sign or a post is looked at near its top, not at its foot
+    private static ShotDef Near(CutsceneDef film, int thing, Point at, double towards)
+    {
+        var shot = new ShotDef { Shot = "insert", At = Named("prop:" + film.Props[thing].Id), Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
+        var tall = film.Props[thing].Foot is { Length: > 2 } foot ? foot[2] : 0;
+        return tall <= 1 ? shot : shot with { Dist = tall + 0.8, HEye = tall * 0.85, Look = new Ref(null, null, [at.F, at.S, at.H + tall * 0.8]) };
     }
 
     // puts a shot on a line; the picture of before comes back when the line is over
@@ -380,7 +388,7 @@ public static class Coverage
             if (!prop.Visible || foot is not null && Math.Max(foot[0], foot[1]) > 1.6) continue;
             if (Math.Sqrt(Math.Pow(prop.At.F - a.F, 2) + Math.Pow(prop.At.S - a.S, 2)) > 5) continue;
             var towards = Math.Atan2(prop.At.S - a.S, prop.At.F - a.F) * 180 / Math.PI;
-            return new ShotDef { Shot = "insert", At = Named("prop:" + film.Props[i].Id), Angle = towards, Dist = 1.3, HEye = 0.45, Fov = 34 };
+            return Near(film, i, prop.At, towards);
         }
         return null;
     }
