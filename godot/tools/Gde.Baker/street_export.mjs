@@ -40,24 +40,11 @@ const TILE = 1000,
 // front along +Z in the older Godot meshes, along +X in the new ones
 const PLUS_Z = new Set(['Bench', 'Bin', 'Shelter', 'ChargePost', 'Playground']);
 
-export async function streetLayout(map) {
-  const { furnitureForTileSteps, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } = await js('streetfurniture.js');
-  const { detailForTileSteps } = await js('streetdetail.js');
-  const cityprops = await js('cityprops.js');
-  const clutter = await js('streetclutter.js');
-  const { gridItems } = await js('spatialgrid.js');
-  // the parking meters stand on their real places (data of the municipality), not on invented ones
-  const { initParkeerdata } = await js('parkeerdata.js');
-  const meters = new URL('../../../game/data/parkeren_groningen.json.gz', import.meta.url);
-  if (fs.existsSync(meters)) initParkeerdata(JSON.parse(zlib.gunzipSync(fs.readFileSync(meters))), null);
-  const { worldSignPlaces, worldTownSigns } = await js('worldplaces.js');
-
-  const real = await realItems();
+// prototype geometry -> [kind, variant] (variant undefined: the kind has one look)
+export function protoTable(clutter, cityprops) {
   clutter.initClutter();
   const P = clutter.clutterProtos();
   const C = cityprops.cityPropProtos();
-
-  // prototype geometry -> [kind, variant] (variant undefined: the kind has one look)
   const protos = new Map();
   const one = (geo, kind, variant) => protos.set(geo, [kind, variant]);
   // the colour lists of Props.Tints, in the same order
@@ -136,6 +123,41 @@ export async function streetLayout(map) {
     one(g, 'MarketStall', i);
   });
   one(C.sunkenBike, 'BikeDown', 8);
+  return protos;
+}
+
+// The records of one clutter cell (cityprops.js cellLayout).
+export function cellRecords(protos, cell, record) {
+  for (const it of cell.items.concat(cell.market)) {
+    let to = protos.get(it.geo);
+    const e = it.m.elements;
+    if (!to) continue;
+    let [kind, variant] = to;
+    // e[5] is the up axis of the prop: a bike lying flat has it near zero
+    if (Math.abs(e[5]) < 0.5 && /^Bike/.test(kind)) kind = 'BikeDown';
+    const yaw = Math.atan2(-e[2], e[0]);
+    const face = it.prop ? it.prop.face : -yaw;
+    if (kind === 'BikeRack') record(kind, e[12], e[14], e[13], -it.prop.axis, variant);
+    else if (PLUS_Z.has(kind))
+      record(kind, e[12], e[14], e[13], kind === 'Shelter' ? yaw + Math.PI / 2 : Math.PI / 2 - face);
+    else record(kind, e[12], e[14], e[13], yaw, variant === undefined ? 1 : 1 + variant);
+  }
+}
+
+export async function streetLayout(map) {
+  const { furnitureForTileSteps, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } = await js('streetfurniture.js');
+  const { detailForTileSteps } = await js('streetdetail.js');
+  const cityprops = await js('cityprops.js');
+  const clutter = await js('streetclutter.js');
+  const { gridItems } = await js('spatialgrid.js');
+  // the parking meters stand on their real places (data of the municipality), not on invented ones
+  const { initParkeerdata } = await js('parkeerdata.js');
+  const meters = new URL('../../../game/data/parkeren_groningen.json.gz', import.meta.url);
+  if (fs.existsSync(meters)) initParkeerdata(JSON.parse(zlib.gunzipSync(fs.readFileSync(meters))), null);
+  const { worldSignPlaces, worldTownSigns } = await js('worldplaces.js');
+
+  const real = await realItems();
+  const protos = protoTable(clutter, cityprops);
 
   const kinds = [];
   const kindIds = new Map();
@@ -331,20 +353,7 @@ export async function streetLayout(map) {
         if (!inTile((cx + 0.5) * size, (cy + 0.5) * size)) continue;
         const cell = cityprops.cellLayout(map, cx, cy);
         if (!cell) continue;
-        for (const it of cell.items.concat(cell.market)) {
-          let to = protos.get(it.geo);
-          const e = it.m.elements;
-          if (!to) continue;
-          let [kind, variant] = to;
-          // e[5] is the up axis of the prop: a bike lying flat has it near zero
-          if (Math.abs(e[5]) < 0.5 && /^Bike/.test(kind)) kind = 'BikeDown';
-          const yaw = Math.atan2(-e[2], e[0]);
-          const face = it.prop ? it.prop.face : -yaw;
-          if (kind === 'BikeRack') record(kind, e[12], e[14], e[13], -it.prop.axis, variant);
-          else if (PLUS_Z.has(kind))
-            record(kind, e[12], e[14], e[13], kind === 'Shelter' ? yaw + Math.PI / 2 : Math.PI / 2 - face);
-          else record(kind, e[12], e[14], e[13], yaw, variant === undefined ? 1 : 1 + variant);
-        }
+        cellRecords(protos, cell, record);
       }
     }
     if (real) addReal(x0, y0, roads, mapped);

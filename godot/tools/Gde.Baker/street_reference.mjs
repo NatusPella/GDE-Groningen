@@ -6,12 +6,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import '../../../scripts/node3d.mjs';
 
 const [world, output, every = '12'] = process.argv.slice(2);
 if (!world || !output) throw new Error('usage: node street_reference.mjs <built world> <output.jsonl> [every]');
 const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
 const { decodeBlob, SECTION, tileOrigin } = await js('gdt.js');
 const { detailForTile } = await js('streetdetail.js');
+const cityprops = await js('cityprops.js');
+const clutter = await js('streetclutter.js');
+const { GameMap } = await js('mapdata.js');
+const { protoTable, cellRecords } = await import('./street_export.mjs');
+const protos = protoTable(clutter, cityprops);
 const { furnitureForTile } = await js('streetfurniture.js');
 const { setWorldPlaces, worldSignPlaces } = await js('worldplaces.js');
 const province = JSON.parse(fs.readFileSync(path.join(world, 'index-provincie.json'), 'utf8'));
@@ -35,6 +41,62 @@ for (const name of ['index.json', 'index-provincie.json']) {
     if (name === 'index.json' && index.cityTiles.map(String).includes(key)) city.add(at);
     if (!entries.has(at)) entries.set(at, { key, i: t.i, j: t.j, pack: index.packs[t.pack].file, off: t.off, len: t.len });
   }
+}
+
+// what a map answers to the clutter rules, over the rows of the input: everything whose box touches the question, in the
+// order of the rows
+const boundsOf = (pts) => {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of pts) {
+    b[0] = Math.min(b[0], x);
+    b[1] = Math.min(b[1], y);
+    b[2] = Math.max(b[2], x);
+    b[3] = Math.max(b[3], y);
+  }
+  return b;
+};
+const touching = (rows) => (x, y, r) =>
+  rows.filter((o) => o.bounds[2] >= x - r && o.bounds[0] <= x + r && o.bounds[3] >= y - r && o.bounds[1] <= y + r);
+function inputMap(input, horeca, neighbourhoods) {
+  const boxed = (rows) => rows.map((o) => ({ ...o, bounds: boundsOf(o.pts) }));
+  const trees = input.allTrees;
+  return {
+    meta: { horeca, neighbourhoodPoints: neighbourhoods },
+    roadsNear: touching(boxed(input.roads)),
+    waterNear: touching(boxed(input.water)),
+    buildingsNear: touching(boxed(input.buildings)),
+    treesNear: (x, y, r) => trees.filter((t) => t[0] >= x - r && t[0] <= x + r && t[1] >= y - r && t[1] <= y + r),
+    onCarriageway: GameMap.prototype.onCarriageway,
+    isOnBridge: GameMap.prototype.isOnBridge,
+    nearestRoadPoint: GameMap.prototype.nearestRoadPoint,
+  };
+}
+
+// The city has no places of its meta here: invented ones, so that terraces, doors and neighbourhood profiles all run.
+const QUARTERS = ['Binnenstad', 'Paddepoel', 'Oosterpoort', 'Oranjebuurt', 'Hoendiep', 'Vinkhuizen'];
+function inventPlaces(input, n) {
+  const horeca = input.buildings
+    .filter((_, i) => i % 23 === 0)
+    .map((b) => ({ x: b.pts[0][0] + 1.5, y: b.pts[0][1] + 1.5 }));
+  const neighbourhoods = input.buildings
+    .filter((_, i) => i % 911 === 0)
+    .map((b, i) => ({ name: QUARTERS[(n + i) % QUARTERS.length], x: b.pts[0][0], y: b.pts[0][1] }));
+  return { horeca, neighbourhoods };
+}
+
+function clutterOf(map, x0, y0) {
+  const out = [];
+  const record = (kind, x, y, h, yaw, scale = 1) => out.push([kind, x, y, Math.fround(h), Math.fround(yaw), Math.fround(scale)]);
+  const size = cityprops.CLUTTER_CELL;
+  for (let cx = Math.floor(x0 / size); cx * size < x0 + 1000; cx++) {
+    for (let cy = Math.floor(y0 / size); cy * size < y0 + 1000; cy++) {
+      const x = (cx + 0.5) * size,
+        y = (cy + 0.5) * size;
+      if (x < x0 || x >= x0 + 1000 || y < y0 || y >= y0 + 1000) continue;
+      cellRecords(protos, cityprops.cellLayout(map, cx, cy), record);
+    }
+  }
+  return out;
 }
 
 const NAMES = new Map([
@@ -81,7 +143,7 @@ for (const at of chosen) {
     }
     return bx >= x0 - 120 && ax <= x0 + 1120 && by >= y0 - 120 && ay <= y0 + 1120;
   };
-  const input = { roads: [], buildings: [], water: [], rails: [], trees: [], mapped: [] };
+  const input = { roads: [], buildings: [], water: [], rails: [], trees: [], mapped: [], allTrees: [] };
   // the height profiles of the roads, by id (tileworld.js attaches them)
   const heights = new Map();
   for (let i = e.i - 1; i <= e.i + 1; i++)
@@ -102,13 +164,18 @@ for (const at of chosen) {
             oneway: r.oneway,
             bridge: r.bridge,
             tunnel: r.tunnel,
+            movable: r.movable,
+            bus: !!(r.busOnly || r.busLane),
+            busOnly: r.busOnly,
+            busLane: r.busLane,
           });
       for (const m of t.mapped ?? []) if (m.pts?.length && near(m.pts)) input.mapped.push({ k: m.k, pts: m.pts, h: m.h });
       for (const b of t.buildings ?? [])
         if (b.pts && near(b.pts)) input.buildings.push({ pts: b.pts, h: b.h, kind: b.kind, type: b.type });
-      for (const w of t.water ?? []) if (w.pts && near(w.pts)) input.water.push({ pts: w.pts });
+      for (const w of t.water ?? []) if (w.pts && near(w.pts)) input.water.push({ pts: w.pts, kind: w.kind });
       for (const r of t.rails ?? []) if (r.pts && near(r.pts)) input.rails.push({ pts: r.pts });
       for (const r of t.trees ?? []) if (r.p && i === e.i && j === e.j) input.trees.push(...r.p);
+      for (const r of t.trees ?? []) if (r.p && near(r.p)) input.allTrees.push(...r.p);
     }
   }
   // the functions get what the other side reads back from the JSON
@@ -122,7 +189,11 @@ for (const at of chosen) {
     places,
     opts: { lamps: false, bollards: false, livingBumps: false },
   }).items.filter((it) => TAKEN.has(it.k));
+  const meta = inventPlaces(input, chosen.indexOf(at));
   const rest = JSON.stringify({
+    horeca: meta.horeca,
+    neighbourhoods: meta.neighbourhoods,
+    clutter: clutterOf(inputMap(JSON.parse(text), meta.horeca, meta.neighbourhoods), x0, y0),
     key: e.key,
     x0,
     y0,
