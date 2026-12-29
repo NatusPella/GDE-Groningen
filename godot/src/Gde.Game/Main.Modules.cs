@@ -512,7 +512,7 @@ public partial class Main
         DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
-        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
+        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         _stage.Draw(_originX, _originY);
         _storyRoom.Draw(_originX, _originY);
         DrawDrachtenCones();

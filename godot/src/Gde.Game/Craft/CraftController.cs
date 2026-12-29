@@ -189,11 +189,11 @@ public partial class CraftController : Node3D
             Night?.Invoke() ?? 0, windAngle, windStrength, originX, originY);
 
     /// <summary>Takes over the camera while in a craft or balloon; false leaves it to the game.</summary>
-    public bool Camera(Camera3D camera, double delta, double originX, double originY, double look = 0, double tilt = 0)
+    public bool Camera(Camera3D camera, double delta, double originX, double originY, double look = 0, double tilt = 0, Driving.Pose? drawn = null)
     {
         CameraPose pose;
         if (Balloon is { } b) pose = _camera.Follow(b, delta, look, tilt);
-        else if (Craft is { } v) pose = _camera.Follow(v, _craft.World.GroundHeight(v.X, v.Y), delta, look, tilt);
+        else if (Craft is { } v) pose = _camera.Follow(v, _craft.World.GroundHeight(v.X, v.Y), delta, look, tilt, drawn);
         else { _camera.Reset(); return false; }
         camera.Fov = (float)pose.Fov;
         camera.Position = new Vector3((float)(pose.X - originX), (float)pose.Height, (float)(pose.Y - originY));

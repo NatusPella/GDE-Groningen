@@ -17,6 +17,13 @@ namespace Gde.Game;
 public partial class Main
 {
     private TrainRideView? _rideView;
+
+    // what of the rides is drawn between two ticks
+    private void TickRides()
+    {
+        _rideView?.Tick();
+        _transport?.TickRides();
+    }
     private FolkView? _folk;
     private ShippingView? _shipping;
     private BirdView? _meadowBirds;
@@ -59,7 +66,7 @@ public partial class Main
     {
         // a film of the story has the camera and the picture
         var filming = _director?.Filming ?? false;
-        _rideView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta);
+        _rideView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         if (_rideView is { Inside: true }) _people.Hide(Me);
         _folk!.Update(_camera, Focus, _originX, _originY, delta);
         _shipping!.Update(Focus, _originX, _originY);

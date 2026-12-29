@@ -95,9 +95,9 @@ public sealed partial class TransportHub : Node
     }
 
     /// <summary>Call every frame. <paramref name="live"/>: the setting is on and this machine simulates.</summary>
-    public void Update(WorldPos at, bool onFoot, bool blocked, (bool Buses, bool Trains) live, double originX, double originY, double delta)
+    public void Update(WorldPos at, bool onFoot, bool blocked, (bool Buses, bool Trains) live, double originX, double originY, double delta, double blend)
     {
-        _play.Update(at, onFoot, blocked, originX, originY, delta);
+        _play.Update(at, onFoot, blocked, originX, originY, delta, blend);
         _clock += delta;
         Read();
         _live?.Tick(live.Buses, live.Trains);
@@ -107,6 +107,9 @@ public sealed partial class TransportHub : Node
 
     /// <summary>A glider or a pigeon moves the player.</summary>
     public bool Carries => _play.Flying;
+
+    /// <summary>After every tick.</summary>
+    public void TickRides() => _play.Tick();
 
     /// <summary>What happens after a tick, for the local player.</summary>
     public void Handle(IEvent happened)
