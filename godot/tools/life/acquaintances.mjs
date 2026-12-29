@@ -53,7 +53,9 @@ for (const [state, values] of Object.entries(STATES)) {
   react[state] = {};
   // below 0.55 a resident speaks of the state
   for (const standing of Object.values(STANDING))
-    react[state][standing] = collect(`acq.react.${state}.${standing}`, standing, (roll, naam) => (roll < 0.55 ? { ...values, naam } : null));
+    react[state][standing] = collect(`acq.react.${state}.${standing}`, standing, (roll, naam) =>
+      roll < 0.55 ? { ...values, naam } : null,
+    );
 }
 const group = {};
 for (const [from, standing] of Object.entries(STANDING))
@@ -68,7 +70,7 @@ const ask = list('acq.favour.ask', [
   'Zeg, neem je een keer een krentenbol voor me mee? Die van jou smaken altijd beter.',
   'Als je toch langs de winkel komt: een bakje koffie zou ik niet afslaan.',
   'Heb jij toevallig drop? Breng eens wat mee, dan ben je mijn held.',
-  'Ik heb zo\'n trek in een eierbal. Neem er een voor me mee als je wilt.',
+  "Ik heb zo'n trek in een eierbal. Neem er een voor me mee als je wilt.",
   'Een kroket. Meer vraag ik niet van het leven. Neem je er een mee?',
 ]);
 const thanks = list('acq.favour.thanks', [
@@ -89,7 +91,16 @@ list('acq.phone.call', [
   'Hier niks bijzonders. Behalve dat de buurman weer met zijn heggenschaar bezig is.',
 ]);
 const spot = (x) => [{ x, y: 0 }];
-for (const r of residents.buildRoster({ huis: spot(0), werk: spot(300), winkel: spot(200), horeca: spot(250), park: spot(150), school: spot(280), station: spot(400), uitgaan: spot(350) }))
+for (const r of residents.buildRoster({
+  huis: spot(0),
+  werk: spot(300),
+  winkel: spot(200),
+  horeca: spot(250),
+  park: spot(150),
+  school: spot(280),
+  station: spot(400),
+  uitgaan: spot(350),
+}))
   text[`acq.name.${r.id}`] = r.name;
 
 const write = (path, data) => fs.writeFileSync(new URL('godot/' + path, root), JSON.stringify(data, null, 1) + '\n');
