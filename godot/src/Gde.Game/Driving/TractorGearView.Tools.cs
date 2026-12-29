@@ -90,7 +90,7 @@ public partial class TractorGearView
     {
         var tool = new Tool { Root = new Node3D() };
         var root = tool.Root;
-        var nose = (float)length + 0.55f;
+        var nose = (float)length + 0.2f;
         var reel = new Node3D { Position = new Vector3(nose, 0.75f, 0) };
         for (var i = 0; i < 4; i++)
         {
@@ -105,7 +105,7 @@ public partial class TractorGearView
         root.AddChild(reel);
         // one child per blade, so Turn() spins it round the axle across the machine
         tool.Rotors.Add(reel);
-        tool.Heap = Bin(root, new Vector3((float)length / 2 - 0.4f, 3.1f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
+        tool.Heap = Bin(root, new Vector3((float)length * 0.35f, 3.52f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
         return tool;
     }
 

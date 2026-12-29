@@ -118,8 +118,8 @@ public partial class TractorGearView : Node3D
         if (gear.Manned && gear.Driver is null)
         {
             // forward is +X and the node sits at the back of the machine
-            var x = gear.Harvester ? (float)gear.Length - 1.6f : (float)gear.Length / 2 - 0.35f;
-            var y = gear.Harvester ? 2.35f : 1.55f;
+            var x = gear.Harvester ? (float)gear.Length - 2.4f : (float)gear.Length / 2 - 0.35f;
+            var y = gear.Harvester ? 2.3f : 1.55f;
             var driver = new Node3D { Position = new Vector3(x, y, 0) };
             driver.AddChild(Box(new Vector3(0.28f, 0.55f, 0.46f), new Vector3(0, 0.28f, 0), Overalls));
             driver.AddChild(Box(new Vector3(0.24f, 0.26f, 0.24f), new Vector3(0.02f, 0.7f, 0), Skin));
