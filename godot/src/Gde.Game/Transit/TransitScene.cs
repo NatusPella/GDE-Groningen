@@ -149,7 +149,7 @@ public sealed class TransitScene
     private void Sign(RailStation station)
     {
         var height = _data.RailHeight(station.X, station.Y);
-        var label = new Label3D { Text = station.Name, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
+        var label = new Label3D { Text = station.Name, Font = Ui.UiTheme.RoadSign, FontSize = 96, PixelSize = 0.02f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 24 };
         _root.AddChild(label);
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
@@ -223,7 +223,7 @@ public sealed class TransitScene
         if (_departureBoard is null)
             _root.AddChild(_departureBoard = new Label3D
             {
-                FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
+                Font = Ui.UiTheme.RoadSign, FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
                 Modulate = new Color(1f, 0.82f, 0.25f), OutlineModulate = new Color(0.06f, 0.14f, 0.25f),
             });
         var at = clock.Day * 86400.0 + clock.DaySeconds;
