@@ -165,6 +165,13 @@ function verge(x, y, a) {
   for (let d = 0.5; d <= VERGE_REACH; d += 0.5)
     for (const side of [d, -d])
       if (!onCarriageway(map, x + rx * side, y + ry * side)) return [x + rx * side, y + ry * side];
+  // a corner of a wide junction: nothing free beside it, so the nearest free spot in any direction
+  for (let d = 2; d <= VERGE_REACH; d += 0.5)
+    for (let turn = 0; turn < 16; turn++) {
+      const x1 = x + Math.cos((turn * Math.PI) / 8) * d,
+        y1 = y + Math.sin((turn * Math.PI) / 8) * d;
+      if (!onCarriageway(map, x1, y1)) return [x1, y1];
+    }
   return null;
 }
 const taken = new Map();
