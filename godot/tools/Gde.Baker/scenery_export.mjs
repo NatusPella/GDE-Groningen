@@ -154,13 +154,52 @@ function doubled(s) {
   return false;
 }
 
+// A sign stands where street imagery saw it (#1714). The positions are a few metres off, so one that lands on
+// the asphalt steps aside to the nearest verge (right of the traffic first) instead of being left out
+const VERGE_REACH = 14;
+function verge(x, y, a) {
+  if (!onCarriageway(map, x, y)) return [x, y];
+  // right of the traffic that reads the board: a is where the board faces, so the traffic heads the other way
+  const rx = Math.sin(a),
+    ry = -Math.cos(a);
+  for (let d = 0.5; d <= VERGE_REACH; d += 0.5)
+    for (const side of [d, -d])
+      if (!onCarriageway(map, x + rx * side, y + ry * side)) return [x + rx * side, y + ry * side];
+  return null;
+}
+const taken = new Map();
+function keepReal(it, id, a) {
+  const cell = `${Math.floor(it.x / 8)},${Math.floor(it.y / 8)}`;
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -1; dy <= 1; dy++) {
+      const near = taken.get(`${Math.floor(it.x / 8) + dx},${Math.floor(it.y / 8) + dy}`) || [];
+      // the same board seen twice: same sign, same way, within two metres
+      if (near.some((o) => o.id === id && Math.hypot(o.x - it.x, o.y - it.y) < 2 && Math.cos(o.a - a) > 0.7)) {
+        realCount.twice++;
+        return null;
+      }
+    }
+  if (!signById(id)) {
+    realCount.unknown++;
+    return null;
+  }
+  const at = verge(it.x, it.y, a);
+  if (!at) {
+    realCount.dropped++;
+    return null;
+  }
+  realCount[at[0] === it.x && at[1] === it.y ? 'placed' : 'aside']++;
+  (taken.get(cell) || taken.set(cell, []).get(cell)).push({ id, x: it.x, y: it.y, a });
+  return at;
+}
+
 const places = [];
 const decor = [];
 const towns = worldTownSigns() || [];
 // the real sign positions from street imagery lead over the rules (mapillarysigns.js)
 const realFile = new URL('../../../game/data/mapillary_borden.json.gz', import.meta.url);
 const real = fs.existsSync(realFile) ? buildIndex(JSON.parse(zlib.gunzipSync(fs.readFileSync(realFile)))) : null;
-let realSigns = 0;
+const realCount = { total: real?.n || 0, placed: 0, aside: 0, dropped: 0, unknown: 0, twice: 0 };
 const street = await streetLayout(map);
 
 // Blocks of tiles, each with a margin loaded round it: the whole province does not fit in memory at once
@@ -188,16 +227,28 @@ for (const [bi, bj] of blocks.values()) {
     return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj;
   };
   const planned = drain(roadSignsForMapSteps(map));
-  const merged = real
-    ? drain(mergeSignsSteps(planned, real, { blocked: (x, y) => onCarriageway(map, x, y) })).signs
-    : planned;
-  for (const s of merged) {
-    if (!inside(s.x, s.y)) continue;
-    if (!signById(s.id) || doubled(s)) continue;
-    if (s.real) realSigns++;
+  // the rules give the signs where no picture saw one; every real board stands on its own spot
+  const merged = real ? drain(mergeSignsSteps(planned, real, { add: false })).signs : planned;
+  const put = (s) => {
+    if (doubled(s)) return;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
     for (const e of extraSigns(s))
       if (signById(e.id)) signs.push([round(e.x), round(e.y), round(e.a), round(e.clear), e.id]);
+  };
+  for (const s of merged) if (!s.real && signById(s.id) && inside(s.x, s.y)) put(s);
+  if (real) {
+    // the rule that matched a real board gives its height and its arm, the picture the sign itself
+    const x0 = 330 + 1000 * BLOCK * bi,
+      y0 = 75 + 1000 * BLOCK * bj;
+    const matched = new Map(merged.filter((s) => s.real).map((s) => [`${s.x},${s.y}`, s]));
+    for (const it of real.items) {
+      if (it.x < x0 || it.y < y0 || it.x >= x0 + 1000 * BLOCK || it.y >= y0 + 1000 * BLOCK || !inside(it.x, it.y))
+        continue;
+      const plan = matched.get(`${it.x},${it.y}`);
+      const a = it.a ?? plan?.a ?? 0;
+      const at = keepReal(it, it.id, a);
+      if (at) put({ ...plan, id: it.id, x: at[0], y: at[1], a, clear: plan?.clear || 2.2 });
+    }
   }
   for (const lot of facilitiesOf('parking')) {
     if (!inside(lot.x, lot.y)) continue;
@@ -238,6 +289,7 @@ fs.writeFileSync(
   output,
   JSON.stringify({
     signs,
+    realSigns: realCount,
     places,
     decor,
     streetKinds: laid.kinds,
@@ -247,7 +299,7 @@ fs.writeFileSync(
 console.log(
   JSON.stringify({
     signs: signs.length,
-    realSigns,
+    realSigns: realCount,
     placeSigns: places.length,
     decor: decor.length,
     street: laid.counts,
