@@ -13,14 +13,14 @@ internal sealed partial class MarketModels
     private static readonly int[] BrickColours = [0x8e3b2c, 0x9c4632, 0x7d3326, 0xa65a3f, 0x6e2f25, 0x94412f];
     private static readonly int[] Plaster = [0xece5d3, 0xf3efe4, 0xe0d6bc, 0xdcd9d0, 0xe8dab4, 0xd8cfbb];
     private static readonly int[] Painted = [0x3e5b4a, 0x6b6f72, 0x34414b, 0x8b8577];
-    private static readonly int[] PostwarBrick = [0x8a4a36, 0x9a6a4e, 0x7a4a3a, 0xa7825e, 0x6f5143];
+    private static readonly int[] PostwarBrick = [0x9e4b38, 0xb5603f, 0xc9a577, 0xd2b88c, 0x964f3a];
     private static readonly int[] NataliniBrick = [0xa64b3a, 0x9a4436, 0xb25a40, 0x8f4133];
     private static readonly int[] Tiles = [0x8a4b3a, 0x40454d, 0x565a62, 0x74402f, 0x3a3d44];
     private static readonly int[] Signs = [0x2f4a3a, 0x5a1f22, 0x1f2a3a, 0x232323, 0x7a5a2a, 0x3a3a3c];
     private static readonly int[] Awnings = [0x2f5a3a, 0x7a2424, 0x24386a, 0x8a6a2a, 0x3a3a3c, 0x5a2a3a];
 
     private static readonly (string Kind, double Weight)[] Historic = [("lijst", 30), ("lijstFlat", 18), ("trap", 15), ("klok", 13), ("tuit", 7), ("shop1900", 10), ("postwar", 7)];
-    private static readonly (string Kind, double Weight)[] PostwarMix = [("postwar", 70), ("postwarGable", 22), ("lijstFlat", 8)];
+    private static readonly (string Kind, double Weight)[] PostwarMix = [("postwar", 92), ("lijstFlat", 8)];
     private static readonly (string Kind, double Weight)[] NataliniMix = [("natalini", 60), ("nataliniGable", 40)];
 
     private sealed class Rng(double seed)
