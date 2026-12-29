@@ -41,8 +41,12 @@ internal static class TrailerShapes
         }
         var top = id == "caravan" ? 2.45f : id == "paardentrailer" ? 2.3f : 1.85f;
         var skin = id == "aanhanger-gesloten" ? Alu : White;
-        b.Box(new Vector3(width - 0.12f, top - 0.55f, l), new Vector3(0, (0.55f + top) / 2, middle), skin);
-        b.Box(new Vector3(width - 0.3f, 0.08f, l - 0.3f), new Vector3(0, top + 0.04f, middle), skin);
+        if (id == "caravan") Tourer(b, back, front, width, top);
+        else
+        {
+            b.Box(new Vector3(width - 0.12f, top - 0.55f, l), new Vector3(0, (0.55f + top) / 2, middle), skin);
+            b.Box(new Vector3(width - 0.3f, 0.08f, l - 0.3f), new Vector3(0, top + 0.04f, middle), skin);
+        }
         if (b.Far) return;
         foreach (var s in Both)
         {
@@ -51,7 +55,7 @@ internal static class TrailerShapes
             {
                 b.Box(new Vector3(0.03f, 0.45f, l * 0.24f), new Vector3(x, 1.75f, middle + l * 0.22f), Glass, Surface.Glass);
                 b.Box(new Vector3(0.03f, 0.45f, l * 0.2f), new Vector3(x, 1.75f, middle - l * 0.27f), Glass, Surface.Glass);
-                b.Paint(new Vector3(0.025f, 0.14f, l), new Vector3(x, 1.2f, middle));
+                b.Paint(new Vector3(0.025f, 0.14f, l - 0.7f), new Vector3(x, 1.2f, middle));
             }
             else if (id == "paardentrailer")
             {
@@ -61,6 +65,22 @@ internal static class TrailerShapes
             else b.Box(new Vector3(0.025f, 0.05f, l), new Vector3(x, 1.2f, middle), Dark);
         }
         if (id == "caravan") b.Box(new Vector3(0.035f, 1.4f, 0.55f), new Vector3(-(hw - 0.04f), 1.3f, middle), Alu);
+    }
+
+    // the rounded body of a touring caravan: a sloping nose, a soft back and a domed roof with a vent
+    private static void Tourer(MeshBuilder b, float back, float front, float width, float top)
+    {
+        var w = width - 0.1f;
+        Ring At(float z, float narrower, float floor, float roof, float cut) => Ring.Chamfer(z, w - narrower, w - narrower - 0.06f, floor, roof, cut);
+        b.Loft([
+            At(back, 0.4f, 0.85f, top - 0.38f, 0.3f), At(back + 0.08f, 0.14f, 0.66f, top - 0.16f, 0.3f), At(back + 0.28f, 0.02f, 0.55f, top - 0.03f, 0.3f),
+            At(back + 0.6f, 0, 0.55f, top, 0.3f), At(front - 0.9f, 0, 0.55f, top, 0.3f), At(front - 0.5f, 0.02f, 0.55f, top - 0.1f, 0.3f),
+            At(front - 0.22f, 0.08f, 0.6f, top - 0.34f, 0.3f), At(front - 0.06f, 0.2f, 0.72f, top - 0.7f, 0.3f), At(front, 0.42f, 0.9f, top - 1.0f, 0.2f),
+        ], (_, _) => (White, Surface.Matte));
+        if (b.Far) return;
+        b.Box(new Vector3(width * 0.5f, 0.34f, 0.03f), new Vector3(0, 1.45f, front + 0.012f), Glass, Surface.Glass);
+        b.Box(new Vector3(width * 0.55f, 0.4f, 0.03f), new Vector3(0, 1.55f, back - 0.012f), Glass, Surface.Glass);
+        b.Loft([Ring.Chamfer(-0.3f, 0.5f, 0.4f, top - 0.02f, top + 0.09f, 0.05f), Ring.Chamfer(0.2f, 0.5f, 0.4f, top - 0.02f, top + 0.09f, 0.05f)], (_, _) => (Alu, Surface.Matte));
     }
 
     /// <summary>The tank or the low deck behind a fifth wheel; the closed ones are in <see cref="HeavyShapes.Trailer"/>.</summary>

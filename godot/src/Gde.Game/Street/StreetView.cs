@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Characters;
+using Gde.Game.VehicleModels;
 using Gde.Traffic;
 using Gde.Vehicles;
 using Godot;
@@ -12,9 +13,16 @@ public sealed partial class StreetView(GameSession session) : Node3D
     private const long Leavers = 1L << 43;
     private const double Protest = 1.6, Gone = 9, Walk = 1.5;
 
-    private readonly List<(WorldPos At, double Heading, int Seed, long Since, long Id)> _leaving = [];
+    private readonly List<(WorldPos At, double Heading, int Seed, long Since, long Id, BoardChain Out, BoardVehicle Car, int Rider, Color Paint)> _leaving = [];
     private long _next;
     private readonly List<Victim> _victims = [];
+    private VehicleDoorView _doors = null!;
+
+    /// <summary>Where the picture's origin lies in the world.</summary>
+    public Func<double> OriginX { get; set; } = () => 0;
+    public Func<double> OriginY { get; set; } = () => 0;
+
+    public override void _Ready() => AddChild(_doors = new VehicleDoorView());
 
     // carjackvictim.js: shake a fist, run after the car, knock when it stands still, then phone and walk off
     private const double Fist = 1.8, ChaseMax = 5, ChaseGiveUp = 28, ChaseSpeed = 4.6, KnockReach = 2.6, Knock = 1.5, Phoning = 3.5, Leaving = 4;
@@ -27,6 +35,10 @@ public sealed partial class StreetView(GameSession session) : Node3D
         public PlayerId Thief;
         public CharacterAction Act;
         public double Moving, ChaseEnded = -1, Knocked = -1;
+        // getting out of the car that is taken, before the fist
+        public BoardChain Out;
+        public BoardVehicle Car;
+        public Color Paint;
     }
 
     /// <summary>The steps of the world: a guest follows those of the host.</summary>
@@ -50,7 +62,13 @@ public sealed partial class StreetView(GameSession session) : Node3D
         // out on the driver's side, on the left of the car
         double side = taken.Heading - Math.PI / 2;
         var at = new WorldPos(taken.Where.X + Math.Cos(side) * 1.8, taken.Where.Y + Math.Sin(side) * 1.8, taken.Where.Height);
-        _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player });
+        var spec = session.VehicleCatalog[TrafficRigs.Of(taken.Variant).Model];
+        var paint = TrafficLooks.Of(false, taken.Variant).Paint;
+        var car = new BoardVehicle(0, spec, new WorldPos(taken.Where.X, taken.Where.Y, session.World.Terrain!.GroundHeight(taken.Where.X, taken.Where.Y, taken.Where.Height)), taken.Heading, 0);
+        var door = Boarding.Door(spec, 0);
+        var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
+        _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player,
+            Out = new BoardChain(true, walk, door.HasLeaf), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
         // whoever sat next to the driver gets out on the other side
         var key = (long)(taken.Where.X * 10) * 7919 + (long)(taken.Where.Y * 10) * 104729;
         var riders = Occupants.Passengers(key, Vehicles.TrafficRigs.Of(taken.Variant).Model);
@@ -59,7 +77,9 @@ public sealed partial class StreetView(GameSession session) : Node3D
             var right = taken.Heading + Math.PI / 2;
             var seat = new WorldPos(taken.Where.X + Math.Cos(right) * 1.8 - Math.Cos(taken.Heading) * 1.4 * i,
                 taken.Where.Y + Math.Sin(right) * 1.8 - Math.Sin(taken.Heading) * 1.4 * i, taken.Where.Height);
-            _leaving.Add((seat, right, taken.Variant * 31 + i + 1, Time(), Leavers + _next++));
+            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(Boarding.Door(spec, i + 1).Approach).DistanceTo(seat) / Boarding.WalkSpeed), Boarding.Door(spec, i + 1).HasLeaf);
+            var ground = new WorldPos(seat.X, seat.Y, car.Position.Height);
+            _leaving.Add((ground, right, taken.Variant * 31 + i + 1, Time(), Leavers + _next++, out1, car, i + 1, _victims[^1].Paint));
         }
     }
 
@@ -71,6 +91,15 @@ public sealed partial class StreetView(GameSession session) : Node3D
             var age = (Time() - v.Since) * Simulation.TickSeconds;
             var step = (Time() - v.Last) * Simulation.TickSeconds;
             v.Last = Time();
+            if (Boarding.Pose(v.Out, age, v.Car, 0, new WorldPos(v.X, v.Y, v.Car.Position.Height), out var pose))
+            {
+                var (act, pace) = VehicleDoorView.ActionOf(pose);
+                people.Set(v.Id, pose.At, pose.Heading, pace, v.Seed, action: act);
+                _doors.Draw(v.Id, pose, v.Paint, OriginX(), OriginY());
+                continue;
+            }
+            _doors.Drop(v.Id);
+            age -= v.Out.Duration;
             if (age < 0 || v.ChaseEnded >= 0 && age > v.ChaseEnded + Phoning + Leaving) { _victims.RemoveAt(i); continue; }
             var car = session.Vehicles.VehicleOf(v.Thief);
             var (dx, dy) = car is null ? (0.0, 0.0) : (car.Position.X - v.X, car.Position.Y - v.Y);
@@ -110,8 +139,17 @@ public sealed partial class StreetView(GameSession session) : Node3D
         FillVictims(people);
         for (var i = _leaving.Count - 1; i >= 0; i--)
         {
-            var (at, heading, seed, since, id) = _leaving[i];
+            var (at, heading, seed, since, id, chain, car, rider, paint) = _leaving[i];
             var age = (Time() - since) * Simulation.TickSeconds;
+            if (Boarding.Pose(chain, age, car, rider, at, out var pose))
+            {
+                var (act, pace) = VehicleDoorView.ActionOf(pose);
+                people.Set(id, pose.At, pose.Heading, pace, seed, action: act);
+                _doors.Draw(id, pose, paint, OriginX(), OriginY());
+                continue;
+            }
+            _doors.Drop(id);
+            age -= chain.Duration;
             if (age is > Gone or < 0) { _leaving.RemoveAt(i); continue; }
             var gone = Math.Max(0, age - Protest) * Walk;
             var x = at.X + Math.Cos(heading) * gone;

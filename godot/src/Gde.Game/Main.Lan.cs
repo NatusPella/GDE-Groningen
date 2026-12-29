@@ -58,6 +58,7 @@ public partial class Main
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
+        (_street.OriginX, _street.OriginY) = (() => _originX, () => _originY);
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
         AddChild(_social = new SocialPanel(_lan!, _texts) { MyGoal = () => _session.Map.Waypoint(Me), Asking = () => _asking });
@@ -233,7 +234,7 @@ public partial class Main
         var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
             ? mine.Id.Value : 0;
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
-            out _sirenCount, inCabin);
+            out _sirenCount, inCabin, _options.BoardAnimation ? Crew : null, Time.GetTicksMsec() / 1000.0, _originX, _originY);
         _walkerCount = _lan.Guest.CopyWalkers(_walkers);
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         for (var i = 0; i < _walkerCount; i++)

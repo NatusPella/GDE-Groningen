@@ -48,8 +48,19 @@ internal sealed class BodyShape(MeshData model)
             if (across.Length >= 3) heights.Add((across[across.Length / 2 - (across.Length == 4 ? 1 : 0)], z));
         }
         if (heights.Count == 0) return null;
-        // a roll or a crate on a rack covers only a step or two: the roof is what at least five steps reach
-        var roof = heights.Select(h => h.Y).OrderDescending().ElementAt(Math.Min(4, heights.Count - 1));
-        return (roof, heights.Where(h => Math.Abs(h.Y - roof) < 0.06f).Average(h => h.Z));
+        // a roll, a crate or a snack on a rack covers only a few steps: the roof is what a sixth of the length reaches
+        var roof = heights.Select(h => h.Y).OrderDescending().ElementAt(Math.Min(heights.Count - 1, Math.Max(4, heights.Count / 6)));
+        // and its middle is that of the longest clear stretch, beside whatever stands on it
+        float from = 0, to = 0, start = float.NaN;
+        foreach (var (y, z) in heights)
+        {
+            if (Math.Abs(y - roof) >= 0.06f) start = float.NaN;
+            else
+            {
+                if (float.IsNaN(start)) start = z;
+                if (z - start >= to - from) (from, to) = (start, z);
+            }
+        }
+        return (roof, (from + to) / 2);
     }
 }
