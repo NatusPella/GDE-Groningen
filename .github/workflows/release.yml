@@ -493,7 +493,6 @@ jobs:
     if: github.actor == github.repository_owner && !cancelled() && needs.publiceren.result == 'success' && needs.plan.outputs.soort == 'echt' && needs.plan.outputs.publiceren == 'true'
     uses: ./.github/workflows/pages-deploy.yml
     with:
-      ref: ${{ github.sha }}
       tag: ${{ needs.plan.outputs.volledige_tag }}
       opus_only: true
     permissions:
