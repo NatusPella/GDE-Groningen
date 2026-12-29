@@ -49,12 +49,12 @@ internal sealed partial class TileBaker
             if (profile?.Z.Length != source.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out
             if (tunnel && profile is null) continue;
-            var half = (float)t.Number("width", row, 4) / 2;
+            var half = (float)MuseumDeck.Width(t.Text("name", row), bridge, t.Number("width", row, 4)) / 2;
             var line = RoadHeights.Drape(source, profile?.Z ?? Rampart.Profile(source, t.Text("cat", row)), profile?.Structure, bridge || tunnel,
                 RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
             var points = Array.ConvertAll(line.Points, Local);
             var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row]) { Name = t.Text("name", row) };
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
                 && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);

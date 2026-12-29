@@ -214,6 +214,9 @@ public sealed partial class TerrainWorld : IVehicleWorld
                     if (Distance2(w.Ax, w.Ay, w.Bx, w.By, x, y) > radius * radius) continue;
                     if (!found[..count].Contains(w)) found[count++] = w;
                 }
+            foreach (ref readonly var rail in tile.Rails.AsSpan())
+                if (count < found.Length && Distance2(rail.Ax, rail.Ay, rail.Bx, rail.By, x, y) <= (radius + rail.Radius) * (radius + rail.Radius))
+                    found[count++] = rail;
         }
         foreach (var solid in _solids)
             foreach (var w in solid.Walls)
@@ -285,7 +288,21 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     /// <summary>For a step: the low walls count too, unless who steps is over them. Sight passes over them.</summary>
     public bool Clear(double ax, double ay, double bx, double by, double over) =>
-        (LowWalls.Count == 0 || ClearOfLow(ax, ay, bx, by, over)) && Clear(ax, ay, bx, by);
+        (LowWalls.Count == 0 || ClearOfLow(ax, ay, bx, by, over)) && ClearOfRails(ax, ay, bx, by, over) && Clear(ax, ay, bx, by);
+
+    private bool ClearOfRails(double ax, double ay, double bx, double by, double over)
+    {
+        var (i, j) = TileOf(ax, ay);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (ref readonly var w in tile.Rails.AsSpan())
+                if (w.Radius == 0 && over < w.Top - 0.15 && Side(ax, ay, bx, by, w.Ax, w.Ay) * Side(ax, ay, bx, by, w.Bx, w.By) < 0
+                    && Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
+        }
+        return true;
+    }
 
     private bool ClearOfLow(double ax, double ay, double bx, double by, double over)
     {
