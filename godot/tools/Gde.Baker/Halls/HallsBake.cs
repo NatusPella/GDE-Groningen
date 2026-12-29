@@ -17,8 +17,8 @@ internal static class HallsBake
     /// <summary>A hall or a house of halls.bin: without rooms it is seen, not entered, and cuts nothing away.</summary>
     private sealed record Hall(string Id, double Cx, double Cy, IReadOnlyList<Room> Rooms, IReadOnlyList<WallSign> Signs, IReadOnlyList<Board> Boards, List<Vert> Mesh);
 
-    // the rooms of the museum you walk into from the street: the two ends of the cycle passage and the back door
-    private static readonly string[] MuseumDoors = ["noord", "zuid", "achterdeur"];
+    // the rooms of the museum you walk into from the deck: the porch of the tower and the back door
+    private static readonly string[] MuseumDoors = ["gang", "achterdeur"];
 
     private sealed class HallBuilding
     {
