@@ -94,32 +94,28 @@ play() {
     note "$name: drie keer Enter zonder crash; of het nieuwe spel loopt, staat alleen in de beelden"
 }
 
-# Who called exit()? The log only shows the static destructors running on some thread. A second start under the NDK
-# debugger stops at exit or at the crash and writes the stack. Evidence only: it never changes the verdict.
+# Who called exit()? The log only shows the static destructors running on some thread. A second start with
+# android_exit_trap.c preloaded writes the stack of that call. Evidence only: it never changes the verdict.
 trace_exit() {
-    local ndk="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}" server pid
-    local lldb="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/lldb.sh"
-    server="$(find "$ndk/toolchains" -path '*x86_64*' -name lldb-server 2>/dev/null | head -n 1)"
-    [ -x "$lldb" ] && [ -n "$server" ] || { note "geen NDK-debugger op de runner"; return 0; }
+    local ndk="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}" clang waited=0
+    clang="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android34-clang"
+    [ -x "$clang" ] || { note "geen NDK-compiler op de runner"; return 0; }
+    "$clang" -shared -fPIC -o "$RUNNER_TEMP/libexittrap.so" "$(dirname "$0")/android_exit_trap.c" -llog -ldl || return 0
     adb shell am force-stop "$pkg"
-    adb push "$server" /data/local/tmp/lldb-server > /dev/null && adb shell chmod 755 /data/local/tmp/lldb-server || return 0
+    adb push "$RUNNER_TEMP/libexittrap.so" /data/local/tmp/libexittrap.so > /dev/null || return 0
+    adb shell chmod 755 /data/local/tmp/libexittrap.so
+    # an app may not load a library from there with SELinux enforcing; this is a throwaway emulator
+    adb shell setenforce 0
+    adb shell setprop "wrap.$pkg" LD_PRELOAD=/data/local/tmp/libexittrap.so
+    start_log "$renderer-exit"
     launch
-    sleep 5
-    pid="$(adb shell pidof "$pkg" | tr -d '\r' || true)"
-    [ -n "$pid" ] || return 0
-    # platform mode, so the debugger fetches the libraries of the device and finds exit and the frames in them
-    adb shell "/data/local/tmp/lldb-server platform --listen '*:5039' --server" > "$out/$renderer-lldb-server.log" 2>&1 &
-    sleep 5
-    # the runtimes use these signals themselves; passing them on keeps the game running
-    timeout 900 "$lldb" --batch \
-        -o "platform select remote-android" \
-        -o "platform connect connect://$(adb get-serialno | tr -d '\r'):5039" \
-        -o "process attach --pid $pid" \
-        -o "process handle -p true -s false -n false SIGSEGV SIGBUS SIGILL SIGFPE SIGPWR SIGXCPU SIGPIPE SIGQUIT SIG33" \
-        -o "breakpoint set -n exit -n _exit -n abort" \
-        -o "continue" -o "thread info" -o "bt" -o "image list" -o "thread backtrace all" -o "kill" \
-        -k "bt" -k "thread backtrace all" -k "kill" > "$out/$renderer-exit-stack.txt" 2>&1 || true
-    grep -m 30 -A 30 'stop reason = [^s]' "$out/$renderer-exit-stack.txt" | head -n 80 || true
+    until grep -q 'exittrap' "$log" || [ "$waited" -ge 600 ]; do
+        sleep 15
+        waited=$((waited + 15))
+        [ -n "$(adb shell pidof "$pkg" | tr -d '\r' || true)" ] || break
+    done
+    sleep 10
+    grep -a 'exittrap' "$log" | tee "$out/$renderer-exit-stack.txt" || note "de tweede start gaf geen aanroep van exit()"
 }
 
 adb install -r "$apk"
