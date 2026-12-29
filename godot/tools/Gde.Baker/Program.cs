@@ -11,6 +11,16 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
     return 0;
 }
 
+// what stands along the roads, from a BGT download that is on disk already (RoadsideExport.cs)
+if (args is ["roadside", var bgt, var roadWorld, var roadsideFile])
+{
+    RoadsideExport.Run(bgt, roadWorld, roadsideFile);
+    return 0;
+}
+
+// do the baked tiles hold the noise screens (ScreenAudit.cs)
+if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAudit.Run(screenWorld, screenBaked);
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {
@@ -113,6 +123,7 @@ var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld,
 var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
+long treesInBuildings = 0, treesOverCuttings = 0;
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
 var routeRoads = new List<(string, Point[][])>();
 var photos = new ConcurrentDictionary<(int, int), byte[]>();
@@ -164,6 +175,8 @@ Parallel.ForEach(tiles, tile =>
         if (tables.TryGetValue(Gdt.Buildings, out var b)) buildings += b.Rows;
         if (tables.TryGetValue(Gdt.Roads, out var roadTable)) roads += roadTable.Rows;
         trees += baker.Trees_;
+        treesInBuildings += baker.TreesInBuildings;
+        treesOverCuttings += baker.TreesOverCuttings;
         bytes += new FileInfo(path).Length;
         farBytes += new FileInfo(farPath).Length;
         vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
@@ -215,6 +228,8 @@ Console.WriteLine(JsonSerializer.Serialize(new
     details = details.Summary,
     roads,
     trees,
+    treesInBuildings,
+    treesOverCuttings,
     roadProfiles = heights.Count,
     viaductDips = viaducts.Filled,
     groundTiles,
