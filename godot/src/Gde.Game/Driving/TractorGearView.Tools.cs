@@ -21,7 +21,7 @@ public partial class TractorGearView
     }
 
     private static readonly StandardMaterial3D Steel = Paint("4a4d52"), Yellow = Paint("e0a82e"), Red = Paint("b8382c"), Green = Paint("3f7d3a"),
-        Dark = Paint("25272b"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
+        Dark = Paint("25272b"), Overalls = Paint("2f5a8a"), Skin = Paint("c99672"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
 
     private static StandardMaterial3D Paint(string colour) => new() { AlbedoColor = new Color(colour), Roughness = 0.7f };
 
@@ -65,6 +65,48 @@ public partial class TractorGearView
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = extents, Direction = Vector3.Down, Spread = 25,
             InitialVelocityMin = 0.4f, InitialVelocityMax = 1.2f, Gravity = gravity,
         };
+    }
+
+    // a wide deck with two turning discs behind the tractor
+    private static Tool Mower()
+    {
+        var tool = new Tool { Root = new Node3D { Position = new Vector3(-0.75f, 0, 0) } };
+        var root = tool.Root;
+        root.AddChild(Box(new Vector3(0.9f, 0.18f, 2.8f), new Vector3(-0.6f, 0.02f, 0), Red));
+        root.AddChild(Box(new Vector3(0.7f, 0.1f, 0.12f), new Vector3(-0.15f, 0.2f, 0), Dark));
+        foreach (var side in (ReadOnlySpan<float>)[-0.7f, 0.7f])
+        {
+            var disc = new Node3D { Position = new Vector3(-0.6f, -0.14f, side) };
+            disc.AddChild(new MeshInstance3D { Mesh = Disc(0.62f, 0.04f), MaterialOverride = Steel });
+            disc.AddChild(Box(new Vector3(1.3f, 0.05f, 0.1f), Vector3.Zero, Yellow));
+            root.AddChild(disc);
+            tool.Rotors.Add(disc);
+        }
+        return tool;
+    }
+
+    // the reel in front of a combine or the lifting discs of a beet harvester, and the tank that fills on top
+    private static Tool HarvestHead(double length)
+    {
+        var tool = new Tool { Root = new Node3D() };
+        var root = tool.Root;
+        var nose = (float)length + 0.55f;
+        var reel = new Node3D { Position = new Vector3(nose, 0.75f, 0) };
+        for (var i = 0; i < 4; i++)
+        {
+            var angle = i * Mathf.Pi / 2;
+            reel.AddChild(Box(new Vector3(0.07f, 0.07f, 3.4f), new Vector3(MathF.Cos(angle) * 0.45f, MathF.Sin(angle) * 0.45f, 0), Yellow));
+        }
+        foreach (var side in (ReadOnlySpan<float>)[-1.7f, 0, 1.7f])
+        {
+            reel.AddChild(Box(new Vector3(0.9f, 0.06f, 0.06f), new Vector3(0, 0, side), Dark));
+            reel.AddChild(Box(new Vector3(0.06f, 0.9f, 0.06f), new Vector3(0, 0, side), Dark));
+        }
+        root.AddChild(reel);
+        // one child per blade, so Turn() spins it round the axle across the machine
+        tool.Rotors.Add(reel);
+        tool.Heap = Bin(root, new Vector3((float)length / 2 - 0.4f, 3.1f, 0), new Vector3(1.8f, 0.7f, 1.8f), Green, Grain);
+        return tool;
     }
 
     /// <summary>The implement of a task as it hangs on the lift, for a still on the farm screens.</summary>

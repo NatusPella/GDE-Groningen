@@ -43,7 +43,8 @@ public partial class CountrysideView : Node3D
     private readonly Dictionary<(AnimalKind, int), int> _counts = [];
     private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
-    private MultiMesh _machines = null!;
+    // one per machine: tractor, combine, beet harvester
+    private readonly MultiMesh[] _machines = new MultiMesh[3];
     // the farmers on foot, in the work clothes of the wardrobe
     private CharacterRenderer _people = null!;
     private readonly Dictionary<int, (double X, double Y)> _stood = [];
@@ -69,9 +70,12 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        _machines = ModelRegister.Fleet("trekker", 32);
-        _machines.VisibleInstanceCount = 0;
-        AddChild(new MultiMeshInstance3D { Multimesh = _machines, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
+        for (var i = 0; i < _machines.Length; i++)
+        {
+            _machines[i] = ModelRegister.Fleet(i == 0 ? "trekker" : FarmRigs.SpecOf((FarmRig)i, 0), 32);
+            _machines[i].VisibleInstanceCount = 0;
+            AddChild(new MultiMeshInstance3D { Multimesh = _machines[i], CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
+        }
         _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         AddChild(_people = CharacterRenderer.Create());
         // the models of the animals now, not when the first cow of a kind comes into view
@@ -230,15 +234,18 @@ public partial class CountrysideView : Node3D
     private void DrawFarmers(double focusX, double focusY, double delta)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
-        var machines = 0;
+        Span<int> machines = stackalloc int[3];
         _people.Begin();
         for (var i = 0; i < n; i++)
         {
             var f = _farmers[i];
             if (f.Machine)
             {
+                // a real vehicle draws itself and a stolen one is gone
+                if (f.State != MachineState.Clock) continue;
                 var basis = new Basis(Vector3.Up, (float)-f.Heading) * ModelRegister.AlongX;
-                _machines.SetInstanceTransform(machines++, new Transform3D(basis, Place(f.X, f.Y)));
+                var rig = (int)f.Rig;
+                _machines[rig].SetInstanceTransform(machines[rig]++, new Transform3D(basis, Place(f.X, f.Y)));
                 if (MachineMoved(f))
                 {
                     Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
@@ -252,7 +259,7 @@ public partial class CountrysideView : Node3D
             _people.Set(i, new WorldPos(f.X, f.Y, _height(f.X, f.Y)), f.Heading, speed, FarmerSeed + i * 37);
             _people.Clothe(i, "loonwerker");
         }
-        _machines.VisibleInstanceCount = machines;
+        for (var i = 0; i < _machines.Length; i++) _machines[i].VisibleInstanceCount = machines[i];
         if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, _originX, _originY, camera, delta);
     }
 
@@ -273,7 +280,7 @@ public partial class CountrysideView : Node3D
             var cutter = -1;
             // behind the harvester the field is already bare
             for (var i = 0; i < farmers; i++)
-                if (_farmers[i] is { Machine: true, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id) cutter = i;
+                if (_farmers[i] is { Machine: true, State: not MachineState.Gone, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id) cutter = i;
             var angle = Fields.RowAngle(parcel);
             double cos = Math.Cos(angle), sin = Math.Sin(angle);
             var (across, along, size) = CropMeshes.Layout(crop, stage);
