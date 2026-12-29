@@ -61,7 +61,20 @@ waarschuwing, daarna bedrag en reden); honger (tips en niveaus); missie mislukt 
 | Controller: de toetsnaam in een melding volgt het apparaat bij het maken van de tekst | bestaand gedrag van alle meldingen |
 | JavaScript-game: aanhouding blijft daar 1 en 2 seconden | deze opdracht is de Godot-versie; besluit voor de eigenaar |
 
+## Restpunten van #1615
+
+| Punt | Stand in de Godot-versie |
+| --- | --- |
+| Kaartje bij een vak dat stil opengaat | gebouwd: "Nieuw voor je open" met de naam van het vak; vervangt de meldregel; wacht op zijn beurt en komt niet tijdens een achtervolging; blijft ook met uitleg uit |
+| Een kaart tegelijk | gebouwd: de kaart met bewegende stappen, de lessen, de tips en het oefenkaartje wachten op elkaar (altijd, niet alleen de eerste minuut) |
+| Toegankelijkheidskeuze bij de eerste start | stond al in deze branch op het scherm na "Nieuw spel" (grotere tekst, rustig beeld, voorlezen); niets gewijzigd |
+| Unlock-tabel | de gegevens stonden in `data-src/progress/unlock.json`; nu `StoryGate.Table` en een kopje Vrijspelen in de Hulp (wat open is, en de eerstvolgende vier met wie ze opent); een test eist een naam en een regel per vak |
+
+Niet gedaan uit #1615: meting van wanneer elk vak opengaat (speeluren), de klok in M01, de betaling van M03 en tips
+voor de gast (raken missiedata of het netwerk).
+
 ## Niet in beeld bekeken
 
 Zie het commitbericht voor wat wel als beeld bestaat. De balk bij een gast en in een voertuig, de meldingen voor
 struikelen, buiten adem, huur en tank, en het trillen van de controller zijn niet in het spel gezien.
+Ook niet gezien: het kaartje van een nieuw vak en het kopje Vrijspelen. De unittests zijn niet gedraaid.

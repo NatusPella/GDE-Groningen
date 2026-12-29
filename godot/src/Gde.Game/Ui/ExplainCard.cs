@@ -17,10 +17,22 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
     private PanelContainer? _card;
     private double _left, _time;
     private string? _situation;
+    private readonly Queue<string> _waiting = new();
+
+    /// <summary>Whether another card is up: then this one waits its turn.</summary>
+    public Func<bool> Busy { get; set; } = static () => false;
+
+    public bool Showing => _card is not null && IsInstanceValid(_card);
 
     public void Explain(string id)
     {
-        if (all.Find(id) is not { } found || !_seen.Add(id)) return;
+        if (all.Find(id) is not { } found || _seen.Contains(id)) return;
+        if (Showing || Busy())
+        {
+            if (!_waiting.Contains(id)) _waiting.Enqueue(id);
+            return;
+        }
+        _seen.Add(id);
         using (var file = Godot.FileAccess.Open(Seen, Godot.FileAccess.ModeFlags.Write)) file?.StoreString(string.Join('\n', _seen));
         Drop();
         _moving.Clear();
@@ -78,6 +90,7 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             _situation = now;
             if (now is not null) Explain(now);
         }
+        if (!Showing && _waiting.Count > 0 && !Busy()) Explain(_waiting.Dequeue());
         // hidden behind the title or a menu its time stands still
         if (_card is null || !_card.IsVisibleInTree()) return;
         if ((_left -= delta) <= 0)

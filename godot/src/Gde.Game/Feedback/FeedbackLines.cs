@@ -60,7 +60,6 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
     {
         WaypointReached e when e.Player == Me => T("feedback.waypoint"),
         Gde.Story.BravePaid e when e.Player == Me => F("feedback.brave", e.Amount),
-        Gde.Progress.WorldOpened e when e.Player == Me => F("feedback.world_opened", T("unlock." + e.World)),
         RewardEarned e when e.Player == Me => F("feedback.reward", T(Reward(e.Id))),
         VehicleStruck e when e.Attacker == Me => T("feedback.vehicle.struck"),
         TradeOffered e when e.Player == Me => Offered(e),

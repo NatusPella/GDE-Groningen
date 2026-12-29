@@ -473,8 +473,12 @@ public partial class Hud : CanvasLayer
     public void SayText(string text) => _model.Notices.Replace(new Notice(new TextKey(text)), text.Length);
 
     /// <summary>Notices and invitations from one event; also for events that came over the network.</summary>
+    /// <summary>A lesson, a hint or a practice card is on screen.</summary>
+    public bool CardShowing => _lessons?.Current is not null || _hints?.Current is not null || _practice is { Current: not null };
+
     public void Observe(IEvent happened)
     {
+        if (happened is Gde.Progress.WorldOpened opened && opened.Player == _model.Player) _lessons.News(Lessons.Opened + opened.World);
         _autosave?.Note(happened);
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
         if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;

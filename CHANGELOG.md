@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Godot-versie (in aanbouw, nog niet uitgegeven): gaat er door het verhaal iets nieuws open, dan krijg je daar een klein kaartje van, en in de Hulp staat onder Vrijspelen wat open is en wat er nog komt. Er staat nooit meer dan één uitlegkaart tegelijk in beeld. Samen spelen: per speler, ieder ziet wat in het eigen verhaal opengaat.
 - Godot-versie (in aanbouw, nog niet uitgegeven): wat makkelijk gemist werd, is nu te zien. Een aanhouding begint met een waarschuwing en een balk "Aanhouding", duurt te voet drie seconden (in de auto 3,5) en breekt af als je wegrent of wegrijdt. Word je op straat niet teruggegroet, raakt de agent je, raak je buiten adem, is je tank bijna leeg of wordt je huur opgezegd, dan zegt het spel dat. De Hulp heeft uitleg over mensen op straat en over de politie, en in Besturing heet de G-toets nu "Groeten, helpen, sorry zeggen". Samen spelen: per speler, ieder ziet de eigen balk en aanwijzingen; het netwerkprotocol is verhoogd, dus beide spelers hebben dezelfde versie nodig.
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
