@@ -14,6 +14,8 @@ public partial class Main
     private int _warm;
 
     private Node? _previews;
+    // --load-report: a start as a player makes it, that ends once it has loaded
+    private bool _loadReport;
 
     private bool Warming()
     {
@@ -25,9 +27,12 @@ public partial class Main
             if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
+        LoadClock.Frame();
         if (_warm > 0) return true;
         _previews!.QueueFree();
         _previews = null;
+        LoadClock.Done();
+        if (_loadReport) GetTree().Quit();
         if (_bench > 0)
         {
             _stats = new FrameStats(GetViewport().GetViewportRid());

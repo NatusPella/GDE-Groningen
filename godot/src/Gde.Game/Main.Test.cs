@@ -75,7 +75,8 @@ public partial class Main
         // --demo-after=seconds: throttle only from then on, so a press can first get into a car
         if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
-        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
+        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality" or "--load-report");
+        _loadReport = args.ContainsKey("--load-report");
         if (args.TryGetValue("--shot-at", out var times))
             _shotAt = [.. times.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
         foreach (var press in args.GetValueOrDefault("--press")?.Split(',') ?? [])
