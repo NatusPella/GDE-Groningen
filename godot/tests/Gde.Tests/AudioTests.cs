@@ -29,12 +29,12 @@ public static class AudioTests
         return cues;
     }
 
-    private static bool Known(string key) => Array.IndexOf(Synth.Keys, key) >= 0 || Read("sfx.json").Contains($"\"{key}\"", StringComparison.Ordinal) || Read("sfx.json").Contains($"\"{key}_0\"", StringComparison.Ordinal);
+    private static bool Known(string key) => Array.IndexOf(Synth.Keys, key) >= 0 || Synth.Keys.Any(k => k.StartsWith(key + "_", StringComparison.Ordinal)) || Read("sfx.json").Contains($"\"{key}\"", StringComparison.Ordinal) || Read("sfx.json").Contains($"\"{key}_0\"", StringComparison.Ordinal);
 
     [Test]
     public static void WorldSoundsAreHeardByAllAndPersonalOnesByTheirPlayer()
     {
-        Check.Equal("synth_pistol", Cues(new WeaponFired(Other, "pistol", new WorldPos(1, 2), 0)).Single().Key);
+        Check.Equal("synth_gun_pistol,synth_gun_echo", string.Join(",", Cues(new WeaponFired(Other, "pistol", new WorldPos(1, 2), 0)).Select(c => c.Key)));
         Check.Equal(1, Cues(new MoneyChanged(Me, 50, new TextKey("x"))).Count);
         Check.Equal(0, Cues(new MoneyChanged(Other, 50, new TextKey("x"))).Count);
         Check.Equal(0, Cues(new StepCompleted(Other, "M01", 10)).Count);
@@ -64,6 +64,90 @@ public static class AudioTests
         }
         foreach (var kind in Enum.GetValues<Gde.Countryside.AnimalKind>())
             if (AudioCues.Animal(kind) is { } key) Check.That(Known(key), key);
+    }
+
+    [Test]
+    public static void NoSynthSoundIsCutOffAtFullScale()
+    {
+        foreach (var key in Synth.Keys)
+        {
+            var (_, samples) = Synth.Render(key);
+            Check.That(samples.Max(Math.Abs) <= 0.9f, key + " clips");
+        }
+    }
+
+    // the share of the energy above about 4 kHz; a high hiss is what makes water and steps sound nasty
+    private static double Top(string key)
+    {
+        var (seconds, samples) = Synth.Render(key);
+        var k = 1 - Math.Exp(-Math.Tau * 4000 * seconds / samples.Length);
+        double low = 0, above = 0, all = 0;
+        foreach (var s in samples)
+        {
+            low += k * (s - low);
+            above += (s - low) * (s - low);
+            all += s * s;
+        }
+        return above / all;
+    }
+
+    [Test]
+    public static void WaterSoundsAreSoftAtTheTopAndTheHarbourIsNoPulsingHiss()
+    {
+        foreach (var key in Synth.Keys.Where(k => k.StartsWith("synth_wade", StringComparison.Ordinal) || k.StartsWith("synth_swim", StringComparison.Ordinal) || k == "synth_harbour"))
+            Check.That(Top(key) < 0.2, $"{key} hisses: {Top(key):0.00}");
+        var (seconds, _) = Synth.Render("synth_harbour");
+        Check.That(seconds >= 4 && Synth.Loops("synth_harbour"), "a bed is long and loops");
+    }
+
+    [Test]
+    public static void EveryGunHasItsOwnRealShot()
+    {
+        var seen = new HashSet<string>();
+        foreach (var weapon in new[] { "pistol", "revolver", "uzi", "karabijn", "mitrailleur", "shotgun", "jachtgeweer", "dubbelloops" })
+        {
+            var shot = Cues(new WeaponFired(Me, weapon, default, 0))[0];
+            Check.That(Known(shot.Key) && seen.Add($"{shot.Key} {shot.Pitch} {shot.Gain}"), weapon + " sounds like another gun");
+        }
+        foreach (var key in Synth.Keys.Where(k => k.StartsWith("synth_gun_", StringComparison.Ordinal) && k != "synth_gun_echo"))
+        {
+            var (_, samples) = Synth.Render(key);
+            // the bang is at once and then dies away
+            var rate = Synth.Rate(key);
+            Check.That(samples.Take(rate / 50).Max(Math.Abs) > 0.5f && samples.Skip(samples.Length * 3 / 4).Max(Math.Abs) < 0.15f, key);
+        }
+    }
+
+    [Test]
+    public static void FeetInTheAirOrInTheWaterMakeNoSteps()
+    {
+        var feet = new FootstepClock();
+        var events = new List<FootEvent>();
+        var x = 0.0;
+        void Run(FootMode mode, double seconds, double speed, bool rising = false)
+        {
+            for (var t = 0.0; t < seconds; t += 1.0 / 60)
+                if (feet.Move(mode, new WorldPos(x += speed / 60, 0), 1.0 / 60, false, rising) is { } e) events.Add(e);
+        }
+        Run(FootMode.Ground, 2, 3);
+        Check.That(events.Count > 2 && events.All(e => e.Kind == FootKind.Step), "walking steps");
+        events.Clear();
+        Run(FootMode.Air, 0.7, 3, rising: true);
+        Check.Equal(FootKind.Jump, events.Single().Kind, "no step while in the air");
+        events.Clear();
+        Run(FootMode.Ground, 1.0 / 60, 3);
+        Check.Equal(FootKind.Land, events.Single().Kind);
+        events.Clear();
+        Run(FootMode.Air, 0.1, 3);
+        Run(FootMode.Ground, 0.02, 3);
+        Check.That(events.All(e => e.Kind == FootKind.Step), "a kerb is no landing");
+        events.Clear();
+        Run(FootMode.Swim, 3, 1.8);
+        Check.That(events.Count is >= 2 and <= 4 && events.All(e => e.Kind == FootKind.Stroke), $"strokes, not steps: {events.Count}");
+        events.Clear();
+        Run(FootMode.Climb, 0.6, 1);
+        Run(FootMode.Ground, 1.0 / 60, 0);
+        Check.Equal(FootKind.ClimbOut, events.Single().Kind);
     }
 
     [Test]

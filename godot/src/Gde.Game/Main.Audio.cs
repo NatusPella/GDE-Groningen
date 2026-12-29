@@ -224,12 +224,24 @@ public partial class Main
         }
     }
 
+    // standing on a car roof or a bale counts as ground: the stance only knows it is off the street
+    private FootMode FeetMode()
+    {
+        var body = _bodyStale ? null : _body;
+        if (body?.Water == Gde.Moves.WaterState.Swimming) return FootMode.Swim;
+        if (body is not null && (body.Climbing || body.Vaulting)) return FootMode.Climb;
+        if (body is not null && (body.OnRoof || body.OnLedge)) return FootMode.Ground;
+        return body?.Water == Gde.Moves.WaterState.Falling || _stance.Airborne ? FootMode.Air : FootMode.Ground;
+    }
+
     // what the feet come down on (steps.js): the ground outdoors, the floor of the building inside
     private string StepSurface(bool indoors, double rain)
     {
         if (indoors) return (_session.Interiors.InsideOf(Me) % 3) switch { 0 => "tile", 1 => "parquet", _ => "carpet" };
         if (_session.World.Terrain?.KindAt(_walkX, _walkY) is not { } kind) return "asfalt";
-        if (kind == GroundKind.Water) return "wet";
+        // on a bridge the water is far below; with the feet in it, it is wading
+        if (kind == GroundKind.Water)
+            return _walkZ > _session.World.Terrain.WaterLevel(_walkX, _walkY) + 0.3 ? "klinkers" : "water";
         if (kind != GroundKind.Grass && rain > 0.25) return "wet";
         return GroundSound.Feet(kind);
     }
