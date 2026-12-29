@@ -303,8 +303,9 @@ jobs:
           - preset: Windows
             runner: ubuntu-latest
           # ondertekenen (ad hoc) kan alleen op een Mac
+          # Intel: the arm64 runners often hand out none in time; the export is universal either way
           - preset: macOS
-            runner: macos-latest
+            runner: macos-15-intel
     env:
       PRESET: ${{ matrix.preset }}
       VERSIE: ${{ needs.plan.outputs.versie }}
