@@ -383,8 +383,8 @@ game/js/combateffect.js	Wapeneffect (flits, zwaai)	csharp	godot/src/Gde.Game/Com
 game/js/combatfeel.js	Schietgevoel en treffermelding	csharp	godot/src/Gde.Game/Combat/CombatHud.cs CombatHud		
 game/js/companion.js	Metgezel die met je meeloopt	csharp	godot/src/Gde.Game/Story/StoryStage.cs Companion		
 game/js/companionboard.js	Metgezel loopt om het voertuig heen en stapt in	csharp	godot/src/Gde.Game/Story/StoryStage.cs GetsIn		
-game/js/compileplanner.js	Shaders vooraf compileren	godot	godot/src/Gde.Game/Prejit.cs	Godot pipeline-precompilatie en Prejit	
-game/js/compiletarget.js	Juiste lichten bij compileren	godot	godot/src/Gde.Game/Prejit.cs	Niet nodig in Godot	
+game/js/compileplanner.js	Shaders vooraf compileren	godot	godot/src/Gde.World/Prejit.cs	Godot pipeline-precompilatie en Prejit	
+game/js/compiletarget.js	Juiste lichten bij compileren	godot	godot/src/Gde.World/Prejit.cs	Niet nodig in Godot	
 game/js/concertlight3d.js	Concertlicht met lichtkegels en rook	csharp	godot/src/Gde.Game/Services/ConcertLight.cs ConcertLight		
 game/js/containerplan.js	Plek van het containerlabyrint (M13)	csharp	godot/src/Gde.Simulation/Story/StoryData.cs StageKind; godot/tools/story/world.mjs		
 game/js/containerterminal.js	Containerterminal in de Eemshaven	csharp	godot/src/Gde.Simulation/Places/ContainerYard.cs ContainerYard; godot/src/Gde.Game/Places/ContainerTerminal.cs ContainerTerminal		

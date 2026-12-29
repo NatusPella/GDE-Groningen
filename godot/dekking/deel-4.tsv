@@ -71,7 +71,7 @@ game/js/practice.js	Oefenronde vanuit Hulp	csharp	godot/src/Gde.Game/Ui/Hud.Aids
 game/js/practicekit.js	Stappen van de oefenronde	csharp	godot/src/Gde.Game/Ui/Logic/Hints.cs: Practice		
 game/js/prestige.js	Eindbord 'Grunn is van jou' met alle verzamelingen	csharp	godot/src/Gde.Game/Menu/OverviewPages.cs: After (eindbord)		
 game/js/profileoverlay.js	Ontwikkeloverlay hoogteprofiel (F8)	niet-overgenomen		alleen voor ontwikkelaars	Bevestigd door de eigenaar op 28-12 (vraag 15)
-game/js/programwarm.js	Shaders voorcompileren bij laden	godot	godot/src/Gde.Game/Prejit.cs	Godot shader cache en pipeline precompilation	
+game/js/programwarm.js	Shaders voorcompileren bij laden	godot	godot/src/Gde.World/Prejit.cs	Godot shader cache en pipeline precompilation	
 game/js/programwatch.js	Shaderprogramma's inspecteren	niet-overgenomen		three.js-specifiek gereedschap	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/progress.js	Voortgangspercentage berekenen	csharp	godot/src/Gde.Simulation/Progress/ProgressScore.cs: ProgressScore		
 game/js/progressionwire.js	Voortgang aan de wereld koppelen	csharp	godot/src/Gde.Simulation/Progress/ProgressSystem.Sources.cs: ProgressSystem		
@@ -269,7 +269,7 @@ game/js/scene3d/cull3d.js	Buiten beeld niet verwerken	godot	godot/src/Gde.Game/T
 game/js/scene3d/kissheart3d.js	Kushartje	csharp	godot/src/Gde.Game/Progress/ExploreView.cs: _heart		
 game/js/scene3d/occlusion3d.js	Occlusion culling	godot	godot/src/Gde.Game/TileStreamer.cs	Godot-rendering; geen eigen occluders nodig	
 game/js/scene3d/pedfade3d.js	Voetgangers vloeiend verschijnen en verdwijnen	csharp	godot/src/Gde.Game/Characters/character.gdshader: dither aan de rand van de tekenafstand		
-game/js/scene3d/prewarm3d.js	Shadervarianten voorwarmen	godot	godot/src/Gde.Game/Prejit.cs	Godot shader cache en pipeline precompilation	
+game/js/scene3d/prewarm3d.js	Shadervarianten voorwarmen	godot	godot/src/Gde.World/Prejit.cs	Godot shader cache en pipeline precompilation	
 game/js/scene3d/routeribbon3d.js	Routelint en waypointpaal	csharp	godot/src/Gde.Game/Main.Guide.cs: MakeGuide		
 game/js/scene3d/sailline3d.js	Vaarroutelijn in de wereld	csharp	godot/src/Gde.Game/Main.Guide.cs		
 game/js/scene3d/shapegeo3d.js	Vlakgeometrie uit polygoon	godot	godot/src/Gde.World/Polygons.cs	Godot Geometry2D en baker (godot/src/Gde.World/Polygons.cs)	

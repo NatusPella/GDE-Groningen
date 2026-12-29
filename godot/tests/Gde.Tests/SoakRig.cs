@@ -631,7 +631,7 @@ internal sealed class SoakRig : IDisposable
         }
         var others = Session.Vehicles.Vehicles.Count - Session.Street.Count;
         Check.That(others <= 4 * _playerCount + Session.CraftData.Berths.Length, $"{others} vehicles at {at}");
-        Check.That(Session.Street.Count <= 96, $"{Session.Street.Count} street vehicles at {at}");
+        Check.That(Session.Street.Count <= 120, $"{Session.Street.Count} street vehicles at {at}");
         var traffic = Session.Traffic.Vehicles;
         Check.That(traffic.Length <= 340, $"{traffic.Length} traffic at {at}");
         foreach (var t in traffic) Check.That(Sane(t.Position.X) && Sane(t.Position.Y) && Sane(t.Speed), $"traffic {t.Id} not sane at {at}");

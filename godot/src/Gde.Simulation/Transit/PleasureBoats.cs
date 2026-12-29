@@ -73,7 +73,7 @@ public sealed class PleasureBoatSystem(VehicleSystem vehicles, PleasureRoutes ro
 
     public string Key => "pleasure";
 
-    public JsonNode Save() => new JsonObject { ["boats"] = new JsonArray([.. _sailors.Where(s => !s.Taken).Select(s => (JsonNode)s.Boat.Value)]) };
+    public JsonNode Save() => new JsonObject { ["boats"] = new JsonArray([.. _orphans.Concat(_sailors.Where(s => !s.Taken).Select(s => s.Boat)).Select(id => (JsonNode)id.Value)]) };
 
     public void Load(JsonNode data)
     {

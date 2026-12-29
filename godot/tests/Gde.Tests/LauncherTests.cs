@@ -377,6 +377,7 @@ public static class LauncherTests
             started = start;
             return System.Diagnostics.Process.GetCurrentProcess();
         };
+        var before = System.Environment.GetEnvironmentVariable("GDE_WORLD");
         System.Environment.SetEnvironmentVariable("GDE_WORLD", "elsewhere");
         try
         {
@@ -387,7 +388,7 @@ public static class LauncherTests
         }
         finally
         {
-            System.Environment.SetEnvironmentVariable("GDE_WORLD", null);
+            System.Environment.SetEnvironmentVariable("GDE_WORLD", before);
         }
         var own = rig.Core.OldProfile.Own(version);
         Check.Equal("1", started!.Environment["GDE_DEV"]);
