@@ -174,7 +174,7 @@ public static class HomeLivingTests
     {
         var w = new World();
         w.Give(One, 1_000_000);
-        var cars = w.Economy.Catalog.Vehicles.Values.Where(v => v.Kind == "car" && v.Unlock is null).OrderBy(v => v.Id, StringComparer.Ordinal).ToList();
+        var cars = w.Economy.Catalog.Vehicles.Values.Where(v => v.Kind == "car" && v.Unlock is null && !v.Starter).OrderBy(v => v.Id, StringComparer.Ordinal).ToList();
         foreach (var car in cars) w.Do(new BuyCommand(One, car.Shop, car.Id));
         var garage = w.Life.Garage(One);
         Check.Equal(cars.Count, garage.Count);
@@ -279,7 +279,7 @@ public static class HomeLivingTests
     {
         var w = new World();
         w.Give(One, 100000);
-        var car = w.Economy.Catalog.Vehicles.Values.First(v => v.Kind == "car" && v.Unlock is null && LookCatalog.KindOf(v) == "auto");
+        var car = w.Economy.Catalog.Vehicles.Values.First(v => v.Kind == "car" && v.Unlock is null && !v.Starter && LookCatalog.KindOf(v) == "auto");
         w.Do(new SetLookCommand(One, car.Id, "spoiler", "wing"));
         Check.That(w.Refused(Texts.Unknown), "not without owning it");
         w.Do(new BuyCommand(One, car.Shop, car.Id));
