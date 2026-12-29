@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
+using Gde.Game.Settings;
 using Gde.Net;
 using Gde.Net.Online;
 using Gde.Story;
@@ -205,12 +206,18 @@ public partial class Main
                 Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
             TickRides();
+            CameraScene();
+            TickTruth();
         }
         // between the last two ticks, as the host and an offline game draw it
         guest.OwnShown = null;
+        if (_craft is not null) _craft.Blend = _accumulator / Simulation.TickSeconds;
         if (_driving && guest.TryGetMyVehicle(out var shown) && _ownPose.Holds(shown.Id.Value))
         {
             ShowOwn();
+            _speed = shown.Speed;
+            // the camera swings in behind, as for the host
+            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * Handling.Recenter(_options.CameraBack));
             guest.OwnShown = (shown.Id.Value, new WorldPos(_x, _y, _z), Math.PI / 2 - _heading);
         }
         else ShowCarried();

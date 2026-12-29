@@ -14,8 +14,15 @@ public sealed class ChaseCamera
     private const double Rate = 4, MaxTurn = 2, FovRate = 3, GroundClear = 3, BalloonTurn = 0.55;
     private double _direction, _back, _up, _fov;
     private bool _placed;
+    // the ground under a craft is stepped: the camera's lowest height goes over the steps evenly
+    private readonly Driving.HeightEase _floor = new(), _rolling = new();
 
-    public void Reset() => _placed = false;
+    public void Reset()
+    {
+        _placed = false;
+        _floor.Reset();
+        _rolling.Reset();
+    }
 
     /// <param name="look">Extra yaw and pitch from the mouse, radians.</param>
     /// <param name="drawn">Where the craft is drawn this frame, between two ticks; its own state when not given.</param>
@@ -38,14 +45,18 @@ public sealed class ChaseCamera
             direction += Math.Clamp(d, -0.6, 0.6) * fade * Math.Clamp((speed - 4) / 14, 0, 1);
         }
         Ease(direction, back, up, fov, dt, MaxTurn);
-        return Pose(atX, atY, atZ, groundHeight, ahead, 1, look, tilt);
+        // taking off and landing roll over steps; in the air the camera keeps to the craft itself
+        if (v.OnGround) atZ = _rolling.Step(atZ, dt);
+        else _rolling.Reset();
+        return Pose(atX, atY, atZ, _floor.Step(groundHeight, dt), ahead, 1, look, tilt);
     }
 
-    public CameraPose Follow(Balloon b, double dt, double look = 0, double tilt = 0)
+    public CameraPose Follow(Balloon b, double dt, double look = 0, double tilt = 0, Driving.Pose? drawn = null)
     {
+        var (atX, atY, atZ) = drawn is { } d0 ? (d0.X, d0.Y, d0.Height) : (b.X, b.Y, b.GroundHeight + b.Altitude);
         var drift = b.Vx * b.Vx + b.Vy * b.Vy > 0.09 ? Math.Atan2(b.Vy, b.Vx) : _direction;
         Ease(drift, 22 + Math.Min(14, b.Altitude * 0.04), 9, 62, dt, BalloonTurn);
-        return Pose(b.X, b.Y, b.GroundHeight + b.Altitude, b.GroundHeight, 0, 4.5, look, tilt);
+        return Pose(atX, atY, atZ, _floor.Step(b.GroundHeight, dt), 0, 4.5, look, tilt);
     }
 
     private void Ease(double direction, double back, double up, double fov, double dt, double maxTurn)

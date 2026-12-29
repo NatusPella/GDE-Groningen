@@ -32,7 +32,7 @@ public partial class CraftView : Node3D
         return part;
     }
 
-    public void Sync(CraftModule craft, Lesson? lesson, double originX, double originY)
+    public void Sync(CraftModule craft, Lesson? lesson, double originX, double originY, Balloon? own = null, Driving.Pose? drawn = null)
     {
         Vector3 At(double x, double y, double z) => new((float)(x - originX), (float)z, (float)(y - originY));
 
@@ -64,7 +64,7 @@ public partial class CraftView : Node3D
             var b = balloons[i];
             // a balloon that never left stands at a height that was not asked yet
             if (b.OnGround && Grounded(b.X, b.Y)) b.GroundHeight = craft.World.GroundHeight(b.X, b.Y);
-            _balloons[i].Position = At(b.X, b.Y, b.GroundHeight + b.Altitude);
+            _balloons[i].Position = b == own && drawn is { } at ? At(at.X, at.Y, at.Height) : At(b.X, b.Y, b.GroundHeight + b.Altitude);
             _flames[i].Visible = b.Burning;
         }
 

@@ -23,6 +23,7 @@ public partial class Main
     {
         _rideView?.Tick();
         _transport?.TickRides();
+        _craft?.Tick();
     }
     private FolkView? _folk;
     private ShippingView? _shipping;

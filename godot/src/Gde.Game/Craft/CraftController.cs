@@ -52,6 +52,21 @@ public partial class CraftController : Node3D
 
     public Balloon? Balloon => _craft.Balloons.Of(_me);
 
+    // the own balloon between its last two ticks, for the basket and the camera alike
+    private readonly Driving.TickPose _risen = new();
+
+    /// <summary>How far into the next tick this frame is.</summary>
+    public double Blend { get; set; } = 1;
+
+    /// <summary>After every tick.</summary>
+    public void Tick()
+    {
+        if (Balloon is { } b) _risen.Tick(1, new(b.X, b.Y, b.GroundHeight + b.Altitude, 0));
+        else _risen.Reset();
+    }
+
+    private Driving.Pose? Risen => Balloon is not null && _risen.Holds(1) ? _risen.At(Blend) : null;
+
     /// <summary>The controller owns camera and keys while this is true: the game must not walk or drive.</summary>
     public bool Active => _menu || Craft is not null || Balloon is not null;
 
@@ -161,7 +176,7 @@ public partial class CraftController : Node3D
     public void Refresh(WorldPos at, double originX, double originY)
     {
         var lesson = _craft.School.LessonOf(_me);
-        _view.Sync(_craft, lesson, originX, originY);
+        _view.Sync(_craft, lesson, originX, originY, Balloon, Risen);
         _hud.Menu(_menu ? _craft.Data : null, id => _craft.School.Medal(_me, id), _cursor);
         if (_leg is { } duty && lesson is null) _hud.Duty(duty, at.X, at.Y);
         else _hud.Board(lesson, at.X, at.Y);
@@ -192,7 +207,7 @@ public partial class CraftController : Node3D
     public bool Camera(Camera3D camera, double delta, double originX, double originY, double look = 0, double tilt = 0, Driving.Pose? drawn = null)
     {
         CameraPose pose;
-        if (Balloon is { } b) pose = _camera.Follow(b, delta, look, tilt);
+        if (Balloon is { } b) pose = _camera.Follow(b, delta, look, tilt, Risen);
         else if (Craft is { } v) pose = _camera.Follow(v, _craft.World.GroundHeight(v.X, v.Y), delta, look, tilt, drawn);
         else { _camera.Reset(); return false; }
         camera.Fov = (float)pose.Fov;

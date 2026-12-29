@@ -30,6 +30,9 @@ public interface IVehicleWorld
 
     double GroundHeight(double x, double y) => 0;
 
+    /// <summary>The same for who knows its height already: it stays on a viaduct where a street runs underneath.</summary>
+    double GroundHeight(double x, double y, double from) => GroundHeight(x, y);
+
     /// <summary>Whether a boat floats here; a bridge over the water does not count.</summary>
     bool Floatable(double x, double y) => SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
 
