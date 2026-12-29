@@ -56,7 +56,7 @@ public partial class Main
         var frame = _auditFrameAt == 0 ? 0 : (now - _auditFrameAt) / (double)Stopwatch.Frequency;
         _auditFrameAt = now;
         _auditClock += delta;
-        // the surroundings still come in for a moment after a jump
+        // the surroundings still come in for a moment after a jump; loading is no hitch
         _auditSettle = _ready && _warm <= 0 ? _auditSettle + delta : 0;
         if (_auditSettle < 2) return;
         if (_auditSkipFrames > 0) _auditSkipFrames--;
@@ -77,7 +77,7 @@ public partial class Main
 
     private static byte[] Pixels(Image picture, int width, int height)
     {
-        var small = (Image)picture.Duplicate();
+        using var small = (Image)picture.Duplicate();
         small.Resize(width, height, Image.Interpolation.Bilinear);
         small.Convert(Image.Format.Rgb8);
         return small.GetData();
@@ -92,7 +92,7 @@ public partial class Main
             _burst.Clear();
             return;
         }
-        _burst.Add(Pixels(GetViewport().GetTexture().GetImage(), FlickerWidth, FlickerHeight));
+        using (var shot = GetViewport().GetTexture().GetImage()) _burst.Add(Pixels(shot, FlickerWidth, FlickerHeight));
         _auditSkipFrames = 2;
         if (_burst.Count < 3) return;
         var share = AuditScreen.Flicker(_burst[0], _burst[1], _burst[2]);
@@ -122,6 +122,7 @@ public partial class Main
     {
         var picture = GetViewport().GetTexture().GetImage();
         if (picture is null) return;
+        var saved = false;
         var thumb = Pixels(picture, ThumbWidth, ThumbHeight);
         var camera = GetViewport().GetCamera3D();
         var eye = camera.GlobalPosition;
@@ -171,7 +172,11 @@ public partial class Main
         var heading = Math.PI / 2 - Math.Atan2(-camera.GlobalBasis.Z.X, -camera.GlobalBasis.Z.Z);
         var keep = _thinner.Judge(hash, FocusX, FocusY, heading, context.Context, context.Kind, found);
         var file = keep is not null || _auditKeepAll ? FrameName(_auditSamples) : null;
-        if (file is not null) SaveLater(picture, file);
+        if (file is not null)
+        {
+            SaveLater(picture, file);
+            saved = true;
+        }
         var place = indoors ? "binnen" : PlaceName(FocusX, FocusY) ?? "Ommeland";
         if (keep is { } reason)
         {
@@ -200,6 +205,7 @@ public partial class Main
         var still = camera.GlobalTransform.IsEqualApprox(_auditCamera);
         _auditCamera = camera.GlobalTransform;
         if (still && context.Kind != KeepReason.Screen) _burst.Add(Pixels(picture, FlickerWidth, FlickerHeight));
+        if (!saved) picture.Dispose();
     }
 
     private static string FrameName(int sample) => $"frames/{sample:000000}.jpg";
@@ -208,7 +214,10 @@ public partial class Main
     private void SaveLater(Image picture, string file)
     {
         var path = Path.Combine(_auditDirectory!, file);
-        _auditWrites = _auditWrites.ContinueWith(_ => picture.SaveJpg(path, 0.85f), TaskScheduler.Default);
+        _auditWrites = _auditWrites.ContinueWith(_ =>
+        {
+            using (picture) picture.SaveJpg(path, 0.85f);
+        }, TaskScheduler.Default);
     }
 
     // a finding between two samples, with a picture of its own
@@ -270,7 +279,15 @@ public partial class Main
             }
             if (!seen) continue;
             var font = control.GetThemeFont("font");
-            var wide = font.GetStringSize(text, HorizontalAlignment.Left, -1, control.GetThemeFontSize("font_size")).X > control.Size.X + 2;
+            var length = font.GetStringSize(text, HorizontalAlignment.Left, -1, control.GetThemeFontSize("font_size")).X;
+            var wide = length > control.Size.X + 2;
+            // a banner is wider than the screen on purpose: what has to fit is the line itself
+            if (control is Label line && line.GetLineCount() == 1 && !wide)
+            {
+                var room = (control.Size.X - length) * transform.Scale.X;
+                var indent = line.HorizontalAlignment switch { HorizontalAlignment.Center => room / 2, HorizontalAlignment.Right => room, _ => 0 };
+                box = new Rect2(box.Position + new Vector2(indent, 0), new Vector2(length * transform.Scale.X, box.Size.Y));
+            }
             var clipped = control switch
             {
                 Label label => label.MaxLinesVisible < 0 && label.GetVisibleLineCount() < label.GetLineCount()
@@ -367,6 +384,13 @@ public partial class Main
     private async void MakeSheets(string directory)
     {
         var texts = Ui.Texts.Load();
+        // without a recording the window would stay open and hold up whoever waits for it
+        if (!File.Exists(Path.Combine(directory, "kept.jsonl")))
+        {
+            GD.PrintErr("audit: no recording in " + directory);
+            GetTree().Quit(1);
+            return;
+        }
         var kept = File.ReadLines(Path.Combine(directory, "kept.jsonl")).Select(line => JsonSerializer.Deserialize<KeptFrame>(line)!)
             .Where(f => File.Exists(Path.Combine(directory, f.File))).ToList();
         var sheets = ReviewPack.Plan(kept, MostSheets);
@@ -381,17 +405,19 @@ public partial class Main
             {
                 var at = new Vector2(i % 2 * width, i / 2 * (height + caption));
                 using var picture = Image.LoadFromFile(Path.Combine(directory, sheets[s][i].File));
+                using var texture = ImageTexture.CreateFromImage(picture);
+                // the expand mode first: before it the size cannot go under that of the picture
                 page.AddChild(new TextureRect
                 {
-                    Texture = ImageTexture.CreateFromImage(picture), Position = at + new Vector2(0, caption), Size = new Vector2(width - 4, height - 4),
                     ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                    Texture = texture, Position = at + new Vector2(0, caption), Size = new Vector2(width - 4, height - 4),
                 });
-                var label = new Label { Text = $"{i + 1}  {ReviewPack.Caption(sheets[s][i])}", Position = at + new Vector2(8, 6), Size = new Vector2(width - 16, caption - 8), ClipText = true };
+                var label = new Label { ClipText = true, Text = $"{i + 1}  {ReviewPack.Caption(sheets[s][i])}", Position = at + new Vector2(8, 6), Size = new Vector2(width - 16, caption - 8) };
                 label.AddThemeFontSizeOverride("font_size", 22);
                 page.AddChild(label);
             }
             for (var wait = 0; wait < 2; wait++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            port.GetTexture().GetImage().SaveJpg(Path.Combine(directory, ReviewPack.SheetName(s)), 0.85f);
+            using (var sheet = port.GetTexture().GetImage()) sheet.SaveJpg(Path.Combine(directory, ReviewPack.SheetName(s)), 0.85f);
             page.QueueFree();
         }
         File.WriteAllText(Path.Combine(directory, "controlelijst.md"), ReviewPack.Checklist(key => texts[new TextKey(key)], sheets));

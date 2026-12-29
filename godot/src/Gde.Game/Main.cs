@@ -230,6 +230,8 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (!_started) return;
+        // first in the frame: what was drawn last, the laid out texts and the state then belong together
+        AuditFrame(delta);
         PlayBotFrame(delta);
         if (_botFinished) return;
         FrameProbe.Begin();
@@ -305,7 +307,6 @@ public partial class Main : Node3D
         // the settings of the player turn vsync on again; with a sleeping screen that holds a test run at 4 to 8 fps
         if (TestRun && !_benchVsync && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled)
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
-        AuditFrame(delta);
         RunTest();
         RunBot();
         RunTrailer(focusX, focusY);

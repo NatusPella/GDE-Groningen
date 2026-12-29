@@ -44,5 +44,8 @@ zonder engine in `godot/src/Gde.Game/Audit/` en zijn getest op bekende fouten (`
   het verslag. Een opname van alleen invoer om later te renderen is er niet.
 - Niet gecontroleerd: treinen, trams en losse dingen uit de gebakken wereld (lantaarns, bankjes, gebouwen onderling),
   en ontbrekende materialen die niet roze zijn. Daarvoor zijn de beeldbladen.
+- Evenmin: panelen die elkaar bedekken zonder dat hun teksten over elkaar vallen, tekst die niet in een `Label` of
+  knop staat, lege panelen, gespiegelde borden en placeholdermodellen. Die vond de beoordelaar alleen op de beelden.
+- De provincierit is van elke etappe alleen de eerste zeventig seconden en de aankomst.
 - De speelbot start missies en bijbanen en loopt een stuk mee, maar speelt ze niet uit. Hij neemt geen lift, trein,
   bus, boot of vliegtuig, speelt niet met twee spelers in dit script en kiest niets in gesprekken dan met toetsen.

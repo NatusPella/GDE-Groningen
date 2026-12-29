@@ -6,6 +6,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
 using Gde.Game.Controls;
+using Gde.Game.Craft;
 using Gde.Game.Multiplayer;
 using Gde.SideJobs;
 using Gde.Story;
@@ -232,6 +233,8 @@ public partial class Main
         if (_audit is not null) _director?.Reset();
         _sheet?.Close();
         _counter.Close();
+        // a pigeon takes no job and starts no activity
+        Send(new PigeonMode(Me, false));
         _hud?.SetMenu(false);
         _rebind?.EmitClosed();
         if (_nav?.Capturing ?? false) _nav.Map.Visible = false;
@@ -460,7 +463,13 @@ public partial class Main
             var (start, goal) = (ProvinceStops[leg], ProvinceStops[leg + 1]);
             _botActivity = T("playbot.activity.drive") + $" {goal.X:0}, {goal.Y:0}";
             foreach (var f in Jump(start)) yield return f;
-            if (!terrain.NearestRoad(start.X, start.Y, out var road, out _)) continue;
+            if (!terrain.NearestRoad(start.X, start.Y, out var road, out _))
+            {
+                Found(BotSeverity.Note, "noroute", $"{start.X:0}, {start.Y:0}");
+                continue;
+            }
+            // the car stands on the road, which out in the country is too far from the stop to get in
+            foreach (var f in Jump(new WorldPos(road.X, road.Y))) yield return f;
             var path = new List<Point>();
             foreach (var f in Route(new Point(road.X, road.Y), new Point(goal.X, goal.Y), TravelMode.Car, path)) yield return f;
             if (path.Count < 2)
@@ -473,13 +482,25 @@ public partial class Main
             foreach (var f in Wait(0.3)) yield return f;
             Enter(car);
             foreach (var f in Wait(1)) yield return f;
-            if (MyVehicle?.Id != car.Id) continue;
+            if (MyVehicle?.Id != car.Id)
+            {
+                Found(BotSeverity.Note, "noroute", $"instappen {road.X:0}, {road.Y:0}");
+                continue;
+            }
             // the first seventy seconds of the way and the arrival: enough to see town edge, road and country
             var until = _botClock + 70;
             foreach (var f in DriveAlong(car, path))
             {
                 if (_botClock >= until) break;
                 yield return f;
+            }
+            // nobody gets out of a moving car: without this stop every later leg is skipped
+            ReleaseAll();
+            for (var stopBy = _botClock + 10; _botClock < stopBy && Math.Abs(car.Speed) > 0.3;)
+            {
+                ReleaseDriving();
+                Hold(car.Speed > 0 ? "vehicle_brake" : "vehicle_gas");
+                yield return true;
             }
             ReleaseAll();
             Send(new ExitVehicle(Me));
