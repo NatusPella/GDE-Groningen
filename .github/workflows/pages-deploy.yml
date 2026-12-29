@@ -17,11 +17,6 @@ name: Pages (spel en marketing)
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: 'Code van de webversie (play/); leeg = de nieuwste v0.74.x, de laatste JavaScript-versie'
-        required: false
-        default: ''
-        type: string
       tag:
         description: 'Release-tag met gde-world.tgz; leeg = de nieuwste v0.74.x'
         required: false
@@ -35,9 +30,6 @@ on:
   # Aanroep vanuit release.yml (#1505), pas na een geslaagde release: dezelfde invoer, dezelfde owner-guard en hetzelfde environment.
   workflow_call:
     inputs:
-      ref:
-        required: true
-        type: string
       tag:
         required: false
         default: ''
@@ -73,18 +65,15 @@ jobs:
       - name: Bronnen van de webversie
         id: source
         env:
-          REF: ${{ inputs.ref }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           newest="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.74." --jq '.[].ref' | sed 's#^refs/tags/##' | grep -E '^v0\.74\.[0-9]+$' | sort -V | tail -1)"
           test -n "$newest" || { echo "geen v0.74.x-tag gevonden"; exit 1; }
-          ref="${REF:-$newest}"
+          # no ref input: the code that is checked out and run is always a release tag (CodeQL cache poisoning)
+          ref="$newest"
           tag="${TAG:-$newest}"
-          # only code from main or a release tag may fill the cache of later runs
-          keep=false
-          if [ "$ref" = main ] || [ "$ref" = "$newest" ]; then keep=true; fi
-          { echo "ref=$ref"; echo "tag=$tag"; echo "keep=$keep"; } >> "$GITHUB_OUTPUT"
+          { echo "ref=$ref"; echo "tag=$tag"; echo "keep=true"; } >> "$GITHUB_OUTPUT"
           echo "webversie uit $ref, wereld uit $tag" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/checkout@v7
@@ -114,7 +103,7 @@ jobs:
           REF: ${{ steps.source.outputs.ref }}
         run: |
           for f in scripts/pages_site_check.mjs scripts/web_shell_test.mjs web/build.mjs website/build.mjs; do
-            test -f "$f" || { echo "$f ontbreekt in ref '$REF': die code is ouder dan de Pages-workflow. Gebruik ref=main (of een nieuwere tag) en geef de wereld-release op met -f tag=<release>."; exit 1; }
+            test -f "$f" || { echo "$f ontbreekt in ref '$REF': die code is ouder dan de Pages-workflow. Geef de wereld-release op met -f tag=<release>."; exit 1; }
           done
 
       - uses: actions/setup-node@v7
@@ -139,7 +128,7 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus
 
-      # Cache poisoning (CodeQL actions/cache-poisoning): ref is een invoer van de gebruiker. Daarom bewaren
+      # Cache poisoning (CodeQL actions/cache-poisoning): daarom bewaren
       # we de cache buiten de werkmap (~/.cache/gde-pages), herstellen alleen en slaan pas op voor ref=main.
       - name: Opus-cache herstellen
         id: opus-cache
