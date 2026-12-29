@@ -7,10 +7,6 @@ using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Cutscenes;
 
-/// <summary>Where a film is played: a point in the world and the direction "forward" looks (radians, from +x towards +y).</summary>
-/// <param name="Grounded">A film with a set that plays in a real building stands on its floor, not high above the town.</param>
-public sealed record CutsceneSpot(double X, double Y, double Facing, bool Grounded = false);
-
 /// <summary>The figures, props, set and camera of one running film.</summary>
 public partial class CutsceneView : Node3D
 {
@@ -84,10 +80,14 @@ public partial class CutsceneView : Node3D
         return _walked;
     }
 
+    // the face the last line had, for who takes it in
+    private Expression? _heard;
+
     /// <summary>The line this actor speaks sets their face until a moment after it (cutface.js).</summary>
     public void Say(string? actor, string text, double until)
     {
-        if (actor is not null && LineMood.Of(text) is { } face) _faces[actor] = (face, until + LineMood.Tail);
+        _heard = LineMood.Of(text);
+        if (actor is not null && _heard is { } face) _faces[actor] = (face, until + LineMood.Tail);
         // a line long enough for it gets a gesture that fits how it ends (cuegestures.js), unless the scene has its own
         if (actor is not null && text.Length >= 24)
         {
@@ -148,9 +148,14 @@ public partial class CutsceneView : Node3D
             if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
+            else if (Reacting(t, i) && _heard is { } heard) _people.Feel(Cast + i, LineMood.Answer(heard));
+            else if (pose.Anim is "laugh" or "cheer") _people.Feel(Cast + i, Expression.Happy);
         }
         _people.Draw(1, originX, originY, Camera, delta);
     }
+
+    private bool Reacting(double t, int actor) =>
+        _def.Shots[_choreography.ShotIndex(t)] is { Shot: "reaction", Target.Name: { } name } && name == _def.Actors[actor].Id;
 
     public bool Black(double t) => _choreography.Black(t);
 

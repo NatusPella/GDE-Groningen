@@ -261,7 +261,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                 {
                     var (px, py) = set.Spot(set.X, set.Y, set.People[i]);
                     if (!Free(px, py)) continue;
-                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle, People + index * 100 + i,
+                    _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle, People + 100_000 + index * 100 + i,
                         set.People[i].Kind switch
                         {
                             "speler" => CharacterAction.Talk,

@@ -345,6 +345,7 @@ public partial class CutsceneDirector : Node3D
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
+        if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;
         _hold.Reset();
