@@ -62,16 +62,66 @@ public sealed partial class PedestrianSystem
         return goal == node ? -1 : goal;
     }
 
-    /// <summary>A resident answers with their own name, and knows a player after a few days.</summary>
-    private bool GreetAsResident(int i, PlayerId player, SimContext context)
+    private const double NoticeChance = 0.55, GroupReach = 3.5;
+    private const int GroupMost = 6;
+
+    private string Meeting(int resident) => _meetings[resident];
+
+    private Standing StandingOf(int i, PlayerId player) =>
+        _resident[i] < 0 || _known is null ? Standing.Stranger : Acquaintances.Of(_known.Met(player, Meeting(_resident[i])));
+
+    /// <summary>
+    /// A resident answers: their own name to a stranger, and more by the day to somebody they have met, with now and
+    /// then a remark on how that player is doing. <paramref name="asked"/>: the player spoke first.
+    /// </summary>
+    private bool GreetAsResident(int i, Player player, SimContext context, bool asked)
     {
         var r = _resident[i];
         if (r < 0 || _life is null) return false;
-        var days = _known!.Note(player, $"resident:{r}", _environment.Day);
-        var line = days >= Acquaintances.Friend ? _life.GoodFriends[context.Random.Below(_life.GoodFriends.Length)]
-            : days >= Acquaintances.Familiar ? _life.Familiar : _residents[r].Def.Intro;
+        var days = _known!.Note(player.Id, Meeting(r), _environment.Day);
+        var standing = Acquaintances.Of(days);
+        var line = _residents[r].Def.Intro;
+        if (standing != Standing.Stranger)
+        {
+            var notice = Acquaintances.Notices(_environment.Wanted(player.Id), _environment.Health(player.Id), _environment.Hour,
+                _environment.Wetness, Wallet?.Balance(player.Id) ?? 0);
+            var lines = notice != Notice.None && context.Random.NextDouble() < NoticeChance
+                ? _life.Voices.React[(notice, standing)] : _life.Voices.Greet[standing];
+            line = lines[context.Random.Below(lines.Length)].For(_environment.Tessa(player.Id));
+        }
         Say(i, line, context, ResidentLineSeconds);
-        context.Publish(new ResidentMet(player, r, days));
+        if (asked) context.Publish(new ResidentMet(player.Id, r, days));
         return true;
+    }
+
+    /// <summary>
+    /// The walkers standing with this one greet along when one of them knows the player; returns what this one calls,
+    /// or null for an ordinary greeting.
+    /// </summary>
+    private TextKey? GreetAsGroup(int greeter, PlayerId player, SimContext context)
+    {
+        if (_life is null) return null;
+        Span<int> group = stackalloc int[GroupMost];
+        group[0] = greeter;
+        var count = 1;
+        var best = StandingOf(greeter, player);
+        for (var j = 0; j < _high && count < GroupMost; j++)
+        {
+            if (j == greeter || !_alive[j] || _mood[j] is Mood.Flee or Mood.Cower or Mood.Call or Mood.Down || _vignette[j] >= 0
+                || Sq(_x[j] - _x[greeter]) + Sq(_y[j] - _y[greeter]) > GroupReach * GroupReach) continue;
+            group[count++] = j;
+            var standing = StandingOf(j, player);
+            if (standing > best) best = standing;
+        }
+        if (count < 2 || best == Standing.Stranger) return null;
+        foreach (var j in group[1..count])
+        {
+            if (_mood[j] == Mood.Stand) _pose[j] = Pose.Wave;
+            else Stand(j, Pose.Wave, 1.8, context);
+            _greetAt[j] = context.Tick + Ticks(90);
+        }
+        if (count > 2 && best <= Standing.Face) return _life.Voices.All;
+        var lines = _life.Voices.Group[best];
+        return lines[context.Random.Below(lines.Length)];
     }
 }

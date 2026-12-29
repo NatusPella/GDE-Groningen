@@ -15,6 +15,27 @@ public sealed record Archetype(string Id, int Weight, string? Work, double? From
 
 public sealed record ResidentDef(int Id, string Archetype, TextKey Intro);
 
+/// <summary>A line said to a player by name: one key per character.</summary>
+public readonly record struct NamedLine(TextKey Tammo, TextKey Tessa)
+{
+    public TextKey For(bool tessa) => tessa ? Tessa : Tammo;
+}
+
+/// <summary>
+/// What residents say who have met a player before (game/js/kennissen.js): greetings by <see cref="Standing"/>,
+/// remarks on how the player is doing, and what a group calls when one of them knows you.
+/// </summary>
+public sealed record AcquaintanceLines(
+    IReadOnlyDictionary<Standing, NamedLine[]> Greet,
+    IReadOnlyDictionary<(Notice, Standing), NamedLine[]> React,
+    IReadOnlyDictionary<Standing, TextKey[]> Group,
+    TextKey All)
+{
+    public IEnumerable<TextKey> TextKeys() =>
+        Greet.Values.Concat(React.Values).SelectMany(l => l.SelectMany(n => new[] { n.Tammo, n.Tessa }))
+            .Concat(Group.Values.SelectMany(g => g)).Append(All);
+}
+
 public sealed record ClerkLines(TextKey[] Regular, TextKey[] Friend, TextKey[] Wanted, TextKey[] Shady);
 
 public sealed record DayEventLines(TextKey[] Lines, TextKey[] Extra);
@@ -29,8 +50,7 @@ public sealed class LifeContent
     public required Gebabbel[] Talk { get; init; }
     public required Archetype[] Archetypes { get; init; }
     public required ResidentDef[] People { get; init; }
-    public required TextKey Familiar { get; init; }
-    public required TextKey[] GoodFriends { get; init; }
+    public required AcquaintanceLines Voices { get; init; }
     public required ClerkLines Clerk { get; init; }
     public required IReadOnlyDictionary<string, DayEventLines> Events { get; init; }
     public required IReadOnlyDictionary<string, (double X, double Y)> Places { get; init; }
@@ -56,6 +76,9 @@ public sealed class LifeContent
         var events = Read("events.json");
         var region = Read("region.json");
         var clerk = residents.GetProperty("clerk");
+        var voices = Read("acquaintances.json");
+        static NamedLine Named(JsonElement e) => new(Key(e.GetProperty("tammo")), Key(e.GetProperty("tessa")));
+        static Standing Stand(JsonProperty p) => Enum.Parse<Standing>(p.Name, ignoreCase: true);
         return new LifeContent
         {
             Talk = [.. talk.GetProperty("talk").EnumerateArray().Select(g => new Gebabbel(g.GetProperty("id").GetString()!, g.GetProperty("area").GetString()!,
@@ -65,8 +88,13 @@ public sealed class LifeContent
                 Text(a.GetProperty("work")), Number(a.GetProperty("from")), Number(a.GetProperty("to")), Number(a.GetProperty("satFrom")), Number(a.GetProperty("satTo")),
                 a.GetProperty("park").GetBoolean(), a.GetProperty("goesOut").GetDouble()))],
             People = [.. residents.GetProperty("people").EnumerateArray().Select(p => new ResidentDef(p.GetProperty("id").GetInt32(), p.GetProperty("archetype").GetString()!, Key(p.GetProperty("text"))))],
-            Familiar = Key(residents.GetProperty("known")),
-            GoodFriends = Keys(residents.GetProperty("goodFriends")),
+            Voices = new AcquaintanceLines(
+                voices.GetProperty("greet").EnumerateObject().ToDictionary(Stand, p => p.Value.EnumerateArray().Select(Named).ToArray()),
+                voices.GetProperty("react").EnumerateObject()
+                    .SelectMany(n => n.Value.EnumerateObject().Select(p => (Key: (Enum.Parse<Notice>(n.Name, ignoreCase: true), Stand(p)), p.Value)))
+                    .ToDictionary(x => x.Key, x => x.Value.EnumerateArray().Select(Named).ToArray()),
+                voices.GetProperty("group").EnumerateObject().ToDictionary(Stand, p => Keys(p.Value)),
+                Key(voices.GetProperty("all"))),
             Clerk = new ClerkLines(Keys(clerk.GetProperty("regular")), Keys(clerk.GetProperty("friend")), Keys(clerk.GetProperty("wanted")), Keys(clerk.GetProperty("shady"))),
             Events = events.GetProperty("events").EnumerateArray().ToDictionary(e => e.GetProperty("id").GetString()!, e => new DayEventLines(Keys(e.GetProperty("lines")), Keys(e.GetProperty("extra")))),
             Places = events.GetProperty("places").EnumerateObject().ToDictionary(p => p.Name, p => (p.Value[0].GetDouble(), p.Value[1].GetDouble())),
@@ -83,7 +111,7 @@ public sealed class LifeContent
     /// <summary>Every text the content can show, for the tests.</summary>
     public IEnumerable<TextKey> TextKeys() =>
         Talk.SelectMany(t => t.Lines.Select(l => l.Text))
-            .Concat(People.Select(p => p.Intro)).Append(Familiar).Concat(GoodFriends)
+            .Concat(People.Select(p => p.Intro)).Concat(Voices.TextKeys())
             .Concat(Clerk.Regular).Concat(Clerk.Friend).Concat(Clerk.Wanted).Concat(Clerk.Shady)
             .Concat(Events.Values.SelectMany(e => e.Lines.Concat(e.Extra)))
             .Concat(Regions.Values)

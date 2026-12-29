@@ -24,6 +24,10 @@ public interface IPedestrianEnvironment
     bool Conquered(PlayerId player, WorldPos where) => false;
     /// <summary>Whether the police are after this player: people do not want to talk then.</summary>
     bool Wanted(PlayerId player) => false;
+    /// <summary>Which of the two this player is: residents call them by that name.</summary>
+    bool Tessa(PlayerId player) => false;
+    /// <summary>0 to 100.</summary>
+    double Health(PlayerId player) => 100;
     /// <summary>What their name does to a greeting: below 1 people often walk on.</summary>
     double GreetFactor(PlayerId player) => 1;
     /// <summary>The chance that somebody stares at this player instead of greeting.</summary>
@@ -51,6 +55,12 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
         return Shelter is { } s && (s.X - x) * (s.X - x) + (s.Y - y) * (s.Y - y) <= reach * reach;
     }
     public double Greet { get; set; } = 1;
+    public bool Police { get; set; }
+    public double Life { get; set; } = 100;
+    public bool Second { get; set; }
+    public bool Wanted(PlayerId player) => Police;
+    public double Health(PlayerId player) => Life;
+    public bool Tessa(PlayerId player) => Second;
     public double Stare { get; set; }
     public int Extra { get; set; }
     public double GreetFactor(PlayerId player) => Greet;

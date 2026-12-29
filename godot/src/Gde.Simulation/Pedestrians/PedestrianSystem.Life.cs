@@ -13,6 +13,7 @@ public sealed partial class PedestrianSystem
     private LifeContent? _life;
     private Acquaintances? _known;
     private Resident[] _residents = [];
+    private string[] _meetings = [];
     // the text keys beyond the built-in groups, and where each family starts
     private readonly Dictionary<TextKey, int> _extraIndex = [];
     private readonly List<TextKey> _extra = [];
@@ -23,6 +24,7 @@ public sealed partial class PedestrianSystem
         (_life, _known) = (content, known);
         _residents = Resident.Roster(content, places);
         _taken = [.. Enumerable.Repeat(-1, _residents.Length)];
+        _meetings = [.. Enumerable.Range(0, _residents.Length).Select(r => $"resident:{r}")];
         // the same face every time
         _faces = [.. _residents.Select(r => (int)(Crowds.Seed("resident" + r.Def.Id) % (1 << 20)))];
         foreach (var resident in _residents)

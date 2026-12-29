@@ -3,17 +3,42 @@ using Gde.Core;
 
 namespace Gde.Pedestrians;
 
+/// <summary>How well somebody knows a player, by the number of earlier days they met (kennissen.js STANDEN).</summary>
+public enum Standing { Stranger, Face, Known, Good, Friend }
+
+/// <summary>What a resident notices about a player, the first that applies (kennissen.js opvallend).</summary>
+public enum Notice { None, Wanted, Hurt, Night, Wet, Rich }
+
 /// <summary>
 /// Who knows whom, per player (bekenden.js): the residents greeted and the counters visited, counted once per day.
 /// </summary>
 public sealed class Acquaintances(LifeContent content) : ISystem, Gde.Saving.IAdoptsPlayer
 {
-    public const int Familiar = 3, Friend = 7;
+    public const int Familiar = 3, Friend = 7, Close = 15;
     private const int Most = 300, ShadyBelow = 30;
 
-    private readonly Dictionary<(int Player, string Who), (int Days, int Day)> _met = [];
+    private readonly Dictionary<(int Player, string Who), (int Days, int Day)> _met = new(Most);
 
     public string Key => "acquaintances";
+
+    public static Standing Of(int days) => days >= Close ? Standing.Friend : days >= Friend ? Standing.Good
+        : days >= Familiar ? Standing.Known : days >= 1 ? Standing.Face : Standing.Stranger;
+
+    /// <summary>How much sooner they greet than a stranger does.</summary>
+    public static double GreetWeight(Standing standing) => standing switch
+    {
+        Standing.Friend => 3, Standing.Good => 2.2, Standing.Known => 1.6, Standing.Face => 1.25, _ => 1,
+    };
+
+    /// <summary>The share of the usual sum a witness who knows you asks to hang up.</summary>
+    public static double SorryShare(Standing standing) => standing switch
+    {
+        Standing.Friend => 0.25, Standing.Good => 0.5, Standing.Known => 0.8, Standing.Face => 0.95, _ => 1,
+    };
+
+    public static Notice Notices(bool wanted, double health, double hour, double wetness, long money) =>
+        wanted ? Notice.Wanted : health < 35 ? Notice.Hurt : hour >= 23 || hour < 5 ? Notice.Night
+        : wetness > 0.4 ? Notice.Wet : money >= 5000 ? Notice.Rich : Notice.None;
 
     public int Met(PlayerId player, string who) => _met.TryGetValue((player.Value, who), out var e) ? e.Days : 0;
 
@@ -29,6 +54,12 @@ public sealed class Acquaintances(LifeContent content) : ISystem, Gde.Saving.IAd
     }
 
     private void Trim(int player)
+    {
+        // the lambda below lives in its own method: its closure would be allocated even when this one returns early
+        if (_met.Count > Most) Forget(player);
+    }
+
+    private void Forget(int player)
     {
         var mine = _met.Where(p => p.Key.Player == player).ToArray();
         if (mine.Length <= Most) return;
