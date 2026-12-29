@@ -519,7 +519,7 @@ public sealed partial class LanGame
         _leaving += delta;
         _host!.Step();
         if (_host.State == HostState.HandedOver) _handedOver += delta;
-        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running)
+        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running && !_host.VotedOut)
             Drop(_host.VotedOut ? "multiplayer.kicked" : null);
     }
 

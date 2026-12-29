@@ -69,9 +69,12 @@ public sealed class HostSession
     private uint _snapshotSeq;
     private double _now, _sharedAt, _checkpointAt, _handoverAt, _accumulator;
     private Peer? _successor, _standbyHolder;
+    /// <summary>Successors that did not confirm a handover of a voted-out host in time.</summary>
+    private readonly List<Peer> _stalled = [];
+    private double _retryAt;
     private readonly List<PlayerId> _expected = [];
     private double _expectedUntil;
-    private bool _leaveAfterHandover, _newCodeDue;
+    private bool _votedOut, _newCodeDue;
 
     public HostSession(Simulation simulation, NetRegistry registry, HostOptions options)
     {
@@ -117,7 +120,7 @@ public sealed class HostSession
     public IReadOnlyDictionary<string, PlayerId> Seats => _seats;
 
     /// <summary>Set when this side was voted out: it handed the session over and continues on its own.</summary>
-    public bool VotedOut => _leaveAfterHandover;
+    public bool VotedOut => _votedOut;
 
     /// <summary>Guest packets that were dropped by the rate limit.</summary>
     public long Throttled { get; private set; }
@@ -135,7 +138,7 @@ public sealed class HostSession
 
     public void Submit(ICommand command)
     {
-        if (command.Player == LocalPlayer) _sim.Enqueue(command);
+        if (command.Player == LocalPlayer && !_votedOut) _sim.Enqueue(command);
     }
 
     public void Accept(ITransport transport)
@@ -185,6 +188,7 @@ public sealed class HostSession
             Snapshot();
             Checkpoint();
             Share();
+            if (_votedOut && State == HostState.Running && _now >= _retryAt) Depart();
         }
         else if (State == HostState.HandingOver && _now - _handoverAt >= Protocol.HandoverTimeout) AbortHandover();
 
@@ -472,7 +476,7 @@ public sealed class HostSession
             _expected.Clear();
         }
         // after a kick of the previous host: once nobody is still looking for this room under the old code
-        if (_newCodeDue && State == HostState.Running && (_expected.Count == 0 || _expected.All(id => _sim.Find(id) is { Connected: true })))
+        if (_newCodeDue && !_votedOut && State == HostState.Running && (_expected.Count == 0 || _expected.All(id => _sim.Find(id) is { Connected: true })))
             NewCode();
         foreach (var p in _peers)
         {
@@ -542,14 +546,25 @@ public sealed class HostSession
         if (player == LocalPlayer)
         {
             // voted out while hosting: first move the session to the next player, then leave it
+            _votedOut = true;
             _newCodeDue = _options.NewPassword is not null;
-            if (SuccessorPeer() is { } next && BeginHandover(next.Player)) _leaveAfterHandover = true;
+            Depart();
             return;
         }
         if (_peers.Find(p => p.Joined && p.Player == player) is not { } peer) return;
         SendBye(peer, ByeReason.Kicked);
         Remove(peer);
         NewCode();
+    }
+
+    // the vote stands until somebody took over: who stalled is passed over while there is another
+    private void Depart()
+    {
+        Peer? next = null;
+        foreach (var p in _peers)
+            if (p.Joined && !p.Closed && p.Status == LinkStatus.Ok && !_stalled.Contains(p) && (next is null || p.JoinedAt < next.JoinedAt)) next = p;
+        if (next is not null) BeginHandover(next.Player);
+        else _stalled.Clear();
     }
 
     private void NewCode()
@@ -662,9 +677,12 @@ public sealed class HostSession
         _successor?.Channel.Send([(byte)MessageKind.HandoverAbort]);
         foreach (var other in _peers)
             if (other.Joined && other != _successor) other.Channel.Send([(byte)MessageKind.HandoverAbort]);
+        if (_votedOut && _successor is not null) _stalled.Add(_successor);
+        _retryAt = _now + 1;
+        // the abort made the successor drop its standby copy: send a fresh one
+        _checkpointAt = double.NegativeInfinity;
         _standbyHolder = null;
         _successor = null;
-        _leaveAfterHandover = false;
         State = HostState.Running;
     }
 
