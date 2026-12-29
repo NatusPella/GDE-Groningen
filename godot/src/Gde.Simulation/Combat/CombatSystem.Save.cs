@@ -6,7 +6,7 @@ namespace Gde.Combat;
 
 public sealed partial class CombatSystem
 {
-    /// <summary>Per player what outlasts a session. Passive mode, bullets and drops are of the moment.</summary>
+    /// <summary>Per player what outlasts a session; bullets and drops are of the moment.</summary>
     public JsonNode Save()
     {
         var players = new JsonObject();
@@ -19,6 +19,8 @@ public sealed partial class CombatSystem
                 ["health"] = f.Health, ["armor"] = f.Armor, ["weapon"] = catalog.Weapons[f.Weapon].Id, ["downed"] = f.Downed,
                 ["stars"] = f.Stars, ["hungry"] = f.Hungry, ["bonus"] = f.Bonus, ["difficulty"] = (int)f.Difficulty,
                 ["damageScale"] = f.DamageScale, ["gore"] = f.ShowGore, ["found"] = found,
+                // a guest reads the choice from this; a session that opens starts passive again
+                ["passive"] = f.Passive,
             };
         }
         return new JsonObject { ["players"] = players };
@@ -27,7 +29,16 @@ public sealed partial class CombatSystem
     public void Adopt(PlayerId player, JsonObject share)
     {
         _fighters.Remove(player);
-        Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+        var own = JsonNode.Parse(share.ToJsonString())!.AsObject();
+        // PvP is chosen anew in another game (constitution 6a)
+        own.Remove("passive");
+        Read(player, own);
+    }
+
+    /// <summary>Everybody starts a session passive: nobody is open to attack by a choice made earlier.</summary>
+    public void MakeAllPassive()
+    {
+        foreach (var f in _fighters.Values) f.Passive = true;
     }
 
     private void Read(PlayerId player, JsonObject o)
@@ -43,6 +54,7 @@ public sealed partial class CombatSystem
         f.Difficulty = (Difficulty)(int)Number(o["difficulty"], (int)Difficulty.Standaard, 0, 2);
         f.DamageScale = Number(o["damageScale"], 1, 0, 2);
         f.ShowGore = o["gore"] is not JsonValue g || !g.TryGetValue(out bool gore) || gore;
+        f.Passive = o["passive"] is not JsonValue p || !p.TryGetValue(out bool passive) || passive;
         f.Weapon = o["weapon"] is JsonValue w && w.TryGetValue(out string? name) && catalog.Find(name) is { } def ? def.Index : 0;
         foreach (var (weapon, rounds) in o["found"] as JsonObject ?? [])
             if (catalog.Find(weapon) is { } found) f.Found[weapon] = (int)Number(rounds, 0, 0, found.Cap);

@@ -135,7 +135,8 @@ public sealed partial class InteriorSystem
                 v.Partners.Clear();
                 break;
             case PlayerArrested arrested: Caught(arrested.Player, context); break;
-            case PlayerDowned downed: Caught(downed.Player, context); break;
+            // going down to a fellow player costs nothing (constitution 6a)
+            case PlayerDowned { ByPlayer: false } downed: Caught(downed.Player, context); break;
         }
     }
 
