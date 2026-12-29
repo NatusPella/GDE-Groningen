@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Gde.Baker.Models;
 
 /// <summary>herostations_canopies.js and herostations_links.js: platform roofs, shelters, bike stores, kiosks and stair towers.</summary>
@@ -48,6 +50,16 @@ internal sealed partial class StationModels
             StationKit.Bin(b, x + 4.5, -hz * 0.5);
         }
         StationKit.SignBoard(b, x0 + 2, hz * 0.4, 0, 1.4, 0.7);
+    }
+
+    /// <summary>The platform set (herostations_canopies.js, perronset) of one size; it has no frozen model (#1740).</summary>
+    public static Framing.Model PlatformSetModel(double len, double wid, bool far)
+    {
+        var input = new HeroInput(JsonSerializer.SerializeToElement(new { P = new { len, wid, h = PlatformSets.Height }, level = 1, far }));
+        var builder = new HeroBuilder(input.Level);
+        if (far) FarCanopy(builder, input);
+        else PlatformSet(builder, input, false);
+        return builder.Model();
     }
 
     private static void PlatformSet(HeroBuilder b, HeroInput p, bool cast)

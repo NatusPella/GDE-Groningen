@@ -85,6 +85,7 @@
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
+    <Compile Include="../../tools/Gde.Baker/Models/Stations/StationData.cs;../../tools/Gde.Baker/Models/Stations/PlatformSets.cs" LinkBase="Baker" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
   </ItemGroup>

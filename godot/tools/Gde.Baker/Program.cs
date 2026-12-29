@@ -106,6 +106,7 @@ var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) :
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, output);
+heroes.AddPlatformSets(Stations.Perrons(new DetailMap(jsWorld), jsWorld));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
 var details = LoadDetails(game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();

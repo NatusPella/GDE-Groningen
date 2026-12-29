@@ -74,6 +74,8 @@ internal static class InteriorBake
                 try
                 {
                     var b = FacadeDoor.Cap(Read(table, row));
+                    // the station buildings without that tag in the map get a station hall too (#1740)
+                    if (StationData.IsStationBuilding(b.Pts.Average(p => p.X), b.Pts.Average(p => p.Y))) b = b with { Type = "train_station" };
                     var keys = new ModelKeys(Key(table.Get("osm", row)), Truthy(table.Get("markt", row)));
                     var own = string.IsNullOrEmpty(b.Landmark) && models.Has(b, keys);
                     var (drawn, door) = FacadeDoor.Of(b, spots, own, out var front);
