@@ -43,7 +43,7 @@ public sealed class Vehicle
     internal void Reuse(EntityId id, VehicleSpec spec)
     {
         (Id, Spec, Boost, StolenBy) = (id, spec, DriveBoost.None, null);
-        X = Y = Z = Heading = Speed = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
+        X = Y = Z = Heading = Speed = Rolling = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
@@ -71,6 +71,8 @@ public sealed class Vehicle
     /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
     public double DriftX, DriftY;
     public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+    /// <summary>Speed of a vehicle that is only moved along a path (parking), so its wheels turn; 0 otherwise. Not saved.</summary>
+    public double Rolling;
     /// <summary>Height above the road and its speed, while a bounced vehicle is in the air; not saved.</summary>
     public double Hop, HopSpeed;
     public double Health = 100;

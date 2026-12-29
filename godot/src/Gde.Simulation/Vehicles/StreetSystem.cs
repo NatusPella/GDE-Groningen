@@ -256,33 +256,39 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
 
     private bool Room(double x, double y, double heading, VehicleSpec size)
     {
-        if (Indoors?.Invoke(x, y) == true) return false;
-        if (Reserved?.Invoke(x, y) == true || world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater) return false;
         var list = vehicles.Vehicles;
         for (var i = 0; i < list.Count; i++)
         {
             var other = list[i];
-            if (Square(other.X - x, other.Y - y) < 64 && Overlap(x, y, heading, size, other)) return false;
+            if (Square(other.X - x, other.Y - y) < 64 && Overlap(x, y, heading, size, other, 0.1)) return false;
         }
+        return Free(x, y, heading, size, 0.1);
+    }
+
+    // no roof, water, reserved road or wall here
+    private bool Free(double x, double y, double heading, VehicleSpec size, double margin)
+    {
+        if (Indoors?.Invoke(x, y) == true) return false;
+        if (Reserved?.Invoke(x, y) == true || world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater) return false;
         Span<Obstacle> found = stackalloc Obstacle[24];
         var reach = size.Length / 2 - 0.6;
         var n = world.Obstacles(x, y, 3, found);
         double cx = Math.Cos(heading) * reach, cy = Math.Sin(heading) * reach;
         for (var i = 0; i < n; i++)
             for (var k = -1; k <= 1; k++)
-                if (Distance(found[i], x + cx * k, y + cy * k) < found[i].Radius + size.Width / 2 + 0.1) return false;
+                if (Distance(found[i], x + cx * k, y + cy * k) < found[i].Radius + size.Width / 2 + margin) return false;
         return true;
     }
 
     // two boxes, by their four axes: cars in bays beside each other stand 2.5 m apart
-    private static bool Overlap(double x, double y, double heading, VehicleSpec size, Vehicle other)
+    private static bool Overlap(double x, double y, double heading, VehicleSpec size, Vehicle other, double margin)
     {
         double c = Math.Cos(heading), s = Math.Sin(heading), oc = Math.Cos(other.Heading), os = Math.Sin(other.Heading);
         foreach (var (ax, ay) in (ReadOnlySpan<(double, double)>)[(c, s), (-s, c), (oc, os), (-os, oc)])
         {
             var mine = Math.Abs(ax * c + ay * s) * size.Length / 2 + Math.Abs(ay * c - ax * s) * size.Width / 2;
             var theirs = Math.Abs(ax * oc + ay * os) * other.Spec.Length / 2 + Math.Abs(ay * oc - ax * os) * other.Spec.Width / 2;
-            if (Math.Abs((other.X - x) * ax + (other.Y - y) * ay) > mine + theirs + 0.1) return false;
+            if (Math.Abs((other.X - x) * ax + (other.Y - y) * ay) > mine + theirs + margin) return false;
         }
         return true;
     }
@@ -355,6 +361,7 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
         _seen.Clear();
         _moving.Clear();
         _standing.Clear();
+        _refused.Clear();
     }
 
     public JsonNode Save()

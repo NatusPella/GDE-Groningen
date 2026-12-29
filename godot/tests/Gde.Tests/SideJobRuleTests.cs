@@ -207,6 +207,19 @@ public static class MachinistTests
         Check.Equal(0, service.Pay, "abandoned pays nothing");
         Check.That(TrainService.Start([new("H0", 2)], 0, 39, 0) is null, "no halt ahead");
     }
+
+    [Test]
+    public static void WhatTheConductorSellsIsNotTheDriversMoney()
+    {
+        var service = TrainService.Start([new("H1", 100), new("H2", 900), new("H3", 1800)], 0, 39, 0, false)!;
+        service.Step(1, 50, 90, 8, 5);
+        service.Step(1, 100, 140, 0, 20);
+        var (queue, fares) = (service.Ticketless, service.Fares);
+        Check.That(queue > 0 && service.DoorsOpen(21), "somebody got on without a ticket");
+        Check.That(service.SellTicket(21, toFares: false), "sold");
+        Check.Equal(queue - 1, service.Ticketless, "nobody is sold two");
+        Check.Equal(fares, service.Fares);
+    }
 }
 
 public static class FryerRuleTests

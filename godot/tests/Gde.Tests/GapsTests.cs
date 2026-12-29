@@ -135,10 +135,28 @@ public static class GapsTests
         for (var stop = 1000; stop <= 2000; stop += 1000)
         {
             sim.Find(One)!.Position = new WorldPos(stop, 0);
-            for (var i = 0; i < 4 / Simulation.TickSeconds; i++) sim.Step();
+            for (var i = 0; i < 8 / Simulation.TickSeconds; i++) sim.Step();
         }
         Check.That(shifts.Status(One) is null && removed == 1, "finished");
         Check.Equal(2 * (LineShiftSystem.PerStop + LineShiftSystem.PunctualBonus), paid);
+    }
+
+    [Test]
+    public static void AHaltIsJudgedAndCrowdedByTheHour()
+    {
+        Check.Equal(HaltVerdict.Neat, LineShiftSystem.Judge(2, false));
+        Check.Equal(HaltVerdict.Neat, LineShiftSystem.Judge(30, true));
+        Check.Equal(HaltVerdict.OnTime, LineShiftSystem.Judge(30, false));
+        Check.Equal(HaltVerdict.TooEarly, LineShiftSystem.Judge(-20, true));
+        Check.Equal(HaltVerdict.TooLate, LineShiftSystem.Judge(80, true));
+        Check.Equal(HaltVerdict.FarTooLate, LineShiftSystem.Judge(150, false));
+        // heading east, the middle of the bus 3 m past the pole
+        Check.That(LineShiftSystem.AtPole(new WorldPos(103, 0), 0, new WorldPos(100, 3)), "the front door at the pole");
+        Check.That(!LineShiftSystem.AtPole(new WorldPos(110, 0), 0, new WorldPos(100, 3)), "far past the pole");
+        var bus = new BusId(0, 1, 1);
+        var (rush, night) = (LineShiftSystem.Waiting(bus, 1, 8), LineShiftSystem.Waiting(bus, 1, 3));
+        Check.That(rush > night && rush is >= 3 and <= 16, $"rush {rush}, night {night}");
+        Check.Equal(rush, LineShiftSystem.Waiting(bus, 1, 8));
     }
 
     [Test]

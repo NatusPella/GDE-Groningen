@@ -120,6 +120,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             else if (Is("service_stop")) send(new StopServiceCommand(id));
             else return;
         }
+        else if (Is("service_ticket") && session.Trains?.Rider(id) is not null) send(new ServiceTicketCommand(id));
         else if (!_prompting) return;
         else if (Is("foot_use") && session.Trains?.CabNear(_at) is { } train) send(new DriveTrainCommand(id, train));
         else if (interact && session.Craft.Gliders.Near(_at.X, _at.Y)) send(new BoardGlider(id));
@@ -183,7 +184,8 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         else if (atc is not null)
             Say(_info, string.Join("\n", T("transit.atc.title", atc.Done + 1, AtcSystem.Requests, atc.Good), T($"transit.atc.{atc.Ask}", atc.Callsign),
                 atc.Busy > 0 ? T("transit.atc.busy", (int)Math.Ceiling(atc.Busy)) : T("transit.atc.free"), T("transit.atc.help")));
-        else if (speed is null) Say(_info, service is null ? null : Board(service));
+        // a conductor without a service of their own still gets the call to sell tickets
+        else if (speed is null) Say(_info, service is not null ? Board(service) : _lineLeft > 0 ? _line : null);
 
         _pigeons.Update(id, at, originX, originY);
         _glider.Visible = glider is not null;

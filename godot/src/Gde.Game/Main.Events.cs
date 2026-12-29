@@ -142,13 +142,15 @@ public partial class Main
                 break;
             case LineShiftStop stop when stop.Player == Me:
                 Send(new SetWaypoint(Me, stop.Next.X, stop.Next.Y));
-                _hud?.SayText(string.Format(T(stop.OnTime ? "transit.shift.stop" : "transit.shift.late"), stop.Done, stop.Of));
+                var said = string.Format(T("transit.shift.halt"), stop.Done, stop.Of, T("transit.shift.verdict." + (int)stop.Verdict));
+                _hud?.SayText(stop.Boarding > 0 ? $"{said} {string.Format(T("transit.shift.boarding"), stop.Boarding)}" : said);
                 break;
             case LineShiftEnded ended:
                 _session.Buses?.Show(ended.Bus);
                 if (ended.Player != Me) break;
                 Send(new ClearWaypoint(Me));
                 _hud?.SayText(string.Format(T(ended.Completed ? "transit.shift.done" : "transit.shift.broken"), ended.Done, ended.OnTime));
+                if (ended.Done > 0) _hud?.SayText(string.Format(T("transit.shift.average"), ended.Average.ToString("0.0", Gde.Core.DutchCulture.Culture)));
                 // the same medals as the duty on the water (game/js/simdienst.js)
                 if (ended.Completed && Gde.Kade.KadeSystem.Medal(Gde.Kade.KadeSystem.Points(ended.Done, ended.Done, ended.OnTime, 0, 1)) is > 0 and var medal)
                     _hud?.SayText(string.Format(T("transit.shift.medal"), T("transit.medal." + medal)));
