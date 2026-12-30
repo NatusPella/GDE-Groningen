@@ -10,9 +10,11 @@ const [world, cityText, out] = process.argv.slice(2);
 if (!world || !cityText || !out) throw new Error('usage: node cityroutes.mjs <world> <city.txt> <out>');
 const index = JSON.parse(fs.readFileSync(path.join(world, 'index-provincie.json'), 'utf8'));
 const global = { stations: index.global.stations, routes: index.global.routes };
-const rows = [], cityRails = [];
+const rows = [],
+  cityRails = [];
 for await (const line of readline.createInterface({ input: fs.createReadStream(cityText), crlfDelay: Infinity })) {
-  const tab = line.indexOf('\t'), tag = line.slice(0, tab);
+  const tab = line.indexOf('\t'),
+    tag = line.slice(0, tab);
   if (tag === 'profile.rails') rows.push({ pts: JSON.parse(line.slice(tab + 1)).pts });
   if (tag === 'rail.rails') cityRails.push({ pts: JSON.parse(line.slice(tab + 1)).pts });
 }
@@ -24,7 +26,16 @@ const lines = {
   strip: bakeCityRoutes(global, {}),
   cityRails: own,
   rows,
-  rails: railLines(rows, (x) => x > -500 && x < 500, own.map((r) => r.pts)),
+  rails: railLines(
+    rows,
+    (x) => x > -500 && x < 500,
+    own.map((r) => r.pts),
+  ),
 };
-fs.writeFileSync(out, Object.entries(lines).map(([k, v]) => `${k}\t${JSON.stringify(v)}`).join('\n') + '\n');
+fs.writeFileSync(
+  out,
+  Object.entries(lines)
+    .map(([k, v]) => `${k}\t${JSON.stringify(v)}`)
+    .join('\n') + '\n',
+);
 console.log(`${lines.rails.length} rail lines -> ${out}`);

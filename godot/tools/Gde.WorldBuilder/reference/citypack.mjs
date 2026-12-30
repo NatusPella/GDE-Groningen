@@ -6,7 +6,13 @@ import '../../../../scripts/node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { loadCityDataLaag, build, writeWorld, loadAttrs, loadTerrainRasters } from '../../../../scripts/world/pack_tiles.mjs';
+import {
+  loadCityDataLaag,
+  build,
+  writeWorld,
+  loadAttrs,
+  loadTerrainRasters,
+} from '../../../../scripts/world/pack_tiles.mjs';
 import { GameMap } from '../../../../game/js/mapdata.js';
 
 const dir = process.argv[2];

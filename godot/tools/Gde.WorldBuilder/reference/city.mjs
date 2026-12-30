@@ -23,7 +23,10 @@ fs.mkdirSync(dir, { recursive: true });
 const clone = (v) => structuredClone(v);
 const fd = fs.openSync(path.join(dir, 'city.txt'), 'w');
 const line = (tag, v) => fs.writeSync(fd, `${tag}\t${JSON.stringify(v === undefined ? null : v)}\n`);
-const rows = (tag, list) => { line(tag + ':n', (list || []).length); for (const r of list || []) line(tag, r); };
+const rows = (tag, list) => {
+  line(tag + ':n', (list || []).length);
+  for (const r of list || []) line(tag, r);
+};
 
 const city = readStad(path.join(ROOT, 'game'));
 const extras = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/mapextras.json'), 'utf8'));
@@ -49,8 +52,20 @@ line('extras', extras);
 line('mask', city.mask);
 
 // ---- the cover
-line('shares', city.tiles.map((k) => { const [a, b] = k.split('_').map(Number); return cover.tileShare(a - 0, b - 0); }));
-const forCover = { meta: data.meta, roads: wegen.roads, buildings: (data.buildings || []).map((b) => ({ bounds: polygonBounds(b.pts) })), water: data.water, trees: data.trees };
+line(
+  'shares',
+  city.tiles.map((k) => {
+    const [a, b] = k.split('_').map(Number);
+    return cover.tileShare(a - 0, b - 0);
+  }),
+);
+const forCover = {
+  meta: data.meta,
+  roads: wegen.roads,
+  buildings: (data.buildings || []).map((b) => ({ bounds: polygonBounds(b.pts) })),
+  water: data.water,
+  trees: data.trees,
+};
 line('built', buildCityCover(forCover).mask());
 
 // ---- the road steps
@@ -73,7 +88,8 @@ rows('rail.roads', forRail);
 const d = clone(data);
 const ex = clone(extras);
 await SW.profileCity(d, clone(wegen), { lagen: ['roads', 'rails'], extras: ex, inside: (x, y) => cover.inside(x, y) });
-for (const k of ['roads', 'rails', 'stations', 'levelCrossings', 'railRoutes', 'railLifts', 'perrons']) rows('profile.' + k, d[k]);
+for (const k of ['roads', 'rails', 'stations', 'levelCrossings', 'railRoutes', 'railLifts', 'perrons'])
+  rows('profile.' + k, d[k]);
 line('profile.lights', d.meta.trafficLights);
 line('profile.extras', ex);
 

@@ -20,7 +20,7 @@ game/js/pixelart3d.js	Gedeelde materialen en geometriehulp voor modellen	godot	g
 game/js/placelines.js	Regel onder de plaatsnaam bij aankomst	csharp	godot/src/Gde.Game/Main.Talk.cs: LandmarkLineReach		
 game/js/placementurgency.js	Voorrang van plaatsingen die op tegels wachten	niet-overgenomen		interne laadoptimalisatie van de webwereld; TileStreamer regelt laden zelf	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/placenear.js	Plaatsen terwijl tegels nog laden	godot	godot/src/Gde.Game/TileStreamer.cs met Godot-threads		
-game/js/placesigns.js	Plaatsnaamborden en wegwijzers in de provincie	csharp	godot/tools/Gde.Baker/scenery_export.mjs: placeSignItemsSteps		
+game/js/placesigns.js	Plaatsnaamborden en wegwijzers in de provincie	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/js/plakjes.js	Plakjesbord: welke stukken Grunn Jelle al heeft	csharp	godot/src/Gde.Game/Menu/OverviewPages.cs: Board		
 game/js/plane3d.js	Model van vliegtuig Kist Kees	csharp	godot/src/Gde.Game/VehicleModels/CraftShapes.cs: CraftShapes		
 game/js/planeassist.js	Ontspannen vliegmodus per moeilijkheidsstand	csharp	godot/src/Gde.Game/Settings/Handling.cs: Handling.FlightAssist		
@@ -202,12 +202,12 @@ game/js/roadrage.js	Verkeersruzie	csharp	godot/src/Gde.Simulation/Traffic/RoadRa
 game/js/roadragerules.js	Regels verkeersruzie	csharp	godot/src/Gde.Simulation/Traffic/RoadRageSystem.cs: roadragerules		
 game/js/roadrules.js	Wegregels	csharp	godot/src/Gde.World/RoadRules.cs: RoadRules		
 game/js/roadshards.js	Glas en spijkers: lekke banden en spijkermatten	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs: StrewGlass		
-game/js/roadsigns/catalog.js	Catalogus verkeersborden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: signById		
+game/js/roadsigns/catalog.js	Catalogus verkeersborden	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/js/roadsigns/draw.js	Borden tekenen	csharp	godot/tools/Gde.Baker/sign_faces.mjs: draw		
 game/js/roadsigns/msi.js	Matrixborden met snelheid per regime (regen, file)	csharp	godot/src/Gde.Simulation/Province/Msi.cs		
 game/js/roadsigns/msi3d.js	Matrixportalen op echte plekken met LED-beeld	csharp	godot/src/Gde.Game/Province/ProvinceView.cs		
-game/js/roadsigns/placement.js	Plaatsing borden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: roadSignsForMapSteps		
-game/js/roadsigns/signfont.js	Lettertype borden	csharp	godot/tools/Gde.Baker/scenery_export.mjs: signTextWidth		
+game/js/roadsigns/placement.js	Plaatsing borden	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
+game/js/roadsigns/signfont.js	Lettertype borden	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/js/roadsigns/signs3d.js	Borden in 3D	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs: TileBaker		
 game/js/roadsigns/wayfinding.js	Bewegwijzering	csharp	godot/src/Gde.Game/Map/Signposts.cs: Signposts		
 game/js/roadstructures3d.js	Viaducten en taluds	csharp	godot/tools/Gde.Baker/Roads.cs: roadstructures3d		
@@ -352,7 +352,7 @@ game/js/shaderview.js	Camera-afstand in shader	godot	godot/src/Gde.Game/building
 game/js/shadowlevel.js	Blobschaduw recht houden	godot	godot/src/Gde.Game/Atmosphere/QualityLevel.cs	echte schaduwen in Godot	
 game/js/shadowsnap.js	Stabiele zonschaduw	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs	DirectionalLight3D schaduwinstellingen	
 game/js/shiftlength.js	Dienstduur van een bijbaan	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs: ShiftLength		
-game/js/shopbind.js	Echte winkels koppelen	csharp	godot/tools/Gde.Baker/scenery_export.mjs: shop		
+game/js/shopbind.js	Echte winkels koppelen	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/js/shopbon.js	Bon met wat een keuze kost en alternatief	csharp	godot/src/Gde.Game/Ui/Shops/ShopScreen.cs: Detail (bon, alternatief, risico)		
 game/js/shopdata.js	Winkeltypen en voorraad	csharp	godot/src/Gde.Simulation/Economy/EconomyCatalog.cs: EconomyCatalog		
 game/js/shopentry.js	Waar en wanneer een winkel bruikbaar is	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs: OpeningHours		

@@ -242,7 +242,7 @@ game/js/geheimen.js	Geheimen	csharp	godot/src/Gde.Simulation/Activities/Discover
 game/js/geldtekst.js	Bedragen in tekst	csharp	godot/src/Gde.Game/Ui/Logic/UiFormat.cs : UiFormat		
 game/js/geoframe.js	WGS84 naar spelkader	csharp	godot/src/Gde.Simulation/Saving/LegacyFrame.cs : LegacyFrame; godot/src/Gde.Simulation/Terrain/FuelStations.cs : FuelStations		
 game/js/geojobs.js	Geometriewerk buiten het hoofdbeeld	godot	godot/src/Gde.Game/TileStreamer.cs	Workerthread in Game/TileStreamer.cs en de baker	
-game/js/geokernels.js	Geometriekernels	csharp	godot/tools/Gde.Baker/street_export.mjs : detailForTileSteps		
+game/js/geokernels.js	Geometriekernels	csharp	godot/tools/Gde.Baker/StreetExport.cs		
 game/js/geomerge.js	Geometrie samenvoegen	godot	godot/src/Gde.Game/TileStreamer.cs	Baker en SurfaceTool/ArrayMesh	
 game/js/geoplain.js	Arrays in een mesh zetten	godot	godot/src/Gde.Game/TileStreamer.cs	Godot ArrayMesh	
 game/js/geoworker.js	Geometrieworker	godot	godot/src/Gde.Game/TileStreamer.cs	Workerthread in Game/TileStreamer.cs	
@@ -304,7 +304,7 @@ game/js/haarkleur.js	Haarkleuren	csharp	godot/src/Gde.Simulation/Wardrobe/Closet
 game/js/hairshells.js	Extra kapsels als schalen	csharp	godot/tools/wardrobe-bake/bake.mjs STYLES; godot/src/Gde.Game/Characters/FigurePack.cs		
 game/js/haltefiguren.js	Reizigers bij halte en perron (planning)	csharp	godot/src/Gde.Game/Transit/BoardingView.cs : BoardingView; godot/src/Gde.Simulation/Transit/Boarding.cs		
 game/js/haltefiguren3d.js	Reizigers tekenen	csharp	godot/src/Gde.Game/Transit/BoardingView.cs : BoardingView		
-game/js/haltepos.js	Haltepaal en abri naast de rijbaan	csharp	godot/tools/Gde.Baker/street_export.mjs : P.abri		
+game/js/haltepos.js	Haltepaal en abri naast de rijbaan	csharp	godot/tools/Gde.Baker/StreetExport.cs		
 game/js/handprops.js	Voorwerpen in de hand	csharp	godot/src/Gde.Game/Characters/HandItems.cs : HandItems		
 game/js/haptics.js	Trillen van de controller	csharp	godot/src/Gde.Game/Input/Vibration.cs		
 game/js/harvestnotice.js	Melding oogstklaar	csharp	godot/src/Gde.Game/Feedback/HarvestWatch.cs		

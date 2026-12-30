@@ -9,14 +9,17 @@ const [cityText, out] = process.argv.slice(2);
 if (!cityText || !out) throw new Error('usage: node province_map.mjs <city.txt> <out>');
 const rows = {};
 for await (const line of readline.createInterface({ input: fs.createReadStream(cityText), crlfDelay: Infinity })) {
-  const tab = line.indexOf('\t'), tag = line.slice(0, tab);
+  const tab = line.indexOf('\t'),
+    tag = line.slice(0, tab);
   if (tag === 'data' || tag === 'wegen') rows[tag] = JSON.parse(line.slice(tab + 1));
   if (rows.data && rows.wegen) break;
 }
 const { data, wegen } = rows;
 const feats = [
-  ...data.green.map((row) => ({ kind: 'green', row })), ...data.water.map((row) => ({ kind: 'water', row })),
-  ...data.buildings.map((row) => ({ kind: 'buildings', row })), ...wegen.roads.map((row) => ({ kind: 'roads', row })),
+  ...data.green.map((row) => ({ kind: 'green', row })),
+  ...data.water.map((row) => ({ kind: 'water', row })),
+  ...data.buildings.map((row) => ({ kind: 'buildings', row })),
+  ...wegen.roads.map((row) => ({ kind: 'roads', row })),
 ];
 const b = data.meta.bounds;
 const R = new Raster(b[0], b[1], Math.ceil((b[2] - b[0]) / 8), Math.ceil((b[3] - b[1]) / 8), 8);

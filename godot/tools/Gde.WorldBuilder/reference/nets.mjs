@@ -29,12 +29,16 @@ const gates = [];
 const rails = [];
 const coast = new Map();
 for (const [at, dir] of dirs.entries())
-  for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.json.gz')).sort()) {
+  for (const name of fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.json.gz'))
+    .sort()) {
     const { elements } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, name))).toString('utf8'));
     if (!elements) continue;
     line('pack', `${at}/${name}`);
     collectFarNodes(elements, far);
-    for (const el of elements) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
+    for (const el of elements)
+      if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
     if (withRoads.includes(name.slice(0, -8))) {
       for (const el of elements)
         if (el.type === 'node' && el.tags && el.tags.railway === 'level_crossing' && el.lat !== undefined) {
@@ -45,20 +49,37 @@ for (const [at, dir] of dirs.entries())
         }
       // the junction model of the pack; every 11th road is lifted, so graded nodes occur too
       const feats = [];
-      for (const el of elements) for (const f of WB.fromOsm(el, { signs: true })) if (f.kind === 'roads' || f.kind === 'furniture') feats.push(f);
-      feats.filter((f) => f.kind === 'roads').forEach((f, i) => { if (i % 11 === 0) f.row = { ...f.row, z: f.row.pts.map(() => 0.5) }; });
-      line('jfeats', feats.map((f) => [f.kind, f.row]));
+      for (const el of elements)
+        for (const f of WB.fromOsm(el, { signs: true }))
+          if (f.kind === 'roads' || f.kind === 'furniture') feats.push(f);
+      feats
+        .filter((f) => f.kind === 'roads')
+        .forEach((f, i) => {
+          if (i % 11 === 0) f.row = { ...f.row, z: f.row.pts.map(() => 0.5) };
+        });
+      line(
+        'jfeats',
+        feats.map((f) => [f.kind, f.row]),
+      );
       const sn = snapSignals(feats);
       const jm = junctionsOf(sn.feats, sn.lights);
       for (const l of sn.lights) line('light', l);
       for (const f of jm.auto) line('auto', f.row);
       const roadRows = sn.feats.filter((f) => f.kind === 'roads').map((f) => f.row);
       const gid = new Map(roadRows.map((r, i) => [r, i]));
-      for (const J of jm.nodes) line('node', { k: J.key, x: J.x, y: J.y, c: J.control, a: J.arms.map((a) => [gid.get(a.road), a.idx, a.d, a.ux, a.uy, a.rank, a.enter ? 1 : 0, a.rule, a.stop]) });
+      for (const J of jm.nodes)
+        line('node', {
+          k: J.key,
+          x: J.x,
+          y: J.y,
+          c: J.control,
+          a: J.arms.map((a) => [gid.get(a.road), a.idx, a.d, a.ux, a.uy, a.rank, a.enter ? 1 : 0, a.rule, a.stop]),
+        });
       line('jdone', { nodes: jm.nodes.length, auto: jm.auto.length, lights: sn.lights.length });
     }
     if (withRoads.includes(name.slice(0, -8)))
-      for (const el of elements) for (const f of WB.fromOsm(el, { signs: true })) {
+      for (const el of elements)
+        for (const f of WB.fromOsm(el, { signs: true })) {
           if (f.kind === 'roads') roads.push(f.row);
           if (f.kind === 'rails') rails.push(f.row);
         }
@@ -78,9 +99,16 @@ for (const b of borderLines(province, 2500)) line('border', b);
 for (const r of rails) line('rail', r);
 // the city's cover and track are made up here: a disc, and every 7th way standing in for its own rails
 const inside = (x, y) => Math.hypot(x, y) < 2500;
-for (const l of railLines(rails, inside, rails.filter((_, i) => i % 7 === 0).map((r) => r.pts))) line('railline', l);
+for (const l of railLines(
+  rails,
+  inside,
+  rails.filter((_, i) => i % 7 === 0).map((r) => r.pts),
+))
+  line('railline', l);
 for (const c of buildLevelCrossings(gates, rails, roads)) line('crossing', c);
 for (const e of encodeRoadNet(roads).roads) line('net', e);
 line('totals', { coast: edge.coast.length, rails: rails.length });
 fs.closeSync(fd);
-console.log(`${roads.length} roads, ${edges.length} edges, ${chains.length} chains, ${far.turbines.size} turbines, ${far.towers.size} towers`);
+console.log(
+  `${roads.length} roads, ${edges.length} edges, ${chains.length} chains, ${far.turbines.size} turbines, ${far.towers.size} towers`,
+);

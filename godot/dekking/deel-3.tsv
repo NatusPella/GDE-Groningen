@@ -187,14 +187,14 @@ game/js/mapglyphs.js	Kaarttekens	csharp	godot/src/Gde.Game/Map/MapIcons.cs
 game/js/mapgoal.js	Eigen doel kiezen	csharp	godot/src/Gde.Game/Map/MapSystem.cs; godot/src/Gde.Game/GameSession.Modules.cs	de aangeklikte plek is het doel; uit een gebouw land je op de dichtstbijzijnde straat	
 game/js/mapiconhit.js	Aanklikken van kaartpunten	csharp	godot/src/Gde.Game/Map/MapScreen.cs	voorrang bij overlap; de minikaart is in deze versie niet aanklikbaar (de muis stuurt de camera)	
 game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs		
-game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
+game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/mapmarkers.js	Markeringen op de kaart	csharp	godot/src/Gde.Game/Map/MapPins.cs		
 game/js/mapopenview.js	Kaart opent met speler en doel in beeld	csharp	godot/src/Gde.Game/Ui/Logic/MapOpenView.cs; godot/src/Gde.Game/Map/MapScreen.cs		
 game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	csharp	godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Menu/HelpPages.cs; godot/src/Gde.Game/Main.Klein.cs	gekleurde rand, pling, uitleg de eerste keer en een legenda onder Hulp	
 game/js/mapstyle.js	Kaartstijl	csharp	godot/src/Gde.Game/Map/MapStyle.cs; godot/src/Gde.Game/Map/MapScreen.cs	eigen kaartstijl: kleuren per wegsoort en zoomdrempels voor namen en tekens	
 game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs Tier		
 game/js/mapview.js	Grote kaart met lagen, zoeken en doelen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
-game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
+game/js/marinas.js	Jachthavens	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/js/marinas3d.js	Steigers en boten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs Jetties		
 game/js/markerlook.js	Vorm van het doelbaken	csharp	godot/src/Gde.Game/Ui/Logic/MarkerLook.cs; godot/src/Gde.Game/Main.Hud.cs		
 game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/Props.Street.cs		
@@ -294,7 +294,7 @@ game/js/modularpeople.js	Modulaire mensen	csharp	godot/src/Gde.Game/Characters/C
 game/js/modularwear.js	Kledingdelen op mensen	csharp	godot/tools/wardrobe-bake/bake.mjs		
 game/js/moneynorm.js	Notatie van geld	csharp	godot/src/Gde.Game/Ui/Shops/ShopModel.cs Money.Euro		
 game/js/monoaudio.js	Mono-geluid	csharp	godot/src/Gde.Game/Audio/AudioDirector.Mixing.cs Mono		
-game/js/monumentdecor.js	Decor bij monumenten	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
+game/js/monumentdecor.js	Decor bij monumenten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/monumentdecor3d.js	Historische figuranten en brandende lantaarns	csharp	godot/src/Gde.Game/Decor/DecorView.cs; godot/tools/Gde.Baker/SceneryMeshes.cs	vast decor in de bake, figuranten overdag in beeld, lantaarns als lampen	
 game/js/monumentkits3d.js	Bouwdozen monumenten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/motion.js	Bewegingsinstellingen UI	godot	godot/src/Gde.Game/Ui/UiMotion.cs	Godot Tween; UiTheme.Calm	

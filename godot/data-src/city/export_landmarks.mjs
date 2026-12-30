@@ -7,7 +7,10 @@ import { STAD3_ALL_PLACES } from '../../../game/js/landmarks/stad3places.js';
 import { INTERIEUREN } from '../../../game/js/interieurplan.js';
 import { attachMuseumPlan } from '../../../game/js/museumplan.js';
 
-const out = { herosteden: stedenLandmarks(), stad3: STAD3_ALL_PLACES.map(({ name, x, y, kind }) => ({ name, x, y, kind })) };
+const out = {
+  herosteden: stedenLandmarks(),
+  stad3: STAD3_ALL_PLACES.map(({ name, x, y, kind }) => ({ name, x, y, kind })),
+};
 fs.writeFileSync(new URL('landmarks.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
 
 // (attachMuseumPlan on a stand-in: openAreas and zones are what reaches a tile, the rooms are worked out again at load)

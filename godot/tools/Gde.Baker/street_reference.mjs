@@ -145,7 +145,8 @@ for (const name of ['index.json', 'index-provincie.json']) {
     if (name !== 'index.json' && t.in != null) continue;
     const at = `${t.i},${t.j}`;
     if (name === 'index.json' && index.cityTiles.map(String).includes(key)) city.add(at);
-    if (!entries.has(at)) entries.set(at, { key, i: t.i, j: t.j, pack: index.packs[t.pack].file, off: t.off, len: t.len });
+    if (!entries.has(at))
+      entries.set(at, { key, i: t.i, j: t.j, pack: index.packs[t.pack].file, off: t.off, len: t.len });
   }
 }
 
@@ -192,7 +193,8 @@ function inventPlaces(input, n) {
 
 function clutterOf(map, x0, y0) {
   const out = [];
-  const record = (kind, x, y, h, yaw, scale = 1) => out.push([kind, x, y, Math.fround(h), Math.fround(yaw), Math.fround(scale)]);
+  const record = (kind, x, y, h, yaw, scale = 1) =>
+    out.push([kind, x, y, Math.fround(h), Math.fround(yaw), Math.fround(scale)]);
   const size = cityprops.CLUTTER_CELL;
   for (let cx = Math.floor(x0 / size); cx * size < x0 + 1000; cx++) {
     for (let cy = Math.floor(y0 / size); cy * size < y0 + 1000; cy++) {
@@ -275,7 +277,8 @@ for (const at of chosen) {
             busOnly: r.busOnly,
             busLane: r.busLane,
           });
-      for (const m of t.mapped ?? []) if (m.pts?.length && near(m.pts)) input.mapped.push({ k: m.k, pts: m.pts, h: m.h });
+      for (const m of t.mapped ?? [])
+        if (m.pts?.length && near(m.pts)) input.mapped.push({ k: m.k, pts: m.pts, h: m.h });
       for (const b of t.buildings ?? [])
         if (b.pts && near(b.pts)) input.buildings.push({ pts: b.pts, h: b.h, kind: b.kind, type: b.type });
       for (const w of t.water ?? []) if (w.pts && near(w.pts)) input.water.push({ pts: w.pts, kind: w.kind });
