@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): de luchtballon bij de Dollard staat op een weiland in plaats van in het water. Samen spelen: de standplaats is van de wereld en voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de begraafplaats van Oudwoude heeft grafstenen, hagen, bomen en een bankje. Samen spelen: alleen beeld in het filmpje, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): het kaartje 'Passieve stand' staat met zijn schild bij je gezondheid naast de kaart, het mislukt-blad zegt waarom en niet twee keer 'Mislukt', en bij de grootste tekst in een klein venster passen de koppen, de voetregel, de kaartlagen, de kledingwinkel en de moeilijkheidskeuze. Samen spelen: lokaal, iedere speler ziet zijn eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): tassen hangen recht onder de hand in plaats van mee te kantelen met de onderarm, rugzakken zijn afgerond en het korte haar onder de muts van kapitein Klaas hangt niet meer als een baard in zijn nek. Samen spelen: alleen beeld, iedere speler in zijn eigen spel.
