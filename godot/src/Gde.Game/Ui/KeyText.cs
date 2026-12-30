@@ -34,7 +34,7 @@ public static class KeyText
         var label = UiTheme.Label(picture?.ToString() ?? key, picture is null ? UiTheme.CapSize : UiTheme.CapSize + 22, true);
         if (picture is not null)
         {
-            label.AddThemeFontOverride("font", Glyphs);
+            UiTheme.Face(label, "font", Glyphs);
             label.AccessibilityName = key;
         }
         return label;
@@ -79,7 +79,7 @@ public static class KeyText
         void Word(string text)
         {
             var label = UiTheme.Label(text, size, false, color);
-            if (font is not null) label.AddThemeFontOverride("font", font);
+            if (font is not null) UiTheme.Face(label, "font", font);
             label.VerticalAlignment = VerticalAlignment.Center;
             label.SizeFlagsVertical = Control.SizeFlags.Fill;
             flow.AddChild(label);

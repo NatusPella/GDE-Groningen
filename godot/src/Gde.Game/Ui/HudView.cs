@@ -54,6 +54,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Vector2? _promptAt;
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
+    // the hints bottom right, lifted over the touch cluster
+    private MarginContainer _aboveTouch = null!;
+    private const int TouchReach = 330;
     private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
@@ -176,7 +179,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var aboveSpeed = UiTheme.Column(HudStyle.Gap);
         aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
         aboveSpeed.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        right.AddChild(aboveSpeed);
+        _aboveTouch = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
+        _aboveTouch.AddChild(aboveSpeed);
+        right.AddChild(_aboveTouch);
         var arm = UiTheme.Row(12);
         _weapon = UiTheme.Label("", 45, true);
         _rounds = UiTheme.Label("", 45, true);
@@ -278,7 +283,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _notice.Text = "";
             return;
         }
-        var wide = UiTheme.Condensed.GetStringSize(text, HorizontalAlignment.Left, -1, UiTheme.TextSize).X > NoticeWidth;
+        var wide = UiTheme.Condensed.GetStringSize(text, HorizontalAlignment.Left, -1, UiTheme.TextSize).X * UiTheme.TextFactor > NoticeWidth;
         _notice.AutowrapMode = wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
         _notice.CustomMinimumSize = new Vector2(wide ? NoticeWidth : 0, 0);
         _notice.Text = text;
@@ -352,9 +357,24 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;
         _storyCard.Visible = _noticeWanted && _long && !MomentUp;
         // one card to read at a time: the other words wait for the explanation
-        if (GetTree().GetFirstNodeInGroup(ExplainCard.Group) is Control { } card && card.IsVisibleInTree() && !card.IsQueuedForDeletion())
+        // every fact has one owner: what the phone card shows is not said a second time
+        var phone = GetTree().GetFirstNodeInGroup(Phone.PhoneCard.Group) is Phone.PhoneCard card ? card.Said : "";
+        if (phone.Length > 0)
+        {
+            if (_story.Text.Contains(phone)) _storyCard.Visible = false;
+            if (_notice.Text.Contains(phone)) _noticeCard.Visible = false;
+        }
+        if (ExplainCard.Up(this))
             (_lessonCard.Visible, _storyCard.Visible) = (false, false);
-        else _lessonCard.Visible = _hasLesson;
+        // a message passes and a tip stays: the tip waits for the message
+        else
+        {
+            _lessonCard.Visible = _hasLesson && !_storyCard.Visible && phone.Length == 0;
+            _storyCard.Visible = _noticeWanted && _long && !MomentUp && !(phone.Length > 0 && _story.Text.Contains(phone));
+        }
+        // the touch buttons own the corner bottom right: the key hints stand above them
+        _aboveTouch.AddThemeConstantOverride("margin_bottom",
+            GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) is Touch.TouchControls { Visible: true } ? TouchReach : 0);
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
 

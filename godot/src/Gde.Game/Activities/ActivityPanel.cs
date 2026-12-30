@@ -60,6 +60,9 @@ public sealed partial class ActivityPanel : CanvasLayer
 
     public override void _Process(double delta)
     {
+        // an explanation stands top left: the board makes room for it
+        var aside = Board.Visible && Ui.ExplainCard.Up(this) ? 0.05f : 0;
+        (Board.AnchorLeft, Board.AnchorRight) = (0.32f + aside, 0.68f + aside);
         if ((_look -= delta) > 0 || !_card.Visible) return;
         _look = 0.2;
         _card.Below(_hud.Corner(this), _hud.Goal(this));

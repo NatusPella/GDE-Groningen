@@ -66,7 +66,9 @@ public sealed partial class JobCard : PanelContainer
     {
         Visible = !model.Empty;
         var input = GameInput.Shared;
-        var signature = model.Signature + (input?.Device == InputDevice.Pad ? "pad" : "");
+        // an explanation shows the keys already (every fact has one owner)
+        var explained = IsInsideTree() && Gde.Game.Ui.ExplainCard.Up(this);
+        var signature = model.Signature + (input?.Device == InputDevice.Pad ? "pad" : "") + (explained ? "explained" : "");
         if (signature == _shown) return;
         _shown = signature;
         foreach (var child in _column.GetChildren())
@@ -103,7 +105,7 @@ public sealed partial class JobCard : PanelContainer
         }
         foreach (var row in model.Rows) _column.AddChild(Row(row));
         _column.AddChild(_extra);
-        if (model.Keys.Count > 0)
+        if (model.Keys.Count > 0 && !explained)
         {
             // rows of our own: a flow container only knows its height after the card has already been sized
             var keys = UiTheme.Column(12);

@@ -25,7 +25,7 @@ public sealed partial class BakeRound : CanvasLayer
         Layer = 9;
         ProcessMode = ProcessModeEnum.Always;
         UiTheme.SetSize(_label, 44);
-        _label.AddThemeFontOverride("font", UiTheme.Condensed);
+        UiTheme.Face(_label, "font", UiTheme.Condensed);
         var plate = UiTheme.Card(_label);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         (sheet.ContentMarginLeft, sheet.ContentMarginRight) = (27, 27);

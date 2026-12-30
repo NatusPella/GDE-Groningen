@@ -79,6 +79,9 @@ public sealed partial class ActivitiesView : Node3D
 
     /// <summary>A guest has no runs of its own: the scene the host sends fills the frame instead.</summary>
     public Func<SceneFrame, bool>? Remote { get; set; }
+
+    /// <summary>Whether the police is after this player: then no card of a place stands by.</summary>
+    public Func<bool>? Chased { get; set; }
     /// <summary>The height of the land, for the sets that stand on it.</summary>
     public Func<double, double, double>? Ground
     {
@@ -457,7 +460,7 @@ public sealed partial class ActivitiesView : Node3D
             if (_boardLeft > 0 && played.Rules == "football") _card.Rows.AddRange(_board);
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
-        if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot) StartCard(spot.Definition);
+        if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot && Chased?.Invoke() != true) StartCard(spot.Definition);
         _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
     }

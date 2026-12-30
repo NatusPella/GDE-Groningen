@@ -357,7 +357,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (on) (flat.BorderColor, flat.BorderWidthLeft, flat.BorderWidthRight) = (UiTheme.Ink, UiTheme.Edge, UiTheme.Edge);
         var over = new PrintBox { BgColor = UiTheme.Yellow };
         over.SetCornerRadiusAll(12);
-        var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, 26, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
+        // seven tabs in a small window: large text would run the words into each other
+        var size = UiTheme.TextFactor > 1 && GetViewport().GetVisibleRect().Size.Y < 1000 ? (int)MathF.Round(28 / UiTheme.TextFactor) : 26;
+        var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, size, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
         button.CustomMinimumSize = new Vector2(111, 0);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         button.Pressed += () => { model.Select(tab.Id); Refresh(); };

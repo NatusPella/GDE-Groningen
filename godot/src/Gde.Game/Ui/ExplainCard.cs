@@ -13,6 +13,10 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
     /// <summary>The group of the card that is up, so the other tips wait for it.</summary>
     public const string Group = "explain-card";
 
+    /// <summary>Whether an explanation is on screen: one card at a time.</summary>
+    public static bool Up(Node from) =>
+        from.GetTree().GetFirstNodeInGroup(Group) is Control { } card && card.IsVisibleInTree() && !card.IsQueuedForDeletion();
+
     private const double Seconds = 12;
     private const int HolderWide = 190, TextWide = 270;
     private const string Seen = "user://explained.txt";

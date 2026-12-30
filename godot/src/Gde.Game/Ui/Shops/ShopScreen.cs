@@ -216,7 +216,9 @@ public partial class ShopScreen : Control
         left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(left);
         if (Chips() is { } chips) left.AddChild(chips);
-        var grid = new GridContainer { Columns = Columns, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        // a column less in a small window, so a name is never broken in the middle of a word
+        var columns = !Tight ? Columns : UiTheme.TextFactor > 1 ? Columns - 2 : Columns - 1;
+        var grid = new GridContainer { Columns = columns, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 18);
         grid.AddThemeConstantOverride("v_separation", 21);
         var scroll = Scroll(left, grid);
@@ -227,8 +229,8 @@ public partial class ShopScreen : Control
         scroll.GetVScrollBar().ValueChanged += value => (_scrolledTo, _scrolledIn) = ((int)value, section);
         foreach (var entry in Entries) grid.AddChild(Tile(entry, new Vector2(150, 240), true));
         // a short row keeps the width of a full one
-        for (var i = Entries.Count; i < Columns; i++) grid.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        row.AddChild(_detail = DetailColumn(DetailWide));
+        for (var i = Entries.Count; i < columns; i++) grid.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        row.AddChild(_detail = DetailColumn(Tight && UiTheme.TextFactor > 1 ? DetailWide + 150 : DetailWide));
         return row;
     }
 
@@ -292,12 +294,15 @@ public partial class ShopScreen : Control
         return column;
     }
 
+    // a small window scales the interface up, so fewer units fit on it
+    private bool Tight => UiTheme.TextFactor > 1 || IsInsideTree() && GetViewportRect().Size.Y < 1000;
+
     private static long PriceOf(Entry entry) => entry.Actions.FirstOrDefault(a => a.Id is "buy" or "eat" or "repair" or "take" or "rent")?.Price ?? 0;
 
     private Button Tile(Entry entry, Vector2 least, bool named)
     {
         var column = UiTheme.Column(6);
-        var picture = ShopArt.Picture(entry.Picture ?? "package", new Vector2(0, named ? 144 : 0), _book);
+        var picture = ShopArt.Picture(entry.Picture ?? "package", new Vector2(0, named ? Tight ? 105 : 144 : 0), _book);
         column.ClipContents = true;
         picture.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(picture);
@@ -369,14 +374,20 @@ public partial class ShopScreen : Control
         bar.AddThemeConstantOverride("v_separation", 12);
         stack.AddChild(bar);
         if (dealer) Podium(entry);
-        else column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, UiTheme.TextFactor > 1 ? 120 : 240), _book));
+        // in a small window or with large text the words need the room; the tile shows the picture already
+        else if (!Tight) column.AddChild(ShopArt.Product(entry.Picture ?? "package", new Vector2(0, 240), _book));
 
         var name = UiTheme.Label(Text(entry.Title), dealer ? UiTheme.HeadingSize : 48, true);
         name.ThemeTypeVariation = UiTheme.Misprint;
         name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(name);
         // the dealer keeps to the figures (S2); elsewhere the line of the shopkeeper stays
-        if (!dealer && entry.Description is { } description) column.AddChild(Wrapped(Text(description), UiTheme.HelpSize, UiTheme.SoftInk));
+        // a key or mouse button in the line is drawn as a cap
+        if (!dealer && entry.Description is { } description)
+            // the texts arrive with the name of the button filled in: back to its token
+            column.AddChild(description.Resolve(_text).Replace(_text(new TextKey("input.key.mouse_right")), "{RMB}") is var said && said.Contains("{RMB}")
+                ? KeyText.Flow(said, k => _text(new TextKey(k)), UiTheme.HelpSize, color: UiTheme.SoftInk)
+                : Wrapped(Text(description), UiTheme.HelpSize, UiTheme.SoftInk));
         if (entry.Effect is { } effect) column.AddChild(ShopArt.Note(EffectSign(effect), Text(effect)));
         if (entry.Chip is { } chip && entry.Status != EntryStatus.TooExpensive)
             column.AddChild(ShopArt.Note(entry.Status == EntryStatus.Locked ? "lock-simple" : "check-circle", Text(chip), colour: UiTheme.Green));
