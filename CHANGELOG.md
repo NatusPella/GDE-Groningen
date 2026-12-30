@@ -346,6 +346,48 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor alle drie de soorten computers, met de licentie in het pakket. Op twee daarvan nog niet geprobeerd. Samen spelen: geen verandering in het spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): missies hebben weer de extra laag met regels, wachtende figuren en houdingen, een opmerking als het mislukt, lijnen en gebieden op de kaart, een eigen pictogram per missie en aankleding op de plek. Samen spelen: iedereen ziet de eigen missie; voortgang is per speler.
 
+## [0.75.0] - 2026-12-30
+
+De grootste stap tot nu toe: GDE Groningen is opnieuw gebouwd (in Godot 4.8) en vervangt de vorige versie. Dit is een pre-release; nog niet alles is in beeld nagekeken.
+
+### Overstappen (lees dit eerst)
+- Je opgeslagen spellen komen niet vanzelf mee. Kies in de oude versie bij Opgeslagen spellen "Spel exporteren" en lees dat bestand in het nieuwe spel in. Je spullen blijven, maar het verhaal begint opnieuw als het oude verhaal niet meer past.
+- Op Android: eerst exporteren, dan pas de nieuwe app installeren. Past de nieuwe niet over de oude heen, dan wist verwijderen je voortgang.
+- Windows heeft een installer en een zip (geen portable meer); macOS en Linux krijgen een archief met losse data-bestanden.
+- De versie in de browser krijgt voorlopig geen updates en samen spelen op één scherm is vervallen.
+- Samen spelen kan alleen als iedereen dezelfde versie heeft.
+
+### Nieuw begin
+- Een nieuw verhaal begint met Tammo in het vliegtuig terug van vakantie: over het Wad en het Ommeland, langs de Martinitoren, landen op Eelde en met de taxi naar de stad. Tammo en Tessa maak je op het moment dat je ze voor het eerst ziet.
+- Het eerste kwartier is rustiger: elk doel heeft een baken, route en afstand, en uitleg komt als je hem nodig hebt.
+
+### Stad en Ommeland
+- Drukkere winkelstraten en pleinen, galm en omgevingsgeluid, zomerse nachten en regen die plassen achterlaat.
+- Boeren op het land, geparkeerde auto's op echte plekken, stations met perrons, borden en verkeerslichten waar ze echt staan.
+- Uitkijkplekken, een begaanbare blauwe brug bij het Groninger Museum en bewoners die je leren kennen.
+
+### Voertuigen en actie
+- Zichtbare bestuurders en meerijders; instappen, uitstappen en klimmen gaan via de juiste deur.
+- Elke lamp van een voertuig kan apart kapot, en je rijdt nergens meer zomaar doorheen.
+- Wat je op straat ziet, kun je meestal ook meenemen; dat heeft gevolgen.
+- Beter richten en schieten, met een radiowiel en een wapenwiel.
+
+### Verhaal, werk en geld
+- Filmpjes zijn opnieuw geregisseerd en veel meer regels zijn ingesproken.
+- Boerderij, bedrijven, vracht over water en weg, bijbanen en voetbal zijn uitgebreid; slapen levert geen geld meer op.
+
+### Bediening en beeld
+- Vernieuwde menu's en schermen; wat je kunt doen staat bij het ding of de persoon zelf.
+- Het hele spel is met een controller te spelen; fotomodus met ansichtkaartrand.
+- Een kleine launcher haalt na een klik een versie op, controleert en installeert die.
+
+### Soepeler
+- Minder haperingen: meer wordt achter het laadscherm klaargezet en op Windows en Linux zitten de shaders al bij het spel.
+
+### Samen spelen
+- Niets is alleen voor de host: verwijderen is een stemming, gezocht-niveau, geld en voortgang zijn per speler.
+- Robuuster bij wegvallen en bij een trage verbinding; bezoek in elkaars safehuis en lading voor elkaar vervoeren.
+
 ## [0.74.1] - 2026-12-27
 - Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
 - Drukke scheepvaart houdt een beweegbare brug niet meer minutenlang dicht voor het verkeer: na een opening krijgen auto's en voetgangers minstens een minuut de brug, een opening duurt korter en de delen van één brug gaan tegelijk open en dicht. Boten wachten ervoor; toeteren kan weer na 25 seconden. Samen spelen: de brugstand is van de wereld en voor iedereen gelijk, ook de toeter van een gast wordt onthouden.
