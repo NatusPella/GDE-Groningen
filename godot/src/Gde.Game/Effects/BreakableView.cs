@@ -68,6 +68,11 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
             foreach (var (key, broken) in breakables.Broken)
                 // a taken one is simply gone, nothing flies
                 if (Knock(key, true) is { } fallen && broken.Speed >= 0) Throw(fallen, broken);
+            _back.Clear();
+            foreach (var key in streamer.Dark)
+                if (!breakables.Dark.ContainsKey(key)) _back.Add(key);
+            foreach (var key in _back) streamer.Darken(key, false);
+            foreach (var key in breakables.Dark.Keys) streamer.Darken(key, true);
         }
         var (ox, oy) = origin();
         for (var i = _bodies.Count - 1; i >= 0; i--)
@@ -106,7 +111,7 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
         }
         var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = fallen.Mesh ?? streamer.Furniture(fallen.Kind), InstanceCount = 1 };
         multi.SetInstanceTransform(0, Transform3D.Identity);
-        multi.SetInstanceCustomData(0, fallen.Tint);
+        multi.SetInstanceCustomData(0, TileStreamer.IsLamp(fallen.Kind) ? TileStreamer.DeadLamp : fallen.Tint);
         var node = new MultiMeshInstance3D { Multimesh = multi };
         AddChild(node);
         var direction = new Vector3((float)broken.Nx, 0, (float)broken.Ny);

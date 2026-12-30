@@ -417,6 +417,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                     | ((b.Lamps & 128) != 0 ? VehicleLights.Left : VehicleLights.None) | ((b.Lamps & 256) != 0 ? VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
+                    | (driven && b.Speed < -0.3 ? VehicleLights.Reversing : VehicleLights.None)
+                    | Models.With(VehicleLights.None, (Gde.Vehicles.LampParts)b.Broken)
                     | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
         }
     }

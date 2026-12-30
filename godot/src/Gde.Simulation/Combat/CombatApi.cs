@@ -14,6 +14,8 @@ public interface ICombatSurroundings
     bool WallOnPath(WorldPos from, WorldPos to, out WorldPos where) { where = to; return false; }
     /// <summary>First vehicle a bullet crosses; Where is the entry point.</summary>
     bool VehicleOnPath(WorldPos from, WorldPos to, PlayerId shooter, out EntityId vehicle, out WorldPos where) { vehicle = default; where = to; return false; }
+    /// <summary>The first standing street lamp whose post the bullet crosses.</summary>
+    bool LampOnPath(WorldPos from, WorldPos to, out long key, out WorldPos where) { key = 0; where = to; return false; }
     /// <summary>During a mission going down costs nothing.</summary>
     bool MissionActive(PlayerId player) => false;
     /// <summary>Nearest place to come round after going down.</summary>

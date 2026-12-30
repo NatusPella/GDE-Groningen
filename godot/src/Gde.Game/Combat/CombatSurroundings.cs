@@ -122,6 +122,14 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
         return t is >= 0 and <= 1;
     }
 
+    public bool LampOnPath(WorldPos from, WorldPos to, out long key, out WorldPos where)
+    {
+        (key, where) = (0, to);
+        return Breakables is not null && Breakables.LampOnPath(from, to, out key, out where);
+    }
+
+    public Gde.Breakables.BreakableSystem? Breakables { get; set; }
+
     public bool MissionActive(PlayerId player) => missionActive(player);
 
     public WorldPos Hospital(WorldPos from)

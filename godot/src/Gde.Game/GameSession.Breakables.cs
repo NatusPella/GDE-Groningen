@@ -17,6 +17,7 @@ public sealed partial class GameSession
         Simulation.Add(Breakables = new BreakableSystem(Vehicles, field) { Traffic = Traffic });
         Simulation.Add(new KnockOverPay(Economy.Wallet));
         Pedestrians.Props = Breakables;
+        CombatSurroundings.Breakables = Breakables;
         Traffic.Standing = Vehicles;
         AddClosureBars(field);
     }

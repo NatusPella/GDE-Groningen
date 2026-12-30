@@ -15,7 +15,7 @@ internal sealed class BreakableSection(GameSession session, Interest interest) :
     public void Capture(RecordWriter records)
     {
         if (interest.Look().Count == 0) return;
-        foreach (var b in session.Breakables.Broken.Values)
+        foreach (var b in session.Breakables.Broken.Values.Concat(session.Breakables.Dark.Values))
         {
             if (!interest.Near(b.X, b.Y, Reach)) continue;
             var w = records.Begin(b.Key);
