@@ -12,16 +12,16 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
 }
 
 // the street furniture, detail and clutter on their own (StreetExport.cs)
-if (args is ["street", var streetWorld, var streetFile])
+if (args is ["street", var streetWorld, var streetOne, var streetFile])
 {
-    StreetExport.Write(streetFile, streetWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    StreetExport.Write(streetFile, streetWorld, streetOne, FindGame() ?? throw new InvalidOperationException("game directory not found"));
     return 0;
 }
 
 // the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with the script of before the port)
-if (args is ["signs", var signWorld, var signFile, .. var signOptions])
+if (args is ["signs", var signWorld, var signOne, var signFile, .. var signOptions])
 {
-    SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"),
+    SignExport.Write(signFile, signWorld, signOne, FindGame() ?? throw new InvalidOperationException("game directory not found"),
         signOptions.Contains("--first-block-junctions"), thin: !signOptions.Contains("--unthinned"));
     return 0;
 }
@@ -368,8 +368,8 @@ static Scenery LoadScenery(string? file, string? game, string input, string worl
     Directory.CreateDirectory(output);
     try
     {
-        StreetExport.Write(export, input, game);
-        SignExport.Write(export, input, game);
+        StreetExport.Write(export, input, world, game);
+        SignExport.Write(export, input, world, game);
         SceneryExport.Complete(export, world, game);
         return Scenery.Load(export);
     }

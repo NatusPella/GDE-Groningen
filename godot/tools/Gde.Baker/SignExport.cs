@@ -26,16 +26,16 @@ internal static class SignExport
     /// <param name="file">The scenery file; made when it is not there.</param>
     /// <param name="firstBlockJunctions">As the old script did: build the junctions once, from the roads of the first block, so
     /// that the signs of the junction rules are missing outside it. Only to compare with that script.</param>
-    public static void Write(string file, string jsWorld, string game, bool firstBlockJunctions = false, bool thin = true)
+    public static void Write(string file, string jsWorld, string world, string game, bool firstBlockJunctions = false, bool thin = true)
     {
         var scenery = File.Exists(file) && new FileInfo(file).Length > 0 ? JsonNode.Parse(File.ReadAllBytes(file))!.AsObject() : [];
         var catalog = JsonNode.Parse(File.ReadAllBytes(Path.Combine(game, "..", "godot", "data-src", "scenery", "signs.json")))!.AsObject()
             .Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
         var map = new DetailMap(jsWorld);
-        var towns = Towns(jsWorld);
-        var crossings = Crossings(jsWorld);
+        var towns = Towns(world);
+        var crossings = Crossings(world);
         var lights = map.Places("trafficLights").Select(l => (Number(l["x"]), Number(l["y"]), l.GetValueOrDefault("bike") is true or JsonElement { ValueKind: JsonValueKind.True })).ToList();
-        var facilities = new Facilities(game, map.Bounds, Built(jsWorld));
+        var facilities = new Facilities(game, map.Bounds, Built(world));
         var real = Mapillary.Load(Path.Combine(game, "..", "godot", "data-src", "scenery", "mapillary_borden.json.gz"));
 
         var all = map.AllTiles().ToHashSet();
@@ -332,28 +332,25 @@ internal static class SignExport
         }
     }
 
-    // ---------------------------------------------------------------- the built world
+    // ---------------------------------------------------------------- the one world (WorldExport.cs)
 
-    private static JsonDocument Index(string jsWorld, string name) => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jsWorld, name)));
+    private static JsonDocument Index(string world) => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, "index.json")));
 
-    // facilities.js: what lies in a built-up tile of the province layer is the built world too
-    private static Func<double, double, bool> Built(string jsWorld)
+    // facilities.js: what lies in a built-up tile is the built world too; "built" marks a tile that only the other
+    // layer of the world build called built-up (WorldExport.cs)
+    private static Func<double, double, bool> Built(string world)
     {
-        var tiles = new HashSet<(int, int)>();
-        foreach (var name in (string[])["index.json", "index-provincie.json"])
-        {
-            using var index = Index(jsWorld, name);
-            foreach (var t in index.RootElement.GetProperty("tiles").EnumerateObject())
-                if (t.Value.TryGetProperty("flags", out var flags) && (flags.GetInt32() & 4) != 0)
-                    tiles.Add((t.Value.GetProperty("i").GetInt32(), t.Value.GetProperty("j").GetInt32()));
-        }
+        using var index = Index(world);
+        var tiles = index.RootElement.GetProperty("tiles").EnumerateObject().Select(t => t.Value)
+            .Where(t => t.TryGetProperty("built", out _) || t.TryGetProperty("flags", out var flags) && (flags.GetInt32() & 4) != 0)
+            .Select(t => (t.GetProperty("i").GetInt32(), t.GetProperty("j").GetInt32())).ToHashSet();
         return (x, y) => tiles.Contains(((int)Math.Floor((x - OriginX) / 1000), (int)Math.Floor((y - OriginY) / 1000)));
     }
 
-    // worldplaces.js worldTownSigns: the places of the province layer that a board names
-    private static List<Town> Towns(string jsWorld)
+    // worldplaces.js worldTownSigns: the places of the world that a board names
+    private static List<Town> Towns(string world)
     {
-        using var index = Index(jsWorld, "index-provincie.json");
+        using var index = Index(world);
         var result = new List<Town>();
         if (!index.RootElement.GetProperty("global").TryGetProperty("places", out var places)) return result;
         var density = new Dictionary<string, double> { ["city"] = 2200, ["town"] = 2000, ["village"] = 1500, ["hamlet"] = 1200 };
@@ -373,37 +370,34 @@ internal static class SignExport
         return result;
     }
 
-    // the level crossings of the city and of the land file of the province, without the roads of cyclists and walkers
-    private static List<Crossing> Crossings(string jsWorld)
+    // the level crossings of the world's global blob and of its land file, without the roads of cyclists and walkers
+    private static List<Crossing> Crossings(string world)
     {
         var rows = new List<JsonElement>();
-        using (var index = Index(jsWorld, "index.json"))
+        using var index = Index(world);
+        var global = index.RootElement.GetProperty("global");
+        var pack = index.RootElement.GetProperty("packs").GetProperty(global.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
+        var bytes = new byte[global.GetProperty("len").GetInt32()];
+        using (var f = File.OpenRead(Path.Combine(world, pack)))
         {
-            var global = index.RootElement.GetProperty("global");
-            var pack = index.RootElement.GetProperty("packs").GetProperty(global.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var bytes = new byte[global.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(jsWorld, pack)))
-            {
-                f.Position = global.GetProperty("off").GetInt64();
-                f.ReadExactly(bytes);
-            }
-            foreach (var meta in Gdt.ReadMeta(bytes))
-                foreach (var holder in (JsonElement?[])[meta, meta.TryGetProperty("meta", out var m) ? m : null])
-                    if (holder is { } h && h.TryGetProperty("levelCrossings", out var list) && list.ValueKind == JsonValueKind.Array)
-                        rows.AddRange(list.EnumerateArray().Select(e => e.Clone()));
+            f.Position = global.GetProperty("off").GetInt64();
+            f.ReadExactly(bytes);
         }
+        foreach (var meta in Gdt.ReadMeta(bytes))
+            foreach (var holder in (JsonElement?[])[meta, meta.TryGetProperty("meta", out var m) ? m : null])
+                if (holder is { } h && h.TryGetProperty("levelCrossings", out var list) && list.ValueKind == JsonValueKind.Array)
+                    rows.AddRange(list.EnumerateArray().Select(e => e.Clone()));
         var own = rows.Count;
-        using (var index = Index(jsWorld, "index-provincie.json"))
-            if (index.RootElement.GetProperty("global").TryGetProperty("landFile", out var name))
-            {
-                using var land = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jsWorld, name.GetString()!)));
-                if (land.RootElement.TryGetProperty("levelCrossings", out var list))
-                    foreach (var c in list.EnumerateArray())
-                    {
-                        double x = c.GetProperty("x").GetDouble(), y = c.GetProperty("y").GetDouble();
-                        if (!rows.Take(own).Any(o => Hypot(o.GetProperty("x").GetDouble() - x, o.GetProperty("y").GetDouble() - y) < 30)) rows.Add(c.Clone());
-                    }
-            }
+        if (global.TryGetProperty("landFile", out var name))
+        {
+            using var land = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, name.GetString()!)));
+            if (land.RootElement.TryGetProperty("levelCrossings", out var list))
+                foreach (var c in list.EnumerateArray())
+                {
+                    double x = c.GetProperty("x").GetDouble(), y = c.GetProperty("y").GetDouble();
+                    if (!rows.Take(own).Any(o => Hypot(o.GetProperty("x").GetDouble() - x, o.GetProperty("y").GetDouble() - y) < 30)) rows.Add(c.Clone());
+                }
+        }
         return rows.Select(c => new Crossing(c.GetProperty("x").GetDouble(), c.GetProperty("y").GetDouble(),
             !c.TryGetProperty("roads", out var roads) ? [] : roads.EnumerateArray()
                 .Where(r => !(r.TryGetProperty("cat", out var cat) && cat.GetString() is "cycle" or "foot"))

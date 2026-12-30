@@ -52,6 +52,11 @@ internal static class WorldExport
         foreach (var (key, t) in merged["tiles"]!.AsObject()) tiles[key] = t!.DeepClone();
         foreach (var (key, t) in landTiles) tiles[key] = t!.DeepClone();
         foreach (var (key, t) in merged["tiles"]!.AsObject()) if (Truthy(t!["fill"])) tiles[key] = t!.DeepClone();
+        // the entries under the pinned tiles go, but what they called built-up stays so (SignExport.cs)
+        var builtUp = land["tiles"]!.AsObject().Where(t => Truthy(t.Value!["in"]) && ((int)t.Value!["flags"]! & 4) != 0)
+            .Select(t => ((int)t.Value!["i"]!, (int)t.Value!["j"]!)).ToHashSet();
+        foreach (var (_, t) in tiles)
+            if (((int)t!["flags"]! & 4) == 0 && builtUp.Contains(((int)t["i"]!, (int)t["j"]!))) t.AsObject()["built"] = true;
         var global = land["global"]!.DeepClone().AsObject();
         foreach (var key in new[] { "pack", "off", "len", "raw", "hash" }) global[key] = merged["global"]![key]?.DeepClone();
         foreach (var key in new[] { "city", "overlays", "missing", "empty" }) global.Remove(key);

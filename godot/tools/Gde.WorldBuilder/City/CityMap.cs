@@ -189,8 +189,8 @@ internal sealed class CityMap
     // kaartHindernis: what stands under a deck keeps the track from being filled up there
     private static Func<double, double, string?> Obstacle(SpatialGrid<Row> roads, SpatialGrid<Row> buildings) => (x, y) =>
     {
-        if (OnGroundRoad(roads, x, y, 0.5)) return "weg op maaiveld onder het dek";
-        return InBuilding(buildings, x, y, 1) ? "gebouw onder het dek" : null;
+        if (OnGroundRoad(roads, x, y, 0.5)) return "road at ground level under the deck";
+        return InBuilding(buildings, x, y, 1) ? "building under the deck" : null;
     };
 
     private static List<(double X, double Y, double R)> Pins(CityMap map)

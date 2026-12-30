@@ -17,5 +17,6 @@ git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/street_export.mjs" > "$stre
 git -C "$GODOT_DIR" show "$old:godot/tools/Gde.Baker/scenery_export.mjs" | sed 's/street_export\.mjs/street_export_reference_tmp.mjs/' > "$script"
 node --max-old-space-size=8000 "$script" "$world" "$work/script.json"
 cd "$GODOT_DIR"
-"$DOTNET" run --project tools/Gde.Baker -c Release -- signs "$world" "$work/baker.json" --first-block-junctions --unthinned
+"$DOTNET" run --project tools/Gde.Baker -c Release -- world "$world" "$work/one"
+"$DOTNET" run --project tools/Gde.Baker -c Release -- signs "$world" "$work/one" "$work/baker.json" --first-block-junctions --unthinned
 "$DOTNET" run --project tools/Gde.Baker -c Release -- compare-signs "$work/script.json" "$work/baker.json" tools/Gde.Baker/signs-known-differences.txt

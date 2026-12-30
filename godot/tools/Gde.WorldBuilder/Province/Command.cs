@@ -58,7 +58,7 @@ internal static class ProvinceCommand
                 foreach (var section in Gdt.Decode(city.Raw((Row)tile!)).Sections.Where(s => s.Type == 6))
                     foreach (var row in section.Rows!.Cast<Row>())
                         if (Js.Points(row.Get("pts")) is { Length: > 1 } p) cityRails.Add(p);
-            if (cityRails.Count == 0) Console.WriteLine("  let op: geen stadse rails in de stadstegels; het spoor van de provincie wordt niet op de stadse track geknipt");
+            if (cityRails.Count == 0) Console.WriteLine("  note: no city rails in the city tiles; the province track is not cut on the city track");
         }
         var sources = new Sources(root, province, cover, cityRails, Has("--terrain") && Environment.GetEnvironmentVariable("GDE_RELIEF") != "0",
             Has("--flat"), !Has("--no-fill"));

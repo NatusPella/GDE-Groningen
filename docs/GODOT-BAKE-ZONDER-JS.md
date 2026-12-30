@@ -77,7 +77,7 @@ Los sinds 29-12: de C#-tests (vergelijkingen met de game slaan zich over als `ga
 
 `bash godot/scripts/signs_equivalence_test.sh <JS-wereld>` draait het script van voor de port en de C#-regels op dezelfde
 wereld en vergelijkt ze (`Gde.Baker compare-signs`, tolerantie 5 cm en 0,02 rad). Alleen een verschil dat niet in
-`tools/Gde.Baker/signs-known-differences.txt` staat, laat de test falen. Met de hand: `Gde.Baker signs <JS-wereld> <uit.json>`.
+`tools/Gde.Baker/signs-known-differences.txt` staat, laat de test falen. Met de hand: `Gde.Baker signs <gebouwde wereld> <wereld van de stap "world"> <uit.json>`.
 
 Gemeten op 29-12 op de provinciewereld (script / C#): borden 26.789 / 26.784, plaatsnaamborden 7.688 / 7.686,
 vestingdecor 71 / 71, straatbeeldtellers gelijk. Verschillen: 22 borden weg en 17 erbij (overwegen: een andere weg bij de

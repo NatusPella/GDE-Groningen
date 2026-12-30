@@ -68,9 +68,9 @@ internal sealed class StreetExport : IStreetMap
     public IReadOnlyList<Point> Horeca { get; }
     public IReadOnlyList<(string Name, double X, double Y)> Neighbourhoods { get; }
 
-    private StreetExport(string world, string game)
+    private StreetExport(string jsWorld, string world, string game)
     {
-        _map = new DetailMap(world);
+        _map = new DetailMap(jsWorld);
         _writer = new BinaryWriter(_data);
         static double N(IReadOnlyDictionary<string, object?> row, string key) =>
             row.GetValueOrDefault(key) is JsonElement e ? e.GetDouble() : Convert.ToDouble(row.GetValueOrDefault(key), System.Globalization.CultureInfo.InvariantCulture);
@@ -110,7 +110,7 @@ internal sealed class StreetExport : IStreetMap
     private static List<SignPlace> SignPlaces(string world)
     {
         var result = new List<SignPlace>();
-        using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, "index-provincie.json")));
+        using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, "index.json")));
         if (!index.RootElement.GetProperty("global").TryGetProperty("places", out var places)) return result;
         foreach (var p in places.EnumerateArray())
         {
@@ -127,9 +127,9 @@ internal sealed class StreetExport : IStreetMap
     }
 
     /// <summary>Writes <paramref name="file"/> (the road works) and <paramref name="file"/>.street.</summary>
-    public static void Write(string file, string world, string game)
+    public static void Write(string file, string jsWorld, string world, string game)
     {
-        var export = new StreetExport(world, game);
+        var export = new StreetExport(jsWorld, world, game);
         var tiles = export._map.AllTiles().ToHashSet();
         var blocks = export._map.AllTiles().Select(t => (I: (int)Math.Floor(t.I / (double)Block), J: (int)Math.Floor(t.J / (double)Block))).Distinct().ToList();
         var done = 0;
