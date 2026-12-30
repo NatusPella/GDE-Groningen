@@ -19,13 +19,27 @@ const CAST = {
   Agent: { voice: 'Sadachbia', who: 'man from Groningen (Agent)', accent: GRO_ACCENT },
   '~m': { voice: 'Alnilam', who: 'Groningse agent', accent: GRO_ACCENT },
 };
-const SPEAKERS = { 'speaker.tammo': 'Tammo', 'speaker.tessa': 'Anita', 'speaker.streamer': 'Jelmer', 'speaker.sjoerd': 'Sjoerd' };
+const SPEAKERS = {
+  'speaker.tammo': 'Tammo',
+  'speaker.tessa': 'Anita',
+  'speaker.streamer': 'Jelmer',
+  'speaker.sjoerd': 'Sjoerd',
+};
 
 const jobs = [];
 function job(speaker, line, tag, out = 'lines', extra = {}) {
   const c = CAST[speaker];
-  const slug = line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
-  const hash = [...`${speaker}|${line}`].reduce((h, ch) => Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0, 2166136261).toString(16).padStart(8, '0');
+  const slug = line
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 32);
+  const hash = [...`${speaker}|${line}`]
+    .reduce((h, ch) => Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0, 2166136261)
+    .toString(16)
+    .padStart(8, '0');
   const folder = speaker === '~m' ? 'bubbles/m' : speaker.toLowerCase();
   jobs.push({
     key: `${speaker}|${line}`,
@@ -62,7 +76,8 @@ scene('story.scene.M05.3.10', 'droog, zachtjes');
 for (const id of ['M06:stage1', 'M06:stage14']) {
   const found = scenes.find((s) => s.id === id);
   if (!found) throw new Error(`no scene ${id}`);
-  for (const l of found.lines) job(SPEAKERS[l.speaker], text[l.text], id === 'M06:stage1' ? 'gedempt, gespannen' : 'gehaast, roepend');
+  for (const l of found.lines)
+    job(SPEAKERS[l.speaker], text[l.text], id === 'M06:stage1' ? 'gedempt, gespannen' : 'gehaast, roepend');
 }
 // the goal of a stage is read by whoever is the companion
 for (const key of ['story.M02.stage1.say', 'story.M03.stage6.say'])
