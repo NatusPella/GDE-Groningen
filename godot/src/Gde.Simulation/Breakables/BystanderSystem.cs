@@ -21,6 +21,8 @@ public sealed class BystanderSystem(VehicleSystem vehicles) : ISystem
 {
     private const double BodyRadius = 0.35, Reach = 8;
     private const int StaleTicks = 30;
+    /// <summary>The channel of police officers on foot (StreetChannel.Police).</summary>
+    public const int PoliceChannel = 14;
 
     private readonly Dictionary<long, (double X, double Y, long Tick)> _present = [];
     private readonly Dictionary<long, Bystander> _hit = [];
@@ -45,7 +47,7 @@ public sealed class BystanderSystem(VehicleSystem vehicles) : ISystem
     /// <summary>For a guest, who does not tick: asks the host about whoever the own car drives into.</summary>
     public void Detect(PlayerId driver, VehicleSpec spec, double x, double y, double heading, double speed, Action<ICommand> send)
     {
-        _now++;
+        if (++_now % 128 == 0) Forget();
         if (Math.Abs(speed) <= 0.3) return;
         foreach (var (key, p) in _present)
             if (_now - p.Tick <= StaleTicks && !_hit.ContainsKey(key) && Inside(spec, x, y, heading, p.X, p.Y, out _, out _, out _))
@@ -66,6 +68,8 @@ public sealed class BystanderSystem(VehicleSystem vehicles) : ISystem
     public void Tick(SimContext context)
     {
         _now = context.Tick;
+        // walkers come and go, so who was not drawn for a while is forgotten
+        if (context.Tick % 128 == 0) Forget();
         foreach (var (key, b) in _hit)
             if ((context.Tick - b.Tick) * context.Delta >= (b.Speed >= PedestrianSystem.HitMinSpeed ? PedestrianSystem.DeadSeconds : 4))
                 _hit.Remove(key);
@@ -82,6 +86,12 @@ public sealed class BystanderSystem(VehicleSystem vehicles) : ISystem
                 if (Inside(v.Spec, v.X, v.Y, v.Heading, x, y, out var nx, out var ny, out var depth)) Strike(key, x, y, nx, ny, depth, v, context);
             }
         }
+    }
+
+    private void Forget()
+    {
+        foreach (var (key, p) in _present)
+            if (_now - p.Tick > StaleTicks) _present.Remove(key);
     }
 
     private void Strike(long key, double x, double y, double nx, double ny, double depth, Vehicle v, SimContext context)
@@ -102,6 +112,8 @@ public sealed class BystanderSystem(VehicleSystem vehicles) : ISystem
         var dead = light ? speed >= 16 : speed >= PedestrianSystem.FlingSpeed;
         var where = new WorldPos(x, y, v.Z);
         v.Speed *= light ? 0.6 : 0.94;
+        if (key >> 56 == PoliceChannel)
+            context.Publish(new PedestrianImpact(new EntityId(key & 0x00FF_FFFF_FFFF_FFFF), speed, new WorldPos(v.X, v.Y, v.Z)));
         context.Publish(new PedestrianRunOver(new EntityId(0), where, dx / h, dy / h, speed, dead, light, v.Driver));
         if (v.Driver is { } driver && (dead || !light))
             context.Publish(new PoliceOffence(driver, dead ? Offence.PedKill : Offence.PedHit, where));

@@ -153,8 +153,8 @@ public partial class Main
             if (unit.Kind == PoliceUnitKind.Foot)
             {
                 if (CrewOut(PoliceFoot + unit.Id, 0, unit.Position, out var stepping)) CrewFigure(PoliceFoot + unit.Id, stepping, unit.Id);
-                else _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
-                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move);
+                else { _people.Channel = Characters.StreetChannel.Police; _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
+                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
             }

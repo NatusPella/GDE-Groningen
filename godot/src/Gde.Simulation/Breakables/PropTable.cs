@@ -5,7 +5,7 @@ namespace Gde.Breakables;
 /// <summary>How a kind of street furniture behaves when hit (game/js/impactclasses.js); half is per unit of length for stretched kinds.</summary>
 public sealed record PropClass(double Radius, double Height, double Mass, double BreakSpeed, double BreakCost,
     double Half = 0, bool Topple = false, bool Slide = false, double Glance = 0, double MinBreakKg = 0,
-    bool Soft = false);
+    bool Soft = false, bool CarsOnly = false);
 
 public static class PropTable
 {

@@ -10,6 +10,7 @@ public partial class Main
 {
     private DecorView? _decor;
     private BreakableView? _breakableView;
+    private StreetSolids? _streetSolids;
     private FireBasketView? _baskets;
     private SummerBreeze? _breeze;
 
@@ -17,6 +18,7 @@ public partial class Main
     {
         AddChild(_breakableView = new BreakableView(_session, _streamer, () => (_originX, _originY)));
         CharacterRenderer.Cars = _session.Bystanders;
+        AddChild(_streetSolids = new StreetSolids(_session, _breakableView, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(new CameraPosts(_session, _breakableView, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(_decor = new DecorView(_session, Me, _people, Translate, () => (_originX, _originY), () => (FocusX, FocusY)) { PropBuilt = StandDecorProp });
         AddChild(new MarktSigns(_session, () => (_originX, _originY), () => (FocusX, FocusY)));

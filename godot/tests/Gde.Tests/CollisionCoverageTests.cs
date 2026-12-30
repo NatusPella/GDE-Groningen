@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Gde.Breakables;
 using Gde.Core;
 using Gde.Vehicles;
@@ -16,6 +17,44 @@ public static class CollisionCoverageTests
     {
         foreach (var (id, what) in PropTable.Things)
             Check.That(what is not null || NoBody.Contains(id), $"{id}: give it a collision class in PropTable.Things");
+    }
+
+    private static string Sources()
+    {
+        var at = new DirectoryInfo(AppContext.BaseDirectory);
+        while (at is not null && !Directory.Exists(Path.Combine(at.FullName, "src", "Gde.Game"))) at = at.Parent;
+        Check.That(at is not null, "the sources of the game were not found");
+        return Path.Combine(at!.FullName, "src", "Gde.Game");
+    }
+
+    [Test]
+    public static void EveryClassThatDrawsSaysWhatACarDoesWithIt()
+    {
+        var draws = new Regex(@"new (Multi)?MeshInstance3D\b|(Multi)?MeshInstance3D\??\s+\w+\s*(=\s*new\b|=>\s*new\(|\{)|(Multi)?MeshInstance3D\s+\w+\([^)]*\)\s*(=>|\r?\n?\s*\{)");
+        var named = new Regex(@"^(?:public |internal )?(?:sealed |abstract |static )*(?:partial )?(?:class|record|struct) (\w+)", RegexOptions.Multiline);
+        foreach (var file in Directory.EnumerateFiles(Sources(), "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || file.EndsWith("StreetSolids.cs")) continue;
+            var text = File.ReadAllText(file);
+            if (!draws.IsMatch(text)) continue;
+            var classes = named.Matches(text).Select(m => m.Groups[1].Value).ToList();
+            var known = classes.Any(c => SolidCoverage.Solid.Contains(c) || SolidCoverage.Parts.Contains(c) || SolidCoverage.Exempt.ContainsKey(c));
+            // a stage is solid through the class it is built on
+            Check.That(known || text.Contains(": ActivityStage"),
+                $"{Path.GetFileName(file)} draws meshes: name its class in SolidCoverage, as solid or with why not");
+        }
+    }
+
+    [Test]
+    public static void TheSizeOfAThingDecidesItsCollision()
+    {
+        Check.That(SolidShapes.Classify(0.1, 0.1, 0, 2.5) == SolidShape.Pole, "a post");
+        Check.That(SolidShapes.Classify(3, 3, 0, 0.05) == SolidShape.None, "paint on the ground");
+        Check.That(SolidShapes.Classify(8, 0.2, 3, 4) == SolidShape.None, "a banner overhead");
+        Check.That(SolidShapes.Classify(2.4, 1.2, 0, 2.3) == SolidShape.Stall, "a stall");
+        Check.That(SolidShapes.Classify(6, 3, 0, 3) == SolidShape.Solid, "a stage stops a car");
+        var made = SolidShapes.Make(SolidShape.Medium, 10, 10, 0, 0, 0.4, 0.5, 0.9);
+        Check.That(made.Class.CarsOnly && made.Class.BreakSpeed < 5, "it breaks, for cars only");
     }
 
     [Test]

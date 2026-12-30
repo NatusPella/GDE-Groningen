@@ -52,7 +52,7 @@ public static class Replication
     private static readonly HashSet<Type> HandWritten =
     [
         typeof(DriveCommand), typeof(EnterVehicle), typeof(ExitVehicle), typeof(SwapVehicle), typeof(SwitchSeat), typeof(StartMission), typeof(ChooseOption),
-        typeof(StoryAct), typeof(PickStoryStep), typeof(SceneFinished), typeof(Gde.Breakables.StrikeBystander),
+        typeof(StoryAct), typeof(PickStoryStep), typeof(SceneFinished), typeof(Gde.Breakables.StrikeBystander), typeof(Gde.Breakables.PlaceSolid),
         typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleNotice), typeof(VehicleAlarm), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
         typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
         typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
@@ -95,6 +95,15 @@ public static class Replication
         registry.Command<ExitVehicle>("game.exit", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new ExitVehicle(p));
         registry.Command<Gde.Breakables.StrikeBystander>("game.bystander", static (w, c) => { w.I64(c.Key); w.Position(new WorldPos(c.X, c.Y)); },
             static (ref PacketReader r, PlayerId p) => { var key = r.I64(); var at = r.Position(); return new Gde.Breakables.StrikeBystander(p, key, at.X, at.Y); });
+        registry.Command<Gde.Breakables.PlaceSolid>("game.solid", static (w, c) =>
+            {
+                w.Byte((byte)c.Shape); w.Position(new WorldPos(c.X, c.Y, c.Z)); w.F32((float)c.Heading); w.F32((float)c.Radius); w.F32((float)c.Half); w.F32((float)c.Height);
+            },
+            static (ref PacketReader r, PlayerId p) =>
+            {
+                var shape = (Gde.Breakables.SolidShape)r.Byte(); var at = r.Position();
+                return new Gde.Breakables.PlaceSolid(p, shape, at.X, at.Y, at.Height, r.F32(), r.F32(), r.F32(), r.F32());
+            });
         registry.Command<SwapVehicle>("game.swap", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new SwapVehicle(p));
         registry.Command<SwitchSeat>("game.seat", static (w, c) => w.I32(c.Seat), static (ref PacketReader r, PlayerId p) => new SwitchSeat(p, r.I32()));
         registry.Command<StartMission>("game.mission", static (w, c) => { w.String(c.Step); w.Byte(c.Help ? (byte)1 : (byte)0); },

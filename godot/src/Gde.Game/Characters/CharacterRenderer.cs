@@ -478,7 +478,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             var key = (long)Channel << 56 ^ id;
             cars.Present(key, position.X, position.Y);
-            if (struck = cars.TryHit(key, out hit))
+            // a police officer is downed by the police itself
+            if ((struck = cars.TryHit(key, out hit)) && Channel != StreetChannel.Police)
             {
                 if (hit.Speed >= Gde.Pedestrians.PedestrianSystem.HitMinSpeed) (action, speed) = (CharacterAction.Down, 0);
                 else position = position with { X = hit.X, Y = hit.Y };
@@ -1102,11 +1103,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (down)
         {
             if (body.Ragdoll.Rising) return Stand(person, body);
-            body.Ragdoll.Advance(delta, (x, z) =>
-            {
-                var (ground, water) = Surface!(new WorldPos(body.Anchor.X + x, body.Anchor.Y + z, body.Anchor.Height));
-                return ((float)(ground - body.Anchor.Height), water);
-            });
+            Advance(body, delta);
         }
         else
         {
@@ -1117,12 +1114,32 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         return true;
     }
 
+    // on its own: inside Fall the closure would be made for every person of every frame
+    private void Advance(CharacterRagdolls.Body body, float delta) => body.Ragdoll.Advance(delta, (x, z) =>
+    {
+        var (ground, water) = Surface!(new WorldPos(body.Anchor.X + x, body.Anchor.Y + z, body.Anchor.Height));
+        return ((float)(ground - body.Anchor.Height), water);
+    });
+
     private bool Stand(Person person, CharacterRagdolls.Body body)
     {
         _ragdolls.Release(body);
         person.Body = null;
         person.Anim.Force(person.Action == CharacterAction.Down ? AnimState.Knockdown : AnimState.Idle);
         return false;
+    }
+
+    // one delegate for everybody: a closure per near walker per frame fills the heap
+    private Func<Vector3, float>? _lift;
+    private Basis _liftTurned;
+    private WorldPos _liftAt;
+    private float _liftTall;
+
+    private float Lift(Vector3 foot)
+    {
+        var offset = _liftTurned * foot;
+        var there = Surface!(new WorldPos(_liftAt.X + offset.X, _liftAt.Y + offset.Z, _liftAt.Height));
+        return there.Water ? 0 : (float)(there.Ground - _liftAt.Height) / _liftTall;
     }
 
     private void Add(Person person, float blend, double originX, double originY, Vector3 eye, Vector3 forward, double delta)
@@ -1185,12 +1202,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             }
             Func<Vector3, float>? lift = null;
             if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
-                lift = foot =>
-                {
-                    var offset = turned * foot;
-                    var there = surface(new WorldPos(world.X + offset.X, world.Y + offset.Z, world.Height));
-                    return there.Water ? 0 : (float)(there.Ground - world.Height) / tall;
-                };
+            {
+                (_liftTurned, _liftAt, _liftTall) = (turned, world, tall);
+                lift = _lift ??= Lift;
+            }
             var row = _near.Pose(person.Id * 2 + (person.Player ? 1 : 0), look.Rig, person.Mix, lift, step);
             if (row >= 0)
             {

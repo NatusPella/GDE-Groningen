@@ -259,6 +259,7 @@ public partial class Main : Node3D
             if (Guest)
             {
                 SimulateGuest(delta);
+                if (SeatOf(Me) is { Seat: 0 } car) _streetSolids?.TellHost(Me, car.Vehicle.Position.X, car.Vehicle.Position.Y, Send);
                 if (SeatOf(Me) is { Seat: 0 } own)
                     _session.Bystanders.Detect(Me, own.Vehicle.Spec, own.Vehicle.Position.X, own.Vehicle.Position.Y, own.Vehicle.Heading, own.Vehicle.Speed, Send);
                 WatchTrips(_guestEvents);
