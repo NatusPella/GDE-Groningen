@@ -112,7 +112,11 @@ export function godotLines() {
 
   // side jobs
   const flavor = read('godot/data-src/sidejobs/flavor.json');
-  const walk = (o, f) => { if (o && typeof o === 'object') { f(o); Object.values(o).forEach((v) => walk(v, f)); } };
+  const walk = (o, f) => {
+    if (!o || typeof o !== 'object') return;
+    f(o);
+    for (const v of Object.values(o)) walk(v, f);
+  };
   walk(flavor, (o) => { if (o.boss && Array.isArray(o.intro)) for (const id of o.intro) add('boss', name(o.boss), T[id]); });
   for (const id of ids(/^sidejobs\.flavor\.[a-z]+\.beat\.client\.\d+$|^sidejobs\.fare\..+\.board$/)) shown('client', id, '~m');
 
