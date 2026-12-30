@@ -243,7 +243,8 @@ internal static class Roads
         }
         else width ??= (tags is not null ? TagWidth(tags) : null) ?? spec.Width;
         var roundabout = tags.Str("junction") == "roundabout";
-        var oneway = src.Oneway ?? (tags is not null && (roundabout || Yes(tags.Str("oneway"))));
+        // the same rule as the lanes: a motorway without a oneway tag is one way too
+        var oneway = src.Oneway ?? (tags is not null && IsOneway(hw, tags));
         var bridge = src.Bridge ?? false;
         if (tags is not null && src.Bridge is null)
         {
