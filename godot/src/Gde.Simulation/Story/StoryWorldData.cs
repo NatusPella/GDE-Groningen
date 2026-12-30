@@ -206,7 +206,7 @@ public sealed class StoryWorldData
                     TaskKind.Flight => true,
                     TaskKind.Rail => task.Path.Length > 1 && task.Speed > 0 && task.Reach > 0,
                     TaskKind.Rounds => task.Spots.Length > 0 && task.Rounds.Length >= stage.Count,
-                    _ => signal is "stunt-points" or "landmark" or "garage:resprayed" or "race:podium" or "telling:trein" or "kermis:ride"
+                    _ => signal is "stunt-points" or StorySystem.HomeEntered or "landmark" or "garage:resprayed" or "race:podium" or "telling:trein" or "kermis:ride"
                         || signal.StartsWith("sidejob:", StringComparison.Ordinal)
                         || signal.StartsWith("arrive:shop:", StringComparison.Ordinal) && Shops.ContainsKey(signal["arrive:shop:".Length..]),
                 };

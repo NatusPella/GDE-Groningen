@@ -148,11 +148,12 @@ public static class TransportR16Tests
     }
 
     [Test]
-    public static void TwentyTravelStepsEndWithSomethingToDo()
+    public static void TravelStepsEndWithSomethingToDo()
     {
         var content = StoryContent.Load(Path.Combine(TransitTests.Root(), "godot", "data-src", "story"));
         var acts = content.Steps.Where(s => s.Stages is [.., { Kind: StageKind.Hold, NoFact: StoryFacts.Driving }]).ToList();
-        Check.Equal(20, acts.Count);
+        // h1x-flat no longer ends in an action at the door: walking in is the action
+        Check.Equal(19, acts.Count);
         var texts = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
             File.ReadAllText(Path.Combine(TransitTests.Root(), "godot", "text", "story.arrivals.nl.json")))!;
         foreach (var step in acts)

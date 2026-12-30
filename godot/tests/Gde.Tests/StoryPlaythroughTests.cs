@@ -73,6 +73,7 @@ public static class StoryPlaythroughTests
         public readonly StoryGuide Guide = new();
         private readonly SideJobView _view = new();
         public readonly List<string> Failures = [];
+        public readonly List<(PlayerId Player, string Scene)> Cued = [];
         private string? _refused;
 
         private readonly GameSession? _session;
@@ -131,7 +132,8 @@ public static class StoryPlaythroughTests
                     _session.Step();
                 }
                 foreach (var e in Sim.LastEvents)
-                    if (e is SideJobRefused no) _refused = $"{no.Job}: {no.Why.Id}";
+                    if (e is SceneCued cue) Cued.Add((cue.Player, cue.Scene));
+                    else if (e is SideJobRefused no) _refused = $"{no.Job}: {no.Why.Id}";
                     else if (e is Refused denied) _refused = denied.Why.Id;
                     else if (e is JobEnded or JobFailed) _refused ??= e.GetType().Name;
                     else if (e is MissionFailed f)
@@ -483,6 +485,11 @@ public static class StoryPlaythroughTests
                     if (!run.HasSeen(id) && stage.At!.Contains(new WorldPos(x, y))) { Walk(x, y); break; }
             }
             else if (signal == "telling:trein") Train();
+            else if (signal == StorySystem.HomeEntered)
+            {
+                Walk(stage.At!.X, stage.At.Y);
+                Send(new EnterOwnHome(One));
+            }
             else if (signal == "kermis:ride")
             {
                 Walk(146.6, 62.6);
@@ -574,7 +581,7 @@ public static class StoryPlaythroughTests
             }
         }
 
-        private void Tick(StepDef step)
+        public void Tick(StepDef step)
         {
             var run = Story.Story.MissionOf(One) ?? Story.Story.ActivityOf(One);
             if (run is null)

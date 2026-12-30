@@ -30,7 +30,8 @@ const changes = City.VERANDERINGEN.map((v) => {
     id: v.id,
     kind: v.soort,
     channel: v.kanaal,
-    trigger: v.trigger,
+    // Godot-only: the neighbour's card waits until after the first mission
+    trigger: v.id === 'bankje_flatplein' ? { naStap: 'M01' } : v.trigger,
     from: key(`${base}.from`, v.van),
     announce: key(`${base}.announce`, v.aankondiging),
     diary: key(`${base}.diary`, v.dagboek),
