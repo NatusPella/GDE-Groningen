@@ -256,9 +256,10 @@ public sealed partial class ForumView
         {
             var multi = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours,
                 Mesh = Models.Mesh(spec, lod), InstanceCount = places.Length,
             };
+            Instancing.Whiten(multi);
             for (var i = 0; i < places.Length; i++)
             {
                 var p = places[i];

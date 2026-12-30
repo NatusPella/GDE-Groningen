@@ -2,7 +2,7 @@ using Godot;
 
 namespace Gde.Game.Ui;
 
-public enum UiZone { Top, Bottom, TopRight, TopLeft, AboveSpeed }
+public enum UiZone { Top, Bottom, TopRight, TopLeft, AboveSpeed, Beside }
 
 /// <summary>
 /// The places of the HUD that other views put their lines in. They share one column per place, so the labels of

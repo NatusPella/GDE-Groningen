@@ -72,7 +72,23 @@ public partial class NewGameScreen : TitleSheet
         : base(texts?[new TextKey("ui.e.new.title")] ?? "", cancelled ?? (() => { }), 435) =>
         (_choices, _texts, _settings) = (choices, texts!, settings);
 
-    public override void _Ready() => Tiles();
+    public override void _Ready()
+    {
+        Fit();
+        GetViewport().SizeChanged += Fit;
+        Tiles();
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= Fit;
+
+    // the three tiles need their width: in a small window the sheet takes it from its side margins
+    private void Fit()
+    {
+        var side = Math.Clamp((GetViewportRect().Size.X - TilesWide * UiTheme.TextFactor) / 2, 24, 435);
+        (OffsetLeft, OffsetRight) = (side, -side);
+    }
+
+    private const float TilesWide = 1050;
 
     private string T(string key) => _texts[new(key)];
 

@@ -70,7 +70,7 @@ public static class MapRankTests
         Check.That(spots.Place(0, 0, 36, MapRank.People, "home", out _) == PinFate.Show, "first");
         Check.That(spots.Place(5, 0, 21, MapRank.Services, "shops", out _) == PinFate.Hide, "covered shop");
         Check.That(spots.Place(5, 0, 28, MapRank.People, "zijmissie", out _) == PinFate.Show, "a mission is never left out");
-        Check.That(spots.Place(48, 0, 28, MapRank.Work, "bijbaan", out _) == PinFate.Fade, "touching work fades");
+        Check.That(spots.Place(48, 0, 28, MapRank.Work, "bijbaan", out var over) == PinFate.Cluster && over >= 0, "touching work is counted, not stacked");
         Check.That(spots.Place(200, 0, 21, MapRank.Services, "shops", out _) == PinFate.Show, "free spot");
         Check.That(spots.Place(210, 0, 21, MapRank.Services, "shops", out var winner) == PinFate.Cluster && winner == 2, "same kind is counted");
         spots.Clear();

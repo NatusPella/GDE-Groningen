@@ -293,6 +293,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         var held = mesh.Buffer;
         mesh.InstanceCount *= 2;
         if (InstanceBuffer.Doubled(held) is { } buffer) mesh.Buffer = buffer;
+        Instancing.Whiten(mesh, mesh.InstanceCount / 2);
     }
 
     private Batch BatchFor(VehicleSpec spec, bool rider, VehicleLod lod)
@@ -315,11 +316,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         var mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseCustomData = true,
+            UseCustomData = true, UseColors = Instancing.Colours,
             Mesh = shape,
             InstanceCount = 8,
             VisibleInstanceCount = 0,
         };
+        Instancing.Whiten(mesh);
         parent.AddChild(new MultiMeshInstance3D
         {
             Multimesh = mesh,

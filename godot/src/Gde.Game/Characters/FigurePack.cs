@@ -65,6 +65,8 @@ public sealed class FigurePack
     public bool Held(string item) => _items[item].Hold is not null;
     /// <summary>A shopping bag hangs from the hand; the pack has it as a box against the hip with its handle in the air.</summary>
     public static bool HandBag(string item) => item is "boodschappentas" or "tote";
+    /// <summary>In the second bone slot (which carries no weight) of a bag: it stays upright under the hand (character.gdshader).</summary>
+    public const int HangsFromGrip = -7;
     /// <summary>"hand", "stick" or "ground" for what is carried, else null.</summary>
     public string? HoldOf(string item) => _items[item].Hold;
     public CastFigure Cast(string figure) => _figures[figure].Figure;
@@ -180,8 +182,8 @@ public sealed class FigurePack
             // the coarse cap cuts inside the near head, which is drawn up to the middle distance
             var mesh = colors[color][item.Cap is not null && level == 1 ? 0 : level];
             if (mesh < 0) continue;
-            if (HandBag(id) && Bag is { } carry) into.Add(id, Read(mesh), item.Groups, color, false, false, Hung(Read(mesh).Positions, carry));
-            else if (item.Hold is null) into.Add(id, Read(mesh), item.Groups, color, false, false);
+            if (HandBag(id) && Bag is { } carry) into.Add(id, Read(mesh), item.Groups, color, false, false, Hung(Read(mesh).Positions, carry), hangs: true);
+            else if (item.Hold is null) into.Add(id, id.StartsWith("rugzak", StringComparison.Ordinal) ? Rounded(Read(mesh)) : Read(mesh), item.Groups, color, false, false);
             else if ((item.Hold == "ground" ? Ground : Hand) is { } grip) into.Add(id, Read(mesh), item.Groups, color, false, false, grip);
         }
 
@@ -250,7 +252,10 @@ public sealed class FigurePack
         var (who, meshes) = _figures[figure];
         var rig = who.Female ? 1 : 0;
         var into = new Builder();
-        into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
+        // short hair under a beanie hung out below it in long grey locks, which from behind read as a beard: cropped there
+        var cropped = who.Cap == "beanie" && who.HairStyle == "short";
+        var cut = cropped ? "buzz" : who.HairStyle;
+        into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, cropped || who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
         if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
         var hat = false;
         var put = "";
@@ -264,7 +269,7 @@ public sealed class FigurePack
             hat = mesh >= 0;
             put = worn.Id;
         }
-        var shell = Style(rig, who.HairStyle).Meshes[who.Capped || hat ? 1 : 0];
+        var shell = Style(rig, cut).Meshes[who.Capped || hat ? 1 : 0];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
         into.TrimShoes([]);
         if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
@@ -329,6 +334,70 @@ public sealed class FigurePack
         return new Raw(positions, skin, groups, list);
     }
 
+    // A backpack is built from plain blocks: each block of some size is cut finer and its edges and corners are pulled
+    // in, the middle of every face stays where it was. Straps are not blocks and stay as they are.
+    private static Raw Rounded(Raw raw)
+    {
+        const int Cuts = 4;
+        const float Thick = 0.04f;
+        Vector3 At(int v) => new(raw.Positions[v * 3], raw.Positions[v * 3 + 1], raw.Positions[v * 3 + 2]);
+        var triangles = raw.Indices.Length / 3;
+        // triangles that share a corner are one shape
+        var parent = Enumerable.Range(0, triangles).ToArray();
+        int Root(int t) => parent[t] == t ? t : parent[t] = Root(parent[t]);
+        var seen = new Dictionary<Vector3, int>();
+        for (var i = 0; i < triangles * 3; i++)
+            if (!seen.TryAdd(At(raw.Indices[i]), i / 3)) parent[Root(i / 3)] = Root(seen[At(raw.Indices[i])]);
+        var blocks = new Dictionary<int, (Vector3 Middle, Vector3 Half)>();
+        foreach (var shape in Enumerable.Range(0, triangles).GroupBy(Root))
+        {
+            var corners = shape.SelectMany(t => new[] { At(raw.Indices[t * 3]), At(raw.Indices[t * 3 + 1]), At(raw.Indices[t * 3 + 2]) }).Distinct().ToList();
+            if (corners.Count != 8) continue;
+            var low = corners.Aggregate((a, b) => Vector3.Min(a, b));
+            var high = corners.Aggregate((a, b) => Vector3.Max(a, b));
+            var half = (high - low) / 2;
+            if (2 * Math.Min(half.X, Math.Min(half.Y, half.Z)) > Thick) blocks[shape.Key] = ((low + high) / 2, half);
+        }
+        if (blocks.Count == 0) return raw;
+
+        var positions = new List<float>();
+        var skin = new List<byte>();
+        var groups = new List<ushort>();
+        var indices = new List<int>();
+        for (var t = 0; t < triangles; t++)
+        {
+            int a = raw.Indices[t * 3], b = raw.Indices[t * 3 + 1], c = raw.Indices[t * 3 + 2];
+            var block = blocks.TryGetValue(Root(t), out var found) ? found : default;
+            var cuts = block == default ? 1 : Cuts;
+            var first = groups.Count;
+            for (var i = 0; i <= cuts; i++)
+                for (var j = 0; j <= cuts - i; j++)
+                {
+                    float u = i / (float)cuts, w = j / (float)cuts;
+                    var p = At(a) * (1 - u - w) + At(b) * u + At(c) * w;
+                    if (block != default)
+                    {
+                        var q = (p - block.Middle) / block.Half;
+                        var far = MathF.Pow(MathF.Pow(q.X, 4) + MathF.Pow(q.Y, 4) + MathF.Pow(q.Z, 4), 0.25f);
+                        if (far > 1) p = block.Middle + q / far * block.Half;
+                    }
+                    positions.Add(p.X); positions.Add(p.Y); positions.Add(p.Z);
+                    var near = 1 - u - w >= Math.Max(u, w) ? a : u >= w ? b : c;
+                    skin.AddRange(raw.Skin.AsSpan(near * 3, 3));
+                    groups.Add(raw.Groups[near]);
+                }
+            // row i starts after the rows before it, each one shorter than the last
+            int Point(int i, int j) => first + i * (cuts + 1) - i * (i - 1) / 2 + j;
+            for (var i = 0; i < cuts; i++)
+                for (var j = 0; j < cuts - i; j++)
+                {
+                    indices.AddRange([Point(i, j), Point(i + 1, j), Point(i, j + 1)]);
+                    if (j < cuts - i - 1) indices.AddRange([Point(i + 1, j), Point(i + 1, j + 1), Point(i, j + 1)]);
+                }
+        }
+        return new Raw([.. positions], [.. skin], [.. groups], [.. indices]);
+    }
+
     private static float Linear(float share) => MathF.Pow(share, 2.2f);
 
     private sealed class Builder
@@ -382,7 +451,7 @@ public sealed class FigurePack
             _chunks.Add(new FigureChunk("head", first, positions.Length / 3, 0, head.Indices.Length));
         }
 
-        public void Add(string source, Raw raw, Group[] groups, int color, bool bareTop, bool bareLow, Grip? grip = null)
+        public void Add(string source, Raw raw, Group[] groups, int color, bool bareTop, bool bareLow, Grip? grip = null, bool hangs = false)
         {
             int first = _positions.Count / 3, from = _indices.Count;
             for (var v = 0; v < raw.Groups.Length; v++)
@@ -391,7 +460,7 @@ public sealed class FigurePack
                 if (grip is { } held)
                 {
                     (x, y, z) = held.Place(x, y, z);
-                    _bones.AddRange([held.Bone, 0, 0, 0]);
+                    _bones.AddRange([held.Bone, hangs ? HangsFromGrip : 0, 0, 0]);
                     _weights.AddRange([1, 0, 0, 0]);
                 }
                 else

@@ -167,7 +167,7 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
     {
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
-        if (Reason is { } reason) sheet.Line(T(reason));
+        sheet.Line(T(Reason ?? new TextKey("story.ui.failed.noreason")));
         // a failed mission costs no money and no progress (missionstats.js FAIL_LOSS_LINE)
         sheet.Line(T("story.ui.failed.loss"));
         if (StepTips.For(Step, story.Failures(Me, Step)) is { } tip) sheet.Line(T(tip));

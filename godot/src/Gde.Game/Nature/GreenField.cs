@@ -195,7 +195,7 @@ public sealed class GreenField(World3D world)
             if (plants.Count == 0) continue;
             var multi = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours,
                 Mesh = group.Key == GreenType.Grass ? Tuft(done.Patch.Near) : MeshOf(group.Key), InstanceCount = plants.Count,
             };
             for (var i = 0; i < plants.Count; i++)
@@ -205,6 +205,7 @@ public sealed class GreenField(World3D world)
                 multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(p.X, p.Y, p.Z)));
                 multi.SetInstanceCustomData(i, PlantMesh.Rgb(p.Colour));
             }
+            Instancing.Whiten(multi);
             var instance = RenderingServer.InstanceCreate2(multi.GetRid(), world.Scenario);
             RenderingServer.InstanceSetTransform(instance, Place(done.Patch));
             RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);

@@ -94,14 +94,14 @@ public partial class CombatHud : CanvasLayer
         (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (HudView.BlocksLeft, HudView.BlocksLeft + 260, -180, -180);
         box.GrowVertical = Control.GrowDirection.Begin;
         _hunger = Outlined(box, 20);
-        // passive mode is a state: a paper chip with its sign, not loose text over the world
+        // passive mode is a state: a paper chip with its sign, stacked with your health beside the minimap
         var state = UiTheme.Row(9);
         state.AddChild(_passiveSign = UiKit.Picture("shield", 30, UiTheme.Ink));
         state.AddChild(_passive = UiTheme.Label("", UiTheme.HelpSize, true));
         _passiveCard = HudStyle.Plate(state, 14, 6);
         _passiveCard.Theme = UiTheme.Theme;
         _passiveCard.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        box.AddChild(_passiveCard);
+        if (!UiZones.Adopt(_passiveCard, UiZone.Beside, () => _bars.Visible && _passive.Text.Length > 0)) box.AddChild(_passiveCard);
 
         _notice = Outlined(safe, 26);
         _notice.HorizontalAlignment = HorizontalAlignment.Center;
@@ -141,8 +141,8 @@ public partial class CombatHud : CanvasLayer
         };
         // passive mode says something only when there are others to fight
         _passive.Text = InSession ? T(view.Passive ? "combatui.passive" : "combatui.pvp") : "";
-        _passiveSign.Texture = Icons.Get(view.Passive ? "shield" : "sword", 30);
-        _passiveCard.Visible = _passive.Text.Length > 0;
+        _passiveSign.Texture = UiKit.Picture(view.Passive ? "shield" : "sword", 30, UiTheme.Ink).Texture;
+        _passiveCard.Visible = visible && _passive.Text.Length > 0;
         _overlay.Crosshair = visible && crosshair;
         _overlay.Scoped = visible && scoped;
         // nothing throbs or thumps over a film, a menu or the hospital screen

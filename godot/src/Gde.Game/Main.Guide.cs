@@ -6,9 +6,9 @@ namespace Gde.Game;
 /// <summary>Yellow arrows that show the way along the route of the minimap: on the street on foot, on the water in a boat.</summary>
 public partial class Main
 {
-    private const int Chevrons = 24;
-    private const double FirstChevron = 3, ChevronStep = 2.6;
-    private const float ChevronOnFoot = 0.7f;
+    private const int Chevrons = 36;
+    private const double FirstChevron = 2, ChevronStep = 1.5;
+    private const float ChevronOnFoot = 0.5f;
 
     private MultiMeshInstance3D? _chevrons;
 
@@ -38,7 +38,9 @@ public partial class Main
                     if (boat is null && _session.World.Terrain!.SurfaceAt(px, py) != Gde.Vehicles.Surface.Road) continue;
                     var height = boat?.Z ?? _session.World.GroundHeight(px, py);
                     var turn = new Basis(Vector3.Up, (float)Math.Atan2(dx, dy)).Scaled(Vector3.One * size);
-                    _chevrons.Multimesh.SetInstanceTransform(shown++, new Transform3D(turn, Scene(px, py, (float)height + 0.08f)));
+                    // fading ahead: one trail that leads away, not a row of loose pieces
+                    _chevrons.Multimesh.SetInstanceColor(shown, new Color(1, 1, 1, Mathf.Lerp(0.8f, 0.15f, shown / (float)Chevrons)));
+                    _chevrons.Multimesh.SetInstanceTransform(shown++, new Transform3D(turn, Scene(px, py, (float)height + 0.03f)));
                 }
                 run += length;
                 (x, y) = (points[i].X, points[i].Y);
@@ -54,15 +56,20 @@ public partial class Main
         mesh.Begin(Mesh.PrimitiveType.Triangles);
         foreach (var side in (ReadOnlySpan<float>)[-1, 1])
         {
-            Vector3 tip = new(0, 0, 0.55f), back = new(0, 0, 0.1f), outer = new(0.75f * side, 0, -0.2f), inner = new(0.75f * side, 0, -0.65f);
-            foreach (var corner in (ReadOnlySpan<Vector3>)[tip, outer, inner, tip, inner, back]) mesh.AddVertex(corner);
+            // thin strokes: a broad chevron looks like a plate lying on the street
+            Vector3 tip = new(0, 0, 0.45f), back = new(0, 0, 0.17f), outer = new(0.62f * side, 0, -0.17f), inner = new(0.62f * side, 0, -0.45f);
+            foreach (var corner in (ReadOnlySpan<Vector3>)[tip, outer, inner, tip, inner, back])
+            {
+                mesh.SetColor(Colors.White);
+                mesh.AddVertex(corner);
+            }
         }
         var paint = new StandardMaterial3D
         {
-            AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.75f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = Ui.UiTheme.Yellow, VertexColorUseAsAlbedo = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
-        var arrows = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh.Commit(), InstanceCount = Chevrons, VisibleInstanceCount = 0 };
+        var arrows = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh.Commit(), InstanceCount = Chevrons, VisibleInstanceCount = 0 };
         return new MultiMeshInstance3D { Multimesh = arrows, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 }

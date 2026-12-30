@@ -42,11 +42,12 @@ public sealed class Rotors
         _meshes = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseCustomData = true,
+            UseCustomData = true, UseColors = Instancing.Colours,
             Mesh = tool.Commit(),
             InstanceCount = _spots.Count,
             VisibleInstanceCount = 0,
         };
+        Instancing.Whiten(_meshes);
         parent.AddChild(new MultiMeshInstance3D { Multimesh = _meshes, MaterialOverride = _material, CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000)) });
     }
 

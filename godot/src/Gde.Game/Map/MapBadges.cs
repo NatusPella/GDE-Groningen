@@ -107,9 +107,6 @@ public sealed class MapBadges
                 case PinFate.Cluster when _spots[winner] is >= 0 and var i:
                     _shown[i] = _shown[i] with { Count = _shown[i].Count + 1 };
                     break;
-                case PinFate.Fade:
-                    _shown.Add(sign with { Size = sign.Size * 0.6f, Alpha = 0.55f, Label = null });
-                    break;
             }
         }
         for (var i = _shown.Count - 1; i >= 0; i--)

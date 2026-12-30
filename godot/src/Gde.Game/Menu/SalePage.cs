@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Map;
 using Gde.Game.Ui;
+using Gde.Game.Ui.Shops;
 using Godot;
 
 namespace Gde.Game;
@@ -128,6 +129,9 @@ public partial class Main
         view.AddChild(again);
 
         var pins = new List<(Button Pin, double X, double Y)>();
+        var forSale = new List<(Button Pin, SaleItem Item)>();
+        // who stands for the pins that would lie on top of it, by the pin of each item
+        var groups = new Dictionary<Button, List<SaleItem>>();
         foreach (var (x, y) in own)
         {
             var mine = Pin("house-line", UiTheme.Green, UiTheme.Paper, 57);
@@ -140,7 +144,15 @@ public partial class Main
             var pin = Pin(SaleIcon(item.Kind), on ? UiTheme.Yellow : UiTheme.Paper, UiTheme.Ink, on ? 90 : 66);
             pin.AccessibilityName = SaleName(item);
             if (on) pin.AccessibilityDescription = Word("ui.a11y.chosen");
-            pin.Pressed += () => { (_saleChosen, _saleArmed) = (item.Kind + item.Id, null); redraw(); };
+            // a pin that stands for several goes through them, one press each
+            pin.Pressed += () =>
+            {
+                var next = item;
+                if (groups.TryGetValue(pin, out var members) && members.Count > 1) next = members[(members.IndexOf(chosen) + 1) % members.Count];
+                (_saleChosen, _saleArmed) = (next.Kind + next.Id, null);
+                redraw();
+            };
+            forSale.Add((pin, item));
             pins.Add((pin, item.X, item.Y));
         }
         foreach (var (pin, _, _) in pins) view.AddChild(pin);
@@ -148,9 +160,42 @@ public partial class Main
         {
             var at = View();
             foreach (var (pin, x, y) in pins) pin.Position = at.ToScreen(x, y) - pin.CustomMinimumSize / 2;
+            Gather(forSale, groups, chosen);
             canvas.QueueRedraw();
         };
         return frame;
+    }
+
+    // pins that would cover each other become one with their number on it; the chosen one is always one that shows
+    private static void Gather(List<(Button Pin, SaleItem Item)> pins, Dictionary<Button, List<SaleItem>> groups, SaleItem chosen)
+    {
+        groups.Clear();
+        var kept = new List<Button>();
+        foreach (var (pin, item) in pins.OrderByDescending(p => p.Item == chosen))
+        {
+            var middle = pin.Position + pin.CustomMinimumSize / 2;
+            var under = kept.FirstOrDefault(k => (k.Position + k.CustomMinimumSize / 2).DistanceTo(middle) < (k.CustomMinimumSize.X + pin.CustomMinimumSize.X) / 2 + 6);
+            pin.Visible = under is null;
+            if (under is null)
+            {
+                kept.Add(pin);
+                groups[pin] = [item];
+            }
+            else groups[under].Add(item);
+        }
+        foreach (var (pin, members) in groups)
+        {
+            if (pin.GetNodeOrNull("number") is { } old)
+            {
+                pin.RemoveChild(old);
+                old.QueueFree();
+            }
+            if (members.Count < 2) continue;
+            var plate = ShopArt.Plate(members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 24);
+            plate.Name = "number";
+            pin.AddChild(plate);
+            plate.Position = new Vector2(pin.CustomMinimumSize.X - 24, -12);
+        }
     }
 
     private static Button Pin(string icon, Color fill, Color ink, int size)

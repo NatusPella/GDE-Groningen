@@ -44,6 +44,16 @@ public static class ScreenLayout
     /// <summary>Pixels on screen per design unit, with the player's size in it.</summary>
     public static double Scale(double width, double height, double user) => Stretch(width, height) * ContentFactor(width, height, user);
 
+    /// <summary>The most the text grows where fewer than <see cref="RoomyUnits"/> design units fit under each other.</summary>
+    public const double CrampedTextFactor = 1.5, RoomyUnits = 1000;
+
+    /// <summary>
+    /// The text size of the setting as this window can show it: in a small window the interface is already scaled
+    /// up, and twice the text on top of that pushes headings, hints and cards off the screen.
+    /// </summary>
+    public static double TextFactor(double width, double height, double user, double wanted) =>
+        width >= 320 && height >= 240 && height / Scale(width, height, user) < RoomyUnits ? Math.Min(wanted, CrampedTextFactor) : wanted;
+
     private static double Stretch(double width, double height) =>
         width >= 320 && height >= 240 ? Math.Min(width / DesignWidth, height / DesignHeight) : 1;
 
