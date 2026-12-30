@@ -25,6 +25,8 @@ public static class Occluders
         }
     }
 
+    [ThreadStatic] private static (Dictionary<int, int>, List<Vector3>, List<int>)? _scratch;
+
     /// <summary>Smaller triangles cost more to rasterise than they hide.</summary>
     private const float SmallestArea = 4;
 
@@ -35,9 +37,11 @@ public static class Occluders
     /// </summary>
     public static (Vector3[] Vertices, int[] Indices)? Walls(BakedMesh mesh, IReadOnlyList<Hollow>? hollows = null)
     {
-        var at = new Dictionary<int, int>();
-        var vertices = new List<Vector3>();
-        var indices = new List<int>();
+        // kept per reading thread: a mesh of a city cell filled them to some megabytes every time
+        var (at, vertices, indices) = _scratch ??= ([], [], []);
+        at.Clear();
+        vertices.Clear();
+        indices.Clear();
         for (var t = 0; t + 2 < mesh.Indices.Count; t += 3)
         {
             var a = mesh.Positions[mesh.Indices[t]];

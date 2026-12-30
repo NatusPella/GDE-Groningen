@@ -128,13 +128,17 @@ public sealed class PropField
     {
         var props = new List<Prop>();
         var furniture = new List<Point>();
-        foreach (var cell in BakedTileFile.Read(file))
-        foreach (var (kind, items) in cell.Instances)
-        foreach (var item in items)
+        foreach (var cell in BakedTileFile.Cells(file))
         {
-            if (Clearance.Blocks(kind, originX + item.X, originY + item.Z)) continue;
-            if (kind is InstanceKind.CafeTable or InstanceKind.Parasol) furniture.Add(new Point(originX + item.X, originY + item.Z));
-            if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
+            foreach (var (kind, items) in cell.Instances)
+            foreach (var item in items)
+            {
+                if (Clearance.Blocks(kind, originX + item.X, originY + item.Z)) continue;
+                if (kind is InstanceKind.CafeTable or InstanceKind.Parasol) furniture.Add(new Point(originX + item.X, originY + item.Z));
+                if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
+            }
+            // only the instances are wanted; the lists of the meshes go back to the reader
+            BakedTileFile.Recycle(cell);
         }
         return (props, furniture);
     }
