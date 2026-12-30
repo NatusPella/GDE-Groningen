@@ -30,6 +30,8 @@ internal static class VerifyNets
         }
         List<Row>? edges = null, chains = null;
         int edge = 0, chain = 0;
+        List<Row> lights = [], autos = [], nodes = [];
+        int light = 0, auto = 0, node = 0, junctionNodes = 0;
         foreach (var line in lines)
         {
             var tab = line.IndexOf('\t');
@@ -51,6 +53,27 @@ internal static class VerifyNets
                 case "counts":
                     Same("counts", new Row { ["edges"] = (double)(edges ??= NavRows.Edges(roads)).Count, ["chains"] = (double)(chains ??= NavRows.GlobalChains(roads)).Count }, data);
                     break;
+                case "jfeats":
+                    var feats = ((List<object?>)Json.Parse(data)!).Cast<List<object?>>().Select(f => new Feature((string)f[0]!, (Row)f[1]!)).ToList();
+                    var (snapped, kept) = Junctions.SnapSignals(feats);
+                    var (model, added, lanes) = Junctions.Of(snapped, kept);
+                    var gid = lanes.Select((r, i) => (r, i)).ToDictionary(e => (object)e.r, e => (double)e.i, ReferenceEqualityComparer.Instance);
+                    lights = kept;
+                    autos = [.. added.Select(f => f.Row!)];
+                    nodes = [.. model.Select(n => new Row
+                    {
+                        ["k"] = n.Key, ["x"] = n.X, ["y"] = n.Y, ["c"] = n.Control,
+                        ["a"] = n.Arms.Select(a => (object?)new List<object?> { gid[a.Road], (double)a.Index, (double)a.Direction, a.Ux, a.Uy, (double)a.Rank, a.Enter ? 1.0 : 0.0, a.Rule, a.Stop }).ToList(),
+                    })];
+                    light = auto = node = 0;
+                    break;
+                case "light": Same($"light {light}", lights.ElementAtOrDefault(light++), data); break;
+                case "auto": Same($"auto {auto}", autos.ElementAtOrDefault(auto++), data); break;
+                case "node": Same($"node {node}", nodes.ElementAtOrDefault(node++), data); break;
+                case "jdone":
+                    junctionNodes += nodes.Count;
+                    Same("junction counts", new Row { ["nodes"] = (double)nodes.Count, ["auto"] = (double)autos.Count, ["lights"] = (double)lights.Count }, data);
+                    break;
                 case "rail": rails.Add((Row)Json.Parse(data)!); break;
                 case "coast": Same($"coast {shore}", Coast().ElementAtOrDefault(shore++), data); break;
                 case "border":
@@ -64,7 +87,7 @@ internal static class VerifyNets
                     break;
             }
         }
-        Console.WriteLine($"nets: {roads.Count} roads, {checkedRows} rows compared, {bad} differ");
+        Console.WriteLine($"nets: {roads.Count} roads, {junctionNodes} junction nodes, {checkedRows} rows compared, {bad} differ");
         return bad == 0 ? 0 : 1;
     }
 }

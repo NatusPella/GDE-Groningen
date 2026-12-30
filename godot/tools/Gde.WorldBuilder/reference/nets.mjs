@@ -6,6 +6,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import * as WB from '../../../../game/js/worldbuilder.js';
 import { edgeRows, globalChains } from '../../../../game/js/navgraph.js';
+import { snapSignals, junctionsOf } from '../../../../scripts/world/junction_tiles.mjs';
 import { collectFarNodes, finishFarProps } from '../../../../scripts/world/farprops.mjs';
 import { edgeFromOsm } from '../../../../game/js/worldedge.js';
 import { railLines } from '../../../../scripts/world/cityroutes.mjs';
@@ -30,6 +31,21 @@ for (const [at, dir] of dirs.entries())
     line('pack', `${at}/${name}`);
     collectFarNodes(elements, far);
     for (const el of elements) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
+    if (withRoads.includes(name.slice(0, -8))) {
+      // the junction model of the pack; every 11th road is lifted, so graded nodes occur too
+      const feats = [];
+      for (const el of elements) for (const f of WB.fromOsm(el, { signs: true })) if (f.kind === 'roads' || f.kind === 'furniture') feats.push(f);
+      feats.filter((f) => f.kind === 'roads').forEach((f, i) => { if (i % 11 === 0) f.row = { ...f.row, z: f.row.pts.map(() => 0.5) }; });
+      line('jfeats', feats.map((f) => [f.kind, f.row]));
+      const sn = snapSignals(feats);
+      const jm = junctionsOf(sn.feats, sn.lights);
+      for (const l of sn.lights) line('light', l);
+      for (const f of jm.auto) line('auto', f.row);
+      const roadRows = sn.feats.filter((f) => f.kind === 'roads').map((f) => f.row);
+      const gid = new Map(roadRows.map((r, i) => [r, i]));
+      for (const J of jm.nodes) line('node', { k: J.key, x: J.x, y: J.y, c: J.control, a: J.arms.map((a) => [gid.get(a.road), a.idx, a.d, a.ux, a.uy, a.rank, a.enter ? 1 : 0, a.rule, a.stop]) });
+      line('jdone', { nodes: jm.nodes.length, auto: jm.auto.length, lights: sn.lights.length });
+    }
     if (withRoads.includes(name.slice(0, -8)))
       for (const el of elements) for (const f of WB.fromOsm(el, { signs: true })) {
           if (f.kind === 'roads') roads.push(f.row);
