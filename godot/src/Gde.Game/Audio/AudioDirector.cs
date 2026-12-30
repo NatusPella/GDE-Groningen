@@ -330,6 +330,7 @@ public sealed partial class AudioDirector : Node
             Sound(key, position, Math.Abs(gain), gain < 0);
         }
         _speechLevel += (_speech.Duck(_now) - _speechLevel) * Math.Min(1, delta / (_speech.Duck(_now) > _speechLevel ? 0.25 : 1.2));
+        UpdateComing();
         UpdateVoice();
         UpdateVehicle(delta);
         UpdateCraft(delta);
