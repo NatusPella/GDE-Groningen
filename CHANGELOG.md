@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij de kapper en in de kledingkast zijn alleen hele rijen te zien, en lange namen lopen over twee regels. Samen spelen: iedere speler zijn eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op de kaart van Te koop vormen spelden die over elkaar zouden liggen een speld met een aantal; elke druk kiest de volgende. Samen spelen: iedere speler zijn eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op de kaart liggen pictogrammen niet meer over elkaar: werk dat in de weg zit, telt mee bij het pictogram erboven. Samen spelen: iedere speler zijn eigen kaart.
 - Godot-versie (in aanbouw, nog niet uitgegeven): onder OpenGL (oudere computers en Android) zijn bomen, planten en fietsen niet meer geel, oranje of blauw en hebben voertuigen en borden hun eigen kleur. Samen spelen: alleen beeld, iedere speler in zijn eigen spel.

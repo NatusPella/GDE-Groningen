@@ -337,7 +337,8 @@ public partial class ShopScreen : Control
             name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             name.MaxLinesVisible = 3;
             name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            name.CustomMinimumSize = new Vector2(0, 66);
+            // room for the second line in large text too
+            name.CustomMinimumSize = new Vector2(0, 66 * Math.Max(1, UiTheme.TextFactor));
             column.AddChild(name);
         }
         var state = entry.Status == EntryStatus.Locked ? TileState.Locked : entry.Id == _selected ? TileState.Current : TileState.Normal;
