@@ -189,6 +189,14 @@ tellingen in `stats` van de index worden niet vergeleken. De stadswereld kwam ui
 al samengevoegd); `--flat` en `--no-fill` zijn niet vergeleken. De bouw duurde 24 minuten (JavaScript 53 minuten,
 op een drukke pc).
 
+Gemeten op 30-12 met `build_world.sh` en daarna `bake.sh`, met `game/js` weggehaald: beide slaagden zonder
+waarschuwingen van de baker (3.026 tegels in een index). Tegen de JavaScript-bouw van dezelfde brondata (`pack_tiles.mjs`,
+`build_province.mjs`, `groundcolor_bake.mjs`): 58 stadstegels, 3.002 provincietegels, 7 globale bestanden en 71
+kaarttegels. Het enige verschil in waarden is het teken van nul in `z`: in 24 stadstegels geeft JavaScript 94 keer
+`-0` (80 in de hoogteprofielen van wegen, 14 in het spoor) waar C# `0` geeft. `verify-world` meldt dat als 25
+verschillen ("same values"; de 25e is de ingepakte lengte van het globale blok, dat uitgepakt gelijk is). De
+wereldbouw in C# duurde 36 minuten, die in JavaScript 82 minuten (drukke pc).
+
 ## Pakketten
 
 Elk pakket is een eigen map of bestand onder `Gde.WorldBuilder`, met een eigen `verify-`commando. Regels staan in de
