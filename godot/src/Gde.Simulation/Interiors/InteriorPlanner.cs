@@ -72,27 +72,28 @@ public sealed class InteriorPlanner(InteriorContent content)
     public Palette? PaletteOf(string kind, string? variant) =>
         (content.Plans.Plans.GetValueOrDefault(variant is null ? kind : $"{kind}:{variant}") ?? content.Plans.Plans.GetValueOrDefault(kind))?.Palette;
 
-    public InteriorPlan? Plan(BuildingInfo b) => Plan(b, out _);
+    /// <summary>The plan of a building; <paramref name="usable"/> turns down front doors nobody can get to.</summary>
+    public InteriorPlan? Plan(BuildingInfo b, Func<DoorFrame, bool>? usable = null) => Plan(b, out _, usable);
 
-    public InteriorPlan? Plan(BuildingInfo b, out NoInterior why)
+    public InteriorPlan? Plan(BuildingInfo b, out NoInterior why, Func<DoorFrame, bool>? usable = null)
     {
         why = NoInterior.Type;
         if (KindOf(b) is not var (kind, variant)) return null;
         why = NoInterior.None;
-        if (TryPlan(b, kind, variant) is { } plan) return plan;
+        if (TryPlan(b, kind, variant, usable) is { } plan) return plan;
         // too small for its own kind: a village church is a chapel, a small untyped or industrial building a shed
         var type = string.IsNullOrEmpty(b.Type) ? "yes" : b.Type;
-        if (kind == "kerk" && variant is null && TryPlan(b, "kerk", "kapel") is { } chapel) return chapel;
+        if (kind == "kerk" && variant is null && TryPlan(b, "kerk", "kapel", usable) is { } chapel) return chapel;
         if ((kind == "woning" && type == "yes") || (kind == "garage" && variant is null or "magazijn" && Math.Abs(Footprints.SignedArea(b.Ring)) < 100))
         {
-            if (TryPlan(b, "garage", "box") is { } box) return box;
-            if (TryPlan(b, "garage", "schuur") is { } shed) return shed;
+            if (TryPlan(b, "garage", "box", usable) is { } box) return box;
+            if (TryPlan(b, "garage", "schuur", usable) is { } shed) return shed;
         }
         why = NoInterior.Small;
         return null;
     }
 
-    private InteriorPlan? TryPlan(BuildingInfo b, string kind, string? variant)
+    private InteriorPlan? TryPlan(BuildingInfo b, string kind, string? variant, Func<DoorFrame, bool>? usable)
     {
         var rule = Kinds.Kinds[kind];
         var special = variant is null ? null : Kinds.Variants.GetValueOrDefault($"{kind}:{variant}");
@@ -101,7 +102,7 @@ public sealed class InteriorPlanner(InteriorContent content)
         var ceiling = special is { Ceil: > 0 } ? special.Ceil : Math.Min(rule.Ceil, Math.Max(b.Height - 0.15, Kinds.MinCeiling));
         var gable = kind == "kerk" || special is { NarrowDoor: true };
         var minEdge = special is { MinEdge: > 0 } ? special.MinEdge : 2 * Footprints.DoorClear + 0.5;
-        foreach (var edge in Footprints.DoorEdges(b.Ring, b.Street, gable, minEdge).Take(6))
+        foreach (var edge in Footprints.DoorEdges(b.Ring, b.Street, gable, minEdge).Where(e => usable?.Invoke(e.Frame) ?? true).Take(6))
         {
             var frame = edge.Frame;
             if (Footprints.FindHall(b.Ring, frame, minW, minD) is not { } hall) continue;
