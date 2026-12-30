@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Game.Business;
 using Gde.Story;
 using Gde.Ui;
+using Choice = Gde.Game.Business.Choice;
 
 namespace Gde.Game.Story;
 

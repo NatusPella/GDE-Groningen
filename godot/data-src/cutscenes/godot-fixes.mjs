@@ -29,7 +29,17 @@ const SPEAKERS = {
 
 const VISITORS = {
   J6: {
-    actor: { id: 'beppe', at: [2.4, 0.1], face: 180, anim: 'idle', sit: 0, gaze: 'speaker', shirt: '#6a5a8a', hidden: false, female: true },
+    actor: {
+      id: 'beppe',
+      at: [2.4, 0.1],
+      face: 180,
+      anim: 'idle',
+      sit: 0,
+      gaze: 'speaker',
+      shirt: '#6a5a8a',
+      hidden: false,
+      female: true,
+    },
     prop: { id: 'soep', kind: 'pan', at: [2.4, 0.1, 0], face: 0, hidden: false, foot: null, low: false },
     cues: [
       { t: 0, actor: 'beppe', carry: 'soep' },
@@ -50,7 +60,10 @@ function speakerOf(scene, line) {
   if (!speakers.size)
     for (const n of [1, 2, 3, 4, 5, 6, 7])
       for (const s of JSON.parse(readFileSync(new URL(`../story/dialogue.act${n}.json`, import.meta.url))).scenes)
-        speakers.set(s.id, s.lines.map((l) => l.speaker));
+        speakers.set(
+          s.id,
+          s.lines.map((l) => l.speaker),
+        );
   return speakers.get(scene)?.[line];
 }
 
@@ -76,7 +89,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     const before = readFileSync(file, 'utf8');
     const nl = before.includes('\r\n') ? '\r\n' : '\n';
     const films = JSON.parse(before).cutscenes.map(godotFixes);
-    const after = ['{"format":1,"cutscenes":[', films.map((f) => JSON.stringify(f)).join(',\n'), ']}', ''].join('\n').replaceAll('\n', nl);
+    const after = ['{"format":1,"cutscenes":[', films.map((f) => JSON.stringify(f)).join(',\n'), ']}', '']
+      .join('\n')
+      .replaceAll('\n', nl);
     if (after !== before) {
       writeFileSync(file, after);
       console.log(`cutscenes.act${n}.json`);
