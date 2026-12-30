@@ -566,6 +566,51 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < 7; i++) Block(0.25, -0.45 + i * 0.15, 0, 0.12, 0.12, 0.18, i % 3 == 0 ? 0xf0d040 : i % 3 == 1 ? 0xd05060 : 0xf4f0e8);
         Block(-7.7, -3.6, 0, 0.08, 0.08, 1.2, 0x4a4e52);
         Block(-7.7, -3.6, 1.2, 0.06, 1.5, 0.5, 0xf4f0e8);
+        // the other graves in their rows, clear of the mourners, the path, the maple and the church
+        void Ball(double f, double s, double h, float r, float high, int rgb) => root.AddChild(new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = r, Height = high, RadialSegments = 7, Rings = 3 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(((uint)rgb << 8) | 0xff), Roughness = 0.95f },
+            Position = At(f, s, h),
+        });
+        var grave = 0;
+        foreach (var f in (ReadOnlySpan<double>)[-4.4, -1.4, 1.9, 4.9, 8, 11])
+            foreach (var s in (ReadOnlySpan<double>)[-13.5, -11, -8.5, -6, 3.9, 6, 13.8, 16])
+            {
+                // near the mourners nothing but grass, and here and there a place still free
+                if (Math.Abs(s) < 7 && Math.Abs(f) < 2 || ++grave % 7 == 3 || f is 1.9 or 4.9 && s is -6 or -3.6) continue;
+                var tall = 0.55 + grave % 4 * 0.14;
+                var stone = (grave % 3) switch { 0 => 0x8d8f8b, 1 => 0x74767a, _ => 0xaaa596 };
+                Block(f, s, 0, 0.16, 0.62, tall, stone);
+                if (grave % 4 == 1) Block(f, s, tall, 0.16, 0.34, 0.16, stone);
+                Block(f - 1.05, s, 0, 1.7, 0.8, 0.06, grave % 2 == 0 ? 0x6b6254 : 0x45702f);
+                if (grave % 5 == 0) for (var i = -1; i <= 1; i++) Ball(f - 0.35, s + i * 0.18, 0.12, 0.09f, 0.16f, i == 0 ? 0xf4f0e8 : 0xd05060);
+            }
+        // a hedge round the other three sides, and old trees behind it
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Block(3.5, side * 19, 0, 21, 0.8, 1.3, 0x2f5a2c);
+            Block(-7, side * 16, 0, 0.35, 6, 1.1, 0x8a5a44);
+        }
+        Block(14, 0, 0, 0.8, 38.8, 1.3, 0x2f5a2c);
+        foreach (var (f, s) in (ReadOnlySpan<(double, double)>)[(16, -16), (17, -8), (15.5, -1), (17.5, 6), (16, 17), (7, -22), (-1, -23), (6, 22), (-3, 21), (-11, -15), (-12, 14), (-13, -24), (-14, 24)])
+        {
+            var rise = Math.Abs(f * 7 + s * 3) % 3 * 0.5;
+            Block(f, s, 0, 0.55, 0.55, 2.6 + rise, 0x5f4128);
+            Ball(f, s, 3.8 + rise, 2.3f, 3.6f, 0x376f36);
+            Ball(f + 0.9, s - 1.1, 3.1 + rise, 1.5f, 2.3f, 0x45803c);
+            Ball(f - 0.7, s + 1.2, 3.3 + rise, 1.6f, 2.4f, 0x2f6431);
+        }
+        // the windows of the church, a bench by the path and tufts in the grass
+        for (var i = 0; i < 3; i++) Block(2.2 + i * 1.8, 7.22, 1.3, 0.7, 0.08, 1.7, 0x3d5566);
+        Block(-5.2, 2.2, 0.42, 0.5, 1.8, 0.08, 0x6e4a2c);
+        Block(-5.45, 2.2, 0.5, 0.06, 1.8, 0.5, 0x6e4a2c);
+        foreach (var leg in (ReadOnlySpan<double>)[1.4, 3]) Block(-5.2, leg, 0, 0.4, 0.1, 0.42, 0x3a3a3e);
+        for (var i = 0; i < 160; i++)
+        {
+            double f = i * 7.31 % 19 - 6, s = i * 11.87 % 34 - 17;
+            if (Math.Abs(s) > 1.2 || f > 0.8) Ball(f, s, 0.03, 0.09f, 0.14f + i % 3 * 0.04f, i % 11 == 0 ? 0xf0d040 : i % 2 == 0 ? 0x5c8f43 : 0x477536);
+        }
         root.AddChild(new WorldSign { Font = global::Gde.Game.Ui.UiTheme.RoadSign, Text = "OUDWOUDE", Modulate = new Color(0.1f, 0.12f, 0.15f), FontSize = 64, PixelSize = 0.004f, DoubleSided = false,
             Position = At(-7.75, -3.6, 1.45), Rotation = new Vector3(0, (float)(-Math.PI / 2 - _spot.Facing), 0) });
         return root;
