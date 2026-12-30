@@ -246,6 +246,28 @@ internal static class CraftShapes
         }
     }
 
+    /// <summary>
+    /// What one sees through the canopy of the baked plane (game/js/cockpitlayout.js, vliegtuigLayout): the body is
+    /// closed up to 1.65 m and open above that, there the floor, two seats one behind the other, panel and yoke come.
+    /// The bubble of the baked helicopter has its own.
+    /// </summary>
+    public static MeshData PlaneCockpit()
+    {
+        var b = new MeshBuilder(false);
+        Color floor = Hex(0x2b2e33), seat = Hex(0x6b4a34), dial = Hex(0xd9d6c6);
+        b.Box(new Vector3(0.68f, 0.02f, 2.55f), new Vector3(0, 1.66f, 0.2f), floor);
+        foreach (var z in (ReadOnlySpan<float>)[0.15f, -0.65f])
+        {
+            b.Box(new Vector3(0.42f, 0.07f, 0.4f), new Vector3(0, 1.71f, z), seat);
+            b.Box(new Vector3(0.4f, 0.55f, 0.08f), new Vector3(0, 2.0f, z - 0.24f), seat);
+        }
+        b.Box(new Vector3(1.05f, 0.26f, 0.2f), new Vector3(0, 1.81f, 1.36f), Trim);
+        foreach (var x in (ReadOnlySpan<float>)[-0.27f, -0.09f, 0.09f, 0.27f]) b.Cylinder(new Vector3(x, 1.85f, 1.25f), 2, 0.055f, 0.02f, 8, dial);
+        b.Beam(new Vector3(0, 1.66f, 0.8f), new Vector3(0, 1.9f, 0.72f), 0.04f, Chrome);
+        b.Box(new Vector3(0.3f, 0.05f, 0.05f), new Vector3(0, 1.92f, 0.71f), Trim);
+        return b.Data;
+    }
+
     public static void Plane(MeshBuilder b, float length, float span)
     {
         var hl = length / 2;

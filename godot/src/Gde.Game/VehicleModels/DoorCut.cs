@@ -64,7 +64,8 @@ internal static class DoorCut
         for (var part = 0; part < 4; part++)
             if (Add(mesh, parts, part == 3 ? -1 : part, part == 3 ? -side * Lining : side * 0.012f)) used.Add(part);
         var hole = new ArrayMesh();
-        Add(hole, parts, -2, side * 0.006f);
+        // behind the glazed door of a cockpit one looks on into it: only what is solid turns into the dark opening
+        Add(hole, parts, door.Kind == BoardKind.Cabin ? -1 : -2, side * 0.006f);
         return new Leaf(mesh, hole, [.. used], outer);
     }
 
