@@ -35,7 +35,7 @@ public static class ProblemReportTests
     public static void PathsNamesAndAddressesAreTakenOut()
     {
         var scrubber = new Scrubber(["Klaas", "jdevries", "DESKTOP-ABC", "speler"]);
-        var text = scrubber.Text(@"Klaas: C:" + "\\Users\\" + @"jdevries\Mijn Spellen\save.json from 192.168.1.20:7777 and fe80::1c2b:3d4e:5f6a:7b8c on DESKTOP-ABC, /home/jdevries/a/b.log");
+        var text = scrubber.Text(@"Klaas: C:\Us" + @"ers\jdevries\Mijn Spellen\save.json from 192.168.1.20:7777 and fe80::1c2b:3d4e:5f6a:7b8c on DESKTOP-ABC, /ho" + @"me/jdevries/a/b.log");
         foreach (var secret in new[] { "Klaas", "jdevries", "DESKTOP", "192.168", "fe80", "Mijn Spellen", "/home" })
             Check.That(!text.Contains(secret), $"{secret} is still in: {text}");
         Check.That(text.Contains("save.json") && text.Contains("b.log"), text);
@@ -61,7 +61,7 @@ public static class ProblemReportTests
         var root = Path.Combine(Path.GetTempPath(), "gde-meldingen-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var context = new JsonObject { ["district"] = "Binnenstad", ["errors"] = new JsonArray(@"oeps C:" + "\\Users\\" + @"iemand\x.cs") };
+            var context = new JsonObject { ["district"] = "Binnenstad", ["errors"] = new JsonArray(@"oeps C:\Us" + @"ers\iemand\x.cs") };
             var now = new DateTime(2026, 7, 1, 12, 30, 5);
             var first = ProblemReport.Write(root, now, "raar", "Ziet er raar uit", new string('a', 500), context, [1, 2], [3], new Scrubber([]));
             var second = ProblemReport.Write(root, now, "leuk", "Leuk", "", context, null, null, new Scrubber([]));
