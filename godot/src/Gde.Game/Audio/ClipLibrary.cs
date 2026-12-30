@@ -36,6 +36,20 @@ public sealed class ClipLibrary
         var key = loop ? "loop:" + path : path;
         if (cache && _cache.TryGetValue(key, out var known)) return known;
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var stream = Decode(path, loop);
+        if (cache) _cache[key] = stream;
+        Audit.AuditProbe.Loads?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"geluid {path} {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms"));
+        return stream;
+    }
+
+    public bool Has(string path) => File.Exists(Path.Combine(Root, path));
+
+    /// <summary>Loads on another thread, for what is too big to read between two frames; not cached.</summary>
+    public Task<AudioStream?> Read(string path, bool loop = false) => Task.Run(() => Decode(path, loop));
+
+    private AudioStream? Decode(string path, bool loop)
+    {
         var full = Path.Combine(Root, path);
         AudioStream? stream = null;
         if (File.Exists(full))
@@ -54,9 +68,6 @@ public sealed class ClipLibrary
             }
         }
         if (stream is null) GD.PushWarning($"audio: {path} is missing or unreadable");
-        if (cache) _cache[key] = stream;
-        Audit.AuditProbe.Loads?.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"geluid {path} {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms"));
         return stream;
     }
 

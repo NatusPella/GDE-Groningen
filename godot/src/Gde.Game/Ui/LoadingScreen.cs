@@ -380,6 +380,14 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         Apply();
     }
 
+    /// <summary>The title screen already stands behind this one: keys, buttons and clicks must not reach it yet.</summary>
+    public bool Holds { get; set; }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (Holds && _leaving < 0 && @event is InputEventKey or InputEventMouseButton or InputEventJoypadButton) GetViewport().SetInputAsHandled();
+    }
+
     public override void _Process(double delta)
     {
         if (_leaving >= 0)

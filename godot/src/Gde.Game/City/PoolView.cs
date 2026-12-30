@@ -35,7 +35,7 @@ public sealed partial class PoolView : MeshInstance3D
 
     public PoolView()
     {
-        Mesh = new PlaneMesh { Size = new Vector2(25, 12.5f), Material = new ShaderMaterial { Shader = new Shader { Code = Code } } };
+        Mesh = new PlaneMesh { Size = new Vector2(25, 12.5f), Material = new ShaderMaterial { Shader = Rendering.ShaderVariants.Shared(Code) } };
         CastShadow = ShadowCastingSetting.Off;
         Visible = false;
     }
