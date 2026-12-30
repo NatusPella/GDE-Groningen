@@ -251,7 +251,8 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
                 Shapes.Box(node, new Color("22242a"), 0.3, 0.06, 0.03, 0, 0.9, 0.26);
             }
             node.Visible = near;
-            node.Position = Scene(ground(spot), originX, originY);
+            // only nearby: the height of a far machine is read from disk again after each time its tile was dropped
+            if (near) node.Position = Scene(ground(spot), originX, originY);
         }
     }
 

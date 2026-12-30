@@ -175,12 +175,20 @@ public static class RulesCodeTests
         foreach (var (file, once) in new[]
         {
             ("Markt/MarktView.cs", "built.Height ??= ground("), ("Landmarks/LandmarkView.cs", "_heights[i] ??= ground("),
-            ("Forum/ForumView.cs", "_foot ??= ground("), ("Main.Forum.cs", "_forumFoot ??= "), ("Effects/WorldEffects.cs", "_towerFoot ??= "),
+            ("Forum/ForumView.cs", "_foot ??= ground("), ("Folk/FolkView.cs", "if (near) node.Position = Scene(ground(spot)"), ("Main.Forum.cs", "_forumFoot ??= "), ("Effects/WorldEffects.cs", "_towerFoot ??= "),
         })
         {
             var text = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
             if (!text.Contains(once, StringComparison.Ordinal)) throw new Exception($"{file} vraagt de hoogte van een vaste plek weer elk beeld");
         }
+    }
+
+    // a sound read from disk at its first use held up a frame
+    [Test]
+    public static void TheSoundEffectsAreReadAhead()
+    {
+        var director = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Audio", "AudioDirector.cs"));
+        if (!director.Contains("_clips.ReadAhead(\"sfx\")", StringComparison.Ordinal)) throw new Exception("De geluidjes worden weer pas bij het eerste gebruik van schijf gelezen");
     }
 
     [Test]
