@@ -51,6 +51,7 @@ public partial class Main
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true } || _ring is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
         if (_hud is not null) _hud.Indoors = UnderRoof;
+        TellHomeEntered(delta);
         if (Guest)
         {
             ShowGuestHud();
@@ -68,6 +69,9 @@ public partial class Main
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
+        // a step waiting for a calm moment points nowhere: its goal is under the player's feet
+        var pausing = _session.Story.Pausing(Me);
+        if (pausing && job is null) goalAt = null;
         Beacon(goalAt, stage is null && job is null && missing is null);
         WaitRing(stage);
         var mission = _session.Story.MissionOf(Me);
@@ -112,6 +116,7 @@ public partial class Main
         if (progress.Length > 0) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+        if (pausing) goal += "\n" + T("story.breather");
         goal += PanelText();
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
         // how long the wait still is, so it never looks as if the story is stuck
@@ -122,6 +127,17 @@ public partial class Main
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
+    }
+
+    private double _homeTold;
+
+    // the own flat is a screen of this game alone: tell the story that waits for it, also from a guest
+    private void TellHomeEntered(double delta)
+    {
+        if (!_inRoom || (_homeTold -= delta) > 0 || _session.Story.ActivityOf(Me)?.Current.Signal != StorySystem.HomeEntered
+            || Focus.DistanceTo(new WorldPos(HomeStart.DoorX, HomeStart.DoorY)) > 40) return;
+        _homeTold = 1;
+        Send(new EnterOwnHome(Me));
     }
 
     // the strip while working a field (farmhud.js): the task, how far, the speed against the band, the implements and the diesel
@@ -231,6 +247,8 @@ public partial class Main
         _markerShape.Rotation = new Vector3(0, (float)(seconds % Math.Tau), 0);
     }
 
+    private const double BeaconGone = 3, BeaconFull = 10;
+
     private void Beacon(WorldPos? at, bool start = false)
     {
         Shape(at, start);
@@ -247,6 +265,10 @@ public partial class Main
         _beacon.Visible = at is not null && !(_director?.Filming ?? false);
         if (at is not { } target) return;
         var far = target.DistanceTo(Focus);
+        // close by, the pillar would stand in front of what it marks: it fades away
+        var seen = (float)Math.Clamp((far - BeaconGone) / (BeaconFull - BeaconGone), 0, 1);
+        _beacon.Visible &= seen > 0;
+        ((StandardMaterial3D)_beacon.MaterialOverride).AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.35f * seen);
         var (width, height) = ((float)Gde.Ui.MarkerLook.Width(far), (float)Gde.Ui.MarkerLook.Height(far));
         _beacon.Scale = new Vector3(width, height, width);
         _beacon.Position = Scene(target.X, target.Y, height / 2);

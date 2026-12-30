@@ -107,7 +107,8 @@ public static class StoryTests
                     break;
                 case StageKind.Goto:
                     Move(id, stage.At!.X, stage.At.Y);
-                    Step((int)(stage.Stop / Simulation.TickSeconds) + 1);
+                    // a breather: who stood at the goal already waits for it
+                    Step((int)((stage.Stop + stage.Breather) / Simulation.TickSeconds) + 2);
                     break;
                 case StageKind.Hold:
                     Move(id, stage.At!.X, stage.At.Y);
@@ -405,7 +406,8 @@ public static class StoryTests
         game.Finish(One, "M00");
         Check.That(!game.Story.IsDone(Two, "M00"), "progress leaked to the other player");
         // nobody reports the scene: it moves on by itself
-        var seconds = game.Content.Steps[0].Stages[0].Scenes.Sum(s => game.Content.Scene(s)!.Seconds);
+        var first = game.Content.Steps[0].Stages[0];
+        var seconds = Math.Max(first.Scenes.Sum(s => game.Content.Scene(s)!.Seconds), first.Patience);
         game.Step((int)((seconds + StorySystem.SceneGrace) * 30) + 2);
         Check.That(game.Story.IsDone(Two, "M00"), "scene blocked the story");
     }

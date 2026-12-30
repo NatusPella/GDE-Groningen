@@ -1,5 +1,9 @@
 {
   "wardrobeui.creator.title": "Wie ben je?",
+  "wardrobeui.creator.title.tammo": "Dit is Tammo. Hoe ziet hij eruit?",
+  "wardrobeui.creator.title.anita": "Dit is Tessa. Hoe ziet zij eruit?",
+  "wardrobeui.creator.play.tammo": "Ik speel Tammo",
+  "wardrobeui.creator.play.anita": "Ik speel Tessa",
   "wardrobeui.creator.done": "Klaar",
   "wardrobeui.creator.skip": "Overslaan",
   "wardrobeui.creator.random": "Verras me",

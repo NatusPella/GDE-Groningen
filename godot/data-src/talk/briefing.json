@@ -3,10 +3,6 @@
  "missions": {
   "M01": {
    "handBack": "brief.M01.handBack",
-   "intro": [
-    "brief.M01.intro0",
-    "brief.M01.intro1"
-   ],
    "outro": "brief.M01.outro",
    "verdict": {
     "speaker": "speaker.berend",

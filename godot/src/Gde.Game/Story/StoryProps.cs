@@ -20,6 +20,28 @@ internal static class StoryProps
         return Paint[colour] = new StandardMaterial3D { AlbedoColor = new Color((uint)colour << 8 | 0xff), Roughness = 0.8f };
     }
 
+    /// <summary>"One mattress, three boxes and a pot of mustard": the whole inventory at the portiek.</summary>
+    public static Node3D Belongings()
+    {
+        var node = new Node3D();
+        void Box(float w, float h, float d, float x, float y, float z, int colour, Vector3 turn = default) =>
+            node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w, h, d) }, Position = new Vector3(x, y, z), Rotation = turn, MaterialOverride = Material(colour) });
+        foreach (var (x, y, z, turn) in (ReadOnlySpan<(float, float, float, float)>)[(0, 0, 0, 0.1f), (0.66f, 0, 0.08f, -0.2f), (0.2f, 0.46f, 0.02f, 0.35f)])
+        {
+            var spin = new Vector3(0, turn, 0);
+            Box(0.56f, 0.46f, 0.46f, x, y + 0.23f, z, Plank, spin);
+            // the tape over the lid
+            Box(0.1f, 0.006f, 0.47f, x, y + 0.463f, z, White, spin);
+        }
+        // the mattress leans against the wall
+        Box(1.9f, 0.95f, 0.2f, -1.4f, 0.47f, -0.33f, White, new Vector3(-0.2f, 0, 0));
+        Box(1.92f, 0.05f, 0.21f, -1.4f, 0.47f, -0.33f, Slate, new Vector3(-0.2f, 0, 0));
+        // the mustard
+        node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.08f, Height = 0.17f, RadialSegments = 8, Rings = 1 }, Position = new Vector3(0.62f, 0.55f, 0.1f), MaterialOverride = Material(Gold) });
+        node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.075f, BottomRadius = 0.075f, Height = 0.03f, RadialSegments = 8, Rings = 1 }, Position = new Vector3(0.62f, 0.65f, 0.1f), MaterialOverride = Material(Red) });
+        return node;
+    }
+
     public static Node3D Build(StoryPropKind kind)
     {
         var node = new Node3D();

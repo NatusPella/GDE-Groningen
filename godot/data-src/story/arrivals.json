@@ -2,7 +2,6 @@
  "format": 1,
  "radius": 25,
  "acts": [
-  {"step": "h1x-flat", "seconds": 4, "label": "story.arrive.h1x-flat.goal", "done": "story.arrive.h1x-flat.done"},
   {"step": "h3-concierge", "seconds": 3, "label": "story.arrive.h3-concierge.goal", "done": "story.arrive.h3-concierge.done"},
   {"step": "h3-plantsoen", "seconds": 3, "label": "story.arrive.h3-plantsoen.goal", "done": "story.arrive.h3-plantsoen.done"},
   {"step": "h3-fiets", "seconds": 3, "label": "story.arrive.h3-fiets.goal", "done": "story.arrive.h3-fiets.done"},

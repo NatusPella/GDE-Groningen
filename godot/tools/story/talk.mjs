@@ -179,7 +179,8 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     else out.say = key(`${k}.say`, def.say);
   }
   if (def.handBack?.say) out.handBack = key(`${k}.handBack`, def.handBack.say);
-  if (def.intro) out.intro = def.intro.map((x, i) => key(`${k}.intro${i}`, x));
+  // Godot-only: the film of M01 has just said what these cards would say
+  if (def.intro && step.id !== 'M01') out.intro = def.intro.map((x, i) => key(`${k}.intro${i}`, x));
   if (typeof def.outro === 'string') out.outro = key(`${k}.outro`, GODOT_OUTROS[step.id] ?? def.outro);
   if (def.nasleep) out.aftermath = def.nasleep.map((x, i) => key(`${k}.aftermath${i}`, x));
   const tail = beats.slotRij(step.title);
