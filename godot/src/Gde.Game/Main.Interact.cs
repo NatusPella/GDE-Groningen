@@ -374,7 +374,9 @@ public partial class Main
         if (guest is not null)
         {
             if (!guest.TryGetVehicleNear(at.X, at.Y, out var seen)) return;
-            At($"car:{seen.Id.Value}", seen.Position.X, seen.Position.Y, 1.9, name: VehicleName(_session.VehicleCatalog[seen.Spec]))
+            var spec = _session.VehicleCatalog[seen.Spec];
+            var (gx, gy) = Gde.Vehicles.Boarding.Entry(spec, seen.Position.X, seen.Position.Y, seen.Heading);
+            At($"car:{seen.Id.Value}", gx, gy, 1.9, name: VehicleName(spec))
                 .Add(Way((T("ui.enter"), () =>
                 {
                     Send(new EnterVehicle(Me, seen.Id));
@@ -386,7 +388,8 @@ public partial class Main
         }
         if (NearVehicle is not { } near) return;
         var why = near.Locked ? T("interact.locked") : near.Occupants.All(o => o is not null) ? T("interact.full") : null;
-        At($"car:{near.Id.Value}", near.X, near.Y, 1.9, name: VehicleName(near.Spec)).Add(Way((T("ui.enter"), () => Enter(near)), icon: "car", reason: why));
+        var (ex, ey) = Gde.Vehicles.Boarding.Entry(near.Spec, near.X, near.Y, near.Heading);
+        At($"car:{near.Id.Value}", ex, ey, 1.9, name: VehicleName(near.Spec)).Add(Way((T("ui.enter"), () => Enter(near)), icon: "car", reason: why));
     }
 
     private void CollectBus(Gde.Game.Multiplayer.GuestView? guest, Gde.Game.Multiplayer.GuestStatus? status, WorldPos at)

@@ -140,6 +140,8 @@ public partial class CockpitView : Node3D
     /// <summary>Where the eyes of the driver are: ahead of the middle, to the left and above the ground.</summary>
     public static (float Ahead, float Left, float Up) Eye(VehicleSpec spec) => spec.Family switch
     {
+        // the flight deck of the airliner, high in the nose
+        _ when spec.Heavy => (11.6f, 0.45f, 3.45f),
         VehicleFamily.Truck or VehicleFamily.Bus => ((float)spec.Length / 2 - 0.9f, 0.5f, 2.35f),
         VehicleFamily.Tractor => (0, 0, 2.2f),
         VehicleFamily.Boat => ((float)-spec.Length * 0.15f, 0.2f, spec.Length > 20 ? 4.2f : 1.9f),

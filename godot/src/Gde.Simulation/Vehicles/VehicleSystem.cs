@@ -206,7 +206,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Gunfire takes health straight off (combat.js); combat has scaled it already.</summary>
     private void Shot(VehicleStruck struck, SimContext context)
     {
-        if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
+        if (Find(struck.Vehicle) is not { Wrecked: false, Spec.Heavy: false } v || struck.Damage <= 0) return;
         if (struck.Where is { } at)
         {
             var (ahead, right) = Local(v, at.X, at.Y);
@@ -256,7 +256,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         var reach = 9 * scale;
         foreach (var v in Vehicles)
         {
-            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat || Guarded?.Invoke(blast.Attacker, v) == true) continue;
+            if (v.Wrecked || v.Spec.Heavy || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat || Guarded?.Invoke(blast.Attacker, v) == true) continue;
             double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > reach) continue;
             var k = 1 - d / reach;
