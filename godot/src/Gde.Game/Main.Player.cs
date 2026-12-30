@@ -377,7 +377,9 @@ public partial class Main
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _followShown = _camera.Position;
         var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)rig.Ahead;
-        _camera.LookAt(body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye));
+        var looked = body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye);
+        // shortened all the way to what it looks at, it keeps its direction
+        if (_camera.Position.DistanceSquaredTo(looked) > 1e-4f) _camera.LookAt(looked);
         if (Drunk > 0.005)
             _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
