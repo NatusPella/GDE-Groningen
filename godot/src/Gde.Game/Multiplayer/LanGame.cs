@@ -198,6 +198,12 @@ public sealed partial class LanGame
 
     private bool Connect(string address, int port, int localPort = 0)
     {
+        // a second attempt from the same mapped port: the earlier socket has to let go of it first
+        if (localPort != 0 && _link?.Port == localPort)
+        {
+            _link.Dispose();
+            _link = null;
+        }
         if (EnetLink.Connect(address, port, localPort) is not var (link, transport)) return Fail("multiplayer.connect_failed");
         _link?.Dispose();
         _link = link;
@@ -322,6 +328,8 @@ public sealed partial class LanGame
                 Drop(client.Farewell == ByeReason.Kicked ? "multiplayer.kicked" : "multiplayer.ended");
                 return;
             case ClientStatus.Connecting:
+                // the host that was looked for again turned out to be gone: take over below
+                if (client.TakeOver) break;
                 if (Role != LanRole.Guest) return;
                 if (GivenUp(delta)) return;
                 // whoever answered the search may have been the host that was just leaving: look again
@@ -337,7 +345,7 @@ public sealed partial class LanGame
         Me = client.Player;
         // also after a kick, when the host has handed out a new code
         RoomCode = client.Password;
-        Seats.Set(client.SessionId, client.Token);
+        Seats.Keep(client.SessionId, client.Token);
         if (client.TryTakeState(out var shared)) Show(shared);
 
         if (client.Offer is null)
@@ -467,6 +475,7 @@ public sealed partial class LanGame
         _session.Identity.Renew();
         Mirror?.Restore();
         (_client, Guest, Mirror) = (null, null, null);
+        _guestSignal = null;
         StopSearch();
         StartHosting();
         // the others are looking for this room again, over the internet too

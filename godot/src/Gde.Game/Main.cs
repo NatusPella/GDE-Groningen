@@ -372,16 +372,14 @@ public partial class Main : Node3D
 
     private bool _leftForGood;
 
-    // a host saves the world as it is before handing it on; a guest first gets the own game back
+    // a host saves the world as it is before handing it on; a guest saves the own game
     private void LeaveAndSave()
     {
         FinishAudit();
         if (_leftForGood) return;
         _leftForGood = true;
         var guest = Guest;
-        if (!guest) SaveNow();
-        _lan?.LeaveAndWait();
-        if (guest) SaveNow();
+        Gde.Ui.SaveMenu.LeaveWithSave(guest, guest && _lan!.OwnWithEarnings() is not null, SaveNow, () => _lan?.LeaveAndWait(), () => _hud?.PlayAs(Me));
     }
 
     private void Quit()

@@ -126,7 +126,9 @@ public sealed partial class LanGame
         Punch(delta);
         // also a guest whose host moved: the new one answers over the internet
         var looking = Role == LanRole.Searching || Role == LanRole.Guest && _client?.Status is ClientStatus.AwaitingHost or ClientStatus.Lost;
-        if (looking && _guestSignal?.Host is { } host)
+        // or the attempt is at a host that is gone and somebody else offers the room now
+        var trying = Role is LanRole.Joining or LanRole.Guest && _client?.Status == ClientStatus.Connecting;
+        if ((looking || trying) && _guestSignal?.Next(looking) is { } host)
         {
             StopSearch();
             Connect(host.Address.ToString(), host.Port, _guestPort);

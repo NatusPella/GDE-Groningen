@@ -58,7 +58,7 @@ public sealed class EnetLink : IDisposable
 
     public static (EnetLink Link, ITransport Transport)? Connect(string address, int port, int localPort = 0)
     {
-        var link = new EnetLink(null);
+        var link = new EnetLink(null) { Port = localPort };
         var made = localPort == 0 ? link._connection.CreateHost(1, Channels) : link._connection.CreateHostBound("0.0.0.0", localPort, 1, Channels);
         if (made != Error.Ok) return null;
         var peer = link._connection.ConnectToHost(address, port, Channels);

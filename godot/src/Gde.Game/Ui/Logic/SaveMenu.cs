@@ -164,6 +164,21 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     // the slot the game that is not running was put away in: kept again and again during a visit, it takes one slot
     private int? _visit;
 
+    /// <summary>
+    /// Saving and leaving a session. A guest saves first too: while still a guest that writes the own game in its own
+    /// seat, and afterwards the screens are still those of the seat of the visit. With nothing set aside yet
+    /// (<paramref name="ownKnown"/>) there is only the save after leaving, once the own seat is taken back.
+    /// </summary>
+    public static void LeaveWithSave(bool guest, bool ownKnown, Action save, Action leave, Action takeSeat)
+    {
+        var first = !guest || ownKnown;
+        if (first) save();
+        leave();
+        if (first) return;
+        takeSeat();
+        save();
+    }
+
     /// <summary>A null slot takes a free one.</summary>
     public SaveResult Save(int? slot, string name)
     {

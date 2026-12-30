@@ -86,7 +86,16 @@ public partial class Hud
     {
         GetViewport().GuiFocusChanged -= ReadFocus;
         GetTree().Root.SizeChanged -= Fit;
+        // a screen that was replaced must not be called by the input any more
+        if (Controls.GameInput.Shared is { } keys) keys.Changed -= KeysChanged;
     }
+
+    private void KeysChanged() => Callable.From(() =>
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        _view.Refresh(true);
+        _menu?.Redraw();
+    }).CallDeferred();
 
     private void ApplyAids(GameSettings settings)
     {

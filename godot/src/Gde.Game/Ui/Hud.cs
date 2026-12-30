@@ -135,7 +135,7 @@ public partial class Hud : CanvasLayer
         Fit();
         GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes
-        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => { _view.Refresh(true); _menu?.Redraw(); }).CallDeferred();
+        if (GameInput.Shared is { } keys) keys.Changed += KeysChanged;
         Apply(_settings.Current);
     }
 
