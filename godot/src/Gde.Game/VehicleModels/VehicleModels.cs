@@ -25,6 +25,8 @@ public enum VehicleLights
     HighBeam = 256,
     /// <summary>A trailer behind its tractor: the legs are up.</summary>
     Coupled = 512,
+    /// <summary>The reversing lamps burn. Above this the <see cref="LampParts"/> that are broken, see <see cref="Models.Broken"/>.</summary>
+    Reversing = 1024,
 }
 
 /// <summary>
@@ -139,6 +141,7 @@ public static class Models
             var rail = key.StartsWith("trein-");
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
+            LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
         }
@@ -159,41 +162,7 @@ public static class Models
         return mesh;
     }
 
-    private static MeshData Unpack(int index, float wheel, bool lit = false)
-    {
-        var pack = Pack3D;
-        var data = new MeshData { WheelRadius = wheel };
-        for (var t = 0; t < pack.Triangles(index); t++)
-        {
-            var triangle = pack[index, t];
-            var (x0, y0, z0) = triangle.Corner(0);
-            var (x1, y1, z1) = triangle.Corner(1);
-            var (x2, y2, z2) = triangle.Corner(2);
-            Vector3 a = new(x0, y0, z0), b = new(x1, y1, z1), c = new(x2, y2, z2);
-            // wound clockwise, so the front is on the side of (c - a) x (b - a)
-            var normal = (c - a).Cross(b - a);
-            if (normal.LengthSquared() < 1e-14f) continue;
-            normal = normal.Normalized();
-            var (r, g, bl, alpha) = triangle.Color;
-            // lit windows are opaque: what has a see-through colour goes to the glass shader
-            // but for the windscreen of a cab (cover 0.4 in the bake): the driver sits behind it
-            var window = lit && triangle.Surface == 2 && alpha > 110;
-            var color = Color.Color8(r, g, bl, window ? byte.MaxValue : alpha);
-            var (px, py, pz) = triangle.Pivot;
-            // surface 2 is glass, 9 a lit window
-            var uv = new Vector2((window ? 9 : triangle.Surface) + 32 * triangle.Motion, px);
-            var uv2 = new Vector2(py, pz);
-            foreach (var v in (ReadOnlySpan<Vector3>)[a, b, c])
-            {
-                data.Vertices.Add(v);
-                data.Normals.Add(normal);
-                data.Colors.Add(color);
-                data.Uv.Add(uv);
-                data.Uv2.Add(uv2);
-            }
-        }
-        return data;
-    }
+    private static MeshData Unpack(int index, float wheel, bool lit = false) => PackMesh.Unpack(Pack3D, index, wheel, lit);
 
     // the wheels of a carriage turn about their own axle (motion 1 of the shader)
     private static void TurnRailWheels(MeshData mesh)
@@ -243,6 +212,7 @@ public static class Models
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
             var mesh = Unpack(index, entry.Wheel);
             if (spec.Family == VehicleFamily.Plane) MarkGear(mesh);
+            Lamped(mesh, spec, far);
             return mesh;
         }
         var b = new MeshBuilder(lod == VehicleLod.Far);
@@ -267,7 +237,24 @@ public static class Models
             case VehicleFamily.Plane: CraftShapes.Plane(b, length, width); break;
             case VehicleFamily.Helicopter: CraftShapes.Helicopter(b, length, width); break;
         }
+        Lamped(b.Data, spec, lod == VehicleLod.Far);
         return b.Data;
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();
+
+    private static void Lamped(MeshData data, VehicleSpec spec, bool far)
+    {
+        var units = LampRig.Apply(data, spec, far);
+        if (!far) Layouts[spec.Id] = LampLayout.Of(data, units);
+    }
+
+    /// <summary>Where the lamps of this model are, read from its mesh.</summary>
+    internal static LampLayout Lamps(VehicleSpec spec)
+    {
+        if (Layouts.TryGetValue(spec.Id, out var layout)) return layout;
+        Geometry(spec, VehicleLod.Near);
+        return Layouts.GetValueOrDefault(spec.Id) ?? Layouts.GetOrAdd(spec.Id, new LampLayout([], [], null, null));
     }
 
     private static void Car(MeshBuilder b, string id, float length, float width, float hl)
@@ -352,8 +339,20 @@ public static class Models
     /// Per instance state as the shader reads it: paint as one 24 bit number, wheel or rotor angle, steering angle
     /// (positive is to the left) and the lights plus one, so zero means "not set".
     /// </summary>
-    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0) =>
-        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, Mathf.PosMod(spin, 2 * Mathf.Tau) + 16 * wear, steer + 2 * loose, (int)lights + 1 + 2048 * arm);
+    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0)
+    {
+        // every channel a whole number below 2^24, so a float keeps it exactly (vehicle_vertex.gdshaderinc)
+        var broken = (int)Broken(lights);
+        var turned = (int)(Mathf.PosMod(spin, 2 * Mathf.Tau) / (2 * Mathf.Tau) * 1024) & 1023;
+        var wheel = Math.Clamp((int)MathF.Round(steer * 80) + 128, 0, 255);
+        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8),
+            wheel + 256 * (loose & 255) + 65536 * (broken & 255), ((int)lights & 0xfff) + 1 + 4096 * (arm & 4095));
+    }
+
+    /// <summary>Vehicle lights carry the broken lamps above their own bits, so they travel with them to every draw.</summary>
+    public static VehicleLights With(VehicleLights lights, LampParts broken) => lights | (VehicleLights)((int)broken << 16);
+
+    public static LampParts Broken(VehicleLights lights) => (LampParts)(((int)lights >> 16) & (int)LampParts.All);
 
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
     public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);

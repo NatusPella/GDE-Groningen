@@ -1,0 +1,18 @@
+{
+  "report.title": "Meld dit",
+  "report.what": "Wat is er aan de hand?",
+  "report.category.werkt_niet": "Werkt niet",
+  "report.category.raar": "Ziet er raar uit",
+  "report.category.hapert": "Hapert",
+  "report.category.onduidelijk": "Onduidelijk",
+  "report.category.leuk": "Leuk",
+  "report.category.idee": "Idee",
+  "report.note": "Korte toelichting (mag leeg)",
+  "report.local": "Met een schermafbeelding en een kopie van je spel. Alles blijft op deze computer; er wordt niets verstuurd.",
+  "report.keep": "Bewaren",
+  "report.cancel": "Annuleren",
+  "report.done": "Verder spelen",
+  "report.open": "Map openen",
+  "report.kept": "Bewaard in de map meldingen/{0}",
+  "report.failed": "De melding kon niet worden bewaard. Is de schijf vol?"
+}

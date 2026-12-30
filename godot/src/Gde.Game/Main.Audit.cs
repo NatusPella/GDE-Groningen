@@ -127,7 +127,12 @@ public partial class Main
         if (compiled.Sum() > 0) loaded.Add($"{compiled.Sum()} shaders gecompileerd (canvas {compiled[0]}, mesh {compiled[1]}, surface {compiled[2]}, draw {compiled[3]}, specialization {compiled[4]})");
         var (collections, paused) = (GC.CollectionCount(0), GC.GetTotalPauseDuration().TotalMilliseconds);
         var reasons = _gcWatch?.Take() ?? "";
-        if (collections > _auditCollections) loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)}) [{reasons}; heap {GC.GetGCMemoryInfo().HeapSizeBytes >> 20} MB]");
+        if (collections > _auditCollections)
+        {
+            // the events of the runtime often arrive a frame late, so the last collection is also asked for itself
+            var last = GC.GetGCMemoryInfo();
+            loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)}) [{reasons}; heap {last.HeapSizeBytes >> 20} MB; laatste gen{last.Generation}{(last.Compacted ? " verdicht" : "")}{(last.Concurrent ? " ernaast" : "")}, {last.PromotedBytes >> 20} MB behouden]");
+        }
         (_auditCollections, _auditPaused) = (collections, paused);
         var (resources, nodes) = (Performance.GetMonitor(Performance.Monitor.ObjectResourceCount), Performance.GetMonitor(Performance.Monitor.ObjectNodeCount));
         if (resources - _auditResources > 20 || nodes - _auditNodes > 50) loaded.Add($"+{resources - _auditResources:0} resources, +{nodes - _auditNodes:0} nodes");
@@ -140,8 +145,9 @@ public partial class Main
         var rest = milliseconds - _auditOwnMs;
         if (!_hitchLog!.Add(rest)) return;
         var viewport = GetViewport().GetViewportRid();
+        // the engine only keeps the longest process step of each second: it need not be this frame
         loaded.Add(FormattableString.Invariant(
-            $"script {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
+            $"script-max {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
         if (_auditOwnMs > 5) loaded.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, _texts[new TextKey("audit.report.own")], Math.Round(_auditOwnMs)));
         var slow = new SlowFrame(Math.Round(_auditClock, 2), Math.Round(rest), PlaceName(FocusX, FocusY) ?? "Ommeland", AuditActivity(),
             Math.Round(FocusX), Math.Round(FocusY), _auditClock - _auditJumpAt < 5, string.Join("; ", loaded));

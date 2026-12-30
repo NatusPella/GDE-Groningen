@@ -40,6 +40,7 @@ public sealed partial class AudioDirector
         for (var s = 0; s < _speakers.Length; s++)
         {
             var (voice, bike) = _speakers[s];
+            if (Coming("speaker" + s)) continue;
             var at = -1;
             for (var i = 0; i < traffic.Length && voice is { Playing: true }; i++)
                 if (traffic[i].Id == bike) { at = i; break; }
@@ -53,8 +54,8 @@ public sealed partial class AudioDirector
             {
                 var v = traffic[i];
                 if (v.Kind != VehicleKind.Bike || v.Variant % 8 != 0 || v.Speed < 0.8 || Distance(v.Position) > SpeakerRange
-                    || _speakers[1 - s] is { Voice.Playing: true } other && other.Bike == v.Id) continue;
-                if (_tracks.Count == 0 || _clips.Load(Path.Combine("gmusic", _tracks[v.Variant / 8 % _tracks.Count].File), loop: true, cache: false) is not { } stream) return;
+                    || (_speakers[1 - s] is { Voice.Playing: true } || Coming("speaker" + (1 - s))) && _speakers[1 - s].Bike == v.Id) continue;
+                if (_tracks.Count == 0) return;
                 if (voice is null)
                 {
                     AddChild(voice = Spatial(MusicBus));
@@ -62,11 +63,16 @@ public sealed partial class AudioDirector
                     voice.AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance;
                     (voice.UnitSize, voice.MaxDistance) = (5, (float)SpeakerStop);
                 }
-                voice.Stream = stream;
                 voice.Position = Relative(v.Position) + Vector3.Up;
                 voice.VolumeDb = Db(0.35);
-                voice.Play();
                 _speakers[s] = (voice, v.Id);
+                var speaker = voice;
+                Later("speaker" + s, Path.Combine("gmusic", _tracks[v.Variant / 8 % _tracks.Count].File), stream =>
+                {
+                    if (stream is null) return;
+                    speaker.Stream = stream;
+                    speaker.Play();
+                }, loop: true);
                 break;
             }
         }

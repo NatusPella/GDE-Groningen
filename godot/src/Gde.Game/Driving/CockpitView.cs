@@ -203,9 +203,7 @@ public partial class CockpitView : Node3D
     // a fan on the road from the nose, 1.4 m wide there and 7 m at 20 m ahead (-Z)
     private static MeshInstance3D BeamPool(ShaderMaterial paint)
     {
-        paint.Shader = new Shader
-        {
-            Code = """
+        paint.Shader = Rendering.ShaderVariants.Shared("""
                 shader_type spatial;
                 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
                 uniform float strength = 0.13;
@@ -215,8 +213,7 @@ public partial class CockpitView : Node3D
                     float along = smoothstep(0.0, 0.14, UV.y) * (1.0 - smoothstep(0.35, 1.0, UV.y));
                     ALBEDO = vec3(1.0, 0.9, 0.68) * strength * along * (1.0 - smoothstep(0.3, 1.0, side)) * (0.15 + 0.85 * gde_night);
                 }
-                """,
-        };
+                """);
         Vector3[] corners = [new(-0.7f, 0, 0), new(0.7f, 0, 0), new(3.6f, 0, -20), new(-3.6f, 0, -20)];
         // UV is across and along; the fan is cut into strips so the texture does not fold along the diagonal
         const int strips = 8;

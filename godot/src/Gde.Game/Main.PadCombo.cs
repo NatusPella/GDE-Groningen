@@ -6,7 +6,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// Controller combinations (game/js/padcombo.js): the left trigger with A does the last loose action again, with Y
-/// you step straight into your nearest other vehicle. Only on foot or standing still, never while braking.
+/// you step straight into your nearest other vehicle and with X you travel to a far goal. Only on foot or standing still, never while braking.
 /// </summary>
 public partial class Main
 {
@@ -22,6 +22,11 @@ public partial class Main
             return false;
         }
         var held = Godot.Input.GetJoyAxis(pad.Device, JoyAxis.TriggerLeft) > 0.5 && (!_driving || Math.Abs(_speed) <= ComboStill);
+        if (held && pad.ButtonIndex == JoyButton.X && _farGoal is not null)
+        {
+            TravelToGoal();
+            return true;
+        }
         if (held && pad.ButtonIndex == JoyButton.Y)
         {
             SwapVehicle();

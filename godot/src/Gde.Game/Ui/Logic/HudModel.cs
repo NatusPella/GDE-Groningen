@@ -66,6 +66,8 @@ public sealed class HudModel(PlayerId player)
     public PlayerId Player { get; } = player;
     /// <summary>What a finished step says, for the steps that say something.</summary>
     public Func<string, TextKey?>? DoneText { get; set; }
+    /// <summary>The result card says the done line: no second message for it.</summary>
+    public bool CardSaysDone { get; set; }
     public HudMode Mode { get; set; } = HudMode.Slim;
     public NoticeQueue Notices { get; } = new() { Rhythm = new NoticeRhythm() };
     public HudInput Input { get; private set; }
@@ -156,7 +158,7 @@ public sealed class HudModel(PlayerId player)
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player && s.Step != OpeningStep:
                     Add(new(new(s.Reward > 0 ? "ui.notice.step_done" : "ui.notice.step_done_free"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
-                    if ((s.Done ?? DoneText?.Invoke(s.Step)) is { } said) Add(new(said, Priority: Notice.Mission), length);
+                    if (!CardSaysDone && (s.Done ?? DoneText?.Invoke(s.Step)) is { } said) Add(new(said, Priority: Notice.Mission), length);
                     if (s.HandBack is { } back) Add(new(back, Priority: Notice.Mission), length);
                     break;
                 case ChoiceMade c when c.Player == Player: Add(new(c.Reply, Priority: Notice.Mission), length); break;

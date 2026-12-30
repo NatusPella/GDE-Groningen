@@ -77,6 +77,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Closures.Apply(graph);
         _fleetMix = FleetMix.Load(dataDirectory);
         var index = WorldIndex.Open(worldDirectory);
+        // beside the first tiles and the modules below
+        var buildings = ReadBuildings(dataDirectory, graph, index);
         _streamer = new WorldStreamer<Networks>(index, Build);
         _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index, detail => Closures.Apply(detail))));
         // until somebody is in the world: the city centre
@@ -128,7 +130,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Identity);
         Simulation.Add(Map);
         Simulation.Add(Phone);
-        AddModules(dataDirectory, graph, index);
+        AddModules(dataDirectory, graph, index, buildings);
         AddStreet(start.Parking);
         AddProvince(dataDirectory);
         AddTrafficLaw(start.Probe);

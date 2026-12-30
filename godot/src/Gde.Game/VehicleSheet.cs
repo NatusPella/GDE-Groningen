@@ -38,7 +38,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "inzittenden" or "muur" or "trein") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -75,6 +75,21 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
 
         var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (wanted is ["lampen", ..])
+        {
+            // every lamp at dusk: front and rear with everything burning, then with the left side broken
+            Models.SetNight(0.7f);
+            var road = catalog.All.Where(s => s.Family is not (VehicleFamily.Plane or VehicleFamily.Boat or VehicleFamily.Helicopter)
+                && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            var number = 0;
+            foreach (var chunk in road.Chunk(8))
+                Page("lampen-" + ++number, chunk.SelectMany(s => new[]
+                {
+                    (s.Id + " voor", s, "lamp", TuningParts.None, 15f), (s.Id + " achter", s, "lamp", TuningParts.None, 165f),
+                    (s.Id + " kapot", s, "stuk", TuningParts.None, 165f),
+                }));
+            return;
+        }
         if (wanted is ["mods"])
         {
             string[] looks =
@@ -119,6 +134,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
             // everybody who drives, every place taken
             var driven = catalog.All.Where(s => !s.TwoWheeled && Gde.Traffic.Occupants.Places(s).Length > 0 && !s.Id.EndsWith("-oud", StringComparison.Ordinal)).ToList();
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
+            return;
+        }
+        if (wanted is ["klim"])
+        {
+            // the tall cabs from close by: up the step, in, and down again
+            foreach (var id in (string[])["bakwagen", "trekker", "stadsbus"])
+                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 8)
+                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(look == "uit0" ? 0.2 : 0.7) + n * 0.16:0.00}", catalog[id], look, TuningParts.None, 55f))));
             return;
         }
         if (wanted is ["muur"])
@@ -166,7 +189,10 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             var node = new MeshInstance3D { Mesh = mesh };
             _stage.AddChild(node);
-            Models.Apply(node, paint);
+            var lights = cell.Look is not ("lamp" or "stuk") ? VehicleLights.None
+                : VehicleLights.Braking | VehicleLights.Reversing | VehicleLights.Left | VehicleLights.Right | VehicleLights.Siren;
+            if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
+            Models.Apply(node, paint, lights);
         }
         _carriage = cell.Look == "trein" ? cell.Label : null;
         var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
@@ -196,9 +222,24 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * (cell.Look is ['d', 'e', 'u', 'r', _] or ['u', 'i', 't', _] ? 1.25f : 0.85f);
         if (cell.Look is [.., '0' or '1'] && far < 9) far = 9;
         var from = new Vector3(Mathf.Sin(turn), 0.34f, Mathf.Cos(turn)).Normalized();
+        if (cell.Look is "lamp" or "stuk")
+        {
+            // close to the end that faces the camera
+            var nose = Mathf.Cos(turn) > 0;
+            middle = new Vector3(middle.X, Mathf.Min(middle.Y, 0.95f), nose ? box.End.Z : box.Position.Z);
+            far = Mathf.Clamp(box.Size.X * 1.25f, 1.4f, 3.4f);
+            from = new Vector3(Mathf.Sin(turn), 0.22f, Mathf.Cos(turn)).Normalized();
+        }
         // the cab only
         if (_carriage is not null) (middle, far) = (new Vector3(0, 2.2f, Models.ExtraLength(_carriage) / 2 - 1.5f), 16);
         if (cell.Look == "muur") far = 11;
+        if (only == "klim" || only.StartsWith("klim,", StringComparison.Ordinal))
+        {
+            var door = Boarding.Door(cell.Spec, 0);
+            (middle, far) = (new Vector3(-(float)(door.Side * door.Half), 1.3f, (float)door.Along), 12);
+            // from behind the door that is used, past its open leaf
+            from = new Vector3(-door.Side, 0.3f, -0.55f).Normalized();
+        }
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }
@@ -210,7 +251,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var door = Boarding.Door(spec, seat);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf), t, car, seat, from, out var pose)) _pose = pose;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf, door.Tall), t, car, seat, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 

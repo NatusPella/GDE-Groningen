@@ -773,8 +773,13 @@ function add(key, spec, options = {}, extra = {}) {
     // lined by the shader (vehicle_lined), so those two walls go and whoever sits there is seen.
     if (spec.model.name === 'truck') {
       const wall = spec.model.wid / 2 - 0.17;
-      const open = (t) => !(t.surface !== S.glass && [t.p[0], t.p[3], t.p[6]].every((x) => Math.abs(Math.abs(x) - wall) < 0.02 && Math.abs(x - t.p[0]) < 0.001)
-        && Math.max(t.p[1], t.p[4], t.p[7]) > 2.2 && Math.max(t.p[1], t.p[4], t.p[7]) - Math.min(t.p[1], t.p[4], t.p[7]) > 1);
+      const open = (t) =>
+        !(
+          t.surface !== S.glass &&
+          [t.p[0], t.p[3], t.p[6]].every((x) => Math.abs(Math.abs(x) - wall) < 0.02 && Math.abs(x - t.p[0]) < 0.001) &&
+          Math.max(t.p[1], t.p[4], t.p[7]) > 2.2 &&
+          Math.max(t.p[1], t.p[4], t.p[7]) - Math.min(t.p[1], t.p[4], t.p[7]) > 1
+        );
       near = near.filter(open);
       far = far.filter(open);
     }

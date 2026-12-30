@@ -42,6 +42,26 @@ need_dotnet() {
     command -v "$DOTNET" >/dev/null 2>&1 || die ".NET 10 niet gevonden; installeer het of zet DOTNET_ROOT."
 }
 
+# export_release <preset> <target> <project>: a Release export. For Windows and Linux with the shaders baked, so
+# that the first start does not compile them all. Godot only bakes with a rendering device, so that export opens a
+# window; it crashed now and then, hence the three tries. Without a window (CI, no screen) or with
+# GDE_SHADER_BAKE=0 it exports headless, unbaked; GDE_SHADER_BAKE=1 bakes in CI as well.
+export_release() {
+    local preset="$1" target="$2" project="$3" pack="${2%.exe}.pck" try
+    if { [ "$preset" = Windows ] || [ "$preset" = Linux ]; } && [ "${GDE_SHADER_BAKE:-${CI:+0}}" != 0 ]; then
+        for try in 1 2 3; do
+            # a crash leaves the program without its pack
+            rm -f "$pack"
+            run "$GODOT" --audio-driver Dummy --position 0,0 --path "$project" --export-release "$preset" "$target" || true
+            [ "$DRY_RUN" != 1 ] || return 0
+            [ ! -s "$pack" ] || return 0
+            echo "Export met shaders mislukt (poging $try)." >&2
+        done
+        echo "LET OP: exporteren zonder ingebakken shaders; de eerste start wordt veel trager." >&2
+    fi
+    run "$GODOT" --headless --path "$project" --export-release "$preset" "$target"
+}
+
 # Prints the built world of the JavaScript game that bake.sh reads; fails when there is none.
 find_world() {
     if [ -n "${GDE_WORLD:-}" ]; then

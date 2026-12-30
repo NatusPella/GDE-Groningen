@@ -263,6 +263,10 @@ public sealed partial class CombatSystem
         if (_around.WallOnPath(from, to, out var wall)) (best, surface) = (Along(from, to, wall), HitSurface.Wall);
         if (_around.VehicleOnPath(from, to, b.Owner, out var car, out var at) && Along(from, to, at) < best)
             (best, surface, vehicle) = (Along(from, to, at), HitSurface.Vehicle, car);
+        var lamp = 0L;
+        // water does not break glass
+        if (w.Kind != WeaponKind.Water && _around.LampOnPath(from, to, out var post, out var foot) && Along(from, to, foot) < best)
+            (best, surface, lamp) = (Along(from, to, foot), HitSurface.Vehicle, post);
 
         var middle = new WorldPos((from.X + to.X) / 2, (from.Y + to.Y) / 2, from.Height);
         var count = _around.NpcsNear(middle, step / 2 + 1, _near);
@@ -301,8 +305,9 @@ public sealed partial class CombatSystem
             }
             else DamageNpc(shooter, npc, w.Damage, DamageKind.Bullet, 0, dirX, dirY, from, context);
         }
+        else if (surface == HitSurface.Vehicle && lamp != 0) context.Publish(new LampShot(lamp));
         else if (surface == HitSurface.Vehicle && w.Kind == WeaponKind.Water) context.Publish(new VehicleDoused(shooter.Id, vehicle));
-        else if (surface == HitSurface.Vehicle && w.Damage > 0) context.Publish(new VehicleStruck(shooter.Id, vehicle, w.Damage * BulletVehicleScale));
+        else if (surface == HitSurface.Vehicle && w.Damage > 0) context.Publish(new VehicleStruck(shooter.Id, vehicle, w.Damage * BulletVehicleScale, impact));
         context.Publish(new WeaponHit(shooter.Id, w.Id, surface, impact));
         return true;
     }

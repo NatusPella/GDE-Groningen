@@ -217,57 +217,73 @@ public static class BakedTileFile
     private static ushort Quantise(float offset, float step) => step > 0 ? (ushort)Math.Clamp(MathF.Round(offset / step), 0, 65535) : (ushort)0;
 
     // meshes given back by a reader that has copied what it needs: their lists are megabytes, which would otherwise
-    // be garbage on the large object heap for every tile streamed
-    private static readonly ConcurrentQueue<BakedMesh> Spare = new();
-    private const int SpareVertices = 600_000;
-    private static int _spareVertices;
+    // be garbage on the large object heap for every tile streamed. Kept by size, in powers of two, so that a list
+    // that is taken again does not have to grow.
+    private const int SmallestClass = 8, Classes = 24, VerticesPerClass = 1 << 19, AtLeast = 3;
+    private static readonly ConcurrentStack<BakedMesh>[] Spare = [.. Enumerable.Range(0, Classes).Select(_ => new ConcurrentStack<BakedMesh>())];
+
+    private static int ClassOf(int count) => Math.Clamp(32 - BitOperations.LeadingZeroCount((uint)Math.Max(count - 1, 0)), SmallestClass, Classes - 1);
 
     /// <summary>Gives the lists of a tile back to the next read. The cells must not be used after this.</summary>
     public static void Recycle(List<BakedCell> cells)
     {
-        foreach (var cell in cells)
-        {
-            foreach (var m in cell.Meshes)
-            {
-                var size = m.Positions.Capacity;
-                if (Interlocked.Add(ref _spareVertices, size) > SpareVertices)
-                {
-                    Interlocked.Add(ref _spareVertices, -size);
-                    continue;
-                }
-                m.Positions.Clear();
-                m.Normals.Clear();
-                m.Colors.Clear();
-                m.Uvs.Clear();
-                m.Indices.Clear();
-                m.Trims.Clear();
-                m.Trim = 0;
-                Spare.Enqueue(m);
-            }
-            cell.Meshes.Clear();
-        }
+        foreach (var cell in cells) Recycle(cell);
+    }
+
+    /// <summary>The same for one cell of <see cref="Cells"/>.</summary>
+    public static void Recycle(BakedCell cell)
+    {
+        foreach (var m in cell.Meshes) Recycle(m);
+        cell.Meshes.Clear();
+    }
+
+    public static void Recycle(BakedMesh m)
+    {
+        var size = ClassOf(m.Positions.Capacity);
+        // the count is a little loose between threads, which only keeps a list too many
+        if (Spare[size].Count >= Math.Max(AtLeast, VerticesPerClass >> size)) return;
+        m.Positions.Clear();
+        m.Normals.Clear();
+        m.Colors.Clear();
+        m.Uvs.Clear();
+        m.Indices.Clear();
+        m.Trims.Clear();
+        m.Trim = 0;
+        Spare[size].Push(m);
     }
 
     private static BakedMesh Take(MeshKind kind, int vertices, int indices)
     {
-        if (!Spare.TryDequeue(out var mesh)) return new BakedMesh { Kind = kind, Positions = new(vertices), Indices = new(indices) };
-        Interlocked.Add(ref _spareVertices, -mesh.Positions.Capacity);
+        var size = ClassOf(vertices);
+        // one class larger is still a good fit
+        if (!Spare[size].TryPop(out var mesh) && (size + 1 >= Classes || !Spare[size + 1].TryPop(out mesh)))
+            mesh = new BakedMesh { Kind = kind, Positions = new(1 << size) };
         mesh.Kind = kind;
         mesh.Positions.EnsureCapacity(vertices);
-        mesh.Indices.EnsureCapacity(indices);
+        mesh.Indices.EnsureCapacity(1 << ClassOf(indices));
         return mesh;
     }
 
-    public static List<BakedCell> Read(string path)
+    public static List<BakedCell> Read(string path) => [.. Cells(path)];
+
+    private static int ReadMagic(Stream file)
+    {
+        Span<byte> head = stackalloc byte[4];
+        return file.ReadAtLeast(head, 4, false) < 4 ? 0 : BitConverter.ToInt32(head);
+    }
+
+    /// <summary>
+    /// The cells one by one, so that who gives each back with <see cref="Recycle(BakedCell)"/> before the next holds
+    /// the meshes of one cell and not of a whole tile.
+    /// </summary>
+    public static IEnumerable<BakedCell> Cells(string path)
     {
         using var file = File.OpenRead(path);
-        Span<byte> head = stackalloc byte[4];
-        var magic = file.ReadAtLeast(head, 4, false) < 4 ? 0 : BitConverter.ToInt32(head);
+        var magic = ReadMagic(file);
         if (magic != Magic && magic != MagicWithoutTrim && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
         // unpacked as it is read: the whole tile is tens of megabytes, and a buffer of that size per reading thread stays
         using var z = new BufferedStream(new BrotliStream(file, CompressionMode.Decompress), 1 << 16);
         using var r = new BinaryReader(z, System.Text.Encoding.UTF8);
-        var cells = new List<BakedCell>();
         for (var c = r.ReadInt32(); c > 0; c--)
         {
             var cell = new BakedCell { X = r.ReadInt32(), Y = r.ReadInt32() };
@@ -283,9 +299,8 @@ public static class BakedTileFile
             if (magic != MagicWithoutSigns)
                 for (var t = r.ReadInt32(); t > 0; t--)
                     cell.Signs.Add(new BakedSign(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadUInt32(), r.ReadString()));
-            cells.Add(cell);
+            yield return cell;
         }
-        return cells;
     }
 
     private static void Fill(BinaryReader r, Span<ushort> into) => r.BaseStream.ReadExactly(MemoryMarshal.AsBytes(into));
@@ -305,16 +320,18 @@ public static class BakedTileFile
         {
             var uvMin = new Vector2(r.ReadSingle(), r.ReadSingle());
             var uvStep = new Vector2(r.ReadSingle(), r.ReadSingle());
-            mesh.Normals.EnsureCapacity(n);
-            mesh.Colors.EnsureCapacity(n);
-            mesh.Uvs.EnsureCapacity(n);
+            // as large as the positions, so that the next tile finds them ready
+            var room = mesh.Positions.Capacity;
+            mesh.Normals.EnsureCapacity(room);
+            mesh.Colors.EnsureCapacity(room);
+            mesh.Uvs.EnsureCapacity(room);
             for (var i = 0; i < n; i++) mesh.Normals.Add(Unpack(r.ReadUInt16()));
             for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
             Fill(r, q.AsSpan(0, 2 * n));
             for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(q[i], q[n + i]) * uvStep);
             if (mayHaveTrim && r.ReadBoolean())
             {
-                mesh.Trims.EnsureCapacity(n);
+                mesh.Trims.EnsureCapacity(room);
                 for (var i = 0; i < n; i++) mesh.Trims.Add(r.ReadUInt16());
             }
         }

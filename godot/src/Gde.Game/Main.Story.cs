@@ -20,6 +20,7 @@ public partial class Main
     {
         AddChild(_stage = new StoryStage(_session, Me, T)
         {
+            Lead = LeadSpot,
             SeatOf = () => SeatOf(Me), Boarders = Boarders, Origin = () => (_originX, _originY),
             VehiclePaint = spec => MyVehicle is { } own ? VehicleModels.Models.PaintOf(own) : VehicleModels.Models.DefaultPaint(spec),
         });
@@ -151,17 +152,19 @@ public partial class Main
         _director.Play(film, spoken);
     }
 
+    // the companion guides: along the route of the minimap to a near goal, on foot only
+    private (double X, double Y)? LeadSpot(WorldPos from) =>
+        _driving || Carried || _goalMarker is not { } goal || goal.DistanceTo(from) is > GuidePace.Within or < GuidePace.Ahead
+        || _nav?.Route is not { Route: { } found } tracker
+        // the route follows an own waypoint elsewhere: then there is nothing to lead along
+        || _session.Map.Waypoint(Me) is { } marked && Math.Abs(marked.X - goal.X) + Math.Abs(marked.Y - goal.Y) > 1
+            ? null : GuidePace.Spot(found.Points, tracker.Segment + 1, from.X, from.Y);
+
     private void StoryEvent(IEvent happened)
     {
         TalkEvent(happened);
-        // the figures of the mission under the result (missionstats.js): time and wounds
-        if (happened is StepCompleted { Seconds: > 0 } figures && figures.Player == Me)
-        {
-            var clock = TimeSpan.FromSeconds(Math.Round(figures.Seconds));
-            var line = string.Format(T("story.ui.stats.time"), $"{(int)clock.TotalMinutes}:{clock.Seconds:00}");
-            if (figures.Hurt >= 1) line += "   " + string.Format(T("story.ui.stats.hurt"), (int)Math.Min(100, Math.Round(figures.Hurt)));
-            _hud?.SayText(line);
-        }
+        RememberChoice(happened);
+        React(happened);
         if (happened is DrachtenNotice ride && ride.Player == Me) _hud?.Say(ride.Text.Id);
         if ((_hud?.Settings.CareerFilms ?? true) && _careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StepCompleted { Step: "E" } ended && ended.Player == Me) _creditsDue = true;

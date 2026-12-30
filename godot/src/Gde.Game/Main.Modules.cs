@@ -136,6 +136,7 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.FreeSpot = (x, y) => !_session.World.Terrain!.InBuilding(x, y) && !_session.World.Terrain!.IsWater(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
+        _activities.Chased = () => _session.Police.Status(Me).Stars > 0;
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         AddChild(_incidents = new Incidents.IncidentsView(_session.Clock) { Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y) });
         _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);
@@ -219,6 +220,7 @@ public partial class Main
             Health = () => _combat!.HealthPercent,
             Armor = () => _combat!.ArmorPercent,
             Weapon = () => _combat!.Held,
+            StepCard = StepCard,
             DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
@@ -266,8 +268,10 @@ public partial class Main
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
         hud.Continued += () => _landing = true;
         hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
+        hud.RecapSheet = () => RecapOfStory() is not null;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
+        hud.ReportChosen += () => StartReport(true);
         _fresh ??= new FreshStart(_session.Simulation);
         hud.NewGameChosen += StartFreshGame;
         hud.CreatorsDue += StartOpeningCreators;
@@ -350,7 +354,10 @@ public partial class Main
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
-        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe, Me, hero);
+        // the other hero as whoever plays them made them; without such a player as my own closet has them
+        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe,
+            Gde.Wardrobe.Heroes.PlayedBy(hero, Me, _session.Wardrobe.HeroOf, _session.Simulation.Players.Where(p => p.Connected).Select(p => p.Id)), hero);
+        Characters.CharacterRenderer.OwnHero = () => _session.Wardrobe.HeroOf(Me);
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
@@ -438,6 +445,10 @@ public partial class Main
         _bake.Start();
     }
 
+    // with others in the session or the setting off the small card on the HUD says it (Ui/Hud.cs Recap)
+    private Gde.Progress.Recap? RecapOfStory() => !Online && _options.ReturnScene
+        ? Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) : null;
+
     private void ShowRecap()
     {
         // the card would lie over the landing
@@ -446,8 +457,7 @@ public partial class Main
             _recapWaits = true;
             return;
         }
-        if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
-            Open(new Progress.RecapPages(card, Translate) { Me = Me });
+        if (RecapOfStory() is { } card) Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }
 
     private void SetupSheets()
@@ -472,7 +482,7 @@ public partial class Main
             Me = Me,
             StoryWantsBlack = () => _session.Story.Missing(Me) == Gde.Story.StoryFacts.HeistGearFact,
         };
-        _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
+        _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close(), () => Focus) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));
         AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false),
@@ -513,7 +523,7 @@ public partial class Main
         FollowGears();
         FollowAccess();
         FollowPicture(delta);
-        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
+        _input.Suppressed = _reporting || _hud.MenuOpen || _photo.Active || (_lookout?.Active ?? false) || (_lan?.InLobby ?? false);
         Tremble(delta);
         // the right stick points on an open wheel, it does not turn the view then
         var (lookYaw, lookPitch) = _ring is { Open: true } ? default : _input.Look(delta);
@@ -570,7 +580,7 @@ public partial class Main
         _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_director?.Filming ?? false) _curtain.Hold();
-        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
+        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active && !(_lookout?.Active ?? false);
         if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
         _combat.Targets(_walkers.AsSpan(0, _walkerCount));
         AimAtOfficers();

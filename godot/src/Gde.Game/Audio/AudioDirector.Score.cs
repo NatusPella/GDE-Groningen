@@ -25,6 +25,9 @@ public sealed partial class AudioDirector
     /// <summary>What radio and score keep while a film plays: 1 is everything.</summary>
     public double FilmMusic { get; set; } = 1;
 
+    /// <summary>The film with its own music off that plays now: a soft loop lies under it. Null otherwise.</summary>
+    public string? SilentFilm { get; set; }
+
     private double _filmKeep = 1;
 
     private void SetupScore(string data)
@@ -36,9 +39,24 @@ public sealed partial class AudioDirector
     /// <summary>The title song, once, when a game starts (Doorgaan or Nieuw spel); the radio takes over when it ends.</summary>
     public void PlayTheme()
     {
-        if (_score.Path(Theme) is not { } path || _clips.Load(path, cache: false) is not { } stream) return;
+        if (_score.Path(Theme) is not { } path || !_clips.Has(path)) return;
         _theme = true;
-        StartScore(Theme, stream, 0);
+        ReadScore(Theme, path, loop: false, 0);
+    }
+
+    // the loop that is being read; the one that plays goes on until it is there
+    private string? _scoreAsked;
+    private const string ScoreSlot = "score";
+
+    private void ReadScore(string key, string path, bool loop, double from)
+    {
+        _scoreAsked = key;
+        Later(ScoreSlot, path, stream =>
+        {
+            _scoreAsked = null;
+            if (stream is null) _noFile.Add(key);
+            StartScore(stream is null ? null : key, stream, from);
+        }, loop);
     }
 
     public void StopTheme() => _theme = false;
@@ -109,10 +127,13 @@ public sealed partial class AudioDirector
 
     private void Sting(string name)
     {
-        if (_clips.Load($"voetbal/{name}.mp3", cache: false) is not { } stream) return;
-        var player = _flat[_nextFlat++ % FlatVoices];
-        (player.Stream, player.Bus, player.VolumeDb, player.PitchScale) = (stream, ScoreBus, 0, 1);
-        player.Play();
+        Later("sting", $"voetbal/{name}.mp3", stream =>
+        {
+            if (stream is null) return;
+            var player = _flat[_nextFlat++ % FlatVoices];
+            (player.Stream, player.Bus, player.VolumeDb, player.PitchScale) = (stream, ScoreBus, 0, 1);
+            player.Play();
+        });
     }
 
     private void StartScore(string? key, AudioStream? stream, double from)
@@ -129,17 +150,28 @@ public sealed partial class AudioDirector
 
     private void UpdateScore(double delta)
     {
-        if (_theme && !_scorePlayers[_scorePlayer].Playing) _theme = false;
+        if (_theme && !Coming(ScoreSlot) && !_scorePlayers[_scorePlayer].Playing) _theme = false;
         var wanted = _director.Update(delta, _tracker.Want(_menuOpen), _tracker.Stars);
+        if (SilentFilm is { } silent) wanted ??= _score.UnderFilm(silent);
         if (_theme) wanted = Theme;
         // a loop without a file leaves the radio on
         if (wanted is not null && _noFile.Contains(wanted)) wanted = null;
-        if (wanted != _scoreKey)
+        if (wanted == _scoreKey)
+        {
+            Drop(ScoreSlot);
+            _scoreAsked = null;
+        }
+        else if (wanted != _scoreAsked || !Coming(ScoreSlot))
         {
             var path = wanted is null ? null : _score.Path(wanted);
-            var stream = path is null ? null : _clips.Load(path, loop: true, cache: false);
-            if (wanted is not null && stream is null) _noFile.Add(wanted);
-            StartScore(stream is null ? null : wanted, stream, wanted == "menu" ? _menuAt : 0);
+            if (path is not null && _clips.Has(path)) ReadScore(wanted!, path, loop: true, wanted == "menu" ? _menuAt : 0);
+            else
+            {
+                if (wanted is not null) _noFile.Add(wanted);
+                Drop(ScoreSlot);
+                _scoreAsked = null;
+                StartScore(null, null, 0);
+            }
         }
         for (var i = 0; i < 2; i++)
         {

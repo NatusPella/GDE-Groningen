@@ -21,7 +21,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     // the menu is laid out on at least this much room and scaled down on a smaller window
     private const float MinWide = 1600, MinHigh = 900;
     // the measures of the design on 1920 by 1080: bar at y 36 and 117 high, one sheet from 183 to 969, foot 981 to 1059
-    private const int SideMargin = 48, TopMargin = 36, BottomMargin = 21, BarHigh = 117, RailWide = 156, RailHigh = 138, RailLow = 99, RailGap = 9, RailPad = 12;
+    private const int SideMargin = 48, TopMargin = 36, BottomMargin = 21, BarHigh = 117, RailWide = 156, RailHigh = 138, RailLow = 84, RailGap = 9, RailPad = 12;
 
     // the world behind the menu: blurred and at 42 percent, from the smaller copies of the screen
     private const string Behind = """
@@ -68,6 +68,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     public Func<MenuStand>? Stand { get; set; }
     public Action? Resume { get; set; }
     public Action? Quit { get; set; }
+    /// <summary>"Meld dit": always at the foot, also for a controller.</summary>
+    public Action? Report { get; set; }
     /// <summary>What stopping costs, under the question.</summary>
     public Func<string> QuitNote { get; set; } = () => "";
     /// <summary>The question whether to stop stands on the page; back only takes it away.</summary>
@@ -169,6 +171,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
         _search.FocusExited += () => { if (_search.Text.Length == 0 && !Touch.ScreenKeyboard.IsOpen) _search.Visible = false; };
         foot.AddChild(_search);
+        foot.AddChild(UiKit.Knob("flag", texts[new("report.title")], () => Report?.Invoke()));
         _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], AskQuit);
         foot.AddChild(_quit);
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
@@ -253,6 +256,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         foreach (var part in parts)
         {
             // with large text the longest word sets the width of the rail
+            var low = high < 99;
+            if (part.GetChild(0).GetChild(0) is Control sign) sign.CustomMinimumSize = new Vector2(low ? 36 : 51, low ? 36 : 51);
+            part.GetChild<BoxContainer>(0).AddThemeConstantOverride("separation", low ? 0 : 6);
             var size = new Vector2(part.GetChild<Control>(0).GetCombinedMinimumSize().X + 2 * UiTheme.Edge + 8, MathF.Floor(high));
             if (part.CustomMinimumSize != size) part.CustomMinimumSize = size;
         }
@@ -354,7 +360,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (on) (flat.BorderColor, flat.BorderWidthLeft, flat.BorderWidthRight) = (UiTheme.Ink, UiTheme.Edge, UiTheme.Edge);
         var over = new PrintBox { BgColor = UiTheme.Yellow };
         over.SetCornerRadiusAll(12);
-        var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, 26, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
+        // seven tabs in a small window: large text would run the words into each other
+        var size = UiTheme.TextFactor > 1 && GetViewport().GetVisibleRect().Size.Y < 1000 ? (int)MathF.Round(28 / UiTheme.TextFactor) : 26;
+        var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, size, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
         button.CustomMinimumSize = new Vector2(111, 0);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         button.Pressed += () => { model.Select(tab.Id); Refresh(); };

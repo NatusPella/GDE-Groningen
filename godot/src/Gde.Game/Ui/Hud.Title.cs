@@ -46,6 +46,15 @@ public partial class Hud
     private void Photograph(int slot)
     {
         if (DisplayServer.GetName() == "headless" || _title is not null || Unfit?.Invoke() == true || PictureOf(slot) is not { } path) return;
+        var image = WorldPicture();
+        if (image is null || image.GetWidth() == 0) return;
+        image.Resize(PictureWidth, Math.Max(1, image.GetHeight() * PictureWidth / image.GetWidth()));
+        image.SaveJpg(path, 0.85f);
+    }
+
+    /// <summary>The world as it stands, without anything of the interface in it.</summary>
+    public Image? WorldPicture()
+    {
         // every layer and loose control: map, combat, arrest and loading are not part of this one
         var hidden = new List<Node>();
         // hiding a screen drops its focus: a pad would be left with nothing to steer
@@ -55,9 +64,7 @@ public partial class Hud
         var image = GetViewport().GetTexture().GetImage();
         foreach (var node in hidden) Show(node, true);
         focus?.GrabFocus();
-        if (image is null || image.GetWidth() == 0) return;
-        image.Resize(PictureWidth, Math.Max(1, image.GetHeight() * PictureWidth / image.GetWidth()));
-        image.SaveJpg(path, 0.85f);
+        return image;
     }
 
     private static void HideInterface(Node from, List<Node> hidden)
@@ -95,6 +102,7 @@ public partial class Hud
         _sheet = new PauseSheet(_texts, session with { Extra = () => { CloseSheet(); session.Extra(); } }, InSession);
         _sheet.Closed += CloseSheet;
         _sheet.MenuChosen += () => OpenMenu();
+        _sheet.ReportChosen += () => { CloseSheet(); ReportChosen?.Invoke(); };
         _root.AddChild(_sheet);
         MenuChanged();
     }

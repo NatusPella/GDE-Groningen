@@ -614,8 +614,10 @@ public static class StoryPlaythroughTests
                     // in the searchlight's reach the bot stays low, as a player would
                     Send(new SetCrouching(One, stage.Light is not null));
                     var foot = stage.Mode == StageMode.Foot;
+                    // before a talk the bot has to come as close as a player
+                    var reach = ArrivalCircle.Radius(run.Step, run.Stage, Riding is not null);
                     if (foot && Riding is not null) Leave();
-                    else if (!area.Contains(Me.Position)) Travel(area.X, area.Y, area.Radius, onFoot: foot);
+                    else if (Me.Position.DistanceTo(new WorldPos(area.X, area.Y)) > reach) Travel(area.X, area.Y, reach, onFoot: foot);
                     else if (Riding is { } v) Send(new DriveCommand(One, Brake: 1));
                     if (stage.NoFact == "wanted" && area.Contains(Me.Position) && Police.Status(One).Stars > 0) Send(new ResprayCommand(One));
                     break;

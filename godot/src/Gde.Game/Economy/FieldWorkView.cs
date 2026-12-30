@@ -20,16 +20,19 @@ public sealed partial class FieldWorkView(GameSession session, PlayerId me, Func
     public Action<double, double>? Ploughing { get; set; }
     private double _puff, _time;
 
+    /// <summary>The line to drive along on a field; also warmed behind the loading screen.</summary>
+    public static Mesh GuideLine() => new BoxMesh
+    {
+        Size = new Vector3(1, 0.04f, 0.12f),
+        Material = new StandardMaterial3D { AlbedoColor = new Color(1, 0.95f, 0.5f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+    };
+
     public override void _Ready()
     {
         AddChild(_guide = new MeshInstance3D
         {
             Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            Mesh = new BoxMesh
-            {
-                Size = new Vector3(1, 0.04f, 0.12f),
-                Material = new StandardMaterial3D { AlbedoColor = new Color(1, 0.95f, 0.5f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-            },
+            Mesh = GuideLine(),
         });
         AddChild(_dust = new ParticlePool(120, false));
     }

@@ -116,7 +116,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_lookout?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
 
     private void Simulate(double delta)
     {
@@ -317,7 +317,7 @@ public partial class Main
         OpeningHandOver();
         if (_director?.Filming ?? false) return;
         if (TrailerCamera() || TestCamera()) return;
-        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
+        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta) || LookCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
         if (!_driving && _storyRoom is { } room && room.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
@@ -332,7 +332,8 @@ public partial class Main
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
             _camera.Position = inside;
-            _camera.LookAt(target);
+            // somebody who stands where the camera looks from has no direction to look in
+            if (inside.DistanceSquaredTo(target) > 1e-4f) _camera.LookAt(target);
             return;
         }
         if (EyeCamera() || DirectorCamera()) return;
@@ -405,7 +406,9 @@ public partial class Main
         // pulled in by a wall the camera looks less far ahead, or the player would drop out of the picture
         var reach = scenic && !(_sitting || garaged) ? rig.ScenicAhead(_driving) * Math.Clamp(_camera.Position.DistanceTo(pivot) / Math.Max(arm, 0.1), 0, 1) : rig.Ahead;
         var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)reach;
-        _camera.LookAt(body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye));
+        var looked = body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye);
+        // shortened all the way to what it looks at, it keeps its direction
+        if (_camera.Position.DistanceSquaredTo(looked) > 1e-4f) _camera.LookAt(looked);
         if (Drunk > 0.005)
             _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;

@@ -42,12 +42,18 @@ public partial class Main
         var perks = new PerkPages(_session.Perks, Translate);
         Inside(ui, "voordelen", () => perks);
         Inside(ui, "boerderij", () => _farmPages);
-        Inside(ui, "overzicht", () => _businessPages, 0, 3);
-        Inside(ui, "horeca", () => _businessPages, 2, 1);
-        Inside(ui, "winkels", () => _businessPages, 0);
-        Inside(ui, "woningen", () => _businessPages, 0);
+        Inside(ui, "overzicht", () => Premises(null), 0, 3);
+        Inside(ui, "horeca", () => Premises(null), 2, 1);
+        Inside(ui, "winkels", () => Premises(true), 0);
+        Inside(ui, "woningen", () => Premises(false), 0);
         ui.Pages["kleding"] = () => new DesignView(_closetPages, ClosetView);
         ui.Pages["garage"] = () => new DesignView(_garagePages, GarageView);
+    }
+
+    private Pages Premises(bool? shops)
+    {
+        _businessPages.Shops = shops;
+        return _businessPages;
     }
 
     private void Inside(UiSystems ui, string part, Func<Pages> of, params int[] tabs) => ui.Pages[part] = () =>

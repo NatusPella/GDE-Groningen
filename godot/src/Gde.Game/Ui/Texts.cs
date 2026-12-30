@@ -43,7 +43,10 @@ public sealed class Texts
         }
     }
 
-    private string Word(string key) => _texts.GetValueOrDefault(key, key);
+    /// <summary>The text with its {TOKEN}s still in it, for a line that draws its keys as caps.</summary>
+    public string Raw(TextKey key) => _texts.GetValueOrDefault(key.Id, key.Id);
+
+    public string Word(string key) => _texts.GetValueOrDefault(key, key);
 
     public string Format(Notice notice)
     {

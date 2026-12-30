@@ -77,6 +77,7 @@ public sealed partial class AudioDirector
         _radioOn = on;
         EndBreak();
         if (on) return;
+        Drop(DeckSlot);
         foreach (var deck in _decks) deck.Stop();
         _track = null;
         _jingle = -1;
@@ -100,6 +101,7 @@ public sealed partial class AudioDirector
         if (channel is null || !Open(channel)) return false;
         if (channel == _channel) return true;
         _channel = channel;
+        Drop(DeckSlot);
         EndBreak();
         _records = 0;
         _jingle = -1;
@@ -162,18 +164,25 @@ public sealed partial class AudioDirector
         _retryAt = _now + 5;
         var pool = _radio.Pool(_channel, Programme, _tracks);
         var track = RadioRules.Pick(pool, _history, _environment.Hour, _random.NextDouble, _history.Count == 0);
-        if (track is null || _clips.Load("gmusic/" + track.File, cache: false) is not { } stream) return;
-        _retryAt = 0;
-        _history.Add(track.Id);
-        if (_history.Count > 400) _history.RemoveAt(0);
-        _track = track;
-        _jingle = -1;
-        // tuning in lands somewhere in the first part of a long record
-        var span = (track.End > 0 ? track.End : stream.GetLength()) - track.Start;
-        var from = tuningIn && span >= 70 ? track.Start + 6 + _random.NextDouble() * span * 0.55 : track.Start;
-        Play(stream, RadioRules.TrimGain(track.Lufs, track.Peak), from);
-        NowPlaying?.Invoke(new TextKey($"audio.channel.{_channel.Id}.name"), track.Id.Replace('_', ' '));
+        if (track is null) return;
+        Later(DeckSlot, "gmusic/" + track.File, stream =>
+        {
+            if (stream is null || !_radioOn) return;
+            _retryAt = 0;
+            _history.Add(track.Id);
+            if (_history.Count > 400) _history.RemoveAt(0);
+            _track = track;
+            _jingle = -1;
+            // tuning in lands somewhere in the first part of a long record
+            var span = (track.End > 0 ? track.End : stream.GetLength()) - track.Start;
+            var from = tuningIn && span >= 70 ? track.Start + 6 + _random.NextDouble() * span * 0.55 : track.Start;
+            Play(stream, RadioRules.TrimGain(track.Lufs, track.Peak), from);
+            NowPlaying?.Invoke(new TextKey($"audio.channel.{_channel.Id}.name"), track.Id.Replace('_', ' '));
+        });
     }
+
+    // the two decks share one place for the record that is being read
+    private const string DeckSlot = "deck";
 
     private double _trim = 1, _oldTrim = 1;
 
@@ -191,10 +200,14 @@ public sealed partial class AudioDirector
     {
         var index = _random.Next(Jingles.Length);
         var name = _tracker.Stars >= ScoreDirector.FlightStars ? WantedJingle : Jingles[index];
-        if (_clips.Load($"gmusic/jingles/{name}.ogg") is not { } stream) return false;
+        var path = $"gmusic/jingles/{name}.ogg";
+        if (!_clips.Has(path)) return false;
         _jingle = index;
         _track = null;
-        Play(stream, RadioRules.TrimGain(-18, -4, -15), 0);
+        Later(DeckSlot, path, stream =>
+        {
+            if (stream is not null && _radioOn) Play(stream, RadioRules.TrimGain(-18, -4, -15), 0);
+        });
         return true;
     }
 
@@ -301,6 +314,8 @@ public sealed partial class AudioDirector
             UpdateBreak();
             return;
         }
+        // the record is on its way: the old one plays on till then
+        if (Coming(DeckSlot)) return;
         var deck = _decks[_deck];
         if (_track is null && _jingle < 0)
         {

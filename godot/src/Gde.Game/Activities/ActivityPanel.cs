@@ -6,7 +6,7 @@ namespace Gde.Game.Activities;
 /// <summary>The screen layer of the activities: prompt, scoreboard, key help, short messages and the drawing.</summary>
 public sealed partial class ActivityPanel : CanvasLayer
 {
-    private HBoxContainer _prompt = null!;
+    private VBoxContainer _prompt = null!;
     private string _asked = "";
     private Label _toast = null!;
     private JobCard _card = null!;
@@ -25,13 +25,13 @@ public sealed partial class ActivityPanel : CanvasLayer
         _card.Hang(root);
 
         _toast = Centred(root, 32, 0.2f, 0.1f, 0.8f, 0.17f);
-        _prompt = Ui.UiTheme.Row(16);
-        _prompt.Alignment = BoxContainer.AlignmentMode.Center;
-        Anchor(root, _prompt, 0.2f, 0.62f, 0.8f, 0.76f);
-        Anchor(root, Board, 0.3f, 0.3f, 0.7f, 0.82f);
+        // key hints stand bottom right, at most two (DESIGN_SYSTEM.md, "HUD corners")
+        _prompt = Ui.UiTheme.Column(9);
+        Anchor(root, _prompt, 0.7f, 0.78f, 0.98f, 0.96f);
+        Anchor(root, Board, 0.32f, 0.34f, 0.68f, 0.76f);
         // in the columns of the HUD, so they never lie over its messages or the subtitles
         Ui.UiZones.Adopt(_toast, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
-        Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom, () => _asked.Length > 0);
+        Ui.UiZones.Adopt(_prompt, Ui.UiZone.AboveSpeed, () => _asked.Length > 0);
     }
 
     private static void Anchor(Control root, Control child, float left, float top, float right, float bottom)
@@ -52,16 +52,20 @@ public sealed partial class ActivityPanel : CanvasLayer
 
     public void Show(string prompt, CardModel card, string toast)
     {
-        if (prompt != _asked) Ui.HudStyle.Fill(_prompt, Gde.Ui.HudText.Prompts(_asked = prompt));
+        if (prompt != _asked) Ui.HudStyle.Fill(_prompt, [.. Gde.Ui.HudText.Prompts(_asked = prompt).Take(2)]);
+        Board.Title = card.Title;
         _toast.Text = toast;
         _card.Show(card);
     }
 
     public override void _Process(double delta)
     {
+        // an explanation stands top left: the board makes room for it
+        var aside = Board.Visible && Ui.ExplainCard.Up(this) ? 0.05f : 0;
+        (Board.AnchorLeft, Board.AnchorRight) = (0.32f + aside, 0.68f + aside);
         if ((_look -= delta) > 0 || !_card.Visible) return;
         _look = 0.2;
-        _card.Below(_hud.Corner(this));
+        _card.Below(_hud.Corner(this), _hud.Goal(this));
     }
 }
 
@@ -69,6 +73,9 @@ public sealed partial class ActivityPanel : CanvasLayer
 public sealed partial class ActivityBoard : Control
 {
     private Action<Painter>? _picture;
+
+    /// <summary>The name of the game, on the band of its board.</summary>
+    public string Title { get; set; } = "";
 
     public void Show(Action<Painter>? picture)
     {

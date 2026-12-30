@@ -152,6 +152,9 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
 
     private static double Square(double x, double y) => x * x + y * y;
 
+    // kept here: written in the loop the list was made anew on every call
+    private static readonly double[] Rings = [50, 80, SpawnMax];
+
     private void Fill(Player player, SimContext context)
     {
         var at = player.Position;
@@ -166,7 +169,7 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
         _bays.Near(at.X, at.Y, SpawnMax, _near);
         // the nearest first, in rings: a full car park must not take the whole budget from the street beside you
         var inner = -1.0;
-        foreach (var outer in (ReadOnlySpan<double>)[50, 80, SpawnMax])
+        foreach (var outer in Rings)
         {
             foreach (var bay in _near)
             {

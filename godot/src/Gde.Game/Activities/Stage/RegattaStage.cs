@@ -68,7 +68,6 @@ internal sealed partial class RegattaStage : ActivityStage
             _buoys[i].Node.Position = new Vector3((float)(mark.X - Field.X), 0, (float)(mark.Y - Field.Y));
             _buoys[i].Body.MaterialOverride = Kit.Material(mark.Kind == MarkKinds.NextBuoy ? Next : Buoy, mark.Kind == MarkKinds.NextBuoy);
         }
-        var seat = People?.SeatContact(5) ?? 0;
         for (var i = 0; i < frame.Actors.Count; i++)
         {
             var actor = frame.Actors[i];
@@ -84,8 +83,11 @@ internal sealed partial class RegattaStage : ActivityStage
             var capsized = (actor.Flags & SceneFlags.Down) != 0;
             var heel = capsized ? 1.4f : actor.Tilt * 0.6f;
             boat.Transform = new Transform3D(Turn(heading) * new Basis(Vector3.Back, heel), at);
-            Person(i, at - Forward(heading) * 1.4f + Vector3.Up * (0.75f - seat), heading, 0, CharacterAction.Sit);
-            Dress(i, Sails[i % Sails.Length], Rope);
+            var mine = (actor.Flags & SceneFlags.Mine) != 0;
+            var seat = People?.SeatContact(SeedOf(i, mine)) ?? 0;
+            Person(i, at - Forward(heading) * 1.4f + Vector3.Up * (0.75f - seat), heading, 0, CharacterAction.Sit, mine);
+            if (mine) People?.Undress(i);
+            else Dress(i, Sails[i % Sails.Length], Rope);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             _behind = _placed ? _behind.Lerp(Forward(heading), (float)(1 - Math.Exp(-delta * 2))) : Forward(heading);
             _placed = true;

@@ -47,6 +47,10 @@ public sealed class Nudges
         return _reminded++;
     }
 
+    /// <summary>A distance as a reminder says it: whole metres up to a kilometre, then kilometres with one decimal.</summary>
+    public static string Distance(double metres) => metres < 1000 ? $"{Math.Round(metres / 10) * 10:0} meter"
+        : (metres / 1000).ToString("0.#", DutchCulture.Culture) + " kilometer";
+
     /// <summary>The text of the milestone of the van that comes with a finished step, or null.</summary>
     public static TextKey? Milestone(string step) => step switch
     {

@@ -46,4 +46,19 @@ public static class BailOutTests
         for (var i = 0; i < 2 / Simulation.TickSeconds; i++) sim.Step();
         Check.That(walkers.Count == riding, $"{walkers.Count} walkers for {riding} passengers");
     }
+
+    [Test]
+    public static void NobodyBailsOutOfATakenBike()
+    {
+        Riding(out var variant);
+        var sim = new Simulation(3);
+        var vehicles = new VehicleSystem(Catalog, new VehicleTests.TestWorld());
+        var walkers = new PedestrianSystem(new WalkNetwork(Street()), new PedestrianEnvironment(), new PedestrianConfig { Vignettes = false, BaseCrowd = 0 });
+        sim.Add(vehicles);
+        sim.Add(walkers);
+        sim.Add(new BailOutSystem(new TrafficSystem(new TrafficNetwork(Street()), new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 }), vehicles, walkers));
+        sim.Publish(new TrafficCarTaken(new PlayerId(1), new WorldPos(100, 100), 0, variant, Bike: true));
+        for (var i = 0; i < 2 / Simulation.TickSeconds; i++) sim.Step();
+        Check.That(walkers.Count == 0, $"{walkers.Count} walkers beside a bike");
+    }
 }

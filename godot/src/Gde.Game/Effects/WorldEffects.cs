@@ -20,6 +20,7 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
     private readonly SkylineBeacon _beacon = new();
     private readonly ParticlePool _flies = new(90, true);
     private double _time, _flyTimer;
+    private bool _headlights;
     private QualityName _quality = (QualityName)(-1);
 
     public override void _Ready()
@@ -60,7 +61,9 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
         _fx.Start(delta, originX, originY, eye, (float)weather.Wet, night);
         fleet.Watch(_fx, blend);
         _fx.Finish();
-        _lights.Start(originX, originY, eye, Looks.Headlights(night, weather.Rain, weather.Mist) > 0.35, _time);
+        // on and off at different strengths, or a passing shower makes the lights stutter
+        _headlights = Looks.Headlights(night, weather.Rain, weather.Mist) > (_headlights ? 0.3 : 0.4);
+        _lights.Start(originX, originY, eye, _headlights, _time);
         fleet.Watch(_lights, blend);
         if (own is { } mine) _lights.See(0, mine.Spec, mine.X, mine.Y, mine.Up, mine.Heading, mine.Lights);
         _lights.Finish();

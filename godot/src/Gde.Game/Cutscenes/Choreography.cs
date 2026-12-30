@@ -111,7 +111,45 @@ public sealed class Choreography
             if (c.Actor is not null && _actorIndex.TryGetValue(c.Actor, out var a)) Add(_actors[a], c);
             else if (c.Prop is not null && _propIndex.TryGetValue(c.Prop, out var p)) Add(_props[p], c);
         }
-        foreach (var k in _actors) Arrivals(k);
+        foreach (var k in _actors)
+        {
+            Arrivals(k);
+            HandsFull(k);
+        }
+    }
+
+    // who picks up a second thing puts the first one down; it does not jump back to where it came from
+    private void HandsFull(ActorTrack k)
+    {
+        string? held = null;
+        foreach (var (time, next) in k.Carries.OrderBy(c => c.T).ToArray())
+        {
+            if (next is not null && held is not null && held != next && _propIndex.TryGetValue(held, out var p)) _props[p].Drops.Add((time, k.Def.Id));
+            held = next;
+        }
+    }
+
+    /// <summary>Who has a prop in their hands at t: the one who took it last, or null.</summary>
+    public int? CarrierOf(int prop, double t)
+    {
+        var id = _props[prop].Def.Id;
+        int? found = null;
+        var since = double.MinValue;
+        for (var i = 0; i < _actors.Length; i++)
+        {
+            var carries = _actors[i].Carries;
+            if (Last(carries, t) != id) continue;
+            var taken = carries.Where(c => c.T <= t + 1e-9 && c.Value == id).Select(c => c.T).DefaultIfEmpty(carries[0].T).Max();
+            if (taken > since) (found, since) = (i, taken);
+        }
+        return found;
+    }
+
+    /// <summary>The prop in an actor's hands at t, or null.</summary>
+    public int? Carried(int actor, double t)
+    {
+        var held = Last(_actors[actor].Carries, t);
+        return held is not null && _propIndex.TryGetValue(held, out var p) && CarrierOf(p, t) == actor ? p : null;
     }
 
     private static void Add(ActorTrack k, CueDef c)
@@ -293,19 +331,47 @@ public sealed class Choreography
             var direction = raw ? 0 : Facing(who, time);
             at = new Point(from.F + Math.Cos(direction) * 0.5, from.S + Math.Sin(direction) * 0.5, 0);
         }
-        if (!raw)
-            foreach (var who in _actors)
-            {
-                if (Last(who.Carries, t) != k.Def.Id) continue;
-                var hands = Walking(who, t).At;
-                facing = Facing(who, t);
-                at = new Point(hands.F + Math.Cos(facing) * 0.3, hands.S + Math.Sin(facing) * 0.3, k.Def.Low ? 0.9 : 0.98);
-            }
+        var visible = Last(k.Visible, t);
+        if (!raw && CarrierOf(index, t) is { } carrier)
+        {
+            var who = _actors[carrier];
+            (at, facing) = Held(k.Def, Walking(who, t).At, Facing(who, t));
+            // what somebody has with them is gone when they are
+            visible &= Last(who.Visible, t);
+        }
         var spin = Last(k.Spins, t);
         if (spin != 0) facing += spin * Math.Tau * t;
         var bob = Last(k.Bobs, t);
         if (bob != 0) at = at with { H = at.H + Math.Sin(t * 5) * bob };
-        return new PropPose(at, facing, Last(k.Visible, t));
+        return new PropPose(at, facing, visible);
+    }
+
+    // about where a held thing is, for the cameras; the view puts it in the hands of the figure itself
+    private static (Point At, double Facing) Held(PropDef prop, Point feet, double facing)
+    {
+        var (width, height, length) = PropShapes.Size(prop.Kind, prop.Foot);
+        var turned = facing;
+        double ahead, right, bottom;
+        switch (Carrying.Of(prop.Kind))
+        {
+            case CarryHold.Hanging:
+                (ahead, right, bottom) = (0.05, -(0.24 + width / 2), Math.Max(0.02, 0.76 - height));
+                break;
+            case CarryHold.Hand:
+                (ahead, right, bottom) = (0.3, 0.16, 1.15);
+                break;
+            default:
+                // the long side across the body, and clear of the chest
+                if (length > width)
+                {
+                    turned = facing + Math.PI / 2;
+                    (width, length) = (length, width);
+                }
+                (ahead, right, bottom) = (Math.Max(0.36, 0.17 + length / 2), 0, Math.Min((prop.Low ? 0.95 : 1.05) - height / 2, 1.3 - height));
+                break;
+        }
+        var (sin, cos) = Math.SinCos(facing);
+        return (new Point(feet.F + cos * ahead - sin * right, feet.S + sin * ahead + cos * right, bottom), turned);
     }
 
     public ActorPose Actor(int index, double t)

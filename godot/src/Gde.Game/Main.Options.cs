@@ -279,16 +279,18 @@ public partial class Main
             StartIndoors(x, y);
             return;
         }
-        // the title screen has its own picture
-        if (_hud?.Title is not null)
+        // the title screen has its own picture, once everything is warm
+        var title = _hud?.Title is not null;
+        if (title && _warmed)
         {
             _loading?.Leave();
             _loading = null;
         }
         // a screenshot run looks at the world, not at this
-        if (_hud is null || _hud.MenuOpen) return;
+        if (_hud is null || _hud.MenuOpen && !(title && _loading is not null)) return;
         if (_loading is null) AddChild(_loading = NewLoading(x, y));
-        _loading.Show(_streamer.Progress(x, y));
+        _loading.Holds = !_warmed;
+        _loading.Show(_streamer.Progress(x, y) * (_warmed ? 1 : TilesShare));
     }
 
     private LoadingScreen NewLoading(double x, double y)
