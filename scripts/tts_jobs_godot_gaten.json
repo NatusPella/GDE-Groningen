@@ -17806,5 +17806,61 @@
   "who": "Anita",
   "tag": "",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
+ },
+ {
+  "key": "Jorrit|Mooie akker. Te klein. Ik pak er twee, jij pakt er één.",
+  "speaker": "Jorrit",
+  "text": "Mooie akker. Te klein. Ik pak er twee, jij pakt er één.",
+  "group": "career",
+  "out": "lines",
+  "lang": "own",
+  "say": "Mooie akker. Te klein. Ik pak er twee, jij pakt er één.",
+  "file": "godot/jorrit/mooie_akker_te_klein_ik_pak_er_t_a6e1ceb4.mp3",
+  "voice": "Iapetus",
+  "who": "Jorrit",
+  "tag": "",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jorrit). Tone: natuurlijk, in het moment."
+ },
+ {
+  "key": "Jorrit|Mijn rooier is sneller.",
+  "speaker": "Jorrit",
+  "text": "Mijn rooier is sneller.",
+  "group": "career",
+  "out": "lines",
+  "lang": "own",
+  "say": "Mijn rooier is sneller.",
+  "file": "godot/jorrit/mijn_rooier_is_sneller_294c4b77.mp3",
+  "voice": "Iapetus",
+  "who": "Jorrit",
+  "tag": "",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; man from Groningen (Jorrit). Tone: natuurlijk, in het moment."
+ },
+ {
+  "key": "Tammo|Wie slaat?",
+  "speaker": "Tammo",
+  "text": "Wie slaat?",
+  "group": "career",
+  "out": "lines",
+  "lang": "own",
+  "say": "Wie slaat?",
+  "file": "godot/tammo/wie_slaat_50c01356.mp3",
+  "voice": "Orus",
+  "who": "Tammo",
+  "tag": "",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek."
+ },
+ {
+  "key": "Tammo|Zachtjes.",
+  "speaker": "Tammo",
+  "text": "Zachtjes.",
+  "group": "career",
+  "out": "lines",
+  "lang": "own",
+  "say": "Zachtjes.",
+  "file": "godot/tammo/zachtjes_5c6e2b94.mp3",
+  "voice": "Orus",
+  "who": "Tammo",
+  "tag": "",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek."
  }
 ]
