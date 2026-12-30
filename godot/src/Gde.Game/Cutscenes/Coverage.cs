@@ -23,6 +23,27 @@ public static class Coverage
 
     public static CutsceneDef Direct(CutsceneDef film, IReadOnlyDictionary<string, SetSight>? rooms = null) => SpeakerShots.Keep(DriveAhead.Add(Dress(film)), rooms);
 
+    /// <summary>The most shots over a shoulder that follow each other.</summary>
+    public const int MostInARow = 3;
+
+    /// <summary>After three shots over a shoulder the next one is close on the same face.</summary>
+    public static CutsceneDef Rhythm(CutsceneDef film)
+    {
+        var shots = film.Shots.ToArray();
+        var run = 0;
+        for (var i = 0; i < shots.Length; i++)
+        {
+            var sh = shots[i];
+            if (sh.Shot != "ots") run = 0;
+            else if (++run > MostInARow)
+            {
+                shots[i] = new ShotDef { T = sh.T, Shot = "close", Target = sh.Target, Dist = 1.35, Side = sh.Side < 0 ? -0.2 : 0.2, Fov = 30, Light = sh.Light, Instead = sh.Instead ?? sh };
+                run = 0;
+            }
+        }
+        return film with { Shots = shots };
+    }
+
     private static CutsceneDef Dress(CutsceneDef film)
     {
         if (film.Id.StartsWith("opening-", StringComparison.Ordinal) || film.Travels || film.Actors.Length < 2 || film.Shots.Length == 0

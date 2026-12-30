@@ -30,7 +30,7 @@ public partial class Main
     {
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         if (run is not null)
-            return ($"{run.Step.Id}:{run.Stage}", run.Current.At is { } at ? new WorldPos(at.X, at.Y) : null);
+            return ($"{run.Step.Id}:{run.Stage}:{run.Count}", _session.StepGoalFor(Me, Focus) ?? (run.Current.At is { } at ? new WorldPos(at.X, at.Y) : null));
         return _session.Story.CurrentStep(Me) is { } step
             ? (step.Id, step.Start is { } start ? new WorldPos(start.X, start.Y) : null) : ("", null);
     }

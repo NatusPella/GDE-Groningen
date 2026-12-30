@@ -219,6 +219,7 @@ public partial class Main
             Health = () => _combat!.HealthPercent,
             Armor = () => _combat!.ArmorPercent,
             Weapon = () => _combat!.Held,
+            StepCard = StepCard,
             DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
@@ -266,6 +267,7 @@ public partial class Main
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
         hud.Continued += () => _landing = true;
         hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
+        hud.RecapSheet = () => RecapOfStory() is not null;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -432,6 +434,10 @@ public partial class Main
         _bake.Start();
     }
 
+    // with others in the session or the setting off the small card on the HUD says it (Ui/Hud.cs Recap)
+    private Gde.Progress.Recap? RecapOfStory() => !Online && _options.ReturnScene
+        ? Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) : null;
+
     private void ShowRecap()
     {
         // the card would lie over the landing
@@ -440,8 +446,7 @@ public partial class Main
             _recapWaits = true;
             return;
         }
-        if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
-            Open(new Progress.RecapPages(card, Translate) { Me = Me });
+        if (RecapOfStory() is { } card) Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }
 
     private void SetupSheets()
@@ -466,7 +471,7 @@ public partial class Main
             Me = Me,
             StoryWantsBlack = () => _session.Story.Missing(Me) == Gde.Story.StoryFacts.HeistGearFact,
         };
-        _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
+        _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close(), () => Focus) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));
         AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false),

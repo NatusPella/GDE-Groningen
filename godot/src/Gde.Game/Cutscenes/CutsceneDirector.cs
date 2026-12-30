@@ -143,6 +143,16 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
+    /// <summary>A talk without a film gets one on the spot, when there is room to stand; else it stays in the talk bar.</summary>
+    public void Stage(SceneDef scene, Func<string, bool> female)
+    {
+        // a talk with a film of its own keeps it: only one staged here earlier is dropped
+        _library.Forget(scene.Id);
+        var here = _spot();
+        if (!_library.Covers(scene.Id) && TalkFilm.Fits(scene) && !(Inside?.Invoke(here.X, here.Y) ?? false)) Play(TalkFilm.Build(scene, female), scene);
+        else Cue(scene);
+    }
+
     /// <summary>Plays a film that is not part of the story.</summary>
     public void Play(CutsceneDef film, SceneDef spoken)
     {

@@ -19,6 +19,8 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
     /// <summary>Driving, flying or in a game: nothing new comes into the picture.</summary>
     public bool Busy { get; set; }
 
+    private const double LongestDrive = 10;
+    private double _driven;
     private BigMoment? _shown;
     private Control? _card;
 
@@ -34,7 +36,9 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
     /// <summary>Call every frame; <paramref name="held"/> hides it and stops its time.</summary>
     public void Advance(double delta, bool held)
     {
-        held |= Blocked || Busy;
+        // the outcome of a step does not wait for ever on a long drive
+        _driven = Busy && !Blocked && queue.Current is { Form: MomentForm.Band } ? _driven + delta : 0;
+        held |= Blocked || Busy && _driven < LongestDrive;
         // a place one drove past has no name to give any more
         if (Busy) queue.Jumped();
         queue.Tick(delta, held || Waiting);
@@ -84,8 +88,9 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         var head = moment.Title ?? texts[moment.Head];
         // the line says what happened; after a failure or a shift why it did
         var line = moment.Kind is MomentKind.Failed or MomentKind.ShiftDone ? texts[moment.Line] : texts[moment.Small];
-        column.AddChild(Words(head, UiTheme.ButtonSize, true));
+        column.AddChild(Words(head, moment.Brief ? UiTheme.HelpSize : UiTheme.ButtonSize, true));
         if (line.Length > 0) column.AddChild(Words(line, UiTheme.HelpSize, false));
+        foreach (var more in moment.Lines) column.AddChild(Words(more, UiTheme.HelpSize, false));
         if (moment.Kind == MomentKind.Recap) column.AddChild(Words(texts[moment.Line], UiTheme.HelpSize, false));
         if (moment.Reward > 0)
         {
