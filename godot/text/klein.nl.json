@@ -54,7 +54,6 @@
   "multiplayer.vote.cheat": "{0} stelt de cheat {1} voor, voor iedereen",
 
   "feedback.rent.paid": "Huur betaald: €{0}",
-  "feedback.rent.ended": "De huur kon niet betaald worden: je huurhuis is opgezegd.",
   "feedback.rent.started": "De huur is geregeld: €{0} per dag",
   "feedback.recipe": "Nieuw recept: {0}",
   "feedback.piece": "Nieuw in je kast: {0}",

@@ -95,7 +95,6 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         HomeEnded e when e.Player == Me && e.Unpaid => T("feedback.rent.ended"),
         HomeRented e when e.Player == Me => F("feedback.rent.started", e.PerDay),
         RentShort e when e.Player == Me => F("feedback.rent.short", e.PerDay),
-        HomeEnded { Unpaid: true } e when e.Player == Me => T("feedback.rent.ended"),
         HomeListedBought e when e.Player == Me => F("feedback.home.bought", e.Price),
         ActPerkBought e when e.Player == Me => F("feedback.perk", T($"perk.{e.Perk}.name"), T($"perk.{e.Perk}.effect")),
         ClubDividend e when e.Player == Me => F("feedback.football.dividend", e.Amount),

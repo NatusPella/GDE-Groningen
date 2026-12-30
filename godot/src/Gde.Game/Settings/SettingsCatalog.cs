@@ -267,7 +267,7 @@ public static class SettingsCatalog
         Toggle("wholemap", "kaart", s => s.WholeMap, (s, v) => s with { WholeMap = v }, words: "hele kaart ontdekken mist");
         Toggle("joinstart", "spelers", s => s.JoinAtStart, (s, v) => s with { JoinAtStart = v }, words: "samen spelen meedoen start");
         Toggle("keyhints", "info", s => s.KeyHints, (s, v) => s with { KeyHints = v }, words: "toetshints uitleg onderin");
-        Toggle("worldprompts", "info", s => s.WorldPrompts, (s, v) => s with { WorldPrompts = v }, words: "knoppen bij ding persoon voertuig interactie");
+        Toggle("worldprompts", "info", s => s.WorldPrompts, (s, v) => s with { WorldPrompts = v }, words: "interactieknoppen voorwerp persoon voertuig");
         Toggle("promptmarkers", "zoek", s => s.PromptMarkers, (s, v) => s with { PromptMarkers = v }, words: "stippen merktekens interactie");
         Toggle("promptwheel", "besturing", s => s.PromptWheel, (s, v) => s with { PromptWheel = v }, words: "keuzewiel vasthouden interactie");
         Toggle("lessons", "hulp", s => s.Lessons, (s, v) => s with { Lessons = v }, words: "beginnerstips");

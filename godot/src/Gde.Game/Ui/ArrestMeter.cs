@@ -20,8 +20,8 @@ public partial class ArrestMeter : VBoxContainer
         MouseFilter = MouseFilterEnum.Ignore;
         _label.HorizontalAlignment = HorizontalAlignment.Center;
         AddChild(_label);
-        _bar.AddThemeStyleboxOverride("background", UiTheme.Sheet(UiTheme.Paper, 4));
-        _bar.AddThemeStyleboxOverride("fill", UiTheme.Sheet(UiTheme.Bad, 4));
+        UiTheme.State(_bar, "background", UiTheme.Sheet(UiTheme.Paper, 4));
+        UiTheme.State(_bar, "fill", UiTheme.Sheet(UiTheme.Bad, 4));
         AddChild(_bar);
         Visible = false;
     }

@@ -135,7 +135,7 @@ public partial class RingWheel : Control
         switch (happened)
         {
             case InputEventMouseMotion motion:
-                if (Input.MouseMode == Input.MouseModeEnum.Captured) Point(motion.Relative);
+                if (MouseGrab.Looking) Point(motion.Relative);
                 else At(motion.Position);
                 break;
             case InputEventMouseButton { Pressed: true } click:
@@ -143,7 +143,7 @@ public partial class RingWheel : Control
                 else if (click.ButtonIndex == MouseButton.Left)
                 {
                     // a finger or a free cursor chooses what it is on, a captured mouse what it pointed at
-                    if (Input.MouseMode != Input.MouseModeEnum.Captured) At(click.Position);
+                    if (!MouseGrab.Looking) At(click.Position);
                     Release();
                 }
                 else if (click.ButtonIndex == MouseButton.Right) Cancel();

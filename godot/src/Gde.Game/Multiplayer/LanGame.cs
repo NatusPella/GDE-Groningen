@@ -397,7 +397,7 @@ public sealed partial class LanGame
             if (_joined is null) _joinedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             _joined ??= (JsonObject)shared.DeepClone();
             _left = (JsonObject)shared.DeepClone();
-            var money = shared["systems"]?["economy.wallet"]?[Me.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]?["money"];
+            var money = shared["systems"]?[_session.Economy.Wallet.Key]?[Me.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]?["money"];
             if (_visit.Due(System.Diagnostics.Stopwatch.GetElapsedTime(_joinedAt).TotalSeconds,
                     money is null ? _session.Economy.Catalog.Rules.StartMoney : long.Parse(money.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture))
                 && Returned() is { } visit)

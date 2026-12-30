@@ -130,7 +130,7 @@ public partial class PhotoMode : Node
         card.Resized += () =>
         {
             var size = (int)(card.Size.Y * 0.075f);
-            words.AddThemeFontSizeOverride("font_size", Math.Max(8, size));
+            UiTheme.SetSize(words, Math.Max(8, size));
             words.AddThemeConstantOverride("shadow_offset_x", Math.Max(1, size / 20));
             words.AddThemeConstantOverride("shadow_offset_y", Math.Max(1, size / 24));
             words.Position = new Vector2(0, card.Size.Y - Foot());

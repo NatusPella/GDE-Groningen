@@ -19,7 +19,7 @@ public partial class Main
         {
             var layer = new Godot.CanvasLayer();
             AddChild(layer);
-            _arrestMeter = new ArrestMeter(T("police.arrest.meter"), T("police.arrest.run"), T("police.arrest.drive"));
+            _arrestMeter = new ArrestMeter(T(Gde.Police.PoliceText.MeterTitle), T(Gde.Police.PoliceText.MeterRun), T(Gde.Police.PoliceText.MeterDrive));
             layer.AddChild(_arrestMeter);
             UiZones.Adopt(_arrestMeter, UiZone.Bottom, () => _arrestMeter.Progress > 0);
         }
