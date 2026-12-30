@@ -181,7 +181,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is Gde.Activities.ActivityRestarted again) Replace(again, context);
-        if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is VehicleStruck struck && Find(struck.Vehicle) is { } aimed && Guarded?.Invoke(struck.Attacker, aimed) != true) Shot(struck, context);
         if (happened is VehicleDoused doused) Douse(doused.Vehicle);
         if (happened is Explosion blast) Blasted(blast, context);
         if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
@@ -229,7 +229,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         var reach = 9 * scale;
         foreach (var v in Vehicles)
         {
-            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat) continue;
+            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat || Guarded?.Invoke(blast.Attacker, v) == true) continue;
             double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > reach) continue;
             var k = 1 - d / reach;
@@ -256,6 +256,12 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     /// <summary>Whether this vehicle is not for this player, for example the mission vehicle of another story group.</summary>
     public Func<PlayerId, Vehicle, bool>? Reserved { get; set; }
+
+    /// <summary>
+    /// Whether this vehicle is safe from what this player shoots or blows up (passive mode covers property too);
+    /// no player means a blast nobody can be named for.
+    /// </summary>
+    public Func<PlayerId?, Vehicle, bool>? Guarded { get; set; }
 
     private void Enter(EnterVehicle command, SimContext context)
     {

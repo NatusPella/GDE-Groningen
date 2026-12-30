@@ -24,6 +24,18 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de startkaart van een activiteit noemt wat een medaille oplevert en zegt waarom een herhaling niets betaalt; een huis kopen, een voordeel, een clubuitkering, een bijna lege tank en huur die je niet kunt betalen geven nu een melding. Samen spelen: alles per speler; een gast ziet bij een dagprijs vooraf soms nog het bedrag dat hij vandaag al had.
 - Godot-versie (in aanbouw, nog niet uitgegeven): wat je door een raam ziet past bij het pand: een supermarkt heeft schappen, een café een bar, een kerk een zaal, in dezelfde kleuren als binnen. Een raam brandt alleen als er iemand wakker is of de zaak open is, en binnen zijn de ruimtes mooier belicht, met schaduw in de hoeken en onder de meubels. Samen spelen: van de wereld, iedereen ziet hetzelfde.
 - Godot-versie (in aanbouw, nog niet uitgegeven): in House of Groningen kun je met de lift naar elke verdieping, elk appartement bekijken en er een huren; bij de voordeur en binnen bij de deur. Samen spelen: ieder kiest en huurt voor zichzelf, wie in hetzelfde appartement staat ziet elkaar.
+- Samen spelen: een weggestemde speler die de sessie host, blijft niet meer hangen als de overdracht niet meteen lukt; het spel probeert de volgende speler.
+- Samen spelen: wat bewoners je gevraagd hebben en briefjes die nog komen, gaan mee op bezoek en weer terug.
+- Samen spelen: ook op een heel trage verbinding blijft je voertuig gelijklopen met de host.
+- Samen spelen: een openbare dienst die de verbinding af en toe verbreekt, wordt na een lange sessie niet meer overgeslagen.
+- Samen spelen: in passive mode zijn ook je eigen voertuigen en het voertuig waarin je zit veilig: anderen kunnen ze niet kapotschieten of opblazen.
+- Samen spelen: wat je als gast verdient en koopt, wordt tijdens het bezoek steeds in je eigen spel bewaard, en meteen als je geld uitgeeft.
+- Samen spelen: als gast zie je nu of je passive mode aan of uit staat, en een nieuwe sessie begint altijd in passive mode.
+- Samen spelen: neergaan door een medespeler kost je geen buit, bijbaan of geld meer.
+- Samen spelen: de uitnodiging voor een maatschap komt ook bij een gast aan.
+- Samen spelen: de anderen horen dat er iemand is weggevallen, en de wereld blijft niet stilstaan als de host daarna vertrekt.
+- Samen spelen: hosten vanaf het titelscherm houdt de wachtkamer open, en wie de sessie overneemt speelt door als zijn eigen personage.
+
 - Verhoogde kruisingsplateaus van klinkers liggen op de plekken waar ze in het echt ook liggen. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Een weg die net over de provinciegrens ophoudt, sluit nu af met een rood-wit hek. De wereld moet hiervoor opnieuw gebakken worden. Samen spelen: van de wereld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): naast het gewone archief komt er een AppImage, één bestand dat je direct start; de gegevensbestanden pak je ernaast uit.

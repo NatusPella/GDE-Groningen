@@ -63,6 +63,10 @@ public sealed partial class LanGame
     private const double GainWindowMinutes = 10;
     private bool _sentOwn;
     private JsonObject? _ownToKeep;
+    private readonly VisitSaves _visit = new();
+
+    /// <summary>Writes the own game of a guest during the visit, so that a crash or a closed window loses little.</summary>
+    public Action<JsonObject>? KeepVisit { get; set; }
     private readonly List<IEvent> _drained = [];
     /// <summary>What this guest showed before the host told it.</summary>
     private readonly List<IEvent> _foreseen = [];
@@ -129,14 +133,17 @@ public sealed partial class LanGame
     private bool Open(string name, int port, string code)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
+        // before there is a session: loading a game afterwards would close its waiting room
+        LoadOwn?.Invoke();
         _registry = Replication.Create(_session, () => _host?.LocalPlayer);
         RoomCode = code;
         var link = EnetLink.Listen(t => _host?.Accept(t), port);
         if (link is null) return Fail("multiplayer.host_failed");
         _link = link;
         _host = new HostSession(_session.Simulation, _registry, Options());
+        _session.Combat.MakeAllPassive();
         // the player already in the game keeps their seat
-        (Me, var token) = _host.JoinLocal(_name);
+        (Me, var token) = _host.JoinLocal(_name, Me);
         Seats.Set(_host.SessionId, token);
         if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
         StartHosting();
@@ -171,6 +178,7 @@ public sealed partial class LanGame
     private bool Prepare(string code, string name)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
+        LoadOwn?.Invoke();
         if (RoomCipher.Parse(code) is { } online) RoomCode = online;
         else RoomCode = Multiplayer.RoomCode.Normalize(code);
         return RoomCode.Length is Multiplayer.RoomCode.Length or RoomCipher.CodeLength || Fail("multiplayer.bad_code");
@@ -209,6 +217,12 @@ public sealed partial class LanGame
         else _client.Reconnect(transport);
         return true;
     }
+
+    /// <summary>Called before a session is opened or joined, to load the own game first (from the title screen).</summary>
+    public Action? LoadOwn { get; set; }
+
+    /// <summary>This side took over hosting and plays this seat of the group's world from now on.</summary>
+    public Action<PlayerId>? Reseated { get; set; }
 
     /// <summary>A game of this player's own was loaded and it is played by somebody else than before.</summary>
     public void PlayAs(PlayerId player)
@@ -383,6 +397,11 @@ public sealed partial class LanGame
             if (_joined is null) _joinedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             _joined ??= (JsonObject)shared.DeepClone();
             _left = (JsonObject)shared.DeepClone();
+            var money = shared["systems"]?["economy.wallet"]?[Me.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]?["money"];
+            if (_visit.Due(System.Diagnostics.Stopwatch.GetElapsedTime(_joinedAt).TotalSeconds,
+                    money is null ? _session.Economy.Catalog.Rules.StartMoney : long.Parse(money.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture))
+                && Returned() is { } visit)
+                KeepVisit?.Invoke(visit);
         }
         else if (!_sentOwn)
         {
@@ -420,12 +439,15 @@ public sealed partial class LanGame
         Mirror = null;
         if (Returned() is { } own)
         {
+            // the end of the visit is kept at once; a takeover keeps it through TakeOwnGame
+            if (_joined is not null) KeepVisit?.Invoke(own);
             try { _session.Simulation.Load(own); }
             catch (Exception) { _session.Simulation.Load(_own!); }
             if (_session.Simulation.Find(_offlinePlayer) is { } me) me.Connected = true;
         }
         (_own, _joined, _left) = (null, null, null);
         _sentOwn = false;
+        _visit.Reset();
     }
 
     private void TakeOver(ClientSession client)
@@ -436,7 +458,11 @@ public sealed partial class LanGame
         _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
         (_own, _joined, _left) = (null, null, null);
         _sentOwn = false;
+        _visit.Reset();
         _rules.Settled(client.Player);
+        Reseated?.Invoke(client.Player);
+        // a wait of the old host does not come along
+        _session.Simulation.Publish(new WorldHeld(client.Player, false));
         // the group's world is not this player's own game: it gets autosaves of its own
         _session.Identity.Renew();
         Mirror?.Restore();
@@ -519,7 +545,7 @@ public sealed partial class LanGame
         _leaving += delta;
         _host!.Step();
         if (_host.State == HostState.HandedOver) _handedOver += delta;
-        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running)
+        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running && !_host.VotedOut)
             Drop(_host.VotedOut ? "multiplayer.kicked" : null);
     }
 
@@ -614,7 +640,12 @@ public sealed partial class LanGame
         if (wasHost)
             foreach (var p in _session.Simulation.Players.ToArray())
                 if (p.Id != Me) _session.Simulation.Leave(p.Id);
-        if (!wasHost) Me = _offlinePlayer;
+        // who hosted goes on in this world as the same character, also in a next session
+        if (wasHost) _offlinePlayer = Me;
+        else Me = _offlinePlayer;
+        // nothing is waited for alone, and the screens hear it
+        _session.Waiting.Reset();
+        _session.Simulation.Publish(new WorldHeld(Me, false));
         Role = LanRole.Offline;
     }
 }

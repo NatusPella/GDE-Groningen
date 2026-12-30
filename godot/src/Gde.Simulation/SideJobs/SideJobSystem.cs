@@ -181,7 +181,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
                 if (!Forgive(w, context)) Trouble(w.Player, false, context);
                 break;
             case PlayerArrested a: Trouble(a.Player, true, context); break;
-            case PlayerDowned d: Trouble(d.Player, true, context); break;
+            case PlayerDowned { ByPlayer: false } d: Trouble(d.Player, true, context); break;
             case VehicleEntered v: _vehicles[v.Player] = v.Vehicle; break;
             case VehicleExited v: _vehicles.Remove(v.Player); break;
             case VehicleImpact impact:

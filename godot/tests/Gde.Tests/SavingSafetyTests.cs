@@ -280,6 +280,33 @@ public static class SavingSafetyTests
         Check.Equal(2, SavingSupport.Value(store.Load(5)), "after the visit");
     }
 
+    // a guest's own game is kept again and again during a visit: one slot, not all the autosaves
+    [Test]
+    public static void KeepingAVisitTakesOneSlot()
+    {
+        using var folder = new SavingFolder();
+        var store = new SaveStore(folder.Path);
+        var (own, counter) = SavingSupport.Game(1);
+        var menu = new SaveMenu(store, own, One, "een");
+        Check.That(menu.Auto("Automatisch", own.Save()).Ok, "first");
+        counter.Value = 2;
+        var kept = own.Save();
+        for (var i = 0; i < 3; i++) Check.That(menu.Auto("Automatisch", kept.DeepClone().AsObject()).Ok, "again");
+        Check.Equal(1, store.List().Count);
+        Check.Equal(2, SavingSupport.Value(store.Load(store.Latest()!.Value)));
+    }
+
+    [Test]
+    public static void AGuestsGameIsKeptAtOnceWhenMoneyIsSpent()
+    {
+        var saves = new Gde.Linked.Multiplayer.VisitSaves();
+        Check.That(!saves.Due(0, 100), "nothing happened yet");
+        Check.That(!saves.Due(1, 150), "earned: it can wait");
+        Check.That(saves.Due(2, 90), "spent: it cannot");
+        Check.That(!saves.Due(3, 90), "again");
+        Check.That(saves.Due(2 + Gde.Linked.Multiplayer.VisitSaves.Every, 90), "every so often");
+    }
+
     /// <summary>#563: a failed save on the way out is told before the game is left.</summary>
     [Test]
     public static void AFailedSaveHoldsThePlayerOnce()
