@@ -44,6 +44,6 @@ public static class SolidCoverage
         ["TransitScene"] = "trains and platforms: rail rules", ["VehiclePreviewView"] = "menu picture", ["BikeModels"] = "vehicles", ["BikeQuirks"] = "vehicles",
         ["CargoHoldView"] = "in a vehicle", ["DiscoLights"] = "light", ["ExtraFleet"] = "vehicles", ["PlateDraw"] = "on a vehicle", ["TrafficInsides"] = "vehicle inside",
         ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset", ["Warmup"] = "behind the loading screen",
-        ["LookoutView"] = "a deck with a railing on a roof, where no car comes",
+        ["LookoutView"] = "a deck with a railing on a roof, where no car comes", ["CutsceneView"] = "set of a film, gone when it ends",
     };
 }
