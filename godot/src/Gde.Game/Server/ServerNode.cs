@@ -94,7 +94,9 @@ public partial class ServerNode : Node
         }
 
         var given = _args.GetValueOrDefault("--config");
-        var file = given is { Length: > 0 } ? given : Path.Combine(GamePaths.Root, "server.config.json");
+        var file = given is { Length: > 0 }
+            ? LaunchFolder.Resolve(given, LaunchFolder.Current)
+            : Path.Combine(GamePaths.Root, "server.config.json");
         var errors = new List<ConfigError>();
         var config = new ServerConfig();
         try
@@ -124,9 +126,9 @@ public partial class ServerNode : Node
         _saveEvery = saveEvery;
 
         string Folder(string option, string fallback) =>
-            Path.GetFullPath(_args.GetValueOrDefault(option) is { Length: > 0 } path ? path : fallback);
+            LaunchFolder.Resolve(_args.GetValueOrDefault(option) is { Length: > 0 } path ? path : fallback, LaunchFolder.Current);
         var world = _args.GetValueOrDefault("--world") ?? System.Environment.GetEnvironmentVariable("GDE_WORLD");
-        world = Path.GetFullPath(world is { Length: > 0 } ? world : GamePaths.Data("wereld"));
+        world = LaunchFolder.Resolve(world is { Length: > 0 } ? world : GamePaths.Data("wereld"), LaunchFolder.Current);
         if (WorldData.Missing(world, pictures: false) is { } missing) return Fail("server.no_world", Path.Combine(world, missing));
         var saves = Folder("--saves", ProjectSettings.GlobalizePath("user://server-saves"));
 
@@ -153,7 +155,7 @@ public partial class ServerNode : Node
                 lan.HostUnattended(saved, room, port, bind.ToString(), maxPlayers, internet) ? new Side(lan) : null);
             _console = new ServerConsole(_server, _texts, System.Console.Out, () => (game.Clock.Day, game.Clock.Hour))
             {
-                Level = config.Level, LogFile = config.LogFile,
+                Level = config.Level, LogFile = config.LogFile.Length > 0 ? LaunchFolder.Resolve(config.LogFile, LaunchFolder.Current) : "",
                 Address = () => _external.Length > 0 ? _texts.Get(new TextKey("server.address"), _external)
                     : config.Address.Length > 0 ? _texts.Get(new TextKey("server.address"), $"{config.Address}:{port}") : null,
             };

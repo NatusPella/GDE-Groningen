@@ -196,14 +196,14 @@ jobs:
       - name: Serverpakket
         run: bash godot/scripts/server_pack.sh "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
 
-      # laadt de wereld en opent de poort op deze runner, zonder internet
+      # laadt de wereld en opent de poort op deze runner, zonder internet; die van Windows draait in een eigen taak
       - name: Serverproef
+        if: matrix.preset != 'Windows'
         timeout-minutes: 15
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/server"
           case "$PRESET" in
-            Windows) program='./GDE Groningen.console.exe'; [ -f "$program" ] || program='./GDE Groningen.exe' ;;
             Linux) program=./gde-groningen ;;
             macOS) program='./GDE Groningen.app/Contents/MacOS/GDE Groningen' ;;
           esac
@@ -324,6 +324,31 @@ jobs:
           retention-days: ${{ inputs.bewaardagen || 3 }}
           compression-level: 0
 
+  # the Windows package is exported on Linux, which cannot run it: the same check on the server zip, on Windows
+  serverproef-windows:
+    name: Serverproef Windows
+    needs: pakket
+    # a macOS package that got no runner must not skip it
+    if: github.actor == github.repository_owner && !cancelled() && needs.pakket.result != 'skipped'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-Windows
+          path: in
+
+      - name: Serverproef
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip="$(ls in/*-server-windows.zip)"
+          7z x -y -oserver "$zip" > /dev/null
+          cd server
+          program='./GDE Groningen.console.exe'; [ -f "$program" ] || program='./GDE Groningen.exe'
+          "$program" --headless -- --server --check --config=server.config.json --saves="$RUNNER_TEMP/serverproef"
+
   android:
     name: Pakket Android
     needs: bakken
@@ -387,12 +412,18 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
             echo "::warning::geen Android-sleutel: debug-APK"; exit 0
           fi
           (umask 077; echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gde-release.jks")
+          # Godot knows one password for keystore and key; the JavaScript app may have two: make this copy use one
+          if [ -n "$KEY_PASSWORD" ] && [ "$KEY_PASSWORD" != "$KEYSTORE_PASSWORD" ]; then
+            keytool -keypasswd -keystore "$RUNNER_TEMP/gde-release.jks" -alias "$KEY_ALIAS" \
+              -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -new:env KEYSTORE_PASSWORD
+          fi
           {
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/gde-release.jks"
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS"

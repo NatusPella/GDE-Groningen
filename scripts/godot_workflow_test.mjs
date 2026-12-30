@@ -264,6 +264,9 @@ assert.ok(
 );
 assert.ok(!/userappdata/i.test(installer), 'de installer raakt %APPDATA% niet');
 assert.ok(workflow('godot-pakket').includes('godot/installer/gde.iss'), 'de pakketworkflow bouwt de installer');
+// a Linux runner cannot run the Windows export: its server check is a job on Windows
+assert.match(workflow('godot-pakket'), /serverproef-windows:[^]*?runs-on: windows-latest[^]*?--server --check/);
+assert.match(workflow('godot-pakket'), /if: matrix\.preset != 'Windows'/);
 
 const base = {
   tag: 'v1.2.3',
