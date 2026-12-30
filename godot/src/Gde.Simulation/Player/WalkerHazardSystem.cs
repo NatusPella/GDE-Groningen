@@ -52,7 +52,9 @@ public sealed class WalkerHazardSystem(TerrainWorld ground, VehicleSystem vehicl
             var at = p.Position;
             // in the water: deep, at the surface (not on a bridge over it) and not in a boat
             if (!p.Connected || vehicles.VehicleOf(p.Id) is not null || !ground.IsDeepWater(at.X, at.Y)
-                || at.Height > ground.WaterLevel(at.X, at.Y) + 0.3)
+                || at.Height > ground.WaterLevel(at.X, at.Y) + 0.3
+                // far under the surface only in the museum (#1976)
+                || at.Height < ground.WaterLevel(at.X, at.Y) - 2 && Gde.Interiors.MuseumInside.Covers(at.X, at.Y))
             {
                 if (_swimming.Remove(p.Id.Value)) context.Publish(new PlayerLeftWater(p.Id));
                 continue;

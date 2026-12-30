@@ -283,6 +283,7 @@ public partial class Main : Node3D
         WakeWater();
         _streamer.Ahead = _director?.Coming;
         _streamer.Home = _director?.Home;
+        _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Update(focusX, focusY, !_ready);
         _ground!.Update(focusX, focusY);
         FrameProbe.Mark(FramePart.Tiles);

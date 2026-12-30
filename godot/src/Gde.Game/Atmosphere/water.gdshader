@@ -29,10 +29,17 @@ global uniform vec4 gde_wake3;
 varying vec2 world;
 varying vec2 render;
 varying flat int flags;
+varying float up;
+
+// the boxes of the hand made halls (building.gdshader): no canal where a stair goes down through it
+uniform vec4 cut_a[32];
+uniform vec4 cut_b[32];
+uniform int cut_n = 0;
 
 void vertex() {
     render = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
     world = render + gde_origin;
+    up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
     int code = int(round(COLOR.a * 255.0));
     flags = code >= 128 ? code - 128 : -1;
     // the sea: flag 4 of the near tiles, 4 alone on the coarse ones
@@ -96,6 +103,13 @@ float wake(vec4 boat, inout vec2 n) {
 }
 
 void fragment() {
+    for (int i = 0; i < cut_n; i++) {
+        vec2 d = render - cut_a[i].xy;
+        if (abs(dot(d, cut_a[i].zw)) < cut_b[i].x && abs(dot(d, vec2(-cut_a[i].w, cut_a[i].z))) < cut_b[i].y
+            && up < cut_b[i].z && up > cut_b[i].w) {
+            discard;
+        }
+    }
     float calm = clamp(1.3 - length(fwidth(world)) * 1.5, 0.0, 1.0);
     bool known = flags >= 0;
     bool ditch = known && (flags & 1) != 0;

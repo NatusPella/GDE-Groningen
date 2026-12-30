@@ -540,6 +540,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         UpdateForum(delta);
+        UpdateMuseum();
         UpdateMarkt();
         _landmarks!.Update(FocusX, FocusY, _originX, _originY);
         DrawHall(delta);

@@ -33,6 +33,19 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
     /// <summary>Takes the boxes in which the city is not drawn, when they change.</summary>
     public Action<Vector4[], Vector4[], int>? Cut { get; set; }
 
+    private int _storey;
+
+    /// <summary>
+    /// Under (-1) or above (1) the deck of the museum: the city is then not drawn through the rooms of that floor.
+    /// </summary>
+    public int Storey
+    {
+        set
+        {
+            if (_storey != value) (_storey, _changed) = (value, true);
+        }
+    }
+
     private void Cuts(double originX, double originY)
     {
         if (!_changed && _cutOrigin == (originX, originY)) return;
@@ -46,6 +59,24 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 if (n == MostCuts) break;
                 _cutA[n] = new Vector4((float)(room.X - originX), (float)(room.Y - originY), (float)room.Ux, (float)room.Uy);
                 _cutB[n++] = new Vector4((float)room.HalfLength, (float)room.HalfWidth, floor + (float)room.Height + 0.02f, floor - 2);
+            }
+            if (hall.Id != "groningermuseum") continue;
+            // the well of the stair, and from below also the rooms under water
+            const float storey = (float)MuseumInside.Storey, outer = (float)MuseumInside.Outer;
+            var (sx, sy) = MuseumInside.Stair;
+            var entrance = MuseumInside.Entrance;
+            if (n < MostCuts)
+            {
+                _cutA[n] = new Vector4((float)(sx - originX), (float)(sy - originY), (float)entrance.Ux, (float)entrance.Uy);
+                _cutB[n++] = new Vector4(outer, outer, floor + storey, floor - storey - 0.5f);
+            }
+            if (_storey == 0) continue;
+            var level = floor + _storey * storey;
+            foreach (var room in MuseumInside.Rooms(_storey * storey))
+            {
+                if (n == MostCuts) break;
+                _cutA[n] = new Vector4((float)(room.X - originX), (float)(room.Y - originY), (float)room.Ux, (float)room.Uy);
+                _cutB[n++] = new Vector4((float)room.HalfLength, (float)room.HalfWidth, level + (float)room.Height + 0.02f, level - 0.45f);
             }
         }
         Cut?.Invoke(_cutA, _cutB, n);
