@@ -505,10 +505,6 @@ internal static class ProvinceBuild
         return built;
     }
 
-    /// <summary>stad.json: in godot/data-src/world once the city build has moved it, until then in game/.</summary>
-    public static string CityFile(string root)
-    {
-        var moved = Path.Combine(root, "godot", "data-src", "world", "stad.json");
-        return System.IO.File.Exists(moved) ? moved : Path.Combine(root, "game", "stad.json");
-    }
+    /// <summary>stad.json: godot/data-src/city once it has moved there, until then game/ (DataFiles).</summary>
+    public static string CityFile(string root) => DataFiles.Game(root, "stad.json");
 }
