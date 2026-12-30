@@ -165,18 +165,19 @@ function packWorld() {
   const corDir = path.join(root, 'data', 'world', 'corridor');
   if (corInputs.length && fs.existsSync(corDir)) for (const f of fs.readdirSync(corDir).sort()) corInputs.push(path.join(corDir, f));
   for (const f of corInputs) if (fs.existsSync(f)) h.update(fs.readFileSync(f));
-  // the whole province (scripts/world/build_province.mjs) from the Geofabrik
+  // the whole province (godot/tools/Gde.WorldBuilder, ADR 0119) from the Geofabrik
   // extract's caches in data/cache/province* (extract_province.py), when there
-  const province = path.join(root, 'scripts', 'world', 'build_province.mjs');
+  const province = path.join(root, 'godot', 'tools', 'Gde.WorldBuilder');
   const cacheDir = path.join(root, 'data', 'cache');
   const provDirs = fs.existsSync(province) && fs.existsSync(path.join(cacheDir, 'province', 'province.json.gz'))
     ? fs.readdirSync(cacheDir).filter((d) => d === 'province' || d.startsWith('province-')).sort().map((d) => path.join(cacheDir, d)) : [];
   if (provDirs.length) {
-    h.update(fs.readFileSync(province));
+    // the C# sources of the province build (and the two it links from Gde.Baker) and the data beside them
+    const sources = fs.readdirSync(province, { recursive: true }).map(String).filter((f) => f.endsWith('.cs') && !/(^|[\\/])(bin|obj)[\\/]/.test(f)).sort().map((f) => path.join(province, f));
+    const linked = ['JsMath.cs', 'SpeedLimit.cs'].map((f) => path.join(root, 'godot', 'tools', 'Gde.Baker', f));
+    const own = path.join(root, 'godot', 'data-src', 'world');
+    for (const f of [...sources, path.join(province, 'Gde.WorldBuilder.csproj'), ...linked, ...fs.readdirSync(own).sort().map((f) => path.join(own, f))]) if (fs.existsSync(f) && fs.statSync(f).isFile()) h.update(fs.readFileSync(f));
     h.update(VIADUCTS ? 'viaducts' : 'flat');
-    // what the province build runs besides (derive_tiles.mjs: the city's derivation; bag3d.mjs: 3D BAG)
-    for (const f of ['derive_tiles.mjs', 'road_facades.mjs', 'road_streetspace.mjs', 'merge_overlays.mjs', 'junction_tiles.mjs', 'building_clearance.mjs', 'bag3d.mjs', 'province_profile.mjs', 'bridgededupe.mjs', 'bridge_audit.mjs', 'profile.mjs', 'terrain.mjs', 'relief.mjs', 'reliefmask.mjs', 'greenery.mjs', 'canopy_trees.mjs', 'plane_start_audit.mjs']) h.update(fs.readFileSync(path.join(root, 'scripts', 'world', f)));
-    for (const f of ['builderhooks.js', 'greenery.js', 'streetfurniture.js', 'junctions.js', 'waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, 'js', f)));
     const bagP = path.join(root, 'data', 'world', '3dbag_province.json.gz');
     if (fs.existsSync(bagP)) h.update(fs.readFileSync(bagP));
     for (const d of provDirs) for (const f of fs.readdirSync(d).filter((q) => q.endsWith('.json.gz')).sort()) { h.update(f); h.update(fs.readFileSync(path.join(d, f))); }
@@ -200,7 +201,8 @@ function packWorld() {
       if (c.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('building the corridor tiles failed'); }
     }
     if (provDirs.length) {
-      const c = spawnSync(process.execPath, [province, '--out', cache, '--city', path.join(cache, 'index.json'), ...(VIADUCTS ? [] : ['--flat']), ...(fs.existsSync(path.join(root, 'data', 'world', 'ahn', 'index.json')) ? ['--terrain'] : [])], { stdio: 'inherit', cwd: root });
+      // build-province also merges the overlays into the city's tiles and writes the property index
+      const c = spawnSync('dotnet', ['run', '--project', province, '-c', 'Release', '--', 'build-province', '--root', root, '--out', cache, '--city', path.join(cache, 'index.json'), ...(VIADUCTS ? [] : ['--flat']), ...(fs.existsSync(path.join(root, 'data', 'world', 'ahn', 'index.json')) ? ['--terrain'] : [])], { stdio: 'inherit', cwd: root });
       if (c.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('building the province tiles failed'); }
     }
     for (const d of fs.readdirSync(WCACHE)) if (path.join(WCACHE, d) !== cache) fs.rmSync(path.join(WCACHE, d), { recursive: true, force: true });
