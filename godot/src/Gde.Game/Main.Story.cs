@@ -134,7 +134,7 @@ public partial class Main
             _returnWait = 0;
             return;
         }
-        var calm = _ready && !_driving && !Carried && !_director.Playing && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false)
+        var calm = _ready && !Landing && !_driving && !Carried && !_director.Playing && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false)
             && _session.Police.Status(Me).Stars == 0 && _session.Story.MissionOf(Me) is null;
         _returnCalm = calm ? _returnCalm + seconds : 0;
         if (_returnCalm < Gde.Story.ReturnScenes.Calm) return;

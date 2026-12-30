@@ -17,6 +17,7 @@ public partial class Main
     private const double ViewFar = 500;
     private readonly List<string> _seenViews = [];
     private MenuSpot? _view;
+    private static readonly MenuSpot FirstView = new("martinitoren", "stad", 213, 11, 170, 75, 40);
 
     // where the world is streamed for the title screen; leaving it loads the player's own surroundings again
     private (double X, double Y)? TitleView()
@@ -32,7 +33,8 @@ public partial class Main
         }
         if (_view is null)
         {
-            _view = MenuSpots.Pick(_seenViews, (int)Time.GetTicksUsec());
+            // the game opens above the Martinitoren; back at the title later it shows the rest of the province
+            _view = _seenViews.Count == 0 ? FirstView : MenuSpots.Pick(_seenViews, (int)Time.GetTicksUsec());
             _seenViews.Add(_view.Id);
             if (_seenViews.Count > RecentViews) _seenViews.RemoveAt(0);
         }
