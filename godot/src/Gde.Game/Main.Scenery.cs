@@ -45,7 +45,7 @@ public partial class Main
         PlaceWorldEnds();
         AddChild(new Decor.ParkPeopleView(() => _session.Parks, ground, Origin, Around,
             () => _session.Activities.ActivityOf(Me) is "voetbal", () => _session.Clock.Hour, _camera));
-        AddChild(_explain = new Ui.ExplainCard(Gde.Ui.Explanations.Parse(File.ReadAllText(GamePaths.DataSource("ui", "explain.json"))), key => _texts[new Gde.Core.TextKey(key)], Situation));
+        AddChild(_explain = new Ui.ExplainCard(Gde.Ui.Explanations.Parse(File.ReadAllText(GamePaths.DataSource("ui", "explain.json"))), key => _texts[new Gde.Core.TextKey(key)], Situation, () => MyVehicle is not null));
         AddChild(new Decor.DayEventDecorView(Origin, ground, Around, () => (_session.Clock.Day, _session.Clock.Hour, _session.Weather.At(FocusX, FocusY).Wet)));
         AddChild(new Story.TowView(() => _session.Story.MissionOf(Me) is { Step.Id: "M02" } run
             ? _session.Vehicles.Vehicles.FirstOrDefault(v => v.Driver is { } d && run.Members.Contains(d)) : null, Origin));

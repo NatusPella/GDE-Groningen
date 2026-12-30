@@ -186,6 +186,9 @@ public sealed record GameSettings
     public TouchSize TouchSize { get; init; }
     public TouchFade TouchFade { get; init; }
     public bool FirstPerson { get; init; }
+    /// <summary>The follow camera as before 0.75.0: higher, closer and looking at the player.</summary>
+    public bool ClassicCamera { get; init; }
+    public bool AutoHorizon { get; init; } = true;
     public double CameraDistance { get; init; } = 1;
 
     // ---- aids

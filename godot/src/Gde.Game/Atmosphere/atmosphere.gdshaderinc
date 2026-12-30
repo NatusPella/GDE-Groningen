@@ -163,7 +163,9 @@ vec3 gde_window_light(vec2 window, float seed) {
     // every window has its own moment to switch on
     float on = step(roll, 0.38) * smoothstep(0.05 + roll, 0.2 + roll, gde_night);
     float tone = gde_fract_hash(window + seed * 13.0);
-    vec3 warm = mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.78, 0.45), tone);
-    vec3 television = vec3(0.35, 0.5, 0.9);
-    return mix(warm, television, step(0.93, tone)) * on * (0.7 + 0.6 * tone);
+    vec3 warm = mix(vec3(1.0, 0.42, 0.13), vec3(1.0, 0.72, 0.38), tone);
+    vec3 television = vec3(0.25, 0.4, 0.8);
+    // most windows low, a few bright
+    float power = gde_fract_hash(window * 3.17 + seed * 47.0);
+    return mix(warm, television, step(0.93, tone)) * on * (0.25 + 0.75 * power * power);
 }

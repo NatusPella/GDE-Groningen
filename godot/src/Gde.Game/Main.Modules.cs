@@ -496,6 +496,7 @@ public partial class Main
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
+        if (lookYaw != 0 || lookPitch != 0) _horizon.Looked();
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, MinPitch, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);

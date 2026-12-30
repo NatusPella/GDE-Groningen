@@ -39,6 +39,7 @@ public partial class Main
         {
             if (!MouseGrab.Looking) return;
             var (yaw, pitch) = _input.Look(motion);
+            _horizon.Looked();
             _cameraYaw += yaw;
             _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             return;

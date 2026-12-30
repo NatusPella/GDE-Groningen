@@ -248,6 +248,10 @@ public static class SettingsCatalog
         Slider("cameradistance", "plek", GameSettings.MinCameraDistance, GameSettings.MaxCameraDistance, s => s.CameraDistance,
             (s, v) => s with { CameraDistance = v }, s => s.FirstPerson ? "ui.why.first_person" : null, unit: SliderUnit.Times, words: "camera afstand");
 
+        Toggle("classiccamera", "herstart", s => s.ClassicCamera, (s, v) => s with { ClassicCamera = v },
+            words: "oude camera klassiek afstand hoogte");
+        Toggle("autohorizon", "herstart", s => s.AutoHorizon, (s, v) => s with { AutoHorizon = v },
+            words: "horizon vergezicht uitzicht automatisch camera kantelen");
         Choice("ridecamera", "trein", [RideCamera.Cab, RideCamera.Behind, RideCamera.Side, RideCamera.Above], s => s.RideCamera, (s, v) => s with { RideCamera = v },
             words: "ritcamera taxi trein");
         Toggle("autoaim", "doel", s => s.AutoAim, (s, v) => s with { AutoAim = v }, words: "richthulp richten mikken aim");
