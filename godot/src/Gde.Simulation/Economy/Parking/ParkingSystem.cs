@@ -257,7 +257,10 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         foreach (var v in vehicles.Vehicles)
         {
             if (v.Driver is not { } driver || !Owns(v)) continue;
-            var found = _parked.Find(p => p.Vehicle == v.Id.Value);
+            // no lambda here: its closure would be made for every vehicle of the world, every time
+            Parked? found = null;
+            for (var i = 0; i < _parked.Count && found is null; i++)
+                if (_parked[i].Vehicle == v.Id.Value) found = _parked[i];
             if (found is null) _parked.Add(new Parked { Vehicle = v.Id.Value, Owner = driver });
             else if (found.Owner != driver)
             {

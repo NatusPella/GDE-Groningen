@@ -59,10 +59,13 @@ public sealed class CityStateSystem(TownData data, Func<PlayerId, string, bool> 
     {
         var said = 0;
         var today = context.Clock?.Nights ?? 0;
+        // made once for all changes: this is asked in the tick
+        Func<string, bool> isDone = step => done(player, step);
+        Func<string, int> levelOf = job => level(player, job);
         foreach (var change in data.Changes)
         {
             if (said >= MostAtOnce) return;
-            if (Announced(player, change.Id) || !change.Trigger.Met(s => done(player, s), v => level(player, v))) continue;
+            if (Announced(player, change.Id) || !change.Trigger.Met(isDone, levelOf)) continue;
             if (!_cities.TryGetValue(player, out var city)) _cities[player] = city = new City();
             city.Announced[change.Id] = today;
             context.Publish(new StoryMessage(player, new TextKey(change.From), new TextKey(change.Announce)));
