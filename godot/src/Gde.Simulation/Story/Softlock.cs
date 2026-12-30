@@ -3,8 +3,8 @@ namespace Gde.Story;
 public enum StallAction { None, Hint, Bring, OfferSkip }
 
 /// <summary>
-/// The safety net under a story step that gets stuck (game/js/softlock.js): somebody who keeps trying and gets
-/// nowhere first gets a hint, later the question whether to be taken to the goal or to skip. Nothing happens without
+/// The safety net under a story step that gets stuck (game/js/softlock.js): somebody who keeps trying and does not
+/// come closer to the goal first gets a hint, later the question whether to be taken to the goal or to skip. Nothing happens without
 /// a yes. It watches one player on their own machine, so in multiplayer everybody has their own.
 /// </summary>
 public sealed class StallWatch
@@ -13,7 +13,7 @@ public sealed class StallWatch
     public const double MoveMetres = 12, NearRing = 150, NearGoal = 60, InputGrace = 10;
 
     private string _step = "";
-    private double _x, _y, _still, _next = HintSeconds, _idle, _near;
+    private double _x, _y, _best, _still, _next = HintSeconds, _idle, _near;
     private bool _nearAsked, _hinted;
 
     /// <param name="busy">A menu, film, game or job is on: the clock waits.</param>
@@ -24,12 +24,14 @@ public sealed class StallWatch
         seconds = Math.Clamp(seconds, 0, 1);
         if (step != _step)
         {
-            (_step, _x, _y, _near, _nearAsked) = (step, x, y, 0, false);
+            (_step, _x, _y, _best, _near, _nearAsked) = (step, x, y, goal, 0, false);
             Reset();
         }
-        if ((x - _x) * (x - _x) + (y - _y) * (y - _y) > MoveMetres * MoveMetres)
+        // with a goal only getting closer counts: walking in circles is being stuck too. Without one, moving does.
+        var progress = double.IsFinite(goal) ? goal < _best - MoveMetres : (x - _x) * (x - _x) + (y - _y) * (y - _y) > MoveMetres * MoveMetres;
+        if (progress)
         {
-            (_x, _y) = (x, y);
+            (_x, _y, _best) = (x, y, goal);
             Reset();
         }
         if (busy || step.Length == 0) return StallAction.None;

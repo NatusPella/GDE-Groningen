@@ -7,6 +7,8 @@ varying flat vec3 paint;
 varying flat int surface;
 varying flat int lights;
 varying flat int wear;
+// the broken lamps (LampParts)
+varying flat int broken;
 varying vec3 model_at;
 
 float hash(vec3 p) {
@@ -22,20 +24,23 @@ void vertex() {
 	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
 	// lights, then the arm and the bucket of the loader in six bits each
 	int packed = int(s.a + 0.5);
-	lights = (packed % 2048) - 1;
-	// the wear sits above the wheel angle, in steps of sixteen: that angle runs over two turns
-	wear = int(floor(s.g / 16.0));
-	float spin = s.g - float(wear) * 16.0;
-	float arm = float((packed / 2048) % 64) * 0.012;
-	int tipped = (packed / 131072) % 64;
+	lights = (packed % 4096) - 1;
+	// the wheel angle over two turns, the wear and the high bits of the broken lamps
+	int turning = int(s.g + 0.5);
+	wear = (turning / 1024) % 128;
+	float spin = float(turning % 1024) / 1024.0 * 4.0 * PI;
+	float arm = float((packed / 4096) % 64) * 0.012;
+	int tipped = (packed / 262144) % 64;
 	float bucket = float(tipped > 31 ? tipped - 64 : tipped) * 0.03;
 	int code = int(UV.x + 0.5);
 	surface = code % 32;
 	int motion = (code / 32) % 16;
 	// a part that came off in a crash: the bits travel with the steering angle, two radians apart
 	int part = code / 512;
-	int packed_parts = int(floor(s.b / 2.0 + 0.5));
-	float steer = s.b - 2.0 * float(packed_parts);
+	int steering = int(s.b + 0.5);
+	int packed_parts = (steering / 256) % 256;
+	float steer = float(steering % 256 - 128) / 80.0;
+	broken = steering / 65536 + 256 * (turning / 131072);
 	int loose = packed_parts % 16;
 	// how far the doors of a bus are open, in sixteenths
 	float open = float(packed_parts / 16) / 15.0;

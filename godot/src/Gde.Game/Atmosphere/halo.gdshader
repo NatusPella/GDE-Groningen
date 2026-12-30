@@ -10,6 +10,12 @@ uniform bool flat_pool = false;
 void vertex() {
     if (!flat_pool) {
         MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+        POSITION = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+    } else {
+        // the pool is not cut by the ground it lies on (lightpool.gdshader)
+        vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+        seen.xyz *= 1.0 - min(0.3 / max(length(seen.xyz), 0.1) + 0.004, 0.1);
+        POSITION = PROJECTION_MATRIX * seen;
     }
 }
 

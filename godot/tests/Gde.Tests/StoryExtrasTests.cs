@@ -41,6 +41,18 @@ public static class StoryExtrasTests
     }
 
     [Test]
+    public static void MovingWithoutGettingCloserStillCountsAsStuck()
+    {
+        var watch = new StallWatch();
+        for (var second = 1; second < 120; second++)
+            Check.Equal(StallAction.None, watch.Step(1, "M01:0", second % 2 * 50, 0, false, true, 400, false));
+        Check.Equal(StallAction.Hint, watch.Step(1, "M01:0", 0, 0, false, true, 400, false));
+        watch = new StallWatch();
+        for (var second = 1; second < 600; second++)
+            Check.Equal(StallAction.None, watch.Step(1, "M01:0", 0, 0, false, true, 8000 - second * 13, false));
+    }
+
+    [Test]
     public static void HandsOffNeverCountsAsStuck()
     {
         var watch = new StallWatch();

@@ -16,6 +16,8 @@ public sealed partial class ItemPreviewView(Texture2D picture) : SubViewportCont
 
     public override void _Ready()
     {
+        // a picture, not a control: it takes no keyboard or pad focus
+        FocusMode = FocusModeEnum.None;
         Stretch = true;
         CustomMinimumSize = new Vector2(0, 240);
         MouseFilter = MouseFilterEnum.Ignore;
@@ -59,6 +61,8 @@ public sealed partial class WeaponView(string weapon, bool swinging) : SubViewpo
 
     public override void _Ready()
     {
+        // a picture, not a control: it takes no keyboard or pad focus
+        FocusMode = FocusModeEnum.None;
         Stretch = true;
         MouseFilter = MouseFilterEnum.Ignore;
         var viewport = new SubViewport

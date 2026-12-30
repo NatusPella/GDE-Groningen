@@ -45,6 +45,10 @@ public sealed partial class SheetScreen : Control
 
     public override void _Ready()
     {
+        // the game steps back: no card of the HUD stands beside a sheet
+        var back = new ColorRect { Color = new Color(UiTheme.Backdrop, 0.94f), MouseFilter = MouseFilterEnum.Ignore };
+        back.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(back);
         var centre = new CenterContainer();
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);
@@ -95,7 +99,7 @@ public sealed partial class SheetScreen : Control
         {
             var index = i;
             var button = new Button { Text = tabs[i], ToggleMode = true, ButtonGroup = group, ButtonPressed = i == tab };
-            UiTheme.SetSize(button, UiTheme.HelpSize);
+            UiTheme.SetSize(button, UiTheme.TileSize);
             button.Pressed += () =>
             {
                 _list.Tab = index;

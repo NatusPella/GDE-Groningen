@@ -51,7 +51,10 @@ public sealed record NpcHit(PlayerId Attacker, EntityId Target, double Damage, b
 /// <summary>A drop of the water pistol on a vehicle: enough of them put a fire out.</summary>
 public sealed record VehicleDoused(PlayerId Player, EntityId Vehicle) : IEvent;
 
-public sealed record VehicleStruck(PlayerId Attacker, EntityId Vehicle, double Damage) : IEvent;
+/// <param name="Where">Where a bullet hit, when known: it breaks the lamp there.</param>
+public sealed record VehicleStruck(PlayerId Attacker, EntityId Vehicle, double Damage, WorldPos? Where = null) : IEvent;
+/// <summary>A bullet through a street lamp.</summary>
+public sealed record LampShot(long Key) : IEvent;
 /// <summary>A carbide can or rocket leaves a hand: who does not run the fight draws its flight from this.</summary>
 public sealed record Lobbed(PlayerId Attacker, double X, double Y, double VelX, double VelY, double VelUp, bool Rocket) : IEvent;
 public sealed record Explosion(PlayerId Attacker, WorldPos Where, bool Carbid) : IEvent;

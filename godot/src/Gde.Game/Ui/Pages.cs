@@ -132,6 +132,9 @@ public partial class Hud
         var map = UiKit.Knob("map-trifold", _texts[new("ui.part.kaart")], () => OpenMenu("kaart"));
 
         var line = step?.Lead is { } lead ? _texts[new TextKey(lead)] : _model.Input.Objective is { } objective ? _texts[objective] : "";
+        // the card names the step and one sentence of it; the whole story stands under Verhaal
+        var end = line.IndexOfAny(['.', '!', '?']);
+        if (end > 0) line = line[..(end + 1)];
         return UiKit.PhotoCard(_picture, "map-pin", step is null ? "Grunn" : _texts[new TextKey(step.Title)], line, chip, first, map);
     }
 

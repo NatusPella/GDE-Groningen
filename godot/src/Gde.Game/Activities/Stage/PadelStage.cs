@@ -78,7 +78,7 @@ internal sealed partial class PadelStage : ActivityStage
             var actor = frame.Actors[i];
             var heading = Field.Heading(actor.Heading);
             var (at, _, speed) = Smooth(i, Field.Offset(actor.X, actor.Y), heading, delta);
-            Person(i, at, heading, speed);
+            Person(i, at, heading, speed, mine: (actor.Flags & SceneFlags.Mine) != 0);
             Dress(i, actor.Team == 0 ? Home : Away, Steel);
             // a swing turns the racket through
             _rackets[i].Transform = new Transform3D(Turn(heading) * new Basis(Vector3.Up, (actor.Flags & SceneFlags.Action) != 0 ? 1.4f : -0.3f), at);

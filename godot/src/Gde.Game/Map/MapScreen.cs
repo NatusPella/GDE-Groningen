@@ -128,7 +128,9 @@ public partial class MapScreen : Control
         foreach (var (where, label) in _state.Missions) Offer(view, where.X, where.Y, "zijmissie", zoom, label: label);
         foreach (var (where, label) in _state.Calls) Offer(view, where.X, where.Y, "seintje", zoom, label: label);
         if (_state.Home is { } home) Offer(view, home.X, home.Y, "home", zoom);
-        foreach (var (where, label) in _state.Markers) Offer(view, where.X, where.Y, _state.Working ? "bijbaandoel" : "bijbaan", zoom, label: label);
+        foreach (var (where, label) in _state.Markers)
+            Offer(view, where.X, where.Y, _state.Working ? "bijbaandoel" : "bijbaan", zoom,
+                _state.Objective is { } asked && asked.DistanceTo(where) < 1 ? PinTone.Ready : PinTone.Plain, label);
         foreach (var station in map.Province.Destinations.Values)
             if (station.Station && _scale > 0.015f) Offer(view, station.X, station.Y, "trein", zoom);
         if (_state.Sites is { } sites)

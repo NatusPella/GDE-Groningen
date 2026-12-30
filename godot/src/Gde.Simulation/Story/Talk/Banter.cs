@@ -16,6 +16,8 @@ public struct BanterInput
     public bool Crashed;
     /// <summary>The step that is next; null at the end.</summary>
     public string? Step;
+    /// <summary>A ride to a goal of the story more than <see cref="Banter.LongRide"/> away: shorter pauses.</summary>
+    public bool Long;
 }
 
 /// <summary>
@@ -27,6 +29,7 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
     public const double GlobalCooldown = 75, FreeTalkGap = 150, PlaceCooldown = 600, SituationCooldown = 180;
     public const double AfterValid = 300, AfterGap = 8, IdleGap = 120, IdleChance = 0.03, MinRide = 6, EventValid = 45;
     public const double MinSpeed = 15 / 3.6, Fast = 100 / 3.6;
+    public const double LongRide = 3000, LongCooldown = 35, LongFreeTalkGap = 60, LongIdleGap = 50, LongIdleChance = 0.1;
     private const double LineGap = 0.3, CheckEvery = 0.5, RepeatAfter = 3 * 3600;
 
     private readonly ILookup<string, ExchangeDef> _byTrigger = talk.Banter.Exchanges.ToLookup(e => e.Trigger);
@@ -85,6 +88,8 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         if (_rest is { } old && _time - old.At > AfterValid) _rest = null;
         if (_ride < MinRide || Math.Abs(now.Speed) < MinSpeed) return;
         var since = _time - _lastEnd;
+        var (global, free, idleGap, idleChance) = now.Long ? (LongCooldown, LongFreeTalkGap, LongIdleGap, LongIdleChance)
+            : (GlobalCooldown, FreeTalkGap, IdleGap, IdleChance);
 
         if (since >= AfterGap && _rest is { } rest)
         {
@@ -96,22 +101,23 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         {
             var trigger = _pending[0].Trigger;
             _pending.RemoveAt(0);
-            if (Pick(trigger, Repeat.Any) is { } after) { Start(after, after.Lines, "after", say); return; }
+            // on a long ride nothing heard in the last hours comes again
+            if (Pick(trigger, now.Long ? Repeat.Old : Repeat.Any) is { } after) { Start(after, after.Lines, "after", say); return; }
         }
         var story = now.Step is { } step ? Pick("story:" + step, Repeat.Never) : null;
         // the rest of the kitchen talk of the opening starts as soon as they ride together
-        if (story is not null && (since >= GlobalCooldown || story.Soon && since >= AfterGap))
+        if (story is not null && (since >= global || story.Soon && since >= AfterGap))
         {
             Start(story, story.Lines, "story", say);
             return;
         }
-        if (since < GlobalCooldown) return;
+        if (since < global) return;
 
         var fast = Math.Abs(now.Speed) > Fast;
-        if (fast || since < FreeTalkGap)
+        if (fast || since < free)
         {
             // only the reaction to the speeding itself, and that only after the pause
-            if (since >= FreeTalkGap && _situations.RemoveAll(s => s.Kind == "speed") > 0) Say("situation", "speed", say);
+            if (since >= free && _situations.RemoveAll(s => s.Kind == "speed") > 0) Say("situation", "speed", say);
             return;
         }
         if (_place is { } place && _time - place.At < EventValid && Say("place", place.Name, say)) { _place = null; return; }
@@ -122,7 +128,7 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
             _situations.RemoveAt(_situations.Count - 1);
             if (Say("situation", kind, say)) return;
         }
-        if (since >= IdleGap && random.NextDouble() < IdleChance && Pick("idle", Repeat.Old) is { } idle) Start(idle, idle.Lines, "idle", say);
+        if (since >= idleGap && random.NextDouble() < idleChance && Pick("idle", Repeat.Old) is { } idle) Start(idle, idle.Lines, "idle", say);
     }
 
     private bool Say(string kind, string name, Action<SpokenLine> say)

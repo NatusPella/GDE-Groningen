@@ -97,8 +97,8 @@ internal sealed partial class SkateStage : ActivityStage
             var pivot = new Vector3(0, 0.33f, actor.Tilt > 0 ? -0.55f : 0.55f);
             var tip = new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -actor.Tilt), Vector3.Zero) * new Transform3D(Basis.Identity, -pivot);
             _board.Transform = new Transform3D(Turn(heading), at) * tip;
-            var seat = People?.SeatContact(5) ?? 0;
-            Person(0, at + Vector3.Up * (0.8f - seat + Math.Max(0, actor.Tilt) * 0.4f) - Forward(heading) * 0.2f, heading, 0, CharacterAction.Sit);
+            var seat = People?.SeatContact(SeedOf(0, true)) ?? 0;
+            Person(0, at + Vector3.Up * (0.8f - seat + Math.Max(0, actor.Tilt) * 0.4f) - Forward(heading) * 0.2f, heading, 0, CharacterAction.Sit, true);
         }
         else
         {
@@ -106,9 +106,10 @@ internal sealed partial class SkateStage : ActivityStage
             _board.Transform = new Transform3D(Turn(heading) * roll, at);
             var side = (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.Crouch : down ? CharacterAction.Down : CharacterAction.Move;
             // a skater stands side on
-            Person(0, down ? at : at + Vector3.Up * 0.13f, heading + (down ? 0 : 1.2), speed > 0.5 ? 0.1 : 0, side);
+            Person(0, down ? at : at + Vector3.Up * 0.13f, heading + (down ? 0 : 1.2), speed > 0.5 ? 0.1 : 0, side, true);
         }
-        Dress(0, Shirt, Jeans);
+        // the player skates in their own clothes
+        if (CharacterRenderer.OwnSeed is null) Dress(0, Shirt, Jeans);
 
         var back = Forward(heading) * (speed > 1 ? 1 : 0.6f);
         _behind = _placed ? _behind.Lerp(back, (float)(1 - Math.Exp(-delta * 3))) : back;

@@ -15,7 +15,8 @@ namespace Gde.Game.Transit;
 /// </summary>
 public sealed partial class PlayViews(GameSession session, Texts texts, Func<PlayerId> me, Action<ICommand> send) : Node3D
 {
-    private Label _prompt = null!, _info = null!;
+    private PanelContainer _prompt = null!;
+    private Label _info = null!;
     private Camera3D _camera = null!;
     private Camera3D? _before;
     private Node3D _glider = null!, _bird = null!;
@@ -41,7 +42,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(root);
-        root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
+        root.AddChild(_prompt = Prompt());
         root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
         AddChild(_pigeons = new PigeonScene(session, texts));
         AddChild(_camera = new Camera3D { Near = 0.2f, Far = 32000, Fov = 70 });
@@ -76,6 +77,35 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         label.GrowHorizontal = Control.GrowDirection.Both;
         label.OffsetTop = label.OffsetBottom = top;
         return label;
+    }
+
+    // "E - ..." is a key cap with its word on a paper plate
+    private PanelContainer Prompt()
+    {
+        var row = UiTheme.Row(12);
+        var plate = HudStyle.Plate(row, 18, 9);
+        plate.Theme = UiTheme.Theme;
+        plate.Visible = false;
+        plate.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        (plate.GrowHorizontal, plate.GrowVertical) = (Control.GrowDirection.Both, Control.GrowDirection.Begin);
+        plate.OffsetTop = plate.OffsetBottom = -190;
+        return plate;
+    }
+
+    private static void Say(PanelContainer plate, string? text)
+    {
+        plate.Visible = text is not null;
+        var row = plate.GetChild<HBoxContainer>(0);
+        if (text is null || row.HasMeta("said") && row.GetMeta("said").AsString() == text) return;
+        row.SetMeta("said", text);
+        foreach (var child in row.GetChildren())
+        {
+            row.RemoveChild(child);
+            child.QueueFree();
+        }
+        var parts = text.Split(" - ", 2);
+        if (parts.Length > 1) row.AddChild(UiTheme.KeyCap(parts[0]));
+        row.AddChild(UiTheme.Label(parts[^1], UiTheme.TileSize, true));
     }
 
     private static void Say(Label label, string? text)

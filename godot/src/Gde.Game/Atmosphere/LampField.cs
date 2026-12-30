@@ -36,8 +36,10 @@ public partial class LampField : Node3D
         _lights = new OmniLight3D[count];
         for (var i = 0; i < count; i++)
             AddChild(_lights[i] = new OmniLight3D { LightColor = new Color(1f, 0.72f, 0.4f), OmniRange = 14, OmniAttenuation = 1.4f, ShadowEnabled = false, Visible = false });
-        _nearest = new Vector3[count];
-        _distance = new float[count];
+        // one more than there are lights: how near the first without one is sets where the others fade out
+        _nearest = new Vector3[count + 1];
+        _distance = new float[count + 1];
+        _timer = 0;
     }
 
     // where the glass sits on each prop (Props.Create)
@@ -87,12 +89,15 @@ public partial class LampField : Node3D
         AddChild(root);
         if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = [];
         list.Add(new Cell(root, x, y, heads));
+        _timer = 0;
     }
 
     public void Remove(object key)
     {
         if (!_cells.Remove(key, out var list)) return;
         foreach (var cell in list) cell.Root.QueueFree();
+        // a lamp that was knocked or shot out is dark at once
+        _timer = 0;
     }
 
     public void Update(double originX, double originY, Vector3 camera, float night, double delta)
@@ -125,16 +130,18 @@ public partial class LampField : Node3D
                     var i = _distance.Length - 1;
                     for (; i > 0 && _distance[i - 1] > d; i--) (_distance[i], _nearest[i]) = (_distance[i - 1], _nearest[i - 1]);
                     (_distance[i], _nearest[i]) = (d, head + cell.Root.Position);
-                    found = Math.Min(found + 1, _lights.Length);
+                    found = Math.Min(found + 1, _nearest.Length);
                 }
             }
+        // a light reaches no lamp beyond the first one left without: that one would pop on and off
+        var reach = Math.Max(8, MathF.Sqrt(_distance[^1]));
         for (var i = 0; i < _lights.Length; i++)
         {
             _lights[i].Visible = i < found;
             if (i >= found) continue;
             _lights[i].Position = _nearest[i] + Vector3.Down * 0.4f;
             // fade with distance so that a light that changes lamp does not pop
-            _lights[i].LightEnergy = 1.6f * on * Math.Clamp(2 - 2 * MathF.Sqrt(_distance[i]) / LightReach, 0, 1);
+            _lights[i].LightEnergy = 1.6f * on * Math.Clamp(2.5f - 2.5f * MathF.Sqrt(_distance[i]) / reach, 0, 1);
         }
     }
 }

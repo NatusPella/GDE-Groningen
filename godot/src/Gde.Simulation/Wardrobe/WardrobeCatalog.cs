@@ -8,6 +8,18 @@ public enum Hero { Tammo, Anita }
 
 public static class Heroes
 {
+    /// <summary>
+    /// Whose closet dresses a hero on <paramref name="me"/>'s screen: my own if I play them, else that of the first
+    /// other player who does, else mine (the companion).
+    /// </summary>
+    public static Gde.Core.PlayerId PlayedBy(Hero hero, Gde.Core.PlayerId me, Func<Gde.Core.PlayerId, Hero> played, IEnumerable<Gde.Core.PlayerId> present)
+    {
+        if (played(me) == hero) return me;
+        foreach (var other in present.OrderBy(p => p.Value))
+            if (other != me && played(other) == hero) return other;
+        return me;
+    }
+
     public static string Id(this Hero hero) => hero == Hero.Anita ? "anita" : "tammo";
     public static TextKey Name(this Hero hero) => new($"wardrobe.character.{hero.Id()}");
 }
