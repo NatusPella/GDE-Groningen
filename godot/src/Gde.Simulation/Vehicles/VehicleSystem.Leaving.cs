@@ -21,10 +21,12 @@ public sealed partial class VehicleSystem
         if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, end = v.Spec.Length / 2 + 0.7;
         var near = seat % 2 == 0 ? -1 : 1;
+        // beside one's own door
+        var door = Boarding.Door(v.Spec, seat).Along;
         for (var attempt = 0; attempt < 4; attempt++)
         {
             // own door, the other one, behind, in front
-            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * side : 0, along = attempt < 2 ? 0 : attempt == 2 ? -end : end;
+            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * side : 0, along = attempt < 2 ? door : attempt == 2 ? -end : end;
             double x = v.X + c * along - s * lateral, y = v.Y + s * along + c * lateral;
             if (Blocked(v, x, y)) continue;
             v.Occupants[seat] = null;

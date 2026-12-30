@@ -18,7 +18,11 @@ public partial class Main
 
     private void SetupStory()
     {
-        AddChild(_stage = new StoryStage(_session, Me, T));
+        AddChild(_stage = new StoryStage(_session, Me, T)
+        {
+            SeatOf = () => SeatOf(Me), Boarders = Boarders, Origin = () => (_originX, _originY),
+            VehiclePaint = spec => MyVehicle is { } own ? VehicleModels.Models.PaintOf(own) : VehicleModels.Models.DefaultPaint(spec),
+        });
         MapIcons.MissionSigns = _session.StoryContent.Layers.Icons;
         AddChild(_storyRoom = new StoryRoomView
         {

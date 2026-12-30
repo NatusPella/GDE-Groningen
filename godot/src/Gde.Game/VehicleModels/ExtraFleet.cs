@@ -15,6 +15,11 @@ public sealed class ExtraFleet(Node parent, int capacity)
     // where each was drawn last and how far its wheels have turned
     private Dictionary<long, (double X, double Y, double Heading, float Turned, float Steer)> _drawn = [], _drawnNext = [];
     private const double FarDistance = 150;
+    private TrafficInsides? _insides;
+    private readonly CrewDraw _crew = new();
+
+    /// <summary>Where the figures go and what these are, for a fleet with people in it: the service buses.</summary>
+    public (IRiderSink Riders, Gde.Vehicles.VehicleSpec Spec)? Cab { get; set; }
 
     /// <summary>Call once per simulation tick, then <see cref="Set"/> for everything that exists.</summary>
     public void Begin()
@@ -38,6 +43,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
     {
         foreach (var key in _keys) _batches[key] = (_batches[key].Mesh, 0);
         _drawnNext.Clear();
+        if (Cab is not null) (_insides ??= new TrafficInsides(parent)).Begin();
         foreach (var (id, now) in _current)
         {
             var lod = Math.Abs(now.Position.X - x0) > FarDistance || Math.Abs(now.Position.Y - y0) > FarDistance ? VehicleLod.Far : VehicleLod.Near;
@@ -49,7 +55,13 @@ public sealed class ExtraFleet(Node parent, int capacity)
             var y = was.Position.Y + (now.Position.Y - was.Position.Y) * blend - originY;
             var height = was.Position.Height + (now.Position.Height - was.Position.Height) * blend;
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
-            batch.Mesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y)));
+            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y));
+            batch.Mesh.SetInstanceTransform(batch.Count, pose);
+            if (Cab is { } cab)
+            {
+                double dx = x + originX - x0, dy = y + originY - y0;
+                _crew.Draw(cab.Riders, _insides!, id, cab.Spec, pose, (float)heading, (float)(dx * dx + dy * dy), 1, true, false, null, false, default);
+            }
             // wheels by the way it went, the front wheels by how it turned
             var (lastX, lastY, lastHeading, turned, steer) = _drawn.GetValueOrDefault(id, (x + originX, y + originY, heading, 0, 0));
             var rolled = WheelSpin.Rolled(0, x + originX - lastX, y + originY - lastY, heading, 0);
@@ -69,6 +81,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
                 movers.Add(new(("extra" + GetHashCode(), id), now.Model, now.Position.X, now.Position.Y, now.Position.Height, [0f]));
         }
         foreach (var key in _keys) _batches[key].Mesh.VisibleInstanceCount = _batches[key].Count;
+        _insides?.End();
         (_drawn, _drawnNext) = (_drawnNext, _drawn);
     }
 

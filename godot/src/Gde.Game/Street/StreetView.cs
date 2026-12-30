@@ -69,17 +69,20 @@ public sealed partial class StreetView(GameSession session) : Node3D
         var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
         _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player,
             Out = new BoardChain(true, walk, door.HasLeaf), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
-        // whoever sat next to the driver gets out on the other side
-        var key = (long)(taken.Where.X * 10) * 7919 + (long)(taken.Where.Y * 10) * 104729;
-        var riders = Occupants.Passengers(key, Vehicles.TrafficRigs.Of(taken.Variant).Model);
-        for (var i = 0; i < riders; i++)
+        // whoever rode along gets out by their own door: the same people that sat in the car
+        var riders = Occupants.Passengers(taken.Variant, spec);
+        var places = Occupants.Places(spec);
+        for (var i = 1; i <= riders; i++)
         {
-            var right = taken.Heading + Math.PI / 2;
-            var seat = new WorldPos(taken.Where.X + Math.Cos(right) * 1.8 - Math.Cos(taken.Heading) * 1.4 * i,
-                taken.Where.Y + Math.Sin(right) * 1.8 - Math.Sin(taken.Heading) * 1.4 * i, taken.Where.Height);
-            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(Boarding.Door(spec, i + 1).Approach).DistanceTo(seat) / Boarding.WalkSpeed), Boarding.Door(spec, i + 1).HasLeaf);
-            var ground = new WorldPos(seat.X, seat.Y, car.Position.Height);
-            _leaving.Add((ground, right, taken.Variant * 31 + i + 1, Time(), Leavers + _next++, out1, car, i + 1, _victims[^1].Paint));
+            var place = places[i];
+            var along = car.Heading;
+            var side2 = place.Right > 0 ? 1 : -1;
+            var beside = along + side2 * Math.PI / 2;
+            var seat = car.ToWorld((place.Along - 0.3 * i, side2 * (spec.Width / 2 + 0.9)));
+            var doorSeat = place.Right > 0 ? (place.Along < places[0].Along - 0.4 ? 3 : 1) : 2;
+            var theirs = Boarding.Door(spec, doorSeat);
+            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(theirs.Approach).DistanceTo(seat) / Boarding.WalkSpeed), theirs.HasLeaf);
+            _leaving.Add((new WorldPos(seat.X, seat.Y, car.Position.Height), beside, Occupants.Seed(taken.Variant, i), Time(), Leavers + _next++, out1, car, doorSeat, _victims[^1].Paint));
         }
     }
 

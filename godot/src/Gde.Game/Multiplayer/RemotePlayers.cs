@@ -18,6 +18,9 @@ public partial class RemotePlayers : Node3D
     private readonly List<PlayerId> _gone = [];
     private readonly Texts _texts;
     private CharacterRenderer? _people;
+
+    /// <summary>Who is getting in or out, for the renderer that draws the people in the vehicles.</summary>
+    public HashSet<int>? AtTheDoor { get; set; }
     private readonly Dictionary<PlayerId, (Node3D Hand, string Weapon)> _hands = [];
 
     public RemotePlayers() : this(Texts.Load()) { }
@@ -73,12 +76,14 @@ public partial class RemotePlayers : Node3D
                 if (boarding.Watch.TryPose(p.Id.Value, now, out var pose) && _shown.TryGetValue(p.Id, out var half))
                 {
                     _present.Add(p.Id);
+                    AtTheDoor?.Add(p.Id.Value);
                     half.Name.Visible = false;
                     var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
                     Show(people, p.Id, pose.At, pose.Heading, pace, action);
                     boarding.Draw(p.Id.Value, pose, Gde.Game.VehicleModels.Models.DefaultPaint(pose.Vehicle.Spec), originX, originY);
                     continue;
                 }
+                AtTheDoor?.Remove(p.Id.Value);
                 boarding.Draw(p.Id.Value, null, default, originX, originY);
             }
             if (lan.InVehicle(p.Id))
@@ -88,7 +93,7 @@ public partial class RemotePlayers : Node3D
                 _present.Add(p.Id);
                 seated.Name.Visible = false;
                 if (_hands.TryGetValue(p.Id, out var stowed)) stowed.Hand.Visible = false;
-                Show(people, p.Id, seated.Where, p.Heading, 0, CharacterAction.Drive);
+                people.Hide(p.Id);
                 continue;
             }
             _present.Add(p.Id);

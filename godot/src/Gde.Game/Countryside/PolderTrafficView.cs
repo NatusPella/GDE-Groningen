@@ -22,6 +22,9 @@ public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, strin
     private readonly HashSet<long> _drawn = [];
     private readonly List<(int, int)> _gone = [];
 
+    /// <summary>Who draws the people in these vehicles.</summary>
+    public IRiderSink Riders { set => _fleet.Riders = value; }
+
     public void Draw(double seconds, double delta, double x, double y, double originX, double originY, Func<double, double, double> ground, Camera3D camera, float shadows)
     {
         if (!_index.IsCompletedSuccessfully) return;
@@ -41,7 +44,7 @@ public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, strin
                     PolderKind.Quad => ("quad", new Color(v.Variant % 2 == 0 ? "2f5fa8" : "c9a227")),
                     _ => Models.Traffic(v.Kind == PolderKind.Cyclist, v.Variant),
                 };
-                _fleet.Set(v.Id, model, at, v.Heading, paint, v.Speed, rider: v.Kind is PolderKind.Cyclist or PolderKind.Quad);
+                _fleet.Set(v.Id, model, at, v.Heading, paint, v.Speed, rider: v.Kind is PolderKind.Cyclist, crewed: true);
             }
         }
         _fleet.Draw(1, delta, originX, originY, camera.GlobalPosition, -camera.GlobalBasis.Z, shadows);

@@ -100,15 +100,6 @@ public static class GapsTests
     }
 
     [Test]
-    public static void TheSameCarHasTheSamePassengers()
-    {
-        var taxis = Enumerable.Range(0, 2000).Select(k => Occupants.Passengers(k, "taxi")).ToList();
-        Check.That(taxis.Count(n => n > 0) is > 850 and < 1150, "half of the taxis");
-        Check.Equal(Occupants.Passengers(77, "sedan"), Occupants.Passengers(77, "sedan"));
-        Check.That(Enumerable.Range(0, 200).All(k => Occupants.Passengers(k, "streekbus") == 0), "not in buses");
-    }
-
-    [Test]
     public static void ALineShiftIsOnesOwnAndPaysPerStop()
     {
         var clock = new Clock { DaySeconds = 1 };

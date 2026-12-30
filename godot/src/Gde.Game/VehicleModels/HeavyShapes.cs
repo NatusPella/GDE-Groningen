@@ -33,15 +33,16 @@ internal static class HeavyShapes
     internal static void Cab(MeshBuilder b, float back, float front, float hw, float floor = 0.75f)
     {
         b.Loft([Ring.Chamfer(back, hw, hw, floor, 1.75f), Ring.Chamfer(front, hw, hw, floor, 1.75f)], (_, _) => (White, Surface.Paint));
-        b.Loft([Ring.Chamfer(back, hw, hw * 0.95f, 1.73f, 2.85f, 0.2f), Ring.Chamfer(front - 0.5f, hw, hw * 0.95f, 1.73f, 2.85f, 0.2f), Ring.Chamfer(front - 0.05f, hw * 0.98f, hw * 0.92f, 1.73f, 2.5f, 0.1f)],
-            (r, _) => (r == 1 ? Glass : White, r == 1 ? Surface.Glass : Surface.Paint));
+        // the side windows are part of the shell, so the driver is seen through them
+        Ring Upper(float z) => Ring.Chamfer(z, hw, hw * 0.95f, 1.73f, 2.85f, 0.2f);
+        b.Loft([Upper(back), Upper(front - 1.55f), Upper(front - 0.6f), Upper(front - 0.5f), Ring.Chamfer(front - 0.05f, hw * 0.98f, hw * 0.92f, 1.73f, 2.5f, 0.1f)],
+            (r, e) => r == 3 || r == 1 && e is Ring.LeftSide or Ring.RightSide ? (Glass, Surface.Glass) : (White, Surface.Paint));
         if (b.Far) return;
         b.Box(new Vector3(hw * 1.8f, 0.7f, 0.06f), new Vector3(0, 2.14f, front - 0.04f), Glass, Surface.Glass);
         b.Box(new Vector3(hw * 1.3f, 0.45f, 0.05f), new Vector3(0, 1.3f, front), Trim);
         b.Box(new Vector3(hw * 2, 0.3f, 0.18f), new Vector3(0, floor - 0.1f, front - 0.02f), Trim);
         Sides(s =>
         {
-            b.Box(new Vector3(0.04f, 0.65f, 0.9f), new Vector3(s * (hw + 0.005f), 2.12f, front - 1.05f), Glass, Surface.Glass);
             b.Box(new Vector3(0.14f, 0.45f, 0.1f), new Vector3(s * (hw + 0.14f), 2.05f, front - 0.3f), Trim);
         });
     }

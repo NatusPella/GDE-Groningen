@@ -1,32 +1,141 @@
+using Gde.Vehicles;
+
 namespace Gde.Traffic;
 
-/// <summary>Who sits next to the driver of a car (game/js/occupants.js): the same car always has the same people.</summary>
+/// <summary>
+/// A place in or on a vehicle as it is drawn. Along towards the nose, Right to the right (negative is the driver's
+/// side), Hip above the ground. Astride sits on a saddle instead of on a chair.
+/// </summary>
+public readonly record struct CabSeat(double Along, double Right, double Hip, bool Astride = false);
+
+/// <summary>
+/// Who sits in a vehicle (game/js/occupants.js): where the places are and how many of them are taken. Everything follows
+/// from the model and one number per vehicle, so the same car always has the same people on every screen.
+/// </summary>
 public static class Occupants
 {
-    private static double Chance(string model) => model switch
-    {
-        "hatch" => 0.18, "sedan" => 0.22, "wagon" => 0.3, "suv" => 0.28, "sport" => 0.12, "van" or "foodtruck" or "cashvan" => 0.3,
-        "taxi" => 0.5, "politieauto" => 0.55,
-        "bus" or "streekbus" or "stadsbus" or "midibus" or "truck" or "tractor" or "quad" => 0,
-        _ => 0.15,
-    };
+    /// <summary>Faster than this a vehicle that nobody said anything about still has somebody at the wheel.</summary>
+    public const double Moving = 0.3;
 
-    private const double Rear = 0.25;
+    /// <summary>About one car in twelve is full.</summary>
+    public const double FullChance = 1.0 / 12;
 
-    /// <returns>0, 1 (the front seat) or 2 (front and back).</returns>
-    public static int Passengers(long key, string model)
+    /// <summary>
+    /// Somebody is at the wheel. <paramref name="crewed"/> is what the caller knows; without that a moving vehicle
+    /// always has a driver.
+    /// </summary>
+    public static bool Manned(VehicleSpec spec, double speed, bool? crewed, bool wrecked) =>
+        !wrecked && Places(spec).Length > 0 && (crewed ?? Math.Abs(speed) > Moving);
+
+    private static readonly Dictionary<string, CabSeat[]> Cache = [];
+
+    /// <summary>The places that can be seen, the driver first; never more than the seats of the model.</summary>
+    public static CabSeat[] Places(VehicleSpec spec)
     {
-        var chance = Chance(model);
-        if (chance <= 0 || Roll(key, 17) >= chance) return 0;
-        return model != "politieauto" && Roll(key, 29) < Rear ? 2 : 1;
+        lock (Cache)
+        {
+            if (Cache.TryGetValue(spec.Id, out var known)) return known;
+            var all = Layout(spec);
+            return Cache[spec.Id] = all.Length > spec.Seats ? all[..spec.Seats] : all;
+        }
     }
 
+    private static CabSeat[] Layout(VehicleSpec spec)
+    {
+        double len = spec.Length, half = len / 2;
+        switch (spec.Family)
+        {
+            case VehicleFamily.Car when spec.Id == "quad":
+                return [new(-0.3, 0, 0.98, true), new(-0.72, 0, 1.02, true)];
+            case VehicleFamily.Car when IsVan(spec.Id):
+            {
+                // one bench in a cab far forward, the load behind it
+                var x = half - 1.55;
+                return [new(x, -0.55, 0.88), new(x, 0.55, 0.88), new(x, 0, 0.88)];
+            }
+            case VehicleFamily.Car:
+            {
+                var x = len * 0.06 - 0.45;
+                // low enough that no head comes through the roof
+                var hip = spec.Id is "wervelwind" or "raket" ? 0.34 : spec.Id is "landjonker" or "borgheer" ? 0.66 : 0.46;
+                // a pickup has no back seat: the bed starts there
+                if (spec.Id is "laadbak" or "akkerbaas") return [new(x, -0.4, 0.62), new(x, 0.4, 0.62), new(x, 0, 0.62)];
+                CabSeat driver = new(x, -0.38, hip), front = new(x, 0.38, hip),
+                    left = new(x - 0.75, -0.42, hip - 0.03), right = new(x - 0.75, 0.42, hip - 0.03), middle = new(x - 0.75, 0, hip - 0.03);
+                // a fare gets in the back
+                return IsTaxi(spec.Id) ? [driver, right, left, front, middle] : [driver, front, right, left, middle];
+            }
+            case VehicleFamily.Truck:
+            {
+                var x = half - 1.25;
+                return [new(x, -0.6, 1.66), new(x, 0.6, 1.66), new(x, 0, 1.66)];
+            }
+            case VehicleFamily.Bus:
+            {
+                var places = new CabSeat[8];
+                places[0] = new(half - 1.35, -0.7, 1.45);
+                for (var i = 1; i < places.Length; i++)
+                    places[i] = new(half - 3.1 - (i - 1) / 2 * 1.35 - (i % 2 == 0 ? 0 : 0.2), i % 2 == 0 ? -0.65 : 0.65, 1.55);
+                return places;
+            }
+            case VehicleFamily.Tractor when spec.Id is "maaidorser" or "bietenrooier":
+                return [new(half - 2.6, 0, 2.3)];
+            case VehicleFamily.Tractor when spec.Id == "laadmachine":
+                return [new(-0.5, 0, 1.15)];
+            case VehicleFamily.Tractor:
+            {
+                var k = len / 4.3;
+                return [new(-0.68 * k, 0, 1.66 * k)];
+            }
+            // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
+            case VehicleFamily.Boat:
+                return len < 20 ? [new(-len * 0.22, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
+            case VehicleFamily.Plane:
+                return [new(0.15, -0.3, 1.15)];
+            case VehicleFamily.Helicopter:
+                return [new(len * 0.16, -0.35, 1.05)];
+            default:
+                return [];
+        }
+    }
+
+    private static bool IsVan(string id) =>
+        id is "kruier" or "kruier-oud" or "laadbaas" or "laadbaas-oud" or "klusbus" or "klusbus-ladders" or "pakezel" or "bezorgbus" or "wendbus" or "poen" or "ambulance" or "fjordfrituur" or "nieuwsbus"
+        || id.StartsWith("cat-sjouwer", StringComparison.Ordinal);
+
+    private static bool IsTaxi(string id) => id == "taxi" || id.StartsWith("nachtbraker", StringComparison.Ordinal);
+
+    /// <returns>How many ride along with the driver, from none to every other place.</returns>
+    public static int Passengers(long key, VehicleSpec spec)
+    {
+        var most = Places(spec).Length - 1;
+        if (most <= 0 || spec.Family is VehicleFamily.Boat) return 0;
+        var roll = Roll(key, 17);
+        // a police car or an ambulance has a partner or not
+        if (spec.Id == "ambulance" || spec.Id.StartsWith("politie", StringComparison.Ordinal) || spec.Id.StartsWith("surveillant", StringComparison.Ordinal)
+            || spec.Id.StartsWith("achtervolger", StringComparison.Ordinal))
+            return roll < 0.6 ? 1 : 0;
+        if (spec.Family == VehicleFamily.Bus) return roll < FullChance ? most : (int)(Roll(key, 29) * most);
+        if (roll < FullChance) return most;
+        // mostly the driver alone, sometimes one or two, seldom three
+        var (one, two, three) = IsTaxi(spec.Id) ? (0.4, 0.08, 0.02) : (0.2, 0.08, 0.03);
+        var rest = roll - FullChance;
+        // a bench or a pillion: one along, or all of it
+        if (most <= 2) return rest < one + two ? 1 : 0;
+        return Math.Min(most, rest < one ? 1 : rest < one + two ? 2 : rest < one + two + three ? 3 : 0);
+    }
+
+    /// <summary>The number the looks of the passenger in this place follow from.</summary>
+    public static int Seed(long key, int place) => (int)(Mix(key, 41UL + (ulong)place) >> 33);
+
+    private static double Roll(long key, ulong salt) => (Mix(key, salt) >> 11) * (1.0 / (1UL << 53));
+
     // splitmix: an even spread out of neighbouring keys
-    private static double Roll(long key, ulong salt)
+    private static ulong Mix(long key, ulong salt)
     {
         var x = unchecked((ulong)key + salt * 0x9E3779B97F4A7C15UL);
         x = unchecked((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL);
         x = unchecked((x ^ (x >> 27)) * 0x94D049BB133111EBUL);
-        return ((x ^ (x >> 31)) >> 11) * (1.0 / (1UL << 53));
+        return x ^ (x >> 31);
     }
 }
