@@ -1,3 +1,4 @@
+using Gde.Countryside;
 using Gde.Vehicles;
 using Godot;
 
@@ -31,6 +32,33 @@ internal static class Warmup
         var figure = new Figure();
         yield return () => new Wardrobe.FigurePreview(figure);
         foreach (var room in Street.HomeRoomView.Rooms(((Wardrobe.IFigurePages)figure).Figure)) yield return room;
+    }
+
+    /// <summary>
+    /// What only comes into the world after it is bought or hired: the implements behind the tractor, the crops and the
+    /// edge of a field, the herds and the line to drive along. One of each, drawn as their views draw them.
+    /// </summary>
+    public static IEnumerable<Node3D> Bought(Countryside.AnimalMeshes animals)
+    {
+        foreach (var task in Enum.GetValues<Gde.Economy.FarmTask>()) yield return Driving.TractorGearView.Model(task);
+        foreach (var mesh in (Mesh?[])[Countryside.CropMeshes.Create("graan", 2), Countryside.CropMeshes.Mass("graan", 2)])
+            if (mesh is not null) yield return One(mesh, false, false);
+        foreach (var herd in (Mesh[])[ModelRegister.Herd(AnimalKind.Sheep), ModelRegister.Chicken, animals.Still(AnimalKind.Cow)])
+            yield return One(herd, false, true);
+        yield return One(Livelihood.FarmFieldView.Cell(), true, false);
+        yield return new MeshInstance3D { Mesh = Livelihood.FieldWorkView.GuideLine(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    }
+
+    private static MultiMeshInstance3D One(Mesh mesh, bool colours, bool shadows)
+    {
+        var many = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = colours, Mesh = mesh, InstanceCount = 1 };
+        many.SetInstanceTransform(0, Transform3D.Identity);
+        if (colours) many.SetInstanceColor(0, Colors.White);
+        return new MultiMeshInstance3D
+        {
+            Multimesh = many,
+            CastShadow = shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+        };
     }
 
     // asked for every frame: made once

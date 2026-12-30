@@ -150,6 +150,14 @@ public static class RulesCodeTests
         if (!warm.Contains("CollectAt && !_warmed)", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs ruimt weer na elke keer laden alles op");
     }
 
+    // the first implement, field or herd somebody bought compiled its pipelines in the middle of play
+    [Test]
+    public static void WhatIsBoughtIsWarmed()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        if (!warm.Contains("Warmup.Bought(", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt niet op wat na een aankoop in de wereld komt");
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

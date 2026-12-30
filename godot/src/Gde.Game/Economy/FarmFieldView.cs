@@ -24,12 +24,15 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
     private (double X, double Y) _anchor;
     private readonly List<(Transform3D At, Color Colour)> _draw = [];
 
+    /// <summary>The block a field and its edge are built of; also warmed behind the loading screen.</summary>
+    public static Mesh Cell() => new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } };
+
     public override void _Ready()
     {
         _cells = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
-            Mesh = new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } },
+            Mesh = Cell(),
         };
         AddChild(_node = new MultiMeshInstance3D { Multimesh = _cells, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         var layer = new CanvasLayer();

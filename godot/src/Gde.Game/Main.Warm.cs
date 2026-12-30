@@ -73,6 +73,20 @@ public partial class Main
         _toMakeAtStart = views.Count;
         _pictureHost = aside;
         ParkJobVehicles(jobs);
+        ShowBought();
+    }
+
+    // in a row in front of the camera, behind the loading screen
+    private void ShowBought()
+    {
+        var eye = _camera.GlobalPosition;
+        var (ahead, right) = (-_camera.GlobalBasis.Z, _camera.GlobalBasis.X);
+        var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).ToList();
+        for (var i = 0; i < all.Count; i++)
+        {
+            _previews!.AddChild(all[i]);
+            all[i].GlobalPosition = eye + ahead * 20 + right * (i - all.Count / 2f) * 1.5f;
+        }
     }
 
     // true while there is something left to make; the loading bar moves along
