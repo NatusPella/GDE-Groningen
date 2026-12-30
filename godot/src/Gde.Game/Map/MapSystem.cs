@@ -96,6 +96,9 @@ public sealed class MapSystem : ISystem
         Explored(player).Fog.Reveal(x, y, HighPlaceRadius);
     }
 
+    /// <summary>The land round a viewpoint; a guest calls this for itself.</summary>
+    public void Reveal(PlayerId player, double x, double y) => Explored(player).Fog.Reveal(x, y, ViewpointRadius);
+
     public FogMask? Fog(PlayerId player) => _explored.TryGetValue(player, out var explorer) ? explorer.Fog : null;
 
     public static string TravelTopic(Destination destination) => TravelPrefix + destination.Id;
@@ -227,6 +230,11 @@ public sealed class MapSystem : ISystem
         if (happened is Gde.Activities.HighPlaceReached high)
         {
             RememberHighPlace(high.Player, high.X, high.Y);
+            return;
+        }
+        if (happened is Gde.Places.ViewpointDiscovered lookout && context.Find(lookout.Player) is { } looker)
+        {
+            Reveal(looker.Id, looker.Position.X, looker.Position.Y);
             return;
         }
         // a bought map of the area (the tobacconist): the surroundings of the counter for that player

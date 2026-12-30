@@ -256,6 +256,7 @@ public partial class Main
         // the conductor of another player's train steps inside for the round
         if (_conductor && OnTrain && _rideView is { Inside: false } inside) Self().Add(Way((T("transit.train.check"), inside.Toggle), "use"));
         if (DrachtenAction() is { } ride) Self().Add(Way(ride, icon: "steering-wheel"));
+        if (!_guide.At(Focus) && LookoutAction() is { } look) Self().Add(Way(look, icon: "binoculars"));
         if (guest is not null && status is null || (_craft?.Active ?? false)) return;
         if (OnJourney)
         {
