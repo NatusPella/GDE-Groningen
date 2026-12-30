@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): na een sprong naar een andere plek wacht het spel achter het laadbeeld op de kaart van de bestemming voordat het die tekent, verkeer en verkeerslichten ver weg houden het spel niet meer op, en het portier, weidevogels en kraampjes worden vooraf klaargezet. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): minder haperingen bij werk ver buiten de stad en bij het eerste geluid: de hoogte van vaste plekken in de stad wordt niet meer elk beeld opgezocht en de geluidseffecten worden vooraf ingelezen. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): geen hapering meer bij je eerste doel of waypoint: de wegwijzers en de vrachtwagens van een productieketen worden achter het eerste laadscherm klaargezet, en na een later laadscherm ruimt het spel geheugen op terwijl je al verder speelt. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): opgepakt worden of knock-out gaan laat de opdracht mislukken, en een nieuwe poging krijgt weer de tijd van het begin van de stap in plaats van het restje van het moment van falen. Samen spelen: de opdracht loopt door zolang er nog een medespeler aan meedoet; neergaan door een medespeler telt niet.

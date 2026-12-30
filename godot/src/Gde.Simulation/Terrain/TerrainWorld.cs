@@ -194,7 +194,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     // the car park and the bicycle store under the Forum, heights from the square
     private double? _forumFoot;
-    private double ForumFoot => _forumFoot ??= TerrainHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY);
+    public double ForumFoot => _forumFoot ??= TerrainHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY);
 
     private static bool NearForum(double x, double y) =>
         Math.Abs(x - Gde.Forum.ForumPlan.CentreX) < 80 && Math.Abs(y - Gde.Forum.ForumPlan.CentreY) < 65;

@@ -218,8 +218,17 @@ public partial class Main
         if (at is not { } target) return;
         _markerTop.Visible = start;
         var seconds = Time.GetTicksMsec() / 1000.0;
-        _markerShape.Position = Scene(target.X, target.Y, (_session.World.Terrain?.TerrainHeight(target.X, target.Y) ?? 0) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
+        _markerShape.Position = Scene(target.X, target.Y, GoalGround(target) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
         _markerShape.Rotation = new Vector3(0, (float)(seconds % Math.Tau), 0);
+    }
+
+    // a goal may lie tiles away: its own height once that tile is in, the ground here until then
+    private double GoalGround(WorldPos at)
+    {
+        if (_session.World.Terrain is not { } terrain) return 0;
+        var (i, j) = Gde.Terrain.TerrainWorld.TileOf(at.X, at.Y);
+        var asked = terrain.IsLoaded(i, j) ? at : Focus;
+        return terrain.TerrainHeight(asked.X, asked.Y);
     }
 
     private static Node3D MarkerDiamond(out MeshInstance3D top, out MeshInstance3D bottom)

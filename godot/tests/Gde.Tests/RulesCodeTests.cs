@@ -183,6 +183,23 @@ public static class RulesCodeTests
         }
     }
 
+    // after a jump the views asked for ground that was still on disk, and the traffic and the lights far from the
+    // player read tiles that had just been dropped: each question stood the game still until its tile was in
+    [Test]
+    public static void NothingWaitsForATileAfterAJumpOrFarAway()
+    {
+        foreach (var (file, kept) in new[]
+        {
+            ("Main.cs", "!_ready && _land && !_session.TerrainReady("), ("GameWorld.cs", "Terrain.ForumFoot"),
+            ("Street/SignalLamps.cs", "_built != network && Loaded(network)"), ("Main.Hud.cs", "terrain.IsLoaded(i, j) ? at : Focus"),
+            ("Interiors/WindowRoomMap.cs", "terrain.Ready("), ("Main.Warm.cs", "Concat(OnTheRoad())"),
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
+            if (!text.Contains(kept, StringComparison.Ordinal)) throw new Exception($"{file} wacht weer op een tegel of warmt niet meer op");
+        }
+    }
+
     // a sound read from disk at its first use held up a frame
     [Test]
     public static void TheSoundEffectsAreReadAhead()

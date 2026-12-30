@@ -89,12 +89,21 @@ public partial class Main
     {
         var eye = _camera.GlobalPosition;
         var (ahead, right) = (-_camera.GlobalBasis.Z, _camera.GlobalBasis.X);
-        var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).Concat(GoalMarks()).ToList();
+        var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).Concat(GoalMarks()).Concat(OnTheRoad()).ToList();
         for (var i = 0; i < all.Count; i++)
         {
             _previews!.AddChild(all[i]);
             all[i].GlobalPosition = eye + ahead * 20 + right * (i - all.Count / 2f) * 1.5f;
         }
+    }
+
+    // What a ride brings into sight first: the door that opens, birds in a meadow, a stall beside the road and its sign.
+    private IEnumerable<Node3D> OnTheRoad()
+    {
+        foreach (var finish in Boarders.Finishes()) yield return finish;
+        yield return Folk.BirdView.Shape(Gde.Wildlife.MeadowBird.Lapwing);
+        yield return new MeshInstance3D { Mesh = Services.ServiceMeshes.Get("kist") };
+        yield return new Ui.WorldSign { Text = "0", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 14 };
     }
 
     // What shows the way appears only with a goal: the pillar and diamond over it, the arrows on the street and over

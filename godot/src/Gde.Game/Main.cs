@@ -275,6 +275,13 @@ public partial class Main : Node3D
             _camera.Position += shift;
             ShiftCameraBlend(shift);
         }
+        // after a jump nothing looks at the new place before its ground is in: every question would wait for a tile
+        if (!_ready && _land && !_session.TerrainReady(focusX, focusY))
+        {
+            UpdateLoading(focusX, focusY);
+            LoadClock.Frame();
+            return;
+        }
         CullHidden();
         PushGrass();
         WakeWater();
