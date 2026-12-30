@@ -12,6 +12,22 @@ public static class EeldeRunway
     /// <summary>Start (south-west end), heading in radians, length and width in metres.</summary>
     public static readonly (double X, double Y, double Heading, double Length, double Width) Strip = (-78.08, 12069.45, -0.68208, 2498.9, 45);
 
+    /// <summary>Whether a tile (i, j) lies on or round the airport: its middle within reach of the runway.</summary>
+    public static bool Around(int i, int j)
+    {
+        double dx = 830 + 1000.0 * i - Strip.X, dy = 575 + 1000.0 * j - Strip.Y, c = Math.Cos(Strip.Heading), s = Math.Sin(Strip.Heading);
+        double along = dx * c + dy * s, across = dy * c - dx * s;
+        return along > -700 && along < Strip.Length + 900 && Math.Abs(across) < 900;
+    }
+
+    /// <summary>Whether a point lies on the paved runway, with its overruns: no grass grows through it.</summary>
+    public static bool Paved(double x, double y)
+    {
+        double dx = x - Strip.X, dy = y - Strip.Y, c = Math.Cos(Strip.Heading), s = Math.Sin(Strip.Heading);
+        double along = dx * c + dy * s, across = dy * c - dx * s;
+        return along > -30.5 && along < Strip.Length + 30.5 && Math.Abs(across) < Strip.Width / 2 + 0.5;
+    }
+
     /// <summary>Whether a point lies on the runway or in the free strip beside it: no tree stands there.</summary>
     public static bool Clear(double x, double y)
     {

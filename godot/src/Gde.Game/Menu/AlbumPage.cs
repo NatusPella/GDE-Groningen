@@ -49,7 +49,8 @@ public partial class Main
         var categories = catalog.Categories.Where(c => all.Any(a => a.Definition.Category == c.Id)).ToList();
         var open = categories.Any(c => c.Id == _category) ? _category! : categories.FirstOrDefault()?.Id;
         var column = UiTheme.Column(21);
-        var rings = new HFlowContainer();
+        // two even rows, no lonely last ring
+        var rings = new GridContainer { Columns = (categories.Count + 1) / 2, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         rings.AddThemeConstantOverride("h_separation", 6);
         rings.AddThemeConstantOverride("v_separation", 12);
         foreach (var category in categories)
@@ -96,7 +97,8 @@ public partial class Main
             var def = a.Definition;
             var button = a.Unlocked
                 ? UiKit.Tile("medal", Word(def.Title.Id), () => { }, a.Fresh ? TileState.Current : TileState.Normal, textSize: UiTheme.TextSize, dot: a.Fresh)
-                : UiKit.Tile("lock-simple", a.Goal > 1 && !def.Hidden ? Said("ui.i.of", Math.Floor(a.Current), a.Goal) : "?", () => { }, TileState.Locked, textSize: UiTheme.TextSize);
+                : UiKit.Tile(CategoryIcon(def.Category), def.Hidden ? "?" : Word(def.Title.Id), () => { }, TileState.Unknown,
+                    !def.Hidden && a.Goal > 1 ? Said("ui.i.of", Math.Floor(a.Current), a.Goal) : "", textSize: UiTheme.HelpSize);
             // what it asks, without filling the page with words
             button.TooltipText = def.Hidden && !a.Unlocked ? Word("progressui.secret") : $"{Word(def.Title.Id)}: {Word($"progress.ach.{def.Id}.description")}";
             button.CustomMinimumSize = new Vector2(0, 189);

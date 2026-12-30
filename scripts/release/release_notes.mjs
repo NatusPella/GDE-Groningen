@@ -168,7 +168,10 @@ Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toc
 Pak eerst het spel uit en dan elk data-bestand in dezelfde map (op macOS de map naast \`GDE Groningen.app\`), zodat daar één
 map \`gde\` ontstaat. Verplaats je het spel later, neem de map \`gde\` dan mee: op macOS niet alleen de app naar Programma's slepen.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
-- **Linux** (64-bit): \`GDE-Groningen-${version}-linux.tar.gz\`; start \`./gde-groningen\`.
+- **Linux** (64-bit), kies er één:
+  - \`GDE-Groningen-${version}-x86_64.AppImage\`: maak hem uitvoerbaar (\`chmod +x\`) en start hem. Pak de data-bestanden
+    uit in de map waar de AppImage staat.
+  - \`GDE-Groningen-${version}-linux.tar.gz\`: uitpakken, data-bestanden erbij en \`./gde-groningen\` starten.
 
 ${apk ? `**Android** (arm64): installeer \`${apk}\`, start het spel en kies daar de data-bestanden en \`GDE-Groningen-${version}-android-audio.zip\`
 (ruim 3 GB; houd 6 GB vrij).` : 'Er is bij deze versie geen Android-bestand.'}

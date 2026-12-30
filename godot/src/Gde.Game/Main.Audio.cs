@@ -178,8 +178,33 @@ public partial class Main
         var noise = _audio?.Noise?.At(FocusX, FocusY, _session.Clock.Hour) ?? default;
         _surroundings = new EnvironmentState(Density: town ? Math.Max(density, 0.3) : density, Green: green, Rural: rural,
             Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water,
-            Traffic: Math.Max(noise.Road, noise.Rail * 0.8), Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1));
+            Traffic: Math.Max(noise.Road, noise.Rail * 0.8), Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1),
+            Space: Space(terrain));
         return _surroundings;
+    }
+
+    private readonly double[] _walls = new double[8];
+
+    // tunnel, gateway, room, street or square: for the reverb
+    private ReverbSpace Space(Gde.Terrain.TerrainWorld terrain)
+    {
+        var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0 || _inRoom;
+        for (var i = 0; i < 8; i++)
+        {
+            var (sin, cos) = Math.SinCos(i * Math.PI / 4);
+            _walls[i] = double.PositiveInfinity;
+            foreach (var step in Acoustics.Steps)
+                if (terrain.InBuilding(FocusX + cos * step, FocusY + sin * step))
+                {
+                    _walls[i] = step;
+                    break;
+                }
+        }
+        var tunnel = Underground;
+        foreach (var (ux, uy) in (ReadOnlySpan<(double, double)>)[(1, 0), (0, 1), (0.71, 0.71), (0.71, -0.71)])
+            if (terrain.TunnelFloor(FocusX, FocusY, ux, uy) is { } floor && Math.Abs(FocusZ - floor) < 4 && floor < terrain.TerrainHeight(FocusX, FocusY) - 2)
+                tunnel = true;
+        return Acoustics.For(tunnel, terrain.InPassage(FocusX, FocusY), indoors, indoors ? _interiors?.RoomKind : null, _driving, _walls);
     }
 
     private void TellRideAndFlight(int stars)
@@ -224,12 +249,24 @@ public partial class Main
         }
     }
 
+    // standing on a car roof or a bale counts as ground: the stance only knows it is off the street
+    private FootMode FeetMode()
+    {
+        var body = _bodyStale ? null : _body;
+        if (body?.Water == Gde.Moves.WaterState.Swimming) return FootMode.Swim;
+        if (body is not null && (body.Climbing || body.Vaulting)) return FootMode.Climb;
+        if (body is not null && (body.OnRoof || body.OnLedge)) return FootMode.Ground;
+        return body?.Water == Gde.Moves.WaterState.Falling || _stance.Airborne ? FootMode.Air : FootMode.Ground;
+    }
+
     // what the feet come down on (steps.js): the ground outdoors, the floor of the building inside
     private string StepSurface(bool indoors, double rain)
     {
         if (indoors) return (_session.Interiors.InsideOf(Me) % 3) switch { 0 => "tile", 1 => "parquet", _ => "carpet" };
         if (_session.World.Terrain?.KindAt(_walkX, _walkY) is not { } kind) return "asfalt";
-        if (kind == GroundKind.Water) return "wet";
+        // on a bridge the water is far below; with the feet in it, it is wading
+        if (kind == GroundKind.Water)
+            return _walkZ > _session.World.Terrain.WaterLevel(_walkX, _walkY) + 0.3 ? "klinkers" : "water";
         if (kind != GroundKind.Grass && rain > 0.25) return "wet";
         return GroundSound.Feet(kind);
     }
@@ -248,13 +285,13 @@ public partial class Main
         var on = audio.RadioWanted ? audio.Channel : null;
         var open = audio.Channels.ToList();
         var model = RadioCards.Model(on, open.Select(c => (c.Id, c.Frequency)));
-        var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : T("audio.card.hint");
+        var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : _texts.Raw(new TextKey("audio.card.hint"));
         var eyebrow = T(_driving ? "audio.card.radio" : "audio.card.later");
-        if (on is null) _radioCard.Show(model, eyebrow, T("audio.card.off"), "", hint);
+        if (on is null) _radioCard.Show(model, eyebrow, T("audio.card.off"), hint, _texts.Word);
         else
         {
             var station = open.First(c => c.Id == on);
-            _radioCard.Show(model, $"{station.Frequency} FM", T(station.Name), T(new TextKey($"audio.channel.{on}.sub")), hint);
+            _radioCard.Show(model, $"{station.Frequency} FM", T(station.Name), hint, _texts.Word);
         }
     }
 

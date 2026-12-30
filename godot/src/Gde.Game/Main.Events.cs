@@ -81,9 +81,14 @@ public partial class Main
         if (!HoldMail(happened)) Present(happened);
     }
 
+    // a scene of a talk stage: lines in the middle of an action keep the player in the game
+    private bool IsTalk(string scene) => !scene.StartsWith("h1x", StringComparison.Ordinal)
+        && _session.StoryContent.Steps.Any(s => s.Stages.Any(t => t.Kind == StageKind.Scene && t.Scenes.Contains(scene)));
+
     private void Present(IEvent happened)
     {
         _combat?.Handle(happened);
+        LookoutHappened(happened);
         if (happened is Gde.Activities.HighPlaceReached high && high.Player == Me) _session.Map.RememberHighPlace(Me, high.X, high.Y);
         _people.Hear(happened);
         _remote?.Hear(happened);
@@ -97,6 +102,7 @@ public partial class Main
         _transport?.Handle(happened);
         _stunt?.Handle(happened);
         RevealOn(happened);
+        LookOn(happened);
         if (happened is ActivityStarted started && started.Player == Me) _explain?.Explain("m-" + started.Activity);
         _audio?.Handle(happened);
         if (happened is GameImported taken && taken.Player == Me)
@@ -173,7 +179,9 @@ public partial class Main
                 if (_session.StoryContent.Scene(cued.Scene) is not { } scene) break;
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
-                _director.Cue(scene);
+                // on foot a talk is played out in picture; under way it stays in the bar
+                if (!_driving && !Carried && !(_craft?.Active ?? false) && IsTalk(scene.Id)) _director.Stage(scene, Gde.Game.Story.StoryStage.Woman);
+                else _director.Cue(scene);
                 break;
             case GearRefused gear when gear.Player == Me:
                 _hud?.Say("vehicle.msg.gear_refused");
@@ -257,6 +265,10 @@ public partial class Main
             case VehicleImpact hit when _session.Vehicles.Find(hit.Vehicle)?.Driver == Me: _input.Shake("impact", hit.Strength); break;
             case VehicleEntered e when e.Player == Me: _input.Shake("enter"); break;
             case VehicleExited e when e.Player == Me: _input.Shake("enter"); break;
+            // a grip is felt, not only read
+            case Gde.Police.PoliceNotice n when n.Player == Me && (n.Text == Gde.Police.PoliceText.Grabbed || n.Text == Gde.Police.PoliceText.BoxedIn):
+                _input.Shake("hurt", 0.4);
+                break;
             case MoneyChanged { Delta: > 0 } m when m.Player == Me: _input.Shake("money", m.Delta / 500.0); break;
             case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
             case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;

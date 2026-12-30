@@ -157,6 +157,16 @@ if (fs.existsSync(new URL('../game/js/updatecheck.js', import.meta.url))) {
 }
 assert.ok(!read('scripts/update_manifest.mjs').includes('../game/js/'), 'update_manifest zonder game/js');
 
+// the AppImage: pinned tools with checksums, the tar.gz stays (the launcher installs that one)
+const pakket = workflow('godot-pakket');
+assert.ok(pakket.includes('godot/scripts/appimage.sh'), 'de pakketworkflow maakt de AppImage');
+for (const pin of [/APPIMAGETOOL_SHA256: [0-9a-f]{64}\n/, /RUNTIME_SHA256: [0-9a-f]{64}\n/]) assert.match(pakket, pin);
+assert.ok(!/releases\/download\/continuous/.test(pakket), 'vaste versies');
+assert.match(read('godot/scripts/appimage.sh'), /--runtime-file "\$APPIMAGE_RUNTIME"/);
+assert.match(read('godot/src/Gde.Game/GamePaths.cs'), /"APPIMAGE"/);
+const appimage = buildNotes({ godot: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] }).notes;
+assert.ok(appimage.includes('GDE-Groningen-1.2.3-x86_64.AppImage') && appimage.includes('linux.tar.gz'));
+
 const files = [
   { file: 'gde/data/wereld/manifest.json', bytes: 1 },
   { file: 'gde/data/wereld/1_1.gtl', bytes: 60 },

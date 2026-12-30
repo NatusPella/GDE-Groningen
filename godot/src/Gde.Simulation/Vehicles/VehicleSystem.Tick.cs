@@ -186,14 +186,19 @@ public sealed partial class VehicleSystem
         return Math.Max(meadow, Math.Min(top, Math.Abs(v.Speed) - 2.5 * Simulation.TickSeconds));
     }
 
+    public const double FuelLowShare = 0.15;
+
     private void Burnfuel(Vehicle v, bool manned, SimContext context)
     {
         var spec = v.Spec;
         if (spec.TankLitres <= 0 || v.Fuel <= 0 || !manned) return;
         var metres = Math.Abs(v.Speed) * context.Delta;
         var hourly = Math.Abs(v.Speed) > 0.3 ? spec.LitresPerHourDrive : spec.LitresPerHourIdle;
+        var had = v.Fuel;
         v.Fuel = Math.Max(0, v.Fuel - metres / 1000 * spec.LitresPerKm - hourly * context.Delta / GameHourSeconds);
+        var low = spec.TankLitres * FuelLowShare;
         if (v.Fuel <= 0) context.Publish(new FuelEmpty(v.Id));
+        else if (had >= low && v.Fuel < low) context.Publish(new FuelLow(v.Id));
     }
 
     // the arm of a lowered level crossing stops a driven vehicle; above this speed it snaps off (vehicle.js resolveBoomCollisions)
@@ -248,6 +253,7 @@ public sealed partial class VehicleSystem
             if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
             Impact(v, closing, context);
             v.Dents.Add(v.Heading, nx, ny, closing);
+            Strike(v, v.X - nx * v.Spec.Length, v.Y - ny * v.Spec.Length, closing);
             var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
             Damage(v, damage, context);
         }
@@ -282,6 +288,8 @@ public sealed partial class VehicleSystem
             PoliceCarHit(b, a, closing, context);
             a.Dents.Add(a.Heading, nx, ny, closing);
             b.Dents.Add(b.Heading, -nx, -ny, closing);
+            Strike(a, b.X, b.Y, closing);
+            Strike(b, a.X, a.Y, closing);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
             Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
         }
@@ -354,7 +362,7 @@ public sealed partial class VehicleSystem
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var o = _vehicles[i];
-            if (o == v || o.Wrecked || o.Spec.Family == VehicleFamily.Boat || Math.Abs(o.Z - v.Z) > 3) continue;
+            if (o == v || o.Wrecked || o.Spec.Family == VehicleFamily.Boat || Math.Abs(o.Z - v.Z) > 3 || Guarded?.Invoke(null, o) == true) continue;
             double dx = o.X - v.X, dy = o.Y - v.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > BlastReach) continue;
             var k = 1 - d / BlastReach;

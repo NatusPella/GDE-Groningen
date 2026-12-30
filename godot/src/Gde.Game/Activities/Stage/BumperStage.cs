@@ -56,14 +56,16 @@ internal sealed partial class BumperStage : ActivityStage
 
     public override void Update(SceneFrame frame, double delta)
     {
-        var seat = People?.SeatContact(5) ?? 0;
         for (var i = 0; i < frame.Actors.Count && i < _cars.Length; i++)
         {
             var actor = frame.Actors[i];
             var (at, heading, _) = Smooth(i, Field.Offset(actor.X, actor.Y), Field.Heading(actor.Heading), delta);
             _cars[i].Transform = new Transform3D(Turn(heading), at);
-            Person(i, at - Forward(heading) * 0.3f + Vector3.Up * (0.62f - seat), heading, 0, CharacterAction.Sit);
-            Dress(i, Paints[i].Lightened(0.35f), Rubber);
+            var mine = (actor.Flags & SceneFlags.Mine) != 0;
+            var seat = People?.SeatContact(SeedOf(i, mine)) ?? 0;
+            Person(i, at - Forward(heading) * 0.3f + Vector3.Up * (0.62f - seat), heading, 0, CharacterAction.Sit, mine);
+            if (mine) People?.Undress(i);
+            else Dress(i, Paints[i].Lightened(0.35f), Rubber);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             _behind = _placed ? _behind.Lerp(Forward(heading), (float)(1 - Math.Exp(-delta * 3))) : Forward(heading);
             _placed = true;

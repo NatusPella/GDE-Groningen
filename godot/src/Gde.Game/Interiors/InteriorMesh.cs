@@ -91,18 +91,16 @@ public static partial class InteriorMesh
     };
 
     /// <summary>A baked floor: one surface for everything solid and one for the glass, built as arrays.</summary>
-    public static ArrayMesh Boxes(IReadOnlyList<DressBox> boxes)
+    public static ArrayMesh Boxes(IReadOnlyList<DressBox> boxes, Layout? room = null)
     {
+        var light = room is null ? null : new RoomLight(room, boxes);
         var mesh = new ArrayMesh();
+        var points = new List<Vector3>();
+        var colours = new List<Color>();
         foreach (var glass in (ReadOnlySpan<bool>)[false, true])
         {
-            var count = 0;
-            foreach (var b in boxes)
-                if (b.Material == BakedBoxes.Pane == glass) count++;
-            if (count == 0) continue;
-            var points = new Vector3[count * 36];
-            var colours = new Color[count * 36];
-            var at = 0;
+            points.Clear();
+            colours.Clear();
             foreach (var b in boxes)
             {
                 if (b.Material == BakedBoxes.Pane != glass) continue;
@@ -112,32 +110,44 @@ public static partial class InteriorMesh
                 Vector3 a = new(x0, b.Y0, z0), c = new(x1, b.Y0, z1), e = new(x0, b.Y1, z0), g = new(x1, b.Y1, z1);
                 Vector3 q = new(x1, b.Y0, z0), d = new(x0, b.Y0, z1), f = new(x1, b.Y1, z0), k = new(x0, b.Y1, z1);
                 var lit = b.Material != BakedBoxes.Solid;
-                Face(e, f, g, k, 1);
-                Face(a, d, c, q, 0.55f);
-                Face(a, q, f, e, 0.85f);
-                Face(c, d, k, g, 0.78f);
-                Face(d, a, e, k, 0.7f);
-                Face(q, c, g, f, 0.92f);
+                Face(e, f, g, k, 1, Vector3.Up);
+                Face(a, d, c, q, 0.55f, Vector3.Down);
+                Face(a, q, f, e, 0.85f, Vector3.Forward);
+                Face(c, d, k, g, 0.78f, Vector3.Back);
+                Face(d, a, e, k, 0.7f, Vector3.Left);
+                Face(q, c, g, f, 0.92f, Vector3.Right);
 
-                void Face(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float shade)
+                void Face(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float shade, Vector3 normal)
                 {
                     var tint = lit ? color : new Color(color.R * shade, color.G * shade, color.B * shade);
-                    foreach (var p in (ReadOnlySpan<Vector3>)[p0, p1, p2, p0, p2, p3])
+                    // a large face is cut up, so the light can change across it
+                    var baked = !lit && light is not null;
+                    int across = baked ? Cuts(p0.DistanceTo(p1)) : 1, up = baked ? Cuts(p0.DistanceTo(p3)) : 1;
+                    for (var i = 0; i < across; i++)
+                    for (var j = 0; j < up; j++)
                     {
-                        points[at] = p;
-                        colours[at++] = tint;
+                        Vector3 At(int u, int v) => p0.Lerp(p1, (float)u / across).Lerp(p3.Lerp(p2, (float)u / across), (float)v / up);
+                        Vector3 s0 = At(i, j), s1 = At(i + 1, j), s2 = At(i + 1, j + 1), s3 = At(i, j + 1);
+                        foreach (var p in (ReadOnlySpan<Vector3>)[s0, s1, s2, s0, s2, s3])
+                        {
+                            points.Add(p);
+                            colours.Add(baked ? light!.Shade(tint, p, normal) : tint);
+                        }
                     }
                 }
             }
+            if (points.Count == 0) continue;
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = points;
-            arrays[(int)Mesh.ArrayType.Color] = colours;
+            arrays[(int)Mesh.ArrayType.Vertex] = points.ToArray();
+            arrays[(int)Mesh.ArrayType.Color] = colours.ToArray();
             mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, glass ? Panes : Material);
         }
         return mesh;
     }
+
+    private static int Cuts(float length) => Math.Clamp((int)MathF.Ceiling(length / RoomLight.Grain), 1, 80);
 
     public static ArrayMesh Block(Vector3 size, Color color)
     {

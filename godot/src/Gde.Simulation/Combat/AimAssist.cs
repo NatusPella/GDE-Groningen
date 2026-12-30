@@ -15,9 +15,16 @@ public sealed class AimAssist(ICombatSurroundings around)
 {
     private const double LockCone = 0.45, KeepCone = 0.8, MaxLockRange = 34, TrackRate = 9, HipCone = 0.1, HipBend = 0.07, MeleeCone = 1.2;
     public const double FlickPixels = 70, FlickWindow = 0.18;
+    /// <summary>A sweep this long within one window lets go when nobody stands on that side.</summary>
+    public const double ReleasePixels = 3 * FlickPixels;
+    // a free aim takes hold again when the hand rests with somebody under the crosshair
+    private const double RestSeconds = 0.35, RestPixels = 2;
+    // a controller is coarser than a mouse, and up close a person is wide
+    private const double PadHipCone = 0.17, PadHipBend = 0.12, CloseReach = 0.5, CloseFrom = 0.08;
 
     private double _flick, _flickLeft, _lastX, _lastY, _velX, _velY;
-    private bool _free, _wasAiming;
+    private bool _free, _wasAiming, _lost;
+    private double _rest;
     private AimTarget _target;
 
     public EntityId? Locked { get; private set; }
@@ -26,7 +33,7 @@ public sealed class AimAssist(ICombatSurroundings around)
     public void Clear()
     {
         Locked = null;
-        (_flick, _free, _wasAiming) = (0, false, false);
+        (_flick, _free, _wasAiming, _lost, _rest) = (0, false, false, false, 0);
     }
 
     /// <summary>
@@ -40,12 +47,13 @@ public sealed class AimAssist(ICombatSurroundings around)
         if (!_wasAiming)
         {
             Locked = null;
-            (_flick, _free) = (0, false);
+            (_flick, _free, _lost) = (0, false, false);
             return 0;
         }
         var range = Math.Min(MaxLockRange, weaponRange * 1.15);
         // a locked target that is gone is let go; a new one is picked below
-        if (Locked is { } held && !Find(targets, held, out _target)) Locked = null;
+        // after somebody is gone only an attacker is taken by itself: the aim does not wander on to a bystander
+        if (Locked is { } held && !Find(targets, held, out _target)) (Locked, _lost) = (null, true);
 
         _flickLeft -= delta;
         if (_flickLeft <= 0) (_flick, _flickLeft) = (0, FlickWindow);
@@ -53,20 +61,25 @@ public sealed class AimAssist(ICombatSurroundings around)
         var flick = Math.Abs(_flick) > FlickPixels ? Math.Sign(_flick) : 0;
 
         // a flick with nothing beside it frees the aim until the key or a new press
-        if (next || !was) _free = false;
-        if (_free) return 0;
+        if (next || !was) (_free, _lost) = (false, false);
+        if (_free)
+        {
+            _rest = Math.Abs(mouse) <= RestPixels ? _rest + delta : 0;
+            if (_rest < RestSeconds || Best(targets, from, yaw, HipCone, range) is null) return 0;
+            _free = false;
+        }
 
         if (flick != 0 && Locked is not null)
         {
-            if (Neighbour(targets, from, yaw, range, flick) is { } beside) Lock(beside);
-            else (Locked, _free) = (null, true);
-            _flick = 0;
+            // a nudge with nobody on that side is the player correcting, not letting go
+            if (Neighbour(targets, from, yaw, range, flick) is { } beside) (_, _flick) = (Lock(beside), 0);
+            else if (Math.Abs(_flick) > ReleasePixels) (Locked, _free, _flick, _rest) = (null, true, 0, 0);
         }
         else if (next && Locked is not null)
         {
             if (Cycle(targets, from, yaw, range) is { } following) Lock(following);
         }
-        else if (Locked is null && Best(targets, from, yaw, LockCone, range) is { } best) Lock(best);
+        else if (Locked is null && Best(targets, from, yaw, LockCone, range, _lost) is { } best) Lock(best);
         if (_free || Locked is null) return 0;
 
         double dx = _target.X - from.X, dy = _target.Y - from.Y, off = Turn(Math.Atan2(dy, dx) - yaw);
@@ -87,7 +100,7 @@ public sealed class AimAssist(ICombatSurroundings around)
     }
 
     /// <summary>The direction a shot leaves in: at the locked target, or bent a little towards one near the crosshair.</summary>
-    public double FireAngle(WorldPos from, double angle, double speed, double range, ReadOnlySpan<AimTarget> targets)
+    public double FireAngle(WorldPos from, double angle, double speed, double range, ReadOnlySpan<AimTarget> targets, bool pad = false)
     {
         if (Locked is not null)
         {
@@ -97,8 +110,10 @@ public sealed class AimAssist(ICombatSurroundings around)
             if (_velX * _velX + _velY * _velY > 25 * 25) lead = 0;
             return Math.Atan2(dy + _velY * lead, dx + _velX * lead);
         }
-        if (range <= 0 || Best(targets, from, angle, HipCone, range) is not { } near) return angle;
-        return angle + Math.Clamp(Turn(Math.Atan2(near.Y - from.Y, near.X - from.X) - angle), -HipBend, HipBend);
+        if (range <= 0 || Best(targets, from, angle, pad ? PadHipCone : HipCone, range) is not { } near) return angle;
+        var bend = (pad ? PadHipBend : HipBend)
+            + Math.Max(0, CloseReach / Math.Sqrt(Square(near.X - from.X) + Square(near.Y - from.Y)) - CloseFrom);
+        return angle + Math.Clamp(Turn(Math.Atan2(near.Y - from.Y, near.X - from.X) - angle), -bend, bend);
     }
 
     public double? LockedDistance(WorldPos from) =>
@@ -122,10 +137,11 @@ public sealed class AimAssist(ICombatSurroundings around)
         return found;
     }
 
-    private void Lock(in AimTarget t)
+    private bool Lock(in AimTarget t)
     {
         if (Locked != t.Id) (_velX, _velY, _lastX, _lastY) = (0, 0, t.X, t.Y);
-        (Locked, _target) = (t.Id, t);
+        (Locked, _target, _lost) = (t.Id, t, false);
+        return true;
     }
 
     private static bool Find(ReadOnlySpan<AimTarget> targets, EntityId id, out AimTarget found)
@@ -153,12 +169,12 @@ public sealed class AimAssist(ICombatSurroundings around)
         return true;
     }
 
-    private AimTarget? Best(ReadOnlySpan<AimTarget> targets, WorldPos from, double yaw, double cone, double range)
+    private AimTarget? Best(ReadOnlySpan<AimTarget> targets, WorldPos from, double yaw, double cone, double range, bool hostileOnly = false)
     {
         AimTarget? best = null;
         var lowest = double.MaxValue;
         foreach (var t in targets)
-            if (Fits(t, from, yaw, cone, range, out _, out var score) && score < lowest) (best, lowest) = (t, score);
+            if ((t.Hostile || !hostileOnly) && Fits(t, from, yaw, cone, range, out _, out var score) && score < lowest) (best, lowest) = (t, score);
         return best;
     }
 

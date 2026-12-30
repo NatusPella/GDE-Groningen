@@ -1,5 +1,4 @@
 using Gde.Core;
-using Gde.Game.Touch;
 using Gde.Game.Ui;
 using Godot;
 
@@ -14,14 +13,14 @@ public partial class ActionWheel : Control
     private const float Dead = 45, Reach = 120;
     // the design (.wiel) at one and a half times
     private const float Radius = 330, Button = 78, Grow = 1.14f;
-    private const int Sign = 72, NameSize = 48, NameWide = 300;
+    private const int Sign = 72, NameSize = 48, NameWide = 300, WordSize = 27;
 
     // the sign of every word the game can put on the wheel; kept here because the items come as words
     private static readonly (string Key, string Icon)[] Signs =
     [
         ("wheel.camera", "steering-wheel"), ("wheel.hold", "speedometer"), ("wheel.highbeam", "lightbulb"), ("wheel.hazards", "warning"),
         ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.kneel", "arrow-down"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
-        ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
+        ("wheel.view", "eye"), ("wheel.weapons", "crosshair"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
         ("wheel.eat", "fork-knife"), ("wheel.radio", "music-notes"), ("wheel.radio.off", "x-circle"),
         ("wheel.sentences", "users-three"), ("wheel.sentences.emotes", "hand"), ("wheel.sentences.goal", "map-pin"),
     ];
@@ -29,7 +28,7 @@ public partial class ActionWheel : Control
     private IReadOnlyList<(string Label, Action Do)> _items = [];
     private (Texture2D? Texture, Color Tint)[] _icons = [];
     private Dictionary<string, string>? _byWord;
-    private readonly List<CanvasLayer> _hidden = [];
+    private LayerCover _cover = null!;
     private Vector2 _aim;
 
     public bool Open => Visible;
@@ -41,6 +40,7 @@ public partial class ActionWheel : Control
         Visible = false;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _cover = new LayerCover(this);
     }
 
     public void Show(IReadOnlyList<(string Label, Action Do)> items, string unknown = "question")
@@ -51,28 +51,12 @@ public partial class ActionWheel : Control
             var texts = Texts.Load();
             _byWord = Signs.ToDictionary(s => texts[new TextKey(s.Key)], s => s.Icon);
         }
-        (_items, _aim, Selected, Visible, _backs) = (items, Vector2.Zero, -1, true, []);
+        (_items, _aim, Selected, Visible) = (items, Vector2.Zero, -1, true);
         _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, unknown)))];
         AccessibilityName = string.Join(", ", items.Select(i => i.Label));
         Accessibility.Announce(AccessibilityName);
         // nothing else on screen while the wheel is open
-        Uncover();
-        Collect(GetTree().Root);
-        QueueRedraw();
-    }
-
-    private Color?[] _backs = [];
-
-    /// <summary>A sign and a colour of its own for the first buttons of the wheel that is open (channelemblems.js).</summary>
-    public void Emblems(IReadOnlyList<(string Icon, Color Back, Color Ink)> emblems)
-    {
-        _backs = new Color?[_items.Count];
-        for (var i = 0; i < emblems.Count && i < _items.Count; i++)
-        {
-            var (icon, back, ink) = emblems[i];
-            if (Icons.Has(icon)) _icons[i] = (Icons.Get(icon, Sign, ink), Colors.White);
-            _backs[i] = back;
-        }
+        _cover.Cover();
         QueueRedraw();
     }
 
@@ -80,31 +64,9 @@ public partial class ActionWheel : Control
     private static (Texture2D?, Color) Picture(string name) =>
         Icons.Has(name) ? (Icons.Get(name, Sign), Colors.White) : (GD.Load<Texture2D>($"res://Ui/icons/{name}.svg"), UiTheme.Ink);
 
-    // every layer but our own and the one with the fingers on it
-    private void Collect(Node node)
-    {
-        if (node == GetParent() || node is TouchControls) return;
-        if (node is CanvasLayer layer)
-        {
-            if (layer.Visible && !layer.GetChildren().OfType<TouchControls>().Any()) _hidden.Add(layer);
-            return;
-        }
-        foreach (var child in node.GetChildren()) Collect(child);
-    }
-
-    private void Uncover()
-    {
-        foreach (var layer in _hidden)
-            if (IsInstanceValid(layer)) layer.Visible = true;
-        _hidden.Clear();
-    }
-
-    // again every frame: the game switches some layers on by itself
     public override void _Process(double delta)
     {
-        if (!Visible) return;
-        foreach (var layer in _hidden)
-            if (IsInstanceValid(layer)) layer.Visible = false;
+        if (Visible) _cover.Keep();
     }
 
     public void Point(Vector2 motion) => Aim((_aim + motion).LimitLength(Reach));
@@ -155,7 +117,7 @@ public partial class ActionWheel : Control
     public void Cancel()
     {
         Visible = false;
-        Uncover();
+        _cover.Uncover();
     }
 
     public override void _Draw()
@@ -170,9 +132,21 @@ public partial class ActionWheel : Control
             if (!UiTheme.Calm) DrawCircle(at + new Vector2(6, 6), Button * scale, UiTheme.Ink, true, -1, true);
             DrawCircle(at, Button * scale, UiTheme.Ink, true, -1, true);
             DrawCircle(at, Button * scale - 5, chosen ? UiTheme.Yellow : UiTheme.Paper, true, -1, true);
-            if (i < _backs.Length && _backs[i] is { } back) DrawCircle(at, Button * scale - (chosen ? 16 : 5), back, true, -1, true);
             var side = new Vector2(Sign, Sign) * scale;
             if (_icons[i] is ({ } icon, var tint)) DrawTextureRect(icon, new Rect2(at - side / 2, side), false, tint);
+        }
+        // a sign never stands alone: its word on a paper strip under each button
+        var small = UiTheme.Condensed;
+        var strip = UiTheme.Sheet(UiTheme.Paper, 3);
+        var picked = UiTheme.Sheet(UiTheme.Yellow, 3);
+        for (var i = 0; i < _items.Count; i++)
+        {
+            var at = middle + Way(i) * Radius;
+            var word = _items[i].Label;
+            var wide = small.GetStringSize(word, HorizontalAlignment.Left, -1, WordSize).X + 24;
+            var box = new Rect2(at.X - wide / 2, at.Y + Button - 6, wide, WordSize + 14);
+            DrawStyleBox(i == Selected ? picked : strip, box);
+            DrawString(small, new Vector2(box.Position.X + 12, box.Position.Y + WordSize + 3), word, HorizontalAlignment.Left, -1, WordSize, UiTheme.Ink);
         }
         if (Selected < 0) return;
         var font = UiTheme.Condensed;

@@ -1,4 +1,4 @@
-// Removes the JavaScript game from the tree, so that only the Godot game is left (ADR 0122). Works on whatever is
+// Removes the JavaScript game from the tree, so that only the Godot game is left (ADR 0123). Works on whatever is
 // tracked at run time and can be run again. It stages the result and does not commit.
 //   node godot/scripts/remove_js_game.mjs --dry-run [--list]   what would go and what stays
 //   node godot/scripts/remove_js_game.mjs                      do it (needs a clean work tree)
@@ -158,4 +158,4 @@ console.log(`
 Klaargezet, niet gecommit. Pin: ${read('godot/legacy-js.ref').trim()}
 Deze commit moet in de geschiedenis van main blijven (samenvoegen met een merge-commit, niet squashen), of zet er
 een tag op (bijvoorbeeld js-eind): de wereldbouw haalt het JavaScript-spel daaruit (godot/scripts/legacy_js.mjs).
-Commitbericht: "Het JavaScript-spel uit main (ADR 0122)" met "Geen visuele wijzigingen: alleen de JavaScript-versie gaat weg".`);
+Commitbericht: "Het JavaScript-spel uit main (ADR 0123)" met "Geen visuele wijzigingen: alleen de JavaScript-versie gaat weg".`);

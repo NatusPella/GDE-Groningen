@@ -46,7 +46,7 @@ ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBloc
 ok(/matching-refs\/tags\/v0\.74\./.test(wf) && !/gh release list/.test(wf), 'lege invoer is de laatste JavaScript-versie, niet de nieuwste release');
 ok(/node _page\/web\/download_page\.mjs web-dist/.test(wf) && wf.indexOf('download_page.mjs web-dist') < wf.indexOf('pages_site_check.mjs web-dist'), 'de downloadpagina komt van de huidige code en wordt meegecontroleerd');
 ok(/git show FETCH_HEAD:update\/latest\.json/.test(wf), 'het updatebestand voor de downloadknoppen komt van main, de code van ref');
-// release.yml belongs to the JavaScript release line (ADR 0122)
+// release.yml belongs to the JavaScript release line (ADR 0123)
 if (fs.existsSync(path.join(ROOT, '.github/workflows/release.yml'))) ok(!/^      ref:/m.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release geeft geen ref mee aan Pages');
 
 // pages_site_check op een kleine nepmap

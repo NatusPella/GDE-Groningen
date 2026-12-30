@@ -41,7 +41,7 @@ public sealed partial class IncidentsView(IClock clock) : Node3D
         var beam = new StandardMaterial3D { AlbedoColor = new Color(0.6f, 1, 0.8f, 0.25f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _saucer.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 2.4f, BottomRadius = 4.4f, Height = 33 }, MaterialOverride = beam, Position = new Vector3(0, -17, 0) });
         _saucer.AddChild(new MeshInstance3D { Name = "Sheep", Mesh = ModelRegister.Sheep });
-        AddChild(_people = CharacterRenderer.Create());
+        AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Incidents));
     }
 
     /// <summary>Call once per frame with the render origin and where the player is, in world metres.</summary>

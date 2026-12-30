@@ -330,7 +330,7 @@ public sealed class VillageSystem(CityLifeData data, IWallet wallet, VehicleSyst
         if (vehicles.Find(mine.Bike) is { Driver: null }) vehicles.Remove(mine.Bike);
         var at = data.Spots[village.Name].Amenity;
         var spot = at.At(2.4, 1.6);
-        mine.Bike = vehicles.Spawn(Bike, spot.X, spot.Y, at.Angle + Math.PI / 2).Id;
+        mine.Bike = vehicles.Spawn(Bike, spot.X, spot.Y, at.Angle + Math.PI / 2, lent: true).Id;
     }
 
     public void Reset() => _players.Clear();

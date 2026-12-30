@@ -20,24 +20,29 @@ public partial class MapScreen
 
     private void BuildLegend()
     {
-        var column = UiTheme.Column(3);
+        // two columns of groups, so the whole key stands on the screen
+        var groups = new GridContainer { Columns = 2 };
+        groups.AddThemeConstantOverride("h_separation", 30);
+        groups.AddThemeConstantOverride("v_separation", 12);
         foreach (var (key, signs) in Legend)
         {
-            column.AddChild(UiTheme.Label(T($"map.legend.{key}"), 24, true));
+            var column = UiTheme.Column(3);
+            groups.AddChild(column);
+            column.AddChild(UiTheme.Label(T($"map.legend.{key}"), UiTheme.HelpSize + 3, true));
             var row = UiTheme.Row(6);
             foreach (var sign in signs)
             {
                 var cell = UiTheme.Column(0);
-                cell.CustomMinimumSize = new Vector2(122, 0);
+                cell.CustomMinimumSize = new Vector2(138, 0);
                 cell.AddChild(Sample(sign, 62));
-                var name = UiTheme.Label(T($"map.legend.sign.{sign}"), 20);
+                var name = UiTheme.Label(T($"map.legend.sign.{sign}"), UiTheme.HelpSize);
                 name.HorizontalAlignment = HorizontalAlignment.Center;
                 cell.AddChild(name);
                 row.AddChild(cell);
             }
             column.AddChild(row);
         }
-        _legend = Plate(column, 12);
+        _legend = Plate(groups, 18);
         _legend.Visible = false;
     }
 

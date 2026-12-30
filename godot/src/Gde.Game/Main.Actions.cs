@@ -12,7 +12,7 @@ using Godot;
 
 namespace Gde.Game;
 
-/// <summary>The smaller actions: fuel, houses, pets, the seat and trailer keys, and the second prompt on F.</summary>
+/// <summary>The smaller actions: fuel, the seat and trailer keys and the other keys of one spot.</summary>
 public partial class Main
 {
     private const double PetAnimalReach = 2, BarkSeconds = 3;
@@ -46,35 +46,6 @@ public partial class Main
         var price = _session.World.FuelPrice(v.X, v.Y);
         if (price <= 0 || _session.Economy.Wallet.Balance(Me) < Math.Ceiling(price)) return null;
         return (T("actions.refuel"), () => Send(new Refuel(Me)));
-    }
-
-    /// <summary>What F does on foot besides starting a mission.</summary>
-    private (string Prompt, Action Do)? SecondAction()
-    {
-        // the conductor of another player's train steps inside for the round
-        if (_conductor && OnTrain && _rideView is { Inside: false } inside) return (T("transit.train.check"), inside.Toggle);
-        if (Carried) return null;
-        // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
-        if (_driving)
-            return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.PaintBoothAt(_x, _y) && !(_craft?.Active ?? false)
-                ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
-        if (LivingAction(Focus) is { } living) return living;
-        if (StreetAction(Focus) is { } deed) return deed;
-        if (TownAction(Focus) is { } town) return town;
-        if (_explore?.Wildlife.Pettable(Focus, PetAnimalReach) is { } pet)
-            return (T(pet.Dog ? "wildlife.pet.dog" : "wildlife.pet.cat"), () => Send(new PetAnimal(Me, new EntityId(pet.Id), pet.Where)));
-        if (Guest) return GuestSecondAction();
-        var at = Focus;
-        if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
-        var count = _session.Countryside.CopyTo(_animalsNear);
-        for (var i = 0; i < count; i++)
-        {
-            var animal = _animalsNear[i];
-            if (Math.Abs(animal.X - at.X) > PetAnimalReach || Math.Abs(animal.Y - at.Y) > PetAnimalReach) continue;
-            var where = new WorldPos(animal.X, animal.Y, at.Height);
-            return (T("actions.animal.pet"), () => Send(new PetAnimal(Me, new EntityId(animal.Id), where)));
-        }
-        return null;
     }
 
     /// <summary>Keys that only mean something in a certain spot. True when the key is used.</summary>
@@ -117,18 +88,8 @@ public partial class Main
             // the horn still sounds: a bridge opens for a boat that asks
             if (mine.Spec.Family == VehicleFamily.Boat && Is("vehicle_horn"))
                 Send(new SoundHornCommand(Me, GameSession.BoatPoseOf(mine)));
-            if (Is("vehicle_use") && !Startable && SecondAction() is { } paint)
-            {
-                paint.Do();
-                return true;
-            }
-            return false;
+            return Is("vehicle_use") && !Startable && UseThing("use");
         }
-        if (Is("foot_use") && !Startable && SecondAction() is { } second)
-        {
-            second.Do();
-            return true;
-        }
-        return false;
+        return Is("foot_use") && !Startable && UseThing("use");
     }
 }

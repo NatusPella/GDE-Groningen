@@ -48,7 +48,7 @@ public sealed partial class TilePage(Func<IReadOnlyList<(string Icon, string Hea
         var button = tile.Known
             ? UiKit.Tile(tile.Icon, tile.Name, () => Open(tile))
             // the place is what tells one unknown tile from the next; the heading says they are still to be found
-            : UiKit.Tile("question", tile.Where.Length > 0 ? tile.Where : texts("ui.tile.unknown"), () => Open(tile), TileState.Unknown, iconSize: height < 200 ? 39 : 57);
+            : UiKit.Tile(tile.Icon, tile.Where.Length > 0 ? tile.Where : texts("ui.tile.unknown"), () => Open(tile), TileState.Unknown, iconSize: height < 200 ? 39 : 57);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (tile is { Known: true, Level: > 0 })
         {

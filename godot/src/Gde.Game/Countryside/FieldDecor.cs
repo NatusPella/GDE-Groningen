@@ -185,7 +185,13 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
             {
                 case Piece.Post: s.Box(0, 0.6f, 0, 0.12f, 1.2f, 0.12f, 0x6a5238); break;
                 case Piece.Rail: s.Box(0, 0, 0, 1, 0.09f, 0.05f, 0x7a6248); break;
-                case Piece.Trough: s.Box(0, 0.35f, 0, 1.6f, 0.4f, 0.7f, 0x6c747a).Box(0, 0.54f, 0, 1.45f, 0.05f, 0.55f, 0x3d6f8e); break;
+                // an open tank on feet with the water below the rim: a closed blue-grey box read as litter in the field
+                case Piece.Trough:
+                    s.Box(0, 0.21f, 0, 1.6f, 0.06f, 0.7f, 0x77766c).Box(0, 0.37f, 0.32f, 1.6f, 0.34f, 0.06f, 0x8a887c)
+                        .Box(0, 0.37f, -0.32f, 1.6f, 0.34f, 0.06f, 0x8a887c).Box(0.77f, 0.37f, 0, 0.06f, 0.34f, 0.58f, 0x77766c)
+                        .Box(-0.77f, 0.37f, 0, 0.06f, 0.34f, 0.58f, 0x77766c).Box(0, 0.45f, 0, 1.48f, 0.02f, 0.58f, 0x2f4a4c)
+                        .Box(-0.6f, 0.09f, 0, 0.1f, 0.18f, 0.6f, 0x4d4a42).Box(0.6f, 0.09f, 0, 0.1f, 0.18f, 0.6f, 0x4d4a42);
+                    break;
                 case Piece.Shelter:
                     s.Box(0, 2.3f, 0, 4.4f, 0.15f, 3, 0x4a3a2c).Box(0, 1.1f, -1.4f, 4.2f, 2.2f, 0.12f, 0x6a5238).Box(-2.1f, 1.1f, 0, 0.12f, 2.2f, 2.8f, 0x6a5238)
                         .Box(2.1f, 1.1f, 1.35f, 0.14f, 2.3f, 0.14f, 0x4a3a2c);
@@ -213,6 +219,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
                 : new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = s.Build(material), InstanceCount = Caps[i] };
             _meshes[i].VisibleInstanceCount = 0;
             _nodes[i] = new MultiMeshInstance3D { Multimesh = _meshes[i], CustomAabb = new Aabb(new Vector3(-1500, -20, -1500), new Vector3(3000, 100, 3000)) };
+            _nodes[i].AddToGroup(Effects.StreetSolids.Group);
             parent.AddChild(_nodes[i]);
         }
     }

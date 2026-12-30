@@ -67,6 +67,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>Who plays on this side; a loaded game can have been saved by another seat.</summary>
     public PlayerId Player => player;
 
+    /// <summary>This side plays another seat from now on: saves are written for that one.</summary>
+    public void PlayAs(PlayerId seat) => player = seat;
+
     /// <summary>A loaded game is played by another seat than before.</summary>
     public Action<PlayerId>? Seated { get; set; }
 
@@ -156,7 +159,10 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     }
 
     /// <summary>Another game starts here: no slot of the old one is written over by itself.</summary>
-    public void Forget() => _auto = _quick = null;
+    public void Forget() => _auto = _quick = _visit = null;
+
+    // the slot the game that is not running was put away in: kept again and again during a visit, it takes one slot
+    private int? _visit;
 
     /// <summary>A null slot takes a free one.</summary>
     public SaveResult Save(int? slot, string name)
@@ -205,13 +211,16 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         var clean = SaveStore.CleanName(name);
         var mine = store.List()
             .Where(s => s.Name == clean && s.Status != ReadStatus.Newer
-                && (identity is null && other is null || game is not null && s.Game == game || other is null && s.Slot == _auto && s.Game is null))
+                && (identity is null && other is null || game is not null && s.Game == game || other is null && s.Slot == _auto && s.Game is null
+                    || other is not null && s.Slot == _visit && s.Game is null))
             .OrderByDescending(s => s.SavedAt)
             .ToList();
         var slot = other is null && mine.Any(r => r.Slot == _auto) ? _auto!.Value
+            : other is not null && mine.Any(r => r.Slot == _visit) ? _visit!.Value
             : mine.Count < AutoSlots ? store.FreeSlot() : mine[^1].Slot;
         var result = other is null ? Save(slot, name) : Write(slot, other, name);
         if (result.Ok && other is null) _auto = slot;
+        if (result.Ok && other is not null) _visit = slot;
         return result;
     }
 

@@ -13,7 +13,20 @@ public sealed class ParkedBikes(World3D world)
     private const double Stride = 3;
 
     /// <summary>One bicycle of a cell: where it stands in the world and how it looks.</summary>
-    public readonly record struct Parked(long Key, double X, double Y, float Height, Basis Basis, string Model, BikeExtra Extra, Color State);
+    public readonly record struct Parked(long Key, double X, double Y, float Height, Basis Basis, string Model, BikeExtra Extra, Color State,
+        int Colour, bool Lying = false)
+    {
+        /// <summary>Which way it looks, as a vehicle has it: atan2(dy, dx) in the world.</summary>
+        public double Heading => Math.Atan2(Basis.Column2.Z, Basis.Column2.X);
+
+        /// <summary>A standing bicycle that looks along <paramref name="heading"/>; which one follows from the spot.</summary>
+        public static Parked Standing(long key, double x, double y, double height, double heading, bool town = true)
+        {
+            var bike = StandingBikes.At(x, y, town);
+            return new Parked(key, x, y, (float)height, new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), bike.Model, BikeExtra.None,
+                BikeModels.State(BikeModels.Paint(bike.Paint)), bike.Paint);
+        }
+    }
 
     private sealed class Batch
     {
@@ -48,7 +61,37 @@ public sealed class ParkedBikes(World3D world)
             var lying = BikeModels.Lying(bike.Model, (StandingBikes.Seed(x, y) & 0x100) != 0);
             (basis, height) = (basis * lying.Basis, item.Y + lying.Origin.Y);
         }
-        return new Parked(key, x, y, height, basis, bike.Model, extra, BikeModels.State(BikeModels.Paint(bike.Paint)));
+        return new Parked(key, x, y, height, basis, bike.Model, extra, BikeModels.State(BikeModels.Paint(bike.Paint)), bike.Paint,
+            kind == InstanceKind.BikeDown);
+    }
+
+    /// <summary>Bicycles of the scenery that are no part of the tiles, such as a rack of a building; replaces what the owner had.</summary>
+    public void Set(object owner, IReadOnlyList<Parked> bikes)
+    {
+        if (bikes.Count == 0) Remove(owner);
+        else
+        {
+            _cells[owner] = [.. bikes];
+            _dirty = true;
+        }
+    }
+
+    /// <summary>The nearest bicycle that still stands within reach of the spot, at about this height.</summary>
+    public Parked? Nearest(double x, double y, double height, double reach, IReadOnlySet<long> down)
+    {
+        Parked? best = null;
+        var nearest = reach * reach;
+        foreach (var bikes in _cells.Values)
+        {
+            if (bikes.Length == 0 || Math.Abs(bikes[0].X - x) > 400 || Math.Abs(bikes[0].Y - y) > 400) continue;
+            foreach (var bike in bikes)
+            {
+                var d = (bike.X - x) * (bike.X - x) + (bike.Y - y) * (bike.Y - y);
+                if (d > nearest || Math.Abs(bike.Height - height) > 2.5 || down.Contains(bike.Key)) continue;
+                (best, nearest) = (bike, d);
+            }
+        }
+        return best;
     }
 
     public void Add(object cell, IReadOnlyList<Parked> bikes)

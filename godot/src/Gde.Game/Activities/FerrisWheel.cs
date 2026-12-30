@@ -15,7 +15,7 @@ internal sealed partial class FerrisWheel : Node3D
 
     private readonly Node3D _turning = new() { Position = new Vector3(0, Axle, 0) };
     private readonly Node3D[] _cabins = new Node3D[Gondolas];
-    private readonly Camera3D _camera = new() { Fov = 68, Far = 4000 };
+    private readonly Camera3D _camera = new() { Fov = 68, Near = 0.15f, Far = 4000 };
     private Camera3D? _previous;
     private double _turn, _ride;
 

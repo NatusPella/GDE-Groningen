@@ -44,6 +44,8 @@ internal sealed class Top5000Models : IModelPackage
     private const int Stone = 0xcdc8bd, Dark = 0x3a3c3e, Metal = 0x8c9196, Concrete = 0x9a978f, Light = 0xe3ddd0, Lead = 0x5f6a70,
         Copper = 0x5f8a7a, Slate = 0x3e4449, Glass = 0x7f8f99;
     private const int Detail = 0, Glazing = 1;
+    // the surface table of the hero builders (Colour.Pack) has brick as its group 1: glazing is packed as its glass
+    private static readonly int[] Packed = [HeroBuilder.Plain, HeroBuilder.Glass];
 
     private readonly record struct Edge(double Ax, double Ay, double Tx, double Ty, double Nx, double Ny, double Len)
     {
@@ -137,7 +139,7 @@ internal sealed class Top5000Models : IModelPackage
                         model.Pos.Add((float)p.Y);
                         model.Pos.Add((float)((double)(float)p.Z - y));
                     }
-                    model.Col.Add(Colour.Pack(Colour.Stored(Colour.Linear(t.Colour)), g));
+                    model.Col.Add(Colour.Pack(Colour.Stored(Colour.Linear(t.Colour)), Packed[g]));
                 }
             return model;
         }

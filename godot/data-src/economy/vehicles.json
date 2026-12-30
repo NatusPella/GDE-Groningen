@@ -1,5 +1,16 @@
 [
  {
+  "id": "escapade",
+  "kind": "car",
+  "shop": "",
+  "price": 0,
+  "starter": true,
+  "replace": 50,
+  "upgrades": "car",
+  "name": "economy.vehicle.escapade.name",
+  "desc": "economy.vehicle.escapade.desc"
+ },
+ {
   "id": "omafiets",
   "kind": "bike",
   "shop": "fietsen",

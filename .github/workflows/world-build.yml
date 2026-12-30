@@ -205,7 +205,7 @@ jobs:
           (cd "$RUNNER_TEMP/ruw" && sha256sum -c gde-province-cache.sha256)
           tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
 
-      # the builder is the JavaScript game, frozen at godot/legacy-js.ref once it left the tree (ADR 0122)
+      # the builder is the JavaScript game, frozen at godot/legacy-js.ref once it left the tree (ADR 0123)
       - name: Het JavaScript-spel klaarzetten en npm ci
         run: |
           js="$(node godot/scripts/legacy_js.mjs)"

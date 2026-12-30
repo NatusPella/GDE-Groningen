@@ -115,7 +115,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
 
     /// <summary>Whether this vehicle is somebody's own car: bought or their first one, not one from the street.</summary>
     public bool Owns(Vehicle v) =>
-        v.Spec.Family is VehicleFamily.Car or VehicleFamily.Truck && !v.Foreign && !fromStreet(v.Id);
+        v.Spec.Family is VehicleFamily.Car or VehicleFamily.Truck && !v.Foreign && !v.Lent && !fromStreet(v.Id);
 
     /// <summary>What the meter here would ask of this player now, in whole euros; null when there is nothing to buy.</summary>
     public (long Euros, int Minutes)? Offer(PlayerId player, WorldPos at, double now)
@@ -296,7 +296,7 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
         var fine = Math.Min(ParkingRules.Fine(warden.Ticket), wallet.Balance(warden.Owner));
         var reason = new TextKey("parking.ticket." + warden.Ticket.ToString().ToLowerInvariant());
         if (fine > 0) wallet.TrySpend(warden.Owner, fine, reason, context);
-        context.Publish(new ParkingNotice(warden.Owner, reason, fine));
+        context.Publish(new ParkingNotice(warden.Owner, fine > 0 ? reason : new TextKey("parking.ticket.waived"), fine));
         warden.Leaving = true;
         return false;
     }

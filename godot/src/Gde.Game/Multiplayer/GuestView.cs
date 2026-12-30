@@ -357,8 +357,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             {
                 var officer = Gde.Police.PoliceIds.Unit((int)id).Value;
                 if (crew is not null && crew.Out(officer, 0, pose.Position, out var stepping)) CrewFigure(people, grounded, officer, stepping, (int)id);
-                else people.Set(officer, grounded(pose.Position), pose.Heading, down ? 0 : 3, (int)id,
-                    action: down ? CharacterAction.Down : CharacterAction.Move);
+                else { people.Channel = Characters.StreetChannel.Police; people.Set(officer, grounded(pose.Position), pose.Heading, down ? 0 : 3, (int)id,
+                    action: down ? CharacterAction.Down : CharacterAction.Move); people.Channel = Characters.StreetChannel.None; }
                 people.Police(officer);
                 continue;
             }
@@ -417,6 +417,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                     | ((b.Lamps & 128) != 0 ? VehicleLights.Left : VehicleLights.None) | ((b.Lamps & 256) != 0 ? VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
+                    | (driven && b.Speed < -0.3 ? VehicleLights.Reversing : VehicleLights.None)
+                    | Models.With(VehicleLights.None, (Gde.Vehicles.LampParts)b.Broken)
                     | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
         }
     }

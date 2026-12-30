@@ -12,7 +12,7 @@ using Godot;
 
 namespace Gde.Game;
 
-/// <summary>Keys, and what E does where the player stands.</summary>
+/// <summary>Keys, and the ways of what E does where the player stands (the board is in Main.Interact.cs).</summary>
 public partial class Main
 {
     private const double BusReachM = 6;
@@ -39,6 +39,7 @@ public partial class Main
         {
             if (!MouseGrab.Looking) return;
             var (yaw, pitch) = _input.Look(motion);
+            _horizon.Looked();
             _cameraYaw += yaw;
             _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             return;
@@ -64,15 +65,16 @@ public partial class Main
         if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && (GaragePress(happened) || ForumPress(happened) || _interiors!.Press(happened))) return;
-        if (WeaponsReady && _combat!.Press(happened)) return;
-        if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
+        if (WeaponsReady && (WeaponKeyPressed(happened) || _combat!.Press(happened))) return;
+        if (RadioKeyPressed(happened)) return;
+        if (Is(_driving ? "vehicle_interact" : "foot_interact")) UseThing("interact");
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
         else if (Is("dialogue_skip")) _director?.PressSkip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
-        else if (_driving && Is("vehicle_radio_next")) _radioKey = 0;
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is("route_goal")) RouteToGoal();
+        else if (Is("story_travel")) TravelToGoal();
         else if (Is("quick_save")) _hud?.SaveQuick();
         else if (Is("quick_load")) _hud?.LoadQuick();
         else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
@@ -84,6 +86,7 @@ public partial class Main
     // an own marker on the current goal; the same key takes it away again
     private void RouteToGoal()
     {
+        _hud?.Brief();
         if (_session.Map.Waypoint(Me) is { } marked && (_goalMarker is not { } goal || Math.Abs(marked.X - goal.X) + Math.Abs(marked.Y - goal.Y) < 1))
             Send(new Gde.Atlas.ClearWaypoint(Me));
         else if (_goalMarker is { } to) Send(new Gde.Atlas.SetWaypoint(Me, to.X, to.Y));
@@ -117,64 +120,17 @@ public partial class Main
     /// </summary>
     private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY));
 
-    /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
-    private (string Prompt, Action Do)? Action()
+    // waiting for the story, on foot: wait for the night at the start of the step, or tap along with a hold
+    private (string Prompt, Action Do)? WaitAction()
     {
-        // at a lock E is for the lock, and only the lock's prompt shows
-        if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
-        if (DrachtenAction() is { } ride) return ride;
-        if (Guest) return FolkAction() ?? GuestAction();
-        // boats and aircraft have their own keys and prompts
-        if (_craft?.Active ?? false) return null;
-        if (OnJourney) return RideSkip();
-        if (FolkAction() is { } folk) return folk;
-        if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
-        if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
-        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
-        if (_hall is not null) return HallAction();
-        if (_driving)
-        {
-            if (Math.Abs(_speed) >= 1.5) return null;
-            // wanted at the paint shop: E sprays the car instead of getting out
-            if ((_session.Police.Status(Me).Stars > 0 || _session.Story.WaitsForRespray(Me)) && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
-            return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
-        }
-        var at = Focus;
-        if (!Carried && _session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
-        if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
-        if (HomeAction(at) is { } home) return home;
-        if (_cityLife?.Action(at) is { } outing) return outing;
-        if (PartsAction(at) is { } part) return part;
-        if (ParkingAction(at) is { } parking) return parking;
-        // the cars, trains and buses outside are not offered through a wall
-        if (UnderRoof) return null;
-        // in the middle of a game on foot the car next to it waits
-        if (_session.Activities.RunOf(Me) is not null) return null;
-        if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
-        if (RackBikeAction(at) is { } rack) return rack;
-        if (LineShiftAction(at) is { } shift) return shift;
-        if (TakeAction(at) is { } take) return take;
-        if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
-        if (TicketAction(at) is { } ticket) return ticket;
-        if (_session.Buses is { } buses)
-        {
-            var count = buses.Near(at, BusReachM, _busesNear);
-            for (var i = 0; i < count; i++)
-                if (_busesNear[i].AtStop)
-                {
-                    var id = _busesNear[i].Id;
-                    return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, id)));
-                }
-            // at the sign without a bus: pick a destination on the map and ride there (fasttravellive.js)
-            if (_session.Police.Status(Me).Stars == 0 && _nav is not null)
-                foreach (var stop in buses.Stops)
-                    if (at.DistanceTo(stop.Position) < 3)
-                        return (T("ui.transit.from_stop"), () => _nav!.OpenMap());
-        }
+        if (_driving || Carried || (_craft?.Active ?? false)) return null;
+        if (_session.Story.MissionOf(Me) is null && _session.Story.Missing(Me) == "night"
+            && _session.Story.CurrentStep(Me) is { Start: { } start } && start.Contains(Focus))
+            return (T("ui.story.wait_tonight"), WaitForNight);
+        if (_session.Story.CanHurry(Me, Focus))
+            return (T("ui.story.hurry"), () => Send(new HurryStoryHold(Me)));
         return null;
     }
-
-    private void Act() => Action()?.Do();
 
     private readonly Gde.Cutscenes.SkipHold _rideHold = new();
 

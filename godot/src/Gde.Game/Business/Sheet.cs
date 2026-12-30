@@ -3,7 +3,7 @@ using Gde.Core;
 namespace Gde.Game.Business;
 
 /// <summary>A button: a command for the simulation, or something local to the screen (selection).</summary>
-public sealed record Choice(string Label, ICommand? Command = null, bool Enabled = true, Action? Local = null);
+public sealed record Choice(string Label, ICommand? Command = null, bool Enabled = true, Action? Local = null, bool Chosen = false);
 
 /// <summary><paramref name="Meter"/>, from 0 to 1, is drawn as a ring before the line: how far, without a percentage.</summary>
 public sealed record Row(string Text, bool Heading, IReadOnlyList<Choice> Choices, double? Meter = null, string? Figure = null, Func<string, Choice>? Entry = null);

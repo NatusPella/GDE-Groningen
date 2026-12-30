@@ -34,10 +34,10 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Whether a building or water stands there; an aircraft that is put down turns to a free run-up.</summary>
     public Func<double, double, bool>? RunBlocked { get; set; }
 
-    public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
+    public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false, bool lent = false)
     {
         var v = Make(new EntityId(_nextId++), catalog[specId]);
-        (v.X, v.Y, v.Heading, v.Foreign, v.Street) = (x, y, heading, foreign, foreign);
+        (v.X, v.Y, v.Heading, v.Foreign, v.Street, v.Lent) = (x, y, heading, foreign, foreign, lent);
         v.Z = world.GroundHeight(x, y);
         _vehicles.Add(v);
         AddRear(v);
@@ -141,6 +141,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Find(id) is not { } v) return;
         v.Health = 100;
         v.Dents = default;
+        v.Lamps = LampParts.None;
         v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
         v.AlarmLeft = 0;
         v.BurnLeft = 0;
@@ -181,7 +182,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is Gde.Activities.ActivityRestarted again) Replace(again, context);
-        if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is VehicleStruck struck && Find(struck.Vehicle) is { } aimed && Guarded?.Invoke(struck.Attacker, aimed) != true) Shot(struck, context);
         if (happened is VehicleDoused doused) Douse(doused.Vehicle);
         if (happened is Explosion blast) Blasted(blast, context);
         if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
@@ -206,8 +207,34 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private void Shot(VehicleStruck struck, SimContext context)
     {
         if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
+        if (struck.Where is { } at)
+        {
+            var (ahead, right) = Local(v, at.X, at.Y);
+            v.Lamps |= VehicleLamps.Shot(ahead, right, v.Lamps);
+        }
         v.Health = Math.Max(0, v.Health - struck.Damage);
         if (v.Health <= 0) Wreck(v, context);
+    }
+
+    /// <summary>A hit from the world at (x, y): breaks the lamps on that corner.</summary>
+    internal static void Strike(Vehicle v, double x, double y, double closing)
+    {
+        var (ahead, right) = Local(v, x, y);
+        var hit = VehicleLamps.Crash(ahead, right, closing);
+        if ((hit & ~v.Lamps) == 0) return;
+        v.Lamps |= hit;
+        // a broken lamp is work for the garage, however soft the knock was
+        v.Health = Math.Min(v.Health, 99);
+    }
+
+    // the direction towards a point, as (ahead, right) with the longer of the two at most one
+    private static (double Ahead, double Right) Local(Vehicle v, double x, double y)
+    {
+        double dx = x - v.X, dy = y - v.Y, c = Math.Cos(v.Heading), s = Math.Sin(v.Heading);
+        double half = Math.Max(0.3, v.Spec.Length / 2), wide = Math.Max(0.2, v.Spec.Radius);
+        double ahead = (dx * c + dy * s) / half, right = (-dx * s + dy * c) / wide;
+        var over = Math.Max(1, Math.Max(Math.Abs(ahead), Math.Abs(right)));
+        return (ahead / over, right / over);
     }
 
     private const int DouseHits = 28;
@@ -229,10 +256,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         var reach = 9 * scale;
         foreach (var v in Vehicles)
         {
-            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat) continue;
+            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat || Guarded?.Invoke(blast.Attacker, v) == true) continue;
             double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > reach) continue;
             var k = 1 - d / reach;
+            Strike(v, blast.Where.X, blast.Where.Y, 14 * k * scale);
             if (d > 0.1) { v.DriftX += dx / d * 4 * k; v.DriftY += dy / d * 4 * k; }
             if (v.Disabled) { v.BurnLeft -= 6 * k; continue; }
             v.Health = Math.Max(0, v.Health - 90 * k * scale);
@@ -257,6 +285,12 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Whether this vehicle is not for this player, for example the mission vehicle of another story group.</summary>
     public Func<PlayerId, Vehicle, bool>? Reserved { get; set; }
 
+    /// <summary>
+    /// Whether this vehicle is safe from what this player shoots or blows up (passive mode covers property too);
+    /// no player means a blast nobody can be named for.
+    /// </summary>
+    public Func<PlayerId?, Vehicle, bool>? Guarded { get; set; }
+
     private void Enter(EnterVehicle command, SimContext context)
     {
         if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not null) return;
@@ -264,7 +298,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (v.Wrecked || v.Disabled || v.Sink != SinkPhase.None) { Refuse(player.Id, "broken", context); return; }
         if (Reserved?.Invoke(player.Id, v) == true) { Refuse(player.Id, "reserved", context); return; }
         if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
-        if (Math.Abs(v.Speed) > EnterSpeed) { Refuse(player.Id, "moving", context); return; }
+        // a slow cyclist of the Ommeland can be taken off the bike
+        if (Math.Abs(v.Speed) > (v.Passing && v.Spec.Family == VehicleFamily.Bicycle ? Gde.Traffic.TrafficSystem.TakeBikeSpeed : EnterSpeed)) { Refuse(player.Id, "moving", context); return; }
         if (v.Locked && !PickLock(v, player, context)) return;
         var seat = command.Seat;
         if (seat < 0)

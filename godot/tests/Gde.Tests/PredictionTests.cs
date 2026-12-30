@@ -45,6 +45,7 @@ public static class PredictionTests
                 w.Byte(0);
                 w.Byte(0);
                 w.I32(0);
+                w.U16(0);
                 VehicleRecord.WritePredicted(w, v);
             }
         }
@@ -57,11 +58,12 @@ public static class PredictionTests
         public readonly VehicleSystem Vehicles, Guests;
         public readonly HostSession Host;
         public readonly ClientSession Client;
-        public readonly MemoryLink Link = new(Latency, Jitter, Loss, 11);
+        public readonly MemoryLink Link;
         public int Stamp;
 
-        public Rig()
+        public Rig(double latency = Latency)
         {
+            Link = new(latency, Jitter, Loss, 11);
             Vehicles = new VehicleSystem(VehicleTests.Catalog(), World);
             Guests = new VehicleSystem(VehicleTests.Catalog(), World);
             Sim.Add(Vehicles);
@@ -183,6 +185,33 @@ public static class PredictionTests
         Check.That(d.Delay > 0 && d.PlainDelay > d.Delay + 0.3, "not at once");
         Check.That(d.Correction < 0.5, $"jumped {d.Correction}");
         Check.That(d.Final < 4, $"ended {d.Final} m off");
+    }
+
+    [Test]
+    public static void TheOwnCarIsStillCorrectedOnAVerySlowLine()
+    {
+        var rig = new Rig(latency: 1.2);
+        // on this line getting in takes longer than Seat waits
+        rig.Run(3);
+        var car = rig.Vehicles.Spawn("mug", 0, 0);
+        rig.Sim.Enqueue(new EnterVehicle(rig.Client.Player, car.Id));
+        rig.Run(4);
+        Check.Equal<PlayerId?>(rig.Client.Player, car.Driver, "the guest is not at the wheel");
+        var prediction = new DrivePrediction(rig.Guests);
+        var input = new DriveInput { Assist = true, GearDown = true };
+        for (var i = 0; i < 360; i++)
+        {
+            input.Stamp = ++rig.Stamp;
+            rig.Client.Submit(new DriveCommand(rig.Client.Player, Stamp: input.Stamp));
+            rig.Step();
+            // the host pushes it aside; the guest only hears of it through the corrections
+            if (i == 120) car.X += 4;
+            if (!rig.Latest(car.Id, out var told, out _)) continue;
+            prediction.Correct(car.Id, told.Spec, told.Position, told.Heading, told.Speed, told.Flight, told.Stamp);
+            prediction.Step(input, Dt);
+        }
+        var off = prediction.Position.DistanceTo(car.Position);
+        Check.That(off < 0.5, $"still {off:0.0} m off the host");
     }
 
     [Test]

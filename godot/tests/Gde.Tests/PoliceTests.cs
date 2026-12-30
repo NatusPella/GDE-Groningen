@@ -25,7 +25,8 @@ public static class PoliceTests
 
     private sealed class Surroundings : IPoliceSurroundings
     {
-        public bool Blind, Witness, Vehicle, Untouchable;
+        public bool Blind, Witness, Vehicle, Untouchable, Flying;
+        public bool Airborne(PlayerId player) => Flying;
         public bool CannotBeArrested(PlayerId player) => Untouchable;
         public int Look;
         public bool SightClear(WorldPos from, WorldPos to) => !Blind;
@@ -341,6 +342,43 @@ public static class PoliceTests
         public void On(IEvent happened, SimContext context) { }
     }
 
+    // runs until an officer has a grip and hands back the game at that moment
+    private static Game Grabbed()
+    {
+        var g = new Game();
+        g.Star(One);
+        for (var i = 0; i < 90 * 30 && g.Police.Status(One).ArrestProgress == 0; i++) g.Step();
+        Check.That(g.Police.Status(One).ArrestProgress > 0, "nobody took hold");
+        return g;
+    }
+
+    [Test]
+    public static void AnArrestIsAnnouncedAndTakesSeconds()
+    {
+        var g = Grabbed();
+        g.Run(PoliceRules.FootBustTime - 0.5);
+        Check.That(!g.Events.OfType<PlayerArrested>().Any(), "taken without time to run");
+        Check.Equal(1, g.Events.Count(e => e is PoliceNotice n && n.Text == PoliceText.Grabbed), "warned once");
+        Check.That(g.Police.Status(One).ArrestProgress is > 0.7 and < 1, "the bar fills");
+        g.Run(1);
+        Check.That(g.Events.OfType<PlayerArrested>().Any(), "never arrested");
+    }
+
+    [Test]
+    public static void RunningBreaksTheGrip()
+    {
+        var g = Grabbed();
+        g.Run(1);
+        var at = g.Sim.Find(One)!.Position;
+        for (var i = 1; i <= 60; i++)
+        {
+            g.Move(One, at.X + i * 0.23, at.Y);
+            g.Step();
+        }
+        Check.That(!g.Events.OfType<PlayerArrested>().Any(), "arrested while running");
+        Check.Equal(0.0, g.Police.Status(One).ArrestProgress);
+    }
+
     [Test]
     public static void ArrestSeizesFreshLoot()
     {
@@ -349,6 +387,27 @@ public static class PoliceTests
         g.Star(One);
         g.Run(90);
         Check.Equal(640L, g.Wallet.Balance(One));
+    }
+
+    [Test]
+    public static void LogicFixAHoveringHelicopterIsNotArrestedFromTheGround()
+    {
+        var g = new Game();
+        g.Around.Vehicle = g.Around.Flying = true;
+        g.Star(One);
+        g.Run(90);
+        Check.That(!g.Events.OfType<PlayerArrested>().Any(), "arrested in the air");
+    }
+
+    [Test]
+    public static void LogicFixSleepingDoesNotEndAChase()
+    {
+        var g = new Game();
+        g.Star(One);
+        Check.Equal(PolicePhase.Chase, g.Police.Status(One).Phase);
+        g.Sim.Publish(new Gde.Environment.TimeSkipped(Gde.Environment.SkipKind.Sleep, 1, 23, 2, 7));
+        g.Step();
+        Check.Equal(1, g.Stars(One));
     }
 
     [Test]

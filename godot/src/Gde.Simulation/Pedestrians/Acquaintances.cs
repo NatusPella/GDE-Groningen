@@ -124,7 +124,8 @@ public sealed class Acquaintances(LifeContent content) : ISystem, Gde.Saving.IAd
         for (var i = _notes.Count - 1; i >= 0; i--)
         {
             var note = _notes[i];
-            if (today <= note.Day) continue;
+            // any other day will do: a note can come along from a world with another calendar
+            if (today == note.Day) continue;
             var player = new PlayerId(note.Player);
             if (context.Find(player) is not { Connected: true }) continue;
             _notes.RemoveAt(i);

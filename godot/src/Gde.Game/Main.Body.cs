@@ -15,6 +15,7 @@ public partial class Main
     private readonly Solid[] _solids = new Solid[128];
     private readonly SphereShape3D _lens = new() { Radius = 0.25f };
     private PhysicsShapeQueryParameters3D? _sight;
+    private RayCast3D? _ray;
 
     private void Walk(double delta)
     {
@@ -25,10 +26,13 @@ public partial class Main
     }
 
     private readonly Gde.Moves.LandDust _landDust = new();
+    // the view gives in for a moment where the feet land
+    private double _landDip;
 
     private void WalkBody(double delta)
     {
         _walkSpeed = 0;
+        _landDip *= Math.Exp(-delta * 9);
         var jump = _jumpPressed && !Capturing;
         _jumpPressed = false;
         // the pole: hold to charge, let go to jump
@@ -93,6 +97,7 @@ public partial class Main
         var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole, _options.Glide && !frozen && Held("foot_jump")), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
         if (_landDust.Step(body.Speed, impact, _stance.Crouching, delta) is > 0 and var puffs) _effects.FootDust(body.X, body.Y, body.Z, puffs);
+        if (impact >= Gde.Moves.LandDust.LandFrom) _landDip = Math.Min(0.22, impact * 0.028) * Math.Min(1, (double)_shake);
         if (body.VaultRefused) _hud?.Say("moves.pole.short");
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
         if (pace > 0 || body.Speed > 0 || body.Climbing || body.Vaulting) Face(body.Facing, body.Speed);
@@ -158,6 +163,16 @@ public partial class Main
         _sight ??= new PhysicsShapeQueryParameters3D { Shape = _lens };
         _sight.Transform = new Transform3D(Basis.Identity, pivot);
         _sight.Motion = wanted - pivot;
-        return GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
+        var swept = (double)GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
+        // the swept ball ignores what it already touches where it starts (a car against a facade), and the camera
+        // ended up inside the house: a ray from the same spot does not. A node, so that asking costs no allocation
+        var length = (wanted - pivot).Length();
+        if (length < 0.01f) return swept;
+        if (_ray is null) AddChild(_ray = new RayCast3D { Enabled = false, TopLevel = true, CollisionMask = uint.MaxValue });
+        _ray.GlobalPosition = pivot;
+        _ray.TargetPosition = wanted - pivot;
+        _ray.ForceRaycastUpdate();
+        if (!_ray.IsColliding()) return swept;
+        return Math.Min(swept, Math.Max(0, (pivot.DistanceTo(_ray.GetCollisionPoint()) - _lens.Radius) / length));
     }
 }

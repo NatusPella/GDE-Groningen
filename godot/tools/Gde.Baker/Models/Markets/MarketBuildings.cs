@@ -35,7 +35,7 @@ internal sealed partial class MarketModels
             {
                 MarketKit.Ebox(b, e, e.Len / 2, 0.5, e.Len - 0.6, 3.0, 0.05, 0x3a2c22, Plain, 0.02);
                 MarketKit.Ebox(b, e, e.Len / 2, 0.6, e.Len - 0.9, 2.8, 0.05, PaneColour, Glass, 0.05);
-                MarketKit.Ebox(b, e, e.Len / 2, 3.45, e.Len - 0.9, 0.4, 0.05, 0xb35a3a, Glass, 0.06);
+                MarketKit.Ebox(b, e, e.Len / 2, 3.45, e.Len - 0.9, 0.4, 0.05, 0xb35a3a, Plain, 0.06);
                 MarketKit.Ebox(b, e, e.Len / 2, 3.55, e.Len - 0.2, 0.18, 1.1, 0x4a3324, Plain, 0.05);
                 foreach (var t in (ReadOnlySpan<double>)[0.4, e.Len - 0.4]) MarketKit.Ebox(b, e, t, 3.0, 0.25, 0.55, 0.9, stone, Plain, 0.05);
             }

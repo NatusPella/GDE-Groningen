@@ -69,6 +69,29 @@ public static class FreightChainTests
         table.Run(0.3);
         table.Client.Submit(new ReceiveFreightCommand(guest, game.FreightChains.Chains[0].Id));
         table.Run(0.3);
+        Check.Equal(1, game.FreightChains.Chains.Count, "over land the carrier has to drive there");
+
+        var at = game.Simulation.Players.First(p => p.Id == guest).Position;
+        var van = game.Vehicles.Spawn("klusbus", at.X + 5, at.Y);
+        game.Simulation.Players.First(p => p.Id == host).Position = van.Position;
+        game.Simulation.Enqueue(new Gde.Vehicles.EnterVehicle(host, van.Id));
+        table.Run(0.5);
+        table.Client.Submit(new ReceiveFreightCommand(guest, game.FreightChains.Chains[0].Id));
+        table.Run(0.3);
         Check.Equal(1, game.Economy.Shop.Food(guest, food), "back with the shipper");
+    }
+
+    [Test]
+    public static void NoMapJumpDuringWork()
+    {
+        var table = new GuestActionTests.Table();
+        var host = new PlayerId(1);
+        var game = table.Game;
+        Check.That(game.Map.JumpBlock!(host) is null, "free");
+        // a new game keeps the taxi closed until the story opens it
+        game.Gate.OpenEverything(host);
+        game.Simulation.Enqueue(new StartJobCommand(host, "taxi"));
+        table.Run(0.3);
+        Check.Equal("map.travel.jump_busy", game.Map.JumpBlock!(host)?.Id);
     }
 }

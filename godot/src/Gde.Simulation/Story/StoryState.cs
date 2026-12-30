@@ -19,6 +19,8 @@ public sealed partial class StoryRun
     public int Count { get; internal set; }
     public double Held { get; internal set; }
     public double TimeLeft { get; internal set; }
+    /// <summary>The clock as it stood when each stage (or its latest waypoint or count) began: a retry gets that back.</summary>
+    internal Dictionary<int, double> StageClocks { get; } = [];
     public double Damage { get; internal set; }
     /// <summary>Started with the light help: more time, a wider meter, a chase that lets go later.</summary>
     public bool Help { get; internal set; }
@@ -35,6 +37,8 @@ public sealed partial class StoryRun
     internal double Age { get; set; }
     internal double StageAge { get; set; }
     internal double SceneSeconds { get; set; }
+    /// <summary>Seconds of double speed left from a tap (<see cref="HoldHurry"/>); not saved.</summary>
+    internal double Hurried { get; set; }
     public IReadOnlyList<PlayerId> Members => MemberList;
     internal List<PlayerId> MemberList { get; } = [];
     internal HashSet<string> Seen { get; } = [];

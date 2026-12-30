@@ -108,6 +108,22 @@ public static class HomeGarageTests
     }
 
     [Test]
+    public static void LogicFixALentCarDoesNotBecomeTheOwnCarOfThatModel()
+    {
+        var data = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src"));
+        var session = new GameSession(Check.World(), data, Path.GetTempPath());
+        var me = new PlayerId(1);
+        var (dx, dy) = HomeGaragePlan.DoorCentre;
+        session.Simulation.Join(me, "een").Position = new WorldPos(dx + 900, dy);
+        Check.That(session.Economy.Garage.Import(me, "mug", [], false, null, 100, 0, false), "owns a mug");
+        var lent = session.Vehicles.Spawn("mug", dx + 900, dy, lent: true);
+        session.Simulation.Enqueue(new EnterVehicle(me, lent.Id, 0));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(session.Vehicles.VehicleOf(me) is not null, "got in");
+        Check.That(session.Owned.OwnerOf(lent.Id) is null, "coupled to the own car");
+    }
+
+    [Test]
     public static void TheDoorIsAWallWhileItIsDown()
     {
         var open = false;

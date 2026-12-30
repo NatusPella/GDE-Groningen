@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Gde.World;
 using System.Text.Json;
 using Gde.Core;
@@ -526,5 +527,48 @@ public static class UiFirstStepTests
         Check.That(Math.Abs(east.Arrow - Math.PI / 2) < 1e-9 && east.Wind == 2 && Math.Abs(east.North) < 1e-9 && east.Metres == 100, $"{east}");
         var south = Bearing.To(0, 0, 0, 50, 0);
         Check.That(Math.Abs(south.Arrow) < 1e-9 && south.Wind == 4, $"{south}");
+    }
+
+    [Test]
+    public static void NewsOfAnOpenedWorldWaitsItsTurn()
+    {
+        var told = "";
+        var lessons = new Lessons(() => told, s => told = s);
+        var walking = new LessonMoment(false, false, false, false, false, false);
+        lessons.Update(Lessons.Pause, walking, false);
+        var first = lessons.Current;
+        lessons.News(Lessons.Opened + "taxi");
+        lessons.News(Lessons.Opened + "taxi");
+        lessons.Update(1, walking, false);
+        Check.Equal(first, lessons.Current, "one card at a time");
+        lessons.Update(Lessons.Show, walking, false);
+        lessons.Update(Lessons.Pause, walking with { Wanted = true }, false);
+        Check.That(lessons.Current != "open.taxi", "not during a chase");
+        lessons.Clear();
+        lessons.News(Lessons.Opened + "taxi");
+        lessons.Update(Lessons.Pause, walking, false);
+        Check.Equal("open.taxi", lessons.Current);
+
+        lessons.Clear();
+        lessons.Quiet = true;
+        lessons.News(Lessons.Opened + "bus");
+        lessons.Update(Lessons.Pause, walking, false);
+        Check.Equal("open.bus", lessons.Current, "with explanations off the news still comes");
+        lessons.Update(Lessons.Show, walking, false);
+        lessons.Update(Lessons.Pause, walking, false);
+        Check.Equal(null, lessons.Current, "and no lesson");
+    }
+
+    [Test]
+    public static void EveryWorldOfTheUnlockTableHasANameAndALine()
+    {
+        var Root = () => RulesSource.Godot;
+        var data = Gde.Progress.UnlockData.Parse(File.ReadAllText(Path.Combine(Root(), "data-src", "progress", "unlock.json")));
+        var texts = JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "text", "unlock.nl.json")))!.AsObject();
+        var worlds = data.Worlds.Select(w => w.Id).ToHashSet();
+        foreach (var world in worlds)
+            Check.That(texts.ContainsKey("unlock." + world) && texts.ContainsKey("unlock.name." + world), "no text for " + world);
+        foreach (var (of, world) in data.Jobs.Concat(data.Activities))
+            Check.That(worlds.Contains(world), of + " belongs to a world that is not in the table: " + world);
     }
 }

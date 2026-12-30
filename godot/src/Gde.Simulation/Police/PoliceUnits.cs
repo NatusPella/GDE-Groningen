@@ -585,7 +585,7 @@ public sealed partial class PoliceSystem
     /// <summary>PIT-style: a fleeing vehicle is rammed now and then, a two-wheeler far more often.</summary>
     private bool Ramming(Unit u, PlayerFile file, Player player, double distance, bool inVehicle, bool direct, SimContext context)
     {
-        if (u.Kind is not (PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor) || !inVehicle || file.Searching)
+        if (u.Kind is not (PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor) || !inVehicle || file.Searching || _surroundings.Airborne(file.Player))
         {
             u.RamUntil = 0;
             return false;

@@ -90,10 +90,11 @@ public partial class Main
         _countrysideView.Dust = _effects.FarmDust;
         _countrysideView.Ploughing = (x, y) => _explore?.Plough(x, y);
         AddChild(_countrysideView);
-        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY), _streamer.Covers));
         if (_session.Outdoor is { } outdoor)
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
-                (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart")));
+                (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart"))
+                { Taken = key => _session.Breakables.Broken.ContainsKey(key) });
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks, Dries = T("vervoer.dries") };
     }
 
@@ -153,8 +154,8 @@ public partial class Main
             if (unit.Kind == PoliceUnitKind.Foot)
             {
                 if (CrewOut(PoliceFoot + unit.Id, 0, unit.Position, out var stepping)) CrewFigure(PoliceFoot + unit.Id, stepping, unit.Id);
-                else _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
-                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move);
+                else { _people.Channel = Characters.StreetChannel.Police; _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
+                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
@@ -167,16 +168,16 @@ public partial class Main
         {
             _people.Dress(Wardens + warden.Vehicle, WardenShirt, UniformTrousers);
             var writing = !warden.Leaving && warden.Writing > 0;
-            _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
-                writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move);
+            { _people.Channel = Characters.StreetChannel.Street; _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
+                writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
         }
         if (_session.Hitchhiker is { Waiting: { } thumb } hitch)
-            _people.Set(Hitchhikers, Grounded(thumb), 0, 0, hitch.Seed, AgeGroup.Adult, CharacterAction.Talk);
+            { _people.Channel = Characters.StreetChannel.Street; _people.Set(Hitchhikers, Grounded(thumb), 0, 0, hitch.Seed, AgeGroup.Adult, CharacterAction.Talk); _people.Channel = Characters.StreetChannel.None; }
         foreach (var rage in _session.Rage.Rages)
         {
             if (CrewOut(AngryDrivers + rage.Player.Value, rage.Car, rage.Position, out var stepping)) CrewFigure(AngryDrivers + rage.Player.Value, stepping, (int)rage.Car);
-            else _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
-                AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
+            else { _people.Channel = Characters.StreetChannel.Street; _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
+                AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
         }
         CrewLeaving();
         var quake = _session.Services.Incidents.Quake;
@@ -277,18 +278,19 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        SetNearPlane();
         LeanCamera(delta);
         LogCamera(delta);
         ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
-        var weather = _session.Weather.At(FocusX, FocusY);
+        var (clock, weather) = PictureSky(_session.Weather.At(FocusX, FocusY));
         _atmosphere.Film = _director?.Light;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
             _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
-        _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
+        _atmosphere.Update(clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
-        Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
+        Models.SetNight((float)Gde.Environment.Looks.Headlights(clock.Night, weather.Rain, weather.Mist));
         FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {
@@ -332,7 +334,7 @@ public partial class Main
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
         }
-        else if (_trailer is not null || FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        else if (_trailer is not null || FirstPerson || (_lookout?.Active ?? false) || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;

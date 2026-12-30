@@ -184,7 +184,9 @@ public sealed class GreenField(World3D world)
         done.Patch.Near = IsNear(done.Patch, x, y);
         foreach (var group in done.Plants.GroupBy(p => p.Type))
         {
-            var plants = group.Where(p => !Holed(done.Patch.X + p.X, done.Patch.Y + p.Z)).ToList();
+            // the deck of the museum is paved, the aerial photo under it says grass
+            var plants = group.Where(p => !Holed(done.Patch.X + p.X, done.Patch.Y + p.Z) && !Gde.World.MuseumDeck.Has(done.Patch.X + p.X, done.Patch.Y + p.Z)
+                && !Gde.World.EeldeRunway.Paved(done.Patch.X + p.X, done.Patch.Y + p.Z)).ToList();
             if (plants.Count == 0) continue;
             var multi = new MultiMesh
             {

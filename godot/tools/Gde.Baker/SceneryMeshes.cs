@@ -19,6 +19,11 @@ internal sealed partial class TileBaker
         foreach (var item in scenery.Decor[tile]) Decorate(item);
     }
 
+    private List<Lane>? _carriageways;
+
+    private List<Lane> Carriageways => _carriageways ??= _roads.Where(r => Cars(r) && !r.Tunnel)
+        .SelectMany(r => Enumerable.Range(1, r.Points.Length - 1).Select(i => new Lane(r.Points[i - 1], r.Points[i], r.Half))).ToList();
+
     // yaw that turns +Z, the front of a line of text, to the given direction
     private static float Facing(Vector2 normal) => MathF.Atan2(normal.X, normal.Y);
 
@@ -63,7 +68,7 @@ internal sealed partial class TileBaker
     private void Traffic(TrafficSign sign)
     {
         if (!scenery.Types.TryGetValue(sign.Id, out var type)) return;
-        var at = Local(new Point(sign.X, sign.Y));
+        var at = SignClearance.Aside(Local(new Point(sign.X, sign.Y)), sign.Angle, Carriageways, (float)type.Width / 2);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var normal = new Vector2(MathF.Cos(sign.Angle), MathF.Sin(sign.Angle));
@@ -92,16 +97,18 @@ internal sealed partial class TileBaker
 
     private static uint PackedColour(int colour) => Style.Rgb(colour);
 
+    public const float BoardWidth = 2.2f;
+
     private void PlaceName(PlaceBoard board)
     {
-        var at = Local(new Point(board.X, board.Y));
+        var at = SignClearance.Aside(Local(new Point(board.X, board.Y)), board.Angle, Carriageways, BoardWidth / 2);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var travel = new Vector2(MathF.Cos(board.Angle), MathF.Sin(board.Angle));
         var normal = -travel;
         var across = new Vector2(normal.Y, -normal.X);
         var ground = Standing(at);
-        const float width = 2.2f, height = 0.64f, middle = 1.85f;
+        const float width = BoardWidth, height = 0.64f, middle = 1.85f;
         foreach (var u in (ReadOnlySpan<float>)[-0.8f, 0.8f])
             Geometry.Box(mesh, at + across * u - normal * 0.05f, ground, ground + middle, 0.045f, 0.045f, 0, PostGrey);
         Rectangle(mesh, at, ground + middle, normal, 0.01f, 0, 0, width / 2, height / 2, SignWhite);
@@ -116,7 +123,7 @@ internal sealed partial class TileBaker
 
     private void Signpost(Post post)
     {
-        var at = Local(new Point(post.X, post.Y));
+        var at = SignClearance.Aside(Local(new Point(post.X, post.Y)), post.Angle, Carriageways, post.Width / 2);
         var cell = Cell(at);
         var mesh = Mesh(cell, MeshKind.Detail);
         var travel = new Vector2(MathF.Cos(post.Angle), MathF.Sin(post.Angle));

@@ -29,7 +29,9 @@ public partial class CharacterRenderer
             var distance = to.Length();
             if (distance > Far || (distance > Near && to.Dot(forward) < 0)) continue;
             if (!_extras.TryGetValue(still.Id, out var person)) person = _extras[still.Id] = New(still.Id);
-            if (person.Seed != still.Seed) Ordinary(person, still.Seed, AgeGroup.Adult);
+            if (Lead(still.Seed) is { } lead) Wear(person, lead, still.Seed);
+            else if (person.Seed != still.Seed) Ordinary(person, still.Seed, AgeGroup.Adult);
+            if (_dressed.Count > 0) Kit(person);
             var look = person.Look;
             var range = _rigs[look.Rig].Clips[(int)still.Clip];
             // everybody a little out of step

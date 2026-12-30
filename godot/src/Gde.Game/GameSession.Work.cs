@@ -12,9 +12,12 @@ public sealed partial class GameSession
     public KadeSystem Kade { get; private set; } = null!;
     public SailingJobSystem Sailing { get; private set; } = null!;
 
+    /// <summary>The day of play that the books and daily limits run on; sleeping does not move it.</summary>
+    public int PlayedDay => Gde.Economy.EconomyMath.PlayedDay(Simulation.TickCount);
+
     private void AddWork()
     {
-        Simulation.Add(CashVans = new CashVanSystem(Vehicles, Economy.Wallet, Police, () => Clock.Day) { Exempt = StoryWorld.IsMissionVehicle });
+        Simulation.Add(CashVans = new CashVanSystem(Vehicles, Economy.Wallet, Police) { Exempt = StoryWorld.IsMissionVehicle });
         Simulation.Add(new TunedMopedSystem(Vehicles));
         Simulation.Add(new StoryOutfitSystem(Story, Wardrobe));
         Simulation.Add(Kade = new KadeSystem(Vehicles, Economy.Wallet, KadeRoute.Load(Path.Combine(GameDirectory, "vaarnet.json")),

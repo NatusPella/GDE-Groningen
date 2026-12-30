@@ -106,6 +106,7 @@ public partial class Main
             Stars = stars,
             Crashed = _crashed,
             Step = _session.Story.CurrentStep(Me)?.Id,
+            Long = _driving && _goalMarker is { } goal && goal.DistanceTo(Focus) > Banter.LongRide,
         }, delta, _speak);
         _crashed = false;
 

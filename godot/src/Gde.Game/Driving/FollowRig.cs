@@ -17,6 +17,21 @@ public readonly record struct FollowRig(double Radius, double Eye, double Ahead)
 
     public static readonly FollowRig Foot = new(Orbit, FootEye, 0);
 
+    /// <summary>
+    /// The view that shows the world (the setting "classic camera" turns it off): this much lower than the player's own
+    /// tilt, hanging a little further back and looking past the player, so that facades and sky come into the picture.
+    /// All three are fixed for a vehicle: nothing here moves with speed.
+    /// </summary>
+    public static readonly double ScenicDrop = 7 * Math.PI / 180;
+
+    public const double ScenicArm = 1.1;
+
+    /// <summary>
+    /// How far past the player the scenic view looks. At the wheel much less: looking further ahead pushes the vehicle
+    /// down the picture, behind the cards at the bottom of the screen.
+    /// </summary>
+    public double ScenicAhead(bool driving) => Math.Max(Ahead, Radius * (driving ? 0.2 : 0.45));
+
     /// <param name="roof">Height of the model in metres.</param>
     public static FollowRig Of(VehicleSpec spec, double roof)
     {

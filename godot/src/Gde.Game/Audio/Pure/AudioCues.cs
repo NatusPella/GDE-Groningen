@@ -77,20 +77,28 @@ public static partial class AudioCues
             case VehicleExploded e: Add("synth_explosion", e.Where); break;
             case Explosion e: Add(e.Carbid ? "synth_carbid" : "synth_explosion", e.Where); break;
             case WeaponFired e:
-                if (Shot(e.Weapon) is { } shot) Add(shot, e.From);
+                if (Shot(e.Weapon) is { } shot)
+                {
+                    cues.Add(new Cue(shot.Key, e.From, shot.Gain, Pitch: shot.Pitch));
+                    if (shot.Echo > 0) cues.Add(new Cue("synth_gun_echo", e.From, shot.Echo, 0.03, shot.Pitch));
+                }
                 break;
             case MeleeSwung e: At("synth_swing", places.Player(e.Player)); break;
             case WeaponHit e:
                 var gun = Shot(e.Weapon) is not null;
+                // water only wets: it neither rings nor thuds
+                if (e.Weapon == "waterpistool") break;
                 Add(e.Surface switch
                 {
                     HitSurface.Vehicle => "synth_clank",
-                    HitSurface.Body or HitSurface.Block => "synth_punch",
+                    HitSurface.Body => gun ? "synth_hit_body" : "synth_punch",
+                    HitSurface.Block => "synth_punch",
                     _ => gun ? "synth_ricochet" : "synth_punch",
                 }, e.Where);
                 break;
             case WeaponPickedUp e when e.Player == me: Add("ui_item_pickup"); break;
             case WeaponChanged e when e.Player == me: Add("ui_item_equip"); break;
+            case CombatNotice e when e.Player == me && e.Text == CombatText.Empty: Add("synth_dry"); break;
             case PedestrianImpact e:
                 Add("synth_punch", e.From);
                 Add("npc_gasp", e.From, delay: 0.15);
@@ -162,13 +170,20 @@ public static partial class AudioCues
         More(happened, me, places, cues);
     }
 
-    private static string? Shot(string weapon) => weapon switch
+    // one voice per family of guns, set apart by pitch and weight (GUN_BUF of game/js/audio.js); only the
+    // rapid ones go without the slap-back, which would pile up
+    private static (string Key, double Gain, double Pitch, double Echo)? Shot(string weapon) => weapon switch
     {
-        "pistol" or "revolver" => "synth_pistol",
-        "uzi" or "karabijn" or "mitrailleur" => "synth_rapid",
-        "shotgun" or "dubbelloops" or "jachtgeweer" => "synth_shotgun",
-        "waterpistool" => "synth_water",
-        "vuurwerk" => "vuurwerk_knal",
+        "pistol" => ("synth_gun_pistol", 0.85, 1, 0.2),
+        "revolver" => ("synth_gun_pistol", 0.95, 0.8, 0.3),
+        "uzi" => ("synth_gun_rapid", 0.6, 1, 0),
+        "karabijn" => ("synth_gun_rapid", 0.72, 0.82, 0),
+        "mitrailleur" => ("synth_gun_rapid", 0.78, 0.7, 0),
+        "shotgun" => ("synth_gun_shotgun", 0.95, 1, 0.3),
+        "jachtgeweer" => ("synth_gun_shotgun", 1, 0.72, 0.3),
+        "dubbelloops" => ("synth_gun_shotgun", 1, 0.9, 0.3),
+        "waterpistool" => ("synth_water", 1, 1, 0),
+        "vuurwerk" => ("vuurwerk_knal", 1, 1, 0),
         _ => null,
     };
 

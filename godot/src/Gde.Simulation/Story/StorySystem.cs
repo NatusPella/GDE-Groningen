@@ -118,6 +118,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             case SceneFinished scene: Watched(State(scene.Player), scene.Scene, context); break;
             case ChooseOption choice: Choose(State(choice.Player), choice.Option, context); break;
             case PickStoryStep pick: Pick(State(pick.Player), pick.Step); break;
+            case HurryStoryHold hurry: Hurry(State(hurry.Player), context); break;
         }
     }
 
@@ -137,6 +138,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (p.Activity is { } activity) Signal(activity, signal, context);
                 if (p.Mission is { } mission) Signal(mission, signal, context);
                 break;
+            // arrested or knocked out fails the mission (missions.js onRespawn); a fellow player downing you costs nothing
+            case PlayerArrested arrested: Caught(arrested.Player, "story.caught.arrested", context); break;
+            case PlayerDowned { ByPlayer: false } downed: Caught(downed.Player, "story.caught.down", context); break;
             case PlayerLeft left when Find(left.Player) is { } gone:
                 Drop(gone, context);
                 break;
@@ -144,6 +148,15 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 Welcome(State(joined.Player), context);
                 break;
         }
+    }
+
+    // whoever still has a fellow member plays on: the mission goes on for the group
+    private void Caught(PlayerId player, string reason, SimContext context)
+    {
+        if (MissionOf(player) is not { } run) return;
+        foreach (var member in run.MemberList)
+            if (member != player && context.Find(member) is { Connected: true }) return;
+        Fail(run, reason, context);
     }
 
     /// <summary>A newcomer whose own progress is still on its way: nothing starts by itself for them yet.</summary>
@@ -364,6 +377,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             StageAge = old.StageAge, WindowLeft = old.WindowLeft, Extended = old.Extended, Forked = true,
         };
         foreach (var (tag, stage) in old.Tags) run.Tags[tag] = stage;
+        foreach (var (stage, clock) in old.StageClocks) run.StageClocks[stage] = clock;
         foreach (var subject in old.Seen) run.Seen.Add(subject);
         run.Told.UnionWith(old.Told);
         if (old.Watched.Contains(leaver)) run.Watched.Add(leaver);
@@ -397,7 +411,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
         // saved without the options of this run, so another level resumes fairly
-        var left = double.IsFinite(run.TimeLeft) ? Math.Max(1, run.TimeLeft / run.TimeScale) : run.Step.TimeLimit;
+        // the clock of the start of the stage, not of the moment it went wrong (missions.js saveCheckpoint)
+        var clock = run.StageClocks.GetValueOrDefault(stage, run.TimeLeft);
+        var left = double.IsFinite(clock) ? Math.Max(1, clock / run.TimeScale) : run.Step.TimeLimit;
         return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, left, run.Damage, tags);
     }
 
@@ -455,6 +471,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         run.Seen.Clear();
         run.Watched.Clear();
         run.Posts = null;
+        run.StageClocks[run.Stage] = run.TimeLeft;
         var stage = run.Current;
         if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
         {
@@ -611,7 +628,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (AnyWorking(run, stage.At!, context) && (!onFoot || !AnyHas(run, stage.NoFact) || run.StageAge > VehicleGrace))
                 {
                     var before = run.Held;
-                    if ((run.Held += context.Delta) < stage.Seconds)
+                    var rate = run.Hurried > 0 ? HoldHurry.Factor : 1;
+                    run.Hurried -= context.Delta;
+                    if ((run.Held += context.Delta * rate) < stage.Seconds)
                     {
                         Ticked(run, stage, before, context);
                         break;
@@ -627,8 +646,21 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (!AnyDoing(run, stage.Mode, point.X, point.Y, stage.Radius, context)) break;
                 run.TimeLeft += stage.BonusSeconds;
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
+                else run.StageClocks[run.Stage] = run.TimeLeft;
                 break;
         }
+    }
+
+    /// <summary>Whether this player's tap would help the wait they stand in along.</summary>
+    public bool CanHurry(PlayerId player, WorldPos at) =>
+        (MissionOf(player) ?? ActivityOf(player)) is { Ended: false, Current: { Kind: StageKind.Hold, At: { } area } } run
+        && HoldHurry.Allowed(run.Step, run.Stage, content.Beats) && area.Contains(at);
+
+    private void Hurry(PlayerStory p, SimContext context)
+    {
+        if (context.Find(p.Id) is not { Connected: true } player || !CanHurry(p.Id, player.Position)) return;
+        var run = p.Mission ?? p.Activity!;
+        if (MayWork is null || MayWork(run, p.Id, context)) run.Hurried = HoldHurry.Boost;
     }
 
     private void Beat(StoryRun run, SimContext context)
@@ -704,7 +736,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Arrive(StoryRun run, StageDef stage, SimContext context)
     {
         var area = stage.At!;
-        if ((Doer(run, stage.Mode, area.X, area.Y, area.Radius, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
+        if ((Arrived(run, stage, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
         {
             run.Held = 0;
             return;
@@ -715,6 +747,20 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
         if ((run.Held += context.Delta) >= stage.Stop) NextStage(run, context);
+    }
+
+    // as Doer, with each member's own circle: smaller on foot than in a vehicle when a talk follows
+    private PlayerId? Arrived(StoryRun run, StageDef stage, SimContext context)
+    {
+        var area = stage.At!;
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, stage.Mode, context)) continue;
+            var radius = ArrivalCircle.Radius(run.Step, run.Stage, stage.Mode == StageMode.Boat || facts.Has(player.Id, StoryFacts.Driving));
+            double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
+            if (dx * dx + dy * dy <= radius * radius) return player.Id;
+        }
+        return null;
     }
 
     /// <summary>Whether a building stands at this spot; unset: nothing does.</summary>
@@ -803,6 +849,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         // a stunt evening takes points back for a scrape
         run.Count = stage.Distinct ? run.Count + 1 : Math.Max(0, run.Count + (signal.Signal == "stunt-points" ? signal.Amount : Math.Max(0, signal.Amount)));
         if (run.Count >= stage.Count) NextStage(run, context);
+        else run.StageClocks[run.Stage] = run.TimeLeft;
     }
 
     private static string? FailedBy(FailDef[] fails, string signal)

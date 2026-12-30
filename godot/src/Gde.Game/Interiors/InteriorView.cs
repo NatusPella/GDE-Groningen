@@ -75,7 +75,7 @@ public sealed partial class InteriorView : Node3D
             var mesh = new MeshInstance3D
             {
                 Mesh = boxes is null ? InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level, _detail)
-                    : InteriorMesh.WithModels(InteriorMesh.Boxes(BakedBoxes.Build(Plan.Baked!, Plan.Baked!.Levels[_level], _store!.Shape, _detail, InteriorMesh.Modelled)),
+                    : InteriorMesh.WithModels(InteriorMesh.Boxes(BakedBoxes.Build(Plan.Baked!, Plan.Baked!.Levels[_level], _store!.Shape, _detail, InteriorMesh.Modelled), Layout),
                         Plan.Baked!.Levels[_level].Layout.Items),
             };
             _solid[_level] = Solid(boxes is null

@@ -19,13 +19,14 @@ public static class UiKit
 
     /// <summary>A square tile: a sign with at most two words under it.</summary>
     public static Button Tile(string icon, string name, Action chosen, TileState state = TileState.Normal, string small = "", bool dot = false,
-        int iconSize = 66, int textSize = UiTheme.TileSize)
+        int iconSize = 66, int textSize = UiTheme.TileSize, Control? picture = null)
     {
         var ink = state == TileState.Unknown ? UiTheme.SoftInk : UiTheme.Ink;
         var column = UiTheme.Column(12);
         column.Alignment = BoxContainer.AlignmentMode.Center;
-        var sign = Picture(state == TileState.Locked ? "lock-simple" : icon, iconSize, ink);
+        var sign = picture ?? Picture(state == TileState.Locked ? "lock-simple" : icon, iconSize, ink);
         if (state is TileState.Locked or TileState.Unknown) sign.Modulate = new Color(sign.Modulate, 0.55f);
+        sign.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         column.AddChild(sign);
         var label = Words(name, textSize, true, ink, HorizontalAlignment.Center);
         // one word is never broken in two: the tile gets as wide as the word

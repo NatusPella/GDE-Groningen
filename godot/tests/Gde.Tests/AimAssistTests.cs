@@ -59,9 +59,47 @@ public static class AimAssistTests
         aim.Update(Frame, Here, 0, 30, true, 0, true, people);
         Check.Equal(new EntityId(1), aim.Locked!.Value, "the key goes round");
         aim.Update(1, Here, 0, 30, true, -(AimAssist.FlickPixels + 5), false, people);
-        Check.That(aim.Locked is null, "a flick with nothing beside it frees the aim");
+        Check.Equal(new EntityId(1), aim.Locked!.Value, "a nudge with nothing beside it is only correcting");
+        aim.Update(1, Here, 0, 30, true, -(AimAssist.ReleasePixels + 5), false, people);
+        Check.That(aim.Locked is null, "a long sweep with nothing beside it frees the aim");
         aim.Update(Frame, Here, 0, 30, true, 0, false, people);
         Check.That(aim.Locked is null, "and it stays free");
+    }
+
+    [Test]
+    public static void AFreedAimTakesHoldAgainWhenTheHandRestsOnSomebody()
+    {
+        var aim = new AimAssist(new Wall());
+        AimTarget[] one = [Man(1, 10, 0)];
+        aim.Update(Frame, Here, 0, 30, true, 0, false, one);
+        aim.Update(Frame, Here, 0, 30, true, AimAssist.ReleasePixels + 5, false, one);
+        for (var i = 0; i < 40; i++) aim.Update(Frame, Here, 1.2, 30, true, 0, false, one);
+        Check.That(aim.Locked is null, "not while the crosshair is elsewhere");
+        aim.Update(Frame, Here, 0, 30, true, 0, false, one);
+        Check.Equal(new EntityId(1), aim.Locked!.Value);
+    }
+
+    [Test]
+    public static void WhenTheTargetIsGoneTheAimDoesNotWanderOnToABystander()
+    {
+        var aim = new AimAssist(new Wall());
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(1, 8, 0, true), Man(2, 10, 1)]);
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1)]);
+        Check.That(aim.Locked is null, "a bystander is not taken by itself");
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1), Man(3, 9, -1, true)]);
+        Check.Equal(new EntityId(3), aim.Locked!.Value, "the next attacker is");
+        aim.Update(Frame, Here, 0, 30, false, 0, false, []);
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(2, 10, 1)]);
+        Check.Equal(new EntityId(2), aim.Locked!.Value, "a new press aims at anybody");
+    }
+
+    [Test]
+    public static void UpCloseAndOnAControllerTheHipShotBendsFurther()
+    {
+        var aim = new AimAssist(new Wall());
+        Check.That(Math.Abs(aim.FireAngle(Here, 0, 55, 30, [Man(1, 3, 0.6)]) - Math.Atan2(0.6, 3)) < 0.06, "a person at three metres is hit");
+        Check.That(aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 1.4)], pad: true) > 0.1, "the controller bends further");
+        Check.Equal(0.0, aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 2.0)]), "the mouse needs less");
     }
 
     [Test]
@@ -105,6 +143,29 @@ public static class AimAssistTests
         var (version, lines) = WhatsNew.Latest("# x\n## [Unreleased]\n- niet\n\n## [0.75.0] - 2027-01-01\n- **Nieuw** ding\n## [0.74.0]\n- oud\n");
         Check.Equal("0.75.0", version);
         Check.Equal("Nieuw ding", string.Join('|', lines));
+    }
+
+    [Test]
+    public static void TheNewsCardsAreForWhoPlayedBeforeThemAndOnce()
+    {
+        Check.That(NewsCards.Due("", "v0.75.0", true), "somebody who comes back");
+        Check.That(NewsCards.Due("0.74.1", "0.75.1", false), "an older version was seen");
+        Check.That(!NewsCards.Due("", "0.75.0", false), "a first start");
+        Check.That(!NewsCards.Due("0.75.0", "0.76.0", true), "already seen");
+        Check.That(!NewsCards.Due("", "0.74.1", true), "not released yet");
+        Check.That(!NewsCards.Due("0.74.0", "dev", true), "a build from the repository");
+    }
+
+    [Test]
+    public static void TheTitleStandsAtALowEveningSun()
+    {
+        foreach (var day in (int[])[1, 10, 20])
+        {
+            var declination = Gde.Environment.Calendar.SunDeclinationDegrees(day);
+            var hour = GoldenHour.Evening(declination);
+            Check.That(hour is > 18 and < 22, $"in the evening, day {day}: {hour}");
+            Check.That(Math.Abs(Gde.Environment.Sun.ElevationDegrees(hour, declination) - GoldenHour.Elevation) < 0.1, "low sun");
+        }
     }
 
     [Test]

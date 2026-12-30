@@ -21,7 +21,7 @@ public partial class CyclistView : Node3D
         public required long Cyclist;
         public required Node3D Root;
         public required MeshInstance3D? Pool;
-        public required MeshInstance3D Bike;
+
         public WorldPos Origin;
         public float Ground;
         public double Age, Lie, Bleeding;
@@ -79,17 +79,21 @@ public partial class CyclistView : Node3D
                 Mesh = new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 0.02f, RadialSegments = 18, Rings = 1 },
                 MaterialOverride = _blood, Visible = false,
             });
-        var (model, paint) = Models.Traffic(true, down.Variant);
-        var bike = new MeshInstance3D { Mesh = Models.Mesh(_catalog[model]) };
-        root.AddChild(bike);
-        Models.Apply(bike, paint, VehicleLights.Off);
-        // on its side, a little further on
-        bike.Basis = new Basis(Vector3.Up, (float)(Math.PI / 2 - down.Heading)) * new Basis(Vector3.Back, 1.45f);
-        bike.Position = new Vector3((float)Math.Cos(down.Heading), 0, (float)Math.Sin(down.Heading)) * (float)Math.Min(3, down.BikeSpeed * 0.3) + Vector3.Up * 0.12f;
+        // a dropped bicycle is a real one of the world, which draws itself
+        if (!down.Dropped)
+        {
+            var (model, paint) = Models.Traffic(true, down.Variant);
+            var bike = new MeshInstance3D { Mesh = Models.Mesh(_catalog[model]) };
+            root.AddChild(bike);
+            Models.Apply(bike, paint, VehicleLights.Off);
+            // on its side, a little further on
+            bike.Basis = new Basis(Vector3.Up, (float)(Math.PI / 2 - down.Heading)) * new Basis(Vector3.Back, 1.45f);
+            bike.Position = new Vector3((float)Math.Cos(down.Heading), 0, (float)Math.Sin(down.Heading)) * (float)Math.Min(3, down.BikeSpeed * 0.3) + Vector3.Up * 0.12f;
+        }
         var dead = injury.Tier == RiderTier.Dead;
         return new Fall
         {
-            Cyclist = down.Cyclist, Root = root, Pool = pool, Bike = bike, Origin = down.Where, Ground = (float)_ground(down.Where),
+            Cyclist = down.Cyclist, Root = root, Pool = pool, Origin = down.Where, Ground = (float)_ground(down.Where),
             Lie = dead ? 30 : injury.LieSeconds + 4, Bleeding = injury.Blood,
         };
     }

@@ -134,7 +134,7 @@ public static class UiTheme
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel", CustomMinimumSize = new Vector2(42, 42),
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-        var label = Label(key, CapSize, true);
+        var label = KeyText.Legend(key);
         // a key is no word: the measuring skips it
         label.AddToGroup(KeyGroup);
         label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -199,6 +199,8 @@ public static class UiTheme
 
     private const string SizeMeta = "gde_size_";
     private static float _textFactor = 1;
+    /// <summary>1 with normal text, more with a larger "Tekstgrootte".</summary>
+    public static float TextFactor => _textFactor;
     /// <summary>The setting "Rustig drukwerk": no raster, no misprint, no shadows.</summary>
     public static bool Calm { get; private set; }
     private static readonly Dictionary<StyleBoxFlat, (int Shadow, int Border)> _plates = [];

@@ -5,6 +5,29 @@ using Gde.Core;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
+/// When the own game of a guest, merged with what the visit brought, is due to be written: every so often, and at once
+/// when money left the wallet, so that closing the game never gives back what somebody else already got.
+/// </summary>
+public sealed class VisitSaves
+{
+    public const double Every = 30;
+    private double _next;
+    private long? _money;
+
+    public bool Due(double now, long money)
+    {
+        var spent = money < _money;
+        if (_money is null) _next = now + Every;
+        _money = money;
+        if (!spent && now < _next) return false;
+        _next = now + Every;
+        return true;
+    }
+
+    public void Reset() => _money = null;
+}
+
+/// <summary>
 /// What a guest earned, bought and got done in somebody else's game, brought into the guest's own, as the JavaScript game does.
 /// The host gives a guest a fresh seat, so only the change since joining counts: the own game never loses by a visit.
 /// The host's world (vehicles, streets, clock) and running jobs stay with the host.
@@ -22,7 +45,7 @@ public static class GuestEarnings
     // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
     internal static readonly (string Section, string Under)[] UnderPlayers =
     [
-        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
+        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("lookouts", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
         ("regionlife", "found"), ("town." + "land", "players"),
         // the entries after a conquest play once per player
         ("folk." + "parades", "players"), ("story." + "drachten", "players"), ("story." + "jelle", "players"),
@@ -31,6 +54,9 @@ public static class GuestEarnings
         // the dates of the village events a player saw: the passport counts them
         ("citylife." + "villages", "seen"),
     ];
+
+    // who knows whom, what a resident asked for and the notes still on their way; rows start with the player
+    internal static readonly string[] AcquaintanceLists = ["met", "asked", "notes"];
 
     // sections that keep lists with a "player" field: what tells the entries of one player apart, and how a change comes home.
     // The order matters: a ghost is judged against the own record from before the records are merged.
@@ -71,6 +97,8 @@ public static class GuestEarnings
         foreach (var key in ById) Entry(key, null);
         foreach (var (key, under) in UnderPlayers) Entry(key, under);
         Met();
+        Waiting("asked", oneEach: true);
+        Waiting("notes", oneEach: false);
         Story(mine, before["systems"]?["story"], theirs["story"], guest.Value, self.Value);
         foreach (var listed in Lists) List(listed);
         Fog();
@@ -129,6 +157,37 @@ public static class GuestEarnings
 
             static JsonArray? Row(JsonArray? list, int player, JsonNode? who) =>
                 list?.OfType<JsonArray>().FirstOrDefault(r => Number(r[0]) == player && JsonNode.DeepEquals(r[1], who));
+        }
+
+        // requests (one per resident) and notes: what the visit closed goes away at home, what it opened is added
+        void Waiting(string list, bool oneEach)
+        {
+            var earlier = Own(before["systems"]?["acquaintances"]?[list] as JsonArray, guest.Value);
+            var later = Own(theirs["acquaintances"]?[list] as JsonArray, guest.Value);
+            foreach (var row in earlier.Where(r => !later.Any(o => JsonNode.DeepEquals(r, o))))
+            {
+                if (mine["acquaintances"]?[list] is not JsonArray target) break;
+                var home = AsOwn(row);
+                if (target.FirstOrDefault(o => JsonNode.DeepEquals(o, home)) is { } closed) target.Remove(closed);
+            }
+            foreach (var row in later.Where(r => !earlier.Any(o => JsonNode.DeepEquals(r, o))))
+            {
+                var section = mine["acquaintances"] as JsonObject ?? (JsonObject)(mine["acquaintances"] = new JsonObject());
+                var target = section[list] as JsonArray ?? (JsonArray)(section[list] = new JsonArray());
+                if (oneEach)
+                    foreach (var old in Own(target, self.Value).Where(o => JsonNode.DeepEquals(o[1], row[1]))) target.Remove(old);
+                target.Add((JsonNode)AsOwn(row));
+            }
+
+            static List<JsonArray> Own(JsonArray? rows, int player) =>
+                [.. (rows ?? []).OfType<JsonArray>().Where(r => Number(r[0]) == player)];
+
+            JsonArray AsOwn(JsonArray row)
+            {
+                var copy = (JsonArray)row.DeepClone();
+                copy[0] = self.Value;
+                return copy;
+            }
         }
 
         // the explored map only grows

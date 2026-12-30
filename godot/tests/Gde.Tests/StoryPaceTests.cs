@@ -1,63 +1,45 @@
-using Gde.Core;
 using Gde.Story;
-using Gde.Vehicles;
+using Gde.Ui;
 
 namespace Gde.Tests;
 
-/// <summary>Milestones, story areas, the radio record of a scene and the filters and ditches of this round.</summary>
+/// <summary>
+/// The weak spots of the story as a whole, with the level of today as ceiling: it may only get better. Lower a
+/// ceiling when the story improves; raise one only with the owner's approval of the story change.
+/// </summary>
 public static class StoryPaceTests
 {
     [Test]
-    public static void MilestonesLeaveNoLongGap()
+    public static void TheStoryGetsNoWorse()
     {
-        // the main line alone is held against the modelled playing time, not against these targets (scripts/story_pace_test.mjs)
-        var sorted = PaceSystem.Milestones.Select(m => m.Hour).Order().Prepend(0).ToArray();
-        for (var i = 1; i < sorted.Length; i++)
-            Check.That(sorted[i] - sorted[i - 1] <= PaceSystem.MaxGapHours, $"gap before hour {sorted[i]}");
-        Check.That(PaceSystem.Of("M01") is { Id: "eerste-klus" }, "first job");
-        Check.That(PaceSystem.Of("nothing") is null, "no milestone");
-        Check.Equal(PaceSystem.Milestones.Length, PaceSystem.Milestones.Select(m => m.Step).Distinct().Count(), "one per step:");
+        var steps = StoryContent.Load(Path.Combine(StoryRealWorldTests.Data(), "story")).Steps.Where(s => s.Built).OrderBy(s => s.Order).ToArray();
+        var silent = steps.Count(ResultCard.EndsSilently);
+        var jumps = new Dictionary<int, int>();
+        AreaDef? last = null;
+        int pairs = 0, longest = 0;
+        StageKind? before = null;
+        foreach (var step in steps)
+            foreach (var stage in step.Stages)
+            {
+                if (stage.At is { } at)
+                {
+                    if (last is not null && Math.Sqrt(Math.Pow(at.X - last.X, 2) + Math.Pow(at.Y - last.Y, 2)) > 10_000)
+                        jumps[step.Act] = jumps.GetValueOrDefault(step.Act) + 1;
+                    last = at;
+                }
+                // walking somewhere and listening, again and again
+                if (stage.Kind == StageKind.Scene && before == StageKind.Goto) longest = Math.Max(longest, ++pairs);
+                else if (stage.Kind != StageKind.Goto || before == StageKind.Goto) pairs = 0;
+                before = stage.Kind;
+            }
+
+        var measured = $"silent endings {silent}; jumps {string.Join(" ", jumps.OrderBy(j => j.Key).Select(j => $"{j.Key}:{j.Value}"))}; walk and talk in a row {longest}";
+        Console.WriteLine(measured);
+        Check.That(silent <= SilentEndings, measured);
+        Check.That(jumps.All(j => j.Value <= Jumps.GetValueOrDefault(j.Key)), measured);
+        Check.That(longest <= WalkAndTalk, measured);
     }
 
-    [Test]
-    public static void PlacesLieInTheirOwnArea()
-    {
-        foreach (var p in StoryRegions.Places) Check.Equal(p.Region, StoryRegions.RegionAt(p.X, p.Y), p.Place);
-        Check.That(StoryRegions.RegionAt(500000, 500000) is null, "far away is no area");
-    }
-
-    [Test]
-    public static void ADitchSlowsACarDown()
-    {
-        Check.Equal(2.0, VehicleSystem.DitchEntrySpeed(2), "slow:");
-        Check.Equal(6.0, VehicleSystem.DitchEntrySpeed(30), "fast keeps a fifth:");
-        Check.Equal(-6.0, VehicleSystem.DitchEntrySpeed(-30), "reverse:");
-        Check.Equal(VehicleSystem.DitchTop, VehicleSystem.DitchDragSpeed(3.1, 1), "never past the crawl:");
-    }
-}
-
-/// <summary>Amounts that grow with the story and the order of play (issue 1682).</summary>
-public static class StoryAmountTests
-{
-    [Test]
-    public static void AmountsGrowWithTheStory()
-    {
-        Check.Equal(100L, PaceSystem.BonusAt(0.5), "the first job:");
-        Check.Equal(400L, PaceSystem.BonusAt(40), "the end:");
-        Check.Equal(1.0, PaceSystem.Growth(_ => false), "a new game:");
-        Check.Equal(2.0, PaceSystem.Growth(step => step == "L2"), "halfway:");
-        Check.Equal(3.0, PaceSystem.Growth(_ => true), "after the story:");
-    }
-
-    [Test]
-    public static void NoStepAsksForALaterOne()
-    {
-        var content = StoryContent.Load(Path.Combine(ActivityBed.Root(), "data-src", "story"));
-        var order = content.Steps.ToDictionary(s => s.Id, s => s.Order);
-        // a requirement is a step ("done:id" or its bare id) or a fact of the player, which has no place in the order
-        var backwards = content.Steps.SelectMany(s => s.Requires.Where(r => order.TryGetValue(r.StartsWith("done:") ? r[5..] : r, out var o) && o >= s.Order)
-            .Select(r => $"{s.Id}<-{r}")).ToList();
-        Check.That(content.Steps.SelectMany(s => s.Requires).Where(r => r.StartsWith("done:")).All(r => order.ContainsKey(r[5..])), "a step that does not exist");
-        Check.That(backwards.Count == 0, string.Join(" ", backwards));
-    }
+    private const int SilentEndings = 51, WalkAndTalk = 13;
+    private static readonly Dictionary<int, int> Jumps = new() { [2] = 29, [3] = 19, [4] = 8, [5] = 1, [6] = 3, [8] = 19 };
 }

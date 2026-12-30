@@ -53,7 +53,7 @@ public sealed partial class GameSession
         foreach (var (job, node) in At(save["bijbaan"], "jobs") as JsonObject ?? [])
             SideJobs.Import(player, job, Whole(At(node, "rounds")), Whole(At(node, "shifts")));
         if (save["vracht"] is JsonObject freight) Freight.Import(player, freight);
-        if (save["financien"] is JsonObject books) Ledger.Import(player, books, context.Clock?.Nights ?? 0);
+        if (save["financien"] is JsonObject books) Ledger.Import(player, books, EconomyMath.PlayedDay(context.Tick));
 
         if (At(mine["visboek"], "soorten") is JsonObject species) Activities.ImportCatches(player, species.Select(s => s.Key));
         if (mine["hengeltuig"] is JsonObject gear)
@@ -105,7 +105,7 @@ public sealed partial class GameSession
     private void ImportHomes(PlayerId player, JsonObject save, SimContext context)
     {
         var market = save["woningmarkt"];
-        var today = context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
+        var today = EconomyMath.PlayedDay(context.Tick);
         var main = Word(At(market, "woon"));
         foreach (var (field, rented, price) in new[] { ("koop", false, "prijs"), ("huur", true, "perDag") })
             foreach (var (key, node) in At(market, field) as JsonObject ?? [])

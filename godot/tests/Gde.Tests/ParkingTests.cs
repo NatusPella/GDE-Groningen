@@ -80,6 +80,19 @@ public static class ParkingTests
     }
 
     [Test]
+    public static void LogicFixALentVehicleIsNobodysOwnAlsoAfterALoad()
+    {
+        var vehicles = new VehicleSystem(VehicleTests.Catalog(), new Open());
+        var parking = new ParkingSystem(new ParkingMap(), vehicles, new Purse(), _ => false);
+        var lent = vehicles.Spawn("mug", 0, 0, lent: true);
+        Check.That(!parking.Owns(lent), "a lent car can be put in a garage");
+        Check.That(parking.Owns(vehicles.Spawn("mug", 9, 0)), "an own car");
+        var again = new VehicleSystem(VehicleTests.Catalog(), new Open());
+        again.Load(vehicles.Save());
+        Check.That(again.Find(lent.Id)!.Lent, "forgotten by the save");
+    }
+
+    [Test]
     public static void TheWardenDoesNotWalkThroughAWall()
     {
         var (sim, vehicles) = (new Simulation(), new VehicleSystem(VehicleTests.Catalog(), new Open()));

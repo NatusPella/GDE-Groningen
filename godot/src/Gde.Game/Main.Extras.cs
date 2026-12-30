@@ -22,9 +22,11 @@ public partial class Main
         var layer = new CanvasLayer { Layer = 6 };
         AddChild(layer);
         layer.AddChild(_wheel = new ActionWheel());
+        SetupRing(layer);
         AddChild(_photo = PhotoMode.Create(this, T));
         _photo.Leaving += () => _photo.Leave(_camera);
         _photo.Shot += Photograph;
+        SetupLookout();
     }
 
     private TouchControls? _touch;
@@ -44,10 +46,15 @@ public partial class Main
         layer.AddChild(_touch = TouchControls.Create(T));
         _touch.Looked += drag =>
         {
+            _horizon.Looked();
             _cameraYaw -= drag.X * 0.005;
             _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
         };
-        _touch.Pointed += drag => { if (_wheel.Open) _wheel.Point(drag); };
+        _touch.Pointed += drag =>
+        {
+            if (_wheel.Open) _wheel.Point(drag);
+            else if (_ring.Open) _ring.Point(drag);
+        };
         _touch.Contexts = TouchContexts;
         _touch.Sheet = TouchSheet;
     }
@@ -79,8 +86,9 @@ public partial class Main
         _audio?.PlaySfx("camera_sluiter");
         _hud?.SetMenu(false);
         _wheel.Cancel();
+        _ring.Cancel();
         MouseGrab.Capture();
-        _photo.Enter(_camera);
+        _photo.Enter(_camera, (_driving ? _car : _walker).GlobalPosition + Vector3.Up * 1.2f, _session.Clock.Hour);
     }
 
     /// <summary>True when the wheel has the input.</summary>
@@ -89,18 +97,17 @@ public partial class Main
         if (_wheel.Open)
         {
             if (happened is InputEventMouseMotion motion) _wheel.Point(motion.Relative);
-            else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")
-                || _radioWheel && _input.Released(happened, "vehicle_radio_next")) _wheel.Release();
+            else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")) _wheel.Release();
             else if (_input.Pressed(happened, "pause")) _wheel.Cancel();
-            // the stations came from a choice on the wheel: no key is held, so a click chooses
-            else if (_radioWheel && (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } || happened.IsActionPressed("ui_accept"))) _wheel.Release();
+            // the sentences came from a choice on the wheel: no key is held, so a click chooses
+            else if (_latchedWheel && (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } || happened.IsActionPressed("ui_accept"))) _wheel.Release();
             return true;
         }
-        if (Capturing || _hud!.MenuOpen) return false;
+        if (Capturing || _hud!.MenuOpen || _ring.Open) return false;
         if (_input.Pressed(happened, "photo_mode")) TakePhoto();
         else if (_input.Pressed(happened, _driving ? "vehicle_wheel" : "foot_wheel"))
         {
-            _radioWheel = false;
+            _latchedWheel = false;
             _wheel.Show(WheelItems());
         }
         else return false;
@@ -111,25 +118,26 @@ public partial class Main
     private void UpdateExtras(double delta)
     {
         if (_hud is null) return;
-        UpdateRadioKey(delta);
         var playing = _ready && !_hud.MenuOpen && !_photo.Active && !(_nav?.Capturing ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen
             && !(_director?.Filming ?? false);
         // "Aan" also gives a screen without fingers the buttons
         if (_touch is null && _options.Touch == Gde.Settings.TouchMode.On) AddTouch();
         _touch?.Style(_options.TouchSize, _options.TouchFade);
         _touch?.Mode(playing && _options.Touch != Gde.Settings.TouchMode.Off, _driving);
+        UpdateWheels(delta, playing && !Capturing);
         var held = _input.Device == Controls.InputDevice.Pad && _input.Held("map_toggle") && !_photo.Active && !_hud.MenuOpen;
         _viewHeld = held ? Math.Max(0, _viewHeld) + delta : -1;
         if (held && _viewHeld >= WheelHoldSeconds && !_wheel.Open)
         {
             _nav?.CloseAll();
-            _radioWheel = false;
+            _latchedWheel = false;
+            _ring.Cancel();
             _wheel.Show(WheelItems());
         }
         if (!_wheel.Open) return;
         var (x, y) = _input.RightStick();
         _wheel.Stick(new Vector2((float)x, (float)y));
-        if (_viewHeld < 0 && !_radioWheel && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
+        if (_viewHeld < 0 && !_latchedWheel && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
     }
 
     private double _ate = double.NegativeInfinity;
@@ -137,7 +145,6 @@ public partial class Main
     // the best thing to eat or drink from the bag, without opening it
     private void EatSomething()
     {
-        if (Now - _ate < Gde.Economy.QuickEat.Cooldown) return;
         var shops = _session.Economy.Shop;
         var bag = _session.Economy.Catalog.Items.Values.Where(i => i.Kind == "food").Select(i => (i.Id, i.Health, shops.Food(Me, i.Id)));
         if (Gde.Economy.QuickEat.Pick(bag, _combat?.HealthPercent ?? 100) is not { } food)
@@ -145,6 +152,12 @@ public partial class Main
             _hud?.Say("moves.eat.none");
             return;
         }
+        Eat(food);
+    }
+
+    private void Eat(string food)
+    {
+        if (Now - _ate < Gde.Economy.QuickEat.Cooldown) return;
         _ate = Now;
         Send(new Gde.Economy.EatCommand(Me, food));
     }
@@ -167,45 +180,11 @@ public partial class Main
             }));
         items.Add((T(emotes ? "wheel.sentences" : "wheel.sentences.emotes"), () => ShowPhraseWheel(!emotes)));
         // opened from a choice on the wheel: a click chooses
-        _radioWheel = true;
+        _latchedWheel = true;
         _wheel.Show(items, "users-three");
     }
 
-    private bool _radioWheel;
-    private double _radioKey = -1;
-
-    // a tap on the radio key tunes on, holding it opens the station wheel
-    private void UpdateRadioKey(double delta)
-    {
-        if (_radioKey < 0) return;
-        if (!Held("vehicle_radio_next"))
-        {
-            _radioKey = -1;
-            _audio?.StepChannel(1);
-        }
-        else if ((_radioKey += delta) >= Audio.RadioCards.WheelHoldSeconds)
-        {
-            _radioKey = -1;
-            ShowRadioWheel();
-        }
-    }
-
-    // the stations on a wheel of their own, the last wedge is off; only this player hears it
-    private void ShowRadioWheel()
-    {
-        if (_audio is not { } audio) return;
-        var channels = audio.Channels.Take(13).ToList();
-        var items = channels
-            .Select(c => (T(c.Name), (Action)(() => TuneTo(c.Id))))
-            .ToList();
-        items.Add((T("wheel.radio.off"), () => TuneTo(null)));
-        _radioWheel = true;
-        if (_hud is { } hud && !hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal))
-            hud.Change(s => s with { SeenLessons = s.SeenLessons + WheelLesson });
-        // a station has no word of its own here
-        _wheel.Show(items, "music-notes");
-        _wheel.Emblems([.. channels.Select(c => Emblem(c.Id))]);
-    }
+    private bool _latchedWheel;
 
     /// <summary>A station, or off with null. On foot nothing plays yet, so the card says what was chosen.</summary>
     private void TuneTo(string? channel)
@@ -221,11 +200,11 @@ public partial class Main
     {
         var (icon, back, ink) = channel switch
         {
-            "gmusic" => ("waveform", "0e6b3c", "f3ead3"), "nachtstreek" => ("moon", "1f2a3a", "f3ead3"),
+            "gmusic" => ("music-notes", "0e6b3c", "f3ead3"), "nachtstreek" => ("moon", "1f2a3a", "f3ead3"),
             "nachtjazz" => ("star", "1b1d22", "c9a0e0"), "wierde" => ("tree", "5a8445", "f3ead3"),
-            "tokkie" => ("lightning", "ff5fb4", "1d1b17"), "ruis" => ("broadcast", "55524c", "d8d4c8"),
-            "noordkust" => ("anchor", "2c7790", "f3ead3"), "stadion" => ("soccer-ball", "f9c80e", "1d1b17"),
-            "veenvuur" => ("fire", "1d1b17", "f9c80e"), _ => ("music-notes", "4d483c", "d8d4c8"),
+            "tokkie" => ("lightning", "ff5fb4", "1d1b17"), "ruis" => ("waves", "55524c", "d8d4c8"),
+            "noordkust" => ("anchor-simple", "2c7790", "f3ead3"), "stadion" => ("soccer-ball", "f9c80e", "1d1b17"),
+            "veenvuur" => ("sun", "1d1b17", "f9c80e"), _ => ("music-notes", "4d483c", "d8d4c8"),
         };
         return (icon, new Color(back), new Color(ink));
     }
@@ -249,9 +228,10 @@ public partial class Main
             Add("wheel.greet", () => Send(new GreetCommand(Me)));
             Add("wheel.jump", () => _jumpPressed = true);
             Add("wheel.view", ToggleFirstPerson);
+            if (WeaponsReady) Add("wheel.weapons", () => ShowWeaponWheel());
         }
         Add("wheel.eat", EatSomething);
-        if (_audio is not null) Add("wheel.radio", ShowRadioWheel);
+        if (_audio is not null) Add("wheel.radio", () => ShowRadioWheel());
         if (_lan is { Online: true }) Add("wheel.sentences", () => ShowPhraseWheel(false));
         Add("wheel.photo", TakePhoto);
         Add("wheel.map", () => _nav?.OpenMap());

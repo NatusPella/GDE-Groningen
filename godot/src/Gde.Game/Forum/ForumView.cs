@@ -92,6 +92,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         var hour = clock / 60 % 24;
         Hours(hour);
         UpdateUnder(at, distance);
+        UpdateScenery();
         Crowd(delta, distance < CrowdFrom && OpenAt(hour), at.Y, originX, originY, clock);
     }
 
@@ -100,7 +101,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
     private void Crowd(double delta, bool near, float foot, double originX, double originY, double clock)
     {
         if (!near && !_crowd) return;
-        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        if (_people is null) AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Forum));
         _crowd = near;
         _people.Begin();
         if (near)
@@ -743,7 +744,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
     // ----- the square -----
 
     // the light paving of the Nieuwe Markt with its ledges, benches, bikes, trees and the café terrace
-    private static void BuildSquare(Node3D into)
+    private void BuildSquare(Node3D into)
     {
         var paving = new Mesher(false);
         var things = new Mesher(false);
@@ -773,7 +774,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
                 things.Box(u + du, dh, v + dv, size, size * 0.6, size, C(0x5b8f45), random.NextDouble() * 3);
         }
         // bike stands with bicycles by the south-east corner; further east the streets have their own
-        var parked = new List<(Transform3D, StandingBike)>();
+        var parked = new List<(double U, double H, double V, double Turn)>();
         for (var u = 0.0; u < 12.5; u += 0.75)
         {
             const double v = 22.5;
@@ -781,9 +782,9 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
             var (wx, wy) = ForumPlan.ToWorld(u, v);
             // nose to the wall or away from it, as they were put down
             var turned = (StandingBikes.Seed(wx, wy) & 0x200) != 0;
-            parked.Add((new Transform3D(new Basis(Vector3.Up, turned ? Mathf.Pi : 0), P(u, 0, v)), StandingBikes.At(wx, wy, true)));
+            parked.Add((u, 0, v, turned ? Math.PI : 0));
         }
-        BikeModels.Row(into, parked);
+        _racks = parked;
         // the café terrace before the west doors
         foreach (var (u, v) in new[] { (-45.0, -9.0), (-45.5, -4.5), (-45.5, 3.5), (-49, -7), (-49, 0), (-45, 8) })
         {

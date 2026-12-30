@@ -143,6 +143,16 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
+    /// <summary>A talk without a film gets one on the spot, when there is room to stand; else it stays in the talk bar.</summary>
+    public void Stage(SceneDef scene, Func<string, bool> female)
+    {
+        // a talk with a film of its own keeps it: only one staged here earlier is dropped
+        _library.Forget(scene.Id);
+        var here = _spot();
+        if (!_library.Covers(scene.Id) && TalkFilm.Fits(scene) && !(Inside?.Invoke(here.X, here.Y) ?? false)) Play(TalkFilm.Build(scene, female), scene);
+        else Cue(scene);
+    }
+
     /// <summary>Plays a film that is not part of the story.</summary>
     public void Play(CutsceneDef film, SceneDef spoken)
     {
@@ -158,6 +168,8 @@ public partial class CutsceneDirector : Node3D
     public string Complaint => _view?.Complaint ?? "";
 
     public void Recheck() => _view?.Recheck();
+
+    public string WrongClothes => _view?.WrongClothes(_time) ?? "";
 
     public void Seek(double time)
     {
@@ -355,7 +367,7 @@ public partial class CutsceneDirector : Node3D
         if (film.Place is { } place && (film.Travels || near || _away))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
-        if (film.Set is not null && RealSet?.Invoke(film, here) is { } real) here = real;
+        if (FilmRules.InRealBuilding(film.Set) && RealSet?.Invoke(film, here) is { } real) here = real;
         if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside, Unwalkable);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;

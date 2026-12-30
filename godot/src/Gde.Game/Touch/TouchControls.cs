@@ -10,6 +10,12 @@ namespace Gde.Game.Touch;
 public partial class TouchControls : Control
 {
     private const float Dead = 0.2f;
+    /// <summary>The group of the buttons at the top right, so a card there starts under them.</summary>
+    public const string TopButtons = "touch-top";
+
+    /// <summary>How far down those buttons reach.</summary>
+    public float TopReach => Visible ? 60 + Button : 0;
+
     private float StickRadius = 90, Button = 52, _scale = 1;
 
     private readonly record struct Spot(string Label, string Action, Vector2 FromCorner);
@@ -60,6 +66,7 @@ public partial class TouchControls : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Ui.SafeArea.Keep(this, Ui.Inset.Device);
+        AddToGroup(TopButtons);
     }
 
     /// <summary>"Knopgrootte" and "Knopdoorzicht".</summary>
@@ -216,10 +223,13 @@ public partial class TouchControls : Control
 
     public override void _Draw()
     {
-        var font = GetThemeDefaultFont();
+        var font = Ui.UiTheme.Condensed;
         var home = _stickFinger >= 0 ? _stickAt : StickHome;
-        DrawCircle(home, StickRadius, new Color(0, 0, 0, 0.25f));
-        DrawCircle(home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero), 36, new Color(1, 1, 1, 0.45f));
+        DrawCircle(home, StickRadius, new Color(Ui.UiTheme.Paper, 0.35f), true, -1, true);
+        DrawArc(home, StickRadius, 0, Mathf.Tau, 48, Ui.UiTheme.Ink, 4, true);
+        var thumb = home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero);
+        DrawCircle(thumb, 36, Ui.UiTheme.Ink, true, -1, true);
+        DrawCircle(thumb, 32, Ui.UiTheme.Paper, true, -1, true);
         foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
         Knob(font, MenuSpot, _text("touch.menu"), false);
         Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
@@ -228,18 +238,20 @@ public partial class TouchControls : Control
         {
             var cell = Cell(i);
             var down = _held.ContainsValue(_sheet[i].Action);
-            DrawRect(cell, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.7f));
-            DrawRect(cell, new Color(1, 1, 1, 0.6f), false, 2);
-            DrawString(font, cell.Position + new Vector2(10, cell.Size.Y / 2 + 6), _sheet[i].Label, HorizontalAlignment.Center,
-                cell.Size.X - 20, 17, down ? Colors.Black : Colors.White);
+            DrawStyleBox(Ui.UiTheme.Sheet(down ? Ui.UiTheme.Yellow : Ui.UiTheme.Paper, 4), cell);
+            DrawString(font, cell.Position + new Vector2(10, cell.Size.Y / 2 + 8), _sheet[i].Label, HorizontalAlignment.Center,
+                cell.Size.X - 20, 24, Ui.UiTheme.Ink);
         }
     }
 
     private void Knob(Font font, Vector2 at, string text, bool down)
     {
-        DrawCircle(at, Button, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.35f));
-        DrawArc(at, Button, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.6f), 2);
-        var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, 17).X;
-        DrawString(font, at + new Vector2(-width / 2, 6), text, HorizontalAlignment.Left, -1, 17, down ? Colors.Black : Colors.White);
+        // a print button: paper with an ink edge and a hard shadow, yellow while held
+        if (!down && !Ui.UiTheme.Calm) DrawCircle(at + new Vector2(4, 4), Button, Ui.UiTheme.Ink, true, -1, true);
+        DrawCircle(at, Button, Ui.UiTheme.Ink, true, -1, true);
+        DrawCircle(at, Button - 4, down ? Ui.UiTheme.Yellow : Ui.UiTheme.Paper, true, -1, true);
+        var size = (int)(24 * _scale);
+        var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+        DrawString(font, at + new Vector2(-width / 2, size * 0.35f), text, HorizontalAlignment.Left, -1, size, Ui.UiTheme.Ink);
     }
 }

@@ -559,7 +559,7 @@ S['h3-borrel'] = {
 
 // Mevrouw Boelens, conciërge van de Oosterpoort: het prikbord, de stempel, de orde; het affiche van Us Mem Snacks hangt er al.
 S['h3-concierge'] = {
-  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Boelens, conciërge', dur: 2.8 }],
+  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Venema, conciërge', dur: 2.8 }],
   place: { at: [53.21299, 6.57626], facing: 150 },
   fit: { radii: [3, 6, 9] },
   light: 'avond-buiten',

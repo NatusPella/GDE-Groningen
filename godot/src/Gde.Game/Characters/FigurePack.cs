@@ -63,9 +63,13 @@ public sealed class FigurePack
     public string SlotOf(string item) => _items[item].Slot;
     public IReadOnlyList<string> ColorsOf(string item) => _items[item].Colors;
     public bool Held(string item) => _items[item].Hold is not null;
+    /// <summary>A shopping bag hangs from the hand; the pack has it as a box against the hip with its handle in the air.</summary>
+    public static bool HandBag(string item) => item is "boodschappentas" or "tote";
     /// <summary>"hand", "stick" or "ground" for what is carried, else null.</summary>
     public string? HoldOf(string item) => _items[item].Hold;
     public CastFigure Cast(string figure) => _figures[figure].Figure;
+    /// <summary>The figure of an actor of a film: by its own name, else by the speaker behind it.</summary>
+    public string? FigureFor(string actor) => _figures.ContainsKey(actor) ? actor : FigureOf(Gde.Cutscenes.ActorNames.Speaker(actor));
     /// <summary>The figure of a speaker of the story ("sander-poelman"), or null.</summary>
     public string? FigureOf(string speaker) => _speakers.GetValueOrDefault(speaker);
 
@@ -146,7 +150,7 @@ public sealed class FigurePack
     /// A wardrobe outfit. <paramref name="pieces"/> are "item.colour"; <paramref name="head"/> is the head of
     /// <see cref="HeadOf"/> at this level of detail. Without a <paramref name="grip"/> held things are left out.
     /// </summary>
-    public Figure Dressed(bool female, string hairStyle, IReadOnlyList<string> pieces, FigureMesh head, int level, Grip? Hand = null, Grip? Ground = null, int? eyes = null)
+    public Figure Dressed(bool female, string hairStyle, IReadOnlyList<string> pieces, FigureMesh head, int level, Grip? Hand = null, Grip? Ground = null, int? eyes = null, Grip? Bag = null)
     {
         var rig = female ? 1 : 0;
         var worn = new List<(string Id, Item Item, int Color)>();
@@ -176,7 +180,8 @@ public sealed class FigurePack
             // the coarse cap cuts inside the near head, which is drawn up to the middle distance
             var mesh = colors[color][item.Cap is not null && level == 1 ? 0 : level];
             if (mesh < 0) continue;
-            if (item.Hold is null) into.Add(id, Read(mesh), item.Groups, color, false, false);
+            if (HandBag(id) && Bag is { } carry) into.Add(id, Read(mesh), item.Groups, color, false, false, Hung(Read(mesh).Positions, carry));
+            else if (item.Hold is null) into.Add(id, Read(mesh), item.Groups, color, false, false);
             else if ((item.Hold == "ground" ? Ground : Hand) is { } grip) into.Add(id, Read(mesh), item.Groups, color, false, false, grip);
         }
 
@@ -219,6 +224,20 @@ public sealed class FigurePack
         // last: the steps above read which bone carries a vertex
         into.Drape([.. worn.Where(w => w.Item.Slot is "outer" or "top" or "bottom").Select(w => w.Id)], female);
         return into.Build();
+    }
+
+    // the top of the bag to the palm, turned with its flat side to the leg and just outside it (+X is the left of a figure)
+    private static Grip Hung(float[] positions, Grip hand)
+    {
+        float left = float.MaxValue, right = float.MinValue, back = float.MaxValue, front = float.MinValue, top = float.MinValue;
+        for (var i = 0; i + 2 < positions.Length; i += 3)
+        {
+            (left, right) = (Math.Min(left, positions[i]), Math.Max(right, positions[i]));
+            top = Math.Max(top, positions[i + 1]);
+            (back, front) = (Math.Min(back, positions[i + 2]), Math.Max(front, positions[i + 2]));
+        }
+        float x0 = (left + right) / 2, z0 = (back + front) / 2, out_ = Math.Max(0, (front - back) / 2 - 0.02f);
+        return new Grip(hand.Bone, (x, y, z) => hand.Place(z - z0 + out_, y - top + 0.02f, -(x - x0)));
     }
 
     // over a skirt every top goes in, over trousers a shirt does; a hoodie or a sweater hangs outside
@@ -352,8 +371,11 @@ public sealed class FigurePack
             {
                 var kind = (int)colors[v * 4 + 3];
                 if (stubble && kind == Skin && colors[v * 4 + 1] > 0.5f) colors[v * 4] *= 0.7f;
-                if (eyes is { } iris && kind == Colour && colors[v * 4] == CharacterRig.IrisRed && colors[v * 4 + 1] == CharacterRig.IrisGreen && colors[v * 4 + 2] == CharacterRig.IrisBlue)
-                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2]) = (Linear((iris >> 16 & 255) / 255f), Linear((iris >> 8 & 255) / 255f), Linear((iris & 255) / 255f));
+                if (eyes is not { } iris || kind != Colour) continue;
+                // the iris of the face and its lighter lower half
+                var light = colors[v * 4] == CharacterRig.IrisRed * CharacterRig.IrisGlow ? CharacterRig.IrisGlow : 1;
+                if (colors[v * 4] == CharacterRig.IrisRed * light && colors[v * 4 + 1] == CharacterRig.IrisGreen * light && colors[v * 4 + 2] == CharacterRig.IrisBlue * light)
+                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2]) = (Linear((iris >> 16 & 255) / 255f) * light, Linear((iris >> 8 & 255) / 255f) * light, Linear((iris & 255) / 255f) * light);
             }
             _colors.AddRange(colors);
             foreach (var i in head.Indices) _indices.Add(first + i);
@@ -388,7 +410,8 @@ public sealed class FigurePack
                 {
                     // a shade of the person's own skin or hair; the shader takes the colour
                     var shade = Linear(value / 128f);
-                    _colors.AddRange([shade, shade, shade, flag]);
+                    // the other channels of skin are the stubble and blush of a face: none on a body
+                    _colors.AddRange(flag == Skin ? [shade, 0, 0, flag] : [shade, shade, shade, flag]);
                 }
                 else _colors.AddRange([Linear((value >> 16 & 255) / 255f), Linear((value >> 8 & 255) / 255f), Linear((value & 255) / 255f), Colour]);
             }

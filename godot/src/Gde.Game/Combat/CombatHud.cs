@@ -11,7 +11,8 @@ public partial class CombatHud : CanvasLayer
 {
     private readonly Texts _texts;
     private Label _hunger = null!, _passive = null!, _notice = null!, _pickup = null!;
-    private Control _bars = null!;
+    private Control _bars = null!, _passiveCard = null!;
+    private TextureRect _passiveSign = null!;
     private LoadingScreen? _down;
     private Overlay _overlay = null!;
     private double _noticeTime, _downTime, _downSeconds;
@@ -93,7 +94,14 @@ public partial class CombatHud : CanvasLayer
         (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (HudView.BlocksLeft, HudView.BlocksLeft + 260, -180, -180);
         box.GrowVertical = Control.GrowDirection.Begin;
         _hunger = Outlined(box, 20);
-        _passive = Outlined(box, 20);
+        // passive mode is a state: a paper chip with its sign, not loose text over the world
+        var state = UiTheme.Row(9);
+        state.AddChild(_passiveSign = UiKit.Picture("shield", 30, UiTheme.Ink));
+        state.AddChild(_passive = UiTheme.Label("", UiTheme.HelpSize, true));
+        _passiveCard = HudStyle.Plate(state, 14, 6);
+        _passiveCard.Theme = UiTheme.Theme;
+        _passiveCard.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        box.AddChild(_passiveCard);
 
         _notice = Outlined(safe, 26);
         _notice.HorizontalAlignment = HorizontalAlignment.Center;
@@ -133,6 +141,8 @@ public partial class CombatHud : CanvasLayer
         };
         // passive mode says something only when there are others to fight
         _passive.Text = InSession ? T(view.Passive ? "combatui.passive" : "combatui.pvp") : "";
+        _passiveSign.Texture = Icons.Get(view.Passive ? "shield" : "sword", 30);
+        _passiveCard.Visible = _passive.Text.Length > 0;
         _overlay.Crosshair = visible && crosshair;
         _overlay.Scoped = visible && scoped;
         // nothing throbs or thumps over a film, a menu or the hospital screen
@@ -152,7 +162,7 @@ public partial class CombatHud : CanvasLayer
 
     public void Pickup(string? text) => _pickup.Text = text ?? "";
 
-    public void HitMark() => _overlay.HitMark();
+    public void HitMark(bool kill = false) => _overlay.HitMark(kill);
 
     /// <summary>Knocked out: the way to the hospital fills while the patching up takes.</summary>
     public void Down(double seconds, bool free)
@@ -196,7 +206,14 @@ public partial class CombatHud : CanvasLayer
         public bool Crosshair, Scoped, NoFlashes;
         public double Throb;
 
-        public void HitMark() => _mark = HitSeconds;
+        private bool _kill;
+
+        // a kill is marked longer and in red, so it reads apart from a hit
+        public void HitMark(bool kill)
+        {
+            _kill = kill || _kill && _mark > 0;
+            _mark = _kill ? HitSeconds * 2 : HitSeconds;
+        }
 
         public void Step(double health, double delta)
         {
@@ -231,9 +248,9 @@ public partial class CombatHud : CanvasLayer
                 }
             }
             if (_mark <= 0) return;
-            var color = new Color(1, 1, 1, (float)Math.Min(1, _mark / (HitSeconds - 0.07)));
+            var color = (_kill ? new Color(1, 0.3f, 0.22f) : Colors.White) with { A = (float)Math.Min(1, _mark / (HitSeconds - 0.07)) };
             foreach (var dir in (ReadOnlySpan<Vector2>)[new(1, 1), new(-1, 1), new(1, -1), new(-1, -1)])
-                DrawLine(middle + dir * 8, middle + dir * 17, color, 3);
+                DrawLine(middle + dir * 8, middle + dir * (_kill ? 21 : 17), color, _kill ? 4 : 3);
         }
 
         private void Edge(Vector2 size, Color color, float width)

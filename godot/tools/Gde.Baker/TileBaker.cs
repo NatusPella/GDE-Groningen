@@ -137,6 +137,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
             or InstanceKind.Scooter && _doorsteps.Exists(d => Vector2.DistanceSquared(d, v) < Doorstep * Doorstep)) return;
         // no lamp post or scooter in the home garage (the road data does not know it)
         if (Gde.World.HomeFootprint.InPlinth(originX + v.X, originY + v.Y)) return;
+        if (SignClearance.Posts.Contains(kind)) v = SignClearance.Aside(v, yaw, Carriageways);
         var cell = Cell(v);
         if (!cell.Instances.TryGetValue(kind, out var list)) cell.Instances[kind] = list = [];
         list.Add(new Instance(v.X, height, v.Y, scale, yaw));

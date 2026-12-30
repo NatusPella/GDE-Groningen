@@ -37,6 +37,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.Byte((byte)v.Tuning);
             w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0) | ((int)v.Dents.Loose(v.Spec) << 4)));
             w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt) | Gde.Vehicles.VehicleWear.ImplementCode(v.Work, v.Load, v.ImplementBroken));
+            w.U16((ushort)v.Lamps);
             VehicleRecord.WritePredicted(w, v);
         }
     }
@@ -128,7 +129,9 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             var weather = session.Weather.At(player.Position.X, player.Position.Y);
             var w = records.Begin(player.Id.Value);
             w.I64(session.Economy.Wallet.Balance(player.Id));
-            w.Byte((byte)session.Police.Status(player.Id).Stars);
+            var police = session.Police.Status(player.Id);
+            w.Byte((byte)police.Stars);
+            w.Byte((byte)Math.Ceiling(police.ArrestProgress * 255));
             w.F32((float)session.Clock.Hour);
             w.F32((float)session.Clock.SunElevation);
             w.F32((float)session.Clock.Night);
@@ -142,10 +145,13 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             w.Byte((byte)(question?.Options.Length ?? 0));
             if (question is not null)
                 foreach (var option in question.Options) w.String(option.Label);
-            var target = stage?.At ?? (stage is null ? step?.Start : null);
+            var target = session.StepGoalFor(player.Id, player.Position)
+                ?? (stage is null && step?.Start is { } begin ? new WorldPos(begin.X, begin.Y) : stage?.At is { } area ? new WorldPos(area.X, area.Y) : null);
             w.Bool(target is not null);
-            if (target is not null) w.Position(new WorldPos(target.X, target.Y));
-            Write(w, Around(player));
+            if (target is { } goal) w.Position(goal);
+            var near = Around(player);
+            Write(w, near);
+            WriteTake(w, near);
         }
     }
 
@@ -157,11 +163,12 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             return new NearBy(true, null, null, null, null, default);
         if (session.Vehicles.VehicleOf(player.Id) is not null) return new NearBy(false, null, null, null, null, default);
         long? car = null;
+        var bike = false;
         foreach (var v in session.Traffic.Vehicles)
         {
             double dx = v.Position.X - at.X, dy = v.Position.Y - at.Y;
-            if (v.Kind != VehicleKind.Car || v.Speed > TrafficSystem.TakeSpeed || dx * dx + dy * dy > TrafficSystem.TakeReach * TrafficSystem.TakeReach) continue;
-            car = v.Id;
+            if (!TrafficSystem.Slow(v.Kind, v.Speed) || dx * dx + dy * dy > TrafficSystem.TakeReach * TrafficSystem.TakeReach) continue;
+            (car, bike) = (v.Id, v.Kind == VehicleKind.Bike);
             break;
         }
         BusId? bus = null;
@@ -181,7 +188,9 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             (animal, where) = (a.Id, new WorldPos(a.X, a.Y, at.Height));
             break;
         }
-        return new NearBy(false, car, session.Trains?.BoardableNear(at), bus, animal, where);
+        var unit = session.Police.Takeable(at);
+        return new NearBy(false, car, session.Trains?.BoardableNear(at), bus, animal, where, bike, unit?.Id,
+            unit?.Kind == Gde.Police.PoliceUnitKind.Horse);
     }
 
     private static void Write(PacketWriter w, NearBy near)
@@ -209,6 +218,22 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
         w.Position(near.AnimalAt);
     }
 
+    private static void WriteTake(PacketWriter w, NearBy near)
+    {
+        w.Bool(near.Bike);
+        w.Bool(near.Police is not null);
+        if (near.Police is not { } unit) return;
+        w.I32(unit);
+        w.Bool(near.PoliceHorse);
+    }
+
+    private static NearBy ReadTake(ref PacketReader r, NearBy near)
+    {
+        var bike = r.Bool();
+        int? unit = r.Bool() ? r.I32() : null;
+        return near with { Bike = bike, Police = unit, PoliceHorse = unit is not null && r.Bool() };
+    }
+
     private static NearBy ReadNear(ref PacketReader r)
     {
         var carried = r.Bool();
@@ -224,12 +249,14 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
         var r = new PacketReader(data);
         var money = r.I64();
         int stars = r.Byte();
+        var arrest = r.Byte() / 255.0;
         double hour = r.F32(), sun = r.F32(), night = r.F32(), overcast = r.F32(), rain = r.F32(), mist = r.F32();
         string title = r.String(), label = r.String(), question = r.String();
         var options = new string[r.Byte()];
         for (var i = 0; i < options.Length; i++) options[i] = r.String();
         WorldPos? target = r.Bool() ? r.Position() : null;
-        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target, ReadNear(ref r));
+        var near = ReadNear(ref r);
+        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target, ReadTake(ref r, near), arrest);
     }
 }
 

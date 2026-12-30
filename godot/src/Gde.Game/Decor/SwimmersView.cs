@@ -25,7 +25,7 @@ public sealed partial class SwimmersView(
         public bool Sits;
     }
 
-    private readonly CharacterRenderer _people = CharacterRenderer.Create();
+    private readonly CharacterRenderer _people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Swimmers);
     private readonly List<Person> _swimmers = [];
     private readonly Label3D[] _calls = new Label3D[Most + MostSitters];
     private readonly Random _random = new(1814);

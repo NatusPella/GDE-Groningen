@@ -23,12 +23,46 @@ public partial class Main
         var raced = happened switch
         {
             ActivityFinished e => e.Player == Me && e.Place is > 0 and <= 3 && _driving,
-            StepCompleted e => e.Player == Me && FinishSteps.Contains(e.Step),
+            StepCompleted e => e.Player == Me && (FinishSteps.Contains(e.Step)
+                || _session.StoryContent.IndexOf(e.Step) is >= 0 and var i && Gde.Ui.ResultCard.EndsWithoutFilm(_session.StoryContent.Steps[i])
+                    && !(_director?.Playing ?? false)),
             _ => false,
         };
         if (!raced || Ui.UiTheme.Calm) return;
         _finishLeft = FinishSeconds;
         (_finishWay, _finishLine) = (new Vector2((float)Math.Cos(_heading), (float)Math.Sin(_heading)), new Vector2((float)FocusX, (float)FocusY));
+    }
+
+    private const double LookSeconds = 2.2, LookWithin = 30;
+    private double _lookLeft, _lookWaits;
+
+    // a mission starts with a short look towards its first goal, on foot only, after any film
+    private void LookOn(IEvent happened)
+    {
+        if (happened is StageStarted { Stage: 0 } e && e.Player == Me && _session.StoryContent.IndexOf(e.Step) is >= 0 and var i
+            && _session.StoryContent.Steps[i].Kind == StepKind.Mission && !Ui.UiTheme.Calm) _lookWaits = LookWithin;
+    }
+
+    /// <summary>Takes the camera while the player looks towards the new goal.</summary>
+    private bool LookCamera(double delta)
+    {
+        if (_lookWaits > 0)
+        {
+            _lookWaits -= delta;
+            if (_driving || Carried || _inRoom || (_director?.Playing ?? false) || _goalMarker is not { } goal) return false;
+            (_lookWaits, _lookLeft) = (0, goal.DistanceTo(Focus) > 8 ? LookSeconds : 0);
+        }
+        if (_lookLeft <= 0) return false;
+        if ((_lookLeft -= delta) <= 0 || _driving || _goalMarker is not { } to)
+        {
+            (_lookLeft, _snapCamera) = (0, true);
+            return false;
+        }
+        var way = new Vector3((float)(to.X - FocusX), 0, (float)(to.Y - FocusY)).Normalized();
+        var head = _walker.Position + Vector3.Up * 1.8f;
+        _camera.Position = Unblocked(head, head - way * 7 + Vector3.Up * 2.6f);
+        _camera.LookAt(head + way * 12);
+        return true;
     }
 
     private const double RevealSeconds = 3.6;

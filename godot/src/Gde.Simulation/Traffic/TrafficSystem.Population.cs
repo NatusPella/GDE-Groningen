@@ -43,6 +43,18 @@ public sealed partial class TrafficSystem
         }
     }
 
+    private const double CentreX = 191.86, CentreY = 138.11;
+
+    // full in the centre from the morning rush to the evening, fading out a kilometre from it
+    private static double CityBikes(WorldPos at, double hour)
+    {
+        var d = Math.Sqrt((at.X - CentreX) * (at.X - CentreX) + (at.Y - CentreY) * (at.Y - CentreY));
+        var near = Math.Clamp((1400 - d) / 700, 0, 1);
+        var h = (hour % 24 + 24) % 24;
+        var day = Math.Clamp(Math.Min(h - 7, 21 - h) / 1.5, 0, 1);
+        return 1 + 1.2 * near * day;
+    }
+
     private static double NearestPlayer(IReadOnlyList<Player> players, double x, double y)
     {
         var best = double.MaxValue;
@@ -72,6 +84,8 @@ public sealed partial class TrafficSystem
         // a hamlet with two short roads takes fewer vehicles than a city grid
         wanted = Math.Min(wanted, Math.Max(MinimumPerPlayer, (int)Math.Ceiling(metres / RoadPerVehicle)));
         wanted = Math.Min(cap, (int)Math.Round(wanted * (car ? _carDensity * CheatCars : _bikeDensity * CheatBikes) * DifficultyDensity * StreetDensity));
+        // the Stad bikes: in and round the centre there are far more cyclists than cars by day
+        if (!car && Conditions is not null) wanted = Math.Min(cap, (int)Math.Round(wanted * CityBikes(centre, Conditions().Hour)));
         if (Fleet is not null && Conditions is not null)
         {
             var (hour, wet) = Conditions();
@@ -150,7 +164,8 @@ public sealed partial class TrafficSystem
     private double Offset(int edge, VehicleKind kind)
     {
         var twoWay = _network.Reverse[edge] is var back and >= 0 && _network.Drivable(back, kind);
-        if (kind == VehicleKind.Car) return twoWay ? 1.5 : 0;
+        // on a one way main road with lanes: the right hand lane
+        if (kind == VehicleKind.Car) return twoWay ? 1.5 : _network.Edges[edge].KeepRight;
         var onRoad = _network.CarEdge[edge];
         return onRoad ? 2.3 : twoWay ? 0.6 : 0;
     }

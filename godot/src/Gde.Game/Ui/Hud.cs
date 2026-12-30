@@ -63,6 +63,9 @@ public partial class Hud : CanvasLayer
     public event Action? GameLoaded;
     /// <summary>The last game was taken up again from the title.</summary>
     public event Action? Continued;
+
+    /// <summary>The page "waar waren we" opens after loading: the card does not say it a second time.</summary>
+    public Func<bool>? RecapSheet { get; set; }
     /// <summary>An answer of this player that the game has to put into the simulation or send.</summary>
     public event Action<ICommand>? CommandIssued;
 
@@ -135,7 +138,7 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText, CardSaysDone = systems.StepCard is not null };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
@@ -258,6 +261,7 @@ public partial class Hud : CanvasLayer
     public void ShowTitle()
     {
         if (_title is not null) return;
+        _ownLoaded = false;
         _menuModel.Close();
         _menuModel.Prestart = true;
         _wasOnline = Online?.Invoke() ?? false;
@@ -309,6 +313,7 @@ public partial class Hud : CanvasLayer
     // back in a saved game: what the story was about and what the goal is now; only for whoever continues
     private void Recap()
     {
+        if (RecapSheet?.Invoke() ?? false) return;
         if (_systems?.Story?.CurrentStep(_systems.Player) is not { Lead: { } lead } step) return;
         _moments.Add(BigMoment.Of(MomentKind.Recap, _texts[new TextKey(step.Title)]) with { Line = new TextKey(lead) });
     }
@@ -404,12 +409,26 @@ public partial class Hud : CanvasLayer
         else sheet.FocusClose();
     }
 
-    // playing together is done with one's own game: what is earned there goes back into it
-    private void TakeOwnGameAlong()
+    private bool _ownLoaded;
+
+    /// <summary>From the title screen: the own game is loaded before a session opens or is joined.</summary>
+    public void LoadOwnGame()
     {
+        if (_title is null || _ownLoaded) return;
+        _ownLoaded = true;
         var name = _systems!.Simulation.Find(_systems.Player)?.Name;
         Continue();
         if (name is not null && _systems.Simulation.Find(_systems.Player) is { } me) me.Name = name;
+    }
+
+    /// <summary>This side plays another seat from now on (it took over hosting).</summary>
+    public void PlayAs(Gde.Core.PlayerId seat) => _saves?.PlayAs(seat);
+
+    // playing together is done with one's own game: what is earned there goes back into it
+    private void TakeOwnGameAlong()
+    {
+        LoadOwnGame();
+        _ownLoaded = false;
         if (_title is not null) CloseTitle();
         OpenMenu("samen");
     }
@@ -473,8 +492,12 @@ public partial class Hud : CanvasLayer
     public void SayText(string text) => _model.Notices.Replace(new Notice(new TextKey(text)), text.Length);
 
     /// <summary>Notices and invitations from one event; also for events that came over the network.</summary>
+    /// <summary>A lesson, a hint or a practice card is on screen.</summary>
+    public bool CardShowing => _lessons?.Current is not null || _hints?.Current is not null || _practice is { Current: not null };
+
     public void Observe(IEvent happened)
     {
+        if (happened is Gde.Progress.WorldOpened opened && opened.Player == _model.Player) _lessons.News(Lessons.Opened + opened.World);
         _autosave?.Note(happened);
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
         if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
@@ -498,7 +521,8 @@ public partial class Hud : CanvasLayer
         var me = _model.Player;
         return happened switch
         {
-            StepCompleted e when e.Player == me => BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            StepCompleted e when e.Player == me => _systems?.StepCard?.Invoke(e) ?? BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            StageStarted { Stage: 0 } e when e.Player == me => _systems?.StepCard?.Invoke(e),
             PaceMilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone, _texts[e.Name], e.Bonus),
             MissionFailed e when e.Player == me => e.Reason is { } why
                 ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
@@ -596,7 +620,7 @@ public partial class Hud : CanvasLayer
         _hurt.Visible = hurt > 0 && _view.Visible;
         _hurt.Modulate = new Color(1, 1, 1, (float)Math.Min(1, 0.5 + 0.5 * hurt));
         _view.Refresh();
-        ShowGoal(input);
+        ShowGoal(input, delta);
         SaveByItself(delta);
         Explain(delta, input);
         UpdateAids(delta, input);
@@ -644,9 +668,12 @@ public partial class Hud : CanvasLayer
     /// <summary>The autosave of a game that is being closed; nothing on the title screen or as a guest.</summary>
     public SaveResult SaveOnExit()
     {
-        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true)
-            return new(true, SaveMenu.Saved);
-        var result = _saves.Auto(_texts[new("ui.save.auto")]);
+        if (_saves is null || !_settings.Current.Autosave || _title is not null) return new(true, SaveMenu.Saved);
+        // a guest keeps the own game with what the visit brought, never the group's world
+        var visiting = _systems?.Guest?.Invoke() == true;
+        var own = visiting ? _systems!.GuestSave?.Invoke() : null;
+        if (visiting && own is null) return new(true, SaveMenu.Saved);
+        var result = _saves.Auto(_texts[new("ui.save.auto")], own);
         if (!result.Ok) GD.PushWarning($"autosave on exit: {result.Message.Id}");
         return result;
     }
@@ -657,6 +684,12 @@ public partial class Hud : CanvasLayer
         var saved = SaveOnExit();
         if (_saves is null || _saves.MayLeave(saved)) leave();
         else SayText($"{_texts[saved.Message]} {_texts[new("ui.save.leave_again")]}");
+    }
+
+    /// <summary>The own game of a guest, during the visit.</summary>
+    public void KeepVisit(System.Text.Json.Nodes.JsonObject state)
+    {
+        if (_settings.Current.Autosave && _systems?.NoAutosave?.Invoke() != true) KeepOwnGame(state);
     }
 
     /// <summary>Puts away the player's own game while another one runs.</summary>

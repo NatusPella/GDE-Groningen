@@ -37,6 +37,11 @@ public partial class CombatView : Node
     private CombatHud _hud = null!;
     private Node3D _hand = null!;
     private Node3D? _model;
+    private double _recoil = 1;
+    private int _barrel;
+    // the new weapon comes up from the hip
+    private double _raise;
+    private const double RaiseSeconds = 0.22;
     private string _shown = "fists";
     private IReadOnlyList<Player> _players = [];
     private bool _attack, _block, _blockSent, _blocked = true, _driving, _sendSettings = true;
@@ -229,8 +234,13 @@ public partial class CombatView : Node
         _drops.Clear();
         _attack = _block = _blockSent = false;
         _sendSettings = true;
+        _dead.Clear();
+        _barrel = 0;
         _assist?.Clear();
     }
+
+    /// <summary>The weapon within reach, for the prompt in the world.</summary>
+    public (string Prompt, double X, double Y)? Lying { get; private set; }
 
     private Drop? Reachable()
     {
@@ -274,7 +284,13 @@ public partial class CombatView : Node
         switch (happened)
         {
             case WeaponFired fired when _catalog.Find(fired.Weapon) is { } w:
-                if (fired.Player == _me) (_kick, _swing) = (w.Kind == WeaponKind.Water ? _kick : 1, 0);
+                if (fired.Player == _me)
+                {
+                    (_kick, _swing) = (w.Kind == WeaponKind.Water ? _kick : 1, 0);
+                    _recoil = CombatMath.Recoil(w);
+                    // two barrels, then they break open
+                    if (w.Pair > 0 && ++_barrel % w.Pair == 0) Cue?.Invoke("synth_reload", 1);
+                }
                 if (w.Kind == WeaponKind.Gun) _effects.Muzzle(fired.From, fired.Aim);
                 if (w.Kind == WeaponKind.Throw) _effects.Lob(fired.Player, fired.From, fired.Aim, w.Speed, 3.6, false);
                 else if (w.Kind == WeaponKind.Rocket) _effects.Lob(fired.Player, fired.From, fired.Aim, w.Speed, 4.2, true);
@@ -290,10 +306,23 @@ public partial class CombatView : Node
                 if (w.Kind == WeaponKind.Water) _effects.Splash(hit.Where);
                 else if (hit.Surface == HitSurface.Wall) _effects.WallHit(hit.Where);
                 else if (hit.Surface is HitSurface.Vehicle or HitSurface.Block) _effects.MetalHit(hit.Where);
-                if (hit.Attacker == _me && hit.Surface is HitSurface.Body or HitSurface.Vehicle && w.Kind != WeaponKind.Water) _hud.HitMark();
+                if (hit.Attacker == _me && hit.Surface is HitSurface.Body or HitSurface.Vehicle && w.Kind != WeaponKind.Water)
+                {
+                    _hud.HitMark();
+                    if (w.Kind != WeaponKind.Melee) Cue?.Invoke("synth_hit_mark", 1);
+                }
                 break;
-            case NpcHit npc when _around.TryLocate(npc.Target, out var where):
-                _effects.BodyHit(where, npc.DirX, npc.DirY, _options.ShowGore, npc.Lethal);
+            case NpcHit npc:
+                if (npc.Lethal)
+                {
+                    _dead[npc.Target] = _now + _catalog.Rules.NpcForgetSeconds;
+                    if (npc.Attacker == _me)
+                    {
+                        _hud.HitMark(kill: true);
+                        Cue?.Invoke("synth_kill", 1);
+                    }
+                }
+                if (_around.TryLocate(npc.Target, out var where)) _effects.BodyHit(where, npc.DirX, npc.DirY, _options.ShowGore, npc.Lethal);
                 break;
             case Gde.Wildlife.AnimalRunOver { Again: false } animal:
                 _effects.BodyHit(animal.Where, Math.Cos(animal.Heading), Math.Sin(animal.Heading), _options.ShowGore, animal.Small);
@@ -379,6 +408,7 @@ public partial class CombatView : Node
         if (view.Weapon != _shown)
         {
             _shown = view.Weapon;
+            _raise = 1;
             _model?.QueueFree();
             _hand.AddChild(_model = WeaponModels.Build(_shown));
         }
@@ -403,7 +433,7 @@ public partial class CombatView : Node
             _camera.Position = eye;
             _camera.Rotation = new Vector3(pitch, (float)cameraYaw + Mathf.Pi, 0);
         }
-        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02) * Shake);
+        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02 * _recoil) * Shake);
 
         var others = 0;
         for (var i = 0; i < _players.Count; i++)
@@ -411,7 +441,9 @@ public partial class CombatView : Node
         _hud.InSession = others > 1;
         _hud.Show(view, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
-        _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
+        var words = near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]);
+        Lying = near is null ? null : (words!, near.Where.X, near.Where.Y);
+        _hud.Pickup(Gde.Game.Interaction.PromptStyle.InWorld ? null : words);
         _hud.Visible = !paused;
         DrawLock(!paused && !blocked);
     }
@@ -420,14 +452,16 @@ public partial class CombatView : Node
     {
         _swing = Math.Max(0, _swing - delta / Math.Max(0.25, weapon.Windup * 2));
         _kick = Math.Max(0, _kick - delta * 8);
+        _raise = Math.Max(0, _raise - delta / RaiseSeconds);
         if (_hands is null) _camera.AddChild(_hands = new FirstPersonHands());
-        _hands.Pose(ThroughOwnEyes && !_driving && !Downed, weapon.Kind != WeaponKind.Melee, _kick, _swing);
+        _hands.Pose(ThroughOwnEyes && !_driving && !Downed, weapon.Kind != WeaponKind.Melee, _kick, _swing, _raise);
         // whoever attacks, aims or blocks turns to where the camera looks
         if (!_driving && !view.Downed && (_attack || _block || _swing > 0 || _kick > 0))
             _walker.Rotation = new Vector3(0, (float)_yaw, 0);
         _walker.Rotation = new Vector3(view.Downed ? -Mathf.Pi / 2 : 0, _walker.Rotation.Y, 0);
         _hand.Visible = !view.Downed;
-        var pitch = view.Blocking ? -1.2 : weapon.Kind == WeaponKind.Melee ? -0.5 + Math.Sin(_swing * Math.PI) * 1.7 : -_kick * 0.3;
+        var pitch = view.Blocking ? -1.2 : weapon.Kind == WeaponKind.Melee ? -0.5 + Math.Sin(_swing * Math.PI) * 1.7 : -_kick * 0.3 * _recoil;
+        pitch += _raise * 1.1;
         _hand.Rotation = new Vector3((float)pitch, view.Blocking ? -1.0f : 0, 0);
     }
 

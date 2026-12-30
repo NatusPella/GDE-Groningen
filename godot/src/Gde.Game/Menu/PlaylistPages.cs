@@ -19,9 +19,11 @@ public sealed class PlaylistPages(PlaylistSystem lists, Func<PlayerId, string, b
         foreach (var list in PlaylistSystem.All)
         {
             var count = lists.Count(Me, list);
-            sheet.Meter((double)count / list.Items.Length, F("playlist.row", T($"playlist.{list.Id}.name"), count, list.Items.Length));
             var next = Array.Find(list.Items, i => !unlocked(Me, i));
-            if (next is not null && achievement(next) is { } name) sheet.Line(F("playlist.next", name));
+            // the next one stands on the card of its list
+            var line = F("playlist.row", T($"playlist.{list.Id}.name"), count, list.Items.Length);
+            if (next is not null && achievement(next) is { } name) line += "\n" + F("playlist.next", name);
+            sheet.Meter((double)count / list.Items.Length, line);
         }
         return sheet;
     }

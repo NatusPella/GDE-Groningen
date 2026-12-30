@@ -99,7 +99,6 @@ public sealed class FarmStaffSystem(PropertySystem property, FarmSystem farm, Wa
 
     public void Tick(SimContext context)
     {
-        if (context.Clock is not null) return;
         // by index: a foreach over the list boxes its enumerator every tick
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
@@ -108,13 +107,6 @@ public sealed class FarmStaffSystem(PropertySystem property, FarmSystem farm, Wa
                 s.Ticks = 0;
                 Day(player.Id, s, context);
             }
-    }
-
-    public void On(IEvent happened, SimContext context)
-    {
-        if (happened is not NightPassed) return;
-        foreach (var player in context.Players)
-            if (player.Connected && _staff.TryGetValue(player.Id, out var s)) Day(player.Id, s, context);
     }
 
     private void Day(PlayerId player, Staff staff, SimContext context)

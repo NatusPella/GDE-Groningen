@@ -1,5 +1,6 @@
 {
   "phone.call_button": "Bellen",
+  "photo.key.camera": "Camera",
   "photo.key.walk": "Lopen",
   "photo.key.look": "Kijken",
   "photo.key.up": "Omhoog",
@@ -8,8 +9,16 @@
   "photo.key.zoom": "Zoomen",
   "photo.key.shot": "Foto",
   "photo.key.filter": "Filter",
+  "photo.key.blur": "Scherptediepte",
+  "photo.key.sun": "Zonnestand",
+  "photo.key.card": "Ansichtkaart",
+  "photo.blur.off": "Alles scherp",
+  "photo.blur.soft": "Achtergrond zacht",
+  "photo.blur.strong": "Sterke scherptediepte",
+  "photo.sun": "Zon op {0} uur",
+  "photo.card.greeting": "Groeten uit Grunn",
   "photo.key.hide": "Tekst weg",
   "photo.key.home": "Terug",
-  "photo.key.folder": "Fotomap openen",
+  "photo.key.folder": "Fotomap",
   "photo.key.stop": "Stoppen"
 }

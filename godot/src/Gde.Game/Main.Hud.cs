@@ -46,8 +46,10 @@ public partial class Main
     private void ShowHud(double delta)
     {
         _hud?.Area(_nav is { MinimapShown: false } ? _nav.AreaName : "");
+        ShowArrest();
+        WarnLowFuel();
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
-        _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
+        _hud?.Busy(_wheel is { Open: true } || _ring is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
         if (_hud is not null) _hud.Indoors = UnderRoof;
         if (Guest)
         {
@@ -56,18 +58,19 @@ public partial class Main
         }
         var step = _session.Story.CurrentStep(Me);
         var stage = Stage;
-        var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         var job = _sideJobs?.Controller;
         // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
         var missing = stage is null ? _session.Story.Missing(Me) : null;
-        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (stage is null ? null : _session.StepGoalFor(Me, Focus))
+            ?? (target is null ? null : new WorldPos(target.X, target.Y));
         // a freight run shows its turns too (game/js/vrachtnav.js)
         goalAt ??= FreightGoal();
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt, stage is null && job is null && missing is null);
+        TravelOffer(job is not { Working: true } && step is not null ? goalAt : null);
         WaitRing(stage);
         var mission = _session.Story.MissionOf(Me);
         if (_stageSting.Passed(mission?.Step.Id, mission?.Stage ?? 0, mission?.Current?.Kind is Gde.Story.StageKind.Scene or Gde.Story.StageKind.Choice))
@@ -82,7 +85,7 @@ public partial class Main
         var riding = _driving && MyVehicle is { } seat && seat.Driver != Me;
         // indoors there is no car: no dial, no driving help and no turn on the way
         var wheel = _driving && !_inRoom;
-        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding && !_inRoom ? "ui.help_ride" : wheel ? "ui.help_drive" : "ui.help_foot",
+        _hud.Show(null, flying ? null : riding && !_inRoom ? "ui.help_ride" : wheel ? "ui.help_drive" : "ui.help_foot",
             wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         var staged = _activities?.Staged ?? false;
         _hud.Staged = staged;
@@ -92,8 +95,6 @@ public partial class Main
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
         _hud.Turn(UnderRoof ? null : _nav?.Turn);
         if (_nav is not null) (_nav.TurnShownAbove, _nav.Field) = (_hud.ShowsTurn, _activities?.Scene);
-        if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
-        _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         ShowLimit(flying);
@@ -185,25 +186,6 @@ public partial class Main
         return string.Join("   ", parts);
     }
 
-    private string Prompts()
-    {
-        if (_room is { Open: true }) return _room.Prompt;
-        var first = Action()?.Prompt;
-        if (SecondAction()?.Prompt is not { } second) return first ?? "";
-        return first is null ? second : first + "   " + second;
-    }
-
-    // where on screen the thing is that the key is for; null when it is not in view (or when driving)
-    private Vector2? PromptSpot(WorldPos? start)
-    {
-        if (_driving || Carried || _camera is null || _room is { Open: true }) return null;
-        var (x, y, up) = start is { } at ? (at.X, at.Y, 1.6)
-            : NearVehicle is { } near ? (near.X, near.Y, 1.7)
-            : (FocusX + Math.Sin(_cameraYaw) * 1.2, FocusY + Math.Cos(_cameraYaw) * 1.2, 1.3);
-        var spot = Scene(x, y, _session.World.GroundHeight(x, y) + up);
-        return _camera.IsPositionBehind(spot) ? null : _camera.UnprojectPosition(spot);
-    }
-
     private Story.WaitCircle? _waitCircle;
     private readonly Gde.Game.Audio.StageSting _stageSting = new();
 
@@ -281,7 +263,7 @@ public partial class Main
         var stars = !Guest && _session.Police.Status(Me).Stars > 0;
         if (_nav is not null)
         {
-            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _wheel is not { Open: true };
+            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _wheel is not { Open: true } && _ring is not { Open: true };
             AvoidClosures();
             _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, ArrowHeading(), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
@@ -308,12 +290,14 @@ public partial class Main
         var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom || Underground, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
-            Room = _interiors?.RoomKind,
+            Room = _interiors?.RoomKind, Busy = Bustle(),
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;
         _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
-        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music);
+        // never dead silent under a film: a soft loop where the staging turns the music off
+        _audio.SilentFilm = film?.Music == "uit" ? film.Showing : null;
+        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music == "uit" ? "laag" : film?.Music);
         if (film is not null)
         {
             _audio.SetVehicle(null);
@@ -341,9 +325,11 @@ public partial class Main
                     _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
+        // no steps under a passenger: the train and the bus carry the feet along
+        if (_driving || Carried || film is not null) _audio.RestFeet();
         if (_driving || film is not null) return;
         _audio.PhotoMode = _photo.Active;
-        _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
+        if (!Carried) _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching, FeetMode(), _stance.Rising);
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {
@@ -352,6 +338,15 @@ public partial class Main
                 _passersby[people++] = new Passerby(w.Id.Value, new WorldPos(w.X, w.Y));
         }
         _audio.SetPassersby(_passersby.AsSpan(0, people));
+    }
+
+    // how many people are within earshot: a handful is nothing, thirty is a full street
+    private double Bustle()
+    {
+        var near = 0;
+        for (var i = 0; i < _walkerCount; i++)
+            if (Math.Abs(_walkers[i].X - FocusX) < 30 && Math.Abs(_walkers[i].Y - FocusY) < 30) near++;
+        return Math.Clamp((near - 4) / 30.0, 0, 1);
     }
 
     // the route planner goes around streets an event closed (#203)

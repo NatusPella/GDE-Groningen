@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FILES = ['desktop/package.json', 'desktop/package-lock.json', 'android/package.json', 'android/package-lock.json'];
 
-const PROJECT = 'godot/src/Gde.Game/project.godot';
+const PROJECTS = ['godot/src/Gde.Game/project.godot', 'godot/src/Gde.Launcher.App/project.godot'];
 
 export function nextVersion(current, how) {
   if (/^\d+\.\d+\.\d+$/.test(how)) return how;
@@ -36,9 +36,13 @@ export function main(argv = process.argv.slice(2)) {
     fs.writeFileSync(p, JSON.stringify(j, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
   }
   if (fs.existsSync(versionFile)) fs.writeFileSync(versionFile, next + '\n');
-  const project = path.join(ROOT, PROJECT);
-  if (fs.existsSync(project)) fs.writeFileSync(project, fs.readFileSync(project, 'utf8').replace(/^config\/version="[^"]*"/m, `config/version="${next}"`));
-  console.log(`versie ${cur} -> ${next} in ${files.length + 1 + Number(fs.existsSync(versionFile))} bestanden; schrijf nu de sectie "## [${next}] - datum" in CHANGELOG.md, commit en tag v${next}.`);
+  const projects = PROJECTS.filter((name) => fs.existsSync(path.join(ROOT, name)));
+  for (const name of projects) {
+    const project = path.join(ROOT, name);
+    fs.writeFileSync(project, fs.readFileSync(project, 'utf8').replace(/^config\/version="[^"]*"/m, `config/version="${next}"`));
+  }
+  const written = files.length + projects.length + Number(fs.existsSync(versionFile));
+  console.log(`versie ${cur} -> ${next} in ${written} bestanden; schrijf nu de sectie "## [${next}] - datum" in CHANGELOG.md, commit en tag v${next}.`);
   return 0;
 }
 

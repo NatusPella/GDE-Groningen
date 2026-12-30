@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace Gde.Launcher;
 
 /// <summary>Choice "" means the newest version, and keeps following it.</summary>
-public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true, IReadOnlyList<string>? Warned = null);
+public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true, IReadOnlyList<string>? Warned = null,
+    bool UnsignedRead = false);
 
 /// <summary>What the screen shows: the version the choice points at and what there is to do for it.</summary>
 public sealed record Plan(Version? Target, bool Installed, Release? Release, Version? Fallback);
@@ -17,7 +18,7 @@ public sealed class LauncherCore : IDisposable
     private readonly FileStream _lock;
     private readonly Downloads _downloads;
     private readonly Origin _origin;
-    private readonly string _stateFile, _userData;
+    private readonly string _stateFile, _runFile, _userData;
 
     public Platform Platform { get; }
     public Installer Installer { get; }
@@ -41,6 +42,7 @@ public sealed class LauncherCore : IDisposable
         }
         (_userData, Platform, _origin) = (userData, platform, origin);
         _stateFile = Path.Combine(home, "state.json");
+        _runFile = Path.Combine(home, "running");
         _downloads = new Downloads(origin);
         Installer = new Installer(home, platform, _downloads);
         Installer.Recover();
@@ -79,6 +81,50 @@ public sealed class LauncherCore : IDisposable
         if (NeedsWarning(version)) Store(State with { Warned = [.. State.Warned ?? [], version.ToString(3)] });
     }
 
+    /// <summary>The player has read, once, that nothing here is signed with a paid certificate.</summary>
+    public void AcknowledgeUnsigned() => Store(State with { UnsignedRead = true });
+
+    /// <summary>
+    /// The version whose game, started by this launcher, still runs; also after the launcher was closed and opened again.
+    /// </summary>
+    public Version? Running()
+    {
+        try
+        {
+            if (!File.Exists(_runFile) || File.ReadAllText(_runFile).Split('|') is not [var name, var id, var ticks]
+                || ReleaseList.Parse(name) is not { } version || !int.TryParse(id, out var pid) || !long.TryParse(ticks, out var at))
+                return null;
+            using var process = Process.GetProcessById(pid);
+            // the number of a process is used again; the moment it started is not
+            return !process.HasExited && Math.Abs(process.StartTime.ToUniversalTime().Ticks - at) < TimeSpan.TicksPerSecond * 5 ? version : null;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException
+            or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private void Remember(Version version, Process game)
+    {
+        try
+        {
+            File.WriteAllText(_runFile, $"{version.ToString(3)}|{game.Id}|{game.StartTime.ToUniversalTime().Ticks}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException
+            or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            // the game runs; only the check against starting it twice is lost
+        }
+    }
+
+    /// <summary>Removes an installed version, not while its game runs: on macOS and Linux that would succeed and break it.</summary>
+    public void Remove(Version version)
+    {
+        if (Running() == version) throw new LauncherException("game");
+        Installer.Remove(version);
+    }
+
     public Plan Plan()
     {
         var installed = Installer.Installed().Select(i => i.Version).ToArray();
@@ -94,13 +140,22 @@ public sealed class LauncherCore : IDisposable
     public Process Start(Version version)
     {
         var program = Installer.ProgramOf(version) ?? throw new LauncherException("incomplete");
-        if (ReleaseList.IsOld(version)) return StartOld(version, program);
+        // two games at once would write the same saves
+        if (Running() is not null) throw new LauncherException("game");
+        if (ReleaseList.IsOld(version))
+        {
+            var old = StartOld(version, program);
+            Remember(version, old);
+            return old;
+        }
         var newest = Releases.Select(r => r.Version).Concat(Installer.Installed().Select(i => i.Version)).Max() ?? version;
         var (folder, shared) = SaveGuard.Prepare(_userData, version, ReleaseList.Parse(State.SavesVersion), newest);
         Store(State with { SavesVersion = shared?.ToString(3) });
         var start = StartInfo(program);
         if (folder is not null) start.Environment["GDE_SAVES"] = folder;
-        return Run(start);
+        var game = Run(start);
+        Remember(version, game);
+        return game;
     }
 
     /// <summary>

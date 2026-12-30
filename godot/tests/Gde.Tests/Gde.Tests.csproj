@@ -8,6 +8,8 @@
     <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
     <ProjectReference Include="../../src/Gde.Net/Gde.Net.csproj" />
     <ProjectReference Include="../../src/Gde.Launcher/Gde.Launcher.csproj" />
+    <!-- the model builders of the baker: station tables and surface codes (SurfaceTests) -->
+    <ProjectReference Include="../../tools/Gde.Baker/Gde.Baker.csproj" />
   </ItemGroup>
   <!-- The parts of the Godot project that do not touch Godot, so the soak test runs the real wiring.
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
@@ -21,9 +23,10 @@
     <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Business/EstateChores.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/PigeonGuide.cs;../../src/Gde.Game/Craft/AtcSystem.cs;../../src/Gde.Game/Craft/FlightDutySystem.cs" />
     <GameSource Include="../../src/Gde.Game/Kade/KadeController.cs" />
+    <GameSource Include="../../src/Gde.Game/Forum/ForumCut.cs" />
     <GameSource Include="../../src/Gde.Game/Release/InviteLink.cs" />
     <GameSource Include="../../src/Gde.Game/Menu/HelpPages.cs;../../src/Gde.Game/Menu/KeyOverview.cs;../../src/Gde.Game/Menu/ErrorReport.cs;../../src/Gde.Game/Map/PoliceCones.cs;../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs;../../src/Gde.Game/Menu/RecentPlay.cs;../../src/Gde.Game/Menu/OverviewPages.cs" />
-    <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/HostRules.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/InteriorSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs;../../src/Gde.Game/Multiplayer/PlayerMark.cs;../../src/Gde.Game/Multiplayer/BreakableSection.cs;../../src/Gde.Game/Multiplayer/Together.cs;../../src/Gde.Game/Multiplayer/PeerRecords.cs;../../src/Gde.Game/Multiplayer/TownSection.cs;../../src/Gde.Game/Multiplayer/Crew.cs;../../src/Gde.Game/Multiplayer/HomeRooms.cs;../../src/Gde.Game/Multiplayer/Predicted.cs" />
+    <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/HostRules.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/InteriorSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs;../../src/Gde.Game/Multiplayer/PlayerMark.cs;../../src/Gde.Game/Multiplayer/BreakableSection.cs;../../src/Gde.Game/Multiplayer/BystanderSection.cs;../../src/Gde.Game/Multiplayer/Together.cs;../../src/Gde.Game/Multiplayer/PeerRecords.cs;../../src/Gde.Game/Multiplayer/TownSection.cs;../../src/Gde.Game/Multiplayer/Crew.cs;../../src/Gde.Game/Multiplayer/HomeRooms.cs;../../src/Gde.Game/Multiplayer/Predicted.cs" />
     <GameSource Include="../../src/Gde.Game/Cutscenes/FilmLook.cs;../../src/Gde.Game/Cutscenes/FilmClear.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/RadioCard.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/ShownText.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Characters/RoleOutfits.cs;../../src/Gde.Game/Characters/StreetOutfits.cs;../../src/Gde.Game/Characters/FigurePack.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/BakedBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
@@ -76,17 +79,16 @@
   <ItemGroup>
     <!-- the reader of the baked vehicle models -->
     <Compile Include="../../src/Gde.Game/VehicleModels/ModelPack.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/PlateText.cs;../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/MeshBuilder.cs;../../src/Gde.Game/VehicleModels/PackMesh.cs;../../src/Gde.Game/VehicleModels/LampRig.cs;../../src/Gde.Game/VehicleModels/PlateText.cs;../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
     <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Cutscenes/SpokenLines.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
-    <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
-    <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Coverage.cs;../../src/Gde.Game/Cutscenes/Recipes.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmBoarding.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs;../../src/Gde.Game/Cutscenes/SpeakerShots.cs;../../src/Gde.Game/Cutscenes/SetSight.cs;../../src/Gde.Game/Cutscenes/DriveAhead.cs" LinkBase="Cutscenes" />
+    <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs;../../src/Gde.Game/Cutscenes/Carrying.cs;../../src/Gde.Game/Cutscenes/ActorNames.cs" LinkBase="Cutscenes" />
+    <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Coverage.cs;../../src/Gde.Game/Cutscenes/Recipes.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/TalkFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmBoarding.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs;../../src/Gde.Game/Cutscenes/SpeakerShots.cs;../../src/Gde.Game/Cutscenes/SetSight.cs;../../src/Gde.Game/Cutscenes/DriveAhead.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
-    <Compile Include="../../tools/Gde.Baker/Models/Stations/StationData.cs;../../tools/Gde.Baker/Models/Stations/PlatformSets.cs" LinkBase="Baker" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
   </ItemGroup>

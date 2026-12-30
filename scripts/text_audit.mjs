@@ -87,7 +87,7 @@ export function jsStrings(code, lineBase = 1) {
 }
 
 function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out; // the JavaScript game left the tree (ADR 0122)
+  if (!fs.existsSync(dir)) return out; // the JavaScript game left the tree (ADR 0123)
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else if (e.name.endsWith('.js')) out.push(p);

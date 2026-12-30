@@ -197,7 +197,7 @@ public sealed class KadeSystem(VehicleSystem vehicles, IWallet wallet, KadeRoute
         {
             var p = players[j];
             if (!p.Connected || vehicles.VehicleOf(p.Id) is not null || !Marina(p.Position.X, p.Position.Y, Near, out var at) || Lying(at)) continue;
-            if (Water(at, out var spot, out var heading)) _boats.Add(vehicles.Spawn(Boat, spot.X, spot.Y, heading).Id.Value);
+            if (Water(at, out var spot, out var heading)) _boats.Add(vehicles.Spawn(Boat, spot.X, spot.Y, heading, lent: true).Id.Value);
         }
     }
 

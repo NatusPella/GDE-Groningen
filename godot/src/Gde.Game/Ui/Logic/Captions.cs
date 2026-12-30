@@ -18,7 +18,7 @@ public sealed class Captions
     private static readonly (string Prefix, string Id)[] Sounds =
     [
         ("synth_crash", "crash"), ("synth_explosion", "explosion"), ("synth_carbid", "explosion"), ("synth_punch", "punch"),
-        ("synth_ricochet", "shot"), ("synth_shot", "shot"), ("synth_howl", "howl"), ("synth_swing", "swing"), ("siren", "siren"),
+        ("synth_ricochet", "shot"), ("synth_gun_pistol", "shot"), ("synth_gun_rapid", "shot"), ("synth_gun_shotgun", "shot"), ("synth_howl", "howl"), ("synth_swing", "swing"), ("siren", "siren"),
         ("horn", "horn"), ("car_horn", "horn"), ("toeter", "horn"), ("alarm", "alarm"), ("trein_hoorn", "train_horn"),
         ("trein_deur", "train_door"), ("trein_remmen", "train_brake"), ("scheepshoorn", "ship_horn"), ("tram_bel", "bell"),
         ("church_bell", "church_bell"), ("door_bell", "door_bell"), ("winkelbel", "shop_bell"), ("shop_door_chime", "shop_bell"),

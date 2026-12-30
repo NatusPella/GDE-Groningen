@@ -15,16 +15,28 @@ public static class GroundCover
     /// <summary>Cells along a side of the window: four tiles fit without touching each other.</summary>
     public const int Window = 512, WindowTiles = 4;
     public const byte Open = 255;
-    private const byte NoColour = 255, Water = 10, Darkest = 140; // 0.55 of the light in a narrow street
+    private const byte NoColour = 255, Sand = 3, Water = 10, Darkest = 140; // 0.55 of the light in a narrow street
     private const int FillSteps = 4;
     /// <summary>The photo a little lighter than it was taken (owner, 27-12): everything that uses the colour takes it from here.</summary>
     private const float Lighter = 1.12f;
+
+    private static byte Bright(float v) => (byte)Math.Clamp((int)MathF.Round(v * Lighter), 4, 255);
+
+    // round the runway the photo's dry ground and concrete both came out as sand: the grass there is dry summer grass and
+    // the greyer apron is concrete, not the pale cream of a beach
+    private static (float, float, float) Airfield(float r, float g, float b)
+    {
+        var max = Math.Max(r, Math.Max(g, b));
+        var saturation = max > 0 ? (max - Math.Min(r, Math.Min(g, b))) / max : 0;
+        var (tr, tg, tb, k) = saturation < 0.18f ? (160f, 160f, 156f, 0.6f) : (132f, 148f, 78f, 0.65f);
+        return (r + (tr - r) * k, g + (tg - g) * k, b + (tb - b) * k);
+    }
 
     /// <summary>
     /// The colour per cell (3 bytes) of a 'gk1' blob, or null when it is of another version. Empty cells lie under a building,
     /// road or water: the colour of the neighbours grows into them, so filtering does not pull the edge of a field to black.
     /// </summary>
-    public static byte[]? Colour(ReadOnlySpan<byte> gk1)
+    public static byte[]? Colour(ReadOnlySpan<byte> gk1, bool airfield = false)
     {
         if (gk1.Length < 2 || gk1[0] != 1 || gk1[1] > 32 || gk1.Length != 2 + gk1[1] * 4 + Cells * Cells) return null;
         int colours = gk1[1];
@@ -36,8 +48,12 @@ public static class GroundCover
             if (v == NoColour || v >= colours) continue;
             var p = gk1.Slice(2 + v * 4, 4);
             if (p[3] == Water) continue;
+            float r0 = p[0], g0 = p[1], b0 = p[2];
+            if (airfield && p[3] == Sand) (r0, g0, b0) = Airfield(r0, g0, b0);
             // never fully black: black means "no colour"
-            for (var c = 0; c < 3; c++) result[k * 3 + c] = (byte)Math.Clamp((int)MathF.Round(p[c] * Lighter), 4, 255);
+            result[k * 3] = Bright(r0);
+            result[k * 3 + 1] = Bright(g0);
+            result[k * 3 + 2] = Bright(b0);
         }
         var previous = new byte[result.Length];
         for (var step = 0; step < FillSteps; step++)

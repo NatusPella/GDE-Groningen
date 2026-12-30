@@ -45,7 +45,7 @@ public sealed class ForSalePages(GameSession session, Func<(double X, double Y)>
         {
             var key = item.Kind + ":" + item.Id;
             var name = item.Name is { } n ? T(n) : T("eco.sale.here");
-            if (item.Place is { } place) name = F("eco.sale.in", name, T(place));
+            if (item.Place is { } place && !name.EndsWith(T(place), StringComparison.OrdinalIgnoreCase)) name = F("eco.sale.in", name, T(place));
             var line = F("eco.sale.row", name, item.Price, (int)Math.Round(item.Distance));
             if (item.Ha > 0) line = F("eco.sale.land", line, item.Ha.ToString("0.#", Gde.Core.DutchCulture.Culture), item.PerDay, item.Payback);
             ICommand buy = item.Kind switch

@@ -36,7 +36,7 @@ public partial class RebindScreen : PanelContainer
     private static readonly Dictionary<string, string> Signs = new()
     {
         ["global"] = "globe-hemisphere-east", ["dialogue"] = "chat-text", ["choice"] = "list-checks", ["foot"] = "person-simple-walk",
-        ["vehicle"] = "car", ["tractor"] = "car", ["air"] = "airplane", ["service"] = "train", ["football"] = "soccer-ball", ["craft"] = "airplane", ["activity"] = "flag", ["minigame"] = "game-controller", ["carillon"] = "music-notes",
+        ["vehicle"] = "car", ["tractor"] = "tractor", ["air"] = "parachute", ["service"] = "train", ["football"] = "soccer-ball", ["craft"] = "airplane", ["activity"] = "flag", ["minigame"] = "game-controller", ["carillon"] = "music-notes",
         ["pancake"] = "cooking-pot", ["map"] = "map-trifold", ["menu"] = "list",
     };
 
@@ -60,7 +60,7 @@ public partial class RebindScreen : PanelContainer
             child.QueueFree();
         }
         _cells.Clear();
-        if (!Embedded) _column.AddChild(UiTheme.Label(T("input.screen.title"), UiTheme.HeadingSize, true));
+        if (!Embedded) _column.AddChild(UiTheme.Title("keyboard", T("input.screen.title")));
         var groups = _input.Profile.Bindings.Catalog.Actions.Where(a => !a.Fixed).GroupBy(a => a.Context).ToList();
         if (groups.All(g => g.Key != Group)) Group = groups[0].Key;
 
@@ -73,10 +73,8 @@ public partial class RebindScreen : PanelContainer
             var key = group.Key;
             var on = key == Group;
             var name = T($"input.context.{key}");
-            var chip = UiKit.Chip(Signs.GetValueOrDefault(key, "keyboard"), on ? name : "", on, () => { Group = key; Fill("chip"); });
-            chip.TooltipText = name;
-            if (!on) chip.AddChild(new Label { Text = name, Visible = false });
-            else chosen = chip;
+            var chip = UiKit.Chip(Signs.GetValueOrDefault(key, "keyboard"), name, on, () => { Group = key; Fill("chip"); });
+            if (on) chosen = chip;
             chips.AddChild(chip);
         }
         _column.AddChild(chips);
@@ -156,9 +154,28 @@ public partial class RebindScreen : PanelContainer
         }
     }
 
+    // the keys stand on the button as caps, never as words
+    private static void Show(Button button, IReadOnlyList<string> keys, string otherwise)
+    {
+        foreach (var child in button.GetChildren())
+        {
+            button.RemoveChild(child);
+            child.QueueFree();
+        }
+        button.Text = keys.Count == 0 ? otherwise : "";
+        button.AccessibilityName = keys.Count == 0 ? otherwise : string.Join(" / ", keys);
+        if (keys.Count == 0) return;
+        var row = UiTheme.Row(9);
+        row.Alignment = BoxContainer.AlignmentMode.Center;
+        row.MouseFilter = MouseFilterEnum.Ignore;
+        foreach (var key in keys) row.AddChild(UiTheme.KeyCap(key));
+        button.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
     private void Ask(string action, InputDevice device, Button button)
     {
-        button.Text = T("input.screen.waiting");
+        Show(button, [], T("input.screen.waiting"));
         _input.BeginCapture(device, code =>
         {
             if (code is { } chosen)
@@ -182,7 +199,8 @@ public partial class RebindScreen : PanelContainer
         foreach (var (action, device, button) in _cells)
         {
             var codes = _input.Profile.Bindings.Of(action, device);
-            button.Text = codes.Count == 0 ? T("input.key.none") : string.Join(" / ", codes.Select(c => Glyphs.Word(glyphs.Of(c), T)));
+            var words = codes.Select(c => Glyphs.Word(glyphs.Of(c), T)).ToList();
+            Show(button, words, T("input.key.none"));
         }
     }
 }
