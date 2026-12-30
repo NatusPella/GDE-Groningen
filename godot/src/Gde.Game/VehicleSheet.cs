@@ -38,7 +38,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "inzittenden" or "muur" or "trein") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "inzittenden" or "muur" or "trein" or "klim") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -121,6 +121,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
             return;
         }
+        if (wanted is ["klim"])
+        {
+            // the tall cabs from close by: up the step, in, and down again
+            foreach (var id in (string[])["bakwagen", "trekker", "stadsbus"])
+                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 8)
+                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(look == "uit0" ? 0.2 : 0.7) + n * 0.16:0.00}", catalog[id], look, TuningParts.None, 55f))));
+            return;
+        }
         if (wanted is ["muur"])
         {
             // a wall close along the driver's side: in by the door across and over to the own seat
@@ -199,6 +207,13 @@ public partial class VehicleSheet(string output, string only) : Node3D
         // the cab only
         if (_carriage is not null) (middle, far) = (new Vector3(0, 2.2f, Models.ExtraLength(_carriage) / 2 - 1.5f), 16);
         if (cell.Look == "muur") far = 11;
+        if (only == "klim" || only.StartsWith("klim,", StringComparison.Ordinal))
+        {
+            var door = Boarding.Door(cell.Spec, 0);
+            (middle, far) = (new Vector3(-(float)(door.Side * door.Half), 1.3f, (float)door.Along), 12);
+            // from behind the door that is used, past its open leaf
+            from = new Vector3(-door.Side, 0.3f, -0.55f).Normalized();
+        }
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }
@@ -210,7 +225,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var door = Boarding.Door(spec, seat);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf), t, car, seat, from, out var pose)) _pose = pose;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf, door.Tall), t, car, seat, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 

@@ -375,6 +375,7 @@ public partial class Main
         _singles.End();
         _people.Hour = _session.Clock.Hour;
         _people.Rain = weather.Rain;
+        if (!(_director?.Filming ?? false)) _stage?.Seated(_people, Guest ? 1 : blend, _originX, _originY);
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 

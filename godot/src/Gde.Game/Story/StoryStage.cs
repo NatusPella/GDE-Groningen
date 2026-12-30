@@ -153,6 +153,7 @@ public partial class StoryStage : Node3D
         var terrain = _session.World.Terrain!;
         // nobody walks on water: while the player swims the companion is out of the picture, and back beside them ashore
         if (RidesAlong(people, riding)) return;
+        _mateSat = null;
         if (riding || terrain.IsDeepWater(focus.X, focus.Y) && !terrain.CanStand(focus.X, focus.Y, focus.Height))
         {
             _placed = false;
@@ -199,6 +200,26 @@ public partial class StoryStage : Node3D
     private const long MateBoarding = -2;
     private BoardVehicle? _mateIn;
 
+    private BoardVehicle? _mateSat;
+    private BoardVehicle _mateWas;
+    private int _mateSeat, _mateSeed;
+
+    /// <summary>The companion in their seat. Every frame: what is queued to be drawn sitting lasts one frame.</summary>
+    public void Seated(CharacterRenderer people, float blend, double originX, double originY)
+    {
+        if (_mateSat is not { } car) return;
+        var from = _mateWas.Position;
+        var position = new WorldPos(from.X + (car.Position.X - from.X) * blend, from.Y + (car.Position.Y - from.Y) * blend,
+            from.Height + (car.Position.Height - from.Height) * blend);
+        var heading = _mateWas.Heading + Math.IEEERemainder(car.Heading - _mateWas.Heading, Math.Tau) * blend;
+        var shown = car with { Position = position, Heading = heading };
+        var place = Occupants.Places(shown.Spec)[_mateSeat];
+        var at = shown.ToWorld((place.Along, place.Right));
+        people.Ride(MateBoarding, shown.Spec.Id,
+            new Vector3((float)(at.X - originX), (float)(at.Height + place.Hip - RideSeats.HipOf(RideSeats.Chair) * RideSeats.CabScale), (float)(at.Y - originY)),
+            (float)shown.Heading, 0, new RiderWho(_mateSeed), RideSeats.Chair);
+    }
+
     // the companion walks to the door at the other side, gets in and sits there, and gets out there again
     private bool RidesAlong(CharacterRenderer people, bool riding)
     {
@@ -227,15 +248,18 @@ public partial class StoryStage : Node3D
             var (action, speed) = VehicleDoorView.ActionOf(pose);
             people.Set(People - 1, pose.At, pose.Heading, speed, seed, action: action);
             Boarders.Draw(MateBoarding, pose, VehiclePaint(pose.Vehicle.Spec), originX, originY);
+            _mateSat = null;
             return true;
         }
         Boarders.Draw(MateBoarding, null, default, originX, originY);
-        if (seat is not { } sat) return false;
-        var place = Occupants.Places(sat.Vehicle.Spec)[sat.Seat];
-        var at = sat.Vehicle.ToWorld((place.Along, place.Right));
-        people.Ride(MateBoarding, sat.Vehicle.Spec.Id,
-            new Vector3((float)(at.X - originX), (float)(at.Height + place.Hip - RideSeats.HipOf(RideSeats.Chair) * RideSeats.CabScale), (float)(at.Y - originY)),
-            (float)sat.Vehicle.Heading, 0, new RiderWho(seed), RideSeats.Chair);
+        if (seat is not { } sat)
+        {
+            _mateSat = null;
+            return false;
+        }
+        // drawn every frame by Seated, between where the car was the tick before and where it is now
+        _mateWas = _mateSat is { } before && before.Id == sat.Vehicle.Id ? before : sat.Vehicle;
+        (_mateSat, _mateSeat, _mateSeed) = (sat.Vehicle, sat.Seat, seed);
         return true;
     }
 

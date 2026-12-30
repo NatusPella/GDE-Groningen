@@ -102,10 +102,14 @@ public sealed partial class VehicleDoorView : Node3D
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
         // astride: stand beside it and swing on, without ducking
         BoardPhase.GetIn or BoardPhase.GetOut when pose.Door.Kind == BoardKind.Step =>
-            pose.At.Height > pose.Vehicle.Position.Height + 0.08 ? (CharacterAction.Sit, 0) : (CharacterAction.Move, pose.Phase == BoardPhase.GetIn ? 0 : Boarding.WalkSpeed),
-        // ducked under the roof or bent to the step, then down on the seat; a bus is walked into upright
-        BoardPhase.GetIn => (pose.Progress > 0.55 ? CharacterAction.Sit : pose.Door.Kind == BoardKind.Slide ? CharacterAction.Move : CharacterAction.Crouch, 0),
+            pose.Astride ? (CharacterAction.Sit, 0) : (CharacterAction.Move, pose.Phase == BoardPhase.GetIn ? 0 : Boarding.WalkSpeed),
+        // up the step with the legs going, facing the cab, then in and down on the seat
+        BoardPhase.GetIn when pose.Door.Tall => pose.Progress < 0.65 ? (CharacterAction.Move, 1.1)
+            : (pose.Progress < 0.85 ? pose.Door.Kind == BoardKind.Slide ? CharacterAction.Move : CharacterAction.Crouch : CharacterAction.Sit, 0),
+        BoardPhase.GetOut when pose.Door.Tall => pose.Progress < 0.15 ? (CharacterAction.Sit, 0) : (CharacterAction.Move, 1.1),
+        // ducked under the roof or bent to the step, then down on the seat
+        BoardPhase.GetIn => (pose.Progress > 0.55 ? CharacterAction.Sit : CharacterAction.Crouch, 0),
         _ => pose.Progress < 0.12 ? (CharacterAction.Sit, 0)
-            : pose.Progress < 0.28 && pose.Door.Kind != BoardKind.Slide ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, Boarding.WalkSpeed),
+            : pose.Progress < 0.28 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, Boarding.WalkSpeed),
     };
 }

@@ -51,7 +51,7 @@ public partial class Main
     private void CrewFigure(long person, in BoardPose pose, int seed)
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
-        _people.Set(person, Grounded(new WorldPos(pose.At.X, pose.At.Y)), pose.Heading, speed, seed, action: action);
+        _people.Set(person, Grounded(pose.At), pose.Heading, speed, seed, action: action);
     }
 
     private void CrewLeaving()
@@ -78,16 +78,17 @@ public partial class Main
         }
     }
 
+    // the simulation says height 0 for a vehicle on the ground: poses, doors and seats need where it is drawn
     private (BoardVehicle Vehicle, int Seat)? SeatOf(PlayerId player)
     {
         if (!Guest)
             return _session.Vehicles.VehicleOf(player) is { } v
-                ? (new BoardVehicle(v.Id.Value, v.Spec, v.Position, v.Heading, v.Speed), v.SeatOf(player)) : null;
+                ? (new BoardVehicle(v.Id.Value, v.Spec, Grounded(v.Position), v.Heading, v.Speed), v.SeatOf(player)) : null;
         var seated = _lan!.Guest!.TryGetVehicleOf(player, out var seen);
         // the own door swings as soon as it was asked for
         if (player == Me && _lan.Mirror!.Boarding(seated) is { } asked) seated = _lan.Guest.TryGetVehicle(asked, out seen);
         return seated
-            ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], seen.Position, seen.Heading, seen.Speed), seen.Seat) : null;
+            ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], Grounded(seen.Position), seen.Heading, seen.Speed), seen.Seat) : null;
     }
 
     // no pulling away while somebody is still getting in by a door

@@ -432,7 +432,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     private static void CrewFigure(CharacterRenderer people, Func<WorldPos, WorldPos> grounded, long person, in Gde.Vehicles.BoardPose pose, int seed)
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
-        people.Set(person, grounded(new WorldPos(pose.At.X, pose.At.Y)), pose.Heading, speed, seed, action: action);
+        people.Set(person, grounded(pose.At), pose.Heading, speed, seed, action: action);
     }
 
     private void CrewCars(CrewDoors crew, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded, double now, double originX, double originY)
