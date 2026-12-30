@@ -142,7 +142,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var padded = Padded(_content, 36, 30, 36, 30);
         padded.SizeFlagsHorizontal = padded.SizeFlagsVertical = SizeFlags.ExpandFill;
         // a page that asks for more than there is scrolls; it never pushes the foot off the screen
-        _page = new ScrollContainer { FollowFocus = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _page = new ScrollContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _page.AddChild(padded);
         halves.AddChild(_page);
         _column.AddChild(Space(12));
@@ -540,6 +540,17 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         Refresh();
         GetViewport().SetInputAsHandled();
     }
+
+    // The page follows the focus itself, a frame later: following at once, the engine complains about every control
+    // that a list inside the page has not scrolled into view yet.
+    public override void _EnterTree() => GetViewport().GuiFocusChanged += FollowPage;
+
+    public override void _ExitTree() => GetViewport().GuiFocusChanged -= FollowPage;
+
+    private void FollowPage(Control focused) => GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() =>
+    {
+        if (IsInstanceValid(this) && IsInstanceValid(focused) && focused.IsInsideTree() && _page.IsAncestorOf(focused)) _page.EnsureControlVisible(focused);
+    }), (uint)ConnectFlags.OneShot);
 
     // the right stick scrolls a page that has nothing to walk through
     public override void _Process(double delta)

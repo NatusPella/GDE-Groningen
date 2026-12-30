@@ -435,6 +435,7 @@ De grootste stap tot nu toe: GDE Groningen is opnieuw gebouwd (in Godot 4.8) en 
 
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
+- Godot-versie (in aanbouw, nog niet uitgegeven): het geheugen liep tijdens het spelen steeds verder vol doordat de gevechtsbalk elk beeld een plaatje maakte dat nooit werd opgeruimd; dat is verholpen, ook voor enkele menuschermen. In menu's met een lijst binnen de pagina geeft het kiezen van een knop ver onderaan geen foutmeldingen meer. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): installeerbare pakketten voor de drie computersystemen worden in de bouwstraat gemaakt, met alle licentieteksten erin en in de aftiteling. Nog niet op een scherm gestart. Samen spelen: geen verandering in het spel.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.

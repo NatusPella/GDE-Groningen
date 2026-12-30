@@ -141,7 +141,7 @@ public partial class CombatHud : CanvasLayer
         };
         // passive mode says something only when there are others to fight
         _passive.Text = InSession ? T(view.Passive ? "combatui.passive" : "combatui.pvp") : "";
-        _passiveSign.Texture = UiKit.Picture(view.Passive ? "shield" : "sword", 30, UiTheme.Ink).Texture;
+        _passiveSign.Texture = UiKit.Art(view.Passive ? "shield" : "sword", 30, UiTheme.Ink);
         _passiveCard.Visible = visible && _passive.Text.Length > 0;
         _overlay.Crosshair = visible && crosshair;
         _overlay.Scoped = visible && scoped;

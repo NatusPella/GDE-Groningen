@@ -301,7 +301,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
     // overwriting and deleting cannot be taken back: held, not asked (the button goes with the list, so deferred)
     private HoldButton Hold(string icon, string key, Action done)
     {
-        var button = new HoldButton { Text = T(key), Icon = UiKit.Picture(icon, 39, UiTheme.Ink).Texture, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var button = new HoldButton { Text = T(key), Icon = UiKit.Art(icon, 39, UiTheme.Ink), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         button.AddThemeConstantOverride("icon_max_width", 39);
         foreach (var state in new[] { "icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color" })
             UiTheme.Tint(button, state, UiTheme.DangerInk);

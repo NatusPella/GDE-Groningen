@@ -115,9 +115,10 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             // the name of a thing to choose is read at a glance
             if (beside && row.Text.Length < 20) UiTheme.SetSize(label, UiTheme.TileSize);
             if (row.Text.Length > 0) box.AddChild(text);
-            var flow = new HFlowContainer();
-            flow.AddThemeConstantOverride("h_separation", 8);
-            flow.AddThemeConstantOverride("v_separation", 8);
+            // only made where it is used: a node that is never added is never freed
+            var flow = beside ? null : new HFlowContainer();
+            flow?.AddThemeConstantOverride("h_separation", 8);
+            flow?.AddThemeConstantOverride("v_separation", 8);
             foreach (var choice in row.Choices)
             {
                 var button = new Button { Text = choice.Label, Disabled = !choice.Enabled };
@@ -129,11 +130,10 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
                     UiTheme.State(button, "normal", UiTheme.Chosen(3));
                 }
                 button.Pressed += () => Press(choice);
-                if (beside) box.AddChild(button);
-                else flow.AddChild(button);
+                ((Container?)flow ?? box).AddChild(button);
                 _buttons.Add(button);
             }
-            if (!beside) box.AddChild(flow);
+            if (flow is not null) box.AddChild(flow);
             target.AddChild(box);
         }
         if (focused >= 0 && _buttons.Count > 0) _buttons[Math.Min(focused, _buttons.Count - 1)].GrabFocus();
