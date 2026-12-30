@@ -24,6 +24,21 @@ on:
         type: string
   workflow_call:
     inputs:
+      versie:
+        description: 'Versie van een automatische release (action release-stempel); leeg = de checkout zoals hij is'
+        required: false
+        default: ''
+        type: string
+      wereldtests:
+        description: 'De Godot-tests op de gebakken wereld draaien (godot.yml)'
+        required: false
+        default: false
+        type: boolean
+      beeldproef:
+        description: 'Het Linux-pakket onder xvfb starten en het titelscherm vastleggen'
+        required: false
+        default: false
+        type: boolean
       wereld_artifact:
         description: 'Artifact van de aanroepende run met gde-world.tgz'
         required: false
@@ -63,8 +78,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-pakket-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  group: godot-pakket-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/main' }}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -81,10 +96,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: '10.0.x'
-
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -95,18 +106,37 @@ jobs:
           run_id: ${{ inputs.wereld_run }}
           tag: ${{ inputs.wereld_tag }}
 
+      # the same world and the same baker give the same tiles: everything that bake.sh reads is in the key
+      - name: Sleutel van de tegels
+        id: sleutel
+        run: echo "wereld=$(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: tegels
+        with:
+          path: ${{ runner.temp }}/godot-data.tgz
+          key: tegels-v1-${{ steps.sleutel.outputs.wereld }}-${{ hashFiles('godot/src/Gde.Core/**', 'godot/src/Gde.World/**', 'godot/src/Gde.Simulation/**', 'godot/tools/Gde.Baker/**', 'godot/tools/Gde.WorldBuilder/**', 'godot/tools/interior-bake/**', 'godot/data-src/**', '!godot/data-src/audio/**', '!godot/data-src/cutscenes/**', '!godot/data-src/subtitles/**', '!godot/data-src/trailer/**', '!godot/data-src/ui/**', 'godot/scripts/bake.sh', 'godot/scripts/bake_interiors.sh', 'godot/scripts/common.sh', 'godot/Directory.Build.props', 'game/*.json', 'game/data/**', 'scripts/world/aerialphoto.mjs') }}
+
+      - uses: actions/setup-dotnet@v5
+        if: steps.tegels.outputs.cache-hit != 'true'
+        with:
+          dotnet-version: '10.0.x'
+
       # elke tegel krijgt dezelfde grondkleur (ADR 0111): voor de gepinde tegels staat die niet in de wereld, dus
       # de open luchtfoto van PDOK erbij (alleen lezen, bouwtijd; constitutie 4j)
       # spares PDOK and a few minutes; aerialphoto.mjs skips what is already there
       - uses: actions/cache@v6
+        if: steps.tegels.outputs.cache-hit != 'true'
         with:
           path: data/cache/luchtfoto
           key: luchtfoto-${{ hashFiles('scripts/world/aerialphoto.mjs') }}
 
       - name: Luchtfoto voor de grondkleur
+        if: steps.tegels.outputs.cache-hit != 'true'
         run: node scripts/world/aerialphoto.mjs --fetch --city
 
       - name: Bakken
+        if: steps.tegels.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
           bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
@@ -115,6 +145,7 @@ jobs:
           test -f godot/data/wereld/interiors/shapes.bin
 
       - name: Wereld en tegels inpakken
+        if: steps.tegels.outputs.cache-hit != 'true'
         run: |
           tar czf "$RUNNER_TEMP/godot-data.tgz" godot/data/wereld
           du -h "$RUNNER_TEMP/godot-data.tgz" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -125,6 +156,17 @@ jobs:
           path: ${{ runner.temp }}/godot-data.tgz
           retention-days: 1
           compression-level: 0
+
+  # the whole suite of the port on the tiles of this run, next to the packages
+  wereldtests:
+    name: Godot-tests
+    needs: bakken
+    if: github.actor == github.repository_owner && inputs.wereldtests
+    uses: ./.github/workflows/godot.yml
+    with:
+      tegels_artifact: godot-data
+    permissions:
+      contents: read
 
   pakket:
     name: Pakket ${{ matrix.preset }}
@@ -140,16 +182,16 @@ jobs:
             runner: ubuntu-latest
           - preset: Windows
             runner: ubuntu-latest
-          # ondertekenen (ad hoc) kan alleen op een Mac
-          # Intel: the arm64 runners often hand out none in time; the export is universal either way
-          - preset: macOS
-            runner: macos-15-intel
     env:
       PRESET: ${{ matrix.preset }}
-    steps:
+    steps: &pakketstappen
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - uses: ./.github/actions/release-stempel
+        with:
+          versie: ${{ inputs.versie }}
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -315,6 +357,72 @@ jobs:
           retention-days: ${{ inputs.bewaardagen || 3 }}
           compression-level: 0
 
+  # the same steps; its own job because it is the slowest and only the release itself needs it
+  pakket-mac:
+    name: Pakket ${{ matrix.preset }}
+    needs: bakken
+    if: github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ondertekenen (ad hoc) kan alleen op een Mac
+          # Intel: the arm64 runners often hand out none in time; the export is universal either way
+          - preset: macOS
+            runner: macos-15-intel
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps: *pakketstappen
+
+  # the packaged game with a window (software rendering): the title screen of the Linux package, data beside it
+  beeldproef:
+    name: Beeldproef (Linux)
+    needs: pakket
+    if: github.actor == github.repository_owner && inputs.beeldproef
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Xvfb en software-rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libfontconfig1
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-Linux
+          path: in
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-data
+          path: delen
+
+      - name: Uitpakken
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/spel"
+          tar xzf in/*-linux.tar.gz -C "$RUNNER_TEMP/spel"
+          rm -rf in
+          for zip in delen/*.zip; do unzip -q "$zip" -d "$RUNNER_TEMP/spel"; rm "$zip"; done
+
+      - name: Titelscherm
+        timeout-minutes: 15
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash godot/scripts/smoke_desktop.sh title "$RUNNER_TEMP/spel/gde-groningen" rook/spel
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: beeldproef
+          path: rook/**
+          if-no-files-found: warn
+          retention-days: 7
+
   # the Windows package is exported on Linux, which cannot run it: the same check on the server zip, on Windows
   serverproef-windows:
     name: Serverproef Windows
@@ -351,6 +459,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - uses: ./.github/actions/release-stempel
+        with:
+          versie: ${{ inputs.versie }}
 
       - uses: actions/setup-dotnet@v5
         with:

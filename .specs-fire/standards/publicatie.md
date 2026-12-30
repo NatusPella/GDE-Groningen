@@ -15,6 +15,13 @@ steeds op de eigenaar.
 
 ## Releaseketen
 
+### 0. Automatisch vanaf main (ADR 0124)
+
+Een push naar `main` met nieuwe regels onder `[Unreleased]` levert via `godot-release.yml` een pre-release, als alle
+controles in Actions groen zijn en de repovariabele `GDE_AUTO_RELEASE` `true` is. Haperingsmeting en AI-review blokkeren
+daar niet; de releasegate hieronder geldt voor de route met de hand. Zie
+[ADR 0124](adr/0124-automatische-releases-vanaf-main.md).
+
 ### 1. Stage en changelog
 
 Spelerzichtbare regels komen onder `## [Unreleased]` in `CHANGELOG.md`. Vóór een

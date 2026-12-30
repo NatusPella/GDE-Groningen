@@ -7,25 +7,31 @@ name: Godot
 
 on:
   push:
-    # ci/godot-test-*: proefbranch om deze workflow te draaien zonder pull request
-    branches: [main, 'godot/main', 'ci/godot-test-*']
+    # ci/godot-test-*: proefbranch om deze workflow te draaien zonder pull request. main: via godot-release.yml
+    branches: ['godot/main', 'ci/godot-test-*']
   pull_request:
     branches: [main, 'godot/main']
   workflow_dispatch:
   workflow_call:
+    inputs:
+      tegels_artifact:
+        description: 'Artifact met godot-data.tgz (de gebakken wereld): dan draaien ook de wereld- en enginetests'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: godot-${{ github.event.pull_request.number || github.ref }}
+  group: godot-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.tegels_artifact }}
   cancel-in-progress: true
 
 jobs:
   godot:
     name: Bouwen en testen
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -51,6 +57,7 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('godot/**/*.csproj', 'godot/**/*.props', 'godot/**/*.targets') }}
 
       - name: Repocontroles
+        if: ${{ !inputs.tegels_artifact }}
         run: |
           node scripts/secrets_scan.mjs --require-history
           node scripts/spec_check.mjs
@@ -61,6 +68,28 @@ jobs:
 
       - name: Bouwen
         run: dotnet build godot/Gde.slnx
+
+      # with tiles: the world tests run, and the tests that start the game itself (headless)
+      - uses: actions/download-artifact@v8
+        if: ${{ inputs.tegels_artifact }}
+        with:
+          name: ${{ inputs.tegels_artifact }}
+          path: ${{ runner.temp }}/data
+
+      - uses: ./.github/actions/godot-setup
+        if: ${{ inputs.tegels_artifact }}
+
+      - name: Gebakken wereld en spel klaarzetten
+        if: ${{ inputs.tegels_artifact }}
+        run: |
+          set -euo pipefail
+          tar xzf "${RUNNER_TEMP:?}/data/godot-data.tgz"
+          rm "${RUNNER_TEMP:?}/data/godot-data.tgz"
+          test -f godot/data/wereld/manifest.json
+          dotnet build godot/src/Gde.Game/Gde.Game.csproj
+          timeout 900 "$GODOT" --headless --audio-driver Dummy --path godot/src/Gde.Game --import
+          echo "GDE_GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "GDE_BAKED=$PWD/godot/data/wereld" >> "$GITHUB_ENV"
 
       - name: Tests
         run: bash godot/scripts/test.sh

@@ -11,8 +11,9 @@ name: Tests
 
 on:
   push:
-    # losse agentbranches van de Godot-port (godot/**) draaien niet: hun rode runs overspoelden de mailbox (28-12)
-    branches: ['**', '!godot/**', 'godot/main', 'godot/integratie-*']
+    # losse agentbranches van de Godot-port (godot/**) draaien niet: hun rode runs overspoelden de mailbox (28-12).
+    # main en de releaseproef draaien deze suite via godot-release.yml (ADR 0124): niet twee keer
+    branches: ['**', '!main', '!ci/godot-release-proef', '!godot/**', 'godot/main', 'godot/integratie-*']
   # alleen voor PR's van een fork: een PR uit deze repo draait al via de push-run van zijn branch
   pull_request:
   workflow_dispatch:

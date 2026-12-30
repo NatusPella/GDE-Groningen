@@ -4,6 +4,26 @@
 
 Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De coördinator maakt hem; agents pushen, taggen en releasen niet.
 
+## Automatisch vanaf main (ADR 0124)
+
+Een push (merge) naar `main` met nieuwe regels onder `[Unreleased]` test, bouwt en publiceert vanzelf een versie:
+`godot-release.yml`. Niemand hoeft een versie te kiezen, te committen of te taggen. Zet een nieuwe functie onder
+`### Nieuw` of begin de regel met `Nieuw:` (dan minor, anders patch).
+
+**Eenmalig, door de eigenaar** (zolang dit niet gedaan is, wordt er niets gepubliceerd):
+
+1. Maak een fijnmazig persoonlijk token: alleen deze repo, *Contents* en *Workflows* op lezen en schrijven. Zet het als
+   geheim `GDE_RELEASE_TOKEN` in environment `release`. Zonder dit weigert de regelset de tag.
+2. Zet de repovariabele `GDE_AUTO_RELEASE` op `true`. Uitzetten: verwijderen of een andere waarde.
+
+**Wat blokkeert:** de statische controles, de testsuite, de Godot-tests op de gebakken wereld, de rookproeven van de
+pakketten en de titelschermopname (artifact `beeldproef`). **Niet:** haperingsmeting, AI-review en de volledige
+beeldenset; die doe je achteraf, wat ze vinden wordt een issue.
+
+**Mislukt:** "Re-run failed jobs" op de run, of de volgende push. **Droogloop:** push naar `ci/godot-release-proef`.
+`update/latest.json` wordt niet bijgewerkt (zie ADR 0124). Een release met de hand (hieronder) kan nog; kies daar een
+versie boven de laatste tag (`bump_version.mjs X.Y.Z`).
+
 ## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
 Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux (AppImage en tar.gz), Android, de data-zips en de
