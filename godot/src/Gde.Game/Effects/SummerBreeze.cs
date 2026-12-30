@@ -57,7 +57,10 @@ public partial class SummerBreeze : Node3D
         tool.SetMaterial(new StandardMaterial3D
         {
             VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-            Transparency = BaseMaterial3D.TransparencyEnum.AlphaHash, Roughness = 0.8f,
+            // blended, not hashed: without temporal smoothing a hashed leaf close to the lens is a square of noise
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.8f,
+            // and none right in front of the camera
+            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha, DistanceFadeMinDistance = 1.5f, DistanceFadeMaxDistance = 3.5f,
             // a leaf lets the sun through
             BacklightEnabled = true, Backlight = new Color(0.35f, 0.35f, 0.2f),
         });

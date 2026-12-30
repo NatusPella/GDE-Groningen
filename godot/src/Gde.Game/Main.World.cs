@@ -90,7 +90,7 @@ public partial class Main
         _countrysideView.Dust = _effects.FarmDust;
         _countrysideView.Ploughing = (x, y) => _explore?.Plough(x, y);
         AddChild(_countrysideView);
-        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY), _streamer.Covers));
         if (_session.Outdoor is { } outdoor)
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
                 (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart"))

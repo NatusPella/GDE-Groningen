@@ -30,7 +30,7 @@ public sealed partial class ForumView
         var eye = GetViewport().GetCamera3D()?.Position.Y - at.Y ?? 0;
         var below = near && eye < ForumGarage.Under;
         _under.Visible = near;
-        for (var l = 1; l <= ForumGarage.Levels; l++) _decks[l - 1].Visible = below ? Math.Abs(ForumGarage.LevelAt(eye - 1.6) - l) <= 1 : l == 1 && distance < 60;
+        for (var l = 1; l <= ForumGarage.Levels; l++) _decks[l - 1].Visible = below || l == 1 && distance < 60;
         _stall!.Visible = below || distance < 80;
     }
 
@@ -119,6 +119,8 @@ public sealed partial class ForumView
                 Flatten(solid, u, u + 1, v0, v1, top, Concrete, true);
             }
             if (gap <= 0) continue;
+            // the void ends under the square: without this lid one looks into the sky from below
+            if (level == 1) Flatten(solid, u, u + 1, -gap, gap, top, Concrete, true);
             if (level == ForumGarage.Levels) Flatten(solid, u, u + 1, -gap, gap, f, Screed);
             // the edge of the deck above, as seen across the void
             else foreach (var side in (ReadOnlySpan<double>)[-gap, gap]) Upright(solid, u, side, u + 1, side, f - 0.32, f, Concrete);

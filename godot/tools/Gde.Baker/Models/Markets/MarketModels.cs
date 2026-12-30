@@ -82,14 +82,17 @@ internal sealed partial class MarketModels : IModelPackage
         else
         {
             var (shell, detail) = Facade(b);
-            Add(model, shell, 5, cx, cy);
-            Add(model, detail, 5, cx, cy);
+            Add(model, shell, 5, cx, cy, FacadeGroup);
+            Add(model, detail, 5, cx, cy, FacadeGroup);
         }
         return model;
     }
 
     // a geometry of the game (float positions, byte colours) read back and moved to the middle of the ring
-    private static void Add(Framing.Model model, GeoBuilder builder, int groups, double cx, double cy)
+    // MarketFacades numbers glass before brick, Colour.Pack and the named buildings the other way round
+    private static int FacadeGroup(int group) => group switch { 1 => 2, 2 => 1, _ => group };
+
+    private static void Add(Framing.Model model, GeoBuilder builder, int groups, double cx, double cy, Func<int, int>? surface = null)
     {
         for (var g = 0; g < groups; g++)
             foreach (var t in builder.Triangles(g))
@@ -100,7 +103,7 @@ internal sealed partial class MarketModels : IModelPackage
                     model.Pos.Add((float)p.Y);
                     model.Pos.Add((float)((float)p.Z - cy));
                 }
-                model.Col.Add(Colour.Pack(Colour.Stored(t.Colour), g));
+                model.Col.Add(Colour.Pack(Colour.Stored(t.Colour), surface?.Invoke(g) ?? g));
             }
     }
 }
