@@ -6,6 +6,19 @@ namespace Gde.Tests;
 public static class TalkFilmTests
 {
     [Test]
+    public static void ATalkWithAFilmOfItsOwnKeepsIt()
+    {
+        var films = CutsceneLibrary.Load(Path.Combine(StoryRealWorldTests.Data(), "cutscenes"));
+        foreach (var film in films.All.Where(f => f.Scenes.Length > 0))
+        {
+            var first = film.Scenes[0];
+            var before = films.StartingWith(first);
+            films.Forget(first);
+            Check.That(ReferenceEquals(before, films.StartingWith(first)), first + " lost its film");
+        }
+    }
+
+    [Test]
     public static void EveryTalkOfActEightCanBeStaged()
     {
         var content = StoryContent.Load(Path.Combine(StoryRealWorldTests.Data(), "story"));

@@ -148,7 +148,10 @@ public sealed class CutsceneLibrary
     public bool Covers(string scene) => _covered.Contains(scene);
 
     /// <summary>Drops a film staged for one playing, so the next one stands where the player is then.</summary>
-    public void Forget(string scene) => _byFirstScene.Remove(scene);
+    public void Forget(string scene)
+    {
+        if (!Covers(scene)) _byFirstScene.Remove(scene);
+    }
 
     /// <summary>A film staged at run time.</summary>
     public void Add(CutsceneDef film) => _byFirstScene[film.Scenes[0]] = new(film);
