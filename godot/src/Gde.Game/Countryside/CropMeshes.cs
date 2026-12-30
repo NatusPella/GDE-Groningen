@@ -169,13 +169,20 @@ public static class CropMeshes
                 var high = new[] { 0.14f, 0.4f, 0.75f, 0.95f }[stage];
                 var stalk = stage == 3 ? PlantMesh.Rgb(0xd9b84a) : stage == 2 ? Mix(0x8fb04a, 0xd2bd52, 0.5f) : leaf;
                 var ear = PlantMesh.Rgb(stage == 3 ? 0xf0d268 : 0xb4c65c);
-                for (var i = 0; i < 18; i++)
+                // broad low leaves close the ground between the stalks, so that a field is one crop and not loose straws
+                for (var i = 0; stage > 0 && i < 9; i++)
                 {
-                    var reach = 0.68f * MathF.Sqrt((i + 0.5f) / 18);
+                    var at = new Vector3(MathF.Cos(i * 2.4f), 0, MathF.Sin(i * 2.4f)) * (0.8f * MathF.Sqrt((i + 0.5f) / 9));
+                    var wide = new Vector3(MathF.Cos(i * 1.7f), 0, MathF.Sin(i * 1.7f)) * 0.36f;
+                    m.Triangle(at - wide, at + Vector3.Up * high * (0.55f + 0.06f * (i % 3)), at + wide, stalk * (0.82f + 0.05f * (i % 3)), new(0, 0), new(0.7f, 0), new(0, 0));
+                }
+                for (var i = 0; i < 24; i++)
+                {
+                    var reach = 0.75f * MathF.Sqrt((i + 0.5f) / 24);
                     var foot = new Vector3(MathF.Cos(i * 2.4f) * reach, 0, MathF.Sin(i * 2.4f) * reach);
                     var lean = new Vector3(MathF.Cos(i * 4.1f), 0, MathF.Sin(i * 4.1f));
                     var top = foot + lean * high * 0.12f + Vector3.Up * high * (0.85f + 0.05f * (i % 4));
-                    var side = new Vector3(-lean.Z, 0, lean.X) * 0.045f;
+                    var side = new Vector3(-lean.Z, 0, lean.X) * 0.065f;
                     m.Triangle(foot - side, top, foot + side, stalk, new(0, 0), new(1, 0), new(0, 0));
                     if (stage < 2) continue;
                     // the ear as a slim diamond, not an arrow head

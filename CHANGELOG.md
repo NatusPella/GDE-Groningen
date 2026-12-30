@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): graanvelden zijn dicht, zonder kale grond tussen losse halmen. Samen spelen: alleen beeld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de gele routepijlen zijn dunne strepen die naar voren wegvagen, in plaats van losse platen op straat. Samen spelen: iedere speler zijn eigen route.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij de kapper en in de kledingkast zijn alleen hele rijen te zien, en lange namen lopen over twee regels. Samen spelen: iedere speler zijn eigen scherm.
 - Godot-versie (in aanbouw, nog niet uitgegeven): op de kaart van Te koop vormen spelden die over elkaar zouden liggen een speld met een aantal; elke druk kiest de volgende. Samen spelen: iedere speler zijn eigen scherm.
