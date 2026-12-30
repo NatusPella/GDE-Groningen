@@ -1,16 +1,18 @@
 {
   "schema": 1,
-  "versie": "0.74.1",
-  "tag": "v0.74.1",
-  "datum": "2026-12-27",
+  "versie": "0.75.0",
+  "tag": "v0.75.0",
+  "datum": "2026-12-30",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.74.1",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.0",
   "downloads": {
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-android-debug.apk",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-mac.dmg",
-    "windows-portable": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-windows-portable.exe",
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-windows.zip",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.1/GDE-Groningen-0.74.1-x86_64.AppImage"
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.0",
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.0/GDE-Groningen-0.75.0-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.0"
+  },
+  "launcher": {
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.0/GDE-Groningen-Launcher-0.75.0-windows.zip",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.0/GDE-Groningen-Launcher-0.75.0-mac.tar.gz",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.0/GDE-Groningen-Launcher-0.75.0-linux.tar.gz"
   }
 }
