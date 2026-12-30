@@ -76,6 +76,22 @@ public partial class ReleaseNode : Node
         return page;
     }
 
+    /// <summary>What the button for a newer version does; null without one. The title screen asks this often, so
+    /// nothing is made until it is pressed.</summary>
+    public Action? Download()
+    {
+        if (Session.Update(Choices) is not { } update) return null;
+        if (!OS.HasFeature("android") || !update.Link.EndsWith(".apk", StringComparison.Ordinal)) return () => OS.ShellOpen(update.Link);
+        return () =>
+        {
+            // the unseen button carries the download, and is freed with this node
+            var holder = new HBoxContainer { Visible = false };
+            AddChild(holder);
+            InstallButton(holder, new Uri(update.Link));
+            holder.GetChild<Button>(0).EmitSignal(BaseButton.SignalName.Pressed);
+        };
+    }
+
     // fetches the APK after the tap and hands it to the installer of Android, which asks the player (ADR 0115)
     private void InstallButton(Container page, Uri apk)
     {
