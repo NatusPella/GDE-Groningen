@@ -65,6 +65,8 @@ public partial class Main
     {
         var layer = new CanvasLayer { Layer = -1 };
         var aside = new Control { Position = new Vector2(-4000, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // made to be drawn once, not to be used: no focus, so the screen reader and the pad pass them by
+        aside.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Disabled;
         layer.AddChild(aside);
         AddChild(_previews = layer);
         var jobs = _session.SideJobs.Data.Vehicles;
