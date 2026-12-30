@@ -19,6 +19,9 @@ public sealed class LookAhead
     private double _x, _y, _vx, _vy;
     private bool _started;
 
+    /// <summary>Forgets the way so far: after a jump the move to the new place says nothing about where it goes.</summary>
+    public void Reset() => (_vx, _vy, _started) = (0, 0, false);
+
     /// <summary>Takes the focus of this frame and answers with the spot to read for.</summary>
     public Point Update(double x, double y, double delta, IReadOnlyList<Point>? route = null, int segment = 0)
     {

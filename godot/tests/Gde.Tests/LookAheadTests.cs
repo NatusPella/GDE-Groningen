@@ -15,6 +15,17 @@ public static class LookAheadTests
     }
 
     [Test]
+    public static void AShortJumpAfterAWaitIsForgotten()
+    {
+        var ahead = new LookAhead();
+        Drive(ahead, 20);
+        ahead.Reset();
+        // 100 m in one second would read as driving, not as a jump
+        Near(500, ahead.Update(500, 0, 1).X, 1e-6);
+        Near(500, ahead.Update(500, 0, 0.016).X, 1e-6);
+    }
+
+    [Test]
     public static void StandingStillLooksNowhere() => Near(0, Drive(new LookAhead(), 0).X, 1e-6);
 
     [Test]

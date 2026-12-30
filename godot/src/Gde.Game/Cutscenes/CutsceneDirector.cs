@@ -137,9 +137,8 @@ public partial class CutsceneDirector : Node3D
         }
         _overlay.AddChild(_plates = new FilmPlates(_texts));
         // in the lower bar, clear of the subtitles above it
-        _overlay.AddChild(_rideHint = new Label { Visible = false, AnchorRight = 1, AnchorTop = 0.02f, AnchorBottom = 0.08f, HorizontalAlignment = HorizontalAlignment.Center });
-        _rideHint.AddThemeFontSizeOverride("font_size", 26);
-        _rideHint.AddThemeColorOverride("font_color", Colors.White);
+        _overlay.AddChild(_rideHint = UiTheme.Label("", 26, color: Colors.White));
+        (_rideHint.Visible, _rideHint.AnchorRight, _rideHint.AnchorTop, _rideHint.AnchorBottom, _rideHint.HorizontalAlignment) = (false, 1, 0.02f, 0.08f, HorizontalAlignment.Center);
         AddChild(_veil = new CanvasLayer { Layer = 3, Visible = false });
         _veil.AddChild(_veilBlack = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore });
         _veilBlack.SetAnchorsPreset(Control.LayoutPreset.FullRect);

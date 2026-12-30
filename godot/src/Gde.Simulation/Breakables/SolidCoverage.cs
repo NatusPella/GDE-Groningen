@@ -38,7 +38,7 @@ public static class SolidCoverage
         ["TowerLights"] = "high up", ["ClosureView"] = "the booms are placed as ClosureBar", ["MountedHorses"] = "riders", ["PoliceView"] = "vehicles",
         ["ProvinceView"] = "the land itself", ["ModelRegister"] = "library", ["ConcertLight"] = "light", ["StuntArenaView"] = "ramps are driven over",
         ["TowView"] = "on a vehicle", ["WaitCircle"] = "marker", ["FarmFieldView"] = "crops on the field, driven over", ["FieldWorkView"] = "guide line and dust", ["StoryGuideView"] = "markers of a stage and the thing being chased", ["GhostCar"] = "a ghost of a lap, driven through on purpose", ["FlatBackdrop"] = "indoors", ["FlatScene"] = "indoors", ["HomeRoomView"] = "indoors",
-        ["SignalLamps"] = "lamps on posts that are baked", ["AirView"] = "in the air", ["BridgeMeshes"] = "driven over; the barriers stop by the bridge rules",
+        ["SignalLamps"] = "lamps on posts that are baked", ["AirView"] = "in the air", ["Airliner"] = "set of the opening films", ["BridgeMeshes"] = "driven over; the barriers stop by the bridge rules",
         ["CrossingMeshes"] = "level crossing rules", ["LockMeshes"] = "water", ["PigeonScene"] = "pigeons", ["PlayViews"] = "playthings on their own ground",
         ["SignalMeshes"] = "beside the rails", ["StationBoardView"] = "high up", ["TaxiCabinView"] = "vehicle inside", ["TrackMesh"] = "rails", ["TrainRideView"] = "aboard",
         ["TransitScene"] = "trains and platforms: rail rules", ["VehiclePreviewView"] = "menu picture", ["BikeModels"] = "vehicles", ["BikeQuirks"] = "vehicles",

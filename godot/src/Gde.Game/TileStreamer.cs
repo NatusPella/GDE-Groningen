@@ -233,10 +233,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public void Update(double x, double y, bool loading)
     {
         var now = Time.GetTicksUsec();
+        // behind the loading screen there is nothing ahead to wait for; and what was driven before a jump is forgotten,
+        // as the first frame here may come long after it (the ground of the new place is waited for first)
+        if (loading) _lookAhead.Reset();
         _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
         _looked = now;
-        // behind the loading screen there is nothing ahead to wait for
-        if (loading) _ahead = new Point(x, y);
         Unload(x, y);
         for (var i = _reading.Count - 1; i >= 0; i--)
         {
