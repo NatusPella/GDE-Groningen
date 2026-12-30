@@ -65,12 +65,13 @@ float gde_puddle(vec2 world) {
     return gde_standing(world, gde_pool, 1.0).x;
 }
 
-// Green turns straw yellow after hot days, patchy; other colours stay as they are.
+// Green is lush in summer and turns straw yellow after hot days, patchy; other colours stay as they are.
 vec3 gde_parch(vec3 albedo, vec2 world) {
+    float green = clamp((albedo.g - max(albedo.r * 0.92, albedo.b)) / max(albedo.g, 0.001) * 3.5, 0.0, 1.0);
+    albedo *= mix(vec3(1.0), vec3(0.82, 1.0, 0.66), green);
     if (gde_drought < 0.02) {
         return albedo;
     }
-    float green = clamp((albedo.g - max(albedo.r * 0.92, albedo.b)) / max(albedo.g, 0.001) * 3.5, 0.0, 1.0);
     float patch_part = smoothstep(0.15, 0.75, gde_noise(world * 0.07) * 0.65 + gde_noise(world * 0.45) * 0.35);
     vec3 straw = vec3(1.0, 0.78, 0.3) * dot(albedo, vec3(0.35, 0.55, 0.1)) * 1.45;
     return mix(albedo, straw, green * gde_drought * (0.2 + 0.55 * patch_part));
