@@ -13,7 +13,18 @@ public readonly struct Painter(Control board)
     public void Back(Color colour)
     {
         var sheet = new Rect2(Vector2.Zero, board.Size);
-        board.DrawRect(new Rect2(new Vector2(6, 6), board.Size), Ui.UiTheme.Ink);
+        // the game stands on a card of the print family: paper, hard shadow and its name on the green band
+        var title = (board as ActivityBoard)?.Title ?? "";
+        var paper = sheet.Grow(15);
+        if (title.Length > 0) paper = paper.GrowSide(Side.Top, 63);
+        board.DrawStyleBox(Ui.UiTheme.Sheet(Ui.UiTheme.Paper, 6), paper);
+        if (title.Length > 0)
+        {
+            var band = new Rect2(paper.Position + new Vector2(12, 12), new Vector2(paper.Size.X - 24, 48));
+            board.DrawRect(band, Ui.UiTheme.Green);
+            board.DrawString(Ui.UiTheme.Condensed, band.Position + new Vector2(15, 36), title, HorizontalAlignment.Left, band.Size.X - 30,
+                Ui.UiTheme.ButtonSize, Ui.UiTheme.Paper);
+        }
         board.DrawRect(sheet, colour);
         board.DrawRect(sheet, Ui.UiTheme.Ink, false, Ui.UiTheme.Edge);
     }
@@ -38,6 +49,15 @@ public readonly struct Painter(Control board)
         var font = board.GetThemeDefaultFont();
         board.DrawStringOutline(font, At(x, y), text, HorizontalAlignment.Left, -1, size, 6, Ui.UiTheme.Paper);
         board.DrawString(font, At(x, y), text, HorizontalAlignment.Left, -1, size, Ui.UiTheme.Ink);
+    }
+
+    /// <summary>A key cap on the board, centred on the point.</summary>
+    public void Cap(double x, double y, string key)
+    {
+        var box = new Rect2(At(x, y) - new Vector2(18, 18), new Vector2(36, 36));
+        board.DrawRect(box, Ui.UiTheme.CapFill);
+        board.DrawRect(box, Ui.UiTheme.Ink, false, 3);
+        board.DrawString(Ui.UiTheme.Condensed, box.Position + new Vector2(0, 27), key, HorizontalAlignment.Center, 36, Ui.UiTheme.CapSize, Ui.UiTheme.Ink);
     }
 
     /// <summary>The ink edge of a sheet, as every panel of the game has.</summary>

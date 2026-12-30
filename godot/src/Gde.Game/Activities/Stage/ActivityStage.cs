@@ -50,9 +50,12 @@ internal abstract partial class ActivityStage : Node3D
     }
 
     /// <summary>Puts a person of this scene on the field. Heading on the map.</summary>
-    protected void Person(int id, Vector3 offset, double heading, double speed, CharacterAction action = CharacterAction.Move) =>
-        People?.Set(id, new WorldPos(Field.X + offset.X, Field.Y + offset.Z, Floor + offset.Y), heading, Math.Min(speed, 7), id * 31 + 5,
+    protected void Person(int id, Vector3 offset, double heading, double speed, CharacterAction action = CharacterAction.Move, bool mine = false) =>
+        People?.Set(id, new WorldPos(Field.X + offset.X, Field.Y + offset.Z, Floor + offset.Y), heading, Math.Min(speed, 7), SeedOf(id, mine),
             action: action);
+
+    /// <summary>The player's own place in the game is played by their own figure, not by a stranger.</summary>
+    protected static int SeedOf(int id, bool mine) => mine && CharacterRenderer.OwnSeed is { } own ? own : id * 31 + 5;
 
     protected void Dress(int id, Color shirt, Color trousers) => People?.Dress(id, shirt, trousers, sport: true);
 

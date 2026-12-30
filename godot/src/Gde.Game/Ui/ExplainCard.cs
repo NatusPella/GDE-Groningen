@@ -8,12 +8,20 @@ namespace Gde.Game.Ui;
 /// The card with moving steps that shows how something works (game/js/uitleg.js): a big key or icon per step with its
 /// own small loop and a few words. Each one is shown once per computer. Per player; nothing of it is shared.
 /// </summary>
-public sealed partial class ExplainCard(Explanations all, Func<string, string> words, Func<string?> situation, Func<bool> riding) : CanvasLayer
+public sealed partial class ExplainCard(Explanations all, Func<string, string> words, Func<string, string> raw, Func<string?> situation) : CanvasLayer
 {
+    /// <summary>The group of the card that is up, so the other tips wait for it.</summary>
+    public const string Group = "explain-card";
+
+    /// <summary>Whether an explanation is on screen: one card at a time.</summary>
+    public static bool Up(Node from) =>
+        from.GetTree().GetFirstNodeInGroup(Group) is Control { } card && card.IsVisibleInTree() && !card.IsQueuedForDeletion();
+
     private const double Seconds = 12;
+    private const int HolderWide = 190, TextWide = 270;
     private const string Seen = "user://explained.txt";
     private readonly HashSet<string> _seen = [.. Godot.FileAccess.FileExists(Seen) ? Godot.FileAccess.GetFileAsString(Seen).Split('\n') : []];
-    private readonly List<(Control Picture, ProgressBar? Bar, string Motion)> _moving = [];
+    private readonly List<(Control Picture, string Motion)> _moving = [];
     private PanelContainer? _card;
     private double _left, _time;
     private string? _situation;
@@ -37,44 +45,34 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         Drop();
         _moving.Clear();
         _left = Seconds;
-        // at the wheel it is a narrow card above the dial: low in the middle it covered your own vehicle
-        var road = riding();
         _card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var box = new VBoxContainer();
+        var box = UiTheme.Column(9);
         var (texts, explanation) = found;
-        if (explanation.Title) box.AddChild(new Label { Text = words($"explain.{texts}.title"), HorizontalAlignment = HorizontalAlignment.Center });
-        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        row.AddThemeConstantOverride("separation", road ? 12 : 28);
+        if (explanation.Title) box.AddChild(UiTheme.Label(words($"explain.{texts}.title"), UiTheme.ButtonSize, true));
         for (var i = 0; i < explanation.Steps!.Length; i++)
         {
             var step = explanation.Steps[i];
-            var column = new VBoxContainer { CustomMinimumSize = new Vector2(road ? 116 : 170, 0) };
-            var holder = new CenterContainer { CustomMinimumSize = new Vector2(0, 56) };
-            Control picture;
+            var row = UiTheme.Row(15);
+            var holder = UiTheme.Row(4);
+            holder.CustomMinimumSize = new Vector2(HolderWide, 46);
+            holder.Alignment = BoxContainer.AlignmentMode.End;
             if (step.Keys.Length > 0)
-            {
-                var key = new Label { Text = string.Join("  ", step.Keys.Select(k => words($"explain.key.{k}"))), ThemeTypeVariation = "WorldLabel" };
-                UiTheme.SetSize(key, UiTheme.LabelSize);
-                picture = key;
-            }
-            else picture = Icons.Rect(step.Icon!, 44, UiTheme.Ink);
-            holder.AddChild(picture);
-            column.AddChild(holder);
-            ProgressBar? bar = null;
-            if (step.Motion is "hold" or "fill")
-                column.AddChild(bar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6), MaxValue = 1, Step = 0.01 });
-            column.AddChild(new Label { Text = words($"explain.{texts}.{i}"), HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart });
-            row.AddChild(column);
-            _moving.Add((picture, bar, step.Motion));
+                foreach (var key in step.Keys.SelectMany(k => KeyText.Keys($"{{{k}}}", words))) holder.AddChild(UiTheme.KeyCap(key));
+            else holder.AddChild(Icons.Rect(step.Icon!, 44, UiTheme.Ink));
+            row.AddChild(holder);
+            var said = KeyText.Flow(raw($"explain.{texts}.{i}"), words, UiTheme.TextSize);
+            said.CustomMinimumSize = new Vector2(TextWide, 0);
+            said.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            row.AddChild(said);
+            box.AddChild(row);
+            // the row nudges once a beat, so the eye finds the key that does it
+            _moving.Add((holder, step.Motion));
         }
-        box.AddChild(row);
-        if (explanation.More)
-            box.AddChild(new Label { Text = words($"explain.{texts}.more"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(road ? 440 : 520, 0), Modulate = new Color(1, 1, 1, 0.75f) });
         _card.AddChild(box);
-        // in the HUD it stacks over the messages and goes away with it (title, menu); without a HUD it stands alone
-        if (UiZones.Adopt(_card, road ? UiZone.AboveSpeed : UiZone.Bottom)) return;
-        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom, _card.OffsetBottom) = (0.5f, 0.5f, 1, 1, -150);
-        (_card.GrowHorizontal, _card.GrowVertical) = (Control.GrowDirection.Both, Control.GrowDirection.Begin);
+        _card.AddToGroup(Group);
+        // a card top left, where explanations stand; without a HUD it stands alone in that corner
+        if (UiZones.Adopt(_card, UiZone.TopLeft)) return;
+        (_card.OffsetLeft, _card.OffsetTop) = (48, 48);
         AddChild(_card);
     }
 
@@ -102,16 +100,9 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             return;
         }
         _time += delta;
-        if (UiTheme.Calm) return;
-        var loop = (float)(_time % 1.0);
-        var dip = Mathf.Max(0, Mathf.Sin(loop * Mathf.Tau));
-        foreach (var (picture, bar, motion) in _moving)
-        {
-            picture.PivotOffset = picture.Size / 2;
-            picture.Scale = motion is "press" or "hold" ? Vector2.One * (1 - 0.14f * dip) : motion == "click" ? Vector2.One * (1 + 0.18f * dip) : Vector2.One;
-            picture.Rotation = motion == "tilt" ? 0.22f * Mathf.Sin(loop * Mathf.Tau) : 0;
-            picture.Modulate = motion == "move" ? new Color(1, 1, 1, 0.55f + 0.45f * dip) : Colors.White;
-            if (bar is not null) bar.Value = loop;
-        }
+        if (UiTheme.Calm || UiTheme.ReducedMotion) return;
+        var dip = Mathf.Max(0, Mathf.Sin((float)(_time % 1.0) * Mathf.Tau));
+        foreach (var (picture, motion) in _moving)
+            picture.Modulate = motion.Length > 0 ? new Color(1, 1, 1, 1 - 0.25f * dip) : Colors.White;
     }
 }

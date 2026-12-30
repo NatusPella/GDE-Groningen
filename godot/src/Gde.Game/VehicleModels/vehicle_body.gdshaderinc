@@ -18,6 +18,12 @@ bool has(int bit) {
 	return (lights & bit) != 0;
 }
 
+// one bit of the broken lamps; a lamp in the middle counts for both sides
+bool lost(int left, int right) {
+	return (model_at.x > 0.1 && (broken & left) != 0) || (model_at.x < -0.1 && (broken & right) != 0)
+			|| (abs(model_at.x) <= 0.1 && (broken & (left | right)) != 0);
+}
+
 void fragment() {
 	vec3 color = COLOR.rgb;
 	if (surface == 0) {
@@ -57,12 +63,22 @@ void fragment() {
 	} else if (surface == 2) {
 		ROUGHNESS = 0.15;
 	} else if (surface == 3) {
-		glow = on * (0.15 + night * 3.0) * (has(256) ? 2.5 : 1.0) + (has(256) ? 1.0 : 0.0);
+		ROUGHNESS = 0.1;
+		glow = on * (0.15 + night * 2.6) * (has(256) ? 2.2 : 1.0) + (has(256) ? 1.0 : 0.0);
 	} else if (surface == 4) {
-		glow = has(1) ? 3.0 : on * night * 1.2;
+		ROUGHNESS = 0.15;
+		glow = on * (0.1 + night * 1.1);
+	} else if (surface == 13) {
+		ROUGHNESS = 0.15;
+		glow = has(1) ? 3.4 : 0.0;
+	} else if (surface == 14) {
+		ROUGHNESS = 0.1;
+		glow = has(1024) ? 2.6 : 0.0;
 	} else if (surface == 5) {
+		ROUGHNESS = 0.15;
 		glow = has(2) && blink ? 3.0 : 0.0;
 	} else if (surface == 6) {
+		ROUGHNESS = 0.15;
 		glow = has(4) && blink ? 3.0 : 0.0;
 	} else if (surface == 7) {
 		glow = has(8) && fract(TIME * 2.5) < 0.5 ? 6.0 : 0.0;
@@ -78,8 +94,30 @@ void fragment() {
 		ROUGHNESS = 0.3;
 		METALLIC = 0.7;
 	}
+	// a broken lamp: dark, with splinters of the glass still in it, and no light
+	bool smashed = false;
+	bool front = model_at.z > 0.0;
+	if (surface == 3) {
+		smashed = lost(1, 2);
+	} else if (surface == 4) {
+		smashed = lost(4, 8);
+	} else if (surface == 13) {
+		smashed = lost(16, 32);
+	} else if (surface == 5 || surface == 6) {
+		smashed = front ? lost(64, 128) : lost(256, 512);
+	} else if (surface == 14) {
+		smashed = (broken & 1024) != 0;
+	} else if (surface == 7 || surface == 8) {
+		smashed = (broken & 2048) != 0;
+	}
+	if (smashed) {
+		float splinter = hash(model_at * 70.0);
+		albedo = splinter > 0.78 ? albedo * 0.7 + 0.08 : vec3(0.008);
+		ROUGHNESS = splinter > 0.78 ? 0.05 : 0.95;
+		glow = 0.0;
+	}
 	// wet paint is darker and mirrors; drops bead on it and run down the sides
-	if (gde_soak > 0.02 && FRONT_FACING && surface != 3 && surface != 4) {
+	if (gde_soak > 0.02 && FRONT_FACING && surface != 3 && surface != 4 && surface < 13) {
 		albedo *= 1.0 - 0.22 * gde_soak;
 		ROUGHNESS = mix(ROUGHNESS, surface == 0 ? 0.07 : 0.3, gde_soak);
 		vec3 q = model_at * vec3(75.0, 48.0, 75.0);

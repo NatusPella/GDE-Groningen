@@ -25,6 +25,9 @@ public sealed partial class AudioDirector
     /// <summary>What radio and score keep while a film plays: 1 is everything.</summary>
     public double FilmMusic { get; set; } = 1;
 
+    /// <summary>The film with its own music off that plays now: a soft loop lies under it. Null otherwise.</summary>
+    public string? SilentFilm { get; set; }
+
     private double _filmKeep = 1;
 
     private void SetupScore(string data)
@@ -131,6 +134,7 @@ public sealed partial class AudioDirector
     {
         if (_theme && !_scorePlayers[_scorePlayer].Playing) _theme = false;
         var wanted = _director.Update(delta, _tracker.Want(_menuOpen), _tracker.Stars);
+        if (SilentFilm is { } silent) wanted ??= _score.UnderFilm(silent);
         if (_theme) wanted = Theme;
         // a loop without a file leaves the radio on
         if (wanted is not null && _noFile.Contains(wanted)) wanted = null;

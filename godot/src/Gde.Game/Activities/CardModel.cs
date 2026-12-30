@@ -3,10 +3,11 @@ using Gde.Game.Controls;
 namespace Gde.Game.Activities;
 
 /// <summary>A key hint of the card: the actions (or a literal mark) and the sign beside the caps. No words.</summary>
-public sealed record CardKey(string Icon, string[] Actions, string Mark = "");
+public sealed record CardKey(string Icon, string[] Actions, string Mark = "", string Word = "");
 
 /// <summary>A row of the card: an optional sign or number key and a few words.</summary>
-public sealed record CardRow(string Text, string Icon = "", string Mark = "");
+/// <summary><paramref name="Level"/> draws that many of three dots before the words: what a medal asks.</summary>
+public sealed record CardRow(string Text, string Icon = "", string Mark = "", int Level = 0);
 
 /// <summary>What the card of a job or a sport says (.klus of the design): only what the player needs. Engine-free.</summary>
 public sealed class CardModel
@@ -24,7 +25,7 @@ public sealed class CardModel
 
     /// <summary>Changes when anything on the card does, so it is only built again then.</summary>
     public string Signature => string.Join('|', Title, Icon, Clock, Medals, PipsIcon, Pips,
-        string.Join(';', Rows), string.Join(';', Keys.Select(k => $"{k.Icon} {k.Mark} {string.Join(' ', k.Actions)}")));
+        string.Join(';', Rows), string.Join(';', Keys.Select(k => $"{k.Icon} {k.Word} {k.Mark} {string.Join(' ', k.Actions)}")));
 
     public static string Time(double seconds)
     {
@@ -66,36 +67,37 @@ public static class SportKeys
     private static readonly string[] Pans = ["pancake_pan_1", "pancake_pan_2", "pancake_pan_3"];
     private static readonly string[] Toppings = ["pancake_topping_1", "pancake_topping_2", "pancake_topping_3", "pancake_topping_4"];
 
-    private static CardKey K(string icon, params string[] actions) => new(icon, actions);
+    // the word is a key of activitiesui.key.*
+    private static CardKey K(string icon, string word, params string[] actions) => new(icon, actions, Word: word);
 
     private static readonly Dictionary<string, CardKey[]> Games = new()
     {
-        ["carbid"] = [K("drop", "minigame_alt"), K("crosshair", Sides), K("arrow-up", UpDown), K("lightning", "minigame_primary")],
-        ["discgolf"] = [K("crosshair", Sides), K("arrow-clockwise", UpDown), K("squares-four", Picks), K("hand", "minigame_primary")],
-        ["discgolf18"] = [K("crosshair", Sides), K("arrow-clockwise", UpDown), K("squares-four", Picks), K("hand", "minigame_primary")],
-        ["pitchputt"] = [K("crosshair", Sides), K("golf", Picks), K("hand", "minigame_primary")],
-        ["range"] = [K("crosshair", Sides), K("golf", Picks), K("hand", "minigame_primary")],
-        ["midget"] = [K("crosshair", Sides), K("golf", "minigame_primary")],
-        ["closest"] = [K("crosshair", Sides), K("hand", "minigame_primary")],
-        ["penalty"] = [K("crosshair", Walk), K("soccer-ball", "minigame_primary")],
-        ["sjoel"] = [K("crosshair", Walk), K("medal", "minigame_primary")],
-        ["fjord"] = [K("hamburger", Picks), K("hamburger", "minigame_left", "minigame_up", "minigame_right"), K("check", "minigame_primary"), K("arrow-counter-clockwise", "minigame_alt")],
-        ["carillon"] = [new("bell", [], "1-8")],
-        ["fishing"] = [K("fish", "minigame_primary"), K("wrench", "minigame_pick_1"), K("path", "minigame_pick_2"), K("package", "minigame_pick_3")],
-        ["pancake"] = [K("cooking-pot", Pans), K("cake", Toppings)],
-        ["climb"] = [K("hand", Sides), K("drop", "minigame_secondary")],
-        ["swim"] = [K("swimming-pool", "minigame_primary"), K("arrows-left-right", Sides)],
-        ["ski"] = [K("arrows-left-right", Sides), K("arrow-up", "minigame_primary"), K("arrow-clockwise", UpDown), K("hand-grabbing", "minigame_grab")],
-        ["dive"] = [K("swimming-pool", Walk), K("arrow-down", "minigame_secondary"), K("arrow-up", "minigame_primary")],
-        ["drill"] = [K("person-simple-run", Walk), K("lightning", "minigame_primary")],
-        ["football"] = [K("person-simple-run", Walk), K("lightning", "minigame_grab"), K("soccer-ball", "minigame_primary"), K("arrows-left-right", "minigame_secondary"),
-            K("arrow-up", "minigame_alt"), K("sneaker", "minigame_pick_1"), K("users", "minigame_pick_2"), K("camera", "minigame_pick_3")],
-        ["padel"] = [K("person-simple-run", Walk), K("racquet", "minigame_primary"), K("arrow-up", "minigame_secondary")],
-        ["skate"] = [K("speedometer", UpDown), K("arrows-left-right", Sides), K("arrow-up", "minigame_primary"), K("arrow-clockwise", "minigame_pick_1", "minigame_pick_2"), K("hand-grabbing", "minigame_grab")],
-        ["skatebike"] = [K("bicycle", Walk), K("arrow-up", "minigame_primary"), K("arrow-clockwise", "minigame_secondary"), K("hand-grabbing", "minigame_grab")],
-        ["bumper"] = [K("car", Walk)],
-        ["regatta"] = [K("steering-wheel", Sides), K("wind", UpDown)],
-        ["fierljep"] = [K("arrow-up", "minigame_primary")],
+        ["carbid"] = [K("drop", "water", "minigame_alt"), K("crosshair", "aim", Sides), K("arrow-up", "angle", UpDown), K("lightning", "fire", "minigame_primary")],
+        ["discgolf"] = [K("crosshair", "aim", Sides), K("arrow-clockwise", "tilt", UpDown), K("squares-four", "disc", Picks), K("hand", "throw", "minigame_primary")],
+        ["discgolf18"] = [K("crosshair", "aim", Sides), K("arrow-clockwise", "tilt", UpDown), K("squares-four", "disc", Picks), K("hand", "throw", "minigame_primary")],
+        ["pitchputt"] = [K("crosshair", "aim", Sides), K("golf", "club", Picks), K("hand", "hit", "minigame_primary")],
+        ["range"] = [K("crosshair", "aim", Sides), K("golf", "club", Picks), K("hand", "hit", "minigame_primary")],
+        ["midget"] = [K("crosshair", "aim", Sides), K("golf", "hit", "minigame_primary")],
+        ["closest"] = [K("crosshair", "aim", Sides), K("hand", "throw", "minigame_primary")],
+        ["penalty"] = [K("crosshair", "aim", Walk), K("soccer-ball", "shoot", "minigame_primary")],
+        ["sjoel"] = [K("crosshair", "aim", Walk), K("medal", "throw", "minigame_primary")],
+        ["fjord"] = [K("hamburger", "pick", Picks), K("hamburger", "pick", "minigame_left", "minigame_up", "minigame_right"), K("check", "serve", "minigame_primary"), K("arrow-counter-clockwise", "clear", "minigame_alt")],
+        ["carillon"] = [new("bell", [], "1-8", "ring")],
+        ["fishing"] = [K("fish", "cast", "minigame_primary"), K("wrench", "rod", "minigame_pick_1"), K("path", "line", "minigame_pick_2"), K("package", "box", "minigame_pick_3")],
+        ["pancake"] = [K("cooking-pot", "bake", Pans), K("cake", "topping", Toppings)],
+        ["climb"] = [K("hand", "climb", Sides), K("drop", "chalk", "minigame_secondary")],
+        ["swim"] = [K("swimming-pool", "swim", "minigame_primary"), K("arrows-left-right", "steer", Sides)],
+        ["ski"] = [K("arrows-left-right", "steer", Sides), K("arrow-up", "jump", "minigame_primary"), K("arrow-clockwise", "turn", UpDown), K("hand-grabbing", "grab", "minigame_grab")],
+        ["dive"] = [K("swimming-pool", "swim", Walk), K("arrow-down", "down", "minigame_secondary"), K("arrow-up", "up", "minigame_primary")],
+        ["drill"] = [K("person-simple-run", "run", Walk), K("lightning", "go", "minigame_primary")],
+        ["football"] = [K("person-simple-run", "run", Walk), K("lightning", "sprint", "minigame_grab"), K("soccer-ball", "shoot", "minigame_primary"), K("arrows-left-right", "pass", "minigame_secondary"),
+            K("arrow-up", "high", "minigame_alt"), K("sneaker", "move", "minigame_pick_1"), K("users", "team", "minigame_pick_2"), K("camera", "camera", "minigame_pick_3")],
+        ["padel"] = [K("person-simple-run", "run", Walk), K("racquet", "hit", "minigame_primary"), K("arrow-up", "lob", "minigame_secondary")],
+        ["skate"] = [K("speedometer", "speed", UpDown), K("arrows-left-right", "steer", Sides), K("arrow-up", "jump", "minigame_primary"), K("arrow-clockwise", "turn", "minigame_pick_1", "minigame_pick_2"), K("hand-grabbing", "grab", "minigame_grab")],
+        ["skatebike"] = [K("bicycle", "ride", Walk), K("arrow-up", "jump", "minigame_primary"), K("arrow-clockwise", "turn", "minigame_secondary"), K("hand-grabbing", "grab", "minigame_grab")],
+        ["bumper"] = [K("car", "drive", Walk)],
+        ["regatta"] = [K("steering-wheel", "steer", Sides), K("wind", "sail", UpDown)],
+        ["fierljep"] = [K("arrow-up", "jump", "minigame_primary")],
     };
 
     public static readonly IReadOnlyDictionary<string, CardKey[]> All = Games;
@@ -104,7 +106,7 @@ public static class SportKeys
     public static IEnumerable<CardKey> For(string rules)
     {
         var quit = rules switch { "carillon" => "carillon_quit", "pancake" => "pancake_quit", _ => "minigame_quit" };
-        return Games.GetValueOrDefault(rules, []).Append(K("x-circle", quit));
+        return Games.GetValueOrDefault(rules, []).Append(K("x-circle", "stop", quit));
     }
 
     public static string IconOf(string rules) => rules switch

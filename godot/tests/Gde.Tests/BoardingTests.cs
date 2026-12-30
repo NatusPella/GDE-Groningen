@@ -92,4 +92,59 @@ public static class BoardingTests
         bike.Observe(2, Car(0, "omafiets"), 0, default, 1);
         Check.That(!bike.Holds(1, 1), "a bike has no door to wait for");
     }
+
+    [Test]
+    public static void OutOfWhatMovesOrFliesIsALeapThatEndsOnTheSpot()
+    {
+        foreach (var id in (string[])["escapade", "brommer", "roeiboot", "kist", "wiekenwubbo"])
+        {
+            var vehicle = new BoardVehicle(1, Catalog[id], new WorldPos(0, 0, 0), 0, 6);
+            var foot = vehicle.ToWorld(Boarding.Door(vehicle.Spec, 0).Approach);
+            var watch = new BoardingWatch();
+            watch.Observe(1, vehicle, 0, foot, 0);
+            watch.Observe(1, null, 0, foot, 1);
+            Check.That(watch.TryPose(1, 1, out var first) && first.Phase == BoardPhase.Leap && first.Swing == 0, id + ": leaps, no door");
+            Check.That(first.At.DistanceTo(Boarding.Seat(vehicle, 0)) < 0.08, id + ": from the seat");
+            var chain = new BoardChain(true, 0, false) { Jump = true };
+            Check.That(watch.TryPose(1, 1 + chain.Duration - 0.01, out var last) && last.Phase == BoardPhase.Land && last.At.DistanceTo(foot) < 0.01, id + ": lands where one stands");
+            Check.That(!watch.TryPose(1, 1 + chain.Duration + 0.01, out _), id + ": done");
+        }
+    }
+
+    [Test]
+    public static void AKickScooterIsStoodOn()
+    {
+        foreach (var id in (string[])["brommer", "deelstep"])
+        {
+            var vehicle = new BoardVehicle(1, Catalog[id], new WorldPos(0, 0, 0), 0, 0);
+            var door = Boarding.Door(vehicle.Spec, 0);
+            var chain = new BoardChain(false, 0.5, door.HasLeaf);
+            for (var t = 0.0; Boarding.Pose(chain, t, vehicle, 0, vehicle.ToWorld(door.Approach), out var pose); t += 0.02)
+                Check.That(!pose.Astride && pose.At.Height <= Boarding.BoardHeight + 0.01, $"{id} at {t:0.00}: {pose.At.Height:0.00}");
+        }
+    }
+
+    [Test]
+    public static void AFallTakesAsLongAsTheDrop()
+    {
+        var plane = new BoardVehicle(1, Catalog["kist"], new WorldPos(0, 0, 30), 0, 0);
+        var ground = plane.ToWorld(Boarding.Door(plane.Spec, 0).Approach) with { Height = 0 };
+        var watch = new BoardingWatch();
+        watch.Observe(1, plane, 0, ground, 0);
+        watch.Observe(1, null, 0, ground, 1);
+        Check.That(watch.TryPose(1, 3, out var falling) && falling.Phase == BoardPhase.Leap && falling.At.Height is > 1 and < 30, "still in the air");
+        Check.That(watch.TryPose(1, 1 + Math.Sqrt(60 / 9.81) + Boarding.LeapOutSeconds + 0.1, out var down) && down.At.Height == 0, "on the ground");
+    }
+
+    [Test]
+    public static void PlaneAndHelicopterHaveADoorAndTwoSeatsInside()
+    {
+        foreach (var id in (string[])["kist", "wiekenwubbo"])
+        {
+            var door = Boarding.Door(Catalog[id], 0);
+            Check.That(door.HasLeaf && door.Width > 0.5 && door.Height > 0.5, id + ": a leaf");
+            var places = Gde.Traffic.Occupants.Places(Catalog[id]);
+            Check.That(places.Length == 2 && Math.Abs(places[0].Along - door.Along) <= 0.45, id + ": two seats, the pilot at the door");
+        }
+    }
 }

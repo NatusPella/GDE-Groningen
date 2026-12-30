@@ -37,6 +37,10 @@ public sealed record ScoreData(Mood[] Moods, Dictionary<string, string> Jobs, Di
     public static ScoreData Parse(string json) => JsonSerializer.Deserialize<ScoreData>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 
     public string? Path(string key) => Fixed.GetValueOrDefault(key) ?? Files.GetValueOrDefault(key);
+
+    /// <summary>The loop under a film whose own music is off: that of its mission, else the calm one; none for the opening.</summary>
+    public string? UnderFilm(string film) => film.StartsWith("opening", StringComparison.Ordinal) ? null
+        : Moods.FirstOrDefault(m => m.Step == film.Split('.')[0])?.Key is { } key && Path(key) is not null ? key : "thuis";
 }
 
 /// <summary>

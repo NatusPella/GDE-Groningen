@@ -324,7 +324,7 @@ public sealed class TransitScene
         Consist(_cars, _data, _ground, -1 - i, path, along, set, Siding);
     }
 
-    internal static void Consist(ExtraFleet cars, TransitData data, Func<double, double, double> ground, long id, Route route, double along, (string Model, double Length)[] set, double aside)
+    internal static void Consist(ExtraFleet cars, TransitData data, Func<double, double, double> ground, long id, Route route, double along, (string Model, double Length)[] set, double aside, bool doors = false)
     {
         var front = 0.0;
         foreach (var (_, segment) in set) front += (segment + Gap) / 2;
@@ -340,7 +340,7 @@ public sealed class TransitScene
             var heading = ahead == behind ? tangent : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
             // the baked rails of the province lie on the terrain
             var height = ground(p.X, p.Y) + data.RailHeight(p.X, p.Y) + 0.2;
-            cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
+            cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White, doors);
         }
     }
 
@@ -399,7 +399,7 @@ public sealed class TransitScene
         if (TrainHidden?.Invoke(train.Position.X, train.Position.Y) ?? false) return;
         var set = SetOf(train.Leg);
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
-        Consist(_cars, _data, _ground, id, route, train.Along, set, 0);
+        Consist(_cars, _data, _ground, id, route, train.Along, set, 0, train.Boardable);
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>

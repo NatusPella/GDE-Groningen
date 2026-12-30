@@ -115,7 +115,8 @@ public partial class Main
             Menu.Kit.Words(Word("ui.i.football.begin"), UiTheme.ButtonSize, true)));
         page.AddChild(Menu.Kit.Grid(4, _session.Football.Data.Division("talent").Select(club =>
         {
-            var button = UiKit.Tile("soccer-ball", Word("football.club." + club.Id), () => Choose(new BeginFootballCareer(Me, _starter, club.Id)), textSize: UiTheme.TextSize);
+            var button = UiKit.Tile("soccer-ball", Word("football.club." + club.Id), () => Choose(new BeginFootballCareer(Me, _starter, club.Id)), textSize: UiTheme.TextSize,
+                picture: new Menu.ClubCrest(club, _session.Football.Data.Division(club.Division), 92));
             button.CustomMinimumSize = new Vector2(0, 189);
             return (Control)button;
         })));
@@ -240,15 +241,7 @@ public partial class Main
             "kas" => LedgerView(redraw),
             _ => Verder(),
         }));
-        // the farm has a face of its own: a straw yellow band with its stamp (ctxidentiteit.js)
-        var stamped = UiTheme.Column(8);
-        var band = new PanelContainer();
-        UiTheme.Panel(band, new PrintBox { BgColor = UiTheme.Yellow, ContentMarginLeft = 14, ContentMarginTop = 4, ContentMarginBottom = 4 });
-        band.AddChild(UiTheme.Label(Word("businessui.farm.stamp"), UiTheme.ButtonSize, true));
-        stamped.AddChild(band);
-        menu.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        stamped.AddChild(menu);
-        return stamped;
+        return menu;
 
         Control Verder()
         {
@@ -295,6 +288,8 @@ public partial class Main
         var business = _session.Business;
         var horeca = only?.Contains(2) == true;
         var overview = only is null || only.Contains(3);
+        // "Winkels" and "Woningen" are each their own list
+        if (_businessPages.Shops is not null) return Framed(p => { _businessPart = p; redraw(); }, Rows(_businessPages, 0));
         var parts = new List<(string, string, string, bool)> { ("verder", "play", Word("ui.i.carry_on"), false) };
         if (horeca) parts.AddRange([("2", "truck", Word("businessui.tab.wagon"), false), ("1", "hamburger", Word("businessui.tab.bars"), false)]);
         else parts.Add(("0", "buildings", Word("businessui.tab.buildings"), false));

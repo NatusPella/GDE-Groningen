@@ -9,12 +9,19 @@ public partial class PhoneCard : PanelContainer
 {
     private const double Seconds = 6;
 
+    /// <summary>The group of the card, so the HUD does not say the same message a second time.</summary>
+    public const string Group = "phone-card";
+
+    /// <summary>The text of the message that is up, empty when none is.</summary>
+    public string Said => Visible ? _body.Text : "";
+
     private readonly Texts _texts;
     private readonly PhoneSystem _phone;
     private Label _head = null!, _body = null!;
     private Message? _last;
     private PlayerId _lastPlayer;
     private double _left;
+    private bool _up;
     private int _seen, _waiting;
     private Message? _ringing;
     private const double RingSeconds = 20;
@@ -23,7 +30,7 @@ public partial class PhoneCard : PanelContainer
     public event Action<TextKey>? Answered;
 
     /// <summary>Takes away what is up, such as when the story step it belongs to is skipped.</summary>
-    public void Drop() => (Visible, _left, _waiting, _ringing) = (false, 0, 0, null);
+    public void Drop() => (Visible, _up, _left, _waiting, _ringing) = (false, false, 0, 0, null);
 
     public PlayerId Me { get; set; }
 
@@ -37,6 +44,7 @@ public partial class PhoneCard : PanelContainer
     public override void _Ready()
     {
         Visible = false;
+        AddToGroup(Group);
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.TopRight);
         OffsetLeft = -570;
@@ -65,7 +73,10 @@ public partial class PhoneCard : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (_left > 0 && (_left -= delta) <= 0) (Visible, _waiting, _ringing) = (false, 0, null);
+        // one card at a time: the message waits for an explanation, a call does not
+        var held = _up && _ringing is null && ExplainCard.Up(this);
+        if (_up) Visible = !held;
+        if (!held && _left > 0 && (_left -= delta) <= 0) (Visible, _up, _waiting, _ringing) = (false, false, 0, null);
         if (_ringing is { } call) Ringing(call);
         // after loading or switching player, what is already there is not new
         var list = _phone.Messages(Me);
@@ -85,7 +96,7 @@ public partial class PhoneCard : PanelContainer
         _ringing = newest.App == PhoneApp.Call ? newest : null;
         _body.Text = _ringing is null ? PhoneScreen.Body(_texts, newest) : _texts[new TextKey("phone.call.keys")];
         _left = _ringing is null ? Seconds : RingSeconds;
-        Visible = true;
+        Visible = _up = true;
         ResetSize();
     }
 
@@ -106,6 +117,6 @@ public partial class PhoneCard : PanelContainer
     public void Forget()
     {
         var list = _phone.Messages(Me);
-        (_last, _seen, _left, _waiting, Visible) = (list.Count > 0 ? list[^1] : null, _phone.Version, 0, 0, false);
+        (_last, _seen, _left, _waiting, Visible, _up) = (list.Count > 0 ? list[^1] : null, _phone.Version, 0, 0, false, false);
     }
 }

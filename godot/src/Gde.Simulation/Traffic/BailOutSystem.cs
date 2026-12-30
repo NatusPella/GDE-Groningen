@@ -73,24 +73,29 @@ public sealed class BailOutSystem(TrafficSystem traffic, VehicleSystem vehicles,
     {
         var rig = TrafficRigs.Of(due.Variant);
         var spec = vehicles.Catalog[rig.Model];
+        Vehicle? left = null;
         if (due.Car != 0)
         {
             if (Busy?.Invoke(due.Car) == true) return;
             // gone from the traffic in the meantime: nothing to get out of
             if (!traffic.Remove(due.Car)) return;
-            var left = vehicles.Spawn(rig.Model, due.Where.X, due.Where.Y, due.Heading, foreign: true);
+            left = vehicles.Spawn(rig.Model, due.Where.X, due.Where.Y, due.Heading, foreign: true);
             left.Paint = TrafficLooks.Of(false, due.Variant).Paint;
             if (rig.Trailer is not null) vehicles.Couple(left, vehicles.Spawn(rig.Trailer, left.X, left.Y, left.Heading));
         }
         var places = Occupants.Places(spec);
-        var car = new BoardVehicle(0, spec, due.Where, due.Heading, 0);
+        var car = new BoardVehicle(left?.Id.Value ?? 0, spec, due.Where, due.Heading, 0);
         // the driver of a car that was taken has an act of their own
         for (var i = due.Car != 0 ? 0 : 1; i <= Occupants.Passengers(due.Variant, spec) && i < places.Length; i++)
         {
             var place = places[i];
             var side = place.Right > 0 ? 1 : -1;
             // two on one side do not land on top of each other
+            // beside their own door, else across, else behind the car; a wall or another vehicle is never stood in
             var at = car.ToWorld((place.Along - 0.3 * i, side * (spec.Width / 2 + 0.9)));
+            if (vehicles.Blocked(car, at)) at = car.ToWorld((place.Along - 0.3 * i, -side * (spec.Width / 2 + 0.9)));
+            if (vehicles.Blocked(car, at)) at = car.ToWorld((-spec.Length / 2 - 0.9 - 0.6 * i, 0));
+            if (vehicles.Blocked(car, at)) continue;
             walkers.Bail(at.X, at.Y, due.Heading + side * Math.PI / 2, i == 0 ? due.Variant : Occupants.Seed(due.Variant, i), due.Threat, context);
         }
     }

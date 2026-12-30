@@ -116,7 +116,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_lookout?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
 
     private void Simulate(double delta)
     {
@@ -317,7 +317,7 @@ public partial class Main
         OpeningHandOver();
         if (_director?.Filming ?? false) return;
         if (TrailerCamera() || TestCamera()) return;
-        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta)) return;
+        if (FinishCamera(delta) || RevealCamera(delta) || CarbidIntroCamera(delta) || LookCamera(delta)) return;
         WatchOutskirts();
         if (!Ui.UiTheme.Calm && OutskirtsCamera(delta)) return;
         if (!_driving && _storyRoom is { } room && room.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;

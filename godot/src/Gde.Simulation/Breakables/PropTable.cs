@@ -5,7 +5,7 @@ namespace Gde.Breakables;
 /// <summary>How a kind of street furniture behaves when hit (game/js/impactclasses.js); half is per unit of length for stretched kinds.</summary>
 public sealed record PropClass(double Radius, double Height, double Mass, double BreakSpeed, double BreakCost,
     double Half = 0, bool Topple = false, bool Slide = false, double Glance = 0, double MinBreakKg = 0,
-    bool Soft = false);
+    bool Soft = false, bool CarsOnly = false);
 
 public static class PropTable
 {
@@ -19,7 +19,7 @@ public static class PropTable
         MailBox = new(0.1, 1.2, 8, 0.5, 0, Topple: true), Pallets = new(0.5, 0.6, 80, 3, 0.2, Half: 0.6, Slide: true),
         Scooter = new(0.3, 1.15, 95, 1.5, 0.4, Half: 0.5), Kliko = new(0.36, 1.1, 25, 0.3, 0.1), Container = new(0.38, 1.3, 450, 4, 1.2, Slide: true),
         Bollard = new(0.1, 1, 45, 3.5, 0.5), Planter = new(0.42, 0.8, 700, 7, 1.8, Half: 0.5, Slide: true),
-        Column = new(0.66, 3.1, 480, 7, 1.5, Topple: true), Shelter = new(0.62, 2.5, 450, 7, 2, Half: 1.25),
+        Column = new(0.66, 3.1, 480, 7, 1.5, Topple: true), Shelter = new(0.62, 2.5, 450, 4, 2, Half: 1.25),
         Cabinet = new(0.3, 1.3, 200, 6, 1.5, Half: 0.3), Signpost = new(0.08, 2.8, 30, 2, 0.3, Topple: true),
         Board = new(0.3, 1, 8, 0.2, 0), Crate = new(0.5, 0.7, 15, 0.3, 0), Barrier = new(0.1, 0.9, 22, 0.4, 0, Half: 1.5),
         // a low garden hedge only brakes (impactclasses.js class R)
@@ -71,13 +71,18 @@ public static class PropTable
         ["kraam"] = (InstanceKind.MarketStall, Stall), ["parasol"] = (InstanceKind.Parasol, Parasol), ["stoel"] = (InstanceKind.CafeChair, Chair),
         ["kist"] = (InstanceKind.Pallets, Crate), ["dranghek"] = (InstanceKind.SiteFence, Barrier), ["podium"] = (InstanceKind.Kiosk, Stage),
         ["wagen"] = (InstanceKind.Skip, Wagon), ["draaimolen"] = (InstanceKind.AdColumn, Carousel),
-        // passable in the JavaScript game too: scene, mission and summer decor, markers and what hangs overhead
-        ["vlaggetjes"] = null, ["lampjes"] = null, ["finishboog"] = null, ["kraampje"] = null, ["ijscokar"] = null, ["gitaarkoffer"] = null,
-        ["paaltje"] = null, ["hond"] = null, ["ambulance"] = null, ["fire"] = null, ["tent"] = null, ["kanon"] = null, ["vaandel"] = null,
-        ["tractor"] = null, ["baal"] = null, ["ton"] = null, ["bank"] = null, ["jurytafel"] = null, ["perronbord"] = null,
-        ["spandoek"] = null, ["bloemkraam"] = null, ["deken"] = null, ["vlag"] = null, ["bezitpaal"] = null, ["veldvlag"] = null,
-        ["pinautomaat"] = null, ["barbecue"] = null, ["brievenbus"] = null, ["koe"] = null, ["persoon"] = null, ["plant"] = null,
-        ["rolkoffer"] = null, ["terrastafel"] = null, ["vitrine"] = null,
+        // everything that stands on the street is hit, the decor of scenes, missions and summer too
+        ["kraampje"] = (InstanceKind.MarketStall, Stall), ["bloemkraam"] = (InstanceKind.MarketStall, Stall), ["tent"] = (InstanceKind.MarketStall, Stall),
+        ["ijscokar"] = (InstanceKind.MarketStall, Stall), ["gitaarkoffer"] = (InstanceKind.SandwichBoard, Board), ["rolkoffer"] = (InstanceKind.SandwichBoard, Board),
+        ["paaltje"] = (InstanceKind.StreetBollard, Bollard), ["ton"] = (InstanceKind.Kliko, Kliko), ["bank"] = (InstanceKind.Bench, Bench),
+        ["jurytafel"] = (InstanceKind.CafeTable, Table), ["terrastafel"] = (InstanceKind.CafeTable, Table), ["barbecue"] = (InstanceKind.Bin, Bin),
+        ["plant"] = (InstanceKind.Bin, Bin), ["brievenbus"] = (InstanceKind.MailBox, MailBox), ["pinautomaat"] = (InstanceKind.Cabinet, Cabinet),
+        ["vitrine"] = (InstanceKind.Cabinet, Cabinet), ["vlag"] = (InstanceKind.Signpost, Signpost), ["vaandel"] = (InstanceKind.Signpost, Signpost),
+        ["veldvlag"] = (InstanceKind.Signpost, Signpost), ["bezitpaal"] = (InstanceKind.Signpost, Signpost), ["perronbord"] = (InstanceKind.BusSign, Sign),
+        ["spandoek"] = (InstanceKind.BusSign, Sign), ["kanon"] = (InstanceKind.Skip, Wagon), ["tractor"] = (InstanceKind.Skip, Wagon),
+        ["ambulance"] = (InstanceKind.Skip, Wagon), ["baal"] = (InstanceKind.HayBale, Bale), ["koe"] = (InstanceKind.HayBale, Bale),
+        // only what hangs overhead or lies flat, a flame, and animals and people, who have their own reactions
+        ["vlaggetjes"] = null, ["lampjes"] = null, ["finishboog"] = null, ["deken"] = null, ["fire"] = null, ["hond"] = null, ["persoon"] = null,
     };
 
     /// <summary>A full grown tree stands: nothing snaps a trunk above this height (game/js/treeprops.js).</summary>

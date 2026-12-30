@@ -51,6 +51,12 @@ public sealed class PropField
     public static Prop Made(InstanceKind kind, PropClass c, double x, double y, double z, double yaw) =>
         new(Prop.KeyOf(kind, x, y), kind, c, x, y, z, Math.Cos(yaw) * c.Half, -Math.Sin(yaw) * c.Half);
 
+    public bool Has(in Prop prop)
+    {
+        var key = prop.Key;
+        return _grid.TryGetValue(CellOf(prop.X, prop.Y), out var list) && list.Any(p => p.Key == key);
+    }
+
     public void Remove(in Prop prop)
     {
         if (!_grid.TryGetValue(CellOf(prop.X, prop.Y), out var list)) return;

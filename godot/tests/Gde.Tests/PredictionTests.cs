@@ -45,6 +45,7 @@ public static class PredictionTests
                 w.Byte(0);
                 w.Byte(0);
                 w.I32(0);
+                w.U16(0);
                 VehicleRecord.WritePredicted(w, v);
             }
         }

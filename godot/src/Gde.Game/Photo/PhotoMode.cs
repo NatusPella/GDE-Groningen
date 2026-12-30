@@ -178,19 +178,28 @@ public partial class PhotoMode : Node
             child.QueueFree();
         }
         if (GameInput.Shared?.Glyphs is not { } glyphs) return;
+        // one strip: the keys that move the camera share one word, the rest has its own
+        var card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
+        sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
+        UiTheme.Panel(card, sheet);
+        var strip = UiTheme.Row(30);
+        card.AddChild(strip);
+        var move = UiTheme.Row(4);
+        strip.AddChild(move);
         foreach (var (word, key, pad) in Keys)
         {
             if (_pad && pad.Length == 0) continue;
-            var block = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-            var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
-            sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
-            UiTheme.Panel(block, sheet);
-            var row = UiTheme.Row(12);
-            row.AddChild(UiTheme.KeyCap(Cap(glyphs, _pad ? pad : key)));
-            row.AddChild(UiTheme.Label(_text($"photo.key.{word}"), UiTheme.TextSize));
-            block.AddChild(row);
-            _help.AddChild(block);
+            var moving = word is "walk" or "look" or "up" or "down" or "faster" or "zoom";
+            var row = moving ? move : UiTheme.Row(9);
+            foreach (var cap in (key == "{WASD}" && !_pad ? Cap(glyphs, key).Split(' ') : [Cap(glyphs, _pad ? pad : key)]))
+                row.AddChild(UiTheme.KeyCap(cap));
+            if (moving) continue;
+            row.AddChild(UiTheme.Label(_text($"photo.key.{word}"), UiTheme.TextSize, true));
+            strip.AddChild(row);
         }
+        move.AddChild(UiTheme.Label(_text("photo.key.camera"), UiTheme.TextSize, true));
+        _help.AddChild(card);
     }
 
     private string Cap(Glyphs glyphs, string code)

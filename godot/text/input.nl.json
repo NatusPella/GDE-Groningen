@@ -236,6 +236,7 @@
   "input.action.service_stop": "Dienst stoppen",
   "input.action.duty_stop": "Toren of duif verlaten",
   "input.action.route_goal": "Routepunt naar je doel (nog eens: weg)",
+  "input.action.story_travel": "Reis naar je doel als het ver weg is",
   "input.action.outfit_next": "Volgende outfit",
   "input.action.ping_here": "Roep: kom hier",
   "input.action.ping_help": "Roep: help",

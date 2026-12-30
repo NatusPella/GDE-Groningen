@@ -43,9 +43,13 @@ public sealed partial class JobCard : PanelContainer
     }
 
     /// <summary>Starts under what the HUD shows in the same corner (wanted, money, clock).</summary>
-    public void Below(float taken)
+    public void Below(float taken, Rect2 goal = default)
     {
         var top = Top + (taken > 0 ? taken + HudStyle.Gap : 0);
+        // with large text or a small window the goal bar reaches into this corner: then the card starts under it
+        if (goal.HasArea() && goal.End.X + HudStyle.Gap > GetGlobalRect().Position.X) top = Math.Max(top, goal.End.Y + HudStyle.Gap);
+        foreach (var node in GetTree().GetNodesInGroup(Gde.Game.Touch.TouchControls.TopButtons))
+            if (node is Gde.Game.Touch.TouchControls touch && touch.TopReach > 0) top = Math.Max(top, touch.TopReach + HudStyle.Gap);
         // a second card (a job and a game at once) goes under the first, never over it
         foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
         {
@@ -62,7 +66,9 @@ public sealed partial class JobCard : PanelContainer
     {
         Visible = !model.Empty;
         var input = GameInput.Shared;
-        var signature = model.Signature + (input?.Device == InputDevice.Pad ? "pad" : "");
+        // an explanation shows the keys already (every fact has one owner)
+        var explained = IsInsideTree() && Gde.Game.Ui.ExplainCard.Up(this);
+        var signature = model.Signature + (input?.Device == InputDevice.Pad ? "pad" : "") + (explained ? "explained" : "");
         if (signature == _shown) return;
         _shown = signature;
         foreach (var child in _column.GetChildren())
@@ -99,7 +105,7 @@ public sealed partial class JobCard : PanelContainer
         }
         foreach (var row in model.Rows) _column.AddChild(Row(row));
         _column.AddChild(_extra);
-        if (model.Keys.Count > 0)
+        if (model.Keys.Count > 0 && !explained)
         {
             // rows of our own: a flow container only knows its height after the card has already been sized
             var keys = UiTheme.Column(12);
@@ -111,7 +117,7 @@ public sealed partial class JobCard : PanelContainer
                 var item = UiTheme.Row(6);
                 foreach (var cap in CardModel.Caps(key, a => input?.Glyphs.Of(a), input?.Device == InputDevice.Pad, Word))
                     item.AddChild(UiTheme.KeyCap(cap));
-                item.AddChild(UiKit.Picture(key.Icon, 36, UiTheme.Ink));
+                item.AddChild(key.Word.Length > 0 ? UiTheme.Label(Word("activitiesui.key." + key.Word), UiTheme.TextSize, true) : UiKit.Picture(key.Icon, 36, UiTheme.Ink));
                 var wide = item.GetCombinedMinimumSize().X;
                 if (row is null || used + 24 + wide > Widest - 48)
                 {
@@ -136,6 +142,7 @@ public sealed partial class JobCard : PanelContainer
     {
         var line = UiTheme.Row(12);
         if (row.Mark.Length > 0) line.AddChild(UiTheme.KeyCap(row.Mark));
+        if (row.Level > 0) line.AddChild(UiKit.Pips(row.Level, 3));
         if (row.Icon.Length > 0) line.AddChild(UiKit.Picture(row.Icon, 36, UiTheme.Ink));
         var label = UiTheme.Label(row.Text, UiTheme.TextSize);
         // a long line wraps over the width of the card, never one word under the other
@@ -178,6 +185,8 @@ public sealed partial class JobCard : PanelContainer
 
         public float Corner(Node from) => Find(from) && _corner is { } box && GodotObject.IsInstanceValid(box) && box.GetCombinedMinimumSize().Y > 0
             ? box.GetCombinedMinimumSize().Y : 0;
+
+        public Rect2 Goal(Node from) => Find(from) && _bar is { } bar && GodotObject.IsInstanceValid(bar) && bar.IsVisibleInTree() ? bar.GetGlobalRect() : default;
 
         /// <summary>Whether the goal bar says this already, so the card does not have to.</summary>
         public bool BarSays(Node from, string words) => Find(from) && _bar is { Visible: true } bar && Says(bar, words);

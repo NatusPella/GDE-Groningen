@@ -98,21 +98,13 @@ internal static class Pictures
         p.Back(Dark);
         const double line = 0.85, ahead = 2.5;
         p.Line(0, line, 1, line, Accent);
-        for (var bell = 0; bell < 8; bell++) p.Text((bell + 0.45) / 8, 0.96, (bell + 1).ToString());
+        for (var bell = 0; bell < 8; bell++) p.Cap((bell + 0.5) / 8, 0.93, (bell + 1).ToString());
         foreach (var note in run.Notes)
         {
             var wait = note.At - run.Time;
             if (note.Played || wait > ahead || wait < -0.3) continue;
             p.Dot((note.Bell + 0.5) / 8, line - wait / ahead * line, 14, Ui.UiTheme.Ink);
         }
-    }
-
-    // rod, line and float stand in the world; here only what to do now
-    public static void Fishing(Painter p, CueState state, ActivitiesView view)
-    {
-        p.Rect(0.15, 0.89, 0.7, 0.09, state.Line == Line.Bite ? Red : Dark);
-        p.Edge(0.15, 0.89, 0.7, 0.09);
-        p.Text(0.19, 0.95, view.Label("fishing." + (int)state.Line), 24);
     }
 
     public static void Pancake(Painter p, PancakeRun run, CueState state, ActivitiesView view)
@@ -124,13 +116,16 @@ internal static class Pictures
             p.Dot(x, 0.7, 42, new Color(0.2f, 0.2f, 0.22f));
             if (state.Pans[i] != Pan.Empty)
                 p.Dot(x, 0.7, 34, state.Pans[i] == Pan.Burnt ? Colors.Black : run.IsGolden(i) ? Accent : Sand);
-            p.Text(x - 0.02, 0.94, (i + 1).ToString());
+            p.Cap(x, 0.93, (i + 1).ToString());
         }
         for (var i = 0; i < run.Guests.Count; i++)
         {
             var guest = run.Guests[i];
             var y = 0.08 + i * 0.09;
-            p.Text(0.05, y, view.Label("topping." + guest.Topping));
+            // "E: appel" is a cap with a word, never a key in a sentence
+            var order = view.Label("topping." + guest.Topping).Split(": ", 2);
+            if (order.Length > 1) p.Cap(0.07, y - 0.015, order[0]);
+            p.Text(0.14, y, order[^1]);
             p.Bar(0.5, y - 0.03, 0.45, guest.Patience / 24, guest.Patience > 12 ? Green : Red);
         }
         p.Text(0.05, 0.55, string.Format(view.Label("plate"), state.Plate));
