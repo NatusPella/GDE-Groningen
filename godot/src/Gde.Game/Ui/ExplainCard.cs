@@ -45,8 +45,6 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         Drop();
         _moving.Clear();
         _left = Seconds;
-        // at the wheel it is a narrow card above the dial: low in the middle it covered your own vehicle
-        var road = riding();
         _card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         var box = UiTheme.Column(9);
         var (texts, explanation) = found;
