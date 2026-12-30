@@ -22,7 +22,7 @@ if (args is ["street", var streetWorld, var streetFile])
 if (args is ["signs", var signWorld, var signFile, .. var signOptions])
 {
     SignExport.Write(signFile, signWorld, FindGame() ?? throw new InvalidOperationException("game directory not found"),
-        signOptions.Contains("--first-block-junctions"));
+        signOptions.Contains("--first-block-junctions"), thin: !signOptions.Contains("--unthinned"));
     return 0;
 }
 
@@ -170,6 +170,7 @@ var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Wa
 long treesInBuildings = 0, treesOverCuttings = 0;
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
 var routeRoads = new List<(string, Point[][])>();
+var outerRoads = new List<(string, Point[][])>();
 var photos = new ConcurrentDictionary<(int, int), byte[]>();
 var shade = new ConcurrentDictionary<(int, int), List<(Point[] Ring, double Height)>>();
 var sync = new Lock();
@@ -205,7 +206,8 @@ Parallel.ForEach(tiles, tile =>
 
     // the drive test stays round the middle, where the route has to start
     var drivable = new List<Point[]>();
-    if (WorldIndex.InCore(tile.I, tile.J) && tables.TryGetValue(Gdt.Roads, out var rd))
+    var core = WorldIndex.InCore(tile.I, tile.J);
+    if ((core || tiles.Count < source.Tiles.Count) && tables.TryGetValue(Gdt.Roads, out var rd))
         for (var r = 0; r < rd.Rows; r++)
         {
             var points = rd.Points("pts", r);
@@ -226,7 +228,7 @@ Parallel.ForEach(tiles, tile =>
         bytes += new FileInfo(path).Length;
         farBytes += new FileInfo(farPath).Length;
         vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
-        routeRoads.Add((tile.Key, drivable.ToArray()));
+        (core ? routeRoads : outerRoads).Add((tile.Key, drivable.ToArray()));
     }
 });
 
@@ -261,10 +263,11 @@ Parallel.ForEach(tiles, tile =>
 var horizonBytes = WriteHorizon(Path.Combine(output, "horizon"), horizon);
 
 // added in a fixed order, so the route does not depend on which thread finished first
+if (routeRoads.All(t => t.Item2.Length == 0)) routeRoads = outerRoads;
 var route = new Route();
 foreach (var (_, list) in routeRoads.OrderBy(t => t.Item1, StringComparer.Ordinal))
     foreach (var points in list) route.Add(points);
-var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.Drive(8000), tiles.Count < source.Tiles.Count);
+var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.DriveOrStand(8000, tiles[0].I, tiles[0].J), tiles.Count < source.Tiles.Count);
 File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(manifest));
 Console.WriteLine(JsonSerializer.Serialize(new
 {

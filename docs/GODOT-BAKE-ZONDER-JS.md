@@ -20,7 +20,15 @@ afgewezen alternatieven: [ADR 0112](../.specs-fire/standards/adr/0112-bake-zonde
 
 De baker zelf (C#) leest uit `game/` alleen gegevensbestanden (`data/`, `facilities.json`), geen code.
 
-### Straatmeubilair
+### Verkeersborden uitdunnen
+
+Na de regels en de straatbeelden voegt `SignThinning.cs` borden samen: per richting één bord van een soort binnen 25 m
+(12 m voor B- en C-borden), één paal per 5 m met de borden onder elkaar en hooguit drie borden per paal. Spoor-,
+hectometer- en snelwegborden blijven staan. Gemeten op 30-12 op de hele kaart: 46.499 borden op 45.603 palen werd
+41.327 op 35.584; palen met meer dan tien palen binnen 25 m: 3.959 werd 228; drukste plek: 53 werd 18. Met
+`signs ... --unthinned` (zoals `signs_equivalence_test.sh`) blijft het uitdunnen weg.
+
+## Straatmeubilair
 
 Sinds 29-12 in C#; `scenery_export.mjs` en `street_export.mjs` zijn weg. De regels hebben elk een vergelijking met de
 module van de game op dezelfde rijen uit echte tegels (`bash godot/scripts/street_equivalence_test.sh <JS-wereld>`),

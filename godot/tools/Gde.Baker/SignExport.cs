@@ -26,7 +26,7 @@ internal static class SignExport
     /// <param name="file">The scenery file; made when it is not there.</param>
     /// <param name="firstBlockJunctions">As the old script did: build the junctions once, from the roads of the first block, so
     /// that the signs of the junction rules are missing outside it. Only to compare with that script.</param>
-    public static void Write(string file, string jsWorld, string game, bool firstBlockJunctions = false)
+    public static void Write(string file, string jsWorld, string game, bool firstBlockJunctions = false, bool thin = true)
     {
         var scenery = File.Exists(file) && new FileInfo(file).Length > 0 ? JsonNode.Parse(File.ReadAllBytes(file))!.AsObject() : [];
         var catalog = JsonNode.Parse(File.ReadAllBytes(Path.Combine(game, "..", "godot", "data-src", "scenery", "signs.json")))!.AsObject()
@@ -155,6 +155,12 @@ internal static class SignExport
             }
         }
 
+        if (thin)
+        {
+            var thinned = SignThinning.Thin(signs);
+            Console.WriteLine($"signs before thinning: {SignThinning.Count(signs)}\nsigns after thinning: {SignThinning.Count(thinned)}");
+            signs = thinned;
+        }
         scenery["signs"] = signs;
         scenery["realSigns"] = new JsonObject
         {
