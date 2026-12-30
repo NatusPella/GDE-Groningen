@@ -156,6 +156,15 @@ ADB_TIMEOUT=600 adb shell "chown -R $uid:$uid /data/data/$pkg/files && restoreco
 adb shell test -f "$files/data/wereld/manifest.json"
 
 if play; then exit 0; fi
+# The software GPU of the emulator can hang: Android then reports it for its own system UI too and kills the game.
+# That says nothing about the game, so one more try; a second hang fails.
+if device && grep -q 'ANR in com.android.systemui' "$log" && grep -q 'Indicates GPU hang' "$log"; then
+    echo "::warning::de GPU van de emulator liep vast ($renderer); een tweede poging"
+    note "**$renderer**: de GPU van de emulator liep vast; een tweede poging"
+    cp "$log" "$out/$renderer-eerste-poging.log" || true
+    sleep 60
+    if play; then exit 0; fi
+fi
 # the diagnosis step of godot-rook.yml looks for this, also when vulkan only warns
 : > "$out/mislukt"
 if ! device; then

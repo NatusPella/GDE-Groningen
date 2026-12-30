@@ -167,6 +167,18 @@ public static class ServerTests
     }
 
     [Test]
+    public static void RelativePathsCountFromTheFolderTheServerWasStartedIn()
+    {
+        var shell = Temporary();
+        // macOS moves the working directory into the app bundle: the folder of the shell wins
+        Check.Equal(Path.Combine(shell, "server.config.json"), LaunchFolder.Resolve("server.config.json", shell), "relative");
+        var absolute = Path.Combine(Directory.GetCurrentDirectory(), "x.json");
+        Check.Equal(absolute, LaunchFolder.Resolve(absolute, shell), "absolute stays");
+        Check.Equal(Path.GetFullPath("x.json"), LaunchFolder.Resolve("x.json", null), "no shell folder");
+        Check.Equal(Path.GetFullPath("x.json"), LaunchFolder.Resolve("x.json", "not/rooted"), "unusable shell folder");
+    }
+
+    [Test]
     public static void ConfigurationIsPrivateAndCheckedPerField()
     {
         var errors = new List<ConfigError>();
