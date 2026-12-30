@@ -2,6 +2,7 @@
  "story.brave.reason": "Durfgeld van Pittig",
  "feedback.brave": "Durfgeld: €{0:N0} extra, omdat je op Pittig speelt",
  "ui.story.travel": "Reis erheen",
+  "ui.story.travel.key": "Reis erheen: {0}",
  "menu.work.next": "Volgend niveau: {0}, {1} procent meer loon dan in het begin.",
  "fun.gain.trein": "Vanaf dan controleer je kaartjes op het perron.",
  "fun.gain.landbouw": "Vanaf dan is je boerderijwinkel open.",

@@ -1,4 +1,5 @@
 using Gde.Activities;
+using Gde.Game.Characters;
 using Godot;
 
 namespace Gde.Game.Activities.Stage;
@@ -92,8 +93,9 @@ internal sealed partial class DiveStage : ActivityStage
         var top = Below - Floor;
         var (at, heading, speed) = Smooth(0, new Vector3((float)(actor.X - Field.X), top - actor.Z - 0.2f, (float)(actor.Y - Field.Y)), actor.Heading, delta);
         _diver.Transform = new Transform3D(Turn(heading), at);
-        People?.Dress(1, Suit, Suit);
-        People?.Extra(1, Position + at, (float)heading, 4177, Gde.Anim.Clip.SwimFwd, (float)_clock * (speed > 0.2 ? 1 : 0.45f));
+        // under water the own face in a dark suit
+        People?.Dress(1, Suit, Suit, sport: true);
+        People?.Extra(1, Position + at, (float)heading, CharacterRenderer.OwnSeed ?? 4177, Gde.Anim.Clip.SwimFwd, (float)_clock * (speed > 0.2 ? 1 : 0.45f));
         for (var i = 0; i < _bubbles.Count; i++)
         {
             var rise = (float)((_clock * 0.9 + i * 0.31) % Math.Max(0.6, actor.Z));

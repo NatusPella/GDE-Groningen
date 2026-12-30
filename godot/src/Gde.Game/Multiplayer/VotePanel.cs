@@ -189,6 +189,7 @@ public partial class VotePanel : CanvasLayer
             if ((_open[i].Left -= delta) <= 0) _open.RemoveAt(i);
         _card.Visible = _open.Count > 0;
         if (_open.Count == 0) return;
+        AboveHud();
         var q = Asked ?? _open[0];
         if (_question.Text != q.Text)
         {
@@ -203,6 +204,17 @@ public partial class VotePanel : CanvasLayer
         _keys.Visible = q.Answer is null;
         _seconds.Text = string.Format(T("multiplayer.vote.seconds"), (int)Math.Ceiling(q.Left));
         Dots(q);
+    }
+
+    private HudView? _hud;
+
+    // the question stands over the column low in the middle, never on the message or the key hint there
+    private void AboveHud()
+    {
+        if (_hud is null || !IsInstanceValid(_hud)) _hud = GetTree().Root.FindChildren("*", "", true, false).OfType<HudView>().FirstOrDefault();
+        var view = GetViewport().GetVisibleRect().Size.Y;
+        var up = _hud is { } hud && hud.LowTop < view ? Math.Max(180, view - hud.LowTop + 18) : 180;
+        if (!Mathf.IsEqualApprox(_card.OffsetBottom, -(float)up)) (_card.OffsetTop, _card.OffsetBottom) = (-(float)up, -(float)up);
     }
 
     // one mark per player: who proposed and the own answer are known, the rest still waits (raster)

@@ -145,7 +145,14 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         foreach (var id in _ids)
             if (view.TryLatest(BreakableSection.Key_, id, out var data, out _)) _broken.Add(BreakableSection.Read(id, data));
         session.Breakables.Mirror(_broken);
+        _bystanders.Clear();
+        view.Ids(BystanderSection.Key_, _ids);
+        foreach (var id in _ids)
+            if (view.TryLatest(BystanderSection.Key_, id, out var data, out _)) _bystanders.Add(BystanderSection.Read(id, data));
+        session.Bystanders.Mirror(_bystanders);
     }
+
+    private readonly List<Gde.Breakables.Bystander> _bystanders = [];
 
     private readonly List<Gde.Interiors.OpenHome> _openHomes = [];
     private readonly List<Gde.Interiors.IndoorState> _indoors = [];

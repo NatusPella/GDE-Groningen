@@ -13,6 +13,7 @@ const json = (f) => JSON.parse(readFileSync(new URL(f, root)));
 const akte1 = await js('cutscenes_akte1.js');
 for (const f of readdirSync(new URL('game/js/', root)).filter((f) => /^cutscenes_.*\.js$/.test(f))) await js(f);
 import { openingFilms, TOWER } from './opening.mjs';
+import { godotFixes } from './godot-fixes.mjs';
 const { flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
 const { calmShots } = await js('cineshots.js');
 const { SPECS, MORE_SPECS } = akte1;
@@ -632,7 +633,7 @@ const only = [...dialogue.keys()]
 const dir = new URL('godot/data-src/cutscenes/', root);
 // no minors in the Godot game: the background figure the JavaScript direction calls 'kind' is an adult visitor here
 const adult = (key, value) => ((key === 'id' || key === 'actor') && value === 'kind' ? 'bezoeker' : value);
-const lineJson = (list) => list.map((c) => JSON.stringify(c, adult)).join(',\n');
+const lineJson = (list) => list.map((c) => JSON.stringify(c.shots ? godotFixes(c) : c, adult)).join(',\n');
 writeFileSync(new URL('cutscenes.act7.json', dir), '{"format":1,"cutscenes":[\n' + lineJson(careerFilms) + '\n]}\n');
 const story = new URL('godot/data-src/story/', root);
 writeFileSync(new URL('godot/text/story.careers.nl.json', root), JSON.stringify(careerTexts, null, 1) + '\n');

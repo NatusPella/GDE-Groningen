@@ -22,6 +22,8 @@ public sealed partial class FarmPreview : SubViewportContainer
 
     public override void _Ready()
     {
+        // a picture, not a control: it takes no keyboard or pad focus
+        FocusMode = FocusModeEnum.None;
         var port = new SubViewport { Size = new Vector2I(176, 110), OwnWorld3D = true, TransparentBg = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Once };
         AddChild(port);
         port.AddChild(new Camera3D { Position = new Vector3(3.2f, 2.6f, 3.6f), Basis = Basis.LookingAt(new Vector3(-3.2f, -2.2f, -3.6f)), Fov = 38 });

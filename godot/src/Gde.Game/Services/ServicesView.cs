@@ -36,7 +36,7 @@ public sealed partial class ServicesView : Node3D
 
     public override void _Ready()
     {
-        _people = CharacterRenderer.Create();
+        _people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Services);
         AddChild(_people);
         var layer = new CanvasLayer();
         AddChild(layer);

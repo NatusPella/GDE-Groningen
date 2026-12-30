@@ -203,7 +203,11 @@ public sealed partial class FireBasketView(GameSession session, CharacterRendere
                 var height = sits ? s.Spot.Z + SeatHeight - people.SeatContact(guest.Seed) : s.Spot.Z;
                 // facing the fire; a sitter's hips are over the crate
                 var heading = Math.Atan2(s.Spot.Y - y, s.Spot.X - x);
-                people.Set(id, new WorldPos(x, y, height), heading, moving, guest.Seed, AgeGroup.Adult, action);
+                {
+                    people.Channel = Characters.StreetChannel.Baskets;
+                    people.Set(id, new WorldPos(x, y, height), heading, moving, guest.Seed, AgeGroup.Adult, action);
+                    people.Channel = Characters.StreetChannel.None;
+                }
                 if (scared) people.Feel(id, Expression.Surprised);
                 else if (deed is Deed.Laugh or Deed.Talk or Deed.SitTalk) people.Feel(id, Expression.Happy);
                 if (deed == Deed.Laugh && !scared && s.Level > 0.5f && _time > s.Laughed && Square(s.Spot.X - fx, s.Spot.Y - fy) < 25 * 25)

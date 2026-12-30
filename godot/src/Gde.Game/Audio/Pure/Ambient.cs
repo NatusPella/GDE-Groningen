@@ -21,6 +21,11 @@ public sealed class AmbientOneShots(Func<double> random)
         ("npc_chuckle", 55, (e, h) => e.Density > 0.5 && !Night(h)),
         ("npc_cough", 90, (e, h) => e.Density > 0.5),
         ("npc_sigh", 100, (e, h) => e.Density > 0.5),
+        // the Stad itself: gulls over the roofs, and where people are, shop bells, glasses and laughter
+        ("dier_meeuw", 70, (e, h) => Day(h) && e.Density > 0.5 && e.Rain < 0.2),
+        ("winkelbel_deur", 25, (e, h) => e.Busy > 0.25 && h is >= 9 and < 18),
+        ("bar_glass_clink", 22, (e, h) => e.Busy > 0.25 && h is >= 12 and < 23 && e.Rain < 0.15),
+        ("npc_laugh", 30, (e, h) => e.Busy > 0.4),
         ("car_blinker", 70, (e, _) => e.ClosedCabin),
     ];
 

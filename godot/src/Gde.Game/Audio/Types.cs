@@ -14,4 +14,4 @@ public readonly record struct TrafficSound(WorldPos Position, double Speed, Engi
 /// <summary>Surroundings of the listener; the shares are 0..1 and the defaults are a city street on a dry day.</summary>
 public sealed record EnvironmentState(double Hour = 12, double Rain = 0, double Density = 0.6, double Green = 0.2, double Rural = 0,
     double Open = 0.2, double WaterDistance = 1000, double Crowd = 0, bool Indoors = false, bool ClosedCabin = false, double Fair = 0,
-    string? Room = null, double Traffic = 0, double Industry = 0, double Coast = 0);
+    string? Room = null, double Traffic = 0, double Industry = 0, double Coast = 0, double Busy = 0, ReverbSpace Space = default);

@@ -33,6 +33,11 @@ public partial class StoryStage : Node3D
     private readonly List<(double X, double Y)> _trail = [];
     private readonly Dictionary<bool, int> _leads = [];
     private HeistView? _heist;
+    private double _cheerLeft;
+    private CharacterAction _cheer;
+
+    /// <summary>The companion and whoever is near answer with a gesture: at the end of a step, or to a choice.</summary>
+    public void React(CharacterAction gesture, double seconds) => (_cheer, _cheerLeft) = (gesture, seconds);
     private double _mateX, _mateY, _mateHeading, _mateSpeed;
     private bool _placed, _mateTessa;
 
@@ -41,6 +46,9 @@ public partial class StoryStage : Node3D
     private readonly Func<string, string> _text = null!;
 
     public StoryStage(GameSession session, PlayerId me, Func<string, string> text) => (_session, _me, _text) = (session, me, text);
+
+    /// <summary>The spot just ahead on the way to a near goal; null: the companion follows.</summary>
+    public Func<WorldPos, (double X, double Y)?>? Lead { get; set; }
 
     private bool Tessa => _session.Story.IsTessa(_me);
 
@@ -63,13 +71,14 @@ public partial class StoryStage : Node3D
     public void Tick(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding, double seconds)
     {
         _session.StoryWorld.Cast(_me, _session.StoryContent, _cast);
+        _cheerLeft = Math.Max(0, _cheerLeft - seconds);
         foreach (var figure in _cast.Figures)
         {
             var at = Stand(figure.X, figure.Y, figure.Place);
             if (Indoors || at.DistanceTo(focus) > 200) continue;
             var near = at.DistanceTo(focus) < 9;
             var heading = Math.Atan2(focus.Y - at.Y, focus.X - at.X);
-            people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : Enum.TryParse<CharacterAction>(figure.Action, out var pose) ? pose : CharacterAction.Move);
+            people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near && _cheerLeft > 0 ? _cheer : near ? CharacterAction.Talk : Enum.TryParse<CharacterAction>(figure.Action, out var pose) ? pose : CharacterAction.Move);
             if (CharacterRenderer.FigureOf(figure.Speaker[(figure.Speaker.LastIndexOf('.') + 1)..]) is { } cast) people.Portray(People + Seed(figure.Speaker), cast);
         }
         foreach (var mount in _cast.Mounts)
@@ -168,7 +177,20 @@ public partial class StoryStage : Node3D
         if (_trail.Count > 80) _trail.RemoveAt(0);
         var step = FollowSpeed * seconds;
         _mateSpeed = 0;
-        if (focus.DistanceTo(new WorldPos(_mateX, _mateY)) > FollowBehind && _trail.Count > 0)
+        if (Lead?.Invoke(focus) is { } ahead && terrain.CanStand(ahead.X, ahead.Y, terrain.GroundHeight(ahead.X, ahead.Y, focus.Height)))
+        {
+            _trail.Clear();
+            double dx = ahead.X - _mateX, dy = ahead.Y - _mateY, d = Math.Sqrt(dx * dx + dy * dy);
+            if (d > 0.4)
+            {
+                var move = Math.Min(step, d);
+                (_mateX, _mateY, _mateHeading) = (_mateX + dx / d * move, _mateY + dy / d * move, Math.Atan2(dy, dx));
+                _mateSpeed = d > 3 ? FollowSpeed : 2.4;
+            }
+            // there: look round for whoever comes behind
+            else _mateHeading = Math.Atan2(focus.Y - _mateY, focus.X - _mateX);
+        }
+        else if (focus.DistanceTo(new WorldPos(_mateX, _mateY)) > FollowBehind && _trail.Count > 0)
         {
             var (tx, ty) = _trail[0];
             double dx = tx - _mateX, dy = ty - _mateY, d = Math.Sqrt(dx * dx + dy * dy);
@@ -184,8 +206,11 @@ public partial class StoryStage : Node3D
         Span<Solid> solids = stackalloc Solid[32];
         OnFoot.PushOut(ref _mateX, ref _mateY, terrain.GroundHeight(_mateX, _mateY, focus.Height), solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
         var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
+        // standing still the companion turns to the player for a gesture
+        var reacting = _cheerLeft > 0 && _mateSpeed == 0;
+        if (reacting) _mateHeading = Math.Atan2(focus.Y - _mateY, focus.X - _mateX);
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
-            _mateHeading, _mateSpeed, seed);
+            _mateHeading, _mateSpeed, seed, action: reacting ? _cheer : CharacterAction.Move);
     }
 
     private const double BoardingSeconds = 4, DoorGap = 0.7, CornerGap = 0.9;
@@ -247,8 +272,14 @@ public partial class StoryStage : Node3D
     }
 
     // a seed whose look is a woman or a man, the same for one name on every screen (CharacterLook.From picks the rig by its hash)
-    internal static int Seed(string speaker) =>
-        Seed(speaker, Array.Exists(Women, w => speaker.EndsWith("." + w, StringComparison.Ordinal)) || speaker.Contains(".mevrouw-", StringComparison.Ordinal));
+    internal static int Seed(string speaker) => Seed(speaker, Woman(speaker));
+
+    /// <summary>Whether this speaker ("speaker.x" or "x") is drawn as a woman.</summary>
+    internal static bool Woman(string speaker)
+    {
+        var name = speaker[(speaker.IndexOf('.') + 1)..];
+        return Array.IndexOf(Women, name) >= 0 || name.StartsWith("mevrouw-", StringComparison.Ordinal);
+    }
 
     /// <summary>The seed of a named person: a look that is a woman or a man, the same on every screen.</summary>
     internal static int Seed(string speaker, bool woman) => Gde.Cutscenes.FilmHeads.Seed(speaker, woman);

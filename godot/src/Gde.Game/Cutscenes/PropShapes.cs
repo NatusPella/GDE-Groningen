@@ -76,6 +76,10 @@ public static class PropShapes
         "wijnglas" => [P(0.07f, 0.008f, 0.004f, Glass), P(0.012f, 0.09f, 0.05f, Glass), P(0.08f, 0.09f, 0.14f, 0x7a1830)],
         "bierglas" => [P(0.08f, 0.14f, 0.07f, Yellow), P(0.082f, 0.03f, 0.155f, White)],
         "mosterdpot" => [P(0.11f, 0.12f, 0.06f, 0xc9a12a), P(0.115f, 0.025f, 0.132f, Wood)],
+        "emmer" => [P(0.3f, 0.3f, 0.15f, Metal), P(0.32f, 0.025f, 0.3f, Steel), B(0.015f, 0.09f, 0.015f, 0.35f, Dark, -0.15f), B(0.015f, 0.09f, 0.015f, 0.35f, Dark, 0.15f), B(0.31f, 0.015f, 0.015f, 0.4f, Dark)],
+        // a coil of rope in the hands
+        "touw" => [P(0.34f, 0.05f, 0.03f, 0xb89a62), P(0.18f, 0.051f, 0.03f, 0x6b5432), P(0.32f, 0.04f, 0.075f, 0xc9ac72), P(0.16f, 0.041f, 0.076f, 0x6b5432), B(0.05f, 0.05f, 0.16f, 0.06f, 0xb89a62, 0.14f, 0.12f)],
+        "sokken" => [B(0.08f, 0.045f, 0.24f, 0.023f, 0xd8d8d0, -0.05f), B(0.08f, 0.045f, 0.1f, 0.023f, 0xd8d8d0, -0.05f, -0.1f), B(0.08f, 0.045f, 0.24f, 0.023f, 0x8a3a30, 0.05f), B(0.081f, 0.046f, 0.04f, 0.023f, White, 0.05f, 0.09f)],
         "pan" => [P(0.28f, 0.1f, 0.05f, Steel), B(0.04f, 0.025f, 0.2f, 0.09f, Dark, z: -0.23f)],
         "soepketel" => [P(0.5f, 0.45f, 0.23f, Metal), P(0.52f, 0.04f, 0.47f, Steel), O(0.07f, 0.52f, Dark)],
         "broodtrommel" => [B(0.3f, 0.14f, 0.18f, 0.07f, Metal), B(0.31f, 0.03f, 0.19f, 0.15f, Red)],
@@ -170,6 +174,13 @@ public static class PropShapes
         "streekbus" or "stoptrein" => (10, 2.6f, 3.1f), "tankwagen" => (8, 2.5f, 3), "trekker" => (4, 2.2f, 2.8f), "scooter" => (1.8f, 0.7f, 1.2f),
         "botsauto" => (1.7f, 1.1f, 0.8f), "limo" => (7, 1.9f, 1.6f), _ => (4.6f, 1.9f, 1.8f),
     };
+
+    /// <summary>Width, height and length of a prop as drawn.</summary>
+    public static (float W, float H, float L) Size(string kind, double[]? foot = null)
+    {
+        if (Of(kind, foot) is not { } parts) return (0.3f, 0.3f, 0.3f);
+        return (parts.Max(p => Math.Abs(p.X) + p.W / 2) * 2, parts.Max(p => p.Y + p.H / 2), parts.Max(p => Math.Abs(p.Z) + (p.Solid == Solid.Wheel ? p.H : p.L) / 2) * 2);
+    }
 
     /// <summary>The parts of a prop, null for a kind nobody drew.</summary>
     public static Part[]? Of(string kind, double[]? foot = null)

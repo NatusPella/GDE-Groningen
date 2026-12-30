@@ -63,6 +63,9 @@ public partial class Hud : CanvasLayer
     public event Action? GameLoaded;
     /// <summary>The last game was taken up again from the title.</summary>
     public event Action? Continued;
+
+    /// <summary>The page "waar waren we" opens after loading: the card does not say it a second time.</summary>
+    public Func<bool>? RecapSheet { get; set; }
     /// <summary>An answer of this player that the game has to put into the simulation or send.</summary>
     public event Action<ICommand>? CommandIssued;
 
@@ -135,7 +138,7 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText, CardSaysDone = systems.StepCard is not null };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
@@ -310,6 +313,7 @@ public partial class Hud : CanvasLayer
     // back in a saved game: what the story was about and what the goal is now; only for whoever continues
     private void Recap()
     {
+        if (RecapSheet?.Invoke() ?? false) return;
         if (_systems?.Story?.CurrentStep(_systems.Player) is not { Lead: { } lead } step) return;
         _moments.Add(BigMoment.Of(MomentKind.Recap, _texts[new TextKey(step.Title)]) with { Line = new TextKey(lead) });
     }
@@ -517,7 +521,8 @@ public partial class Hud : CanvasLayer
         var me = _model.Player;
         return happened switch
         {
-            StepCompleted e when e.Player == me => BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            StepCompleted e when e.Player == me => _systems?.StepCard?.Invoke(e) ?? BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            StageStarted { Stage: 0 } e when e.Player == me => _systems?.StepCard?.Invoke(e),
             PaceMilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone, _texts[e.Name], e.Bonus),
             MissionFailed e when e.Player == me => e.Reason is { } why
                 ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
@@ -615,7 +620,7 @@ public partial class Hud : CanvasLayer
         _hurt.Visible = hurt > 0 && _view.Visible;
         _hurt.Modulate = new Color(1, 1, 1, (float)Math.Min(1, 0.5 + 0.5 * hurt));
         _view.Refresh();
-        ShowGoal(input);
+        ShowGoal(input, delta);
         SaveByItself(delta);
         Explain(delta, input);
         UpdateAids(delta, input);

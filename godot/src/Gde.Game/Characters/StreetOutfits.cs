@@ -234,6 +234,16 @@ public static class StreetOutfits
         return new PersonStyle(female, hairStyle, 0, 0, HairCover.Full, 1, 1, pieces);
     }
 
+    /// <summary>
+    /// The sport kit on somebody's own figure: their head, hair, skin and size stay, only the clothes change (what
+    /// is on the face stays on).
+    /// </summary>
+    public static PersonStyle SportOn(PersonStyle own, PersonStyle kit) =>
+        new(own.Female, own.HairStyle, own.Skin, own.Hair, own.Cover, own.Height, own.Width,
+            [.. kit.Pieces, .. own.Pieces.Where(p => p.StartsWith("volbaard.", StringComparison.Ordinal) || p.StartsWith("snor.", StringComparison.Ordinal)
+                || p.StartsWith("sik.", StringComparison.Ordinal) || p.StartsWith("stoppels.", StringComparison.Ordinal) || p.StartsWith("leesbril.", StringComparison.Ordinal))],
+            own.Eyes);
+
     private static int Off(int a, int b)
     {
         int Part(int shift) => (a >> shift & 255) - (b >> shift & 255);

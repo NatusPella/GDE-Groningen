@@ -45,7 +45,7 @@ public static class GuestEarnings
     // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
     internal static readonly (string Section, string Under)[] UnderPlayers =
     [
-        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
+        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("lookouts", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
         ("regionlife", "found"), ("town." + "land", "players"),
         // the entries after a conquest play once per player
         ("folk." + "parades", "players"), ("story." + "drachten", "players"), ("story." + "jelle", "players"),

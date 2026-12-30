@@ -83,7 +83,7 @@ internal sealed partial class DrillStage : ActivityStage
         var (where, heading, speed) = Smooth(0, At(mine.X, mine.Y), Math.PI / 2, delta);
         _ball.Position = At(frame.BallX, frame.BallY);
         // passing steers the ball; the kicker stays at the start
-        Person(0, drill == Gde.Football.Attribute.Pass ? At(0, -1) : where, heading, drill == Gde.Football.Attribute.Pass ? 0 : speed);
+        Person(0, drill == Gde.Football.Attribute.Pass ? At(0, -1) : where, heading, drill == Gde.Football.Attribute.Pass ? 0 : speed, mine: true);
         Dress(0, Good, Post);
         if (frame.Actors.Count > 1)
         {

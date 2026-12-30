@@ -28,6 +28,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     /// <summary>A set of nodes round a world point, built once and dropped as a whole.</summary>
     private sealed class Group
     {
+        public readonly List<Gde.Breakables.Prop> Props = [];
         public required Node3D Root;
         public double X, Y;
         public string Stamp = "";
@@ -121,7 +122,9 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     /// <summary>Call between Begin and Draw of the renderer of people.</summary>
     public void Actors()
     {
+        people.Channel = StreetChannel.Decor;
         foreach (var (at, heading, id, action) in _figures) people.Set(id, at, heading, 0, (int)(id % 100000), action: action);
+        people.Channel = StreetChannel.None;
     }
 
     private void Plan()
@@ -138,6 +141,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         foreach (var (key, group) in _groups)
         {
             if (_wanted.Contains(key)) continue;
+            Unplace(group);
             group.Root.QueueFree();
             _groups.Remove(key);
         }
@@ -150,6 +154,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         if (_groups.TryGetValue(key, out var known))
         {
             if (known.Stamp == stamp) return;
+            Unplace(known);
             known.Root.QueueFree();
         }
         var group = new Group { Root = new Node3D(), X = x, Y = y, Stamp = stamp };
@@ -157,7 +162,21 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         group.Root.Position = new Vector3((float)(x - ox), 0, (float)(y - oy));
         AddChild(group.Root);
         build(group.Root);
+        foreach (var child in group.Root.GetChildren())
+            if (child is MeshInstance3D node && node.HasMeta(PropId)
+                && PropBuilt?.Invoke((string)node.GetMeta(PropId), node, x + node.Position.X, y + node.Position.Z, node.Position.Y) is { } prop)
+                group.Props.Add(prop);
         _groups[key] = group;
+    }
+
+    private const string PropId = "prop";
+
+    /// <summary>Called for every thing that is placed: it can be hit from then on. Null for what has no collision.</summary>
+    public Func<string, MeshInstance3D, double, double, float, Gde.Breakables.Prop?>? PropBuilt;
+
+    private void Unplace(Group group)
+    {
+        foreach (var prop in group.Props) session.Breakables.Field.Remove(prop);
     }
 
     private float Height(double x, double y) => (float)session.World.Terrain!.TerrainHeight(x, y);
@@ -190,6 +209,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private static MeshInstance3D Prop(Node3D on, string id, Vector3 at, double yaw, Color accent = default)
     {
         var node = new MeshInstance3D { Mesh = ServiceMeshes.Get(id, accent), Position = at, Rotation = new Vector3(0, (float)yaw, 0) };
+        node.SetMeta(PropId, id);
         on.AddChild(node);
         return node;
     }

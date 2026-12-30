@@ -300,7 +300,9 @@ public partial class Minimap : Control
         foreach (var (where, _) in _state.Missions) Offer(where.X, where.Y, "zijmissie");
         foreach (var (where, _) in _state.Calls) Offer(where.X, where.Y, "seintje");
         if (_state.Home is { } home) Offer(home.X, home.Y, "home");
-        foreach (var (where, _) in _state.Markers) Offer(where.X, where.Y, _state.Working ? "bijbaandoel" : "bijbaan");
+        // the side job the story asks for lights up
+        foreach (var (where, _) in _state.Markers)
+            Offer(where.X, where.Y, _state.Working ? "bijbaandoel" : "bijbaan", _state.Objective is { } asked && asked.DistanceTo(where) < 1 ? PinTone.Ready : PinTone.Plain);
         foreach (var pin in _state.Pins) Offer(pin.X, pin.Y, pin.Layer, pin.Tone);
         if (_state.Sites is { } sites)
         {

@@ -333,7 +333,7 @@ public sealed partial class SideJobsView : Node3D
         if (_people is null)
         {
             if (waiting is null && !riding) return;
-            AddChild(_people = CharacterRenderer.Create());
+            AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.SideJobs));
         }
         _people.Begin();
         var now = Time.GetTicksMsec() / 1000.0;

@@ -37,6 +37,8 @@ public sealed partial class StoryRun
     internal double Age { get; set; }
     internal double StageAge { get; set; }
     internal double SceneSeconds { get; set; }
+    /// <summary>Seconds of double speed left from a tap (<see cref="HoldHurry"/>); not saved.</summary>
+    internal double Hurried { get; set; }
     public IReadOnlyList<PlayerId> Members => MemberList;
     internal List<PlayerId> MemberList { get; } = [];
     internal HashSet<string> Seen { get; } = [];

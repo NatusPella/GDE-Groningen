@@ -89,6 +89,9 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         sheet.Line(F("businessui.report.costs", r.Fees, r.Interest));
     }
 
+    /// <summary>Only the shops (true), only the rest (false) or every building (null).</summary>
+    public bool? Shops { get; set; }
+
     private void Buildings(Sheet sheet)
     {
         State(sheet);
@@ -97,7 +100,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         if (Building is { } there && OtherOwner?.Invoke(there) is { } owner) sheet.Line(F("businessui.building.theirs", owner));
         else if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
             sheet.Line(T("businessui.building.here"), Pay("businessui.buy", price, new BuyBuildingCommand(Me, here)));
-        var owned = premises.Owned(Me);
+        var owned = premises.Owned(Me).Where(p => Shops is not { } shops || p.Class == PremisesClass.Shop == shops).ToList();
         if (owned.Count == 0) sheet.Line(T("businessui.building.none"));
         // the one you stand in comes first, to manage it from inside
         foreach (var p in owned.OrderBy(o => o.Id == Building ? 0 : 1))
