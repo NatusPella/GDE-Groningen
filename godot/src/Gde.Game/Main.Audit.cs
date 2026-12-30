@@ -145,8 +145,9 @@ public partial class Main
         var rest = milliseconds - _auditOwnMs;
         if (!_hitchLog!.Add(rest)) return;
         var viewport = GetViewport().GetViewportRid();
+        // the engine only keeps the longest process step of each second: it need not be this frame
         loaded.Add(FormattableString.Invariant(
-            $"script {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
+            $"script-max {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0} ms, tekenen cpu {RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport):0} ms, gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport):0} ms"));
         if (_auditOwnMs > 5) loaded.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, _texts[new TextKey("audit.report.own")], Math.Round(_auditOwnMs)));
         var slow = new SlowFrame(Math.Round(_auditClock, 2), Math.Round(rest), PlaceName(FocusX, FocusY) ?? "Ommeland", AuditActivity(),
             Math.Round(FocusX), Math.Round(FocusY), _auditClock - _auditJumpAt < 5, string.Join("; ", loaded));
