@@ -26,6 +26,8 @@ public sealed partial class PortraitPreview : SubViewportContainer
 
     public override void _Ready()
     {
+        // a picture, not a control: it takes no keyboard or pad focus
+        FocusMode = FocusModeEnum.None;
         var port = new SubViewport { Size = new Vector2I(Wide, High), OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(port);
         port.AddChild(new WorldEnvironment

@@ -20,6 +20,8 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
 
     public override void _Ready()
     {
+        // a picture, not a control: it takes no keyboard or pad focus
+        FocusMode = FocusModeEnum.None;
         Stretch = true;
         // a picture on a tile keeps to the size of its tile
         if (!still) CustomMinimumSize = new Vector2(0, 240);
