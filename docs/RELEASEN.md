@@ -33,7 +33,8 @@ controleren met `git merge-tree --write-tree origin/main origin/godot/main` (exi
    - `visual --beelden=<map>`: het artifact `godot-beelden` van **dezelfde commit** (push naar `ci/godot-beeld-*`);
    - `review` (pakket), de reviewers schrijven hun rapporten, daarna `review --finalize`. De eerste keer omvat de diff de
      hele port: laat hem per map beoordelen.
-3. Eigenaar-review (`release/owner-review.json` met `"doel": "godot"`, 20 screenshots van dit spel).
+3. Eigenaar-review (`release/owner-review.json` met `"doel": "godot"`, 20 screenshots van dit spel; bij delegatie de status `gedelegeerd`, zie
+   [RELEASEGATE.md](RELEASEGATE.md), "Eigenaar-review").
 4. `node scripts/release/godot_gate.mjs --export`, `release/gate-bewijs.json` committen, pull request naar `main`.
 5. Droogloop (publiceert niets): `git push origin <commit>:refs/heads/ci/godot-release-proef`, volgen met
    `gh run watch`. Daarna de tag `v0.75.0`. Het environment `release` heeft geen verplichte beoordelaar (stand 28-12):

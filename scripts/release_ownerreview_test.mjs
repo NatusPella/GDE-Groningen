@@ -23,6 +23,31 @@ ok(!checkOwnerReview({ ...goed, datum: '2027-01-01' }, { vandaag }).ok, 'een dat
 const skip = checkOwnerReview(null, { skip: true, vandaag });
 ok(skip.ok && skip.skipped && /OVERGESLAGEN/.test(skip.samenvatting), 'de nooduitgang is groen maar luid');
 
+// gedelegeerd: alleen voor Godot, met citaat, wie oordeelde, dat de eigenaar niet keek en wat niet is beoordeeld
+const deleg = {
+  ...goed, status: 'gedelegeerd', doel: 'godot',
+  delegatie: { citaat: 'voorbeeldcitaat', datum: '2026-11-20' },
+  beoordeling: { door: 'coördinator (AI)', eigenaarGekeken: false },
+  nietBeoordeeld: ['geluid'],
+};
+const d = checkOwnerReview(deleg, { vandaag });
+ok(d.ok, 'een volledige delegatie is groen', d.problemen);
+ok(/GEDELEGEERD/.test(d.samenvatting) && /NIET gekeken/.test(d.samenvatting) && /coördinator \(AI\)/.test(d.samenvatting) && /voorbeeldcitaat/.test(d.samenvatting) && /Niet beoordeeld: geluid/.test(d.samenvatting), 'de uitvoer zegt het ronduit', d.samenvatting);
+for (const [naam, wijziging] of Object.entries({
+  'zonder doel': { doel: undefined },
+  'ander doel': { doel: 'js' },
+  'te weinig screenshots': { aantal: 19, bestanden: bestanden.slice(0, 19) },
+  'zonder delegatie': { delegatie: undefined },
+  'leeg citaat': { delegatie: { citaat: ' ', datum: '2026-11-20' } },
+  'zonder datum van de delegatie': { delegatie: { citaat: 'x' } },
+  'delegatie in de toekomst': { delegatie: { citaat: 'x', datum: '2027-01-01' } },
+  'zonder beoordelaar': { beoordeling: { eigenaarGekeken: false } },
+  'beoordelaar niet als AI benoemd': { beoordeling: { door: 'coördinator', eigenaarGekeken: false } },
+  'niet gezegd of de eigenaar keek': { beoordeling: { door: 'coördinator (AI)' } },
+  'eigenaar zou gekeken hebben': { beoordeling: { door: 'coördinator (AI)', eigenaarGekeken: true } },
+  'zonder lijst niet beoordeeld': { nietBeoordeeld: [] },
+})) ok(!checkOwnerReview({ ...deleg, ...wijziging }, { vandaag }).ok, `delegatie ${naam} blokkeert`);
+
 const gate = fs.readFileSync(new URL('./release_gate.mjs', import.meta.url), 'utf8');
 ok(/checkOwnerReview\(/.test(gate) && /GDE_RELEASE_SKIP_OWNERREVIEW/.test(gate), 'release_gate.mjs --verify controleert het bewijs en kent de nooduitgang');
 const doc = fs.readFileSync(new URL('../docs/RELEASEGATE.md', import.meta.url), 'utf8');
