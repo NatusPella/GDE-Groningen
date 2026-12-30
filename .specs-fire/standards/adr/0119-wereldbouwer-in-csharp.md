@@ -30,3 +30,6 @@ met `game/js/worldbuilder.js` en `scripts/world/`. De regel in AGENTS.md is "Ã©Ã
 
 - Een wijziging in de regels van `game/js` komt niet vanzelf in Godot; tot de port klaar is moet hij aan beide kanten.
 - De opslagvolgorde (kolommen, strings, gid's) van JavaScript is onderdeel van het gedrag en wordt nagedaan.
+- Sinds P13 (30-12) bouwen ook `desktop/build.mjs` en `world-build.yml` de wereld met de C#-bouwer. Die wereld heeft
+  geen proefstrooklaag (`index-corridor.json`) en geen gebakken licht `ao1`: de Godot-versie leest die niet, en het
+  JavaScript-spel doet het zonder tot het verdwijnt.

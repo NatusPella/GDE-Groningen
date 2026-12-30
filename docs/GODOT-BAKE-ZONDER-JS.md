@@ -65,7 +65,7 @@ de C#-tests te draaien met `game/js` tijdelijk weggehaald (1550 geslaagd, 0 misl
 
 | Waar | Wat | Gevolg zonder `game/js` | Nodig om het los te maken |
 |---|---|---|---|
-| De bronwereld (`desktop/build.mjs` + `scripts/world/`, ook via `play.sh` en de wereld-artifact van CI) | ongeveer 2100 modules | geen nieuwe wereld | C#-wereldbouwer P10 tot en met P13 ([GODOT-WERELDBOUW-CSHARP.md](GODOT-WERELDBOUW-CSHARP.md)) |
+| De bronwereld | om: `godot/scripts/build_world.sh` (C#, P10 tot en met P13 van [GODOT-WERELDBOUW-CSHARP.md](GODOT-WERELDBOUW-CSHARP.md)) | niets | - |
 | `scripts/spec_check.mjs`, `scripts/text_audit.mjs`, `scripts/lib/ds3_regels.mjs` (CI-poorten, ook `godot.yml`) | lezen bronbestanden van de game voor tellers en teksten | poorten falen of tellen niets | de specs en controles opschonen bij het verwijderen |
 | Verversgereedschap (niet in de bake): `hero_export.mjs`, `kit_export.mjs`, `models_export.mjs`, `model_data_export.mjs`, `tools/*/`, `data-src/*/*.mjs`, `godot/scripts/menu_icons.mjs` | de modelbouwers en gegevens van de game | de bevroren uitvoer is dan de bron | niets, of het gereedschap weghalen |
 

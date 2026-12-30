@@ -55,6 +55,13 @@ if (args is ["surface-audit", var surfaceWorld, .. var surfaceOptions])
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--baked="))?["--baked=".Length..]);
 
+// the last step of the world build: ground colour, paving and fences into the built world (WorldExport.cs)
+if (args is ["ground", var groundWorld])
+{
+    Gde.Baker.WorldExport.Ground(groundWorld);
+    return 0;
+}
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {

@@ -131,13 +131,15 @@ internal sealed class CityMap
     // markDryCrossings: a road on water without a height profile is a culvert with a deck
     private static void MarkDryCrossings(CityMap map, SpatialGrid<Row> waterGrid)
     {
-        // rampartsynth.js raises footpaths round Vesting Bourtange only, far outside the city
+        // a ring of footpaths without height data in a monument area becomes a rampart at full height (#1221)
         foreach (var r in map.Roads)
         {
-            var p = r.Pts();
-            if (r.Str("cat") is "foot" or "cycle" or "path" && !r.Has("z")
-                && JsMath.Hypot(p.Sum(q => q[0]) / p.Length - 42470, p.Sum(q => q[1]) / p.Length - 22800) <= 235)
-                throw new NotSupportedException("a path at Vesting Bourtange needs rampartsynth.js, which the city build does not have");
+            if (r.Has("z") || Rampart.SynthProfile(r) is not { } wal) continue;
+            r["z"] = wal;
+            foreach (var key in (string[])["st", "ly", "zDeck", "pnet"]) r.Remove(key);
+            r["bridge"] = false;
+            r["deckDropped"] = true;
+            r["rampart"] = true;
         }
         var n = 0;
         foreach (var r in map.Roads)

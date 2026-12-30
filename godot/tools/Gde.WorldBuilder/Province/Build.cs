@@ -13,10 +13,17 @@ internal sealed record Sources(string Root, string Province, CityCover? Cover, L
     public string Static(string name) => Path.Combine(Root, "godot", "data-src", "world", name);
 }
 
+/// <summary>
+/// The build the city takes its layers from (stad_laag.mjs osmCityLayers): only the city's tiles, the city's water
+/// profile and greenery, no overlays, no old extent, no relief, flat decks and no global layer.
+/// <see cref="Collect"/> gets every pack's whole features, its traffic lights and its OSM elements.
+/// </summary>
+internal sealed record CityMode(IReadOnlySet<string> Keys, Action<List<PackFeature>, List<Row>, List<Row>> Collect);
+
 /// <summary>What buildProvince returns.</summary>
 internal sealed class Built
 {
-    public readonly Dictionary<string, TileBlob> Blobs = new(StringComparer.Ordinal);
+    public readonly OrderedDictionary<string, TileBlob> Blobs = new(StringComparer.Ordinal);
     public Row Global = new();
     public Row Stats = new();
     public Row Land = new();
@@ -107,7 +114,7 @@ internal static class ProvinceBuild
 
     private static void Add(Row stats, string key, double value) => stats[key] = (stats.Dbl(key) ?? 0) + value;
 
-    public static Built Run(Sources sources, IReadOnlySet<string> cityKeys, Action<string> log)
+    public static Built Run(Sources sources, IReadOnlySet<string> cityKeys, Action<string> log, CityMode? mode = null)
     {
         var clock = Stopwatch.StartNew();
         var built = new Built();
@@ -148,8 +155,8 @@ internal static class ProvinceBuild
         if (context.Grassland is null) log("  BRP: geen data/cache/brp (node scripts/world/fetch_brp.mjs); geen echte graslanden");
         var canopy = CanopyTrees.Load(sources.Data("world/ahn_chm"));
         var cover = sources.Cover;
-        var clearings = Clearings.Load(sources.Static("vliegplekken.json"), CityFile(sources.Root));
-        var greenery = new GreeneryContext { CrownsFor = canopy, CoverAt = cover is null ? null : cover.Inside, Clearings = clearings };
+        var clearings = mode is null ? Clearings.Load(sources.Static("vliegplekken.json"), CityFile(sources.Root)) : null;
+        var greenery = new GreeneryContext { CrownsFor = canopy, CoverAt = cover is null ? null : cover.Inside, Clearings = clearings, City = mode is not null };
 
         var byPack = new OrderedDictionary<string, List<string>>(StringComparer.Ordinal);
         var city = new List<string>();
@@ -157,7 +164,7 @@ internal static class ProvinceBuild
         foreach (var k in keys)
         {
             var t = tiles[k];
-            if (fill.ContainsKey(k)) continue;
+            if (fill.ContainsKey(k) || (mode is not null && !mode.Keys.Contains(k))) continue;
             if (cityKeys.Contains(k))
             {
                 city.Add(k);
@@ -169,7 +176,7 @@ internal static class ProvinceBuild
             if (!byPack.TryGetValue(pack, out var list)) byPack[pack] = list = [];
             list.Add(k);
         }
-        if (keys.Count > 0)
+        if (keys.Count > 0 && mode is null)
         {
             int i0 = tiles.Values.Min(t => t.I), j0 = tiles.Values.Min(t => t.J), i1 = tiles.Values.Max(t => t.I), j1 = tiles.Values.Max(t => t.J);
             var (x0, y0) = TileGrid.Origin(i0, j0);
@@ -222,8 +229,34 @@ internal static class ProvinceBuild
 
         List<string> PackFiles(string pack) => directories.Select(d => Path.Combine(d, $"c{pack}.json.gz")).Where(System.IO.File.Exists).ToList();
 
+        // The city's profile (#90): the water of all the packs with tiles of the city is classified at once, as one water
+        // (a canal that runs from one pack into the next is still a kanaal). The same rows come again in the pack loop.
+        var cityWater = new Dictionary<string, List<Row>>(StringComparer.Ordinal);
+        if (mode is not null)
+        {
+            var lockOf = new OrderedDictionary<double, Row>();
+            var all = new List<Row>();
+            var roadRows = new List<Row>();
+            foreach (var pack in byPack.Keys.OrderBy(PackKey))
+            {
+                var elements = Elements(PackFiles(pack));
+                foreach (var k in LocksOf(elements)) lockOf[k.Dbl("id")!.Value] = k;
+                var rows = Rows(Lines.Features(elements.Where(el =>
+                    el.Str("type") == "relation" || (el.Get("tags") is Row t && (t.Str("natural") == "water" || Js.Truthy(t.Get("waterway"))))).ToList(), context), "water");
+                cityWater[pack] = rows;
+                roadRows.AddRange(Rows(Lines.Features(elements.Where(el => el.Str("type") == "way" && Js.Truthy((el.Get("tags") as Row)?.Get("highway"))).ToList(), context), "roads"));
+                all.AddRange(rows);
+            }
+            waterBodies += WaterLevels.AnnotateCityWater(all, waterBodies, context.Village, lockOf.Values.ToList(), InCity, roadRows);
+        }
+        bool InCity(double x, double y)
+        {
+            var (i, j) = TileGrid.IndexOf(x, y);
+            return mode!.Keys.Contains(TileGrid.Key(i, j));
+        }
+
         // a pack's features as far as the derivation
-        (List<PackFeature> Feats, List<Row> Locks, double Bodies) PackFeatures(List<Row> elements)
+        (List<PackFeature> Feats, List<Row> Locks, double Bodies) PackFeatures(string pack, List<Row> elements)
         {
             var roads = new Dictionary<Row, Road>(ReferenceEqualityComparer.Instance);
             var feats = Lines.Features(elements, context, roads);
@@ -231,7 +264,18 @@ internal static class ProvinceBuild
             var packLocks = LocksOf(elements);
             var water = Rows(feats, "water");
             foreach (var w in water) w["flat"] = true;
-            double bodies = WaterLevels.AnnotateProvinceWater(water, waterBodies, context.Village, packLocks);
+            double bodies = 0;
+            if (cityWater.GetValueOrDefault(pack) is { } found && found.Count == water.Count)
+                for (var i = 0; i < water.Count; i++)
+                    foreach (var key in (string[])["body", "kind", "lv", "dp", "nav", "bank", "lock"])
+                    {
+                        if (found[i].ContainsKey(key)) water[i][key] = found[i][key];
+                        else if (key != "lock") water[i].Remove(key);
+                    }
+            else
+                bodies = mode is null
+                    ? WaterLevels.AnnotateProvinceWater(water, waterBodies, context.Village, packLocks)
+                    : WaterLevels.AnnotateCityWater(water, waterBodies, context.Village, packLocks, InCity);
             ApplyDuals(feats, roads);
             return (feats, packLocks, bodies);
         }
@@ -244,7 +288,7 @@ internal static class ProvinceBuild
         {
             var files = PackFiles(pack);
             if (files.Count == 0) continue;
-            var feats = PackFeatures(Elements(files)).Feats;
+            var feats = PackFeatures(pack, Elements(files)).Feats;
             // (#269: the structures and the water of every pack, for the relief mask of its neighbours)
             if (terrain is not null)
                 maskAll.AddRange(feats.Where(f => f.Kind == "water" || (f.Kind is "roads" or "rails" && (Js.Truthy(f.Row.Get("bridge")) || Js.Truthy(f.Row.Get("tunnel"))))));
@@ -277,7 +321,7 @@ internal static class ProvinceBuild
                     var (x, y) = World(lat, el.Dbl("lon")!.Value);
                     gates.Add(LevelCrossings.Gate.Of(x, y, tags));
                 }
-            var (feats, packLocks, bodies) = PackFeatures(elements);
+            var (feats, packLocks, bodies) = PackFeatures(pack, elements);
             waterBodies += bodies;
             foreach (var k in packLocks)
                 locks.TryAdd(k.Dbl("id")!.Value, new Row { ["x"] = k["x"], ["y"] = k["y"], ["name"] = k["name"], ["w"] = k["w"] });
@@ -304,6 +348,7 @@ internal static class ProvinceBuild
             var (snapped, lights) = Junctions.SnapSignals(view);
             var model = Junctions.Of(snapped, lights);
             feats = snapped.Concat(model.Auto).Select(v => own.GetValueOrDefault(v) ?? new PackFeature(v.Kind, v.Row!)).ToList();
+            mode?.Collect(feats, lights, elements);
             var nodesIn = new Dictionary<string, List<Junctions.Node>>(StringComparer.Ordinal);
             foreach (var node in model.Nodes)
             {
@@ -375,6 +420,7 @@ internal static class ProvinceBuild
             }
             if (++done % 20 == 0) log($"  {done}/{packOrder.Count} packs, {stats.Dbl("tiles") ?? 0} tiles ({clock.Elapsed.TotalSeconds:F0} s)");
         }
+        if (mode is not null) return built;
         var fillPlaces = new List<Row>();
         if (fill.Count > 0)
         {

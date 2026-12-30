@@ -7,16 +7,16 @@ namespace Gde.WorldBuilder.Province;
 
 /// <summary>
 /// build-province: what scripts/world/build_province.mjs did, with merge_overlays and the property index, into a world
-/// folder that already holds the city (index.json and its packs).
+/// folder that already holds the city (index.json and its packs). build-world makes the city first: the whole world.
 /// </summary>
 internal static class ProvinceCommand
 {
-    public static int Run(string[] args)
+    public static int Run(string[] args, bool world = false)
     {
         string? Option(string name) => Array.IndexOf(args, name) is var i && i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         bool Has(string name) => args.Contains(name);
         var root = Path.GetFullPath(Option("--root") ?? FindRoot());
-        var output = Path.GetFullPath(Option("--out") ?? Path.Combine(root, "game", "world"));
+        var output = Path.GetFullPath(Option("--out") ?? Path.Combine(root, "godot", "data", "bron"));
         var province = Path.GetFullPath(Option("--src") ?? Environment.GetEnvironmentVariable("GDE_PROVINCE_SRC") ?? Path.Combine(root, "data", "cache", "province"));
         var cityIndex = Path.GetFullPath(Option("--city") ?? Path.Combine(output, "index.json"));
         if (!File.Exists(Path.Combine(province, "province.json.gz")))
@@ -24,12 +24,27 @@ internal static class ProvinceCommand
             Console.Error.WriteLine($"no province extract in {province}: run scripts/world/extract_province.py first");
             return 1;
         }
+        var clock = Stopwatch.StartNew();
+        if (world)
+        {
+            // only an earlier world (or nothing) is written over
+            if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any() && !File.Exists(Path.Combine(output, "index.json")))
+            {
+                Console.Error.WriteLine($"{output} is not an earlier world; clear it yourself");
+                return 1;
+            }
+            if (Directory.Exists(output)) Directory.Delete(output, true);
+            Directory.CreateDirectory(output);
+            cityIndex = Path.Combine(output, "index.json");
+            CityStage.Write(root, province, output, Console.WriteLine);
+            Console.WriteLine($"city built ({clock.Elapsed.TotalSeconds:F0} s)");
+            GC.Collect();
+        }
         if (!File.Exists(cityIndex))
         {
             Console.Error.WriteLine($"no city world at {cityIndex}: the city is built first");
             return 1;
         }
-        var clock = Stopwatch.StartNew();
         var city = Layer.Read(Path.GetDirectoryName(cityIndex)!, Path.GetFileName(cityIndex));
         var cityKeys = city.Tiles.Keys.ToHashSet(StringComparer.Ordinal);
         CityCover? cover = null;

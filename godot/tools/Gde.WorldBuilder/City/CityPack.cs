@@ -279,7 +279,12 @@ internal static class CityPack
     /// <param name="world">data/world: the building records and the AHN rasters.</param>
     public static Built FromData(string data, string root, string world)
     {
-        var rows = (Row)VerifyCity.Typed(Json.Parse(File.ReadAllBytes(data)))!;
+        return FromJson(File.ReadAllBytes(data), root, world);
+    }
+
+    public static Built FromJson(byte[] data, string root, string world)
+    {
+        var rows = (Row)VerifyCity.Typed(Json.Parse(data))!;
         var plans = (Row)VerifyCity.Typed(Json.Parse(File.ReadAllBytes(Path.Combine(DataFiles.Dir(root), "interiors.json"))))!;
         var nap = Environment.GetEnvironmentVariable("GDE_RELIEF") == "0" ? [] : TerrainRasters.Load(Path.Combine(world, "ahn"));
         return Build(CityMap.Of(rows, plans), CityHeights.Load(world), nap.Count > 0 ? Relief.Of(nap) : nap);
