@@ -105,7 +105,7 @@ jobs:
           if [ "$BRON" = "auto" ]; then
             BRON=vorige
             if [ "$SOORT" = "echt" ] && [ -n "$VORIGE_SPEL" ]; then
-              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(game/js/(worldbuilder|gdt|derive|mapdata|elevation)\.js|game/stad\.json|game/mapextras\.json|scripts/world/|desktop/build\.mjs|data/world/)' > aangeraakt.txt; then
+              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(game/js/(worldbuilder|gdt|derive|mapdata|elevation)\.js|game/stad\.json|game/mapextras\.json|godot/data-src/(city|world)/|godot/data-src/shared/(stad|mapextras)\.json|godot/tools/Gde\.WorldBuilder/|godot/scripts/build_world\.sh|scripts/world/|desktop/build\.mjs|data/world/)' > aangeraakt.txt; then
                 echo "de wereldbouw is aangeraakt sinds $VORIGE_SPEL:"; head -20 aangeraakt.txt
                 BRON=bouwen
               fi

@@ -7,7 +7,7 @@ namespace Gde.Tests;
 
 public static class ProvinceTests
 {
-    private static string Game(string file) => File.ReadAllText(Path.Combine(RulesSource.Repo, "game", "data", file));
+    private static string Game(string file) => File.ReadAllText(Gde.World.SharedData.File(RulesSource.Repo, "data", file));
     private static string Own(string file) => File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "province", file));
 
     [Test]

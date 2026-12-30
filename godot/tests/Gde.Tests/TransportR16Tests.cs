@@ -18,7 +18,7 @@ public static class TransportR16Tests
         public double DaySeconds => DayClock.ToDaySeconds(Hour);
     }
 
-    private static string Data(params string[] parts) => Path.Combine([TransitTests.Root(), "game", .. parts]);
+    private static string Data(params string[] parts) => Gde.World.SharedData.File(TransitTests.Root(), parts);
 
     private static RealTimetable Real() => RealTimetable.Load(Data("data", "dienstregeling_groningen.json"));
 

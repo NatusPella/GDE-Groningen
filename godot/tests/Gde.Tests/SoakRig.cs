@@ -130,7 +130,7 @@ internal sealed class SoakRig : IDisposable
         System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         _random = new Random(seed);
         _graph = NavGraph.Load(_world);
-        _lockDefinitions = LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(Repository(), "game", "sluizen.json")));
+        _lockDefinitions = LockSystem.LoadDefinitions(File.ReadAllText(Gde.World.SharedData.File(Repository(), "sluizen.json")));
         foreach (var edge in _graph.Edges)
         {
             if (_spans.Count == 8) break;

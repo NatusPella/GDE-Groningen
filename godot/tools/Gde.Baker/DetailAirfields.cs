@@ -23,7 +23,7 @@ internal sealed partial class DetailParts
         var strips = new List<Runway> { new("eelde", 1764.51 + Math.Cos(1.2) * 70, 9959.94 + Math.Sin(1.2) * 70, 0, 520, 34) };
         var real = EeldeRunway.Strip;
         strips.Add(new(EeldeRunway.Id, real.X, real.Y, real.Heading, real.Length, real.Width));
-        using var file = Json(Path.Combine(game, "vliegplekken.json"));
+        using var file = Json(DataSrc.Shared(game, "vliegplekken.json"));
         static double Value(JsonElement e, string key, double fallback) =>
             e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : fallback;
         foreach (var field in file.RootElement.GetProperty("velden").EnumerateArray())

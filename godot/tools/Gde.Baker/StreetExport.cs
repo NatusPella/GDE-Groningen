@@ -79,7 +79,7 @@ internal sealed class StreetExport : IStreetMap
         Neighbourhoods = [.. _map.Places("neighbourhoodPoints").Select(h => (S(h, "name"), N(h, "x"), N(h, "y")))];
         _places = SignPlaces(world);
 
-        var data = Path.Combine(game, "data");
+        var data = DataSrc.Shared(game, "data");
         var parking = Path.Combine(data, "parkeren_groningen.json.gz");
         _meters = [];
         if (File.Exists(parking))

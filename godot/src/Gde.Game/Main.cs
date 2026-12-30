@@ -157,7 +157,7 @@ public partial class Main : Node3D
         // the launcher gives an older version a copy of the saves of its own (ADR 0115); the playbot keeps its own
         var saves = args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves")
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
-        _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
+        _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.SharedData);
         _session.Saves.Log = reason => GD.PushError(reason);
         LoadClock.Step("sessie");
         GuardSystems();

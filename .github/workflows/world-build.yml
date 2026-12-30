@@ -70,6 +70,8 @@ on:
       - 'godot/scripts/build_world.sh'
       - 'game/stad.json'
       - 'game/mapextras.json'
+      - 'godot/data-src/shared/stad.json'
+      - 'godot/data-src/shared/mapextras.json'
       - 'scripts/world/**'
       - 'data/world/**'
       - '.github/workflows/world-build.yml'

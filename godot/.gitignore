@@ -2,6 +2,7 @@ bin/
 obj/
 .godot/
 data/
+!data-src/shared/data/
 reports/
 # machine-specific: points at the NuGet packages inside the local Godot install
 nuget.config

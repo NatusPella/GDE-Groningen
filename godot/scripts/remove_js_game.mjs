@@ -2,8 +2,8 @@
 // tracked at run time and can be run again. It stages the result and does not commit.
 //   node godot/scripts/remove_js_game.mjs --dry-run [--list]   what would go and what stays
 //   node godot/scripts/remove_js_game.mjs                      do it (needs a clean work tree)
-// The shared assets stay in game/ (audio, models, fonts, images, data, story): every package, the launcher and the
-// installed data use that name, so a move would only break things.
+// Audio, models, fonts and images stay in game/: every package, the launcher and the installed data use that name.
+// The JSON data (game/*.json, game/data, game/storydata) moves to godot/data-src/shared.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -54,13 +54,12 @@ const NEEDS_GAME = /['"`/](\.\.\/)*(game\/js|desktop\/(main|build|node_modules)|
 const scripts = tracked.filter((f) => f.startsWith('scripts/'));
 const workflowsAndGodot = tracked.filter(
   (f) => (KEPT_WORKFLOWS.test(f) && !f.endsWith('pages-deploy.yml')) || f.startsWith('.github/actions/') || /^godot\/scripts\/.*\.(sh|mjs|ps1)$/.test(f),
-).filter((f) => !/godot\/scripts\/(remove_js_game|legacy_js)\.mjs$/.test(f));
+).filter((f) => f !== 'godot/scripts/remove_js_game.mjs');
 const referenced = new Set();
 for (const f of workflowsAndGodot)
   // a path in a comment is not a use
   for (const m of read(f).replace(/^\s*(#|\/\/).*$/gm, '').matchAll(/(?<![\w-])scripts\/[\w./-]+?\.(mjs|cjs|py|sh|json)\b/g))
-    // world-build and the pack workflows run scripts of the frozen game in godot/.legacy-js: those are not needed here
-    if (trackedSet.has(m[0]) && !/^scripts\/(world\/.*\.mjs$|lib\/esbuild)/.test(m[0])) referenced.add(m[0]);
+    if (trackedSet.has(m[0])) referenced.add(m[0]);
 
 const keep = new Set();
 const dropped = new Map();
@@ -96,6 +95,9 @@ const stale = [...keep].filter((f) => !KEEP_WHOLE.test(f) && /\.(mjs|cjs|js)$/.t
 // the Phosphor icons (MIT) are the source of the icon generators of the port: they move, not go
 const ICONS = 'game/js/phosphordata.js';
 const ICONS_TO = 'godot/data-src/ui/phosphordata.mjs';
+// the JSON data of the game moves to godot/data-src/shared (Gde.World.SharedData reads both places)
+const DATA_TO = 'godot/data-src/shared';
+const data = tracked.filter((f) => /^game\/([^/]+\.json|(data|storydata)\/.+)$/.test(f));
 const remove = tracked.filter((f) => f !== ICONS && (f.startsWith('scripts/') ? !keep.has(f) : goesOutsideScripts(f)));
 
 // ---- report
@@ -112,6 +114,7 @@ console.log(`weg: ${remove.length} bestanden, ${(total / 1048576).toFixed(1)} MB
 for (const [name, [count, size]] of [...table].sort((a, b) => b[1][1] - a[1][1]))
   console.log(`  ${name}: ${count} (${(size / 1048576).toFixed(1)} MB)`);
 console.log(`scripts/ blijft: ${scripts.filter((f) => keep.has(f)).length} van ${scripts.length}`);
+console.log(`verhuist naar ${DATA_TO}: ${data.length} bestanden`);
 if (stale.length) console.log(`blijft maar noemt het JavaScript-spel (nakijken): ${stale.join(', ')}`);
 if (process.argv.includes('--list')) {
   for (const f of [...keep].sort()) console.log(`  blijft ${f}`);
@@ -122,12 +125,18 @@ if (process.argv.includes('--list')) {
 const gone = new Set(remove);
 const broken = [...referenced].filter((f) => gone.has(f));
 if (broken.length) throw new Error(`nog gebruikt maar niet te bewaren: ${broken.join(', ')}`);
+// code of godot/ that still names the old place of a data file would not find it after the move
+const literal = /"game",\s*"(data|storydata)"|(\.\.\/|"|')game\/(data|storydata)\/|"game",\s*"[\w.]+\.json"/;
+const oldPlace = tracked.filter((f) => /^godot\/(src|tests|tools)\/.*\.(cs|csproj)$/.test(f) && exists(f))
+  .flatMap((f) => read(f).split('\n').map((line, i) => [`${f}:${i + 1}`, line]))
+  .filter(([, line]) => literal.test(line) && !/^\s*(\/\/|<!--)/.test(line) && !/Exists\(|bridge_fixes/.test(line))
+  .map(([at]) => at);
+if (oldPlace.length) console.log(`leest nog uit game/ (gebruik Gde.World.SharedData): ${oldPlace.join(', ')}`);
 if (dry) process.exit(0);
+if (oldPlace.length) throw new Error('eerst deze lezers aanpassen');
 
 // ---- do it
 if (git('status', '--porcelain', '--untracked-files=no').trim()) throw new Error('niet-gecommitte wijzigingen: commit eerst');
-if (exists('game/js')) fs.writeFileSync('godot/legacy-js.ref', git('rev-parse', 'HEAD').trim() + '\n');
-if (!exists('godot/legacy-js.ref')) throw new Error('godot/legacy-js.ref ontbreekt');
 if (exists('desktop/package.json')) fs.writeFileSync('godot/VERSION', JSON.parse(read('desktop/package.json')).version + '\n');
 if (exists('desktop/resources/icon.svg')) fs.copyFileSync('desktop/resources/icon.svg', 'website/brand/app-icon.svg');
 const website = 'website/build.mjs';
@@ -151,11 +160,14 @@ if (exists(ICONS)) {
     git('add', '--', file);
   }
 }
+for (const file of data) {
+  const to = `${DATA_TO}/${file.slice('game/'.length)}`;
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  git('mv', '-f', file, to);
+}
 // in slices: a command line has a limit
 for (let i = 0; i < remove.length; i += 200) git('rm', '-q', '-r', '--', ...remove.slice(i, i + 200));
-git('add', '--', 'godot/legacy-js.ref', 'godot/VERSION', 'website', ...(exists(dependabot) ? [dependabot] : []));
+git('add', '--', 'godot/VERSION', 'website', ...(exists(dependabot) ? [dependabot] : []));
 console.log(`
-Klaargezet, niet gecommit. Pin: ${read('godot/legacy-js.ref').trim()}
-Deze commit moet in de geschiedenis van main blijven (samenvoegen met een merge-commit, niet squashen), of zet er
-een tag op (bijvoorbeeld js-eind): de wereldbouw haalt het JavaScript-spel daaruit (godot/scripts/legacy_js.mjs).
+Klaargezet, niet gecommit.
 Commitbericht: "Het JavaScript-spel uit main (ADR 0123)" met "Geen visuele wijzigingen: alleen de JavaScript-versie gaat weg".`);

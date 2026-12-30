@@ -118,7 +118,7 @@ internal static class HallsBake
             }
         }
         // the landmark names of the city live in stad.json, not in the tiles
-        using var city = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(game, "stad.json")));
+        using var city = JsonDocument.Parse(File.ReadAllBytes(DataSrc.Shared(game, "stad.json")));
         static (double X, double Y) Centre(IReadOnlyList<Pt> p) => (p.Sum(q => q.X) / p.Count, p.Sum(q => q.Y) / p.Count);
         var centres = result.Select(b => Centre(b.Pts)).ToList();
         foreach (var named in city.RootElement.GetProperty("buildings").EnumerateArray())

@@ -138,7 +138,7 @@ public partial class ServerNode : Node
         };
         try
         {
-            var game = new GameSession(world, Folder("--data", GamePaths.DataSource()), saves, Folder("--game", GamePaths.Assets));
+            var game = new GameSession(world, Folder("--data", GamePaths.DataSource()), saves, Folder("--game", GamePaths.SharedData));
             game.UseProps(GamePaths.Data("wereld"));
             var lan = new LanGame(game, world, new PlayerId(0));
             // the operator's choice in the configuration is the yes to connecting over the internet

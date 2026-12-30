@@ -154,7 +154,7 @@ var (heights, rasters) = source.Heights(source.Tiles);
 var viaducts = Viaducts.Fill(source, heights);
 var rules = new BuildingRules(game);
 // the water the built world misses, as the game lays it at run time (WaterFixes)
-var fixes = game is null ? null : Path.Combine(game, "vaarnet_fixes.json");
+var fixes = game is null ? null : DataSrc.Shared(game, "vaarnet_fixes.json");
 var patches = fixes is not null && File.Exists(fixes) ? WaterFixes.Read(fixes) : [];
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
@@ -170,7 +170,7 @@ var details = LoadDetails(game, jsWorld, output);
 var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
         .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
-var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
+var matrixFile = game is null ? null : DataSrc.Shared(game, "data", "msi_groningen.json");
 var matrixPortals = new List<(double X, double Y)>();
 if (matrixFile is not null && File.Exists(matrixFile))
 {
