@@ -408,7 +408,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
             for (var i = 0; i < v.Options.Count; i++) _card.Rows.Add(new CardRow(T(v.Options[i]), Mark: (i + 1).ToString(Dutch)));
         if (Measure(def) is { } measure) _card.Rows.Add(measure);
         if (_earned > 0) _card.Rows.Add(new CardRow("€" + _earned.ToString("N0", Dutch), "coins"));
-        if (!v.Leader && v.CanHelp) _card.Keys.Add(new CardKey("handshake", ["foot_interact"]));
+        if (!v.Leader && v.CanHelp) _card.Keys.Add(new CardKey("handshake", ["foot_interact"], Word: "help"));
         Keys(def, _card.Keys);
         return _card;
     }
@@ -437,17 +437,17 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         string[] use = ["foot_interact"], updown = ["menu_up", "menu_down"];
         switch (def.Kind)
         {
-            case "desk": into.Add(new CardKey("list-checks", [], "1-3")); break;
-            case "fryer": into.Add(new CardKey("cooking-pot", [], "1-5")); break;
-            case "weigh": into.Add(new CardKey("gauge", updown)); into.Add(new CardKey("package", use)); break;
-            case "rhythm": into.Add(new CardKey("music-notes", use)); break;
-            case "papers": into.Add(new CardKey("newspaper", use)); break;
-            case "watch": into.Add(new CardKey("speaker-high", updown)); break;
-            case "field" when def.Id == "fruitplukken": into.Add(new CardKey("hand-grabbing", use)); break;
-            case "rules" when def.Id == "kermisdraai": into.Add(new CardKey("music-notes", use)); break;
-            case "rules" when def.Id == "brugdienst": into.Add(new CardKey("boat", use)); break;
-            case "rules" when def.Id == "strandpost": into.Add(new CardKey("megaphone", use)); break;
+            case "desk": into.Add(new CardKey("list-checks", [], "1-3", Word: "pick")); break;
+            case "fryer": into.Add(new CardKey("cooking-pot", [], "1-5", Word: "bake")); break;
+            case "weigh": into.Add(new CardKey("gauge", updown, Word: "weigh")); into.Add(new CardKey("package", use, Word: "grab")); break;
+            case "rhythm": into.Add(new CardKey("music-notes", use, Word: "beat")); break;
+            case "papers": into.Add(new CardKey("newspaper", use, Word: "deliver")); break;
+            case "watch": into.Add(new CardKey("speaker-high", updown, Word: "volume")); break;
+            case "field" when def.Id == "fruitplukken": into.Add(new CardKey("hand-grabbing", use, Word: "pluck")); break;
+            case "rules" when def.Id == "kermisdraai": into.Add(new CardKey("music-notes", use, Word: "beat")); break;
+            case "rules" when def.Id == "brugdienst": into.Add(new CardKey("boat", use, Word: "bridge")); break;
+            case "rules" when def.Id == "strandpost": into.Add(new CardKey("megaphone", use, Word: "call")); break;
         }
-        into.Add(new CardKey("x-circle", ["minigame_quit"]));
+        into.Add(new CardKey("x-circle", ["minigame_quit"], Word: "stop"));
     }
 }

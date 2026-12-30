@@ -25,11 +25,16 @@ public sealed partial class BakeRound : CanvasLayer
         Layer = 9;
         ProcessMode = ProcessModeEnum.Always;
         UiTheme.SetSize(_label, 44);
-        _label.AddThemeConstantOverride("outline_size", 12);
-        UiTheme.Tint(_label, "font_outline_color", UiTheme.Ink);
-        AddChild(_label);
-        _label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
-        _label.GrowHorizontal = Control.GrowDirection.Both;
+        UiTheme.Face(_label, "font", UiTheme.Condensed);
+        var plate = UiTheme.Card(_label);
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
+        (sheet.ContentMarginLeft, sheet.ContentMarginRight) = (27, 27);
+        UiTheme.Panel(plate, sheet);
+        plate.Theme = UiTheme.Theme;
+        AddChild(plate);
+        // above the figure and clear of the messages low in the middle
+        (plate.AnchorLeft, plate.AnchorRight, plate.AnchorTop, plate.AnchorBottom) = (0.5f, 0.5f, 0.28f, 0.28f);
+        plate.GrowHorizontal = plate.GrowVertical = Control.GrowDirection.Both;
         Visible = false;
         SetProcess(false);
     }

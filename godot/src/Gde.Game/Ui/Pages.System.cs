@@ -54,14 +54,12 @@ public partial class Hud
             {
                 var index = i;
                 var name = Word($"ui.k.mode.{Modes[i].Name}");
-                var chip = UiKit.Chip(Modes[i].Icon, i == _controlMode ? name : "", i == _controlMode, () => { _controlMode = index; Show("chip"); });
-                chip.TooltipText = name;
-                if (i != _controlMode) chip.AddChild(new Label { Text = name, Visible = false });
-                chips.Add(chip);
+                chips.Add(UiKit.Chip(Modes[i].Icon, name, i == _controlMode, () => { _controlMode = index; Show("chip"); }));
             }
             body.AddChild(UiKit.Chips([.. chips]));
 
-            var tiles = new GridContainer { Columns = 4 };
+            // four side by side, three when large text makes them too wide: never past the edge
+            var tiles = new HFlowContainer();
             tiles.AddThemeConstantOverride("h_separation", 15);
             tiles.AddThemeConstantOverride("v_separation", 15);
             foreach (var (name, icon, action) in mode.Tiles)
@@ -70,13 +68,15 @@ public partial class Hud
                 var tile = UiKit.Tile(icon, Word($"ui.k.act.{name}"), () => Rebinding(mode.Context));
                 var cap = UiTheme.KeyCap(CapOf(action, pad));
                 tile.GetChild(0).AddChild(cap);
-                tile.CustomMinimumSize = new Vector2(0, 210);
+                tile.CustomMinimumSize = new Vector2(330, 210);
                 tile.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
                 tiles.AddChild(tile);
             }
             body.AddChild(tiles);
 
-            var knobs = UiTheme.Row(21);
+            var knobs = new HFlowContainer();
+            knobs.AddThemeConstantOverride("h_separation", 21);
+            knobs.AddThemeConstantOverride("v_separation", 15);
             var controller = UiKit.Knob("game-controller", Word("ui.k.controller"), () => { pad = !pad; Show("controller"); });
             if (pad)
                 foreach (var state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) UiTheme.State(controller, state, UiTheme.Chosen(6));

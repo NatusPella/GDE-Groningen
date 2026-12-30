@@ -79,6 +79,9 @@ public sealed partial class ActivitiesView : Node3D
 
     /// <summary>A guest has no runs of its own: the scene the host sends fills the frame instead.</summary>
     public Func<SceneFrame, bool>? Remote { get; set; }
+
+    /// <summary>Whether the police is after this player: then no card of a place stands by.</summary>
+    public Func<bool>? Chased { get; set; }
     /// <summary>The height of the land, for the sets that stand on it.</summary>
     public Func<double, double, double>? Ground
     {
@@ -418,21 +421,20 @@ public sealed partial class ActivitiesView : Node3D
     private void StartCard(ActivityDefinition def)
     {
         Head(def);
-        _card.Rows.Add(new CardRow(T(def.Goal)));
         var free = def.Rules == "climb" && _option % Options(def) == 1;
         if (def.Medals is { } medals && !free)
             for (var i = medals.Length - 1; i >= 0; i--)
             {
-                var row = F("activitiesui.card.medal", T("activitiesui.card.medal." + i), ActivityFormat.Score(def, medals[i]));
+                var row = ActivityFormat.Score(def, medals[i]);
                 // what it pays, so the medal is worth going for; the fixed prize of every run has its own row
                 var prize = def.Payout is Payout.PerRun or Payout.FromBronze ? 0 : _system.PrizeFor(def, _me, i + 1, _difficulty, _option % Options(def), _simulation.TickCount);
-                _card.Rows.Add(new CardRow(prize > 0 ? F("activitiesui.card.prize", row, prize) : row));
+                _card.Rows.Add(new CardRow(prize > 0 ? F("activitiesui.card.prize", row, prize) : row, Level: i + 1));
             }
         if (def.Payout is Payout.PerRun or Payout.FromBronze && def.Premium > 0 && !free)
             _card.Rows.Add(new CardRow(F(def.Payout == Payout.PerRun ? "activitiesui.card.every_run" : "activitiesui.card.from_bronze", def.Premium), "coins"));
-        if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(F("activitiesui.card.together", def.MaxPlayers), "users-three"));
+        if (def.Together != Together.Solo && !free) _card.Rows.Add(new CardRow(def.MaxPlayers.ToString(Dutch.Culture), "users-three"));
         if (!free && _system.Record(_me, def.Id, _difficulty, _option % Options(def)) is { HasBest: true } record)
-            _card.Rows.Add(new CardRow(F("activitiesui.card.record", ActivityFormat.Score(def, record.Best)), "trophy"));
+            _card.Rows.Add(new CardRow(ActivityFormat.Score(def, record.Best), "trophy"));
     }
 
     private void ShowPanel(ActivityRun? run)
@@ -459,12 +461,13 @@ public sealed partial class ActivitiesView : Node3D
                 _card.Medals = medal;
                 // what the next medal asks, scaled to the level (difficulty_medals.js)
                 if (medal < def.Medals.Length)
-                    _card.Rows.Add(new CardRow(F("activitiesui.next_medal", ActivityFormat.Score(def, def.Threshold(medal, _system.TargetFor(_me, _runningDifficulty)))), "trophy"));
+                    _card.Rows.Add(new CardRow(ActivityFormat.Score(def, def.Threshold(medal, _system.TargetFor(_me, _runningDifficulty))), "trophy"));
             }
             if (run is CheckpointRun { Time: > 0 } race) _card.Clock = ActivityFormat.Time(race.Time);
             // a game on a field counts in its own status line
             if (_frame.Kind == SceneKind.None && !run.Unranked) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
             Lines(_frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus());
+            if (run is FishingRun && _cues.Line != Line.Idle) _card.Rows.Add(new CardRow(T("activitiesui.fishing." + (int)_cues.Line), "fish"));
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())
                     _card.Rows.Add(new CardRow($"{other.Name}: {ActivityFormat.Score(def, theirs.Score)}", "users"));
@@ -494,17 +497,10 @@ public sealed partial class ActivitiesView : Node3D
             if (_boardLeft > 0 && played.Rules == "football") _card.Rows.AddRange(_board);
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
-        if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot) StartCard(spot.Definition);
+        if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot && Chased?.Invoke() != true) StartCard(spot.Definition);
         // an invitation stays on the screen; a start spot has its prompt in the world
         _panel.Show(_invite is null && Gde.Game.Interaction.PromptStyle.InWorld ? "" : Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
-        if (_radar.GetParent() is null)
-        {
-            var layer = new Godot.CanvasLayer { Layer = 2 };
-            AddChild(layer);
-            layer.AddChild(_radar);
-        }
-        _radar.Show(_frame);
     }
 
     private void Head(ActivityDefinition def) => (_card.Title, _card.Icon) = (T(def.Title), SportKeys.IconOf(def.Rules));

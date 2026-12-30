@@ -136,6 +136,7 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.FreeSpot = (x, y) => !_session.World.Terrain!.InBuilding(x, y) && !_session.World.Terrain!.IsWater(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
+        _activities.Chased = () => _session.Police.Status(Me).Stars > 0;
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         AddChild(_incidents = new Incidents.IncidentsView(_session.Clock) { Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y) });
         _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);

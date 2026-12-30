@@ -285,13 +285,13 @@ public partial class Main
         var on = audio.RadioWanted ? audio.Channel : null;
         var open = audio.Channels.ToList();
         var model = RadioCards.Model(on, open.Select(c => (c.Id, c.Frequency)));
-        var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : T("audio.card.hint");
+        var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : _texts.Raw(new TextKey("audio.card.hint"));
         var eyebrow = T(_driving ? "audio.card.radio" : "audio.card.later");
-        if (on is null) _radioCard.Show(model, eyebrow, T("audio.card.off"), "", hint);
+        if (on is null) _radioCard.Show(model, eyebrow, T("audio.card.off"), hint, _texts.Word);
         else
         {
             var station = open.First(c => c.Id == on);
-            _radioCard.Show(model, $"{station.Frequency} FM", T(station.Name), T(new TextKey($"audio.channel.{on}.sub")), hint);
+            _radioCard.Show(model, $"{station.Frequency} FM", T(station.Name), hint, _texts.Word);
         }
     }
 

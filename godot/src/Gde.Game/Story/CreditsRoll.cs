@@ -37,7 +37,7 @@ public partial class CreditsRoll : CanvasLayer
     {
         Layer = 90;
         Visible = false;
-        var shade = new ColorRect { Color = new Color(0, 0, 0, 0.72f) };
+        var shade = new ColorRect { Color = new Color(UiTheme.Ink, 0.96f) };
         shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(shade);
         var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
@@ -46,11 +46,15 @@ public partial class CreditsRoll : CanvasLayer
         AddChild(box);
         UiTheme.SetSize(_big, 40);
         UiTheme.SetSize(_small, UiTheme.HelpSize);
+        // paper letters on the dark: the theme writes in ink
+        UiTheme.Tint(_big, "font_color", UiTheme.Paper);
+        UiTheme.Tint(_small, "font_color", UiTheme.Paper);
         box.AddChild(_big);
         box.AddChild(_small);
         var hint = new Label { Text = _texts(new("credits.end.skip")), HorizontalAlignment = HorizontalAlignment.Center };
         hint.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
         hint.OffsetTop = -40;
+        UiTheme.Tint(hint, "font_color", UiTheme.Paper);
         AddChild(hint);
     }
 
