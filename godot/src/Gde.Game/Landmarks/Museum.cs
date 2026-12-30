@@ -268,7 +268,7 @@ internal sealed partial class Museum : Landmark
             "Zaal 1" => (0x8a6a4c, 0x8fb4c4, 0xe8e4da),
             "Zaal 3" => (0x6a5444, 0x7a2f3c, 0xd9d3c6),
             _ => (0xc7bda6, 0xf1ead6, 0xe8e4da),
-        }, p => !In(Tower, p) && !In(WingN, p) && !In(WingS, p));
+        }, p => !In(Tower, p) && !In(WingN, p) && !In(WingS, p), Well(floor: true, ceiling: true));
         foreach (var room in rooms)
         {
             var (at, _, _) = Frame(room);
@@ -279,6 +279,7 @@ internal sealed partial class Museum : Landmark
                 case "Zaal 3": Gallery(kit, at, room, 2); break;
             }
         }
+        Floors(kit);
         var vitrine = Local(Gde.Story.HeistPlan.CaseX, Gde.Story.HeistPlan.CaseY);
         kit.Box(vitrine.X - 0.55, 0, vitrine.Y - 0.55, vitrine.X + 0.55, 0.95, vitrine.Y + 0.55, 0x2c2622);
         kit.Shaft(vitrine.X, vitrine.Y, 0.97, 1.12, 0.16, 0.2, 10, 0xf2c95a, Skin.Lamp);
@@ -296,26 +297,15 @@ internal sealed partial class Museum : Landmark
             }
     }
 
-    private static void Foyer(Kit kit, Vector2 at, HallRoom room)
+    private void Foyer(Kit kit, Vector2 at, HallRoom room)
     {
         double hl = room.HalfLength, hw = room.HalfWidth, h = room.Height;
         // a floor of coloured tiles, scattered
         var random = new Random(8);
         for (var x = -hl + 0.6; x < hl - 0.6; x += 0.9)
             for (var z = -hw + 0.6; z < hw - 0.6; z += 0.9)
-                if (random.NextDouble() < 0.18)
+                if (random.NextDouble() < 0.18 && !InWell(at + new Vector2((float)x, (float)z)))
                     kit.Box(at.X + x, 0.04, at.Y + z, at.X + x + 0.5, 0.055, at.Y + z + 0.5, Confetti[random.Next(Confetti.Length)], Skin.Paving);
-        // a round stair up into the tower, coloured treads
-        double cx = at.X + 4.5, cz = at.Y;
-        kit.Shaft(cx, cz, 0, h, 0.35, 0.35, 10, Gold, Skin.Metal);
-        for (var i = 0; i < 26; i++)
-        {
-            double a = i * 0.34, y = 0.2 + i * 0.2;
-            Vector3 P(double angle, double r, double up) => Kit.V(cx + Math.Cos(angle) * r, up, cz + Math.Sin(angle) * r);
-            kit.Quad(P(a, 0.35, y), P(a, 2.3, y), P(a + 0.34, 2.3, y), P(a + 0.34, 0.35, y), Vector3.Up, Confetti[i % 7]);
-            kit.Beam(P(a, 2.25, y), P(a, 2.25, y + 0.9), 0.05, 0x55585c, Skin.Metal);
-            kit.Beam(P(a, 2.25, y + 0.9), P(a + 0.34, 2.25, y + 1.1), 0.06, White);
-        }
         // the lift beside the entrance, two steel doors with a lit button
         double lx = at.X - hl + 2.6, lz = at.Y - hw;
         kit.Box(lx - 1.1, 0, lz + 0.02, lx + 1.1, 2.6, lz + 0.12, 0x8a9096, Skin.Metal);
@@ -323,6 +313,7 @@ internal sealed partial class Museum : Landmark
         kit.Box(lx + 1.2, 1.15, lz + 0.02, lx + 1.3, 1.3, lz + 0.08, 0xf2c23a, Skin.Lamp);
         for (var x = -hl + 3; x < hl - 1; x += 4)
         {
+            if (InWell(new Vector2((float)(at.X + x), at.Y))) continue;
             kit.Box(at.X + x - 0.7, h - 0.14, at.Y - 0.7, at.X + x + 0.7, h - 0.08, at.Y + 0.7, 0xfff2cf, Skin.Lamp);
             kit.Box(at.X + x - 0.2, 0, at.Y - hw + 0.4, at.X + x + 0.2, 0.9, at.Y - hw + 0.8, 0x2f7fc1);
         }
@@ -331,7 +322,7 @@ internal sealed partial class Museum : Landmark
     }
 
     // framed colour fields of our own along the walls, two plinths with simple shapes, a bench and ceiling light
-    private static void Gallery(Kit kit, Vector2 at, HallRoom room, int seed)
+    private static void Gallery(Kit kit, Vector2 at, HallRoom room, int seed, double doorway = 0, bool bench = true)
     {
         double hl = room.HalfLength, hw = room.HalfWidth, h = room.Height;
         var random = new Random(seed);
@@ -341,6 +332,8 @@ internal sealed partial class Museum : Landmark
             for (var s = 1.6; s < face.Length - 2; s += 3.4)
             {
                 double w = 1.0 + random.NextDouble(), ht = 0.9 + random.NextDouble() * 0.8, y = 1.2;
+                // nothing hangs across a way in
+                if (doorway > 0 && Math.Abs(s + w / 2 - face.Length / 2) < doorway + w / 2) continue;
                 kit.On(face, s - 0.1, s + w + 0.1, y - 0.1, y + ht + 0.1, 0, 0.05, 0xd9ad4a, Skin.Metal);
                 kit.On(face, s, s + w, y, y + ht, 0.05, 0.06, 0xf1ead8);
                 for (var k = 0; k < 3; k++)
@@ -357,12 +350,16 @@ internal sealed partial class Museum : Landmark
             kit.Shaft(at.X, at.Y + z, 1.3, 1.9, 0.1, 0.32, 5, 0xf2c23a);
             kit.Box(at.X - 0.3, h - 0.14, at.Y + z - 1.2, at.X + 0.3, h - 0.08, at.Y + z + 1.2, 0xfff2cf, Skin.Lamp);
         }
+        if (!bench) return;
         kit.Box(at.X - 1.2, 0.35, at.Y - 0.3, at.X + 1.2, 0.48, at.Y + 0.3, 0x3d2a1c);
         foreach (var x in new[] { -1.0, 0.9 }) kit.Box(at.X + x, 0, at.Y - 0.25, at.X + x + 0.1, 0.35, at.Y + 0.25, 0x222222, Skin.Metal);
     }
 
     public override IEnumerable<Sign> InsideSigns(IReadOnlyList<HallRoom> rooms)
     {
+        var (mx, my) = Gde.Interiors.MuseumInside.At(-Gde.Interiors.MuseumInside.Outer - 0.3, 0);
+        var mouth = Local(mx, my);
+        yield return new(Kit.V(mouth.X, 3.2, mouth.Y), -Mathf.Pi / 2, "landmarks.sign.stair", 0.14f, 0x2c343a);
         var gang = Local(75.5, 802.6);
         yield return new(Kit.V(gang.X, 2.9, gang.Y - 1.5), 0, "Entreehal", 0.35f, 0x2c343a);
         var vitrine = Local(Gde.Story.HeistPlan.CaseX, Gde.Story.HeistPlan.CaseY);

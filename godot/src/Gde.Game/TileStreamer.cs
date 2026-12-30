@@ -213,8 +213,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
     }
 
+    /// <summary>The planned route, when one is followed: what lies along it is read first (#1722).</summary>
+    public (IReadOnlyList<Point>? Points, int Segment) Course { get; set; }
+
+    private readonly LookAhead _lookAhead = new();
+    private Point _ahead;
+    private ulong _looked;
+
     public void Update(double x, double y, bool loading)
     {
+        var now = Time.GetTicksUsec();
+        _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
+        _looked = now;
+        // behind the loading screen there is nothing ahead to wait for
+        if (loading) _ahead = new Point(x, y);
         Unload(x, y);
         for (var i = _reading.Count - 1; i >= 0; i--)
         {
@@ -338,7 +350,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             var wanted = Wanted.All;
             if (level == Level.Near)
             {
-                if (Distance(tile, x, y) > DetailRadius) wanted = Wanted.Coarse;
+                if (!CloseBy(tile, x, y)) wanted = Wanted.Coarse;
                 else tile.Detail = ++tile.DetailRounds;
             }
             var detail = tile.Detail;
@@ -352,16 +364,30 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         BakedTileEntry? best = null;
         var bestDistance = double.MaxValue;
         foreach (var (entry, d) in Around(x, y, LoadRadius))
-            if (d < bestDistance && !_tiles.ContainsKey(entry.Key)) (best, bestDistance) = (entry, d);
+        {
+            if (_tiles.ContainsKey(entry.Key)) continue;
+            var order = LookAhead.Order(d, Distance(330 + 1000.0 * entry.I, 75 + 1000.0 * entry.J, 1000, _ahead.X, _ahead.Y), LoadRadius, UnloadRadius);
+            if (order < bestDistance) (best, bestDistance) = (entry, order.Value);
+        }
+        // and what comes into reach on the way ahead
+        foreach (var (entry, d) in Around(_ahead.X, _ahead.Y, LoadRadius))
+        {
+            if (_tiles.ContainsKey(entry.Key)) continue;
+            var here = Distance(330 + 1000.0 * entry.I, 75 + 1000.0 * entry.J, 1000, x, y);
+            if (LookAhead.Order(here, d, LoadRadius, UnloadRadius) is { } order && order < bestDistance) (best, bestDistance) = (entry, order);
+        }
         return best;
     }
+
+    private bool CloseBy(Tile tile, double x, double y) =>
+        LookAhead.Order(Distance(tile, x, y), Distance(tile, _ahead.X, _ahead.Y), DetailRadius, DetailUnloadRadius) is not null;
 
     // before anything further off: the close detail of a near tile somebody came up to
     private bool ReadDetail(double x, double y)
     {
         foreach (var tile in _tiles.Values)
         {
-            if (tile.Detail != 0 || !tile.Complete || Distance(tile, x, y) > DetailRadius) continue;
+            if (tile.Detail != 0 || !tile.Complete || !CloseBy(tile, x, y)) continue;
             var detail = tile.Detail = ++tile.DetailRounds;
             var halls = Hollows;
             var path = Path.Combine(directory, tile.Entry.Key + ".gtl");
@@ -1012,6 +1038,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         surface.SetShaderParameter("cut_a", _cutA);
         surface.SetShaderParameter("cut_b", _cutB);
         surface.SetShaderParameter("cut_n", count);
+        var water = (ShaderMaterial)_water;
+        water.SetShaderParameter("cut_a", _cutA);
+        water.SetShaderParameter("cut_b", _cutB);
+        water.SetShaderParameter("cut_n", count);
     }
 
     private Mesh PropMesh(InstanceKind kind)

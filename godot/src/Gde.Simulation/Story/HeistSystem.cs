@@ -76,6 +76,9 @@ public sealed partial class HeistSystem : ISystem
 
     // ---- what the presentation reads
 
+    /// <summary>Whether this player is in the middle of the raid.</summary>
+    public bool Running(PlayerId player) => Of(player) is not null;
+
     /// <summary>How far the "seen" meter of this player is, 0 to 1.</summary>
     public double Meter(PlayerId player) => Of(player)?.Members.GetValueOrDefault(player)?.Meter ?? 0;
 

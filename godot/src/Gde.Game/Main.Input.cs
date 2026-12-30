@@ -118,7 +118,7 @@ public partial class Main
     /// On foot inside: a home, a shop, a hall or the room of a mission step. What stands or drives behind the walls is
     /// then not offered, and there is no car HUD or route on the floor.
     /// </summary>
-    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY));
+    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY) || UnderMuseumRoof);
 
     // waiting for the story, on foot: wait for the night at the start of the step, or tap along with a hold
     private (string Prompt, Action Do)? WaitAction()

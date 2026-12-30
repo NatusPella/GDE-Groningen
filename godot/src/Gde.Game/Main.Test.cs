@@ -585,6 +585,7 @@ public partial class Main
                 GD.Print($"friend: at {mate.X:0.0},{mate.Y:0.0}");
                 break;
             case "forum": ForumStand(name); break;
+            case "museum": MuseumStand(name); break;
             // frame times from here on, printed with the next picture
             case "frames":
                 RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);

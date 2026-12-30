@@ -325,7 +325,7 @@ public partial class Main
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
         if (GarageCamera()) return;
-        if (UnderCamera(delta) || ForumCamera(delta)) return;
+        if (UnderCamera(delta) || ForumCamera(delta) || MuseumCamera()) return;
         if (RideShots(delta)) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {

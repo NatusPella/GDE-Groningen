@@ -36,7 +36,8 @@ internal abstract class Landmark
     /// Floor, ceiling and walls of the walk-in rooms: a wall stands where no other room lies behind it, a lintel where
     /// a lower room does. Nothing is built where <paramref name="outside"/> says the street begins.
     /// </summary>
-    protected void Shell(Kit kit, IReadOnlyList<HallRoom> rooms, Func<HallRoom, (uint Floor, uint Wall, uint Ceiling)> paint, Func<Vector2, bool> outside)
+    protected void Shell(Kit kit, IReadOnlyList<HallRoom> rooms, Func<HallRoom, (uint Floor, uint Wall, uint Ceiling)> paint, Func<Vector2, bool> outside,
+        (Vector2 At, float Radius, bool Floor, bool Ceiling)? well = null)
     {
         foreach (var room in rooms)
         {
@@ -44,12 +45,10 @@ internal abstract class Landmark
             var (floor, wall, ceiling) = paint(room);
             float hl = (float)room.HalfLength, hw = (float)room.HalfWidth;
             Vector2[] corners = [at - u * hl - v * hw, at + u * hl - v * hw, at + u * hl + v * hw, at - u * hl + v * hw];
-            Vector3 P(Vector2 p, double y) => Kit.V(p.X, y, p.Y);
             // rooms overlap at their doors: a hair apart, the floors and ceilings do not flicker
             var lift = 0.03 + 0.002 * IndexOf(rooms, room);
-            kit.Quad(P(corners[0], lift), P(corners[1], lift), P(corners[2], lift), P(corners[3], lift), Vector3.Up, floor, Skin.Paving);
-            kit.Quad(P(corners[0], room.Height - lift), P(corners[1], room.Height - lift), P(corners[2], room.Height - lift),
-                P(corners[3], room.Height - lift), Vector3.Down, ceiling);
+            Slab(kit, corners, lift, floor, Skin.Paving, false, well is { Floor: true } w ? (w.At, w.Radius) : null);
+            Slab(kit, corners, room.Height - lift, ceiling, Skin.Plain, true, well is { Ceiling: true } c ? (c.At, c.Radius) : null);
             for (var i = 0; i < 4; i++)
             {
                 Vector2 a = corners[i], b = corners[(i + 1) % 4];
@@ -70,6 +69,25 @@ internal abstract class Landmark
                 }
             }
         }
+    }
+
+    // a floor or ceiling, with a round hole where a stair goes through
+    private static void Slab(Kit kit, Vector2[] corners, double y, uint colour, Skin skin, bool down, (Vector2 At, float Radius)? hole)
+    {
+        if (hole is not var (at, radius) || !Geometry2D.IsPointInPolygon(at, corners))
+        {
+            Vector3 P(int i) => Kit.V(corners[i].X, y, corners[i].Y);
+            kit.Quad(P(0), P(1), P(2), P(3), down ? Vector3.Down : Vector3.Up, colour, skin);
+            return;
+        }
+        // in two halves through the middle of the hole: each is one outline without a hole in it
+        var circle = Enumerable.Range(0, 32).Select(i => at + Vector2.FromAngle(i * Mathf.Tau / 32) * radius).ToArray();
+        var across = (corners[1] - corners[0]).Normalized() * 200;
+        var up = new Vector2(-across.Y, across.X);
+        foreach (var side in new[] { up, -up })
+            foreach (var half in Geometry2D.IntersectPolygons(corners, new[] { at - across, at + across, at + across + side, at - across + side }))
+                foreach (var ring in Geometry2D.ClipPolygons(half, circle))
+                    kit.Cap(ring, y, colour, skin, down);
     }
 
     private static int IndexOf(IReadOnlyList<HallRoom> rooms, HallRoom room)
