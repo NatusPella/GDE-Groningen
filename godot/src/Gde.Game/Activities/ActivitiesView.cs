@@ -233,6 +233,33 @@ public sealed partial class ActivitiesView : Node3D
         return text;
     }
 
+    /// <summary>The start spot at hand with its choices; the keys are read here, the wheel calls the same.</summary>
+    public (double X, double Y, string Title, string Info, List<Gde.Ui.Choice> Choices)? Nearby
+    {
+        get
+        {
+            if (_invite is not null || _near is not { } spot) return null;
+            var def = spot.Definition;
+            var info = def.Fee > 0 ? F("activitiesui.fee", def.Fee) : "";
+            var choices = new List<Gde.Ui.Choice>
+            {
+                new(Verb("activitiesui.start", T(def.Title)), () => Start(spot), "", Icon: "trophy", Cap: KeyWord("foot_use")),
+                new(Verb("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty)), NextDifficulty, "", Icon: "speedometer", Cap: KeyWord("activity_difficulty")),
+            };
+            if (Options(def) > 1)
+                choices.Add(new(Gde.Ui.PromptParts.Verb(T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" or "climb" ? def.Rules : "tune")}.{_option % Options(def)}")),
+                    () => _option = (_option + 1) % Options(def), "", Icon: "music-notes", Cap: KeyWord("activity_option")));
+            if (InReach().Count > 1) choices.Add(new(Verb("activitiesui.next"), () => _choice++, "", Icon: "omdraaien", Cap: KeyWord("activity_next")));
+            return (spot.X, spot.Y, T(def.Title), info, choices);
+        }
+    }
+
+    public IReadOnlyList<ActivitySpot> Spots => _spots;
+
+    private string Verb(string key, params object[] args) => Gde.Ui.PromptParts.Verb(F(key, args));
+
+    private string KeyWord(string action) => _input.Glyphs.Of(action) is { } glyph ? Controls.Glyphs.Word(glyph, T) : "";
+
     private string Title(string activity) => _system.Data.Find(activity) is { } def ? T(def.Title) : activity;
 
     /// <summary>Feed every event of a simulation step.</summary>
@@ -468,7 +495,8 @@ public sealed partial class ActivitiesView : Node3D
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
         if (run is null && _frame.Kind == SceneKind.None && _card.Rows.Count == 0 && _card.Title.Length == 0 && _near is { } spot) StartCard(spot.Definition);
-        _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
+        // an invitation stays on the screen; a start spot has its prompt in the world
+        _panel.Show(_invite is null && Gde.Game.Interaction.PromptStyle.InWorld ? "" : Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
         if (_radar.GetParent() is null)
         {

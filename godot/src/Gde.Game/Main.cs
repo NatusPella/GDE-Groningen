@@ -307,6 +307,7 @@ public partial class Main : Node3D
         HoldRide(delta);
         DeliverMail(delta);
         ShowHud(delta);
+        UpdateInteraction(delta);
         FrameProbe.Mark(FramePart.Hud);
         Sound(delta);
         FrameProbe.Mark(FramePart.Sound);

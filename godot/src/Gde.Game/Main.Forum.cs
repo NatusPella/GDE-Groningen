@@ -42,6 +42,8 @@ public partial class Main
         return height > 1.2 || ForumPlan.Inside(at.U, at.V, height, 0);
     }
 
+    private string _forumOffer = "";
+
     private void UpdateForum(double delta)
     {
         if (_forum is null) return;
@@ -62,7 +64,8 @@ public partial class Main
                 prompt = string.Format(T("forum.lift.prompt"), ForumStorey(_walkZ - ForumFoot));
         }
         else if (!_driving && _hall is null && Gde.Parking.ParkingSystem.GarageNear(_walkX, _walkY) is not null) prompt = T("parking.hall.prompt");
-        _forumPrompt.Text = prompt;
+        _forumOffer = prompt;
+        _forumPrompt.Text = Gde.Game.Interaction.PromptStyle.InWorld ? "" : prompt;
     }
 
     // the lifts stop at the garage levels (negative) and at the floors of the Forum

@@ -143,6 +143,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         else _flown.Reset();
     }
 
+    /// <summary>The words of the spot the player stands at, for the prompt in the world.</summary>
+    public string? Offer { get; private set; }
+
     public void Update(WorldPos at, bool onFoot, bool blocked, double originX, double originY, double delta, double blend = 1)
     {
         (_at, _onFoot, _blocked) = (at, onFoot && !blocked, blocked);
@@ -160,12 +163,14 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
 
         // during a game of its own nothing else asks for a key
         _prompting = _onFoot && !Controlling && speed is null && session.Activities.RunOf(id) is null;
-        Say(_prompt, !_prompting ? null
+        var offer = !_prompting ? null
             : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
             : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")
             : PigeonSystem.AtSpot(at.X, at.Y) ? T("transit.pigeon.prompt")
             : session.Craft.Atc.AtDesk(at.X, at.Y) ? T("transit.atc.prompt")
-            : null);
+            : null;
+        Offer = offer;
+        Say(_prompt, Gde.Game.Interaction.PromptStyle.InWorld ? null : offer);
 
         if (speed is { } metres)
         {
