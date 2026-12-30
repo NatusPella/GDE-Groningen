@@ -111,7 +111,7 @@ if (args is ["horizon", var horizonWorld, var horizonOut, .. var horizonArea])
     var (roadHeights, terrainRasters) = from.Heights(from.Tiles);
     var bridges = Viaducts.Fill(from, roadHeights);
     var facadeRules = new BuildingRules(rulesGame);
-    var waterFile = Path.Combine(rulesGame, "vaarnet_fixes.json");
+    var waterFile = DataSrc.Shared(rulesGame, "vaarnet_fixes.json");
     IReadOnlyList<Gde.World.WaterPatch> waterPatches = File.Exists(waterFile) ? WaterFixes.Read(waterFile) : [];
     Directory.CreateDirectory(horizonOut);
     var landmarkModels = LoadLandmarks(null, rulesGame, horizonOut);
