@@ -358,6 +358,14 @@ public partial class AtmosphereDirector : Node3D
         _environment.AmbientLightColor = mood.AmbientGround.Lerp(mood.AmbientSky, 0.7f).Lerp(Colors.White, flash * 0.6f);
         _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.875f * (1 + overcast * 0.2f * day) + flash;
         _environment.TonemapExposure = mood.Exposure * (1 + 0.07f * heat);
+        // a summer night is blue and readable, not black: the open sky and the moon fill the shade. Starts where the moon
+        // takes over the shadow light, so nothing jumps, and leaves day and dusk alone
+        var dark = (float)Sun.SmoothStep(-3, -10, elevation);
+        _environment.AmbientLightColor = _environment.AmbientLightColor.Lerp(MoonSky, 0.45f * dark);
+        _environment.AmbientLightEnergy *= 1 + 0.15f * dark;
+        _light.LightColor = _light.LightColor.Lerp(MoonLight, 0.5f * dark);
+        _light.LightEnergy *= 1 + 0.5f * dark;
+        _light.ShadowOpacity = 1 - 0.3f * dark;
 
         if (Film is { } film) Grade(film, camera, elevation);
 
@@ -405,7 +413,7 @@ public partial class AtmosphereDirector : Node3D
         _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
         _vignette.SetShaderParameter("raster", (float)(grade.Halftone * strength));
         _environment.SsrEnabled = _level.Ssr && (weather.Wet > 0.15 || weather.Pool > 0.03);
-        _vignette.SetShaderParameter("strength", mood.Vignette);
+        _vignette.SetShaderParameter("strength", mood.Vignette * (1 - 0.45f * dark));
 
         var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
         _cloudOffset += wind * (float)delta * 0.025f;
@@ -533,6 +541,7 @@ public partial class AtmosphereDirector : Node3D
     public float HazeShare { get; set; } = 1;
 
     private static readonly Color Bleached = new(0.95f, 0.89f, 0.74f), HotZenith = new(0.45f, 0.64f, 0.82f), HotSun = new(1, 0.9f, 0.68f);
+    private static readonly Color MoonSky = new(0.4f, 0.54f, 0.86f), MoonLight = new(0.68f, 0.78f, 1);
     private static readonly Color SummerZenith = new(0.1f, 0.34f, 0.78f), SummerHorizon = new(0.55f, 0.76f, 0.95f),
         SummerFog = new(0.68f, 0.81f, 0.93f), WarmSun = new(1, 0.93f, 0.8f);
 

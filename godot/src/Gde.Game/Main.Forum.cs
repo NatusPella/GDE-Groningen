@@ -207,7 +207,7 @@ public partial class Main
     private double _underArm = 4;
 
     // behind the walker inside the Forum: never through a floor, the shell or a lift shaft
-    private bool ForumCamera()
+    private bool ForumCamera(double delta)
     {
         if (_driving || !InForum(_walkX, _walkY, _walkZ)) return false;
         var foot = ForumFoot;
@@ -217,6 +217,12 @@ public partial class Main
         var arm = (onRoof ? 6.5 : 5.0) * _options.CameraDistance;
         var yaw = ViewYaw;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
+        // up on the roof the town lies open: level out towards the horizon, as the follow camera does
+        if (onRoof && !_options.ClassicCamera)
+        {
+            var horizon = Horizon(Scene(_walkX, _walkY, _walkZ), yaw, false, delta);
+            pitch = Math.Max(pitch - FollowRig.ScenicDrop - horizon * Gde.Game.Driving.HorizonEase.MaxDrop, Math.Min(pitch, LowestHorizonPitch));
+        }
         double bx = -Math.Sin(yaw) * Math.Cos(pitch), by = -Math.Cos(yaw) * Math.Cos(pitch), up = Math.Sin(pitch);
         var best = pivot;
         for (var d = 0.25; d <= arm; d += 0.25)

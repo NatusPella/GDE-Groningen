@@ -30,6 +30,7 @@ uniform float blinking = 1.0;
 // Rain: how soaked people are, 0..1; zero while the camera is indoors.
 global uniform float gde_soak;
 global uniform float gde_rain;
+global uniform float gde_night;
 // where on the body in the bind pose, so that drops stay on their spot
 varying vec3 body_at;
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
@@ -184,6 +185,10 @@ void fragment() {
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
 	EMISSION = cloth * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge) * (1.0 - 0.35 * wet) + vec3(0.05, 0.06, 0.08) * edge * wet;
+	// at night dark clothes and hair sank into the dark: a soft cool rim round everybody and a whisper of fill,
+	// whatever the colour they wear
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	EMISSION += (vec3(0.045, 0.06, 0.1) * rim + vec3(0.006, 0.008, 0.012)) * gde_night;
 	// people fade in and out where the drawing distance ends, instead of popping (game/js/scene3d/pedfade3d.js)
 	float gone = smoothstep(148.0, 170.0, length(VERTEX));
 	if (gone > fract(dot(FRAGCOORD.xy, vec2(0.7548777, 0.5698403)))) discard;

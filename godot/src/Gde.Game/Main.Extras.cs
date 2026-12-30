@@ -45,6 +45,7 @@ public partial class Main
         layer.AddChild(_touch = TouchControls.Create(T));
         _touch.Looked += drag =>
         {
+            _horizon.Looked();
             _cameraYaw -= drag.X * 0.005;
             _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
         };

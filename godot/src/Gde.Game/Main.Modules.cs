@@ -511,6 +511,7 @@ public partial class Main
         Tremble(delta);
         // the right stick points on an open wheel, it does not turn the view then
         var (lookYaw, lookPitch) = _ring is { Open: true } ? default : _input.Look(delta);
+        if (lookYaw != 0 || lookPitch != 0) _horizon.Looked();
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, MinPitch, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
