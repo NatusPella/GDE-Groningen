@@ -21,10 +21,12 @@ public sealed partial class VehicleSystem
         if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, end = v.Spec.Length / 2 + 0.7;
         var near = seat % 2 == 0 ? -1 : 1;
+        // beside one's own door
+        var door = Boarding.Door(v.Spec, seat).Along;
         for (var attempt = 0; attempt < 4; attempt++)
         {
             // own door, the other one, behind, in front
-            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * side : 0, along = attempt < 2 ? 0 : attempt == 2 ? -end : end;
+            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * side : 0, along = attempt < 2 ? door : attempt == 2 ? -end : end;
             double x = v.X + c * along - s * lateral, y = v.Y + s * along + c * lateral;
             if (Blocked(v, x, y)) continue;
             v.Occupants[seat] = null;
@@ -58,12 +60,18 @@ public sealed partial class VehicleSystem
         if (Gap(v, move.Position) < 0.15 && context.Find(move.Player) is { } player) player.Position = left.Spot;
     }
 
-    private bool Blocked(Vehicle from, double x, double y)
+    /// <returns>Whether nobody fits on a spot beside this vehicle: a wall, a post or another vehicle.</returns>
+    public bool Blocked(in BoardVehicle vehicle, WorldPos spot) =>
+        Blocked(vehicle.Id, vehicle.Position, spot.X, spot.Y);
+
+    private bool Blocked(Vehicle from, double x, double y) => Blocked(from.Id.Value, new WorldPos(from.X, from.Y, from.Z), x, y);
+
+    private bool Blocked(long self, WorldPos from, double x, double y)
     {
-        var z = from.Z;
+        var z = from.Height;
         var spot = new WorldPos(x, y, z);
         for (var i = 0; i < _vehicles.Count; i++)
-            if (_vehicles[i] != from && Math.Abs(_vehicles[i].Z - z) < 2 && Gap(_vehicles[i], spot) < OnFoot.Radius) return true;
+            if (_vehicles[i].Id.Value != self && Math.Abs(_vehicles[i].Z - z) < 2 && Gap(_vehicles[i], spot) < OnFoot.Radius) return true;
         Span<Obstacle> found = stackalloc Obstacle[64];
         double dx = x - from.X, dy = y - from.Y;
         var n = world.Obstacles((x + from.X) / 2, (y + from.Y) / 2, Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), found);

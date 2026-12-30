@@ -35,6 +35,7 @@ public sealed partial class GameSession
                 || Vehicles.VehicleOf(player) is { } v && Math.Abs(v.Speed) > 1);
         Simulation.Add(Parades);
         Simulation.Add(new TrafficReactSystem(Traffic, Vehicles));
+        Simulation.Add(new BailOutSystem(Traffic, Vehicles, Pedestrians) { Busy = car => Rage?.Rages.Any(r => r.Car == car) == true });
     }
 
     private void Sights(ParadeArea area, List<ParadeStop> found)

@@ -403,6 +403,9 @@ public sealed class TransitScene
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>
+    /// <summary>Who draws the people in the service buses (and the train drivers), and what a service bus is.</summary>
+    public (IRiderSink Riders, Gde.Vehicles.VehicleSpec Spec) Cab { set => (_buses.Cab, _cars.Drivers) = (value, value.Riders); }
+
     public void Draw(double delta, float blend, double x, double y, double originX, double originY, bool rain = false)
     {
         _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);

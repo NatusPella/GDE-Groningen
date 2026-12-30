@@ -4,6 +4,8 @@ using Gde.Moves;
 using Gde.Game.Characters;
 using Gde.Game.VehicleModels;
 using Gde.Story;
+using Gde.Traffic;
+using Gde.Vehicles;
 using Godot;
 
 namespace Gde.Game.Story;
@@ -159,8 +161,8 @@ public partial class StoryStage : Node3D
     {
         var terrain = _session.World.Terrain!;
         // nobody walks on water: while the player swims the companion is out of the picture, and back beside them ashore
-        if (riding && _placed && GetsIn(fleet, people, focus, seconds)) return;
-        if (!riding) _boarding = 0;
+        if (RidesAlong(people, riding)) return;
+        _mateSat = null;
         if (riding || terrain.IsDeepWater(focus.X, focus.Y) && !terrain.CanStand(focus.X, focus.Y, focus.Height))
         {
             _placed = false;
@@ -213,35 +215,76 @@ public partial class StoryStage : Node3D
             _mateHeading, _mateSpeed, seed, action: reacting ? _cheer : CharacterAction.Move);
     }
 
-    private const double BoardingSeconds = 4, DoorGap = 0.7, CornerGap = 0.9;
-    private double _boarding;
+    /// <summary>What the player sits in and on which seat, or null.</summary>
+    public Func<(BoardVehicle Vehicle, int Seat)?> SeatOf { get; init; } = () => null;
 
-    // the companion walks round the nose to the other door and gets in, instead of being gone at once (companionboard.js)
-    private bool GetsIn(VehicleFleet fleet, CharacterRenderer people, WorldPos focus, double seconds)
+    public required VehicleDoorView Boarders { get; init; }
+    public Func<VehicleSpec, Color> VehiclePaint { get; init; } = Models.DefaultPaint;
+    public Func<(double X, double Y)> Origin { get; init; } = () => (0, 0);
+
+    private const long MateBoarding = -2;
+    private BoardVehicle? _mateIn;
+
+    private BoardVehicle? _mateSat;
+    private BoardVehicle _mateWas;
+    private int _mateSeat, _mateSeed;
+
+    /// <summary>The companion in their seat. Every frame: what is queued to be drawn sitting lasts one frame.</summary>
+    public void Seated(CharacterRenderer people, float blend, double originX, double originY)
     {
-        if ((_boarding += seconds) > BoardingSeconds) return false;
-        Span<Solid> near = stackalloc Solid[16];
-        var found = fleet.CopySolids(near, focus.X, focus.Y, 4);
-        if (found == 0) return false;
-        var car = near[0];
-        foreach (var s in near[1..found])
-            if (focus.DistanceTo(new WorldPos(s.X, s.Y)) < focus.DistanceTo(new WorldPos(car.X, car.Y))) car = s;
-        double fx = Math.Cos(car.Heading), fy = Math.Sin(car.Heading), rx = -fy, ry = fx;
-        var side = car.HalfWidth + DoorGap;
-        double doorX = car.X + rx * side, doorY = car.Y + ry * side;
-        // from the far side the way goes round the nose
-        if ((_mateX - car.X) * rx + (_mateY - car.Y) * ry < car.HalfWidth)
-            (doorX, doorY) = (car.X + fx * (car.HalfLength + CornerGap) + rx * side, car.Y + fy * (car.HalfLength + CornerGap) + ry * side);
-        double dx = doorX - _mateX, dy = doorY - _mateY, d = Math.Sqrt(dx * dx + dy * dy);
-        if (d < 0.25 || focus.DistanceTo(new WorldPos(_mateX, _mateY)) > Lost)
+        if (_mateSat is not { } car) return;
+        var from = _mateWas.Position;
+        var position = new WorldPos(from.X + (car.Position.X - from.X) * blend, from.Y + (car.Position.Y - from.Y) * blend,
+            from.Height + (car.Position.Height - from.Height) * blend);
+        var heading = _mateWas.Heading + Math.IEEERemainder(car.Heading - _mateWas.Heading, Math.Tau) * blend;
+        var shown = car with { Position = position, Heading = heading };
+        var place = Occupants.Places(shown.Spec)[_mateSeat];
+        var at = shown.ToWorld((place.Along, place.Right));
+        people.Ride(MateBoarding, shown.Spec.Id,
+            new Vector3((float)(at.X - originX), (float)(at.Height + place.Hip - RideSeats.HipOf(RideSeats.Chair) * RideSeats.CabScale), (float)(at.Y - originY)),
+            (float)shown.Heading, 0, new RiderWho(_mateSeed), RideSeats.Chair);
+    }
+
+    // the companion walks to the door at the other side, gets in and sits there, and gets out there again
+    private bool RidesAlong(CharacterRenderer people, bool riding)
+    {
+        var now = Time.GetTicksMsec() / 1000.0;
+        var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
+        var mine = riding && _placed | _mateIn is not null ? SeatOf() : null;
+        // beside the driver; a saddle, a column of their own or a vehicle for one leaves no room
+        (BoardVehicle Vehicle, int Seat)? seat = mine is { Seat: 0 } m && _cast.Mounts.Count == 0 && _cast.Convoy.Length == 0
+            && Occupants.Places(m.Vehicle.Spec) is { Length: > 1 } places && !places[1].Astride ? (m.Vehicle, 1) : null;
+        if (seat is null && _mateIn is { } left)
         {
-            _boarding = BoardingSeconds;
+            // out: on their own side, or the driver's when a wall is in the way
+            var spot = left.ToWorld(Boarding.Door(left.Spec, 1).Approach);
+            var terrain = _session.World.Terrain!;
+            if (!terrain.CanStand(spot.X, spot.Y, terrain.GroundHeight(spot.X, spot.Y, spot.Height))) spot = left.ToWorld(Boarding.Door(left.Spec, 0).Approach);
+            (_mateX, _mateY, _placed, _mateTessa) = (spot.X, spot.Y, true, Tessa);
+            _trail.Clear();
+        }
+        _mateIn = seat?.Vehicle;
+        if (_placed || seat is not null)
+            Boarders.Watch.Observe(MateBoarding, seat?.Vehicle, seat?.Seat ?? 1,
+                new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY)), now);
+        var (originX, originY) = Origin();
+        if (Boarders.Watch.TryPose(MateBoarding, now, out var pose))
+        {
+            var (action, speed) = VehicleDoorView.ActionOf(pose);
+            people.Set(People - 1, pose.At, pose.Heading, speed, seed, action: action);
+            Boarders.Draw(MateBoarding, pose, VehiclePaint(pose.Vehicle.Spec), originX, originY);
+            _mateSat = null;
+            return true;
+        }
+        Boarders.Draw(MateBoarding, null, default, originX, originY);
+        if (seat is not { } sat)
+        {
+            _mateSat = null;
             return false;
         }
-        var move = Math.Min(FollowSpeed * seconds, d);
-        (_mateX, _mateY, _mateHeading) = (_mateX + dx / d * move, _mateY + dy / d * move, Math.Atan2(dy, dx));
-        people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
-            _mateHeading, FollowSpeed, Seed(Tessa ? "speaker.tammo" : "speaker.tessa"));
+        // drawn every frame by Seated, between where the car was the tick before and where it is now
+        _mateWas = _mateSat is { } before && before.Id == sat.Vehicle.Id ? before : sat.Vehicle;
+        (_mateSat, _mateSeat, _mateSeed) = (sat.Vehicle, sat.Seat, seed);
         return true;
     }
 

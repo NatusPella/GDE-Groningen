@@ -100,7 +100,16 @@ public sealed partial class VehicleDoorView : Node3D
         BoardPhase.Approach => (CharacterAction.Move, Boarding.WalkSpeed),
         BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
-        BoardPhase.GetIn => (pose.Progress > 0.5 ? CharacterAction.Sit : CharacterAction.Move, 0),
-        _ => (pose.Progress < 0.3 ? CharacterAction.Sit : CharacterAction.Move, pose.Progress < 0.3 ? 0 : Boarding.WalkSpeed),
+        // astride: stand beside it and swing on, without ducking
+        BoardPhase.GetIn or BoardPhase.GetOut when pose.Door.Kind == BoardKind.Step =>
+            pose.Astride ? (CharacterAction.Sit, 0) : (CharacterAction.Move, pose.Phase == BoardPhase.GetIn ? 0 : Boarding.WalkSpeed),
+        // up the step with the legs going, facing the cab, then in and down on the seat
+        BoardPhase.GetIn when pose.Door.Tall => pose.Progress < 0.65 ? (CharacterAction.Move, 1.1)
+            : (pose.Progress < 0.85 ? pose.Door.Kind == BoardKind.Slide ? CharacterAction.Move : CharacterAction.Crouch : CharacterAction.Sit, 0),
+        BoardPhase.GetOut when pose.Door.Tall => pose.Progress < 0.15 ? (CharacterAction.Sit, 0) : (CharacterAction.Move, 1.1),
+        // ducked under the roof or bent to the step, then down on the seat
+        BoardPhase.GetIn => (pose.Progress > 0.55 ? CharacterAction.Sit : CharacterAction.Crouch, 0),
+        _ => pose.Progress < 0.12 ? (CharacterAction.Sit, 0)
+            : pose.Progress < 0.28 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, Boarding.WalkSpeed),
     };
 }
