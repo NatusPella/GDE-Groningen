@@ -211,7 +211,7 @@ public static class Models
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
             var mesh = Unpack(index, entry.Wheel);
             if (spec.Family == VehicleFamily.Plane) MarkGear(mesh);
-            LampRig.Apply(mesh, spec, far);
+            Lamped(mesh, spec, far);
             return mesh;
         }
         var b = new MeshBuilder(lod == VehicleLod.Far);
@@ -236,8 +236,24 @@ public static class Models
             case VehicleFamily.Plane: CraftShapes.Plane(b, length, width); break;
             case VehicleFamily.Helicopter: CraftShapes.Helicopter(b, length, width); break;
         }
-        LampRig.Apply(b.Data, spec, lod == VehicleLod.Far);
+        Lamped(b.Data, spec, lod == VehicleLod.Far);
         return b.Data;
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();
+
+    private static void Lamped(MeshData data, VehicleSpec spec, bool far)
+    {
+        var units = LampRig.Apply(data, spec, far);
+        if (!far) Layouts[spec.Id] = LampLayout.Of(data, units);
+    }
+
+    /// <summary>Where the lamps of this model are, read from its mesh.</summary>
+    internal static LampLayout Lamps(VehicleSpec spec)
+    {
+        if (Layouts.TryGetValue(spec.Id, out var layout)) return layout;
+        Geometry(spec, VehicleLod.Near);
+        return Layouts.GetValueOrDefault(spec.Id) ?? Layouts.GetOrAdd(spec.Id, new LampLayout([], [], null, null));
     }
 
     private static void Car(MeshBuilder b, string id, float length, float width, float hl)

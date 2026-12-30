@@ -20,7 +20,7 @@ public partial class VehicleLightField : Node3D, IFleetWatcher
     private struct Lamp
     {
         public long Id;
-        public Vector3 From;
+        public Vector3 From, Other;
         public float Heading, Rank, Share;
         public bool High;
     }
@@ -157,6 +157,12 @@ public partial class VehicleLightField : Node3D, IFleetWatcher
         var distance = at.DistanceTo(_camera);
         var flies = spec.Flies;
         var broken = Models.Broken(lights);
+        var turn = new Basis(Vector3.Up, (float)-heading);
+        var forward = turn * Vector3.Right;
+        var rightward = turn * Vector3.Back;
+        // from the model's own frame (+X left, +Z ahead) to the world
+        Vector3 Placed(Vector3 own) => forward * own.Z - rightward * own.X + Vector3.Up * own.Y;
+        var layout = Models.Lamps(spec);
         if ((lights & VehicleLights.Siren) != 0 && (broken & LampParts.Beacons) == 0 && distance < SirenRange)
         {
             if (flies && !_searching)
@@ -164,39 +170,40 @@ public partial class VehicleLightField : Node3D, IFleetWatcher
                 _searching = true;
                 _search.Position = at;
             }
-            else if (!flies) _blue.Offer(new Lamp { Id = id, From = at, Heading = (float)heading }, distance);
+            else if (!flies)
+            {
+                var one = layout.BeaconA ?? layout.BeaconB ?? new Vector3(0, 2, 0);
+                var other = layout.BeaconB ?? one;
+                _blue.Offer(new Lamp { Id = id, From = at + Placed(one), Other = at + Placed(other) }, distance);
+            }
         }
         if (!_on || flies || (lights & (VehicleLights.Off | VehicleLights.Wrecked)) != 0 || distance > Range) return;
         if (spec.Family is VehicleFamily.Boat) return;
-        var turn = new Basis(Vector3.Up, (float)-heading);
-        var forward = turn * Vector3.Right;
-        var rightward = turn * Vector3.Back;
-        var half = (float)spec.Length * 0.5f;
         var high = (lights & VehicleLights.HighBeam) != 0;
         var narrow = spec.Family is VehicleFamily.Bicycle or VehicleFamily.Scooter;
         var left = (broken & LampParts.HeadLeft) == 0;
         var right = (broken & LampParts.HeadRight) == 0;
-        // one headlamp left: half the light, from its side
-        var share = spec.Family == VehicleFamily.Trailer ? 0 : (left ? 0.5f : 0) + (right ? 0.5f : 0);
-        var aside = rightward * (narrow || left == right ? 0 : (float)spec.Width * (left ? -0.3f : 0.3f));
+        // one headlamp left: half the light, from where that one is
+        var share = layout.Heads.Length == 0 ? 0 : (left ? 0.5f : 0) + (right ? 0.5f : 0);
+        var head = Placed(LampLayout.Whole(layout.Heads, broken, LampParts.HeadLeft, LampParts.HeadRight) ?? Vector3.Zero);
         if (share > 0 && _coneCount < MaxDecals)
         {
             var reach = narrow ? 6f : high ? 26f : 14f;
             var width = narrow ? 2.6f : 7 * (share < 1 ? 0.6f : 1);
-            _cones.SetInstanceTransform(_coneCount++, new Transform3D(turn * Basis.FromScale(new Vector3(reach, 1, width)), at + forward * half + aside + Vector3.Up * 0.08f));
+            _cones.SetInstanceTransform(_coneCount++, new Transform3D(turn * Basis.FromScale(new Vector3(reach, 1, width)), at + head with { Y = 0.08f }));
         }
         var tailLeft = (broken & (LampParts.TailLeft | LampParts.BrakeLeft)) != (LampParts.TailLeft | LampParts.BrakeLeft);
         var tailRight = (broken & (LampParts.TailRight | LampParts.BrakeRight)) != (LampParts.TailRight | LampParts.BrakeRight);
-        if (!narrow && (tailLeft || tailRight) && _tailCount < MaxDecals)
+        if (!narrow && (tailLeft || tailRight) && layout.Tails.Length > 0 && _tailCount < MaxDecals)
         {
             var braking = (lights & VehicleLights.Braking) != 0
                 && (broken & (LampParts.BrakeLeft | LampParts.BrakeRight)) != (LampParts.BrakeLeft | LampParts.BrakeRight);
             var back = new Basis(Vector3.Up, (float)(Math.PI - heading));
             var wide = tailLeft && tailRight ? 3.4f : 2.0f;
-            _tails.SetInstanceTransform(_tailCount++, new Transform3D(back * Basis.FromScale(new Vector3(braking ? 6 : 3.5f, 1, wide)), at - forward * half + Vector3.Up * 0.07f));
+            _tails.SetInstanceTransform(_tailCount++, new Transform3D(back * Basis.FromScale(new Vector3(braking ? 6 : 3.5f, 1, wide)), at + Placed(LampLayout.Whole(layout.Tails, broken, LampParts.TailLeft | LampParts.BrakeLeft, LampParts.TailRight | LampParts.BrakeRight) ?? Vector3.Zero) with { Y = 0.07f }));
         }
         if (narrow || share <= 0) return;
-        _heads.Offer(new Lamp { Id = id, From = at + forward * (half - 0.2f) + aside + Vector3.Up * 0.8f, Heading = (float)heading, High = high, Share = share }, distance);
+        _heads.Offer(new Lamp { Id = id, From = at + head + forward * 0.05f, Heading = (float)heading, High = high, Share = share }, distance);
     }
 
     public void Finish()
@@ -213,8 +220,7 @@ public partial class VehicleLightField : Node3D, IFleetWatcher
             if (slot.Fade <= 0) continue;
             // the two beacons flash in turn, as the lamps on the roof do (vehicle_body.gdshaderinc)
             var phase = (_time * 2.5 + slot.Lamp.Id * 0.37) % 1;
-            var side = new Basis(Vector3.Up, -slot.Lamp.Heading) * Vector3.Back;
-            light.Position = slot.Lamp.From + Vector3.Up * 2.6f + side * (phase < 0.5 ? 0.6f : -0.6f);
+            light.Position = (phase < 0.5 ? slot.Lamp.From : slot.Lamp.Other) + Vector3.Up * 0.25f;
             light.LightEnergy = slot.Fade * (phase % 0.5 < 0.32 ? 5 : 1.2f);
         }
         _heads.Settle(_delta);

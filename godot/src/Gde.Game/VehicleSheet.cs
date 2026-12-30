@@ -162,6 +162,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var turn = Mathf.DegToRad(cell.Yaw);
         var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * 0.85f;
         var from = new Vector3(Mathf.Sin(turn), 0.34f, Mathf.Cos(turn)).Normalized();
+        if (cell.Look is "lamp" or "stuk")
+        {
+            // close to the end that faces the camera
+            var nose = Mathf.Cos(turn) > 0;
+            middle = new Vector3(middle.X, Mathf.Min(middle.Y, 0.95f), nose ? box.End.Z : box.Position.Z);
+            far = Mathf.Clamp(box.Size.X * 1.25f, 1.4f, 3.4f);
+            from = new Vector3(Mathf.Sin(turn), 0.22f, Mathf.Cos(turn)).Normalized();
+        }
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }

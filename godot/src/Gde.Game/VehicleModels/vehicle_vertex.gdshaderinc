@@ -46,9 +46,7 @@ void vertex() {
 	float open = float(packed_parts / 16) / 15.0;
 	model_at = VERTEX;
 	int dents = (lights / 32) & 3;
-	// lamps keep their place, or the body would bury them
-	bool lamp = (surface >= 3 && surface <= 6) || surface >= 13;
-	if (dents > 1 && !lamp && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
+	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
 		// by place alone, so faces that share a corner stay together
 		vec3 cell = VERTEX * 3.1;
 		VERTEX += (vec3(hash(cell), hash(cell + 7.0), hash(cell + 13.0)) - 0.5) * 0.07 * float(dents - 1);

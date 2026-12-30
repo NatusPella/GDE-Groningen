@@ -263,7 +263,7 @@ public partial class Main
         const LampParts headlamps = LampParts.HeadLeft | LampParts.HeadRight;
         _cockpit.Beam(lamps && (mine!.Lamps & headlamps) != headlamps && (_session.Clock.Night > 0.3 || mine.HighBeam), mine?.HighBeam ?? false,
             // from the nose, not from inside: it would light the cabin
-            _car.Position + new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading)) * (float)((mine?.Spec.Length ?? 0) / 2 + 0.1), _heading);
+            _car.Position + HeadlampsOf(mine, (float)_heading), _heading);
         var lines = new List<string>();
         if (mine is not null && !filming && !_hud.MenuOpen)
         {
@@ -284,4 +284,13 @@ public partial class Main
         | (v.Driver is not null && v.Speed < -0.3 ? VehicleLights.Reversing : VehicleLights.None)
         // the broken lamps travel above the other bits
         | VehicleModels.Models.With(VehicleLights.None, v.Lamps);
+
+    // where the beam starts: just ahead of the whole headlamps of the model, so that it does not light the cabin
+    private static Vector3 HeadlampsOf(Vehicle? v, float heading)
+    {
+        if (v is null) return Vector3.Zero;
+        var at = VehicleModels.LampLayout.Whole(VehicleModels.Models.Lamps(v.Spec).Heads, v.Lamps, LampParts.HeadLeft, LampParts.HeadRight) ?? Vector3.Zero;
+        // the nose is +Z of the model, and the heading of the picture turns it
+        return new Basis(Vector3.Up, heading) * new Vector3(at.X, 0, at.Z + 0.1f);
+    }
 }
