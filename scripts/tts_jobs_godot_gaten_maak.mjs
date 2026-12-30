@@ -28,11 +28,42 @@ const known = (who) => {
   const best = Object.entries(cast[who] ?? {}).sort((a, b) => b[1].n - a[1].n)[0];
   return best && { voice: best[0], style: best[1].style };
 };
-const SAME = { Mem: 'Mem Terpstra', OMA: 'Oma Trijntje', 'Visboer Teun': 'Teun', 'Snackbarhouder Rinus': 'Rinus', 'Jutter Aukje': 'Aukje' };
+const SAME = {
+  Mem: 'Mem Terpstra',
+  OMA: 'Oma Trijntje',
+  'Visboer Teun': 'Teun',
+  'Snackbarhouder Rinus': 'Rinus',
+  'Jutter Aukje': 'Aukje',
+};
 
-const FEMALE = /^(~f|Lieke|Fenna|De Natte Sok|De studente.*|Annechien.*|Gerbrich.*|Hiltje.*|Siena.*|Aafke.*|Roelina.*|Truus.*|Fenneke.*|Mevrouw.*|Boerin.*|Frituurbaas Ria|Feestcommissaris Lotte|Femke|Koe Grietje|OMA|buurvrouw|moeder|bruid|passant|snuffelaar|lezer|voerder|docent|Reiziger|Bewoner|Keukenchef Zoep|Planner Hunze Vrachtvervoer)$/;
-const MEN = ['Achird', 'Charon', 'Sadachbia', 'Umbriel', 'Sadaltager', 'Iapetus', 'Algieba', 'Zubenelgenubi', 'Alnilam', 'Schedar', 'Puck', 'Rasalgethi'];
-const WOMEN = ['Sulafat', 'Vindemiatrix', 'Autonoe', 'Kore', 'Laomedeia', 'Despina', 'Leda', 'Erinome', 'Aoede', 'Gacrux'];
+const FEMALE =
+  /^(~f|Lieke|Fenna|De Natte Sok|De studente.*|Annechien.*|Gerbrich.*|Hiltje.*|Siena.*|Aafke.*|Roelina.*|Truus.*|Fenneke.*|Mevrouw.*|Boerin.*|Frituurbaas Ria|Feestcommissaris Lotte|Femke|Koe Grietje|OMA|buurvrouw|moeder|bruid|passant|snuffelaar|lezer|voerder|docent|Reiziger|Bewoner|Keukenchef Zoep|Planner Hunze Vrachtvervoer)$/;
+const MEN = [
+  'Achird',
+  'Charon',
+  'Sadachbia',
+  'Umbriel',
+  'Sadaltager',
+  'Iapetus',
+  'Algieba',
+  'Zubenelgenubi',
+  'Alnilam',
+  'Schedar',
+  'Puck',
+  'Rasalgethi',
+];
+const WOMEN = [
+  'Sulafat',
+  'Vindemiatrix',
+  'Autonoe',
+  'Kore',
+  'Laomedeia',
+  'Despina',
+  'Leda',
+  'Erinome',
+  'Aoede',
+  'Gacrux',
+];
 const hashOf = (s) => crypto.createHash('sha1').update(s).digest();
 
 function voiceOf(l) {
@@ -46,11 +77,20 @@ function voiceOf(l) {
       .map((w) => (w.length > 3 && !/^(Boer|Boerin|Meneer|Mevrouw|Visboer|Planner|Gids)$/.test(w) ? known(w) : null))
       .find(Boolean);
   if (found) return { ...found, who: speaker };
-  if (speaker === 'radio') return { voice: 'Achernar', who: speaker, style: styleOf('Nederlandse radionieuwslezeres', 'zakelijk, zomers', ACCENT) };
+  if (speaker === 'radio')
+    return {
+      voice: 'Achernar',
+      who: speaker,
+      style: styleOf('Nederlandse radionieuwslezeres', 'zakelijk, zomers', ACCENT),
+    };
   const female = l.female ?? FEMALE.test(speaker);
   const pool = female ? WOMEN : MEN;
   const voice = pool[hashOf(speaker)[0] % pool.length];
-  return { voice, who: speaker, style: styleOf(`${female ? 'woman' : 'man'} from Groningen (${speaker})`, 'natuurlijk, in het moment', ACCENT) };
+  return {
+    voice,
+    who: speaker,
+    style: styleOf(`${female ? 'woman' : 'man'} from Groningen (${speaker})`, 'natuurlijk, in het moment', ACCENT),
+  };
 }
 
 const slug = (s) =>
@@ -65,7 +105,8 @@ const lower = new Map();
 for (const bank of BANKS) {
   const file = path.join(REPO, `game/audio/voicelines/${bank}/manifest.json`);
   if (!fs.existsSync(file)) continue;
-  for (const [key, e] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) lower.set(key.toLowerCase(), { ...e, bank });
+  for (const [key, e] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))))
+    lower.set(key.toLowerCase(), { ...e, bank });
 }
 
 const jobs = new Map();
@@ -106,7 +147,8 @@ if (aliases.length) {
   fs.writeFileSync(file, JSON.stringify(man, null, 0));
 }
 const out = [...jobs.values()];
-if (out.length) fs.writeFileSync(path.join(REPO, 'scripts/tts_jobs_godot_gaten.json'), `${JSON.stringify(out, null, 1)}\n`);
+if (out.length)
+  fs.writeFileSync(path.join(REPO, 'scripts/tts_jobs_godot_gaten.json'), `${JSON.stringify(out, null, 1)}\n`);
 const chars = out.reduce((n, j) => n + j.text.length, 0);
 const usd = out.reduce((n, j) => n + (0.6 + j.text.length / 14) * 0.00015, 0);
 console.log(`${out.length} clips, ${chars} chars, ${aliases.length} aliases, estimate $${usd.toFixed(3)}`);

@@ -7,14 +7,24 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
-const list = (dir) => fs.readdirSync(path.join(REPO, dir), { recursive: true }).map(String).filter((f) => f.endsWith('.json'));
+const list = (dir) =>
+  fs
+    .readdirSync(path.join(REPO, dir), { recursive: true })
+    .map(String)
+    .filter((f) => f.endsWith('.json'));
 
 export const BANKS = ['lines', 'radio', 'atc', 'jobs', 'sms', 'hints', 'story', 'banter', 'dayroutine', 'loopbaan'];
 
 // the same table as VoiceIndex.Aliases
 export const ALIASES = {
-  Tessa: 'Anita', Berend: 'Berend Bos', Jelle: 'Jelle Terpstra', Verteller: 'Anita',
-  Bert: 'Duivenmelker Bert', Dries: 'Chauffeur Dries Oltmans', Veldkamp: 'Meneer Veldkamp', 'Rikus (radio)': 'Rikus',
+  Tessa: 'Anita',
+  Berend: 'Berend Bos',
+  Jelle: 'Jelle Terpstra',
+  Verteller: 'Anita',
+  Bert: 'Duivenmelker Bert',
+  Dries: 'Chauffeur Dries Oltmans',
+  Veldkamp: 'Meneer Veldkamp',
+  'Rikus (radio)': 'Rikus',
 };
 
 export function texts() {
@@ -76,8 +86,25 @@ export function godotLines() {
   }
   const name = (id) => T[id] ?? id;
   const known = new Set([
-    ...Object.keys(T).filter((k) => k.startsWith('speaker.')).map((k) => T[k]),
-    'Klant', 'Reiziger', 'Bewoner', 'Gast', 'Magazijnier', 'Passagier', 'Kustwacht hier', 'Meeuw', 'Eerstejaars', 'Fatbiker', 'Chauffeur', 'Zeehond', 'Museum', 'Roelfien (radio)', 'Jelmer', 'Durk',
+    ...Object.keys(T)
+      .filter((k) => k.startsWith('speaker.'))
+      .map((k) => T[k]),
+    'Klant',
+    'Reiziger',
+    'Bewoner',
+    'Gast',
+    'Magazijnier',
+    'Passagier',
+    'Kustwacht hier',
+    'Meeuw',
+    'Eerstejaars',
+    'Fatbiker',
+    'Chauffeur',
+    'Zeehond',
+    'Museum',
+    'Roelfien (radio)',
+    'Jelmer',
+    'Durk',
   ]);
   /** A line of a notice or balloon: the name in front is the speaker, the rest is said. */
   function shown(group, id, speaker, female = null) {
@@ -106,8 +133,11 @@ export function godotLines() {
   // side stories
   for (const [, d] of story)
     for (const scene of d.scenes ?? [])
-      for (const l of scene.lines ?? []) if (!l.clip) add(scene.id.includes(':') ? 'side' : 'story', name(l.speaker), T[l.text]);
-  for (const id of ids(/^sidestory\.[a-z]+\.(stage\d+\.(question|reply\d+)|bark\d+)$|^sidefollow\.[a-z]+\.(visit|call)$|^sidestory\.[a-z]+\.message$/))
+      for (const l of scene.lines ?? [])
+        if (!l.clip) add(scene.id.includes(':') ? 'side' : 'story', name(l.speaker), T[l.text]);
+  for (const id of ids(
+    /^sidestory\.[a-z]+\.(stage\d+\.(question|reply\d+)|bark\d+)$|^sidefollow\.[a-z]+\.(visit|call)$|^sidestory\.[a-z]+\.message$/,
+  ))
     shown('side', id, sideOf[id.split('.')[1]] ?? 'Anita');
 
   // side jobs
@@ -117,20 +147,35 @@ export function godotLines() {
     f(o);
     for (const v of Object.values(o)) walk(v, f);
   };
-  walk(flavor, (o) => { if (o.boss && Array.isArray(o.intro)) for (const id of o.intro) add('boss', name(o.boss), T[id]); });
-  for (const id of ids(/^sidejobs\.flavor\.[a-z]+\.beat\.client\.\d+$|^sidejobs\.fare\..+\.board$/)) shown('client', id, '~m');
+  walk(flavor, (o) => {
+    if (o.boss && Array.isArray(o.intro)) for (const id of o.intro) add('boss', name(o.boss), T[id]);
+  });
+  for (const id of ids(/^sidejobs\.flavor\.[a-z]+\.beat\.client\.\d+$|^sidejobs\.fare\..+\.board$/))
+    shown('client', id, '~m');
 
   // messages of characters: read aloud (VoiceIndex.TryFindMessage)
   const messages = [];
-  for (const [, d] of story) walk(d, (o) => { if (typeof o.from === 'string' && typeof o.text === 'string') messages.push([o.from, o.text]); });
-  walk(read('godot/data-src/town/town.json'), (o) => { if (typeof o.from === 'string' && typeof o.text === 'string') messages.push([o.from, o.text]); });
+  for (const [, d] of story)
+    walk(d, (o) => {
+      if (typeof o.from === 'string' && typeof o.text === 'string') messages.push([o.from, o.text]);
+    });
+  walk(read('godot/data-src/town/town.json'), (o) => {
+    if (typeof o.from === 'string' && typeof o.text === 'string') messages.push([o.from, o.text]);
+  });
   for (const id of ids(/^beppe\.(echo\..+|invite)$/)) messages.push(['speaker.tammo', id]);
   for (const id of ids(/^beppe\.echo\.e-m16$/)) messages.push(['speaker.tessa', id]);
   for (const id of ids(/^story\.jelle\.offer\.\d+$/)) messages.push(['speaker.jelle-terpstra', id]);
   for (const [from, id] of messages) {
     if (!T[id] || /^(diary|echo\.paper|worldend)/.test(id)) continue;
     const sender = name(from).trim().split(/[·(]/)[0].trim();
-    add('message', sender, T[id].replace(/^KIEKDOAR( MELDT)?:[ ]*/i, '').replace(/[ ]*[(][+]?€[ ]?[0-9.,]+[)]$/, '').trim());
+    add(
+      'message',
+      sender,
+      T[id]
+        .replace(/^KIEKDOAR( MELDT)?:[ ]*/i, '')
+        .replace(/[ ]*[(][+]?€[ ]?[0-9.,]+[)]$/, '')
+        .trim(),
+    );
   }
 
   // notices, briefing, edges, rival, calls and the rest: said as they stand on screen
@@ -141,7 +186,12 @@ export function godotLines() {
   for (const id of ids(/^business\.rival\.quote\./)) add('rival', 'Anita', T[id], 'text');
   for (const id of ids(/^phone\.react\./)) {
     const who = id.split('.')[3];
-    add('react', { berend: 'Berend Bos', buddy: 'Anita', garage: 'Henk', jelle: 'Jelle Terpstra', mam: 'Mam' }[who] ?? 'Anita', T[id], 'text');
+    add(
+      'react',
+      { berend: 'Berend Bos', buddy: 'Anita', garage: 'Henk', jelle: 'Jelle Terpstra', mam: 'Mam' }[who] ?? 'Anita',
+      T[id],
+      'text',
+    );
   }
   for (const id of ids(/^vervoer\.back\./)) shown('other', id, 'Anita');
   shown('other', 'folk.conductor.fine', '~m');
@@ -158,7 +208,10 @@ export function godotLines() {
 
   // thuisdagen and the pools that name a speaker
   const voice = read('godot/data-src/audio/voice.json');
-  walk(voice.routine, (o) => { if (typeof o.w === 'string' && typeof o.t === 'string') add('routine', o.w, T[o.t] ?? (o.t.includes(' ') ? o.t : undefined)); });
+  walk(voice.routine, (o) => {
+    if (typeof o.w === 'string' && typeof o.t === 'string')
+      add('routine', o.w, T[o.t] ?? (o.t.includes(' ') ? o.t : undefined));
+  });
   for (const id of ids(/^audio\.talk\.cowSays\./)) add('radio', 'Koe Grietje', T[id]);
   for (const id of ids(/^audio\.news\./)) add('radio', 'radio', T[id], 'text');
   const moments = read('godot/data-src/economy/moments.json');
@@ -174,5 +227,7 @@ export function godotLines() {
 
 export function godotGaps() {
   const { find, findText } = index();
-  return godotLines().filter((l) => !(l.by === 'text' ? findText(l.text) || find(l.speaker, l.text) : find(l.speaker, l.text)));
+  return godotLines().filter(
+    (l) => !(l.by === 'text' ? findText(l.text) || find(l.speaker, l.text) : find(l.speaker, l.text)),
+  );
 }
