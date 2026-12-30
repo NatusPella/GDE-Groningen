@@ -303,6 +303,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             material.SetShaderParameter("live_poses", _ragdolls.Textures[r]);
             material.SetShaderParameter("upper_mask", _upperMask);
             material.SetShaderParameter("hips_bone", _hips);
+            var (wrist, palm) = BagPalm(rig);
+            material.SetShaderParameter("bag_pivot", rig.Pose(0, wrist).AffineInverse() * palm);
             foreach (var (uniform, bone) in (ReadOnlySpan<(string, string)>)[("abdomen", "Abdomen"), ("neck", "Neck"), ("head", "Head")])
             {
                 var index = Array.IndexOf(rig.BoneNames, bone);
@@ -620,17 +622,22 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     // a bag hangs in the left hand, so the right one stays free; its mesh is already turned like the figure
     private static Grip BagGrip(CharacterRig bones)
     {
-        var bone = Array.IndexOf(bones.BoneNames, "WristL");
-        var rest = bones.Pose(0, bone);
-        var hand = rest * bones.BindPositions[bone];
-        var elbow = Array.IndexOf(bones.BoneNames, "LowerArmL");
-        var palm = hand + (hand - bones.Pose(0, elbow) * bones.BindPositions[elbow]).Normalized() * 0.075f;
-        var back = rest.AffineInverse();
+        var (bone, palm) = BagPalm(bones);
+        var back = bones.Pose(0, bone).AffineInverse();
         return new Grip(bone, (x, y, z) =>
         {
             var p = back * (palm + new Vector3(x, y, z));
             return (p.X, p.Y, p.Z);
         });
+    }
+
+    // the left wrist and the palm below it in the idle pose
+    private static (int Bone, Vector3 Palm) BagPalm(CharacterRig bones)
+    {
+        var bone = Array.IndexOf(bones.BoneNames, "WristL");
+        var hand = bones.Pose(0, bone) * bones.BindPositions[bone];
+        var elbow = Array.IndexOf(bones.BoneNames, "LowerArmL");
+        return (bone, hand + (hand - bones.Pose(0, elbow) * bones.BindPositions[elbow]).Normalized() * 0.075f);
     }
 
     /// <summary>Where a carried thing sits: in the right hand or on the ground before the feet, upright in the idle pose.</summary>
