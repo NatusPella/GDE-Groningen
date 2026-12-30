@@ -342,21 +342,24 @@ public partial class Main
         if (PartsAction(at) is { } part) At("part", ax, ay, 1.1).Add(Way(part, icon: "package"));
         if (ParkingAction(at) is { } parking) At("parking", ax, ay, 1.3).Add(Way(parking, icon: "coins"));
         if (!Carried) CollectDeeds(guest, status);
+        // the racks and parked cars of the Forum, also under its roof
+        if (UnderRoof && InForum(at.X, at.Y, _walkZ) && SceneryAction(at) is { } stored) At("scenery", ax, ay, 1.4).Add(Way(stored, icon: "car"));
         // the cars, trains and buses outside are not offered through a wall, and in a game the car next to it waits
         if (UnderRoof || guest is null && _session.Activities.RunOf(Me) is not null) return;
         CollectEnter(guest, at);
+        var police = guest is null ? PoliceAction(at) : status?.Near.Police is { } unit ? TakePolice(at, unit, status.Near.PoliceHorse) : null;
+        if (police is { } seize) At("police", ax, ay, 1.9).Add(Way(seize, icon: "car"));
+        if (SceneryAction(at) is { } scenery) At("scenery", ax, ay, 1.4).Add(Way(scenery, icon: "car"));
         if (RackBikeAction(at) is { } rack) At("rack", ax, ay, 1.2, name: T("interact.bike")).Add(Way(rack, icon: "loop-fiets"));
         if (LineShiftAction(at) is { } shift) At("shift", ax, ay, 2.2).Add(Way(shift, icon: "bus"));
-        if ((guest is null ? _street.CarToTake(at) : status?.Near.Car) is { } taken)
+        (long Car, bool Bike)? passing = guest is null ? _street.CarToTake(at) : status?.Near.Car is { } id ? (id, status.Near.Bike) : null;
+        if (passing is var (taken, bike))
         {
             var (x, y) = (ax, ay);
             foreach (var car in _session.Traffic.Vehicles)
                 if (car.Id == taken) (x, y) = (car.Position.X, car.Position.Y);
-            At($"traffic:{taken}", x, y, 1.9, name: T("interact.car")).Add(Way((T("street.take"), () =>
-            {
-                Send(new TakeTrafficCar(Me, taken));
-                _audio?.PlayCarDoor(at);
-            }), icon: "car"));
+            At($"traffic:{taken}", x, y, 1.9, name: T(bike ? "interact.bike" : "interact.car"))
+                .Add(Way(TakeFromTraffic(at, taken, bike), icon: bike ? "loop-fiets" : "car"));
         }
         var train = guest is null ? _session.Trains?.BoardableNear(at) : status?.Near.Train;
         if (train is { } t) At("train", ax, ay, 2.4).Add(Way((T("ui.train.board"), () => Send(new BoardTrainCommand(Me, t))), icon: "bus"));

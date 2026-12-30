@@ -735,6 +735,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Dictionary<(MultiMesh, int), Transform3D> _stood = [];
     private readonly HashSet<long> _down = [];
 
+    /// <summary>Bicycles of a building or a scene, drawn and taken like those of the streets.</summary>
+    public void SetScenery(object owner, IReadOnlyList<VehicleModels.ParkedBikes.Parked> bikes) => _bikes.Set(owner, bikes);
+
+    public VehicleModels.ParkedBikes.Parked? BikeNear(double x, double y, double height, double reach) => _bikes.Nearest(x, y, height, reach, _down);
+
+    /// <summary>The colour variant a loaded prop stands in, or null.</summary>
+    public Color? TintOf(long key)
+    {
+        if (!_furniture.TryGetValue(key, out var list)) return null;
+        foreach (var s in list)
+            if (s.Multi is { UseCustomData: true } multi) return multi.GetInstanceCustomData(s.Index);
+        return null;
+    }
+
     private void Park(Cell cell, InstanceKind kind, Instance[] items)
     {
         var parked = new VehicleModels.ParkedBikes.Parked[items.Length];

@@ -129,7 +129,8 @@ public partial class Main
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
-        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
+        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y))
+            { Scenery = _streamer.SetScenery });
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);

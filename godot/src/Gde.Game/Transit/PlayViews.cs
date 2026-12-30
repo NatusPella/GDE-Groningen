@@ -44,7 +44,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
         root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
         AddChild(_pigeons = new PigeonScene(session, texts));
-        AddChild(_camera = new Camera3D { Far = 32000, Fov = 70 });
+        AddChild(_camera = new Camera3D { Near = 0.2f, Far = 32000, Fov = 70 });
         AddChild(_glider = Glider());
         AddChild(_bird = Model(new Color(0.55f, 0.57f, 0.62f), (new Vector3(0.16f, 0.16f, 0.36f), Vector3.Zero), (new Vector3(0.62f, 0.03f, 0.14f), new Vector3(0, 0.05f, 0)),
             (new Vector3(0.1f, 0.1f, 0.1f), new Vector3(0, 0.1f, -0.22f))));

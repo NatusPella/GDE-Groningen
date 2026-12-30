@@ -92,6 +92,12 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
     // a blast throws over what stands around it, also what a car would only bend
     public void On(IEvent happened, SimContext context)
     {
+        // taken scenery is left out like something knocked over, without anything that tumbles
+        if (happened is SceneryTaken taken)
+        {
+            _broken[taken.Key] = new BrokenProp(taken.Key, taken.Where.X, taken.Where.Y, 0, 0, -1, context.Tick);
+            Version++;
+        }
         if (happened is not Gde.Combat.Explosion blast || !blast.Carbid && blast.Where.Height >= 3.5) return;
         var reach = 5 * (blast.Carbid ? 1.15 : 0.42);
         _near.Clear();

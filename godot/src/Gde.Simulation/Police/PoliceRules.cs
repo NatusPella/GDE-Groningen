@@ -20,6 +20,11 @@ public readonly record struct WantedLevel(double SearchRadius, double Shrink, do
 /// <summary>The numbers of the JavaScript game and the pure rules on them.</summary>
 public static class PoliceRules
 {
+    private static readonly string[] CarModels = ["politie", "achtervolger", "surveillant"];
+
+    /// <summary>The force drives three models (game/js/vehicle.js, POLICE_MODELLEN); a unit keeps its own.</summary>
+    public static string CarModel(long unit) => CarModels[(int)(Math.Abs(unit) % CarModels.Length)];
+
     public const int MaxStars = 5;
 
     private static readonly WantedLevel[] Levels =

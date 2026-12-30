@@ -10,7 +10,7 @@ public sealed partial class ArrivalShot : Node3D
 {
     private const double Seconds = 4.5;
 
-    private readonly Camera3D _camera = new() { Fov = 60, Far = 4000 };
+    private readonly Camera3D _camera = new() { Fov = 60, Near = 0.5f, Far = 4000 };
     private Camera3D? _previous;
     private Vector3 _target;
     private float _heading;

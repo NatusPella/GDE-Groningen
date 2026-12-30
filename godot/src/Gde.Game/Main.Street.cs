@@ -185,7 +185,7 @@ public partial class Main
         switch (happened)
         {
             case TrafficCarTaken taken when taken.Player == Me:
-                _hud?.Say("street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
+                _hud?.Say(taken.Bike ? "street.victim.bike." + (1 + (taken.Variant & 1)) : "street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
                 break;
             case Gde.Story.StepCompleted done when done.Player == Me:
                 _day.Mission();

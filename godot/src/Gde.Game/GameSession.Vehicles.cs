@@ -152,7 +152,7 @@ public sealed partial class GameSession
         /// <summary>The price classes of economy.js PAWN_RESALE.</summary>
         public static string ResaleClass(VehicleSpec spec) => spec.Id switch
         {
-            "politie" => "police",
+            "politie" or "achtervolger" or "surveillant" => "police",
             "escapade" => "escort",
             "fatbike" => "fatbike",
             "mug" or "knakker" or "pienter" or "roestbak" => "hatch",

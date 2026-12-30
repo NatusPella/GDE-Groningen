@@ -23,7 +23,11 @@ public partial class Main
 
     private void SetupForum()
     {
-        AddChild(_forum = new ForumView(_texts, _session.World.GroundHeight) { Catalog = _session.VehicleCatalog });
+        AddChild(_forum = new ForumView(_texts, _session.World.GroundHeight)
+        {
+            Catalog = _session.VehicleCatalog, Scenery = _streamer.SetScenery, Taken = key => _session.Breakables.Broken.ContainsKey(key),
+        });
+        _streamer.SetScenery("museum", Landmarks.CanalBikes.All(_session.World.GroundHeight));
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_forumPrompt);

@@ -238,6 +238,24 @@ public partial class Main
     private readonly Driving.CameraBlend _blend = new();
     private Transform3D _rawCamera, _shownCamera;
 
+    // The depth buffer is 24 bit (Godot takes D24S8 where the card has it), so reverse-Z does not help and the step
+    // between two depths is about d² / (near × 2²⁴). With the engine's 5 cm near plane that is 11 cm at 300 m: road
+    // paint, paving and water flicker in the distance. The near plane therefore stands as far out as the view allows.
+    private const double NearClose = 0.08, NearFollow = 0.25, NearHigh = 1.5;
+
+    private void SetNearPlane()
+    {
+        if (_vr is not null) return;
+        var near = NearClose;
+        if (!InCabin && !FirstPerson && !UnderRoof)
+        {
+            var height = _camera.Position.Y - _session.World.Terrain!.TerrainHeight(_originX + _camera.Position.X, _originY + _camera.Position.Z);
+            // high above everything nothing comes close but what one flies in, ten metres off
+            near = Math.Clamp(height * 0.02, NearFollow, NearHigh);
+        }
+        _camera.Near = (float)near;
+    }
+
     // getting in or out and another view ease over instead of jumping
     private void PlaceCamera(double delta)
     {

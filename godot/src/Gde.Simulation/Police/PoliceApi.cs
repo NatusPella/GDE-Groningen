@@ -108,6 +108,6 @@ public static class PoliceText
         TicketRefused = new("police.ticket.refused"), CameraDownUnseen = new("police.camera.downUnseen"),
         WhyCamera = new("police.why.camera"), WhyTrafficLight = new("police.why.trafficLight"),
         WhyCashVan = new("police.why.cashVan"), WhyMoped = new("police.why.moped"), TunedMoped = new("police.moped.tuned"),
-        CashVanOpen = new("police.cashVan.open"), CashVanTaken = new("police.cashVan.taken"), CashVanFull = new("police.cashVan.full"),
+        WhyStoleCar = new("police.why.stoleCopCar"), CashVanOpen = new("police.cashVan.open"), CashVanTaken = new("police.cashVan.taken"), CashVanFull = new("police.cashVan.full"),
         CashVanLootReason = new("police.cashVan.reason"), LootSeized = new("police.loot.seized");
 }

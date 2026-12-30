@@ -67,7 +67,7 @@ public partial class PhotoMode : Node
 
     public override void _Ready()
     {
-        AddChild(_camera = new Camera3D { Far = 32000 });
+        AddChild(_camera = new Camera3D { Near = 0.2f, Far = 32000 });
         AddChild(_overlay = new CanvasLayer { Layer = 20, Visible = false });
         _paint = new ShaderMaterial { Shader = new Shader { Code = Shader } };
         var filter = new ColorRect { Material = _paint, MouseFilter = Control.MouseFilterEnum.Ignore };
