@@ -5,8 +5,9 @@ using Godot;
 namespace Gde.Game.Photo;
 
 /// <summary>
-/// The photo mode (game/js/fotomodus.js): a free camera near the player, a filter over the picture and a photo saved on this
-/// computer. Everything else on screen is hidden. Nothing leaves the computer.
+/// The photo mode (game/js/fotomodus.js): a free camera near the player, a filter over the picture, depth of field, the
+/// position of the sun, a postcard frame and a photo saved on this computer. Everything else on screen is hidden. Nothing
+/// leaves the computer, and the sun only moves in the picture of this player: the clock of the game stays as it is.
 /// </summary>
 public partial class PhotoMode : Node
 {
@@ -17,7 +18,8 @@ public partial class PhotoMode : Node
     private static readonly (string Word, string Key, string Pad)[] Keys =
     [
         ("walk", "{WASD}", "lstick"), ("look", "{MOUSE}", "rstick"), ("up", "{SPATIE}", ""), ("down", "input.key.ctrl", ""),
-        ("faster", "input.key.shift", ""), ("zoom", "{WHEEL}", ""), ("shot", "{LMB}", "a"), ("filter", "F", "x"), ("hide", "B", "y"),
+        ("faster", "input.key.shift", ""), ("zoom", "{WHEEL}", ""), ("shot", "{LMB}", "a"), ("filter", "F", "x"), ("blur", "R", "up"),
+        ("sun", "Q / E", "lb"), ("card", "C", "down"), ("hide", "B", "y"),
         ("home", "H", ""), ("folder", "O", "view"), ("stop", "{ESC}", "b"),
     ];
 
@@ -47,6 +49,11 @@ public partial class PhotoMode : Node
         }
         """;
 
+    // depth of field: how much goes soft behind (and, at the strongest, in front of) the player
+    private static readonly (string Name, float Amount, bool Near)[] Blurs =
+        [("photo.blur.off", 0, false), ("photo.blur.soft", 0.06f, false), ("photo.blur.strong", 0.14f, true)];
+    private const double SunStep = 0.5;
+
     private readonly List<CanvasLayer> _hidden = [];
     private Func<string, string> _text = null!;
     private Camera3D _camera = null!;
@@ -55,6 +62,14 @@ public partial class PhotoMode : Node
     private ShaderMaterial _paint = null!;
     private Label _note = null!;
     private HFlowContainer _help = null!;
+    private Control _card = null!;
+    private readonly CameraAttributesPractical _lens = new();
+    private Vector3 _subject;
+    private int _blur;
+    private double _clockHour;
+
+    /// <summary>The hour the sun of the picture stands at; null follows the clock of the game.</summary>
+    public double? SunHour { get; private set; }
     private bool _pad;
     private Vector3 _home, _at;
     private float _yaw, _pitch, _fov;
@@ -67,12 +82,13 @@ public partial class PhotoMode : Node
 
     public override void _Ready()
     {
-        AddChild(_camera = new Camera3D { Far = 32000 });
+        AddChild(_camera = new Camera3D { Near = 0.2f, Far = 32000 });
         AddChild(_overlay = new CanvasLayer { Layer = 20, Visible = false });
         _paint = new ShaderMaterial { Shader = new Shader { Code = Shader } };
         var filter = new ColorRect { Material = _paint, MouseFilter = Control.MouseFilterEnum.Ignore };
         _overlay.AddChild(filter);
         filter.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _overlay.AddChild(_card = Postcard(_text("photo.card.greeting")));
         _overlay.AddChild(_help = new HFlowContainer { Theme = UiTheme.Theme, Alignment = FlowContainer.AlignmentMode.Center,
             MouseFilter = Control.MouseFilterEnum.Ignore });
         _help.AddThemeConstantOverride("h_separation", 15);
@@ -99,11 +115,48 @@ public partial class PhotoMode : Node
         return label;
     }
 
-    public void Enter(Camera3D from)
+    // a white border with a greeting, as on a postcard; part of the picture, so it lies under the help
+    private static Control Postcard(string greeting)
+    {
+        var card = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Theme = UiTheme.Theme };
+        card.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var words = new Label { Text = greeting, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        UiTheme.Face(words, "font", UiTheme.Condensed);
+        UiTheme.Tint(words, "font_color", UiTheme.Ink);
+        UiTheme.Tint(words, "font_shadow_color", UiTheme.Pink);
+        card.AddChild(words);
+        float Edge() => Mathf.Round(card.Size.Y * 0.035f);
+        float Foot() => Mathf.Round(card.Size.Y * 0.14f);
+        card.Resized += () =>
+        {
+            var size = (int)(card.Size.Y * 0.075f);
+            UiTheme.SetSize(words, Math.Max(8, size));
+            words.AddThemeConstantOverride("shadow_offset_x", Math.Max(1, size / 20));
+            words.AddThemeConstantOverride("shadow_offset_y", Math.Max(1, size / 24));
+            words.Position = new Vector2(0, card.Size.Y - Foot());
+            words.Size = new Vector2(card.Size.X, Foot());
+            card.QueueRedraw();
+        };
+        card.Draw += () =>
+        {
+            var (w, h, edge, foot) = (card.Size.X, card.Size.Y, Edge(), Foot());
+            card.DrawRect(new Rect2(0, 0, w, edge), UiTheme.Paper);
+            card.DrawRect(new Rect2(0, 0, edge, h), UiTheme.Paper);
+            card.DrawRect(new Rect2(w - edge, 0, edge, h), UiTheme.Paper);
+            card.DrawRect(new Rect2(0, h - foot, w, foot), UiTheme.Paper);
+            card.DrawRect(new Rect2(edge, edge, w - 2 * edge, h - edge - foot), UiTheme.Ink, false, 2);
+        };
+        return card;
+    }
+
+    /// <summary>Starts the mode; the subject is who the lens keeps sharp, the hour that of the clock.</summary>
+    public void Enter(Camera3D from, Vector3 subject, double hour)
     {
         if (Active) return;
         Active = true;
         (_home, _at, _fov, _filter) = (from.GlobalPosition, from.GlobalPosition, from.Fov, 0);
+        (_subject, _clockHour, _blur, SunHour, _card.Visible) = (subject, hour, 0, null, false);
+        Focus();
         var forward = -from.GlobalBasis.Z;
         (_yaw, _pitch) = (Mathf.Atan2(-forward.X, -forward.Z), Mathf.Asin(forward.Y));
         _camera.MakeCurrent();
@@ -175,6 +228,7 @@ public partial class PhotoMode : Node
         if (!Active) return;
         Active = false;
         _overlay.Visible = false;
+        SunHour = null;
         foreach (var layer in _hidden)
             if (IsInstanceValid(layer)) layer.Visible = true;
         _hidden.Clear();
@@ -222,6 +276,15 @@ public partial class PhotoMode : Node
             Say(_text(Filters[_filter].Name));
         }
         else if (key == Key.Enter || pad == JoyButton.A) Shoot();
+        else if (key == Key.R || pad == JoyButton.DpadUp)
+        {
+            _blur = (_blur + 1) % Blurs.Length;
+            Focus();
+            Say(_text(Blurs[_blur].Name));
+        }
+        else if (key == Key.Q || pad == JoyButton.LeftShoulder) Sun(-SunStep);
+        else if (key == Key.E || pad == JoyButton.RightShoulder) Sun(SunStep);
+        else if (key == Key.C || pad == JoyButton.DpadDown) _card.Visible = !_card.Visible;
         else if (key == Key.B || pad == JoyButton.Y) _help.Visible = !_help.Visible;
         else if (key == Key.H) _at = _home;
         else if (key == Key.O || pad == JoyButton.Back)
@@ -230,6 +293,30 @@ public partial class PhotoMode : Node
             OS.ShellOpen(Folder);
         }
         return false;
+    }
+
+    private void Sun(double step)
+    {
+        // on the half hour, round the clock
+        var hour = Math.Round(((SunHour ?? _clockHour) + step) / SunStep) * SunStep;
+        SunHour = (hour % 24 + 24) % 24;
+        var minutes = (int)Math.Round(SunHour.Value * 60);
+        Say(string.Format(_text("photo.sun"), $"{minutes / 60:00}:{minutes % 60:00}"));
+    }
+
+    // the lens keeps what is at the distance of the player sharp, also while the camera moves
+    private void Focus()
+    {
+        var (_, amount, near) = Blurs[_blur];
+        _camera.Attributes = _blur == 0 ? null : _lens;
+        if (_blur == 0) return;
+        var forward = -_camera.GlobalBasis.Z;
+        var distance = (_subject - _camera.GlobalPosition).Dot(forward);
+        // looking away from the player: sharp at a comfortable distance
+        if (distance < 2) distance = 12;
+        (_lens.DofBlurAmount, _lens.DofBlurFarEnabled, _lens.DofBlurNearEnabled) = (amount, true, near);
+        (_lens.DofBlurFarDistance, _lens.DofBlurFarTransition) = (distance * 1.3f, distance);
+        (_lens.DofBlurNearDistance, _lens.DofBlurNearTransition) = (distance * 0.6f, distance * 0.3f);
     }
 
     private void Apply()
@@ -291,6 +378,7 @@ public partial class PhotoMode : Node
         _camera.Position = _at;
         _camera.Rotation = new Vector3(_pitch, _yaw, 0);
         _camera.Fov = _fov;
+        if (_blur != 0) Focus();
     }
 
     private static float Stick(JoyAxis axis)

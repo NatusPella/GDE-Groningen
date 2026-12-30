@@ -1,4 +1,5 @@
 {
+  "vehicle.fuel_low": "De tank is bijna leeg. Stop bij een pomp om te tanken.",
   "vehicle.msg.locked": "Je morrelt aan het slot. Stap nog een keer in.",
   "vehicle.msg.lock_busy": "Nog even morrelen aan het slot.",
   "vehicle.msg.alarm": "Het alarm gaat af! Een buurman roept uit het raam: \"Zet dat ding uit!\"",

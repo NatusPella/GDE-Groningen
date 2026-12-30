@@ -5,8 +5,11 @@ namespace Gde.World;
 /// <summary>Where one built tile lives (index.json of the world).</summary>
 public sealed record WorldTile(string Key, int I, int J, string File, long Offset, int Length);
 
-/// <summary>One NAV row: a short road segment between two points, with what drivers and walkers need to know.</summary>
-public readonly record struct NavRow(NavNode A, NavNode B, double Length, double SpeedMps, Access Access, bool OneWay, bool Bridge, int Road, byte Rank, bool CyclePath);
+/// <summary>
+/// One NAV row: a short road segment between two points, with what drivers and walkers need to know. KeepRight: metres
+/// from the middle of a one way main road to the middle of its right hand lane, 0 on other roads.
+/// </summary>
+public readonly record struct NavRow(NavNode A, NavNode B, double Length, double SpeedMps, Access Access, bool OneWay, bool Bridge, int Road, byte Rank, bool CyclePath, float KeepRight = 0);
 
 /// <summary>What the simulation keeps of a tile.</summary>
 public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions, string[]? BuildingTypes = null, Point[][]? Water = null);
@@ -70,8 +73,8 @@ public sealed class WorldIndex
             f.Position = tile.Offset;
             f.ReadExactly(blob);
         }
-        var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Water) | Gdt.Section(JunctionSection));
-        var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav) : [];
+        var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Water) | Gdt.Section(JunctionSection) | Gdt.Section(Gdt.Roads));
+        var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav, tables.GetValueOrDefault(Gdt.Roads)) : [];
         Point[][] buildings = [];
         string[] types = [];
         if (tables.TryGetValue(Gdt.Buildings, out var b))
@@ -89,8 +92,18 @@ public sealed class WorldIndex
         return new TileContent(tile, roads, buildings, tables.GetValueOrDefault(JunctionSection), types, water);
     }
 
-    internal static NavRow[] Rows(Table nav)
+    private static Dictionary<int, float> KeepRight(Table? roads)
     {
+        var keep = new Dictionary<int, float>();
+        for (var r = 0; r < (roads?.Rows ?? 0); r++)
+            if (roads!.Get("oneway", r) is true && roads.Text("cat", r) == "major" && roads.Number("lanesFwd", r, 0) is var lanes and >= 2)
+                keep[(int)roads.Number("gid", r, -1)] = (float)((lanes - 1) / 2 * roads.Number("laneW", r, 3));
+        return keep;
+    }
+
+    internal static NavRow[] Rows(Table nav, Table? roads = null)
+    {
+        var keep = KeepRight(roads);
         var rows = new List<NavRow>(nav.Rows);
         for (var r = 0; r < nav.Rows; r++)
         {
@@ -99,7 +112,8 @@ public sealed class WorldIndex
             var cls = nav.Text("cls", r);
             byte rank = cls switch { "major" => 3, "normal" => 2, "minor" => 1, _ => 0 };
             rows.Add(new NavRow(new NavNode(p[0].X, p[0].Y), new NavNode(p[^1].X, p[^1].Y), nav.Number("len", r, 0), nav.Number("spd", r, 30),
-                (Access)(int)nav.Number("acc", r, 0), nav.Number("ow", r, 0) != 0, nav.Number("br", r, 0) != 0, (int)nav.Number("g", r, -1), rank, cls == "cycle"));
+                (Access)(int)nav.Number("acc", r, 0), nav.Number("ow", r, 0) != 0, nav.Number("br", r, 0) != 0, (int)nav.Number("g", r, -1), rank, cls == "cycle",
+                keep.GetValueOrDefault((int)nav.Number("g", r, -1))));
         }
         return [.. rows];
     }

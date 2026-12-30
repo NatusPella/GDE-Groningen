@@ -350,14 +350,27 @@ public partial class AtmosphereDirector : Node3D
 
         // a heatwave has a harsh, bleached sun: brighter, whiter and with hard contrast
         var heat = (float)weather.Summer.Heat * (1 - Math.Clamp(overcast * 2, 0, 1));
+        // a dry cloudy day has big heaps with blue between them; only rain closes the sky
+        var broken = overcast <= BrokenCover ? overcast : BrokenCover + (overcast - BrokenCover) * Math.Clamp(rain * 5, 0, 1);
         // a clear summer day: deep blue overhead, warm sun, rich colours; the low sun keeps the tints of the mood
-        var clear = (float)(Math.Clamp(1 - overcast * 2, 0, 1) * (1 - Math.Clamp(rain * 4, 0, 1)) * (1 - Math.Clamp(mist * 2, 0, 1))
-            * Math.Clamp((elevation - 8) / 22, 0, 1));
+        // fair weather with cumulus counts as clear: the sky between the clouds is just as blue
+        var clear = (float)(Math.Clamp((0.7f - broken) / 0.4f, 0, 1) * (1 - Math.Clamp(rain * 4, 0, 1)) * (1 - Math.Clamp(mist * 2, 0, 1))
+            * Math.Clamp((elevation - 6) / 16, 0, 1));
         _light.LightColor = mood.Sun.Lerp(WarmSun, clear * 0.6f).Lerp(HotSun, heat * 0.7f);
-        _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f) * (1 + 0.3f * heat);
+        // OpenGL adds a shadowed sun on the finished picture: much too bright on what it lights and dark beside it
+        _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f) * (1 + 0.3f * heat) * (_openGl ? 0.55f : 1);
         _environment.AmbientLightColor = mood.AmbientGround.Lerp(mood.AmbientSky, 0.7f).Lerp(Colors.White, flash * 0.6f);
         _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.875f * (1 + overcast * 0.2f * day) + flash;
+        if (_openGl) _environment.AmbientLightEnergy *= 1.6f;
         _environment.TonemapExposure = mood.Exposure * (1 + 0.07f * heat);
+        // a summer night is blue and readable, not black: the open sky and the moon fill the shade. Starts where the moon
+        // takes over the shadow light, so nothing jumps, and leaves day and dusk alone
+        var dark = (float)Sun.SmoothStep(-3, -10, elevation);
+        _environment.AmbientLightColor = _environment.AmbientLightColor.Lerp(MoonSky, 0.45f * dark);
+        _environment.AmbientLightEnergy *= 1 + 0.15f * dark;
+        _light.LightColor = _light.LightColor.Lerp(MoonLight, 0.5f * dark);
+        _light.LightEnergy *= 1 + 0.5f * dark;
+        _light.ShadowOpacity = 1 - 0.3f * dark;
 
         if (Film is { } film) Grade(film, camera, elevation);
 
@@ -378,7 +391,7 @@ public partial class AtmosphereDirector : Node3D
         var bleach = heat * day;
         fog = fog.Lerp(SummerFog, clear * 0.6f).Lerp(Bleached, bleach * 0.7f);
         // heat haze: the far streets and fields fade into a warm white
-        haze *= 1 + 1.8f * bleach;
+        haze *= 1 + 2.8f * bleach;
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
@@ -405,7 +418,7 @@ public partial class AtmosphereDirector : Node3D
         _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
         _vignette.SetShaderParameter("raster", (float)(grade.Halftone * strength));
         _environment.SsrEnabled = _level.Ssr && (weather.Wet > 0.15 || weather.Pool > 0.03);
-        _vignette.SetShaderParameter("strength", mood.Vignette);
+        _vignette.SetShaderParameter("strength", mood.Vignette * (1 - 0.45f * dark));
 
         var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
         _cloudOffset += wind * (float)delta * 0.025f;
@@ -423,10 +436,10 @@ public partial class AtmosphereDirector : Node3D
         if (Quality == QualityName.Ultra || (_skyWait -= delta) <= 0)
         {
             _skyWait = SkyInterval;
-            _skyMaterial.SetShaderParameter("zenith", mood.Zenith.Lerp(Grey(mood.Zenith), overcast * 0.7f)
+            _skyMaterial.SetShaderParameter("zenith", mood.Zenith.Lerp(Grey(mood.Zenith), broken * 0.7f)
                 .Lerp(SummerZenith, clear * 0.85f).Lerp(HotZenith, bleach * 0.75f));
-            _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), overcast * 0.6f)
-                .Lerp(SummerHorizon, clear * 0.85f).Lerp(Bleached, bleach * 0.85f));
+            _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), broken * 0.6f)
+                .Lerp(SummerHorizon, clear * 0.85f).Lerp(HotHorizon, bleach * 0.8f));
             _skyMaterial.SetShaderParameter("ground", fog);
             _skyMaterial.SetShaderParameter("glow", mood.Glow);
             _skyMaterial.SetShaderParameter("glow_strength", glow);
@@ -434,7 +447,8 @@ public partial class AtmosphereDirector : Node3D
             _skyMaterial.SetShaderParameter("sun_direction", sun);
             _skyMaterial.SetShaderParameter("moon_direction", moon);
             _skyMaterial.SetShaderParameter("night", night);
-            _skyMaterial.SetShaderParameter("cover", overcast);
+            // a summer sky is seldom empty: a few fair weather heaps even on the clearest day
+            _skyMaterial.SetShaderParameter("cover", Math.Max(broken, FairCover));
             _skyMaterial.SetShaderParameter("storm", Math.Clamp((rain - 0.2f) * 1.6f, 0, 1));
             // only Forward+ draws the volume: OpenGL has no quarter resolution pass (a black sky) and Mobile
             // gives dark blotches, so both keep the flat clouds
@@ -469,7 +483,8 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
         RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);
         RenderingServer.GlobalShaderParameterSet("gde_heat", heat);
-        RenderingServer.GlobalShaderParameterSet("gde_drought", (float)weather.Drought);
+        // straw belongs to the hot days; a clear summer day after one stays mostly green
+        RenderingServer.GlobalShaderParameterSet("gde_drought", (float)weather.Drought * (0.4f + 0.6f * Math.Min(1, heat * 2)));
         RenderingServer.GlobalShaderParameterSet("gde_soak", Indoors ? 0f : (float)weather.Wet);
         _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors;
         if (_haze.Visible)
@@ -533,8 +548,11 @@ public partial class AtmosphereDirector : Node3D
     public float HazeShare { get; set; } = 1;
 
     private static readonly Color Bleached = new(0.95f, 0.89f, 0.74f), HotZenith = new(0.45f, 0.64f, 0.82f), HotSun = new(1, 0.9f, 0.68f);
+    private static readonly Color MoonSky = new(0.4f, 0.54f, 0.86f), MoonLight = new(0.68f, 0.78f, 1);
     private static readonly Color SummerZenith = new(0.1f, 0.34f, 0.78f), SummerHorizon = new(0.55f, 0.76f, 0.95f),
-        SummerFog = new(0.68f, 0.81f, 0.93f), WarmSun = new(1, 0.93f, 0.8f);
+        SummerFog = new(0.68f, 0.81f, 0.93f), WarmSun = new(1, 0.93f, 0.8f),
+        HotHorizon = new(0.75f, 0.85f, 0.95f);
+    private const float FairCover = 0.22f, BrokenCover = 0.42f;
 
     private static Color Grey(Color c)
     {

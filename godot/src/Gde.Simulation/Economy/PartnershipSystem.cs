@@ -135,8 +135,11 @@ public sealed class PartnershipSystem(WalletSystem wallet) : ISystem, Gde.Saving
     {
         var shares = new JsonObject();
         foreach (var (player, money) in _shares) shares[player.ToString(System.Globalization.CultureInfo.InvariantCulture)] = new JsonObject { ["money"] = money };
+        var invites = new JsonArray([.. _invites.OrderBy(i => i.Key.Value).Select(i => (JsonNode)new JsonArray(i.Key.Value, i.Value.Value))]);
         return new JsonObject
         {
+            // a guest sees the invitation in this
+            ["invites"] = invites,
             ["groups"] = new JsonArray([.. _groups.Select(g => (JsonNode)new JsonArray([.. g.Members.Select(m => (JsonNode)m)]))]),
             ["shares"] = shares,
         };
@@ -151,6 +154,8 @@ public sealed class PartnershipSystem(WalletSystem wallet) : ISystem, Gde.Saving
         _shares.Clear();
         _invites.Clear();
         var saved = SaveJson.Reparse(data);
+        foreach (var row in (saved["invites"] as JsonArray ?? []).OfType<JsonArray>().Where(r => r.Count == 2))
+            _invites[new PlayerId((int)SaveJson.Long(row[0]))] = new PlayerId((int)SaveJson.Long(row[1]));
         foreach (var members in (saved["groups"] as JsonArray ?? []).OfType<JsonArray>())
         {
             var group = new Group();

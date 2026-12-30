@@ -59,6 +59,20 @@ public static class CombatTests
         Check.That(game.View(one).Health >= ashore, "it stops ashore");
     }
 
+    // a guest reads the choice from the shared save: without it the screen always said passive
+    [Test]
+    public static void TheChoiceForPvpIsSharedAndANewSessionStartsPassive()
+    {
+        var host = new Game(2);
+        host.Sim.Enqueue(new PassiveCommand(One, false));
+        host.Run(1);
+        var guest = new Game(2);
+        guest.Combat.Load(host.Combat.Save());
+        Check.That(!guest.View(One).Passive, "the guest still sees passive");
+        guest.Combat.MakeAllPassive();
+        Check.That(guest.View(One).Passive, "open to attack by an earlier choice");
+    }
+
     private sealed class Game
     {
         public readonly Arsenal Arsenal = new();

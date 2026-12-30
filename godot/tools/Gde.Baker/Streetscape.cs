@@ -153,6 +153,9 @@ internal sealed partial class TileBaker
                         Vector2 At(Vector2 centre, Vector2 n, float offset) => centre + n * offset;
                         if (soft)
                         {
+                            // the shoulder reaches further than the test above: not onto the lanes beside or below
+                            if (OnLanes(0) || OnLanes(0.5f) || OnLanes(1)) continue;
+                            bool OnLanes(float s) => Covers(road, Vector2.Lerp(pa, pb, s) + Vector2.Lerp(na, nb, s) * (road.Half + 0.55f), (ya + yb) / 2);
                             // asphalt crumbling into sand and grass, never past the edge line
                             Strip3(mesh, side, At(pa, na, road.Half - 0.14f), At(pb, nb, road.Half - 0.14f), At(pa, na, road.Half + 0.6f), At(pb, nb, road.Half + 0.6f),
                                 ya + layer + 0.003f, yb + layer + 0.003f, ya + 0.012f, yb + 0.012f, Shoulder, u0, u1, 0, 1, Vector3.UnitY);

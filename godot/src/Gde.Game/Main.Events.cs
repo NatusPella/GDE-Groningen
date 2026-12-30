@@ -257,6 +257,10 @@ public partial class Main
             case VehicleImpact hit when _session.Vehicles.Find(hit.Vehicle)?.Driver == Me: _input.Shake("impact", hit.Strength); break;
             case VehicleEntered e when e.Player == Me: _input.Shake("enter"); break;
             case VehicleExited e when e.Player == Me: _input.Shake("enter"); break;
+            // a grip is felt, not only read
+            case Gde.Police.PoliceNotice n when n.Player == Me && (n.Text == Gde.Police.PoliceText.Grabbed || n.Text == Gde.Police.PoliceText.BoxedIn):
+                _input.Shake("hurt", 0.4);
+                break;
             case MoneyChanged { Delta: > 0 } m when m.Player == Me: _input.Shake("money", m.Delta / 500.0); break;
             case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
             case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;

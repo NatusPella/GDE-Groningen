@@ -31,7 +31,10 @@ public partial class Main
     private string SaleName(SaleItem item)
     {
         var name = item.Name is { } n ? Word(n.Id) : Word("eco.sale.here");
-        return item.Place is { } place ? Said("eco.sale.in", name, Word(place.Id)) : name;
+        if (item.Place is not { } place) return name;
+        var where = Word(place.Id);
+        // "Safehouse Centrum" already says where it is
+        return name.EndsWith(where, StringComparison.OrdinalIgnoreCase) ? name : Said("eco.sale.in", name, where);
     }
 
     private Control SaleView(Action redraw)

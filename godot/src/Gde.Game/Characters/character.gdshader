@@ -25,11 +25,14 @@ uniform float blinking = 1.0;
 //   z = weight1 * 65536 + weight2 * 256 + upper weight (each 0..255),
 //   w = (skin * 128 + cover * 32 + hair) + gaze (0..63) * 2048 + jaw (0..7) * 131072 + stoop * 1048576
 //       + face (0 neutral, 1 happy, 2 sulky, 3 surprised, 4 sad) * 2097152.
-// A vertex of the mouth or a brow says so in CUSTOM0.y (-1, -2; its weight is 0) and where along it lies in CUSTOM0.z:
-// -1..1 along the mouth, +1 at the inner to -1 at the outer end of a brow.
+// A vertex of the face says what it is in CUSTOM0.y (its weight is 0): -1 upper lip, -2 brow, -3 lower lid, -4 lower
+// lip, -5 eye. Where along it lies is in CUSTOM0.z: -1..1 along the mouth, +1 at the inner to -1 at the outer end of
+// a brow. Skin of a face carries in CUSTOM2 its shade, the stubble mark and the blush; the mouth opening its height
+// and 1 for teeth.
 // Rain: how soaked people are, 0..1; zero while the camera is indoors.
 global uniform float gde_soak;
 global uniform float gde_rain;
+global uniform float gde_night;
 // where on the body in the bind pose, so that drops stay on their spot
 varying vec3 body_at;
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
@@ -39,10 +42,12 @@ varying float soft;
 // the point in the bind pose (x forward, y up, z to the side) and the code of a shirt pattern, 0 for none
 varying vec3 rest_at;
 varying flat int stripes;
+// 1 on hair, 2 on an eye
+varying flat int part;
 
 // lift of the corners of the mouth and of the whole mouth per face, then of a brow and its slant
-const vec2 lips[5] = vec2[](vec2(-0.0045, 0.0006), vec2(0.002, -0.0008), vec2(-0.011, 0.002), vec2(-0.0065, 0.001), vec2(-0.0105, 0.001));
-const vec2 brows[5] = vec2[](vec2(0.0, 0.0), vec2(0.002, 0.0004), vec2(-0.0015, -0.0042), vec2(0.0075, 0.0), vec2(0.001, 0.0038));
+const vec2 lips[5] = vec2[](vec2(0.0, 0.0), vec2(0.0035, -0.0006), vec2(-0.0135, 0.003), vec2(-0.0085, 0.001), vec2(-0.0125, 0.0015));
+const vec2 brows[5] = vec2[](vec2(0.0008, 0.0006), vec2(0.0034, 0.0008), vec2(-0.0018, -0.0046), vec2(0.0085, 0.0), vec2(0.0012, 0.0045));
 
 vec4 pose_texel(int column, int row) {
 	return row >= 4000 ? texelFetch(live_poses, ivec2(column, row - 4000), 0) : texelFetch(poses, ivec2(column, row), 0);
@@ -87,6 +92,9 @@ void vertex() {
 	bool stoop = (bits.w / 1048576) % 2 > 0;
 	int face = min(bits.w / 2097152, 4);
 	int kind = int(CUSTOM2.a + 0.5);
+	int feature = int(round(CUSTOM0.y));
+	// a cheerful face shows a little of its teeth
+	if (face == 1) jaw = max(jaw, 0.42);
 
 	vec3 VERTEX_BIND = VERTEX;
 	vec3 v = VERTEX;
@@ -96,9 +104,12 @@ void vertex() {
 		float t = fract((TIME + float(person) * 0.173) / (2.6 + float(person % 17) * 0.13));
 		v.y += CUSTOM2.r * (t < 0.045 * blinking ? 0.0 : 1.0);
 	} else if (kind == 5) v.y += CUSTOM2.r * (1.0 - jaw);
-	int feature = int(round(CUSTOM0.y));
-	if (feature == -1) v.y += lips[face].x * CUSTOM0.z * CUSTOM0.z + lips[face].y;
+	float along = CUSTOM0.z * CUSTOM0.z;
+	if (feature == -1 || feature == -4) v.y += lips[face].x * along + lips[face].y;
+	if (feature == -4) v.y -= jaw * 0.0075 * (1.0 - 0.8 * along);
 	else if (feature == -2) v.y += brows[face].x + brows[face].y * CUSTOM0.z;
+	// smiling eyes: the lower lid comes up
+	else if (feature == -3 && face == 1) v.y += 0.0042;
 
 	mat4 carried = mat4(1.0);
 	if (upper > 0.0) carried = base_bone(hips_bone, rows, share) * inverse(bone(hips_bone, upper_row));
@@ -130,18 +141,22 @@ void vertex() {
 	VERTEX = moved;
 	vec3 rounded = mat3(m) * NORMAL;
 	NORMAL = dot(rounded, rounded) > 0.0 ? normalize(rounded) : NORMAL;
-	soft = kind == 1 || kind == 4 ? 0.85 : kind == 2 ? 0.45 : 0.4;
+	soft = kind == 1 || kind == 4 ? 0.97 : kind == 2 ? 0.45 : 0.4;
+	part = feature == -5 ? 2 : kind == 2 && feature == 0 ? 1 : 0;
 
 	paint = CUSTOM2.rgb;
-	if (kind == 1) paint = pow(skin_tones[person / 128], vec3(2.2)) * CUSTOM2.r;
+	// shade and blush are baked into the face (CharacterRig)
+	if (kind == 1) paint = pow(skin_tones[person / 128], vec3(2.2)) * CUSTOM2.r * mix(vec3(1.0), vec3(1.02, 0.66, 0.64), CUSTOM2.b);
 	else if (kind == 2) {
 		int cover = CUSTOM2.r > 0.9 ? (person / 32) % 4 : 0;
 		float bare = cover == 1 ? 1.0 : cover == 2 ? 0.55 : 0.0;
 		paint = pow(mix(hair_colors[person % 32], skin_tones[person / 128], bare), vec3(2.2)) * CUSTOM2.r;
+		// brows stand out, also in blond and grey hair
+		if (feature == -2) paint = mix(paint, vec3(0.022, 0.012, 0.007), 0.5);
 	}
 	else if (kind == 3 && COLOR.a > 0.5 && COLOR.a < 1.5) paint = pow(COLOR.rgb, vec3(2.2));
 	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
-	else if (kind == 5) paint = vec3(0.035, 0.012, 0.01);
+	else if (kind == 5) paint = CUSTOM2.g > 0.5 ? vec3(0.66, 0.62, 0.56) : vec3(0.07, 0.014, 0.012);
 	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
 	rest_at = VERTEX_BIND;
 	stripes = kind != 1 && kind != 2 && COLOR.a > 1.5 ? int(round(COLOR.a)) - 2 : 0;
@@ -163,6 +178,15 @@ void fragment() {
 			: abs(rest_at.z) < 0.035 || abs(rest_at.y - 1.3) < 0.035;
 		if (second) cloth = pow(vec3(float((stripes / 256) % 16), float((stripes / 16) % 16), float(stripes % 16)) / 15.0, vec3(2.2));
 	}
+	if (part == 1) {
+		// locks and a shine, so that hair is more than one flat cap; the strands fade where they would shimmer
+		float around = atan(rest_at.z, rest_at.x - 0.08);
+		float fine = clamp(1.0 - fwidth(around) * 9.0, 0.0, 1.0);
+		float strand = (sin(around * 31.0 + sin(around * 9.0) * 2.0 + rest_at.y * 23.0) + 0.5 * sin(around * 53.0 - rest_at.y * 41.0)) * fine;
+		float shine = exp(-pow((rest_at.y - 1.728 - 0.006 * strand) / 0.014, 2.0));
+		cloth *= (1.0 + 0.13 * strand) * mix(0.72, 1.0, smoothstep(1.52, 1.70, rest_at.y));
+		cloth += (cloth * 0.9 + 0.012) * shine * (0.75 + 0.25 * strand);
+	}
 	ALBEDO = cloth;
 	ROUGHNESS = 0.82;
 	float wet = 0.0;
@@ -183,15 +207,29 @@ void fragment() {
 	// a little light of their own, and a soft edge: people stay readable in shade, at night and in a room
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
-	EMISSION = cloth * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge) * (1.0 - 0.35 * wet) + vec3(0.05, 0.06, 0.08) * edge * wet;
+	float own = part == 2 ? 0.22 : soft > 0.8 ? 0.09 : 0.07;
+	// the glint in an eye is a light of its own
+	if (part == 2 && cloth.g > 0.8) own = 0.7;
+	EMISSION = cloth * (own + 0.22 * edge) * (1.0 - 0.35 * wet) + vec3(0.05, 0.06, 0.08) * edge * wet;
+	// at night dark clothes and hair sank into the dark: a soft cool rim round everybody and a whisper of fill,
+	// whatever the colour they wear
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	EMISSION += (vec3(0.045, 0.06, 0.1) * rim + vec3(0.006, 0.008, 0.012)) * gde_night;
 	// people fade in and out where the drawing distance ends, instead of popping (game/js/scene3d/pedfade3d.js)
 	float gone = smoothstep(148.0, 170.0, length(VERTEX));
 	if (gone > fract(dot(FRAGCOORD.xy, vec2(0.7548777, 0.5698403)))) discard;
 }
 
-// Lambert as usual, but skin takes little of the sun's shadow: hair or a cap would cut hard dark shapes across a face
+// Lambert as usual. Skin takes little of the sun's shadow (hair or a cap would cut hard dark shapes across a face)
+// and lets the light wrap round it, turning warm on the way to the shadow side: round and soft, not flat
 void light() {
 	float lit = ATTENUATION;
-	if (LIGHT_IS_DIRECTIONAL && soft > 0.8) lit = mix(lit, 1.0, 0.75);
-	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * lit * LIGHT_COLOR / PI;
+	float facing = dot(NORMAL, LIGHT);
+	vec3 shade = vec3(clamp(facing, 0.0, 1.0));
+	if (soft > 0.8) {
+		if (LIGHT_IS_DIRECTIONAL) lit = mix(lit, 1.0, 0.6);
+		float wrap = clamp((facing + 0.25) / 1.25, 0.0, 1.0) * 0.92;
+		shade = wrap * mix(vec3(1.08, 0.82, 0.74), vec3(1.0), smoothstep(-0.1, 0.7, facing));
+	} else if (part == 2) lit = mix(lit, 1.0, 0.6);
+	DIFFUSE_LIGHT += shade * lit * LIGHT_COLOR / PI;
 }

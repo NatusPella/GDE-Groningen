@@ -359,7 +359,7 @@ public sealed partial class VehicleSystem
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var o = _vehicles[i];
-            if (o == v || o.Wrecked || o.Spec.Family == VehicleFamily.Boat || Math.Abs(o.Z - v.Z) > 3) continue;
+            if (o == v || o.Wrecked || o.Spec.Family == VehicleFamily.Boat || Math.Abs(o.Z - v.Z) > 3 || Guarded?.Invoke(null, o) == true) continue;
             double dx = o.X - v.X, dy = o.Y - v.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d > BlastReach) continue;
             var k = 1 - d / BlastReach;

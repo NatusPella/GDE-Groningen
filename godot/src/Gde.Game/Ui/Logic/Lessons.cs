@@ -15,15 +15,28 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
 
     private double _left, _pause = Pause / 2;
     private string? _current;
+    private readonly Queue<string> _news = new();
+
+    /// <summary>The start of the id of a card about something that just opened.</summary>
+    public const string Opened = "open.";
+
+    /// <summary>Something opened without anybody saying so: its card waits its turn, one card at a time.</summary>
+    public void News(string id)
+    {
+        if (id != _current && !_news.Contains(id)) _news.Enqueue(id);
+    }
 
     public string? Current => _current;
     /// <summary>A card stays until it is put away.</summary>
     public bool Hold { get; set; }
+    /// <summary>Explanations are switched off: only the news of what opened still gets a card.</summary>
+    public bool Quiet { get; set; }
 
     /// <summary>While blocked (menu, title, film, another screen) nothing runs out and nothing new comes.</summary>
     public void Update(double delta, in LessonMoment moment, bool blocked)
     {
         if (blocked) return;
+        if (Quiet && _current?.StartsWith(Opened, StringComparison.Ordinal) == false) _current = null;
         // an explanation of driving or walking is wrong the moment the player does the other
         if (_current == "rijden" && !moment.Driving || _current == "lopen" && (moment.Driving || moment.Riding)) (_current, _pause) = (null, Pause);
         if (_current is not null)
@@ -33,6 +46,13 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
             return;
         }
         if ((_pause -= delta) > 0) return;
+        // news goes before the next lesson, but not into a chase
+        if (!moment.Wanted && _news.TryDequeue(out var news))
+        {
+            (_current, _left) = (news, Show);
+            return;
+        }
+        if (Quiet) return;
         var known = seen().Split(',', StringSplitOptions.RemoveEmptyEntries);
         foreach (var id in Ids)
         {
@@ -43,7 +63,7 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
         }
     }
 
-    /// <summary>Switched off or started over: take the card away.</summary>
+    /// <summary>Put the card away; news still waiting keeps its turn.</summary>
     public void Clear() => (_current, _pause) = (null, Pause / 2);
 
     private static bool Due(string id, in LessonMoment m, string[] known) => id switch

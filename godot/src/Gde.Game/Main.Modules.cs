@@ -129,7 +129,8 @@ public partial class Main
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
-        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
+        AddChild(_vignettes = new CityLife.VignetteView(_session.Pedestrians, (x, y) => _session.World.Terrain!.TerrainHeight(x, y))
+            { Scenery = _streamer.SetScenery });
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
@@ -196,6 +197,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupInteraction();
         SetupFolk();
         SetupKlein(_hud);
         _audio.PlayTheme();
@@ -227,6 +229,7 @@ public partial class Main
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             HintChoice = () => _session.Profile.Options(Me).Hints,
+            Explaining = () => _explain?.Showing ?? false,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             ReloadChoices = () =>
@@ -247,6 +250,9 @@ public partial class Main
         };
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
+        _lan!.LoadOwn = hud.LoadOwnGame;
+        _lan.Reseated = hud.PlayAs;
+        _lan.KeepVisit = hud.KeepVisit;
         hud.AddMenu("ui.story.errands", ShowErrands);
         SetupEconomy(hud);
         hud.AddMenu("city.pet.menu", () => Open(_petPages));
@@ -258,6 +264,7 @@ public partial class Main
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
+        hud.Continued += () => _landing = true;
         hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
@@ -427,6 +434,12 @@ public partial class Main
 
     private void ShowRecap()
     {
+        // the card would lie over the landing
+        if (Landing)
+        {
+            _recapWaits = true;
+            return;
+        }
         if (!Online && _options.ReturnScene && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
             Open(new Progress.RecapPages(card, Translate) { Me = Me });
     }
@@ -496,7 +509,9 @@ public partial class Main
         FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
-        var (lookYaw, lookPitch) = _input.Look(delta);
+        // the right stick points on an open wheel, it does not turn the view then
+        var (lookYaw, lookPitch) = _ring is { Open: true } ? default : _input.Look(delta);
+        if (lookYaw != 0 || lookPitch != 0) _horizon.Looked();
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, MinPitch, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);

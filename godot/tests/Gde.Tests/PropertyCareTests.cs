@@ -79,6 +79,17 @@ public static class PropertyCareTests
     }
 
     [Test]
+    public static void AGuestSeesTheInvitationToAPartnership()
+    {
+        var w = new World();
+        w.Do(new FoundPartnershipCommand(One));
+        w.Do(new InvitePartnerCommand(One, Two));
+        var shown = new World();
+        shown.Economy.Partnership.Load(w.Economy.Partnership.Save());
+        Check.Equal<PlayerId?>(One, shown.Economy.Partnership.InvitedBy(Two));
+    }
+
+    [Test]
     public static void PartnersShareLandMachinesAndTakings()
     {
         var w = new World();

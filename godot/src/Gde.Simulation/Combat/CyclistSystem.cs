@@ -11,7 +11,7 @@ namespace Gde.Combat;
 /// follows from the two speeds with <see cref="CombatMath.Rider"/>, with the gore choice of whoever looks (constitution 6c).
 /// </summary>
 public sealed record CyclistDown(long Cyclist, WorldPos Where, double Heading, double Direction, double BikeSpeed, double Closing,
-    bool Melee, PlayerId? By, int Variant) : IEvent;
+    bool Melee, PlayerId? By, int Variant, bool Dropped = false) : IEvent;
 
 /// <summary>
 /// Cyclists of the traffic can be hit by a vehicle, pushed by a runner and struck (ADR 0065). The rider is made up and an adult;
@@ -125,11 +125,11 @@ public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles)
     private bool Down(VehicleView bike, double direction, double closing, bool melee, PlayerId by, SimContext context)
     {
         if (!traffic.Remove(bike.Id)) return false;
-        context.Publish(new CyclistDown(bike.Id, bike.Position, bike.Heading, direction, bike.Speed, closing, melee, by, bike.Variant));
+        var onFoot = melee || vehicles.VehicleOf(by) is null;
+        context.Publish(new CyclistDown(bike.Id, bike.Position, bike.Heading, direction, bike.Speed, closing, melee, by, bike.Variant, onFoot));
         // one report, as hitting somebody on foot (pedestrians.js throwRider: pedHit or pedKill)
         var dead = CombatMath.Rider(bike.Speed, closing, melee, false).Tier == RiderTier.Dead;
         context.Publish(new PoliceOffence(by, dead ? Offence.PedKill : Offence.PedHit, bike.Position));
-        var onFoot = melee || vehicles.VehicleOf(by) is null;
         context.Publish(new PedestrianDisturbance(onFoot ? DisturbanceKind.Assault : DisturbanceKind.Crash, bike.Position, FallHeard));
         return true;
     }

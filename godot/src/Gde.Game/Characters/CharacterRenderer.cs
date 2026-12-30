@@ -262,8 +262,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private static Figure Assemble(CharacterRig[] rigs, Outfit outfit, int level)
     {
         var head = rigs[outfit.Rig].Slots[(int)PartSlot.Head];
-        // only the near head of the pack has a real face; up to Middle one would still see its square eyes
-        var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[level == 1 ? 0 : level];
+        // the two near levels carry the face of CharacterRig.AddFaces, the middle one without the fine skin
+        var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[level];
         return outfit.Build(Flat(data), level);
     }
 

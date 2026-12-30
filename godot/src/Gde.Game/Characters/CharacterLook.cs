@@ -92,8 +92,8 @@ public readonly record struct CharacterLook(
         return new CharacterLook(index, pick(0), pick(1), legs, feet,
             (int)(Hash(seed, 25) * SkinTones.Length), hair,
             Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width,
-            // half look neutral, a third cheerful, the rest a little cross (modularlooks.js)
-            Face: Hash(seed, 30) switch { < 0.5 => Expression.Neutral, < 0.82 => Expression.Happy, _ => Expression.Sulky });
+            // neutral is a relaxed slight smile; half look like that, most others cheerful and a few a little cross
+            Face: Hash(seed, 30) switch { < 0.5 => Expression.Neutral, < 0.94 => Expression.Happy, _ => Expression.Sulky });
     }
 
     private static readonly Color[] LightShirts = Hex(0xf2efe6, 0xf6d55c, 0x8fd0d8, 0xf4a6a0, 0xb8e0b0, 0xe8643c);

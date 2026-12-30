@@ -48,6 +48,13 @@ if (args is ["roadside", var bgt, var roadWorld, var roadsideFile])
 // do the baked tiles hold the noise screens (ScreenAudit.cs)
 if (args is ["screen-audit", var screenWorld, var screenBaked]) return ScreenAudit.Run(screenWorld, screenBaked);
 
+// grass above the paving and sign posts on a carriageway, over the whole baked world (SurfaceAudit.cs)
+if (args is ["surface-audit", var surfaceWorld, .. var surfaceOptions])
+    return SurfaceAudit.Run(surfaceWorld, surfaceOptions.FirstOrDefault(a => a.StartsWith("--scenery="))?["--scenery=".Length..],
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal),
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
+        surfaceOptions.FirstOrDefault(a => a.StartsWith("--baked="))?["--baked=".Length..]);
+
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
 {
@@ -110,7 +117,7 @@ if (args is ["horizon", var horizonWorld, var horizonOut, .. var horizonArea])
         var tables = from.Read(tile, out var terrain);
         var photo = from.Section(tile, GroundCover.PhotoBlob);
         var baker = new TileBaker(330 + 1000.0 * tile.I, 75 + 1000.0 * tile.J, terrain, roadHeights, facadeRules, landmarkModels, null!, parts, terrainRasters)
-        { Photo = photo is null ? null : GroundCover.Colour(photo), Decks = bridges, Patches = waterPatches };
+        { Photo = photo is null ? null : GroundCover.Colour(photo, EeldeRunway.Around(tile.I, tile.J)), Decks = bridges, Patches = waterPatches };
         baker.ReadForHorizon(tables);
         blocks[(tile.I, tile.J)] = baker.Horizon(tables);
     });
@@ -188,7 +195,7 @@ Parallel.ForEach(tiles, tile =>
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
     var photo = source.Section(tile, GroundCover.PhotoBlob);
-    var colour = photo is null ? null : GroundCover.Colour(photo);
+    var colour = photo is null ? null : GroundCover.Colour(photo, EeldeRunway.Around(tile.I, tile.J));
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
@@ -248,7 +255,7 @@ Parallel.ForEach(tiles, tile =>
     for (var j = tile.J - 1; j <= tile.J + 1; j++)
         if (shade.TryGetValue((i, j), out var list)) near.AddRange(list);
     var photo = photos.GetValueOrDefault((tile.I, tile.J));
-    var cover = GroundCover.Combine(GroundCover.Occlusion(near, tile.I, tile.J), photo is null ? null : GroundCover.Colour(photo));
+    var cover = GroundCover.Combine(GroundCover.Occlusion(near, tile.I, tile.J), photo is null ? null : GroundCover.Colour(photo, EeldeRunway.Around(tile.I, tile.J)));
     var path = Path.Combine(ground, tile.Key + ".bin");
     if (cover is null)
     {

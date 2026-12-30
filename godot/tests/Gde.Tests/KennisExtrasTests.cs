@@ -51,6 +51,24 @@ public static class KennisExtrasTests
         Check.That(notes.Single() is { Player.Value: 2, Resident: 5 }, "the note is for the guest");
     }
 
+    // a note written on a visit carries the day of that world, which may lie far ahead of the own calendar
+    [Test]
+    public static void ANoteFromAnotherWorldIsNotHeldBack()
+    {
+        var gifts = 0;
+        var known = new Acquaintances(LifeContent.Load(Path.Combine(RulesSource.Godot, "data-src", "life")))
+        {
+            Day = () => 3,
+            Gift = (_, _) => gifts++,
+        };
+        var sim = new Simulation(seed: 3);
+        sim.Add(known);
+        sim.Join(Two, "twee");
+        known.Load(System.Text.Json.Nodes.JsonNode.Parse("""{"notes":[[2,5,400,1]]}""")!);
+        sim.Step();
+        Check.Equal(1, gifts);
+    }
+
     [Test]
     public static void ANumberGivenIsKeptPerPlayer()
     {

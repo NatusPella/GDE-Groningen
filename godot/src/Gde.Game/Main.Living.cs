@@ -99,31 +99,6 @@ public partial class Main
         return null;
     }
 
-    private (string Prompt, Action Do)? LivingAction(WorldPos at)
-    {
-        if (_sitting) return (T("living.sit.up"), () => Send(new StandCommand(Me)));
-        var places = _session.PlaceCatalog;
-        if (places.ShopAt(at.X, at.Y, CounterReach) is { } shop)
-        {
-            // the workshops also do the looks
-            if (shop.Sub is "tuning" or "fietsenmaker") return (T("living.look.open"), () => Open(_lookPages));
-            if (CounterPages.Serves(shop.Sub))
-                return (T("living.counter.open"), () => OpenGoods(shop.Sub));
-        }
-        if (!_driving && places.Sites.Nearest(SiteSet.Of(SiteKind.Taxi), at.X, at.Y, TaxiRanks.Reach) >= 0)
-            return (T("map.taxirank.prompt"), () => _nav?.OpenMap());
-        if (places.Sites.Nearest(SiteSet.Of(SiteKind.Eatery), at.X, at.Y, CounterReach) >= 0)
-            return (T("living.eatery.order"), () => Send(new OrderDrinkCommand(Me)));
-        if (_interiors is { Indoors: true })
-        {
-            if (_interiors.Seat(at.X, at.Y, SitSystem.Reach) is { } chair)
-                return (T("living.sit.down"), () => Sit(chair.X, chair.Y, (chair.Heading, chair.Height, chair.Kind)));
-        }
-        else if (_benches.Nearest(at.X, at.Y, SitSystem.Reach) is { } bench)
-            return (T("living.sit.down"), () => Sit(bench.X, bench.Y, (bench.Heading, 0.46, SeatKind.Bench)));
-        return null;
-    }
-
     private void Sit(double x, double y, (double, double, SeatKind) seat)
     {
         _asked = seat;

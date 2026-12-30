@@ -1,0 +1,129 @@
+using Gde.Game.Ui;
+using Gde.Ui;
+using Godot;
+
+namespace Gde.Game.Interaction;
+
+/// <summary>
+/// The prompts in the world: a small dot on what is at hand nearby and one card on the thing in focus, with its name, the
+/// key and the word, and why something cannot be done. Paper with an ink edge, so it reads by night and in the sun.
+/// </summary>
+public sealed partial class PromptView : CanvasLayer
+{
+    private const float Dot = 7, Wide = 460;
+
+    private readonly PromptPlacement _placement = new();
+    private readonly List<Vector2> _dots = [];
+    private Control _canvas = null!, _bar = null!;
+    private PanelContainer _card = null!;
+    private VBoxContainer _rows = null!;
+    private string _shown = "", _id = "";
+    private Vector2? _anchor;
+    private bool _up;
+    private double _held;
+
+    public override void _Ready()
+    {
+        Layer = 2;
+        _canvas = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = UiTheme.Theme };
+        _canvas.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_canvas);
+        _canvas.Draw += Dots;
+        _rows = UiTheme.Column(4);
+        _rows.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _card = HudStyle.Plate(_rows, 14, 8);
+        _canvas.AddChild(_card);
+        _bar = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _bar.Draw += () => _bar.DrawRect(new Rect2(0, 0, _bar.Size.X * (float)_held, _bar.Size.Y), UiTheme.Green);
+        _canvas.AddChild(_bar);
+    }
+
+    /// <summary>The card for this frame; no thing puts it away.</summary>
+    /// <param name="key">What a choice shows as its key, or "" without one.</param>
+    /// <param name="keys">"Toetshints" off: the words stay, the keys go.</param>
+    public void Show(Thing? thing, Vector2? anchor, Func<Choice, string> key, bool keys, string more, double held)
+    {
+        (_up, _anchor, _held) = (thing is not null, anchor, held);
+        if (thing is null)
+        {
+            _id = "";
+            return;
+        }
+        _id = thing.Id;
+        var said = Said(thing, key, keys, more);
+        if (said == _shown) return;
+        _shown = said;
+        foreach (var child in _rows.GetChildren())
+        {
+            _rows.RemoveChild(child);
+            child.QueueFree();
+        }
+        if (thing.Name.Length > 0) Line(thing.Name, UiTheme.HelpSize, true, UiTheme.SoftInk);
+        foreach (var choice in thing.Choices)
+        {
+            // a choice without a key of its own waits in the wheel
+            var cap = key(choice);
+            if (cap.Length == 0 && choice != thing.Choices[0]) continue;
+            var row = HudStyle.Hint(new KeyHint(keys ? cap : "", choice.Verb), UiTheme.TextSize);
+            if (!choice.Available) row.Modulate = new Color(1, 1, 1, 0.55f);
+            _rows.AddChild(row);
+            if (choice.Reason is { } why) Line(why, UiTheme.HelpSize, false, UiTheme.DangerInk);
+        }
+        if (more.Length > 0) Line(more, UiTheme.HelpSize, false, UiTheme.SoftInk);
+        if (thing.Info.Length > 0) Line(thing.Info, UiTheme.HelpSize, false, UiTheme.SoftInk);
+        Accessibility.Announce(said);
+        _card.ResetSize();
+    }
+
+    /// <summary>The dots of what is near but not in focus, on screen.</summary>
+    public void Mark(IReadOnlyList<Vector2> spots)
+    {
+        _dots.Clear();
+        _dots.AddRange(spots);
+        _canvas.QueueRedraw();
+    }
+
+    public override void _Process(double delta)
+    {
+        _card.Visible = _up && Visible;
+        _bar.Visible = _card.Visible && _held > 0;
+        if (!_card.Visible) return;
+        var size = _card.GetCombinedMinimumSize();
+        var screen = _canvas.Size;
+        var (x, y) = _placement.Step(_id, _anchor is { } a ? (a.X, a.Y) : null, size.X, size.Y, screen.X, screen.Y, delta);
+        _card.Position = new Vector2((float)x, (float)y);
+        _card.Size = size;
+        _bar.Position = new Vector2((float)x, (float)y + size.Y + 2);
+        _bar.Size = new Vector2(size.X, 6);
+        _bar.QueueRedraw();
+    }
+
+    private void Line(string text, int size, bool condensed, Color color)
+    {
+        var label = UiTheme.Label(text, size, condensed, color);
+        // long words of a job or a door: wrap, a short name keeps the card small
+        if (text.Length > 34)
+        {
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.CustomMinimumSize = new Vector2(Wide, 0);
+        }
+        _rows.AddChild(label);
+    }
+
+    private static string Said(Thing thing, Func<Choice, string> key, bool keys, string more)
+    {
+        var said = thing.Name;
+        foreach (var choice in thing.Choices) said += $"\n{(keys ? key(choice) : "")} {choice.Verb} {choice.Reason}";
+        return $"{said}\n{thing.Info}\n{more}";
+    }
+
+    private void Dots()
+    {
+        foreach (var at in _dots)
+        {
+            _canvas.DrawCircle(at, Dot + 2.5f, UiTheme.Ink, true, -1, true);
+            _canvas.DrawCircle(at, Dot, UiTheme.Paper, true, -1, true);
+            _canvas.DrawCircle(at, Dot - 4, UiTheme.Ink, true, -1, true);
+        }
+    }
+}

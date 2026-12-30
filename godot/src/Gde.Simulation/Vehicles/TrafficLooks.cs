@@ -17,7 +17,9 @@ public static class TrafficLooks
     /// <summary>0xRRGGBB. <see cref="Vehicle.Paint"/> counts from 1 in this list; 0 is the model's own colour. Only append.</summary>
     public static readonly int[] Paints =
         [0xc7c9cc, 0x23262a, 0xe8e6e0, 0x4a4d52, 0x5a7392, 0xa3473f, 0x6e937c, 0xb93a32, 0x1d4f9c, 0xc9a227,
-            .. FleetData.Paints.Except([0xc7c9cc, 0x23262a, 0xe8e6e0, 0x4a4d52, 0x5a7392])];
+            .. FleetData.Paints.Except([0xc7c9cc, 0x23262a, 0xe8e6e0, 0x4a4d52, 0x5a7392]),
+            // standing bicycles and scooters that are taken keep their colour
+            .. StandingBikes.Paints.Concat(StandingBikes.ScooterPaints).Distinct().Except(FleetData.Paints)];
 
     private static readonly string[] Lorries = ["bakwagen", "sjouwer", "tankwagen"];
     private static readonly string[] Bikes = ["stadsfiets", "omafiets", "stadsfiets", "transportfiets", "herenfiets"];

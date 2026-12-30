@@ -88,6 +88,8 @@ public static class FreightChainTests
         var host = new PlayerId(1);
         var game = table.Game;
         Check.That(game.Map.JumpBlock!(host) is null, "free");
+        // a new game keeps the taxi closed until the story opens it
+        game.Gate.OpenEverything(host);
         game.Simulation.Enqueue(new StartJobCommand(host, "taxi"));
         table.Run(0.3);
         Check.Equal("map.travel.jump_busy", game.Map.JumpBlock!(host)?.Id);

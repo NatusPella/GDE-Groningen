@@ -282,7 +282,11 @@ public sealed partial class SideJobsView : Node3D
         if ((_textWait -= delta) <= 0)
         {
             _textWait = 0.1;
-            _prompt.Text = invitation.Length > 0 ? invitation : _controller.Prompt();
+            var spot = invitation.Length > 0 ? "" : _controller.Prompt();
+            Offer = spot;
+            // a closed job says why without a key and stays where it was
+            var inWorld = Gde.Game.Interaction.PromptStyle.InWorld && Gde.Ui.PromptParts.Parse(spot).Keys.Count > 0;
+            _prompt.Text = invitation.Length > 0 ? invitation : inWorld ? "" : spot;
             _card.Below(_hud.Corner(this));
             _card.Show(_controller.Card(_controller.Goal is not { } aim || _hud.BarSays(this, aim.Title)));
         }
@@ -293,6 +297,9 @@ public sealed partial class SideJobsView : Node3D
             if (visible) node.Position = new Vector3((float)(x - originX), height, (float)(y - originY));
         }
     }
+
+    /// <summary>The words at a start spot, for the prompt in the world.</summary>
+    public string Offer { get; private set; } = "";
 
     public void Handle(IEvent happened) => _controller.Handle(happened);
 

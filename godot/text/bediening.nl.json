@@ -1,5 +1,6 @@
 {
-  "input.action.foot_aim_next": "Volgend doelwit",
+  "input.action.foot_aim_next": "Wapenwiel / volgend doelwit",
+  "input.action.foot_radio": "Volgende zender (vasthouden: zenderwiel)",
   "input.action.vehicle_lookback": "Achterom kijken",
   "ui.set.autoaim": "Automatisch richten",
   "ui.set.autoaim.help": "Houd richten vast en je mikt vanzelf op een doelwit; schuif de muis of de stick om te wisselen.",

@@ -111,6 +111,16 @@ internal sealed class FakeBroker : IDisposable
         finally { client.Lock.Release(); }
     }
 
+    /// <summary>Hangs up on everybody, as a public broker does now and then.</summary>
+    public void DropClients()
+    {
+        lock (_clients)
+        {
+            foreach (var c in _clients) c.Socket.Abort();
+            _clients.Clear();
+        }
+    }
+
     public void Dispose() => _listener.Stop();
 }
 
@@ -179,6 +189,21 @@ public static class NetOnlineTests
         });
         var found = Stun.Discover([$"127.0.0.1:{((IPEndPoint)server.Client.LocalEndPoint!).Port}"], TimeSpan.FromSeconds(3)).Result;
         Check.That(found is { } f && f.Public.Port == f.LocalPort, "no mapping");
+    }
+
+    [Test]
+    public static void ABrokerThatHangsUpNowAndThenIsNeverGivenUp()
+    {
+        using var broker = new FakeBroker();
+        using var pool = new BrokerPool([broker.Url]);
+        for (var round = 0; round < 9; round++)
+        {
+            // the large step skips the pause before connecting again
+            Check.That(Until(() => { pool.Poll(100); return pool.Reachable; }), $"gave up after {round} drops");
+            pool.Poll(Step);
+            broker.DropClients();
+            Check.That(Until(() => !pool.Reachable), "did not notice the drop");
+        }
     }
 
     [Test]

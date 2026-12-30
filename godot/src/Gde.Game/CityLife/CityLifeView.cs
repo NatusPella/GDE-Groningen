@@ -36,7 +36,7 @@ public sealed partial class CityLifeView : Node3D
     private TennisLesson? _lesson;
     private Label? _panel;
     private string _lessonAt = "";
-    private readonly Camera3D _view = new() { Fov = 55, Far = 4000 };
+    private readonly Camera3D _view = new() { Fov = 55, Near = 0.2f, Far = 4000 };
     private VillageDef? _shown;
     private double _shownFor, _shownLength, _lineLeft, _scan, _time;
     private bool _asked;
@@ -185,20 +185,21 @@ public sealed partial class CityLifeView : Node3D
     private string Prompt(string what) => string.Format(T("ui.shop.open"), what);
 
     /// <summary>What E does here, or null when no outing is at hand.</summary>
-    public (string Prompt, Action Do)? Action(WorldPos at)
+    /// <returns>Own: about the player's own lesson or show, not about a spot.</returns>
+    public (string Prompt, Action Do, WorldPos At, bool Own)? Action(WorldPos at)
     {
-        if (_shown is not null) return (Prompt(T("citylife.view.stop")), EndShow);
-        if (_lesson is { } lesson) return (Prompt(T("citylife.tennis.swing")), () => lesson.Swung(GameInput.Shared?.Held("foot_run") ?? false));
+        if (_shown is not null) return (Prompt(T("citylife.view.stop")), EndShow, at, true);
+        if (_lesson is { } lesson) return (Prompt(T("citylife.tennis.swing")), () => lesson.Swung(GameInput.Shared?.Held("foot_run") ?? false), at, true);
         foreach (var village in _data.Villages)
         {
             if (!_data.Spots.ContainsKey(village.Name)) continue;
             var use = _data.UseSpot(village.Name, true);
             if (Far(use.X, use.Y, at) <= UseReach)
-                return (Prompt(_screen.Text(village.Special.Label ?? village.Special.Name)), () => _screen.Send(new UseVillageCommand(_me, village.Name)));
+                return (Prompt(_screen.Text(village.Special.Label ?? village.Special.Name)), () => _screen.Send(new UseVillageCommand(_me, village.Name)), new WorldPos(use.X, use.Y), false);
             use = _data.UseSpot(village.Name, false);
             if (Far(use.X, use.Y, at) <= UseReach)
                 return (Prompt($"{T("citylife.act." + village.Amenity.Kind.ToString().ToLowerInvariant())} ({_screen.Text(village.Amenity.Name)})"),
-                    () => _screen.Open(new VillageShopPages(_session, village, _screen.Text, _screen.Send) { Me = _me }));
+                    () => _screen.Open(new VillageShopPages(_session, village, _screen.Text, _screen.Send) { Me = _me }), new WorldPos(use.X, use.Y), false);
         }
         return null;
     }
