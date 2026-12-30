@@ -34,6 +34,7 @@ public sealed class ChaseCamera
         var (back, up, ahead, fov) = v.Spec.Family switch
         {
             VehicleFamily.Helicopter => (20 + speed * 0.4, 6 + speed * 0.1, 14 + speed * 0.5, 58 + Math.Clamp(speed / 40, 0, 1) * 8),
+            VehicleFamily.Plane when v.Spec.Heavy => (46 + speed * 0.2, 12.0, 30.0, 60 + Math.Clamp(speed / 70, 0, 1) * 8),
             VehicleFamily.Plane => (18 + speed * 0.15, 5.0, 20.0, 60 + Math.Clamp(speed / 60, 0, 1) * 10),
             _ => (9 + v.Spec.Length + speed * 0.2, 3.5 + v.Spec.Length * 0.25, 8.0, 62.0),
         };

@@ -29,7 +29,22 @@ public static class Boarding
     /// <summary>Out of the seat and back on the feet around a leap; higher above the ground than this is a fall.</summary>
     public const double LeapOutSeconds = 0.2, LeapSeconds = 0.42, LandSeconds = 0.4, FallHeight = 1.5;
 
-    public static BoardKind KindOf(VehicleSpec spec) => spec.Family switch
+    /// <summary>
+    /// Where one stands to get in: the vehicle itself, but for the airliner the foot of its front door, which lies far
+    /// from the middle of the machine (#1988).
+    /// </summary>
+    public static (double X, double Y) Entry(VehicleSpec spec, double x, double y, double heading)
+    {
+        if (!spec.Heavy) return (x, y);
+        var door = Door(spec, 0);
+        double c = Math.Cos(heading), s = Math.Sin(heading);
+        return (x + c * door.Along - s * door.Approach.Right, y + s * door.Along + c * door.Approach.Right);
+    }
+
+    /// <summary>Metres ahead of the main wheels of the front door of the airliner.</summary>
+    public const double AirlinerDoorAlong = 8.45;
+
+    public static BoardKind KindOf(VehicleSpec spec) => spec.Heavy ? BoardKind.Climb : spec.Family switch
     {
         VehicleFamily.Trailer => BoardKind.None,
         VehicleFamily.Boat => BoardKind.Edge,
@@ -47,6 +62,8 @@ public static class Boarding
     public static DoorSpec Door(VehicleSpec spec, int seat)
     {
         var kind = KindOf(spec);
+        // one door for everybody, ahead of the left wing, up its airstair (game: Register/Airliner.cs)
+        if (spec.Heavy) return new(BoardKind.Climb, -1, AirlinerDoorAlong, 1.1, 1.9, 1.85, 1.45);
         // the driver on the left, the others by the side of their seat; a bus boards on the right
         var side = kind == BoardKind.Slide ? 1 : seat % 2 == 0 ? -1 : 1;
         double half = spec.Width / 2, len = spec.Length;

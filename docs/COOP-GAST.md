@@ -1645,6 +1645,10 @@ De machines op de akkers en buitenwegen zijn van de wereld (`FarmMachineSystem` 
 
 Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en bij iedereen gelijk. Auto's en fietsen die daar staan zijn gewone voertuigen (van de wereld, met hoogte in de snapshot en in de save); een achtergelaten fiets schuift bij het afstappen in een vrij rek. Het rolpad draagt ieder die erop staat, ook de gast in zijn eigen spel. Stallen en ophalen via het bestaande parkeersysteem blijft per speler (eigen lijst, eigen geld).
 
+## Lijntoestel van Eelde (Godot, 30-12, #1988)
+
+Van de wereld: er staat er één op het platform. Wie als eerste instapt vliegt, de anderen krijgen een stoel als passagier (tot zes), ook wie later meedoet. Een passagier stuurt niet en stapt alleen aan de grond uit. Na een crash of een plons sleept de wereld het toestel terug met iedereen erin, en ieder aan boord krijgt de melding. Het staat in de gewone voertuigsectie van de momentopname; er is geen hostrecht.
+
 ## Godot: de eerste stappen bij Samen spelen (29-12)
 
 - Wie meedoet en nog geen personage heeft gemaakt, krijgt de creator ("Wie ben je?") op zijn eigen scherm: na de films, als er niets anders openstaat en zodra zijn eigen spel op zijn plek staat. "Overslaan" (of Esc of B) mag altijd en verstuurt niets. Niemand wacht, de wereld loopt door en wie het spel opende heeft geen extra rechten.

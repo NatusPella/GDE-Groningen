@@ -177,7 +177,8 @@ public sealed class AviationSystem(AirStrip[] strips, VehicleSystem vehicles, IV
             p.Challenges |= met;
             context.Publish(new LandingGraded(pilot, strip.Id, grade, best, previous, met, fresh));
         }
-        if (!landed.Hard) return;
+        // the airliner takes a hard one on its big wheels (#1988)
+        if (!landed.Hard || v.Spec.Heavy) return;
         var f = Frame(v);
         Sync(v, f);
         var before = v.Health;

@@ -3,8 +3,7 @@ namespace Gde.Vehicles;
 /// <summary>Fixed wing (game/js/arcadeplane.js) and helicopter (game/js/heliflight.js).</summary>
 internal static class Flight
 {
-    private const double Stall = 22, Cruise = 48, ClimbMax = 0.55, RollMax = 0.8, RudderRate = 0.225, Liftoff = 30, Rotate = 26,
-        LandSink = 4, CrashSink = 9, Ceiling = 600, FlapStep = 2, FlapDrag = 0.18, FlapMax = 58, GearDrag = 0.12, Drag = 0.0035,
+    private const double LandSink = 4, CrashSink = 9, Ceiling = 600, FlapStep = 2, FlapDrag = 0.18, FlapMax = 58, GearDrag = 0.12,
         Energy = 0.5, GroundEffectHeight = 5.3, GroundSink = 0.55;
     // light: half of the wind that blows across the nose carries the craft along (at most about 2 m/s)
     private const double CrosswindShare = 0.5;
@@ -15,16 +14,17 @@ internal static class Flight
     public static Outcome Plane(Vehicle v, double dt, IVehicleWorld world, (double X, double Y) wind = default)
     {
         var spec = v.Spec;
+        var h = PlaneHandling.Of(spec);
         var input = v.Input;
         var assist = input.Assist;
         var dead = v.Disabled || v.Wrecked;
-        v.Lever = dead ? 0 : Math.Clamp(v.Lever + input.Throttle * 0.45 * dt, 0, 1);
+        v.Lever = dead ? 0 : Math.Clamp(v.Lever + input.Throttle * h.Spool * dt, 0, 1);
         var throttle = v.Lever;
         var gear = assist || v.OnGround || input.GearDown;
         var flaps = assist || v.Speed > FlapMax ? 0 : Math.Clamp(input.Flaps, 0, 3);
         var fault = v.Air;
         var lift = 1 + fault.LiftLoss;
-        var stall = (Stall - FlapStep * flaps) * lift;
+        var stall = (h.Stall - FlapStep * flaps) * lift;
         if (assist && !v.OnGround && !dead)
             throttle = Math.Max(throttle, Math.Clamp((stall * 1.35 - v.Speed) / (stall * 0.25), 0, 1) * 0.85);
         // a damaged engine gives less and now and then drops away for a moment
@@ -37,16 +37,16 @@ internal static class Flight
         var topSpeed = fault.LiftLoss > 0.005 ? spec.TopSpeed * (0.85 + 0.15 * (1 - fault.PowerLoss)) : spec.TopSpeed;
         var dragK = 1 + FlapDrag * flaps + (!v.OnGround && gear ? GearDrag : 0);
         var trade = v.OnGround || assist ? 0 : -9.81 * Energy * Math.Sin(v.Pitch);
-        v.Speed = Math.Clamp(v.Speed + (throttle * spec.Accel + trade - Drag * dragK * v.Speed * v.Speed
-            - (v.OnGround ? 2 + (input.Brake > 0 ? spec.Brake : 0) : 0)) * dt, 0, topSpeed);
+        v.Speed = Math.Clamp(v.Speed + (throttle * spec.Accel + trade - h.Drag * dragK * v.Speed * v.Speed
+            - (v.OnGround ? h.Rolling + (input.Brake > 0 ? spec.Brake : 0) : 0)) * dt, 0, topSpeed);
 
         if (v.OnGround)
         {
             v.Roll = v.Pitch = v.VerticalSpeed = 0;
-            v.Heading = Physics.Wrap(v.Heading + Math.Clamp(rudder + input.Steer, -1, 1) * 0.5 * Math.Min(1, v.Speed / 8) * dt);
-            var pulled = input.Pitch > 0.1 && v.Speed >= (Liftoff - FlapStep * flaps) * lift;
-            var byItself = assist && throttle > 0.4 && v.Speed >= (Liftoff - FlapStep * flaps) * lift + 6;
-            if ((v.Speed >= (Rotate - FlapStep * flaps) * (1 + fault.LiftLoss * 0.6) && pulled) || byItself)
+            v.Heading = Physics.Wrap(v.Heading + Math.Clamp(rudder + input.Steer, -1, 1) * h.GroundTurn * Math.Min(1, v.Speed / 8) * dt);
+            var pulled = input.Pitch > 0.1 && v.Speed >= (h.Liftoff - FlapStep * flaps) * lift;
+            var byItself = assist && throttle > 0.4 && v.Speed >= (h.Liftoff - FlapStep * flaps) * lift + 6;
+            if ((v.Speed >= (h.Rotate - FlapStep * flaps) * (1 + fault.LiftLoss * 0.6) && pulled) || byItself)
             {
                 v.OnGround = false;
                 v.VerticalSpeed = 3;
@@ -56,15 +56,15 @@ internal static class Flight
         }
         else
         {
-            var rollMax = assist ? 0.6 : RollMax;
-            var pitchMax = assist ? (input.Pitch >= 0 || v.ClimbOut ? 0.34 : 0.26) : ClimbMax;
+            var rollMax = assist ? Math.Min(0.6, h.RollMax) : h.RollMax;
+            var pitchMax = assist ? Math.Min(h.ClimbMax, input.Pitch >= 0 || v.ClimbOut ? 0.34 : 0.26) : h.ClimbMax;
             var above = v.Z - world.GroundHeight(v.X, v.Y);
             if (v.ClimbOut && (!assist || above > 30 || input.Pitch < -0.1)) v.ClimbOut = false;
             var pull = v.ClimbOut ? Math.Max(input.Pitch, 0.35) : input.Pitch;
-            v.Roll += (steer * rollMax - v.Roll) * Math.Min(1, (assist ? 1.8 : 3) * dt);
-            v.Pitch += (pull * pitchMax - v.Pitch) * Math.Min(1, (assist ? 1.5 : 2) * dt);
-            var turn = Math.Sin(v.Roll) * spec.TurnRate * (assist ? 1.35 * Math.Max(0.6, v.Speed / Cruise) : v.Speed / Cruise);
-            v.Heading = Physics.Wrap(v.Heading + (turn + rudder * RudderRate) * dt);
+            v.Roll += (steer * rollMax - v.Roll) * Math.Min(1, (assist ? 0.6 * h.RollRate : h.RollRate) * dt);
+            v.Pitch += (pull * pitchMax - v.Pitch) * Math.Min(1, (assist ? 0.75 * h.PitchRate : h.PitchRate) * dt);
+            var turn = Math.Sin(v.Roll) * spec.TurnRate * (assist ? 1.35 * Math.Max(0.6, v.Speed / h.Cruise) : v.Speed / h.Cruise);
+            v.Heading = Physics.Wrap(v.Heading + (turn + rudder * h.RudderRate) * dt);
             var stalled = !assist && v.Speed < stall;
             var target = Math.Sin(v.Pitch) * v.Speed * 0.6 - (stalled ? 9.8 * (1 - v.Speed / stall) * 1.4 + 2.5 : 0) - (dead ? 6 : 0);
             if (!assist && !stalled && target < 0 && above < GroundEffectHeight)
@@ -76,7 +76,7 @@ internal static class Flight
                 if (v.Lever <= 0.35) target = Math.Min(target, sink * 0.8);
                 target = Math.Max(target, sink);
             }
-            v.VerticalSpeed += (target - v.VerticalSpeed) * Math.Min(1, 1.6 * dt);
+            v.VerticalSpeed += (target - v.VerticalSpeed) * Math.Min(1, h.SinkRate * dt);
             if (stalled) v.Pitch = Math.Min(v.Pitch, -0.15);
             v.Z += v.VerticalSpeed * dt;
             if (v.Z > Ceiling) { v.Z = Ceiling; v.VerticalSpeed = Math.Min(v.VerticalSpeed, 0); }

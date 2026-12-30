@@ -87,7 +87,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         CraftData = CraftData.Load(dataDirectory);
         // the runways over the ground, or no aircraft can land
         // and the field a mission lands on, which is not one of the lesson strips
-        var airfield = new AirfieldWorld(World, [.. CraftData.Strips, new Strip("story", 30056.2, 1501.9, 0, 1000, 1000)]);
+        var airfield = new AirfieldWorld(World, [.. CraftData.Strips, new Strip("story", 30056.2, 1501.9, 0, 1000, 1000),
+            // the real runway 05/23 of Eelde, where the airliner lands (#1988)
+            new Strip("eelde-baan", EeldeRunway.Strip.X, EeldeRunway.Strip.Y, EeldeRunway.Strip.Heading, EeldeRunway.Strip.Length, EeldeRunway.Strip.Width)]);
         Vehicles = new VehicleSystem(VehicleCatalog, airfield, Economy.Wallet);
         Traffic = new TrafficSystem(start.Traffic);
         // the speed cameras stay where the city's roads put them, whatever is loaded

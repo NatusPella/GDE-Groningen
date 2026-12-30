@@ -240,8 +240,9 @@ public partial class Main
             foreach (var v in _session.Vehicles.Vehicles)
             {
                 // a loose trailer has no seat and would hide the car next to it
-                if (v.Spec.Seats == 0 || Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
-                var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
+                var (x, y) = Gde.Vehicles.Boarding.Entry(v.Spec, v.X, v.Y, v.Heading);
+                if (v.Spec.Seats == 0 || Math.Abs(_walkX - x) >= 3.5 || Math.Abs(_walkY - y) >= 3.5) continue;
+                var d = (x - _walkX) * (x - _walkX) + (y - _walkY) * (y - _walkY);
                 if (d < bestDistance) (best, bestDistance) = (v, d);
             }
             return best;

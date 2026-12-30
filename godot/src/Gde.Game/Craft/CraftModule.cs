@@ -11,6 +11,8 @@ public sealed class CraftModule
     {
         (Data, Vehicles, World) = (data, vehicles, world);
         Berths = new BerthSystem(data.Berths, vehicles, world);
+        // where the airliner is towed back to (#1988)
+        if (data.Berths.FirstOrDefault(b => vehicles.Catalog[b.Vehicle].Heavy) is { } apron) vehicles.AirlinerStand = new(apron.X, apron.Y, apron.Heading);
         School = new FlightSchoolSystem(data, vehicles, world, wallet);
         Aviation = new AviationSystem([.. data.Strips.Select(s => new AirStrip(s.Id, s.X, s.Y, s.Heading, s.Length, s.Width)), Airfield.Runway], vehicles, world, wallet)
         {

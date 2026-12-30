@@ -41,6 +41,7 @@ public sealed partial class VehicleSystem
                 CleanDriving(v, v.Driver!.Value, context);
                 if (context.Tick % 30 == 0) Sermon(v, v.Driver!.Value, context);
             }
+            if (v.Spec.Heavy) FetchAirliner(v, context);
             if (!manned && AtRest(v)) continue;
             double speed = v.Speed, heading = v.Heading;
             Move(v, manned, context);
@@ -91,6 +92,11 @@ public sealed partial class VehicleSystem
                     var outcome = Flight.Plane(v, h, world, Wind?.Invoke(v.X, v.Y) ?? default);
                     if (outcome is Flight.Outcome.SoftLanding or Flight.Outcome.HardLanding)
                         context.Publish(new AircraftLanded(v.Id, outcome == Flight.Outcome.HardLanding, sinking, v.Speed, v.X, v.Y));
+                    else if (outcome == Flight.Outcome.Crash && spec.Heavy)
+                    {
+                        TowHome(v, Water(v.X, v.Y), context);
+                        return;
+                    }
                     else if (outcome == Flight.Outcome.Crash)
                     {
                         context.Publish(new AircraftCrashed(v.Id, sinking, roll, pitch));
@@ -112,7 +118,12 @@ public sealed partial class VehicleSystem
         Booms(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, context);
-            else if (!spec.Flies || v.OnGround)
+            else if (spec.Heavy && v.OnGround && Water(v.X, v.Y) && !OnStand(v))
+            {
+                TowHome(v, true, context);
+                return;
+            }
+            else if (!spec.Heavy && (!spec.Flies || v.OnGround))
             {
                 Ditch(v, h);
                 StayDry(v, fromX, fromY, context);
@@ -326,7 +337,8 @@ public sealed partial class VehicleSystem
 
     private void Damage(Vehicle v, double raw, SimContext context)
     {
-        if (raw <= 0 || v.Wrecked) return;
+        // the airliner bumps and stops, and nothing on it breaks (#1988)
+        if (raw <= 0 || v.Wrecked || v.Spec.Heavy) return;
         if (v.Disabled) { v.BurnLeft -= raw * 0.06; return; }
         var spec = v.Spec;
         if (v.Driver is { } driver) raw *= PlayerCrash * (DriverDamage?.Invoke(driver) ?? 1);
