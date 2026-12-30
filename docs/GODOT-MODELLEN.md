@@ -39,6 +39,7 @@ Een dier, voertuig of ding dat op meer dan één plek voorkomt, komt uit `ModelR
 | Duiker (bollen en blokken) | `DiveStage` | zwemmende persoon in duikpak met fles |
 | Meeuwen (acht driehoeken) | `City/BirdView` | nieuwe zilvermeeuw |
 | Lopende honden (losse klompen) | `City/WildlifeView` | het hondmodel, drie vachten, met bewegende poten |
+| Lijnvliegtuig en cabine (cilinders en blokken) | opening | `Register/Airliner.cs`: eigen toestel van Tureluur Air (oorsprong op de grond, neus +Z, links +X, onderstel apart als `Onderstel`, deur `Airliner.Door`) en de cabine; nu 3 tot 5 draw calls buiten in plaats van ruim 50; vliegen is nog niet gebouwd |
 
 ## Nog niet gedaan
 

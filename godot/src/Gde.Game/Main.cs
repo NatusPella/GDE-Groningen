@@ -277,6 +277,7 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Ahead = _director?.Coming;
+        _streamer.Home = _director?.Home;
         _streamer.Update(focusX, focusY, !_ready);
         _ground!.Update(focusX, focusY);
         FrameProbe.Mark(FramePart.Tiles);

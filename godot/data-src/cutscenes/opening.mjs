@@ -50,7 +50,13 @@ function plane() {
     terrain: true,
     music: 'zacht',
     lines,
-    actors: [actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null })],
+    actors: [
+      actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null }),
+      // a few others on their way home, each in a seat of the cabin
+      ...[[0.1, -0.74, '#b8433a', true], [-1.7, -0.74, '#3f6b4a', false], [-1.7, 0.74, '#c9a23a', true], [-2.6, -0.74, '#6a5a8a', false], [1.9, 0.74, '#e4e0d4', false]].map(
+        ([forward, right, shirt, female], i) => actor(`passagier${i + 1}`, [forward, right, 0], 0, { on, sit: 0.48, shirt, female }),
+      ),
+    ],
     props: [prop('cabine', 'vliegtuigcabine', [0, 0, 190])],
     cues: [
       { t: 0, prop: 'cabine', path: [[0, 0, 190], [duration * 45, 0, 190]], dur: duration },
@@ -59,7 +65,7 @@ function plane() {
     ],
     shots: [
       // out of the window first: the land he comes home to
-      seat(0, 'cabine', [-0.3, 1.02, 1.42], [0, 6, -1.2], 66),
+      seat(0, 'cabine', [-0.86, 1.04, 1.3], [-0.5, 6, -0.9], 68),
       seat(sun.at - 2.6, 'cabine', [0.9, -0.35, 1.45], [-0.8, 0.62, 1.0], 46),
       seat(sun.at - 0.2, 'cabine', [0.3, -0.2, 1.3], [-0.8, 0.62, 1.1], 34),
       // from where the window is: what he sees in it
@@ -84,7 +90,8 @@ function flight() {
     [[362, 275, 96], [430, 224, 96]],
     [along(-200, 24), along(20, 3), along(120, 0.2), along(420, 0.2)],
   ];
-  const props = legs.map((path, i) => prop(`kist${i}`, 'lijnvliegtuig', path[0], 0));
+  // the wheels only come out for Eelde
+  const props = legs.map((path, i) => prop(`kist${i}`, i < 3 ? 'lijnvliegtuig_vlucht' : 'lijnvliegtuig', path[0], 0));
   const cues = legs.map((path, i) => ({ t: starts[i], prop: `kist${i}`, path, dur: round(starts[i + 1] - starts[i]) }));
   return film('opening-2', 'C00.1b', {
     duration,
@@ -127,7 +134,7 @@ function taxi() {
     market = [37, 230];
   // [first line of the stretch, where on the road it begins, what to look at]
   const stretches = [
-    [0, nearest([1826.8, 9431.3])],
+    [0, 0],
     [4, nearest([522, 6585]), water],
     [5, nearest([900, 3300])],
     [6, towards(tower, 180, 800), tower, 2.5],
@@ -158,10 +165,10 @@ function taxi() {
     const path = stretch(from, dur * speed);
     cues.push({ t: starts[i], prop: 'taxi', path, dur });
     // turned towards the thing he talks about, never further than over one's shoulder
-    const yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.12;
-    // from between the front seats, level with them: the whole windscreen, and both of them a glance away
-    const eye = [-0.04, 0.1, 1.27];
-    shots.push(seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), height], 72));
+    const yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.2;
+    // from just behind the front seats, between them and low: the road, little roof, and both of them at the edges
+    const eye = [-0.34, 0.04, 1.17];
+    shots.push(seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), 0.55], 66));
   });
   // he names the tower: up over the roof of the cab, where it stands clear of the houses
   {
@@ -197,6 +204,8 @@ function taxi() {
 
 // ---- at the flat in Paddepoel, where Tessa waits with the moving boxes
 function arrival() {
+  // the kerb lane of the street beside the flat, in the film's own metres: t runs the way the taxi drives
+  const kerb = (t) => [round(-0.77 - 0.858 * t), round(1.29 - 0.514 * t)];
   const { lines, end } = speak('C00.3', 5.4, { 0: 0.4, 1: 1.6, 2: 0.8 });
   const duration = round(end + 4.5);
   const at = (n) => lines[n].at;
@@ -216,29 +225,29 @@ function arrival() {
     music: 'zacht',
     lines,
     actors: [
-      actor('tammo', [9.0, -1.5], 180, { gaze: 'speaker' }),
+      actor('tammo', [9.1, 5.2], 180, { gaze: 'speaker' }),
       actor('tessa', [3.6, 1.2], 'tammo', { gaze: 'speaker', female: true, anim: 'hips' }),
     ],
     props: [
-      prop('taxi', 'taxi', [11, 0, 0], 180, { foot: [4.7, 1.95, 1.75] }),
+      prop('taxi', 'taxi', [...kerb(-10.5), 0], 211, { foot: [4.7, 1.95, 1.75] }),
       prop('matras', 'matras', [2.6, 3.0, 0], 30),
       prop('doos1', 'doos', [3.4, 2.6, 0], 0, { low: true }),
       prop('doos2', 'doos', [2.8, 2.2, 0], 25, { low: true }),
       prop('doos3', 'doos', [3.4, 2.6, 0.42], 10, { low: true }),
     ],
     cues: [
-      { t: 0, prop: 'taxi', path: [[24, 0, 0], [9.6, 0, 0]], dur: 2.4 },
+      { t: 0, prop: 'taxi', path: [[...kerb(-25), 0], [...kerb(-10.5), 0]], dur: 2.4 },
       { t: 0, actor: 'tammo', hide: true },
       { t: 2.6, actor: 'tammo', show: true },
-      { t: 5.9, actor: 'tammo', walk: [[6.8, -1.6], [5.2, 0.6]], speed: 1.7 },
+      { t: 5.9, actor: 'tammo', walk: [[7.2, 3.1], [5.2, 0.6]], speed: 1.7 },
       { t: round(at(0)), actor: 'tessa', anim: 'wave' },
-      { t: round(at(2) - 1), prop: 'taxi', path: [[9.6, 0, 0], [30, 0, 0]], dur: 5 },
+      { t: round(at(2) - 1), prop: 'taxi', path: [[...kerb(-10.5), 0], [...kerb(10), 0]], dur: 5 },
       { t: round(at(4)), actor: 'tessa', anim: 'hips' },
       { t: round(at(lines.length - 1)), actor: 'tessa', anim: 'point' },
     ],
     shots: [
       // the taxi pulls up and he gets out on the pavement side
-      dolly(0, [4.0, -1.9, 1.75], [5.0, -2.1, 1.7], 'prop:taxi', 55),
+      dolly(0, [4.2, 1.5, 1.75], [5.0, 1.9, 1.7], 'prop:taxi', 55),
       cut(at(0) - 0.2, [6.4, 2.4, 1.7], 'tessa', 34),
       cut(at(1) - 0.2, [5.9, -0.8, 1.65], 'tessa', 34),
       ...talkShots,

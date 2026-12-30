@@ -98,6 +98,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>A place the camera is going to next: its near tiles are read once the present one has its own.</summary>
     public (double X, double Y)? Ahead { get; set; }
 
+    /// <summary>Where the opening will end: read early and kept in, so that skipping to it waits for little.</summary>
+    public (double X, double Y)? Home { get; set; }
+
     /// <summary>Told of the street lamps of near cells, so they shine at night.</summary>
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     /// <summary>Told of the traffic lights of near cells, so their lamps change.</summary>
@@ -204,7 +207,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     // from the point, or from the place that is loaded ahead: a tile there is kept near, never swapped for its far version
     private double Nearest(Tile t, double x, double y) =>
-        Ahead is var (ax, ay) ? Math.Min(Distance(t, x, y), Distance(t, ax, ay)) : Distance(t, x, y);
+        Math.Min(Math.Min(Distance(t, x, y), Ahead is var (ax, ay) ? Distance(t, ax, ay) : double.MaxValue),
+            Home is var (hx, hy) ? Distance(t, hx, hy) : double.MaxValue);
 
     /// <summary>The tiles of the world closer than the radius; only the square around the point is looked at.</summary>
     private IEnumerable<(BakedTileEntry Entry, double Distance)> Around(double x, double y, double radius)
@@ -338,6 +342,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             {
                 if (Missing(ax, ay) is not null) (px, py) = (ax, ay);
                 else if (ReadDetail(ax, ay)) continue;
+            }
+            // then the place the opening ends at
+            if (here && (px, py) == (x, y) && Home is var (hx, hy))
+            {
+                if (Missing(hx, hy) is not null) (px, py) = (hx, hy);
+                else if (ReadDetail(hx, hy)) continue;
             }
             if (Next(px, py) is not var (level, entry, left, bottom, size, block)) return;
             var tile = new Tile { Entry = entry, Level = level, X = left, Y = bottom, Size = size };

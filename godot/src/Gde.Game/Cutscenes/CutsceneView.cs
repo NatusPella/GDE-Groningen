@@ -217,7 +217,7 @@ public partial class CutsceneView : Node3D
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
         _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
         if (CharacterRenderer.FigureOf(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
-        _doors.Draw(actor, pose, Gde.Game.VehicleModels.Models.DefaultPaint(car.Spec), originX, originY);
+        _doors.Draw(actor, pose, FilmModels.Paint(car.Spec.Id), originX, originY);
         return true;
     }
 

@@ -226,6 +226,14 @@ public partial class CutsceneDirector : Node3D
             ? _view!.Opens(next, place)
             : null;
 
+    /// <summary>Where the opening ends, while an earlier film of it plays.</summary>
+    public (double X, double Y)? Home { get; private set; }
+
+    private (double X, double Y)? HomeOf(CutsceneDef film) =>
+        IsOpening(film) && _library.All.LastOrDefault(f => IsOpening(f) && f.Place is not null) is { Place: { } place } last && last.Id != film.Id
+            ? (place.X, place.Y)
+            : null;
+
     // a film far from the player that has to be played at its place all the same
     private bool _away;
 
@@ -282,6 +290,7 @@ public partial class CutsceneDirector : Node3D
         _queue.Clear();
         _spoken = null;
         _following = null;
+        Home = null;
         if (_film is not null) Close();
         Darken(0);
     }
@@ -470,6 +479,7 @@ public partial class CutsceneDirector : Node3D
         if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
         (_following, _idle) = (Following(film), 0);
+        Home = HomeOf(film);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
         _plates.Update(false);

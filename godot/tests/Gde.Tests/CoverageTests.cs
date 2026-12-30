@@ -98,7 +98,9 @@ public static class CoverageTests
     [Test]
     public static void SomebodyMovesInEveryFilmThatAllowsIt()
     {
-        int Still(CutsceneDef[] films) => films.Count(f => !f.Interactive && f.Actors.Length >= 2 && !f.Cues.Any(c => c.Walk is not null));
+        // (in the cabin of the opening everybody sits in a seat: there is nowhere to walk)
+        int Still(CutsceneDef[] films) => films.Count(f => !f.Interactive && f.Actors.Length >= 2 && !f.Cues.Any(c => c.Walk is not null)
+            && !(f.Id.StartsWith("opening-", StringComparison.Ordinal) && f.Actors.All(x => x.Sit > 0)));
         var (before, after) = (Still(Exported()), Still(Directed()));
         Console.WriteLine($"  films in which nobody moves: {before} -> {after}");
         Check.That(after <= 7, $"{after} films stand still");
