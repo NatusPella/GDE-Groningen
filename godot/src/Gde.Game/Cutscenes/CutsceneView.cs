@@ -307,6 +307,38 @@ public partial class CutsceneView : Node3D
         return (place.X + look.F * cos - look.S * sin, place.Y + look.F * sin + look.S * cos);
     }
 
+    /// <summary>
+    /// The spots whose ground the film asks for between two moments. Read ahead of the picture: a tile read on the frame
+    /// of a cut was 36 to 120 ms.
+    /// </summary>
+    public IEnumerable<(double X, double Y)> Grounds(double from, double to)
+    {
+        for (var t = from; t <= Math.Min(to, _def.Duration); t += 0.5)
+        {
+            var camera = _choreography.Camera(t);
+            yield return World(camera.At);
+            yield return World(camera.Look);
+            for (var i = 0; i < _props.Length; i++) yield return World(_choreography.Prop(i, t).At);
+        }
+    }
+
+    /// <summary>The same for the start of the film after this one.</summary>
+    public (double X, double Y)[] Grounds(CutsceneDef next, PlaceDef place, double span)
+    {
+        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray());
+        var (sin, cos) = Math.SinCos(place.Facing);
+        (double, double) At(Point p) => (place.X + p.F * cos - p.S * sin, place.Y + p.F * sin + p.S * cos);
+        var spots = new List<(double, double)>();
+        for (var t = 0.0; t <= Math.Min(span, next.Duration); t += 0.5)
+        {
+            var camera = film.Camera(t);
+            spots.Add(At(camera.At));
+            spots.Add(At(camera.Look));
+            for (var i = 0; i < next.Props.Length; i++) spots.Add(At(film.Prop(i, t).At));
+        }
+        return [.. spots];
+    }
+
     /// <summary>Takes the figures off the screen.</summary>
     public void Strike()
     {

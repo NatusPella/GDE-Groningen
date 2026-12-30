@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder.
+- Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
 
 ## [0.75.0] - 2026-12-30
 

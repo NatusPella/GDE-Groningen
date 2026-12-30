@@ -231,11 +231,29 @@ public partial class CutsceneDirector : Node3D
     private (double X, double Y)? _following;
     private double _idle;
 
-    private (double X, double Y)? Following(CutsceneDef film) =>
+    private (CutsceneDef Film, PlaceDef Place)? NextOpening(CutsceneDef film) =>
         IsOpening(film) && int.TryParse(film.Id.AsSpan("opening-".Length), out var n)
             && _library.All.FirstOrDefault(f => f.Id == $"opening-{n + 1}") is { Travels: true, Place: { } place } next
-            ? _view!.Opens(next, place)
+            ? (next, place)
             : null;
+
+    private (double X, double Y)? Following(CutsceneDef film) =>
+        NextOpening(film) is var (next, place) ? _view!.Opens(next, place) : null;
+
+    /// <summary>Asked to have the ground of these spots read, without waiting for it.</summary>
+    public Action<IEnumerable<(double X, double Y)>>? ReadAhead { get; set; }
+
+    private const double ReadSpan = 10, ReadEvery = 0.5;
+    private double _readIn;
+    private (double X, double Y)[] _nextGrounds = [];
+
+    // the film on screen some seconds ahead, and the start of the one after it
+    private void ReadGrounds(double delta)
+    {
+        if (_film is null || (_readIn -= delta) > 0) return;
+        _readIn = ReadEvery;
+        ReadAhead?.Invoke(_view!.Grounds(_time, _time + ReadSpan).Concat(_nextGrounds));
+    }
 
     /// <summary>Where the opening ends, while an earlier film of it plays.</summary>
     public (double X, double Y)? Home { get; private set; }
@@ -358,6 +376,7 @@ public partial class CutsceneDirector : Node3D
     {
         var paused = Paused?.Invoke() ?? false;
         if (_film is not null) _audio.SpeechPaused = paused;
+        ReadGrounds(delta);
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
         if (_film is null || paused) _hold.Reset();
@@ -490,6 +509,8 @@ public partial class CutsceneDirector : Node3D
         if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
         (_following, _idle) = (Following(film), 0);
+        _nextGrounds = NextOpening(film) is var (next, there) ? _view.Grounds(next, there, ReadSpan) : [];
+        _readIn = 0;
         Home = HomeOf(film);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;

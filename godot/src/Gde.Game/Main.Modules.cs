@@ -370,6 +370,12 @@ public partial class Main
             Unwalkable = Unwalkable,
         };
         _director.Loading = (x, y) => !_streamer.Settled(x, y);
+        _director.ReadAhead = spots =>
+        {
+            var terrain = _session.World.Terrain!;
+            terrain.TakeRequested();
+            foreach (var (x, y) in spots) terrain.Ready(x, y);
+        };
         _director.Choice = film => _openingCreators.Waiting(film);
         _director.RideHint = () => T("cutscenes.ride.hint");
         _director.RealSet = FilmBuilding;
