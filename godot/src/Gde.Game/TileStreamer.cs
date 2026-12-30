@@ -987,7 +987,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         ApplyCuts();
     }
 
-    /// <summary>The rooms behind the windows round the player (ADR 0123): the grid and its corner in world metres.</summary>
+    /// <summary>The rooms behind the windows round the player (ADR 0122): the grid and its corner in world metres.</summary>
     public void SetWindowRooms(Texture2D rooms, Vector2 corner)
     {
         var surface = (ShaderMaterial)_surface;

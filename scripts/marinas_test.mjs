@@ -3,6 +3,7 @@
 //   node scripts/marinas_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const { planMarina, quayEdges, MARINA_NAMES } = await import('../game/js/marinas.js');
 
@@ -46,7 +47,7 @@ ok(blockedPlan === null, 'everything blocked: none');
 const again = planMarina(wide.pts, wide.clear, { rng: seeded(7) });
 ok(JSON.stringify(again) === JSON.stringify(plan), 'same seed, same plan');
 
-// the city: game/marinas.json is what the planner makes of the real water (run
+// the city: godot/data-src/places/marinas.json is what the planner makes of the real water (run
 // `node scripts/world/marinas.mjs --write` after changing the planner or the map)
 {
   const { GameMap, applyMapExtras } = await import('../game/js/mapdata.js');
@@ -56,7 +57,7 @@ ok(JSON.stringify(again) === JSON.stringify(plan), 'same seed, same plan');
   const { loadCityData } = await import('./lib/loadworld.mjs');
   const data = await loadCityData();
   const map = new GameMap(data);
-  const file = JSON.parse(fs.readFileSync(new URL('marinas.json', root))).marinas;
+  const file = JSON.parse(fs.readFileSync(gameUrl('marinas.json'))).marinas;
   ok(file.length >= 3 && file.length <= MARINA_NAMES.length, `marinas in the city (${file.length})`);
   ok(JSON.stringify(buildMarinas(map)) === JSON.stringify(file), 'marinas.json is what the planner makes of the map');
   ok(new Set(file.map((m) => m.name)).size === file.length, 'every marina has its own invented name');

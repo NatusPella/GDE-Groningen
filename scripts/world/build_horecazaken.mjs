@@ -4,7 +4,7 @@
 //
 //   node scripts/world/build_horecazaken.mjs [--world=<wereldmap>] [--uit=game/horecazaken.json] [--check]
 //
-// Bronnen (OSM, alleen type en plek): game/facilities.json (horeca, fastfood, snack), game/shopplaces.json (kroeg, cafe, restaurant, snackbar, kiosk)
+// Bronnen (OSM, alleen type en plek): godot/data-src/places/facilities.json (horeca, fastfood, snack), godot/data-src/places/shopplaces.json (kroeg, cafe, restaurant, snackbar, kiosk)
 // en de horeca-POI's van de stadstegels. Plekken binnen 18 m van elkaar zijn één zaak. Namen uit de bron worden niet gelezen of bewaard.
 // Rij: [x, y, a, w, soort, naam, pand]: x,y de voordeur op de gevel, a de hoek van de uitwaartse normaal (rad, y wijst naar het zuiden), w de gevelbreedte (m),
 // soort 0 cafe, 1 restaurant, 2 snack, 3 ijs; naam de index in het register; pand 1 als er een gebouw bij hoort, 0 voor een vrijstaand paviljoen.
@@ -26,12 +26,12 @@ const readJ = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 // De bronnen: [{ x, y, bron }] in de volgorde facilities, shopplaces, POI (de eerste wint bij een dubbele plek).
 export function bronPlekken(poiHoreca = []) {
   const out = [];
-  const fac = readJ('game/facilities.json'), kinds = fac.kinds;
+  const fac = readJ('godot/data-src/places/facilities.json'), kinds = fac.kinds;
   for (const r of fac.f) {
     const k = kinds[r[0]];
     if (k === 'horeca' || k === 'fastfood' || k === 'snack' || k === 'kiosk') { const [x, y] = wgsToWorld(r[1], r[2]); out.push({ x, y, bron: k === 'kiosk' ? 'snack' : k }); }
   }
-  const sp = readJ('game/shopplaces.json'), eet = new Set(['kroeg', 'cafe', 'restaurant', 'snackbar', 'kiosk']);
+  const sp = readJ('godot/data-src/places/shopplaces.json'), eet = new Set(['kroeg', 'cafe', 'restaurant', 'snackbar', 'kiosk']);
   for (const rows of Object.values(sp.tiles)) {
     for (const r of rows) { const t = sp.types[r[2]]; if (eet.has(t)) { const [x, y] = wgsToWorld(r[0], r[1]); out.push({ x, y, bron: t === 'snackbar' || t === 'kiosk' ? 'snack' : t }); } }
   }

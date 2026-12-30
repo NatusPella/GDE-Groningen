@@ -1,12 +1,12 @@
 // Jachthavens in the world (#7): runs the marina planner (game/js/marinas.js)
-// over the city's water and writes game/marinas.json, which marinas3d.js draws
+// over the city's water and writes godot/data-src/places/marinas.json, which marinas3d.js draws
 // (finger piers) and fills with moored boats near the player.
 // A marina needs a quay edge of 14 m or more with room for the fingers and
 // 9 m of open fairway beyond their tips; no berth lies within 12 m of a
 // bridge. At most one per polygon, at least 8 berths, at most eight marinas (one per invented name) at least 350 m apart, the choice
 // seeded so the file does not change between runs.
 //   node scripts/world/marinas.mjs           plan and report
-//   node scripts/world/marinas.mjs --write   also write game/marinas.json
+//   node scripts/world/marinas.mjs --write   also write godot/data-src/places/marinas.json
 import '../node3d.mjs';
 import fs from 'node:fs';
 
@@ -56,7 +56,7 @@ if (process.argv[1] && process.argv[1].endsWith('marinas.mjs')) {
   console.log(`${list.length} marinas, ${list.reduce((n, m) => n + m.berths.length, 0)} berths`);
   for (const m of list) console.log(`  ${m.name} at ${Math.round(m.x)},${Math.round(m.y)} (${m.kind}): ${m.berths.length} berths`);
   if (process.argv.includes('--write')) {
-    fs.writeFileSync(new URL('marinas.json', root), JSON.stringify({ marinas: list }));
-    console.log('written game/marinas.json');
+    fs.writeFileSync(new URL('../godot/data-src/places/marinas.json', root), JSON.stringify({ marinas: list }));
+    console.log('written godot/data-src/places/marinas.json');
   }
 }

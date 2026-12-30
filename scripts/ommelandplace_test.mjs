@@ -8,6 +8,7 @@
 //   node scripts/ommelandplace_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const { loadGameWorld } = await import('./worldload.mjs');
 const T = await loadGameWorld();
@@ -23,7 +24,7 @@ const TP = await import('../game/js/tileplace.js');
 const Koe = await import('../game/js/pg_koe.js');
 const Fac = await import('../game/js/facilities.js');
 const { isInWater } = await import('../game/js/util.js');
-Fac.initFacilities(map, JSON.parse(fs.readFileSync(new URL('facilities.json', root))));
+Fac.initFacilities(map, JSON.parse(fs.readFileSync(gameUrl('facilities.json'))));
 
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };

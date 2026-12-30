@@ -4,7 +4,7 @@ using Godot;
 namespace Gde.Game.Interiors;
 
 /// <summary>
-/// Tells the facade shader what is behind the windows round the player (ADR 0123): a small grid from the same kind,
+/// Tells the facade shader what is behind the windows round the player (ADR 0122): a small grid from the same kind,
 /// colours and clock as the rooms one walks into. Drawn again after some metres or a quarter of an hour; the grid is
 /// filled on a worker.
 /// </summary>

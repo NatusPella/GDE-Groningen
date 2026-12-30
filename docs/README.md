@@ -26,7 +26,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 
 **Het JavaScript-spel is uit main** ([ADR 0123](../.specs-fire/standards/adr/0123-javascript-spel-uit-main.md)); het spel
 staat in [../godot/](../godot/README.md). Documenten over `game/js`, `desktop/`, `android/`, Electron of de oude
-webversie zijn geschiedenis; de code daarvan staat in de commit uit `godot/legacy-js.ref`.
+webversie zijn geschiedenis; de code daarvan staat in de git-geschiedenis.
 
 ## Mappen
 

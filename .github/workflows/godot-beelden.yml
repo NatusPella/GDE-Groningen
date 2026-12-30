@@ -79,22 +79,6 @@ jobs:
 
       - uses: ./.github/actions/godot-setup
 
-      # vóór de wereld: stage maakt desktop/build opnieuw en zou hem wissen
-      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
-      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
-      - uses: actions/cache@v6
-        with:
-          path: |
-            desktop/vendor-cache
-            godot/.legacy-js/desktop/vendor-cache
-          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json', 'godot/legacy-js.ref') }}
-
-      - name: three.js klaarzetten voor de bakker
-        run: |
-          cd "$(node godot/scripts/legacy_js.mjs)/desktop"
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
       # een world-build-run van deze branch, anders het asset van de (nieuwste) release
       - name: World-build-run van deze branch zoeken
         run: |
@@ -111,29 +95,14 @@ jobs:
       - name: Bouwen
         run: dotnet build godot/src/Gde.Game/Gde.Game.csproj
 
-      # de bakker haalt de herkenbare gebouwen en het straatbeeld uit de JavaScript-game: dat vraagt de vastgepinde
-      # three.js in desktop/vendor-cache (zelfde stap en cache als test.yml)
-      - uses: actions/cache@v6
-        with:
-          path: |
-            desktop/vendor-cache
-            godot/.legacy-js/desktop/vendor-cache
-          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json', 'godot/legacy-js.ref') }}
-
-      - name: three.js klaarzetten voor de bakker
-        run: |
-          cd "$(node godot/scripts/legacy_js.mjs)/desktop"
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
       # voor de gepinde tegels staat de grondkleur niet in de wereld (ADR 0111; alleen lezen, constitutie 4j)
       - name: Luchtfoto voor de grondkleur
-        run: node "$(node godot/scripts/legacy_js.mjs)/scripts/world/aerialphoto.mjs" --fetch --city
+        run: node scripts/world/aerialphoto.mjs --fetch --city
 
       - name: Wereld bakken
         run: |
           set -o pipefail
-          bash godot/scripts/bake.sh 2>&1 | tee "$RUNNER_TEMP/bake.log"
+          bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
           # een waarschuwing van de bakker hoort zichtbaar te zijn
           grep '^warning:' "$RUNNER_TEMP/bake.log" | sed 's/^warning:/::warning::Bakker:/' || true
 

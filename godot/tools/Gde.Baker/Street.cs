@@ -3,7 +3,7 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-/// <summary>Street detail, clutter and the works along the roads of one tile, laid out by street_export.mjs.</summary>
+/// <summary>Street detail, clutter and the works along the roads of one tile, laid out by StreetExport.cs.</summary>
 internal sealed partial class TileBaker
 {
     private static readonly uint GantryBlue = Style.Rgb(0x1f4e9a), Table = Style.Rgb(0x8a5a4a);

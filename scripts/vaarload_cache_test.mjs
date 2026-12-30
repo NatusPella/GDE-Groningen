@@ -3,6 +3,7 @@
 //   node scripts/vaarload_cache_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const { fetchJsonCached } = await import('../game/js/jsoncache.js');
 const V = await import('../game/js/vaarnet.js');
@@ -136,7 +137,7 @@ const syncNet = V.createVaarNet(rawVaarnet);
 
 {
   const plekken = JSON.parse(fs.readFileSync(new URL('../game/waterplekken.json', import.meta.url), 'utf8'));
-  const marinas = JSON.parse(fs.readFileSync(new URL('../game/marinas.json', import.meta.url), 'utf8'));
+  const marinas = JSON.parse(fs.readFileSync(gameUrl('marinas.json'), 'utf8'));
   configureBoatSource({ net: syncNet, plekken, marinas });
   const sampleNode = syncNet.nodes[syncNet.hubs['Binnenstad Groningen']];
   const syncNear = dichtstbijNet(sampleNode.x, sampleNode.y, 'sloep', 150);

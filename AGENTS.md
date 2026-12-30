@@ -78,8 +78,8 @@ Een keuze die duur is om terug te draaien, of die iemand opnieuw gaat voorstelle
 ## Code
 
 - **Taal:** code in het **Engels** (bestandsnamen, modules, functies, variabelen, comments); wat de speler ziet of hoort in het **Nederlands**; proza (docs, specs, ADR's, changelog, issues, commits, testuitvoer) in het **Nederlands**. Bestaande Nederlandse namen en comments blijven staan: hernoem ze alleen in de commit die dat bestand toch al aanraakt, met imports, tests en docs mee. Geen massale hernoeming. Zie ADR [0027](.specs-fire/standards/adr/0027-code-taal-meetbaar.md) (vervangt 0017); nieuwe bestanden gebruiken `multiplayer`, niet `coop`. Het spel is C#; scripts voor bouw en release zijn JavaScript (Node), Python of shell ([ADR 0100](.specs-fire/standards/adr/0100-godot-en-csharp-voor-de-port.md), ADR 0123).
-- Eén generator voor stad en platteland (`godot/tools/Gde.WorldBuilder`, ADR 0119; tot die klaar is bouwt de bevroren JavaScript-generator de bronwereld, via `godot/scripts/legacy_js.mjs`, ADR 0123); één hoogtevraag per net (`surfaceAt`); tegels in `.gdt`-formaat, RD New (EPSG:28992) als projectie.
-- De wereld is data (gebakken tegels in `godot/data/wereld`, niet in git). De gedeelde assets (geluid, modellen, lettertypen, data) staan in `game/`.
+- Eén generator voor stad en platteland (`godot/tools/Gde.WorldBuilder`, ADR 0119, `godot/scripts/build_world.sh`); één hoogtevraag per net (`surfaceAt`); tegels in `.gdt`-formaat, RD New (EPSG:28992) als projectie.
+- De wereld is data (gebakken tegels in `godot/data/wereld`, niet in git). De gedeelde assets (geluid, modellen, lettertypen, plaatjes) staan in `game/`, de gedeelde gegevens in `godot/data-src/shared/`.
 - Opslagsleutels heten `gde-*` (met migratie van oude `gte-*`); laat saves nooit stuk gaan.
 - Pas bestaande stijl toe: naamgeving, commentaardichtheid en idioom van de omliggende code. Geen refactors buiten de opdracht.
 - Low-poly beeldstijl, maar herkenbare plekken. Zie [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).

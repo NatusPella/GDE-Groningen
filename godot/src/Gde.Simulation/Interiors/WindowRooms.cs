@@ -2,7 +2,7 @@ using Gde.CityLife;
 
 namespace Gde.Interiors;
 
-/// <summary>The room the facade shader draws behind a window (ADR 0123). The numbers are those of interior.gdshaderinc.</summary>
+/// <summary>The room the facade shader draws behind a window (ADR 0122). The numbers are those of interior.gdshaderinc.</summary>
 public enum WindowRoom { Unknown, Home, Shop, Office, Cafe, Hall }
 
 /// <summary>What stands on the shelves of a shop, or what kind of hall: also the numbers of the shader.</summary>

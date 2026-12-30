@@ -9,7 +9,7 @@ git. Coördinaten zijn wereldmeters (x naar het oosten, y naar het zuiden), zoal
 
 | Gegevens | Gebruikt in | Stand |
 | --- | --- | --- |
-| `mapillary_borden.json.gz` | `tools/Gde.Baker/scenery_export.mjs` | gebruikt |
+| `mapillary_borden.json.gz` | `tools/Gde.Baker/SignExport.cs` | gebruikt |
 | `gevelkleuren_straatbeeld.json.gz` | `tools/Gde.Baker/BuildingRules.cs` | gebruikt (124 panden met genoeg beelden) |
 | `top5000_straatbeeld.json` | `tools/Gde.Baker/hero_export.mjs` | gebruikt |
 | `mapillary_meubilair.json.gz` | `tools/Gde.Baker/street_export.mjs` | nieuw: banken, afvalbakken, brievenbussen, verdeelkasten, fietsenrekken, parkeerautomaten en zebrapaden |

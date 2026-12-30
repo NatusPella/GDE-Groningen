@@ -28,6 +28,7 @@ import { roomTone } from '../game/js/sfx/binnenklank.js';
 import { productFor, DESK_SUBS } from '../game/js/interiorbuy.js';
 import { clerkLine } from '../game/js/interiortexts.js';
 import { CLOTHING_ROLE, ROLES } from '../game/js/interiornpc.js';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -218,7 +219,7 @@ async function runWorld(opts) {
   const { setShopSpots, spotsFrom } = await import('../game/js/shopspots.js');
   const G = await import('../game/js/gdt.js');
   const index = JSON.parse(fs.readFileSync(path.join(opts.world, opts.indexFile || 'index-provincie.json'), 'utf8'));
-  const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+  const readJson = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
   const meta = readJson('stad.json').meta;
   Fac.setExtraBuiltWorld((x, y) => { const [i, j] = G.tileIndexOf(x, y); const t = index.tiles[G.tileKey(i, j)]; return !!t && !!(t.flags & 4); });
   const map = { meta };

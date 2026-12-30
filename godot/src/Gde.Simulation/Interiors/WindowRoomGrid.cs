@@ -4,7 +4,7 @@ namespace Gde.Interiors;
 public readonly record struct WindowBuilding(IReadOnlyList<(double X, double Y)> Ring, double Ground, WindowFront Front);
 
 /// <summary>
-/// The square round a player as the facade shader reads it (ADR 0123), one texel a metre in three layers below each
+/// The square round a player as the facade shader reads it (ADR 0122), one texel a metre in three layers below each
 /// other: (code, light, ground, whole building), the wall colour and the accent colour. Texel (0, 0) starts at
 /// (OriginX, OriginY) of the world. A texel outside every building is zero.
 /// </summary>

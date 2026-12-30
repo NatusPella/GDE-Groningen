@@ -62,7 +62,7 @@ internal static partial class Brp
     // parcelambience.js insideInset with an inset of 0: inside the ring (the distance is always at least 0)
     private static bool Inside(double x, double y, double[][] ring) => Geometry.InRing(x, y, ring);
 
-    private static List<double[]> Samples(double[][] ring, int n = 36)
+    public static List<double[]> Samples(double[][] ring, int n = 36)
     {
         double x0 = double.PositiveInfinity, y0 = double.PositiveInfinity, x1 = double.NegativeInfinity, y1 = double.NegativeInfinity;
         foreach (var p in ring)
@@ -81,7 +81,11 @@ internal static partial class Brp
     }
 
     /// <summary>Is this outline farmed grass? null without the BRP file (the builder then has no such test).</summary>
-    public static Func<double[][], bool>? Grassland(string file)
+    public static Func<double[][], bool>? Grassland(string file) =>
+        Crops(file) is not { } crop ? null : ring => crop(Samples(ring)) is (_, "gras");
+
+    /// <summary>cropOfParcel: the crop most of the sample points stand on; null when too few stand on a BRP parcel. null without the file.</summary>
+    public static Func<List<double[]>, (bool Found, string? Look)?>? Crops(string file)
     {
         if (!File.Exists(file)) return null;
         var parcels = Decode(Json.ReadGzip(file));
@@ -104,10 +108,9 @@ internal static partial class Brp
             }
             return best;
         }
-        return ring =>
+        return samples =>
         {
-            var samples = Samples(ring);
-            if (samples.Count == 0) return false;
+            if (samples.Count == 0) return null;
             var votes = new OrderedDictionary<string, int>(StringComparer.Ordinal);
             var hit = 0;
             foreach (var s in samples)
@@ -117,12 +120,12 @@ internal static partial class Brp
                 var key = parcel.Look ?? "";
                 votes[key] = votes.GetValueOrDefault(key) + 1;
             }
-            if ((double)hit / samples.Count < MinHit) return false;
+            if ((double)hit / samples.Count < MinHit) return null;
             string? best = null;
             var most = 0;
             foreach (var (key, count) in votes.OrderBy(v => v.Key, StringComparer.Ordinal))
                 if (count > most) { most = count; best = key; }
-            return best == "gras";
+            return (true, best == "" ? null : best);
         };
     }
 }

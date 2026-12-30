@@ -43,7 +43,7 @@ internal sealed class Spots
     /// <summary>All places, in the order of FAC.all.</summary>
     public IReadOnlyList<Place> All { get; }
 
-    /// <param name="gameDir">The folder game/: stad.json (the city bounds), facilities.json and shopplaces.json.</param>
+    /// <param name="gameDir">The folder game/: stad.json (the city bounds); the places are read from data-src beside it.</param>
     /// <param name="built">The tiles of the world that are built from OSM (flag 4 in its index).</param>
     public Spots(string gameDir, IReadOnlySet<string> built)
     {
@@ -54,7 +54,7 @@ internal sealed class Spots
         bool InWorld(Pt p) => InCity(p) || built.Contains($"{234 + (int)Math.Floor((p.X - 330) / 1000)}_{581 - (int)Math.Floor((p.Y - 75) / 1000)}");
 
         var all = new List<(Place Place, bool City)>();
-        using var facilities = Read("facilities.json");
+        using var facilities = JsonDocument.Parse(File.ReadAllBytes(DataSrc.Place(gameDir, "facilities.json")));
         var kinds = facilities.RootElement.GetProperty("kinds").EnumerateArray().Select(k => k.GetString()!).ToArray();
         foreach (var r in facilities.RootElement.GetProperty("f").EnumerateArray())
         {
@@ -62,7 +62,7 @@ internal sealed class Spots
             if (InWorld(p)) all.Add((new Place(p.X, p.Y, kinds[r[0].GetInt32()], null), InCity(p)));
         }
 
-        using var shops = Read("shopplaces.json");
+        using var shops = JsonDocument.Parse(File.ReadAllBytes(DataSrc.Place(gameDir, "shopplaces.json")));
         var types = shops.RootElement.GetProperty("types").EnumerateArray().Select(k => k.GetString()!).ToArray();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var rows = new List<(Place, bool)>();

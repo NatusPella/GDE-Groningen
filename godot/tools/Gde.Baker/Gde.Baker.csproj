@@ -8,6 +8,8 @@
     <!-- tables a model package took over from the game (ADR 0116) -->
     <EmbeddedResource Include="Models/**/*.json.gz" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
+    <!-- fdlibm, the sine and cosine of V8 -->
+    <Compile Include="../Gde.WorldBuilder/Js/FdLibm.cs" Link="Js/FdLibm.cs" />
     <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
   </ItemGroup>
   <ItemGroup>

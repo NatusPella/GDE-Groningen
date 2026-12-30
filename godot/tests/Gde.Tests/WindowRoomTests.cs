@@ -3,7 +3,7 @@ using static Gde.Tests.InteriorSupport;
 
 namespace Gde.Tests;
 
-/// <summary>The rooms behind the windows are those one walks into (#1975, ADR 0123).</summary>
+/// <summary>The rooms behind the windows are those one walks into (#1975, ADR 0122).</summary>
 public static class WindowRoomTests
 {
     private static BurglaryRules Rules => new(Content.Burglary);

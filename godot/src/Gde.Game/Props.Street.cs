@@ -16,7 +16,7 @@ public static partial class Props
     private static Color Hex(int rgb) => new(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
     private static Color[] Hexes(params int[] values) => Array.ConvertAll(values, Hex);
 
-    /// <summary>The colour variants of a kind in the order of the baker (street_export.mjs), empty for one look.</summary>
+    /// <summary>The colour variants of a kind in the order of the baker (StreetExport.cs), empty for one look.</summary>
     public static Color[] Tints(InstanceKind kind) => kind switch
     {
         InstanceKind.Scooter => Hexes(0xe6e1d6, 0x8f2f2a, 0x7fa9b8, 0x2a2a2a),

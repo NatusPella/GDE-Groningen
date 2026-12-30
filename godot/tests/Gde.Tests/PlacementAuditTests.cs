@@ -53,7 +53,7 @@ public static class PlacementAuditTests
         var used = new HashSet<(double, double, string)>();
         int exact = 0, aside = 0, turned = 0, unknown = 0, missing = 0, outside = 0;
         var tiles = WorldIndex.Open(World()).Tiles;
-        var real = StreetPictureData.Read(Data("mapillary_borden.json.gz"));
+        var real = StreetPictureData.Read(Path.Combine(RulesSource.Godot, "data-src", "scenery", "mapillary_borden.json.gz"));
         foreach (var r in real)
         {
             if (!catalogue.Contains(r.Kind))

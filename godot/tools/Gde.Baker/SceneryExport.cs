@@ -7,7 +7,7 @@ namespace Gde.Baker;
 
 /// <summary>
 /// The parts of the scenery file (format: Scenery.cs) that the baker makes itself: the shop types and shops, the signs of
-/// the catalogue, the routed signposts and the marinas. The rest still comes from scenery_export.mjs and is added to.
+/// the catalogue, the routed signposts and the marinas. The rest comes from StreetExport.cs and SignExport.cs and is added to.
 /// </summary>
 internal static class SceneryExport
 {
@@ -44,7 +44,7 @@ internal static class SceneryExport
         }
         else scenery["boards"] = new JsonArray();
 
-        scenery["marinas"] = new JsonArray(Read(Path.Combine(game, "marinas.json"))["marinas"]!.AsArray().Select(m => (JsonNode)new JsonObject
+        scenery["marinas"] = new JsonArray(Read(DataSrc.Place(game, "marinas.json"))["marinas"]!.AsArray().Select(m => (JsonNode)new JsonObject
         {
             ["name"] = m!["name"]!.DeepClone(),
             ["fingers"] = m["fingers"]!.DeepClone(),

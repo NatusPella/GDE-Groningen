@@ -43,7 +43,7 @@ internal static class Shops
         bool InCity(double x, double y) => x > bounds[0] && x < bounds[2] && y > bounds[1] && y < bounds[3];
 
         var all = new List<Spot>();
-        using (var json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(game, "facilities.json"))))
+        using (var json = JsonDocument.Parse(File.ReadAllBytes(DataSrc.Place(game, "facilities.json"))))
         {
             var root = json.RootElement;
             var kindNames = root.GetProperty("kinds").EnumerateArray().Select(k => k.GetString()!).ToArray();
@@ -56,7 +56,7 @@ internal static class Shops
             }
         }
 
-        var places = Path.Combine(game, "shopplaces.json");
+        var places = DataSrc.Place(game, "shopplaces.json");
         if (File.Exists(places))
         {
             using var json = JsonDocument.Parse(File.ReadAllBytes(places));

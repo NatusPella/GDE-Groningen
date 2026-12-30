@@ -1,4 +1,4 @@
-# De gebouwde wereld (niet in git) naar desktop/build/game/world van het JavaScript-spel (godot/scripts/legacy_js.mjs), uit dezelfde bronnen als de releases van het
+# De gebouwde wereld (niet in git) naar desktop/build/game/world, uit dezelfde bronnen als de releases van het
 # JavaScript-spel: een artifact van deze run, een world-build-run, of gde-world.tgz van een release.
 name: godot-wereld
 description: gde-world.tgz ophalen en uitpakken
@@ -40,8 +40,7 @@ runs:
         TAG: ${{ inputs.tag }}
       run: |
         set -euo pipefail
-        js="$(node godot/scripts/legacy_js.mjs)"
-        mkdir -p "$RUNNER_TEMP/wereld" "$js/desktop/build/game"
+        mkdir -p "$RUNNER_TEMP/wereld" desktop/build/game
         if [ -n "$ARTIFACT" ]; then bron="artifact $ARTIFACT"
         elif [ -n "$RUN" ]; then bron="run $RUN"
         else
@@ -49,9 +48,9 @@ runs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern gde-world.tgz --dir "$RUNNER_TEMP/wereld"
           bron="release $TAG"
         fi
-        tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C "$js/desktop/build/game"
-        test -f "$js/desktop/build/game/world/index.json"
+        tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
+        test -f desktop/build/game/world/index.json
         # de tankstations: het terrein zoekt ze naast de wereld (zie package.sh)
-        cp game/facilities.json "$js/desktop/build/game/"
+        cp godot/data-src/places/facilities.json desktop/build/game/
         echo "Wereld uit $bron (sha256 $(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16))" | tee -a "$GITHUB_STEP_SUMMARY"
         echo "GDE_WERELD_BRON=wereld uit $bron" >> "$GITHUB_ENV"

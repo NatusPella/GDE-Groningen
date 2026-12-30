@@ -89,13 +89,6 @@ jobs:
         with:
           node-version: lts/*
 
-      # de baker draait code van de JavaScript-game en heeft daarvoor desktop/vendor-cache (three.js) nodig
-      - name: npm ci en stage (zonder wereld)
-        run: |
-          cd "$(node godot/scripts/legacy_js.mjs)/desktop"
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
       - uses: ./.github/actions/godot-wereld
         with:
           artifact: ${{ inputs.wereld_artifact }}
@@ -107,18 +100,16 @@ jobs:
       # spares PDOK and a few minutes; aerialphoto.mjs skips what is already there
       - uses: actions/cache@v6
         with:
-          path: |
-            data/cache/luchtfoto
-            godot/.legacy-js/data/cache/luchtfoto
-          key: luchtfoto-${{ hashFiles('scripts/world/aerialphoto.mjs', 'godot/legacy-js.ref') }}
+          path: data/cache/luchtfoto
+          key: luchtfoto-${{ hashFiles('scripts/world/aerialphoto.mjs') }}
 
       - name: Luchtfoto voor de grondkleur
-        run: node "$(node godot/scripts/legacy_js.mjs)/scripts/world/aerialphoto.mjs" --fetch --city
+        run: node scripts/world/aerialphoto.mjs --fetch --city
 
       - name: Bakken
         run: |
           set -o pipefail
-          bash godot/scripts/bake.sh 2>&1 | tee "$RUNNER_TEMP/bake.log"
+          bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
           if grep '^warning: ' "$RUNNER_TEMP/bake.log"; then echo "::error::de baker heeft iets overgeslagen"; exit 1; fi
           test -f godot/data/wereld/manifest.json
           test -f godot/data/wereld/interiors/shapes.bin

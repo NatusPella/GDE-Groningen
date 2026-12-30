@@ -197,7 +197,7 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
   }
 
   // the JavaScript game left the tree (ADR 0123): its specs stay as the record of what was ported
-  const jsGone = fs.existsSync(path.join(repo, 'godot/legacy-js.ref')) && !fs.existsSync(path.join(repo, 'game/js'));
+  const jsGone = !fs.existsSync(path.join(repo, 'game/js'));
   const LEFT = /^(game\/(js\/|[\w-]+\.html)|desktop\/|android\/|web\/|server\/|wasm\/|scripts\/|steam\/|\.github\/workflows\/)/;
 
   // 1. regelverwijzingen
