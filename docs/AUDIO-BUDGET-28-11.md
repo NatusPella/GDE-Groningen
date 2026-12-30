@@ -35,7 +35,7 @@ niet-audio, 179 MB Opus); de portable-exe is nu ca. 450 MB.
 | Web (GitHub Pages) | 800 MB | de site is "aanbevolen" maximaal 1 GB; 20% ruimte voor wereld en code |
 | Installatie (portable-exe) | 750 MB | ruim onder de 2 GB-grens van een releasebijlage; downloadbaar |
 | `game/audio` totaal | 620 MB | verhoogd van 550 MB op 29-12: de gesproken regels van de Godot-versie brengen de map op 577 MB |
-| Stemclips samen | 320 MB | idem (88 MB nu plus 209 MB) |
+| Stemclips samen | 375 MB (tot 29-12: 320) | 88 MB op 28-11 plus 209 MB; op 30-12 kwamen de Godot-opnamen erbij |
 | Gemiddelde stemclip | 25 kB | nu 18,4 kB; barks en korte regels houden dat laag |
 | Grootste stemclip | 150 kB | nu 77 kB; langere regels worden in tweeën gesplitst |
 | Dubbele clips (zelfde inhoud) | 0 | het opruimen van dubbelen is stap 6 van bijbel 03 §4.4 |

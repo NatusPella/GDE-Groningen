@@ -83,6 +83,15 @@ jobs:
         working-directory: desktop
         run: npm run stage -- --no-world
 
+      # audio_quality_test.mjs meet nieuwe en gewijzigde opnamen met ffmpeg; zonder ffmpeg faalt hij.
+      - name: ffmpeg
+        shell: bash
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; else sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; fi
+          fi
+          ffmpeg -version | head -1
+
       - name: Node-tests (deel ${{ matrix.shard }}/4)
         env:
           # Regels- en designcontrole op precies deze wijziging (releasegate, ADR 0034):
