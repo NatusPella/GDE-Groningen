@@ -1647,7 +1647,7 @@ Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en b
 
 ## Lijntoestel van Eelde (Godot, 30-12, #1988)
 
-Van de wereld: er staat er één op het platform. Wie als eerste instapt vliegt, de anderen krijgen een stoel als passagier (tot zes), ook wie later meedoet. Een passagier stuurt niet en stapt alleen aan de grond uit. Na een crash of een plons sleept de wereld het toestel terug met iedereen erin, en ieder aan boord krijgt de melding. Het staat in de gewone voertuigsectie van de momentopname; er is geen hostrecht.
+Van de wereld: er staat er één naast de grote baan van Eelde. Wie als eerste instapt vliegt, de anderen krijgen een stoel als passagier (tot zes), ook wie later meedoet. Een passagier stuurt niet en stapt alleen aan de grond uit. Na een crash of een plons sleept de wereld het toestel terug met iedereen erin, en ieder aan boord krijgt de melding. Het staat in de gewone voertuigsectie van de momentopname; er is geen hostrecht.
 
 ## Godot: de eerste stappen bij Samen spelen (29-12)
 

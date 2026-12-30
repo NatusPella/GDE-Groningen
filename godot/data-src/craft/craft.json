@@ -10,7 +10,7 @@
   {"id": "veld-4", "x": 6633.62, "y": 11132.26, "heading": 2.749, "length": 420, "width": 80}
  ],
  "berths": [
-  {"id": "apron-eelde-lijntoestel", "vehicle": "lijnvliegtuig", "x": 480, "y": 11260, "heading": 1.047, "onWater": false},
+  {"id": "apron-eelde-lijntoestel", "vehicle": "lijnvliegtuig", "x": 650, "y": 11221, "heading": 0.889, "onWater": false},
   {"id": "hangar-eelde-plane", "vehicle": "kist", "x": 1809.88, "y": 10052.18, "heading": 0, "onWater": false},
   {"id": "pad-eelde-heli", "vehicle": "wiekenwubbo", "x": 1774.82, "y": 9945.78, "heading": 0, "onWater": false},
   {"id": "home-1", "vehicle": "sloep", "x": -1686, "y": -523.8, "heading": 0.4, "onWater": true},
