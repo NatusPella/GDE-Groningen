@@ -270,11 +270,15 @@ public partial class Main
         if (slept is not null && _ready && _hud is { MenuOpen: false }) AddChild(new LoadingScreen(_texts, Quit) { Trip = slept, Runs = 2.4, Ends = true });
         if (_ready)
         {
-            if (Warming()) return;
+            var warming = Warming();
+            if (warming && _warm > SettleFrames) return;
             _stood = (x, y);
             _booted = true;
-            _loading?.Leave();
-            _loading = null;
+            if (!warming)
+            {
+                _loading?.Leave();
+                _loading = null;
+            }
             Arrive(x, y);
             StartIndoors(x, y);
             return;

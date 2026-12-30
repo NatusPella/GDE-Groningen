@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder.
+
 ## [0.75.0] - 2026-12-30
 
 De grootste stap tot nu toe: GDE Groningen is opnieuw gebouwd (in Godot 4.8) en vervangt de vorige versie. Dit is een pre-release; nog niet alles is in beeld nagekeken.

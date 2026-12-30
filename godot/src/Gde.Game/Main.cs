@@ -292,7 +292,7 @@ public partial class Main : Node3D
         _streamer.Home = _director?.Home;
         _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Update(focusX, focusY, !_ready);
-        _ground!.Update(focusX, focusY);
+        _ground!.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         TitleCamera(delta);
@@ -322,7 +322,7 @@ public partial class Main : Node3D
             return;
         }
 
-        if (_warm > 0) return;
+        if (_warm > SettleFrames) return;
         HoldRide(delta);
         DeliverMail(delta);
         ShowHud(delta);

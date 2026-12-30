@@ -11,6 +11,9 @@ namespace Gde.Game;
 public partial class Main
 {
     private const int WarmFrames = 40, CollectAt = 30;
+    // the last warm frames run a whole frame of play behind the picture: the first HUD, its texts, pipelines and code,
+    // and letting go of the warm-up, would otherwise all land in the first frame the player sees
+    private const int SettleFrames = 8;
     // how long a picture stands before it may go: it has been drawn by then
     private const int PictureFrames = 3;
     // the share of the loading bar that the tiles fill at the start; the warm-up fills the rest
@@ -32,14 +35,17 @@ public partial class Main
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null && !_warmed) StartWarmup();
+        if (_previews is null && !_warmed && _warm > SettleFrames) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
         if (--_warm == WarmFrames - CollectAt) CollectAfterLoad();
+        if (_warm == SettleFrames)
+        {
+            _previews?.QueueFree();
+            (_previews, _parked, _pictureHost, _toMake) = (null, null, null, null);
+            _made.Clear();
+        }
         if (_warm > 0) return true;
-        _previews?.QueueFree();
-        (_previews, _parked, _pictureHost, _toMake) = (null, null, null, null);
-        _made.Clear();
         _warmed = true;
         if (_loading is not null) _loading.Holds = false;
         LoadClock.Done();

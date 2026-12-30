@@ -238,7 +238,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (loading) _lookAhead.Reset();
         _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
         _looked = now;
+        Volatile.Write(ref _meshRoom, loading ? int.MaxValue : MeshVerticesPerFrame);
         Unload(x, y);
+        FreeDropped(loading);
         for (var i = _reading.Count - 1; i >= 0; i--)
         {
             if (!_reading[i].IsCompleted) continue;
@@ -597,6 +599,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private ArrayMesh? Build(Level level, MeshKind kind, Span<Vector3> positions, Span<Vector3> normals, Span<Color> colours,
         Span<Vector2> uvs, Span<int> indices, Span<Vector2> trims)
     {
+        AwaitRoom(positions.Length);
         using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = Variant.CreateFrom(positions);
@@ -614,6 +617,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         mesh.SurfaceSetMaterial(0, level == Level.Horizon ? _distant : kind == MeshKind.Water ? _water : _surface);
         return mesh;
+    }
+
+    // What a reading thread asks of the engine waits in a queue, and the first call of the main thread that frame does
+    // all of it: a few big meshes at once were 10 to 25 ms of one frame. So the readers make only so much per frame.
+    private const int MeshVerticesPerFrame = 40_000, MeshOverhead = 2_000;
+    private int _meshRoom = int.MaxValue;
+
+    private void AwaitRoom(int vertices)
+    {
+        while (Volatile.Read(ref _meshRoom) <= 0) Thread.Sleep(1);
+        Interlocked.Add(ref _meshRoom, -(vertices + MeshOverhead));
     }
 
     private static Rect2 Footprint(Vector3[] solid)
@@ -1251,6 +1265,29 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         cell.Lettering.Clear();
     }
 
+    // the cells of dropped tiles and the close detail left behind, let go a few per frame: a whole tile at once took
+    // 20 to 100 ms (with what the engine then has to free while drawing)
+    private readonly Queue<Cell> _freeing = new();
+    private readonly Queue<(Rid Instance, Resource Resource)> _loose = new();
+    private const ulong FreeMicroseconds = 1000;
+
+    private void FreeDropped(bool all)
+    {
+        var started = Time.GetTicksUsec();
+        bool Spent() => !all && Time.GetTicksUsec() - started >= FreeMicroseconds;
+        while (_loose.TryDequeue(out var detail))
+        {
+            RenderingServer.FreeRid(detail.Instance);
+            detail.Resource.Dispose();
+            if (Spent()) return;
+        }
+        while (_freeing.TryDequeue(out var cell))
+        {
+            Free(cell);
+            if (Spent()) return;
+        }
+    }
+
     // one tile per frame and level
     private void Unload(double x, double y)
     {
@@ -1266,12 +1303,16 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             tile.DetailPending = 0;
             foreach (var cell in tile.Cells)
             {
-                foreach (var (instance, resource) in cell.Detail)
+                if (cell.Detail.Count == 0) continue;
+                var instances = cell.Detail.Select(d => d.Instance).ToHashSet();
+                var resources = cell.Detail.Select(d => d.Resource).ToHashSet();
+                cell.Instances.RemoveAll(instances.Contains);
+                cell.Resources.RemoveAll(resources.Contains);
+                foreach (var detail in cell.Detail)
                 {
-                    RenderingServer.FreeRid(instance);
-                    cell.Instances.Remove(instance);
-                    cell.Resources.Remove(resource);
-                    resource.Dispose();
+                    // out of sight at once, let go later
+                    RenderingServer.InstanceSetVisible(detail.Instance, false);
+                    _loose.Enqueue(detail);
                 }
                 cell.Detail.Clear();
             }
@@ -1283,7 +1324,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var (key, tile) in tiles)
         {
             if (!gone(tile)) continue;
-            Free(tile);
+            tile.Gone = true;
+            foreach (var cell in tile.Cells)
+            {
+                // at once: the tile can be read again before this cell is let go, and the grass is kept by place
+                if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
+                cell.Green = null;
+                _freeing.Enqueue(cell);
+            }
+            tile.Cells.Clear();
             tiles.Remove(key);
             return;
         }
@@ -1326,7 +1375,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _green.Rebase(x, y);
         _bikes.Rebase(x, y);
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
-        foreach (var cell in tile.Cells)
+        foreach (var cell in tile.Cells.Concat(_freeing))
         {
             var place = Place(cell.X, cell.Y);
             foreach (var instance in cell.Instances) RenderingServer.InstanceSetTransform(instance, place);
@@ -1338,6 +1387,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>Waits for the reading threads: they build engine objects, which must not happen while the engine shuts down.</summary>
     public void Halt()
     {
+        // no frame comes to hand out room while this waits for them
+        Volatile.Write(ref _meshRoom, int.MaxValue);
         foreach (var read in _reading) Accept(Discarded(read.GetAwaiter().GetResult()));
         _reading.Clear();
     }
@@ -1347,6 +1398,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Halt();
         while (_uploads.TryDequeue(out var waiting)) waiting.Item2.Mesh?.Dispose();
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
+        FreeDropped(true);
         _bikes.Clear();
         _tiles.Clear();
         _far.Clear();
