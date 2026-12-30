@@ -1,3 +1,5 @@
+using Godot;
+
 namespace Gde.Game.Audio;
 
 public sealed partial class AudioDirector
@@ -24,6 +26,34 @@ public sealed partial class AudioDirector
 
     /// <summary>Time, weather and surroundings; also drives the radio's programme schedule.</summary>
     public void SetEnvironment(EnvironmentState environment) => _environment = environment;
+
+    private AudioEffectReverb? _reverb;
+    private ReverbSpace _space;
+
+    // the reverb sits on the world bus: everything in the world rings in the space it is heard in, the radio and the
+    // voices do not
+    private void UpdateReverb(double delta)
+    {
+        if (_reverb is null)
+        {
+            // the low pass of the menu is effect 0 of this bus
+            if (AudioServer.GetBusEffectCount(_worldBus) < 2) AudioServer.AddBusEffect(_worldBus, new AudioEffectReverb { Dry = 1, Wet = 0, Hipass = 0.15f, Spread = 1 });
+            _reverb = (AudioEffectReverb)AudioServer.GetBusEffect(_worldBus, 1);
+        }
+        var want = Ambience ? _environment.Space : default;
+        var step = Math.Min(1, delta / 0.7);
+        // a space that is gone fades out with its own size, not by shrinking
+        var size = want.Wet > 0 ? want.Size : _space.Size;
+        _space = new ReverbSpace(_space.Wet + (want.Wet - _space.Wet) * step, _space.Size + (size - _space.Size) * step,
+            want.Wet > 0 ? want.Damping : _space.Damping, want.Wet > 0 ? want.DelayMs : _space.DelayMs);
+        // in the open air the effect is off and costs nothing
+        var on = _space.Wet > 0.005;
+        if (AudioServer.IsBusEffectEnabled(_worldBus, 1) != on) AudioServer.SetBusEffectEnabled(_worldBus, 1, on);
+        if (!on) return;
+        (_reverb.Wet, _reverb.RoomSize, _reverb.Damping) = ((float)_space.Wet, (float)_space.Size, (float)_space.Damping);
+        // a new delay clears the echo: only on a real change of space
+        if (Math.Abs(_reverb.PredelayMsec - _space.DelayMs) > 12) _reverb.PredelayMsec = (float)_space.DelayMs;
+    }
 
     /// <summary>The setting "Echte omgeving": birds, wind, water and the street.</summary>
     public bool Ambience { get; set; } = true;
@@ -66,7 +96,9 @@ public sealed partial class AudioDirector
         _targets[(int)Bed.Bikes] = day.Bikes * 0.1 * here * dry;
         _targets[(int)Bed.Machine] = e.Indoors ? tone.Machine * 0.8 : 0;
         _targets[(int)Bed.Water] = Math.Clamp(1 - e.WaterDistance / 40, 0, 1) * 0.2 * cabin * room;
-        _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room + (e.Indoors ? tone.Crowd : day.Voices * 0.08 * cabin * dry);
+        _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room + (e.Indoors ? tone.Crowd : day.Voices * 0.08 * cabin * dry)
+            // the more people round you, the more voices
+            + Math.Clamp(e.Busy, 0, 1) * 0.2 * cabin * room;
         _targets[(int)Bed.Frogs] = night * Math.Clamp(1 - e.WaterDistance / 45, 0, 1) * Math.Max(e.Green, e.Rural * 0.8) * 0.2 * dry * cabin * room;
         _targets[(int)Bed.Room] = e.Indoors ? tone.Room * 0.48 : 0;
         _targets[(int)Bed.Fair] = Math.Clamp(e.Fair, 0, 1) * 0.35 * cabin * room * (1 - 0.4 * e.Rain);
@@ -82,6 +114,7 @@ public sealed partial class AudioDirector
         }
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
+        UpdateReverb(delta);
         // the surroundings give way to speech, down to under half
         BusLevel(_ambienceBus, Ambience ? Mix.Ambience * (1 - 0.55 * _speechLevel) : 0);
     }

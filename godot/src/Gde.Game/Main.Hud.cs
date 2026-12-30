@@ -308,7 +308,7 @@ public partial class Main
         var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom || Underground, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
-            Room = _interiors?.RoomKind,
+            Room = _interiors?.RoomKind, Busy = Bustle(),
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;
@@ -352,6 +352,15 @@ public partial class Main
                 _passersby[people++] = new Passerby(w.Id.Value, new WorldPos(w.X, w.Y));
         }
         _audio.SetPassersby(_passersby.AsSpan(0, people));
+    }
+
+    // how many people are within earshot: a handful is nothing, thirty is a full street
+    private double Bustle()
+    {
+        var near = 0;
+        for (var i = 0; i < _walkerCount; i++)
+            if (Math.Abs(_walkers[i].X - FocusX) < 30 && Math.Abs(_walkers[i].Y - FocusY) < 30) near++;
+        return Math.Clamp((near - 4) / 30.0, 0, 1);
     }
 
     // the route planner goes around streets an event closed (#203)

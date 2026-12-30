@@ -379,6 +379,26 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return best;
     }
 
+    /// <summary>In a gateway or passage through a building.</summary>
+    public bool InPassage(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        var passage = false;
+        var covered = false;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.PassageGrid.At(x, y))
+            {
+                ref readonly var p = ref tile.PassageSegments[n];
+                passage |= Distance2(p.Ax, p.Ay, p.Bx, p.By, x, y) <= p.Half * p.Half;
+            }
+            covered |= tile.Footprints.Find(x, y) >= 0;
+        }
+        return passage && covered;
+    }
+
     /// <summary>Inside a footprint and not in a passage through it.</summary>
     public bool InBuilding(double x, double y)
     {
