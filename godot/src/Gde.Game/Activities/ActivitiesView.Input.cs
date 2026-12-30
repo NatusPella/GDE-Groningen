@@ -232,18 +232,25 @@ public sealed partial class ActivitiesView
         if (_near is not { } spot) return false;
         if (Pressed(happened, "foot_use"))
         {
-            var def = spot.Definition;
-            (_running, _runningDifficulty, _runningOption) = (def.Id, _difficulty, _option % Options(def));
-            ResetControls();
-            _aim.Yaw = _aim.Lift = _aim.Across = 0;
-            _send(new StartActivity(_me, def.Id, _runningDifficulty, _runningOption));
+            Start(spot);
         }
         else if (Pressed(happened, "activity_next")) _choice++;
-        else if (Pressed(happened, "activity_difficulty")) _difficulty = (Difficulty)(((int)_difficulty + 1) % 3);
+        else if (Pressed(happened, "activity_difficulty")) NextDifficulty();
         else if (Pressed(happened, "activity_option") && Options(spot.Definition) > 1) _option = (_option + 1) % Options(spot.Definition);
         else return false;
         return true;
     }
+
+    private void Start(ActivitySpot spot)
+    {
+        var def = spot.Definition;
+        (_running, _runningDifficulty, _runningOption) = (def.Id, _difficulty, _option % Options(def));
+        ResetControls();
+        _aim.Yaw = _aim.Lift = _aim.Across = 0;
+        _send(new StartActivity(_me, def.Id, _runningDifficulty, _runningOption));
+    }
+
+    private void NextDifficulty() => _difficulty = (Difficulty)(((int)_difficulty + 1) % 3);
 
     private bool RunInput(ActivityRun run, InputEvent happened)
     {

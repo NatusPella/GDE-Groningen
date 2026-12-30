@@ -150,7 +150,8 @@ public sealed partial class TrafficSystem
     private double Offset(int edge, VehicleKind kind)
     {
         var twoWay = _network.Reverse[edge] is var back and >= 0 && _network.Drivable(back, kind);
-        if (kind == VehicleKind.Car) return twoWay ? 1.5 : 0;
+        // on a one way main road with lanes: the right hand lane
+        if (kind == VehicleKind.Car) return twoWay ? 1.5 : _network.Edges[edge].KeepRight;
         var onRoad = _network.CarEdge[edge];
         return onRoad ? 2.3 : twoWay ? 0.6 : 0;
     }

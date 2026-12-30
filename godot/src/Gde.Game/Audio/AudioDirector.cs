@@ -292,6 +292,7 @@ public sealed partial class AudioDirector : Node
             if (child is AudioStreamPlayer flat) (flat.Playing, flat.Stream) = (false, null);
             else if (child is AudioStreamPlayer3D spatial) (spatial.Playing, spatial.Stream) = (false, null);
         }
+        _coming.Clear();
         _clips.Clear();
     }
 

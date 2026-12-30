@@ -201,7 +201,7 @@ function edgesOf(ring) {
 }
 
 // The triangles of a geometry of the game, moved by (-x, 0, -y)
-function triangles(geometry, x, y, model = { pos: [], col: [] }) {
+function triangles(geometry, x, y, model = { pos: [], col: [] }, surface = (g) => g) {
   const p = geometry.attributes.position.array,
     c = geometry.attributes.color.array;
   const groups = geometry.groups.length
@@ -210,7 +210,7 @@ function triangles(geometry, x, y, model = { pos: [], col: [] }) {
   for (const group of groups) {
     for (let v = group.start; v + 2 < group.start + group.count; v += 3) {
       for (let k = v; k < v + 3; k++) model.pos.push(p[3 * k] - x, p[3 * k + 1], p[3 * k + 2] - y);
-      model.col.push(colour(c[3 * v] / 255, c[3 * v + 1] / 255, c[3 * v + 2] / 255, group.materialIndex));
+      model.col.push(colour(c[3 * v] / 255, c[3 * v + 1] / 255, c[3 * v + 2] / 255, surface(group.materialIndex)));
     }
   }
   geometry.dispose();
@@ -252,7 +252,9 @@ function landmark(b, ring) {
   const x = ring.reduce((s, q) => s + q[0], 0) / ring.length,
     y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
   const model = { pos: [], col: [] };
-  for (const geometry of geometries) triangles(geometry, x, y, model);
+  // the facade builder numbers glass before brick, SURFACE and the named buildings the other way round
+  const facade = marktKind(b) === 'facade' ? (g) => (g === 1 ? 2 : g === 2 ? 1 : g) : undefined;
+  for (const geometry of geometries) triangles(geometry, x, y, model, facade);
   if (b._homeTower && b._kitItem) endWindows(model, landmarkParams(b._kitItem), x, y);
   // drawn two-sided in the game (landmarkmaterials.js): many of their roofs and walls are wound either way
   const market = !!marktKind(b);

@@ -117,6 +117,37 @@ internal static class CarriedProgressTests
         Check.Equal(3, home.Craft.School.Medal(self, "verder"));
     }
 
+    // what a resident asked for and the note that is still on its way belong to the player, on a visit too
+    [Test]
+    public static void Carried_RequestsAndNotesTravelBothWays()
+    {
+        var (self, guest) = (new PlayerId(1), new PlayerId(2));
+        var own = Open();
+        own.Simulation.Join(self, "Eigen");
+        var save = own.Simulation.Save();
+        save["systems"]!["acquaintances"] = JsonNode.Parse("""{"met":[[1,"resident:5",4,90]],"asked":[[1,5,0,90],[1,7,1,90]],"notes":[[1,8,90,2]]}""");
+        var host = Open();
+        host.Simulation.Join(self, "Een");
+        host.Simulation.Join(guest, "Twee");
+        Carried.Unpack(Carried.Pack(save, self), guest, host.PersonalSystems);
+        Check.Equal(0, host.Acquaintances.Wish(guest, 5), "the request did not come along");
+        Check.Equal(-1, host.Acquaintances.Wish(self, 5), "somebody else got it");
+
+        // during the visit: one request fulfilled, a new one asked
+        var joined = host.Simulation.Save();
+        host.Acquaintances.Fulfil(guest, 5, "resident:5", 3);
+        var asked = 0;
+        for (var day = 1; asked < 60 && host.Acquaintances.Ask(guest, 9, day) < 0; day++) asked++;
+        var wish = host.Acquaintances.Wish(guest, 9);
+        var home = Open();
+        home.Simulation.Load(GuestEarnings.Merge(save, joined, host.Simulation.Save(), guest, self, 0));
+        Check.Equal(-1, home.Acquaintances.Wish(self, 5), "the fulfilled request is still open at home");
+        Check.Equal(1, home.Acquaintances.Wish(self, 7));
+        Check.Equal(wish, home.Acquaintances.Wish(self, 9), "the new request did not come home");
+        var notes = home.Acquaintances.Save()["notes"]!.AsArray().Select(n => n!.ToJsonString()).Order();
+        Check.Equal("[1,5,3,0] [1,8,90,2]", string.Join(" ", notes));
+    }
+
     [Test]
     public static void Carried_AVisitBringsHomeNoMoreThanTheCeiling()
     {

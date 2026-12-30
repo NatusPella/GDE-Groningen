@@ -19,7 +19,8 @@ public readonly record struct PredictedBody(double X, double Y, double Z, double
 /// </summary>
 public sealed class DrivePrediction(VehicleSystem vehicles)
 {
-    private const int History = 45;
+    // ten seconds of steps: the input the host names must still be on the trail on a very slow line
+    private const int History = 300;
     private const double Snap = 6, Pull = 0.15;
     // how much a difference in heading (rad) and in lever or rotor counts as metres, to find the right moment
     private const double TurnMetres = 3, DialMetres = 20;

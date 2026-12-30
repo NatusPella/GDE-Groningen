@@ -158,6 +158,8 @@ public sealed class BrokerPool : IDisposable
     {
         foreach (var slot in _slots)
         {
+            // only failures in a row count: a long session outlives many a dropped connection
+            if (slot.Connection is { Ready: true }) slot.Failures = 0;
             if (slot.Connection is { Failed: true } broken)
             {
                 broken.Dispose();

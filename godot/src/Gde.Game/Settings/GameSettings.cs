@@ -186,6 +186,9 @@ public sealed record GameSettings
     public TouchSize TouchSize { get; init; }
     public TouchFade TouchFade { get; init; }
     public bool FirstPerson { get; init; }
+    /// <summary>The follow camera as before 0.75.0: higher, closer and looking at the player.</summary>
+    public bool ClassicCamera { get; init; }
+    public bool AutoHorizon { get; init; } = true;
     public double CameraDistance { get; init; } = 1;
 
     // ---- aids
@@ -208,6 +211,12 @@ public sealed record GameSettings
     public bool MinimapRoute { get; init; } = true;
     public bool WholeMap { get; init; }
     public bool KeyHints { get; init; } = true;
+    /// <summary>The prompt hangs on the thing itself; off puts the words low in the middle, as before.</summary>
+    public bool WorldPrompts { get; init; } = true;
+    /// <summary>A small dot on what can be used nearby.</summary>
+    public bool PromptMarkers { get; init; } = true;
+    /// <summary>Holding the key opens the choices on a wheel; off: the key only does the first one.</summary>
+    public bool PromptWheel { get; init; } = true;
     /// <summary>At the start of the game: join the busiest public session, or else play a private one that friends can enter.</summary>
     public bool JoinAtStart { get; init; }
     public bool LessonIcons { get; init; } = true;

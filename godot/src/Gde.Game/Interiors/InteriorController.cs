@@ -606,7 +606,20 @@ public sealed partial class InteriorController : Node3D
     private bool ByBackDoor(InteriorPlan plan, WorldPos at) => plan.Back is not null && _floor.Level == 0 && _system.BrokenOpen(plan.Building)
         && at.DistanceTo(InsideBack(plan)) <= 0.9 && !_system.LootSpots(plan.Building).Any(s => s.Position.DistanceTo(at) <= 1.2);
 
+    /// <summary>What can be done at the door or the thing here, for the prompt in the world.</summary>
+    public (string Prompt, WorldPos At)? Offer { get; private set; }
+
     private void Prompt(WorldPos at, bool onFoot)
+    {
+        WritePrompt(at, onFoot);
+        // the lock pick keeps its bar and its words; a place name without a key stays a line
+        var here = _prompt.Text.Length > 0 && !_bar.Visible;
+        var spot = here && Inside is null && LockedDoor(at) is { } locked ? AtBack(locked, at) ? locked.BackDoor : locked.Door : at;
+        Offer = here ? (_prompt.Text, spot) : null;
+        _prompt.Visible = !Gde.Game.Interaction.PromptStyle.InWorld || !here || Gde.Ui.PromptParts.Parse(_prompt.Text).Keys.Count == 0;
+    }
+
+    private void WritePrompt(WorldPos at, bool onFoot)
     {
         var picking = _system.TryGetPick(_me, out var position, out var from, out var to, out var pin, out _);
         _bar.Visible = picking;

@@ -383,10 +383,8 @@ public static class Models
         return (look.Model, PaintColor(look.Paint));
     }
 
-    private static readonly string[] PoliceModels = ["politie", "achtervolger", "surveillant"];
-
-    /// <summary>The force drives three models (game/js/vehicle.js, POLICE_MODELLEN); a unit keeps its own.</summary>
-    public static string PoliceModel(long unit) => PoliceModels[(int)(Math.Abs(unit) % PoliceModels.Length)];
+    /// <summary>The model of the car of a police unit.</summary>
+    public static string PoliceModel(long unit) => Gde.Police.PoliceRules.CarModel(unit);
 
     /// <summary>A paint as <see cref="Vehicle.Paint"/> counts them.</summary>
     public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Colour(paint));

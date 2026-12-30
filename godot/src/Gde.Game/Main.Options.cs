@@ -225,6 +225,8 @@ public partial class Main
     /// <summary>Whoever starts at the own front door starts inside, upstairs (game/js/spawnbinnen.js).</summary>
     private void StartIndoors(double x, double y)
     {
+        // after the landing, not under it
+        if (_arrival is { Open: true } || !double.IsPositiveInfinity(_arrivalAt)) return;
         if (_startedOut || _noFilms || _hud is null || _hud.Title is not null || _hud.MenuOpen || (_director?.Playing ?? false) || _room is null) return;
         _startedOut = true;
         var flat = Gde.Game.Street.HomePages.Flat;
@@ -234,8 +236,24 @@ public partial class Main
     private City.ArrivalShot? _arrival;
     private double _arrivalAt = double.PositiveInfinity;
 
+    // "Doorgaan": the same short landing, once the world around the saved place stands
+    private bool _landing, _recapWaits;
+
+    private bool Landing => _landing || !double.IsPositiveInfinity(_arrivalAt) || _arrival is { Open: true };
+
     private void Arrive(double x, double y)
     {
+        if (_recapWaits && !Landing)
+        {
+            _recapWaits = false;
+            ShowRecap();
+        }
+        if (_landing && _hud is { MenuOpen: false, Title: null })
+        {
+            _landing = false;
+            // no camera from the air over somebody who saved indoors or over a film
+            if (!_noFilms && !_inRoom && _interiors is not { Indoors: true } && !(_director?.Playing ?? false)) _arrivalAt = Now + 0.5;
+        }
         if (Now < _arrivalAt || _hud is null || _hud.MenuOpen) return;
         _arrivalAt = double.PositiveInfinity;
         if (_arrival is null) AddChild(_arrival = new City.ArrivalShot());

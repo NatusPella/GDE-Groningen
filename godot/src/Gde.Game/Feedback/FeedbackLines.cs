@@ -60,7 +60,6 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
     {
         WaypointReached e when e.Player == Me => T("feedback.waypoint"),
         Gde.Story.BravePaid e when e.Player == Me => F("feedback.brave", e.Amount),
-        Gde.Progress.WorldOpened e when e.Player == Me => F("feedback.world_opened", T("unlock." + e.World)),
         RewardEarned e when e.Player == Me => F("feedback.reward", T(Reward(e.Id))),
         VehicleStruck e when e.Attacker == Me => T("feedback.vehicle.struck"),
         TradeOffered e when e.Player == Me => Offered(e),
@@ -93,9 +92,9 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         PurchaseSettled e when e.Player == Me => e.Pieces.Count > 0 ? F("feedback.clothes", e.Pieces.Count) : T("feedback.hair"),
         SupplyDayClosed e when e.Player == Me => F(e.Net >= 0 ? "feedback.supply.earned" : "feedback.supply.cost", Math.Abs(e.Net)),
         RentPaid e when e.Player == Me => F("feedback.rent.paid", e.Amount),
+        HomeEnded e when e.Player == Me && e.Unpaid => T("feedback.rent.ended"),
         HomeRented e when e.Player == Me => F("feedback.rent.started", e.PerDay),
         RentShort e when e.Player == Me => F("feedback.rent.short", e.PerDay),
-        HomeEnded { Unpaid: true } e when e.Player == Me => T("feedback.rent.ended"),
         HomeListedBought e when e.Player == Me => F("feedback.home.bought", e.Price),
         ActPerkBought e when e.Player == Me => F("feedback.perk", T($"perk.{e.Perk}.name"), T($"perk.{e.Perk}.effect")),
         ClubDividend e when e.Player == Me => F("feedback.football.dividend", e.Amount),

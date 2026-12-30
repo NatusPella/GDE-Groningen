@@ -44,7 +44,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
         root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
         AddChild(_pigeons = new PigeonScene(session, texts));
-        AddChild(_camera = new Camera3D { Far = 32000, Fov = 70 });
+        AddChild(_camera = new Camera3D { Near = 0.2f, Far = 32000, Fov = 70 });
         AddChild(_glider = Glider());
         AddChild(_bird = Model(new Color(0.55f, 0.57f, 0.62f), (new Vector3(0.16f, 0.16f, 0.36f), Vector3.Zero), (new Vector3(0.62f, 0.03f, 0.14f), new Vector3(0, 0.05f, 0)),
             (new Vector3(0.1f, 0.1f, 0.1f), new Vector3(0, 0.1f, -0.22f))));
@@ -143,6 +143,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         else _flown.Reset();
     }
 
+    /// <summary>The words of the spot the player stands at, for the prompt in the world.</summary>
+    public string? Offer { get; private set; }
+
     public void Update(WorldPos at, bool onFoot, bool blocked, double originX, double originY, double delta, double blend = 1)
     {
         (_at, _onFoot, _blocked) = (at, onFoot && !blocked, blocked);
@@ -160,12 +163,14 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
 
         // during a game of its own nothing else asks for a key
         _prompting = _onFoot && !Controlling && speed is null && session.Activities.RunOf(id) is null;
-        Say(_prompt, !_prompting ? null
+        var offer = !_prompting ? null
             : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
             : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")
             : PigeonSystem.AtSpot(at.X, at.Y) ? T("transit.pigeon.prompt")
             : session.Craft.Atc.AtDesk(at.X, at.Y) ? T("transit.atc.prompt")
-            : null);
+            : null;
+        Offer = offer;
+        Say(_prompt, Gde.Game.Interaction.PromptStyle.InWorld ? null : offer);
 
         if (speed is { } metres)
         {

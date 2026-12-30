@@ -15,6 +15,7 @@ public partial class Main
     private readonly Solid[] _solids = new Solid[128];
     private readonly SphereShape3D _lens = new() { Radius = 0.25f };
     private PhysicsShapeQueryParameters3D? _sight;
+    private RayCast3D? _ray;
 
     private void Walk(double delta)
     {
@@ -162,6 +163,16 @@ public partial class Main
         _sight ??= new PhysicsShapeQueryParameters3D { Shape = _lens };
         _sight.Transform = new Transform3D(Basis.Identity, pivot);
         _sight.Motion = wanted - pivot;
-        return GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
+        var swept = (double)GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
+        // the swept ball ignores what it already touches where it starts (a car against a facade), and the camera
+        // ended up inside the house: a ray from the same spot does not. A node, so that asking costs no allocation
+        var length = (wanted - pivot).Length();
+        if (length < 0.01f) return swept;
+        if (_ray is null) AddChild(_ray = new RayCast3D { Enabled = false, TopLevel = true, CollisionMask = uint.MaxValue });
+        _ray.GlobalPosition = pivot;
+        _ray.TargetPosition = wanted - pivot;
+        _ray.ForceRaycastUpdate();
+        if (!_ray.IsColliding()) return swept;
+        return Math.Min(swept, Math.Max(0, (pivot.DistanceTo(_ray.GetCollisionPoint()) - _lens.Radius) / length));
     }
 }

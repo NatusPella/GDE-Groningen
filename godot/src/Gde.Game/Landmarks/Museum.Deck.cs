@@ -76,7 +76,6 @@ internal sealed partial class Museum
         Marking(fine);
         Rainbow(kit);
         Square(kit);
-        Bikes(fine);
     }
 
     // the walls down into the canal with their ribs and arched windows; under a bridge only its edge
@@ -318,31 +317,6 @@ internal sealed partial class Museum
             var b = Local(x1, y);
             kit.Box(a.X, 0, a.Y - 0.35, b.X, 0.85, a.Y + 0.35, 0x39602f);
         }
-    }
-
-    // bikes left along the canal
-    private void Bikes(Kit fine)
-    {
-        uint[] paint = [0x20262a, 0x7a2f2a, 0x1f4a70, 0x2f6b45, 0x20262a];
-        var n = 0;
-        foreach (var (from, to) in new[] { (38.0, 52.0), (69.0, 84.0) })
-            for (var x = from; x < to; x += 0.75)
-            {
-                var colour = paint[n++ % paint.Length];
-                Vector3 P(double y, double up) => L(x + up * 0.04, y, up);
-                foreach (var hub in new[] { 761.6, 762.7 })
-                    for (var i = 0; i < 8; i++)
-                    {
-                        Vector3 R(int k) => P(hub + Math.Cos(k * Math.Tau / 8) * 0.34, 0.34 + Math.Sin(k * Math.Tau / 8) * 0.34);
-                        fine.Beam(R(i), R(i + 1), 0.05, Night);
-                    }
-                fine.Beam(P(761.6, 0.34), P(762.05, 0.34), 0.04, colour);
-                fine.Beam(P(762.05, 0.34), P(761.9, 0.82), 0.04, colour);
-                fine.Beam(P(761.9, 0.82), P(762.55, 0.8), 0.04, colour);
-                fine.Beam(P(762.05, 0.34), P(762.55, 0.8), 0.04, colour);
-                fine.Beam(P(762.7, 0.34), P(762.5, 0.98), 0.04, colour);
-                fine.Beam(P(761.6, 0.34), P(761.9, 0.82), 0.04, colour);
-            }
     }
 
     // a mosaic frame round the door on the deck and two blue points on the roof

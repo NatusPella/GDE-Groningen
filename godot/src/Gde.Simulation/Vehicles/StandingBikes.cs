@@ -23,6 +23,9 @@ public static class StandingBikes
     public static readonly int[] Paints =
         [0x1e1e1e, 0x1e1e1e, 0x23324a, 0x2f4a3a, 0x5a2a24, 0x3a3b3f, 0x8fb3a3, 0xd8cfb4, 0x6b2a5a, 0x9c2f27, 0x2f5d7c, 0xc9a227];
 
+    /// <summary>The colours the baked scooters stand in.</summary>
+    public static readonly int[] ScooterPaints = [0xe6e1d6, 0x8f2f2a, 0x7fa9b8, 0x2a2a2a];
+
     /// <summary>Stable for a spot, to the decimetre.</summary>
     public static uint Seed(double x, double y)
     {

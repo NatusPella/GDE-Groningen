@@ -64,7 +64,7 @@ public partial class Catalogue(string output, string only) : Node3D
         _label = new Label { Position = new Vector2(4, 2) };
         UiTheme.Tint(_label, "font_color", UiTheme.Ink);
         _view.AddChild(_label);
-        _close = only.Split(',').Any(p => p is "portret" or "lijf" or "naden");
+        _close = only.Split(',').Any(p => p is "portret" or "lijf" or "naden" or "gezichten");
         _view.Size = new Vector2I(Wide, High);
         Fill();
         // a slow or covered window must not hold the run up
@@ -216,6 +216,31 @@ public partial class Catalogue(string output, string only) : Node3D
             Move("pakken", CharacterAction.Interact);
             _pages.Add(($"beweging-{(hero == Hero.Tammo ? "man" : "vrouw")}", moves));
         }
+
+        // the faces close up, front and three-quarter: the people of the story, players of the creator and passers-by
+        var close = new List<Cell>();
+        // the camera at the height of that head
+        Cell Near(string label, Action<CharacterRenderer> put) => new(label, put,
+            label.StartsWith("beppe") || label.StartsWith("mem") ? 1.54f : label.StartsWith("jelle") ? 1.76f : 1.64f, 1.3f, 20f);
+        void Both(string name, Func<double, Action<CharacterRenderer>> put)
+        {
+            close.Add(Near(name, put(90)));
+            close.Add(Near(name + " schuin", put(55)));
+        }
+        Both("tammo", h => Player(Dressed(Hero.Tammo), h));
+        Both("tessa", h => Player(Dressed(Hero.Anita), h));
+        foreach (var name in (string[])["veldkamp", "beppe", "jelle", "henk", "berend", "mem", "klaas", "noor"])
+        {
+            if (!pack.Figures.Contains(name)) continue;
+            var who = ++id;
+            Both(name, h => Walker(who, 1, name, null, h));
+        }
+        for (var i = 0; i < 12; i++)
+        {
+            var (who, seed) = (++id, i * 7919 + 13);
+            Both($"zaad {i}", h => Walker(who, seed, null, null, h));
+        }
+        _pages.Add(("gezichten", close));
 
         var portrait = new List<Cell>();
         var body = new List<Cell>();

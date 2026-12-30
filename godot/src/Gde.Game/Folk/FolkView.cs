@@ -54,14 +54,14 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
     private int Folks(Span<Gde.Folk.Folk> into) => StreetFolk.At(session.Clock.Day, session.Clock.Hour, session.Clock.DaySeconds, into);
 
     /// <summary>What E does with somebody or something here.</summary>
-    public (string Prompt, Action Do)? Action(WorldPos at)
+    public (string Prompt, Action Do, WorldPos At)? Action(WorldPos at)
     {
         if (session.Tickets is { } tickets && tickets.Near(at) is >= 0 and var station)
             return (F("folk.ticket.prompt", session.Trains!.Plan.Stations[station].Name), () =>
             {
                 _tickets.Station = station;
                 open(_tickets);
-            });
+            }, at);
         Span<Gde.Folk.Folk> found = stackalloc Gde.Folk.Folk[StreetFolk.Count];
         var count = Folks(found);
         for (var i = 0; i < count; i++)
@@ -69,9 +69,9 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
             if (Math.Abs(found[i].X - at.X) > StreetFolk.Reach || Math.Abs(found[i].Y - at.Y) > StreetFolk.Reach) continue;
             switch (found[i].Kind)
             {
-                case FolkKind.Seller: return (T("folk.paper.buy"), () => send(new BuyPaperCommand(me)));
-                case FolkKind.Asker: return (T("folk.coin.give"), () => send(new GiveCoinCommand(me)));
-                case FolkKind.Bernhard: return (T("folk.bernhard.talk"), () => send(new TalkBernhardCommand(me)));
+                case FolkKind.Seller: return (T("folk.paper.buy"), () => send(new BuyPaperCommand(me)), new WorldPos(found[i].X, found[i].Y));
+                case FolkKind.Asker: return (T("folk.coin.give"), () => send(new GiveCoinCommand(me)), new WorldPos(found[i].X, found[i].Y));
+                case FolkKind.Bernhard: return (T("folk.bernhard.talk"), () => send(new TalkBernhardCommand(me)), new WorldPos(found[i].X, found[i].Y));
             }
         }
         return null;

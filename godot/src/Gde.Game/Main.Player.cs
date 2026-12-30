@@ -238,6 +238,24 @@ public partial class Main
     private readonly Driving.CameraBlend _blend = new();
     private Transform3D _rawCamera, _shownCamera;
 
+    // The depth buffer is 24 bit (Godot takes D24S8 where the card has it), so reverse-Z does not help and the step
+    // between two depths is about d² / (near × 2²⁴). With the engine's 5 cm near plane that is 11 cm at 300 m: road
+    // paint, paving and water flicker in the distance. The near plane therefore stands as far out as the view allows.
+    private const double NearClose = 0.08, NearFollow = 0.25, NearHigh = 1.5;
+
+    private void SetNearPlane()
+    {
+        if (_vr is not null) return;
+        var near = NearClose;
+        if (!InCabin && !FirstPerson && !UnderRoof)
+        {
+            var height = _camera.Position.Y - _session.World.Terrain!.TerrainHeight(_originX + _camera.Position.X, _originY + _camera.Position.Z);
+            // high above everything nothing comes close but what one flies in, ten metres off
+            near = Math.Clamp(height * 0.02, NearFollow, NearHigh);
+        }
+        _camera.Near = (float)near;
+    }
+
     // getting in or out and another view ease over instead of jumping
     private void PlaceCamera(double delta)
     {
@@ -307,7 +325,7 @@ public partial class Main
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
         if (GarageCamera()) return;
-        if (UnderCamera(delta) || ForumCamera()) return;
+        if (UnderCamera(delta) || ForumCamera(delta)) return;
         if (RideShots(delta)) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
@@ -325,6 +343,11 @@ public partial class Main
         var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
             : _driving && MySpec() is { } own ? FollowRig.Of(own, Models.Mesh(own).GetAabb().End.Y) : FollowRig.Foot;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
+        var scenic = !_options.ClassicCamera && !(OnTrain || OnBus || OnJourney);
+        if (scenic) pitch = Math.Max(pitch - FollowRig.ScenicDrop, MinPitch);
+        // in the open, high up or at speed: a little more of the horizon, and never below a view that keeps the road
+        var horizon = scenic && !(_sitting || LookingBack) ? Horizon(body, yaw, cut, delta) : 0;
+        pitch = Math.Max(pitch - horizon * Gde.Game.Driving.HorizonEase.MaxDrop, Math.Min(pitch, LowestHorizonPitch));
         if (!_driving && SwimAnchor(delta) is { } surface)
         {
             body.Y = surface;
@@ -341,7 +364,7 @@ public partial class Main
         else _focusHeight.Reset();
         if (!_driving && !Ui.UiTheme.ReducedMotion) body.Y -= (float)_landDip;
         var pivot = body + Vector3.Up * (float)rig.Eye;
-        var arm = rig.Radius * _options.CameraDistance;
+        var arm = rig.Radius * _options.CameraDistance * (scenic ? FollowRig.ScenicArm * (1 + horizon * Gde.Game.Driving.HorizonEase.MaxArm) : 1);
         if (_sitting && _seat is { } sat)
         {
             var (longest, lift) = Gde.Interiors.SitCamera.Of(sat.Kind);
@@ -362,6 +385,9 @@ public partial class Main
         _followWanted = wanted;
         _followAt = eased;
         _camera.Position = Shorten(pivot, eased, trails, delta);
+        // a wall right behind: rather than end up inside the player's head the camera rises and looks down on them
+        var cramped = CloseArm - _camera.Position.DistanceTo(pivot);
+        if (_manual && cramped > 0) _camera.Position = Unblocked(_camera.Position, _camera.Position + Vector3.Up * (float)(cramped * 1.3));
         // nor does it hang in a vehicle: it rises over it, quickly but not in one frame
         if (_manual)
         {
@@ -376,7 +402,9 @@ public partial class Main
         var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _followShown = _camera.Position;
-        var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)rig.Ahead;
+        // pulled in by a wall the camera looks less far ahead, or the player would drop out of the picture
+        var reach = scenic && !(_sitting || garaged) ? rig.ScenicAhead(_driving) * Math.Clamp(_camera.Position.DistanceTo(pivot) / Math.Max(arm, 0.1), 0, 1) : rig.Ahead;
+        var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)reach;
         var looked = body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye);
         // shortened all the way to what it looks at, it keeps its direction
         if (_camera.Position.DistanceSquaredTo(looked) > 1e-4f) _camera.LookAt(looked);
@@ -384,6 +412,9 @@ public partial class Main
             _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
+
+    private const float CloseArm = 1.6f;
+    private const double LowestHorizonPitch = 9 * Math.PI / 180;
 
     // something in the way shortens the arm: eased, and looking a little ahead so that it has moved in time
     private Vector3 Shorten(Vector3 pivot, Vector3 wanted, bool trails, double delta)

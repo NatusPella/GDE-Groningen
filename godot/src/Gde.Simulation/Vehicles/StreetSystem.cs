@@ -43,6 +43,7 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
 
     public void Handle(ICommand command, SimContext context)
     {
+        if (command is TakeScenery scenery) Take(scenery, context);
         if (command is not BorrowRackBike take || context.Find(take.Player) is not { Connected: true } player
             || vehicles.VehicleOf(take.Player) is not null || player.Position.DistanceTo(take.Rack) > RackReach) return;
         // one borrowed bike at a time: the last one goes back where nobody is on it
@@ -151,6 +152,9 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
 
     private static double Square(double x, double y) => x * x + y * y;
 
+    // kept here: written in the loop the list was made anew on every call
+    private static readonly double[] Rings = [50, 80, SpawnMax];
+
     private void Fill(Player player, SimContext context)
     {
         var at = player.Position;
@@ -165,7 +169,7 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
         _bays.Near(at.X, at.Y, SpawnMax, _near);
         // the nearest first, in rings: a full car park must not take the whole budget from the street beside you
         var inner = -1.0;
-        foreach (var outer in (ReadOnlySpan<double>)[50, 80, SpawnMax])
+        foreach (var outer in Rings)
         {
             foreach (var bay in _near)
             {
@@ -324,6 +328,16 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
         switch (happened)
         {
             case TrafficCarTaken taken: TakeOver(taken, context); break;
+            case Gde.Police.PoliceVehicleTaken police:
+                vehicles.Handle(new EnterVehicle(police.Player, Drop(police.Model, police.Where, police.Heading, 0).Id), context);
+                break;
+            // somebody was taken off their bicycle without a car in the way: it lies there for whoever wants it
+            case Gde.Combat.CyclistDown { Dropped: true } down:
+                var ahead = Math.Min(3, down.BikeSpeed * 0.3);
+                var look = TrafficLooks.Of(true, down.Variant);
+                Drop(look.Model, new WorldPos(down.Where.X + Math.Cos(down.Heading) * ahead, down.Where.Y + Math.Sin(down.Heading) * ahead, down.Where.Height),
+                    down.Heading, look.Paint, fallen: true);
+                break;
             case Gde.Economy.WorkUndone { Paint: true } undone when _before.Remove(undone.Player, out var was) && vehicles.Find(was.Vehicle) is { } back:
                 back.Paint = was.Paint;
                 break;
@@ -346,6 +360,12 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
     /// <summary>The driver gets out and the car is taken: theft, without violence.</summary>
     private void TakeOver(TrafficCarTaken taken, SimContext context)
     {
+        if (taken.Bike)
+        {
+            var bike = TrafficLooks.Of(true, taken.Variant);
+            vehicles.Handle(new EnterVehicle(taken.Player, Drop(bike.Model, taken.Where, taken.Heading, bike.Paint).Id), context);
+            return;
+        }
         var rig = TrafficRigs.Of(taken.Variant);
         var v = vehicles.Spawn(rig.Model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
         v.Paint = TrafficLooks.Of(false, taken.Variant).Paint;

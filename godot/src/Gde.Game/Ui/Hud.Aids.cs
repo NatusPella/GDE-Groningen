@@ -187,19 +187,22 @@ public partial class Hud
             _systems?.MapOpen?.Invoke() ?? false, _menuModel.IsOpen), blocked);
 
         var wanted = _systems?.HintChoice?.Invoke() switch { Gde.Challenge.Choice.On => true, Gde.Challenge.Choice.Off => false, _ => _settings.Current.Lessons };
-        if (!wanted)
-        {
-            _lessons.Clear();
-            _hints.Clear();
-        }
+        // the card with moving steps has the screen to itself
+        var explaining = _systems?.Explaining?.Invoke() ?? false;
+        // with explanations off, the news of what opened still comes through
+        _lessons.Quiet = !wanted;
+        if (!_practice.Active)
+            _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked || explaining);
+        if (!wanted) _hints.Clear();
         else
         {
-            if (!_practice.Active)
-                _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked);
             var holding = vehicle is null && _systems?.Weapon?.Invoke() is not null ? "wapen" : null;
-            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family) ?? holding, blocked || _practice.Active || _lessons.Current is not null);
+            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family) ?? holding, blocked || explaining || _practice.Active || _lessons.Current is not null);
         }
-        if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
+        if (explaining) _view.ShowLesson(null);
+        else if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
+        else if (_lessons.Current is { } news && news.StartsWith(Lessons.Opened, StringComparison.Ordinal))
+            _view.ShowLesson(new TextKey("unlock.card"), new TextKey("unlock.name." + news[Lessons.Opened.Length..]));
         else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));
         else _view.ShowLesson(_hints.Current is { } hint ? new TextKey($"ui.hint.{hint}") : null);
     }

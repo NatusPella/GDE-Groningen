@@ -24,8 +24,8 @@ public sealed record TrafficDensityChanged(double Cars, double Bikes) : IEvent;
 /// <summary>What presentation and networking see of one vehicle. Heading is atan2(dy, dx) in the world frame.</summary>
 public readonly record struct VehicleView(long Id, VehicleKind Kind, WorldPos Position, double Heading, double Speed, bool Braking, int Variant);
 
-/// <summary>Takes the car out of the traffic that the player stands at, while it is (nearly) stopped.</summary>
+/// <summary>Takes the car (or the bicycle off its rider) out of the traffic that the player stands at, while it is slow enough.</summary>
 public sealed record TakeTrafficCar(PlayerId Player, long Car) : ICommand;
 
 /// <summary>The driver got out; the car leaves the traffic.</summary>
-public sealed record TrafficCarTaken(PlayerId Player, WorldPos Where, double Heading, int Variant) : IEvent;
+public sealed record TrafficCarTaken(PlayerId Player, WorldPos Where, double Heading, int Variant, bool Bike = false) : IEvent;

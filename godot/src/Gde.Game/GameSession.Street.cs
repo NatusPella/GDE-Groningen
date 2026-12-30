@@ -71,6 +71,7 @@ public sealed partial class GameSession
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
+        Street.Removed = key => Breakables.Broken.ContainsKey(key);
         // nothing parks on the route of a mission or on the ground of a running event (evenementenlive.js)
         Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y);
         Street.Indoors = InHall;

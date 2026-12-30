@@ -131,6 +131,17 @@ public static class RulesCodeTests
         if (!runtime.Contains("\"System.GC.Gen0MaxBudget\"", StringComparison.Ordinal)) throw new Exception("runtimeconfig.template.json zet het gen0-budget niet meer");
     }
 
+    // a record read on the game thread stood the picture still for 20 to 200 ms
+    [Test]
+    public static void MusicAndVoiceAreReadBesideTheGame()
+    {
+        var audio = Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Audio");
+        RulesSource.NoFindings(
+            new[] { "Voice", "Radio", "Score", "Story", "Venue", "Bikes" }
+                .Where(part => File.ReadAllText(Path.Combine(audio, $"AudioDirector.{part}.cs")).Contains("_clips.Load(", StringComparison.Ordinal)),
+            "muziek of spraak wordt op de speldraad van schijf gelezen; gebruik Later");
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

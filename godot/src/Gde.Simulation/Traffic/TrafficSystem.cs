@@ -316,6 +316,12 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>How fast a car may go and how far its middle may be to be taken over.</summary>
     public const double TakeSpeed = 2.5, TakeReach = 3.2;
 
+    /// <summary>A cyclist can be taken off the bicycle up to this speed.</summary>
+    public const double TakeBikeSpeed = 6;
+
+    /// <summary>Whether what moves at this speed can be taken over.</summary>
+    public static bool Slow(VehicleKind kind, double speed) => speed <= (kind == VehicleKind.Bike ? TakeBikeSpeed : TakeSpeed);
+
     public void Handle(ICommand command, SimContext context)
     {
         if (command is not TakeTrafficCar take || context.Find(take.Player) is not { } player) return;
@@ -324,10 +330,10 @@ public sealed partial class TrafficSystem : ISystem
             ref var vehicle = ref _vehicles[v];
             if (!vehicle.Alive || vehicle.Id != take.Car) continue;
             Locate(v, out var x, out var y, out var dx, out var dy);
-            if (vehicle.Kind != VehicleKind.Car || vehicle.Speed > TakeSpeed
+            if (!Slow(vehicle.Kind, vehicle.Speed)
                 || (x - player.Position.X) * (x - player.Position.X) + (y - player.Position.Y) * (y - player.Position.Y) > TakeReach * TakeReach) return;
             vehicle.Alive = false;
-            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Variant));
+            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Variant, vehicle.Kind == VehicleKind.Bike));
             BuildViews();
             return;
         }

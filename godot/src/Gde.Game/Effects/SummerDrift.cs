@@ -21,7 +21,8 @@ public sealed partial class SummerDrift : GpuParticles3D
     {
         var colours = new Gradient { InterpolationMode = Gradient.InterpolationModeEnum.Constant };
         colours.Offsets = [0, 0.6f, 0.85f];
-        colours.Colors = [new Color(0.97f, 0.96f, 0.9f, 0.85f), new Color(0.93f, 0.85f, 0.55f, 0.8f), new Color(0.95f, 0.7f, 0.74f, 0.85f)];
+        // no white: a white dot in the air reads as snow, or as dirt on the lens
+        colours.Colors = [new Color(0.8f, 0.68f, 0.34f, 0.75f), new Color(0.52f, 0.62f, 0.24f, 0.8f), new Color(0.9f, 0.5f, 0.55f, 0.8f)];
         _process.ColorInitialRamp = new GradientTexture1D { Gradient = colours, Width = 64 };
         var fade = new Gradient();
         fade.Offsets = [0, 0.15f, 0.8f, 1];
@@ -33,11 +34,13 @@ public sealed partial class SummerDrift : GpuParticles3D
         round.Colors = [Colors.White, Colors.White, new Color(1, 1, 1, 0)];
         DrawPass1 = new QuadMesh
         {
-            Size = new Vector2(0.06f, 0.06f),
+            Size = new Vector2(0.035f, 0.025f),
             Material = new StandardMaterial3D
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                 BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, VertexColorUseAsAlbedo = true,
+                // close to the eye one seed would be a big pale orb
+                DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha, DistanceFadeMinDistance = 2.5f, DistanceFadeMaxDistance = 6,
                 AlbedoTexture = new GradientTexture2D
                 {
                     Gradient = round, Width = 16, Height = 16, Fill = GradientTexture2D.FillEnum.Radial,

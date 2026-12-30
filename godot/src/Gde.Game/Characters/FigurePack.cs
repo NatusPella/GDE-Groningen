@@ -352,8 +352,11 @@ public sealed class FigurePack
             {
                 var kind = (int)colors[v * 4 + 3];
                 if (stubble && kind == Skin && colors[v * 4 + 1] > 0.5f) colors[v * 4] *= 0.7f;
-                if (eyes is { } iris && kind == Colour && colors[v * 4] == CharacterRig.IrisRed && colors[v * 4 + 1] == CharacterRig.IrisGreen && colors[v * 4 + 2] == CharacterRig.IrisBlue)
-                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2]) = (Linear((iris >> 16 & 255) / 255f), Linear((iris >> 8 & 255) / 255f), Linear((iris & 255) / 255f));
+                if (eyes is not { } iris || kind != Colour) continue;
+                // the iris of the face and its lighter lower half
+                var light = colors[v * 4] == CharacterRig.IrisRed * CharacterRig.IrisGlow ? CharacterRig.IrisGlow : 1;
+                if (colors[v * 4] == CharacterRig.IrisRed * light && colors[v * 4 + 1] == CharacterRig.IrisGreen * light && colors[v * 4 + 2] == CharacterRig.IrisBlue * light)
+                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2]) = (Linear((iris >> 16 & 255) / 255f) * light, Linear((iris >> 8 & 255) / 255f) * light, Linear((iris & 255) / 255f) * light);
             }
             _colors.AddRange(colors);
             foreach (var i in head.Indices) _indices.Add(first + i);
@@ -388,7 +391,8 @@ public sealed class FigurePack
                 {
                     // a shade of the person's own skin or hair; the shader takes the colour
                     var shade = Linear(value / 128f);
-                    _colors.AddRange([shade, shade, shade, flag]);
+                    // the other channels of skin are the stubble and blush of a face: none on a body
+                    _colors.AddRange(flag == Skin ? [shade, 0, 0, flag] : [shade, shade, shade, flag]);
                 }
                 else _colors.AddRange([Linear((value >> 16 & 255) / 255f), Linear((value >> 8 & 255) / 255f), Linear((value & 255) / 255f), Colour]);
             }

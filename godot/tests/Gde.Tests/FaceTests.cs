@@ -11,20 +11,48 @@ public static class FaceTests
     private static CharacterRig Rig(string name) => CharacterRig.Load(Path.Combine(RulesSource.Repo, "game", "models", "mensen"), name);
 
     [Test]
-    public static void EveryNearHeadHasAMouthAndBrowsThatCanMove()
+    public static void EveryNearHeadHasAMouthBrowsAndEyes()
     {
         foreach (var name in (string[])["man", "vrouw"])
             foreach (var head in Rig(name).Slots[(int)PartSlot.Head])
             {
-                var mesh = head.Levels[0];
-                var vertices = Enumerable.Range(0, mesh.Positions.Length).ToList();
-                Check.That(vertices.Count(v => mesh.Bones[v * 4 + 1] == -1) >= 14, $"{name} {head.Id}: mouth");
-                Check.That(vertices.Count(v => mesh.Bones[v * 4 + 1] == -2) == 16, $"{name} {head.Id}: brows");
-                Check.That(vertices.Where(v => mesh.Bones[v * 4 + 1] < 0).All(v => mesh.Weights[v * 4 + 1] == 0), "the mark moves no bone");
-                // only the eyes and brows of the pack turn into skin, never a lock of hair beside them
-                var turned = vertices.Count(v => mesh.Colors[v * 4] == 1 && mesh.Colors[v * 4 + 1] == 0 && mesh.Colors[v * 4 + 2] == 0 && mesh.Colors[v * 4 + 3] == 1);
-                Check.That(turned is > 0 and <= 48, $"{name} {head.Id}: {turned} vertices turned into skin");
+                foreach (var mesh in (PartMesh[])[head.Levels[0], head.Levels[1]])
+                {
+                    var vertices = Enumerable.Range(0, mesh.Positions.Length).ToList();
+                    int Marked(int mark) => vertices.Count(v => mesh.Bones[v * 4 + 1] == mark);
+                    Check.That(Marked(-1) >= 14 && Marked(-4) >= 14, $"{name} {head.Id}: mouth");
+                    Check.That(Marked(-2) == 20, $"{name} {head.Id}: brows");
+                    Check.That(Marked(-5) > 100, $"{name} {head.Id}: eyes");
+                    Check.That(vertices.Where(v => mesh.Bones[v * 4 + 1] < 0).All(v => mesh.Weights[v * 4 + 1] == 0), "the mark moves no bone");
+                    Check.That(mesh.Positions.All(p => p.IsFinite()), $"{name} {head.Id}: finite");
+                }
+                // only the nearest level has the fine skin, and rounding the skin splits no hair
+                var (near, middle) = (head.Levels[0], head.Levels[1]);
+                Check.That(near.Indices.Length > middle.Indices.Length, $"{name} {head.Id}: finer skin close by");
+                static int Hair(PartMesh mesh) => Enumerable.Range(0, mesh.Positions.Length).Count(v => mesh.Colors[v * 4 + 3] == 2);
+                Check.That(Hair(near) == Hair(middle), $"{name} {head.Id}: hair");
             }
+    }
+
+    [Test]
+    public static void RoundingTheSkinOpensNoHoles()
+    {
+        foreach (var name in (string[])["man", "vrouw"])
+            foreach (var head in Rig(name).Slots[(int)PartSlot.Head])
+            {
+                var (near, middle) = (Skin(head.Levels[0]), Skin(head.Levels[1]));
+                Check.That(Open(near) <= Open(middle) * 4, $"{name} {head.Id}: {Open(near)} open edges, {Open(middle)} before");
+            }
+    }
+
+    // the triangles of skin only, without what lies on it
+    private static PartMesh Skin(PartMesh mesh)
+    {
+        var indices = new List<int>();
+        for (var i = 0; i + 2 < mesh.Indices.Length; i += 3)
+            if (Enumerable.Range(0, 3).All(k => mesh.Colors[mesh.Indices[i + k] * 4 + 3] == 1 && mesh.Bones[mesh.Indices[i + k] * 4 + 1] >= 0))
+                indices.AddRange([mesh.Indices[i], mesh.Indices[i + 1], mesh.Indices[i + 2]]);
+        return mesh with { Indices = [.. indices] };
     }
 
     // edges that only one triangle has, by where they are: a hole or a loose edge of the model

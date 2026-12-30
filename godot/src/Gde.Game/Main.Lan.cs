@@ -293,8 +293,7 @@ public partial class Main
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, status.Hour)));
         var riding = _driving && _lan.Guest.TryGetMyVehicle(out var seat) && seat.Seat != 0;
-        _hud.Show(Startable ? "ui.start_mission" : null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
-        if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
+        _hud.Show(null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         var job = _sideJobs?.Controller;
         // the story and the freight run of a guest are mirrored here, so the ring and the route work as on the host
         var goalAt = job?.GoalAt ?? status.Target ?? FreightGoal();
@@ -313,72 +312,5 @@ public partial class Main
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
-    }
-
-    // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of
-    // this player; shops, homes and pumps are the same everywhere. The host checks every command again.
-    private (string Prompt, Action Do)? GuestAction()
-    {
-        var guest = _lan!.Guest!;
-        if (_craft?.Active ?? false) return null;
-        if (!guest.TryGetStatus(out var status)) return null;
-        var near = status.Near;
-        if (OnJourney) return RideSkip();
-        if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
-        if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
-        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));
-        if (_hall is not null) return HallAction();
-        if (guest.TryGetMyVehicle(out var mine))
-        {
-            if (Math.Abs(mine.Speed) >= 1.5) return null;
-            if ((status.Stars > 0 || _session.Story.WaitsForRespray(Me)) && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
-            return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
-            {
-                Send(new ExitVehicle(Me));
-                _audio?.PlayCarDoor(mine.Position);
-            });
-        }
-        var at = Focus;
-        if (TicketAction(at) is { } ticket) return ticket;
-        if (_session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
-        if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
-        if (HomeAction(at) is { } home) return home;
-        if (_cityLife?.Action(at) is { } outing) return outing;
-        if (PartsAction(at) is { } part) return part;
-        if (ParkingAction(at) is { } parking) return parking;
-        if (UnderRoof) return null;
-        if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
-            return (T("ui.enter"), () =>
-            {
-                Send(new EnterVehicle(Me, vehicle.Id));
-                _audio?.PlayCarDoor(vehicle.Position);
-                (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
-                _ownPose.Reset();
-            });
-        if (RackBikeAction(at) is { } rack) return rack;
-        if (LineShiftAction(at) is { } shift) return shift;
-        if (near.Car is { } car)
-            return (T("street.take"), () =>
-            {
-                Send(new TakeTrafficCar(Me, car));
-                _audio?.PlayCarDoor(at);
-            });
-        if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
-        if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
-        // at the sign without a bus: pick a destination on the map (fasttravellive.js)
-        if (status.Stars == 0 && _nav is not null && _session.Buses is { } lines)
-            foreach (var stop in lines.Stops)
-                if (at.DistanceTo(stop.Position) < 3)
-                    return (T("ui.transit.from_stop"), () => _nav!.OpenMap());
-        return null;
-    }
-
-    // F on foot: the pet shop of the supermarket, or the animal at your feet
-    private (string Prompt, Action Do)? GuestSecondAction()
-    {
-        if (_session.PlaceCatalog.ShopAt(Focus.X, Focus.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
-        if (!_lan!.Guest!.TryGetStatus(out var status) || status.Near.Animal is not { } animal) return null;
-        var where = status.Near.AnimalAt;
-        return (T("actions.animal.pet"), () => Send(new PetAnimal(Me, new EntityId(animal), where)));
     }
 }

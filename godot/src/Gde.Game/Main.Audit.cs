@@ -127,7 +127,12 @@ public partial class Main
         if (compiled.Sum() > 0) loaded.Add($"{compiled.Sum()} shaders gecompileerd (canvas {compiled[0]}, mesh {compiled[1]}, surface {compiled[2]}, draw {compiled[3]}, specialization {compiled[4]})");
         var (collections, paused) = (GC.CollectionCount(0), GC.GetTotalPauseDuration().TotalMilliseconds);
         var reasons = _gcWatch?.Take() ?? "";
-        if (collections > _auditCollections) loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)}) [{reasons}; heap {GC.GetGCMemoryInfo().HeapSizeBytes >> 20} MB]");
+        if (collections > _auditCollections)
+        {
+            // the events of the runtime often arrive a frame late, so the last collection is also asked for itself
+            var last = GC.GetGCMemoryInfo();
+            loaded.Add($"GC {paused - _auditPaused:0} ms (gen2 {GC.CollectionCount(2)}) [{reasons}; heap {last.HeapSizeBytes >> 20} MB; laatste gen{last.Generation}{(last.Compacted ? " verdicht" : "")}{(last.Concurrent ? " ernaast" : "")}, {last.PromotedBytes >> 20} MB behouden]");
+        }
         (_auditCollections, _auditPaused) = (collections, paused);
         var (resources, nodes) = (Performance.GetMonitor(Performance.Monitor.ObjectResourceCount), Performance.GetMonitor(Performance.Monitor.ObjectNodeCount));
         if (resources - _auditResources > 20 || nodes - _auditNodes > 50) loaded.Add($"+{resources - _auditResources:0} resources, +{nodes - _auditNodes:0} nodes");

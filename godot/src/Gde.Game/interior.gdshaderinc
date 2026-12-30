@@ -532,13 +532,22 @@ float room_lit(float seed, int kind, int light, float night) {
     return step(roll, share) * smoothstep(0.05 + 0.4 * roll / share, 0.2 + 0.4 * roll / share, night);
 }
 
+// Colour and strength of the lamp: no two windows of a street alike, and most of them warm and low, so that a lit
+// window reads as a room and not as a white rectangle.
 vec3 room_lamp(float seed, int kind) {
     float tone = room_hash(seed, 22.0);
+    float power = room_hash(seed, 23.0);
     if (kind == ROOM_HOME && tone > 0.92) {
         // a television
-        return vec3(0.4, 0.55, 1.0);
+        return vec3(0.3, 0.45, 0.9) * 0.8;
     }
-    return kind == ROOM_OFFICE ? vec3(0.82, 0.9, 1.0) : mix(vec3(1.0, 0.66, 0.34), vec3(1.0, 0.86, 0.62), tone);
+    if (kind == ROOM_OFFICE) {
+        return mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.86, 0.64), step(0.7, tone)) * (0.4 + 0.45 * power);
+    }
+    // candlelight and amber shades up to a bright kitchen
+    vec3 warm = tone < 0.4 ? mix(vec3(1.0, 0.42, 0.13), vec3(1.0, 0.56, 0.22), tone * 2.5)
+            : mix(vec3(1.0, 0.58, 0.25), vec3(1.0, 0.8, 0.52), (tone - 0.4) / 0.52);
+    return warm * (kind == ROOM_SHOP ? 0.75 + 0.25 * power : 0.35 + 0.65 * power * power);
 }
 
 // The whole pane: what is behind the glass as emitted light (linear), by day the daylight that falls into the room,
@@ -557,5 +566,7 @@ vec3 room_light(vec3 ray, vec2 at, vec2 size, vec2 pane_q, vec2 pane_size, float
     // shops and cafes keep their lights on by day
     float open = front.light == 1 ? 0.0 : kind == ROOM_SHOP ? 0.3 : kind == ROOM_CAFE ? 0.35 : 0.0;
     float sun = mix(mix(0.6, 0.72, dressing.a), 0.015, 1.0 - day) + open * day;
-    return inside * (vec3(sun) + lamp_colour * lit * reach * (kind == ROOM_SHOP ? 2.4 : 1.9));
+    // the light hangs high in a room: the glass is brighter at the top than at the sill
+    float fall = mix(0.6, 1.15, smoothstep(0.0, 1.0, pane_q.y));
+    return inside * (vec3(sun) + lamp_colour * lit * reach * fall * (kind == ROOM_SHOP ? 2.1 : 1.6));
 }

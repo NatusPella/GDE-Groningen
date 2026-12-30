@@ -9,14 +9,18 @@ public sealed record PlayerGreeted(PlayerId Player, bool Answered) : IEvent;
 
 public sealed record WalkerHelped(PlayerId Player) : IEvent;
 
+/// <summary>Somebody was greeted and walked on: a poor name in the neighbourhood.</summary>
+public sealed record GreetingIgnored(PlayerId Player) : IEvent;
+
 /// <summary>This player said sorry to the witness who was phoning them in: nobody hears of it (#1692).</summary>
 public sealed record WitnessCalmed(PlayerId Player) : IEvent;
 
 public sealed partial class PedestrianSystem
 {
-    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4;
+    private const double GreetReach = 4, HelpReach = 2.5, ApologyReach = 6;
+    private const double MayorChance = 0.45, ChatChance = 0.4;
     // the JavaScript game allowed 4 to 4.2 m (#1692); here the witness runs only from somebody who is on top of them
-    private const double SorryReach = 6, CallFleeReach = 2;
+    private const double CallFleeReach = 2;
     private static readonly TextKey Sorry = new("city.witness.sorry");
 
     /// <summary>Pays off a witness (#1692); without a wallet nobody can.</summary>
@@ -30,7 +34,7 @@ public sealed partial class PedestrianSystem
     {
         var i = _caller;
         if (i < 0 || _callPlayer != player.Id || !_alive[i] || _id[i] != _callerId || _mood[i] != Mood.Call) return false;
-        if (Sq(_x[i] - player.Position.X) + Sq(_y[i] - player.Position.Y) > SorryReach * SorryReach) return false;
+        if (Sq(_x[i] - player.Position.X) + Sq(_y[i] - player.Position.Y) > ApologyReach * ApologyReach) return false;
         // somebody who knows you asks less, unless the police are on their way anyway (kennissen.js sorryKorting)
         var share = _environment.Wanted(player.Id) ? 1 : Acquaintances.SorryShare(StandingOf(i, player.Id));
         var fee = Math.Max(1, (long)Math.Round(SorryFee(_callKind) * share));
@@ -104,6 +108,7 @@ public sealed partial class PedestrianSystem
         {
             _greetAt[best] = context.Tick + Ticks(90);
             context.Publish(new PlayerGreeted(id, true));
+            context.Publish(new GreetingIgnored(id));
             return;
         }
         Face(best, player.Position.X, player.Position.Y);

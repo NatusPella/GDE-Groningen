@@ -8,7 +8,7 @@ namespace Gde.Game.Ui;
 /// The card with moving steps that shows how something works (game/js/uitleg.js): a big key or icon per step with its
 /// own small loop and a few words. Each one is shown once per computer. Per player; nothing of it is shared.
 /// </summary>
-public sealed partial class ExplainCard(Explanations all, Func<string, string> words, Func<string?> situation) : CanvasLayer
+public sealed partial class ExplainCard(Explanations all, Func<string, string> words, Func<string?> situation, Func<bool> riding) : CanvasLayer
 {
     private const double Seconds = 12;
     private const string Seen = "user://explained.txt";
@@ -17,24 +17,38 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
     private PanelContainer? _card;
     private double _left, _time;
     private string? _situation;
+    private readonly Queue<string> _waiting = new();
+
+    /// <summary>Whether another card is up: then this one waits its turn.</summary>
+    public Func<bool> Busy { get; set; } = static () => false;
+
+    public bool Showing => _card is not null && IsInstanceValid(_card);
 
     public void Explain(string id)
     {
-        if (all.Find(id) is not { } found || !_seen.Add(id)) return;
+        if (all.Find(id) is not { } found || _seen.Contains(id)) return;
+        if (Showing || Busy())
+        {
+            if (!_waiting.Contains(id)) _waiting.Enqueue(id);
+            return;
+        }
+        _seen.Add(id);
         using (var file = Godot.FileAccess.Open(Seen, Godot.FileAccess.ModeFlags.Write)) file?.StoreString(string.Join('\n', _seen));
         Drop();
         _moving.Clear();
         _left = Seconds;
+        // at the wheel it is a narrow card above the dial: low in the middle it covered your own vehicle
+        var road = riding();
         _card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         var box = new VBoxContainer();
         var (texts, explanation) = found;
         if (explanation.Title) box.AddChild(new Label { Text = words($"explain.{texts}.title"), HorizontalAlignment = HorizontalAlignment.Center });
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        row.AddThemeConstantOverride("separation", 28);
+        row.AddThemeConstantOverride("separation", road ? 12 : 28);
         for (var i = 0; i < explanation.Steps!.Length; i++)
         {
             var step = explanation.Steps[i];
-            var column = new VBoxContainer { CustomMinimumSize = new Vector2(170, 0) };
+            var column = new VBoxContainer { CustomMinimumSize = new Vector2(road ? 116 : 170, 0) };
             var holder = new CenterContainer { CustomMinimumSize = new Vector2(0, 56) };
             Control picture;
             if (step.Keys.Length > 0)
@@ -55,10 +69,10 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         }
         box.AddChild(row);
         if (explanation.More)
-            box.AddChild(new Label { Text = words($"explain.{texts}.more"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0), Modulate = new Color(1, 1, 1, 0.75f) });
+            box.AddChild(new Label { Text = words($"explain.{texts}.more"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(road ? 440 : 520, 0), Modulate = new Color(1, 1, 1, 0.75f) });
         _card.AddChild(box);
         // in the HUD it stacks over the messages and goes away with it (title, menu); without a HUD it stands alone
-        if (UiZones.Adopt(_card, UiZone.Bottom)) return;
+        if (UiZones.Adopt(_card, road ? UiZone.AboveSpeed : UiZone.Bottom)) return;
         (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom, _card.OffsetBottom) = (0.5f, 0.5f, 1, 1, -150);
         (_card.GrowHorizontal, _card.GrowVertical) = (Control.GrowDirection.Both, Control.GrowDirection.Begin);
         AddChild(_card);
@@ -78,6 +92,7 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             _situation = now;
             if (now is not null) Explain(now);
         }
+        if (!Showing && _waiting.Count > 0 && !Busy()) Explain(_waiting.Dequeue());
         // hidden behind the title or a menu its time stands still
         if (_card is null || !_card.IsVisibleInTree()) return;
         if ((_left -= delta) <= 0)

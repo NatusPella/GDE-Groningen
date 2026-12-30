@@ -45,16 +45,26 @@ public sealed partial class VignetteView : Node3D
         if (found?.Scene.Id == _scene[spot]) return;
         _built[spot]?.QueueFree();
         (_built[spot], _scene[spot]) = (null, found?.Scene.Id);
+        Scenery?.Invoke(("vignette", spot), []);
         if (found is not var (scene, atX, atY)) return;
         _at[spot] = (atX, atY);
         AddChild(_built[spot] = Build(scene));
+        Scenery?.Invoke(("vignette", spot), Bikes(scene, atX, atY));
     }
+
+    /// <summary>Where the bicycles of a scene go, so that they can be taken like any other.</summary>
+    public Action<object, IReadOnlyList<VehicleModels.ParkedBikes.Parked>>? Scenery { get; set; }
+
+    private VehicleModels.ParkedBikes.Parked[] Bikes(Vignette scene, double atX, double atY) =>
+        [.. scene.Props.Where(p => p.Kind == "fiets").Select(p => VehicleModels.ParkedBikes.Parked.Standing(
+            Gde.Breakables.Prop.KeyOf(Gde.World.InstanceKind.Bike, atX + p.X, atY + p.Y), atX + p.X, atY + p.Y, _ground(atX + p.X, atY + p.Y), p.Angle))];
 
     private Node3D Build(Vignette scene)
     {
         var root = new Node3D();
         foreach (var prop in scene.Props)
         {
+            if (prop.Kind == "fiets" && Scenery is not null) continue;
             var node = Gde.Cutscenes.Shapes.Prop(prop.Kind, null);
             node.Position = new Vector3((float)prop.X, 0, (float)prop.Y);
             // a prop is drawn with its front along +Z
