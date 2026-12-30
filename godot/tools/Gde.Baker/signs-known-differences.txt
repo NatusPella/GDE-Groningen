@@ -1,0 +1,70 @@
+# Differences between SignExport.cs and the sign rules of scenery_export.mjs (commit 898e7d1e0) on the province world
+# of 29-12, each as compare-signs prints it (expected = the script). Two runs of the script, both held against C#;
+# the script also differs from itself in 13 entries between two runs. The world coordinates are metres.
+  missing signs B6 -860.67 -1464.58 -1.79 2.20
+  missing signs B1 -1201.97 332.11 0.75 2.20
+  missing signs B6 -178.35 1277.40 -0.33 2.20
+  missing signs B6 -176.48 1287.42 1.22 2.20
+  missing signs B1 -216.54 1282.25 -1.91 2.20
+  missing signs B6 1847.51 1108.83 0.34 2.20
+  missing signs J10 21581.28 21243.08 2.56 1.50
+  missing signs SPOOR-baken-3 21582.95 21241.99 2.56 1.50
+  missing signs SPOOR-baken-2 21650.00 21198.35 2.56 1.50
+  missing signs J10 21982.66 20972.52 -0.58 1.50
+  missing signs SPOOR-baken-3 21980.99 20973.61 -0.58 1.50
+  missing signs SPOOR-baken-2 21913.94 21017.25 -0.58 1.50
+  missing signs SPOOR-baken-1 21846.89 21060.89 -0.58 1.50
+  missing signs J10 20588.83 20239.87 2.45 1.50
+  missing signs SPOOR-baken-3 20590.37 20238.60 2.45 1.50
+  missing signs SPOOR-baken-2 20651.99 20187.58 2.45 1.50
+  missing signs J10 20955.37 19923.65 -0.69 1.50
+  missing signs SPOOR-baken-3 20953.83 19924.92 -0.69 1.50
+  missing signs SPOOR-baken-2 20892.21 19975.94 -0.69 1.50
+  missing signs SPOOR-baken-1 20830.59 20026.96 -0.69 1.50
+  missing signs J10 30707.30 8100.31 1.87 1.50
+  missing signs J10 30737.56 7984.05 -1.27 1.50
+  extra signs B6 -4355.91 -958.28 -3.12 2.20
+  extra signs B1 -4343.40 -950.00 1.57 2.20
+  extra signs OB-voorrangsweg-links -4343.40 -950.00 1.57 1.67
+  extra signs B1 -4354.43 -973.89 -1.59 2.20
+  extra signs J32 -2209.27 -1083.78 1.11 1.50
+  extra signs J32 306.42 1712.58 2.81 1.50
+  extra signs J32 575.21 1586.61 -0.35 1.50
+  extra signs L8 -6650.75 -4420.75 -1.36 2.20
+  extra signs L8 -2019.77 -6389.65 2.61 2.20
+  extra signs L8 -1831.39 -6059.39 2.12 2.20
+  extra signs L8 -1875.35 -6267.50 -2.91 2.20
+  extra signs J10 21734.63 21145.06 2.56 2.20
+  extra signs J10 21829.31 21070.54 -0.58 2.20
+  extra signs J10 20727.42 20121.87 2.45 1.50
+  extra signs J10 20816.78 20041.65 -0.69 1.50
+  extra signs J10 30708.26 8100.61 1.87 2.20
+  extra signs J10 30736.60 7983.75 -1.27 2.20
+  missing places Zuidwolde 0 1989.98 -4992.81 3.09 0.00
+  missing places Zuidwolde 1 1990.36 -4985.42 -0.05 0.00
+  missing places Zuidwolde 0 1945.05 -5016.87 1.80 0.00
+  missing places Zuidwolde 1 1953.22 -5014.93 -1.34 0.00
+  missing places Lauwersoog 0 -23771.78 -20022.31 -0.90 0.00
+  missing places Lauwersoog 1 -23778.33 -20027.57 2.25 0.00
+  missing places Ten Boer 0 9191.17 -7384.07 0.75 0.00
+  missing places Ten Boer 1 9199.65 -7393.12 -2.39 0.00
+  missing places Loppersum 0 12461.78 -13220.16 2.57 0.00
+  missing places Loppersum 1 12466.30 -13213.08 -0.57 0.00
+  missing places Scheemda 0 28039.76 4808.28 -2.52 0.00
+  missing places Scheemda 1 28033.44 4817.17 0.62 0.00
+  missing places Munnekemoer 0 35565.98 41425.59 -1.63 0.00
+  missing places Munnekemoer 1 35555.59 41426.21 1.51 0.00
+  extra places Zuidwolde 0 1965.10 -5005.60 2.05 0.00
+  extra places Zuidwolde 1 1974.78 -5000.59 -1.09 0.00
+  extra places Lauwersoog 0 -23792.56 -20041.73 -0.92 0.00
+  extra places Lauwersoog 1 -23799.25 -20046.82 2.22 0.00
+  extra places Ten Boer 0 9175.88 -7408.53 -2.55 0.00
+  extra places Ten Boer 1 9171.23 -7401.54 0.59 0.00
+  extra places Loppersum 0 12472.54 -13208.70 2.64 0.00
+  extra places Loppersum 1 12478.46 -13197.80 -0.50 0.00
+  extra places Scheemda 0 28031.46 4817.46 -2.53 0.00
+  extra places Scheemda 1 28023.76 4828.43 0.61 0.00
+  extra places Munnekemoer 0 35596.27 41428.95 -1.63 0.00
+  extra places Munnekemoer 1 35582.90 41429.79 1.51 0.00
+  missing decor vaandel 42495.40 22725.20 0.00 0.00
+  extra decor vaandel 42494.10 22725.10 0.00 0.00

@@ -5,6 +5,7 @@
 import './../node3d.mjs';
 import fs from 'node:fs';
 import { domStub } from './domstub.mjs';
+import { gameUrl } from './gamedata.mjs';
 
 export async function laadShopWereld() {
   domStub();
@@ -18,7 +19,7 @@ export async function laadShopWereld() {
   const Fac = await import('../../game/js/facilities.js');
   await loadArea(T, Fac.DOOR_BOX);
   ensureCountryEdge(map);
-  Fac.initFacilities(map, JSON.parse(fs.readFileSync(new URL('../../game/facilities.json', import.meta.url))));
+  Fac.initFacilities(map, JSON.parse(fs.readFileSync(gameUrl('facilities.json'))));
   const S = await import('../../game/js/shops.js');
   const G = await import('../../game/js/garages.js');
   const H = await import('../../game/js/horeca.js');

@@ -6,6 +6,7 @@
 //   node scripts/shopplaces_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const { loadGameWorld } = await import('./worldload.mjs');
 const T = await loadGameWorld();
@@ -21,10 +22,10 @@ const TP = await import('../game/js/tileplace.js');
 const Fac = await import('../game/js/facilities.js');
 const SB = await import('../game/js/shopbind.js');
 const { isInWater } = await import('../game/js/util.js');
-const raw = JSON.parse(fs.readFileSync(new URL('facilities.json', root)));
+const raw = JSON.parse(fs.readFileSync(gameUrl('facilities.json')));
 Fac.initFacilities(map, raw);
 const before = Fac.FAC.all.length;
-const n = Fac.initShopPlaces(map, JSON.parse(fs.readFileSync(new URL('shopplaces.json', root))));
+const n = Fac.initShopPlaces(map, JSON.parse(fs.readFileSync(gameUrl('shopplaces.json'))));
 
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; if (fails < 25) console.log('FAIL ' + m); } };

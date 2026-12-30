@@ -13,6 +13,7 @@ import { planInterior, passageBlocker, WALL_T } from '../game/js/interiorrules.j
 import { toWorld } from '../game/js/interiorframe.js';
 import { rectOf } from '../game/js/interiorlayout.js';
 import { worldDirUrl } from './lib/worldlocator.mjs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 let n = 0, bad = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
@@ -104,7 +105,7 @@ const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (
 const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
 const map = T.world;
 PW.initProvince({ index: T.index, world: map });
-const readJson = (f) => JSON.parse(fs.readFileSync(new URL('../game/' + f, import.meta.url), 'utf8'));
+const readJson = (f) => JSON.parse(fs.readFileSync(gameUrl(f), 'utf8'));
 Fac.initFacilities(map, readJson('facilities.json'));
 Fac.initShopPlaces(map, readJson('shopplaces.json'));
 setShopSpots(spotsFrom(Fac.FAC.all));

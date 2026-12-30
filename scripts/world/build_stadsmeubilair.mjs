@@ -1,4 +1,4 @@
-// Bouwt game/data/stadsmeubilair_groningen.json.gz uit de WFS-lagen van de gemeente Groningen (maps.groningen.nl, CC BY 4.0).
+// Bouwt godot/data-src/city/stadsmeubilair_groningen.json.gz uit de WFS-lagen van de gemeente Groningen (maps.groningen.nl, CC BY 4.0).
 //   ophalen: node scripts/world/fetch_stadsmeubilair.mjs <cachemap>     (<= 1 verzoek/s, generieke User-Agent)
 //   bouwen:  node scripts/world/build_stadsmeubilair.mjs <cachemap> [uitvoer]
 // Alleen locatie en soort. Posities RD -> spelkader (rdnew.js), per tegel als decimeters vanaf de tegelhoek.

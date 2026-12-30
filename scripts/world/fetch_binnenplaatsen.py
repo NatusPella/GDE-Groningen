@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""De binnenplaatsen van de gebouwen van de stad (#90): scripts/world/binnenplaatsen.json.
+"""De binnenplaatsen van de gebouwen van de stad (#90): godot/data-src/city/binnenplaatsen.json.
 
 extract_province.py bewaart van een multipolygoon alleen de buitenringen, behalve bij water. Een gebouw rond een
 binnenplaats (een woonhof, een school met plein) kwam daardoor als een massief blok in de stadstegels, ook als er een straat
@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 from rdnew import wgs_to_world  # noqa: E402
 
 PBF = os.path.join(ROOT, "data", "cache", "groningen-latest.osm.pbf")
-OUT = os.path.join(HERE, "binnenplaatsen.json")
+OUT = os.path.join(HERE, "..", "..", "godot", "data-src", "city", "binnenplaatsen.json")
 
 
 def main():

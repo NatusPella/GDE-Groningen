@@ -2,9 +2,10 @@ namespace Gde.WorldBuilder.Derive;
 
 /// <summary>
 /// What the province build takes from game/js/passages.js: the passages through a footprint as far as they decide where a
-/// footway or cycleway is cut at a facade (clipWaysInBuildings). The province has no mapped passage ways and no rooms.
+/// footway or cycleway is cut at a facade (clipWaysInBuildings). The province has no mapped passage ways and no rooms;
+/// the city hands in its mapped ways, its buildings with rooms or without passages, and asks what was cut.
 /// </summary>
-internal sealed class Passages(SpatialGrid<Row> roadGrid)
+internal sealed class Passages(SpatialGrid<Row> roadGrid, IReadOnlyList<Row>? mappedWays = null)
 {
     private const double PassageMax = 60, MappedMax = 150, ClipMin = 2.5, Sample = 0.5, EdgeTol = 1, JoinTol = 0.4, DoorDepthM = 3.5;
     private const double HallMin = 4, HallMax = 45, HallHw = 1.1, RunStep = 0.5, GrazeDepth = 1;
@@ -15,13 +16,16 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
     private sealed record Run(List<double[]> Pts, Row Road, bool S0, bool S1, bool Graze);
     private sealed class Door(double x, double y) { public readonly double X = x, Y = y; public bool Hall; }
 
+    /// <summary>One stretch cut out of a way: the whole way it came from, the building and the middle of the stretch.</summary>
+    internal sealed record Cut(Row Road, Row Building, double X, double Y, double Len);
+
     private readonly Dictionary<Row, List<Passage>> cache = new(ReferenceEqualityComparer.Instance);
 
     private static bool Soft(Row r) => r.Str("cat") is "foot" or "cycle";
 
-    private static bool KeepRun(Row r, double len)
+    private static bool KeepRun(Row r, double len, bool mapped)
     {
-        if (!Soft(r)) return len <= MappedMax;
+        if (mapped || !Soft(r)) return len <= MappedMax;
         if (r.Str("type") == "pedestrian") return false;
         return len >= ClipMin && len <= PassageMax;
     }
@@ -57,9 +61,37 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
 
     private static double DoorDepth(Row r) => Soft(r) ? DoorDepthM : 6;
 
+    // the OSM passage a run follows: its middle within a few metres of a mapped passage way (mappedKind)
+    private bool Mapped(IReadOnlyList<double[]> run)
+    {
+        if (mappedWays is not { Count: > 0 }) return false;
+        double s = Geo2.PathLength(run) / 2, mx = run[0][0], my = run[0][1];
+        for (var i = 1; i < run.Count; i++)
+        {
+            var l = JsMath.Hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+            if (s <= l && l > 0)
+            {
+                mx = run[i - 1][0] + (run[i][0] - run[i - 1][0]) * s / l;
+                my = run[i - 1][1] + (run[i][1] - run[i - 1][1]) * s / l;
+                break;
+            }
+            s -= l;
+        }
+        foreach (var w in mappedWays)
+        {
+            var box = (double[])w["bounds"]!;
+            if (mx < box[0] - 4 || mx > box[2] + 4 || my < box[1] - 4 || my > box[3] + 4) continue;
+            var p = w.Pts();
+            for (var i = 0; i < p.Length - 1; i++)
+                if (Geo2.Closest(mx, my, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]).Dist2 < 16) return w.Has("kind");
+        }
+        return false;
+    }
+
     private List<Passage> Compute(Row b)
     {
         var result = new List<Passage>();
+        if (b.Has("noPassages")) return result;
         var doors = new List<Door>();
         var runs = new List<Run>();
         var ring = b.Pts();
@@ -76,7 +108,7 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
             double[]? lastOut = null;
             void Finish(bool s1)
             {
-                var graze = run!.Count > 1 && RunDepth(run, ring) <= Math.Max(1.0, HalfWidth(r));
+                var graze = run!.Count > 1 && RunDepth(run, ring) <= Math.Max(1.0, HalfWidth(r)) && !Mapped(run);
                 if (run.Count > 1 && (!graze || !Soft(r))) runs.Add(new Run(run, r, s0, s1, graze));
                 run = null;
             }
@@ -155,14 +187,16 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
                 if (ra.S0) ends.Add(ra.Pts[0]);
                 if (ra.S1) ends.Add(ra.Pts[^1]);
             }
-            if (ends.Count < 2 || !ends.Any(e => JsMath.Hypot(e[0] - ends[0][0], e[1] - ends[0][1]) > 1.5)) continue;
+            var mapped = g.Any(ra => Mapped(ra.Pts));
+            var apart = mapped ? 0.4 : 1.5;
+            if (ends.Count < 2 || !ends.Any(e => JsMath.Hypot(e[0] - ends[0][0], e[1] - ends[0][1]) > apart)) continue;
             var len = g.Max(ra => Geo2.PathLength(ra.Pts));
             foreach (var a in ends)
                 foreach (var e in ends) len = Math.Max(len, JsMath.Hypot(a[0] - e[0], a[1] - e[1]));
             foreach (var ra in g)
             {
-                if (!KeepRun(ra.Road, len)) continue;
-                result.Add(new Passage(ra.Pts.ToArray(), HalfWidth(ra.Road), ra.Road, len >= ClipMin && !ra.Graze, false));
+                if (!KeepRun(ra.Road, len, mapped)) continue;
+                result.Add(new Passage(ra.Pts.ToArray(), HalfWidth(ra.Road), ra.Road, (len >= ClipMin || mapped) && !ra.Graze, false));
             }
         }
         foreach (var ra in runs)
@@ -312,6 +346,7 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
             if (s) shown++;
             if (o) open++;
         }
+        if (b.Has("rooms")) return false;
         var n = run.Count;
         var atEnd = s0 < RunStep * 1.5 || s1 > total - RunStep * 1.5;
         return !(shown >= n * 0.9) && !(depth <= GrazeDepth) && !(atEnd && depth <= DoorDepth(r)) && !(open >= n * 0.5);
@@ -343,7 +378,7 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
     }
 
     /// <summary>clipWaysInBuildings: -> the roads after the cuts (the same list when nothing is cut) and the number of cuts.</summary>
-    public (List<Row> Roads, int Cuts) Clip(List<Row> roads, List<Row> buildings, SpatialGrid<Row> buildingGrid)
+    public (List<Row> Roads, int Cuts) Clip(List<Row> roads, List<Row> buildings, SpatialGrid<Row> buildingGrid, List<Cut>? records = null)
     {
         var list = new List<Row?>(roads);
         var cut = 0;
@@ -369,6 +404,7 @@ internal sealed class Passages(SpatialGrid<Row> roadGrid)
                 {
                     if (!Solid(r, b, run, s0, s1, total)) continue;
                     (spans ??= []).Add([Math.Max(0, s0 - RunStep / 2), Math.Min(total, s1 + RunStep / 2)]);
+                    records?.Add(new Cut(r, b, run[run.Count >> 1][0], run[run.Count >> 1][1], s1 - s0));
                     cut++;
                 }
             }

@@ -3,7 +3,7 @@
 // de gebouwen uit de packs (c<i>_<j>.json.gz), koppelt elke zaak aan een winkeltype
 // uit de winkelkit en aan het gebouw eronder (punt-in-polygoon, anders het
 // dichtstbijzijnde binnen 25 m), geeft een verzonnen naam, past een
-// dichtheidsbudget per tegel toe en schrijft game/shopplaces.json (klein, versiebaar).
+// dichtheidsbudget per tegel toe en schrijft godot/data-src/places/shopplaces.json (klein, versiebaar).
 // Van OSM komt alleen type en plek: geen namen, merken, nummers, websites of tijden.
 //
 //   node scripts/world/build_shopplaces.mjs                 # bouwen + audit
@@ -22,7 +22,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? proce
 const CACHE = path.resolve(arg('--cache', path.join(ROOT, 'data/cache/province')));
 const BUDGET = Number(arg('--budget', TILE_BUDGET));
 const AUDIT_ONLY = process.argv.includes('--audit');
-const DST = path.join(ROOT, 'game/shopplaces.json');
+const DST = path.join(ROOT, 'godot/data-src/places/shopplaces.json');
 const RADIUS = 25;
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 const german = (lat, lon) => lon > 7.21 || (lat > 53.30 && lon > 7.05) || (lat > 53.38 && lon > 6.98);

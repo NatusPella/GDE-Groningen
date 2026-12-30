@@ -370,8 +370,8 @@ for (const b of bld) {
 const gem = (x, y) => { const g = grenzen ? gebiedIn(grenzen.gemeenten, x, y) : null; return g ? g.naam : 'buiten de provincie'; };
 for (const b of bld) { const g = gem(b.x, b.y); b.gem = g; (gemBld[g] || (gemBld[g] = { n: 0, woning: 0, handel: 0 })).n++; const c = catOf(b.type); if (c === 'woning' || c === 'handel') gemBld[g][c]++; }
 const topTypes = Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 25);
-const spots = (() => { let n = 0; try { const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/shopplaces.json'), 'utf8')); for (const r of Object.values(sp.tiles)) n += r.length; } catch { n = -1; } return n; })();
-const fac = (() => { try { const f = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/facilities.json'), 'utf8')); return { kinds: f.kinds.length, bytes: fs.statSync(path.join(ROOT, 'game/facilities.json')).size }; } catch { return null; } })();
+const spots = (() => { let n = 0; try { const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/places/shopplaces.json'), 'utf8')); for (const r of Object.values(sp.tiles)) n += r.length; } catch { n = -1; } return n; })();
+const fac = (() => { try { const f = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/places/facilities.json'), 'utf8')); return { kinds: f.kinds.length, bytes: fs.statSync(path.join(ROOT, 'godot/data-src/places/facilities.json')).size }; } catch { return null; } })();
 rep.panden = {
   n: bld.length, metOsmId: bld.filter((b) => b.osm).length, metNaam: bld.filter((b) => b.named).length, landmarks: bld.filter((b) => b.landmark).length,
   gemiddeldM2: Math.round(bld.reduce((s, b) => s + b.m2, 0) / Math.max(1, bld.length)),

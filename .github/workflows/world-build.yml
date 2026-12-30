@@ -2,7 +2,7 @@
 # ruwe OSM-gegevens, met de wereld- en provinciatests, en gde-world.tgz plus SHA256SUMS als artifact.
 # Tot nu toe bouwde release.sh --world dit lokaal op de Windows-pc; de release-workflows (windows, mac,
 # linux, android, pages) nemen gde-world.tgz van een release. Deze workflow is de reproduceerbare route
-# zonder pc: dezelfde stap als lokaal (`npm run stage` in desktop/, zonder --no-world).
+# zonder pc: dezelfde stap als lokaal (godot/scripts/build_world.sh, C#; desktop/build.mjs roept dezelfde bouwer aan).
 #
 # Drie stappen:
 #   1. ruwe-data    De OSM-caches (data/cache/province en province-drenthe, uit de Geofabrik-extracten van
@@ -12,7 +12,7 @@
 #                   c) vers uit Geofabrik. Het resultaat staat ook als artifact gde-province-cache, zodat de
 #                   eigenaar het als release-asset kan vastpinnen (zie docs/ACTIONS.md). De bouwstappen
 #                   halen niets live op: alleen stap 1c gaat naar het netwerk, en alleen bij een koude cache.
-#   2. bouwen       npm run stage, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
+#   2. bouwen       build_world.sh, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
 #   3. testen       province_test, world_eigenaar, prop_conflict_audit --strict, ring_probe en de
 #                   wereldtests van run_tests.mjs op die wereld.
 # Gratis op een publieke repo (besluit eigenaar, 12-12); de grens is het aantal gelijktijdige jobs (docs/ACTIONS.md). Een job mag 6 uur duren.
@@ -65,11 +65,10 @@ on:
     # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
     branches: [main, 'ci/integratie', 'ci/actions']
     paths:
-      - 'game/js/worldbuilder.js'
-      - 'game/js/gdt.js'
-      - 'game/js/derive.js'
-      - 'game/js/mapdata.js'
-      - 'game/js/elevation.js'
+      - 'godot/tools/Gde.WorldBuilder/**'
+      - 'godot/data-src/city/**'
+      - 'godot/data-src/world/**'
+      - 'godot/scripts/build_world.sh'
       - 'game/stad.json'
       - 'game/mapextras.json'
       - 'scripts/world/**'
@@ -85,10 +84,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # de stadsbouw en de tegelbouw houden veel in het geheugen (runner: 16 GB)
+  # de wereldtests draaien in Node en houden veel in het geheugen (runner: 16 GB)
   NODE_OPTIONS: --max-old-space-size=12288
-  # #1319: gebakken licht (bakedao.js) per tegel in de wereldbouw; een wereld zonder dit werkt zoals voorheen
-  GDE_BAKE_AO: '1'
 
 jobs:
   ruwe-data:
@@ -206,11 +203,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      # de wereldbouw is C# (godot/tools/Gde.WorldBuilder, ADR 0119): zonder Node
+      - uses: actions/setup-dotnet@v5
         with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          dotnet-version: 10.0.x
 
       - name: De ruwe data
         uses: actions/download-artifact@v8
@@ -224,32 +220,27 @@ jobs:
           (cd "$RUNNER_TEMP/ruw" && sha256sum -c gde-province-cache.sha256)
           tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
 
-      - name: npm ci
-        working-directory: desktop
-        run: npm ci --ignore-scripts
-
-      # Dezelfde stap als desktop/release.sh --world: de wereld uit data/cache, de tegels, het terrein.
-      - name: npm run stage (met wereld)
+      # de bronwereld van de bake; het terrein van het JavaScript-spel bakt de release zelf (desktop/build.mjs)
+      - name: De wereld bouwen
         id: stage
-        working-directory: desktop
         run: |
           start=$(date +%s)
-          npm run stage
+          bash godot/scripts/build_world.sh
           echo "seconden=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
           df -h . | tail -1
 
       - name: gde-world.tgz en SHA256SUMS
         run: |
           mkdir -p uit
-          tar czf uit/gde-world.tgz -C desktop/build/game world
+          tar czf uit/gde-world.tgz -C godot/data --transform='s/^bron/world/' bron
           (cd uit && sha256sum gde-world.tgz > SHA256SUMS-wereld.txt)
           # per bestand, voor een bit-voor-bit vergelijking met een andere bouw (diff op deze lijst)
-          (cd desktop/build/game/world && find . -type f | sort | xargs sha256sum) > uit/SHA256SUMS-bestanden.txt
+          (cd godot/data/bron && find . -type f | sort | xargs sha256sum) > uit/SHA256SUMS-bestanden.txt
           {
             echo "## Wereld gebouwd"
             echo
-            echo "- bouwtijd van \`npm run stage\`: **${{ steps.stage.outputs.seconden }} s** (ca. $(( ${{ steps.stage.outputs.seconden }} / 60 )) min)"
-            echo "- \`gde-world.tgz\`: $(du -h uit/gde-world.tgz | cut -f1); wereldmap: $(du -sh desktop/build/game/world | cut -f1), $(wc -l < uit/SHA256SUMS-bestanden.txt) bestanden"
+            echo "- bouwtijd van \`build_world.sh\`: **${{ steps.stage.outputs.seconden }} s** (ca. $(( ${{ steps.stage.outputs.seconden }} / 60 )) min)"
+            echo "- \`gde-world.tgz\`: $(du -h uit/gde-world.tgz | cut -f1); wereldmap: $(du -sh godot/data/bron | cut -f1), $(wc -l < uit/SHA256SUMS-bestanden.txt) bestanden"
             echo '```'; cat uit/SHA256SUMS-wereld.txt; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

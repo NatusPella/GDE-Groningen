@@ -21,11 +21,9 @@ manifest="$WORLD_DIR/manifest.json"
 world="$(find_world)" || world=""
 if [ -z "$world" ] && { [ "$rebake" = 1 ] || [ ! -f "$manifest" ]; }; then
     [ -z "${GDE_WORLD:-}" ] || exit 1
-    command -v node >/dev/null 2>&1 || die "Node is nodig om de wereld te bouwen."
-    echo "Geen gebouwde wereld gevonden; bouwen met desktop/build.mjs."
-    run node "$REPO_DIR/desktop/build.mjs" \
-        || die "de wereld bouwen is mislukt. Nodig: data/cache/province (scripts/world/extract_province.py) of GDE_PREBUILT_WORLD."
-    world="$REPO_DIR/desktop/build/game/world"
+    echo "Geen gebouwde wereld gevonden; bouwen met build_world.sh."
+    run bash "$GODOT_DIR/scripts/build_world.sh" || exit 1
+    world="$SOURCE_DIR"
 fi
 
 if [ -n "$world" ]; then

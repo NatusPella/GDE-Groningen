@@ -51,6 +51,6 @@ runs:
         tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
         test -f desktop/build/game/world/index.json
         # de tankstations: het terrein zoekt ze naast de wereld (zie package.sh)
-        cp game/facilities.json desktop/build/game/
+        cp godot/data-src/places/facilities.json desktop/build/game/
         echo "Wereld uit $bron (sha256 $(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16))" | tee -a "$GITHUB_STEP_SUMMARY"
         echo "GDE_WERELD_BRON=wereld uit $bron" >> "$GITHUB_ENV"

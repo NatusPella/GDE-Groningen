@@ -19,6 +19,7 @@ import { STEDEN } from '../../../game/js/landmarks/herosteden_data.js';
 import { STAD3 } from '../../../game/js/landmarks/stad3data.js';
 
 const game = (name) => JSON.parse(readFileSync(new URL(`../../../game/${name}.json`, import.meta.url)));
+const place = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, import.meta.url)));
 const out = (name, data) => writeFileSync(new URL(name, import.meta.url), data);
 const round = (v) => Math.round((v || 0) * 10) / 10;
 const byRow = (rows) => '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]';
@@ -90,7 +91,7 @@ const wijkPunt = (x, y) => {
 };
 
 // facilities.json and shopplaces.json (facilities.js imports the 3D code, so its naming rules are repeated here)
-const fac = game('facilities');
+const fac = place('facilities');
 const LABEL = {
   hospital: 'Ziekenhuis',
   gppost: 'Huisartsenpost',
@@ -135,7 +136,7 @@ for (const r of fac.f) {
   facilities.push({ kind, x, y, place, street: fac.streets[r[4]] || '', label, city });
 }
 
-const sp = game('shopplaces');
+const sp = place('shopplaces');
 const FACILITY_OF = {
   supermarkt: 'supermarket',
   bakker: 'bakery',
@@ -313,7 +314,7 @@ const SUB = {
   sluice_gate: 'sluicegate',
   dam: 'dam',
 };
-const marinas = game('marinas').marinas;
+const marinas = place('marinas').marinas;
 marinas.forEach((m, i) => {
   add('marina', '', MARINA_NAMES[i % MARINA_NAMES.length], m.x, m.y);
 });

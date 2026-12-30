@@ -44,6 +44,7 @@ function stageWasm(out) {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 import { createRequire } from 'module';
+import { stageMoved } from '../scripts/lib/gamedata.mjs';
 createRequire(import.meta.url)('./envcompat.js'); // GTE_* -> GDE_*
 // GDE_STAGE_SRC / GDE_STAGE_OUT stage another checkout (perf runs against main)
 const SRC = process.env.GDE_STAGE_SRC || path.join(HERE, '..', 'game');
@@ -135,52 +136,29 @@ function packWorld() {
     console.log(`map tiles: ${check.packs} packs, ${check.tiles} tiles (prebuilt)`);
     return;
   }
-  const packer = path.join(root, 'scripts', 'world', 'pack_tiles.mjs');
-  if (!fs.existsSync(packer) || !fs.existsSync(path.join(SRC, 'js', 'gdt.js'))) { console.log('no tile packer in this checkout: JSON map only'); return; }
+  // the world is built by godot/tools/Gde.WorldBuilder (ADR 0119): the city, the province and the property index from
+  // the caches of the Geofabrik extract (data/cache/province*, scripts/world/extract_province.py)
+  const builder = path.join(root, 'godot', 'tools', 'Gde.WorldBuilder');
+  if (!fs.existsSync(builder) || !fs.existsSync(path.join(SRC, 'js', 'gdt.js'))) { console.log('no world builder in this checkout: JSON map only'); return; }
   const h = crypto.createHash('sha1');
-  for (const f of ['stad.json', 'mapextras.json', 'js/gdt.js', 'js/mapdata.js', 'js/elevation.js', 'js/passages.js', 'js/museumplan.js', 'js/util.js', 'js/worldbuilder.js', 'js/roadrules.js', 'js/derive.js', 'js/spatialgrid.js', 'js/treeclear.js', 'js/waterdupes.js', 'js/poisections.js', 'js/waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, f)));
-  h.update(fs.readFileSync(packer));
-  // STAD_LAAG (#90): de stadslagen uit de OSM-bouw maken een andere wereld
-  h.update(String(process.env.STAD_LAAG || ''));
-  if (process.env.GDE_RELIEF === '0') h.update('relief-off'); // a flat test world (#269, perf A/B) is another world than the one with the relief
-  const stadLaag = path.join(root, 'scripts', 'world', 'stad_laag.mjs');
-  if (fs.existsSync(stadLaag)) h.update(fs.readFileSync(stadLaag));
-  // wegen en spoor van de stad uit OSM (stad_wegen.mjs en wat het aanroept): de oplossers en het ringprofiel bepalen de stadswegen
-  for (const f of ['stad_wegen.mjs', 'stad_spoor.mjs', 'ring_elevation.mjs', 'profile.mjs', 'terrain.mjs', 'relief.mjs', 'reliefmask.mjs', 'railprofile.mjs', 'stad_cache.mjs', 'stad_na.mjs', 'stad_bomen.mjs', 'stad_bomen.json', 'binnenplaatsen.json', 'gemeente_meubilair.mjs', 'road_seams.mjs']) { const q = path.join(root, 'scripts', 'world', f); if (fs.existsSync(q)) h.update(fs.readFileSync(q)); }
-  // de dekking van de stadskaart (stad.json): bepaalt welke OSM-rijen de stad krijgt
-  const stadCover = path.join(root, 'scripts', 'world', 'citycover.mjs');
-  if (fs.existsSync(stadCover)) h.update(fs.readFileSync(stadCover));
-  // what else goes into the rows when the checkout has it: the height chain,
-  // the profiles, junctions and routes, the building attributes, the 3D BAG
-  // extract and fetched AHN rasters
-  const extra = ['js/buildingheights.js', 'js/roadprofile.js', 'js/junctions.js', 'js/navgraph.js', 'js/roadgraph.js', 'js/corridorrail.js'].map((f) => path.join(SRC, f))
-    .concat(['data/world/building_attrs.json.gz', 'data/world/3dbag.json.gz', 'data/world/ahn/index.json'].map((f) => path.join(root, f)));
-  for (const f of extra) if (fs.existsSync(f)) h.update(fs.readFileSync(f));
-  const ahn = path.join(root, 'data', 'world', 'ahn');
-  if (fs.existsSync(ahn)) for (const f of fs.readdirSync(ahn).sort()) if (f.endsWith('.bin')) h.update(fs.readFileSync(path.join(ahn, f)));
-  // the proefstrook (scripts/world/build_corridor.mjs): its scripts and caches
-  const corridor = path.join(root, 'scripts', 'world', 'build_corridor.mjs');
-  const corInputs = fs.existsSync(corridor) ? [corridor, path.join(root, 'scripts', 'world', 'corridor.mjs'), path.join(root, 'scripts', 'world', 'cityroutes.mjs'), path.join(root, 'scripts', 'world', 'cityroutes_src.json'), path.join(root, 'scripts', 'world', 'farprops.mjs'), path.join(SRC, 'js', 'navgraph.js'),
-    path.join(root, 'data', 'ommeland_raw.json.gz'), path.join(root, 'data', 'facilities_raw.json.gz')] : [];
-  const corDir = path.join(root, 'data', 'world', 'corridor');
-  if (corInputs.length && fs.existsSync(corDir)) for (const f of fs.readdirSync(corDir).sort()) corInputs.push(path.join(corDir, f));
-  for (const f of corInputs) if (fs.existsSync(f)) h.update(fs.readFileSync(f));
-  // the whole province (scripts/world/build_province.mjs) from the Geofabrik
-  // extract's caches in data/cache/province* (extract_province.py), when there
-  const province = path.join(root, 'scripts', 'world', 'build_province.mjs');
+  const addFile = (f) => { if (fs.existsSync(f)) { h.update(path.basename(f)); h.update(fs.readFileSync(f)); } };
+  const addTree = (dir, keep) => {
+    if (!fs.existsSync(dir)) return;
+    for (const f of fs.readdirSync(dir, { recursive: true }).map(String).filter((q) => !/(^|[\\/])(bin|obj)[\\/]/.test(q) && keep(q)).sort()) {
+      const q = path.join(dir, f);
+      if (fs.statSync(q).isFile()) addFile(q);
+    }
+  };
+  // the C# sources (with the two files linked from Gde.Baker) and the data they read
+  addTree(builder, (f) => /\.(cs|csproj)$/.test(f));
+  for (const f of ['JsMath.cs', 'SpeedLimit.cs']) addFile(path.join(root, 'godot', 'tools', 'Gde.Baker', f));
+  for (const d of ['world', 'city', 'places', 'scenery']) addTree(path.join(root, 'godot', 'data-src', d), () => true);
+  for (const f of ['stad.json', 'mapextras.json']) addFile(path.join(SRC, f));
+  addTree(path.join(root, 'data', 'world'), () => true);
   const cacheDir = path.join(root, 'data', 'cache');
-  const provDirs = fs.existsSync(province) && fs.existsSync(path.join(cacheDir, 'province', 'province.json.gz'))
-    ? fs.readdirSync(cacheDir).filter((d) => d === 'province' || d.startsWith('province-')).sort().map((d) => path.join(cacheDir, d)) : [];
-  if (provDirs.length) {
-    h.update(fs.readFileSync(province));
-    h.update(VIADUCTS ? 'viaducts' : 'flat');
-    // what the province build runs besides (derive_tiles.mjs: the city's derivation; bag3d.mjs: 3D BAG)
-    for (const f of ['derive_tiles.mjs', 'road_facades.mjs', 'road_streetspace.mjs', 'merge_overlays.mjs', 'junction_tiles.mjs', 'building_clearance.mjs', 'bag3d.mjs', 'province_profile.mjs', 'bridgededupe.mjs', 'bridge_audit.mjs', 'profile.mjs', 'terrain.mjs', 'relief.mjs', 'reliefmask.mjs', 'greenery.mjs', 'canopy_trees.mjs', 'plane_start_audit.mjs']) h.update(fs.readFileSync(path.join(root, 'scripts', 'world', f)));
-    for (const f of ['builderhooks.js', 'greenery.js', 'streetfurniture.js', 'junctions.js', 'waterlevels.js']) h.update(fs.readFileSync(path.join(SRC, 'js', f)));
-    const bagP = path.join(root, 'data', 'world', '3dbag_province.json.gz');
-    if (fs.existsSync(bagP)) h.update(fs.readFileSync(bagP));
-    for (const d of provDirs) for (const f of fs.readdirSync(d).filter((q) => q.endsWith('.json.gz')).sort()) { h.update(f); h.update(fs.readFileSync(path.join(d, f))); }
-  }
+  if (fs.existsSync(cacheDir)) for (const d of fs.readdirSync(cacheDir).filter((q) => q === 'province' || q.startsWith('province-')).sort()) addTree(path.join(cacheDir, d), (f) => f.endsWith('.json.gz'));
+  h.update(VIADUCTS ? 'viaducts' : 'flat');
+  if (process.env.GDE_RELIEF === '0') h.update('relief-off'); // a flat test world (#269, perf A/B)
   const WCACHE = path.join(HERE, '.world-cache');
   const cache = path.join(WCACHE, 'world-' + h.digest('hex').slice(0, 16));
   // a cache counts as done only when its packs are all there: an interrupted
@@ -190,19 +168,11 @@ function packWorld() {
   if (!cachedWorld.ok) {
     if (fs.existsSync(path.join(cache, 'index.json'))) console.log('map tiles: cache incomplete, rebuilding\n' + formatProblems(cachedWorld.problems));
     fs.rmSync(cache, { recursive: true, force: true });
-    // stad.json is de handlaag: water, groen, bomen en gebouwen van de stad komen uit de OSM-tegelbouw (data/cache/province)
-    if (!provDirs.length) throw new Error('the city layers come from the OSM tile build: run scripts/world/extract_province.py (data/cache/province), or set GDE_PREBUILT_WORLD');
+    if (!fs.existsSync(path.join(cacheDir, 'province', 'province.json.gz'))) throw new Error('the world is built from the OSM tile caches: run scripts/world/extract_province.py (data/cache/province), or set GDE_PREBUILT_WORLD');
     const t = Date.now();
-    const r = spawnSync(process.execPath, [packer, '--game', SRC, '--out', cache], { stdio: 'inherit', cwd: root });
-    if (r.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('packing the map tiles failed'); }
-    if (corInputs.length) {
-      const c = spawnSync(process.execPath, [corridor, '--out', cache, '--city', path.join(cache, 'index.json')], { stdio: 'inherit', cwd: root });
-      if (c.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('building the corridor tiles failed'); }
-    }
-    if (provDirs.length) {
-      const c = spawnSync(process.execPath, [province, '--out', cache, '--city', path.join(cache, 'index.json'), ...(VIADUCTS ? [] : ['--flat']), ...(fs.existsSync(path.join(root, 'data', 'world', 'ahn', 'index.json')) ? ['--terrain'] : [])], { stdio: 'inherit', cwd: root });
-      if (c.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('building the province tiles failed'); }
-    }
+    const terrain = fs.existsSync(path.join(root, 'data', 'world', 'ahn', 'index.json')) ? ['--terrain'] : [];
+    const r = spawnSync('dotnet', ['run', '--project', builder, '-c', 'Release', '--', 'build-world', '--root', root, '--out', cache, ...(VIADUCTS ? [] : ['--flat']), ...terrain], { stdio: 'inherit', cwd: root });
+    if (r.status !== 0) { fs.rmSync(cache, { recursive: true, force: true }); throw new Error('building the world failed (.NET 10 is needed)'); }
     for (const d of fs.readdirSync(WCACHE)) if (path.join(WCACHE, d) !== cache) fs.rmSync(path.join(WCACHE, d), { recursive: true, force: true });
     console.log(`packed the map tiles in ${((Date.now() - t) / 1000).toFixed(0)} s`);
   }
@@ -219,20 +189,20 @@ function packWorld() {
   console.log(`map tiles: ${check.packs} packs, ${check.tiles} tiles`);
 }
 
-// The ground colour per tile from the open aerial photo and the paving per road from the BGT (scripts/world/groundcolor_bake.mjs,
-// #1168): a BLOB 'gk1' and a field `srf` on the road rows of the staged tiles. Development data only: without the caches
-// (scripts/world/aerialphoto.mjs --fetch, scripts/world/bgt_fetch.mjs --fetch) the tiles stay as they are and the game keeps its own
-// ground and paving. GDE_GROUNDCOLOR=0 skips it; only the streamed province tiles by default (the pinned city tiles load at start,
-// web too), GDE_GROUNDCOLOR_CITY=1 adds them; their BGT paving and fences (~50 kB in all) come by default, GDE_BGT_CITY=0 leaves them out.
+// The ground colour per tile from the open aerial photo and the paving and fences from the BGT (Gde.Baker ground,
+// #1168): a BLOB 'gk1', a field `srf` on the road rows and fence rows in the staged tiles. Development data only:
+// without the caches (scripts/world/aerialphoto.mjs --fetch, scripts/world/bgt_fetch.mjs --fetch) or .NET the tiles
+// stay as they are and the game keeps its own ground and paving. GDE_GROUNDCOLOR=0 skips it. The pinned city tiles get
+// no colour here (they load at the start, web too); the Godot bake gives them theirs.
 function bakeGroundColor(worldDir, root) {
   const dir = process.env.GDE_AERIAL_DIR || path.join(root, 'data', 'cache', 'luchtfoto');
   const bgt = process.env.GDE_BGT_DIR || path.join(root, 'data', 'cache', 'bgt');
-  const script = path.join(root, 'scripts', 'world', 'groundcolor_bake.mjs');
-  if (process.env.GDE_GROUNDCOLOR === '0' || !fs.existsSync(script) || (!fs.existsSync(dir) && !fs.existsSync(bgt))) {
+  if (process.env.GDE_GROUNDCOLOR === '0' || (!fs.existsSync(dir) && !fs.existsSync(bgt))) {
     console.log('ground colour: skipped (no aerial photo or BGT cache; scripts/world/aerialphoto.mjs --fetch --province)');
     return;
   }
-  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet', ...(process.env.GDE_GROUNDCOLOR_CITY === '1' ? ['--city'] : []), ...(process.env.GDE_BGT_CITY === '0' ? ['--no-city-bgt'] : [])], { stdio: 'inherit', cwd: root });
+  const baker = path.join(root, 'godot', 'tools', 'Gde.Baker');
+  const r = spawnSync('dotnet', ['run', '--project', baker, '-c', 'Release', '--', 'ground', worldDir], { stdio: 'inherit', cwd: root });
   if (r.status !== 0) throw new Error('baking the ground colour failed (set GDE_GROUNDCOLOR=0 to stage without it)');
 }
 
@@ -269,6 +239,7 @@ async function main() {
   const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
   if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  stageMoved(OUT); // gegevens die ook de wereldbouw leest, staan buiten game/
   // Generate sharded story bundles and voice manifest shards at build time (never committed to git).
   {
     const scriptPath = path.join(SRC, 'storydata', 'script.json');

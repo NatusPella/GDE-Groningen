@@ -34,8 +34,9 @@ internal sealed class Clearings
         [53.201788, 6.548401, 53.202179, 6.547448], [53.201976, 6.547133, 53.202026, 6.545940], [53.202308, 6.546775, 53.202607, 6.547898],
     ];
 
-    /// <param name="game">The game folder: vliegplekken.json and stad.json (its meta).</param>
-    public static Clearings Load(string game)
+    /// <param name="vliegplekken">The landing fields (vliegplekken.json).</param>
+    /// <param name="stad">The city data (stad.json), of which only the points of its meta are used.</param>
+    public static Clearings Load(string vliegplekken, string stad)
     {
         var result = new Clearings();
         foreach (var h in DiscHoles.Concat(PuttingHoles))
@@ -66,7 +67,7 @@ internal sealed class Clearings
         // planeclear.js EELDE_STRIP
         Strip(1764.51 + FdLibm.Cos(1.2) * 70, 9959.94 + FdLibm.Sin(1.2) * 70, 0, 520, 34);
         // vliegplekken.json, each field both ways (arcadeplane.js veldBaan)
-        var fields = ((Row)Json.Parse(File.ReadAllBytes(Path.Combine(game, "vliegplekken.json")))!).Get("velden") as List<object?> ?? [];
+        var fields = ((Row)Json.Parse(File.ReadAllBytes(vliegplekken))!).Get("velden") as List<object?> ?? [];
         foreach (var f in fields.Cast<Row>())
         {
             double x = (double)f["x"]!, y = (double)f["y"]!;
@@ -77,7 +78,6 @@ internal sealed class Clearings
             Strip(sx, sy, heading, length, width);
             Strip(sx, sy, heading, length, width);
         }
-        var stad = Path.Combine(game, "stad.json");
         var meta = File.Exists(stad) ? (Json.Parse(File.ReadAllBytes(stad)) as Row).Get("meta") as Row : null;
         foreach (var k in new[] { "pois", "shops", "horeca", "garages", "landmarks" })
         {

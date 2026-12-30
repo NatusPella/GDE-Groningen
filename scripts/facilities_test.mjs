@@ -1,4 +1,4 @@
-// Real facilities (game/facilities.json, facilities.js) everywhere you can
+// Real facilities (godot/data-src/places/facilities.json, facilities.js) everywhere you can
 // play: every point on a grid over the city and the real Ommelanden has a
 // hospital / GP post / doctor and a police station within reach, every site
 // a death or an arrest can lead to puts the player on a valid spot
@@ -7,6 +7,7 @@
 //   node scripts/facilities_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 // the far corners of the real Ommelanden (past Roden, past Ten Boer)
 const MAX_MEDICAL = 11000;
@@ -26,7 +27,7 @@ F.setCountryBounds(map.meta.bounds);
 const Fac = await import('../game/js/facilities.js');
 const tilesLoaded = await loadArea(T, Fac.DOOR_BOX);
 ensureCountryEdge(map);
-const raw = JSON.parse(fs.readFileSync(new URL('facilities.json', root)));
+const raw = JSON.parse(fs.readFileSync(gameUrl('facilities.json')));
 Fac.initFacilities(map, raw);
 const { respawnArrival } = await import('../game/js/respawn.js');
 const { spotProblem } = await import('../game/js/spotcheck.js');

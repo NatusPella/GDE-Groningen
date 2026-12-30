@@ -27,7 +27,7 @@ internal static class VerifyTrees
 
     public static int Hook(string game, string chm, string pack, string reference)
     {
-        var clearings = Clearings.Load(game);
+        var clearings = Clearings.Load(Path.Combine(game, "vliegplekken.json"), Path.Combine(game, "stad.json"));
         var lines = new List<string> { Js.Stringify(new object?[] { "clearings", clearings.Lines, clearings.Circles }) };
         var ctx = new OsmContext { Signs = true };
         var features = ((List<object?>)Json.ReadGzip(pack)["elements"]!).Cast<Row>().SelectMany(el => OsmAdapter.FromOsm(el, ctx)).ToList();

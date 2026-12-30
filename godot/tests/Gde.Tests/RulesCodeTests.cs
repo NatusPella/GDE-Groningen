@@ -42,6 +42,8 @@ public static class RulesCodeTests
         // names on signs in the world and of places
         ["src/Gde.Game/Cutscenes/CutsceneView.cs"] = 1,
         ["src/Gde.Game/Decor/MarktSigns.cs"] = 1,
+        // real neighbourhoods by name, to choose what stands in front of the houses
+        ["tools/Gde.Baker/StreetClutter.cs"] = 1,
         ["src/Gde.Game/Decor/PancakeBoat.cs"] = 1,
         ["src/Gde.Game/Living/OpenAirPool.cs"] = 1,
         ["src/Gde.Game/Living/TaxiRanks.cs"] = 1,

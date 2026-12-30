@@ -30,7 +30,7 @@ internal static class WorldExport
         var taken = ownTiles.Select(t => ((int)t.Value!["i"]!, (int)t.Value!["j"]!)).ToHashSet();
         foreach (var (key, t) in landTiles)
             if (taken.Contains(((int)t!["i"]!, (int)t["j"]!)))
-                throw new InvalidOperationException($"tile {key} is in both layers: build the world again (desktop/build.mjs)");
+                throw new InvalidOperationException($"tile {key} is in both layers: build the world again (godot/scripts/build_world.sh)");
 
         Directory.CreateDirectory(output);
         var files = Used(own, ownTiles.Select(t => t.Value!)).Concat(Used(land, landTiles.Select(t => t.Value!))).Select(p => (string)p.Value!["file"]!);
@@ -39,7 +39,7 @@ internal static class WorldExport
             .Where(n => !(n.EndsWith(".gdp", StringComparison.Ordinal) || n.StartsWith("index", StringComparison.Ordinal) || n == "corridor-land.json"));
         foreach (var name in files.Concat(rest)) Copy(Path.Combine(source, name), Path.Combine(output, name));
         // the fuel stations: the terrain reads them with the world
-        File.Copy(Path.Combine(game, "facilities.json"), Path.Combine(output, "facilities.json"), true);
+        File.Copy(DataSrc.Place(game, "facilities.json"), Path.Combine(output, "facilities.json"), true);
 
         // ---------------------------------------------------------------- the same ground colour everywhere
         File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(own));
@@ -52,6 +52,11 @@ internal static class WorldExport
         foreach (var (key, t) in merged["tiles"]!.AsObject()) tiles[key] = t!.DeepClone();
         foreach (var (key, t) in landTiles) tiles[key] = t!.DeepClone();
         foreach (var (key, t) in merged["tiles"]!.AsObject()) if (Truthy(t!["fill"])) tiles[key] = t!.DeepClone();
+        // the entries under the pinned tiles go, but what they called built-up stays so (SignExport.cs)
+        var builtUp = land["tiles"]!.AsObject().Where(t => Truthy(t.Value!["in"]) && ((int)t.Value!["flags"]! & 4) != 0)
+            .Select(t => ((int)t.Value!["i"]!, (int)t.Value!["j"]!)).ToHashSet();
+        foreach (var (_, t) in tiles)
+            if (((int)t!["flags"]! & 4) == 0 && builtUp.Contains(((int)t["i"]!, (int)t["j"]!))) t.AsObject()["built"] = true;
         var global = land["global"]!.DeepClone().AsObject();
         foreach (var key in new[] { "pack", "off", "len", "raw", "hash" }) global[key] = merged["global"]![key]?.DeepClone();
         foreach (var key in new[] { "city", "overlays", "missing", "empty" }) global.Remove(key);
@@ -71,6 +76,44 @@ internal static class WorldExport
         File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(index));
         Console.WriteLine($"world: {tiles.Count} tiles in one index");
         LevelSeams(output);
+    }
+
+    /// <summary>
+    /// The step of the world build after the tiles (was scripts/world/groundcolor_bake.mjs): paving and fences from the
+    /// BGT on every tile, and the ground colour from the aerial photo on the province's. The pinned tiles get their colour
+    /// in <see cref="Run"/>. Without the caches the world stays as it is.
+    /// </summary>
+    public static void Ground(string world)
+    {
+        world = Path.GetFullPath(world);
+        var aerial = Cache("GDE_AERIAL_DIR", world, "luchtfoto");
+        var bgt = Cache("GDE_BGT_DIR", world, "bgt");
+        if (!Directory.Exists(aerial) && !Directory.Exists(bgt))
+        {
+            Console.WriteLine("ground colour: skipped (no aerial photo or BGT cache)");
+            return;
+        }
+        var bake = new GroundColourBake(aerial, bgt);
+        foreach (var (name, pinned) in new[] { ("index.json", true), ("index-provincie.json", false) })
+        {
+            if (!File.Exists(Path.Combine(world, name))) continue;
+            var index = Json(world, name);
+            var replace = new Dictionary<string, byte[]>();
+            foreach (var (key, t) in index["tiles"]!.AsObject().OrderBy(t => t.Key, StringComparer.Ordinal))
+            {
+                if (Truthy(t!["ov"]) || Truthy(t["in"]) || key.StartsWith('o')) continue;
+                var raw = new MemoryStream();
+                using (var inflate = new DeflateStream(new MemoryStream(Slice(world, index, t)), CompressionMode.Decompress)) inflate.CopyTo(raw);
+                if (bake.Bake(key, (int)t["flags"]!, raw.ToArray(), !pinned) is { } changed) replace[key] = changed;
+            }
+            if (replace.Count == 0) continue;
+            Repack(world, index, replace);
+            var global = index["global"]?.AsObject() ?? [];
+            global["groundColor"] = new JsonObject { ["version"] = GroundColourBake.Version, ["layer"] = GroundColourBake.Layer, ["tiles"] = replace.Count };
+            if (index["global"] is null) index["global"] = global;
+            File.WriteAllText(Path.Combine(world, name), JsMath.Stringify(index));
+            Console.WriteLine($"ground colour: {replace.Count} tiles of {name}");
+        }
     }
 
     // no steps in the terrain where two tiles meet (#1855): the game and the baker read the same rasters
@@ -280,10 +323,13 @@ internal static class WorldExport
     private static string Cache(string variable, string source, string name)
     {
         if (System.Environment.GetEnvironmentVariable(variable) is { Length: > 0 } set) return set;
-        // the source is <repo>/desktop/build/game/world
-        var repos = new[] { Path.GetFullPath(Path.Combine(source, "..", "..", "..", "..")), Repository() };
+        // the source is <repo>/godot/data/bron, or <repo>/desktop/build/game/world from the desktop build
+        var repos = new[]
+        {
+            Path.GetFullPath(Path.Combine(source, "..", "..", "..")), Path.GetFullPath(Path.Combine(source, "..", "..", "..", "..")), Repository(),
+        };
         var found = repos.Where(r => r.Length > 0).Select(r => Path.Combine(r, "data", "cache", name)).FirstOrDefault(Directory.Exists);
-        return found ?? Path.Combine(repos[1], "data", "cache", name);
+        return found ?? Path.Combine(repos[^1], "data", "cache", name);
     }
 
     private static string Repository()
