@@ -130,16 +130,22 @@ internal sealed class ShapeLayer
     private readonly Shape[] _shapes;
     private readonly Grid _grid;
 
-    // one per thread, so that building a tile does not grow new lists every time
-    [ThreadStatic] private static List<(int, int, int)>? _entries, _cells;
-    [ThreadStatic] private static HashSet<(int, int)>? _edge;
+    // one per thread, so that building a tile does not grow new lists every time; held weakly, see TerrainTile
+    [ThreadStatic] private static WeakReference<List<(int, int, int)>>? _entries, _cells;
+    [ThreadStatic] private static WeakReference<HashSet<(int, int)>>? _edge;
+
+    private static T Scratch<T>(ref WeakReference<T>? kept) where T : class, new()
+    {
+        if (kept is null || !kept.TryGetTarget(out var scratch)) kept = new(scratch = new T());
+        return scratch;
+    }
 
     public ShapeLayer(List<Point[]> rings)
     {
         _shapes = new Shape[rings.Count];
-        var entries = _entries ??= [];
-        var edge = _edge ??= [];
-        var cells = _cells ??= [];
+        var entries = Scratch(ref _entries);
+        var edge = Scratch(ref _edge);
+        var cells = Scratch(ref _cells);
         entries.Clear();
         for (var n = 0; n < rings.Count; n++)
         {
