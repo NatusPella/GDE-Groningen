@@ -123,6 +123,7 @@ public partial class Main
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
         if (DrachtenAction() is { } ride) return ride;
+        if (!(_guide.At(Focus)) && LookoutAction() is { } look) return look;
         if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;

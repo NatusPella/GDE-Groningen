@@ -211,7 +211,7 @@ public partial class Main : Node3D
     // that the wall would hide what shows through it: cut away rooms, and the free cameras of films and photos.
     private void CullHidden()
     {
-        var cull = (_occlusion ?? _atmosphere.Quality != Atmosphere.QualityName.Ultra) && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_director?.Filming ?? false);
+        var cull = (_occlusion ?? _atmosphere.Quality != Atmosphere.QualityName.Ultra) && !_streamer.CutNear(_camera.Position, 5) && !_photo.Active && !(_lookout?.Active ?? false) && !(_director?.Filming ?? false);
         var viewport = GetViewport();
         if (viewport.UseOcclusionCulling != cull) viewport.UseOcclusionCulling = cull;
     }
@@ -281,6 +281,7 @@ public partial class Main : Node3D
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         TitleCamera(delta);
+        DrawLookout(delta);
         UpdateLoading(focusX, focusY);
 
         if (!_ready)

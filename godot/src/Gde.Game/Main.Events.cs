@@ -84,6 +84,7 @@ public partial class Main
     private void Present(IEvent happened)
     {
         _combat?.Handle(happened);
+        LookoutHappened(happened);
         if (happened is Gde.Activities.HighPlaceReached high && high.Player == Me) _session.Map.RememberHighPlace(Me, high.X, high.Y);
         _people.Hear(happened);
         _remote?.Hear(happened);

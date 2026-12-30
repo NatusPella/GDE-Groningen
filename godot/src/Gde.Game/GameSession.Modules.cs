@@ -186,6 +186,7 @@ public sealed partial class GameSession
         PartsCar = new PartsCarSystem(Progress.Discovered, Vehicles);
         Simulation.Add(PartsCar);
         AddExploration();
+        AddLookouts(dataDirectory);
 
         CountrysideData = CountrysideData.Load(Data("countryside"));
         CountrysideMap = WorldCountrysideMap.Load(WorldDirectory);

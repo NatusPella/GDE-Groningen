@@ -92,6 +92,7 @@ public partial class Main
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
         static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
         (_eye, _look) = (Triple(args.GetValueOrDefault("--eye")), Triple(args.GetValueOrDefault("--look")));
+        _lookoutArgument = args.GetValueOrDefault("--look-out");
         _watch = args.GetValueOrDefault("--watch");
         _noOutdoor = args.ContainsKey("--no-outdoor");
         _clockStage = args.TryGetValue("--clock", out var clock) ? double.Parse(clock, CultureInfo.InvariantCulture) : null;

@@ -493,7 +493,7 @@ public partial class Main
         FollowGears();
         FollowAccess();
         FollowPicture(delta);
-        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
+        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lookout?.Active ?? false) || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;
@@ -548,7 +548,7 @@ public partial class Main
         _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_director?.Filming ?? false) _curtain.Hold();
-        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
+        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active && !(_lookout?.Active ?? false);
         if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
         _combat.Targets(_walkers.AsSpan(0, _walkerCount));
         AimAtOfficers();

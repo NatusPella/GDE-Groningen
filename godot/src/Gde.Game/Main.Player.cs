@@ -116,7 +116,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_lookout?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
 
     private void Simulate(double delta)
     {

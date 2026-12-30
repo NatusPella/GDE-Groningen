@@ -25,6 +25,7 @@ public partial class Main
         AddChild(_photo = PhotoMode.Create(this, T));
         _photo.Leaving += () => _photo.Leave(_camera);
         _photo.Shot += Photograph;
+        SetupLookout();
     }
 
     private TouchControls? _touch;
