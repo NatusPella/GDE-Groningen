@@ -44,7 +44,7 @@ internal static class SceneryExport
         }
         else scenery["boards"] = new JsonArray();
 
-        scenery["marinas"] = new JsonArray(Read(Path.Combine(game, "marinas.json"))["marinas"]!.AsArray().Select(m => (JsonNode)new JsonObject
+        scenery["marinas"] = new JsonArray(Read(DataSrc.Place(game, "marinas.json"))["marinas"]!.AsArray().Select(m => (JsonNode)new JsonObject
         {
             ["name"] = m!["name"]!.DeepClone(),
             ["fingers"] = m["fingers"]!.DeepClone(),

@@ -44,6 +44,7 @@ function stageWasm(out) {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 import { createRequire } from 'module';
+import { stageMoved } from '../scripts/lib/gamedata.mjs';
 createRequire(import.meta.url)('./envcompat.js'); // GTE_* -> GDE_*
 // GDE_STAGE_SRC / GDE_STAGE_OUT stage another checkout (perf runs against main)
 const SRC = process.env.GDE_STAGE_SRC || path.join(HERE, '..', 'game');
@@ -143,10 +144,11 @@ function packWorld() {
   // STAD_LAAG (#90): de stadslagen uit de OSM-bouw maken een andere wereld
   h.update(String(process.env.STAD_LAAG || ''));
   if (process.env.GDE_RELIEF === '0') h.update('relief-off'); // a flat test world (#269, perf A/B) is another world than the one with the relief
+  for (const f of ['stad_bomen.json', 'binnenplaatsen.json', 'stadsmeubilair_groningen.json.gz']) { const q = path.join(root, 'godot', 'data-src', 'city', f); if (fs.existsSync(q)) h.update(fs.readFileSync(q)); }
   const stadLaag = path.join(root, 'scripts', 'world', 'stad_laag.mjs');
   if (fs.existsSync(stadLaag)) h.update(fs.readFileSync(stadLaag));
   // wegen en spoor van de stad uit OSM (stad_wegen.mjs en wat het aanroept): de oplossers en het ringprofiel bepalen de stadswegen
-  for (const f of ['stad_wegen.mjs', 'stad_spoor.mjs', 'ring_elevation.mjs', 'profile.mjs', 'terrain.mjs', 'relief.mjs', 'reliefmask.mjs', 'railprofile.mjs', 'stad_cache.mjs', 'stad_na.mjs', 'stad_bomen.mjs', 'stad_bomen.json', 'binnenplaatsen.json', 'gemeente_meubilair.mjs', 'road_seams.mjs']) { const q = path.join(root, 'scripts', 'world', f); if (fs.existsSync(q)) h.update(fs.readFileSync(q)); }
+  for (const f of ['stad_wegen.mjs', 'stad_spoor.mjs', 'ring_elevation.mjs', 'profile.mjs', 'terrain.mjs', 'relief.mjs', 'reliefmask.mjs', 'railprofile.mjs', 'stad_cache.mjs', 'stad_na.mjs', 'stad_bomen.mjs', 'gemeente_meubilair.mjs', 'road_seams.mjs']) { const q = path.join(root, 'scripts', 'world', f); if (fs.existsSync(q)) h.update(fs.readFileSync(q)); }
   // de dekking van de stadskaart (stad.json): bepaalt welke OSM-rijen de stad krijgt
   const stadCover = path.join(root, 'scripts', 'world', 'citycover.mjs');
   if (fs.existsSync(stadCover)) h.update(fs.readFileSync(stadCover));
@@ -271,6 +273,7 @@ async function main() {
   const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
   if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  stageMoved(OUT); // gegevens die ook de wereldbouw leest, staan buiten game/
   // Generate sharded story bundles and voice manifest shards at build time (never committed to git).
   {
     const scriptPath = path.join(SRC, 'storydata', 'script.json');

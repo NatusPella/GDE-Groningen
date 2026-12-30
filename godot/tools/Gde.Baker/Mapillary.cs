@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Gde.Baker;
 
-/// <summary>Real sign positions from street imagery (game/data/mapillary_borden.json.gz, mapillarysigns.js).</summary>
+/// <summary>Real sign positions from street imagery (godot/data-src/scenery/mapillary_borden.json.gz, mapillarysigns.js).</summary>
 internal sealed class Mapillary
 {
     private const double MatchReach = 12, Cell = 40;

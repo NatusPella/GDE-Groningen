@@ -3,7 +3,7 @@ using Gde.World;
 
 namespace Gde.Terrain;
 
-/// <summary>The fuel stations of game/facilities.json (rows [kind, lat, lon, ...]) in world coordinates. Names are not read.</summary>
+/// <summary>The fuel stations of godot/data-src/places/facilities.json (rows [kind, lat, lon, ...]) in world coordinates. Names are not read.</summary>
 public static class FuelStations
 {
     private const double OriginX = 233670, OriginY = 582075;

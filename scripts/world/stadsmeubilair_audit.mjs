@@ -1,4 +1,4 @@
-// Audit van het stadsmeubilair van de gemeente (game/data/stadsmeubilair_groningen.json.gz) tegen de OSM-extractie:
+// Audit van het stadsmeubilair van de gemeente (godot/data-src/city/stadsmeubilair_groningen.json.gz) tegen de OSM-extractie:
 //   - dekking: aantallen per type in het bestand tegen de bron (data.aantallen) en per stadsdeel-vak;
 //   - positiecorrectheid: hoeveel objecten in een OSM-gebouw, op een OSM-rijbaan of in OSM-water vallen (het plaatsingsfilter van de bouw laat die weg);
 //   - overlap met OSM: hoeveel OSM-bomen en -straatmeubilair binnen 2 m van een gemeente-object liggen (dubbelen die de bouw samenvoegt),

@@ -1,6 +1,6 @@
 // Straatmeubilair en bomen van de gemeente Groningen (open data, CC BY 4.0) als compact tegelbestand en de samenvoeging in de stad.
 // Alleen objectlocaties en soort/type: geen personen of adressen. Build-only (de wereldbouw leest het bestand, het spel niet).
-//   data:    game/data/stadsmeubilair_groningen.json.gz (scripts/world/build_stadsmeubilair.mjs uit de WFS-lagen van maps.groningen.nl)
+//   data:    godot/data-src/city/stadsmeubilair_groningen.json.gz (scripts/world/build_stadsmeubilair.mjs uit de WFS-lagen van maps.groningen.nl)
 //   gebruik: stad_na.mjs tidyCity roept mergeGemeente aan; docs/ECHTE-DATA-STAD.md heeft de bouwcommando's.
 // Tegelindeling: sleutel = tileKey (RD-kilometer), posities als gehele decimeters vanaf de tegelhoek (gdt.js tileOrigin).
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { tileIndexOf, tileOrigin, tileKey, tileFromKey } from '../../game/js/gdt.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const DATA_FILE = path.join(ROOT, 'game/data/stadsmeubilair_groningen.json.gz');
+export const DATA_FILE = path.join(ROOT, 'godot/data-src/city/stadsmeubilair_groningen.json.gz');
 
 // Latijnse geslachtsnaam -> boomsoort van het spel (greenery.js SPECIES-id). Wat het spel (nog) niet kent valt terug via SOORT_TERUGVAL.
 export const GENUS_SOORT = {

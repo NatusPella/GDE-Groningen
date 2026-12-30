@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using Gde.WorldBuilder.City;
 using Gde.WorldBuilder.Nets;
 
 namespace Gde.WorldBuilder.Province;
@@ -75,7 +76,7 @@ internal static class ProvinceCommand
         var global = new Row();
         foreach (var (k, v) in built.Global)
             if (k != "bus") global[k] = v;
-        if (built.Map is not null) global["map"] = built.Map.WritePyramid(output);
+        if (built.Map is not null) global["map"] = ProvinceMap.WritePyramid(built.Map, output);
         global["busFile"] = "provincie-bus.json";
         global["landFile"] = "provincie-land.json";
         global["bezitFile"] = Bezit.ParcelFile;
@@ -91,6 +92,6 @@ internal static class ProvinceCommand
         var net = NavRows.RoadNet(built.RoadNet);
         Gzip(Path.Combine(output, "provincie-roads.json.gz"), new Row { ["roads"] = net.Cast<object?>().ToList() });
         var places = (built.Global["places"] as List<object?>)!.Cast<Row>().ToList();
-        Gzip(Path.Combine(output, "wegwijzers.json.gz"), Wayfinding.Build(net, places));
+        Gzip(Path.Combine(output, "wegwijzers.json.gz"), Wayfinding.Run(net.Select(road => (IReadOnlyList<double>)road.Select(v => Convert.ToDouble(v)).ToArray()), places));
     }
 }

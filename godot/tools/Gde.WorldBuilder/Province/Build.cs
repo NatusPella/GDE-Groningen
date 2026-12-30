@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Gde.WorldBuilder.City;
 using Gde.WorldBuilder.Derive;
 using Gde.WorldBuilder.Nets;
 using Gde.WorldBuilder.Profile;
@@ -19,14 +20,14 @@ internal sealed class Built
     public Row Global = new();
     public Row Stats = new();
     public Row Land = new();
-    public BaseMap? Map;
+    public ProvinceMap.Raster? Map;
     public readonly List<Row> RoadNet = [];
 }
 
 /// <summary>buildProvince of scripts/world/build_province.mjs, pack by pack so the memory stays that of one 8 x 8 km pack.</summary>
 internal static class ProvinceBuild
 {
-    private const int Builder = 1;
+    private const int Builder = 1, FineM = 20;
     private const double Buffer = 3000, DrownedFrac = 0.8;
     private const int Land = 1, BuiltFlag = 4, Old = 8, BufferFlag = 16, Province = 32, OverlayFlag = 64;
 
@@ -172,8 +173,8 @@ internal static class ProvinceBuild
         {
             int i0 = tiles.Values.Min(t => t.I), j0 = tiles.Values.Min(t => t.J), i1 = tiles.Values.Max(t => t.I), j1 = tiles.Values.Max(t => t.J);
             var (x0, y0) = TileGrid.Origin(i0, j0);
-            built.Map = new BaseMap(x0, y0, (int)Math.Ceiling((i1 - i0 + 1) * TileGrid.TileM / BaseMap.FineM),
-                (int)Math.Ceiling((j1 - j0 + 1) * TileGrid.TileM / BaseMap.FineM), BaseMap.FineM);
+            built.Map = new ProvinceMap.Raster(x0, y0, (int)Math.Ceiling((i1 - i0 + 1) * TileGrid.TileM / FineM),
+                (int)Math.Ceiling((j1 - j0 + 1) * TileGrid.TileM / FineM), FineM);
         }
 
         OrderedDictionary<string, Raster>? terrain = null;
@@ -338,7 +339,7 @@ internal static class ProvinceBuild
             var parts = pack.Split('_').Select(int.Parse).ToArray();
             var (bx, by) = TileGrid.Origin(parts[0] * 8, parts[1] * 8);
             double bx1 = bx + 8 * TileGrid.TileM, by1 = by + 8 * TileGrid.TileM;
-            built.Map?.Paint(feats, bx, by, bx1, by1);
+            if (built.Map is not null) ProvinceMap.Paint(built.Map, feats, [bx, by, bx1, by1]);
             // the relief (#269): flat under and round the structures and along the water, also those of the packs within 100 m
             var relief = terrain;
             if (terrain is not null)
@@ -436,7 +437,8 @@ internal static class ProvinceBuild
         stats["levelCrossings"] = (double)crossings.Count;
         var land = built.Land;
         land["levelCrossings"] = crossings.Cast<object?>().ToList();
-        foreach (var (k, v) in CityRoutes.Bake(stationList.Cast<Row>().ToList(), routes, sources)) land[k] = v;
+        var lines = (Row)Json.Parse(System.IO.File.ReadAllBytes(sources.Static("cityroutes_src.json")))!;
+        foreach (var (k, v) in CityRoutes.Bake(lines, new Row { ["stations"] = stationList, ["routes"] = routes.Cast<object?>().ToList() }, true)) land[k] = v;
         land["rails"] = Outlines.RailLines(railRows, cover is null ? (_, _) => false : cover.Inside,
             sources.CityRails.Select(r => (IReadOnlyList<(double X, double Y)>)r.Select(p => (p[0], p[1])).ToList())).Cast<object?>().ToList();
         foreach (var (k, v) in far.Finish()) land[k] = v;

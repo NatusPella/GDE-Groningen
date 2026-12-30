@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { planInterior } from '../game/js/interiorrules.js';
 import { frameOf, findHall } from '../game/js/interiorframe.js';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
@@ -37,7 +38,7 @@ export async function collect(opts) {
   const { setShopSpots, spotsFrom } = await import('../game/js/shopspots.js');
   const G = await import('../game/js/gdt.js');
   const index = JSON.parse(fs.readFileSync(path.join(opts.world, 'index-provincie.json'), 'utf8'));
-  const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+  const readJson = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
   const meta = readJson('stad.json').meta;
   Fac.setExtraBuiltWorld((x, y) => { const [i, j] = G.tileIndexOf(x, y); const t = index.tiles[G.tileKey(i, j)]; return !!t && !!(t.flags & 4); });
   const map = { meta };

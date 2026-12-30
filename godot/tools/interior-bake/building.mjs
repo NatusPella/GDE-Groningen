@@ -27,8 +27,8 @@ export async function create(ROOT, WORLD) {
     const t = built.tiles[G.tileKey(i, j)];
     return !!t && !!(t.flags & 4);
   });
-  Fac.initFacilities({ meta }, read('facilities.json'));
-  Fac.initShopPlaces({ meta }, read('shopplaces.json'));
+  Fac.initFacilities({ meta }, read('../godot/data-src/places/facilities.json'));
+  Fac.initShopPlaces({ meta }, read('../godot/data-src/places/shopplaces.json'));
   setShopSpots(spotsFrom(Fac.FAC.all));
   const spots = makeSpotIndex(Fac.FAC.all);
 

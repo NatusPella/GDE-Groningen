@@ -153,7 +153,7 @@ File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Seriali
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input, output);
 var details = LoadDetails(game, jsWorld, output);
 // the parking bays along the street, in world metres: the kerb is flush there
-var streetParking = game is null || !File.Exists(Path.Combine(game, "facilities.json")) ? []
+var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
         .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
 var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
@@ -388,6 +388,6 @@ static Details LoadDetails(string? game, string input, string output)
 static string? FindGame()
 {
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        if (File.Exists(Path.Combine(dir.FullName, "game", "facilities.json"))) return Path.Combine(dir.FullName, "game");
+        if (File.Exists(DataSrc.Place(Path.Combine(dir.FullName, "game"), "facilities.json"))) return Path.Combine(dir.FullName, "game");
     return null;
 }

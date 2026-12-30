@@ -1,3 +1,4 @@
+using Gde.WorldBuilder.City;
 using Gde.WorldBuilder.Derive;
 
 namespace Gde.WorldBuilder.Province;
@@ -205,7 +206,7 @@ internal static class OldExtent
                 blob.Source = "ommeland";
                 built.Blobs[k] = blob;
             }
-            built.Map?.Paint(list, ox, oy, x1, y1);
+            if (built.Map is not null) ProvinceMap.Paint(built.Map, list, [ox, oy, x1, y1]);
         }
         var places = new List<Row>();
         foreach (var e in elements)
