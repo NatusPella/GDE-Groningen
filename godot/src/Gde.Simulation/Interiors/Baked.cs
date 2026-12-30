@@ -26,8 +26,12 @@ public sealed record BakedInterior(
     string Kind, string? Variant, string Label, string Info, ulong Seed, DoorFrame Frame, double DoorWidth, double DoorHeight,
     IReadOnlyList<Window> Windows, IReadOnlyList<BakedLevel> Levels);
 
-/// <summary>What is seen of a building from the street: its frame and its windows.</summary>
-public sealed record BakedFront(DoorFrame Frame, Window[] Windows);
+/// <summary>
+/// What is seen of a building from the street: its frame and its windows, and what kind of room is behind them
+/// (kind, variant, seed and the wall and accent colour of the ground floor).
+/// </summary>
+public sealed record BakedFront(DoorFrame Frame, Window[] Windows, string Kind = "", string? Variant = null, ulong Seed = 0,
+    int Wall = 0, int Accent = 0);
 
 /// <summary>
 /// The baked interiors, a file per world tile. A tile is read when the game comes near; a building is decoded when it
@@ -163,14 +167,29 @@ public sealed class BakedStore
     private static BakedFront Head(Reader r)
     {
         // kind, sub, label and info, then the seed; the frame and the windows follow
-        for (var i = 0; i < 4; i++) r.Skip(r.U16());
-        r.U32();
+        string kind = r.Str(), sub = r.Str();
+        r.Skip(r.U16());
+        r.Skip(r.U16());
+        ulong seed = r.U32();
         var frame = new DoorFrame(r.F64(), r.F64(), r.F64(), r.F64(), r.F64(), r.F64());
         r.M();
         r.M();
         var windows = new Window[r.U8()];
         for (var i = 0; i < windows.Length; i++) windows[i] = new Window(r.M(), r.M(), r.M(), r.M(), r.U8() != 0);
-        return new BakedFront(frame, windows);
+        // the colours of the ground floor: after the floor number, the apartment, the name, the hall and the height
+        int wall = 0, accent = 0;
+        if (r.U16() > 0)
+        {
+            r.U8();
+            r.U16();
+            r.Skip(r.U16());
+            r.Skip(5 * 2);
+            wall = r.Rgb();
+            r.Rgb();
+            r.Rgb();
+            accent = r.Rgb();
+        }
+        return new BakedFront(frame, windows, kind, sub.Length == 0 ? null : sub, seed, wall, accent);
     }
 
     private byte[] Tile(int file)

@@ -1,0 +1,25 @@
+GDE Groningen Launcher
+
+De launcher haalt een versie van het spel op van de GitHub-pagina van het spel, controleert haar, installeert haar en
+start haar. Hij stuurt niets over jou. Beheerdersrechten zijn niet nodig.
+
+Starten
+- Windows: pak de hele zip uit (rechtsklik > Alles uitpakken) en start "GDE Groningen Launcher.exe".
+- macOS: pak het bestand uit en start "GDE Groningen Launcher".
+- Linux: pak het bestand uit en start ./gde-groningen-launcher
+
+De eerste keer: niet ondertekend
+De launcher is niet ondertekend met een betaald certificaat. Je systeem kent de maker daarom niet en houdt hem de eerste
+keer mogelijk tegen. Haal hem alleen van https://github.com/NatusPella/GDE-Groningen/releases
+- Windows: "Windows heeft uw pc beveiligd": klik op "Meer info" en dan op "Toch uitvoeren".
+- macOS: probeer hem te openen, ga dan naar Systeeminstellingen > Privacy en beveiliging en kies "Toch openen".
+- Linux: niets toe te staan.
+
+Waar alles staat
+- Windows: %LOCALAPPDATA%\GDE Groningen Launcher
+- macOS: ~/Library/Application Support/GDE Groningen Launcher
+- Linux: ~/.local/share/gde-groningen-launcher
+Verwijderen: haal eerst de versies weg bij Instellingen, gooi daarna deze map en de launcher weg. Je savegames staan
+ergens anders en blijven staan.
+
+De launcher werkt zichzelf niet bij.

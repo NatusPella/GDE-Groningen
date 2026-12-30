@@ -21,5 +21,6 @@
   "parking.ticket.disabled": "Boete van de parkeerwacht: geparkeerd op een plek voor pashouders zonder pas (€{0})",
   "parking.ticket.loading": "Boete van de parkeerwacht: te lang op een plek voor laden en lossen (€{0})",
   "parking.ticket.permit": "Boete van de parkeerwacht: geparkeerd op een plek voor vergunninghouders (€{0})",
-  "parking.ticket.bluezone": "Boete van de parkeerwacht: te lang geparkeerd in de blauwe zone, zonder parkeerschijf (€{0})"
+  "parking.ticket.bluezone": "Boete van de parkeerwacht: te lang geparkeerd in de blauwe zone, zonder parkeerschijf (€{0})",
+  "parking.ticket.waived": "Boete van de parkeerwacht kwijtgescholden: je hebt geen geld"
 }

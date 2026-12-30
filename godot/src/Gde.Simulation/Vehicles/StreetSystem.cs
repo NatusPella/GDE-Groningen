@@ -47,7 +47,7 @@ public sealed partial class StreetSystem(VehicleSystem vehicles, IVehicleWorld w
             || vehicles.VehicleOf(take.Player) is not null || player.Position.DistanceTo(take.Rack) > RackReach) return;
         // one borrowed bike at a time: the last one goes back where nobody is on it
         if (_borrowed.TryGetValue(take.Player, out var old) && vehicles.Find(old) is { } left && !Occupied(left, context)) vehicles.Remove(old);
-        _borrowed[take.Player] = vehicles.Spawn("stadsfiets", player.Position.X, player.Position.Y, player.Heading).Id;
+        _borrowed[take.Player] = vehicles.Spawn("stadsfiets", player.Position.X, player.Position.Y, player.Heading, lent: true).Id;
     }
 
     public string Key => "vehicles.street";

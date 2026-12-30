@@ -20,6 +20,8 @@ internal static class OsmRoadFeatures
     private static bool Motor(Dictionary<string, string> t) => t.GetValueOrDefault("highway") is "motorway" or "motorway_link" or "trunk" or "trunk_link";
     private static bool Island(Dictionary<string, string> t) =>
         t.GetValueOrDefault("area:highway") == "traffic_island" || t.GetValueOrDefault("traffic_calming") == "island";
+    // a raised crossroads or stretch of street (plateau); humps and cushions are not taken
+    private static bool Table(Dictionary<string, string> t) => t.GetValueOrDefault("traffic_calming") is "table" or "choked_table";
     private static string? Window(Dictionary<string, string> t) => t.GetValueOrDefault("highway") != "pedestrian" ? null
         : Conditional.Select(k => t.GetValueOrDefault(k)).FirstOrDefault(v => v is not null && Regex.IsMatch(v, @"\d\d:\d\d-\d\d:\d\d"));
 
@@ -28,7 +30,7 @@ internal static class OsmRoadFeatures
         var ways = new List<Way>();
         Read(pbf, null, way =>
         {
-            if (Motor(way.Tags) || Island(way.Tags) || Window(way.Tags) is not null) ways.Add(way);
+            if (Motor(way.Tags) || Island(way.Tags) || Table(way.Tags) || Window(way.Tags) is not null) ways.Add(way);
         });
         var wanted = ways.SelectMany(w => w.Nodes).ToHashSet();
         var at = new Dictionary<long, (double X, double Y)>();
@@ -36,17 +38,20 @@ internal static class OsmRoadFeatures
         var refuges = new List<double[]>();
         var signals = new List<double[]>();
         var crossings = new List<double[]>();
+        var tables = new List<double[]>();
         static double[] Spot((double X, double Y) p) => [Math.Round(p.X, 1), Math.Round(p.Y, 1)];
         Read(pbf, (id, lat, lon, tags) =>
         {
             var interesting = tags is not null && (tags!.GetValueOrDefault("highway") == "motorway_junction" || tags.GetValueOrDefault("crossing:island") == "yes");
             var signal = tags?.GetValueOrDefault("highway") == "traffic_signals" || tags?.GetValueOrDefault("crossing") == "traffic_signals";
             var level = tags?.GetValueOrDefault("railway") == "level_crossing";
-            if (!interesting && !signal && !level && !wanted.Contains(id)) return;
+            var table = tags is not null && Table(tags);
+            if (!interesting && !signal && !level && !table && !wanted.Contains(id)) return;
             var p = RdNew.ToWorld(lat, lon);
             if (wanted.Contains(id)) at[id] = p;
             if (signal) signals.Add(Spot(p));
             if (level) crossings.Add(Spot(p));
+            if (table) tables.Add(Spot(p));
             if (!interesting) return;
             if (tags!.GetValueOrDefault("crossing:island") == "yes") refuges.Add(Spot(p));
             else junctions.Add(new { x = Spot(p)[0], y = Spot(p)[1], @ref = tags!.GetValueOrDefault("ref") ?? "", name = tags!.GetValueOrDefault("name") ?? "" });
@@ -70,10 +75,12 @@ internal static class OsmRoadFeatures
             refuges,
             signals,
             crossings,
+            tables,
+            tableWays = ways.Where(w => Table(w.Tags) && w.Tags.ContainsKey("highway")).OrderBy(w => w.Id).Select(Points),
             windows = ways.Where(w => Window(w.Tags) is not null).OrderBy(w => w.Id).Select(w => new { when = Window(w.Tags), pts = Points(w) }),
         };
         File.WriteAllText(output, JsonSerializer.Serialize(result));
-        Console.WriteLine($"{junctions.Count} junctions, {motorways.Count()} motor ways, {result.islands.Count()} islands, {refuges.Count} refuges, {result.windows.Count()} windows, {signals.Count} signals, {crossings.Count} level crossings");
+        Console.WriteLine($"{junctions.Count} junctions, {motorways.Count()} motor ways, {result.islands.Count()} islands, {refuges.Count} refuges, {result.windows.Count()} windows, {signals.Count} signals, {crossings.Count} level crossings, {tables.Count} raised spots");
     }
 
     // ---- the PBF format (protocol buffers in zlib blocks): just what is needed of it

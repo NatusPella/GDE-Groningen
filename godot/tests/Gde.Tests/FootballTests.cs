@@ -54,9 +54,11 @@ public static class FootballTests
     public static void TheRestOfASeasonPlaysOutAtOnce()
     {
         var (bed, career) = Career();
+        var money = bed.Money.Balance(ActivityBed.One);
         bed.Send(new SimulateSeason(ActivityBed.One));
         bed.Step(2);
         Check.Equal(2, career.Career(ActivityBed.One)!.Season);
+        Check.Equal(money, bed.Money.Balance(ActivityBed.One), "simulating a season is no income");
     }
 
     [Test]
@@ -85,6 +87,7 @@ public static class FootballTests
         var (bed, career) = Career();
         var c = career.Career(ActivityBed.One)!;
         var pace = c.Attributes[0];
+        var money = bed.Money.Balance(ActivityBed.One);
         bed.Send(new TrainFootball(ActivityBed.One, 0, 1.5));
         bed.Send(new TrainFootball(ActivityBed.One, 0));
         Check.That(c.Attributes[0] > pace && bed.Events.OfType<FootballRefused>().Last().Reason.Id == "football.refused.trained", "one training a day");
@@ -93,9 +96,8 @@ public static class FootballTests
         Check.Equal(2, c.Season);
         Check.Equal(1, bed.Events.OfType<FootballSeasonEnded>().Count());
         Check.Equal(14, c.Matches);
-        Check.That(bed.Money.Balance(ActivityBed.One) >= 14 * 60, "no allowance for every round (voetbalcarriere.js PAY.terp)");
-        bed.Sim.Publish(new NightPassed(1));
-        bed.Step(2);
+        Check.Equal(money, bed.Money.Balance(ActivityBed.One), "a simulated match pays nothing");
+        bed.Step((int)Gde.Economy.EconomyMath.DayTicks);
         Check.That(!c.TrainedToday, "not rested");
     }
 

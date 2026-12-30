@@ -749,5 +749,22 @@
   "living.look.now": "{0}: {1}",
   "living.look.noColour": "Geen kleur",
   "living.look.open": "Uiterlijk aanpassen",
-  "living.look.stars": "Opvallendheid: {0} ({1} van 5)"
+  "living.look.stars": "Opvallendheid: {0} ({1} van 5)",
+  "living.tower.title": "Lift House of Groningen",
+  "living.tower.tab": "Verdiepingen",
+  "living.tower.open": "Lift: alle verdiepingen",
+  "living.tower.floor": "Verdieping {0}: {1} woningen, vanaf € {2} per dag",
+  "living.tower.floorMine": "Verdieping {0}: {1} woningen, vanaf € {2} per dag (hier woon je)",
+  "living.tower.choose": "Kies verdieping",
+  "living.tower.heading": "Verdieping {0}",
+  "living.tower.back": "Alle verdiepingen",
+  "living.tower.flat": "Nummer {0}: {1}, {2} m², € {3} per dag",
+  "living.tower.flatMine": "Nummer {0}: {1}, {2} m², € {3} per dag (van jou)",
+  "living.tower.view": "Bekijken",
+  "living.tower.enter": "Naar binnen",
+  "living.tower.name": "House of Groningen {0}",
+  "living.tower.layout.studio": "studio",
+  "living.tower.layout.tworoom": "woning met slaapkamer",
+  "living.tower.layout.corner": "hoekwoning",
+  "living.tower.layout.penthouse": "penthouse"
 }

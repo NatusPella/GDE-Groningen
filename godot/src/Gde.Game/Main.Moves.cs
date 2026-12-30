@@ -214,12 +214,15 @@ public partial class Main
     }
 
     private (string Prompt, Action Do)? GarageStore() =>
-        MyVehicle is { } mine && mine.Driver == Me && _session.Parking.Owns(mine) && ParkingSystem.GarageNear(_x, _y) is not null
-            ? (T("parking.hall.in"), () => DriveIn(ParkingSystem.GarageNear(_x, _y)!.Value, mine.Spec, mine.Paint)) : null;
+        MyVehicle is { } mine && mine.Driver == Me && _session.Parking.Owns(mine) && _session.Parking.GarageAt(_x, _y, _z) is { } garage
+            // the car park under the Forum is driven for real, the others have their hall
+            ? garage.Id == ParkingSystem.Garages[0].Id
+                ? (T("parking.store"), () => Send(new StoreInGarage(Me)))
+                : (T("parking.hall.in"), () => DriveIn(garage, mine.Spec, mine.Paint)) : null;
 
     private (string Prompt, Action Do)? ParkingAction(WorldPos at)
     {
-        if (ParkingSystem.GarageNear(at.X, at.Y) is { } garage && _session.Parking.StoredAt(Me, garage.Id) > 0)
+        if (_session.Parking.GarageAt(at.X, at.Y, at.Height) is { } garage && _session.Parking.StoredAt(Me, garage.Id) > 0)
             return (T("parking.fetch"), () => Send(new FetchFromGarage(Me)));
         return _session.Parking.Offer(Me, at, ParkingSystem.Now(_session.Clock)) is var (euros, minutes)
             ? (string.Format(T("parking.buy"), euros, minutes), () => Send(new BuyParking(Me))) : null;

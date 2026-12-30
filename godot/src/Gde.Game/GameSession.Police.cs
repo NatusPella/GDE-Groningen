@@ -43,8 +43,14 @@ public sealed partial class GameSession : IPoliceSurroundings
         return _looks[player] = hash;
     }
 
-    bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) => World.Clear(from.X, from.Y, to.X, to.Y);
+    // whoever is below the square is out of sight from the street, and the other way round
+    bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) =>
+        Below(from) == Below(to) && World.Clear(from.X, from.Y, to.X, to.Y);
+
+    private bool Below(WorldPos at) => Math.Abs(at.X - Gde.Forum.ForumPlan.CentreX) < 80 && Math.Abs(at.Y - Gde.Forum.ForumPlan.CentreY) < 65
+        && at.Height < World.GroundHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY) + Gde.Forum.ForumGarage.Under;
     bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
+    bool IPoliceSurroundings.Airborne(PlayerId player) => Vehicles.VehicleOf(player) is { Spec.Flies: true, OnGround: false };
 
     // another vehicle or colour, or on foot other clothes
     int IPoliceSurroundings.Appearance(PlayerId player) =>

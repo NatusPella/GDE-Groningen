@@ -166,9 +166,12 @@ Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toc
 
 **macOS en Linux:** download het bestand voor jouw systeem **en alle data-bestanden** (${list.map((n) => `\`${n}\``).join(', ')}).
 Pak eerst het spel uit en dan elk data-bestand in dezelfde map (op macOS de map naast \`GDE Groningen.app\`), zodat daar één
-map \`gde\` ontstaat.
+map \`gde\` ontstaat. Verplaats je het spel later, neem de map \`gde\` dan mee: op macOS niet alleen de app naar Programma's slepen.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
-- **Linux** (64-bit): \`GDE-Groningen-${version}-linux.tar.gz\`; start \`./gde-groningen\`.
+- **Linux** (64-bit), kies er één:
+  - \`GDE-Groningen-${version}-x86_64.AppImage\`: maak hem uitvoerbaar (\`chmod +x\`) en start hem. Pak de data-bestanden
+    uit in de map waar de AppImage staat.
+  - \`GDE-Groningen-${version}-linux.tar.gz\`: uitpakken, data-bestanden erbij en \`./gde-groningen\` starten.
 
 ${apk ? `**Android** (arm64): installeer \`${apk}\`, start het spel en kies daar de data-bestanden en \`GDE-Groningen-${version}-android-audio.zip\`
 (ruim 3 GB; houd 6 GB vrij).` : 'Er is bij deze versie geen Android-bestand.'}
@@ -181,7 +184,7 @@ export const GODOT_SAVES = `**Speelde je al 0.74 of ouder?** Dit is een nieuw ge
 versie, kies bij Opgeslagen spellen per spel voor **Spel exporteren** en lees dat bestand in het nieuwe spel in. Niet alles wordt
 overgenomen. Verwijder de oude versie pas daarna.
 
-**Android: exporteer eerst, installeer dan pas.** De nieuwe app vervangt de oude en leest haar voortgang niet zelf. Open in de
+**Android: exporteer eerst, installeer dan pas.** De nieuwe app is anders ondertekend dan 0.74 en leest de oude voortgang niet. Open in de
 oude app Opgeslagen spellen, kies bij elk spel voor de knop met de puntjes en dan **Spel exporteren**, en bewaar het bestand
 buiten de app (bijvoorbeeld in Downloads). Weigert Android de nieuwe APK te installeren, verwijder de oude app dan alleen
 als je die bestanden hebt: verwijderen wist de voortgang. Na het installeren lees je ze in bij Opgeslagen spellen.`;

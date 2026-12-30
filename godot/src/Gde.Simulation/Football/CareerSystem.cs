@@ -246,9 +246,10 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             h.Book(x, y);
             a.Book(y, x);
         }
-        // the allowance always comes; the bonus only for who plays
+        // a simulated match skips time and pays nothing; a played one pays the allowance, the bonus only for who was on the pitch
         var (allowance, win, draw) = c.Division switch { "kroon" => (90, 300, 110), "terp" => (60, 250, 85), _ => (25, 160, 55) };
-        wallet.Earn(player, allowance, Salary, context);
+        if (played is not null) wallet.Earn(player, allowance, Salary, context);
+        if (played is not null) c.PlayedByHand++;
         if (played is { Minutes: > 0 } && scored >= conceded) wallet.Earn(player, scored > conceded ? win : draw, Bonus, context);
         Played(c, scored, conceded, played);
         if (played is { Minutes: > 0 })
@@ -287,14 +288,14 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         if (champion)
         {
             c.Titles++;
-            if (c.Division != "talent") wallet.Earn(player, c.Division == "kroon" ? 1200 : 500, ChampionMoney, context);
+            if (c.Division != "talent" && PlayedHalf(c)) wallet.Earn(player, c.Division == "kroon" ? 1200 : 500, ChampionMoney, context);
         }
         c.EuropeNext = champion && c.Division == "kroon";
         if (champion && c.Division != "kroon")
         {
             c.Division = c.Division == "talent" ? "terp" : "kroon";
             c.Promotions++;
-            wallet.Earn(player, 200, ChampionMoney, context);
+            if (PlayedHalf(c)) wallet.Earn(player, 200, ChampionMoney, context);
             Settle(player, c, promoted: true, context);
         }
         else if (rank == c.Table.Count && c.Division != "talent") c.Division = c.Division == "kroon" ? "terp" : "talent";
@@ -302,6 +303,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         Expire(player, c, context);
         AiTransfers(player, c);
         c.Season++;
+        c.PlayedByHand = 0;
         var rating = Hero(c).Rating;
         c.Offers.Clear();
         var own = data.Find(c.Club)!.Strength;
@@ -311,6 +313,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         c.Bid |= c.Offers.Count > 0;
         NewTable(c);
     }
+
+    /// <summary>At least half of the league rounds of this season played by the player.</summary>
+    private static bool PlayedHalf(FootballCareer c) => c.PlayedByHand * 2 >= 2 * (c.Table.Count - 1);
 
     // --- growth ---
 
@@ -513,7 +518,12 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         NewTable(career);
     }
 
-    public void Tick(SimContext context) { }
+    public void Tick(SimContext context)
+    {
+        // one training per day of play: a night's sleep rests the legs but gives no extra training
+        if (context.Tick % Gde.Economy.EconomyMath.DayTicks != 0) return;
+        foreach (var career in _careers.Values) career.TrainedToday = false;
+    }
 
     public void On(IEvent happened, SimContext context)
     {
@@ -531,7 +541,6 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                     NextBeat(new PlayerId(id), career, context);
                     career.Fatigue = Math.Max(0, career.Fatigue - 35);
                     career.InjuredDays = Math.Max(0, career.InjuredDays - 1);
-                    career.TrainedToday = false;
                 }
                 break;
         }
@@ -564,6 +573,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             SaveRank(c, entry);
             SaveShares(c, entry);
             if (c.Offside) entry["offside"] = true;
+            entry["byHand"] = c.PlayedByHand;
             all.Add((JsonNode)entry);
         }
         return new JsonObject { ["careers"] = all };
@@ -584,6 +594,8 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             (c.Season, c.Round, c.Matches, c.Goals, c.Assists, c.Titles, c.Fatigue, c.InjuredDays, c.Potential) =
                 (counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6], counts[7], counts[8]);
             c.TrainedToday = n["trained"].Flag();
+            // an older save: the rounds so far count as played, nothing already earned is taken away
+            c.PlayedByHand = n["byHand"] is null ? c.Round : n["byHand"].Int();
             for (var i = 0; i < 5; i++) c.Attributes[i] = n["attributes"].At(i).Num(c.Attributes[i]);
             foreach (var r in n["table"].Items())
             {

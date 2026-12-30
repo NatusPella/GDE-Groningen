@@ -94,6 +94,9 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The running game, when there is one.</summary>
     public Gde.Activities.SceneFrame? Field { set => _state.Field = value; }
 
+    /// <summary>The level of the car park the player is on (-1: the bicycle store, 0: above ground).</summary>
+    public int Underground { set => _state.Underground = value; }
+
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;
     public void Quarters(Func<double, double, string?> quarter) => _minimap.Quarter = quarter;

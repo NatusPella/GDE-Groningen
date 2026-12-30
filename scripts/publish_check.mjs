@@ -68,7 +68,7 @@ export const WORKFLOW_RISK = [
 ];
 
 const BIG_WARN = 10 * 1024 * 1024, BIG_FAIL = 50 * 1024 * 1024;
-const TEXT_EXT = /\.(md|txt|js|mjs|cjs|json|yml|yaml|html|css|sh|bat|py|toml|cfg|csv|overpass|gdt|svg)$/i;
+const TEXT_EXT = /\.(md|txt|js|mjs|cjs|json|yml|yaml|html|css|sh|bat|py|toml|cfg|csv|overpass|gdt|svg|cs|csproj|props|targets|slnx|sln|gd|godot|tscn|tres|gdshader|gdshaderinc|iss|ps1|cmd|java|kt|c)$/i;
 // Bestanden met bewust veel contactgegevens uit OpenStreetMap (ODbL): als aparte WARN, niet FAIL.
 const OSM_DATA = /^data\/.*\.(json|overpass)$|^data\/.*\.json\.gz$/;
 

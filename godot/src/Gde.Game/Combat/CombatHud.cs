@@ -152,7 +152,7 @@ public partial class CombatHud : CanvasLayer
 
     public void Pickup(string? text) => _pickup.Text = text ?? "";
 
-    public void HitMark() => _overlay.HitMark();
+    public void HitMark(bool kill = false) => _overlay.HitMark(kill);
 
     /// <summary>Knocked out: the way to the hospital fills while the patching up takes.</summary>
     public void Down(double seconds, bool free)
@@ -196,7 +196,14 @@ public partial class CombatHud : CanvasLayer
         public bool Crosshair, Scoped, NoFlashes;
         public double Throb;
 
-        public void HitMark() => _mark = HitSeconds;
+        private bool _kill;
+
+        // a kill is marked longer and in red, so it reads apart from a hit
+        public void HitMark(bool kill)
+        {
+            _kill = kill || _kill && _mark > 0;
+            _mark = _kill ? HitSeconds * 2 : HitSeconds;
+        }
 
         public void Step(double health, double delta)
         {
@@ -231,9 +238,9 @@ public partial class CombatHud : CanvasLayer
                 }
             }
             if (_mark <= 0) return;
-            var color = new Color(1, 1, 1, (float)Math.Min(1, _mark / (HitSeconds - 0.07)));
+            var color = (_kill ? new Color(1, 0.3f, 0.22f) : Colors.White) with { A = (float)Math.Min(1, _mark / (HitSeconds - 0.07)) };
             foreach (var dir in (ReadOnlySpan<Vector2>)[new(1, 1), new(-1, 1), new(1, -1), new(-1, -1)])
-                DrawLine(middle + dir * 8, middle + dir * 17, color, 3);
+                DrawLine(middle + dir * 8, middle + dir * (_kill ? 21 : 17), color, _kill ? 4 : 3);
         }
 
         private void Edge(Vector2 size, Color color, float width)

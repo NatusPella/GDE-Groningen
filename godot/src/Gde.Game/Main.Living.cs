@@ -17,6 +17,7 @@ public partial class Main
     private readonly BenchIndex _benches = new();
     private HousingPages _housingPages = null!;
     private HomeExtraPages _homeExtraPages = null!;
+    private TowerPages _towerPages = null!;
     private CounterPages _counterPages = null!;
     private LookPages _lookPages = null!;
     private bool _sitting;
@@ -52,18 +53,48 @@ public partial class Main
         _homePages.Board = () => Open(_housingPages);
         _room!.Layout = (player, own) =>
         {
+            var palette = _session.HomeData.Start(_session.Profile.HomeOf(player)).Palette;
             var id = own is null ? _session.HomeLife.FlatPlanId(player, _session.Profile.HomeOf(player))
                 : own.StartsWith(Gde.Game.Multiplayer.HomeRoomSystem.SafeRoom, StringComparison.Ordinal) ? "safehouse" : own;
-            var palette = _session.HomeData.Start(_session.Profile.HomeOf(player)).Palette;
+            // another apartment of the tower: the plan of its kind, in one of the colours of the flats
+            if (own is not null && Tower.Parse(own) is { } flat)
+            {
+                id = flat.Layout switch { TowerLayout.Studio => "dak", TowerLayout.TwoRoom => "galerij", TowerLayout.Corner => "hoek", _ => "toren" };
+                var looks = _session.HomeData.Palettes.Keys.Order(StringComparer.Ordinal).ToArray();
+                palette = looks[flat.Number % looks.Length];
+            }
             return (id, _session.HomeData.Plans[id], _session.HomeData.Palettes[palette]);
         };
+        _towerPages = new TowerPages(_session, Translate)
+        {
+            Me = Me,
+            Go = (flat, own) =>
+            {
+                _sheet?.Close();
+                // the flat of the start is the furnished home itself
+                var start = Tower.NumberOfStart(_session.Profile.HomeOf(Me)) == flat.Number;
+                _room!.ToApartment(Me, start ? null : flat.Key, own);
+            },
+        };
+        _room.Lift = OpenTower;
+        _room.StartFloor = player => _session.HomeData.Start(_session.Profile.HomeOf(player)).Floor;
     }
+
+    private void OpenTower()
+    {
+        if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
+        else Open(_towerPages);
+    }
+
+    /// <summary>At the front door of House of Groningen: the lift to all floors.</summary>
+    private bool AtTowerDoor(WorldPos at) =>
+        Math.Abs(at.X - HomeStart.DoorX) < 3 && Math.Abs(at.Y - HomeStart.DoorY) < 3;
 
     /// <summary>The door of a home the player rents or bought from the board.</summary>
     private Street.Home? OwnMarketHome(WorldPos at)
     {
         foreach (var (key, c) in _session.Housing.Of(Me))
-            if (!key.StartsWith(HomeOffers.StartPrefix, StringComparison.Ordinal) && (c.X - at.X) * (c.X - at.X) + (c.Y - at.Y) * (c.Y - at.Y) < 15 * 15)
+            if (!key.StartsWith(HomeOffers.StartPrefix, StringComparison.Ordinal) && Tower.Parse(key) is null && (c.X - at.X) * (c.X - at.X) + (c.Y - at.Y) * (c.Y - at.Y) < 15 * 15)
                 return new Street.Home(null, new TextKey("living.board.home"), null, c.X, c.Y);
         return null;
     }

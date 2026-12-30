@@ -33,6 +33,7 @@ public sealed class ParcelCareSystem(PropertySystem property, WalletSystem walle
     {
         public readonly Dictionary<string, Care> Parcels = new(StringComparer.Ordinal);
         public readonly List<News> Lines = [];
+        public int PaidOn = -1;               // the day of play the premium was last paid
     }
 
     private readonly Dictionary<PlayerId, Book> _books = [];
@@ -116,14 +117,21 @@ public sealed class ParcelCareSystem(PropertySystem property, WalletSystem walle
             if (!player.Connected) continue;
             var owned = property.ParcelsOf(player.Id).Order(StringComparer.Ordinal).ToArray();
             if (owned.Length == 0) continue;
+            // the premium is due once per day of play, however many nights are slept in it
+            var book = Get(player.Id);
+            var due = EconomyMath.PlayedDay(context.Tick) != book.PaidOn;
             long premiums = 0;
             var hit = 0;
             foreach (var parcel in owned)
             {
-                if (Find(player.Id, parcel) is { Insured: > 0 } c && _day >= c.Insured) premiums += Premium(parcel);
+                if (due && Find(player.Id, parcel) is { Insured: > 0 } c && _day >= c.Insured) premiums += Premium(parcel);
                 if (Yield(player.Id, parcel) < 1) hit++;
             }
-            if (premiums > 0) premiums = wallet.Charge(player.Id, premiums, Texts.Land, context);
+            if (premiums > 0)
+            {
+                premiums = wallet.Charge(player.Id, premiums, Texts.Land, context);
+                book.PaidOn = EconomyMath.PlayedDay(context.Tick);
+            }
             foreach (var district in owned.Select(p => property.Land(p)?.District).OfType<string>().Distinct().Order(StringComparer.Ordinal))
                 foreach (var e in Enum.GetValues<LandEvent>())
                 {
@@ -143,14 +151,14 @@ public sealed class ParcelCareSystem(PropertySystem property, WalletSystem walle
         {
             var parcels = new JsonObject();
             foreach (var (id, c) in b.Parcels.OrderBy(x => x.Key, StringComparer.Ordinal)) parcels[id] = new JsonArray(c.Insured, c.Ants, c.Wasps);
-            return new JsonObject { ["parcels"] = parcels, ["news"] = new JsonArray([.. b.Lines.Select(n => (JsonNode)new JsonArray(n.Day, (int)n.Kind, n.District))]) };
+            return new JsonObject { ["paid"] = b.PaidOn, ["parcels"] = parcels, ["news"] = new JsonArray([.. b.Lines.Select(n => (JsonNode)new JsonArray(n.Day, (int)n.Kind, n.District))]) };
         });
         return result;
     }
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _books, o =>
     {
-        var book = new Book();
+        var book = new Book { PaidOn = SaveJson.Int(o["paid"], -1) };
         foreach (var (id, node) in o["parcels"] as JsonObject ?? [])
             if (node is JsonArray { Count: 3 } a)
                 book.Parcels[id] = new Care { Insured = SaveJson.Int(a[0]), Ants = SaveJson.Int(a[1]), Wasps = SaveJson.Int(a[2]) };

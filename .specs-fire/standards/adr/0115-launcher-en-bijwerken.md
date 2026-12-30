@@ -62,6 +62,13 @@ dan kies je de vorige. Downloads gaan verder waar ze waren. Een gegevensdeel met
 geinstalleerde versie wordt niet opnieuw opgehaald maar gekoppeld (harde link, geen extra ruimte). `data_parts.mjs`
 maakt de zips daarvoor herhaalbaar (vaste bestandstijden).
 
+**Draait het spel al** (ook na het sluiten en weer openen van de launcher: procesnummer en starttijd staan in
+`running`), dan start de launcher geen tweede en verwijdert hij die versie niet. Een release waarvan `SHA256SUMS.txt`
+meer gegevensdelen noemt dan er als bijlage hangen (nog aan het uploaden) wordt niet geinstalleerd.
+
+**Niet ondertekend.** Voor de eerste installatie zegt de launcher wat het systeem kan vragen; `LEESMIJ.txt` in het pakket
+zegt hoe je de launcher zelf de eerste keer opent.
+
 **Saves.** Een oudere versie mag de saves van een nieuwere niet stukmaken. De nieuwste versie die de gedeelde saves
 (`user://saves`) gebruikt heeft speelt daarop, met een kopie in `saves-backups/voor-X.Y.Z` voor elke versiewissel. Een
 oudere versie krijgt bij de eerste start een eigen kopie (`saves-versies/X.Y.Z`, via `GDE_SAVES`); wat je daar speelt

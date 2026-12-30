@@ -127,6 +127,8 @@ Besluit eigenaar: de root wijst naar de nieuwste downloads, met een knop naar de
 
 - **Omzetten:** eerst moet `update/latest.json` op main een Godot-release noemen (`v0.75.0` of nieuwer, of een oude
   `godot-v...`). De stappen staan in [RELEASEN.md](RELEASEN.md), "Downloadpagina aanzetten".
+- **Bron (29-12):** lege `ref` en `tag` betekenen de nieuwste `v0.74.x`; `web/download_page.mjs` legt de downloadpagina
+  van de huidige code over de gebouwde site.
 - **Oude webversie:** blijft op `play/`, dus service worker, scope, manifest, geïnstalleerde web-app en opgeslagen spellen (zelfde
   origin) veranderen niet. De oude root-worker van voor 29-11 wordt nog steeds opgeruimd door `web/retire-sw.js`.
   Niet naar een ander pad verplaatsen: dat vraagt een overgang voor de worker en de geïnstalleerde web-app.

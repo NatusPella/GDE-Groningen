@@ -307,7 +307,7 @@ public partial class Main
         var fair = on?.Kind.Sound == "kermis";
         var around = Surroundings(delta) with
         {
-            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom || Underground, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
             Room = _interiors?.RoomKind,
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
@@ -341,9 +341,11 @@ public partial class Main
                     _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
+        // no steps under a passenger: the train and the bus carry the feet along
+        if (_driving || Carried || film is not null) _audio.RestFeet();
         if (_driving || film is not null) return;
         _audio.PhotoMode = _photo.Active;
-        _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
+        if (!Carried) _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching, FeetMode(), _stance.Rising);
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {

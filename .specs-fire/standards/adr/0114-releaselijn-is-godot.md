@@ -24,6 +24,9 @@ alleen via `update/latest.json`, en hun updatecontrole herkent gewone versienumm
    De installer bevat het programma; de gegevens haalt hij uit de data-zips van dezelfde release (naast de installer,
    anders gedownload, met sha256). macOS en Linux: archief plus data-zips. Android: de APK en geluidszip van
    [0113](0113-android-gegevens-als-eigen-zips.md); een echte release zonder preset of met een debug-APK wordt geweigerd.
+   Linux krijgt daarnaast een AppImage (eigenaar, 29-12): het programma zonder gegevens, die naast het bestand worden
+   uitgepakt (`$APPIMAGE` wijst de map aan). appimagetool en de runtime zijn vastgezet met versie en sha256. De launcher
+   blijft de tar.gz gebruiken. Afgewezen: de gegevens in de AppImage (ruim boven 2 GiB).
 4. De wereld komt zoals voorheen uit `gde-world.tgz` van de vorige release of uit `world-build.yml`, en wordt in de
    run tot tegels gebakken. `gde-world.tgz` blijft als bijlage mee voor de release erna.
 5. De releasegate is `godot_gate.mjs`: statische controles, bouwen en testen met de wereld, snelheid (p50 16,7 ms, p99

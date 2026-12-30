@@ -1,4 +1,10 @@
 {
+  "forum.floor.p1": "Parkeergarage, verdieping 1",
+  "forum.floor.p2": "Parkeergarage, verdieping 2",
+  "forum.floor.p3": "Parkeergarage, verdieping 3",
+  "forum.floor.p4": "Parkeergarage, verdieping 4",
+  "forum.garage.sign": "P · Forum Parkeren",
+  "forum.garage.free": "VRIJ",
   "forum.lift.prompt": "Lift, verdieping {0} · {action:foot_interact}: omhoog · {action:foot_use}: omlaag",
   "forum.floor.0": "Begane grond · café, winkel en informatie",
   "forum.floor.1": "1 · grote filmzaal, tribune en kinderboeken",

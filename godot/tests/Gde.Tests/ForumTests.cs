@@ -80,7 +80,8 @@ public static class ForumTests
         for (var i = 0; i < ForumCrowd.Count; i++)
         {
             var v = ForumCrowd.At(i, 12345.6);
-            Check.That(v.H >= 0 && v.H <= ForumPlan.Top && ForumPlan.Inside(v.U, v.V, v.H, 0), $"visitor {i} outside the building");
+            if (v.Level == ForumCrowd.Stall) Check.That(BikeStall.Plate(v.U, v.V), $"visitor {i} outside the store");
+            else Check.That(v.H >= 0 && v.H <= ForumPlan.Top && ForumPlan.Inside(v.U, v.V, v.H, 0), $"visitor {i} outside the building");
             Check.That(v == ForumCrowd.At(i, 12345.6), "the crowd is not the same for everyone");
         }
     }

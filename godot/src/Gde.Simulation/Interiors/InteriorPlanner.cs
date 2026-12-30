@@ -65,6 +65,10 @@ public sealed class InteriorPlanner(InteriorContent content)
         return ("woning", null);
     }
 
+    /// <summary>The colours of a kind of room that is planned here.</summary>
+    public Palette? PaletteOf(string kind, string? variant) =>
+        (content.Plans.Plans.GetValueOrDefault(variant is null ? kind : $"{kind}:{variant}") ?? content.Plans.Plans.GetValueOrDefault(kind))?.Palette;
+
     public InteriorPlan? Plan(BuildingInfo b) => Plan(b, out _);
 
     public InteriorPlan? Plan(BuildingInfo b, out NoInterior why)

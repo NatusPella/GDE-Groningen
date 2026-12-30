@@ -187,7 +187,7 @@ public static class CouplingTests
     }
 
     [Test]
-    public static void ASkippedNightClosesTheBooksAndCollectsTheRent()
+    public static void ADayOfPlayClosesTheBooksAndASkippedNightDoesNot()
     {
         var sim = new Simulation();
         var economy = AddEconomy(sim);
@@ -208,11 +208,14 @@ public static class CouplingTests
         Step(sim, events);
         Check.Equal(1, clock.Nights);
         Check.Equal(1, events.OfType<NightPassed>().Count());
-        Check.That(economy.Wallet.Balance(One) > before, "no rent for the night");
+        Check.Equal(before, economy.Wallet.Balance(One), "sleeping paid the lease");
+        for (var i = 0; i < EconomyMath.DayTicks; i++) sim.Step();
+        Check.That(economy.Wallet.Balance(One) > before, "no lease for a day of play");
         Check.That(business.Daily.LastReport(One) is { Day: 1 }, "books not closed");
 
         sim.Load(JsonNode.Parse(sim.Save().ToJsonString())!.AsObject());
-        Check.Equal(1, clock.Nights);
+        // the night slept through, and the midnight of the day played after it
+        Check.Equal(2, clock.Nights);
     }
 
     [Test]

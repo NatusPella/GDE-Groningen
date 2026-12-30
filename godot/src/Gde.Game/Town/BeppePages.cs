@@ -70,7 +70,7 @@ public sealed class BeppePages(GameSession session, Func<TextKey, string> texts,
             return sheet;
         }
         sheet.Line(T("beppe.room"));
-        var ate = session.Beppe.Ate(Me, session.Clock.Nights);
+        var ate = session.Beppe.Ate(Me, session.PlayedDay);
         sheet.Line("", new Choice(T(ate ? "beppe.stove.done" : "beppe.stove"), new BeppeSoupCommand(Me), !ate));
         return sheet;
     }

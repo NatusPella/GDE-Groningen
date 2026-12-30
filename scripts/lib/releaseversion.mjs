@@ -1,5 +1,5 @@
-// Version numbers and the release address for the release scripts, without the game (ADR 0112). The game keeps its own
-// copy in game/js/updatecheck.js as long as it exists; scripts/releaseversion_test.mjs holds the two against each other.
+// Version and link rules of the release manifest (update/latest.json), for the release scripts. A copy of the pure parts of
+// game/js/updatecheck.js so that releasing does not need the JavaScript game; godot_workflow_test keeps them equal while it exists.
 export const RELEASE_PREFIX = 'https://github.com/NatusPella/GDE-Groningen/releases/';
 
 // "0.69.0", "v0.69.0" or "0.69.0-beta": [0, 69, 0]; anything else null (also 'dev').
@@ -8,7 +8,7 @@ export function parseVersie(s) {
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
 }
 
-// true when a is newer than b; unreadable never counts as newer.
+// true if a is newer than b; unreadable never counts as newer.
 export function isNieuwer(a, b) {
   const x = parseVersie(a),
     y = parseVersie(b);

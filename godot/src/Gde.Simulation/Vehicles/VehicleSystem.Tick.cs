@@ -119,7 +119,14 @@ public sealed partial class VehicleSystem
             }
             if (v.Sink != SinkPhase.None) return;
         }
-        if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y, v.Z);
+        if (!spec.Flies && spec.Family != VehicleFamily.Boat)
+        {
+            var (cx, cy) = world.Carry(v.X, v.Y, v.Z, dt);
+            v.X += cx;
+            v.Y += cy;
+            v.Speed = Math.Clamp(v.Speed, -world.SpeedCap(v.X, v.Y, v.Z), world.SpeedCap(v.X, v.Y, v.Z));
+            v.Z = world.GroundHeight(v.X, v.Y, v.Z);
+        }
         if (!spec.Flies && spec.Family != VehicleFamily.Boat) Bounced(v, dt);
         if (spec.Family == VehicleFamily.Bicycle && (v.Input.Trick || !v.Bike.Idle))
         {
@@ -179,14 +186,19 @@ public sealed partial class VehicleSystem
         return Math.Max(meadow, Math.Min(top, Math.Abs(v.Speed) - 2.5 * Simulation.TickSeconds));
     }
 
+    public const double FuelLowShare = 0.15;
+
     private void Burnfuel(Vehicle v, bool manned, SimContext context)
     {
         var spec = v.Spec;
         if (spec.TankLitres <= 0 || v.Fuel <= 0 || !manned) return;
         var metres = Math.Abs(v.Speed) * context.Delta;
         var hourly = Math.Abs(v.Speed) > 0.3 ? spec.LitresPerHourDrive : spec.LitresPerHourIdle;
+        var had = v.Fuel;
         v.Fuel = Math.Max(0, v.Fuel - metres / 1000 * spec.LitresPerKm - hourly * context.Delta / GameHourSeconds);
+        var low = spec.TankLitres * FuelLowShare;
         if (v.Fuel <= 0) context.Publish(new FuelEmpty(v.Id));
+        else if (had >= low && v.Fuel < low) context.Publish(new FuelLow(v.Id));
     }
 
     // the arm of a lowered level crossing stops a driven vehicle; above this speed it snaps off (vehicle.js resolveBoomCollisions)
@@ -225,7 +237,7 @@ public sealed partial class VehicleSystem
     private void Obstacles(Vehicle v, double fromX, double fromY, SimContext context)
     {
         Span<Obstacle> found = stackalloc Obstacle[32];
-        var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        var n = world.ObstaclesFor(v.X, v.Y, v.Z, v.Spec.Length / 2 + 1, found);
         if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);
         for (var i = 0; i < n; i++)
         {

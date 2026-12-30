@@ -14,7 +14,10 @@ public partial class CombatView
     private int _targetCount;
     private AimAssist? _assist;
     private AimReticle? _reticle;
-    private double _mouse;
+    private double _mouse, _stickHeld;
+    // who was killed lies there a while longer, and is no target any more: shots would pass through (NpcDead)
+    private readonly Dictionary<Gde.Core.EntityId, double> _dead = [];
+    private const double StickRelease = 0.35;
     private bool _nextTarget, _stickOver;
 
     /// <summary>The setting "Automatisch richten".</summary>
@@ -28,19 +31,19 @@ public partial class CombatView
     /// <summary>The walkers this machine sees, also those of the host for a guest.</summary>
     public void Targets(ReadOnlySpan<PedestrianView> walkers)
     {
-        _targetCount = Math.Min(walkers.Length, _targets.Length);
-        for (var i = 0; i < _targetCount; i++)
-        {
-            var w = walkers[i];
-            _targets[i] = new AimTarget(w.Id, w.X, w.Y, w.Mood == Mood.Angry, w.Mood == Mood.Down);
-        }
+        _targetCount = 0;
+        foreach (var w in walkers)
+            if (_targetCount < _targets.Length && !Dead(w.Id))
+                _targets[_targetCount++] = new AimTarget(w.Id, w.X, w.Y, w.Mood == Mood.Angry, w.Mood == Mood.Down);
     }
 
     /// <summary>An officer on foot, after <see cref="Targets"/>: the police are only there while somebody is wanted.</summary>
     public void Officer(Gde.Core.EntityId id, double x, double y, bool down)
     {
-        if (_targetCount < _targets.Length) _targets[_targetCount++] = new AimTarget(id, x, y, true, down);
+        if (_targetCount < _targets.Length && !Dead(id)) _targets[_targetCount++] = new AimTarget(id, x, y, true, down);
     }
+
+    private bool Dead(Gde.Core.EntityId id) => _dead.TryGetValue(id, out var until) && _now < until;
 
     public override void _Input(InputEvent happened)
     {
@@ -55,7 +58,10 @@ public partial class CombatView
         var aiming = AutoAim && _block && !_driving && !Downed && !_blocked && !weapon.Scope && weapon.Kind != WeaponKind.Melee;
         var stick = aiming ? GameInput.Shared.RightStick().X : 0;
         var flick = Math.Abs(stick) > StickFlick;
-        var mouse = _mouse + (flick && !_stickOver ? Math.Sign(stick) * (AimAssist.FlickPixels + 1) : 0);
+        // a push is one flick; held on it sweeps away, as a long mouse swipe does
+        _stickHeld = flick ? _stickHeld + delta : 0;
+        var mouse = _mouse + (flick && !_stickOver ? Math.Sign(stick) * (AimAssist.FlickPixels + 1)
+            : _stickHeld > StickRelease ? Math.Sign(stick) * (AimAssist.ReleasePixels + 1) : 0);
         _stickOver = flick;
         var pull = Assist.Update(delta, _at, Aim, weapon.Range, aiming, mouse, _nextTarget, Seen);
         (_mouse, _nextTarget) = (0, false);
@@ -71,7 +77,7 @@ public partial class CombatView
         var weapon = Weapon;
         if (weapon.Kind == WeaponKind.Melee) return AimAssist.Melee(_at, Aim, weapon.Range, Seen) ?? Aim;
         // through the scope the shot goes exactly where the crosshair is
-        return Scoped ? Aim : Assist.FireAngle(_at, Aim, weapon.Speed, weapon.Range, Seen);
+        return Scoped ? Aim : Assist.FireAngle(_at, Aim, weapon.Speed, weapon.Range, Seen, GameInput.Shared.Device == InputDevice.Pad);
     }
 
     // a new swing: the camera follows halfway to who is being hit

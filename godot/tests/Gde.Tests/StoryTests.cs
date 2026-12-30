@@ -498,6 +498,38 @@ public static class StoryTests
     }
 
     [Test]
+    public static void LogicFixRetryGetsTheTimeOfTheStartOfTheStage()
+    {
+        var game = new Game(players: One);
+        game.SkipTo(One, "M01");
+        game.Start(One, "M01");
+        game.Play(One, game.Story.MissionOf(One)!);
+        game.Play(One, game.Story.MissionOf(One)!);
+        var atStart = game.Story.MissionOf(One)!.TimeLeft;
+        Check.That(atStart > StorySystem.ResumeSeconds + 30, "the test needs time to lose: " + atStart);
+        game.Step(421 * 30);
+        game.Start(One, "M01");
+        var again = game.Story.MissionOf(One)!.TimeLeft;
+        Check.That(again > atStart - 2, $"{again} instead of {atStart}");
+    }
+
+    [Test]
+    public static void LogicFixArrestAndKnockOutFailTheMission()
+    {
+        foreach (var caught in new IEvent[] { new PlayerArrested(One, 2), new PlayerDowned(One, 0, false) })
+        {
+            var game = new Game(players: One);
+            game.SkipTo(One, "M02");
+            game.Start(One, "M02");
+            game.Happen(new PlayerDowned(One, 0, true));
+            Check.That(game.Story.MissionOf(One) is not null, "a fellow player downing you costs nothing");
+            game.Happen(caught);
+            Check.That(game.Story.MissionOf(One) is null, "still running after " + caught.GetType().Name);
+            Check.That(game.Events.OfType<MissionFailed>().Any(f => f.Player == One), "no failure");
+        }
+    }
+
+    [Test]
     public static void FailedMissionResumesAtTheCheckpoint()
     {
         var game = new Game(players: One);

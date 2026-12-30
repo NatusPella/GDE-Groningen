@@ -37,8 +37,8 @@ public partial class Main
             return page;
         }
         var money = _session.Economy.Wallet.Balance(Me);
-        var day = ledger.Recent(Me, _session.Clock.Nights, 1);
-        var week = ledger.Recent(Me, _session.Clock.Nights, LedgerSystem.Week);
+        var day = ledger.Recent(Me, _session.PlayedDay, 1);
+        var week = ledger.Recent(Me, _session.PlayedDay, LedgerSystem.Week);
         Control Sum(string icon, string heading, long value, long? minus = null)
         {
             var parts = new List<Control> { UiKit.Caption(icon, heading), UiTheme.Label(Said("ui.i.money", value), UiTheme.HeadingSize, true) };

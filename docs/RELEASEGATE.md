@@ -584,4 +584,7 @@ Samen spelen: alleen data en scripts; een gast speelt dezelfde cutscene-data en 
 
 ## Godot-port
 
-`godot-release.yml` keurt hetzelfde bewijs (`release/gate-bewijs.json`). De gate heeft nog geen eigen fasen voor de Godot-port: `perf` en `visual` meten het JavaScript-spel. De port wordt gedekt door `godot.yml` (bouw en tests) en de rookproef in `godot-pakket.yml`; beelden komen uit `godot-beelden.yml`.
+De Godot-release heeft een eigen gate met dezelfde vijf fasen: `scripts/release/godot_gate.mjs` (boven, "De Godot-release").
+`godot-release.yml` keurt dat bewijs (`release/gate-bewijs.json`) met `--verify --doel=godot`; het rapport van de
+JavaScript-gate telt daar niet. `static` draait de repocontroles, de regelaudit (ook `godot/src` en `godot/text`) en de
+beeldenregel; `world` bouwt en test de port met de gebakken wereld; `perf` en `visual` meten en bekijken het Godot-spel.

@@ -110,11 +110,13 @@ public sealed class LedgerSystem : ISystem
     public void On(IEvent happened, SimContext context)
     {
         if (happened is not MoneyChanged { Delta: not 0 } m) return;
-        var today = context.Clock?.Nights ?? 0;
+        var today = EconomyMath.PlayedDay(context.Tick);
         if (!_books.TryGetValue(m.Player, out var book)) _books[m.Player] = book = new Book();
         var (into, size) = m.Delta > 0 ? (book.In, m.Delta) : (book.Out, -m.Delta);
         var category = Category(m.Reason);
         into[category] = into.GetValueOrDefault(category) + size;
+        // days of an older save were counted in nights and may lie ahead
+        while (book.ByDay.Count > 0 && book.ByDay.Keys.Last() > today) book.ByDay.Remove(book.ByDay.Keys.Last());
         var day = book.ByDay.GetValueOrDefault(today);
         book.ByDay[today] = m.Delta > 0 ? (day.In + size, day.Out) : (day.In, day.Out + size);
         while (book.ByDay.Count > Days) book.ByDay.Remove(book.ByDay.Keys.First());

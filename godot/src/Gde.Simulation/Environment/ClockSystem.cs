@@ -52,6 +52,17 @@ public sealed class ClockSystem : ISystem, IClock
     /// <summary>A player who watches a story scene cannot answer a proposal and is not asked.</summary>
     public Func<PlayerId, bool>? InScene { get; set; }
 
+    /// <summary>The police have this player in sight. Nobody sleeps then: a night indoors shakes off every star.</summary>
+    public Func<PlayerId, bool>? Watched { get; set; }
+
+    private bool AnyoneWatched(SimContext context)
+    {
+        if (Watched is null) return false;
+        for (var i = 0; i < context.Players.Count; i++)
+            if (context.Players[i] is { Connected: true } p && Watched(p.Id)) return true;
+        return false;
+    }
+
     /// <summary>The open proposal, or 0.</summary>
     public int OpenProposal => _proposal;
 
@@ -105,6 +116,8 @@ public sealed class ClockSystem : ISystem, IClock
             case ProposeTimeSkipCommand c:
                 if (!double.IsFinite(c.Hour) || c.Hour is < 0 or >= 24 || !Enum.IsDefined(c.Kind)) return;
                 if (_proposal != 0) { context.Publish(new TimeSkipRefused(c.Player, new TextKey("env.skip.refused_busy"))); return; }
+                if (c.Kind == SkipKind.Sleep && SleepRefused?.Invoke(c.Player) is { } refused) { context.Publish(new TimeSkipRefused(c.Player, refused)); return; }
+                if (c.Kind == SkipKind.Sleep && AnyoneWatched(context)) { context.Publish(new TimeSkipRefused(c.Player, RefusedPolice)); return; }
                 (_proposal, _proposer, _kind, _target) = (_nextProposal++, c.Player, c.Kind, c.Hour);
                 _deadline = context.Tick + (long)Math.Round(VoteSeconds / Simulation.TickSeconds);
                 _answers.Clear();
@@ -124,6 +137,9 @@ public sealed class ClockSystem : ISystem, IClock
                 break;
         }
     }
+
+    /// <summary>Why this player cannot go to bed now, or null; set by the game.</summary>
+    public Func<PlayerId, TextKey?>? SleepRefused { get; set; }
 
     /// <summary>A streek holds the clock at this hour; null lets it run.</summary>
     public double? Held { get; set; }
@@ -158,6 +174,16 @@ public sealed class ClockSystem : ISystem, IClock
             else if (answer.Value) yes++;
             else no++;
         var total = yes + no + waiting;
+        // two players: sleeping takes the night from both, so both say yes out loud
+        var here = 0;
+        for (var i = 0; i < context.Players.Count; i++)
+            if (context.Players[i].Connected) here++;
+        if (_kind == SkipKind.Sleep && here == 2)
+        {
+            if (yes == 2) Skip(context);
+            else if (expired || no > 0 || waiting == 0) Reject(context);
+            return;
+        }
         if (total > 0 && yes * 2 >= total) Skip(context);
         else if (expired || total == 0 || (total - no) * 2 < total) Reject(context);
     }
@@ -169,8 +195,17 @@ public sealed class ClockSystem : ISystem, IClock
         _answers.Clear();
     }
 
+    private static readonly TextKey RefusedPolice = new("env.skip.refused_police");
+
     private void Skip(SimContext context)
     {
+        // the police may have found somebody while the group was voting
+        if (_kind == SkipKind.Sleep && AnyoneWatched(context))
+        {
+            context.Publish(new TimeSkipRefused(_proposer, RefusedPolice));
+            Reject(context);
+            return;
+        }
         var (day, hour) = (Day, Hour);
         var target = DayClock.ToDaySeconds(_target);
         var nextDay = target <= _daySeconds;

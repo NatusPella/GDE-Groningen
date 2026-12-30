@@ -8,6 +8,7 @@ namespace Gde.Interiors;
 /// </summary>
 public sealed partial class InteriorSystem : ISystem
 {
+    public const double ComeRoundSeconds = 60;
     private const double DoorReach = 2.4, ShotReach = 4.5, StrikeReach = 2, ShotRange = 14, LootReach = 1.2;
 
     private sealed class Home
@@ -25,6 +26,9 @@ public sealed partial class InteriorSystem : ISystem
         public bool Noticed;
         public int Kicks, Taken;
         public double Noise;
+        /// <summary>Seconds until a knocked-out resident comes round and phones about <see cref="ReportAbout"/>.</summary>
+        public double ReportIn;
+        public int ReportAbout;
         public List<int> Appeased = [];
     }
 
@@ -421,6 +425,7 @@ public sealed partial class InteriorSystem : ISystem
         home.Noise = Math.Max(home.Noise, shot ? _rules.Data.Noise.Shot : _rules.Data.Noise.Strike);
         home.Loud = true;
         // a call that already went through is not undone: that resident only stops moving
+        if (home.Resident.State != ResidentState.Called) (home.ReportIn, home.ReportAbout) = (ComeRoundSeconds, v.Id);
         home.Resident.State = ResidentState.Down;
         Notice(context, v.Id, InteriorText.Down);
         context.Publish(new ResidentChanged(home.Building, home.Resident.State, home.Flat));

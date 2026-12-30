@@ -161,6 +161,11 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// </summary>
     public double GroundHeight(double x, double y, double from)
     {
+        if (NearForum(x, y))
+        {
+            var at = Gde.Forum.ForumPlan.ToLocal(x, y);
+            if (Gde.Forum.ForumGarage.Height(at.U, at.V, from - ForumFoot) is { } under) return ForumFoot + under;
+        }
         var ground = TerrainHeight(x, y);
         double best = double.NegativeInfinity, lowest = double.PositiveInfinity;
         var open = false;
@@ -185,6 +190,39 @@ public sealed partial class TerrainWorld : IVehicleWorld
             lowest = Math.Min(lowest, ground);
         }
         return best > double.NegativeInfinity ? best : lowest;
+    }
+
+    // the car park and the bicycle store under the Forum, heights from the square
+    private double? _forumFoot;
+    private double ForumFoot => _forumFoot ??= TerrainHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY);
+
+    private static bool NearForum(double x, double y) =>
+        Math.Abs(x - Gde.Forum.ForumPlan.CentreX) < 80 && Math.Abs(y - Gde.Forum.ForumPlan.CentreY) < 65;
+
+    public int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found)
+    {
+        if (!NearForum(x, y)) return Obstacles(x, y, radius, found);
+        if (z - ForumFoot <= Gde.Forum.ForumGarage.Under && Gde.Forum.ForumGarage.Contains(x, y, z - ForumFoot))
+            return Gde.Forum.ForumGarage.Obstacles(x, y, z - ForumFoot, ForumFoot, radius, found);
+        var count = Obstacles(x, y, radius, found);
+        return count + Gde.Forum.ForumGarage.StreetObstacles(x, y, ForumFoot, radius, found[count..]);
+    }
+
+    public (double Dx, double Dy) Carry(double x, double y, double z, double seconds) =>
+        NearForum(x, y) ? Gde.Forum.ForumGarage.Carry(x, y, z - ForumFoot, seconds) : default;
+
+    public double SpeedCap(double x, double y, double z) =>
+        NearForum(x, y) && Gde.Forum.ForumGarage.Pushes(x, y, z - ForumFoot) ? Gde.Forum.BikeStall.PushSpeed : double.PositiveInfinity;
+
+    public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z)
+    {
+        if (!NearForum(x, y) || z - ForumFoot > Gde.Forum.ForumGarage.Under) return null;
+        var at = Gde.Forum.ForumPlan.ToLocal(x, y);
+        var id = Gde.Forum.BikeStall.SlotAt(at.U, at.V);
+        if (id < 0) return null;
+        var slot = Gde.Forum.BikeStall.Slots[id];
+        var (sx, sy) = Gde.Forum.ForumPlan.ToWorld(slot.U, slot.V);
+        return (sx, sy, ForumFoot + Gde.Forum.BikeStall.Floor, Gde.Forum.ForumPlan.Angle);
     }
 
     private readonly List<(double X0, double Y0, double X1, double Y1, Obstacle[] Walls)> _solids = [];
@@ -360,6 +398,21 @@ public sealed partial class TerrainWorld : IVehicleWorld
             inside |= tile.Footprints.Find(x, y) >= 0;
         }
         return inside;
+    }
+
+    /// <summary>
+    /// The nearest place to stand for someone who turns out to be inside a building: a spot picked before its tile was
+    /// loaded. Outside a building the point is returned as it is.
+    /// </summary>
+    public (double X, double Y) OutOfBuilding(double x, double y)
+    {
+        for (var reach = 2.0; InBuilding(x, y) && reach <= 60; reach += 2)
+        for (var turn = 0; turn < 16; turn++)
+        {
+            var (px, py) = (x + reach * Math.Cos(turn * Math.Tau / 16), y + reach * Math.Sin(turn * Math.Tau / 16));
+            if (CanStand(px, py, GroundHeight(px, py))) return (px, py);
+        }
+        return (x, y);
     }
 
     /// <summary>

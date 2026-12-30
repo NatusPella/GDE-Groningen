@@ -156,7 +156,6 @@ public sealed class SupplyChainSystem(BusinessModule business, EconomyModule eco
 
     public void Tick(SimContext context)
     {
-        if (context.Clock is not null) return;
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
         {
@@ -164,14 +163,6 @@ public sealed class SupplyChainSystem(BusinessModule business, EconomyModule eco
             books.Ticks = 0;
             Close(players[i].Id, context);
         }
-    }
-
-    public void On(IEvent happened, SimContext context)
-    {
-        if (happened is not NightPassed) return;
-        var players = context.Players;
-        for (var i = 0; i < players.Count; i++)
-            if (players[i].Connected) Close(players[i].Id, context);
     }
 
     private void Close(PlayerId player, SimContext context)

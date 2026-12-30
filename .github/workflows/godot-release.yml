@@ -188,6 +188,8 @@ jobs:
           node scripts/release_workflow_test.mjs
           node scripts/godot_workflow_test.mjs
           node scripts/godot_gate_test.mjs
+          node scripts/pages_deploy_test.mjs
+          node scripts/pages_downloadpagina_test.mjs
 
   # de suite van het JavaScript-spel (de port leest zijn gegevens) en de bouw en tests van de port
   tests:
@@ -261,7 +263,7 @@ jobs:
           name: release-wereld
           path: uit/gde-world.tgz
           compression-level: 0
-          retention-days: 14
+          retention-days: 3
 
   # Windows (zip en installer), Linux, macOS en Android
   pakket:
@@ -272,7 +274,7 @@ jobs:
     uses: ./.github/workflows/godot-pakket.yml
     with:
       wereld_artifact: release-wereld
-      bewaardagen: 14
+      bewaardagen: 3
       tag: ${{ needs.plan.outputs.volledige_tag }}
       gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
     secrets: inherit
@@ -335,7 +337,7 @@ jobs:
         with:
           name: build-godot-launcher-${{ matrix.preset }}
           path: ${{ runner.temp }}/uit/*
-          retention-days: 14
+          retention-days: 3
           compression-level: 0
 
   # notities en controlesommen; de pakketten zelf (samen ca. 6 GB) worden niet nog eens als artifact opgeslagen
@@ -397,7 +399,7 @@ jobs:
         with:
           name: releasepakket
           path: uit/*
-          retention-days: 14
+          retention-days: 3
 
   publiceren:
     name: Release publiceren
@@ -412,6 +414,8 @@ jobs:
     permissions:
       contents: write
       issues: write
+      # update_manifest.mjs --push goes through a pull request (the ruleset of main)
+      pull-requests: write
       id-token: write
       attestations: write
     env:

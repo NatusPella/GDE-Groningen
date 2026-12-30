@@ -6,7 +6,7 @@ Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De co�
 
 ## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
-Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux, Android, de data-zips en de
+Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux (AppImage en tar.gz), Android, de data-zips en de
 launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
 
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
@@ -39,7 +39,8 @@ controleren met `git merge-tree --write-tree origin/main origin/godot/main` (exi
    `gh run watch`. Daarna de tag `v0.75.0`. Het environment `release` heeft geen verplichte beoordelaar (stand 28-12):
    de tag publiceert meteen.
 6. Na de release, vanaf een bijgewerkte `main`: `node scripts/update_manifest.mjs v0.75.0 --push`. De stap in de
-   workflow kan geen pull request maken (Actions mag dat niet in deze repo) en meldt dan alleen een waarschuwing.
+   workflow probeert dat ook, maar lukt alleen als Actions pull requests mag maken en mergen (stand 28-12: niet);
+   anders meldt ze alleen een waarschuwing.
 
 **Android-sleutel (vóór de tag).** In environment `release` staan `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD` en `ANDROID_KEY_ALIAS` niet (stand 28-12). Zonder die drie maakt de run een debug-APK en
@@ -48,11 +49,13 @@ weigert een echte release bij de notities, na ongeveer een uur.
 **Wereld.** `gde-world.tgz` van de vorige release (nu 0.74.x), of opnieuw uit `world-build.yml` als de wereldbouw is
 aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8 GB.
 
-**Updatemelding.** `update/latest.json` wijst voor Windows naar installer en zip, voor Android naar de APK en voor macOS
-en Linux naar de releasepagina (daar staan ook de data-zips). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
+**Updatemelding.** `update/latest.json` wijst voor Windows naar de installer. Android, de Windows-zip, macOS en Linux
+gaan naar de releasepagina: de zip heeft geen wereld, en daar staat ook dat je eerst je saves exporteert. De launcher staat
+apart in het veld `launcher` (alleen voor de downloadpagina). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
 
 **Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. Op Android
-moet dat vóór het installeren van de nieuwe APK: die vervangt de oude app. "Alles
+moet dat vóór het installeren van de nieuwe APK: 0.74 is met een debugsleutel getekend en de nieuwe met de
+release-sleutel, dus Android zet haar niet over de oude heen en verwijderen wist de voortgang (niet op een toestel geprobeerd). "Alles
 exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer laat de oude installatie en haar saves in
 `%APPDATA%` staan; verwijderen van het nieuwe spel ook.
 
@@ -60,13 +63,14 @@ exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer l
 
 De root van de Pages-site kan een downloadpagina voor de nieuwste versie tonen; de oude webversie blijft op `play/`
 (zie [PAGES-WORKFLOW-21-11.md](PAGES-WORKFLOW-21-11.md)). Standaard uit. De knoppen komen uit `update/latest.json`:
-`-windows-setup.exe` (hoofdknop), `-windows.zip` en `-android.apk`; macOS en Linux wijzen naar de uitgavepagina, omdat
-daar de data-zips bij horen.
+`-windows-setup.exe` (hoofdknop); de zip, Android, macOS en Linux wijzen naar de uitgavepagina, omdat
+daar de data-zips en de uitleg over saves bij horen. De launcherknoppen komen uit het veld `launcher` van het manifest.
 
 1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met installer en zip.
 2. `gh variable set GDE_PAGES_DOWNLOADPAGINA --body true`
-3. `gh workflow run pages-deploy.yml -f ref=main` (de wereld komt uit `gde-world.tgz` van de nieuwste release), en keur
-   het environment `github-pages` goed.
+3. `gh workflow run pages-deploy.yml` (vanaf `main`), en keur het environment `github-pages` goed. De webversie onder
+   `play/` en haar wereld komen uit de nieuwste `v0.74.x`-tag, ook als er al nieuwere releases zijn; de downloadpagina
+   komt van de huidige `main`. Zo blijft dit werken nadat het JavaScript-spel uit `main` is gehaald.
 
 De pagina verandert alleen bij een Pages-deploy: herhaal stap 3 na elke release. Terug:
 `gh variable delete GDE_PAGES_DOWNLOADPAGINA` en opnieuw deployen. Noemt het manifest geen Godot-release, dan stopt de

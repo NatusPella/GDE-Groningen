@@ -924,15 +924,49 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
     }
 
+    private readonly Vector4[] _cutA = new Vector4[32], _cutB = new Vector4[32];
+    private int _cutN;
+    private (Vector4 A, Vector4 B)[] _standingCuts = [];
+
     public void Cut(Vector4[] a, Vector4[] b, int count)
+    {
+        _cutN = Math.Min(count, _cutA.Length);
+        Array.Copy(a, _cutA, _cutN);
+        Array.Copy(b, _cutB, _cutN);
+        ApplyCuts();
+    }
+
+    /// <summary>Boxes that stay open whatever rooms come and go: the ramps into the car park and the bicycle store.</summary>
+    public void CutStanding(params (Vector4 A, Vector4 B)[] cuts)
+    {
+        _standingCuts = cuts;
+        ApplyCuts();
+    }
+
+    /// <summary>The rooms behind the windows round the player (ADR 0122): the grid and its corner in world metres.</summary>
+    public void SetWindowRooms(Texture2D rooms, Vector2 corner)
+    {
+        var surface = (ShaderMaterial)_surface;
+        surface.SetShaderParameter("window_rooms", rooms);
+        surface.SetShaderParameter("window_corner", corner);
+    }
+
+    private void ApplyCuts()
     {
         var surface = (ShaderMaterial)_surface;
         surface.SetShaderParameter("cut_n", 0);
-        _cutCount = count;
-        for (var i = 0; i < count; i++) _cuts[i] = (new Vector2(a[i].X, a[i].Y), new Vector2(a[i].Z, a[i].W), new Vector2(b[i].X, b[i].Y));
+        _cutCount = _cutN;
+        for (var i = 0; i < _cutN; i++) _cuts[i] = (new Vector2(_cutA[i].X, _cutA[i].Y), new Vector2(_cutA[i].Z, _cutA[i].W), new Vector2(_cutB[i].X, _cutB[i].Y));
+        var count = _cutN;
+        foreach (var (a, b) in _standingCuts)
+        {
+            if (count == _cutA.Length) break;
+            (_cutA[count], _cutB[count]) = (a, b);
+            count++;
+        }
         if (count == 0) return;
-        surface.SetShaderParameter("cut_a", a);
-        surface.SetShaderParameter("cut_b", b);
+        surface.SetShaderParameter("cut_a", _cutA);
+        surface.SetShaderParameter("cut_b", _cutB);
         surface.SetShaderParameter("cut_n", count);
     }
 

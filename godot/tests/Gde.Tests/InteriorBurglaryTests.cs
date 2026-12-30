@@ -117,6 +117,24 @@ public static class InteriorBurglaryTests
     }
 
     [Test]
+    public static void AKnockedOutResidentComesRoundAndPhones()
+    {
+        var rig = new Rig(Home);
+        StandBy(rig);
+        rig.Step(30 * 2);
+        rig.Do(new StrikeResident(rig.Me, false));
+        rig.Step(30 * 50);
+        Check.That(!rig.Seen<PoliceOffence>().Any(), "too soon");
+        rig.Step(30 * 15);
+        var report = rig.Seen<PoliceOffence>().Single();
+        Check.Equal(Offence.ResidentReport, report.Kind);
+        Check.Equal(rig.Me, report.Player);
+        Check.That(rig.Seen<ReputationDeed>().Single().Delta < 0, "neighbours remember");
+        rig.Step(30 * 90);
+        Check.Equal(1, rig.Seen<PoliceOffence>().Count());
+    }
+
+    [Test]
     public static void TalkingYourWayOutCostsFees()
     {
         var rig = new Rig(Home);

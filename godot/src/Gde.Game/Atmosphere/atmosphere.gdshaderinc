@@ -73,7 +73,7 @@ vec3 gde_parch(vec3 albedo, vec2 world) {
     float green = clamp((albedo.g - max(albedo.r * 0.92, albedo.b)) / max(albedo.g, 0.001) * 3.5, 0.0, 1.0);
     float patch_part = smoothstep(0.15, 0.75, gde_noise(world * 0.07) * 0.65 + gde_noise(world * 0.45) * 0.35);
     vec3 straw = vec3(1.0, 0.78, 0.3) * dot(albedo, vec3(0.35, 0.55, 0.1)) * 1.45;
-    return mix(albedo, straw, green * gde_drought * (0.45 + 0.55 * patch_part));
+    return mix(albedo, straw, green * gde_drought * (0.2 + 0.55 * patch_part));
 }
 
 // Rings where drops hit a puddle: a tilt for the normal, x and z.

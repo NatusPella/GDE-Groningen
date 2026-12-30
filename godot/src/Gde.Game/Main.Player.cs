@@ -307,7 +307,7 @@ public partial class Main
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
         if (GarageCamera()) return;
-        if (ForumCamera()) return;
+        if (UnderCamera(delta) || ForumCamera()) return;
         if (RideShots(delta)) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
@@ -338,6 +338,7 @@ public partial class Main
         // the road is stepped: the camera looks at a height that goes over the steps evenly
         if (_driving) body.Y = (float)_focusHeight.Step(body.Y, delta);
         else _focusHeight.Reset();
+        if (!_driving && !Ui.UiTheme.ReducedMotion) body.Y -= (float)_landDip;
         var pivot = body + Vector3.Up * (float)rig.Eye;
         var arm = rig.Radius * _options.CameraDistance;
         if (_sitting && _seat is { } sat)
@@ -418,6 +419,14 @@ public partial class Main
         _ready = false;
         _room?.Abort();
         _hud?.Jumped();
+    }
+
+    // once the ground of a jump is in. A spot chosen before that may lie inside a building (the police station where an
+    // arrest drops you is one): while its tile was not loaded nothing stood there, so step out now.
+    private void Land()
+    {
+        (_walkX, _walkY) = _session.World.Terrain!.OutOfBuilding(_walkX, _walkY);
+        _walkZ = _session.World.GroundHeight(_walkX, _walkY);
     }
 
     // what this screen remembers of the game before: after "Nieuw spel" or a load it must not carry on

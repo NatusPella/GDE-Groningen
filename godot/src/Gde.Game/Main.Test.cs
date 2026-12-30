@@ -34,6 +34,7 @@ public partial class Main
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press, _open;
+    private FrameStats? _frameCount;
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
@@ -60,8 +61,12 @@ public partial class Main
         return true;
     }
 
+    // --sky-check prints how bright the top of every picture of --shots is
+    private bool _skyCheck;
+
     private void ReadTestArguments(Dictionary<string, string> args)
     {
+        _skyCheck = args.ContainsKey("--sky-check");
         _shots = args.GetValueOrDefault("--shots");
         ReadPointArguments(args);
         _figureSheet = args.GetValueOrDefault("--figures");
@@ -75,7 +80,8 @@ public partial class Main
         // --demo-after=seconds: throttle only from then on, so a press can first get into a car
         if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
-        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
+        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality" or "--load-report");
+        _loadReport = args.ContainsKey("--load-report");
         if (args.TryGetValue("--shot-at", out var times))
             _shotAt = [.. times.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
         foreach (var press in args.GetValueOrDefault("--press")?.Split(',') ?? [])
@@ -255,6 +261,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true });
             _releaseKey = key;
         }
+        _frameCount?.Sample();
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
         if (_riderDir is not null)
         {
@@ -277,6 +284,7 @@ public partial class Main
             return;
         }
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
+        if (_frameCount is not null) GD.Print("frames " + System.Text.Json.JsonSerializer.Serialize(_frameCount.Report(0, 0, _streamer.LoadedTiles)));
         SavePicture(Path.Combine(_shots, $"shot-{_shot}.png"));
         GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0}k triangles, {_session.Pedestrians?.Count} walkers (target {_session.Pedestrians?.CrowdTarget(FocusX, FocusY, 1)}), outdoor {_outdoor?.Current.People.Count} on foot {_outdoor?.Current.Riders.Count} riding");
         if (++_shot >= _shotAt.Length) Quit();
@@ -384,6 +392,15 @@ public partial class Main
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;
+            // --open=tower:5@5 opens the lift of the home tower on that floor, apartment:502@5 rides up to that flat
+            case "tower":
+                OpenTower();
+                _towerPages.Floor = int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0;
+                return;
+            case "apartment":
+                _sheet?.Close();
+                _room!.ToApartment(Me, "tower:" + name, false);
+                return;
             // after host: --open=mate:home:toren@5 puts a second player in that room, to see the two of them
             case "mate":
                 var second = new Gde.Core.PlayerId(2);
@@ -535,6 +552,11 @@ public partial class Main
                 GD.Print($"friend: at {mate.X:0.0},{mate.Y:0.0}");
                 break;
             case "forum": ForumStand(name); break;
+            // frame times from here on, printed with the next picture
+            case "frames":
+                RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+                _frameCount = new FrameStats(GetViewport().GetViewportRid());
+                break;
             // next to the nearest parked vehicle, so a script can get in
             case "beside":
                 // beside:model takes the nearest of that model, at its side
@@ -634,6 +656,9 @@ public partial class Main
             GD.Print("inside: " + string.Join(' ', found.GroupBy(p => p.Key).Select(g => $"{g.Key}={g.Count()}")));
             return;
         }
+        // for a picture of the same building from the street: where its door is and which way it faces
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"inside: {plan.Key} door {plan.Door.X:0.0},{plan.Door.Y:0.0} faces {plan.Frame.Nx:0.00},{plan.Frame.Ny:0.00}"));
         var at = plan.Frame.ToWorld(0, 1.4);
         Relocate(new Gde.Core.WorldPos(at.X, at.Y));
         _cameraYaw = Math.Atan2(-plan.Frame.Nx, -plan.Frame.Ny) + yaw;
