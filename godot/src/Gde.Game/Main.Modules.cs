@@ -281,8 +281,7 @@ public partial class Main
         hud.Unfit = () => !_ready || (_director?.Filming ?? false);
         hud.TitleRequested = ToTitle;
         // the button under the settings opens the download; the title screen offers the same
-        hud.Update = () => _release.Settings().GetChildren().OfType<Button>().FirstOrDefault(b => b is not CheckButton) is { } download
-            ? () => download.EmitSignal(BaseButton.SignalName.Pressed) : null;
+        hud.Update = _release.Download;
     }
 
     private static Control Joined(Control first, Control second)
