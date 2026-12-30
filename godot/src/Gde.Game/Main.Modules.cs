@@ -262,6 +262,9 @@ public partial class Main
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
         hud.NewGameChosen += StartFreshGame;
+        hud.CreatorsDue += _openingCreators.Start;
+        hud.GameLoaded += _openingCreators.Forget;
+        hud.NewGameChosen += _openingCreators.Forget;
         hud.Online = () => _lan!.Role != LanRole.Offline;
         hud.Unfit = () => !_ready || (_director?.Filming ?? false);
         hud.TitleRequested = ToTitle;

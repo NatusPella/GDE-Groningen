@@ -1641,6 +1641,7 @@ Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en b
 
 - Wie meedoet en nog geen personage heeft gemaakt, krijgt de creator ("Wie ben je?") op zijn eigen scherm: na de films, als er niets anders openstaat en zodra zijn eigen spel op zijn plek staat. "Overslaan" (of Esc of B) mag altijd en verstuurt niets. Niemand wacht, de wereld loopt door en wie het spel opende heeft geen extra rechten.
 - Wie in zijn eigen spel of in de sessie al verder is dan de opening, of al kleding kocht, krijgt de creator nooit: die vervangt wat je aanhebt.
+- Bij "Nieuw spel" (buiten een sessie, vanaf het titelscherm) staan de twee creators in de openingsfilms: Tammo en Tessa elk bij hun eerste beeld, op het eigen scherm. Een nieuw spel uit de wachtkamer houdt de regel hierboven.
 - "Klaar" stuurt de eigen opdrachten van de speler (`CreateCharacterCommand`, en bij een andere hoofdpersoon de wissel). Het uiterlijk en de voortgang zijn per speler.
 - De uitlegkaarten, het uitblijven van "Missie geslaagd" na de opening en het bericht over de wagen (nu na de eerste missie) zijn per speler, op het eigen scherm.
 - Tests: `godot/tests/Gde.Tests/OpeningMenuTests.cs` (de wachtregel van de creator en een gast wiens personage bij de host aankomt).

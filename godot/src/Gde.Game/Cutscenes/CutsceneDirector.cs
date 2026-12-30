@@ -141,7 +141,13 @@ public partial class CutsceneDirector : Node3D
         _veilBlack.SetAnchorsPreset(Control.LayoutPreset.FullRect);
     }
 
-    public void Cue(SceneDef scene) => _queue.Add(scene);
+    // The story tells a stage again to whoever joins, and a new game joins its player more than once: a scene that
+    // waits or plays already is not queued again, or the whole opening plays three times over.
+    public void Cue(SceneDef scene)
+    {
+        if (_spoken == scene.Id || _queue.Any(s => s.Id == scene.Id) || _film is not null && _playing.Any(s => s.Id == scene.Id)) return;
+        _queue.Add(scene);
+    }
 
     /// <summary>Plays a film that is not part of the story.</summary>
     public void Play(CutsceneDef film, SceneDef spoken)
@@ -153,6 +159,8 @@ public partial class CutsceneDirector : Node3D
     // for looking at the films frame by frame (--film, Main.Test.cs)
     public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
     public string? Showing => _film?.Id;
+    /// <summary>How far the film on screen is, in seconds.</summary>
+    public double Time => _time;
 
     /// <summary>The verdict of the view on who is talking, and a fresh look once the world has arrived.</summary>
     public string Complaint => _view?.Complaint ?? "";

@@ -15,13 +15,16 @@ public partial class Main
     private readonly JoinerGate _joiner = new();
     // whether the own game had got anywhere, looked up before the shared save takes its place here
     private bool _ownHistory;
+    private bool _wasGuest;
 
     private void JoinerCreatorTick(double delta)
     {
         if (_hud is null) return;
         _hud.IsActivity ??= step => _session.StoryContent.Steps.Any(s => s.Id == step && s.Kind == StepKind.Activity);
         if (!_guestEntered) _ownHistory = HasHistory();
-        if (!Guest) _hud.CloseOwnCreator();
+        // left a session with the creator still up
+        if (!Guest && _wasGuest) _hud.CloseOwnCreator();
+        _wasGuest = Guest;
         var moment = new JoinerMoment(Guest,
             Busy: !_guestEntered || _hud.MenuOpen || _loading is not null || _asking || _driving || (_lan?.InLobby ?? false)
                 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false) || (_counter?.IsOpen ?? false),

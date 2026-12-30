@@ -322,16 +322,19 @@ public partial class Hud : CanvasLayer
         }
         var choices = new NewGame(_systems.Player, looks);
         var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke(), _settings);
-        screen.Started += () => ShowCreator(choices, screen);
+        screen.Started += () => StartNewGame(choices);
         OverTitle(screen);
     }
 
     private Wardrobe.CreatorScreen? _ownCreator;
 
+    /// <summary>A new story began from the title screen: its two characters are still to be made.</summary>
+    public event Action? CreatorsDue;
+
     /// <summary>Whether a story step is an errand rather than a mission, for the explanation cards.</summary>
     public Func<string, bool>? IsActivity { get; set; }
 
-    /// <summary>The creator of somebody who joined: over the game on this screen only, so nobody else waits.</summary>
+    /// <summary>A creator over the game or a film, on this screen only, so nobody else waits.</summary>
     public void ShowOwnCreator(Wardrobe.CreatorScreen screen, Action done)
     {
         _ownCreator = screen;
@@ -351,34 +354,6 @@ public partial class Hud : CanvasLayer
         MenuChanged();
     }
 
-    // over the choices of the new game, which wait underneath for "Terug"
-    private void ShowCreator(NewGame choices, Control under)
-    {
-        var screen = new Wardrobe.CreatorScreen(choices.Creator, _texts);
-        var close = _closeSheet;
-        // where the choice was made, to come back to
-        var was = under.GetViewport()?.GuiGetFocusOwner();
-        under.Visible = false;
-        void Back()
-        {
-            _closeSheet = close;
-            screen.QueueFree();
-            under.Visible = true;
-            var buttons = under.FindChildren("*", nameof(Button), true, false).OfType<Button>().ToList();
-            if (was is not null && IsInstanceValid(was) && under.IsAncestorOf(was)) was.GrabFocus();
-            else (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
-        }
-        screen.Cancelled += Back;
-        screen.Done += () => StartNewGame(choices);
-        screen.Skipped += () =>
-        {
-            choices.Creator.Skip();
-            StartNewGame(choices);
-        };
-        _closeSheet = Back;
-        _title!.AddChild(screen);
-    }
-
     private void StartNewGame(NewGame? choices)
     {
         CloseTitle();
@@ -392,7 +367,8 @@ public partial class Hud : CanvasLayer
         _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
         CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
         CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
-        foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
+        // Tammo and Tessa are made where the opening first shows them
+        CreatorsDue?.Invoke();
     }
 
     // the slot cards over the title screen, without the in-game tabs
