@@ -25,8 +25,7 @@ internal static class LevelCrossings
     private sealed class Way(Row row)
     {
         public readonly Row Row = row;
-        public readonly double[][] Points = row.Get("pts") is List<object?> p
-            ? [.. p.Cast<List<object?>>().Select(q => new[] { (double)q[0]!, (double)q[1]! })] : [];
+        public readonly double[][] Points = Js.Points(row.Get("pts"));
     }
 
     private sealed class Group(Gate first)

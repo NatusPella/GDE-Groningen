@@ -106,6 +106,22 @@ internal static class Js
         _ => true,
     };
 
+    /// <summary>Points in either shape: built rows carry double[][], parsed JSON a list of lists.</summary>
+    public static double[][] Points(object? v) => v switch
+    {
+        double[][] p => p,
+        List<object?> l => [.. l.Select(q => q as double[] ?? [(double)((List<object?>)q!)[0]!, (double)((List<object?>)q!)[1]!])],
+        _ => [],
+    };
+
+    /// <summary>A number list in either shape; null when the key holds no list.</summary>
+    public static double[]? Numbers(object? v) => v switch
+    {
+        double[] d => d,
+        List<object?> l => [.. l.Select(x => x as double? ?? double.NaN)],
+        _ => null,
+    };
+
     public static object? Get(this Row? row, string key) => row is not null && row.TryGetValue(key, out var v) ? v : null;
     public static string? Str(this Row? row, string key) => row.Get(key) as string;
     public static double? Dbl(this Row? row, string key) => row.Get(key) as double?;

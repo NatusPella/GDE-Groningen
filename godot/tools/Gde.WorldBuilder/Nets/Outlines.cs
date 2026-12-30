@@ -156,8 +156,9 @@ internal static class Outlines
 
         foreach (var row in rows)
         {
-            if (row.Get("pts") is not List<object?> given || given.Count < 2) continue;
-            var p = given.Select(Point).ToList();
+            var given = Js.Points(row.Get("pts"));
+            if (given.Length < 2) continue;
+            var p = given.Select(q => (X: q[0], Y: q[1])).ToList();
             if (!seen.Add((p[0].X, p[0].Y, p[^1].X, p[^1].Y, p.Count))) continue;
             var touches = false;
             for (var i = 0; i < p.Count && !touches; i++)

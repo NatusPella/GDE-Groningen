@@ -20,11 +20,11 @@ internal static class Junctions
     internal sealed class Road(Row row)
     {
         public readonly Row Row = row;
-        public readonly double[][] Points = [.. ((List<object?>)row["pts"]!).Cast<List<object?>>().Select(p => new[] { (double)p[0]!, (double)p[1]! })];
+        public readonly double[][] Points = Js.Points(row["pts"]);
         public readonly string? Category = row.Str("cat"), Type = row.Str("type"), Name = row.Str("name");
         public readonly double Width = row.Dbl("width") ?? 0;
         public readonly bool Roundabout = Js.Truthy(row.Get("roundabout")), Oneway = Js.Truthy(row.Get("oneway"));
-        public readonly List<object?>? Heights = row.Get("z") as List<object?>;
+        public readonly double[]? Heights = Js.Numbers(row.Get("z"));
         public int Priority => Roundabout ? 9 : Type is not null && TypeRank.TryGetValue(Type, out var rank) ? rank : 1;
         public double HalfWidth => (Width != 0 ? Width : 6) / 2;
     }
@@ -77,8 +77,8 @@ internal static class Junctions
         foreach (var f in features)
         {
             if (f.Kind != "furniture" || f.Row!.Str("k") != "signals") { result.Add(f); continue; }
-            var first = (List<object?>)((List<object?>)f.Row!["pts"]!)[0]!;
-            double x = (double)first[0]!, y = (double)first[1]!;
+            var first = Js.Points(f.Row!["pts"])[0];
+            double x = first[0], y = first[1];
             var car = NearestOn(grid, x, y, SnapCar, Car);
             if ((car ?? NearestOn(grid, x, y, SnapCycle, c => c == "cycle")) is not { } at) continue;
             var row = new Row();
@@ -155,7 +155,7 @@ internal static class Junctions
     }
 
     private static bool Graded(Node node) =>
-        node.Arms.Any(a => a.Road.Heights is { } z && a.Index < z.Count && z[a.Index] is double h && Math.Abs(h) > 0.3);
+        node.Arms.Any(a => a.Road.Heights is { } z && a.Index < z.Length && Math.Abs(z[a.Index]) > 0.3);
 
     private static bool Conflict(IEnumerable<Arm> arms)
     {

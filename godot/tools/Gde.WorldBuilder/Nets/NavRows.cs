@@ -19,28 +19,24 @@ internal static class NavRows
         return Foot | Bike | Car | Bus;
     }
 
-    private static List<object?> Point(object? p)
-    {
-        var list = (List<object?>)p!;
-        return [list[0], list[1]];
-    }
+    private static List<object?> Point(double[] p) => [p[0], p[1]];
 
-    public static List<Row> Edges(IReadOnlyList<Row> roads)
+    public static List<Row> Edges(IReadOnlyList<Row> roads, Func<Row, int, object?>? gid = null)
     {
         var rows = new List<Row>();
         for (var i = 0; i < roads.Count; i++)
         {
             var r = roads[i];
             var access = AccessOf(r);
-            var points = (List<object?>)r["pts"]!;
-            for (var s = 0; s < points.Count - 1; s++)
+            var points = Js.Points(r["pts"]);
+            for (var s = 0; s < points.Length - 1; s++)
             {
                 List<object?> a = Point(points[s]), b = Point(points[s + 1]);
                 var length = JsMath.Hypot((double)b[0]! - (double)a[0]!, (double)b[1]! - (double)a[1]!);
                 if (length < 0.05) continue;
                 rows.Add(new Row
                 {
-                    ["g"] = (double)i, ["s"] = (double)s, ["a"] = a, ["b"] = b, ["len"] = length,
+                    ["g"] = gid is null ? (double)i : gid(r, i), ["s"] = (double)s, ["a"] = a, ["b"] = b, ["len"] = length,
                     ["spd"] = Js.Truthy(r.Get("speed")) ? r.Get("speed") : 8.0, ["cls"] = r.Get("cat"),
                     ["ow"] = Js.Truthy(r.Get("oneway")) ? 1.0 : 0.0, ["acc"] = access,
                     ["br"] = Js.Truthy(r.Get("bridge")) ? 1.0 : 0.0, ["z"] = Js.Truthy(r.Get("z")) ? 1.0 : 0.0,
@@ -64,8 +60,8 @@ internal static class NavRows
         var result = new List<List<object?>>();
         foreach (var r in roads)
         {
-            var points = (List<object?>)r["pts"]!;
-            if (r.Str("type") is not { } type || !KindOfType.TryGetValue(type, out var kind) || points.Count < 2) continue;
+            var points = Js.Points(r["pts"]);
+            if (r.Str("type") is not { } type || !KindOfType.TryGetValue(type, out var kind) || points.Length < 2) continue;
             var width = r.Dbl("width") is { } w && w != 0 ? w : 5;
             var entry = new List<object?>
             {
@@ -73,9 +69,9 @@ internal static class NavRows
                 (double)((Js.Truthy(r.Get("oneway")) ? 1 : 0) | (Js.Truthy(r.Get("bridge")) ? 2 : 0)),
             };
             double px = 0, py = 0;
-            foreach (List<object?> p in points.Cast<List<object?>>())
+            foreach (var p in points)
             {
-                double x = JsMath.Round((double)p[0]! * 10), y = JsMath.Round((double)p[1]! * 10);
+                double x = JsMath.Round(p[0] * 10), y = JsMath.Round(p[1] * 10);
                 entry.Add(x - px);
                 entry.Add(y - py);
                 (px, py) = (x, y);
