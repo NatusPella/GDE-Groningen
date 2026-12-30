@@ -13,6 +13,10 @@ namespace Gde.Game.Lookout;
 public partial class LookoutView : Node
 {
     private const double SweepSeconds = 40, MouseSkip = 6, ShortestMark = 150;
+    // further than this the haze has taken a place: its name is small and pale
+    private const double BeyondSight = 7000, FadePerSecond = 2.5;
+    private const int MostNames = 5;
+    private const float Leader = 46, UnderTitle = 100, Apart = 14;
     private const float EyeDeck = 1.7f, DeckMargin = 1.4f;
 
     // nothing is closer than the railing: a farther near plane keeps the distance from flickering
@@ -20,7 +24,7 @@ public partial class LookoutView : Node
     private readonly CanvasLayer _overlay = new() { Layer = 19, Visible = false };
     private readonly ColorRect _fade = new() { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly List<CanvasLayer> _hidden = [];
-    private readonly List<(ViewMark Mark, Label Label)> _marks = [];
+    private readonly List<Pointer> _marks = [];
     private Label _title = null!, _note = null!, _help = null!;
     private Func<string, string> _text = null!;
     private Node _root = null!;
@@ -82,7 +86,7 @@ public partial class LookoutView : Node
         _overlay.Visible = false;
         _deck?.QueueFree();
         _deck = null;
-        foreach (var (_, label) in _marks) label.Visible = false;
+        foreach (var name in _marks) name.Fade(0);
         foreach (var layer in _hidden)
             if (IsInstanceValid(layer)) layer.Visible = true;
         _hidden.Clear();
@@ -193,55 +197,86 @@ public partial class LookoutView : Node
             if (_deck is null) AddChild(_deck = Deck(view));
             _deck.Position = new Vector3((float)(view.X - originX), (float)(ground + view.Eye - EyeDeck), (float)(view.Y - originY));
         }
-        Names(view, originX, originY, ground, far);
+        Names(delta, view, originX, originY, far);
     }
 
-    // the names that are in the picture, the nearest first; a name that would cover another one is left out
-    private void Names(Viewpoint view, double originX, double originY, double ground, double far)
+    /// <summary>A place name with a thin line down to where the place is.</summary>
+    private sealed class Pointer(ViewMark mark, Label label, ColorRect line)
+    {
+        public ViewMark Mark => mark;
+        public Label Label => label;
+        public ColorRect Line => line;
+        public float Alpha { get; private set; }
+        public float Wanted;
+        public Rect2 Box;
+
+        public void Fade(float alpha)
+        {
+            Alpha = alpha;
+            label.Visible = line.Visible = alpha > 0.01f;
+            label.Modulate = line.Modulate = new Color(1, 1, 1, alpha);
+        }
+    }
+
+    private Pointer PointerTo(ViewMark mark, bool beyond)
+    {
+        var label = Caption(Control.LayoutPreset.TopLeft, beyond ? UiTheme.TextSize * 3 / 4 : UiTheme.TextSize);
+        if (beyond) label.SelfModulate = new Color(1, 1, 1, 0.72f);
+        var line = new ColorRect { Color = new Color(UiTheme.Ink, beyond ? 0.4f : 0.75f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        foreach (var control in (Control[])[line, label])
+        {
+            _overlay.AddChild(control);
+            _overlay.MoveChild(control, 0);
+        }
+        var name = new Pointer(mark, label, line);
+        name.Fade(0);
+        return name;
+    }
+
+    // one row of names just above the horizon, each over the direction of its place; never more than five and never
+    // one on top of another. A name that is up stays while it fits, so that the row does not flicker.
+    private void Names(double delta, Viewpoint view, double originX, double originY, double far)
     {
         if (_marks.Count == 0)
-            foreach (var mark in Marks)
-            {
-                var label = Caption(Control.LayoutPreset.TopLeft, UiTheme.TextSize);
-                label.Visible = false;
-                _overlay.AddChild(label);
-                _overlay.MoveChild(label, 0);
-                _marks.Add((mark, label));
-            }
-        Span<Rect2> taken = stackalloc Rect2[8];
-        var shown = 0;
-        var screen = GetViewport().GetVisibleRect().Size;
-        foreach (var (mark, label) in _marks.OrderBy(m => Distance(view, m.Mark)))
+            foreach (var mark in Marks) _marks.Add(PointerTo(mark, Distance(view, mark) > BeyondSight));
+        var screen = _overlay.GetViewport().GetVisibleRect().Size;
+        var eye = _camera.Position;
+        var ahead = eye + new Vector3((float)Math.Cos(_yaw), 0, (float)Math.Sin(_yaw)) * 10000;
+        var horizon = _camera.IsPositionBehind(ahead) ? -1 : _camera.UnprojectPosition(ahead).Y;
+
+        var taken = new List<Rect2>();
+        foreach (var name in _marks.OrderByDescending(n => n.Wanted > 0).ThenBy(n => Distance(view, n.Mark)))
         {
+            var mark = name.Mark;
             var away = Distance(view, mark);
             var at = new Vector3((float)(mark.X - originX), (float)mark.H, (float)(mark.Y - originY));
-            var visible = shown < taken.Length && away > ShortestMark && away < far && !_camera.IsPositionBehind(at);
-            var place = visible ? _camera.UnprojectPosition(at) : default;
-            visible = visible && place.X > 0 && place.X < screen.X && place.Y > 0 && place.Y < screen.Y;
-            if (visible)
-            {
-                label.Text = string.Format(_text("lookout.label"), _text("lookout.mark." + mark.Id),
-                    (away / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture));
-                var size = label.GetMinimumSize();
-                var box = new Rect2(place - new Vector2(size.X / 2, size.Y + 18), size);
-                // stacked upwards while it covers a name that is already there
-                for (var tries = 0; tries < 3; tries++)
-                {
-                    var clash = false;
-                    for (var i = 0; i < shown; i++) clash |= taken[i].Grow(6).Intersects(box);
-                    if (!clash) break;
-                    box.Position -= new Vector2(0, size.Y + 8);
-                }
-                for (var i = 0; i < shown; i++) visible &= !taken[i].Grow(4).Intersects(box);
-                visible = visible && box.Position.Y > 90;
-                if (visible)
-                {
-                    label.Position = box.Position;
-                    label.Size = box.Size;
-                    taken[shown++] = box;
-                }
-            }
-            label.Visible = visible;
+            name.Wanted = 0;
+            if (away <= ShortestMark || away >= far || _camera.IsPositionBehind(at)) continue;
+            var seen = _camera.UnprojectPosition(at);
+            // a place out of sight is pointed at on the horizon in its direction
+            var anchor = away > BeyondSight
+                ? _camera.UnprojectPosition(new Vector3(eye.X + (at.X - eye.X) * (float)(10000 / away), eye.Y, eye.Z + (at.Z - eye.Z) * (float)(10000 / away)))
+                : seen;
+            var size = name.Label.GetMinimumSize();
+            var bottom = Math.Min(horizon, anchor.Y) - Leader;
+            var box = new Rect2(anchor.X - size.X / 2, bottom - size.Y, size.X, size.Y);
+            if (box.Position.X < 8 || box.End.X > screen.X - 8 || box.Position.Y < UnderTitle || anchor.Y > screen.Y - 90) continue;
+            if (taken.Count >= MostNames || taken.Any(other => other.Grow(Apart).Intersects(box))) continue;
+            taken.Add(box);
+            // paler towards the sides of the picture
+            name.Wanted = Mathf.Clamp((0.5f - Math.Abs(anchor.X / screen.X - 0.5f)) * 5, 0.15f, 1);
+            name.Box = box;
+            name.Label.Text = string.Format(_text("lookout.label"), _text("lookout.mark." + mark.Id), (away / 1000).ToString("0.0", Gde.Core.DutchCulture.Culture));
+            name.Label.Position = box.Position;
+            name.Label.Size = box.Size;
+            name.Line.Position = new Vector2(anchor.X - 1, box.End.Y);
+            name.Line.Size = new Vector2(2, Math.Max(0, anchor.Y - box.End.Y));
+        }
+        foreach (var name in _marks)
+        {
+            // one that lost its place is gone at once if another now stands there
+            var covered = name.Wanted == 0 && (taken.Count >= MostNames || taken.Any(other => other.Grow(Apart).Intersects(name.Box)));
+            name.Fade(covered ? 0 : Mathf.MoveToward(name.Alpha, name.Wanted, (float)(FadePerSecond * delta)));
         }
     }
 
