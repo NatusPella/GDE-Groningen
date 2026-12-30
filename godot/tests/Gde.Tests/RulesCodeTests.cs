@@ -114,6 +114,15 @@ public static class RulesCodeTests
             "eigen viewport zonder opwarmen: zet de view in Warmup.cs");
     }
 
+    // any setting (a lesson that was shown, the day last played) sends all settings to the game again
+    [Test]
+    public static void TheQualityIsOnlySetUpWhenItChanges()
+    {
+        var atmosphere = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Atmosphere", "AtmosphereDirector.cs"));
+        if (!atmosphere.Contains("_applied == (quality, _picture)) return;", StringComparison.Ordinal))
+            throw new Exception("SetQuality bouwt bij elke instelling alles opnieuw op; dat hapert tientallen pipelines lang");
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

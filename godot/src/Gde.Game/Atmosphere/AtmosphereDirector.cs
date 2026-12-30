@@ -230,7 +230,10 @@ public partial class AtmosphereDirector : Node3D
     {
         Quality = quality;
         var q = _level = QualityLevel.Of(quality);
-        if (!IsNodeReady()) return;
+        // every change of any setting comes by here; setting up the same again throws away lamps and shadow atlas,
+        // and dozens of pipelines are compiled anew in the next frame
+        if (!IsNodeReady() || _applied == (quality, _picture)) return;
+        _applied = (quality, _picture);
         if (q.CloudSteps > 0 && !_cloudNoise)
         {
             _cloudNoise = true;
@@ -297,6 +300,7 @@ public partial class AtmosphereDirector : Node3D
     }
 
     private PictureChoice _picture = new();
+    private (QualityName, PictureChoice)? _applied;
     private float _autoScale = 1;
 
     /// <summary>What "Zelf bijstellen" takes off the resolution while the machine cannot keep up.</summary>
