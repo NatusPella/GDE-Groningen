@@ -245,7 +245,8 @@ public partial class CutsceneView : Node3D
             var id = _def.Actors[i].Id;
             if (id is not ("tammo" or "tessa") || !_choreography.Visible(i, t)) continue;
             var hero = id == "tammo" ? Gde.Wardrobe.Hero.Tammo : Gde.Wardrobe.Hero.Anita;
-            if (CharacterRenderer.Leads?.Invoke(hero) is { } own && _people.StyleOf(Cast + i) != own.Key) return $"wrong clothes: {id}";
+            // no figure in this picture (a head the camera leaves out) wears nothing wrong
+            if (CharacterRenderer.Leads?.Invoke(hero) is { } own && _people.StyleOf(Cast + i) is { Length: > 0 } worn && worn != own.Key) return $"wrong clothes: {id}";
         }
         return "";
     }
