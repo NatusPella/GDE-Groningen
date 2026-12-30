@@ -698,8 +698,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         var tints = Props.Tints(part.Kind);
         var stretched = Props.Stretched(part.Kind);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0 || IsLamp(part.Kind), Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
-        var stride = multi.UseCustomData ? 16 : 12;
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0 || IsLamp(part.Kind), UseColors = Instancing.Colours && (tints.Length > 0 || IsLamp(part.Kind)), Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
+        var stride = multi.UseCustomData ? Instancing.Stride : 12;
         var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
@@ -710,7 +710,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 : part.Kind == InstanceKind.Column ? new Vector3(1, scale, 1) : Vector3.One * scale;
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
             Write(buffer.AsSpan(i * stride), basis, item);
-            if (tints.Length > 0) Write(buffer.AsSpan(i * stride + 12), tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
+            // a lamp has custom data and no tint: all zero until it goes dark
+            if (multi.UseCustomData) Instancing.Write(buffer.AsSpan(i * stride, stride), tints.Length > 0 ? tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)] : default);
         }
         if (items.Length > 0) multi.Buffer = buffer;
         if (tile.Level == Level.Near && PropTable.Of(part.Kind) is { Soft: false }) Register(cell, part.Kind, items, multi);
@@ -893,16 +894,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var multi = new MultiMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
         };
-        var buffer = new float[items.Length * 16];
+        var stride = Instancing.Stride;
+        var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
             var (scale, tint) = Nature.TreeMeshes.Shape(species, cell.X + item.X, cell.Y + item.Z, item.Scale);
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(scale);
-            Write(buffer.AsSpan(i * 16), basis, item);
-            Write(buffer.AsSpan(i * 16 + 12), tint);
+            Write(buffer.AsSpan(i * stride), basis, item);
+            Instancing.Write(buffer.AsSpan(i * stride, stride), tint);
         }
         if (items.Length > 0) multi.Buffer = buffer;
         Range(Add(cell, multi), from, to);
@@ -930,8 +932,6 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         (into[4], into[5], into[6], into[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, item.Y);
         (into[8], into[9], into[10], into[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, item.Z);
     }
-
-    private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
 
     /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
     /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>

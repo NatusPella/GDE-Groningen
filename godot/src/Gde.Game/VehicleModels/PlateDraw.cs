@@ -55,8 +55,9 @@ internal sealed class PlateDraw
         material.SetShaderParameter("atlas", view.GetTexture());
         _mesh = new MultiMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Pair(material), InstanceCount = 32, VisibleInstanceCount = 0,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Pair(material), InstanceCount = 32, VisibleInstanceCount = 0,
         };
+        Instancing.Whiten(_mesh);
         parent.AddChild(new MultiMeshInstance3D
         {
             Multimesh = _mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

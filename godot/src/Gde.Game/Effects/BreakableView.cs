@@ -120,8 +120,9 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
             _bodies[0].Node.QueueFree();
             _bodies.RemoveAt(0);
         }
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = fallen.Mesh ?? streamer.Furniture(fallen.Kind), InstanceCount = 1 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = fallen.Mesh ?? streamer.Furniture(fallen.Kind), InstanceCount = 1 };
         multi.SetInstanceTransform(0, Transform3D.Identity);
+        Instancing.Whiten(multi);
         multi.SetInstanceCustomData(0, TileStreamer.IsLamp(fallen.Kind) ? TileStreamer.DeadLamp : fallen.Tint);
         var node = new MultiMeshInstance3D { Multimesh = multi };
         AddChild(node);

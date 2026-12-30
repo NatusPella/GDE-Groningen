@@ -70,7 +70,8 @@ public partial class BirdView : Node3D
 
     private MultiMesh Swarm(int count, Mesh mesh)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = count, VisibleInstanceCount = 0 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh, InstanceCount = count, VisibleInstanceCount = 0 };
+        Instancing.Whiten(multi);
         AddChild(new MultiMeshInstance3D
         {
             Multimesh = multi, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

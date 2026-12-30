@@ -92,7 +92,8 @@ public partial class CountrysideView : Node3D
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Countryside/herd_walk.gdshader") };
         material.SetShaderParameter("leg_top", legTop);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = MaxStill, VisibleInstanceCount = 0 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh, InstanceCount = MaxStill, VisibleInstanceCount = 0 };
+        Instancing.Whiten(multi);
         AddChild(new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = material, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
         return multi;
     }

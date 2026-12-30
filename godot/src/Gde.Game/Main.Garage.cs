@@ -217,9 +217,10 @@ public partial class Main
         if (_session.VehicleCatalog.All.FirstOrDefault(s => s.Id == id) is not { } spec) return root;
         var colour = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec);
         // the vehicle shader reads the paint from the instance, so a single model is a multimesh of one
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Models.Mesh(spec), InstanceCount = 1 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Models.Mesh(spec), InstanceCount = 1 };
         multi.SetInstanceTransform(0, Transform3D.Identity);
         multi.SetInstanceCustomData(0, Models.Pack(colour));
+        Instancing.Whiten(multi);
         root.AddChild(new MultiMeshInstance3D { Multimesh = multi });
         return root;
     }

@@ -76,13 +76,14 @@ public static class BikeModels
             {
                 var multi = new MultiMesh
                 {
-                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Mesh(group.Key, detail), InstanceCount = rows.Count,
+                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Mesh(group.Key, detail), InstanceCount = rows.Count,
                 };
                 for (var i = 0; i < rows.Count; i++)
                 {
                     multi.SetInstanceTransform(i, rows[i].At);
                     multi.SetInstanceCustomData(i, State(Paint(rows[i].Bike.Paint)));
                 }
+                Instancing.Whiten(multi);
                 into.AddChild(new MultiMeshInstance3D
                 {
                     Multimesh = multi, VisibilityRangeBegin = from, VisibilityRangeEnd = to,
