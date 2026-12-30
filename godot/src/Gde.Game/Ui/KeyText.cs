@@ -31,7 +31,7 @@ public static class KeyText
     public static Label Legend(string key)
     {
         var picture = Picture(key);
-        var label = UiTheme.Label(picture?.ToString() ?? key, picture is null ? UiTheme.CapSize : UiTheme.CapSize + 14, true);
+        var label = UiTheme.Label(picture?.ToString() ?? key, picture is null ? UiTheme.CapSize : UiTheme.CapSize + 22, true);
         if (picture is not null)
         {
             label.AddThemeFontOverride("font", Glyphs);

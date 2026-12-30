@@ -111,6 +111,9 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
             // one short choice stands beside its line, more of them flow under it
             var beside = row.Choices.Count == 1 && row.Text.Length > 0;
             BoxContainer box = beside ? new HBoxContainer() : new VBoxContainer();
+            box.AddThemeConstantOverride("separation", 12);
+            // the name of a thing to choose is read at a glance
+            if (beside && row.Text.Length < 20) UiTheme.SetSize(label, UiTheme.TileSize);
             if (row.Text.Length > 0) box.AddChild(text);
             var flow = new HFlowContainer();
             flow.AddThemeConstantOverride("h_separation", 8);

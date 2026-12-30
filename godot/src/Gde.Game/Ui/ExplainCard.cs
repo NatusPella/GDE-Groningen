@@ -10,6 +10,9 @@ namespace Gde.Game.Ui;
 /// </summary>
 public sealed partial class ExplainCard(Explanations all, Func<string, string> words, Func<string, string> raw, Func<string?> situation) : CanvasLayer
 {
+    /// <summary>The group of the card that is up, so the other tips wait for it.</summary>
+    public const string Group = "explain-card";
+
     private const double Seconds = 12;
     private const int HolderWide = 190, TextWide = 270;
     private const string Seen = "user://explained.txt";
@@ -50,6 +53,7 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
             _moving.Add((holder, step.Motion));
         }
         _card.AddChild(box);
+        _card.AddToGroup(Group);
         // a card top left, where explanations stand; without a HUD it stands alone in that corner
         if (UiZones.Adopt(_card, UiZone.TopLeft)) return;
         (_card.OffsetLeft, _card.OffsetTop) = (48, 48);

@@ -351,6 +351,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
         _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;
         _storyCard.Visible = _noticeWanted && _long && !MomentUp;
+        // one card to read at a time: the other words wait for the explanation
+        if (GetTree().GetFirstNodeInGroup(ExplainCard.Group) is Control { } card && card.IsVisibleInTree() && !card.IsQueuedForDeletion())
+            (_lessonCard.Visible, _storyCard.Visible) = (false, false);
+        else _lessonCard.Visible = _hasLesson;
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
 
