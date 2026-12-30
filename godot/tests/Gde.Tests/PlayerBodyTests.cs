@@ -1,3 +1,4 @@
+using Gde.Interiors;
 using Gde.Combat;
 using Gde.Core;
 using Gde.Moves;
@@ -43,6 +44,21 @@ public static class PlayerBodyTests
         var world = new TerrainWorld();
         world.Add(TerrainTile.Build(0, 0, tables));
         return world;
+    }
+
+    /// <summary>Over the built world of GDE_BAKED: a walker who goes at the church door gets close enough to be let in.</summary>
+    [Test]
+    public static void TheChurchDoorCanBeReachedOnFoot()
+    {
+        var directory = Environment.GetEnvironmentVariable("GDE_BAKED") is { Length: > 0 } dir ? dir : throw new Skip("GDE_BAKED not set");
+        // the front door of the church by the start, and the way out of it
+        const double x = -24.5, y = -44.0, nx = 0.53, ny = 0.85;
+        var world = TerrainWorld.Open(directory);
+        var body = new WalkerBody(world, new Stance());
+        body.Place(x + nx * 4, y + ny * 4, world.GroundHeight(x + nx * 4, y + ny * 4));
+        Run(body, 6, Math.Atan2(-nx, -ny));
+        var out_ = (body.X - x) * nx + (body.Y - y) * ny;
+        Check.That(out_ < InteriorPlan.DoorStep - 0.1, $"stopped {out_:0.00} m in front of the door");
     }
 
     private static WalkerBody Body(double x, double y, double z = 0)

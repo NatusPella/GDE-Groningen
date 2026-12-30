@@ -121,6 +121,13 @@ public sealed partial class InteriorSystem : ISystem
     /// <summary>The plan of the building somebody is in.</summary>
     public InteriorPlan? PlanOf(PlayerId player) => InsideOf(player) is var building and not 0 ? _surroundings.Plan(building) : null;
 
+    // further than the deepest hall or church reaches from its front door
+    private const double Depth = 120;
+
+    /// <summary>Whether this spot is indoors for this player: they are in a building and it is that one's ground. A spot
+    /// inside walls is then where they belong, not one to step out of.</summary>
+    public bool Holds(PlayerId player, double x, double y) => PlanOf(player) is { } plan && plan.Door.DistanceTo(new WorldPos(x, y)) < Depth;
+
     /// <summary>Whether somebody stands within <paramref name="radius"/> of a piece of furnishing of this kind.</summary>
     public bool ByItem(PlayerId player, WorldPos at, string type, double radius)
     {

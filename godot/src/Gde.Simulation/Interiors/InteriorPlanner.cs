@@ -13,6 +13,9 @@ public sealed record BuildingInfo(long Id, IReadOnlyList<(double X, double Y)> R
 public sealed record InteriorPlan(long Building, string Kind, string? Variant, ulong Seed, DoorFrame Frame, Layout Layout)
 {
     public bool IsHome => Kind == "woning";
+    /// <summary>How far in front of an open door the room takes over the steps. The walls of the world can stand in front
+    /// of the drawn door (0.4 m at the church), and a walker stops a body width short of those.</summary>
+    public const double DoorStep = 1.2;
     /// <summary>The rooms of the JavaScript game, when they were baked: all floors, windows and furniture.</summary>
     public BakedInterior? Baked { get; init; }
     /// <summary>Where the back door of a home is in the facade, in the door frame; null when the hall does not reach a back wall.</summary>

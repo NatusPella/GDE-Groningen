@@ -117,6 +117,20 @@ public static class InteriorBurglaryTests
     }
 
     [Test]
+    public static void WhoeverIsInsideBelongsToThatGroundAndNoOther()
+    {
+        var rig = new Rig(Home);
+        var door = rig.Home.Door;
+        Check.That(!rig.System.Holds(rig.Me, door.X, door.Y), "outside nothing is held");
+        rig.System.SetAccess(rig.Me, true, true);
+        rig.Put(rig.Me, door);
+        rig.Do(new EnterBuilding(rig.Me, rig.Home.Building));
+        Check.Equal(rig.Home.Building, rig.System.InsideOf(rig.Me));
+        Check.That(rig.System.Holds(rig.Me, door.X, door.Y + 3), "a spot in the building stays");
+        Check.That(!rig.System.Holds(rig.Me, door.X + 500, door.Y), "a jump elsewhere steps out as before");
+    }
+
+    [Test]
     public static void AKnockedOutResidentComesRoundAndPhones()
     {
         var rig = new Rig(Home);

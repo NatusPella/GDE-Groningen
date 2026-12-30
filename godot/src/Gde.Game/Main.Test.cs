@@ -712,6 +712,8 @@ public partial class Main
             $"inside: {plan.Key} door {plan.Door.X:0.0},{plan.Door.Y:0.0} faces {plan.Frame.Nx:0.00},{plan.Frame.Ny:0.00}"));
         var at = plan.Frame.ToWorld(0, 1.4);
         Relocate(new Gde.Core.WorldPos(at.X, at.Y));
+        // the simulation hears of going in a tick later: the ground may be in before that, and would put the walker out
+        (_land, _walkZ) = (false, _session.World.GroundHeight(at.X, at.Y));
         _cameraYaw = Math.Atan2(-plan.Frame.Nx, -plan.Frame.Ny) + yaw;
         // there before the door is asked for, or it is out of reach still
         Send(new Gde.Core.MoveCommand(Me, new Gde.Core.WorldPos(at.X, at.Y), 0));
