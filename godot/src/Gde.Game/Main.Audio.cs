@@ -178,8 +178,33 @@ public partial class Main
         var noise = _audio?.Noise?.At(FocusX, FocusY, _session.Clock.Hour) ?? default;
         _surroundings = new EnvironmentState(Density: town ? Math.Max(density, 0.3) : density, Green: green, Rural: rural,
             Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water,
-            Traffic: Math.Max(noise.Road, noise.Rail * 0.8), Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1));
+            Traffic: Math.Max(noise.Road, noise.Rail * 0.8), Industry: noise.Industry, Coast: Math.Clamp(1 - sea / 60, 0, 1),
+            Space: Space(terrain));
         return _surroundings;
+    }
+
+    private readonly double[] _walls = new double[8];
+
+    // tunnel, gateway, room, street or square: for the reverb
+    private ReverbSpace Space(Gde.Terrain.TerrainWorld terrain)
+    {
+        var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0 || _inRoom;
+        for (var i = 0; i < 8; i++)
+        {
+            var (sin, cos) = Math.SinCos(i * Math.PI / 4);
+            _walls[i] = double.PositiveInfinity;
+            foreach (var step in Acoustics.Steps)
+                if (terrain.InBuilding(FocusX + cos * step, FocusY + sin * step))
+                {
+                    _walls[i] = step;
+                    break;
+                }
+        }
+        var tunnel = Underground;
+        foreach (var (ux, uy) in (ReadOnlySpan<(double, double)>)[(1, 0), (0, 1), (0.71, 0.71), (0.71, -0.71)])
+            if (terrain.TunnelFloor(FocusX, FocusY, ux, uy) is { } floor && Math.Abs(FocusZ - floor) < 4 && floor < terrain.TerrainHeight(FocusX, FocusY) - 2)
+                tunnel = true;
+        return Acoustics.For(tunnel, terrain.InPassage(FocusX, FocusY), indoors, indoors ? _interiors?.RoomKind : null, _driving, _walls);
     }
 
     private void TellRideAndFlight(int stars)

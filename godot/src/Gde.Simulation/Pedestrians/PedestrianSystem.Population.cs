@@ -32,8 +32,10 @@ public sealed partial class PedestrianSystem
     {
         var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
-        // the two market squares are where the town is busiest
-        if (Sq(x - 190) + Sq(y - 60) < 110 * 110 || Sq(x - 21) + Sq(y - 246) < 70 * 70) place = 1.7;
+        // by day the whole centre is fuller than a street full of ways elsewhere; the two market squares more so
+        var day = BusyStreets.HourShare(BusyKind.Shops, _environment.Hour);
+        if (centre) place = 1 + 0.5 * day;
+        if (Sq(x - 190) + Sq(y - 60) < 110 * 110 || Sq(x - 21) + Sq(y - 246) < 70 * 70) place = 1.7 + 0.6 * day;
         var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
         place *= Neighbourhoods?.At(x, y)?.Crowd ?? 1;
@@ -41,7 +43,71 @@ public sealed partial class PedestrianSystem
             time *= Profiles.Walkers(_environment.Hour, Gde.Environment.Calendar.WeekdayOf(_environment.Day), _environment.Day, _environment.Wetness);
         if (Skies is not null)
             place *= Gde.Leisure.Busyness.People(Gde.Leisure.Busyness.PlaceAt(x, y, Neighbourhoods, _net.LengthAround(x, y)), Skies(x, y));
-        return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time * _environment.CrowdFactor + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
+        var street = StreetCrowd(x, y);
+        return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time * _environment.CrowdFactor + street + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
+    }
+
+    private const double StreetReach = 90, StreetWidth = 14, SpawnAcross = 9;
+
+    // the extra walkers of the busy streets near a spot
+    private double StreetCrowd(double x, double y)
+    {
+        var sum = 0.0;
+        foreach (var street in BusyStreets.All)
+            sum += StreetWanted(street, x, y, out _);
+        return sum;
+    }
+
+    private double StreetWanted(BusyStreets.Street street, double x, double y, out int points)
+    {
+        points = 0;
+        var hour = BusyStreets.HourShare(street.Kind, _environment.Hour);
+        if (hour <= 0) return 0;
+        var metres = BusyStreets.Wanted(street, x, y, StreetReach, out points);
+        // without ways there is nothing to walk on (a small test world, a tile not there yet)
+        if (metres <= 0 || _net.LengthAround(x, y) <= 0) return 0;
+        var wet = 1 - 0.6 * Math.Clamp(_environment.Wetness, 0, 1);
+        return metres * hour * wet * _config.Density * StreetDensity * _environment.CrowdFactor;
+    }
+
+    private bool InBusyStreet(double x, double y)
+    {
+        foreach (var street in BusyStreets.All)
+            if (BusyStreets.HourShare(street.Kind, _environment.Hour) > 0.3 && BusyStreets.Distance(street, x, y) <= StreetWidth)
+                return true;
+        return false;
+    }
+
+    // puts walkers in the busy streets themselves: spread over every way round a player they would be lost. Returns how
+    // many all streets in reach want together, how many were there already and how many were added.
+    private (int Wanted, (int Count, int Added) There) FillStreets(double x, double y, int groups, bool free, SimContext context)
+    {
+        var random = context.Random;
+        var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
+        int all = 0, present = 0, added = 0;
+        foreach (var street in BusyStreets.All)
+        {
+            var wanted = (int)Math.Round(StreetWanted(street, x, y, out var points) * share);
+            if (wanted <= 0 || points == 0) continue;
+            var there = 0;
+            for (var i = 0; i < _high; i++)
+                if (_alive[i] && _role[i] != Role.Vignette && Sq(_x[i] - x) + Sq(_y[i] - y) <= Sq(StreetReach + StreetWidth)
+                    && BusyStreets.Distance(street, _x[i], _y[i]) <= StreetWidth)
+                    there++;
+            all += wanted;
+            present += Math.Min(there, wanted);
+            var want = wanted - there;
+            if (!free) want = Math.Min(want, 8);
+            var before = Count;
+            for (var attempt = 0; want > 0 && attempt < wanted * 12 && _freeCount > 0; attempt++)
+            {
+                var (px, py) = BusyStreets.Point(street, x, y, StreetReach, random.Below(points));
+                if (random.NextDouble() < 0.02) SpawnGroup(px, py, 0, SpawnAcross, Role.Group, free, context);
+                else want -= SpawnWalker(px, py, free, want, context, 0, SpawnAcross);
+            }
+            added += Count - before;
+        }
+        return (all, (present, added));
     }
 
     private void ManagePopulation(SimContext context)
@@ -87,13 +153,20 @@ public sealed partial class PedestrianSystem
             if (_role[i] == Role.Group) grouped++;
         }
 
+        // the busy streets have their own share of the crowd and are filled first; the rest of the target is for the
+        // other ways, so walkers elsewhere never take the place of those in a shopping street
+        var (wanted, there) = FillStreets(x, y, _foci, free, context);
+        var held = Math.Min(there.Count + there.Added, wanted);
+        crowd += there.Added - held;
+        target = Math.Max(0, target - wanted);
+
         if (crowd > target + 3)
         {
             for (var i = _high - 1; i >= 0 && crowd > target; i--)
             {
                 if (!_alive[i] || _role[i] != Role.Walker || _mood[i] != Mood.Walk || Focus(_x[i], _y[i]) != f) continue;
                 NearestPlayer(_x[i], _y[i], out var d);
-                if (d < 55 || InSight(_x[i], _y[i])) continue;
+                if (d < 55 || InSight(_x[i], _y[i]) || InBusyStreet(_x[i], _y[i])) continue;
                 Remove(i);
                 crowd--;
             }
@@ -107,7 +180,7 @@ public sealed partial class PedestrianSystem
         }
 
         var share = Rhythm.DayGroupShare(_environment.Hour, _environment.Day, _environment.Wetness);
-        if (grouped + 2 <= Math.Round(target * share)) SpawnGroup(x, y, 25, 110, Role.Group, free, context);
+        if (grouped + 2 <= Math.Round((target + wanted) * share)) SpawnGroup(x, y, 25, 110, Role.Group, free, context);
 
         var scale = Rhythm.NightlifeScale(_environment.Hour, _environment.Day);
         if (scale <= 0 || night >= Math.Round(18 * Math.Max(0.3, scale))) return;
@@ -145,10 +218,11 @@ public sealed partial class PedestrianSystem
     /// <summary>Where no walker appears.</summary>
     public Gde.Places.ClearZones? Cleared { get; set; }
 
-    private int SpawnWalker(double x, double y, bool free, int room, SimContext context)
+    private int SpawnWalker(double x, double y, bool free, int room, SimContext context, double near = -1, double far = 0)
     {
         var random = context.Random;
-        if (!_net.TryRandomPoint(x, y, free ? 6 : 30, free ? 100 : 125, random, out var edge, out var along)) return 0;
+        if (near < 0) (near, far) = (free ? 6 : 30, free ? 100 : 125);
+        if (!_net.TryRandomPoint(x, y, near, far, random, out var edge, out var along)) return 0;
         var (from, to) = (_net.From(edge), _net.To(edge));
         var f = along / _net.Length(edge);
         double px = _net.X(from) + (_net.X(to) - _net.X(from)) * f, py = _net.Y(from) + (_net.Y(to) - _net.Y(from)) * f;

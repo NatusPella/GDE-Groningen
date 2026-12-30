@@ -86,6 +86,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         /// <summary>The last blow: which way it threw and how.</summary>
         public Vector2 Blow;
         public RagdollKind BlowKind = RagdollKind.Collapse;
+        public bool Struck;
         public float BlowAge = 10, Using;
         /// <summary>What this walker has on or with them for the weather.</summary>
         public Gear Gear;
@@ -451,9 +452,39 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
 
+    /// <summary>
+    /// Set for a renderer of people who stand in the street and are not simulated: cars hit them. The channel keeps
+    /// the ids of the different views apart and must be the same on every computer.
+    /// </summary>
+    public static Gde.Breakables.BystanderSystem? Cars { get; set; }
+
+    /// <summary>0 for people no car can reach (indoors, a film, a preview).</summary>
+    public StreetChannel Channel { get; set; }
+
+    /// <summary>A renderer for people who stand or walk in the street.</summary>
+    public static CharacterRenderer CreateStreet(StreetChannel channel)
+    {
+        var renderer = Create();
+        renderer.Channel = channel;
+        return renderer;
+    }
+
     /// <summary>A person of this tick. Heading as the simulation has it: radians, 0 east, towards positive Y.</summary>
     public void Set(long id, WorldPos position, double heading, double speed, int seed, AgeGroup age = AgeGroup.Adult, CharacterAction action = CharacterAction.Move)
     {
+        Gde.Breakables.Bystander hit = default;
+        var struck = false;
+        if (Channel != StreetChannel.None && Cars is { } cars)
+        {
+            var key = (long)Channel << 56 ^ id;
+            cars.Present(key, position.X, position.Y);
+            // a police officer is downed by the police itself
+            if ((struck = cars.TryHit(key, out hit)) && Channel != StreetChannel.Police)
+            {
+                if (hit.Speed >= Gde.Pedestrians.PedestrianSystem.HitMinSpeed) (action, speed) = (CharacterAction.Down, 0);
+                else position = position with { X = hit.X, Y = hit.Y };
+            }
+        }
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
         person.Felt = null;
@@ -467,6 +498,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             (person.Seed, person.Age, person.Cast) = (seed, age, null);
         }
         else Update(person, position, heading, speed, seed, age, action);
+        if (struck && action == CharacterAction.Down && !person.Struck) Blow(person, hit.Nx, hit.Ny, DamageKind.Vehicle);
+        person.Struck = struck && action == CharacterAction.Down;
         person.Seen = _tick;
     }
 
@@ -1070,11 +1103,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (down)
         {
             if (body.Ragdoll.Rising) return Stand(person, body);
-            body.Ragdoll.Advance(delta, (x, z) =>
-            {
-                var (ground, water) = Surface!(new WorldPos(body.Anchor.X + x, body.Anchor.Y + z, body.Anchor.Height));
-                return ((float)(ground - body.Anchor.Height), water);
-            });
+            Advance(body, delta);
         }
         else
         {
@@ -1085,12 +1114,32 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         return true;
     }
 
+    // on its own: inside Fall the closure would be made for every person of every frame
+    private void Advance(CharacterRagdolls.Body body, float delta) => body.Ragdoll.Advance(delta, (x, z) =>
+    {
+        var (ground, water) = Surface!(new WorldPos(body.Anchor.X + x, body.Anchor.Y + z, body.Anchor.Height));
+        return ((float)(ground - body.Anchor.Height), water);
+    });
+
     private bool Stand(Person person, CharacterRagdolls.Body body)
     {
         _ragdolls.Release(body);
         person.Body = null;
         person.Anim.Force(person.Action == CharacterAction.Down ? AnimState.Knockdown : AnimState.Idle);
         return false;
+    }
+
+    // one delegate for everybody: a closure per near walker per frame fills the heap
+    private Func<Vector3, float>? _lift;
+    private Basis _liftTurned;
+    private WorldPos _liftAt;
+    private float _liftTall;
+
+    private float Lift(Vector3 foot)
+    {
+        var offset = _liftTurned * foot;
+        var there = Surface!(new WorldPos(_liftAt.X + offset.X, _liftAt.Y + offset.Z, _liftAt.Height));
+        return there.Water ? 0 : (float)(there.Ground - _liftAt.Height) / _liftTall;
     }
 
     private void Add(Person person, float blend, double originX, double originY, Vector3 eye, Vector3 forward, double delta)
@@ -1153,12 +1202,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             }
             Func<Vector3, float>? lift = null;
             if (Surface is { } surface && !p.Seated && !p.Knocked && !p.Airborne && !p.Jump && Math.Abs(world.Height - surface(world).Ground) < 0.3)
-                lift = foot =>
-                {
-                    var offset = turned * foot;
-                    var there = surface(new WorldPos(world.X + offset.X, world.Y + offset.Z, world.Height));
-                    return there.Water ? 0 : (float)(there.Ground - world.Height) / tall;
-                };
+            {
+                (_liftTurned, _liftAt, _liftTall) = (turned, world, tall);
+                lift = _lift ??= Lift;
+            }
             var row = _near.Pose(person.Id * 2 + (person.Player ? 1 : 0), look.Rig, person.Mix, lift, step);
             if (row >= 0)
             {

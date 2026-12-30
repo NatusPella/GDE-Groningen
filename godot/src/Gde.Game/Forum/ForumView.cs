@@ -101,7 +101,7 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
     private void Crowd(double delta, bool near, float foot, double originX, double originY, double clock)
     {
         if (!near && !_crowd) return;
-        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        if (_people is null) AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Forum));
         _crowd = near;
         _people.Begin();
         if (near)

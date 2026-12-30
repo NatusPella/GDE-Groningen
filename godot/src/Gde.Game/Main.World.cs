@@ -154,8 +154,8 @@ public partial class Main
             if (unit.Kind == PoliceUnitKind.Foot)
             {
                 if (CrewOut(PoliceFoot + unit.Id, 0, unit.Position, out var stepping)) CrewFigure(PoliceFoot + unit.Id, stepping, unit.Id);
-                else _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
-                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move);
+                else { _people.Channel = Characters.StreetChannel.Police; _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
+                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
@@ -168,16 +168,16 @@ public partial class Main
         {
             _people.Dress(Wardens + warden.Vehicle, WardenShirt, UniformTrousers);
             var writing = !warden.Leaving && warden.Writing > 0;
-            _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
-                writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move);
+            { _people.Channel = Characters.StreetChannel.Street; _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
+                writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
         }
         if (_session.Hitchhiker is { Waiting: { } thumb } hitch)
-            _people.Set(Hitchhikers, Grounded(thumb), 0, 0, hitch.Seed, AgeGroup.Adult, CharacterAction.Talk);
+            { _people.Channel = Characters.StreetChannel.Street; _people.Set(Hitchhikers, Grounded(thumb), 0, 0, hitch.Seed, AgeGroup.Adult, CharacterAction.Talk); _people.Channel = Characters.StreetChannel.None; }
         foreach (var rage in _session.Rage.Rages)
         {
             if (CrewOut(AngryDrivers + rage.Player.Value, rage.Car, rage.Position, out var stepping)) CrewFigure(AngryDrivers + rage.Player.Value, stepping, (int)rage.Car);
-            else _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
-                AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
+            else { _people.Channel = Characters.StreetChannel.Street; _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
+                AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move); _people.Channel = Characters.StreetChannel.None; }
         }
         CrewLeaving();
         var quake = _session.Services.Incidents.Quake;

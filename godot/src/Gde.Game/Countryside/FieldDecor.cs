@@ -219,6 +219,7 @@ public sealed class FieldDecor(Node3D parent, Func<double, double, float> height
                 : new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = s.Build(material), InstanceCount = Caps[i] };
             _meshes[i].VisibleInstanceCount = 0;
             _nodes[i] = new MultiMeshInstance3D { Multimesh = _meshes[i], CustomAabb = new Aabb(new Vector3(-1500, -20, -1500), new Vector3(3000, 100, 3000)) };
+            _nodes[i].AddToGroup(Effects.StreetSolids.Group);
             parent.AddChild(_nodes[i]);
         }
     }

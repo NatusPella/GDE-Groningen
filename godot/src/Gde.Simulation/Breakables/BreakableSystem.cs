@@ -145,6 +145,14 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         }
     }
 
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is not PlaceSolid place || place.Shape == SolidShape.None) return;
+        if (vehicles.VehicleOf(place.Player) is not { } v || !(Math.Abs(place.X - v.X) < 30 && Math.Abs(place.Y - v.Y) < 30)) return;
+        var prop = SolidShapes.Make(place.Shape, place.X, place.Y, place.Z, place.Heading, place.Radius, place.Half, place.Height);
+        if (!props.Has(prop)) props.Add(prop);
+    }
+
     public void Tick(SimContext context)
     {
         var players = context.Players;
@@ -204,7 +212,7 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         props.Near(x, y, 1.5, _near);
         foreach (var p in _near)
         {
-            if (p.Class.Soft || p.Class.Mass > KickMass || p.Class.Height > KickHeight || _broken.ContainsKey(p.Key)) continue;
+            if (p.Class.Soft || p.Class.CarsOnly || p.Class.Mass > KickMass || p.Class.Height > KickHeight || _broken.ContainsKey(p.Key)) continue;
             var reach = p.Class.Radius + 0.35;
             if (Distance2(p, x, y) <= reach * reach) Break(p, vx / speed, vy / speed, speed * 0.6, player.Id, context);
         }
@@ -256,7 +264,7 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         foreach (var p in _walk)
         {
             var c = p.Class;
-            if (c.Soft || feet > p.Z + c.Height - HopMargin || feet < p.Z - Below || _broken.ContainsKey(p.Key)) continue;
+            if (c.Soft || c.CarsOnly || feet > p.Z + c.Height - HopMargin || feet < p.Z - Below || _broken.ContainsKey(p.Key)) continue;
             if (pedestrian ? PropTable.PedPassable(c) : speed >= KickMin && c.Mass <= KickMass && c.Height <= KickHeight) continue;
             var reach = c.Radius + radius;
             double ex = 2 * p.Hx, ey = 2 * p.Hy, l2 = ex * ex + ey * ey, ax = p.X - p.Hx, ay = p.Y - p.Hy;
@@ -277,7 +285,7 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         {
             var c = p.Class;
             var top = p.Z + c.Height;
-            if (c.Soft || top < feet + 0.3 || feet < p.Z - 2 || _broken.ContainsKey(p.Key)) continue;
+            if (c.Soft || c.CarsOnly || top < feet + 0.3 || feet < p.Z - 2 || _broken.ContainsKey(p.Key)) continue;
             double ex = 2 * p.Hx, ey = 2 * p.Hy, l2 = ex * ex + ey * ey, ax = p.X - p.Hx, ay = p.Y - p.Hy;
             var t = l2 > 1e-12 ? Math.Clamp(((x - ax) * ex + (y - ay) * ey) / l2, 0, 1) : 0;
             var reach = c.Radius + radius;
@@ -333,6 +341,8 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
             v.X -= nx * depth;
             v.Y -= ny * depth;
             if (vn > 0) Collision.SetVelocity(v, vx - nx * vn * 1.2, vy - ny * vn * 1.2);
+            // what does not give way costs bodywork, as a wall does
+            if (vn > 1.5) vehicles.Bump(v, Math.Min(25, (vn - 1.5) * 2), context);
         }
     }
 
