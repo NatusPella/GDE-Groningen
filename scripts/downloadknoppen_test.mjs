@@ -33,7 +33,8 @@ ok(/downloadKnoppen : directeKnoppen\)\(start, manifest\)/.test(fs.readFileSync(
 const echt = directeKnoppen(pagina, fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8'));
 const echteLinks = JSON.parse(fs.readFileSync(new URL('../update/latest.json', import.meta.url), 'utf8')).downloads || {};
 for (const [blok, sleutel] of [['pf-windows', 'windows'], ['pf-macos', 'mac'], ['pf-linux', 'linux'], ['pf-android', 'android']]) {
-  if (echteLinks[sleutel]) ok(href(echt, blok).includes('/download/'), `met het echte update/latest.json krijgt ${blok} een directe downloadlink`);
+  // a platform whose game needs the separate data files points at the release page (/tag/), by design of update_manifest.mjs
+  if (echteLinks[sleutel]) ok(href(echt, blok) === echteLinks[sleutel], `met het echte update/latest.json wijst ${blok} naar de link uit het manifest`);
 }
 ok(!echt.includes(RELEASES_LATEST), 'de gebouwde keuzepagina bevat geen /releases/latest');
 console.log(`downloadknoppen_test: ${n} controles in orde`);
