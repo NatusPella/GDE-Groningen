@@ -158,7 +158,8 @@ export function godotLines() {
   for (const id of ids(/^audio\.talk\.cowSays\./)) add('radio', 'Koe Grietje', T[id]);
   for (const id of ids(/^audio\.news\./)) add('radio', 'radio', T[id], 'text');
   const moments = read('godot/data-src/economy/moments.json');
-  for (const [script, who] of Object.entries(moments)) who.forEach((w, i) => add('career', name(w), T[`eco.career.${script}.${i}`]));
+  for (const [script, who] of Object.entries(moments))
+    for (const [i, w] of who.entries()) add('career', name(w), T[`eco.career.${script}.${i}`]);
   for (const lines of Object.values(voice.pools))
     for (const l of lines) {
       const who = l.w.split(',')[0];
