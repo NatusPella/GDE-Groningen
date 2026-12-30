@@ -194,7 +194,8 @@ public partial class Hud : CanvasLayer
         if (settings.MarkerShapes) UiTheme.ExtraShapes = true;
         UiTheme.ReducedMotion = settings.ReduceMotion;
         UiMotion.Still = settings.StillInterface;
-        UiTheme.UseText(GetTree().Root, (float)settings.TextFactor);
+        var window = GetTree().Root;
+        UiTheme.UseText(window, (float)Gde.Ui.ScreenLayout.TextFactor(window.Size.X, window.Size.Y, settings.UiScale, settings.TextFactor));
         UiTheme.UseCalm(settings.CalmPrint);
         if (GameInput.Shared is { } input) input.ReduceMotion = settings.ReduceMotion;
         _view.Refresh(true);

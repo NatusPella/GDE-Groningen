@@ -139,6 +139,8 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
 
         Clear(_places);
         _side.Visible = places.Count > 1;
+        // large text makes the words wider; the rail grows with them
+        _side.CustomMinimumSize = new Vector2(PlacesWide * Math.Max(1, UiTheme.TextFactor * 0.85f) + 18, 0);
         foreach (var place in places)
         {
             var row = UiTheme.Row(9);

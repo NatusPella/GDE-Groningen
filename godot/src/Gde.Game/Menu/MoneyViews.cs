@@ -207,7 +207,7 @@ public partial class Main
     private Control FailView(FailPages fail)
     {
         var content = _session.StoryContent;
-        var title = content.IndexOf(fail.Step) is var i && i >= 0 ? Word(content.Steps[i].Title) : Word("story.ui.failed");
+        var title = content.IndexOf(fail.Step) is var i && i >= 0 ? Word(content.Steps[i].Title) : Word("story.ui.failed.again");
         var buttons = new List<Button>
         {
             Menu.Kit.Main("arrow-clockwise", Word("ui.i.fail.retry"), () => RetryStep(fail.Step, false)),
@@ -217,7 +217,7 @@ public partial class Main
             buttons.Add(UiKit.Knob("fast-forward", Word("ui.tile.skip"), () => { Choose(new SkipStoryStep(Me)); _sheet?.Close(); }));
         buttons.Add(UiKit.Knob("clock", Word("story.ui.later"), () => _sheet?.Close()));
         var card = UiKit.PhotoCard(Menu.Kit.Photo("achtervolging"), "x-circle", title,
-            fail.Reason is { } reason ? Word(reason.Id) : "", null, [.. buttons]);
+            Word(fail.Reason?.Id ?? "story.ui.failed.noreason"), null, [.. buttons]);
         card.CustomMinimumSize = new Vector2(0, 660);
         return card;
     }

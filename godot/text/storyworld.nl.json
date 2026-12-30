@@ -27,6 +27,8 @@
  "story.ui.opening": "Het begin van het verhaal",
  "story.ui.replay": "Terugkijken",
  "story.ui.failed": "Mislukt",
+ "story.ui.failed.again": "Nog een poging?",
+ "story.ui.failed.noreason": "Dit ging niet zoals de bedoeling was.",
  "story.ui.retry": "Opnieuw proberen",
  "story.ui.retry.help": "Opnieuw met lichte hulp",
  "story.ui.help.explain": "Lichte hulp: meer tijd, een ruimere meter en wie je achtervolgt ontsnapt later.",
