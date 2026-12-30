@@ -110,7 +110,7 @@ public partial class Main
                     var lorry = _lorries[seen];
                     var range = lorry is { Visible: true } ? ChainTrucks.DropRange : ChainTrucks.ShowRange;
                     if (Math.Abs(x - FocusX) > range || Math.Abs(y - FocusY) > range) continue;
-                    lorry ??= _lorries[seen] = Lorry();
+                    if (lorry is null) AddChild(lorry = _lorries[seen] = Lorry());
                     var turn = Math.Atan2(b.X - a.X, b.Y - a.Y) + (back ? Math.PI : 0);
                     lorry.Visible = true;
                     lorry.Position = Scene(x, y, _session.World.Terrain!.TerrainHeight(x, y));
@@ -124,7 +124,7 @@ public partial class Main
     }
 
     // a tractor unit with its trailer, nose towards +Z
-    private Node3D Lorry()
+    private static Node3D Lorry()
     {
         var node = new Node3D();
         var unit = ModelRegister.Vehicle("vrachttrekker", new Color(0.2f, 0.42f, 0.3f));
@@ -133,7 +133,6 @@ public partial class Main
         trailer.Position = new Vector3(0, 0, -3.2f);
         node.AddChild(unit);
         node.AddChild(trailer);
-        AddChild(node);
         return node;
     }
 

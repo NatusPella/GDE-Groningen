@@ -34,7 +34,9 @@ public partial class Main
         UiZones.Adopt(_forumPrompt, UiZone.Bottom);
     }
 
-    private double ForumFoot => _session.World.GroundHeight(ForumPlan.CentreX, ForumPlan.CentreY);
+    // read once: the camera asks every frame, also from the other side of the province
+    private double ForumFoot => _forumFoot ??= _session.World.GroundHeight(ForumPlan.CentreX, ForumPlan.CentreY);
+    private double? _forumFoot;
 
     /// <summary>Whether somebody at this spot and height is in or on the Forum.</summary>
     private bool InForum(double x, double y, double z)

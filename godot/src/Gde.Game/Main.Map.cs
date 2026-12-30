@@ -295,7 +295,8 @@ public partial class Main
                 continue;
             }
             var turn = map.Turns[i];
-            var arrow = _arrows[i] ??= NewArrow();
+            var arrow = _arrows[i] ?? NewArrow();
+            if (_arrows[i] is null) AddChild(_arrows[i] = arrow);
             var (x, y) = (turn.X + Math.Cos(turn.Heading) * 4, turn.Y + Math.Sin(turn.Heading) * 4);
             arrow.Visible = true;
             arrow.Position = Scene(x, y, _session.World.GroundHeight(x, y) + 1.7);
@@ -316,7 +317,7 @@ public partial class Main
             foreach (var v in (ReadOnlySpan<Vector3>)[new(1, 0, 0), new(-0.7f, 0, 0.8f), new(-0.7f, 0, -0.8f)]) tool.AddVertex(v);
             _arrowMesh = tool.Commit();
         }
-        var arrow = new MeshInstance3D
+        return new MeshInstance3D
         {
             Mesh = _arrowMesh,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -326,8 +327,6 @@ public partial class Main
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             },
         };
-        AddChild(arrow);
-        return arrow;
     }
 
     private string Fill(string key, params object[] args) => string.Format(T(key), args);

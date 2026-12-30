@@ -18,7 +18,7 @@ public partial class Main
     private void SetupStreet()
     {
         AddChild(_street = new StreetView(_session));
-        AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y), (x, y) => _session.World.Terrain!.OnCarriageway(x, y), Path.Combine(_session.GameDirectory, "data", "mapillary_meubilair.json.gz")));
+        AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y), (x, y) => _session.World.Terrain!.OnCarriageway(x, y), TilesIn, Path.Combine(_session.GameDirectory, "data", "mapillary_meubilair.json.gz")));
         _streamer.Signals = _signals;
         AddChild(_homeMark = HomeMark());
     }
@@ -230,5 +230,13 @@ public partial class Main
         for (var i = _session.StoryContent.IndexOf(step); i >= 0 && i < steps.Length; i++)
             if (_session.Story.IsDone(player, steps[i].Id) && !steps[i].Side) return true;
         return _session.Story.IsDone(player, step);
+    }
+
+    // takes in what has been read: the screen of a guest runs no tick that would
+    private bool TilesIn(double x, double y)
+    {
+        var terrain = _session.World.Terrain!;
+        terrain.TakeRequested();
+        return terrain.Ready(x, y);
     }
 }

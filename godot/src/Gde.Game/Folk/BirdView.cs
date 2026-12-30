@@ -75,7 +75,7 @@ public sealed partial class BirdView(GameSession session) : Node3D
         }
     }
 
-    private static Node3D Shape(MeadowBird kind)
+    internal static Node3D Shape(MeadowBird kind)
     {
         var node = new Node3D();
         var (body, wings) = ModelRegister.MeadowBird(kind);

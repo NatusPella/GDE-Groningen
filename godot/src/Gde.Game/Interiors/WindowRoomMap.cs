@@ -38,6 +38,8 @@ public sealed partial class WindowRoomMap(GameSession session, Func<Core.WorldPo
         if ((_wait -= delta) > 0) return;
         _wait = Every;
         var at = focus();
+        // the doors stand on ground that may still be read after a jump
+        if (session.World.Terrain is { } terrain && !(terrain.Ready(at.X - Reach, at.Y - Reach) & terrain.Ready(at.X + Reach, at.Y + Reach))) return;
         var surroundings = session.InteriorSurroundings;
         var hour = surroundings.Hour;
         var state = ((int)Math.Floor(hour * 4), surroundings.Buildings.All.Count);

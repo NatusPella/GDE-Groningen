@@ -94,6 +94,19 @@ public sealed partial class VehicleDoorView : Node3D
         node.Root.QueueFree();
     }
 
+    /// <summary>One triangle in each finish of a door, so that its shaders are made before the first door opens.</summary>
+    public IEnumerable<Node3D> Finishes()
+    {
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetNormal(Vector3.Back);
+        tool.SetColor(Colors.White);
+        foreach (var corner in (ReadOnlySpan<Vector3>)[Vector3.Zero, Vector3.Up, Vector3.Right]) tool.AddVertex(corner);
+        var mesh = tool.Commit();
+        foreach (var finish in (StandardMaterial3D[])[Skin(0.4f), Skin(0.1f, true), _lining])
+            yield return new MeshInstance3D { Mesh = mesh, MaterialOverride = finish };
+    }
+
     /// <summary>What the body does in a pose, for the figure renderer.</summary>
     public static (CharacterAction Action, double Speed) ActionOf(in BoardPose pose) => pose.Phase switch
     {

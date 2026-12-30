@@ -84,11 +84,16 @@ public sealed class GameWorld : IVehicleWorld
     public double SpeedCap(double x, double y, double z) => Terrain?.SpeedCap(x, y, z) ?? double.PositiveInfinity;
     public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => Terrain?.Dock(x, y, z);
 
+    // wider than the garage and its ramp
+    private const double ForumAround = 250;
+
     public int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found)
     {
         // below the street there is no traffic, only the walls of the level
-        if (Terrain is null) return Obstacles(x, y, radius, found);
-        var foot = Terrain.TerrainHeight(Gde.Forum.ForumPlan.CentreX, Gde.Forum.ForumPlan.CentreY);
+        // far from the Forum its height is not asked: a vehicle at the other end would read the city tile for it
+        if (Terrain is null || Math.Abs(x - Gde.Forum.ForumPlan.CentreX) > ForumAround || Math.Abs(y - Gde.Forum.ForumPlan.CentreY) > ForumAround)
+            return Obstacles(x, y, radius, found);
+        var foot = Terrain.ForumFoot;
         if (z - foot <= Gde.Forum.ForumGarage.Under && Gde.Forum.ForumGarage.Contains(x, y, z - foot))
             return Terrain.ObstaclesFor(x, y, z, radius, found);
         var count = Obstacles(x, y, radius, found);

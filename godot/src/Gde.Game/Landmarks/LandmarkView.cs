@@ -150,6 +150,7 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
 
     private readonly Landmark[] _all = [new Station(), new Museum(), new Academy(), new Stadium()];
     private Node3D?[] _far = [], _near = [], _inside = [];
+    private readonly double?[] _heights = new double?[4];
 
     private static ShaderMaterial? _material, _indoor;
     private static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://Landmarks/landmark.gdshader") };
@@ -197,7 +198,9 @@ public sealed partial class LandmarkView(Func<double, double, double> ground, Ha
         for (var i = 0; i < _all.Length; i++)
         {
             var landmark = _all[i];
-            var at = new Vector3((float)(landmark.X - originX), (float)ground(landmark.X, landmark.Y), (float)(landmark.Y - originY));
+            // asked once, or the tiles under it are read again from wherever the player is (see MarktView)
+            var height = _heights[i] ??= ground(landmark.X, landmark.Y);
+            var at = new Vector3((float)(landmark.X - originX), (float)height, (float)(landmark.Y - originY));
             var distance = Math.Sqrt(Math.Pow(x - landmark.X, 2) + Math.Pow(y - landmark.Y, 2));
             if (distance < NearTo && _near[i] is null) Build(i);
             _far[i]!.Visible = _near[i] is null || distance >= NearTo;

@@ -19,7 +19,7 @@ public partial class Main
         // from a helm the arrows are bigger and farther apart, and they lie on the water
         var (first, step, size) = boat is null ? (FirstChevron, ChevronStep, ChevronOnFoot) : (12.0, 9.0, 2.4f);
         var route = show && (!_driving || boat is not null) && !UnderRoof && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
-        _chevrons ??= MakeGuide();
+        if (_chevrons is null) AddChild(_chevrons = MakeGuide());
         var shown = 0;
         if (route.Points is { } points)
         {
@@ -47,7 +47,7 @@ public partial class Main
         _chevrons.Multimesh.VisibleInstanceCount = shown;
     }
 
-    private MultiMeshInstance3D MakeGuide()
+    private static MultiMeshInstance3D MakeGuide()
     {
         // a flat chevron that points along +z
         var mesh = new SurfaceTool();
@@ -63,8 +63,6 @@ public partial class Main
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
         var arrows = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh.Commit(), InstanceCount = Chevrons, VisibleInstanceCount = 0 };
-        var node = new MultiMeshInstance3D { Multimesh = arrows, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        AddChild(node);
-        return node;
+        return new MultiMeshInstance3D { Multimesh = arrows, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 }

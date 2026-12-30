@@ -144,10 +144,11 @@ public static class RulesCodeTests
 
     // the runtime collects by itself; asked for after every journey it was some 40 whole collections in ten minutes
     [Test]
-    public static void TheWholeHeapIsOnlyCollectedAtTheFirstLoad()
+    public static void ALaterLoadCollectsBesideTheGame()
     {
         var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
-        if (!warm.Contains("CollectAt && !_warmed)", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs ruimt weer na elke keer laden alles op");
+        if (!warm.Contains("GCCollectionMode.Forced, false)", StringComparison.Ordinal) || warm.Split("GCCollectionMode.Aggressive").Length != 2)
+            throw new Exception("Main.Warm.cs ruimt na later laden niet meer naast het spel op");
     }
 
     // the first implement, field or herd somebody bought compiled its pipelines in the middle of play
@@ -156,6 +157,55 @@ public static class RulesCodeTests
     {
         var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
         if (!warm.Contains("Warmup.Bought(", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt niet op wat na een aankoop in de wereld komt");
+    }
+
+    // the first goal somebody set compiled the pipelines of the marks that show the way
+    [Test]
+    public static void TheWayToAGoalIsWarmed()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        if (!warm.Contains("Concat(GoalMarks())", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt de wegwijzers niet op");
+    }
+
+    // a fixed spot in the city asked every frame from far away read its tiles from disk again after each time they were
+    // dropped, with the game waiting: frames of half a second in the jobs on the coast
+    [Test]
+    public static void TheHeightOfAFixedSpotIsAskedOnce()
+    {
+        foreach (var (file, once) in new[]
+        {
+            ("Markt/MarktView.cs", "built.Height ??= ground("), ("Landmarks/LandmarkView.cs", "_heights[i] ??= ground("),
+            ("Forum/ForumView.cs", "_foot ??= ground("), ("Folk/FolkView.cs", "if (near) node.Position = Scene(ground(spot)"), ("Main.Forum.cs", "_forumFoot ??= "), ("Effects/WorldEffects.cs", "_towerFoot ??= "),
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
+            if (!text.Contains(once, StringComparison.Ordinal)) throw new Exception($"{file} vraagt de hoogte van een vaste plek weer elk beeld");
+        }
+    }
+
+    // after a jump the views asked for ground that was still on disk, and the traffic and the lights far from the
+    // player read tiles that had just been dropped: each question stood the game still until its tile was in
+    [Test]
+    public static void NothingWaitsForATileAfterAJumpOrFarAway()
+    {
+        foreach (var (file, kept) in new[]
+        {
+            ("Main.cs", "!_ready && _land && !_session.TerrainReady("), ("GameWorld.cs", "Terrain.ForumFoot"),
+            ("Street/SignalLamps.cs", "_built != network && Loaded(network)"), ("Main.Hud.cs", "terrain.IsLoaded(i, j) ? at : Focus"),
+            ("Interiors/WindowRoomMap.cs", "terrain.Ready("), ("Main.Warm.cs", "Concat(OnTheRoad())"),
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
+            if (!text.Contains(kept, StringComparison.Ordinal)) throw new Exception($"{file} wacht weer op een tegel of warmt niet meer op");
+        }
+    }
+
+    // a sound read from disk at its first use held up a frame
+    [Test]
+    public static void TheSoundEffectsAreReadAhead()
+    {
+        var director = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Audio", "AudioDirector.cs"));
+        if (!director.Contains("_clips.ReadAhead(\"sfx\")", StringComparison.Ordinal)) throw new Exception("De geluidjes worden weer pas bij het eerste gebruik van schijf gelezen");
     }
 
     [Test]

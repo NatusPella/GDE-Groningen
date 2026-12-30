@@ -12,7 +12,7 @@ namespace Gde.Game.Street;
 /// has an arrow head. Cyclists and pedestrians have their own posts with a push button. The posts stand where
 /// <see cref="SignalPlacement"/> puts them: on the pictured spot, else right of the stop line.
 /// </summary>
-public sealed partial class SignalLamps(Func<double, double, double> ground, Func<double, double, bool> paved, string? pictures = null) : Node3D
+public sealed partial class SignalLamps(Func<double, double, double> ground, Func<double, double, bool> paved, Func<double, double, bool> loaded, string? pictures = null) : Node3D
 {
     private const double Reach = 220;
     private const int Most = 1024;
@@ -119,12 +119,15 @@ public sealed partial class SignalLamps(Func<double, double, double> ground, Fun
     /// <param name="time">The clock of the traffic, seconds: the same on host and guest.</param>
     public void UpdateFrame(TrafficNetwork network, double time, double originX, double originY, double focusX, double focusY)
     {
-        if (_built != network)
+        if (_built != network && Loaded(network))
         {
             _pictured ??= pictures is not null && System.IO.File.Exists(pictures) ? StreetPictureData.Read(pictures) : [];
             (_posts, _lines) = SignalPlacement.Plan(network, _pictured, paved);
             (_built, _placed) = (network, (double.NaN, 0, 0, 0));
         }
+        // until the ground under a new network is in, the lights of the old one stay
+        if (_built is null) return;
+        network = _built;
         if (double.IsNaN(_placed.X) || originX != _placed.OriginX || originY != _placed.OriginY || Math.Abs(focusX - _placed.X) + Math.Abs(focusY - _placed.Y) > 25)
             Stand(network, originX, originY, focusX, focusY);
         var (lamps, arrows) = (0, 0);
@@ -159,6 +162,14 @@ public sealed partial class SignalLamps(Func<double, double, double> ground, Fun
         }
         _lamps.VisibleInstanceCount = lamps;
         _arrows.VisibleInstanceCount = arrows;
+    }
+
+    // planning looks at the road under every post: all tiles are asked for at once, none is waited for
+    private bool Loaded(TrafficNetwork network)
+    {
+        var ready = true;
+        foreach (var at in network.Signals.Controllers) ready &= loaded(at.X, at.Y);
+        return ready;
     }
 
     // over a main road the post carries an arm with a head above the lane; the arm reaches from the kerb to the left of the traffic
