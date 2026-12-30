@@ -39,6 +39,26 @@ public sealed partial class WardrobeSystem
     /// <summary>What is seen: the temporary outfit first, then the story look, then the own clothes.</summary>
     public IReadOnlyDictionary<string, string> EffectiveWorn(PlayerId player) => Seen(Get(player), ownScreen: true);
 
+    /// <summary>A number that changes when <see cref="EffectiveWorn"/> does. The police ask for it in the tick, so
+    /// in one's own clothes it is made without building the outfit.</summary>
+    public int LookHash(PlayerId player)
+    {
+        var s = Get(player);
+        var hash = 17;
+        if (s.Temporary?.Worn is null && s.Story is null)
+        {
+            var closet = s.Closet;
+            foreach (var (slot, piece) in closet.Worn)
+                if (slot != ClothingRules.Hair && slot != ClothingRules.Body) hash ^= Pair(slot, piece);
+            return hash ^ Pair(ClothingRules.Hair, closet.Hair) ^ Pair(ClothingRules.Body, closet.Body);
+        }
+        foreach (var (slot, piece) in EffectiveWorn(player)) hash ^= Pair(slot, piece);
+        return hash;
+    }
+
+    private static int Pair(string slot, string piece) =>
+        HashCode.Combine(slot.GetHashCode(StringComparison.Ordinal), piece.GetHashCode(StringComparison.Ordinal));
+
     private Dictionary<string, string> Seen(State s, bool ownScreen)
     {
         var closet = s.Closet;
