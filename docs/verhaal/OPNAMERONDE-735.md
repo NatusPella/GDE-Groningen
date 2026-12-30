@@ -1,6 +1,6 @@
 # Opnameronde #735: de definitieve lijst en het runbook
 
-De TTS-techniek staat klaar (#689: alles via de LiteLLM-gateway). Dit is de **inhoud en
+De TTS-techniek staat klaar (sinds 30-12 alles via OpenRouter). Dit is de **inhoud en
 de planning** van de laatste opnameronde: welke regels nog moeten, in welke volgorde, met
 welke commando's, en wat alleen de eigenaar kan doen. Er is in deze sessie **niets
 opgenomen** en er is **geen sleutel gebruikt**.
@@ -38,14 +38,14 @@ staat per stap en scène, met de stem waaronder de regel moet worden opgenomen; 
 speeluren (M00-M03) staan bovenaan. `node scripts/opnamelijst.mjs --check` faalt als het
 bestand achterloopt op `game/storydata/script.json`.
 
-**Per clip, met bron, stem, bestandsnaam en LiteLLM-commando.** Voor de uitvoering is er één
+**Per clip, met bron, stem, bestandsnaam en OpenRouter-commando.** Voor de uitvoering is er één
 regel per clip, gegenereerd uit dezelfde bronnen:
 
 - `docs/verhaal/TTS-OPNAMELIJST-735.md` — overzicht: de klaarstaande clips per scène, de
   wachtende regels per stap en de technische laadhint als aparte beslissing.
 - `docs/verhaal/TTS-OPNAMELIJST-735.jsonl` — één regel per clip met `source`, `speaker`,
   `voice`, `file`, `endpoint`, `model` en (voor de klaarstaande clips) de exacte `curl` met
-  `$LITELLM_API_KEY` uit de omgeving; wachtende regels hebben `reason` (`stemkeuze` of
+  `$OPENROUTER_API_KEY` uit de omgeving; wachtende regels hebben `reason` (`stemkeuze` of
   `spreektekst`) en nog geen commando.
 - `node scripts/tts_opnamelijst.mjs --check` faalt als deze lijst achterloopt op de wachtrij
   of `script.json`.
@@ -57,11 +57,10 @@ regel per clip, gegenereerd uit dezelfde bronnen:
 Zet in `.env` in de repo-root (staat in `.gitignore`; nooit committen, nooit printen):
 
 ```bash
-LITELLM_API_KEY=sk-...            # de virtuele sleutel van de LiteLLM-gateway
-# optioneel: LITELLM_BASE_URL=https://litellm.natuspella.nl
+OPENROUTER_API_KEY=sk-or-...
 ```
 
-`python scripts/gemini_tts.py` toont daarna gateway, pad en of het model in de lijst staat
+`python scripts/gemini_tts.py` toont daarna pad en model
 (zonder de sleutelwaarde te tonen). Zonder sleutel werkt alleen de droogloop.
 
 ### 1. Nu opnemen: de wachtrij (nu 0 jobs: alles is opgenomen)
@@ -85,8 +84,8 @@ node scripts/voice_coverage.mjs --quiet         # moet groen blijven
 node scripts/tts_opnamelijst.mjs                # de lijst per clip verversen
 ```
 
-Elke clip wordt gelogd in het `tts.json` van zijn map met `model`, `via: litellm` en de
-kosten uit de gateway (`x-litellm-response-cost`, anders de audiolengte-terugval). De
+Elke clip wordt gelogd in het `tts.json` van zijn map met `model`, `via: openrouter`; de
+kosten worden uit de audiolengte geschat. De
 clips worden getrimd en op -18 LUFS gezet; `ffmpeg`/`ffprobe` moeten in het pad staan.
 
 ### 2. Groningse spreekteksten: 20 regels (menselijke controle verplicht)

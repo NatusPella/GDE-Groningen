@@ -38,7 +38,12 @@ public partial class Main
         var screen = new CreatorScreen(creator, _texts) { Single = true, CanGoBack = false, ChoosesWho = hero == Hero.Anita && !_hud.InSession };
         _hud.ShowOwnCreator(screen, () =>
         {
-            foreach (var command in creator.Commands(player, was)) Send(command);
+            // chosen over a film that holds the world still: it takes effect at once, so the film goes on in those clothes
+            var commands = creator.Commands(player, was).ToList();
+            foreach (var command in commands) Choose(command);
+            // left as they are is an answer too: a game saved after this does not ask again
+            if (!commands.OfType<CreateCharacterCommand>().Any(c => c.Hero == hero) && !_session.Wardrobe.Created(player, hero))
+                Choose(new CreateCharacterCommand(player, hero, new Dictionary<string, string>()));
         });
     }
 }

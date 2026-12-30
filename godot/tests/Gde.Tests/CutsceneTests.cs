@@ -133,7 +133,25 @@ public static class CutsceneTests
                 if (inside) bad[film.Name] = bad.GetValueOrDefault(film.Name) + 1;
             }
         }
-        // the films of the opening are written by opening.mjs, which keeps no camera tracks; they are checked on screen
+        // the films of the opening are written by opening.mjs, which keeps no tracks: their cameras are sampled here
+        foreach (var film in Gde.Cutscenes.CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All)
+        {
+            if (!film.Id.StartsWith("opening-", StringComparison.Ordinal) || film.Place is not { } place) continue;
+            var staged = new Gde.Cutscenes.Choreography(film);
+            var (sin, cos) = Math.SinCos(place.Facing);
+            for (var t = 0.0; t < film.Duration; t += 0.5)
+            {
+                var at = staged.Camera(t).At;
+                if (at.H >= 6) continue;
+                var (x, y) = (place.X + at.F * cos - at.S * sin, place.Y + at.F * sin + at.S * cos);
+                var (i, j) = WorldIndex.TileOf(x, y);
+                var inside = false;
+                for (var di = -1; di <= 1 && !inside; di++)
+                    for (var dj = -1; dj <= 1 && !inside; dj++)
+                        inside = Buildings((i + di, j + dj)).Any(ring => Contains(ring, x, y));
+                if (inside) bad[film.Id] = bad.GetValueOrDefault(film.Id) + 1;
+            }
+        }
         Check.Equal(films.Values.Count(f => f.TryGetProperty("place", out _) && !f.Text("id").StartsWith("opening-", StringComparison.Ordinal)), cameras.EnumerateObject().Count(), "placed films without a camera track:");
         Check.That(bad.Count == 0, "camera in a building (film: samples): " + string.Join(", ", bad.Select(b => $"{b.Key}: {b.Value}")));
     }

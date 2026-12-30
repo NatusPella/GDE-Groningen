@@ -99,12 +99,4 @@ export const OPENING = {
     tammo('Honderdvijftig euro. Vandaag.', 'tammo/honderdvijftig_euro_vandaag_86b668e1.mp3'),
     tessa('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3'),
   ],
-  // on the Vismarkt, when the Escapade gives up
-  'h1-band': [
-    tessa(
-      'Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band.',
-      'anita/een_streamer_betaalt_honderdvijf_09c09484.mp3',
-    ),
-    tessa('Dus we lenen een bakkie. Rijden, niet praten.', 'anita/dus_we_lenen_een_bakkie_rijden_n_7a0fd0fd.mp3'),
-  ],
 };

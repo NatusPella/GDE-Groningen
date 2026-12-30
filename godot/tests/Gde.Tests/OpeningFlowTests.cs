@@ -93,7 +93,9 @@ public static class OpeningFlowTests
             Check.That(film.Travels, $"{film.Id} does not load the world where it plays");
             Check.That(film.Lines.All(l => l.At + l.Dur <= film.Duration), $"{film.Id} ends before its lines do");
         }
-        Check.That(films.Single(f => f.Interactive).Shots.All(s => s.Shot == "seat"), "the ride has one point of view");
+        // from the seat all the way, but for the one look over the roofs at the tower the driver names
+        var ride = films.Single(f => f.Interactive).Shots;
+        Check.That(ride.All(s => s.Shot is "seat" or "crane") && ride.Count(s => s.Shot == "crane") == 1, "the ride has one point of view, but for the tower");
     }
 
     [Test]

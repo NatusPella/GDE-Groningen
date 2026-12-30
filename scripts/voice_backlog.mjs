@@ -215,7 +215,7 @@ w();
 w("1. **Registreren (klaar op 21-11):** de bronnen staan in `scripts/voicelines_collect.mjs` (doelregels van missions_nieuw.js en missions_akte2/4/5/6.js naar de hints-bank met `hintWho`, keuzevragen en terugkeervignetten naar de lines-bank, de drie Rikus-regels uit PENDING_TTS).");
 w("2. **Groningse spreektekst voor Tammo en de NPC's** (klaar op 21-11, 167 regels in `scripts/gronings_spoken.json`): door een agent geschreven zonder kenner; een kenner loopt ze na (#357). De woorden staan als twijfel in `scripts/dialect_woorden.json`.");
 w("3. **De spreker \"Tessa\" van de terugkeervignetten** (klaar op 21-11): een alias-tabel in `game/js/voicebank.js` (`SPEAKER_ALIAS`: Tessa naar Anita, Berend naar Berend Bos, Jelle naar Jelle Terpstra); de opnames blijven onder de stemnaam staan.");
-w('4. **Sleutel:** `LITELLM_API_KEY` in de omgeving of in de eigen `.env` van de eigenaar; een agent leest die niet. Route en model: `google/gemini-3.8-flash-lite-tts` via `litellm.natuspella.nl` (ADR 0019: nooit Flash).');
+w('4. **Sleutel:** `OPENROUTER_API_KEY` in de omgeving of in de eigen `.env` van de eigenaar; een agent leest die niet. Route en model: `google/gemini-3.8-flash-lite-tts` via OpenRouter (ADR 0019: nooit Flash).');
 w();
 w('## 8. Aanbevolen volgorde in drie batches');
 w();
@@ -231,7 +231,7 @@ w(`Alles samen ${bt(alles)}. Ter vergelijking: het hele nieuwe verhaal kostte op
 w();
 w('### Commando\'s per batch (niet uitgevoerd)');
 w();
-w("Draai ze in deze volgorde, op een schone werkboom. De droogloop vraagt geen sleutel en schrijft niets. Een run die door de gateway wordt afgeremd (429 'All deployments in cooldown') kan worden hervat: `tts_lines.py` slaat wat al is ingesproken over.");
+w("Draai ze in deze volgorde, op een schone werkboom. De droogloop vraagt geen sleutel en schrijft niets. Een run die door de route wordt afgeremd (429) kan worden hervat: `tts_lines.py` slaat wat al is ingesproken over.");
 w();
 const budget = (rs) => Math.max(0.25, Math.ceil(sum(rs).usd * 2 * 4) / 4).toFixed(2);
 for (const n of [1, 2, 3]) {
@@ -256,7 +256,7 @@ w('- **Groen is geen dekking:** `voice_coverage` kijkt alleen naar wat is geregi
 w('- **Een andere letter maakt een regel stil:** wordt een bronregel na de opname herschreven, dan is de clip weg (sleutel `<stem>|<tekst>`). Eerst de tekst vastzetten (batch 1 en 2 pas na de tekstcontrole van punt 5).');
 w('- **Gronings voor Tammo:** zonder spreektekst stopt `tts_lines.py` met een KeyError; de regels staan dan als "GEBLOKKEERD" in de droogloop.');
 w('- **Afspelen is niet bekeken:** of de terugkeerscène en de doelkaart de nieuwe clips goed afspelen (duur, volgorde, `plannedVoiceLines`) is niet getest; dit rapport gebruikt alleen de bron. Na een batch: één Electron-run met `--story-test` en luisteren naar de eerste scènes.');
-w('- **Kosten en tegoed:** de gateway rekent per clip; de schatting is grof. De eerdere beperking (AI Studio: 100 aanvragen per dag, 29-10) geldt alleen voor de directe route, niet voor de gateway.');
+w('- **Kosten en tegoed:** OpenRouter rekent per clip; de schatting is grof. De eerdere beperking (AI Studio: 100 aanvragen per dag, 29-10) gold alleen voor de directe route, niet voor OpenRouter.');
 w('- **Merken en echte namen:** ieder nieuw stuk tekst moet door `text_audit.mjs` en het merkenregister voordat het wordt opgenomen; een opname van een fout merk is niet terug te draaien zonder heropname.');
 w();
 w('## 10. Wat de eigenaar moet beslissen');

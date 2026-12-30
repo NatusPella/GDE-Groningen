@@ -263,7 +263,7 @@ public partial class Main : Node3D
             }
             else if (!_trailerHeld && !PointsHold) Simulate(delta);
         }
-        _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
+        _choices.Run(_ready && !Online && ((_hud?.MenuOpen ?? false) || (_director?.Filming ?? false)), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? TitleView() ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
@@ -276,6 +276,7 @@ public partial class Main : Node3D
         CullHidden();
         PushGrass();
         WakeWater();
+        _streamer.Ahead = _director?.Coming;
         _streamer.Update(focusX, focusY, !_ready);
         _ground!.Update(focusX, focusY);
         FrameProbe.Mark(FramePart.Tiles);

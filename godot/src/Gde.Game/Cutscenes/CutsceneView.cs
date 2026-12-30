@@ -224,7 +224,36 @@ public partial class CutsceneView : Node3D
     public bool Black(double t) => _choreography.Black(t);
 
     /// <summary>Where the shot at t looks when it starts: the spot the world has to be loaded around.</summary>
-    public (double X, double Y) Focus(double t) => World(_choreography.Camera(_def.Shots[_choreography.ShotIndex(t)].T).Look);
+    // A ride drives on (and jumps) within a shot, so there the ground follows the camera; its outside shot looks far off
+    // while the car is right under it, so the ground stays under the lens. Elsewhere it stays put per shot.
+    public (double X, double Y) Focus(double t)
+    {
+        if (_choreography.Seat(t) is not null) return World(_choreography.Camera(t).Look);
+        var camera = _choreography.Camera(_def.Shots[_choreography.ShotIndex(t)].T);
+        return World(_def.Interactive ? camera.At : camera.Look);
+    }
+
+    /// <summary>Where the picture jumps to next (a cut or a jump of the road), far from where it is just before, or null.</summary>
+    public (double At, double X, double Y)? Coming(double t)
+    {
+        foreach (var next in _def.Shots.Select(x => x.T).Concat(_def.Cues.Select(c => c.T)).Order())
+        {
+            if (next <= t) continue;
+            var (from, to) = (Focus(next - 0.02), Focus(next + 0.01));
+            if (Math.Abs(to.X - from.X) + Math.Abs(to.Y - from.Y) > Jump) return (next, to.X, to.Y);
+        }
+        return null;
+    }
+
+    private const double Jump = 250;
+
+    /// <summary>Where another film that travels opens, to have its ground in before it starts.</summary>
+    public (double X, double Y) Opens(CutsceneDef next, PlaceDef place)
+    {
+        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray()).Camera(0).Look;
+        var (sin, cos) = Math.SinCos(place.Facing);
+        return (place.X + look.F * cos - look.S * sin, place.Y + look.F * sin + look.S * cos);
+    }
 
     /// <summary>Takes the figures off the screen.</summary>
     public void Strike()
@@ -315,7 +344,8 @@ public partial class CutsceneView : Node3D
         }
         if (_def.Set is not null) PlaceRoom(originX, originY);
         else if (seat is null && Lift(camera.Look) is var up && up != 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
-        if (seat is null) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
+        // in a ride the player sits in, an outside shot is of what the driver names, not of the driver
+        if (seat is null && !_def.Interactive) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);

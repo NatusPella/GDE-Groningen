@@ -48,8 +48,6 @@ export function opening(scenes, text) {
 export function openingSteps(steps) {
   const m00 = steps.find((s) => s.id === 'M00');
   if (m00) Object.assign(m00.stages[0], { scenes: OPENING_SCENES, patience: 900 });
-  const market = steps.find((s) => s.id === 'h1-vismarkt')?.stages.find((s) => s.kind === 'scene');
-  if (market && !market.scenes.includes('h1-band')) market.scenes.push('h1-band');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

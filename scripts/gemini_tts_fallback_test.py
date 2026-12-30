@@ -2,7 +2,7 @@ import io, json, sys, urllib.error, urllib.request
 sys.path.insert(0, sys.argv[1])
 import gemini_tts as gt
 
-gt.configure(provider='openrouter')
+gt.configure()
 gt.api_key = lambda: 'x'
 gt.throttle = lambda: None
 seen = []
@@ -26,12 +26,12 @@ def fake_urlopen(req, timeout=0):
 urllib.request.urlopen = fake_urlopen
 LITE, FLASH = 'google/gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts'
 l = {'voice': 'Puck', 'style': 's', 'text': 'Hallo', 'lang': 'own'}
-gt._speak_openrouter('Puck', 'Hallo', 's')
+gt.speak('Puck', 'Hallo', 's')
 e1 = gt.logged(l, 'a.mp3', 's', 'p')
 assert seen == [LITE, FLASH], seen
 assert e1['model'] == FLASH, 'de clip die op Flash slaagde logt Flash'
 assert gt.CURRENT == LITE, 'een 429 zet de run niet blijvend op Flash'
-gt._speak_openrouter('Puck', 'Hallo', 's')
+gt.speak('Puck', 'Hallo', 's')
 e2 = gt.logged(l, 'b.mp3', 's', 'p')
 assert seen[2] == LITE, 'de volgende clip begint weer bij Lite: ' + str(seen)
 assert e2['model'] == LITE, e2

@@ -6,7 +6,6 @@
  "unplayed": "no step plays it: replays and in-mission chatter"
 },"scenes":[
 {"scene":"h1x-flat","reason":"ambient"},
-{"scene":"h1-band","reason":"cue"},
 {"scene":"O1","reason":"radio"},
 {"scene":"M01.3","reason":"cue"},
 {"scene":"M01.4","reason":"unplayed"},

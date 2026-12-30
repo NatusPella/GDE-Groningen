@@ -28,6 +28,7 @@ function speak(scene, from, gaps = {}, actors = ACTOR) {
 const cut = (t, at, look, fov) => ({ t: round(t), shot: 'cut', at, look, fov });
 const dolly = (t, from, to, look, fov) => ({ t: round(t), shot: 'dolly', from, to, look, fov });
 const seat = (t, prop, at, look, fov, h) => ({ t: round(t), shot: 'seat', target: `prop:${prop}`, at, ...(look ? { look } : {}), ...(h ? { h } : {}), fov });
+const crane = (t, from, to, look, fov) => ({ ...dolly(t, from, to, look, fov), shot: 'crane' });
 const sfx = (t, kind, gain = 1) => ({ t: round(t), fx: 'sfx', kind, gain });
 const card = (t, n, dur = 3.5) => ({ t: round(t), fx: 'name', text: `cutscenes.card.${n}`, dur });
 const creator = (t, hero) => ({ t: round(t), fx: 'creator', kind: hero });
@@ -83,7 +84,7 @@ function flight() {
     [[362, 275, 96], [430, 224, 96]],
     [along(-200, 24), along(20, 3), along(120, 0.2), along(420, 0.2)],
   ];
-  const props = legs.map((path, i) => prop(`kist${i}`, 'vliegtuig', path[0], 0));
+  const props = legs.map((path, i) => prop(`kist${i}`, 'lijnvliegtuig', path[0], 0));
   const cues = legs.map((path, i) => ({ t: starts[i], prop: `kist${i}`, path, dur: round(starts[i + 1] - starts[i]) }));
   return film('opening-2', 'C00.1b', {
     duration,
@@ -97,10 +98,10 @@ function flight() {
     cues,
     shots: [
       // beside and a little ahead of the plane, so that it stays large with the land behind it
-      dolly(starts[0], [772, -24060, 88], [772, -23540, 86], 'prop:kist0', 50),
-      dolly(starts[1], [-5262, -8610, 99], [-5042, -8190, 97], 'prop:kist1', 50),
+      dolly(starts[0], [782, -24038, 93], [782, -23498, 91], 'prop:kist0', 50),
+      dolly(starts[1], [-5240, -8616, 104], [-5020, -8196, 102], 'prop:kist1', 50),
       dolly(starts[2], [430, 300, 105], [414, 300, 108], [213.81, 9.9, 62], 46),
-      cut(starts[3], along(150, 3.5).map((v, i) => round(v + [runway.dy * -34, runway.dx * 34, 0][i])), 'prop:kist3', 30),
+      cut(starts[3], along(150, 3.5).map((v, i) => round(v + [runway.dy * -52, runway.dx * 52, 0][i])), 'prop:kist3', 36),
     ],
     fx: [sfx(0.1, 'vliegtuig_toeren', 0.5), card(starts[2] + 0.5, 1, 4.6), sfx(starts[3] - 0.2, 'vliegtuig_gestel', 0.6), sfx(welcome.at - 0.4, 'vliegtuig_rol_asfalt', 0.6)],
   });
@@ -158,9 +159,23 @@ function taxi() {
     cues.push({ t: starts[i], prop: 'taxi', path, dur });
     // turned towards the thing he talks about, never further than over one's shoulder
     const yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.12;
-    const eye = [-0.15, 0.42, 1.45];
+    // from between the front seats, level with them: the whole windscreen, and both of them a glance away
+    const eye = [-0.04, 0.1, 1.27];
     shots.push(seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), height], 72));
   });
+  // he names the tower: up over the roof of the cab, where it stands clear of the houses
+  {
+    const named = lines[6];
+    const cab = cues[3];
+    const metres = (named.at - cab.t) * speed;
+    const i = cab.path.findIndex((point, n) => n > 0 && cab.path.slice(1, n + 1).reduce((sum, p, k) => sum + Math.hypot(p[0] - cab.path[k][0], p[1] - cab.path[k][1]), 0) >= metres);
+    const [x, y] = cab.path[Math.max(1, i)];
+    const [ux, uy] = [(tower[0] - x) / Math.hypot(tower[0] - x, tower[1] - y), (tower[1] - y) / Math.hypot(tower[0] - x, tower[1] - y)];
+    const from = (back, h) => [round(x - ux * back), round(y - uy * back), h];
+    shots.push(crane(named.at - 0.2, from(14, 28), from(8, 40), [tower[0], tower[1], 55], 26));
+    shots.push({ ...shots[3], t: round(named.at + named.dur + 0.3) });
+    shots.sort((a, b) => a.t - b.t);
+  }
   return film('opening-3', 'C00.2', {
     duration,
     place: { x: 0, y: 0, facing: 0 },
@@ -169,8 +184,11 @@ function taxi() {
     interactive: true,
     music: 'uit',
     lines,
-    actors: [actor('evert', [0.3, -0.4, 0.02], 0, { on: 'taxi', sit: 0.5, gaze: null, anim: 'idle' })],
-    props: [prop('taxi', 'taxicabine', [route[0][0], route[0][1], 0])],
+    actors: [
+      actor('evert', [-0.17, -0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
+      actor('tammo', [-0.17, 0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
+    ],
+    props: [prop('taxi', 'taxi', [route[0][0], route[0][1], 0])],
     cues,
     shots,
     fx: [sfx(0.1, 'auto_deur_dicht_1', 0.8), sfx(0.5, 'motor_auto_stationair', 0.5), sfx(duration - 1.2, 'auto_deur_open', 0.8)],
@@ -179,7 +197,7 @@ function taxi() {
 
 // ---- at the flat in Paddepoel, where Tessa waits with the moving boxes
 function arrival() {
-  const { lines, end } = speak('C00.3', 2.6, { 0: 0.4, 1: 1.6, 2: 0.8 });
+  const { lines, end } = speak('C00.3', 5.4, { 0: 0.4, 1: 1.6, 2: 0.8 });
   const duration = round(end + 4.5);
   const at = (n) => lines[n].at;
   // the two stand a step apart on the pavement: a camera beside the other one's shoulder, never behind a head
@@ -198,7 +216,7 @@ function arrival() {
     music: 'zacht',
     lines,
     actors: [
-      actor('tammo', [7.4, 0.6], 180, { gaze: 'speaker' }),
+      actor('tammo', [9.0, -1.5], 180, { gaze: 'speaker' }),
       actor('tessa', [3.6, 1.2], 'tammo', { gaze: 'speaker', female: true, anim: 'hips' }),
     ],
     props: [
@@ -212,14 +230,15 @@ function arrival() {
       { t: 0, prop: 'taxi', path: [[24, 0, 0], [9.6, 0, 0]], dur: 2.4 },
       { t: 0, actor: 'tammo', hide: true },
       { t: 2.6, actor: 'tammo', show: true },
-      { t: 2.7, actor: 'tammo', walk: [[5.2, 0.6]], speed: 1.3 },
+      { t: 5.9, actor: 'tammo', walk: [[6.8, -1.6], [5.2, 0.6]], speed: 1.7 },
       { t: round(at(0)), actor: 'tessa', anim: 'wave' },
       { t: round(at(2) - 1), prop: 'taxi', path: [[9.6, 0, 0], [30, 0, 0]], dur: 5 },
       { t: round(at(4)), actor: 'tessa', anim: 'hips' },
       { t: round(at(lines.length - 1)), actor: 'tessa', anim: 'point' },
     ],
     shots: [
-      dolly(0, [17, 8, 2.2], [15, 7, 3], [-6, 0, 7], 58),
+      // the taxi pulls up and he gets out on the pavement side
+      dolly(0, [4.0, -1.9, 1.75], [5.0, -2.1, 1.7], 'prop:taxi', 55),
       cut(at(0) - 0.2, [6.4, 2.4, 1.7], 'tessa', 34),
       cut(at(1) - 0.2, [5.9, -0.8, 1.65], 'tessa', 34),
       ...talkShots,

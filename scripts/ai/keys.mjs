@@ -1,6 +1,6 @@
 // Finds the owner's Claude API key (ADR 0054) without ever printing it.
 // The key lives in the environment or in a .env file; this module only reads lines whose NAME is one
-// of KEY_NAMES, so no other secret (such as the LiteLLM TTS key) is ever loaded or held here.
+// of KEY_NAMES, so no other secret (such as the OpenRouter TTS key) is ever loaded or held here.
 // Callers get the NAME of the variable for messages; the value only goes to the request header.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 export const NO_KEY_MESSAGE = `Geen Claude-API-sleutel gevonden. Zet ${KEY_NAMES.join(', ')} (een van de drie) in de omgeving of in een .env; `
   + 'GDE_ENV mag naar een .env buiten deze checkout wijzen (zoals bij de TTS-scripts). '
-  + 'De TTS-sleutel (LITELLM_API_KEY) is een andere sleutel en wordt hier nooit gebruikt.';
+  + 'De TTS-sleutel (OPENROUTER_API_KEY) is een andere sleutel en wordt hier nooit gebruikt.';
 
 // .env files to look at, in order: GDE_ENV, this checkout, and the main clone three levels up
 // (an agent works in .claude/worktrees/<naam>, the .env stays in the main clone).

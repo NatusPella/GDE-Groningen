@@ -95,6 +95,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/water.gdshader") };
     private readonly ShaderMaterial _distant = new() { Shader = GD.Load<Shader>("res://horizon.gdshader") };
 
+    /// <summary>A place the camera is going to next: its near tiles are read once the present one has its own.</summary>
+    public (double X, double Y)? Ahead { get; set; }
+
     /// <summary>Told of the street lamps of near cells, so they shine at night.</summary>
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     /// <summary>Told of the traffic lights of near cells, so their lamps change.</summary>
@@ -198,6 +201,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     }
 
     private static double Distance(Tile t, double x, double y) => Distance(t.X, t.Y, t.Size, x, y);
+
+    // from the point, or from the place that is loaded ahead: a tile there is kept near, never swapped for its far version
+    private double Nearest(Tile t, double x, double y) =>
+        Ahead is var (ax, ay) ? Math.Min(Distance(t, x, y), Distance(t, ax, ay)) : Distance(t, x, y);
 
     /// <summary>The tiles of the world closer than the radius; only the square around the point is looked at.</summary>
     private IEnumerable<(BakedTileEntry Entry, double Distance)> Around(double x, double y, double radius)
@@ -312,7 +319,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         tile.Complete = true;
         var key = tile.Entry.Key;
         if (tile.Level == Level.Near && _far.Remove(key, out var far)) Free(far);
-        else if (tile.Level == Level.Far && _tiles.TryGetValue(key, out var near) && Distance(near, x, y) > UnloadRadius)
+        else if (tile.Level == Level.Far && _tiles.TryGetValue(key, out var near) && Nearest(near, x, y) > UnloadRadius)
         {
             _tiles.Remove(key);
             Free(near);
@@ -323,8 +330,16 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         while (_reading.Count < Readers && _uploads.Count < UploadBacklog)
         {
-            if (Missing(x, y) is null && ReadDetail(x, y)) continue;
-            if (Next(x, y) is not var (level, entry, left, bottom, size, block)) return;
+            var here = Missing(x, y) is null;
+            if (here && ReadDetail(x, y)) continue;
+            // the next place of a film comes before the distance round this one
+            var (px, py) = (x, y);
+            if (here && Ahead is var (ax, ay))
+            {
+                if (Missing(ax, ay) is not null) (px, py) = (ax, ay);
+                else if (ReadDetail(ax, ay)) continue;
+            }
+            if (Next(px, py) is not var (level, entry, left, bottom, size, block)) return;
             var tile = new Tile { Entry = entry, Level = level, X = left, Y = bottom, Size = size };
             if (level == Level.Horizon) _horizon[block] = tile;
             else (level == Level.Far ? _far : _tiles)[entry.Key] = tile;
@@ -338,7 +353,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             var wanted = Wanted.All;
             if (level == Level.Near)
             {
-                if (Distance(tile, x, y) > DetailRadius) wanted = Wanted.Coarse;
+                if (Distance(tile, px, py) > DetailRadius) wanted = Wanted.Coarse;
                 else tile.Detail = ++tile.DetailRounds;
             }
             var detail = tile.Detail;
@@ -382,7 +397,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
         if (_hasFar)
             foreach (var (entry, d) in Around(x, y, FarRadius * Reach))
-                if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Distance(near, x, y) > UnloadRadius))
+                if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Nearest(near, x, y) > UnloadRadius))
                     (best, bestDistance) = (entry, d);
         if (best is not null) return (Level.Far, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
 
@@ -1154,13 +1169,13 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private void Unload(double x, double y)
     {
         // a near tile waits for its far version, unless that one is far behind
-        Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
+        Drop(_tiles, x, y, t => Nearest(t, x, y) is var d && d > UnloadRadius &&
             (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
         Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius * Reach);
         Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonRadius + HorizonMargin);
         foreach (var tile in _tiles.Values)
         {
-            if (tile.Detail == 0 || Distance(tile, x, y) <= DetailUnloadRadius) continue;
+            if (tile.Detail == 0 || Nearest(tile, x, y) <= DetailUnloadRadius) continue;
             tile.Detail = 0;
             tile.DetailPending = 0;
             foreach (var cell in tile.Cells)

@@ -19,7 +19,7 @@
 #   droogloop       push naar ci/release-proef of workflow_dispatch (dry_run): alles tot en met de notities, niets gepubliceerd
 #   herhalen        workflow_dispatch op de tag (dry_run uit): opnieuw na een mislukte run
 #
-# Geheimen: alleen de standaard GITHUB_TOKEN. Niet in Actions: de AI-review en de TTS-sleutel (LiteLLM). Geen code signing:
+# Geheimen: alleen de standaard GITHUB_TOKEN. Niet in Actions: de AI-review en de TTS-sleutel (OpenRouter). Geen code signing:
 # de builds zijn niet ondertekend (dat staat zo in de notities).
 name: Release
 
