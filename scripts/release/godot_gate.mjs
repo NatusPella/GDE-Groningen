@@ -51,7 +51,8 @@ export function judgeShots(uitslag, shotCommit, commit) {
     .filter(Boolean)
     .map((l) => l.split('|'));
   if (scenes.length < MIN_SCENES) problems.push(`maar ${scenes.length} scenes (minstens ${MIN_SCENES})`);
-  for (const [name, status] of scenes) if (status !== 'goed') problems.push(`${name}: ${status}`);
+  // shots.sh may put a note behind it, as in "goed, lucht 0.42"
+  for (const [name, status] of scenes) if (!/^goed(,|$)/.test(status)) problems.push(`${name}: ${status}`);
   return problems;
 }
 

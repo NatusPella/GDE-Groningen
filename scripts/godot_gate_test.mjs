@@ -16,6 +16,8 @@ const commit = 'a'.repeat(40);
 const shots = Array.from({ length: MIN_SCENES }, (_, i) => `s${i}|goed|1|`).join('\n');
 assert.deepEqual(judgeShots(shots, `${commit}\n`, commit), []);
 assert.equal(judgeShots(shots, 'b'.repeat(40), commit).length, 1, 'beelden van een andere commit');
+assert.deepEqual(judgeShots(shots.replace('|goed|', '|goed, lucht 0.42|'), commit, commit), [], 'een toelichting achter goed telt als goed');
+assert.equal(judgeShots(shots.replace('|goed|', '|goedkoop|'), commit, commit).length, 1);
 assert.equal(judgeShots(`${shots}\nx|verdacht leeg beeld|1|`, commit, commit).length, 1);
 assert.equal(judgeShots('', commit, commit).length, 1, 'geen scenes');
 
