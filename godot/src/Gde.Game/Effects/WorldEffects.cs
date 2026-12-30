@@ -48,6 +48,9 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
 
     public void FootDust(double x, double y, double up, int puffs) => _fx.FootDust(x, y, up, puffs, world.SurfaceAt(x, y) != Gde.Vehicles.Surface.Grass);
 
+    // the ground under the tower of the skyline, read once (see MarktView)
+    private double? _towerFoot;
+
     /// <summary>Once per frame. own: the vehicle whose cabin the camera is in, which the fleet does not draw.</summary>
     public void Update(VehicleFleet fleet, float blend, double delta, double originX, double originY, double focusX, double focusY, Camera3D camera,
         in WeatherSample weather, float night, (VehicleSpec Spec, double X, double Y, double Up, double Heading, VehicleLights Lights)? own)
@@ -65,7 +68,7 @@ public partial class WorldEffects(GameWorld world, NavGraph graph, AtmosphereDir
         if (own is { } mine) _lights.See(0, mine.Spec, mine.X, mine.Y, mine.Up, mine.Heading, mine.Lights);
         _lights.Finish();
         _city.Update(originX, originY, focusX, focusY, night, delta);
-        _beacon.Update(originX, originY, (float)(world.Terrain?.TerrainHeight(213.81, 10.1) ?? 0), eye, atmosphere.SkylineFog,
+        _beacon.Update(originX, originY, (float)(_towerFoot ??= world.Terrain?.TerrainHeight(213.81, 10.1) ?? 0), eye, atmosphere.SkylineFog,
             atmosphere.SkylineFogDensity, Looks.SkylineCap(weather.Mist));
 
         // midges and pollen in the warm evening light

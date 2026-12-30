@@ -20,6 +20,7 @@ public sealed partial class MarktView(Texts texts, Func<double, double, double> 
     private sealed record Built(Site Site, Node3D Node)
     {
         public bool Near;
+        public double? Height;
     }
 
     private readonly List<Built> _sites = [];
@@ -54,7 +55,9 @@ public sealed partial class MarktView(Texts texts, Func<double, double, double> 
         foreach (var built in _sites)
         {
             var site = built.Site;
-            built.Node.Position = new Vector3((float)(site.X - originX), (float)ground(site.X, site.Y), (float)(site.Y - originY));
+            // asked once: asked every frame from far away it read the tiles of the city again after each time they were dropped
+            var height = built.Height ??= ground(site.X, site.Y);
+            built.Node.Position = new Vector3((float)(site.X - originX), (float)height, (float)(site.Y - originY));
             var dx = x - site.X;
             var dy = y - site.Y;
             if (built.Near || dx * dx + dy * dy > BuildNearAt * BuildNearAt) continue;

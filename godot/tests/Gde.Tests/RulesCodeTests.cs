@@ -167,6 +167,22 @@ public static class RulesCodeTests
         if (!warm.Contains("Concat(GoalMarks())", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt de wegwijzers niet op");
     }
 
+    // a fixed spot in the city asked every frame from far away read its tiles from disk again after each time they were
+    // dropped, with the game waiting: frames of half a second in the jobs on the coast
+    [Test]
+    public static void TheHeightOfAFixedSpotIsAskedOnce()
+    {
+        foreach (var (file, once) in new[]
+        {
+            ("Markt/MarktView.cs", "built.Height ??= ground("), ("Landmarks/LandmarkView.cs", "_heights[i] ??= ground("),
+            ("Forum/ForumView.cs", "_foot ??= ground("), ("Main.Forum.cs", "_forumFoot ??= "), ("Effects/WorldEffects.cs", "_towerFoot ??= "),
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
+            if (!text.Contains(once, StringComparison.Ordinal)) throw new Exception($"{file} vraagt de hoogte van een vaste plek weer elk beeld");
+        }
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

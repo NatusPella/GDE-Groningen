@@ -42,7 +42,7 @@ public sealed partial class ForumView
         if (count != _racksShown && Scenery is { } scenery)
         {
             _racksShown = count;
-            var foot = ground(ForumPlan.CentreX, ForumPlan.CentreY);
+            var foot = Foot;
             scenery("forum", [.. _racks.Concat(_stalls).Select(r =>
             {
                 var (x, y) = ForumPlan.ToWorld(r.U, r.V);
@@ -60,7 +60,7 @@ public sealed partial class ForumView
     /// <summary>The parked car of the garage within reach of the spot, or null.</summary>
     public ParkedCar? CarNear(double x, double y, double height)
     {
-        var foot = ground(ForumPlan.CentreX, ForumPlan.CentreY);
+        var foot = Foot;
         foreach (var car in _cars)
             if ((car.X - x) * (car.X - x) + (car.Y - y) * (car.Y - y) < 3 * 3 && Math.Abs(foot + car.Height - height) < 2 && Taken?.Invoke(car.Key) != true)
                 return car with { Height = foot + car.Height };
