@@ -43,7 +43,7 @@ public static class SolidCoverage
         ["SignalMeshes"] = "beside the rails", ["StationBoardView"] = "high up", ["TaxiCabinView"] = "vehicle inside", ["TrackMesh"] = "rails", ["TrainRideView"] = "aboard",
         ["TransitScene"] = "trains and platforms: rail rules", ["VehiclePreviewView"] = "menu picture", ["BikeModels"] = "vehicles", ["BikeQuirks"] = "vehicles",
         ["CargoHoldView"] = "in a vehicle", ["DiscoLights"] = "light", ["ExtraFleet"] = "vehicles", ["PlateDraw"] = "on a vehicle", ["TrafficInsides"] = "vehicle inside",
-        ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset",
+        ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset", ["Warmup"] = "behind the loading screen",
         ["LookoutView"] = "a deck with a railing on a roof, where no car comes",
     };
 }

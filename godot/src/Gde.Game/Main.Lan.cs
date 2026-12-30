@@ -55,6 +55,7 @@ public partial class Main
         {
             Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours, Boarding = Boarders,
             Seated = SeatOf, Held = id => _session.Combat.View(id) is { Downed: false } view ? view.Weapon : null,
+            AtTheDoor = _people.Boarding,
         };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;

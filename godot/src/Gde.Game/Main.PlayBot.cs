@@ -607,9 +607,10 @@ public partial class Main
         // every job, also the ones the story opens later
         _session.Cheating.AllOpen = true;
         var only = _botArgs.GetValueOrDefault("--playbot-job")?.Split(',');
-        foreach (var (id, job) in _session.SideJobs.Data.Jobs)
+        // a list in --playbot-job is followed as written, so that one job can be taken twice in a row
+        var picked = only?.Select(id => (Id: id, Job: _session.SideJobs.Data.Jobs[id])) ?? _session.SideJobs.Data.Jobs.Select(j => (Id: j.Key, Job: j.Value));
+        foreach (var (id, job) in picked)
         {
-            if (only is not null && !only.Contains(id)) continue;
             _botActivity = T("playbot.activity.job") + " " + id;
             if (job.Night) Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 23));
             else Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, 11));

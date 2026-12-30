@@ -13,14 +13,18 @@ public sealed partial class AudioDirector
     private readonly Queue<string> _warmOrder = new();
 
     /// <summary>A line is being said right now.</summary>
-    public bool Speaking => _voiceToken != 0 && (_voice.Playing || _voiceSpatial.Playing);
+    public bool Speaking => _voiceToken != 0 && (Coming(VoiceSlot) || _voice.Playing || _voiceSpatial.Playing);
 
     public void Prewarm(string clip)
     {
         var path = clip.StartsWith("audio/") ? clip["audio/".Length..] : clip;
-        if (_warm.ContainsKey(path) || _clips.Load(path, cache: false) is not { } stream) return;
-        _warm[path] = stream;
-        _warmOrder.Enqueue(path);
-        while (_warmOrder.Count > WarmKept) _warm.Remove(_warmOrder.Dequeue());
+        if (_warm.ContainsKey(path) || Coming("warm:" + path)) return;
+        Later("warm:" + path, path, stream =>
+        {
+            if (stream is null) return;
+            _warm[path] = stream;
+            _warmOrder.Enqueue(path);
+            while (_warmOrder.Count > WarmKept) _warm.Remove(_warmOrder.Dequeue());
+        });
     }
 }

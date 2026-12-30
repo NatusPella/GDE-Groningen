@@ -213,9 +213,9 @@ public static class Gdt
                 column[row] = kinds[row] switch
                 {
                     Absent or Null => null,
-                    False => false,
-                    True => true,
-                    Num => nums[a++],
+                    False => No,
+                    True => Yes,
+                    Num => Box(nums[a++]),
                     Str => strs[s++],
                     Pts => pts[p++],
                     Nums => lists[l++],
@@ -227,6 +227,14 @@ public static class Gdt
         }
         return table;
     }
+
+    // a column holds objects: most numbers in a tile are small whole ones (classes, levels, flags, lanes), and a new
+    // box for each was hundreds of megabytes of garbage on a drive
+    private static readonly object No = false, Yes = true;
+    private static readonly object[] Small = [.. Enumerable.Range(-8, 1032).Select(i => (object)(double)i)];
+
+    private static object Box(double value) =>
+        value is >= -8 and < 1024 && value == Math.Floor(value) && !(value == 0 && double.IsNegative(value)) ? Small[(int)value + 8] : value;
 
     private static double[] ReadNums(Cursor r, int n)
     {

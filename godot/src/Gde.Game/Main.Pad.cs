@@ -58,7 +58,8 @@ public partial class Main
             {
                 case "until":
                     _patience = 240;
-                    _until = parts[1] == "title" ? () => main._hud?.Title is not null && main._ready : () => main._ready;
+                    // the loading screen holds the pad until the warm-up is over
+                    _until = parts[1] == "title" ? () => main._hud?.Title is not null && main._ready && main._warm <= 0 : () => main._ready && main._warm <= 0;
                     break;
                 case "wait": _wait = Number(parts[1]); break;
                 case "tap":

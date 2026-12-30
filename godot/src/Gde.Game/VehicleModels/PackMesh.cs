@@ -22,7 +22,8 @@ internal static class PackMesh
             normal = normal.Normalized();
             var (r, g, bl, alpha) = triangle.Color;
             // lit windows are opaque: what has a see-through colour goes to the glass shader
-            var window = lit && triangle.Surface == 2;
+            // but for the windscreen of a cab (cover 0.4 in the bake): the driver sits behind it
+            var window = lit && triangle.Surface == 2 && alpha > 110;
             var color = Color.Color8(r, g, bl, window ? byte.MaxValue : alpha);
             var (px, py, pz) = triangle.Pivot;
             // surface 2 is glass, 9 a lit window

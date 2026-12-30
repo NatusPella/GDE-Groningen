@@ -44,9 +44,18 @@ public static class RideSeats
         new(new(0.08f, 1.66f, 0), new(0.46f, 1.78f, 0.1f), new(0.2f, 1.0f, 0.41f), 0.08f, 0.9f),        // 12 police horse (Gde.Countryside.Horses)
         // somebody along on the luggage rack: feet dangling, hands at the waist of the rider
         new(new(-0.64f, 0.92f, 0), new(-0.4f, 1.12f, 0.15f), new(-0.46f, 0.42f, 0.2f), 0.1f, 0.15f), // 13 rack
+        // on a chair in a cab, the hip above the middle of the vehicle: moved to the place itself when drawn
+        new(new(0, ChairHip, 0), new(0.42f, 0.98f, 0.17f), new(0.5f, 0.26f, 0.13f), -0.12f, 0.15f), // 14 at the wheel
+        new(new(0, ChairHip, 0), new(0.37f, 0.84f, 0.17f), new(0.46f, 0.24f, 0.12f), -0.16f, 0.12f), // 15 riding along
+        // astride a saddle, as on a quad
+        new(new(0, SaddleHip, 0), new(0.5f, 1.14f, 0.3f), new(0.22f, 0.5f, 0.34f), 0.3f, 0.45f),   // 16 quad rider
+        new(new(0, SaddleHip, 0), new(0.26f, 1.14f, 0.14f), new(0.02f, 0.52f, 0.36f), 0.12f, 0.45f), // 17 pillion
     ];
 
-    public const int Horse = 12, Rack = 13;
+    public const int Horse = 12, Rack = 13, Wheel = 14, Chair = 15, Saddle = 16, Pillion = 17;
+    public const float ChairHip = 0.62f, SaddleHip = 0.98f;
+    /// <summary>Who sits in a cab is drawn a size smaller: the low-poly bodies are roomier inside than real ones.</summary>
+    public const float CabScale = 0.87f;
     public static int Count => All.Length;
     public static RideSeat Of(int seat) => All[seat];
 
@@ -70,4 +79,7 @@ public static class RideSeats
 
     /// <summary>Who rides this wears a helmet.</summary>
     public static bool Helmet(int seat) => seat is >= 7 and < Horse;
+
+    /// <summary>The height of the hip of the pose of a seat in a vehicle.</summary>
+    public static float HipOf(int seat) => All[seat].Hip.Y;
 }

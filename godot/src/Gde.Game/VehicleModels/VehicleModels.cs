@@ -129,6 +129,7 @@ public static class Models
 
     /// <summary>The radius of the wheels of a model outside the register.</summary>
     public static float ExtraWheel(string key) => Pack3D.Models[key].Wheel;
+    public static float ExtraLength(string key) => Pack3D.Models[key].Length;
 
     /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
     public static ArrayMesh Extra(string key, VehicleLod lod = VehicleLod.Near)

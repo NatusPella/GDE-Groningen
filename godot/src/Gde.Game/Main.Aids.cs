@@ -50,6 +50,8 @@ public partial class Main
         var now = Time.GetTicksUsec();
         var gap = _frameAt == 0 ? 0 : (now - _frameAt) / 1e6;
         _frameAt = now;
+        // every frame of playing, also what the log below leaves out
+        if (_ready && _warm <= 0) _frameHistory.Add(gap);
         // loading and a window in the background are no hitches
         if (!_options.HitchLog || !_ready || !_manual || !DisplayServer.WindowIsFocused()) return;
         _hitches ??= new HitchLog(ProjectSettings.GlobalizePath("user://haperlog.txt"));

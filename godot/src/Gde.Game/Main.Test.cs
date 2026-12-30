@@ -400,6 +400,16 @@ public partial class Main
     // with --film-shots: the first shot, then evenly spread
     private bool Wanted(int shot, int of) => _filmShots <= 0 || _filmShots >= of || Enumerable.Range(0, _filmShots).Any(n => n * of / _filmShots == shot);
 
+    private void StageCarjack()
+    {
+        var variant = 1;
+        while (Gde.Traffic.Occupants.Passengers(variant, _session.VehicleCatalog[Gde.Vehicles.TrafficRigs.Of(variant).Model]) < 2
+            || _session.VehicleCatalog[Gde.Vehicles.TrafficRigs.Of(variant).Model].Family != Gde.Vehicles.VehicleFamily.Car) variant++;
+        var heading = Math.PI / 2 - _heading;
+        var where = new WorldPos(_walkX + Math.Cos(heading) * 3, _walkY + Math.Sin(heading) * 3, _walkZ);
+        _session.Simulation.Publish(new Gde.Traffic.TrafficCarTaken(Me, where, heading + Math.PI / 2, variant));
+    }
+
     private void OpenScreen(string screen)
     {
         var parts = screen.Split(':', 2);
@@ -412,6 +422,8 @@ public partial class Main
             case "quit": Quit(); return;
             case "state": PrintState(name); return;
             case "title": ToTitle(); return;
+            // --open=carjack@15: as if a car of the traffic with passengers is taken from its driver, right ahead
+            case "carjack": StageCarjack(); return;
             // --open=inside:winkel@5 walks into the nearest building of that kind (inside:list prints them), inside:hall/forum into a hall
             case "inside": GoInside(name); return;
             // --open=flat@5 walks into the flat, flat:bed@5 beside a thing in it, flat:bed/90@5 looking that way (degrees)

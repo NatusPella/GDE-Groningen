@@ -89,7 +89,7 @@ elif [ "$preset" != Android ]; then
         Windows) target="$out/GDE Groningen.exe" ;;
         Linux) target="$out/gde-groningen" ;;
     esac
-    run "$GODOT" --headless --path "$GAME_DIR" --export-release "$preset" "$target"
+    export_release "$preset" "$target" "$GAME_DIR"
     [ "$DRY_RUN" = 1 ] || [ -e "$target" ] || die "export mislukt; staan de export templates er?"
     # Godot writes the program even when the C# part failed; without its assemblies it does not start
     if [ "$DRY_RUN" != 1 ]; then

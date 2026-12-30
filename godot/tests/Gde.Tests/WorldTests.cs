@@ -72,6 +72,37 @@ public static class WorldTests
         finally { File.Delete(path); }
     }
 
+    // fresh lists for every tile that streamed in were gigabytes of garbage on a drive
+    [Test]
+    public static void ACellReadAgainTakesTheListsOfTheLastRead()
+    {
+        const int triangles = 20_000;
+        var mesh = new BakedMesh { Kind = MeshKind.BuildingDetail };
+        for (var i = 0; i < 3 * triangles; i++)
+        {
+            mesh.Positions.Add(new(i % 250, i % 3, i / 250));
+            mesh.Normals.Add(Vector3.UnitY);
+            mesh.Colors.Add(0xff123456);
+            mesh.Uvs.Add(new(i % 7, i % 5));
+        }
+        var path = Path.GetTempFileName();
+        try
+        {
+            BakedTileFile.Write(path, [new BakedCell { Meshes = [mesh] }, new BakedCell { X = 1, Meshes = [mesh] }]);
+            void ReadAll()
+            {
+                foreach (var cell in BakedTileFile.Cells(path))
+                {
+                    Check.Equal(3 * triangles, cell.Meshes.Single().Indices.Count);
+                    BakedTileFile.Recycle(cell);
+                }
+            }
+            var again = Check.Allocated(ReadAll);
+            Check.That(again < 3 * triangles * 24, $"a second read allocates {again} bytes");
+        }
+        finally { File.Delete(path); }
+    }
+
     [Test]
     public static void BakedTileRoundTripKeepsFacadeTrim()
     {

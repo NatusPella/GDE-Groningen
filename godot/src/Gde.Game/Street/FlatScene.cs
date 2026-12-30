@@ -82,6 +82,26 @@ public sealed partial class FlatScene : Node3D
         AddChild(_camera);
     }
 
+    /// <summary>One look at the whole home from above with everybody in it, for the warm-up (Warmup).</summary>
+    internal void Warm(PersonStyle style, IEnumerable<Gde.Economy.VisitFolk> folk)
+    {
+        _camera.Position = new Vector3(6, 18, 5);
+        _camera.Rotation = new Vector3(-Mathf.Pi / 2, 0, 0);
+        _people.Begin();
+        _people.Show(default(PlayerId), new WorldPos(5, 5, Floor), 0, 0, style, CharacterAction.Sit);
+        var at = 0;
+        foreach (var person in folk)
+        {
+            var name = person.Id == "oma" ? "oma-trijntje" : person.Id;
+            var seed = Gde.Cutscenes.FilmHeads.Seed("speaker." + name, person.Id == "oma");
+            _people.Set(Companion + 1 + at, new WorldPos(3 + at, 4, Floor), 0, 0, seed);
+            if (CharacterRenderer.FigureOf(name) is { } figure) _people.Portray(Companion + 1 + at, figure);
+            at++;
+        }
+        _people.Draw(1, 0, 0, _camera, 0);
+        AddChild(new WorldSign { Text = "?", Position = new Vector3(5, 2.1f, 5), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.004f, OutlineSize = 10 });
+    }
+
     /// <summary>A piece of the fixed furniture that a bought one replaces.</summary>
     public void Replace(string piece)
     {

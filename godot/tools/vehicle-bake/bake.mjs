@@ -769,6 +769,20 @@ function add(key, spec, options = {}, extra = {}) {
       markBumper(near);
       markBumper(far);
     }
+    // The inside of a truck cab is a box whose side walls stand between the side window and the driver: the shell is
+    // lined by the shader (vehicle_lined), so those two walls go and whoever sits there is seen.
+    if (spec.model.name === 'truck') {
+      const wall = spec.model.wid / 2 - 0.17;
+      const open = (t) =>
+        !(
+          t.surface !== S.glass &&
+          [t.p[0], t.p[3], t.p[6]].every((x) => Math.abs(Math.abs(x) - wall) < 0.02 && Math.abs(x - t.p[0]) < 0.001) &&
+          Math.max(t.p[1], t.p[4], t.p[7]) > 2.2 &&
+          Math.max(t.p[1], t.p[4], t.p[7]) - Math.min(t.p[1], t.p[4], t.p[7]) > 1
+        );
+      near = near.filter(open);
+      far = far.filter(open);
+    }
     // motorbikes, trailers and trains have no light version of their own
     const cell = two ? 0.09 : 0.28;
     const plain = near.length > 500 && far.length > near.length * 0.8;
@@ -884,7 +898,18 @@ const missionTrains = Function('GTW_SEGMENTS', `return (${literal('MISSION_TRAIN
 for (const [type, cfg] of Object.entries({ ...TRAIN_TYPES, ...missionTrains })) {
   for (const seg of cfg.segments) {
     const key = `trein-${type}-${seg.kind}${seg.cab === 1 ? '-kop' : seg.cab === -1 ? '-staart' : ''}`;
-    if (!models[key]) add(key, { model: { name: 'train' } }, { group: () => buildCar(cfg, seg) }, { length: seg.len });
+    // the windscreen of a cab is opaque in the JavaScript game; here it is glass, with the driver behind it
+    const carriage = () => {
+      const g = buildCar(cfg, seg);
+      if (seg.cab)
+        g.traverse((o) => {
+          if (!o.isMesh || o.material.transparent || o.material.emissive?.getHex() !== 0xffe2a8) return;
+          o.material = o.material.clone();
+          Object.assign(o.material, { transparent: true, opacity: 0.4 });
+        });
+      return g;
+    };
+    if (!models[key]) add(key, { model: { name: 'train' } }, { group: carriage }, { length: seg.len });
   }
 }
 

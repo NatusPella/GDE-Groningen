@@ -14,6 +14,9 @@ public partial class SkyTrafficView : Node3D
     private readonly Node3D[] _balloons = new Node3D[SkyTraffic.Balloons];
     private VehicleFleet? _fleet;
 
+    /// <summary>Who draws the pilot.</summary>
+    public IRiderSink? Riders { get; set; }
+
     public override void _Ready()
     {
         for (var i = 0; i < _balloons.Length; i++)
@@ -26,7 +29,7 @@ public partial class SkyTrafficView : Node3D
 
     public void Update(double time, VehicleCatalog catalog, double originX, double originY, Camera3D eye, double delta, Func<double, double, double> ground)
     {
-        _fleet ??= new VehicleFleet(this, catalog) { MaxDistance = (float)Reach, FarDistance = 250 };
+        _fleet ??= new VehicleFleet(this, catalog) { MaxDistance = (float)Reach, FarDistance = 250, Riders = Riders };
         _fleet.Begin();
         if (SkyTraffic.Helicopter(time) is { } heli && Math.Abs(heli.X - originX) < Reach && Math.Abs(heli.Y - originY) < Reach)
             _fleet.Set(1, Heli, new WorldPos(heli.X, heli.Y, ground(SkyTraffic.PadX, SkyTraffic.PadY) + heli.Height), heli.Heading,

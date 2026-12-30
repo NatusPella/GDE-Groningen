@@ -59,6 +59,8 @@ public sealed class SideJobData
     public required IReadOnlyDictionary<string, QuestionDef[]> Questions { get; init; }
     public required RouteContent Routes { get; init; }
     public required FlavorContent Flavor { get; init; }
+    /// <summary>The vehicles the jobs hand out; the game warms them behind the loading screen.</summary>
+    public IReadOnlyList<string> Vehicles => [.. Jobs.Values.Select(j => j.Vehicle).OfType<string>().Distinct(StringComparer.Ordinal)];
     public JobFlavor FlavorOf(string job) => Flavor.Jobs.GetValueOrDefault(job) ?? new JobFlavor();
     private Dictionary<string, NamedPoint> _places = [];
 

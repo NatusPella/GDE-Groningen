@@ -70,7 +70,7 @@ if [ "$release" = 1 ] && [ "$DRY_RUN" != 1 ]; then
     trap 'cp "$build/export_presets.cfg.was" "$GAME_DIR/export_presets.cfg"; unlink_pack' EXIT
     case "$GDE_OS" in windows) preset=Windows; program="$build/bin/gde.exe" ;; macos) preset=macOS; program="$build/bin/gde.app" ;; *) preset=Linux; program="$build/bin/gde" ;; esac
     sed "s#^name=\"$preset\".*#&\ncustom_features=\"gdeaudit\"#" "$build/export_presets.cfg.was" > "$GAME_DIR/export_presets.cfg"
-    "$GODOT" --headless --path "$(native "$GAME_DIR")" --export-release "$preset" "$(native "$program")" > "$out/export.log" 2>&1
+    export_release "$preset" "$(native "$program")" "$(native "$GAME_DIR")" > "$out/export.log" 2>&1
     cp "$build/export_presets.cfg.was" "$GAME_DIR/export_presets.cfg"
     [ -n "$(find "$build/bin" -name Gde.Game.dll -print -quit)" ] || die "export mislukt, zie $out/export.log."
     [ "$GDE_OS" != macos ] || program="$program/Contents/MacOS/GDE Groningen"

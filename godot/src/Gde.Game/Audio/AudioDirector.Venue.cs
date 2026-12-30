@@ -32,10 +32,16 @@ public sealed partial class AudioDirector
         }
         if (!_venue.Playing)
         {
-            if (_tracks.Count == 0 || _clips.Load(Path.Combine("gmusic", _tracks[_random.Next(_tracks.Count)].File), loop: true, cache: false) is not { } stream) return;
+            if (_tracks.Count == 0 || Coming("venue")) return;
             (_venueAt, _venueLevel) = (at!.Value, 0);
-            _venue.Stream = stream;
-            _venue.Play((float)(_random.NextDouble() * Math.Max(0, stream.GetLength() - 30)));
+            Later("venue", Path.Combine("gmusic", _tracks[_random.Next(_tracks.Count)].File), stream =>
+            {
+                if (stream is null) return;
+                _venue.Stream = stream;
+                _venue.VolumeDb = Db(0);
+                _venue.Play((float)(_random.NextDouble() * Math.Max(0, stream.GetLength() - 30)));
+            }, loop: true);
+            return;
         }
         _venueLevel += (target - _venueLevel) * Math.Min(1, delta * (target < _venueLevel ? 3 : 1.2));
         if (target <= 0 && _venueLevel < 0.01)

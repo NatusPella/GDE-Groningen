@@ -36,7 +36,6 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// </summary>
     private const int ChunkVertices = 30_000;
 
-    private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices, Vector2[]? Trims = null);
     /// <summary>One upload step: a mesh, built on the reading thread, the walls that hide, or the instances of one kind.</summary>
     private sealed record Part(int Cell, ArrayMesh? Mesh, MeshKind MeshKind, InstanceKind Kind, Instance[]? Items, int Detail = 0,
         (Vector3[] Vertices, int[] Indices)? Walls = null);
@@ -427,21 +426,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var cells = new List<CellData>();
         var parts = new List<Part>();
         var problems = new List<string>();
-        List<BakedCell> baked;
-        try
-        {
-            baked = BakedTileFile.Read(path);
-        }
-        catch (Exception e)
-        {
-            // half written or damaged: the tile stays empty instead of stopping the frame
-            baked = [];
-            problems.Add($"unreadable: {e.Message}");
-        }
         var hollows = halls.Select(h => h with { X = h.X - (float)tile.X, Z = h.Z - (float)tile.Y })
             .Where(h => h.X > -200 && h.X < tile.Size + 200 && h.Z > -200 && h.Z < tile.Size + 200).ToArray();
-        foreach (var cell in baked)
+        // the facades stay until the end: a sticker may stick to a wall of the cell next door
+        var facades = new List<BakedMesh>();
+        var stickers = new List<(int Cell, Instance[] Items)>();
+        using var reading = BakedTileFile.Cells(path).GetEnumerator();
+        while (NextCell(reading, parts, cells, problems))
         {
+            var cell = reading.Current;
             problems.AddRange(BakedTileCheck.Clean(cell));
             Vector3[] solid = [];
             System.Numerics.Vector3[] drive = [];
@@ -462,7 +455,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     continue;
                 }
                 if (m.Positions.Count <= ChunkVertices) Keep(Build(tile.Level, m), m.Kind);
-                else foreach (var chunk in Chunks(Data(m))) Keep(Build(tile.Level, chunk), m.Kind);
+                else
+                {
+                    var (level, mesh) = (tile.Level, m);
+                    BuildChunks(level, mesh, built => Keep(built, mesh.Kind));
+                }
 
                 void Keep(ArrayMesh? mesh, MeshKind kind)
                 {
@@ -478,6 +475,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (wanted == Wanted.Detail)
             {
                 cells.Add(default!);
+                BakedTileFile.Recycle(cell);
                 continue;
             }
             foreach (var (kind, all) in cell.Instances)
@@ -492,28 +490,41 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
                     if (reed.Length > 0) parts.Add(new Part(cells.Count, null, default, InstanceKind.Reed, reed));
                 }
-                else if (kind is InstanceKind.Sticker)
-                {
-                    // onto the facade as drawn; a tile without its near buildings shows none
-                    var stuck = WallStickers.Settle(items, baked.SelectMany(c => c.Meshes).Where(m => m.Kind == MeshKind.BuildingNear));
-                    if (stuck.Length > 0) parts.Add(new Part(cells.Count, null, default, kind, stuck));
-                }
+                else if (kind is InstanceKind.Sticker) stickers.Add((cells.Count, [.. items]));
                 else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, default, kind, items.ToArray()));
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             const float half = BakedTileFile.CellSize / 2f;
             cells.Add(new CellData(centre, solid, Footprint(solid), drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
+            facades.AddRange(cell.Meshes.Where(m => m.Kind == MeshKind.BuildingNear));
+            cell.Meshes.RemoveAll(m => m.Kind == MeshKind.BuildingNear);
+            BakedTileFile.Recycle(cell);
         }
-        BakedTileFile.Recycle(baked);
+        // onto the facade as drawn; a tile without its near buildings shows none
+        foreach (var (at, items) in stickers)
+            if (WallStickers.Settle(items, facades) is { Length: > 0 } stuck) parts.Add(new Part(at, null, default, InstanceKind.Sticker, stuck));
+        foreach (var facade in facades) BakedTileFile.Recycle(facade);
         return new TileData(tile, cells, parts, path, problems, wanted, detail);
     }
 
-    private static Color Colour(uint c) => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24));
+    // half written or damaged: the tile stays empty instead of stopping the frame
+    private static bool NextCell(IEnumerator<BakedCell> reading, List<Part> parts, List<CellData> cells, List<string> problems)
+    {
+        try
+        {
+            return reading.MoveNext();
+        }
+        catch (Exception e)
+        {
+            foreach (var part in parts) part.Mesh?.Dispose();
+            parts.Clear();
+            cells.Clear();
+            problems.Add($"unreadable: {e.Message}");
+            return false;
+        }
+    }
 
-    // only for the few meshes that are cut in pieces
-    private static MeshData Data(BakedMesh m) => new(m.Kind, m.Positions.Select(Convert).ToArray(), m.Normals.Select(Convert).ToArray(),
-        m.Colors.Select(Colour).ToArray(), m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray(),
-        m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
+    private static Color Colour(uint c) => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24));
 
     // straight from the lists of the reader: the colours and trims are borrowed, the rest has the layout of the engine
     private ArrayMesh? Build(Level level, BakedMesh m)
@@ -530,9 +541,6 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         ArrayPool<Vector2>.Shared.Return(trims);
         return mesh;
     }
-
-    private ArrayMesh? Build(Level level, MeshData m) =>
-        Build(level, m.Kind, m.Positions, m.Normals!, m.Colors!, m.Uvs!, m.Indices, m.Trims);
 
     private ArrayMesh? Build(Level level, MeshKind kind, Span<Vector3> positions, Span<Vector3> normals, Span<Color> colours,
         Span<Vector2> uvs, Span<int> indices, Span<Vector2> trims)
@@ -594,44 +602,54 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         return patches;
     }
 
-    // triangles in their own order, each chunk with only the vertices it uses
-    private static IEnumerable<MeshData> Chunks(MeshData whole)
+    // only for the few meshes that are cut in pieces: triangles in their own order, each chunk with only the vertices
+    // it uses. Everything is borrowed: a fresh copy of such a mesh was tens of megabytes of garbage.
+    private void BuildChunks(Level level, BakedMesh m, Action<ArrayMesh?> keep)
     {
-        if (whole.Positions.Length <= ChunkVertices)
-        {
-            yield return whole;
-            yield break;
-        }
-        var local = new int[whole.Positions.Length];
-        Array.Fill(local, -1);
-        var used = new List<int>(ChunkVertices + 3);
-        var indices = new List<int>(ChunkVertices * 2);
-        for (var t = 0; t < whole.Indices.Length; t += 3)
+        const int room = ChunkVertices + 3;
+        var n = m.Positions.Count;
+        var trimmed = m.Trims.Count > 0;
+        var local = ArrayPool<int>.Shared.Rent(n);
+        var used = ArrayPool<int>.Shared.Rent(room);
+        var indices = ArrayPool<int>.Shared.Rent(m.Indices.Count);
+        var positions = ArrayPool<Vector3>.Shared.Rent(room);
+        var normals = ArrayPool<Vector3>.Shared.Rent(room);
+        var colours = ArrayPool<Color>.Shared.Rent(room);
+        var uvs = ArrayPool<Vector2>.Shared.Rent(room);
+        var trims = ArrayPool<Vector2>.Shared.Rent(room);
+        local.AsSpan(0, n).Fill(-1);
+        var (vertices, corners) = (0, 0);
+        for (var t = 0; t < m.Indices.Count; t += 3)
         {
             for (var k = 0; k < 3; k++)
             {
-                var v = whole.Indices[t + k];
+                var v = m.Indices[t + k];
                 if (local[v] < 0)
                 {
-                    local[v] = used.Count;
-                    used.Add(v);
+                    var at = local[v] = vertices++;
+                    used[at] = v;
+                    positions[at] = Convert(m.Positions[v]);
+                    normals[at] = Convert(m.Normals[v]);
+                    colours[at] = Colour(m.Colors[v]);
+                    uvs[at] = new Vector2(m.Uvs[v].X, m.Uvs[v].Y);
+                    if (trimmed) trims[at] = new Vector2(m.Trims[v], 0);
                 }
-                indices.Add(local[v]);
+                indices[corners++] = local[v];
             }
-            if (used.Count < ChunkVertices && t + 3 < whole.Indices.Length) continue;
-            yield return new MeshData(whole.Kind, Pick(whole.Positions, used), Pick(whole.Normals!, used), Pick(whole.Colors!, used), Pick(whole.Uvs!, used), [.. indices],
-                whole.Trims is null ? null : Pick(whole.Trims, used));
-            foreach (var v in used) local[v] = -1;
-            used.Clear();
-            indices.Clear();
+            if (vertices < ChunkVertices && t + 3 < m.Indices.Count) continue;
+            keep(Build(level, m.Kind, positions.AsSpan(0, vertices), normals.AsSpan(0, vertices), colours.AsSpan(0, vertices),
+                uvs.AsSpan(0, vertices), indices.AsSpan(0, corners), trims.AsSpan(0, trimmed ? vertices : 0)));
+            for (var i = 0; i < vertices; i++) local[used[i]] = -1;
+            (vertices, corners) = (0, 0);
         }
-    }
-
-    private static T[] Pick<T>(T[] from, List<int> at)
-    {
-        var picked = new T[at.Count];
-        for (var i = 0; i < picked.Length; i++) picked[i] = from[at[i]];
-        return picked;
+        ArrayPool<int>.Shared.Return(local);
+        ArrayPool<int>.Shared.Return(used);
+        ArrayPool<int>.Shared.Return(indices);
+        ArrayPool<Vector3>.Shared.Return(positions);
+        ArrayPool<Vector3>.Shared.Return(normals);
+        ArrayPool<Color>.Shared.Return(colours);
+        ArrayPool<Vector2>.Shared.Return(uvs);
+        ArrayPool<Vector2>.Shared.Return(trims);
     }
 
     /// <summary>The baked meshes that reach into a box of the scene; they are no nodes, a film cannot find them itself.</summary>
