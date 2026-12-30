@@ -58,6 +58,8 @@ public sealed partial class Portraits : Node
         _camera = new Camera3D { Fov = 24 };
         _studio.AddChild(_camera);
         _studio.AddChild(_people = CharacterRenderer.Create());
+        // a still picture must not catch a blink
+        _people.HoldEyesOpen();
     }
 
     public override void _Process(double delta)

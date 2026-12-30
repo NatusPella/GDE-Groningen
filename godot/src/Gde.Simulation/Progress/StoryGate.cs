@@ -16,6 +16,9 @@ public sealed record UnlockData(GateWorld[] Worlds, Dictionary<string, string> A
         JsonSerializer.Deserialize<UnlockData>(json, Options) ?? throw new InvalidDataException("unlock.json: empty");
 }
 
+/// <summary>One line of the unlock table: a world, its place in the story and whether this player has it.</summary>
+public readonly record struct UnlockRow(string World, int Order, bool Open);
+
 /// <summary>The story opened a world for this player, without anybody saying so (#1597).</summary>
 public sealed record WorldOpened(PlayerId Player, string World) : IEvent;
 
@@ -87,6 +90,10 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     {
         if (command is StartEarlyCommand start && CanStartEarly(start.Player, start.Offer)) _early.Add((start.Player.Value, start.Offer));
     }
+
+    /// <summary>Everything that opens, in the order of the story.</summary>
+    public IReadOnlyList<UnlockRow> Table(PlayerId player) =>
+        [.. _steps.OrderBy(s => s.Value).ThenBy(s => s.Key, StringComparer.Ordinal).Select(s => new UnlockRow(s.Key, s.Value, Open(player, s.Key)))];
 
     /// <summary>The line of whoever introduces the world, or null when it is open.</summary>
     public TextKey? Locked(PlayerId player, string world) => Open(player, world) ? null : new TextKey("unlock." + world);

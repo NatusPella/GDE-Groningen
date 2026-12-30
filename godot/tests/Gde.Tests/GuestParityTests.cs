@@ -10,31 +10,30 @@ public static class GuestParityTests
     private static string Source(params string[] path) =>
         File.ReadAllText(Path.Combine([AppContext.BaseDirectory, "../../../../../src", .. path]));
 
-    // the body of a method, up to its closing brace at class level
-    private static string Body(string source, string signature)
-    {
-        var start = source.IndexOf(signature, StringComparison.Ordinal);
-        Check.That(start >= 0, $"{signature} not found");
-        var end = Regex.Match(source[start..], @"\r?\n    \}\r?\n");
-        Check.That(end.Success, $"{signature} does not end");
-        return source.Substring(start, end.Index);
-    }
-
+    // one board serves host and guest (Main.Interact.cs): each thing the host looks up in its own simulation
+    // needs the guest's way of knowing the same, from the picture the host sends
     [Test]
     public static void EverythingEOffersIsOfferedToAGuest()
     {
-        var own = Body(Source("Gde.Game", "Main.Input.cs"), "(string Prompt, Action Do)? Action()");
-        var guest = Body(Source("Gde.Game", "Main.Lan.cs"), "(string Prompt, Action Do)? GuestAction()");
-        own = own[(own.IndexOf("if (Guest)", StringComparison.Ordinal) is var at and >= 0 ? own.IndexOf('\n', at) : 0)..];
-        // a guest reads these from what the host sees near them instead of from the own simulation
-        // and the folk prompts are asked before GuestAction is
-        string[] otherwise = ["TakeAction", "NearVehicle", "BoardableNear", "FolkAction"];
-        var offered = Regex.Matches(own, @"\b(\w+Action|GarageStore|Fuel|Respray|RideSkip)\(|T\(""([\w.]+)""\)")
-            .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
-            .Where(name => !otherwise.Contains(name)).Distinct().ToList();
-        Check.That(offered.Count > 10, $"only {offered.Count} offers found");
-        var missing = offered.Where(name => !guest.Contains(name, StringComparison.Ordinal)).ToList();
-        Check.That(missing.Count == 0, "not offered to a guest: " + string.Join(", ", missing));
+        var board = Source("Gde.Game", "Main.Interact.cs");
+        foreach (var (own, guest) in new[]
+        {
+            ("NearVehicle", "TryGetVehicleNear"), ("MyVehicle", "TryGetMyVehicle"), ("_street.CarToTake", "status?.Near.Car"),
+            ("BoardableNear", "status?.Near.Train"), ("buses.Near", "status?.Near.Bus"), ("PoliceAction", "status?.Near.Police"),
+            ("Countryside.CopyTo", "status?.Near.Animal"),
+        })
+        {
+            Check.That(board.Contains(own, StringComparison.Ordinal), $"{own} not found");
+            Check.That(board.Contains(guest, StringComparison.Ordinal), $"not offered to a guest: {guest}");
+        }
+        // what the host sends about the surroundings is all offered; how it is taken rides along
+        var near = Regex.Match(Source("Gde.Game", "Multiplayer", "Records.cs"), @"record NearBy\(([^)]*)\)").Groups[1].Value;
+        var fields = near.Split(',').Select(f => f.Split('=')[0].Trim().Split(' ')[^1]).Where(f => f is not ("Carried" or "AnimalAt")).ToList();
+        Check.That(fields.Count >= 7, $"only {fields.Count} fields found");
+        var unread = fields.Where(f => !board.Contains($"Near.{f}", StringComparison.Ordinal)).ToList();
+        Check.That(unread.Count == 0, "sent to a guest but not offered: " + string.Join(", ", unread));
+        // nothing is offered to the own simulation only
+        Check.That(!Regex.IsMatch(board, @"if \(!Guest\b|if \((guest is null|!Guest)\) (At|Self)\b"), "an offer for the host only");
     }
 
     [Test]

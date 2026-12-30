@@ -20,6 +20,11 @@ public readonly record struct WantedLevel(double SearchRadius, double Shrink, do
 /// <summary>The numbers of the JavaScript game and the pure rules on them.</summary>
 public static class PoliceRules
 {
+    private static readonly string[] CarModels = ["politie", "achtervolger", "surveillant"];
+
+    /// <summary>The force drives three models (game/js/vehicle.js, POLICE_MODELLEN); a unit keeps its own.</summary>
+    public static string CarModel(long unit) => CarModels[(int)(Math.Abs(unit) % CarModels.Length)];
+
     public const int MaxStars = 5;
 
     private static readonly WantedLevel[] Levels =
@@ -84,8 +89,12 @@ public static class PoliceRules
     public const double CameraRadius = 6, CameraCooldown = 15, CameraFlatLimitKmh = 60;
 
     // arrest (police.js)
-    public const double FootBustRange = 1.5, FootBustMaxSpeed = 3.4, FootBustTime = 1;
-    public const double CarBustMaxSpeed = 2, CarBustCarRange = 6, CarBustCopRange = 4.1, CarBustTime = 2;
+    // An arrest is telegraphed (a warning at once, a bar that fills) and leaves time to run: the JavaScript game took
+    // one second on foot, which felt like no chance at all (owner, 29-12).
+    public const double FootBustRange = 1.5, FootBustMaxSpeed = 3.4, FootBustTime = 3;
+    public const double CarBustMaxSpeed = 2, CarBustCarRange = 6, CarBustCopRange = 4.1, CarBustTime = 3.5;
+    /// <summary>The warning comes once the grip holds this long, and not again within the pause.</summary>
+    public const double BustWarnAfter = 0.15, BustWarnPause = 6;
 
     /// <summary>A fine per star, never more than a fifth of what you carry (economy.js bustFine), scaled by difficulty.</summary>
     public static long BustFine(int stars, long money, double factor = 1)

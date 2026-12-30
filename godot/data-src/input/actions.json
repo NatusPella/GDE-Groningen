@@ -37,6 +37,7 @@
     {"id": "foot_strike", "context": "foot", "group": "action", "keys": ["key:V"], "pad": ["pad:right"]},
     {"id": "foot_lookout", "context": "foot", "group": "action", "keys": ["key:H"], "pad": ["pad:up"]},
     {"id": "foot_aim_next", "context": "foot", "group": "weapons", "keys": ["key:Tab"], "pad": []},
+    {"id": "foot_radio", "context": "foot", "group": "menu", "keys": ["key:R"], "pad": []},
     {"id": "foot_attack", "context": "foot", "group": "weapons", "keys": ["mouse:Left"], "pad": ["pad:rt"]},
     {"id": "foot_block", "context": "foot", "group": "weapons", "keys": ["mouse:Right"], "pad": ["pad:lt"], "latch": "aim"},
     {"id": "foot_weapon_next", "context": "foot", "group": "weapons", "keys": ["wheel:Down"], "pad": ["pad:rb"]},

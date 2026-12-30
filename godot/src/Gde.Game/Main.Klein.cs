@@ -34,7 +34,11 @@ public partial class Main
     {
         var me = Me;
         var session = _session;
-        _helpPages = new HelpScreenPages(Translate) { Me = me };
+        _helpPages = new HelpScreenPages(Translate)
+        {
+            Me = me,
+            Unlocks = () => [.. session.Gate.Table(Me).Select(r => (T("unlock.name." + r.World), r.Open ? null : T("unlock." + r.World)))],
+        };
         _cheatPages = new CheatPages(session.Cheating, session.Economy.Catalog, session.Economy.Garage, Translate) { Me = me };
         _playlistPages = new PlaylistPages(session.Playlists, session.Progress.IsUnlocked,
             id => session.ProgressCatalog.Find(id) is { } a ? T(a.Title) : null, Translate) { Me = me };

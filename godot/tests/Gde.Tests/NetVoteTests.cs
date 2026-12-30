@@ -143,4 +143,71 @@ public static class NetVoteTests
         Check.That(rig.Host.VotedOut, "host ignored the vote");
         Check.That(a.Offer is not null, "no handover to the next player");
     }
+
+    // no confirmation from the successor in time: the vote still stands
+    [Test]
+    public static void AVotedOutHostTriesAnotherSuccessorWhenTheFirstStalls()
+    {
+        var code = 0;
+        var rig = new NetRig(new HostOptions(NetRig.Info) { NewPassword = () => $"code{++code}" });
+        var (local, _) = rig.Host.JoinLocal("Baas");
+        var a = rig.Add("Een");
+        var b = rig.Add("Twee");
+        rig.Run(61);
+        a.Submit(new ProposeKickCommand(a.Player, local));
+        rig.Run(1);
+        b.Submit(new CastVoteCommand(b.Player, rig.Events[1].OfType<VoteOpened>().Single().Vote, true));
+        rig.Run(1);
+        Check.That(a.Offer is not null, "no offer to the first");
+        rig.Run(Protocol.HandoverTimeout);
+        Check.That(rig.Host.VotedOut, "the vote was forgotten");
+        Check.Equal(0, code, "the code changed while the voted-out host stays");
+        rig.Host.Submit(new NetCountCommand(local, 5));
+        for (var i = 0; i < 100 && b.Offer is null; i++) rig.Run(0.1);
+        Check.That(b.Offer is not null, "no other successor was tried");
+        Check.Equal(0, rig.Side.Tally.Counts.GetValueOrDefault(local.Value), "a voted-out player still acts");
+        b.AcceptHandover();
+        rig.Run(1);
+        Check.Equal(HostState.HandedOver, rig.Host.State);
+    }
+
+    [Test]
+    public static void AVotedOutHostWithoutASuccessorHandsOverAsSoonAsThereIsOne()
+    {
+        var rig = new NetRig();
+        var (local, _) = rig.Host.JoinLocal("Baas");
+        rig.Side.Sim.Publish(new PlayerVotedOut(local));
+        rig.Run(1);
+        Check.That(rig.Host.VotedOut, "host ignored the vote");
+        var late = rig.Add("Een");
+        for (var i = 0; i < 100 && late.Offer is null; i++) rig.Run(0.1);
+        Check.That(late.Offer is not null, "no handover");
+    }
+
+    [Test]
+    public static void TheOthersHearThatSomebodyDropped()
+    {
+        var rig = new NetRig();
+        var stays = rig.Add("Een");
+        rig.Add("Twee");
+        rig.Run(1);
+        rig.Links[1].Down = true;
+        rig.Run(Protocol.LostAfter + 1);
+        Check.That(rig.Events[0].OfType<PlayerDropped>().Any(), "nobody was told");
+        stays.Submit(new ResumeWorldCommand(stays.Player));
+    }
+
+    // a loaded game that is played by the second seat: hosting it must not hand out the first one
+    [Test]
+    public static void TheHostKeepsTheSeatOfTheLoadedGame()
+    {
+        var rig = new NetRig();
+        rig.Side.Sim.Join(new PlayerId(1), "Een");
+        rig.Side.Sim.Join(new PlayerId(2), "Twee");
+        var (player, _) = rig.Host.JoinLocal("Twee", new PlayerId(2));
+        Check.Equal(new PlayerId(2), player);
+        var guest = rig.Add("Drie");
+        rig.Run(1);
+        Check.Equal(new PlayerId(3), guest.Player);
+    }
 }

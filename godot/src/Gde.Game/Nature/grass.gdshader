@@ -75,7 +75,7 @@ void fragment() {
     vec3 albedo = gde_photo_colour(tint, cover.gba, 0.72) * gde_grass_tone(stand);
     // further off a tuft takes the colour of the bare ground, which then carries on without it
     albedo *= mix(mix(vec3(0.92), vec3(1.34, 1.37, 1.05), UV.x), vec3(1.12, 1.12, 1.0), away_part) * cover.r;
-    ALBEDO = albedo * gde_cloud_shade(stand);
+    ALBEDO = gde_parch(albedo, stand) * gde_cloud_shade(stand);
     ROUGHNESS = 1.0;
     SPECULAR = 0.15;
     // lit as the ground is, both sides of a blade

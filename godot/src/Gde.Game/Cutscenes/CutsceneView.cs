@@ -35,7 +35,7 @@ public partial class CutsceneView : Node3D
     private readonly Func<double, double, double>? _ground;
     private bool _grounded;
 
-    public Camera3D Camera { get; } = new() { Far = 3000 };
+    public Camera3D Camera { get; } = new() { Near = 0.15f, Far = 3000 };
 
     // ids of the film's people in their renderer
     private const long Cast = 1;
@@ -294,7 +294,8 @@ public partial class CutsceneView : Node3D
         ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
         var towards = (at - look).Normalized();
-        _fill.Position = look + towards * Mathf.Min(1.8f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 0.7f + Vector3.Up * 0.6f;
+        // well to one side and above: a lamp right beside the lens would press a face flat
+        _fill.Position = look + towards * Mathf.Min(1.2f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 1.2f + Vector3.Up * 0.8f;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);

@@ -8,6 +8,8 @@
     <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
     <ProjectReference Include="../../src/Gde.Net/Gde.Net.csproj" />
     <ProjectReference Include="../../src/Gde.Launcher/Gde.Launcher.csproj" />
+    <!-- the model builders of the baker: station tables and surface codes (SurfaceTests) -->
+    <ProjectReference Include="../../tools/Gde.Baker/Gde.Baker.csproj" />
   </ItemGroup>
   <!-- The parts of the Godot project that do not touch Godot, so the soak test runs the real wiring.
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
@@ -86,7 +88,6 @@
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Coverage.cs;../../src/Gde.Game/Cutscenes/Recipes.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmBoarding.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs;../../src/Gde.Game/Cutscenes/SpeakerShots.cs;../../src/Gde.Game/Cutscenes/SetSight.cs;../../src/Gde.Game/Cutscenes/DriveAhead.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
-    <Compile Include="../../tools/Gde.Baker/Models/Stations/StationData.cs;../../tools/Gde.Baker/Models/Stations/PlatformSets.cs" LinkBase="Baker" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
   </ItemGroup>

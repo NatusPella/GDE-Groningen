@@ -142,6 +142,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             && (t.Distance > DetailRadius || tile.Detail > 0 && tile.DetailPending == 0));
     public int LoadedTiles => _tiles.Count;
 
+    /// <summary>Whether the world has a baked tile at this point.</summary>
+    public bool Covers(double x, double y) => _grid.ContainsKey(((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000)));
+
     /// <summary>The share of the tiles within reach that is on screen.</summary>
     public float Progress(double x, double y)
     {
@@ -734,6 +737,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // where the props that are down stood
     private readonly Dictionary<(MultiMesh, int), Transform3D> _stood = [];
     private readonly HashSet<long> _down = [];
+
+    /// <summary>Bicycles of a building or a scene, drawn and taken like those of the streets.</summary>
+    public void SetScenery(object owner, IReadOnlyList<VehicleModels.ParkedBikes.Parked> bikes) => _bikes.Set(owner, bikes);
+
+    public VehicleModels.ParkedBikes.Parked? BikeNear(double x, double y, double height, double reach) => _bikes.Nearest(x, y, height, reach, _down);
+
+    /// <summary>The colour variant a loaded prop stands in, or null.</summary>
+    public Color? TintOf(long key)
+    {
+        if (!_furniture.TryGetValue(key, out var list)) return null;
+        foreach (var s in list)
+            if (s.Multi is { UseCustomData: true } multi) return multi.GetInstanceCustomData(s.Index);
+        return null;
+    }
 
     private void Park(Cell cell, InstanceKind kind, Instance[] items)
     {

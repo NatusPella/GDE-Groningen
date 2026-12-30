@@ -90,10 +90,11 @@ public partial class Main
         _countrysideView.Dust = _effects.FarmDust;
         _countrysideView.Ploughing = (x, y) => _explore?.Plough(x, y);
         AddChild(_countrysideView);
-        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY)));
+        AddChild(new Gde.Game.Countryside.CountryBeyond(_session.Edge.Edge, () => (FocusX, FocusY), () => (_originX, _originY), _streamer.Covers));
         if (_session.Outdoor is { } outdoor)
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
-                (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart")));
+                (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart"))
+                { Taken = key => _session.Breakables.Broken.ContainsKey(key) });
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks, Dries = T("vervoer.dries") };
     }
 
@@ -277,18 +278,19 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        SetNearPlane();
         LeanCamera(delta);
         LogCamera(delta);
         ShowCarDebug(delta);
         FrameProbe.Mark(FramePart.Camera);
-        var weather = _session.Weather.At(FocusX, FocusY);
+        var (clock, weather) = PictureSky(_session.Weather.At(FocusX, FocusY));
         _atmosphere.Film = _director?.Light;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
             _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
-        _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
+        _atmosphere.Update(clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
-        Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
+        Models.SetNight((float)Gde.Environment.Looks.Headlights(clock.Night, weather.Rain, weather.Mist));
         FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {

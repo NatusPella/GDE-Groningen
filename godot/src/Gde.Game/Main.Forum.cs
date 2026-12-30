@@ -23,7 +23,11 @@ public partial class Main
 
     private void SetupForum()
     {
-        AddChild(_forum = new ForumView(_texts, _session.World.GroundHeight) { Catalog = _session.VehicleCatalog });
+        AddChild(_forum = new ForumView(_texts, _session.World.GroundHeight)
+        {
+            Catalog = _session.VehicleCatalog, Scenery = _streamer.SetScenery, Taken = key => _session.Breakables.Broken.ContainsKey(key),
+        });
+        _streamer.SetScenery("museum", Landmarks.CanalBikes.All(_session.World.GroundHeight));
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_forumPrompt);
@@ -41,6 +45,8 @@ public partial class Main
         var at = ForumPlan.ToLocal(x, y);
         return height > 1.2 || ForumPlan.Inside(at.U, at.V, height, 0);
     }
+
+    private string _forumOffer = "";
 
     private void UpdateForum(double delta)
     {
@@ -62,7 +68,8 @@ public partial class Main
                 prompt = string.Format(T("forum.lift.prompt"), ForumStorey(_walkZ - ForumFoot));
         }
         else if (!_driving && _hall is null && Gde.Parking.ParkingSystem.GarageNear(_walkX, _walkY) is not null) prompt = T("parking.hall.prompt");
-        _forumPrompt.Text = prompt;
+        _forumOffer = prompt;
+        _forumPrompt.Text = Gde.Game.Interaction.PromptStyle.InWorld ? "" : prompt;
     }
 
     // the lifts stop at the garage levels (negative) and at the floors of the Forum
@@ -200,7 +207,7 @@ public partial class Main
     private double _underArm = 4;
 
     // behind the walker inside the Forum: never through a floor, the shell or a lift shaft
-    private bool ForumCamera()
+    private bool ForumCamera(double delta)
     {
         if (_driving || !InForum(_walkX, _walkY, _walkZ)) return false;
         var foot = ForumFoot;
@@ -210,6 +217,12 @@ public partial class Main
         var arm = (onRoof ? 6.5 : 5.0) * _options.CameraDistance;
         var yaw = ViewYaw;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
+        // up on the roof the town lies open: level out towards the horizon, as the follow camera does
+        if (onRoof && !_options.ClassicCamera)
+        {
+            var horizon = Horizon(Scene(_walkX, _walkY, _walkZ), yaw, false, delta);
+            pitch = Math.Max(pitch - FollowRig.ScenicDrop - horizon * Gde.Game.Driving.HorizonEase.MaxDrop, Math.Min(pitch, LowestHorizonPitch));
+        }
         double bx = -Math.Sin(yaw) * Math.Cos(pitch), by = -Math.Cos(yaw) * Math.Cos(pitch), up = Math.Sin(pitch);
         var best = pivot;
         for (var d = 0.25; d <= arm; d += 0.25)

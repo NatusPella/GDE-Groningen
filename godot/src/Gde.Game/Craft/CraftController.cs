@@ -172,6 +172,9 @@ public partial class CraftController : Node3D
         return true;
     }
 
+    /// <summary>The words of the spot the player stands at, for the prompt in the world.</summary>
+    public TextKey? Offer { get; private set; }
+
     /// <summary>Per frame: markers and HUD. <paramref name="at"/> is where the player is.</summary>
     public void Refresh(WorldPos at, double originX, double originY)
     {
@@ -190,12 +193,13 @@ public partial class CraftController : Node3D
         if (Balloon is { } b) _hud.Balloon(b);
         else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
         HeliRefresh(at, originX, originY);
-        _hud.Prompt(AtHeliPad(at) ? new TextKey("heli.prompt")
+        Offer = AtHeliPad(at) ? new TextKey("heli.prompt")
             : CanStartDuty ? new TextKey("craft.duty.prompt")
             : Active || _craft.Vehicles.VehicleOf(_me) is not null ? null
             : _craft.School.AtDesk(at) ? new TextKey("craft.school.prompt")
             : _craft.Balloons.Near(at.X, at.Y) is not null ? new TextKey("craft.balloon.prompt")
-            : null);
+            : null;
+        _hud.Prompt(Gde.Game.Interaction.PromptStyle.InWorld ? null : Offer);
     }
 
     /// <summary>The airfields near the view, with the wind of this place for the windsock.</summary>

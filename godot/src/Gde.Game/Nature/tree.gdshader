@@ -28,12 +28,14 @@ void vertex() {
 }
 
 void fragment() {
-    // only a crown that hides the player dissolves, and never in the shadow pass: the shade stays on the street
-    if (gde_film_eye.w < 0.5 && UV.y > 0.5 && distance(INV_VIEW_MATRIX[3].xyz, camera) < 0.01) {
+    // only what hides the player dissolves (the crown, and close round the line of sight the trunk and limbs too), and
+    // never in the shadow pass: the shade stays on the street
+    if (gde_film_eye.w < 0.5 && distance(INV_VIEW_MATRIX[3].xyz, camera) < 0.01) {
+        float crown = step(0.5, UV.y);
         vec3 to = gde_focus - camera;
         float t = clamp(dot(at - camera, to) / max(dot(to, to), 0.01), 0.0, 1.0);
-        float hidden = t < 0.92 ? smoothstep(1.6, 3.2, distance(at, camera + to * t)) : 1.0;
-        float near = smoothstep(1.0, 2.5, distance(at, camera));
+        float hidden = t < 0.92 ? smoothstep(mix(0.7, 2.0, crown), mix(1.6, 4.0, crown), distance(at, camera + to * t)) : 1.0;
+        float near = smoothstep(mix(1.5, 2.0, crown), mix(3.0, 4.5, crown), distance(at, camera));
         if (min(hidden, near) < fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453)) {
             discard;
         }

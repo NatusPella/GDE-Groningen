@@ -24,8 +24,20 @@ public sealed partial class GameSession
         Economy.Garage.SpecOf = id => Vehicles.Find(id)?.Spec.Id;
         Owned = new OwnedVehicleSystem(this, steps);
         Simulation.Add(Owned);
+        Vehicles.Guarded = Guarded;
         Economy.Garage.AtHome = at => HomeGaragePlan.Inside(at.X, at.Y);
         Simulation.Add(new HomeGarageStock(this));
+    }
+
+    // the own vehicle of a passive player, and the one a passive player sits in, cannot be shot or blown up by others
+    private bool Guarded(PlayerId? attacker, Vehicle v)
+    {
+        // alone there are no others: then a chain of explosions does what it always did
+        if (attacker is null && Simulation.Players.Count(p => p.Connected) < 2) return false;
+        if (Owned.OwnerOf(v.Id) is { } owner && owner != attacker && Combat.View(owner).Passive) return true;
+        foreach (var seat in v.Occupants)
+            if (seat is { } rider && rider != attacker && Combat.View(rider).Passive) return true;
+        return false;
     }
 
     private TextKey? PaintRefused(PlayerId player, string paint)
@@ -140,7 +152,7 @@ public sealed partial class GameSession
         /// <summary>The price classes of economy.js PAWN_RESALE.</summary>
         public static string ResaleClass(VehicleSpec spec) => spec.Id switch
         {
-            "politie" => "police",
+            "politie" or "achtervolger" or "surveillant" => "police",
             "escapade" => "escort",
             "fatbike" => "fatbike",
             "mug" or "knakker" or "pienter" or "roestbak" => "hatch",

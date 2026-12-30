@@ -32,7 +32,7 @@ public static class Carried
             // a share that is a list (the finds of the streets) keeps its name, its system adopts it
             if (systems[key]?[under]?[me] is { } slice) result[key] = slice is JsonArray ? new JsonObject { [under] = slice.DeepClone() } : slice.DeepClone();
         // these keep rows with the player in them: the own rows, in a section of the same shape
-        Rows("acquaintances", "met", row => (row as JsonArray)?[0]);
+        foreach (var list in GuestEarnings.AcquaintanceLists) Rows("acquaintances", list, row => (row as JsonArray)?[0]);
         Rows("craft." + "school", "medals", row => (row as JsonObject)?["player"]);
         if (StoryOf(systems["story"], self.Value) is { } story)
         {
@@ -53,7 +53,9 @@ public static class Carried
         {
             if (systems[key]?[list] is not JsonArray rows) return;
             var own = rows.Where(r => player(r)?.ToJsonString() == me).Select(r => r!.DeepClone()).ToArray();
-            if (own.Length > 0) result[key] = new JsonObject { [list] = new JsonArray(own) };
+            if (own.Length == 0) return;
+            var section = result[key] as JsonObject ?? (JsonObject)(result[key] = new JsonObject());
+            section[list] = new JsonArray(own);
         }
     }
 

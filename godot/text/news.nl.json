@@ -8,5 +8,18 @@
   "news.overval.1": "Een rare snuiter in {0} liep er met een deel van andermans zakgeld vandoor. Niemand raakte gewond.",
   "news.overval.2": "Winkeliers in {0} houden de kassa in de gaten. De politie noemt het een flinke schrikbeurt.",
   "news.bridge.0": "De brug bij {0} gaat open voor een schip. Wachten dus, en het uitzicht is gratis.",
-  "news.bridge.1": "Brugwachter bij {0} draait het wiel: even stilstaan, de boot gaat voor."
+  "news.bridge.1": "Brugwachter bij {0} draait het wiel: even stilstaan, de boot gaat voor.",
+  "news.cards.title": "Nieuw in {0}",
+  "news.engine.title": "Een nieuwe motor",
+  "news.engine.text": "Het spel is opnieuw gebouwd in Godot, met nieuw licht en nieuwe figuren.",
+  "news.province.title": "De hele provincie",
+  "news.province.text": "Stad en Ommeland zijn één wereld, van de Waddenkust tot Bourtange.",
+  "news.traffic.title": "Verkeer en wegen",
+  "news.traffic.text": "Auto's, fietsers en voetgangers op wegen en kruisingen zoals in het echt.",
+  "news.weather.title": "Weer en water",
+  "news.weather.text": "Zon, buien en onweer trekken over het land en de grachten.",
+  "news.photo.title": "Fotomodus",
+  "news.photo.text": "Kies scherptediepte en zonnestand en maak je eigen ansichtkaart.",
+  "news.together.title": "Samen spelen",
+  "news.together.text": "Speel met anderen in dezelfde wereld, ieder met een eigen voortgang."
 }

@@ -180,16 +180,41 @@ public partial class OutdoorView : Node3D
         }
         foreach (var r in _tick.Riders)
         {
-            if (r.Mount == Mount.Horse || hidden(new WorldPos(r.X, r.Y), 2)) continue;
-            var model = r.Mount switch
-            {
-                Mount.RoadBike => "racefiets",
-                Mount.Motorcycle => (r.Seed % 3) switch { 0 => "stormvogel", 1 => "klassieker", _ => "landloper" },
-                _ => (r.Seed % 3) switch { 0 => "stadsfiets", 1 => "herenfiets", _ => "omafiets" },
-            };
-            fleet.Set(First + r.Id, model, new WorldPos(r.X, r.Y, _ground(r.X, r.Y)), r.Heading,
-                Color.FromHsv(r.Seed % 97 / 97f, 0.55f, 0.65f), r.Speed, rider: true, who: new RiderWho(r.Seed));
+            if (r.Mount == Mount.Horse || hidden(new WorldPos(r.X, r.Y), 2) || Taken?.Invoke(RiderKey(r.Id)) == true) continue;
+            fleet.Set(First + r.Id, ModelOf(r.Mount, r.Seed), new WorldPos(r.X, r.Y, _ground(r.X, r.Y)), r.Heading,
+                PaintOf(r.Seed), r.Speed, rider: true, who: new RiderWho(r.Seed));
         }
+    }
+
+    /// <summary>Whether the rider with this key was taken off the bicycle.</summary>
+    public Func<long, bool>? Taken { get; set; }
+
+    // no kind of prop has the number 127, so these keys meet no other
+    private static long RiderKey(long id) => unchecked((long)0x7F00000000000000 | (id & 0xFFFFFFFFFFFF));
+
+    private static string ModelOf(Mount mount, int seed) => mount switch
+    {
+        Mount.RoadBike => "racefiets",
+        Mount.Motorcycle => (seed % 3) switch { 0 => "stormvogel", 1 => "klassieker", _ => "landloper" },
+        _ => (seed % 3) switch { 0 => "stadsfiets", 1 => "herenfiets", _ => "omafiets" },
+    };
+
+    private static Color PaintOf(int seed) => Color.FromHsv(seed % 97 / 97f, 0.55f, 0.65f);
+
+    /// <summary>The nearest rider on two wheels within reach: what is taken when somebody pulls them off.</summary>
+    public (long Key, WorldPos At, double Heading, string Model, int Colour, bool Motor)? RiderNear(double x, double y, double reach)
+    {
+        (long, WorldPos, double, string, int, bool)? best = null;
+        var nearest = reach * reach;
+        foreach (var r in _tick.Riders)
+        {
+            var d = (r.X - x) * (r.X - x) + (r.Y - y) * (r.Y - y);
+            if (r.Mount == Mount.Horse || d > nearest || Taken?.Invoke(RiderKey(r.Id)) == true) continue;
+            nearest = d;
+            best = (RiderKey(r.Id), new WorldPos(r.X, r.Y, _ground(r.X, r.Y)), r.Heading, ModelOf(r.Mount, r.Seed),
+                (int)(PaintOf(r.Seed).ToRgba32() >> 8), r.Mount == Mount.Motorcycle);
+        }
+        return best;
     }
 
     /// <summary>Every frame, before the people are drawn: dogs, horses with their riders, and the things on the ground.</summary>

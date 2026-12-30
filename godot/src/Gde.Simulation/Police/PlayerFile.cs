@@ -50,6 +50,7 @@ internal sealed class PlayerFile
     public double BustTime;
     public int BustMode; // 0 none, 1 on foot, 2 in a vehicle
     public bool BustWarned;
+    public double BustWarnedAt = -1e9;
 
     public double SpeedingAt = Never;
     public double CopCrashAt = Never;

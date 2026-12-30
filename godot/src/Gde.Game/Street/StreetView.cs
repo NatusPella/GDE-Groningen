@@ -45,13 +45,13 @@ public sealed partial class StreetView(GameSession session) : Node3D
     public Func<long> Time { get; set; } = () => session.Simulation.TickCount;
 
     /// <summary>A car in the traffic the player stands close enough to and slow enough to take, or null.</summary>
-    public long? CarToTake(WorldPos at)
+    public (long Id, bool Bike)? CarToTake(WorldPos at)
     {
         foreach (var car in session.Traffic.Vehicles)
         {
             double dx = car.Position.X - at.X, dy = car.Position.Y - at.Y;
-            if (car.Kind == VehicleKind.Car && car.Speed <= TrafficSystem.TakeSpeed && dx * dx + dy * dy <= TrafficSystem.TakeReach * TrafficSystem.TakeReach)
-                return car.Id;
+            if (TrafficSystem.Slow(car.Kind, car.Speed) && dx * dx + dy * dy <= TrafficSystem.TakeReach * TrafficSystem.TakeReach)
+                return (car.Id, car.Kind == VehicleKind.Bike);
         }
         return null;
     }
@@ -62,8 +62,9 @@ public sealed partial class StreetView(GameSession session) : Node3D
         // out on the driver's side, on the left of the car
         double side = taken.Heading - Math.PI / 2;
         var at = new WorldPos(taken.Where.X + Math.Cos(side) * 1.8, taken.Where.Y + Math.Sin(side) * 1.8, taken.Where.Height);
-        var spec = session.VehicleCatalog[TrafficRigs.Of(taken.Variant).Model];
-        var paint = TrafficLooks.Of(false, taken.Variant).Paint;
+        var look = TrafficLooks.Of(taken.Bike, taken.Variant);
+        var spec = session.VehicleCatalog[taken.Bike ? look.Model : TrafficRigs.Of(taken.Variant).Model];
+        var paint = look.Paint;
         var car = new BoardVehicle(0, spec, new WorldPos(taken.Where.X, taken.Where.Y, session.World.Terrain!.GroundHeight(taken.Where.X, taken.Where.Y, taken.Where.Height)), taken.Heading, 0);
         var door = Boarding.Door(spec, 0);
         var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
@@ -71,7 +72,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
             Out = new BoardChain(true, walk, door.HasLeaf), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
         // whoever sat next to the driver gets out on the other side
         var key = (long)(taken.Where.X * 10) * 7919 + (long)(taken.Where.Y * 10) * 104729;
-        var riders = Occupants.Passengers(key, Vehicles.TrafficRigs.Of(taken.Variant).Model);
+        var riders = taken.Bike ? 0 : Occupants.Passengers(key, spec.Id);
         for (var i = 0; i < riders; i++)
         {
             var right = taken.Heading + Math.PI / 2;

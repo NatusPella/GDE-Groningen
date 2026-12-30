@@ -1,5 +1,5 @@
 {
-  "arena.prompt": "PvP-arena: druk op {E} om een ronde te beginnen",
+  "arena.prompt": "PvP-arena · {E}: een ronde beginnen",
   "arena.invite": "PvP-arena: doe je mee? J = ja, N = nee ({0})",
   "arena.refused": "De PvP-arena is te voet, in het veld en alleen zonder passieve stand.",
   "arena.min": "De PvP-arena heeft minstens twee spelers buiten de passieve stand in het veld nodig.",
