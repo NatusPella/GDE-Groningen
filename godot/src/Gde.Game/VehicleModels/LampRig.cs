@@ -56,7 +56,8 @@ internal static class LampRig
     // how far behind the outermost surface a face still counts as on it
     private const float Flush = 0.012f;
     private static readonly Color Bezel = Hex(0x17181a), Lens = Hex(0xf2efe4), Red = Hex(0x9c1712),
-        Stop = Hex(0xd92015), Orange = Hex(0xd9822b), Clear = Hex(0xd7d9d6);
+        Stop = Hex(0xd92015), Orange = Hex(0xd9822b), Clear = Hex(0xd7d9d6),
+        TapeYellow = Hex(0xd9b21c), TapeBlack = Hex(0x26261c);
 
     private sealed class Cluster(Surface surface)
     {
@@ -148,6 +149,8 @@ internal static class LampRig
         for (var t = 0; t < data.Triangles; t++)
         {
             if (MotionOf(data, t) is not ((int)Motion.Static or (int)Motion.Bumper)) continue;
+            // the tape over the hero car's cracked headlamp hides nothing: the lamp is the one under it
+            if (MotionOf(data, t) == (int)Motion.Bumper && IsTape(data.Colors[t * 3])) continue;
             Vector3 a = data.Vertices[t * 3], b = data.Vertices[t * 3 + 1], c = data.Vertices[t * 3 + 2];
             var d = (b.Y - c.Y) * (a.X - c.X) + (c.X - b.X) * (a.Y - c.Y);
             if (MathF.Abs(d) < 1e-9f) continue;
@@ -210,12 +213,16 @@ internal static class LampRig
         return MathF.Abs(sum) / 2;
     }
 
+    private static bool IsTape(Color colour) => colour.IsEqualApprox(TapeYellow) || colour.IsEqualApprox(TapeBlack);
+
     // whether a triangle is part of the end of the vehicle that looks this way
     private static bool Faces(MeshData data, int t, int side, Rect2 rect)
     {
         if (data.Normals[t * 3].Z * side < 0.3f) return false;
         if (MotionOf(data, t) is (int)Motion.Wheel or (int)Motion.SteeredWheel) return false;
         if (SurfaceOf(data, t) is Surface.Glass or Surface.LitWindow) return false;
+        // the black and yellow tape over the hero car's cracked headlamp stays on top
+        if (IsTape(data.Colors[t * 3])) return false;
         Vector3 a = data.Vertices[t * 3], b = data.Vertices[t * 3 + 1], c = data.Vertices[t * 3 + 2];
         return MathF.Max(a.X, MathF.Max(b.X, c.X)) > rect.Position.X && MathF.Min(a.X, MathF.Min(b.X, c.X)) < rect.End.X
             && MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) > rect.Position.Y && MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) < rect.End.Y;
@@ -348,6 +355,104 @@ internal static class LampRig
         return false;
     }
 
+    private static Surface Kind(Surface kind, float side) => kind == Surface.IndicatorLeft && side < 0 ? Surface.IndicatorRight : kind;
+
+    private static Color ColourOf(Surface surface) => surface switch
+    {
+        Surface.TailLamp => Red,
+        Surface.BrakeLamp => Stop,
+        Surface.ReverseLamp => Clear,
+        _ => Orange,
+    };
+
+    private static Aabb BoundsOf(List<Cluster> parts)
+    {
+        var box = new Aabb(parts[0].Min, parts[0].Size);
+        foreach (var c in parts) box = box.Expand(c.Min).Expand(c.Max);
+        return box;
+    }
+
+    // how much of the faces of a lamp part that look outwards is not behind something else
+    private static float Shown(MeshData data, List<Cluster> parts, int side)
+    {
+        float all = 0, shown = 0;
+        foreach (var t in parts.SelectMany(c => c.Triangles))
+        {
+            if (data.Normals[t * 3].Z * side < 0.05f) continue;
+            Vector3 a = data.Vertices[t * 3], b = data.Vertices[t * 3 + 1], c = data.Vertices[t * 3 + 2], p = (a + b + c) / 3;
+            var area = (b - a).Cross(c - a).Length();
+            all += area;
+            if (!(Reach(data, p.X, p.Y, side) is { } z && p.Z * side < z * side - Flush)) shown += area;
+        }
+        return all > 0 ? shown / all : 0;
+    }
+
+    /// <summary>
+    /// Divides the faces of a lamp part of the model: each region takes what lies beyond its limit, what is left gets
+    /// the last kind. The shape stays that of the model. Returns the bounds of each.
+    /// </summary>
+    private static List<(Aabb? Bounds, Surface Surface)> Split(MeshData data, Aabb box, Surface from,
+        List<(int Axis, float Limit, int Sign, Surface Surface, Color Colour)> regions, (Surface Surface, Color Colour) rest)
+    {
+        var near = box.Grow(0.004f);
+        var mine = Enumerable.Range(0, data.Triangles).Where(t => SurfaceOf(data, t) == from
+            && near.HasPoint((data.Vertices[t * 3] + data.Vertices[t * 3 + 1] + data.Vertices[t * 3 + 2]) / 3)).ToList();
+        var bounds = new Aabb?[regions.Count + 1];
+        void Take(int region, List<Vector3> polygon, int t)
+        {
+            if (polygon.Count < 3) return;
+            var (surface, colour) = region < regions.Count ? (regions[region].Surface, regions[region].Colour) : rest;
+            Move(data, polygon, t, surface, colour);
+            foreach (var p in polygon) bounds[region] = bounds[region]?.Expand(p) ?? new Aabb(p, Vector3.Zero);
+        }
+        foreach (var t in mine)
+        {
+            List<Vector3> left = [data.Vertices[t * 3], data.Vertices[t * 3 + 1], data.Vertices[t * 3 + 2]];
+            for (var i = 0; i < regions.Count && left.Count > 2; i++)
+            {
+                (var taken, left) = Cut(left, regions[i].Axis, regions[i].Limit, regions[i].Sign);
+                Take(i, taken, t);
+            }
+            Take(regions.Count, left, t);
+        }
+        Remove(data, [.. mine]);
+        return bounds.Select((b, i) => (b, i < regions.Count ? regions[i].Surface : rest.Surface)).ToList();
+    }
+
+    // a dark edge round a lens, in the body beside it
+    private static void Rim(MeshData data, Aabb box, int side)
+    {
+        const float wide = 0.02f;
+        float x = box.Position.X, y = box.Position.Y, w = box.Size.X, h = box.Size.Y;
+        foreach (var strip in (ReadOnlySpan<Rect2>)[new(x - wide, y - wide, w + 2 * wide, wide), new(x - wide, y + h, w + 2 * wide, wide),
+            new(x - wide, y, wide, h), new(x + w, y, wide, h)])
+            Carve(data, strip, side, Surface.Matte, Bezel);
+    }
+
+    private static void MarkRedSquares(MeshData data, float behind)
+    {
+        Aabb?[] found = [null, null];
+        for (var t = 0; t < data.Triangles; t++)
+        {
+            var colour = data.Colors[t * 3];
+            if (SurfaceOf(data, t) != Surface.Matte || MotionOf(data, t) != (int)Motion.Static) continue;
+            if (colour.R < 0.6f || colour.G > 0.25f || colour.B > 0.25f) continue;
+            Vector3 p = (data.Vertices[t * 3] + data.Vertices[t * 3 + 1] + data.Vertices[t * 3 + 2]) / 3;
+            if (p.Z > behind || p.Y < 0.6f || p.Y > 2 || MathF.Abs(p.X) < 0.3f) continue;
+            for (var v = t * 3; v < t * 3 + 3; v++)
+            {
+                data.Uv[v] += new Vector2((int)Surface.TailLamp - (int)Surface.Matte, 0);
+                var side = p.X > 0 ? 1 : 0;
+                found[side] = found[side]?.Expand(data.Vertices[v]) ?? new Aabb(data.Vertices[v], Vector3.Zero);
+            }
+        }
+        // they hang free behind the chassis: an arm holds each of them
+        var arms = new MeshBuilder(true);
+        foreach (var box in found)
+            if (box is { } b) arms.Box(new Vector3(0.05f, 0.05f, 0.26f), new Vector3(b.GetCenter().X, b.GetCenter().Y, b.End.Z + 0.12f), Bezel);
+        Append(data, arms.Data);
+    }
+
     /// <summary>Makes the lamps of a road vehicle out of its own surface; returns them.</summary>
     public static List<LampUnit> Apply(MeshData data, VehicleSpec spec, bool far)
     {
@@ -366,6 +471,7 @@ internal static class LampRig
         var length = zMax - zMin;
         var narrow = spec.Family is VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle;
         var step = spec.Family == VehicleFamily.Scooter && spec.Length < 1.4;
+        if (spec.Family == VehicleFamily.Truck) MarkRedSquares(data, zMin + length * 0.3f);
         var clusters = Clusters(data);
         var small = clusters.Where(c => Small(c) && Touches(data, c)).ToList();
 
@@ -375,6 +481,24 @@ internal static class LampRig
             .OrderByDescending(c => c.Size.X * c.Size.Y).ThenBy(c => c.Mid.Y).FirstOrDefault();
         var head = Largest(Surface.HeadLamp, m => m.Z > zMax - MathF.Min(1.6f, length * 0.4f) && m.Y < 2);
         var tail = Largest(Surface.TailLamp, m => m.Z < zMin + MathF.Min(1.2f, length * 0.3f) && m.Y < 2 && m.Y > (narrow ? 0.45f : 0.3f));
+
+        // the lamp part of one side: the chosen cluster, its twin and whatever of the same kind sits against them
+        List<Cluster> Part(Cluster? of, int side) => of is null ? [] : small.Where(c => c.Surface == of.Surface
+            && (side == 0 || c.Mid.X * side > 0) && MathF.Abs(MathF.Abs(c.Mid.X) - MathF.Abs(of.Mid.X)) < 0.15f
+            && MathF.Abs(c.Mid.Y - of.Mid.Y) < 0.12f && MathF.Abs(c.Mid.Z - of.Mid.Z) < 0.3f).ToList();
+        var twin = narrow && head is not null && MathF.Abs(head.Mid.X) > 0.04f && small.Any(c => c != head && Twin(c, head));
+        var heads = new Dictionary<int, List<Cluster>>();
+        var tails = new Dictionary<int, List<Cluster>>();
+        foreach (var side in (ReadOnlySpan<int>)[-1, 0, 1])
+        {
+            var h = Part(head, side);
+            var t = Part(tail, side);
+            // one that is buried in the body is no use: then a lamp is made on the body itself
+            if (h.Count > 0 && Shown(data, h, 1) > 0.65f) heads[side] = h;
+            // nor is a rear lamp of the model that sits below the lowest height
+            if (t.Count > 0 && Shown(data, t, -1) > 0.65f && BoundsOf(t).Position.Y >= LowestRear(spec) - 0.01f) tails[side] = t;
+        }
+        var kept = heads.Values.Concat(tails.Values).SelectMany(c => c).ToHashSet();
 
         var front = false;
         var rear = false;
@@ -389,7 +513,7 @@ internal static class LampRig
                 if (end && c.Mid.Z < 0) rear = true;
                 continue;
             }
-            Paint(data, c);
+            if (!kept.Contains(c)) Paint(data, c);
         }
 
         void Add(Aabb? bounds, Surface surface, bool added)
@@ -402,7 +526,6 @@ internal static class LampRig
         // a narrow one has a lamp in the middle, unless its model has a lens on either side of it
         var one = narrow;
         ReadOnlySpan<float> sides = one ? [0f] : [-1f, 1f];
-        var twin = narrow && head is not null && MathF.Abs(head.Mid.X) > 0.04f && small.Any(c => c != head && Twin(c, head));
         if (spec.Family != VehicleFamily.Trailer)
         {
             var size = head is null ? new Vector2(step ? 0.05f : narrow ? 0.1f : 0.26f, narrow ? 0.09f : 0.13f)
@@ -411,6 +534,19 @@ internal static class LampRig
             var y = head?.Mid.Y ?? 0.75f;
             foreach (var side in twin ? (ReadOnlySpan<float>)[-1, 1] : sides)
             {
+                if (heads.TryGetValue((int)side, out var own))
+                {
+                    var box = BoundsOf(own);
+                    var regions = new List<(int Axis, float Limit, int Sign, Surface Surface, Color Colour)>();
+                    if (!front && !step && spec.Family != VehicleFamily.Bicycle)
+                        foreach (var flank in one && !twin ? (ReadOnlySpan<float>)[-1, 1] : [side])
+                            regions.Add((0, flank > 0 ? box.End.X - box.Size.X * 0.26f : box.Position.X + box.Size.X * 0.26f, flank > 0 ? 1 : -1,
+                                flank > 0 ? Surface.IndicatorLeft : Surface.IndicatorRight, Orange));
+                    foreach (var (bounds, surface) in Split(data, box, Surface.HeadLamp, regions, (Surface.HeadLamp, Lens))) Add(bounds, surface, false);
+                    // a small lens on a pale fairing needs a rim to be seen
+                    if (spec.Family == VehicleFamily.Motorcycle) Rim(data, box, 1);
+                    continue;
+                }
                 // the model's own lamp part is the lamp, where it is; only without one is a place looked for
                 var (rect, covered) = head is null ? default : Own(data, new Vector2(side * x, y), size, 1);
                 if (covered < 0.15f) (rect, covered) = Place(data, new Vector2(side * x, y), size, 1, step ? 0.3f : 0.4f, zMax - length * 0.4f);
@@ -451,8 +587,20 @@ internal static class LampRig
         // a kick scooter carries it low, on the mudguard
         var ry = tail?.Mid.Y ?? (spec.Family == VehicleFamily.Tractor ? 1.3f : step ? 0.33f : 0.85f);
         ry = MathF.Max(ry, LowestRear(spec) + height / 2);
-        foreach (var side in sides)
+        // the front half of a bus with a turntable has its rear lamps on the other half
+        foreach (var side in spec.Rear is null ? sides : [])
         {
+            if (tails.TryGetValue((int)side, out var own))
+            {
+                var box = BoundsOf(own);
+                var band_ = box.Size.Y / kinds.Length;
+                var regions = new List<(int Axis, float Limit, int Sign, Surface Surface, Color Colour)>();
+                for (var i = 0; i < kinds.Length - 1; i++)
+                    regions.Add((1, box.End.Y - band_ * (i + 1), 1, Kind(kinds[i], side), ColourOf(Kind(kinds[i], side))));
+                var last = Kind(kinds[^1], side);
+                foreach (var (bounds, surface) in Split(data, box, Surface.TailLamp, regions, (last, ColourOf(last)))) Add(bounds, surface, false);
+                continue;
+            }
             var size = new Vector2(width, height);
             var (rect, covered) = tail is null ? default : Own(data, new Vector2(side * rx, ry), size, -1);
             if (covered < 0.15f) (rect, covered) = Place(data, new Vector2(side * rx, ry), size, -1, LowestRear(spec), zMin + length * 0.35f);
@@ -466,14 +614,8 @@ internal static class LampRig
             var each = rect.Size.Y / kinds.Length;
             for (var i = 0; i < kinds.Length; i++)
             {
-                var surface = kinds[i] == Surface.IndicatorLeft && side < 0 ? Surface.IndicatorRight : kinds[i];
-                var colour = surface switch
-                {
-                    Surface.TailLamp => Red,
-                    Surface.BrakeLamp => Stop,
-                    Surface.ReverseLamp => Clear,
-                    _ => Orange,
-                };
+                var surface = Kind(kinds[i], side);
+                var colour = ColourOf(surface);
                 var band = new Rect2(rect.Position.X, rect.End.Y - each * (i + 1), rect.Size.X, each);
                 Add(Carve(data, band, -1, surface, colour), surface, added);
             }

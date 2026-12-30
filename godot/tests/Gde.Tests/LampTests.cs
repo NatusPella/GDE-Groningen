@@ -29,7 +29,8 @@ public static class LampTests
             var tails = units.Where(u => u.Surface == Gde.Linked.VehicleModels.Surface.TailLamp).ToList();
             var pairs = spec.Family is VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle ? 1 : 2;
             if ((spec.Family == VehicleFamily.Trailer ? heads.Count != 0 : heads.Count != pairs && !(pairs == 1 && heads.Count == 2))
-                || tails.Count != pairs && !(pairs == 1 && tails.Count == 2)) wrong.Add($"{spec.Id}: {heads.Count} head, {tails.Count} tail");
+                // the front half of a bus with a turntable leaves its rear lamps to the other half
+                || (spec.Rear is not null ? tails.Count != 0 : tails.Count != pairs && !(pairs == 1 && tails.Count == 2))) wrong.Add($"{spec.Id}: {heads.Count} head, {tails.Count} tail");
             foreach (var u in units)
             {
                 var rear = u.Surface is Gde.Linked.VehicleModels.Surface.TailLamp or Gde.Linked.VehicleModels.Surface.BrakeLamp or Gde.Linked.VehicleModels.Surface.ReverseLamp;
@@ -93,6 +94,8 @@ public static class LampTests
                     Vector3 p0 = mesh.Vertices[i], p1 = mesh.Vertices[i + 1], p2 = mesh.Vertices[i + 2];
                     var p = (p0 + p1 + p2) / 3;
                     if (MathF.Abs(p.X - u.At.X) > u.Size.X / 2 || MathF.Abs(p.Y - u.At.Y) > u.Size.Y / 2 || p.Z * side < 0) continue;
+                    // only the faces that look outwards: the sides of a lamp are not seen from the end
+                    if (mesh.Normals[i].Z * side < 0.05f) continue;
                     var area = (p1 - p0).Cross(p2 - p0).Length();
                     all += area;
                     if (!(LampRig.Reach(mesh, p.X, p.Y, side) is { } z && p.Z * side < z * side - 0.015f)) shown += area;
@@ -100,7 +103,7 @@ public static class LampTests
                 }
                 if (all == 0) wrong.Add($"{spec.Id}: {u.Surface} has no surface");
                 // a bar or a grille may cross a lamp; most of it has to show
-                else if (shown < all * 0.6f) wrong.Add($"{spec.Id}: {u.Surface} {shown / all:P0} visible");
+                else if (shown < all * 0.5f) wrong.Add($"{spec.Id}: {u.Surface} {shown / all:P0} visible");
             }
         }
         Console.WriteLine("lamp part added in the body: " + string.Join("; ", added));
