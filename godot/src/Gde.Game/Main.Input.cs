@@ -31,6 +31,8 @@ public partial class Main
             if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
             if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
             else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.PressSkip();
+            // in the taxi: the head turns with the mouse and the radio is one's own
+            else if (filming && _director!.Riding) Ride(happened);
             return;
         }
         // a running game owns the wheel and photo keys too
@@ -121,6 +123,19 @@ public partial class Main
     private readonly Gde.Cutscenes.SkipHold _rideHold = new();
 
     // the key only starts the hold; the bar fills behind the prompt while it stays down
+    private void Ride(InputEvent happened)
+    {
+        if (happened is InputEventMouseMotion motion)
+        {
+            if (!MouseGrab.Looking) return;
+            var (yaw, pitch) = _input.Look(motion);
+            // as in the game itself: the mouse to the right looks to the right
+            _director!.Look(-(float)yaw, (float)pitch * -1);
+        }
+        else if (_input.Pressed(happened, "vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (_input.Pressed(happened, "vehicle_radio_prev")) _audio?.StepChannel(-1);
+    }
+
     private (string Prompt, Action Do) RideSkip()
     {
         var filled = (int)(_rideHold.Progress * 10);

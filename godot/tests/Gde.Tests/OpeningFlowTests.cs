@@ -31,11 +31,69 @@ public static class OpeningFlowTests
     public static void TheOpeningStepWaitsForTheFilms()
     {
         var g = Game();
-        // the films take about 162 s, their lines 98
-        Seconds(g, 200);
+        // the films take about 204 s and a creator may stand open a while
+        Seconds(g, 500);
         Check.Equal("M00", Step(g, One)!, "the story moved on under the film:");
         g.Do(new SceneFinished(One, "C00.3"), 2);
         Check.Equal("h1x-flat", Step(g, One)!);
+    }
+
+    [Test]
+    public static void TheOpeningIsFourScenesAndTheArrivalEndsIt()
+    {
+        var g = Game();
+        Check.Equal("C00.1 C00.1b C00.2 C00.3", string.Join(' ', Stage(g, "M00").Scenes));
+        foreach (var scene in new[] { "C00.1", "C00.1b", "C00.2" }) g.Do(new SceneFinished(One, scene), 2);
+        Check.Equal("M00", Step(g, One)!, "the flight and the taxi are not the end:");
+        g.Do(new SceneFinished(One, "C00.3"), 2);
+        Check.Equal("h1x-flat", Step(g, One)!);
+    }
+
+    [Test]
+    public static void AGameSavedInsideTheOpeningGoesOnWithIt()
+    {
+        var g = Game();
+        g.Do(new SceneFinished(One, "C00.1"), 2);
+        var loaded = new StorySystem(g.Story.Content, g.Economy.Wallet, null!);
+        loaded.Load(System.Text.Json.Nodes.JsonNode.Parse(g.Story.Story.Save().ToJsonString())!);
+        Check.Equal("M00", loaded.CurrentStep(One)!.Id);
+        Check.Equal(StageKind.Scene, loaded.ActivityOf(One)!.Current.Kind);
+    }
+
+    [Test]
+    public static void WhoJoinsAfterTheOpeningGetsTheGoalWithoutTheFilms()
+    {
+        var g = Game();
+        g.Do(new SceneFinished(One, "C00.3"), 2);
+        g.Sim.Join(Two, "gast");
+        g.Step(2);
+        Check.Equal("M00", Step(g, Two)!);
+        Check.That(Gde.Ui.OpeningCreators.JoinsLate([g.Story.Story.IsDone(One, "M00")]), "the other one is past the opening");
+        Check.That(!Gde.Ui.OpeningCreators.JoinsLate([false, false]), "from the waiting room everybody watches");
+        foreach (var scene in Stage(g, "M00").Scenes) g.Do(new SceneFinished(Two, scene), 2);
+        Check.Equal("h1x-flat", Step(g, Two)!);
+        Check.Equal("h1x-flat", Step(g, One)!);
+    }
+
+    [Test]
+    public static void SkippingTheOpeningStopsAtEverythingThereIsToDo()
+    {
+        var films = Gde.Cutscenes.CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All
+            .Where(f => f.Id.StartsWith("opening-", StringComparison.Ordinal)).OrderBy(f => f.Id, StringComparer.Ordinal).ToArray();
+        var creators = new Gde.Ui.OpeningCreators(() => Gde.Ui.OpeningCreators.MomentsOf(films));
+        creators.Start();
+        // what a skip may not jump over: a creator still to come, or a film the player sits in
+        string Stops() => string.Join(' ', films.Where(f => f.Interactive || creators.Waiting(f.Id) is not null).Select(f => f.Id));
+        Check.Equal("opening-1 opening-3 opening-4", Stops());
+        creators.Due(null, 0, true);
+        creators.Due(null, 0, true);
+        Check.Equal("opening-3", Stops());
+        foreach (var film in films)
+        {
+            Check.That(film.Travels, $"{film.Id} does not load the world where it plays");
+            Check.That(film.Lines.All(l => l.At + l.Dur <= film.Duration), $"{film.Id} ends before its lines do");
+        }
+        Check.That(films.Single(f => f.Interactive).Shots.All(s => s.Shot == "seat"), "the ride has one point of view");
     }
 
     [Test]

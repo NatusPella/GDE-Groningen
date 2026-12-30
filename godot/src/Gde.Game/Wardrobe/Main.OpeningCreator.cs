@@ -10,7 +10,19 @@ namespace Gde.Game;
 /// </summary>
 public partial class Main
 {
-    private readonly OpeningCreators _openingCreators = new();
+    private OpeningCreators? _creators;
+    private OpeningCreators _openingCreators => _creators ??= new(() => _director?.CreatorMoments ?? []);
+
+    // a new story: who already has a look of their own (a game loaded inside the opening) is not asked again
+    private void StartOpeningCreators() => _openingCreators.Start(hero => _session.Wardrobe.Created(Me, hero));
+
+    // a game saved inside the opening goes on with it
+    private void ResumeOpening()
+    {
+        if (_session.Story.IsDone(Me, HudModel.OpeningStep)) return;
+        StartOpeningCreators();
+        PlayOpening();
+    }
 
     private void OpeningCreatorTick()
     {
@@ -23,7 +35,7 @@ public partial class Main
         var was = _session.Wardrobe.HeroOf(Me);
         var creator = new Creator(_session.Wardrobe.Catalog) { Hero = hero };
         // the second one also asks who of the two is played
-        var screen = new CreatorScreen(creator, _texts) { Single = true, CanGoBack = false, ChoosesWho = hero == Hero.Anita };
+        var screen = new CreatorScreen(creator, _texts) { Single = true, CanGoBack = false, ChoosesWho = hero == Hero.Anita && !_hud.InSession };
         _hud.ShowOwnCreator(screen, () =>
         {
             foreach (var command in creator.Commands(player, was)) Send(command);

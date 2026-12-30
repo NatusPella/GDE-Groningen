@@ -31,7 +31,8 @@ public sealed record CutsceneSpot(double X, double Y, double Facing, bool Ground
 
 public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor);
 
-public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden, bool Female = false);
+/// <param name="On">A prop the actor rides on: At is then [forward, right, up] from it and Face is relative to it.</param>
+public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden, bool Female = false, string? On = null);
 
 public sealed record PropDef(string Id, string Kind, double[] At, double Face, bool Hidden, double[]? Foot, bool Low);
 
@@ -119,6 +120,10 @@ public sealed record CutsceneDef
     public required CueDef[] Cues { get; init; }
     public required ShotDef[] Shots { get; init; }
     public FxDef[] Fx { get; init; } = [];
+    /// <summary>The film drives or flies over distances: everything follows the ground where it is.</summary>
+    public bool Terrain { get; init; }
+    /// <summary>The player sits in it: they look around and work the radio while it plays.</summary>
+    public bool Interactive { get; init; }
 }
 
 public sealed class CutsceneLibrary

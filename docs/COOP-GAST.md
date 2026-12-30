@@ -105,6 +105,14 @@ Solo blijft de factor 1, en de eigen loopbaanfactor van elke speler komt er nog 
 - Opening: een groep die samen start wacht (hoogstens 25 s) tot elke speler `geladen` meldt; overslaan blijft per speler.
 - Tests: `scripts/coop/voorlobby_test.mjs`, `scripts/coop/openingsync_test.mjs`.
 
+## De opening van de Godot-versie: vlucht, taxi en aankomst
+
+- Van wie: films, rondkijken in de taxi, radio en creator zijn van de speler zelf; niemand wacht en niets is een hostrecht.
+- Wat ziet een gast: vanuit de wachtkamer dezelfde films op het eigen scherm, na de films de creator (over te slaan).
+- Later aansluiten: is een ander al voorbij de opening, dan worden de openingsscènes ongezien afgerond en krijgt de speler de creator en het huidige doel.
+- Beloning en voortgang: per speler. Wegvallen: de eigen opening staat in het eigen verhaal en gaat daar verder.
+- Tests: `godot/tests/Gde.Tests/OpeningFlowTests.cs` en `OpeningCreatorsTests.cs`.
+
 ## Gezamenlijke keuzes (#452)
 
 Alle spelers zijn gelijkwaardig; ook spelers verwijderen is geen recht van wie het spel opende maar een stemming van de anderen (ADR 0069, zie hieronder). Tijd, reizen, slapen, cheats en pauzeren zijn dus geen hostrechten (`coopgroep.js`, pure logica; test `scripts/coop/groep_test.mjs`). Met één speler blijft alles zoals het was.

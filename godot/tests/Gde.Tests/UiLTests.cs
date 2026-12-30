@@ -10,7 +10,7 @@ public static class UiLTests
     {
         var films = CutsceneLibrary.Load(Path.Combine(RulesSource.Godot, "data-src", "cutscenes")).All
             .Where(f => f.Id.StartsWith("opening-", StringComparison.Ordinal)).ToArray();
-        Check.That(films.Length == 3, $"{films.Length} opening films");
+        Check.That(films.Length == 4, $"{films.Length} opening films");
         foreach (var film in films)
         {
             Check.That(film.Shots[0].T == 0, $"{film.Id} starts without a picture");

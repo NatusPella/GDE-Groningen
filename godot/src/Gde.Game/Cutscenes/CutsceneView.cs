@@ -74,6 +74,12 @@ public partial class CutsceneView : Node3D
         AddChild(Camera);
         for (var i = 0; i < def.Actors.Length; i++)
         {
+            // Tammo and Tessa wear what the player chose for them; a colour of the staging would paint that over
+            if (CharacterRenderer.IsLead(_seeds[i]))
+            {
+                people.Undress(Cast + i);
+                continue;
+            }
             var shirt = new Color(def.Actors[i].Shirt);
             people.Dress(Cast + i, shirt, new Color(0.14f, 0.16f, 0.24f));
         }
@@ -131,7 +137,7 @@ public partial class CutsceneView : Node3D
             var (head, half) = _choreography.Head(i, t);
             if (subjects.Count > 0 && !subjects.Contains(i) && FilmSight.Looms(camera, head, half)) continue;
             var speed = delta > 0 ? Math.Min(6, Math.Sqrt((x - wasX) * (x - wasX) + (y - wasY) * (y - wasY)) / delta) : 0;
-            var height = _base + pose.At.H + (_def.Set is null ? Lift(pose.At) : 0);
+            var height = _base + pose.At.H + (_def.Set is null ? Lift(Ground_(i, t, pose.At)) : 0);
             var action = pose.Anim switch
             {
                 "walk" or "run" => CharacterAction.Move,
@@ -268,7 +274,13 @@ public partial class CutsceneView : Node3D
         var camera = _choreography.Camera(t);
         var at = Place(camera.At, originX, originY);
         var look = Place(camera.Look, originX, originY);
-        if (_def.Set is null && clear is not null && camera.At.H < 6)
+        var seat = _choreography.Seat(t);
+        if (seat is { } ride)
+        {
+            var up = Vector3.Up * Lift(ride.At);
+            (at, look) = (at + up, at + up + Turned(look - at));
+        }
+        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6)
         {
             _targets.Clear();
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
@@ -279,8 +291,8 @@ public partial class CutsceneView : Node3D
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
         if (_def.Set is not null) PlaceRoom(originX, originY);
-        else if (Lift(camera.Look) is var up and > 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
-        (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
+        else if (seat is null && Lift(camera.Look) is var up && up != 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
+        if (seat is null) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
@@ -307,6 +319,20 @@ public partial class CutsceneView : Node3D
     private readonly Dictionary<(int, int), float> _lifts = [];
     private (double X, double Y) _origin;
 
+    /// <summary>How far the player turned their head in a seat shot: radians to the right and up.</summary>
+    public (float Yaw, float Pitch) Glance { get; set; }
+
+    private Vector3 Turned(Vector3 ahead)
+    {
+        var turned = ahead.Rotated(Vector3.Up, -Glance.Yaw);
+        var right = turned.Cross(Vector3.Up).Normalized();
+        return turned.Rotated(right, Glance.Pitch);
+    }
+
+    // somebody riding on a thing stands on the ground under that thing
+    private Point Ground_(int actor, double t, Point at) =>
+        _def.Actors[actor].On is { } on && Array.FindIndex(_def.Props, p => p.Id == on) is var i and >= 0 ? _choreography.Prop(i, t).At : at;
+
     // the film stands on one height; where the ground beside the spot lies higher, people stand on that and do not wade in it
     private float Lift(Point p)
     {
@@ -314,6 +340,8 @@ public partial class CutsceneView : Node3D
         var (x, y) = World(p);
         var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
         if (_lifts.TryGetValue(cell, out var lift)) return lift;
+        // a film over distances follows the land both ways, and takes the ground as mapped: a roof is not the road
+        if (_def.Terrain) return _lifts[cell] = (float)((_ground?.Invoke(x, y) ?? _base) - _base);
         var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
         var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
         var mapped = _ground?.Invoke(x, y) ?? _base;
@@ -521,7 +549,8 @@ public partial class CutsceneView : Node3D
             for (var t = 0.0; t < _def.Duration; t += 0.5)
             {
                 var pose = _choreography.Actor(i, t);
-                if (pose.Sit <= 0) continue;
+                // who rides on a thing sits in it
+                if (pose.Sit <= 0 || _def.Actors[i].On is not null) continue;
                 _room!.AddChild(Shapes.Box(new Vector3(0.5f, (float)pose.Sit, 0.5f), Place(pose.At, originX, originY) - centre + Vector3.Up * (float)(pose.Sit / 2), wood.Darkened(0.2f)));
                 break;
             }

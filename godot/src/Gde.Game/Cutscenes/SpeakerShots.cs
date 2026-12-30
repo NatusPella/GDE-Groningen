@@ -91,7 +91,8 @@ public static class SpeakerShots
     {
         for (var i = 0; i < film.Shots.Length; i++)
         {
-            if (film.Shots[i].Shot == "black") continue;
+            // from a seat the player looks where they like
+            if (film.Shots[i].Shot is "black" or "seat") continue;
             for (var l = 0; l < film.Lines.Length; l++)
                 if (Speaks(film, staged, i, l) is var (actor, from, to) && Misses(film, staged, actor, from, to, room) >= 2)
                     yield return (i, l);

@@ -49,6 +49,9 @@ public static class PropShapes
     private static Part[]? Own(string kind) => kind switch
     {
         "fiets" => Bike(),
+        "taxicabine" => TaxiCab(),
+        "vliegtuig" => [B(1.1f, 1.1f, 6.0f, 1.3f, White), B(8.5f, 0.12f, 1.4f, 1.9f, White, z: 0.6f), B(3.0f, 0.1f, 0.8f, 1.5f, Blue, z: -2.6f), B(0.1f, 1.1f, 0.8f, 2.1f, Blue, z: -2.6f), Wh(0.2f, 0.6f, -1.0f, 0.8f), Wh(0.2f, 0.6f, 1.0f, 0.8f)],
+        "vliegtuigcabine" => PlaneCabin(),
         "zitbank" => Sofa(0x7a2f2a),
         "fietsenrek" => [B(1.8f, 0.05f, 0.05f, 0.4f, Steel), .. Enumerable.Range(-2, 5).Select(i => B(0.05f, 0.45f, 0.5f, 0.23f, Steel, i * 0.4f))],
         "matras" => [B(1.5f, 0.22f, 2.0f, 0.11f, Cream), B(0.6f, 0.1f, 0.35f, 0.27f, White, z: 0.75f)],
@@ -147,6 +150,7 @@ public static class PropShapes
         return kind switch
         {
             "auto" => car(Red),
+            "taxi" => [.. car(Yellow), B(0.5f, 0.14f, 0.2f, h * 1.02f, Cream)],
             "politie" => [.. car(White), B(w * 1.02f, h * 0.12f, l * 0.98f, h * 0.4f, Blue), B(w * 0.6f, 0.14f, 0.25f, h * 1.02f, 0x2050ff)],
             "bakkie" => [body(0.35f, 0.38f, Yellow), B(w, h * 0.45f, l * 0.3f, h * 0.76f, Yellow, z: l * 0.18f), windows(0.8f, 0.24f, 0.18f), B(0.08f, h * 0.18f, l * 0.45f, h * 0.63f, Yellow, -w / 2, -l * 0.25f), B(0.08f, h * 0.18f, l * 0.45f, h * 0.63f, Yellow, w / 2, -l * 0.25f), .. wheels(0.65f, -0.3f, 0.32f)],
             "bestelbus" => [body(0.68f, 0.56f, White), windows(0.72f, 0.18f, 0.36f), .. wheels(0.65f, -0.3f, 0.32f)],
@@ -177,6 +181,58 @@ public static class PropShapes
         if (Own(kind) is { } own) return own;
         var (l, w, h) = foot is null ? Size(kind) : ((float)foot[0], (float)foot[1], (float)foot[2]);
         return Vehicle(kind, l, w, h);
+    }
+
+    // ---- cabins the player sits in; x is to the left, z ahead, y up from the ground or the cabin floor
+
+    // a taxi seen from the seat beside the driver: open windows, so the view is the province
+    private static Part[] TaxiCab()
+    {
+        const int Paint = 0xe0b020, Trim = 0x2a2a2e, Seat = 0x3a3c44;
+        return
+        [
+            B(1.75f, 0.06f, 2.6f, 0.32f, Trim), B(1.6f, 0.14f, 0.3f, 0.9f, Trim, z: 0.98f), B(1.75f, 0.12f, 1.0f, 0.82f, Paint, z: 1.6f),
+            // doors up to the window sill, and behind the seats
+            B(0.08f, 0.62f, 2.3f, 0.66f, Paint, -0.86f), B(0.08f, 0.62f, 2.3f, 0.66f, Paint, 0.86f), B(1.75f, 0.9f, 0.08f, 0.8f, Paint, z: -1.3f),
+            // pillars and roof
+            B(0.06f, 0.75f, 0.06f, 1.32f, Trim, -0.83f, 0.92f), B(0.06f, 0.75f, 0.06f, 1.32f, Trim, 0.83f, 0.92f),
+            B(0.07f, 0.75f, 0.1f, 1.32f, Trim, -0.84f, -0.4f), B(0.07f, 0.75f, 0.1f, 1.32f, Trim, 0.84f, -0.4f),
+            // the roof stops behind the passenger, so the towers are there to look at
+            B(1.75f, 0.07f, 1.1f, 1.74f, Paint, z: -0.75f), B(1.75f, 0.05f, 0.07f, 1.72f, Trim, z: 0.92f), B(0.5f, 0.14f, 0.2f, 1.86f, Cream, z: -0.6f),
+            // seats, wheel, meter and mirror
+            B(0.5f, 0.1f, 0.5f, 0.55f, Seat, -0.4f, -0.05f), B(0.5f, 0.6f, 0.1f, 0.88f, Seat, -0.4f, -0.34f),
+            B(0.5f, 0.1f, 0.5f, 0.55f, Seat, 0.4f, -0.05f), B(0.5f, 0.6f, 0.1f, 0.88f, Seat, 0.4f, -0.34f),
+            B(0.38f, 0.05f, 0.05f, 1.0f, Dark, 0.4f, 0.72f), B(0.05f, 0.34f, 0.05f, 0.94f, Dark, 0.4f, 0.76f),
+            B(0.2f, 0.1f, 0.1f, 1.02f, Black, 0, 0.88f), B(0.14f, 0.05f, 0.005f, 1.03f, 0xff5a30, 0, 0.825f),
+            B(0.2f, 0.06f, 0.03f, 1.58f, Black, 0, 0.8f),
+        ];
+    }
+
+    // a small passenger plane from the inside: the right wall has the window Tammo sits at, and a wing beyond it
+    private static Part[] PlaneCabin()
+    {
+        const int Wall = 0xe4e2da, Seat = 0x2f5570, Floor = 0x4a4c55;
+        List<Part> parts = [B(2.4f, 0.08f, 7.0f, -0.04f, Floor), B(2.4f, 0.08f, 7.0f, 2.04f, Wall), B(2.4f, 2.0f, 0.08f, 1.0f, Wall, z: -3.5f), B(2.4f, 2.0f, 0.08f, 1.0f, Wall, z: 3.5f)];
+        foreach (var x in new[] { -1.18f, 1.18f })
+        {
+            parts.Add(B(0.08f, 0.95f, 7.0f, 0.47f, Wall, x));
+            parts.Add(B(0.08f, 0.55f, 7.0f, 1.75f, Wall, x));
+            for (var z = -3.25f; z <= 3.3f; z += 0.9f) parts.Add(B(0.1f, 0.56f, 0.32f, 1.2f, Wall, x, z + 0.12f));
+        }
+        for (var z = -2.6f; z <= 2.0f; z += 0.9f)
+            foreach (var x in new[] { -0.75f, 0.75f })
+            {
+                // nothing in front of Tammo, he is what the camera is there for
+                if (x < 0 && z is > 0 and < 0.5f) continue;
+                // the two seats of the row Tammo and his reflection take are left for the actors
+                parts.Add(B(0.62f, 0.12f, 0.5f, 0.42f, Seat, x, z));
+                parts.Add(B(0.62f, 0.75f, 0.12f, 0.82f, Seat, x, z - 0.3f));
+                parts.Add(B(0.3f, 0.2f, 0.02f, 1.1f, Cream, x, z - 0.23f));
+            }
+        // the wing sits well back, so the window shows the land and not the wing
+        parts.Add(B(4.5f, 0.08f, 0.9f, 0.5f, 0xd8dade, -3.5f, -2.6f));
+        parts.Add(B(0.45f, 0.4f, 1.0f, 0.38f, Blue, -2.6f, -2.45f));
+        return [.. parts];
     }
 
     // ---- sets

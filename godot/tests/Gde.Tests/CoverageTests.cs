@@ -20,7 +20,8 @@ public static class CoverageTests
         {
             var n = f.Shots.Length;
             if (n >= 4 && f.Shots.Count(s => s.Shot == "ots") > n * 0.5) shoulder++;
-            if (n >= 5 && f.Shots.All(s => s.Fov is not null) && f.Shots.Max(s => s.Fov) - f.Shots.Min(s => s.Fov) <= 4) size++;
+            // a film the player sits in has their own point of view, and only that
+            if (!f.Interactive && n >= 5 && f.Shots.All(s => s.Fov is not null) && f.Shots.Max(s => s.Fov) - f.Shots.Min(s => s.Fov) <= 4) size++;
             var cuts = f.Shots.Skip(1).ToArray();
             if (cuts.Length >= 5 && cuts.Count(s => f.Lines.Any(l => Math.Abs(l.At - s.T) <= 0.35)) >= cuts.Length * 0.9) onLine++;
             var staged = new Choreography(f);

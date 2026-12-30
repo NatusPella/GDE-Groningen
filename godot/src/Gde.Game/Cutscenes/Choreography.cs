@@ -313,6 +313,7 @@ public sealed class Choreography
         var k = _actors[index];
         var (at, walk, _) = Walking(k, t);
         var facing = Facing(k, t);
+        if (Mounted(k, t) is var (seat, heading)) (at, facing) = (seat, heading);
         var speaker = SpeakerAt(t);
         var speaking = speaker == k.Def.Id;
         var carrying = Last(k.Carries, t) is not null;
@@ -345,11 +346,31 @@ public sealed class Choreography
         var k = _actors[index];
         var build = _builds[index];
         var (at, walk, _) = Walking(k, t);
+        if (Mounted(k, t) is var (ridden, _)) at = ridden;
         double? seat = walk is null ? Last(k.Sits, t) is > 0 and var sit ? sit : Last(k.Anims, t) == "ride" ? RideSeat : null : walk.Ride ? RideSeat : null;
         return (at with { H = at.H + (seat is { } top ? top - build.SeatContact + build.SitHeadY : build.HeadY) }, build.HeadHalf);
     }
 
     public bool Visible(int index, double t) => Last(_actors[index].Visible, t);
+
+    private (Point At, double Facing)? Mounted(ActorTrack k, double t)
+    {
+        if (k.Def.On is not { } on || !_propIndex.TryGetValue(on, out var p)) return null;
+        var prop = Prop(p, t);
+        var at = k.Def.At;
+        return (Offset(prop, at[0], at[1], at.Length > 2 ? at[2] : 0), prop.Facing + (k.Def.Face.Degrees ?? 0) * Math.PI / 180);
+    }
+
+    // [forward, right, up] from a thing, as the staging counts it
+    private static Point Offset(PropPose from, double forward, double right, double up) =>
+        Beside(from.At, from.Facing, forward, right, from.At.H + up);
+
+    /// <summary>The prop a seat shot sits in, or null for any other shot.</summary>
+    public PropPose? Seat(double t)
+    {
+        var sh = _def.Shots[ShotIndex(t)];
+        return sh.Shot == "seat" && _propIndex.TryGetValue(Strip(sh.Target?.Name ?? ""), out var p) ? Prop(p, t) : null;
+    }
 
     /// <summary>Is the screen black (a shot of type "black": only the voice)?</summary>
     public bool Black(double t) => _def.Shots[ShotIndex(t)].Shot == "black";
@@ -370,6 +391,14 @@ public sealed class Choreography
         Point pos = default, look = default;
         var fov = sh.Fov ?? 46;
         var target = Strip(sh.Target?.Name ?? "speaker");
+        // from a seat of a prop, looking ahead; the lens goes where the prop goes and nothing pushes it
+        if (Seat(t) is { } ride)
+        {
+            var eye = sh.At?.Point ?? [0, 0, 1.3];
+            var from = Offset(ride, eye[0], eye[1], eye[2]);
+            var ahead = sh.Look?.Point is { } to ? Offset(ride, to[0], to[1], to[2]) : Offset(ride, eye[0] + 6, eye[1], eye[2] - (sh.H ?? 0.5));
+            return new CameraPose(from, ahead, fov);
+        }
         switch (sh.Shot)
         {
             case "cut":

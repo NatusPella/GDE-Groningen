@@ -229,7 +229,7 @@ public partial class Hud : CanvasLayer
         MenuChanged();
     }
 
-    private bool InSession => _systems?.InSession?.Invoke() ?? _systems?.Simulation.Players.Count(p => p.Connected) > 1;
+    internal bool InSession => _systems?.InSession?.Invoke() ?? _systems?.Simulation.Players.Count(p => p.Connected) > 1;
 
     // a session can start or end while the menu or the title screen is up
     private void FollowSession()
@@ -367,7 +367,6 @@ public partial class Hud : CanvasLayer
         if (choices is null) return;
         _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
         CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
-        CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
         // Tammo and Tessa are made where the opening first shows them
         CreatorsDue?.Invoke();
     }

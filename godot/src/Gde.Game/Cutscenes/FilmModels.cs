@@ -18,6 +18,7 @@ internal static class FilmModels
         "frituuraanhanger" => Wrap(Scaled(ModelRegister.Node(ModelRegister.FryTrailer), 0.8f)),
         "stoptrein" => Wrap(ModelRegister.Extra("trein-gtw-car-kop", new Color(0.95f, 0.78f, 0.1f))),
         "luchtballon" => Wrap(ModelRegister.FilmBalloon()),
+        "vliegtuig" => Wrap(ModelRegister.Extra("kist", new Color(0.93f, 0.93f, 0.9f))),
         _ => FilmVehicles.Id(kind) is { } id ? Wrap(ModelRegister.Vehicle(id)) : null,
     };
 

@@ -139,7 +139,8 @@ public static class FilmPlacementTests
             for (var i = 0; i < def.Actors.Length; i++)
             {
                 var actor = film.Actor(i, t);
-                if (!actor.Visible) continue;
+                // whoever rides a thing (the seat in the plane, the taxi driver) is where the thing is
+                if (!actor.Visible || def.Actors[i].On is not null) continue;
                 var (x, y) = At(actor.At);
                 var id = def.Actors[i].Id;
                 if (world.InBuilding(x, y)) Fault($"{id} in a building", t);

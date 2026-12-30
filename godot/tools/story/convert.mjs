@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { missions } from './missions.mjs';
 import { fromDefs, extras } from './defs.mjs';
+import { opening as addOpening, openingSteps } from './apply-opening.mjs';
 import { godotOrder, godotStep, GODOT_CLOCKS, GODOT_LEADS, GODOT_SCENES, GODOT_TEXTS } from './godot-order.mjs';
 
 // the parts of the JavaScript story arc per act
@@ -309,6 +310,10 @@ for (const [act, part] of Object.entries(ACTS)) {
     .map(convertScene)
     .filter((s) => s.lines.length);
   for (const s of scenes) emitted.add(s.id);
+  if (part === 'kop') {
+    openingSteps(steps);
+    addOpening(scenes, text);
+  }
   write(`data-src/story/act${act}.json`, { format: 1, act: Number(act), steps });
   write(`data-src/story/dialogue.act${act}.json`, { format: 1, scenes });
   console.log(`act ${act}: ${steps.length} steps, ${scenes.length} scenes`);

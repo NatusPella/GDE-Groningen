@@ -12,10 +12,11 @@
      "kind": "scene",
      "scenes": [
       "C00.1",
+      "C00.1b",
       "C00.2",
       "C00.3"
      ],
-     "patience": 600
+     "patience": 900
     }
    ]
   },
@@ -68,7 +69,8 @@
     {
      "kind": "scene",
      "scenes": [
-      "h1-vismarkt"
+      "h1-vismarkt",
+      "h1-band"
      ]
     }
    ]
@@ -343,7 +345,7 @@
      "scenes": [
       "h2-scooters"
      ],
-     "clock": 9.0
+     "clock": 9
     }
    ]
   },

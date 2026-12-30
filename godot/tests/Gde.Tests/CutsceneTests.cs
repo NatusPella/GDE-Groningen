@@ -18,7 +18,7 @@ public static class CutsceneTests
         e.TryGetProperty(name, out var list) ? list.EnumerateArray() : [];
 
     private static JsonElement[] Films() =>
-        [.. Enumerable.Range(1, 6).SelectMany(n => Json("data-src", "cutscenes", $"cutscenes.act{n}.json").List("cutscenes"))];
+        [.. Enumerable.Range(0, 7).SelectMany(n => Json("data-src", "cutscenes", $"cutscenes.act{n}.json").List("cutscenes"))];
 
     /// <summary>Line count per scene of the story data.</summary>
     private static Dictionary<string, int> Scenes() => Enumerable.Range(1, 6)
@@ -70,7 +70,7 @@ public static class CutsceneTests
     {
         var scenes = Scenes();
         var texts = Json("text", "cutscenes.nl.json");
-        string[] shots = ["cut", "dolly", "crane", "handheld", "orbit", "follow", "tracking", "close", "reaction", "ots", "insert", "push", "black"];
+        string[] shots = ["cut", "dolly", "crane", "handheld", "orbit", "follow", "tracking", "close", "reaction", "ots", "insert", "push", "black", "seat"];
         var ids = new HashSet<string>();
         foreach (var film in Films())
         {
@@ -133,7 +133,8 @@ public static class CutsceneTests
                 if (inside) bad[film.Name] = bad.GetValueOrDefault(film.Name) + 1;
             }
         }
-        Check.Equal(films.Values.Count(f => f.TryGetProperty("place", out _)), cameras.EnumerateObject().Count(), "placed films without a camera track:");
+        // the films of the opening are written by opening.mjs, which keeps no camera tracks; they are checked on screen
+        Check.Equal(films.Values.Count(f => f.TryGetProperty("place", out _) && !f.Text("id").StartsWith("opening-", StringComparison.Ordinal)), cameras.EnumerateObject().Count(), "placed films without a camera track:");
         Check.That(bad.Count == 0, "camera in a building (film: samples): " + string.Join(", ", bad.Select(b => $"{b.Key}: {b.Value}")));
     }
 

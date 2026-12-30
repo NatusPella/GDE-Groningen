@@ -270,9 +270,9 @@ public partial class Main
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
         hud.NewGameChosen += StartFreshGame;
-        hud.CreatorsDue += _openingCreators.Start;
-        hud.GameLoaded += _openingCreators.Forget;
-        hud.NewGameChosen += _openingCreators.Forget;
+        hud.CreatorsDue += StartOpeningCreators;
+        hud.GameLoaded += () => Callable.From(ResumeOpening).CallDeferred();
+        hud.NewGameChosen += () => _openingCreators.Forget();
         hud.Online = () => _lan!.Role != LanRole.Offline;
         hud.Unfit = () => !_ready || (_director?.Filming ?? false);
         hud.TitleRequested = ToTitle;
@@ -362,6 +362,9 @@ public partial class Main
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
             Unwalkable = Unwalkable,
         };
+        _director.Loading = (x, y) => !_streamer.Settled(x, y);
+        _director.Choice = film => _openingCreators.Waiting(film);
+        _director.RideHint = () => T("cutscenes.ride.hint");
         _director.RealSet = FilmBuilding;
         _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
