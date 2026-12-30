@@ -37,6 +37,28 @@ public partial class CutsceneView : Node3D
 
     public Camera3D Camera { get; } = new() { Near = 0.15f, Far = 3000 };
 
+    private static Gde.Game.VehicleModels.RollingVehicle? Rolling(Node node)
+    {
+        if (node is Gde.Game.VehicleModels.RollingVehicle found) return found;
+        foreach (var child in node.GetChildren())
+            if (Rolling(child) is { } deeper) return deeper;
+        return null;
+    }
+
+    // who got in by the door drives it; a seated actor on screen leaves no room for another
+    private void Seat(Gde.Game.VehicleModels.RollingVehicle car, int prop, Point at, double t)
+    {
+        car.Occupied = false;
+        for (var a = 0; a < _def.Actors.Length; a++)
+        {
+            var actor = _choreography.Actor(a, t);
+            if (actor.Visible && (actor.Sit > 0 || actor.Anim == "ride") && Math.Abs(actor.At.F - at.F) + Math.Abs(actor.At.S - at.S) < 2.5) car.Occupied = true;
+        }
+        if (_boarding is null) return;
+        foreach (var ride in _boarding.Rides)
+            if (ride.Prop == prop && ride.Seat == 0 && !ride.Chain.Exit && t >= ride.From) car.DriverSeed = _seeds[ride.Actor];
+    }
+
     // ids of the film's people in their renderer
     private const long Cast = 1;
 
@@ -270,6 +292,7 @@ public partial class CutsceneView : Node3D
             _props[i].Scale = Vector3.One;
             if (_wings[i] is { } wings) wings.Visible = pose.At.H > 0.25 && _choreography.Prop(i, t + 0.05).At != pose.At;
             if (_choreography.PropAnim(i, t) is { } anim) Cat(_props[i], anim, (float)t);
+            if (pose.Visible && Rolling(_props[i]) is { } car) Seat(car, i, pose.At, t);
         }
         var camera = _choreography.Camera(t);
         var at = Place(camera.At, originX, originY);

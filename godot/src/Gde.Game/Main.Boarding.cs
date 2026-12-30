@@ -69,7 +69,11 @@ public partial class Main
     {
         get
         {
-            if (_boarding is null) AddChild(_boarding = new VehicleDoorView());
+            if (_boarding is null)
+            {
+                AddChild(_boarding = new VehicleDoorView());
+                _boarding.Watch.Blocked = (vehicle, spot) => _session.Vehicles.Blocked(vehicle, spot);
+            }
             return _boarding;
         }
     }

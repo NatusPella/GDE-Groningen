@@ -763,7 +763,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _crateCount = 0;
         foreach (var ride in _riding)
         {
-            var seat = RideSeats.For(ride.Model);
+            var seat = ride.Place >= 0 ? ride.Place : RideSeats.For(ride.Model);
             Seat(ride, seat, eye, forward);
             // some who ride by take a friend or a crate along (issue 1715)
             if (ride.Who.Player != 0 || ride.Who.Police || seat > 1) continue;
@@ -791,7 +791,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (_outfits.Count > OutfitCache) Prune();
     }
 
-    private readonly record struct Rider(long Id, string Model, Vector3 At, float Heading, float Spin, RiderWho Who);
+    private readonly record struct Rider(long Id, string Model, Vector3 At, float Heading, float Spin, RiderWho Who, int Place = -1);
     private readonly List<Rider> _riding = [];
     private readonly Dictionary<long, Person> _riders = [];
     private MultiMeshInstance3D? _helmets;
@@ -805,10 +805,13 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     public int HiddenRider { get; set; }
 
     /// <summary>Somebody on a two wheeler this frame; drawn by the next <see cref="Draw"/>.</summary>
-    public void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who)
+    public void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1)
     {
-        if (who.Player == 0 || who.Player != HiddenRider) _riding.Add(new Rider(id, model, at, heading, spin, who));
+        if (who.Player == 0 || who.Player != HiddenRider && !Boarding.Contains(who.Player)) _riding.Add(new Rider(id, model, at, heading, spin, who, seat));
     }
+
+    /// <summary>Players who are still getting in or out: their own figure shows them, not the one in the seat.</summary>
+    public HashSet<int> Boarding { get; } = [];
 
     // riders take a ready pose from the texture: no state machine, so a street full of bicycles costs next to nothing
     private void Seat(in Rider ride, int seat, Vector3 eye, Vector3 forward)
@@ -830,7 +833,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
         var rig = _rigs[person.Look.Rig];
         // drawn at the size of the rig, so that hands and feet are where the vehicle has them
-        var size = rig.Scale;
+        var size = seat >= RideSeats.Wheel ? rig.Scale * RideSeats.CabScale : rig.Scale;
         var range = rig.Rides[seat];
         var row = range.First;
         if (range.Frames > 1) row += (int)(Mathf.PosMod(ride.Spin * 0.5f, Mathf.Tau) / Mathf.Tau * range.Frames) % range.Frames;

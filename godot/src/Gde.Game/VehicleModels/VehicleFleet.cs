@@ -21,7 +21,8 @@ public interface IRiderSink
 {
     /// <param name="at">The vehicle on screen, in scene space.</param>
     /// <param name="spin">How far the wheels have turned, in radians; the pedals go at half of it.</param>
-    void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who);
+    /// <param name="seat">A seat of the figure poses, or -1 for the saddle that belongs to the model.</param>
+    void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1);
 }
 
 /// <summary>
@@ -42,7 +43,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private const float Behind = 20;
 
     private const float FlatRoll = 0.035f, FlatSag = 0.035f;
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null, string? Plate = null);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null, string? Plate = null, bool? Crewed = null, PlayerId?[]? Aboard = null, bool DriverOut = false);
 
     private sealed class Batch
     {
@@ -69,6 +70,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
     private TrafficInsides? _insides;
+    private readonly CrewDraw _crew = new();
     private PlateDraw? _plates;
     private BikeQuirks? _quirks;
 
@@ -86,8 +88,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null, string? plate = null) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look, plate);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look, plate, crewed, aboard, driverOut);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -166,8 +168,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
             var spec = catalog[now.Model];
             if (Filming && Cutscenes.FilmClear.InTheWay(now.Position.X, now.Position.Y, now.Heading, spec.Length / 2 * now.Size, spec.Radius * now.Size, Actors)) continue;
-            var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
-            var batch = BatchFor(spec, now.Rider && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
+            // a two wheeler that moves has somebody on it, unless the caller says it rolls on by itself
+            var ridden = now.Rider || spec.TwoWheeled && now.Crewed is not false && Math.Abs(now.Speed) > Gde.Traffic.Occupants.Moving && (now.Lights & VehicleLights.Off) == 0;
+            var people = ridden && Riders is not null && distance < RiderDistance * RiderDistance;
+            var batch = BatchFor(spec, ridden && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
             var turned = _spin.GetValueOrDefault(id);
             if (!spec.Flies)
             {
@@ -221,14 +225,28 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 pose.Origin += Vector3.Down * FlatSag;
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
-            _insides.Add(id, spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance);
+            _insides.Add(id, spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance,
+                !spec.TwoWheeled && Gde.Traffic.Occupants.Passengers(now.Who.Seed != 0 ? now.Who.Seed : id, spec) > 0);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
             if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
             if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
-            if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
+            // two wheelers carry their rider, everything else has its people on chairs (and a quad on its saddle)
+            if (!spec.TwoWheeled)
+                _crew.Draw(Riders, _insides, id, spec, pose, (float)heading, distance, now.Speed, now.Crewed, (now.Lights & VehicleLights.Wrecked) != 0, now.Aboard, now.DriverOut, now.Who);
+            else if (people)
+            {
+                Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
+                // a second player on the buddy seat
+                if (now.Aboard is { Length: > 1 } && now.Aboard[1] is { } behind)
+                {
+                    var seat = Gde.Traffic.Occupants.Places(spec)[1];
+                    var hips = pose * new Vector3(0, (float)seat.Hip - 0.1f - Characters.RideSeats.HipOf(Characters.RideSeats.Pillion) * Characters.RideSeats.CabScale, (float)seat.Along);
+                    Riders.Ride(1L << 55 | id, now.Model, hips, (float)heading, 0, new RiderWho(0, behind.Value), Characters.RideSeats.Pillion);
+                }
+            }
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
             {

@@ -30,6 +30,7 @@ public partial class Main
     private readonly WorldPos[] _sirens = new WorldPos[64];
     private AtmosphereDirector _atmosphere = null!;
     private VehicleFleet _fleet = null!;
+    private VehicleModels.TrafficInsides? _singles;
     private WorldEffects _effects = null!;
     private PoliceView _policeView = null!;
     private ClosureView _closureView = null!;
@@ -95,7 +96,7 @@ public partial class Main
             AddChild(_outdoor = new Leisure.OutdoorView(outdoor, _session.SkyAt, (x, y) => _session.World.Terrain!.TerrainHeight(x, y),
                 (x, y) => _session.World.Terrain!.WaterLevel(x, y), _countrysideView.Meshes, T("leisure.icecart"))
                 { Taken = key => _session.Breakables.Broken.ContainsKey(key) });
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks, Dries = T("vervoer.dries") };
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks, Dries = T("vervoer.dries"), Cab = (_people, _session.VehicleCatalog["streekbus"]) };
     }
 
     // what moves by itself knows no height: it stands on the terrain
@@ -131,6 +132,14 @@ public partial class Main
         return null;
     }
 
+    // the driver of this car of the traffic got out to have words
+    private bool RagedOut(long car)
+    {
+        foreach (var rage in _session.Rage.Rages)
+            if (rage.Car == car) return true;
+        return false;
+    }
+
     private bool InFilm(WorldPos at, double reach) => (_director?.Blocks(at, reach) ?? false) || (_storyRoom?.Blocks(at) ?? false);
 
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
@@ -143,7 +152,7 @@ public partial class Main
         // passing traffic and passers-by stay out of a film's picture
         foreach (var v in _session.Traffic.Vehicles)
             if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
-                _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+                _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed, driverOut: RagedOut(v.Id));
         _audio?.BikeSpeakers(_session.Traffic.Vehicles);
         RowingCoaches();
         _sirenCount = 0;
@@ -161,7 +170,8 @@ public partial class Main
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
             if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
-                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, unit.Down ? 0 : 12, lights: unit.Down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren);
+                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, unit.Down ? 0 : 12, lights: unit.Down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren,
+                    who: new RiderWho(unit.Id, Police: true), crewed: !unit.Down);
             if (unit.Kind != PoliceUnitKind.Helicopter && !unit.Down && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var warden in _session.Parking.Walking)
@@ -197,11 +207,13 @@ public partial class Main
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
-                (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
+                two && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
                 loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre,
-                look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"));
+                look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"),
+                // somebody drives a passing car and a ridden one; one that rolls on by itself is empty
+                crewed: v.Passing || v.Driver is not null, aboard: v.Occupants);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -267,7 +279,7 @@ public partial class Main
     private void DrawSky(Camera3D eye, double delta)
     {
         if (_session.World.Terrain is not { } terrain) return;
-        if (_sky is null) AddChild(_sky = new Effects.SkyTrafficView());
+        if (_sky is null) AddChild(_sky = new Effects.SkyTrafficView { Riders = _people });
         _sky.Update(_session.Simulation.TickCount * Simulation.TickSeconds, _session.VehicleCatalog, _originX, _originY, eye, delta,
             _groundAt ??= (x, y) => terrain.TerrainHeight(x, y));
     }
@@ -321,7 +333,12 @@ public partial class Main
         DrawSummer(weather.Rain);
 
         var downed = _combat?.Downed ?? false;
-        var boarding = OwnBoarding();
+        // knocked out half way: they go down where they are, the door falls shut
+        if (downed) Boarders.Watch.Forget(Me.Value);
+        var boarding = downed ? null : OwnBoarding();
+        // whoever is still at the door is drawn there, not in the seat as well
+        if (boarding is not null) _people.Boarding.Add(Me.Value);
+        else _people.Boarding.Remove(Me.Value);
         // a guest gets its seat after the first frames, and gives it back on leaving: no figure stays under the old number
         if (_ownFigure != Me)
         {
@@ -334,15 +351,15 @@ public partial class Main
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
         }
-        else if (_trailer is not null || FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        // behind the wheel the vehicle draws who sits in it
+        else if (_driving || _trailer is not null || FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
             var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
             SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0) | (_sitting ? Gde.Anim.Posture.Sit : 0));
-            // behind the wheel the figure gets in and is then left to the vehicle
-            var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
+            var action = downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _sitting ? CharacterAction.Sit
                 : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave
@@ -351,6 +368,13 @@ public partial class Main
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height - _dive.Depth + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
         }
         Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
+        // before the people: these put drivers into them
+        _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
+        DrawMovement(delta);
+        _singles ??= new VehicleModels.TrafficInsides(this);
+        _singles.Begin();
+        VehicleModels.RollingVehicle.Drivers(_people, _singles, eye.GlobalPosition);
+        _singles.End();
         _people.Hour = _session.Clock.Hour;
         _people.Rain = weather.Rain;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
@@ -363,8 +387,6 @@ public partial class Main
         _countrysideView.Day = _session.Clock.Day;
         (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
-        _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
-        DrawMovement(delta);
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);

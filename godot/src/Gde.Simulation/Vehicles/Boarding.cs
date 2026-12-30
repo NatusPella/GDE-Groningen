@@ -21,8 +21,8 @@ public readonly record struct DoorSpec(BoardKind Kind, int Side, double Along, d
 
 public static class Boarding
 {
-    public const double Outside = 0.6, DoorStep = 0.42, OpenSeconds = 0.1, SitSeconds = 0.42, ShutSeconds = 0.14, SwingSeconds = 0.22;
-    public const double SaddleLift = 0.3, CabinLift = 0.7, GrabSpeed = 0.8, WalkSpeed = 2.2, MostWalk = 1.2, FarthestWalk = 6;
+    public const double MostAround = 1.6, Outside = 0.6, DoorStep = 0.42, OpenSeconds = 0.1, SitSeconds = 0.42, ShutSeconds = 0.14, SwingSeconds = 0.22;
+    public const double SaddleLift = 0.45, SittingHip = 0.46, GrabSpeed = 0.8, WalkSpeed = 2.2, MostWalk = 1.2, FarthestWalk = 6;
 
     public static BoardKind KindOf(VehicleSpec spec) => spec.Family switch
     {
@@ -41,53 +41,135 @@ public static class Boarding
         // the driver on the left, the others by the side of their seat; a bus boards on the right
         var side = kind == BoardKind.Slide ? 1 : seat % 2 == 0 ? -1 : 1;
         double half = spec.Width / 2, len = spec.Length;
+        // the door belongs to the seat: its middle a little ahead of the hip
+        var places = Gde.Traffic.Occupants.Places(spec);
+        double? hip = seat < places.Length ? places[seat].Along : null;
         return kind switch
         {
             BoardKind.Slide => new(kind, side, len * (seat == 0 ? 0.406 : -0.04), 1.2, 0.35, 2.1, half),
-            BoardKind.Climb when spec.Family == VehicleFamily.Tractor => new(kind, side, len * -0.17, 0.9, 1.0, 1.65, half),
-            BoardKind.Climb => new(kind, side, len * 0.376, 1.1, 1.15, 1.5, half),
-            BoardKind.Door when spec.Seats > 2 => new(kind, side, len * (seat < 2 ? 0.15 : -0.14), 0.8, 0.32, 0.62, half),
+            BoardKind.Climb when spec.Family == VehicleFamily.Tractor => new(kind, side, (hip - 0.05) ?? len * -0.17, 0.9, 1.0, 1.65, half),
+            BoardKind.Climb => new(kind, side, (hip + 0.15) ?? len * 0.376, 1.1, 1.15, 1.5, half),
+            BoardKind.Door when spec.Seats > 2 => new(kind, side, (hip + 0.22) ?? len * (seat < 2 ? 0.15 : -0.14), 0.8, 0.32, 0.62, half),
             BoardKind.Door => new(kind, side, len * 0.08, 1.0, 0.32, 0.62, half),
             _ => new(kind, side, spec.Family == VehicleFamily.Plane ? 0.15 : 0, 0, 0, 0, spec.Family == VehicleFamily.Plane ? 0.65 : half),
         };
     }
 
     /// <summary>
-    /// Where somebody is at t seconds of a chain. <paramref name="other"/> is where they stood before (in) or end up
-    /// (out). False when the chain is over.
+    /// Where the body is when seated, on the ground plane and above it: the place the vehicle draws them in, so that
+    /// nobody jumps when the chain is over. Two wheelers have their saddle in the middle.
     /// </summary>
-    public static bool Pose(BoardChain chain, double t, BoardVehicle vehicle, int seat, WorldPos other, out BoardPose pose)
+    public static WorldPos Seat(BoardVehicle vehicle, int seat)
+    {
+        var places = Gde.Traffic.Occupants.Places(vehicle.Spec);
+        if (seat < places.Length)
+        {
+            var place = places[seat];
+            var at = vehicle.ToWorld((place.Along, place.Right));
+            // a saddle is straddled, a chair is sat on
+            return at with { Height = at.Height + place.Hip - (place.Astride ? 0.6 : SittingHip) };
+        }
+        var middle = vehicle.ToWorld((0, 0));
+        return middle with { Height = middle.Height + (KindOf(vehicle.Spec) == BoardKind.Step ? SaddleLift : 0) };
+    }
+
+    /// <summary>The way on foot between a spot and the door: round the nose or the tail when it is on the other side.</summary>
+    public static IReadOnlyList<WorldPos> Way(BoardVehicle vehicle, DoorSpec door, WorldPos foot)
+    {
+        var approach = vehicle.ToWorld(door.Approach);
+        double c = Math.Cos(vehicle.Heading), s = Math.Sin(vehicle.Heading), dx = foot.X - vehicle.Position.X, dy = foot.Y - vehicle.Position.Y;
+        double along = c * dx + s * dy, right = -s * dx + c * dy;
+        // astride and over a gunwale nothing is in the way
+        if (!door.HasLeaf || right * door.Side > -door.Half * 0.5) return [foot, approach];
+        var end = (along < 0 ? -1 : 1) * (vehicle.Spec.Length / 2 + 0.55);
+        var wide = door.Half + Outside;
+        return [foot, vehicle.ToWorld((end, -door.Side * wide)), vehicle.ToWorld((end, door.Side * wide)), approach];
+    }
+
+    /// <summary>The metres of a way.</summary>
+    public static double Length(IReadOnlyList<WorldPos> way)
+    {
+        var sum = 0.0;
+        for (var i = 1; i < way.Count; i++) sum += Flat(way[i - 1], way[i]);
+        return sum;
+    }
+
+    private static double Flat(WorldPos a, WorldPos b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    private static WorldPos Lerp(WorldPos a, WorldPos b, double f) =>
+        new(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f, a.Height + (b.Height - a.Height) * f);
+
+    // a part f of the way, and which way one walks there
+    private static (WorldPos At, double? Heading) Along(IReadOnlyList<WorldPos> way, double f)
+    {
+        var left = Length(way) * Math.Clamp(f, 0, 1);
+        for (var i = 1; i < way.Count; i++)
+        {
+            var leg = Flat(way[i - 1], way[i]);
+            if (left <= leg || i == way.Count - 1)
+            {
+                var at = Lerp(way[i - 1], way[i], leg > 1e-6 ? Math.Min(1, left / leg) : 1);
+                return (at, leg > 0.05 ? Math.Atan2(way[i].Y - way[i - 1].Y, way[i].X - way[i - 1].X) : null);
+            }
+            left -= leg;
+        }
+        return (way[^1], null);
+    }
+
+    private static double Turn(double from, double to, double f) => from + Math.IEEERemainder(to - from, Math.Tau) * Math.Clamp(f, 0, 1);
+
+    /// <summary>
+    /// Where somebody is at t seconds of a chain. <paramref name="other"/> is where they stood before (in) or end up
+    /// (out). <paramref name="by"/> is the seat whose door is used, when that is not their own. False when the chain is over.
+    /// </summary>
+    public static bool Pose(BoardChain chain, double t, BoardVehicle vehicle, int seat, WorldPos other, out BoardPose pose, int by = -1)
     {
         pose = default;
         if (!chain.At(t, out var phase, out var k)) return false;
-        var door = Door(vehicle.Spec, seat);
-        // astride a bike in its middle and up on the saddle; up into a cabin
-        var astride = door.Kind == BoardKind.Step;
-        var sits = vehicle.ToWorld((vehicle.Spec.Seats > 1 && !astride ? door.Along : 0, astride ? 0 : door.Side * vehicle.Spec.Radius / 2));
-        sits = sits with { Height = sits.Height + (astride ? SaddleLift : door.Kind == BoardKind.Cabin ? CabinLift : 0) };
+        var door = Door(vehicle.Spec, by < 0 ? seat : by);
+        var sits = Seat(vehicle, seat);
         WorldPos approach = vehicle.ToWorld(door.Approach), threshold = vehicle.ToWorld(door.Threshold);
-        WorldPos a, b;
-        var f = k;
+        // half in: beside the seat, ducked under the roof or up on the step
+        var half = Lerp(threshold, sits, 0.55);
+        // ducked under a roof or up on the step of a cab; a saddle is swung onto from the ground beside it
+        half = door.Kind == BoardKind.Step ? threshold : half with { Height = sits.Height + (door.Kind == BoardKind.Climb ? 0.1 : 0) };
+        // facing into the door, and the way the vehicle faces
+        var facing = vehicle.Heading - door.Side * Math.PI / 2;
+        WorldPos at;
+        var heading = facing;
         switch (phase)
         {
-            case BoardPhase.Approach: (a, b) = (other, approach); break;
-            case BoardPhase.DoorOpen when !chain.Exit: (a, b, f) = (approach, threshold, k / 2); break;
-            case BoardPhase.DoorOpen: (a, b, f) = (sits, sits, 0); break;
-            case BoardPhase.GetIn: (a, b) = (threshold, sits); break;
+            case BoardPhase.Approach:
+                (at, var going) = Along(Way(vehicle, door, other), k);
+                // the last step turns towards the door
+                heading = k < 0.85 && going is { } walk ? walk : Turn(going ?? facing, facing, (k - 0.85) / 0.15);
+                break;
+            case BoardPhase.DoorOpen when !chain.Exit: at = Lerp(approach, threshold, k / 2); break;
+            case BoardPhase.DoorOpen: (at, heading) = (sits, vehicle.Heading); break;
+            case BoardPhase.GetIn:
+                at = k < 0.55 ? Lerp(Lerp(approach, threshold, 0.5), half, k / 0.55) : Lerp(half, sits, (k - 0.55) / 0.45);
+                heading = Turn(facing, vehicle.Heading, (k - 0.3) / 0.5);
+                break;
             case BoardPhase.GetOut:
                 // first out of the seat, then away to where the simulation put them
                 var out1 = SitSeconds / (SitSeconds + chain.Walk);
-                if (k < out1) (a, b, f) = (sits, threshold, k / out1);
-                else (a, b, f) = (threshold, other, (k - out1) / (1 - out1));
+                if (k < out1)
+                {
+                    var f = k / out1;
+                    at = f < 0.45 ? Lerp(sits, half, f / 0.45) : Lerp(half, threshold, (f - 0.45) / 0.55);
+                    heading = Turn(vehicle.Heading, vehicle.Heading + door.Side * Math.PI / 2, (f - 0.2) / 0.5);
+                }
+                else
+                {
+                    var way = new List<WorldPos>(Way(vehicle, door, other));
+                    way.Reverse();
+                    way[0] = threshold;
+                    (at, var away) = Along(way, (k - out1) / (1 - out1));
+                    heading = away ?? vehicle.Heading + door.Side * Math.PI / 2;
+                }
                 break;
-            default: (a, b, f) = chain.Exit ? (other, other, 0) : (sits, sits, 0); break;
+            default: (at, heading) = chain.Exit ? (other, facing) : (sits, vehicle.Heading); break;
         }
-        var at = new WorldPos(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f, a.Height + (b.Height - a.Height) * f);
-        // walking: look where you go; at the door: look at the vehicle
-        var walking = phase is BoardPhase.Approach or BoardPhase.GetOut && (a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) > 0.0025;
-        var heading = walking ? Math.Atan2(b.Y - a.Y, b.X - a.X)
-            : phase is BoardPhase.GetIn or BoardPhase.DoorShut ? vehicle.Heading
-            : vehicle.Heading - door.Side * Math.PI / 2;
         pose = new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t)) { Seated = chain.Exit && phase == BoardPhase.DoorOpen };
         return true;
     }
@@ -163,12 +245,16 @@ public sealed class BoardingWatch
         public WorldPos Last;
         public bool Known;
         public BoardChain? Chain;
+        public int Door;
         public BoardVehicle Vehicle;
         public WorldPos Other;
         public double Since;
     }
 
     private readonly Dictionary<long, Person> _people = [];
+
+    /// <summary>Whether a spot beside a vehicle is taken by a wall or another vehicle; without it every side is free.</summary>
+    public Func<BoardVehicle, WorldPos, bool>? Blocked { get; set; }
 
     public void Forget(long id) => _people.Remove(id);
 
@@ -187,18 +273,28 @@ public sealed class BoardingWatch
             || !chain.Exit && Math.Abs(p.Vehicle.Speed) > Boarding.GrabSpeed)) p.Chain = null;
     }
 
-    private static void Start(Person p, bool exit, BoardVehicle vehicle, int seat, WorldPos foot, double now)
+    private void Start(Person p, bool exit, BoardVehicle vehicle, int seat, WorldPos foot, double now)
     {
         p.Chain = null;
         if (Boarding.KindOf(vehicle.Spec) == BoardKind.None) return;
-        var door = Boarding.Door(vehicle.Spec, seat);
-        var outside = vehicle.ToWorld(door.Approach);
-        var far = Distance(outside, foot);
+        var by = seat;
+        // got out on the other side (their own was up against something): by the door on that side
+        if (exit && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } own
+            && (-(foot.X - vehicle.Position.X) * Math.Sin(vehicle.Heading) + (foot.Y - vehicle.Position.Y) * Math.Cos(vehicle.Heading)) * own.Side < -own.Half)
+            by = seat ^ 1;
+        // their own side is up against something: in by the door across and over to their seat
+        if (!exit && Blocked is { } taken && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } near
+            && taken(vehicle, vehicle.ToWorld(near.Approach)) && !taken(vehicle, vehicle.ToWorld(Boarding.Door(vehicle.Spec, seat ^ 1).Approach)))
+            by = seat ^ 1;
+        var door = Boarding.Door(vehicle.Spec, by);
         // put somewhere else (hospital, journey, load): no walk
-        if (far > Boarding.FarthestWalk) return;
-        var walk = Math.Min(Boarding.MostWalk, far / Boarding.WalkSpeed);
+        if (Distance(vehicle.ToWorld(door.Approach), foot) > Boarding.FarthestWalk) return;
+        var far = Boarding.Length(Boarding.Way(vehicle, door, foot));
+        var around = far > Distance(vehicle.ToWorld(door.Approach), foot) + 0.1;
+        var walk = Math.Min(around ? Boarding.MostAround : Boarding.MostWalk, far / (around ? 2 * Boarding.WalkSpeed : Boarding.WalkSpeed));
         // out of a moving vehicle is a jump: no door to stand still by
         var leaf = door.HasLeaf && Math.Abs(vehicle.Speed) <= Boarding.GrabSpeed;
+        p.Door = by;
         (p.Chain, p.Vehicle, p.Seat, p.Other, p.Since) = (new BoardChain(exit, walk, leaf), vehicle, seat, foot, now);
     }
 
@@ -217,7 +313,7 @@ public sealed class BoardingWatch
     {
         pose = default;
         if (!_people.TryGetValue(id, out var p) || p.Chain is not { } chain) return false;
-        return Boarding.Pose(chain, now - p.Since, p.Vehicle, p.Seat, p.Other, out pose);
+        return Boarding.Pose(chain, now - p.Since, p.Vehicle, p.Seat, p.Other, out pose, p.Door);
     }
 
     private static double Distance(WorldPos a, WorldPos b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
