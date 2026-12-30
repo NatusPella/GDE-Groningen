@@ -7,7 +7,7 @@ namespace Gde.WorldBuilder.City;
 internal static class VerifyCity
 {
     // the value model the builder has in memory: number lists and points as arrays
-    private static object? Typed(object? v)
+    internal static object? Typed(object? v)
     {
         switch (v)
         {

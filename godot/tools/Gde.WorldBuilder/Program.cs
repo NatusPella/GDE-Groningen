@@ -19,6 +19,7 @@ return args switch
     ["verify-city-routes", var reference, var root] => Gde.WorldBuilder.City.CityRoutes.Verify(reference, root),
     ["verify-corridor", var reference, var root] => Gde.WorldBuilder.City.Corridor.Verify(reference, root),
     ["verify-city", var reference, var root] => Gde.WorldBuilder.City.VerifyCity.Run(reference, root),
+    ["verify-city-pack", var reference, var root, var data] => Gde.WorldBuilder.City.VerifyCityPack.Run(reference, root, data),
     ["verify-profile", var reference] => Gde.WorldBuilder.Profile.VerifyProfile.Run(reference),
     ["verify-nets", var reference, .. var caches] when caches.Length > 0 => Gde.WorldBuilder.Nets.VerifyNets.Run(reference, caches),
     _ => Usage(),
@@ -26,6 +27,6 @@ return args switch
 
 static int Usage()
 {
-    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-derive <reference dir> | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference> | verify-canopy <ahn_chm> <reference> | verify-trees <game> <ahn_chm> <pack.json.gz> <reference> | verify-profile <reference> | verify-nets <reference> <province cache>... | verify-city <city.txt> <repo> | verify-corridor <tiles.txt> <repo> | verify-city-routes <routes.txt> <repo> | verify-province-map <city.txt> <reference> <out> | wayfinding <world> <out> | verify-wayfinding <world> <wegwijzers.json.gz>");
+    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-derive <reference dir> | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference> | verify-canopy <ahn_chm> <reference> | verify-trees <game> <ahn_chm> <pack.json.gz> <reference> | verify-profile <reference> | verify-nets <reference> <province cache>... | verify-city <city.txt> <repo> | verify-corridor <tiles.txt> <repo> | verify-city-routes <routes.txt> <repo> | verify-province-map <city.txt> <reference> <out> | verify-city-pack <reference dir> <repo> <data/world> | wayfinding <world> <out> | verify-wayfinding <world> <wegwijzers.json.gz>");
     return 2;
 }

@@ -122,11 +122,31 @@ basiskaart (82.975 objecten uit de stad, pixels gelijk; de PNG's zelf zijn ander
 (40 spoorlijnen) en de wegwijzers (9.639 borden). De lagen uit de provinciebouw (`CityBuild.Layers`) zijn niet
 vergeleken: die invoer komt uit P11.
 
-Nog niet om: het inpakken zelf (`pack_tiles.mjs`: `build`, `writeWorld`, de afleiding van `GameMap` in `mapdata.js`),
-`museumplan.js`, `roofwings.js`, `lanes.js` en `furniture.mjs`. De bouwgegevens van de stad staan in
-`godot/data-src/city/` (`landmarks.json` komt uit de game met `export_landmarks.mjs`); `stad.json`, `mapextras.json` en
-`vliegplekken.json` staan nog in `game/`, omdat de JavaScript-game ze zelf leest (`City/DataFiles.cs` kijkt eerst in
-`data-src/city`).
+Het inpakken is ook om (`City/CityMap.cs`, `CityHeights.cs`, `CityElevation.cs`, `CityPois.cs`, `CityPack.cs`): `build` en
+`writeWorld` van `pack_tiles.mjs` met de afleiding van `new GameMap`. Gemeten op 30-12 op de hele stad: 58 tegels en de
+globale blob byte voor byte gelijk, en `index.json` gelijk op de gecomprimeerde lengtes, posities en pakbestandsnamen na
+(.NET comprimeert anders dan zlib; `raw` en `hash` zijn gelijk).
+
+```bash
+# data.json is de stad na loadCityDataLaag (enkele minuten); <repo met data> heeft data/world (3dbag, AHN, dakkleur)
+GDE_DATA_ROOT=<repo met data> node godot/tools/Gde.WorldBuilder/reference/citypack.mjs .scr/p12/pack
+$B verify-city-pack .scr/p12/pack . <repo met data>/data/world
+```
+
+Niet om, omdat de bouw het niet gebruikt: `lanes.js` (rijstroken: `lanetaper.js`, `roadsurface.js`, `vehicle.js`, alleen
+tijdens het spelen), `furniture.mjs` (alleen de plaatsingsaudit en zijn test), de dakvlakken van `roofwings.js`
+(`wingFaces`, de tekenkant) en de kamers van `museumplan.js` en `interieurplan.js` (de game rekent ze bij het laden uit).
+Niet om, hoewel de bouw het kan vragen: het gebakken licht (`bakedao.js`, alleen met `GDE_BAKE_AO=1`) en
+`rampartsynth.js` (alleen bij Vesting Bourtange; de stadsbouw stopt met een fout als een pad daar ligt).
+
+De bake zelf draait nog op JavaScript: `CityBuild.Assemble` heeft de lagen uit de provinciebouw (P11) nodig. Geef de
+uitkomst daarvan als JSON aan `CityPack.FromData`, zodat de puntlijsten de vorm hebben die `CityMap` en `CityPois` lezen.
+
+De bouwgegevens van de stad staan in `godot/data-src/city/` (`landmarks.json` en `interiors.json` komen uit de game met
+`export_landmarks.mjs`), de voorzieningen, winkelplekken en jachthavens in `godot/data-src/places/` en de echte
+verkeersborden in `godot/data-src/scenery/`; het JavaScript-spel krijgt ze bij het klaarzetten (`desktop/build.mjs`,
+`scripts/lib/gamedata.mjs`). `stad.json`, `mapextras.json` en `vliegplekken.json` staan nog in `game/`, omdat de
+JavaScript-game ze zelf leest (`City/DataFiles.cs` kijkt eerst in `data-src/city`).
 
 Elk volgend pakket voegt een soort referentie toe: een JSONL met de uitvoer van de JavaScript-functie op echte
 pakken. Het eindbewijs is `verify-world <referentiewereld> <C#-wereld>` (te bouwen in P11): per tegel, per laag en per
@@ -154,7 +174,7 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P9 | bomen volgens regels; meubilair volgens regels maakt het spel zelf en staat niet in de tegels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `greenery.mjs` (`gameplayClearings`) | P3 | om (`Trees/`); zonder de meetvariant `--bomen-oud` |
 | P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | om (`Nets/`, `City/`): windmolens en masten, de bouwhelft van `navgraph.js`, kust en landsgrenzen, spoor buiten de stad, kruispuntmodel, overwegen, wegennetbestand, wegwijzers, `province_map.mjs`, `corridor.mjs`, het stadsspoor en de stadslijnen (`cityroutes.mjs`, `corridorrail.js`) |
 | P11 | tegels en de provincie samenstellen, `index*.json`, `verify-world` | `build_corridor.mjs`, `build_province.mjs`, `merge_overlays.mjs`, `poilagen.mjs`, `poisections.js`, `bezit_index.mjs`, `bakedao.js` | P4-P10 | open |
-| P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | deels: dekking, stadswegen, spoor, perrons, profielen, opruimen, gemeentedata en handwerk om (`City/`); open: `pack_tiles.mjs` (inpakken), de afleiding in `mapdata.js`, `museumplan.js`, `roofwings.js`, `lanes.js` |
+| P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | om (`City/`): dekking, stadswegen, spoor, perrons, profielen, opruimen, gemeentedata, handwerk en inpakken met de afleiding van `mapdata.js`; open: aansluiten op de lagen uit P11 en de bake omzetten |
 | P13 | omschakelen: `bake.sh`, `play.sh`, `godot-pakket.yml` bouwen met C#; Baker gebruikt `Gde.WorldBuilder` voor tegels en `JsMath` | `desktop/build.mjs` (`packWorld`) | alles | open |
 
 P5 en P6 kunnen nu tegelijk. `3dbag_province.json.gz` en de AHN-cache zijn groot: lees ze als stroom.
