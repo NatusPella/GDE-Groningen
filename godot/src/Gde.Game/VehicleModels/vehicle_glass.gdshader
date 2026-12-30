@@ -14,7 +14,8 @@ void fragment() {
 	float dark = day < 0.4 ? 0.62 : day < 0.7 ? 0.78 : 0.9;
 	vec3 color = (lights & 128) != 0 ? vec3(0.05) : COLOR.rgb;
 	ALBEDO = pow(color, vec3(2.2));
-	ALPHA = (lights & 128) != 0 ? 0.9 : mix(day, dark, night);
+	// thin enough by day to see who sits behind it
+	ALPHA = (lights & 128) != 0 ? 0.9 : mix(min(day, 0.55), dark, night);
 	ROUGHNESS = mix(0.2, 0.05, gde_gloss);
 	METALLIC = 0.35 * gde_gloss;
 	if (gde_soak > 0.02) {
