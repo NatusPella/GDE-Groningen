@@ -151,7 +151,7 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
                 line.DrawCircle(centre, radius - P(3), i < next ? UiTheme.Green : i == next ? UiTheme.Yellow : UiTheme.Paper, true, -1, true);
                 if (i > next) continue;
                 var size = i == next ? P(30) : P(18);
-                var sign = i < next ? UiKit.Picture("check", size, UiTheme.Paper).Texture : TitleArt.Icon("trein", size);
+                var sign = i < next ? UiKit.Art("check", size, UiTheme.Paper) : TitleArt.Icon("trein", size);
                 line.DrawTextureRect(sign, new Rect2(centre - Vector2.One * size / 2, Vector2.One * size), false, i < next ? UiTheme.Paper : Colors.White);
             }
         };

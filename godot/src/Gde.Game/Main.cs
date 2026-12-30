@@ -24,7 +24,7 @@ public partial class Main : Node3D
     private GameSession _session = null!;
     private Camera3D _camera = null!;
     private FrameStats? _stats;
-    private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
+    private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds, _loadFrom;
     private string? _report;
     private bool _ready, _manual, _benchVsync, _started, _stand;
     // null: by the graphics level
@@ -301,6 +301,7 @@ public partial class Main : Node3D
 
         if (!_ready)
         {
+            if (_loadFrom < 0) _loadFrom = Time.GetTicksMsec() / 1000.0;
             LoadClock.Frame();
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
@@ -314,7 +315,9 @@ public partial class Main : Node3D
             }
             _warm = WarmFrames;
             if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
-            GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
+            // the first load counts from the start of the engine, a later one from when it began
+            GD.Print($"ready after {_loadSeconds - _loadFrom:0.00} s ({_loadSeconds:0.00} s since the start), {_streamer.LoadedTiles} tiles");
+            _loadFrom = -1;
             LoadClock.Step("tiles");
             return;
         }

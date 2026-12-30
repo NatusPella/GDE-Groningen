@@ -309,6 +309,10 @@ public static class UiKit
 
     // ---- pieces
 
+    /// <summary>Only the drawing of a sign: a node asked for its texture alone is never freed.</summary>
+    public static Texture2D? Art(string name, int size, Color color) =>
+        Icons.Has(name) ? Icons.Get(name, size, color) : GD.Load<Texture2D>($"res://Ui/icons/{name}.svg");
+
     /// <summary>A sign by its Phosphor name, also one that is only there as a file.</summary>
     public static TextureRect Picture(string name, int size, Color color)
     {

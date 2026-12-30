@@ -202,6 +202,19 @@ public static class RulesCodeTests
         }
     }
 
+    // a picture node made for its texture alone is never freed: the combat hud made one every frame, 120.000 of them
+    // after half an hour of play
+    [Test]
+    public static void NoNodeIsMadeForItsTextureAlone()
+    {
+        var alone = new System.Text.RegularExpressions.Regex(@"\b(Picture|Rect|IconRect)\([^;]*\)\.Texture\b");
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RulesSource.Godot, "src", "Gde.Game"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Contains(".godot", StringComparison.Ordinal)) continue;
+            if (alone.IsMatch(File.ReadAllText(file))) throw new Exception($"{Path.GetFileName(file)} maakt een knoop voor alleen zijn plaatje: gebruik UiKit.Art");
+        }
+    }
+
     // a sound read from disk at its first use held up a frame
     [Test]
     public static void TheSoundEffectsAreReadAhead()

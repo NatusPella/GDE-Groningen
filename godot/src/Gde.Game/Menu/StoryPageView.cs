@@ -103,7 +103,7 @@ public partial class Main
                 line.DrawCircle(centre, radius - 5, states[i] switch { 0 => UiTheme.Green, 1 => UiTheme.Yellow, _ => UiTheme.Paper2 }, true, -1, true);
                 var icon = states[i] switch { 0 => "check", 1 => "scroll", _ => "lock-simple" };
                 var size = states[i] == 1 ? 66 : 48;
-                var texture = UiKit.Picture(icon, size, UiTheme.Ink).Texture;
+                var texture = UiKit.Art(icon, size, UiTheme.Ink);
                 line.DrawTextureRect(texture, new Rect2(centre - new Vector2(size, size) / 2, new Vector2(size, size)), false,
                     states[i] == 0 ? UiTheme.Paper : states[i] == 1 ? UiTheme.Ink : UiTheme.SoftInk);
             }
