@@ -84,6 +84,9 @@ public sealed partial class AudioDirector
     public bool SpeakLine(TextKey speaker, TextKey line, SpeechClass speech = SpeechClass.React, WorldPos? position = null, Action? onEnd = null) =>
         _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _) && Speak(path, speech, position, onEnd);
 
+    /// <summary>How long the recording of this line lasts; 0 without one.</summary>
+    public double LineLength(TextKey speaker, TextKey line) => _clips.Voices.TryFind(_texts[speaker], _texts[line], out var recording) ? recording.Duration : 0;
+
     /// <summary>Says the recording of a line that stands on screen (see <see cref="ShownText"/>), if there is one.</summary>
     public bool SayOnScreen(string shown, SpeechClass speech, WorldPos? position, bool female) =>
         _clips.Voices.TryFindShown(shown, Hero, female, out var recording)

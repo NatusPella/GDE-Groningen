@@ -59,6 +59,21 @@ public static class ShownVoiceTests
     }
 
     [Test]
+    public static void ShortNamesAndTheNarratorFindTheirRecording()
+    {
+        var index = new VoiceIndex(Path.Combine(RulesSource.Repo, "game", "audio"));
+        (string Speaker, string Text)[] lines =
+        [
+            ("Verteller", "De koster staat bij de deur en zoekt in zijn zakken."),
+            ("Bert", "Omdat ze daar zijn, jongen."),
+            ("Dries", "Dan rijden we twee uur."),
+            ("Rikus (radio)", "Neem je fiets mee. Houd je frikandel vast."),
+            ("Koe Grietje", "Veel blauw in de Stad vandaag."),
+        ];
+        Check.Equal("", string.Join(", ", lines.Where(l => !index.TryFind(l.Speaker, l.Text, out _))));
+    }
+
+    [Test]
     public static void TheAcquaintancesTheHitchhikerAndTheFarmerAreRecordedInBothVoices()
     {
         var index = new VoiceIndex(Path.Combine(RulesSource.Repo, "game", "audio"));

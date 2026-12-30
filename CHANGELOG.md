@@ -296,6 +296,10 @@ De grootste stap tot nu toe: GDE Groningen is opnieuw gebouwd (in Godot 4.8) en 
 - Nieuw: een kleine launcher voor de computer die na een klik een versie van het spel ophaalt, controleert, installeert en start. De nieuwste is de standaard, oudere versies vanaf 0.75.0 kun je ernaast zetten en per stuk verwijderen; een oudere versie speelt op een eigen kopie van je savegames. In de app op je telefoon haalt een knop bij Instellingen de nieuwe versie op en geeft haar aan het installatiescherm van je telefoon. Ook het oude spel kun je er nog mee starten (op de computer, niet op een Mac): na een waarschuwing, met een back-up van je oude savegames voor elke start, op een eigen kopie ervan, en met een knop om een back-up terug te zetten. Samen spelen: kan alleen met dezelfde versie; de launcher is per speler en verandert niets aan de wereld.
 - De launcher zegt voor de eerste installatie wat je computer kan vragen omdat niets betaald ondertekend is (ook in LEESMIJ.txt), start het spel niet twee keer en verwijdert geen versie die draait, en zegt het apart als er te vaak naar versies is gezocht. Samen spelen: per speler, niets verandert aan de wereld.
 
+### Stemmen (Godot)
+
+- Wat eerst stil bleef is nu te horen: je maatje aan de telefoon, de appjes, de tafereeltjes op straat, de zijverhalen, de bazen en klanten van de bijbanen en de meldingen van het verhaal. Opnames die er al waren maar niet gevonden of niet afgespeeld werden (de vertelstem van de zijverhalen, de dagen thuis, de praatjes onderweg en de loopbaanfilmpjes) klinken nu ook. Samen spelen: per speler in het eigen spel; niets verandert aan de wereld.
+
 ### Kaarticonen (Godot)
 
 - De kaart en de minikaart laten zien wat het belangrijkst is: je doel en je eigen bestemming zijn groot en geel met een eigen vorm, daarna komen medespelers, thuis en missies, dan werk en voertuigen, en winkels en kleine punten pas als je inzoomt. Vorm en teken zeggen de soort, niet alleen de kleur, en er is een legenda op de kaart. In Samen spelen zie je elke medespeler in de eigen kleur en vorm, met de eerste letter van de naam.

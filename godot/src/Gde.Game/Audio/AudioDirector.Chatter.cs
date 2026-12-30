@@ -34,6 +34,7 @@ public sealed partial class AudioDirector
     private double _hintAt = -1, _shoutAt, _newsAt;
     private string? _hint, _hintSpeaker;
     private bool _chatting;
+    private double _contextTalkUntil;
 
     private void SetupChatter(string data)
     {
@@ -101,9 +102,15 @@ public sealed partial class AudioDirector
                 _banter.EnterDistrict(name);
                 break;
 
-            // talk on the road has its own catalogue (BanterDirector); the context lines carry their recording
-            case SpokenLine { Clip: { } clip, Kind: not SpokenKind.Banter } e when e.Player == _me:
-                Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, SpeechClass.Job);
+            // the context lines and the talk in the car carry their recording
+            case SpokenLine { Clip: { } clip } e when e.Player == _me:
+                if (e.Kind == SpokenKind.Banter)
+                {
+                    // one conversation at a time: the catalogue of BanterDirector waits for this one
+                    _banter.Stop();
+                    _contextTalkUntil = _now + e.Seconds;
+                }
+                Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, e.Kind == SpokenKind.Banter ? SpeechClass.Banter : SpeechClass.Job);
                 break;
             case StoryMessage e when e.Player == _me: ReadMessage(_texts[e.From], _texts[e.Text]); break;
             case PhoneMessage e when e.Player == _me: ReadMessage(_texts[e.Sender], _texts[e.Body]); break;
@@ -211,7 +218,7 @@ public sealed partial class AudioDirector
             _script.Dequeue();
             SayLine(next.Speaker, next.Line, SpeechClass.Ambient);
         }
-        var talking = _banter.Update(delta, _ride with { Quiet = _ride.Quiet && (_chatting || _speech.CanSpeak(SpeechClass.Banter, _now)) },
+        var talking = _banter.Update(delta, _ride with { Quiet = _ride.Quiet && _now >= _contextTalkUntil && (_chatting || _speech.CanSpeak(SpeechClass.Banter, _now)) },
             line => _clips.Voices.TryFind(line.Speaker, _texts[new TextKey(line.Line)], out var r) ? r.Duration + 0.25 : 3);
         if (talking is { } banter) SayLine(banter.Speaker, banter.Line, SpeechClass.Banter);
         _chatting = _banter.Talking;

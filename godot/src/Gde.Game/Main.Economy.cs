@@ -26,7 +26,7 @@ public partial class Main
         AddChild(new Countryside.HerdView(session, () => (_originX, _originY), () => (FocusX, FocusY)));
         AddChild(new CareerFilms(session, me, Send, _hud!, Translate, () => (_originX, _originY), () => (Focus.X, Focus.Y, _heading),
             () => _ready && !_driving && !(_hud?.MenuOpen ?? false) && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false),
-            _camera));
+            _camera, () => _audio));
     }
 
     private int _namedDay = -1;

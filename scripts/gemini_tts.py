@@ -127,6 +127,20 @@ def usage():
     return _SPENT
 
 
+def _send(req, waits=20):
+    """One request. A 402 for too many requests in flight (a small balance) is waited out."""
+    for attempt in range(waits + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read()
+            if e.code == 402 and b'in_flight' in body and attempt < waits:
+                time.sleep(2 + attempt % 4)
+                continue
+            raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(body))
+
+
 def speak(voice, text, style):
     """16-bit mono PCM via OpenRouter; the sample rate is SAMPLE_RATE.
 
@@ -147,8 +161,7 @@ def speak(voice, text, style):
                                      headers={'Authorization': f'Bearer {api_key()}', 'Content-Type': 'application/json'})
         throttle()
         try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                pcm = r.read()
+            pcm = _send(req)
         except urllib.error.HTTPError as e:
             err = e.read().decode('utf-8', 'replace')
             if e.code == 429 and model != models[-1]:
