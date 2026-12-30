@@ -50,6 +50,10 @@ public partial class Hud : CanvasLayer
     public event Action? LoadChosen;
     public event Action? QuitChosen;
     public event Action? NewGameChosen;
+    /// <summary>"Meld dit" in the menu or on the pause sheet.</summary>
+    public event Action? ReportChosen;
+    /// <summary>The report screen is up: the game holds as with a menu.</summary>
+    public bool Reporting { get; set; }
     /// <summary>A session with others runs or is being set up or searched for.</summary>
     public Func<bool>? Online { get; set; }
     /// <summary>The world is not on screen as it is (loading, a film): no picture for a save now.</summary>
@@ -76,7 +80,7 @@ public partial class Hud : CanvasLayer
     /// <summary>The player asked for reading time without a timer.</summary>
     public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
 
-    public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null;
+    public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null || Reporting;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
     public GameSettings Settings => _settings.Current;
@@ -124,7 +128,7 @@ public partial class Hud : CanvasLayer
         UiTheme.Tint(_subtitle, "font_outline_color", UiTheme.Ink);
         (_subtitle.AnchorLeft, _subtitle.AnchorTop, _subtitle.AnchorRight, _subtitle.AnchorBottom) = (0.2f, 0.6f, 0.8f, 0.8f);
         _root.AddChild(_subtitle);
-        _menu = new PauseMenu(_menuModel, _texts) { Page = Page, Lines = SearchLines, Chosen = Jump };
+        _menu = new PauseMenu(_menuModel, _texts) { Page = Page, Lines = SearchLines, Chosen = Jump, Report = () => Callable.From(() => ReportChosen?.Invoke()).CallDeferred() };
         _root.AddChild(_menu);
         SetupAids();
         _settings.Changed += Apply;

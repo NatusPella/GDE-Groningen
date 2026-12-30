@@ -23,6 +23,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
 
     private readonly List<long> _ids = [];
+    private readonly HashSet<long> _raged = [];
     private readonly DrivePrediction _own = new(vehicles);
     private readonly RideFollower _ride = new();
     private readonly List<PredictedBody> _bodies = [];
@@ -336,12 +337,17 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         fleet.Begin();
         people.Begin();
         _rigs.Begin();
+        // drivers in a rage are out of their car
+        _raged.Clear();
+        client.View.Ids(ExtraPeopleSection.Key_, _ids);
+        foreach (var id in _ids)
+            if (id >= ExtraPeopleSection.AngryDrivers && TryPose(ExtraPeopleSection.Key_, id, out _, out var raging)) _raged.Add(raging.I32());
         client.View.Ids(SectionKeys.Traffic, _ids);
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Traffic, id, out var pose, out var rest)) continue;
             var bike = (Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike;
-            _rigs.Set(fleet, id, bike, rest.I32(), grounded(pose.Position), pose.Heading, 8);
+            _rigs.Set(fleet, id, bike, rest.I32(), grounded(pose.Position), pose.Heading, 8, driverOut: _raged.Contains(id));
         }
         // the cars of the officers and the angry drivers, before the people who get out of them
         if (crew is not null) CrewCars(crew, catalog, grounded, now, originX, originY);
@@ -365,7 +371,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
             var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, down ? 0 : 12, sees, down);
             if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
-                fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, down ? 0 : 12, lights: down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren);
+                fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, down ? 0 : 12, lights: down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren,
+                    who: new RiderWho((int)id, Police: true), crewed: !down);
             if (kind != Gde.Police.PoliceUnitKind.Helicopter && !down && sirenCount < sirens.Length) sirens[sirenCount++] = pose.Position;
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
@@ -409,6 +416,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
                 rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0, flat: (b.Lamps & 512) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
+                crewed: driven || (b.Lamps & 8192) != 0, aboard: b.Occupants,
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
                 wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
@@ -426,7 +434,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     private static void CrewFigure(CharacterRenderer people, Func<WorldPos, WorldPos> grounded, long person, in Gde.Vehicles.BoardPose pose, int seed)
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
-        people.Set(person, grounded(new WorldPos(pose.At.X, pose.At.Y)), pose.Heading, speed, seed, action: action);
+        people.Set(person, grounded(pose.At), pose.Heading, speed, seed, action: action);
     }
 
     private void CrewCars(CrewDoors crew, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded, double now, double originX, double originY)

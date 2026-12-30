@@ -15,6 +15,14 @@ public sealed class ExtraFleet(Node parent, int capacity)
     // where each was drawn last and how far its wheels have turned
     private Dictionary<long, (double X, double Y, double Heading, float Turned, float Steer)> _drawn = [], _drawnNext = [];
     private const double FarDistance = 150;
+    private TrafficInsides? _insides;
+    private readonly CrewDraw _crew = new();
+
+    /// <summary>Where the figures go and what these are, for a fleet with people in it: the service buses.</summary>
+    public (IRiderSink Riders, Gde.Vehicles.VehicleSpec Spec)? Cab { get; set; }
+
+    /// <summary>Who draws the drivers of the leading carriages in a train.</summary>
+    public IRiderSink? Drivers { get; set; }
 
     /// <summary>Call once per simulation tick, then <see cref="Set"/> for everything that exists.</summary>
     public void Begin()
@@ -38,6 +46,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
     {
         foreach (var key in _keys) _batches[key] = (_batches[key].Mesh, 0);
         _drawnNext.Clear();
+        if (Cab is not null || Drivers is not null) (_insides ??= new TrafficInsides(parent)).Begin();
         foreach (var (id, now) in _current)
         {
             var lod = Math.Abs(now.Position.X - x0) > FarDistance || Math.Abs(now.Position.Y - y0) > FarDistance ? VehicleLod.Far : VehicleLod.Near;
@@ -49,7 +58,16 @@ public sealed class ExtraFleet(Node parent, int capacity)
             var y = was.Position.Y + (now.Position.Y - was.Position.Y) * blend - originY;
             var height = was.Position.Height + (now.Position.Height - was.Position.Height) * blend;
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
-            batch.Mesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y)));
+            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y));
+            batch.Mesh.SetInstanceTransform(batch.Count, pose);
+            if (Cab is { } cab)
+            {
+                double dx = x + originX - x0, dy = y + originY - y0;
+                _crew.Draw(cab.Riders, _insides!, id, cab.Spec, pose, (float)heading, (float)(dx * dx + dy * dy), 1, true, false, null, false, default);
+            }
+            // the driver behind the windscreen of the leading carriage; what stands on a siding (id below zero) has none
+            if (Drivers is not null && id >= 0 && now.Model.StartsWith("trein-", StringComparison.Ordinal) && now.Model.EndsWith("-kop", StringComparison.Ordinal))
+                DriveTrain(id, now.Model, pose, (float)heading, x + originX - x0, y + originY - y0);
             // wheels by the way it went, the front wheels by how it turned
             var (lastX, lastY, lastHeading, turned, steer) = _drawn.GetValueOrDefault(id, (x + originX, y + originY, heading, 0, 0));
             var rolled = WheelSpin.Rolled(0, x + originX - lastX, y + originY - lastY, heading, 0);
@@ -69,7 +87,23 @@ public sealed class ExtraFleet(Node parent, int capacity)
                 movers.Add(new(("extra" + GetHashCode(), id), now.Model, now.Position.X, now.Position.Y, now.Position.Height, [0f]));
         }
         foreach (var key in _keys) _batches[key].Mesh.VisibleInstanceCount = _batches[key].Count;
+        _insides?.End();
         (_drawn, _drawnNext) = (_drawnNext, _drawn);
+    }
+
+    private void DriveTrain(long id, string model, in Transform3D pose, float heading, double dx, double dy)
+    {
+        var distance = dx * dx + dy * dy;
+        // behind the windscreen of the nose (game/js/vehicle_train.js): the sill is higher in a double-decker
+        var seat = new Gde.Traffic.CabSeat(Models.ExtraLength(model) / 2 - (model.Contains("virm") ? 1.6 : 1.3), 0.45,
+            model.Contains("virm") ? 2.15 : 1.55, false);
+        var seed = (int)(id % 100_003) + 1;
+        if (distance < VehicleFleet.RiderDistance * VehicleFleet.RiderDistance)
+        {
+            var at = pose * new Vector3(-(float)seat.Right, (float)seat.Hip - Characters.RideSeats.HipOf(Characters.RideSeats.Wheel) * Characters.RideSeats.CabScale, (float)seat.Along);
+            Drivers!.Ride(1L << 56 | id, "streekbus", at, heading, 0, new RiderWho(seed), Characters.RideSeats.Wheel);
+        }
+        else _insides!.Figure(pose, seat, seed);
     }
 
     private (MultiMesh Mesh, int Count) Add(string model, VehicleLod lod)

@@ -33,14 +33,38 @@ public sealed partial class AudioDirector
     {
         if (position is { } far && Distance(far) > SpeechRange) return false;
         if (!_speech.CanSpeak(speech, _now)) return false;
-        if (!_warm.TryGetValue(clipPath, out var stream) && (stream = _clips.Load(clipPath, cache: false)) is null) return false;
-        var token = _speech.Begin(speech, stream.GetLength(), _now, FinishVoice);
+        var warm = _warm.GetValueOrDefault(clipPath);
+        if (warm is null && !_clips.Has(clipPath)) return false;
+        // the length is a guess until the recording is read
+        var token = _speech.Begin(speech, warm?.GetLength() ?? GuessedLength, _now, FinishVoice);
         if (token == 0) return false;
         _heardAt[clipPath] = _now;
-        if (SpeechLog) Godot.GD.Print($"SPEECH {speech} {clipPath} {stream.GetLength():0.00}s");
+        if (SpeechLog) Godot.GD.Print($"SPEECH {speech} {clipPath}");
         // a line that ran out without being reported yet
         FinishVoice();
         (_voiceToken, _voiceEnd) = (token, onEnd);
+        if (warm is not null) Say(warm, position);
+        else
+            Later(VoiceSlot, clipPath, stream =>
+            {
+                if (_voiceToken != token) return;
+                if (stream is null)
+                {
+                    StopSpeech();
+                    return;
+                }
+                _speech.Extend(token, stream.GetLength());
+                Say(stream, position);
+            });
+        return true;
+    }
+
+    private const double GuessedLength = 4;
+    private const string VoiceSlot = "voice";
+    private bool _speechPaused;
+
+    private void Say(AudioStream stream, WorldPos? position)
+    {
         if (position is { } p)
         {
             _voiceSpatial.Stream = stream;
@@ -53,7 +77,7 @@ public sealed partial class AudioDirector
             _voice.Stream = stream;
             _voice.Play();
         }
-        return true;
+        (_voice.StreamPaused, _voiceSpatial.StreamPaused) = (_speechPaused, _speechPaused);
     }
 
     /// <summary>Says the recording of a text line by a speaker, if one exists for exactly that text.</summary>
@@ -69,7 +93,7 @@ public sealed partial class AudioDirector
     /// <summary>Holds the line that is being said, for a paused film.</summary>
     public bool SpeechPaused
     {
-        set => (_voice.StreamPaused, _voiceSpatial.StreamPaused) = (value, value);
+        set => (_speechPaused, _voice.StreamPaused, _voiceSpatial.StreamPaused) = (value, value, value);
     }
 
     public void StopSpeech()
@@ -84,6 +108,7 @@ public sealed partial class AudioDirector
         if (_voiceToken == 0) return;
         var end = _voiceEnd;
         (_voiceToken, _voiceEnd) = (0, null);
+        Drop(VoiceSlot);
         _voice.Stop();
         _voiceSpatial.Stop();
         end?.Invoke();
@@ -91,7 +116,7 @@ public sealed partial class AudioDirector
 
     private void UpdateVoice()
     {
-        if (_voiceToken == 0 || _voice.Playing || _voiceSpatial.Playing || _voice.StreamPaused) return;
+        if (_voiceToken == 0 || Coming(VoiceSlot) || _voice.Playing || _voiceSpatial.Playing || _voice.StreamPaused) return;
         var token = _voiceToken;
         _speech.End(token, _now);
         FinishVoice();

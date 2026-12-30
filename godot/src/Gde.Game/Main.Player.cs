@@ -331,7 +331,8 @@ public partial class Main
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
             _camera.Position = inside;
-            _camera.LookAt(target);
+            // somebody who stands where the camera looks from has no direction to look in
+            if (inside.DistanceSquaredTo(target) > 1e-4f) _camera.LookAt(target);
             return;
         }
         if (EyeCamera() || DirectorCamera()) return;
@@ -404,7 +405,9 @@ public partial class Main
         // pulled in by a wall the camera looks less far ahead, or the player would drop out of the picture
         var reach = scenic && !(_sitting || garaged) ? rig.ScenicAhead(_driving) * Math.Clamp(_camera.Position.DistanceTo(pivot) / Math.Max(arm, 0.1), 0, 1) : rig.Ahead;
         var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)reach;
-        _camera.LookAt(body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye));
+        var looked = body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye);
+        // shortened all the way to what it looks at, it keeps its direction
+        if (_camera.Position.DistanceSquaredTo(looked) > 1e-4f) _camera.LookAt(looked);
         if (Drunk > 0.005)
             _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;

@@ -68,6 +68,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     public Func<MenuStand>? Stand { get; set; }
     public Action? Resume { get; set; }
     public Action? Quit { get; set; }
+    /// <summary>"Meld dit": always at the foot, also for a controller.</summary>
+    public Action? Report { get; set; }
     /// <summary>What stopping costs, under the question.</summary>
     public Func<string> QuitNote { get; set; } = () => "";
     /// <summary>The question whether to stop stands on the page; back only takes it away.</summary>
@@ -169,6 +171,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
         _search.FocusExited += () => { if (_search.Text.Length == 0 && !Touch.ScreenKeyboard.IsOpen) _search.Visible = false; };
         foot.AddChild(_search);
+        foot.AddChild(UiKit.Knob("flag", texts[new("report.title")], () => Report?.Invoke()));
         _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], AskQuit);
         foot.AddChild(_quit);
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });

@@ -176,7 +176,9 @@ public sealed class Vehicle
     public WorldPos SeatPosition(int seat)
     {
         double along = 0, side = 0;
-        if (Spec.Seats > 1)
+        // the pillion sits behind the rider, not beside them
+        if (Spec.TwoWheeled) along = -0.45 * seat;
+        else if (Spec.Seats > 1)
         {
             var rows = (Spec.Seats + 1) / 2;
             var row = seat / 2;

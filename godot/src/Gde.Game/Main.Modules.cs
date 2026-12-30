@@ -271,6 +271,7 @@ public partial class Main
         hud.RecapSheet = () => RecapOfStory() is not null;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
+        hud.ReportChosen += () => StartReport(true);
         _fresh ??= new FreshStart(_session.Simulation);
         hud.NewGameChosen += StartFreshGame;
         hud.Online = () => _lan!.Role != LanRole.Offline;
@@ -516,7 +517,7 @@ public partial class Main
         FollowGears();
         FollowAccess();
         FollowPicture(delta);
-        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lookout?.Active ?? false) || (_lan?.InLobby ?? false);
+        _input.Suppressed = _reporting || _hud.MenuOpen || _photo.Active || (_lookout?.Active ?? false) || (_lan?.InLobby ?? false);
         Tremble(delta);
         // the right stick points on an open wheel, it does not turn the view then
         var (lookYaw, lookPitch) = _ring is { Open: true } ? default : _input.Look(delta);

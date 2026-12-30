@@ -11,7 +11,7 @@ namespace Gde.Game.Street;
 public sealed partial class StreetView(GameSession session) : Node3D
 {
     private const long Leavers = 1L << 43;
-    private const double Protest = 1.6, Gone = 9, Walk = 1.5;
+    private const double Walk = 1.5;
 
     private readonly List<(WorldPos At, double Heading, int Seed, long Since, long Id, BoardChain Out, BoardVehicle Car, int Rider, Color Paint)> _leaving = [];
     private long _next;
@@ -69,18 +69,21 @@ public sealed partial class StreetView(GameSession session) : Node3D
         var door = Boarding.Door(spec, 0);
         var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
         _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player,
-            Out = new BoardChain(true, walk, door.HasLeaf), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
-        // whoever sat next to the driver gets out on the other side
-        var key = (long)(taken.Where.X * 10) * 7919 + (long)(taken.Where.Y * 10) * 104729;
-        var riders = taken.Bike ? 0 : Occupants.Passengers(key, spec.Id);
-        for (var i = 0; i < riders; i++)
+            Out = new BoardChain(true, walk, door.HasLeaf, door.Tall), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
+        // whoever rode along gets out by their own door: the same people that sat in the car
+        var riders = taken.Bike ? 0 : Occupants.Passengers(taken.Variant, spec);
+        var places = Occupants.Places(spec);
+        for (var i = 1; i <= riders; i++)
         {
-            var right = taken.Heading + Math.PI / 2;
-            var seat = new WorldPos(taken.Where.X + Math.Cos(right) * 1.8 - Math.Cos(taken.Heading) * 1.4 * i,
-                taken.Where.Y + Math.Sin(right) * 1.8 - Math.Sin(taken.Heading) * 1.4 * i, taken.Where.Height);
-            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(Boarding.Door(spec, i + 1).Approach).DistanceTo(seat) / Boarding.WalkSpeed), Boarding.Door(spec, i + 1).HasLeaf);
-            var ground = new WorldPos(seat.X, seat.Y, car.Position.Height);
-            _leaving.Add((ground, right, taken.Variant * 31 + i + 1, Time(), Leavers + _next++, out1, car, i + 1, _victims[^1].Paint));
+            var place = places[i];
+            var along = car.Heading;
+            var side2 = place.Right > 0 ? 1 : -1;
+            var beside = along + side2 * Math.PI / 2;
+            var seat = car.ToWorld((place.Along - 0.3 * i, side2 * (spec.Width / 2 + 0.9)));
+            var doorSeat = place.Right > 0 ? (place.Along < places[0].Along - 0.4 ? 3 : 1) : 2;
+            var theirs = Boarding.Door(spec, doorSeat);
+            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(theirs.Approach).DistanceTo(seat) / Boarding.WalkSpeed), theirs.HasLeaf, theirs.Tall);
+            _leaving.Add((new WorldPos(seat.X, seat.Y, car.Position.Height), beside, Occupants.Seed(taken.Variant, i), Time(), Leavers + _next++, out1, car, doorSeat, _victims[^1].Paint));
         }
     }
 
@@ -150,15 +153,8 @@ public sealed partial class StreetView(GameSession session) : Node3D
                 continue;
             }
             _doors.Drop(id);
-            age -= chain.Duration;
-            if (age is > Gone or < 0) { _leaving.RemoveAt(i); continue; }
-            var gone = Math.Max(0, age - Protest) * Walk;
-            var x = at.X + Math.Cos(heading) * gone;
-            var y = at.Y + Math.Sin(heading) * gone;
-            var height = at.Height != 0 ? at.Height : session.World.Terrain!.TerrainHeight(x, y);
-            var walking = age > Protest;
-            people.Set(id, new WorldPos(x, y, height), walking ? heading : heading + Math.PI, walking ? Walk : 0, seed,
-                action: walking ? CharacterAction.Move : CharacterAction.Wave);
+            // from here on they are a walker of the world (BailOutSystem)
+            if (age >= chain.Duration) _leaving.RemoveAt(i);
         }
     }
 }

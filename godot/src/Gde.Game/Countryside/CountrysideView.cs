@@ -84,6 +84,7 @@ public partial class CountrysideView : Node3D
         AddChild(_gear = new TractorGearView { Reach = 300 });
         _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Countryside));
+        _machines.Riders = _people;
         // the models of the animals now, not when the first cow of a kind comes into view
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
     }
@@ -290,7 +291,7 @@ public partial class CountrysideView : Node3D
                 var setup = FarmRigs.InField(f.Parcel, f.Task, f.Rig, f.Progress);
                 var spec = ModelRegister.Spec(setup.Spec);
                 var at = new WorldPos(f.X, f.Y, _height(f.X, f.Y));
-                _machines.Set(f.Parcel, setup.Spec, at, f.Heading, Models.DefaultPaint(spec));
+                _machines.Set(f.Parcel, setup.Spec, at, f.Heading, Models.DefaultPaint(spec), crewed: true);
                 _gear.See(f.Parcel, spec.Length, at, f.Heading, setup.Lowered, setup.Pto, VehicleWear.ImplementCode(setup.Work, setup.Load, false),
                     FarmDriveSystem.IsHarvester(setup.Spec), true);
                 if (MachineMoved(f))

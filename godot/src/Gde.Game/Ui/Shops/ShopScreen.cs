@@ -299,10 +299,33 @@ public partial class ShopScreen : Control
 
     private static long PriceOf(Entry entry) => entry.Actions.FirstOrDefault(a => a.Id is "buy" or "eat" or "repair" or "take" or "rent")?.Price ?? 0;
 
+    // a vehicle is a small world of its own; a list of thirty in one frame was a hang, so they come in a few at a time
+    private const int ModelsPerFrame = 2;
+    private readonly Queue<(Control Place, string Key, Vector2 Size)> _models = [];
+
+    private Control TilePicture(string key, Vector2 size)
+    {
+        if (!key.StartsWith("vehicle:", StringComparison.Ordinal)) return ShopArt.Picture(key, size, _book);
+        var place = new MarginContainer { CustomMinimumSize = size, MouseFilter = MouseFilterEnum.Ignore };
+        _models.Enqueue((place, key, size));
+        return place;
+    }
+
+    public override void _Process(double delta)
+    {
+        for (var made = 0; made < ModelsPerFrame && _models.TryDequeue(out var next);)
+        {
+            // a list that was built anew meanwhile has thrown its places away
+            if (!IsInstanceValid(next.Place) || !next.Place.IsInsideTree() || next.Place.IsQueuedForDeletion()) continue;
+            next.Place.AddChild(ShopArt.Picture(next.Key, next.Size, _book));
+            made++;
+        }
+    }
+
     private Button Tile(Entry entry, Vector2 least, bool named)
     {
         var column = UiTheme.Column(6);
-        var picture = ShopArt.Picture(entry.Picture ?? "package", new Vector2(0, named ? Tight ? 105 : 144 : 0), _book);
+        var picture = TilePicture(entry.Picture ?? "package", new Vector2(0, named ? Tight ? 105 : 144 : 0));
         column.ClipContents = true;
         picture.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(picture);

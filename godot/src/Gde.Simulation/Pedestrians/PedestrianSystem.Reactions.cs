@@ -137,6 +137,20 @@ public sealed partial class PedestrianSystem
             (_edge[i], _along[i]) = (_net.Twin(e), Math.Max(0, _net.Length(e) - _along[i]));
     }
 
+    /// <summary>
+    /// Somebody who got out of a vehicle in a hurry: a walker at that spot with the look they had inside, running from
+    /// the threat. False when the street is full.
+    /// </summary>
+    public bool Bail(double x, double y, double heading, int look, WorldPos threat, SimContext context)
+    {
+        var i = Allocate();
+        if (i < 0) return false;
+        Dress(i, AgeGroup.Adult, Role.Walker, x, y, context);
+        (_look[i], _x[i], _y[i], _heading[i]) = (look, x, y, heading);
+        Flee(i, threat.X, threat.Y, context);
+        return true;
+    }
+
     private void Impact(PedestrianImpact hit, SimContext context)
     {
         var i = Find(hit.Target);

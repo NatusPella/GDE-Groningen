@@ -34,6 +34,7 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
 
     public event Action? Closed;
     public event Action? MenuChosen;
+    public event Action? ReportChosen;
 
     private int P(float value) => (int)MathF.Round(value * _s);
 
@@ -87,6 +88,7 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
             _keys.Visible = !_keys.Visible;
             foreach (var state in new[] { "normal", "hover" }) UiTheme.State(keys, state, Knob(_keys.Visible ? TitleArt.Selected : UiTheme.Paper));
         }, UiTheme.Paper);
+        Choice(buttons, "waarschuwing", "report.title", () => ReportChosen?.Invoke(), UiTheme.Paper);
         _stop = Choice(buttons, "stop", "title.sheet.stop", null, UiTheme.Paper, DangerInk);
         var danger = Knob(UiTheme.Paper);
         danger.BorderColor = danger.ShadowColor = UiTheme.Danger;
