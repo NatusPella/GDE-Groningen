@@ -460,7 +460,7 @@ public partial class Main
     // arrest drops you is one): while its tile was not loaded nothing stood there, so step out now.
     private void Land()
     {
-        (_walkX, _walkY) = _session.World.Terrain!.OutOfBuilding(_walkX, _walkY);
+        if (!_session.Interiors.Holds(Me, _walkX, _walkY)) (_walkX, _walkY) = _session.World.Terrain!.OutOfBuilding(_walkX, _walkY);
         _walkZ = _session.World.GroundHeight(_walkX, _walkY);
     }
 
