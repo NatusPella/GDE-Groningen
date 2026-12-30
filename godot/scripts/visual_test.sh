@@ -40,12 +40,12 @@ for view in "${views[@]}"; do
     read -r -a extra <<< "${view#*|}"
     dir="$out/$name"
     if [ "$DRY_RUN" = 1 ]; then
-        run "$GODOT" --path "$GAME_DIR" -- "--world=$world" --no-error-log "--shots=$dir" --shot-at=12 "${extra[@]}"
+        run "$GODOT" --path "$GAME_DIR" --audio-driver Dummy -- "--world=$world" --no-error-log "--shots=$dir" --shot-at=12 "${extra[@]}"
         continue
     fi
     mkdir -p "$dir"
     rm -f "$dir/shot-0.png"
-    "$GODOT" --path "$GAME_DIR" -- "--world=$world" --no-error-log "--shots=$dir" --shot-at=12 "${extra[@]}" > "$dir/log.txt" 2>&1 || true
+    "$GODOT" --path "$GAME_DIR" --audio-driver Dummy -- "--world=$world" --no-error-log "--shots=$dir" --shot-at=12 "${extra[@]}" > "$dir/log.txt" 2>&1 || true
     # a picture of one colour compresses to a few kilobytes
     if [ ! -f "$dir/shot-0.png" ] || [ "$(wc -c < "$dir/shot-0.png")" -lt 60000 ]; then
         echo "$name: geen of een lege opname"; failed=1
