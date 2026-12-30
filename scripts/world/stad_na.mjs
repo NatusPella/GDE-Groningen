@@ -65,7 +65,7 @@ export function dropOverlapped(rows, hand) {
 }
 
 // de binnenringen van binnenplaatsen.json in de OSM-gebouwen van de relaties (rij.osm = relatie-id)
-export async function cutCourts(data, courts = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/world/binnenplaatsen.json'), 'utf8'))) {
+export async function cutCourts(data, courts = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/city/binnenplaatsen.json'), 'utf8'))) {
   const { cutIslands } = await import('./build_corridor.mjs');
   let cut = 0;
   for (const b of data.buildings) {
@@ -79,7 +79,7 @@ export async function cutCourts(data, courts = JSON.parse(fs.readFileSync(path.j
 
 // soort, hoogte en vlaggen van de bomen die de oude stad al had (stad_bomen.json, stad_bomen.mjs): de OSM-boom binnen 0,5 m krijgt ze.
 // De regels van greenery.js kiezen anders (willekeurig per plek): de Vismarkt had een rij kers, de straten lindes, en dat blijft zo.
-export async function treeSpecies(data, old = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/world/stad_bomen.json'), 'utf8'))) {
+export async function treeSpecies(data, old = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/city/stad_bomen.json'), 'utf8'))) {
   const FILL = (await import('../../game/js/greenery.js')).TREE_FLAG.fill;
   const g = new Map();
   const key = (x, y) => Math.floor(x / 2) + ',' + Math.floor(y / 2);
@@ -126,7 +126,7 @@ export async function treesClear(data, extras) {
   return before - data.trees.length;
 }
 
-// Echte data (docs/ECHTE-DATA-STAD.md): de bomen en het straatmeubilair van de gemeente Groningen (game/data/stadsmeubilair_groningen.json.gz) komen op hun
+// Echte data (docs/ECHTE-DATA-STAD.md): de bomen en het straatmeubilair van de gemeente Groningen (godot/data-src/city/stadsmeubilair_groningen.json.gz) komen op hun
 // echte plek in de stad: de gemeenteboom vervangt de OSM-boom binnen 2 m (soort en hoogte van de gemeente), een bos- of parkvulboom binnen 4 m vervalt, en
 // lichtmasten, abri's, containers en banken komen als meubilair (dubbelen binnen 2 m vallen weg). Niet in een gebouw, rijbaan of water (maakPlaatsingsfilter).
 // Uit met GDE_GEEN_GEMEENTE=1 (A/B-meting van de tegelgrootte).
