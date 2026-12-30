@@ -123,6 +123,14 @@ public static class RulesCodeTests
             throw new Exception("SetQuality bouwt bij elke instelling alles opnieuw op; dat hapert tientallen pipelines lang");
     }
 
+    // with the default of 8 MB a tile that comes in meant some ten collections in one frame, 50 ms together
+    [Test]
+    public static void TheGarbageCollectorHasRoomForATile()
+    {
+        var runtime = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "runtimeconfig.template.json"));
+        if (!runtime.Contains("\"System.GC.Gen0MaxBudget\"", StringComparison.Ordinal)) throw new Exception("runtimeconfig.template.json zet het gen0-budget niet meer");
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

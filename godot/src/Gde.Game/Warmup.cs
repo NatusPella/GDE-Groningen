@@ -25,7 +25,9 @@ internal static class Warmup
             yield return () => new Ui.Shops.WeaponView(weapon, true);
         }
         yield return () => new Business.PortraitPreview("tammo");
-        yield return () => new Business.FarmPreview("melkvee");
+        // every implement and animal has a model of its own; one crop stands for all
+        foreach (var key in (string[])["ploeg", "zaaimachine", "rooier", "cultivator", "spuit", "melkvee", "schapen", "kippen", "graan"])
+            yield return () => new Business.FarmPreview(key);
         var figure = new Figure();
         yield return () => new Wardrobe.FigurePreview(figure);
         foreach (var room in Street.HomeRoomView.Rooms(((Wardrobe.IFigurePages)figure).Figure)) yield return room;
