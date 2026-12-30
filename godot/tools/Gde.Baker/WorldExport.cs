@@ -43,6 +43,7 @@ internal static class WorldExport
 
         // ---------------------------------------------------------------- the same ground colour everywhere
         File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(own));
+        FillAirfield(output, own, landTiles.Select(t => t.Value!), land["packs"]!.AsObject());
         if (land["global"]?["groundColor"] is not null) Colour(source, output);
 
         // ---------------------------------------------------------------- one index
@@ -50,6 +51,7 @@ internal static class WorldExport
         var tiles = new JsonObject();
         foreach (var (key, t) in merged["tiles"]!.AsObject()) tiles[key] = t!.DeepClone();
         foreach (var (key, t) in landTiles) tiles[key] = t!.DeepClone();
+        foreach (var (key, t) in merged["tiles"]!.AsObject()) if (Truthy(t!["fill"])) tiles[key] = t!.DeepClone();
         var global = land["global"]!.DeepClone().AsObject();
         foreach (var key in new[] { "pack", "off", "len", "raw", "hash" }) global[key] = merged["global"]![key]?.DeepClone();
         foreach (var key in new[] { "city", "overlays", "missing", "empty" }) global.Remove(key);
@@ -143,10 +145,135 @@ internal static class WorldExport
         return bytes;
     }
 
+    // The south-west end of the runway at Eelde and its approach lie in tiles the province layer left empty (outside
+    // the province, nothing to draw): the game showed a pale sheet there. They get flat ground at the height of the
+    // nearest tile; grass grows on it as on all open country (Ground.cs).
+    private const double ApproachBefore = 2500, ApproachAfter = 800, ApproachSide = 1500;
+
+    private static void FillAirfield(string output, JsonObject own, IEnumerable<JsonNode> land, JsonObject landPacks)
+    {
+        var index = Json(output, "index.json");
+        var tiles = index["tiles"]!.AsObject();
+        var there = tiles.Select(t => t.Value!).Concat(land).ToList();
+        var taken = there.Select(t => ((int)t["i"]!, (int)t["j"]!)).ToHashSet();
+        var strip = Gde.World.EeldeRunway.Strip;
+        double dx = Math.Cos(strip.Heading), dy = Math.Sin(strip.Heading);
+        // the tiles with ground the new ones can take their height from, land ones first: theirs is the same field
+        var sources = new List<(int I, int J, byte[] Raw)>();
+        foreach (var t in land)
+        {
+            int i = (int)t["i"]!, j = (int)t["j"]!;
+            double cx = 830 + 1000.0 * i - strip.X, cy = 575 + 1000.0 * j - strip.Y;
+            if (Math.Abs(cx) > 6000 || Math.Abs(cy) > 6000) continue;
+            var bytes = new byte[(long)t["len"]!];
+            using (var f = File.OpenRead(Path.Combine(output, (string)landPacks[(string)t["pack"]!]!["file"]!)))
+            {
+                f.Position = (long)t["off"]!;
+                f.ReadExactly(bytes);
+            }
+            Gdt.ReadTile(bytes, out var raster, Gdt.RasterSection);
+            if (raster is null) continue;
+            var raw = new MemoryStream();
+            using (var inflate = new DeflateStream(new MemoryStream(bytes), CompressionMode.Decompress)) inflate.CopyTo(raw);
+            sources.Add((i, j, raw.ToArray()));
+        }
+        if (sources.Count == 0) return;
+        var replace = new Dictionary<string, byte[]>();
+        for (var i = -6; i <= 6; i++)
+        for (var j = 6; j <= 18; j++)
+        {
+            double cx = 830 + 1000.0 * i - strip.X, cy = 575 + 1000.0 * j - strip.Y;
+            double along = cx * dx + cy * dy, across = Math.Abs(cy * dx - cx * dy);
+            var past = Math.Max(0, Math.Max(-ApproachBefore - along, along - strip.Length - ApproachAfter));
+            if (taken.Contains((i, j)) || past > 0 || across > ApproachSide) continue;
+            var near = sources.MinBy(t => (t.I - i) * (t.I - i) + (t.J - j) * (t.J - j));
+            // one level for all of them, that of the ground at the start of the runway: a step or a few centimetres above
+            // the others made the grass show through the asphalt
+            var level = Level(sources.MinBy(t => Math.Pow(830 + 1000.0 * t.I - strip.X, 2) + Math.Pow(575 + 1000.0 * t.J - strip.Y, 2)).Raw);
+            var key = $"{234 + i}_{581 - j}";
+            replace[key] = FlatTile(near.Raw, i, j, level);
+            // the pinned index has its own packs: the new tiles go into one of them
+            var pack = (string)own["tiles"]!.AsObject().First().Value!["pack"]!;
+            tiles[key] = new JsonObject
+            {
+                ["i"] = i, ["j"] = j, ["pack"] = pack, ["off"] = long.MaxValue, ["len"] = 0, ["raw"] = 0, ["hash"] = "",
+                ["flags"] = 1, ["n"] = new JsonObject(), ["maxH"] = 0, ["fill"] = true,
+            };
+        }
+        if (replace.Count == 0) return;
+        Repack(output, index, replace);
+        File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(index));
+        Console.WriteLine($"world: flat ground for {replace.Count} empty tiles round the runway: {string.Join(", ", replace.Keys)}");
+    }
+
+    private static float Level(byte[] raw)
+    {
+        Gdt.ReadTile(Deflated(raw), out var terrain, Gdt.RasterSection);
+        var heights = terrain!.Values.Where(v => !float.IsNaN(v)).Order().ToArray();
+        return heights.Length > 0 ? heights[heights.Length / 2] : 0;
+    }
+
+    // a tile with nothing but its strings and a level raster, from the raw bytes of another tile
+    private static byte[] FlatTile(byte[] other, int i, int j, float level)
+    {
+        var sections = new List<(ushort Type, ushort Version, byte[] Body, uint Rows)>();
+        for (var k = 0; k < BitConverter.ToUInt16(other, 20); k++)
+        {
+            var at = 24 + 16 * k;
+            var type = BitConverter.ToUInt16(other, at);
+            if (type is not (0 or 21)) continue;
+            var body = other.AsSpan((int)BitConverter.ToUInt32(other, at + 4), (int)BitConverter.ToUInt32(other, at + 8)).ToArray();
+            sections.Add((type, BitConverter.ToUInt16(other, at + 2), body, BitConverter.ToUInt32(other, at + 12)));
+        }
+        var from = (I: BitConverter.ToInt32(other, 8), J: BitConverter.ToInt32(other, 12));
+        var head = new MemoryStream();
+        using (var w = new BinaryWriter(head, System.Text.Encoding.UTF8, true))
+        {
+            w.Write(other.AsSpan(0, 8));
+            w.Write(i);
+            w.Write(j);
+            w.Write(other.AsSpan(16, 4));
+            w.Write((ushort)sections.Count);
+            w.Write((ushort)0);
+            var offset = 24 + 16 * sections.Count;
+            foreach (var s in sections)
+            {
+                w.Write(s.Type);
+                w.Write(s.Version);
+                w.Write(offset);
+                w.Write(s.Body.Length);
+                w.Write(s.Rows);
+                offset += s.Body.Length;
+            }
+            foreach (var s in sections)
+            {
+                if (s.Type == 21)
+                {
+                    // the origin of the raster moves with the tile
+                    BitConverter.TryWriteBytes(s.Body.AsSpan(8), BitConverter.ToDouble(s.Body, 8) + 1000.0 * (i - from.I));
+                    BitConverter.TryWriteBytes(s.Body.AsSpan(16), BitConverter.ToDouble(s.Body, 16) + 1000.0 * (j - from.J));
+                }
+                w.Write(s.Body);
+            }
+        }
+        var raw = head.ToArray();
+        Gdt.ReadTile(Deflated(raw), out var terrain, Gdt.RasterSection);
+        Array.Fill(terrain!.Values, level);
+        if (!Gdt.PatchRaster(raw, terrain.Values)) throw new InvalidOperationException("the height raster of a filled tile cannot be levelled");
+        return raw;
+    }
+
+    private static byte[] Deflated(byte[] raw)
+    {
+        var packed = new MemoryStream();
+        using (var deflate = new DeflateStream(packed, CompressionLevel.Fastest, true)) deflate.Write(raw);
+        return packed.ToArray();
+    }
+
     // a tile without land is sea
     private static List<string> WithoutColour(string directory, JsonObject index) =>
         index["tiles"]!.AsObject()
-            .Where(t => ((int)t.Value!["flags"]! & 1) != 0 && Gdt.ReadBlob(Slice(directory, index, t.Value), GroundColourBake.Name) is null)
+            .Where(t => !Truthy(t.Value!["fill"]) && ((int)t.Value!["flags"]! & 1) != 0 && Gdt.ReadBlob(Slice(directory, index, t.Value), GroundColourBake.Name) is null)
             .Select(t => t.Key).ToList();
 
     // the folder of a cache: from the environment, else in the repository of the source world or in this one

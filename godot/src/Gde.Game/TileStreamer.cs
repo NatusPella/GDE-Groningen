@@ -142,6 +142,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             && (t.Distance > DetailRadius || tile.Detail > 0 && tile.DetailPending == 0));
     public int LoadedTiles => _tiles.Count;
 
+    /// <summary>Whether the world has a baked tile at this point.</summary>
+    public bool Covers(double x, double y) => _grid.ContainsKey(((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000)));
+
     /// <summary>The share of the tiles within reach that is on screen.</summary>
     public float Progress(double x, double y)
     {
