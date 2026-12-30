@@ -51,7 +51,7 @@ public sealed class VoiceIndex
         TryExact(speaker, text, out recording) || (Recorded(speaker) is var other && other != speaker && TryExact(other, text, out recording));
 
     /// <summary>A recording of exactly this text, whoever speaks it: for text that is shown without a speaker.</summary>
-    public bool TryFindText(string text, out Recording recording) => _byText.TryGetValue(text, out recording);
+    public bool TryFindText(string text, out Recording recording) => _byText.TryGetValue(text, out recording) || _byText.TryGetValue(Bare(text), out recording);
 
     /// <summary>
     /// A recording for text as it stands on screen: with or without "Name: " and quotes in front, spoken by that name, by
@@ -104,6 +104,11 @@ public sealed class VoiceIndex
     private bool TryExact(string speaker, string text, out Recording recording)
     {
         var key = speaker + "|" + text;
-        return _voices.TryGetValue(key, out recording) || _loose.TryGetValue(key, out recording);
+        if (_voices.TryGetValue(key, out recording) || _loose.TryGetValue(key, out recording)) return true;
+        var bare = Bare(key);
+        return bare != key && (_voices.TryGetValue(bare, out recording) || _loose.TryGetValue(bare, out recording));
     }
+
+    // Gronings 't and 'n: recorded before the apostrophe was written
+    private static string Bare(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"(?<!\p{L})'([tTnN])(?= )", "$1");
 }

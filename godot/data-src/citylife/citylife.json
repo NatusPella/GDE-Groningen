@@ -91,7 +91,7 @@
    "special": {
     "kind": "quiz",
     "name": "citylife.village.sauwerd.special.name",
-    "plain": "Dorpsquiz in Café t Wierdje",
+    "plain": "Dorpsquiz in Café 't Wierdje",
     "label": "citylife.village.sauwerd.special.label",
     "sub": "citylife.village.sauwerd.special.sub",
     "speaker": "citylife.who.kroegbaas_tjakko",
@@ -264,7 +264,7 @@
    "amenity": {
     "kind": "cafe",
     "name": "citylife.village.loppersum.amenity.name",
-    "plain": "Café t Olle Kerkpad",
+    "plain": "Café 't Olle Kerkpad",
     "label": null,
     "sub": null,
     "speaker": "citylife.who.kroegbaas_wilma",

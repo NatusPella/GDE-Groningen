@@ -75,7 +75,7 @@ public partial class Main
     private void StoryMenu(Ui.Hud hud)
     {
         hud.AddMenu("story.ui.journal", () => Open(_journal));
-        hud.AddMenu("story.ui.skip", () => { Send(new SkipStoryStep(Me)); _nav?.DropCard(); }, () => Guest || _session.Story.CanSkip(Me));
+        hud.AddMenu("story.ui.skip", () => { Send(new SkipStoryStep(Me)); _nav?.DropCard(); }, () => _session.Story.CanSkip(Me));
         hud.AddMenu("story.ui.credits", () => _credits.Play(CreditNumbers()), () => _session.Story.IsDone(Me, "E"));
         hud.AddMenu("story.ui.switch", () => Send(new SwitchCharacter(Me)));
     }
@@ -96,6 +96,7 @@ public partial class Main
         // a guest has no fixed tick here: it is called every frame
         var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
         TalkTick(seconds);
+        RecapTick(seconds);
         ReturnTick(seconds);
         if (_failWaits && !(_director?.Playing ?? false))
         {

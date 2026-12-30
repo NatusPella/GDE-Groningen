@@ -10,7 +10,7 @@ public static class ShownVoiceTests
     {
         var root = Directory.CreateTempSubdirectory("gde-voice").FullName;
         Directory.CreateDirectory(Path.Combine(root, "voicelines", "lines"));
-        string[] keys = ["Tammo|Kon minder.", "Anita|Kon minder.", "Toren|u mag gaan.", "~m|Moi!", "~f|Moi!", "Bernhard|Dat karretje is van mij."];
+        string[] keys = ["Tammo|Kon minder.", "Anita|Kon minder.", "Toren|u mag gaan.", "~m|Moi!", "~f|Moi!", "Bernhard|Dat karretje is van mij.", "~m|t Is mooi weer."];
         File.WriteAllText(Path.Combine(root, "voicelines", "lines", "manifest.json"),
             "{" + string.Join(",", keys.Select((k, i) => $"\"{k}\":{{\"src\":\"{i}.mp3\",\"dur\":1}}")) + "}");
         var index = new VoiceIndex(root);
@@ -40,6 +40,9 @@ public static class ShownVoiceTests
         Check.Equal("3.mp3", Found(index, "Moi!"));
         Check.Equal("4.mp3", Found(index, "Moi!", female: true));
     }
+
+    [Test]
+    public static void TheApostropheOfGroningsKeepsItsRecording() => Check.Equal("6.mp3", Found(Index(), "'t Is mooi weer."));
 
     [Test]
     public static void ABalloonDrawnEveryFrameIsSaidOnce()

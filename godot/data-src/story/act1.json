@@ -98,7 +98,8 @@
      "scenes": [
       "M01.1",
       "M01.2"
-     ]
+     ],
+     "clock": 18.5
     },
     {
      "kind": "signal",
@@ -460,7 +461,8 @@
      "kind": "scene",
      "scenes": [
       "M02.1"
-     ]
+     ],
+     "clock": 7.5
     },
     {
      "kind": "signal",

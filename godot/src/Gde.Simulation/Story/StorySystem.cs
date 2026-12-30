@@ -102,7 +102,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     /// <summary>Whether the current step may be left behind: it failed once or holds somebody up, and it is not the opening or the end.</summary>
     public bool CanSkip(PlayerId player) => Find(player) is { Mission: null } p && CurrentStep(player) is { Built: true } step
-        && step.Id is not ("M00" or "E") && (p.Fails.ContainsKey(step.Id) || p.IdleStep == step.Id && p.Idle >= SkipStuckSeconds);
+        && step.Id is not ("M00" or "E") && (p.SkipByHost || p.Fails.ContainsKey(step.Id) || p.IdleStep == step.Id && p.Idle >= SkipStuckSeconds);
 
     /// <summary>For imports and tools: mark a step as passed without playing or paying it.</summary>
     public void MarkDone(PlayerId player, string step)
@@ -269,9 +269,10 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     /// <summary>On a guest, whose story never steps: the runs the host says this player is in.</summary>
-    internal void Mirror(PlayerId player, StoryRun? mission, StoryRun? activity)
+    internal void Mirror(PlayerId player, StoryRun? mission, StoryRun? activity, bool mayskip)
     {
         var p = State(player);
+        p.SkipByHost = mayskip;
         if (p.Mission is { } old) _missions.Remove(old);
         (p.Mission, p.Activity) = (mission, activity);
         if (mission is not null) _missions.Add(mission);

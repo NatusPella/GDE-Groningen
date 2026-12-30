@@ -16,7 +16,7 @@ public sealed record HeistPicture(
 /// The story of one player on the side that runs the simulation. The shared save holds no running missions, so a
 /// guest gets this beside it and puts it into its own, never stepped, story systems.
 /// </summary>
-public sealed record StoryPicture(RunPicture? Mission, RunPicture? Activity, HeistPicture? Heist, double Drunk = 0);
+public sealed record StoryPicture(RunPicture? Mission, RunPicture? Activity, HeistPicture? Heist, double Drunk = 0, bool Skip = false);
 
 public sealed partial class StoryWorld
 {
@@ -35,8 +35,9 @@ public sealed partial class StoryWorld
         var mission = story.MissionOf(player);
         var activity = story.ActivityOf(player) is { Ended: false } a ? a : null;
         var drunk = Math.Round(DrunkOf(player), 2);
-        if (mission is null && activity is null && drunk == 0) return null;
-        return new StoryPicture(PictureOf(mission, player), PictureOf(activity, player), Heist?.Picture(player), drunk);
+        var skip = story.CanSkip(player);
+        if (mission is null && activity is null && drunk == 0 && !skip) return null;
+        return new StoryPicture(PictureOf(mission, player), PictureOf(activity, player), Heist?.Picture(player), drunk, skip);
     }
 
     private static double Alerted(State? state, PlayerId player) => state is null ? 0 : Alert(state.Hazards, player);
@@ -75,7 +76,7 @@ public sealed partial class StoryWorld
         else _drunk.Remove(player);
         var mission = RunOf(picture?.Mission, content);
         var activity = RunOf(picture?.Activity, content);
-        story.Mirror(player, mission, activity);
+        story.Mirror(player, mission, activity, picture?.Skip ?? false);
         Keep(mission, picture?.Mission, player);
         Keep(activity, picture?.Activity, player);
         Heist?.Mirror(player, mission, picture?.Heist);

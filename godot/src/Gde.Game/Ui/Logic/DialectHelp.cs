@@ -23,6 +23,14 @@ public sealed class DialectHelp(IReadOnlyDictionary<string, string> dutch)
     public string? For(string line)
     {
         if (dutch.TryGetValue(line, out var whole)) return whole == line ? null : whole;
+        // some entries are written without the apostrophe of 't and 'n
+        var bare = System.Text.RegularExpressions.Regex.Replace(line, @"(?<!\p{L})'([tTnN])(?= )", "$1");
+        if (dutch.TryGetValue(bare, out whole)) return whole;
+        return Fragments(line) ?? (bare == line ? null : Fragments(bare));
+    }
+
+    private string? Fragments(string line)
+    {
         var result = line;
         foreach (var key in _keys)
         {

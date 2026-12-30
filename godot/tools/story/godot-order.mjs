@@ -11,7 +11,7 @@ export function godotOrder(steps) {
   return [...first, ...steps.filter((s) => !ORDER.includes(s.id))];
 }
 
-export const GODOT_CLOCKS = { J1: 17.5, N2: 18.5, W1: 2.5, 'h2-scooters': 9 };
+export const GODOT_CLOCKS = { J1: 17.5, N2: 18.5, W1: 2.5, 'h2-scooters': 9, M01: 18.5, M02: 7.5 };
 
 // The opening (owner 29-12, "eerste kwartier"): what the Godot game does differently with stages, cues and scenes.
 export function godotStep(out) {
