@@ -29,11 +29,13 @@ const SPEAKERS = {
 
 const VISITORS = {
   J6: {
-    actor: { id: 'beppe', at: [3.3, 0.1], face: 180, anim: 'idle', sit: 0, gaze: 'speaker', shirt: '#6a5a8a', hidden: false, female: true },
-    prop: { id: 'soep', kind: 'soepketel', at: [3.3, 0.1, 0], face: 0, hidden: false, foot: null, low: false },
+    actor: { id: 'beppe', at: [2.4, 0.1], face: 180, anim: 'idle', sit: 0, gaze: 'speaker', shirt: '#6a5a8a', hidden: false, female: true },
+    prop: { id: 'soep', kind: 'pan', at: [2.4, 0.1, 0], face: 0, hidden: false, foot: null, low: false },
     cues: [
       { t: 0, actor: 'beppe', carry: 'soep' },
-      { t: 0, actor: 'beppe', walk: [[2.5, 0.1]], speed: 0.8 },
+      // Tessa puts her ball down before Oma Trijntje calls, so the call shows
+      { t: 0.5, actor: 'tessa', drop: 'bal' },
+      { t: 0, actor: 'beppe', walk: [[2, 0.1]], speed: 0.8 },
       { t: 1.4, actor: 'beppe', face: 'actor:tammo' },
       { t: 6.2, actor: 'beppe', face: 'actor:tessa' },
     ],
