@@ -82,6 +82,20 @@ public partial class Main
         Guest && _session.StoryContent.Steps.FirstOrDefault(s => s.Id == "M00")?.Stages.Any(s => s.Scenes.Contains(scene)) == true
         && OpeningCreators.JoinsLate(_session.Simulation.Players.Where(p => p.Id != Me && p.Connected).Select(p => _session.Story.IsDone(p.Id, "M00")));
 
+    // what a late joiner missed, told once, when no creator, menu or film is in the way for a while
+    private bool _recapDue;
+    private double _recapCalm;
+    private const double RecapAfter = 6;
+
+    private void RecapTick(double seconds)
+    {
+        if (!_recapDue || _hud is null) return;
+        _recapCalm = _hud.MenuOpen || (_director?.Playing ?? false) || _loading is not null ? 0 : _recapCalm + seconds;
+        if (_recapCalm < RecapAfter) return;
+        _recapDue = false;
+        _hud.Say("story.ui.recap");
+    }
+
     private void Handle(IEvent happened)
     {
         if (!HoldMail(happened)) Present(happened);
@@ -179,6 +193,7 @@ public partial class Main
                 PlayOpening();
                 break;
             case SceneCued cued when cued.Player == Me && (_noFilms || JoinedLate(cued.Scene)):
+                if (JoinedLate(cued.Scene)) _recapDue = true;
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
             case SceneCued cued when cued.Player == Me && _director is not null:

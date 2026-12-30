@@ -93,8 +93,8 @@ export const OPENING = {
       'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3',
     ),
     tessa(
-      'Eerst geld. Meedoen aan de wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. Eerst een werkbewijs van het stadsloket, morgen voor twaalf uur.',
-      'anita/eerst_geld_meedoen_aan_de_wedstr_92486ce8.mp3',
+      'Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.',
+      'anita/eh_eerst_geld_voor_een_werkbewijs_v_e2d231a4.mp3',
     ),
     tammo('Honderdvijftig euro. Vandaag.', 'tammo/honderdvijftig_euro_vandaag_86b668e1.mp3'),
     tessa('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3'),

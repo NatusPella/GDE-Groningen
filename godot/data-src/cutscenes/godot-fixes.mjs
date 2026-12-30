@@ -67,6 +67,17 @@ function speakerOf(scene, line) {
   return speakers.get(scene)?.[line];
 }
 
+// The Godot story dropped the last line of M01.1 (#1434): the staging counts lines, so what comes after it moves up
+// one, and what waited for that line now follows the line before it.
+export function godotSpecs(specs, sfx) {
+  const scene = specs['M01.intro'];
+  const moved = { L15: 'L14', 'L15+4.05': 'L14+4.05', L16: 'L15', L19: 'L18' };
+  for (const q of scene.shotFix) q.t = moved[q.t] ?? q.t;
+  scene.shots = scene.shots.filter((q) => q.on !== 14).map((q) => ({ ...q, on: q.on - 1 }));
+  for (const q of [...scene.beats, ...sfx.cues])
+    if (q.on === 'Vijftig euro van Berend') Object.assign(q, { on: 'En jij als', dt: (q.dt || 0) + 1.6 });
+}
+
 export function godotFixes(film) {
   if (SETS[film.id]) film = { id: film.id, scenes: film.scenes, duration: film.duration, set: SETS[film.id], ...film };
   const kinds = KINDS[film.id];

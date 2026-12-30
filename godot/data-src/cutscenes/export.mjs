@@ -12,8 +12,7 @@ const js = (f) => import(new URL('game/js/' + f, root));
 const json = (f) => JSON.parse(readFileSync(new URL(f, root)));
 const akte1 = await js('cutscenes_akte1.js');
 for (const f of readdirSync(new URL('game/js/', root)).filter((f) => /^cutscenes_.*\.js$/.test(f))) await js(f);
-import { openingFilms, TOWER } from './opening.mjs';
-import { godotFixes } from './godot-fixes.mjs';
+import { godotFixes, godotSpecs } from './godot-fixes.mjs';
 const { flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
 const { calmShots } = await js('cineshots.js');
 const { SPECS, MORE_SPECS } = akte1;
@@ -30,6 +29,7 @@ const { sceneMusicMode } = await js('sfx/cutmix.js');
 const { SCENE_MUSIC } = await js('sfx/cutmuziek.js');
 const { resolveShotLight } = await js('shotlight.js');
 const sfxKeys = json('godot/data-src/audio/sfx.json');
+godotSpecs(SPECS, sceneSfx('story-M01.intro'));
 
 const ACTS = [1, 2, 3, 4, 5, 6];
 const acts = ACTS.map((n) => ({
