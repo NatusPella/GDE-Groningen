@@ -8,6 +8,7 @@ import { buildOutputs } from './data/mapillary_borden.mjs';
 import { loadMapillary, packTable, unpackTable, buildIndex, mergeSigns, auditSigns, mergeFurniture, compassToWorld } from '../game/js/mapillarysigns.js';
 import { tileBbox, quarter, mapFeaturesIn, createClient } from './lib/mapillary_api.mjs';
 import { wgsToWorld } from '../game/js/rdnew.js';
+import { gameFile } from './lib/gamedata.mjs';
 
 let n = 0;
 const ok = (c, m) => { n++; if (!c) { console.error('MISLUKT: ' + m); process.exit(1); } };
@@ -110,7 +111,7 @@ ok(st === 3 && sl >= 2000 + 4000, 'bij 429 exponentiele backoff (2 s, 4 s): ' + 
 // --- afgeleide bestanden (als ze er zijn) ---
 let total = 0;
 for (const f of ['mapillary_borden', 'mapillary_meubilair']) {
-  const p = path.join(ROOT, 'game/data', f + '.json.gz');
+  const p = gameFile(`data/${f}.json.gz`);
   if (!fs.existsSync(p)) continue;
   const raw = fs.readFileSync(p); total += raw.length;
   const text = zlib.gunzipSync(raw).toString('utf8'), d = JSON.parse(text);

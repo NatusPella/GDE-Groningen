@@ -36,7 +36,7 @@ internal static class SignExport
         var crossings = Crossings(jsWorld);
         var lights = map.Places("trafficLights").Select(l => (Number(l["x"]), Number(l["y"]), l.GetValueOrDefault("bike") is true or JsonElement { ValueKind: JsonValueKind.True })).ToList();
         var facilities = new Facilities(game, map.Bounds, Built(jsWorld));
-        var real = Mapillary.Load(Path.Combine(game, "data", "mapillary_borden.json.gz"));
+        var real = Mapillary.Load(Path.Combine(game, "..", "godot", "data-src", "scenery", "mapillary_borden.json.gz"));
 
         var all = map.AllTiles().ToHashSet();
         var blocks = map.AllTiles().Select(t => (I: (int)Math.Floor(t.I / (double)Block), J: (int)Math.Floor(t.J / (double)Block))).Distinct().ToList();

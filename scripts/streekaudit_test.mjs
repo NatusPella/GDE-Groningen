@@ -6,6 +6,7 @@ import { distM, distToSegment, distToLine, inRing, normName, checkFind, suggestS
 import { STREKEN, streekAt, FINDS } from '../game/js/regioleven.js';
 import { TOWN_PROFILES, townAt, townCentre } from '../game/js/stadsprofielen.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
+import { gameUrl } from './lib/gamedata.mjs';
 
 let n = 0, bad = 0;
 const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL', name); } };
@@ -67,7 +68,7 @@ ok(checkFind({ id: 'z', at: [53.01, 6.005] }, { roads: [road] }, { maxRoad: 2000
 
 // the shops and the venues in the data fall into the streken (most of them), with a count per streek
 {
-  const sp = JSON.parse(fs.readFileSync(new URL('../game/shopplaces.json', import.meta.url), 'utf8'));
+  const sp = JSON.parse(fs.readFileSync(gameUrl('shopplaces.json'), 'utf8'));
   const items = [];
   for (const rows of Object.values(sp.tiles)) for (const r of rows) { const [x, y] = wgsToWorld(r[0], r[1]); items.push({ kind: 'winkel', x, y }); }
   const { perStreek, buiten } = tally(items, streekAt, STREKEN.map((s) => s.id));

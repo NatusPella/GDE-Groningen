@@ -44,6 +44,7 @@ function stageWasm(out) {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 import { createRequire } from 'module';
+import { stageMoved } from '../scripts/lib/gamedata.mjs';
 createRequire(import.meta.url)('./envcompat.js'); // GTE_* -> GDE_*
 // GDE_STAGE_SRC / GDE_STAGE_OUT stage another checkout (perf runs against main)
 const SRC = process.env.GDE_STAGE_SRC || path.join(HERE, '..', 'game');
@@ -270,6 +271,7 @@ async function main() {
   const spelersbouw = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '');
   if (spelersbouw) for (const f of DEV_ONLY) skipJs.add(path.join(SRC, ...f.split('/')));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  stageMoved(OUT); // gegevens die ook de wereldbouw leest, staan buiten game/
   // Generate sharded story bundles and voice manifest shards at build time (never committed to git).
   {
     const scriptPath = path.join(SRC, 'storydata', 'script.json');

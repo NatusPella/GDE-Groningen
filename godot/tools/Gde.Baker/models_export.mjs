@@ -86,8 +86,8 @@ const { tileIndexOf, tileKey } = await js('gdt.js');
 
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const { initFacilities, initShopPlaces } = await js('facilities.js');
-initFacilities(map, json('facilities.json'));
-initShopPlaces(map, json('shopplaces.json'));
+initFacilities(map, json('../godot/data-src/places/facilities.json'));
+initShopPlaces(map, json('../godot/data-src/places/shopplaces.json'));
 // built on flat ground; the baker puts it on the terrain
 const flat = Object.create(map);
 flat.groundHeightAt = () => 0;

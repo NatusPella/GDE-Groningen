@@ -39,7 +39,7 @@ internal static class WorldExport
             .Where(n => !(n.EndsWith(".gdp", StringComparison.Ordinal) || n.StartsWith("index", StringComparison.Ordinal) || n == "corridor-land.json"));
         foreach (var name in files.Concat(rest)) Copy(Path.Combine(source, name), Path.Combine(output, name));
         // the fuel stations: the terrain reads them with the world
-        File.Copy(Path.Combine(game, "facilities.json"), Path.Combine(output, "facilities.json"), true);
+        File.Copy(DataSrc.Place(game, "facilities.json"), Path.Combine(output, "facilities.json"), true);
 
         // ---------------------------------------------------------------- the same ground colour everywhere
         File.WriteAllText(Path.Combine(output, "index.json"), JsMath.Stringify(own));

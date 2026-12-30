@@ -64,8 +64,8 @@ export function fouten(u) {
 // De bestelplekken zoals het spel ze tot nu toe maakte (horeca.js voor deze wijziging): de stad per POI, daarbuiten elke 250 m (90 m voor shopplaces).
 export function oudeBestelplekken(poiHoreca) {
   const spots = poiHoreca.map((p) => [p.x, p.y]);
-  const fac = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/facilities.json'), 'utf8'));
-  const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/shopplaces.json'), 'utf8'));
+  const fac = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/places/facilities.json'), 'utf8'));
+  const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/places/shopplaces.json'), 'utf8'));
   const land = [];
   for (const r of fac.f) if (fac.kinds[r[0]] === 'horeca') { const [x, y] = wgsToWorld(r[1], r[2]); land.push({ x, y, sp: false }); }
   for (const rows of Object.values(sp.tiles)) for (const r of rows) { const t = sp.types[r[2]]; if (t === 'kroeg' || t === 'cafe' || t === 'restaurant') { const [x, y] = wgsToWorld(r[0], r[1]); land.push({ x, y, sp: true }); } }
@@ -79,7 +79,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const zaken = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/horecazaken.json'), 'utf8')).zaken;
   const world = loadWorld(dir, { sections: ['BUILDINGS', 'POIS'] });
   const plekken = ontdubbel(bronPlekken(world.pois.horeca || []));
-  const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/shopplaces.json'), 'utf8'));
+  const sp = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/data-src/places/shopplaces.json'), 'utf8'));
   const echteNamen = Object.values(sp.tiles).flat().map((r) => r[3]).filter((n) => typeof n === 'string').concat((world.pois.horeca || []).map((p) => p.name).filter(Boolean));
   const u = auditeer(zaken, plekken, world, echteNamen);
   const voor = oudeBestelplekken(world.pois.horeca || []);

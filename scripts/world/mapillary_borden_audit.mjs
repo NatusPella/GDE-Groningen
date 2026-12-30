@@ -15,7 +15,7 @@ const { loadGameWorld } = await import('../worldload.mjs');
 const T = await loadGameWorld().catch(() => null);
 if (!T) { console.log('mapillary_borden_audit: geen game/world (zet GAME_WORLD)'); process.exit(0); }
 const map = T.world.map || T.world;
-const index = buildIndex(JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../../game/data/mapillary_borden.json.gz', import.meta.url)))));
+const index = buildIndex(JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../../godot/data-src/scenery/mapillary_borden.json.gz', import.meta.url)))));
 const planned = placement.roadSignsForMap(map);
 // alleen het gebied van de data: de omhullende van de echte borden
 let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;

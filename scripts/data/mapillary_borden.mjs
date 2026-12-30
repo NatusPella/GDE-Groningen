@@ -1,5 +1,5 @@
 // Haalt de echte posities van verkeersborden en straatmeubilair uit Mapillary (map_features) en schrijft de afgeleide bestanden
-//   game/data/mapillary_borden.json.gz en game/data/mapillary_meubilair.json.gz   (alleen ONTWIKKELING; docs/ECHTE-DATA-STRAATBEELD.md)
+//   godot/data-src/scenery/mapillary_borden.json.gz en game/data/mapillary_meubilair.json.gz   (alleen ONTWIKKELING; docs/ECHTE-DATA-STRAATBEELD.md)
 // Het token komt alleen uit scripts/lib/mapillary_token.mjs en staat nooit in uitvoer.
 //   node scripts/data/mapillary_borden.mjs --gebied=stad|kommen|provincie|<w,s,e,n> (het resultaat bevat alle vakken in de cache) [--stap=0.01] [--max=<vakken>] [--cache=data/cache/mapillary]
 //        [--jaren=5] [--rapport] [--bouw-alleen]
@@ -35,11 +35,12 @@ export function buildOutputs(raw, { nowMonths, years = 5, validIds = null } = {}
 }
 const gzJson = (file, obj) => { const buf = zlib.gzipSync(Buffer.from(JSON.stringify(obj)), { level: 9 }); fs.writeFileSync(file, buf); return buf.length; };
 
-export function writeOutputs(out, dir, meta) {
+export function writeOutputs(out, dir, meta, bordenDir = dir) {
   const bordKinds = [...new Set(out.bord.map((r) => r.id))].sort(), meubelKinds = [...new Set(out.meubel.map((r) => r.id))].sort();
   const head = { bron: 'Mapillary-bijdragers (CC BY-SA 4.0)', datum: meta.datum, gebied: meta.gebied, jaren: meta.years };
   const tb = { ...head, ...packTable(out.bord, bordKinds) }, tm = { ...head, ...packTable(out.meubel, meubelKinds) };
-  return { borden: gzJson(path.join(dir, 'mapillary_borden.json.gz'), tb), meubilair: gzJson(path.join(dir, 'mapillary_meubilair.json.gz'), tm) };
+  // (de borden zijn ook bouwinvoer en staan daarom niet in game/: --borden-map voor een andere plek)
+  return { borden: gzJson(path.join(bordenDir, 'mapillary_borden.json.gz'), tb), meubilair: gzJson(path.join(dir, 'mapillary_meubilair.json.gz'), tm) };
 }
 
 async function main() {

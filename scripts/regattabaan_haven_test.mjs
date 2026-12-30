@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { heeftTegels, leesTegelRijen } from './lib/tegelrijen.mjs';
 import { maakHuizenIndex } from './lib/huizenindex.mjs';
 import { worldDir } from './lib/worldlocator.mjs';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -21,7 +22,7 @@ const { kiesBaan } = await import('../game/js/regattabaan.js');
 const fixes = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'vaarnet_fixes.json'), 'utf8'));
 const rows = await leesTegelRijen(dir);
 const huizen = maakHuizenIndex(rows.buildings);
-const marinas = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'marinas.json'), 'utf8')).marinas;
+const marinas = JSON.parse(fs.readFileSync(gameFile('marinas.json'), 'utf8')).marinas;
 
 const B = 100, grid = new Map();
 const add = (w) => {

@@ -1,6 +1,6 @@
 // Declutter van de kaartplekken per zoom (21-11, docs/KAART-DECLUTTER-21-11.md): op zoom 6 overspoelden de
 // restaurants in het centrum de kaart. Pure test van game/js/mapdeclutter.js met de echte horecaplekken
-// van het centrum (game/facilities.json): dichtheid per zoom binnen de limiet, prioriteit, geen overlap,
+// van het centrum (godot/data-src/places/facilities.json): dichtheid per zoom binnen de limiet, prioriteit, geen overlap,
 // determinisme, stabiliteit bij schuiven en geen herberekening per frame.
 //   node scripts/kaartdeclutter_test.mjs
 import fs from 'node:fs';
@@ -8,13 +8,14 @@ import { poiRules, zoomBucket, fadeIn, clusterGrid, mergeClose, createHorecaPlan
 import { placeIcons, isKeptKind, mapPriority } from '../game/js/mapicons.js';
 import { iconMinZoom } from '../game/js/mapstyle.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
+import { gameUrl } from './lib/gamedata.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, naam, info = '') => { n++; if (!c) { fails++; console.log('FAIL ' + naam + (info ? ' :: ' + info : '')); } };
 
 // de echte horeca van het centrum (de Grote Markt en zijn omgeving, 1,2 km)
 export function centrumHoreca() {
-  const j = JSON.parse(fs.readFileSync(new URL('../game/facilities.json', import.meta.url), 'utf8'));
+  const j = JSON.parse(fs.readFileSync(gameUrl('facilities.json'), 'utf8'));
   const kind = j.kinds.indexOf('horeca');
   const [cx, cy] = wgsToWorld(53.2194, 6.5665);
   return j.f.filter((r) => r[0] === kind).map((r, i) => { const [x, y] = wgsToWorld(r[1], r[2]); return { x, y, name: 'plek ' + i }; })

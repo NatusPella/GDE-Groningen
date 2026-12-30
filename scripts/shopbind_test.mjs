@@ -2,6 +2,7 @@
 // koppelingslogica (type, keten, verzonnen naam, gebouw, budget) en het databestand.
 //   node scripts/shopbind_test.mjs
 import fs from 'node:fs';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const S = await import('../game/js/shopbind.js');
 const K = await import('../game/js/winkelkit.js');
@@ -56,7 +57,7 @@ const xs = pick.map((p) => p.x), ys = pick.map((p) => p.y);
 check(Math.max(...xs) - Math.min(...xs) >= 140 && Math.max(...ys) - Math.min(...ys) >= 140, 'budget: gespreid over de tegel');
 
 // het databestand
-const url = new URL('../game/shopplaces.json', import.meta.url);
+const url = gameUrl('shopplaces.json');
 if (fs.existsSync(url)) {
   const d = JSON.parse(fs.readFileSync(url, 'utf8'));
   check(d.v === 1 && d.types.every((t) => S.KNOWN_TYPES.has(t)), 'bestand: alleen bekende types');
@@ -72,7 +73,7 @@ if (fs.existsSync(url)) {
   const txt = fs.readFileSync(url, 'utf8');
   check(!/https?:|www\.|@|\+31|phone|opening/i.test(txt), 'bestand: geen websites, e-mail, telefoon of openingstijden');
   console.log(`${n} plekken in het bestand gecontroleerd`);
-} else console.log('SKIP bestandscontrole: game/shopplaces.json ontbreekt');
+} else console.log('SKIP bestandscontrole: godot/data-src/places/shopplaces.json ontbreekt');
 
 console.log(fails ? `${fails} FAIL` : 'ok');
 process.exit(fails ? 1 : 0);
