@@ -2,7 +2,7 @@
 // (script.json, tts_lines.json, gronings_spoken.json, tts_cast.mjs) en schrijft twee bestanden:
 //   docs/verhaal/TTS-OPNAMELIJST-735.md    het overzicht per stap en per klaargezette clip
 //   docs/verhaal/TTS-OPNAMELIJST-735.jsonl één regel per clip met bron, stem, bestandsnaam en het
-//                                          exacte LiteLLM-commando (curl) of de reden dat hij wacht
+//                                          exacte OpenRouter-commando (curl) of de reden dat hij wacht
 // Geen TTS-aanroepen, geen netwerk, geen sleutel: dit is alleen de lijst.
 //   node scripts/tts_opnamelijst.mjs            schrijft beide bestanden
 //   node scripts/tts_opnamelijst.mjs --check    faalt als ze achterlopen op de bronnen
@@ -18,11 +18,10 @@ const OUT_JSONL = path.join(REPO, 'docs', 'verhaal', 'TTS-OPNAMELIJST-735.jsonl'
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const json = (p) => JSON.parse(read(p));
 
-// The gateway route and model alias come from the TTS module itself, not from a copy in this script.
+// The route and model come from the TTS module itself, not from a copy in this script.
 const gemini = read('scripts/gemini_tts.py');
 const MODEL = (gemini.match(/^MODEL = '([^']+)'/m) || [])[1] || 'google/gemini-3.8-flash-lite-tts';
-const GATEWAY = (gemini.match(/or '([^']+)'\)\.rstrip/) || [])[1] || 'https://litellm.natuspella.nl';
-const ENDPOINT = GATEWAY + '/v1beta/interactions';
+const ENDPOINT = (gemini.match(/^ENDPOINT = '([^']+)'/m) || [])[1];
 
 // The fixed cast: Tammo and Tessa from tts_cast.mjs, the rest from the CAST table in tts_lines_list.mjs.
 const cast = {};
@@ -45,14 +44,15 @@ const spoken = json('scripts/gronings_spoken.json');
 const script = json('game/storydata/script.json');
 const stepOf = (sc) => sc.step || (/^C00\./.test(sc.id) ? 'M00' : sc.id.split('.')[0]);
 
-// The exact request the gateway gets, from gemini_tts.speak(); printed without a key.
+// The exact request the route gets, from gemini_tts.speak(); printed without a key.
 const requestFor = (j) => ({
   model: MODEL,
-  input: [{ type: 'user_input', content: [j.style ? { type: 'text', text: j.say || j.text, annotations: [{ type: 'speech_metadata', style: j.style }] } : { type: 'text', text: j.say || j.text }] }],
-  response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 },
-  generation_config: { speech_config: [{ voice: j.voice }] },
+  input: j.say || j.text,
+  voice: j.voice,
+  response_format: 'pcm',
+  ...(j.style ? { provider: { options: { 'google-ai-studio': { speech_metadata: { style: j.style } } } } } : {}),
 });
-const curlFor = (j) => `curl -sS "${ENDPOINT}" -H "Authorization: Bearer $LITELLM_API_KEY" -H 'Content-Type: application/json' -d '${JSON.stringify(requestFor(j)).replace(/'/g, `'\\''`)}'`;
+const curlFor = (j) => `curl -sS "${ENDPOINT}" -H "Authorization: Bearer $OPENROUTER_API_KEY" -H 'Content-Type: application/json' -d '${JSON.stringify(requestFor(j)).replace(/'/g, `'\\''`)}'`;
 
 const ready = jobs.map((j, i) => ({
   n: i + 1, status: 'klaar', source: j.area || '', scene: j.area || '', speaker: j.speaker, voice: j.voice,
@@ -97,11 +97,11 @@ md.push(`**Stand van deze bronnen:** ${ready.length} clips staan klaar in de wac
 md.push('');
 md.push('> Het issue #735 noemt 670 regels/671 clips (stand 6-11-2026). De scripts zijn de bron: inmiddels zijn er regels bijgekomen of opgenomen, dus deze lijst telt wat de code nu zegt. Zie "Verschil met #735" onderaan.');
 md.push('');
-md.push('## Route (LiteLLM, #689)');
+md.push('## Route (OpenRouter)');
 md.push('');
-md.push(`- Endpoint: \`${ENDPOINT}\` (de gateway van de eigenaar; \`LITELLM_BASE_URL\` overschrijft het adres).`);
-md.push(`- Modelalias: \`${MODEL}\`; stem en stijl komen per regel uit de wachtrij.`);
-md.push('- De sleutel staat **niet** in de repo: de eigenaar zet `LITELLM_API_KEY` in zijn eigen `.env` (gitignored, `GDE_ENV` wijst naar een andere plek) of in de omgeving. Deze lijst leest `.env` niet en print geen sleutel.');
+md.push(`- Endpoint: \`${ENDPOINT}\` (betaald uit het OpenRouter-tegoed van de eigenaar).`);
+md.push(`- Model: \`${MODEL}\`; stem en stijl komen per regel uit de wachtrij.`);
+md.push('- De sleutel staat **niet** in de repo: de eigenaar zet `OPENROUTER_API_KEY` in zijn eigen `.env` (gitignored, `GDE_ENV` wijst naar een andere plek) of in de omgeving. Deze lijst leest `.env` niet en print geen sleutel.');
 md.push('- Batchcommando (wat de runbook gebruikt): `python3 scripts/tts_lines.py --budget 2.5`; de exacte curl per regel staat in `TTS-OPNAMELIJST-735.jsonl` (kolom `curl`).');
 md.push('');
 md.push('## 1. Klaar om op te nemen (in de wachtrij)');

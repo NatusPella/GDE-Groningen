@@ -41,7 +41,10 @@ public partial class StoryStage : Node3D
     /// <summary>The companion and whoever is near answer with a gesture: at the end of a step, or to a choice.</summary>
     public void React(CharacterAction gesture, double seconds) => (_cheer, _cheerLeft) = (gesture, seconds);
     private double _mateX, _mateY, _mateHeading, _mateSpeed;
-    private bool _placed, _mateTessa;
+    private bool _placed, _mateTessa, _movingIn;
+    // the way the player last walked: the companion keeps beside and a little behind that
+    private double _aheadX, _aheadY;
+    private Node3D? _boxes;
 
     public StoryStage() => throw new NotSupportedException();
 
@@ -92,6 +95,8 @@ public partial class StoryStage : Node3D
                 who: new RiderWho(Seed(Tessa ? "speaker.tammo" : "speaker.tessa")));
         }
         (_heist ??= Heist()).Tick(people);
+        // until they are carried in
+        _movingIn = _session.Story.ActivityOf(_me) is { Step.Id: "h1x-flat", Stage: 0 };
         Companion(people, fleet, focus, riding, seconds);
         Column(fleet, focus, riding);
     }
@@ -173,9 +178,18 @@ public partial class StoryStage : Node3D
             var other = _mateTessa != Tessa && _placed;
             var spot = other ? new WorldPos(_mateX, _mateY) : Stand(focus.X + 1.3, focus.Y, 0);
             (_mateX, _mateY, _placed, _mateTessa) = (spot.X, spot.Y, true, Tessa);
+            (_aheadX, _aheadY) = (0, 0);
             _trail.Clear();
         }
-        if (_trail.Count == 0 || focus.DistanceTo(new WorldPos(_trail[^1].X, _trail[^1].Y)) > 0.6) _trail.Add((focus.X, focus.Y));
+        if (_trail.Count == 0 || focus.DistanceTo(new WorldPos(_trail[^1].X, _trail[^1].Y)) > 0.6)
+        {
+            if (_trail.Count > 0)
+            {
+                double ax = focus.X - _trail[^1].X, ay = focus.Y - _trail[^1].Y, a = Math.Sqrt(ax * ax + ay * ay);
+                (_aheadX, _aheadY) = (ax / a, ay / a);
+            }
+            _trail.Add((focus.X, focus.Y));
+        }
         if (_trail.Count > 80) _trail.RemoveAt(0);
         var step = FollowSpeed * seconds;
         _mateSpeed = 0;
@@ -192,6 +206,7 @@ public partial class StoryStage : Node3D
             // there: look round for whoever comes behind
             else _mateHeading = Math.Atan2(focus.Y - _mateY, focus.X - _mateX);
         }
+        else if (Beside(focus, step)) { }
         else if (focus.DistanceTo(new WorldPos(_mateX, _mateY)) > FollowBehind && _trail.Count > 0)
         {
             var (tx, ty) = _trail[0];
@@ -213,6 +228,30 @@ public partial class StoryStage : Node3D
         if (reacting) _mateHeading = Math.Atan2(focus.Y - _mateY, focus.X - _mateX);
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
             _mateHeading, _mateSpeed, seed, action: reacting ? _cheer : CharacterAction.Move);
+    }
+
+    private const double SideBy = 0.95, SideBack = 0.55, BesideFrom = 3.5;
+
+    // walks up to the spot at the player's right shoulder while it is near and free; else it follows the footsteps
+    private bool Beside(WorldPos focus, double step)
+    {
+        if (_aheadX == 0 && _aheadY == 0 || focus.DistanceTo(new WorldPos(_mateX, _mateY)) > BesideFrom) return false;
+        var terrain = _session.World.Terrain!;
+        var (x, y) = (focus.X - _aheadX * SideBack + _aheadY * SideBy, focus.Y - _aheadY * SideBack - _aheadX * SideBy);
+        if (!terrain.CanStand(x, y, terrain.GroundHeight(x, y, focus.Height))) return false;
+        double dx = x - _mateX, dy = y - _mateY, d = Math.Sqrt(dx * dx + dy * dy);
+        // near enough stands still, facing the same way
+        if (d < 0.2) _mateHeading = Math.Atan2(_aheadY, _aheadX);
+        else
+        {
+            var move = Math.Min(step, d);
+            (_mateX, _mateY) = (_mateX + dx / d * move, _mateY + dy / d * move);
+            _mateHeading = Math.Atan2(dy, dx);
+            _mateSpeed = d > 1.5 ? FollowSpeed : 2.4;
+        }
+        _trail.Clear();
+        _trail.Add((focus.X, focus.Y));
+        return true;
     }
 
     /// <summary>What the player sits in and on which seat, or null.</summary>
@@ -314,6 +353,22 @@ public partial class StoryStage : Node3D
         }
     }
 
+    // the whole inventory waits at the portiek while the move is on: beside the door, against the wall
+    private void Boxes(double originX, double originY)
+    {
+        if (!_movingIn)
+        {
+            if (_boxes is not null) _boxes.Visible = false;
+            return;
+        }
+        if (_boxes is null) AddChild(_boxes = StoryProps.Belongings());
+        var (x, y) = (HomeStart.LobbyX + HomeStart.LobbyNy * 2.6 + HomeStart.LobbyNx * 0.75, HomeStart.LobbyY - HomeStart.LobbyNx * 2.6 + HomeStart.LobbyNy * 0.75);
+        _boxes.Visible = true;
+        _boxes.Position = new Vector3((float)(x - originX), (float)_session.World.Terrain!.TerrainHeight(x, y), (float)(y - originY));
+        // its x along the wall
+        _boxes.Rotation = new Vector3(0, -(float)Math.Atan2(HomeStart.LobbyNx, -HomeStart.LobbyNy), 0);
+    }
+
     // a seed whose look is a woman or a man, the same for one name on every screen (CharacterLook.From picks the rig by its hash)
     internal static int Seed(string speaker) => Seed(speaker, Woman(speaker));
 
@@ -339,6 +394,7 @@ public partial class StoryStage : Node3D
     {
         _heist?.Draw(originX, originY);
         Banner(originX, originY);
+        Boxes(originX, originY);
         for (var i = 0; i < _cast.Props.Count; i++)
         {
             var prop = _cast.Props[i];

@@ -1,7 +1,6 @@
-# Shared Gemini 3.8 TTS call for the tts_*.py voice scripts, on two transports:
-#  - 'openrouter' (#1370): Gemini Flash-Lite-TTS via OpenRouter (since 29-11-2026), paid from the
-#    OpenRouter balance; if lite hits rate limit (429), falls back to Flash-TTS (owner's decision 29-11)
-#  - 'litellm' (default): via the owner's LiteLLM gateway (https://litellm.natuspella.nl, #689)
+# Shared Gemini 3.8 TTS call for the tts_*.py voice scripts. One transport: OpenRouter (owner 30-12,
+# ADR 0019), paid from the OpenRouter balance. Gemini Flash-Lite-TTS; if lite hits a rate limit (429),
+# that one clip falls back to Flash-TTS (owner's decision 29-11).
 # New clips are recorded with gemini-3.8-flash-lite-tts. The owner decided on 25-10 that lite is good
 # enough and that Flash is not used any more (ADR 0019, #462), updated 29-11: Flash is allowed as
 # fallback when Lite hits rate limit. Clips of the Flash era stay accepted, so nothing is re-recorded.
@@ -24,23 +23,10 @@ REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # GDE_ENV points at a .env outside this checkout (an agent works in a worktree, the key lives in the
 # main clone); the file is read, never printed.
 ENV = os.environ.get('GDE_ENV') or next((p for p in [os.path.join(REPO, '.env'), os.path.join(REPO, '..', '..', '..', '.env')] if os.path.exists(p)), None)
-# The owner's LiteLLM gateway (#689): one entrance for AI traffic; the Google key lives there.
-GATEWAY = (os.environ.get('LITELLM_BASE_URL') or 'https://litellm.natuspella.nl').rstrip('/')
-ENDPOINT = GATEWAY + '/v1beta/interactions'
-# LiteLLM's OpenAI-compatible TTS-route; de Gemini-TTS-modellen werken hier met response_format=pcm.
-SPEECH_ENDPOINT = GATEWAY + '/v1/audio/speech'
-MODELS_ENDPOINT = GATEWAY + '/v1/models'
-# OpenRouter endpoint (#1370, 29-11-2026): alternative transport when owner's balance allows
-OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/audio/speech'
-PROVIDERS = ('litellm', 'openrouter')
-# OpenRouter only ever gets these two model ids (owner 29-11): Lite, and Flash as the 429 fallback
-OPENROUTER_MODELS = ('google/gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts')
-# TTS_PROVIDER=openrouter picks the direct route for every tts_*.py script (no gateway cooldown, #1370)
-PROVIDER = os.environ.get('TTS_PROVIDER', 'litellm')
-if PROVIDER not in PROVIDERS:
-    raise SystemExit(f'TTS_PROVIDER {PROVIDER!r} not in {PROVIDERS}')
-# the model alias on the gateway; the price list through 31-12-2026 is only a fallback when the
-# gateway does not report a cost per clip (`x-litellm-response-cost`)
+ENDPOINT = 'https://openrouter.ai/api/v1/audio/speech'
+PROVIDER = 'openrouter'   # logged with every clip as `via`; older clips may say litellm
+# only these two model ids are ever sent (owner 29-11): Lite, and Flash as the 429 fallback
+MODELS = ('google/gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts')
 MODEL = 'google/gemini-3.8-flash-lite-tts'
 # the models a recording may have been made with: a clip with one of these is never re-recorded, so
 # the 3011 clips of the Flash era stay as they are (OpenRouter ids are history, not a route back)
@@ -50,7 +36,7 @@ FLASH = ('google/gemini-3.8-flash-tts', 'gemini-3.8-flash-tts')
 # gemini-3.8 tts: 25 audio tokens per second; output price per 1M tokens through 31-12-2026
 # (ai.google.dev/gemini-api/docs/pricing). Input text is a rounding error next to the audio.
 AUDIO_TPS, PRICE = 25, {'gemini-3.8-flash-tts': 9.0, 'gemini-3.8-flash-lite-tts': 6.0}
-# #775: de gateway levert 16-bit mono PCM en meldt de sample-rate niet in de response. Deze ene
+# #775: de route levert 16-bit mono PCM en meldt de sample-rate niet in de response. Deze ene
 # aanname is de bron voor de kosten-terugval hier en voor de golf-header in de tts_*.py-scripts
 # (die `SAMPLE_RATE` hieruit horen te halen). Klopt de rate ooit niet, pas hem dan hier aan.
 SAMPLE_RATE = 24000
@@ -60,33 +46,26 @@ CURRENT = MODEL
 _USED = threading.local()
 # same as tts_cast.mjs TTS_LANG; a clip logged with another lang is re-recorded
 LANG = 'gro'
-# The gateway does its own rate limiting; 0 turns the local pause off.
+# 0 turns the local pause off.
 RPM = 0
 _RATE_LOCK, _LAST_CALL = threading.Lock(), [0.0]
-_SPENT = 0.0  # dollars spent in this run; only the google transport can meter itself
-_KEYS = {}
+_SPENT = 0.0  # dollars spent in this run, estimated from the audio length
+_KEY = []
 _SPOKEN = None
 
 
-def configure(model=None, rpm=None, provider=None):
-    """Picks the model, provider and the request rate for new clips (one run, one model).
+def configure(model=None, rpm=None):
+    """Picks the model and the request rate for new clips (one run, one model).
 
-    Flash is allowed ONLY via OpenRouter as fallback when Lite hits rate limit (owner 29-11).
+    Flash is never a first choice: it is only the fallback when Lite hits a rate limit (owner 29-11).
     """
-    global CURRENT, RPM, PROVIDER
+    global CURRENT, RPM
     CURRENT = model or MODEL
-    if provider:
-        if provider not in PROVIDERS:
-            raise SystemExit(f'provider {provider!r} not in PROVIDERS: {PROVIDERS}')
-        PROVIDER = provider
-    # Flash is only allowed via OpenRouter as fallback, never as primary choice
-    if CURRENT in FLASH and PROVIDER != 'openrouter':
+    if CURRENT in FLASH:
         raise SystemExit(f'{CURRENT} is Flash: de eigenaar wil sinds 25-10 geen Flash meer (ADR 0019, #462). '
-                         f'Flash is alleen toegestaan via OpenRouter als terugval bij rate limit van Lite.')
-    if PROVIDER == 'openrouter' and CURRENT not in OPENROUTER_MODELS:
-        raise SystemExit(f'model {CURRENT!r} is not allowed via OpenRouter: only {OPENROUTER_MODELS}')
-    if CURRENT not in ACCEPTED:
-        raise SystemExit(f'model {CURRENT!r} is not in ACCEPTED: add it to gemini_tts.ACCEPTED and tts_cast.mjs first')
+                         f'Flash is alleen de terugval bij een rate limit van Lite.')
+    if CURRENT not in MODELS:
+        raise SystemExit(f'model {CURRENT!r} is not allowed: only {MODEL}')
     if rpm is not None:
         RPM = float(rpm)
 
@@ -99,7 +78,7 @@ class QuotaExhausted(RuntimeError):
 
 
 def throttle():
-    """Spaces the google requests so the per-minute limit is not hit by four threads at once."""
+    """Spaces the requests so a per-minute limit is not hit by four threads at once."""
     if not RPM:
         return
     with _RATE_LOCK:
@@ -110,17 +89,16 @@ def throttle():
 
 
 def api_key():
-    """The API key of the active transport, read from .env without ever printing it."""
-    if PROVIDER not in _KEYS:
-        name = 'OPENROUTER_API_KEY' if PROVIDER == 'openrouter' else 'LITELLM_API_KEY'
+    """The OpenRouter key, read from .env without ever printing it."""
+    if not _KEY:
         if not ENV:
-            raise SystemExit(f'no .env found for {name} (set GDE_ENV to point at one)')
+            raise SystemExit('no .env found for OPENROUTER_API_KEY (set GDE_ENV to point at one)')
         lines = open(ENV, encoding='utf-8').read().splitlines()
-        found = [l.split('=', 1)[1].strip().strip('"\'') for l in lines if l.startswith(name + '=')]
+        found = [l.split('=', 1)[1].strip().strip('"\'') for l in lines if l.startswith('OPENROUTER_API_KEY=')]
         if not found:
-            raise SystemExit(f'{name} is not in .env')
-        _KEYS[PROVIDER] = found[0]
-    return _KEYS[PROVIDER]
+            raise SystemExit('OPENROUTER_API_KEY is not in .env')
+        _KEY.append(found[0])
+    return _KEY[0]
 
 
 def say_of(l):
@@ -145,97 +123,46 @@ def say_of(l):
 
 
 def usage():
-    """Dollars spent so far in this run: the gateway's cost per clip, or the audio-length fallback."""
+    """Dollars spent so far in this run, estimated from the length of the audio."""
     return _SPENT
 
 
 def speak(voice, text, style):
-    """16-bit mono PCM via LiteLLM gateway or OpenRouter.
+    """16-bit mono PCM via OpenRouter; the sample rate is SAMPLE_RATE.
 
-    Via LiteLLM: de gateway's OpenAI-compatibele /v1/audio/speech-route levert PCM
-    (response_format=pcm); de stijl gaat als `instructions` mee. De sample-rate staat in SAMPLE_RATE.
-
-    Via OpenRouter (#1370, 29-11): tries flash-lite-tts first; on HTTP 429 from lite, falls back
-    to flash-tts (owner's decision 29-11). The fallback model is logged in tts.json provenance.
+    Tries flash-lite-tts first; on HTTP 429 from lite this one clip falls back to flash-tts (owner's
+    decision 29-11). The model that voiced it is logged in the tts.json provenance.
     """
-    if PROVIDER == 'openrouter':
-        return _speak_openrouter(voice, text, style)
-    body = {
-        'model': CURRENT,
-        'input': text,
-        'voice': voice,
-        'response_format': 'pcm',
-    }
-    if style:
-        body['instructions'] = style
-    req = urllib.request.Request(SPEECH_ENDPOINT, data=json.dumps(body).encode(),
-                                 headers={'Authorization': f'Bearer {api_key()}', 'Content-Type': 'application/json'})
-    throttle()
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            pcm = r.read()
-            cost = r.headers.get('x-litellm-response-cost')
-    except urllib.error.HTTPError as e:
-        err = e.read().decode('utf-8', 'replace')
-        # a daily limit is not worth retrying: the run stops with the message the gateway gives
-        if e.code == 429 and ('per day' in err or 'budget' in err.lower()):
-            raise QuotaExhausted(err[:300])
-        raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(err.encode()))
-    if not pcm:
-        raise ValueError('no audio in the speech response')
     global _SPENT
-    if cost is not None:
-        try:
-            _SPENT += float(cost)
-            return pcm
-        except ValueError:
-            pass
-    _SPENT += len(pcm) / BYTES_PER_SECOND * AUDIO_TPS / 1e6 * PRICE.get(CURRENT.replace('google/', ''), 6.0)
-    return pcm
-
-
-def _speak_openrouter(voice, text, style):
-    """OpenRouter route with Lite→Flash fallback on 429 (owner's decision 29-11)."""
-    global CURRENT, _SPENT
     _USED.model = None
-    # Try lite first
-    lite_model = 'google/gemini-3.8-flash-lite-tts'
-    flash_model = 'google/gemini-3.8-flash-tts'
-    models_to_try = [lite_model, flash_model] if CURRENT == lite_model else [CURRENT]
-    for m in models_to_try:
-        if m not in OPENROUTER_MODELS:
-            raise SystemExit(f'model {m!r} is not allowed via OpenRouter: only {OPENROUTER_MODELS}')
-
-    last_error = None
-    for model in models_to_try:
+    lite, flash = MODELS
+    models = [lite, flash] if CURRENT == lite else [CURRENT]
+    for model in models:
+        if model not in MODELS:
+            raise SystemExit(f'model {model!r} is not allowed: only {MODELS}')
         body = {'model': model, 'input': text, 'voice': voice, 'response_format': 'pcm'}
         if style:
             body['provider'] = {'options': {'google-ai-studio': {'speech_metadata': {'style': style}}}}
-        req = urllib.request.Request(OPENROUTER_ENDPOINT, data=json.dumps(body).encode(),
+        req = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(),
                                      headers={'Authorization': f'Bearer {api_key()}', 'Content-Type': 'application/json'})
         throttle()
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 pcm = r.read()
-                _USED.model = model  # this clip only; the next clip starts at Lite again
-                # Estimate cost based on duration
-                _SPENT += len(pcm) / BYTES_PER_SECOND * AUDIO_TPS / 1e6 * PRICE.get(model.replace('google/', ''), 6.0)
-                return pcm
         except urllib.error.HTTPError as e:
             err = e.read().decode('utf-8', 'replace')
-            last_error = e
-            # If lite gave 429 and we have flash to try, continue to fallback
-            if e.code == 429 and model == lite_model and flash_model in models_to_try[1:]:
-                print(f'  429 from {model}, trying {flash_model}...', file=sys.stderr)
+            if e.code == 429 and model != models[-1]:
+                print(f'  429 from {model}, trying {models[-1]}...', file=sys.stderr)
                 continue
-            # Other errors or no fallback available
-            if e.code == 429 and ('per day' in err or 'budget' in err.lower()):
+            # a daily limit or an empty balance is not worth retrying: the run stops
+            if e.code == 402 or e.code == 429 and ('per day' in err or 'budget' in err.lower()):
                 raise QuotaExhausted(err[:300])
             raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(err.encode()))
-
-    # Should not reach here, but if we do, raise the last error
-    if last_error:
-        raise last_error
+        if not pcm:
+            raise ValueError('no audio in the speech response')
+        _USED.model = model  # this clip only; the next clip starts at Lite again
+        _SPENT += len(pcm) / BYTES_PER_SECOND * AUDIO_TPS / 1e6 * PRICE.get(model.replace('google/', ''), 6.0)
+        return pcm
     raise ValueError('no model succeeded')
 
 
@@ -279,24 +206,14 @@ def current(log, key, dst, lang=LANG):
     e = log.get(key, {})
     return os.path.exists(dst) and e.get('model') in ACCEPTED and e.get('lang') == lang
 
-def gateway_info():
-    """Shows the route without recording anything: gateway, key (never the value), path and whether
-    the model is in the gateway's model list. Needs LITELLM_API_KEY in .env."""
-    key = api_key()
-    req = urllib.request.Request(MODELS_ENDPOINT, headers={'Authorization': f'Bearer {key}'})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.loads(r.read())
-    ids = [m.get('id') for m in (data.get('data') or [])]
-    print(f'gateway: {GATEWAY}')
-    print('sleutel: aanwezig (waarde wordt nooit getoond)')
-    print(f'pad: {ENDPOINT}')
-    print(f'model: {CURRENT} - ' + ('aanwezig' if CURRENT in ids else 'NIET in de modellenlijst'))
-    return CURRENT in ids
-
 
 if __name__ == '__main__':
+    # without arguments: show the route without any network; --smoke records one short trial clip
     if '--smoke' in sys.argv:
         pcm = speak('Kore', 'Even testen.', 'warm, rustig')
-        print(f'proefclip: {len(pcm) / BYTES_PER_SECOND:.2f} s PCM, via LiteLLM, model {CURRENT}')
+        print(f'proefclip: {len(pcm) / BYTES_PER_SECOND:.2f} s PCM, via OpenRouter, model {CURRENT}')
         sys.exit(0)
-    sys.exit(0 if gateway_info() else 1)
+    api_key()
+    print(f'pad: {ENDPOINT}')
+    print('sleutel: aanwezig (waarde wordt nooit getoond)')
+    print(f'model: {CURRENT}')

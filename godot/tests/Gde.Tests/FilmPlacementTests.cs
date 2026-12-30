@@ -121,7 +121,8 @@ public static class FilmPlacementTests
                     double px = x + ux * a * size.Long / 2 - uy * b * size.Wide / 2, py = y + uy * a * size.Long / 2 + ux * b * size.Wide / 2;
                     if (world.InBuilding(px, py)) Fault($"{def.Props[i].Id} through a building", t);
                     else if (Drowned(world, px, py)) Fault($"{def.Props[i].Id} in the water", t);
-                    else if (Math.Abs(world.TerrainHeight(px, py) - floor) > 0.7) Fault($"{def.Props[i].Id} floats or sinks", t);
+                    // the car the player rides in follows the ground for kilometres: there is no one floor to hold it to
+                    else if (!(def.Terrain && def.Interactive) && Math.Abs(world.TerrainHeight(px, py) - floor) > 0.7) Fault($"{def.Props[i].Id} floats or sinks", t);
                 }
                 if (kind != "stoptrein") continue;
                 for (var a = -1; a <= 1; a++)
@@ -139,7 +140,8 @@ public static class FilmPlacementTests
             for (var i = 0; i < def.Actors.Length; i++)
             {
                 var actor = film.Actor(i, t);
-                if (!actor.Visible) continue;
+                // whoever rides a thing (the seat in the plane, the taxi driver) is where the thing is
+                if (!actor.Visible || def.Id.StartsWith("opening-", StringComparison.Ordinal) && def.Actors[i].On is not null) continue;
                 var (x, y) = At(actor.At);
                 var id = def.Actors[i].Id;
                 if (world.InBuilding(x, y)) Fault($"{id} in a building", t);

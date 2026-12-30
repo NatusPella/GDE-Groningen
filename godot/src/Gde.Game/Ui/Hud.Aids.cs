@@ -192,7 +192,8 @@ public partial class Hud
         // with explanations off, the news of what opened still comes through
         _lessons.Quiet = !wanted;
         if (!_practice.Active)
-            _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked || explaining);
+            _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _missionDone, InSession, riding,
+                _missionDone || _systems?.Story?.IsDone(_systems.Player, "M01") == true), blocked || explaining);
         if (!wanted) _hints.Clear();
         else
         {

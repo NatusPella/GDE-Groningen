@@ -136,12 +136,22 @@ public partial class CutsceneDirector : Node3D
             _overlay.AddChild(bar);
         }
         _overlay.AddChild(_plates = new FilmPlates(_texts));
+        // in the lower bar, clear of the subtitles above it
+        _overlay.AddChild(_rideHint = new Label { Visible = false, AnchorRight = 1, AnchorTop = 0.02f, AnchorBottom = 0.08f, HorizontalAlignment = HorizontalAlignment.Center });
+        _rideHint.AddThemeFontSizeOverride("font_size", 26);
+        _rideHint.AddThemeColorOverride("font_color", Colors.White);
         AddChild(_veil = new CanvasLayer { Layer = 3, Visible = false });
         _veil.AddChild(_veilBlack = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore });
         _veilBlack.SetAnchorsPreset(Control.LayoutPreset.FullRect);
     }
 
-    public void Cue(SceneDef scene) => _queue.Add(scene);
+    // The story tells a stage again to whoever joins, and a new game joins its player more than once: a scene that
+    // waits or plays already is not queued again, or the whole opening plays three times over.
+    public void Cue(SceneDef scene)
+    {
+        if (_spoken == scene.Id || _queue.Any(s => s.Id == scene.Id) || _film is not null && _playing.Any(s => s.Id == scene.Id)) return;
+        _queue.Add(scene);
+    }
 
     /// <summary>A talk without a film gets one on the spot, when there is room to stand; else it stays in the talk bar.</summary>
     public void Stage(SceneDef scene, Func<string, bool> female)
@@ -163,6 +173,8 @@ public partial class CutsceneDirector : Node3D
     // for looking at the films frame by frame (--film, Main.Test.cs)
     public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
     public string? Showing => _film?.Id;
+    /// <summary>How far the film on screen is, in seconds.</summary>
+    public double Time => _time;
 
     /// <summary>The verdict of the view on who is talking, and a fresh look once the world has arrived.</summary>
     public string Complaint => _view?.Complaint ?? "";
@@ -177,8 +189,62 @@ public partial class CutsceneDirector : Node3D
         while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
     }
 
+    /// <summary>Is the world where the film looks still loading?</summary>
+    public Func<double, double, bool>? Loading { get; set; }
+
+    private bool Unloaded => Elsewhere is var (x, y) && (Loading?.Invoke(x, y) ?? false);
+
+    /// <summary>The player sits in the film on screen: they look around and work the radio.</summary>
+    public bool Riding => _film?.Interactive ?? false;
+
+    private Vector2 _glance;
+
+    /// <summary>Turns the player's head in a film they sit in; radians to the right and up.</summary>
+    public void Look(float yaw, float pitch)
+    {
+        if (!Riding) return;
+        _glance = new Vector2(Math.Clamp(_glance.X + yaw, -2.4f, 2.4f), Math.Clamp(_glance.Y + pitch, -0.45f, 0.6f));
+    }
+
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
     public (double X, double Y)? Elsewhere => _film is not null && (_film.Travels || _away) ? _view!.Focus(_time) : null;
+
+    /// <summary>The next far place of the film on screen, to be loaded while the present picture is still up.</summary>
+    public (double X, double Y)? Coming =>
+        Elsewhere is not null && _view!.Coming(_time) is var (_, x, y) ? (x, y) : _following;
+
+    // Rather the present picture a moment longer than black after the cut: the film waits before a jump whose ground is
+    // not in yet. Never for long, whatever the loading does.
+    private const double HoldMost = 8;
+    private double _lingered;
+
+    private bool Lingers(double delta)
+    {
+        if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at || !(Loading?.Invoke(x, y) ?? false))
+        {
+            _lingered = 0;
+            return false;
+        }
+        return (_lingered += delta) < HoldMost;
+    }
+
+    // where the next film of the opening starts: kept in while the last one ends, so that no loading screen comes between
+    private (double X, double Y)? _following;
+    private double _idle;
+
+    private (double X, double Y)? Following(CutsceneDef film) =>
+        IsOpening(film) && int.TryParse(film.Id.AsSpan("opening-".Length), out var n)
+            && _library.All.FirstOrDefault(f => f.Id == $"opening-{n + 1}") is { Travels: true, Place: { } place } next
+            ? _view!.Opens(next, place)
+            : null;
+
+    /// <summary>Where the opening ends, while an earlier film of it plays.</summary>
+    public (double X, double Y)? Home { get; private set; }
+
+    private (double X, double Y)? HomeOf(CutsceneDef film) =>
+        IsOpening(film) && _library.All.LastOrDefault(f => IsOpening(f) && f.Place is not null) is { Place: { } place } last && last.Id != film.Id
+            ? (place.X, place.Y)
+            : null;
 
     // a film far from the player that has to be played at its place all the same
     private bool _away;
@@ -192,7 +258,13 @@ public partial class CutsceneDirector : Node3D
         else _hold.Press();
     }
 
-    /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
+    /// <summary>The moment in this film at which the player still has something to choose, or null.</summary>
+    public Func<string, double?>? Choice { get; set; }
+
+    /// <summary>
+    /// This player skips what plays now. In the opening that is up to the next thing to do: a choice still to be made,
+    /// or a part they sit in themselves; neither is ever jumped over.
+    /// </summary>
     public void Skip()
     {
         if (_film is null)
@@ -200,9 +272,21 @@ public partial class CutsceneDirector : Node3D
             _dialogue.Skip();
             return;
         }
-        var opening = IsOpening(_film);
+        if (!IsOpening(_film))
+        {
+            End();
+            return;
+        }
+        // half a second ahead of the choice: the screen of it opens over this picture
+        if (Choice?.Invoke(_film.Id) is { } choice && _time < choice)
+        {
+            _audio.StopSpeech();
+            _hud.Subtitle("");
+            Seek(choice);
+            return;
+        }
         End();
-        while (opening && Next() is { } next && IsOpening(next))
+        while (Next() is { } next && IsOpening(next) && !next.Interactive && Choice?.Invoke(next.Id) is null)
         {
             foreach (var scene in _queue.Take(next.Scenes.Length).ToArray())
             {
@@ -217,6 +301,8 @@ public partial class CutsceneDirector : Node3D
     {
         _queue.Clear();
         _spoken = null;
+        _following = null;
+        Home = null;
         if (_film is not null) Close();
         Darken(0);
     }
@@ -239,7 +325,22 @@ public partial class CutsceneDirector : Node3D
 
     // the title of the game stands in the middle of its own shot of the city; a name stands above the figures
     private static double TitleAt(CutsceneDef film) =>
-        film.Id == "opening-1" ? film.Fx.FirstOrDefault(f => f.Text == "cutscenes.card.1")?.T ?? -1 : -1;
+        IsOpening(film) ? film.Fx.FirstOrDefault(f => f.Text == "cutscenes.card.1")?.T ?? -1 : -1;
+
+    /// <summary>Where the films ask for a character (fx "creator", its kind the hero), in the order of the films.</summary>
+    public IReadOnlyList<Ui.CreatorMoment> CreatorMoments => Gde.Ui.OpeningCreators.MomentsOf(_library.All);
+
+    /// <summary>How to look around and work the radio, in this player's keys.</summary>
+    public Func<string>? RideHint { get; set; }
+
+    private Label _rideHint = null!;
+
+    private void Hint()
+    {
+        var on = Riding && _time is > 0.5 and < 11 && RideHint is not null;
+        _rideHint.Visible = on;
+        if (on && _rideHint.Text.Length == 0) _rideHint.Text = RideHint!();
+    }
 
     private static bool IsOpening(CutsceneDef film) => film.Id.StartsWith("opening-", StringComparison.Ordinal);
 
@@ -270,6 +371,8 @@ public partial class CutsceneDirector : Node3D
         _plates.Hold(_hold.Progress);
         if (paused)
         {
+            // the next place of a film over the province is still loading: black, not the old place falling apart
+            if (_film is not null && _time > 0 && Unloaded) _black.Color = Colors.Black;
             // the world around the film is still loading: a picture, never a black screen
             if (_film is not null && _time == 0)
             {
@@ -281,6 +384,7 @@ public partial class CutsceneDirector : Node3D
         }
         if (_film is null)
         {
+            if ((_idle += delta) > 6) _following = null;
             if (_spoken is not null || _dialogue.Playing || _queue.Count == 0)
             {
                 Reveal(delta);
@@ -317,7 +421,15 @@ public partial class CutsceneDirector : Node3D
             return;
         }
         var (originX, originY) = _origin();
-        _view!.Show(_time, originX, originY, Clear);
+        if (_film.Interactive)
+        {
+            // the right stick of a pad turns the head too
+            var stick = new Vector2(Input.GetJoyAxis(0, JoyAxis.RightX), Input.GetJoyAxis(0, JoyAxis.RightY));
+            if (stick.Length() > 0.2f) Look(stick.X * (float)delta * 2.2f, -stick.Y * (float)delta * 1.4f);
+        }
+        _view!.Glance = (_glance.X, _glance.Y);
+        Hint();
+        _view.Show(_time, originX, originY, Clear);
         Speak();
         for (; _fx < _film.Fx.Length && _film.Fx[_fx].T <= _time; _fx++)
         {
@@ -371,12 +483,15 @@ public partial class CutsceneDirector : Node3D
         if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside, Unwalkable);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;
+        _glance = default;
         _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground) { Solids = Solids };
         if (_vehicles is not null) _view.Boards(_vehicles);
         AddChild(_view);
+        (_following, _idle) = (Following(film), 0);
+        Home = HomeOf(film);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
         _plates.Update(false);
@@ -397,6 +512,7 @@ public partial class CutsceneDirector : Node3D
 
     private void Advance(double delta)
     {
+        if (Lingers(delta)) return;
         var lines = _film!.Lines;
         if (_subtitled >= 0 && _subtitled != _confirmed && WaitsForKey?.Invoke() == true)
         {

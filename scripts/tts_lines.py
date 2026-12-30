@@ -5,7 +5,7 @@
 # (logged with an accepted model, see gemini_tts.ACCEPTED) are skipped; clips are
 # loudness-matched to the story lines (-18 LUFS). Stops once the run's spend
 # nears the budget, metered by gemini_tts.usage() (#462).
-# Flash is never used again (ADR 0019). All takes go through the owner's LiteLLM gateway (#689).
+# Flash is never used again (ADR 0019). All takes go through OpenRouter (gemini_tts.py).
 #   python3 scripts/tts_lines.py [max_jobs] [--budget 2.5]
 #   python3 scripts/tts_lines.py --dry-run             (only show what a run would record)
 #   python3 scripts/tts_lines.py 12 --out proef        (a listen, no manifest of the game)
@@ -101,7 +101,7 @@ def job(l):
         except urllib.error.HTTPError as e:
             body = e.read()
             err = f'HTTP {e.code} {body[:160]!r}'
-            # de gateway zegt hoe lang de cooldown duurt ("Try again in 300 seconds"): wacht die tijd plus 10 s
+            # het antwoord kan zeggen hoe lang de cooldown duurt ("Try again in 300 seconds"): wacht die tijd plus 10 s
             cool = re.search(rb'in (\d+) seconds', body)
             # a rate limit is not a reason to change the style: wait and ask again
             for wait in (([int(cool.group(1)) + 10] * 2 if cool else [15, 30, 60, 90]) if e.code == 429 else []):

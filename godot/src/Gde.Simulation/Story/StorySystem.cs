@@ -9,8 +9,22 @@ using Gde.Progress;
 
 namespace Gde.Story;
 
+/// <summary>
+/// The player walked into their own flat. The home screen is drawn by each player's own game, so this is how the story
+/// hears of it; it counts only while the player stands at the goal of a stage that asks for it.
+/// </summary>
+public sealed record EnterOwnHome(PlayerId Player) : ICommand;
+
 /// <summary>The extra pay of a mission finished on Pittig.</summary>
 public sealed record BravePaid(PlayerId Player, long Amount) : IEvent;
+
+public sealed partial class StoryRun
+{
+    /// <summary>The player was at the goal when the stage started (<see cref="StageDef.Breather"/>).</summary>
+    internal bool Pausing { get; set; }
+    /// <summary>The clock of the stage runs already, before its hold is over (<see cref="StageDef.ClockHold"/>).</summary>
+    internal bool ClockStarted { get; set; }
+}
 
 /// <summary>
 /// The story. Progress is per player. Activities run for each player on their own; a mission is started by
@@ -40,6 +54,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public const double SkipStuckSeconds = 300;
     public const double SkipPayShare = 0.5;
     internal const string Hijacked = "hijacked";
+    public const string HomeEntered = "home:entered";
 
     private readonly List<PlayerStory> _players = [];
     private readonly List<StoryRun> _missions = [];
@@ -78,6 +93,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             if (steps[i] is { Side: true, Start: { } start } step && start.Contains(at) && !IsDone(player, step.Id)) return step;
         return null;
     }
+
+    /// <summary>Whether the player's step waits for a calm moment before it goes on where they stand.</summary>
+    public bool Pausing(PlayerId player) => Find(player)?.Activity is { Pausing: true };
 
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
     public void SetTessa(PlayerId player, bool tessa) => State(player).Tessa = tessa;
@@ -119,6 +137,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             case ChooseOption choice: Choose(State(choice.Player), choice.Option, context); break;
             case PickStoryStep pick: Pick(State(pick.Player), pick.Step); break;
             case HurryStoryHold hurry: Hurry(State(hurry.Player), context); break;
+            case EnterOwnHome home when context.Find(home.Player) is { } at && State(home.Player).Activity is { } activity:
+                Signal(activity, new StorySignal(home.Player, HomeEntered, Where: at.Position), context);
+                break;
         }
     }
 
@@ -470,9 +491,12 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         run.StageAge = 0;
         run.Seen.Clear();
         run.Watched.Clear();
+        run.ClockStarted = false;
         run.Posts = null;
         run.StageClocks[run.Stage] = run.TimeLeft;
         var stage = run.Current;
+        // whoever stands at the goal already gets a calm moment first
+        run.Pausing = stage is { Kind: StageKind.Goto, Breather: > 0, At: { } here } && AnyWithin(run, here.X, here.Y, here.Radius, context);
         if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
         {
             NextStage(run, context);
@@ -587,7 +611,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         var stage = run.Current;
         run.Age += context.Delta;
         run.StageAge += context.Delta;
-        if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && run.StageAge > stage.ClockHold && (run.TimeLeft -= context.Delta) <= 0)
+        if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && (run.StageAge > stage.ClockHold || run.ClockStarted) && (run.TimeLeft -= context.Delta) <= 0)
         {
             Fail(run, run.Step.TimeUp, context);
             return;
@@ -617,7 +641,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         switch (stage.Kind)
         {
             case StageKind.Scene:
-                if (run.StageAge >= run.SceneSeconds + SceneGrace || AllWatched(run, context)) NextStage(run, context);
+                if (run.StageAge >= Math.Max(run.SceneSeconds, stage.Patience) + SceneGrace || AllWatched(run, context)) NextStage(run, context);
                 break;
             case StageKind.Goto:
                 Arrive(run, stage, context);
@@ -736,6 +760,11 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Arrive(StoryRun run, StageDef stage, SimContext context)
     {
         var area = stage.At!;
+        if (run.Pausing)
+        {
+            run.Pausing = run.StageAge < stage.Breather && AnyWithin(run, area.X, area.Y, area.Radius, context);
+            return;
+        }
         if ((Arrived(run, stage, context) ?? AtFacade(run, stage.Mode, area, context)) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
         {
             run.Held = 0;

@@ -12,9 +12,11 @@
      "kind": "scene",
      "scenes": [
       "C00.1",
+      "C00.1b",
       "C00.2",
       "C00.3"
-     ]
+     ],
+     "patience": 900
     }
    ]
   },
@@ -25,15 +27,18 @@
    "title": "story.h1x-flat.title",
    "lead": "story.h1x-flat.lead",
    "leadSpeaker": "speaker.tessa",
+   "done": "story.arrive.h1x-flat.done",
    "stages": [
     {
-     "kind": "goto",
+     "kind": "signal",
+     "signal": "home:entered",
+     "count": 1,
      "at": {
-      "x": -1297.97,
-      "y": -1103.96,
-      "radius": 250
+      "x": -1285.8,
+      "y": -1067.5,
+      "radius": 10
      },
-     "label": "story.h1x-flat.goal"
+     "label": "story.arrive.h1x-flat.goal"
     },
     {
      "kind": "scene",
@@ -56,8 +61,9 @@
      "at": {
       "x": 37.66,
       "y": 230.11,
-      "radius": 200
+      "radius": 15
      },
+     "stop": 1,
      "label": "story.h1-vismarkt.goal"
     },
     {
@@ -105,9 +111,9 @@
      },
      "label": "story.M01.stage1.label",
      "cues": [
-      "M01.3",
-      "M01.4"
+      "M01.3"
      ],
+     "clockHold": 10,
      "card": {
       "goal": "story.M01.stage1.card.goal",
       "pressure": "story.M01.stage1.card.pressure",
@@ -144,12 +150,6 @@
     {
      "signal": "vehicle:left",
      "reason": "story.M01.fail2"
-    }
-   ],
-   "cues": [
-    {
-     "when": "after",
-     "scene": "O1"
     }
    ]
   },
@@ -255,6 +255,7 @@
       "y": -1103.96,
       "radius": 25
      },
+     "breather": 45,
      "label": "story.J1.goal"
     },
     {
@@ -281,6 +282,7 @@
       "y": -1103.96,
       "radius": 25
      },
+     "breather": 45,
      "label": "story.N2.goal"
     },
     {
@@ -307,6 +309,7 @@
       "y": -1103.96,
       "radius": 25
      },
+     "breather": 45,
      "label": "story.W1.goal"
     },
     {
@@ -333,6 +336,7 @@
       "y": -1103.96,
       "radius": 250
      },
+     "breather": 45,
      "label": "story.h2-scooters.goal"
     },
     {
@@ -340,7 +344,7 @@
      "scenes": [
       "h2-scooters"
      ],
-     "clock": 9.0
+     "clock": 9
     }
    ]
   },

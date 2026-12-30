@@ -43,7 +43,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-ai-test-'));
 {
   ok(KEY_NAMES.join() === 'ANTHROPIC_API_KEY,CLAUDE_API_KEY,ANTHROPIC_KEY', 'de drie sleutelnamen in vaste volgorde');
   ok(findKey({ env: {}, files: [] }) === null, 'geen sleutel: null');
-  ok(/Geen Claude-API-sleutel gevonden/.test(NO_KEY_MESSAGE) && /LITELLM_API_KEY/.test(NO_KEY_MESSAGE), 'de melding is Nederlands en noemt dat de TTS-sleutel niet wordt gebruikt');
+  ok(/Geen Claude-API-sleutel gevonden/.test(NO_KEY_MESSAGE) && /OPENROUTER_API_KEY/.test(NO_KEY_MESSAGE), 'de melding is Nederlands en noemt dat de TTS-sleutel niet wordt gebruikt');
   const a = findKey({ env: { CLAUDE_API_KEY: ' x-sleutel-1 ', ANTHROPIC_KEY: 'y' }, files: [] });
   ok(a && a.name === 'CLAUDE_API_KEY' && a.value === 'x-sleutel-1' && a.source === 'omgeving', 'de omgeving wint en de volgorde klopt');
   const envFile = path.join(tmp, '.env');

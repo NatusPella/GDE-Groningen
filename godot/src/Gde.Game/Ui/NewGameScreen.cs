@@ -200,11 +200,6 @@ public partial class NewGameScreen : TitleSheet
         Clear(_lines);
         Line(focus, "combatui.settings.difficulty", $"combatui.difficulty.{_choices.Difficulty.ToString().ToLowerInvariant()}",
             () => _choices.Difficulty = (Difficulty)(((int)_choices.Difficulty + 1) % 3));
-        Line(focus, "ui.new.home", $"ui.home.{_choices.Home}", _choices.NextHome);
-        var about = UiTheme.Label(T($"ui.home.{_choices.Home}.info"), UiTheme.HelpSize);
-        about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        about.CustomMinimumSize = new Vector2(616, 0);
-        _lines.AddChild(about);
     }
 
     // one line per choice; pressing steps to the next option

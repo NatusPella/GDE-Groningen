@@ -54,7 +54,8 @@ public sealed class Nudges
     /// <summary>The text of the milestone of the van that comes with a finished step, or null.</summary>
     public static TextKey? Milestone(string step) => step switch
     {
-        "M00" => new("nudges.van.idea"),
+        // the idea of the van waits for the first mission: the opening itself is no milestone
+        "M01" => new("nudges.van.idea"),
         "M08" => new("nudges.van.menu"),
         "M13" => new("nudges.van.spot"),
         "M20" => new("nudges.van.team"),

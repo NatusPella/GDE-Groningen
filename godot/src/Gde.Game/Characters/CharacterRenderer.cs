@@ -219,6 +219,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     private static PersonStyle? Lead(int seed) =>
         seed == TammoSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Tammo) : seed == TessaSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Anita) : null;
 
+    /// <summary>Is this the look of Tammo or Tessa, as the player dressed them?</summary>
+    public static bool IsLead(int seed) => seed == TammoSeed || seed == TessaSeed;
+
+    /// <summary>Back to their own clothes after <see cref="Dress"/>.</summary>
+    public void Undress(long id) => _dressed.Remove(id);
+
     /// <summary>Height of the seat above the feet when sitting, for a look: put a sitter this far below the seat.</summary>
     public float SeatContact(int seed, AgeGroup age = AgeGroup.Adult)
     {

@@ -26,6 +26,9 @@ public sealed class Creator(WardrobeCatalog catalog)
     private readonly Draft[] _drafts = [new(), new()];
     private int _seed = 1;
 
+    /// <summary>The characters the screen offers: both, or only the one being made (a creator per character).</summary>
+    public IReadOnlyList<Hero> Who(bool single) => single ? [Hero] : [Hero.Tammo, Hero.Anita];
+
     public WardrobeCatalog Catalog => catalog;
     public Hero Hero { get; set; }
     private Draft Now => _drafts[(int)Hero];
@@ -153,11 +156,24 @@ public sealed class Creator(WardrobeCatalog catalog)
         Now.Clothes = null;
     }
 
-    /// <summary>What has to go to the simulation; an untouched character sends nothing, as when the creator is skipped.</summary>
-    public IEnumerable<ICommand> Commands(PlayerId player)
+    /// <summary>"Overslaan": the standard look for everybody, and who is played stays as chosen.</summary>
+    public void Skip()
+    {
+        foreach (var draft in _drafts)
+        {
+            draft.Values.Clear();
+            draft.Clothes = null;
+        }
+    }
+
+    /// <summary>
+    /// What has to go to the simulation; an untouched character sends nothing, as when the creator is skipped.
+    /// <paramref name="playing"/> is who the player is now.
+    /// </summary>
+    public IEnumerable<ICommand> Commands(PlayerId player, Hero playing = Hero.Tammo)
     {
         // the story has to follow: who is played decides the voices and who comes along
-        if (Hero != Hero.Tammo)
+        if (Hero != playing)
         {
             yield return new ChooseHeroCommand(player, Hero);
             yield return new Gde.Story.SwitchCharacter(player);
@@ -169,5 +185,39 @@ public sealed class Creator(WardrobeCatalog catalog)
                 yield return new CreateCharacterCommand(player, hero, new Dictionary<string, string>(draft.Values),
                     Clothes: draft.Clothes is null ? null : new Dictionary<string, string>(draft.Clothes));
         }
+    }
+}
+
+/// <summary>What the game knows of somebody who joined another game, for <see cref="JoinerGate"/>.</summary>
+public readonly record struct JoinerMoment(bool Guest, bool Busy, bool Created, bool History);
+
+/// <summary>
+/// When somebody who joins gets the creator: on their own screen, once per visit, after the films and whatever else
+/// is up, and never over a story that is under way (the creator replaces the clothes that are worn). Nobody waits.
+/// </summary>
+public sealed class JoinerGate
+{
+    /// <summary>So long nothing else has the screen: the scenes of the opening follow each other with small gaps.</summary>
+    public const double Calm = 3;
+
+    private double _calm;
+    private bool _asked;
+
+    /// <param name="arrived">Whether the seat holds the joiner's own game by now; asked only when all else is ready.</param>
+    public bool Due(in JoinerMoment moment, Func<bool> arrived, double delta)
+    {
+        if (!moment.Guest) (_asked, _calm) = (false, 0);
+        if (!moment.Guest || _asked) return false;
+        if (moment.Busy)
+        {
+            _calm = 0;
+            return false;
+        }
+        if ((_calm += delta) < Calm) return false;
+        _calm = 0;
+        // until then the seat is a fresh one, which says nothing about this player
+        if (!arrived()) return false;
+        _asked = true;
+        return !moment.Created && !moment.History;
     }
 }

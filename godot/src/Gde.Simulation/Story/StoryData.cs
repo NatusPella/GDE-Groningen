@@ -61,6 +61,16 @@ public sealed record StageDef
     public string? Label { get; init; }
     /// <summary>Scene stages: the scenes that must be watched (or skipped) by everyone taking part.</summary>
     public string[] Scenes { get; init; } = [];
+    /// <summary>
+    /// Scene stages: how long the stage waits for the watchers at least. A film runs longer than its lines, and it
+    /// waits for the world and the menu; without this the stage moved on while it still played.
+    /// </summary>
+    public double Patience { get; init; }
+    /// <summary>
+    /// Goto stages: who already stands at the goal when the stage starts has to leave it first, or wait this many
+    /// seconds, so that steps at one spot do not complete back to back.
+    /// </summary>
+    public double Breather { get; init; }
     /// <summary>Scenes played on entering the stage, without blocking it.</summary>
     public string[] Cues { get; init; } = [];
     public AreaDef? At { get; init; }

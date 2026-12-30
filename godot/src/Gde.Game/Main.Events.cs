@@ -11,6 +11,7 @@ using Gde.Police;
 using Gde.Saving;
 using Gde.Story;
 using Gde.Transit;
+using Gde.Ui;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -75,6 +76,11 @@ public partial class Main
         foreach (var scene in opening?.Stages.SelectMany(s => s.Scenes) ?? [])
             Handle(new SceneCued(Me, scene));
     }
+
+    // who joins a story that is already past its opening gets the creator and the goal, not the four films
+    private bool JoinedLate(string scene) =>
+        Guest && _session.StoryContent.Steps.FirstOrDefault(s => s.Id == "M00")?.Stages.Any(s => s.Scenes.Contains(scene)) == true
+        && OpeningCreators.JoinsLate(_session.Simulation.Players.Where(p => p.Id != Me && p.Connected).Select(p => _session.Story.IsDone(p.Id, "M00")));
 
     private void Handle(IEvent happened)
     {
@@ -172,7 +178,7 @@ public partial class Main
             case GameStarted:
                 PlayOpening();
                 break;
-            case SceneCued cued when cued.Player == Me && _noFilms:
+            case SceneCued cued when cued.Player == Me && (_noFilms || JoinedLate(cued.Scene)):
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
             case SceneCued cued when cued.Player == Me && _director is not null:

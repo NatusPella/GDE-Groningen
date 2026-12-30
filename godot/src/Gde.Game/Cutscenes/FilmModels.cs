@@ -18,8 +18,15 @@ internal static class FilmModels
         "frituuraanhanger" => Wrap(Scaled(ModelRegister.Node(ModelRegister.FryTrailer), 0.8f)),
         "stoptrein" => Wrap(ModelRegister.Extra("trein-gtw-car-kop", new Color(0.95f, 0.78f, 0.1f))),
         "luchtballon" => Wrap(ModelRegister.FilmBalloon()),
-        _ => FilmVehicles.Id(kind) is { } id ? Wrap(ModelRegister.Vehicle(id)) : null,
+        "vliegtuig" => Wrap(ModelRegister.Extra("kist", new Color(0.93f, 0.93f, 0.9f))),
+        "lijnvliegtuig" => Gde.Game.Airliner.Plane(gearDown: true),
+        "lijnvliegtuig_vlucht" => Gde.Game.Airliner.Plane(gearDown: false),
+        "vliegtuigcabine" => Gde.Game.Airliner.Cabin(),
+        _ => FilmVehicles.Id(kind) is { } id ? Wrap(ModelRegister.Vehicle(id, Paint(id))) : null,
     };
+
+    /// <summary>The colour of a vehicle in a film: the taxi is the yellow one of "Gele Gans", the rest as the register has them.</summary>
+    public static Color Paint(string id) => id == "taxi" ? new Color("e8b814") : Gde.Game.VehicleModels.Models.DefaultPaint(ModelRegister.Spec(id));
 
     private static Node3D Scaled(Node3D node, float scale)
     {

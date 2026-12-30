@@ -5,7 +5,7 @@
    "kind": "bankje",
    "channel": "kaartje",
    "trigger": {
-    "naStap": "M00"
+    "naStap": "M01"
    },
    "from": "town.change.bankje_flatplein.from",
    "announce": "town.change.bankje_flatplein.announce",

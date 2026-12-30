@@ -128,6 +128,8 @@ public partial class Main
         }
         BootSession(delta);
         _lan.Update(delta);
+        JoinerCreatorTick(delta);
+        OpeningCreatorTick();
         // these enqueue into the local simulation, which a guest never steps: send them over the session instead
         if (_interiors is not null) _interiors.Send ??= Send;
         if (_sideJobs is not null) _sideJobs.Controller.Send ??= Send;

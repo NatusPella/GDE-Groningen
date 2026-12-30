@@ -161,7 +161,7 @@ waarvan `Effects/breeze.gdshader` de beweging bewerkt; PYROLUX en BLASTLUX, © 2
 - **Stemmen**: alle stemmen (`game/audio/voicelines`, `npc`, `police`,
   `nieuws`, G-Music-jingles) zijn gemaakt met Google Gemini TTS
   (`google/gemini-3.8-flash-tts`); de opnames van vóór #689 zijn via OpenRouter gemaakt, de
-  nieuwe via de LiteLLM-gateway van de eigenaar. Per map legt `tts.json` vast hoe elke clip is gemaakt.
+  een deel daarna via de LiteLLM-gateway van de eigenaar, sinds 30-12 weer via OpenRouter. Per map legt `tts.json` vast hoe elke clip is gemaakt.
 - Muziek en stemmen staan onder CC BY-NC-SA 4.0 **voor zover er rechten
   op rusten**; wie ze gebruikt, houdt zich ook aan de voorwaarden van
   Google (Gemini) en OpenRouter, voor zover die gelden. Zie

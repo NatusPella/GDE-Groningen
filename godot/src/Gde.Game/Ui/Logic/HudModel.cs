@@ -48,6 +48,8 @@ public sealed class HudModel(PlayerId player)
 {
     public const double MoneyShow = 4, PeekShow = 4, ClockShow = 4, HelpShow = 8, InviteSeconds = 15;
     public const int LowHealth = 30;
+    /// <summary>The opening: finishing its films is no success to report.</summary>
+    public const string OpeningStep = "M00";
     private const double Never = 1e9;
 
     /// <summary>Whether cards at the top left would run under the goal bar in the middle of the top.</summary>
@@ -154,7 +156,7 @@ public sealed class HudModel(PlayerId player)
                 case GameImportFailed f when f.Player == Player: Add(new(f.Reason), length); break;
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
-                case StepCompleted s when s.Player == Player:
+                case StepCompleted s when s.Player == Player && s.Step != OpeningStep:
                     Add(new(new(s.Reward > 0 ? "ui.notice.step_done" : "ui.notice.step_done_free"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
                     if (!CardSaysDone && (s.Done ?? DoneText?.Invoke(s.Step)) is { } said) Add(new(said, Priority: Notice.Mission), length);
                     if (s.HandBack is { } back) Add(new(back, Priority: Notice.Mission), length);

@@ -8,7 +8,17 @@ public sealed record StuntScored(PlayerId Player, int Points, int Combo, StuntKi
 
 public sealed partial class StoryWorld
 {
-    private const double Knock = 1.3;
+    private const double Knock = 1.3, TerraceNear = 2.6;
+
+    /// <summary>What the chat of M01 answers to, with the part of M01.4 that says it.</summary>
+    private enum Reaction { FirstProp, Terrace, Scratch, Person }
+
+    private static readonly string[] Reactions = ["M01.4:0-1", "M01.4:1-3", "M01.4:3-6", "M01.4:6-9"];
+
+    private static void React(Evening evening, PlayerId player, Reaction reaction, SimContext context)
+    {
+        if (evening.Reacted.Add((player, reaction))) context.Publish(new SceneCued(player, Reactions[(int)reaction]));
+    }
 
     private sealed class Evening(StuntProp[] props)
     {
@@ -19,6 +29,8 @@ public sealed partial class StoryWorld
         public readonly Dictionary<(PlayerId, int), double> Near = [];
         public readonly Dictionary<PlayerId, double> Health = [];
         public int Standing = props.Length;
+        // the reactions each player has had (M01.4), each once an evening
+        public readonly HashSet<(PlayerId, Reaction)> Reacted = [];
     }
 
     /// <summary>The props of this mission's stunt evening that still stand, for tests and the bot.</summary>
@@ -41,7 +53,10 @@ public sealed partial class StoryWorld
             if (Math.Sqrt((v.X - area.X) * (v.X - area.X) + (v.Y - area.Y) * (v.Y - area.Y)) > area.Radius + 10) continue;
             var speed = Math.Abs(v.Speed);
             if (evening.Health.TryGetValue(m, out var before) && before - v.Health >= 1 && evening.Score.Lose(now, false) is { } scraped)
+            {
                 Tell(state, m, -scraped, StuntKind.Scratch, context);
+                React(evening, m, Reaction.Scratch, context);
+            }
             evening.Health[m] = v.Health;
             var drift = evening.Score.Drift(context.Delta, speed > 8 && Math.Abs(v.Input.Steer) > 0.4);
             if (drift > 0) Tell(state, m, drift, StuntKind.Drift, context);
@@ -55,10 +70,17 @@ public sealed partial class StoryWorld
                     evening.Down[i] = true;
                     evening.Standing--;
                     evening.Near.Remove((m, i));
+                    // the first hit starts the clock of the evening
+                    state.Run.ClockStarted = true;
+                    React(evening, m, Reaction.FirstProp, context);
                     Tell(state, m, evening.Score.Chain(now, StuntScore.BreakPoints(prop.Kind)), prop.Kind, context);
                 }
                 else if (d < StuntScore.SeenWithin)
+                {
+                    // the terraces are the audience: the first time close by one
+                    if (d < TerraceNear && speed > 0.5 && prop.Kind is StuntKind.Chair or StuntKind.Table) React(evening, m, Reaction.Terrace, context);
                     evening.Near[(m, i)] = Math.Min(d, evening.Near.GetValueOrDefault((m, i), double.MaxValue));
+                }
                 else if (evening.Near.Remove((m, i), out var closest) && StuntScore.SlalomPoints(prop.Kind, closest, speed) is var pass and > 0)
                     Tell(state, m, evening.Score.Chain(now, pass), prop.Kind, context);
             }
@@ -82,6 +104,10 @@ public sealed partial class StoryWorld
     {
         if (story.MissionOf(by) is not { Ended: false } run) return;
         if (StateOf(run) is { Arena: { } evening } state && evening.Score.Lose(context.Tick * Simulation.TickSeconds, true) is { } lost)
+        {
+            state.Run.ClockStarted = true;
             Tell(state, by, -lost, StuntKind.Person, context);
+            React(evening, by, Reaction.Person, context);
+        }
     }
 }

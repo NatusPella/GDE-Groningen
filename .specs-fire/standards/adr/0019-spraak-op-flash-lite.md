@@ -19,6 +19,8 @@ regels) kostte $0,0088 op lite en $0,0135 op Flash, en de eigenaar hoorde geen
 verschil dat opweegt tegen de prijs. Het hele nieuwe verhaal op lite zou ongeveer
 $0,55 kosten.
 
+**Sinds 30-12 (besluit eigenaar): OpenRouter is het enige transport; de LiteLLM-route is uit de scripts verwijderd. Waar hieronder LiteLLM of `TTS_PROVIDER` staat, is dat historie.**
+
 ## Besluit
 
 1. Nieuwe opnames gaan met `gemini-3.8-flash-lite-tts`, via LiteLLM-gateway (standaard)

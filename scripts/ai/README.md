@@ -8,7 +8,7 @@ eigen Claude-sleutel van de eigenaar.
 
 Uit de omgeving of een `.env` (ook `GDE_ENV=<pad>`), onder een van de namen `ANTHROPIC_API_KEY`,
 `CLAUDE_API_KEY`, `ANTHROPIC_KEY`. De scripts lezen alleen regels met die namen, melden de NAAM en nooit de
-waarde, en laden de TTS-sleutel (`LITELLM_API_KEY`) niet.
+waarde, en laden de TTS-sleutel (`OPENROUTER_API_KEY`) niet.
 
 ```
 node scripts/ai/run.mjs --check     # welke sleutelnaam is gevonden (geen aanroep)

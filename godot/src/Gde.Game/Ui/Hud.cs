@@ -28,7 +28,7 @@ public partial class Hud : CanvasLayer
     private SaveMenu? _saves;
     private Autosave? _autosave;
     private Lessons _lessons = null!;
-    private bool _paid, _stepDone;
+    private bool _paid, _missionDone;
     private Bearing? _bearing;
     private Control _root = null!;
     private HudView _view = null!;
@@ -80,7 +80,7 @@ public partial class Hud : CanvasLayer
     /// <summary>The player asked for reading time without a timer.</summary>
     public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
 
-    public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null || Reporting;
+    public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null || Reporting || _ownCreator is not null;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
     public GameSettings Settings => _settings.Current;
@@ -236,7 +236,7 @@ public partial class Hud : CanvasLayer
         MenuChanged();
     }
 
-    private bool InSession => _systems?.InSession?.Invoke() ?? _systems?.Simulation.Players.Count(p => p.Connected) > 1;
+    internal bool InSession => _systems?.InSession?.Invoke() ?? _systems?.Simulation.Players.Count(p => p.Connected) > 1;
 
     // a session can start or end while the menu or the title screen is up
     private void FollowSession()
@@ -331,37 +331,36 @@ public partial class Hud : CanvasLayer
         }
         var choices = new NewGame(_systems.Player, looks);
         var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke(), _settings);
-        screen.Started += () => ShowCreator(choices, screen);
+        screen.Started += () => StartNewGame(choices);
         OverTitle(screen);
     }
 
-    // over the choices of the new game, which wait underneath for "Terug"
-    private void ShowCreator(NewGame choices, Control under)
+    private Wardrobe.CreatorScreen? _ownCreator;
+
+    /// <summary>A new story began from the title screen: its two characters are still to be made.</summary>
+    public event Action? CreatorsDue;
+
+    /// <summary>Whether a story step is an errand rather than a mission, for the explanation cards.</summary>
+    public Func<string, bool>? IsActivity { get; set; }
+
+    /// <summary>A creator over the game or a film, on this screen only, so nobody else waits.</summary>
+    public void ShowOwnCreator(Wardrobe.CreatorScreen screen, Action done)
     {
-        var screen = new Wardrobe.CreatorScreen(choices.Creator, _texts);
-        var close = _closeSheet;
-        // where the choice was made, to come back to
-        var was = under.GetViewport()?.GuiGetFocusOwner();
-        under.Visible = false;
-        void Back()
-        {
-            _closeSheet = close;
-            screen.QueueFree();
-            under.Visible = true;
-            var buttons = under.FindChildren("*", nameof(Button), true, false).OfType<Button>().ToList();
-            if (was is not null && IsInstanceValid(was) && under.IsAncestorOf(was)) was.GrabFocus();
-            else (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
-        }
-        screen.Cancelled += Back;
-        screen.Done += () => StartNewGame(choices);
-        screen.Skipped += () =>
-        {
-            choices.Creator.Hero = Gde.Wardrobe.Hero.Tammo;
-            choices.Creator.Reset();
-            StartNewGame(choices);
-        };
-        _closeSheet = Back;
-        _title!.AddChild(screen);
+        _ownCreator = screen;
+        screen.Done += () => { CloseOwnCreator(); done(); };
+        screen.Skipped += CloseOwnCreator;
+        _closeSheet = CloseOwnCreator;
+        _root.AddChild(screen);
+        MenuChanged();
+    }
+
+    /// <summary>Takes the joiner's creator away, also when the session ends under it.</summary>
+    public void CloseOwnCreator()
+    {
+        if (_ownCreator is not { } screen) return;
+        (_ownCreator, _closeSheet) = (null, null);
+        screen.QueueFree();
+        MenuChanged();
     }
 
     private void StartNewGame(NewGame? choices)
@@ -376,8 +375,8 @@ public partial class Hud : CanvasLayer
         if (choices is null) return;
         _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
         CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
-        CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
-        foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
+        // Tammo and Tessa are made where the opening first shows them
+        CreatorsDue?.Invoke();
     }
 
     // the slot cards over the title screen, without the in-game tabs
@@ -504,7 +503,7 @@ public partial class Hud : CanvasLayer
         if (happened is Gde.Progress.WorldOpened opened && opened.Player == _model.Player) _lessons.News(Lessons.Opened + opened.World);
         _autosave?.Note(happened);
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
-        if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
+        if (happened is StepCompleted done && done.Player == _model.Player && done.Step != HudModel.OpeningStep && IsActivity?.Invoke(done.Step) != true) _missionDone = true;
         if (Moment(happened) is { } moment) _moments.Add(moment);
         // how to shake off the police, told once, the first time they are after this player
         if (happened is WantedChanged wanted && wanted.Player == _model.Player && wanted.Stars > wanted.Previous && _settings.Current.Lessons
@@ -525,8 +524,8 @@ public partial class Hud : CanvasLayer
         var me = _model.Player;
         return happened switch
         {
-            StepCompleted e when e.Player == me => _systems?.StepCard?.Invoke(e) ?? BigMoment.Of(MomentKind.Passed, reward: e.Reward),
-            StageStarted { Stage: 0 } e when e.Player == me => _systems?.StepCard?.Invoke(e),
+            StepCompleted e when e.Player == me && e.Step != HudModel.OpeningStep => _systems?.StepCard?.Invoke(e) ?? BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            StageStarted { Stage: 0 } e when e.Player == me && e.Step != HudModel.OpeningStep => _systems?.StepCard?.Invoke(e),
             PaceMilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone, _texts[e.Name], e.Bonus),
             MissionFailed e when e.Player == me => e.Reason is { } why
                 ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
