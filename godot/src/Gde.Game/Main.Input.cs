@@ -22,7 +22,7 @@ public partial class Main
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (_hud is null || !_ready) return;
+        if (_hud is null || !_ready || _reporting) return;
         _combat?.Release(happened);
         // a film or the waiting room has the screen: nothing but the pause menu; skipping is held, the director reads that
         var filming = _director?.Filming ?? false;
