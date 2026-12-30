@@ -69,7 +69,7 @@ public partial class Main
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt, stage is null && job is null && missing is null);
-        TravelOffer(job is null && step is not null ? goalAt : null);
+        TravelOffer(job is not { Working: true } && step is not null ? goalAt : null);
         WaitRing(stage);
         var mission = _session.Story.MissionOf(Me);
         if (_stageSting.Passed(mission?.Step.Id, mission?.Stage ?? 0, mission?.Current?.Kind is Gde.Story.StageKind.Scene or Gde.Story.StageKind.Choice))

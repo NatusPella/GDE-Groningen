@@ -62,7 +62,8 @@ public static class TalkFilm
                 }
                 else
                 {
-                    shots.Add(new ShotDef { T = at, Shot = "reaction", Target = new Ref(null, listener, null), Fov = 34 });
+                    // close on who speaks: unlike a reaction shot the view finds another spot when something is in the way
+                    shots.Add(new ShotDef { T = at, Shot = "close", Target = new Ref(null, who, null), Dist = 1.35, Side = 0.2, Fov = 30 });
                     ots = 0;
                 }
                 if (seconds > LongLine)
@@ -72,19 +73,18 @@ public static class TalkFilm
                 }
                 listener = who;
             }
-            else if (!Phone(line))
-            {
-                // the narrator: the two who hear it, or the whole place
-                shots.Add(i % 2 == 0 ? Wide(at) : new ShotDef { T = at, Shot = "close", Target = new Ref(null, i % 4 == 1 ? Tessa : Tammo, null), Dist = 1.5, Side = 0.4, Fov = 32 });
-                ots = 0;
-            }
             else
             {
-                // the one who holds the phone
-                var holder = i % 4 < 2 ? Tammo : Tessa;
-                cues.Add(new CueDef { T = at, Actor = holder, Anim = "phone" });
-                shots.Add(new ShotDef { T = at, Shot = "close", Target = new Ref(null, holder, null), Dist = 1.5, Side = 0.4, Fov = 32 });
-                (listener, ots) = (holder, 0);
+                if (Phone(line))
+                {
+                    // the one who holds the phone
+                    var holder = i % 4 < 2 ? Tammo : Tessa;
+                    cues.Add(new CueDef { T = at, Actor = holder, Anim = "phone" });
+                    listener = holder;
+                }
+                // nobody to see speaking, so nothing keeps a close lens out of a hedge: the whole place
+                shots.Add(Wide(at));
+                ots = 0;
             }
             at += seconds + Gap;
         }

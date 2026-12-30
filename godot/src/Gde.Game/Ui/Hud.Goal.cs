@@ -99,7 +99,7 @@ public partial class Hud
             if (_brief.Showing && Why(run.Step) is { } why)
             {
                 // the title of the step over what to do now: why comes first
-                sub = why + (stage.Label is null ? "" : "\n" + title) + (sub.Length > 0 ? "\n" + sub : "");
+                sub = why + (title == T(run.Step.Title) ? "" : "\n" + title) + (sub.Length > 0 ? "\n" + sub : "");
                 title = T(run.Step.Title);
             }
             return new GoalView(HudIcon.Mission, title, sub, done, total, run.Step.Id);

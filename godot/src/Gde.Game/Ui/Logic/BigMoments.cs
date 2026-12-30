@@ -72,6 +72,14 @@ public sealed class BigMomentQueue
             if (village.Length == 0) return;
             moment = moment with { Title = village };
         }
+        // the start card of a step that is already over is old news: a film or a drive held it back
+        // a failure has no title of its own
+        if (moment.Kind is MomentKind.Passed or MomentKind.Failed)
+        {
+            bool Over(BigMoment m) => m.Kind == MomentKind.Started && (moment.Title is null || m.Title == moment.Title);
+            _waiting.RemoveAll(Over);
+            if (Current is { } shown && Over(shown)) Next();
+        }
         if (_waiting.Count >= MaxWaiting)
         {
             // the outcome of a mission is never the one that goes

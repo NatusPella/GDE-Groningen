@@ -6,6 +6,17 @@ namespace Gde.Tests;
 
 public static class ResultCardTests
 {
+    [Test]
+    public static void AStartCardHeldBackDoesNotComeAfterTheResult()
+    {
+        var queue = new BigMomentQueue();
+        var step = Step(StepKind.Mission, 50, Talk);
+        queue.Add(ResultCard.Start(step, Text));
+        queue.Add(ResultCard.Result(step, new StepCompleted(default, "t", 50), Text, null, null, null));
+        Check.Equal(MomentKind.Passed, queue.Current!.Kind);
+        Check.Equal(0, queue.Waiting);
+    }
+
     private static readonly Func<string, string> Text = key => key switch
     {
         "story.ui.stats.time" => "Tijd {0}", "story.ui.stats.hurt" => "Schade {0}", "ui.moment.choice" => "Jij koos: {0}",
