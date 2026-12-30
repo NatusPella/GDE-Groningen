@@ -19,6 +19,15 @@ public sealed class MeshData
     public readonly List<Vector2> Uv2 = [];
     public float WheelRadius = 0.32f;
     public int Triangles => Vertices.Count / 3;
+
+    public void Add(MeshData other)
+    {
+        Vertices.AddRange(other.Vertices);
+        Normals.AddRange(other.Normals);
+        Colors.AddRange(other.Colors);
+        Uv.AddRange(other.Uv);
+        Uv2.AddRange(other.Uv2);
+    }
 }
 
 /// <summary>One cross section of a lofted body, seen along Z. Points are (x, y) in the same order in every section.</summary>

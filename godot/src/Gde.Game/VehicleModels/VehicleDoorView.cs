@@ -97,6 +97,9 @@ public sealed partial class VehicleDoorView : Node3D
     /// <summary>What the body does in a pose, for the figure renderer.</summary>
     public static (CharacterAction Action, double Speed) ActionOf(in BoardPose pose) => pose.Phase switch
     {
+        // tucked up over the side and through the air, caught in the knees, and a step to stay on the feet
+        BoardPhase.Leap => (pose.Astride ? CharacterAction.Sit : CharacterAction.Crouch, 0),
+        BoardPhase.Land => pose.Progress < 0.55 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, 1.1),
         BoardPhase.Approach => (CharacterAction.Move, Boarding.WalkSpeed),
         BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
