@@ -12,7 +12,13 @@ const slug = (s) =>
     .replace(/^_|_$/g, '');
 
 // the name in the key of the manifest (the voice), per speaker as shown
-export const VOICE_OF = { Tammo: 'Tammo', Tessa: 'Anita', Rikus: 'Rikus', Gezagvoerder: 'Gezagvoerder', Evert: 'Evert' };
+export const VOICE_OF = {
+  Tammo: 'Tammo',
+  Tessa: 'Anita',
+  Rikus: 'Rikus',
+  Gezagvoerder: 'Gezagvoerder',
+  Evert: 'Evert',
+};
 
 const line = (speaker, text, channel = 'stem', old = null) => {
   const voice = VOICE_OF[speaker];
@@ -49,13 +55,11 @@ export const OPENING = {
     tammo('Paddepoel. Nieuwe flat.'),
     driver('Mooi. Kijk gerust rond, dat zit bij de prijs in. En de radio mag je zelf doen.'),
     radio('Augustus. In Grunn heet dat zomer.', 'trailer:audio/voicelines/trailer/rikus_augustus.mp3'),
-    driver(
-      'Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.',
-    ),
+    driver('Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.'),
     driver(
       'En dit is nog maar een hoekje. Naar het noorden sta je aan het Wad, naar het oosten in Delfzijl. Allemaal op de meter.',
     ),
-    driver('Daar, de Martinitoren. Wij noemen hem d\'Olle Grieze. We kijken elke dag even of hij er nog staat.'),
+    driver("Daar, de Martinitoren. Wij noemen hem d'Olle Grieze. We kijken elke dag even of hij er nog staat."),
     driver('De Vismarkt. Vrijdag is het markt. Goeie plek voor een kraam, zeggen ze.'),
     radio(
       'Het is vrijdag 14 augustus. Een luisteraar meldt een Fries in een blauw colbert die Grunn aan het opkopen is. Ik zeg niks.',
@@ -88,10 +92,7 @@ export const OPENING = {
     tammo('…Samen.', 'tammo/samen_14256fe1.mp3'),
     tessa('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
     tammo('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3'),
-    tessa(
-      'Je bent niet rijk, Tammo. Je bent huisgenoot.',
-      'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3',
-    ),
+    tessa('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),
     tessa(
       'Eerst geld. Meedoen aan de wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. Eerst een werkbewijs van het stadsloket, morgen voor twaalf uur.',
       'anita/eerst_geld_meedoen_aan_de_wedstr_92486ce8.mp3',

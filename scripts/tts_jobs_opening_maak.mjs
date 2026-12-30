@@ -10,8 +10,18 @@ import { DUO, langOf, styleOf, TAMMO_ACCENT as PLAIN } from './tts_cast.mjs';
 const CAST = {
   Tammo: { ...DUO.Tammo, tag: 'droog, na een lange reis' },
   Anita: { ...DUO.Anita, tag: 'plagend en blij hem te zien' },
-  Gezagvoerder: { voice: 'Rasalgethi', who: 'rustige gezagvoerder die omroept in een klein vliegtuig', accent: PLAIN, tag: 'kalm, droge humor' },
-  Evert: { voice: 'Charon', who: 'taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag', accent: PLAIN, tag: 'gezellig, droog' },
+  Gezagvoerder: {
+    voice: 'Rasalgethi',
+    who: 'rustige gezagvoerder die omroept in een klein vliegtuig',
+    accent: PLAIN,
+    tag: 'kalm, droge humor',
+  },
+  Evert: {
+    voice: 'Charon',
+    who: 'taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag',
+    accent: PLAIN,
+    tag: 'gezellig, droog',
+  },
 };
 
 const jobs = Object.values(OPENING)

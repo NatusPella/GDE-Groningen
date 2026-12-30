@@ -5,7 +5,13 @@ import { pathToFileURL } from 'node:url';
 import { OPENING } from './opening-lines.mjs';
 
 export const OPENING_SCENES = ['C00.1', 'C00.1b', 'C00.2', 'C00.3'];
-const NAMES = { Gezagvoerder: 'speaker.gezagvoerder', Evert: 'speaker.evert', Tammo: 'speaker.tammo', Tessa: 'speaker.tessa', Rikus: 'speaker.rikus' };
+const NAMES = {
+  Gezagvoerder: 'speaker.gezagvoerder',
+  Evert: 'speaker.evert',
+  Tammo: 'speaker.tammo',
+  Tessa: 'speaker.tessa',
+  Rikus: 'speaker.rikus',
+};
 const root = new URL('../../../', import.meta.url);
 
 // seconds of a recording: from the manifest of the lines, else by its length on the page
@@ -54,7 +60,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const at = (p) => new URL(`godot/${p}`, root);
   const read = (p) => JSON.parse(fs.readFileSync(at(p)));
   const write = (p, d) => fs.writeFileSync(at(p), JSON.stringify(d, null, 1) + '\n');
-  const [steps, talk, text] = [read('data-src/story/act1.json'), read('data-src/story/dialogue.act1.json'), read('text/story.nl.json')];
+  const [steps, talk, text] = [
+    read('data-src/story/act1.json'),
+    read('data-src/story/dialogue.act1.json'),
+    read('text/story.nl.json'),
+  ];
   openingSteps(steps.steps);
   opening(talk.scenes, text);
   if (process.argv.includes('--dry')) process.exit(0);

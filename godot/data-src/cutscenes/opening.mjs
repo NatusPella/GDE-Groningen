@@ -27,13 +27,41 @@ function speak(scene, from, gaps = {}, actors = ACTOR) {
 
 const cut = (t, at, look, fov) => ({ t: round(t), shot: 'cut', at, look, fov });
 const dolly = (t, from, to, look, fov) => ({ t: round(t), shot: 'dolly', from, to, look, fov });
-const seat = (t, prop, at, look, fov, h) => ({ t: round(t), shot: 'seat', target: `prop:${prop}`, at, ...(look ? { look } : {}), ...(h ? { h } : {}), fov });
+const seat = (t, prop, at, look, fov, h) => ({
+  t: round(t),
+  shot: 'seat',
+  target: `prop:${prop}`,
+  at,
+  ...(look ? { look } : {}),
+  ...(h ? { h } : {}),
+  fov,
+});
 const crane = (t, from, to, look, fov) => ({ ...dolly(t, from, to, look, fov), shot: 'crane' });
 const sfx = (t, kind, gain = 1) => ({ t: round(t), fx: 'sfx', kind, gain });
 const card = (t, n, dur = 3.5) => ({ t: round(t), fx: 'name', text: `cutscenes.card.${n}`, dur });
 const creator = (t, hero) => ({ t: round(t), fx: 'creator', kind: hero });
-const actor = (id, at, face, more = {}) => ({ id, at, face, anim: 'idle', sit: 0, gaze: null, shirt: '#5a6270', hidden: false, female: false, ...more });
-const prop = (id, kind, at, face = 0, more = {}) => ({ id, kind, at, face, hidden: false, foot: null, low: false, ...more });
+const actor = (id, at, face, more = {}) => ({
+  id,
+  at,
+  face,
+  anim: 'idle',
+  sit: 0,
+  gaze: null,
+  shirt: '#5a6270',
+  hidden: false,
+  female: false,
+  ...more,
+});
+const prop = (id, kind, at, face = 0, more = {}) => ({
+  id,
+  kind,
+  at,
+  face,
+  hidden: false,
+  foot: null,
+  low: false,
+  ...more,
+});
 const film = (id, scene, more) => ({ id, scenes: [scene], ...more });
 
 // ---- in the plane, high over the Ommeland, heading south
@@ -53,13 +81,27 @@ function plane() {
     actors: [
       actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null }),
       // a few others on their way home, each in a seat of the cabin
-      ...[[0.1, -0.74, '#b8433a', true], [-1.7, -0.74, '#3f6b4a', false], [-1.7, 0.74, '#c9a23a', true], [-2.6, -0.74, '#6a5a8a', false], [1.9, 0.74, '#e4e0d4', false]].map(
-        ([forward, right, shirt, female], i) => actor(`passagier${i + 1}`, [forward, right, 0], 0, { on, sit: 0.48, shirt, female }),
+      ...[
+        [0.1, -0.74, '#b8433a', true],
+        [-1.7, -0.74, '#3f6b4a', false],
+        [-1.7, 0.74, '#c9a23a', true],
+        [-2.6, -0.74, '#6a5a8a', false],
+        [1.9, 0.74, '#e4e0d4', false],
+      ].map(([forward, right, shirt, female], i) =>
+        actor(`passagier${i + 1}`, [forward, right, 0], 0, { on, sit: 0.48, shirt, female }),
       ),
     ],
     props: [prop('cabine', 'vliegtuigcabine', [0, 0, 190])],
     cues: [
-      { t: 0, prop: 'cabine', path: [[0, 0, 190], [duration * 45, 0, 190]], dur: duration },
+      {
+        t: 0,
+        prop: 'cabine',
+        path: [
+          [0, 0, 190],
+          [duration * 45, 0, 190],
+        ],
+        dur: duration,
+      },
       { t: round(who.at - 0.6), actor: 'tammo', face: 75 },
       { t: round(me.at + me.dur), actor: 'tammo', face: 0 },
     ],
@@ -71,7 +113,13 @@ function plane() {
       // from where the window is: what he sees in it
       seat(who.at - 0.5, 'cabine', [-0.4, 1.12, 1.24], [-0.82, 0.55, 1.14], 48),
     ],
-    fx: [sfx(0.1, 'vliegtuig_wind', 0.3), sfx(0.6, 'bell', 0.4), sfx(sun.at - 0.3, 'vliegtuig_stationair', 0.2), creator(who.at + who.dur + 0.2, 'tammo'), card(me.at, 2, 2.6)],
+    fx: [
+      sfx(0.1, 'vliegtuig_wind', 0.3),
+      sfx(0.6, 'bell', 0.4),
+      sfx(sun.at - 0.3, 'vliegtuig_stationair', 0.2),
+      creator(who.at + who.dur + 0.2, 'tammo'),
+      card(me.at, 2, 2.6),
+    ],
   });
 }
 
@@ -85,9 +133,18 @@ function flight() {
   const runway = { x: -78.08, y: 12069.45, dx: Math.cos(-0.68208), dy: Math.sin(-0.68208) };
   const along = (d, h) => [round(runway.x + runway.dx * d), round(runway.y + runway.dy * d), h];
   const legs = [
-    [[758, -24100, 80], [758, -23560, 80]],
-    [[-5300, -8600, 90], [-5080, -8180, 90]],
-    [[362, 275, 96], [430, 224, 96]],
+    [
+      [758, -24100, 80],
+      [758, -23560, 80],
+    ],
+    [
+      [-5300, -8600, 90],
+      [-5080, -8180, 90],
+    ],
+    [
+      [362, 275, 96],
+      [430, 224, 96],
+    ],
     [along(-200, 24), along(20, 3), along(120, 0.2), along(420, 0.2)],
   ];
   // the wheels only come out for Eelde
@@ -108,9 +165,19 @@ function flight() {
       dolly(starts[0], [782, -24038, 93], [782, -23498, 91], 'prop:kist0', 50),
       dolly(starts[1], [-5240, -8616, 104], [-5020, -8196, 102], 'prop:kist1', 50),
       dolly(starts[2], [430, 300, 105], [414, 300, 108], [213.81, 9.9, 62], 46),
-      cut(starts[3], along(150, 3.5).map((v, i) => round(v + [runway.dy * -52, runway.dx * 52, 0][i])), 'prop:kist3', 36),
+      cut(
+        starts[3],
+        along(150, 3.5).map((v, i) => round(v + [runway.dy * -52, runway.dx * 52, 0][i])),
+        'prop:kist3',
+        36,
+      ),
     ],
-    fx: [sfx(0.1, 'vliegtuig_toeren', 0.5), card(starts[2] + 0.5, 1, 4.6), sfx(starts[3] - 0.2, 'vliegtuig_gestel', 0.6), sfx(welcome.at - 0.4, 'vliegtuig_rol_asfalt', 0.6)],
+    fx: [
+      sfx(0.1, 'vliegtuig_toeren', 0.5),
+      card(starts[2] + 0.5, 1, 4.6),
+      sfx(starts[3] - 0.2, 'vliegtuig_gestel', 0.6),
+      sfx(welcome.at - 0.4, 'vliegtuig_rol_asfalt', 0.6),
+    ],
   });
 }
 
@@ -118,9 +185,21 @@ function flight() {
 function taxi() {
   const { lines, end } = speak('C00.2', 1, { 0: 0.3, 3: 0.8, 4: 2.2, 5: 2.4, 6: 2.4, 7: 2.4, 8: 1.2, 9: 2.4 });
   const duration = round(end + 2);
-  const nearest = ([x, y]) => route.reduce((best, p, i) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(route[best][0] - x, route[best][1] - y) ? i : best), 0);
-  const heading = (i) => Math.atan2(route[Math.min(route.length - 1, i + 3)][1] - route[i][1], route[Math.min(route.length - 1, i + 3)][0] - route[i][0]);
-  const turn = (i, [x, y]) => Math.atan2(Math.sin(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)), Math.cos(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)));
+  const nearest = ([x, y]) =>
+    route.reduce(
+      (best, p, i) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(route[best][0] - x, route[best][1] - y) ? i : best),
+      0,
+    );
+  const heading = (i) =>
+    Math.atan2(
+      route[Math.min(route.length - 1, i + 3)][1] - route[i][1],
+      route[Math.min(route.length - 1, i + 3)][0] - route[i][0],
+    );
+  const turn = (i, [x, y]) =>
+    Math.atan2(
+      Math.sin(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)),
+      Math.cos(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)),
+    );
   // the first stretch of road that drives towards a place from this near; else the point nearest to it
   const towards = (place, from, to) => {
     for (let i = 0; i < route.length - 3; i++) {
@@ -161,23 +240,36 @@ function taxi() {
     const dur = round((starts[i + 1] ?? duration) - starts[i]);
     let from = where;
     // the last stretch ends where the road ends
-    if (i === stretches.length - 1) for (let left = dur * speed; from > 0 && left > 0; from--) left -= Math.hypot(route[from][0] - route[from - 1][0], route[from][1] - route[from - 1][1]);
+    if (i === stretches.length - 1)
+      for (let left = dur * speed; from > 0 && left > 0; from--)
+        left -= Math.hypot(route[from][0] - route[from - 1][0], route[from][1] - route[from - 1][1]);
     const path = stretch(from, dur * speed);
     cues.push({ t: starts[i], prop: 'taxi', path, dur });
     // turned towards the thing he talks about, never further than over one's shoulder
     const yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.2;
     // from just behind the front seats, between them and low: the road, little roof, and both of them at the edges
     const eye = [-0.34, 0.04, 1.17];
-    shots.push(seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), 0.55], 66));
+    shots.push(
+      seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), 0.55], 66),
+    );
   });
   // he names the tower: up over the roof of the cab, where it stands clear of the houses
   {
     const named = lines[6];
     const cab = cues[3];
     const metres = (named.at - cab.t) * speed;
-    const i = cab.path.findIndex((point, n) => n > 0 && cab.path.slice(1, n + 1).reduce((sum, p, k) => sum + Math.hypot(p[0] - cab.path[k][0], p[1] - cab.path[k][1]), 0) >= metres);
+    const i = cab.path.findIndex(
+      (point, n) =>
+        n > 0 &&
+        cab.path
+          .slice(1, n + 1)
+          .reduce((sum, p, k) => sum + Math.hypot(p[0] - cab.path[k][0], p[1] - cab.path[k][1]), 0) >= metres,
+    );
     const [x, y] = cab.path[Math.max(1, i)];
-    const [ux, uy] = [(tower[0] - x) / Math.hypot(tower[0] - x, tower[1] - y), (tower[1] - y) / Math.hypot(tower[0] - x, tower[1] - y)];
+    const [ux, uy] = [
+      (tower[0] - x) / Math.hypot(tower[0] - x, tower[1] - y),
+      (tower[1] - y) / Math.hypot(tower[0] - x, tower[1] - y),
+    ];
     const from = (back, h) => [round(x - ux * back), round(y - uy * back), h];
     shots.push(crane(named.at - 0.2, from(14, 28), from(8, 40), [tower[0], tower[1], 55], 26));
     shots.push({ ...shots[3], t: round(named.at + named.dur + 0.3) });
@@ -198,7 +290,11 @@ function taxi() {
     props: [prop('taxi', 'taxi', [route[0][0], route[0][1], 0])],
     cues,
     shots,
-    fx: [sfx(0.1, 'auto_deur_dicht_1', 0.8), sfx(0.5, 'motor_auto_stationair', 0.5), sfx(duration - 1.2, 'auto_deur_open', 0.8)],
+    fx: [
+      sfx(0.1, 'auto_deur_dicht_1', 0.8),
+      sfx(0.5, 'motor_auto_stationair', 0.5),
+      sfx(duration - 1.2, 'auto_deur_open', 0.8),
+    ],
   });
 }
 
@@ -236,12 +332,36 @@ function arrival() {
       prop('doos3', 'doos', [3.4, 2.6, 0.42], 10, { low: true }),
     ],
     cues: [
-      { t: 0, prop: 'taxi', path: [[...kerb(-25), 0], [...kerb(-10.5), 0]], dur: 2.4 },
+      {
+        t: 0,
+        prop: 'taxi',
+        path: [
+          [...kerb(-25), 0],
+          [...kerb(-10.5), 0],
+        ],
+        dur: 2.4,
+      },
       { t: 0, actor: 'tammo', hide: true },
       { t: 2.6, actor: 'tammo', show: true },
-      { t: 5.9, actor: 'tammo', walk: [[7.2, 3.1], [5.2, 0.6]], speed: 1.7 },
+      {
+        t: 5.9,
+        actor: 'tammo',
+        walk: [
+          [7.2, 3.1],
+          [5.2, 0.6],
+        ],
+        speed: 1.7,
+      },
       { t: round(at(0)), actor: 'tessa', anim: 'wave' },
-      { t: round(at(2) - 1), prop: 'taxi', path: [[...kerb(-10.5), 0], [...kerb(10), 0]], dur: 5 },
+      {
+        t: round(at(2) - 1),
+        prop: 'taxi',
+        path: [
+          [...kerb(-10.5), 0],
+          [...kerb(10), 0],
+        ],
+        dur: 5,
+      },
       { t: round(at(4)), actor: 'tessa', anim: 'hips' },
       { t: round(at(lines.length - 1)), actor: 'tessa', anim: 'point' },
     ],
@@ -255,7 +375,10 @@ function arrival() {
     ],
     fx: [
       card(0.5, 4, 2.6),
-      sfx(2.3, 'auto_deur_dicht_2', 0.9), sfx(3.0, 'stap_klinkers', 0.6), sfx(3.5, 'stap_klinkers', 0.6), sfx(4.0, 'stap_klinkers', 0.6),
+      sfx(2.3, 'auto_deur_dicht_2', 0.9),
+      sfx(3.0, 'stap_klinkers', 0.6),
+      sfx(3.5, 'stap_klinkers', 0.6),
+      sfx(4.0, 'stap_klinkers', 0.6),
       card(at(0) + 0.2, 3, 2.8),
       creator(at(1) + lines[1].dur + 0.2, 'anita'),
       card(end + 0.6, 5, 3.4),
@@ -265,5 +388,16 @@ function arrival() {
 }
 
 const cutscenes = [plane(), flight(), taxi(), arrival()];
-fs.writeFileSync(here('cutscenes.act0.json'), '{"format":1,"cutscenes":[\n' + cutscenes.map((c) => JSON.stringify(c)).join(',\n') + '\n]}\n');
-for (const c of cutscenes) console.log(c.id, c.duration, c.fx.filter((f) => f.fx === 'creator').map((f) => `${f.kind}@${f.t}`).join(' '));
+fs.writeFileSync(
+  here('cutscenes.act0.json'),
+  '{"format":1,"cutscenes":[\n' + cutscenes.map((c) => JSON.stringify(c)).join(',\n') + '\n]}\n',
+);
+for (const c of cutscenes)
+  console.log(
+    c.id,
+    c.duration,
+    c.fx
+      .filter((f) => f.fx === 'creator')
+      .map((f) => `${f.kind}@${f.t}`)
+      .join(' '),
+  );
