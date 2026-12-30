@@ -1,10 +1,11 @@
 // Maakt scripts/tts_jobs_stad_16_12.json: de inspreeklijst van h3-euroborg en h3-oosterhaven (Siebe Lubbers, Wobbe Reitsma, #1383)
 // uit game/storydata/script.json. Tammo en Tessa (stem Anita) blijven in hun bestaande stem; de nieuwe stemmen staan in tts_cast.mjs (STAD_CAST).
 // Gebruik: node scripts/tts_jobs_stad_16_12_maak.mjs, dan python scripts/tts_lines.py --jobs scripts/tts_jobs_stad_16_12.json --rpm 100 --budget 0.5
+import { sharedData } from './lib/shareddata.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DUO, STAD_CAST } from './tts_cast.mjs';
-const data = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL(`../${sharedData('storydata/script.json')}`, import.meta.url), 'utf8'));
 const IDS = ['h3-euroborg', 'h3-oosterhaven'];
 const STEMMEN = {
   ...STAD_CAST,

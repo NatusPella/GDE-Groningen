@@ -1,9 +1,10 @@
 // Maakt scripts/tts_jobs_verhaal_072.json: de inspreeklijst van de Westerkwartier-stappen (h7-rotonde, h7-pannenkoekenschip, h7-houtwal, #1384)
 // uit game/storydata/script.json. Alleen een lijst: geen opnames, de coördinator draait de TTS (python scripts/tts_lines.py --jobs scripts/tts_jobs_verhaal_072.json --dry-run).
 // Gebruik: node scripts/tts_jobs_verhaal_072_maak.mjs
+import { sharedData } from './lib/shareddata.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const data = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL(`../${sharedData('storydata/script.json')}`, import.meta.url), 'utf8'));
 const IDS = ['h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal'];
 const STEMMEN = {
   Tammo: { voice: 'Orus', who: 'jonge Nederlandse man, droog en deadpan', tag: 'droog, deadpan' },

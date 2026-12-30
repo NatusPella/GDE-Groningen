@@ -11,6 +11,7 @@
 //      poort die teller over met een SKIP-regel in plaats van te falen.
 // Een nieuwe teller in een spec hoort in TELLERS te staan; een patroon dat niets meer vindt is een
 // fout, zodat een herschreven spec de controle niet stil uitzet.
+import { sharedData } from './lib/shareddata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -41,7 +42,7 @@ const moduleAt = async (repo, f) => {
 };
 
 const scriptData = (repo) => {
-  const t = read(repo, 'game/storydata/script.json');
+  const t = read(repo, sharedData('storydata/script.json', repo));
   if (t === null) return null;
   try {
     const d = JSON.parse(t);
