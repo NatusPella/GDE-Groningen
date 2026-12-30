@@ -32,6 +32,11 @@ internal static class VerifyNets
         int edge = 0, chain = 0;
         List<Row> lights = [], autos = [], nodes = [];
         int light = 0, auto = 0, node = 0, junctionNodes = 0;
+        var gates = new List<LevelCrossings.Gate>();
+        List<Row>? crossings = null;
+        var crossing = 0;
+        List<List<object?>>? net = null;
+        var netted = 0;
         foreach (var line in lines)
         {
             var tab = line.IndexOf('\t');
@@ -74,6 +79,15 @@ internal static class VerifyNets
                     junctionNodes += nodes.Count;
                     Same("junction counts", new Row { ["nodes"] = (double)nodes.Count, ["auto"] = (double)autos.Count, ["lights"] = (double)lights.Count }, data);
                     break;
+                case "gate":
+                    var g = (Row)Json.Parse(data)!;
+                    gates.Add(LevelCrossings.Gate.Of((double)g["x"]!, (double)g["y"]!, (Row)g["tags"]!));
+                    break;
+                case "crossing":
+                    crossings ??= LevelCrossings.Build(gates, rails, roads);
+                    Same($"crossing {crossing}", crossings.ElementAtOrDefault(crossing++), data);
+                    break;
+                case "net": Same($"net {netted}", (net ??= NavRows.RoadNet(roads)).ElementAtOrDefault(netted++), data); break;
                 case "rail": rails.Add((Row)Json.Parse(data)!); break;
                 case "coast": Same($"coast {shore}", Coast().ElementAtOrDefault(shore++), data); break;
                 case "border":
@@ -83,6 +97,8 @@ internal static class VerifyNets
                 case "railline": Same($"track {track}", Tracks().ElementAtOrDefault(track++), data); break;
                 case "totals":
                     Same("totals", new Row { ["coast"] = (double)Coast().Count, ["rails"] = (double)rails.Count }, data);
+                    Same("crossing count", (double)(crossings?.Count ?? 0), crossing.ToString());
+                    Same("net count", (double)(net?.Count ?? 0), netted.ToString());
                     Same("track count", (double)Tracks().Count, track.ToString());
                     break;
             }

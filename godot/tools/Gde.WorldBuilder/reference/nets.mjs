@@ -6,6 +6,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import * as WB from '../../../../game/js/worldbuilder.js';
 import { edgeRows, globalChains } from '../../../../game/js/navgraph.js';
+import { buildLevelCrossings } from '../../../../scripts/world/stad_spoor.mjs';
+import { levelCrossingKind } from '../../../../game/js/roadrules.js';
+import { encodeRoadNet } from '../../../../game/js/roadgraph.js';
 import { snapSignals, junctionsOf } from '../../../../scripts/world/junction_tiles.mjs';
 import { collectFarNodes, finishFarProps } from '../../../../scripts/world/farprops.mjs';
 import { edgeFromOsm } from '../../../../game/js/worldedge.js';
@@ -22,6 +25,7 @@ const line = (kind, v) => fs.writeSync(fd, `${kind}\t${typeof v === 'string' ? v
 
 const far = { turbines: new Map(), towers: new Map(), lines: new Map() };
 const roads = [];
+const gates = [];
 const rails = [];
 const coast = new Map();
 for (const [at, dir] of dirs.entries())
@@ -32,6 +36,13 @@ for (const [at, dir] of dirs.entries())
     collectFarNodes(elements, far);
     for (const el of elements) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
     if (withRoads.includes(name.slice(0, -8))) {
+      for (const el of elements)
+        if (el.type === 'node' && el.tags && el.tags.railway === 'level_crossing' && el.lat !== undefined) {
+          const p = wgsToWorld(el.lat, el.lon);
+          p.kind = levelCrossingKind(el.tags);
+          gates.push(p);
+          line('gate', { x: p[0], y: p[1], tags: el.tags });
+        }
       // the junction model of the pack; every 11th road is lifted, so graded nodes occur too
       const feats = [];
       for (const el of elements) for (const f of WB.fromOsm(el, { signs: true })) if (f.kind === 'roads' || f.kind === 'furniture') feats.push(f);
@@ -68,6 +79,8 @@ for (const r of rails) line('rail', r);
 // the city's cover and track are made up here: a disc, and every 7th way standing in for its own rails
 const inside = (x, y) => Math.hypot(x, y) < 2500;
 for (const l of railLines(rails, inside, rails.filter((_, i) => i % 7 === 0).map((r) => r.pts))) line('railline', l);
+for (const c of buildLevelCrossings(gates, rails, roads)) line('crossing', c);
+for (const e of encodeRoadNet(roads).roads) line('net', e);
 line('totals', { coast: edge.coast.length, rails: rails.length });
 fs.closeSync(fd);
 console.log(`${roads.length} roads, ${edges.length} edges, ${chains.length} chains, ${far.turbines.size} turbines, ${far.towers.size} towers`);

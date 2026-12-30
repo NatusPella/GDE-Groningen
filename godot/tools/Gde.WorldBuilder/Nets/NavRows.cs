@@ -50,6 +50,41 @@ internal static class NavRows
         return rows;
     }
 
+    // roadgraph.js KIND_OF_TYPE
+    private static readonly Dictionary<string, int> KindOfType = new(StringComparer.Ordinal)
+    {
+        ["motorway"] = 1, ["motorway_link"] = 2, ["trunk"] = 3, ["trunk_link"] = 2, ["primary"] = 3, ["primary_link"] = 2,
+        ["secondary"] = 4, ["secondary_link"] = 2, ["tertiary"] = 5, ["tertiary_link"] = 2, ["unclassified"] = 6,
+        ["residential"] = 7, ["living_street"] = 7,
+    };
+
+    /// <summary>encodeRoadNet of roadgraph.js: per car road [kind, width in dm, flags, then steps in decimetres].</summary>
+    public static List<List<object?>> RoadNet(IEnumerable<Row> roads)
+    {
+        var result = new List<List<object?>>();
+        foreach (var r in roads)
+        {
+            var points = (List<object?>)r["pts"]!;
+            if (r.Str("type") is not { } type || !KindOfType.TryGetValue(type, out var kind) || points.Count < 2) continue;
+            var width = r.Dbl("width") is { } w && w != 0 ? w : 5;
+            var entry = new List<object?>
+            {
+                (double)kind, JsMath.Round(width * 10),
+                (double)((Js.Truthy(r.Get("oneway")) ? 1 : 0) | (Js.Truthy(r.Get("bridge")) ? 2 : 0)),
+            };
+            double px = 0, py = 0;
+            foreach (List<object?> p in points.Cast<List<object?>>())
+            {
+                double x = JsMath.Round((double)p[0]! * 10), y = JsMath.Round((double)p[1]! * 10);
+                entry.Add(x - px);
+                entry.Add(y - py);
+                (px, py) = (x, y);
+            }
+            result.Add(entry);
+        }
+        return result;
+    }
+
     private static (double, double) NodeKey(object? p)
     {
         var list = (List<object?>)p!;

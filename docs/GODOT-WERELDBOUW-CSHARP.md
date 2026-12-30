@@ -97,7 +97,8 @@ plattegrond, zodat elke tak van de regels loopt.
 
 P10, eerste deel (windmolens, hoogspanningsmasten, de wegenranden met hoofdwegketens, `edgeFromOsm`, `borderLines` en
 `railLines`; de stadsdekking en het stadsspoor zijn in de referentie nagemaakt). Gemeten op 29-12: alle pakken
-voor de masten en molens, twee pakken (14.247 wegen) voor de randen, ketens, spoorlijnen en het kruispuntmodel (6.631 knopen), 0 verschillen:
+voor de masten en molens, twee pakken (14.247 wegen) voor de randen, ketens, spoorlijnen, overwegen, het wegennet en het kruispuntmodel (6.631 knopen), 86.326 regels,
+0 verschillen:
 
 ```bash
 node .../reference/nets.mjs .scr/nets.txt <data/cache/province> <data/cache/province-drenthe>
@@ -128,7 +129,7 @@ genoemde bestanden; neem getallen en volgorde letterlijk over.
 | P7 | hoogteprofielen van wegen, spoor en bruggen | `province_profile.mjs`, `profile.mjs`, `railprofile.mjs`, `roadprofile.js`, `bridgededupe.mjs`, `bridge_audit.mjs`, `ring_elevation.mjs`, `road_seams.mjs`, `elevation.js`, `deckterrain.js`, `railvalley.js` | P3 | om (`Profile/`) |
 | P8 | terrein: AHN-rasters en masker | `terrain.mjs`, `relief.mjs`, `reliefmask.mjs`, `terrainraster.js` | P2 | om (`Terrain/`) |
 | P9 | bomen volgens regels; meubilair volgens regels maakt het spel zelf en staat niet in de tegels | `builderhooks.js`, `greenery.js`, `treeplacement.js`, `canopy_trees.mjs`, `greenery.mjs` (`gameplayClearings`) | P3 | om (`Trees/`); zonder de meetvariant `--bomen-oud` |
-| P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | deels: `farprops.mjs`, de bouwhelft van `navgraph.js`, de kust, landsgrenzen, het spoor buiten de stad en het kruispuntmodel (`junction_tiles.mjs`, met zijn deel van `junctions.js`) om (`Nets/`); de rest open |
+| P10 | netwerken en de globale laag | `junctions.js`, `junction_tiles.mjs`, `navgraph.js`, `roadgraph.js`, `wayfinding.js`, `stad_spoor.mjs` (overwegen), `worldedge.js`, `cityroutes.mjs`, `farprops.mjs`, `corridor.mjs`, `province_map.mjs` (PNG) | P3, P7 | deels: `farprops.mjs`, de bouwhelft van `navgraph.js`, de kust, landsgrenzen, het spoor buiten de stad, het kruispuntmodel (`junction_tiles.mjs`, met zijn deel van `junctions.js`), de overwegen (`buildLevelCrossings`) en het wegennetbestand (`encodeRoadNet`) om (`Nets/`); open: `roadsigns/wayfinding.js`, `province_map.mjs`, `corridor.mjs`, de stadshelft van `stad_spoor.mjs`, `corridorrail.js` |
 | P11 | tegels en de provincie samenstellen, `index*.json`, `verify-world` | `build_corridor.mjs`, `build_province.mjs`, `merge_overlays.mjs`, `poilagen.mjs`, `poisections.js`, `bezit_index.mjs`, `bakedao.js` | P4-P10 | open |
 | P12 | de stad | `pack_tiles.mjs`, `stad_laag.mjs`, `stad_cache.mjs`, `stad_file.mjs`, `citycover.mjs`, `stad_wegen.mjs`, `stad_na.mjs`, `gemeente_meubilair.mjs`, `furniture.mjs`, `mapdata.js`, `museumplan.js`, `roofwings.js`, `perrons.mjs`, `lanes.js`, `corridorrail.js` | P5-P10 | open |
 | P13 | omschakelen: `bake.sh`, `play.sh`, `godot-pakket.yml` bouwen met C#; Baker gebruikt `Gde.WorldBuilder` voor tegels en `JsMath` | `desktop/build.mjs` (`packWorld`) | alles | open |

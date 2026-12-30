@@ -18,6 +18,21 @@ internal static partial class SpeedLimit
         ["nl:zone60"] = 60, ["nl:living_street"] = 15, ["nl:bicycle_road"] = 30, ["nl:zone15"] = 15, ["walk"] = 15, ["nl:walk"] = 15,
     };
 
+    /// <summary>roadrules.js roadLimitKmh without a context: the tagged value, else the default of the road type; unlike
+    /// <see cref="Legal"/> it guesses nothing from the traffic speed.</summary>
+    public static double Posted(LimitTags road)
+    {
+        if (road.Cat.Length > 0 ? road.Cat is not ("major" or "normal" or "minor") : road.Type.Length == 0) return 0;
+        double limit = road.Forward.Length > 0 && Parse(road.Forward) is { } f ? f : road.Max != 0 ? road.Max : road.MaxSpeed > 0 ? road.MaxSpeed : 0;
+        foreach (var (value, condition) in Conditions(road.Conditional))
+        {
+            if (Parse(value) is not { } v || v == 0 || !Holds(condition)) continue;
+            limit = v;
+            break;
+        }
+        return limit != 0 ? limit : Default(road.Type, road.Kom is 0 or 1 ? road.Kom != 0 : null, road.Zone);
+    }
+
     public static int Legal(LimitTags road)
     {
         static int Round5(double kmh) => kmh >= MinimumKmh ? (int)JsMath.Round(kmh / 5) * 5 : 0;
