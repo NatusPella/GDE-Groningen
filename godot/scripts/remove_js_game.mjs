@@ -129,7 +129,7 @@ if (broken.length) throw new Error(`nog gebruikt maar niet te bewaren: ${broken.
 const literal = /"game",\s*"(data|storydata)"|(\.\.\/|"|')game\/(data|storydata)\/|"game",\s*"[\w.]+\.json"/;
 const oldPlace = tracked.filter((f) => /^godot\/(src|tests|tools)\/.*\.(cs|csproj)$/.test(f) && exists(f))
   .flatMap((f) => read(f).split('\n').map((line, i) => [`${f}:${i + 1}`, line]))
-  .filter(([, line]) => literal.test(line) && !/^\s*(\/\/|<!--)/.test(line) && !/Exists\(|bridge_fixes/.test(line))
+  .filter(([, line]) => literal.test(line) && !/^\s*(\/\/|<!--)/.test(line) && !/Exists\(|bridge_fixes|foreach \(var old in/.test(line))
   .map(([at]) => at);
 if (oldPlace.length) console.log(`leest nog uit game/ (gebruik Gde.World.SharedData): ${oldPlace.join(', ')}`);
 if (dry) process.exit(0);
