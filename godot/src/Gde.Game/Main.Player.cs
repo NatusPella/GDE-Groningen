@@ -93,7 +93,6 @@ public partial class Main
         _cameraYaw = AlongHomeFront;
         _walker.Rotation = new Vector3(0, (float)_heading, 0);
         (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
-        _startedOut |= OpeningAtDoor;
         _session.Vehicles.Spawn("escapade", HomeStart.CarX, HomeStart.CarY, HomeStart.CarAngle);
         _session.Simulation.Enqueue(new MoveCommand(Me, Focus, HomeStart.WalkAngle));
     }
@@ -503,7 +502,6 @@ public partial class Main
         _retry = null;
         ForgetLastGame();
         _wakeInside = true;
-        _startedOut |= OpeningAtDoor;
         _openingFilms = false;
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;

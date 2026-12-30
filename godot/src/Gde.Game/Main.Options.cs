@@ -227,6 +227,8 @@ public partial class Main
     {
         if (_startedOut || _noFilms || _hud is null || _hud.Title is not null || _hud.MenuOpen || (_director?.Playing ?? false) || _room is null) return;
         _startedOut = true;
+        // in the opening, carrying the boxes in is the player's own first step (a joiner too)
+        if (OpeningAtDoor) return;
         var flat = Gde.Game.Street.HomePages.Flat;
         if (!_driving && Math.Abs(x - flat.X) < 6 && Math.Abs(y - flat.Y) < 6 && _session.Police.Status(Me).Stars == 0) _room.Show(Me);
     }
