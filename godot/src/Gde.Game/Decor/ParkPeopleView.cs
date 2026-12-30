@@ -16,7 +16,7 @@ public sealed partial class ParkPeopleView(
 {
     private const double TrainRadius = 150, Ring = 9, Pace = 2.4;
     private const int MostSquads = 6, MostSupporters = 60;
-    private readonly CharacterRenderer _people = CharacterRenderer.Create();
+    private readonly CharacterRenderer _people = CharacterRenderer.CreateStreet(Characters.StreetChannel.ParkPeople);
     private readonly List<VillagePark> _near = [];
     private readonly List<(double X, double Y, int Players, int Seed)> _squads = [];
     private readonly List<(double X, double Y, double Facing, int Seed)> _supporters = [];

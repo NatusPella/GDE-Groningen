@@ -11,7 +11,7 @@ public sealed partial class BoardingView(GameSession session, TransitScene scene
     private const double Reach = 90, Every = 1;
     private const int MostStops = 8, MostWaiting = 3, MostOff = 3;
 
-    private readonly CharacterRenderer _people = CharacterRenderer.Create();
+    private readonly CharacterRenderer _people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Boarding);
     private readonly List<(double X, double Y, double AlongX, double AlongY)> _stops = [];
     private readonly BusView[] _buses = new BusView[16];
     // when each standing vehicle was first seen standing

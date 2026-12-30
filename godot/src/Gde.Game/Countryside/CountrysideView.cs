@@ -83,7 +83,7 @@ public partial class CountrysideView : Node3D
         // a field is watched from further off than a yard: no plough or farmer that pops in
         AddChild(_gear = new TractorGearView { Reach = 300 });
         _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
-        AddChild(_people = CharacterRenderer.Create());
+        AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Countryside));
         // the models of the animals now, not when the first cow of a kind comes into view
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
     }

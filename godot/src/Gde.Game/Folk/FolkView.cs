@@ -23,7 +23,7 @@ public sealed partial class FolkView(GameSession session, PlayerId me, Func<Text
         [new("f7a8cf"), new("c99ae6"), new("f7a8cf"), new("9fd4f2")],
     ];
 
-    private readonly CharacterRenderer _people = CharacterRenderer.Create();
+    private readonly CharacterRenderer _people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Folk);
     private readonly TicketPages _tickets = new(session, texts) { Me = me };
     private readonly Dictionary<int, Node3D> _machines = [];
     private readonly Node3D[] _props = new Node3D[StreetFolk.Count];

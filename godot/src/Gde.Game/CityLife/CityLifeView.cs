@@ -164,7 +164,7 @@ public sealed partial class CityLifeView : Node3D
 
     private void DrawHosts(double delta, WorldPos focus, double ox, double oy)
     {
-        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        if (_people is null) AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.CityLife));
         _people.Begin();
         var n = 0;
         foreach (var village in _data.Villages)

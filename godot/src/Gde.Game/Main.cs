@@ -259,6 +259,8 @@ public partial class Main : Node3D
             if (Guest)
             {
                 SimulateGuest(delta);
+                if (SeatOf(Me) is { Seat: 0 } own)
+                    _session.Bystanders.Detect(Me, own.Vehicle.Spec, own.Vehicle.Position.X, own.Vehicle.Position.Y, own.Vehicle.Heading, own.Vehicle.Speed, Send);
                 WatchTrips(_guestEvents);
             }
             else if (!_trailerHeld && !PointsHold) Simulate(delta);
@@ -327,6 +329,10 @@ public partial class Main : Node3D
         var json = JsonSerializer.Serialize(_stats!.Report(_loadSeconds, _streamer.WorstUploadMs, _streamer.LoadedTiles), new JsonSerializerOptions { WriteIndented = true });
         GD.Print(json);
         GD.Print(FrameProbe.Report());
+        var bikes = 0;
+        foreach (var vehicle in _session.Traffic.Vehicles)
+            if (vehicle.Kind == Gde.Traffic.VehicleKind.Bike) bikes++;
+        GD.Print($"crowd: {_walkerCount} walkers, {bikes} bikes");
         if (_report is not null) File.WriteAllText(_report, json);
         Quit();
     }

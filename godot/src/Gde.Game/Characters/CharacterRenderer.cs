@@ -86,6 +86,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         /// <summary>The last blow: which way it threw and how.</summary>
         public Vector2 Blow;
         public RagdollKind BlowKind = RagdollKind.Collapse;
+        public bool Struck;
         public float BlowAge = 10, Using;
         /// <summary>What this walker has on or with them for the weather.</summary>
         public Gear Gear;
@@ -451,9 +452,38 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
 
+    /// <summary>
+    /// Set for a renderer of people who stand in the street and are not simulated: cars hit them. The channel keeps
+    /// the ids of the different views apart and must be the same on every computer.
+    /// </summary>
+    public static Gde.Breakables.BystanderSystem? Cars { get; set; }
+
+    /// <summary>0 for people no car can reach (indoors, a film, a preview).</summary>
+    public StreetChannel Channel { get; set; }
+
+    /// <summary>A renderer for people who stand or walk in the street.</summary>
+    public static CharacterRenderer CreateStreet(StreetChannel channel)
+    {
+        var renderer = Create();
+        renderer.Channel = channel;
+        return renderer;
+    }
+
     /// <summary>A person of this tick. Heading as the simulation has it: radians, 0 east, towards positive Y.</summary>
     public void Set(long id, WorldPos position, double heading, double speed, int seed, AgeGroup age = AgeGroup.Adult, CharacterAction action = CharacterAction.Move)
     {
+        Gde.Breakables.Bystander hit = default;
+        var struck = false;
+        if (Channel != StreetChannel.None && Cars is { } cars)
+        {
+            var key = (long)Channel << 56 ^ id;
+            cars.Present(key, position.X, position.Y);
+            if (struck = cars.TryHit(key, out hit))
+            {
+                if (hit.Speed >= Gde.Pedestrians.PedestrianSystem.HitMinSpeed) (action, speed) = (CharacterAction.Down, 0);
+                else position = position with { X = hit.X, Y = hit.Y };
+            }
+        }
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
         person.Felt = null;
@@ -467,6 +497,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             (person.Seed, person.Age, person.Cast) = (seed, age, null);
         }
         else Update(person, position, heading, speed, seed, age, action);
+        if (struck && action == CharacterAction.Down && !person.Struck) Blow(person, hit.Nx, hit.Ny, DamageKind.Vehicle);
+        person.Struck = struck && action == CharacterAction.Down;
         person.Seen = _tick;
     }
 

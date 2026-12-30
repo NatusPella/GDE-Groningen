@@ -281,6 +281,8 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
             v.X -= nx * depth;
             v.Y -= ny * depth;
             if (vn > 0) Collision.SetVelocity(v, vx - nx * vn * 1.2, vy - ny * vn * 1.2);
+            // what does not give way costs bodywork, as a wall does
+            if (vn > 1.5) vehicles.Bump(v, Math.Min(25, (vn - 1.5) * 2), context);
         }
     }
 

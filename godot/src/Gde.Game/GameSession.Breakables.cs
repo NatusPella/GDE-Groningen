@@ -11,11 +11,15 @@ public sealed partial class GameSession
 {
     public BreakableSystem Breakables { get; private set; } = null!;
 
+    /// <summary>Everybody who is only drawn, for the cars.</summary>
+    public BystanderSystem Bystanders { get; private set; } = null!;
+
     private void AddBreakables()
     {
         var field = new PropField();
         Simulation.Add(Breakables = new BreakableSystem(Vehicles, field) { Traffic = Traffic });
         Simulation.Add(new KnockOverPay(Economy.Wallet));
+        Simulation.Add(Bystanders = new BystanderSystem(Vehicles));
         Pedestrians.Props = Breakables;
         Traffic.Standing = Vehicles;
         AddClosureBars(field);
