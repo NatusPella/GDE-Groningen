@@ -84,8 +84,12 @@ public static class PoliceRules
     public const double CameraRadius = 6, CameraCooldown = 15, CameraFlatLimitKmh = 60;
 
     // arrest (police.js)
-    public const double FootBustRange = 1.5, FootBustMaxSpeed = 3.4, FootBustTime = 1;
-    public const double CarBustMaxSpeed = 2, CarBustCarRange = 6, CarBustCopRange = 4.1, CarBustTime = 2;
+    // An arrest is telegraphed (a warning at once, a bar that fills) and leaves time to run: the JavaScript game took
+    // one second on foot, which felt like no chance at all (owner, 29-12).
+    public const double FootBustRange = 1.5, FootBustMaxSpeed = 3.4, FootBustTime = 3;
+    public const double CarBustMaxSpeed = 2, CarBustCarRange = 6, CarBustCopRange = 4.1, CarBustTime = 3.5;
+    /// <summary>The warning comes once the grip holds this long, and not again within the pause.</summary>
+    public const double BustWarnAfter = 0.15, BustWarnPause = 6;
 
     /// <summary>A fine per star, never more than a fifth of what you carry (economy.js bustFine), scaled by difficulty.</summary>
     public static long BustFine(int stars, long money, double factor = 1)

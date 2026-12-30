@@ -53,6 +53,8 @@ public sealed class UiSystems
     public Func<bool>? InSession { get; init; }
     /// <summary>The hints option of this save; own leaves the device setting.</summary>
     public Func<Gde.Challenge.Choice>? HintChoice { get; init; }
+    /// <summary>Whether the card that shows how something works is up.</summary>
+    public Func<bool>? Explaining { get; init; }
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>
     public Func<bool>? Guest { get; init; }
     /// <summary>A test or screenshot run: it never saves by itself over the games of the player.</summary>

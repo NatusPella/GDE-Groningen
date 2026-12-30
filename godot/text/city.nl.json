@@ -14,6 +14,7 @@
   "city.mugging.money_back": "Portemonnee terug",
   "city.greet.nobody": "Er is niemand dichtbij om te groeten.",
   "city.greet.helped": "Je helpt iemand overeind.",
+  "city.greet.ignored": "Er wordt niet teruggegroet. Met een betere naam in de buurt gaat dat beter.",
   "city.arrest.small": "Staande gehouden",
   "city.arrest.title": "Opgepakt",
   "city.arrest.line": "De agent schrijft een bon uit.",

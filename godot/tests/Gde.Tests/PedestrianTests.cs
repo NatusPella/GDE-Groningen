@@ -86,11 +86,25 @@ public static class PedestrianTests
         return w.Views().FirstOrDefault(v => v.Line?.Id is { } id && (id.StartsWith("ped.greet.") || id.StartsWith("ped.chat.") || id.StartsWith("ped.stare."))).Line?.Id;
     }
 
+    private static bool Ignored(double factor)
+    {
+        var w = Make();
+        w.Env.Greet = factor;
+        w.Run(4);
+        var near = w.Views().First(v => v.Line is null);
+        w.Move(1, near.X + 1, near.Y);
+        w.Run(0.1);
+        w.Sim.Enqueue(new GreetCommand(new PlayerId(1)));
+        w.Sim.Step();
+        return w.Sim.LastEvents.OfType<GreetingIgnored>().Any();
+    }
+
     [Test]
     public static void ReputationDecidesWhetherPeopleAnswerOrStare()
     {
         Check.That(Greeted(_ => { }) is not null, "an ordinary name gets an answer");
         Check.That(Greeted(e => e.Greet = 0) is null, "a poor name is ignored");
+        Check.That(Ignored(0) && !Ignored(1), "being ignored is said");
         Check.That(Greeted(e => e.Stare = 1)?.StartsWith("ped.stare.") == true, "a bad name is stared at");
     }
 

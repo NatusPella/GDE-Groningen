@@ -228,6 +228,7 @@ public partial class Main
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             HintChoice = () => _session.Profile.Options(Me).Hints,
+            Explaining = () => _explain?.Showing ?? false,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             ReloadChoices = () =>

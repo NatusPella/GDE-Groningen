@@ -107,6 +107,9 @@ public partial class CityView : Node3D
                 if (!e.Answered) _hud.Say("city.greet.nobody");
                 else if (Compliment?.Invoke(focus) is { } praise) _hud.SayText(praise);
                 break;
+            case GreetingIgnored e when e.Player == _me:
+                _hud.Say("city.greet.ignored");
+                break;
             case WalkerHelped e when e.Player == _me:
                 _hud.Say("city.greet.helped");
                 break;
