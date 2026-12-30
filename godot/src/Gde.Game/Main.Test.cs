@@ -12,7 +12,7 @@ namespace Gde.Game;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (visit:plan and room:name show a home or a room of the story, inside:kind or inside:hall/id walks into a building)
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
-/// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
+/// clock; --hero=tessa plays them as Tessa; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
 /// --cam=x,y,up,yaw,pitch holds the camera;
 /// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
@@ -73,6 +73,8 @@ public partial class Main
         _riderDir = args.GetValueOrDefault("--riders");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
+        _outfit = args.GetValueOrDefault("--outfit");
+        _asTessa = args.GetValueOrDefault("--hero") == "tessa";
         if (args.TryGetValue("--cam", out var cam))
             _cams = [.. cam.Split(';').Select(one => one.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray())];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
@@ -293,9 +295,36 @@ public partial class Main
 
     private int _filmWaits, _filmTries;
 
+    // --outfit=pieces/pieces dresses Tammo / Tessa for the pictures ("bouwhelm.geel+rugzak.zwart/zonnehoed.geel")
+    private string? _outfit;
+
+    // --hero=tessa plays the films as Tessa instead of Tammo
+    private bool _asTessa;
+
+    private void WearTestOutfit()
+    {
+        if (_asTessa)
+        {
+            _asTessa = false;
+            _session.Story.SetTessa(Me, true);
+            Send(new Gde.Wardrobe.ChooseHeroCommand(Me, Gde.Wardrobe.Hero.Anita));
+        }
+        if (_outfit is not { } asked) return;
+        _outfit = null;
+        var wanted = asked.Split('/');
+        var own = Characters.CharacterRenderer.Leads!;
+        Characters.CharacterRenderer.Leads = hero =>
+        {
+            var was = own(hero);
+            var pieces = wanted[Math.Min((int)hero, wanted.Length - 1)].Split('+');
+            return new Characters.PersonStyle(was.Female, was.HairStyle, was.Skin, was.Hair, was.Cover, was.Height, was.Width, pieces, was.Eyes);
+        };
+    }
+
     private void ShootFilms()
     {
         var id = _films.Peek();
+        WearTestOutfit();
         // pictures of a film show it where the story plays it, wherever the player of the run stands
         _director!.AtPlace = true;
         // the return scenes (return.f1-pan) are made on the spot; the library of films does not hold those
@@ -353,7 +382,8 @@ public partial class Main
             if (_filmFrames < 40) return;
             Directory.CreateDirectory(_shots!);
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
-            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s {_director.Complaint}");
+            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s {_director.Complaint} {_director.WrongClothes}");
+            if (_director.WrongClothes is { Length: > 0 } wrong) GD.PushError($"film {id}: {wrong}");
         }
         do _filmShot++; while (_filmShot < film.Shots.Length && !Wanted(_filmShot, film.Shots.Length));
         if (_filmShot < film.Shots.Length)

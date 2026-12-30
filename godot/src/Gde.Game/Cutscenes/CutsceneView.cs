@@ -1,3 +1,4 @@
+using Gde.Anim;
 using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game;
@@ -72,11 +73,8 @@ public partial class CutsceneView : Node3D
         AddChild(_rim);
         AddChild(_fill);
         AddChild(Camera);
-        for (var i = 0; i < def.Actors.Length; i++)
-        {
-            var shirt = new Color(def.Actors[i].Shirt);
-            people.Dress(Cast + i, shirt, new Color(0.14f, 0.16f, 0.24f));
-        }
+        // nobody is dressed here: Tammo and Tessa wear what the player chose, the people of the story their own
+        // clothes and a passer-by their own look; a fixed kit over all of them made everyone the same (#1659)
     }
 
     private List<(double X, double Y)>? _walked;
@@ -136,7 +134,7 @@ public partial class CutsceneView : Node3D
             {
                 "walk" or "run" => CharacterAction.Move,
                 // sits still while speaking: the gestures of the talking clip look like a knot of hands up close
-                "rest" => CharacterAction.Move,
+                "rest" or "carry" => CharacterAction.Move,
                 "wave" => CharacterAction.Wave,
                 "phone" => CharacterAction.Phone,
                 "clap" => CharacterAction.Clap,
@@ -157,15 +155,61 @@ public partial class CutsceneView : Node3D
                 action = pose.Anim == "ride" ? CharacterAction.Passenger : action == CharacterAction.Talk ? CharacterAction.SitTalk : CharacterAction.Sit;
             }
             if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
+            var carried = _choreography.Carried(i, t);
+            CarryHold? hold = carried is { } item ? Carrying.Of(_def.Props[item].Kind) : null;
+            // full hands do not gesture; a free hand may still phone or wave
+            if (hold is not null && action is not (CharacterAction.Move or CharacterAction.Sit or CharacterAction.Passenger)
+                && !(hold != CarryHold.Both && action is CharacterAction.Phone or CharacterAction.Wave or CharacterAction.LookAround))
+                action = seated ? CharacterAction.Sit : CharacterAction.Move;
             _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
-            if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
+            if (CharacterRenderer.FigureFor(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
+            // the arms that go with what is held; a hanging thing wants a hanging arm
+            if (hold == CarryHold.Both) _people.Busy(Cast + i, UpperAction.Carry, bare: true);
+            else if (hold == CarryHold.Hand && action is not (CharacterAction.Phone or CharacterAction.Wave)) _people.Busy(Cast + i, UpperAction.Umbrella, bare: true);
             _people.Watch(Cast + i, (float)pose.Gaze);
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
             else if (Reacting(t, i) && _heard is { } heard) _people.Feel(Cast + i, LineMood.Answer(heard));
             else if (pose.Anim is "laugh" or "cheer") _people.Feel(Cast + i, Expression.Happy);
         }
         _people.Draw(1, originX, originY, Camera, delta);
+        InHands(t);
+    }
+
+    // what is carried goes to the hands as they are drawn, whatever the height and the pose of the figure
+    private void InHands(double t)
+    {
+        for (var i = 0; i < _props.Length; i++)
+        {
+            if (!_props[i].Visible || _choreography.CarrierOf(i, t) is not { } who) continue;
+            var hold = Carrying.Of(_def.Props[i].Kind);
+            if (!_people.Palm(Cast + who, left: true, out var left) || !_people.Palm(Cast + who, left: false, out var right)) continue;
+            var (width, height, length) = PropShapes.Size(_def.Props[i].Kind, _def.Props[i].Foot);
+            var yaw = _props[i].Rotation.Y;
+            var forward = new Basis(Vector3.Up, Yaw(_choreography.Actor(who, t).Facing)) * Vector3.Back;
+            var side = (left - right) with { Y = 0 };
+            side = side.LengthSquared() > 1e-6f ? side.Normalized() : new Vector3(forward.Z, 0, -forward.X);
+            Vector3 at;
+            switch (hold)
+            {
+                case CarryHold.Hanging:
+                    // the handle in the palm, the thing beside the leg
+                    at = left + side * (width / 2 - 0.06f) + Vector3.Down * (height - 0.03f);
+                    break;
+                case CarryHold.Hand:
+                    var hand = _choreography.Actor(who, t) is var pose && pose.Anim is "phone" or "wave" ? left : right;
+                    at = hand + Vector3.Down * Math.Min(0.05f, height / 2);
+                    break;
+                default:
+                    // between the palms, never back into the chest
+                    var middle = (left + right) / 2;
+                    var clear = Math.Max(0, 0.17f + Math.Min(width, length) / 2 - (middle - _people.Where(Cast + who)).Dot(forward));
+                    at = middle + forward * clear + Vector3.Down * Math.Min(height * 0.5f, 0.3f);
+                    break;
+            }
+            _props[i].Position = at;
+            _props[i].Rotation = new Vector3(0, yaw, 0);
+        }
     }
 
     private bool Reacting(double t, int actor) =>
@@ -188,9 +232,23 @@ public partial class CutsceneView : Node3D
         var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
         _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
-        if (CharacterRenderer.FigureOf(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
+        if (CharacterRenderer.FigureFor(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
         _doors.Draw(actor, pose, Gde.Game.VehicleModels.Models.DefaultPaint(car.Spec), originX, originY);
         return true;
+    }
+
+    /// <summary>For the film harness: whoever of the two is on screen in other clothes than the wardrobe has, or "".</summary>
+    public string WrongClothes(double t)
+    {
+        for (var i = 0; i < _def.Actors.Length; i++)
+        {
+            var id = _def.Actors[i].Id;
+            if (id is not ("tammo" or "tessa") || !_choreography.Visible(i, t)) continue;
+            var hero = id == "tammo" ? Gde.Wardrobe.Hero.Tammo : Gde.Wardrobe.Hero.Anita;
+            // no figure in this picture (a head the camera leaves out) wears nothing wrong
+            if (CharacterRenderer.Leads?.Invoke(hero) is { } own && _people.StyleOf(Cast + i) is { Length: > 0 } worn && worn != own.Key) return $"wrong clothes: {id}";
+        }
+        return "";
     }
 
     public bool Black(double t) => _choreography.Black(t);
@@ -315,7 +373,8 @@ public partial class CutsceneView : Node3D
         var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
         if (_lifts.TryGetValue(cell, out var lift)) return lift;
         var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
-        var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
+        // not the film's own things: a train that is lifted onto itself climbs into the air
+        var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3, _props).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
         var mapped = _ground?.Invoke(x, y) ?? _base;
         return _lifts[cell] = (float)Math.Clamp(Math.Max(mapped, drawn ?? _base) - _base, 0, 2.2);
     }
