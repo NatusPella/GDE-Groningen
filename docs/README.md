@@ -521,6 +521,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [SAMEN-SPELEN-RONDE-20-11.md](<SAMEN-SPELEN-RONDE-20-11.md>) | Naslag. Ronde van 20-11 voor Samen spelen met vier: de HUD-bewaking van gastbijbanen, de spookvelden, wat de echte Electron-runs bewezen en wat open staat. |
 | [VERFIJNING-22-11-SAMEN.md](<VERFIJNING-22-11-SAMEN.md>) | Naslag. Verfijnronde Samen spelen van 22-11: twintig verbeteringen met bewijs, wat bewust niet is gedaan en wat nog in beeld of met een echte speler bekeken moet worden. |
 | [SPEELTEST.md](<SPEELTEST.md>) | Voor mensen die de game nog niet kennen. Speel ongeveer 45 tot 60 minuten; zonder save begint het verhaal m… |
+| [SPEELTEST-0.75.0.md](<SPEELTEST-0.75.0.md>) | Speeltestgids voor de eigenaar bij 0.75.0: Meld dit (F10), drie blokken, wat nog niet in beeld is bekeken en de meldingen bundelen. |
 | [STEAM-CHECKLIST.md](<STEAM-CHECKLIST.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standar… |
 | [STEAM-KLAAR.md](<STEAM-KLAAR.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standar… |
 | [VERHAAL-VERIFICATIE-21-11.md](<VERHAAL-VERIFICATIE-21-11.md>) | Verificatie van de verhaal-epic: wat getest is, wat nog in beeld en gehoor te controleren is, de stemmenlijst en wat nog niet is gebouwd. |

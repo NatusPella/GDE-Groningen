@@ -35,7 +35,13 @@ alleen via `update/latest.json`, en hun updatecontrole herkent gewone versienumm
 6. Saves komen niet vanzelf mee: de speler exporteert in de oude versie en importeert in de nieuwe (0103).
    De installer laat de oude versie staan.
 
+7. De eigenaar-review mag `gedelegeerd` zijn (eigenaar in chat, door de coördinator aangehaald op 30-12: "Ik wil geen onderdeel zijn van het releaseproces"): de
+   coördinator, een AI, oordeelt, en het bewijs zegt dat de eigenaar niet heeft gekeken en wat niet is beoordeeld.
+
 ## Afgewezen alternatieven
+
+- **`akkoord` met een toelichting, of `GDE_RELEASE_SKIP_OWNERREVIEW=1`:** het eerste leest als gezien door de
+  eigenaar, het tweede laat geen bewijs achter van wat wel is beoordeeld.
 
 - **`godot-v*` houden:** het verzoek is dat `v0.75.0` het Godot-spel uitbrengt, en de updatemelding en de
   versievolgorde werken zonder uitzonderingen op `v`.

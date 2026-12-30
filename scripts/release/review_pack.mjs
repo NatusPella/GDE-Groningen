@@ -209,25 +209,27 @@ export function limitDiff(entries, maxLines = DEFAULT_MAX_LINES, perFileMax = PE
 
 // ---------------------------------------------------------------- aspecten
 
-const HOT_PATH = /(scene3d|tilestore|gfxprofile|renderer|vehicle|bot|perf|worldbuilder)/i;
+// The Godot game (godot/src) is judged by the same aspects as game/ (ADR 0114).
+const GODOT_UI = /^godot\/src\/Gde\.Game\/(Ui|Menu)\/.+|^godot\/src\/Gde\.Game\/Main\.(Hud|Menu)[^/]*\.cs$/;
+const HOT_PATH = /(scene3d|tilestore|tilestreamer|gfxprofile|renderer|vehicle|bot|perf|worldbuilder)/i;
 const GAMEPLAY = /(missie|mission|verhaal|story|opdracht|quest|minigame|activit|gameplay)/i;
 const UI_NAME = /(menu|hud|ui|interface|a11y|toegankelijk|logo)/i;
-const MULTIPLAYER = /(^|\/)(multiplayer|net|coop)(\/|\.|_|-|$)/i;
-const STORAGE = /(^|\/)(save|saves|savegame|storage|opslag|persist|settings)(\/|\.|_|-|$)/i;
+const MULTIPLAYER = /(^|\/)(multiplayer|net|coop|Gde\.Net)(\/|\.|_|-|$)/i;
+const STORAGE = /(^|\/)(save|saves|savegame|saving|storage|opslag|persist|settings)(\/|\.|_|-|$)/i;
 
-const isDesignFile = (p) => /\.(css|html?)$/i.test(p) || (/^(game|web)\//.test(p) && UI_NAME.test(path.posix.basename(p)));
+const isDesignFile = (p) => /\.(css|html?)$/i.test(p) || (/^(game|web)\//.test(p) && UI_NAME.test(path.posix.basename(p))) || GODOT_UI.test(p);
 const isUxFile = (p) => isDesignFile(p) || (/^(game|web)\//.test(p) && UI_NAME.test(p));
 const isPerfFile = (p) => HOT_PATH.test(p);
 const isGameplayFile = (p) => GAMEPLAY.test(p);
 const isMultiplayerFile = (p) => MULTIPLAYER.test(p);
 const isStorageFile = (p) => STORAGE.test(p);
 // Cutscene-regie, -code en -tekst: het zevende reviewaspect (docs/CUTSCENE-REGIE-21-11.md, scripts/cutscene_review_pack.mjs)
-const CUTSCENE = /(^|\/)game\/(js\/(cutscene|cinematics|cineshots|cutscript|cuegestures|poseclips|cameraplan|camerapath|wijkintocht)|storydata\/script\.json)/i;
+const CUTSCENE = /(^|\/)game\/(js\/(cutscene|cinematics|cineshots|cutscript|cuegestures|poseclips|cameraplan|camerapath|wijkintocht)|storydata\/script\.json)|^godot\/src\/Gde\.[^/]+\/Cutscenes\//i;
 const isCutsceneFile = (p) => CUTSCENE.test(p);
 
 // Privacy: netwerk- of opslagwijzigingen. In de diff zoeken we naar de bekende opslag- en netwerkaanroepen.
 function privacyFromDiff(entries) {
-  const pattern = /localStorage|sessionStorage|indexedDB|navigator\.sendBeacon|\bfetch\s*\(|XMLHttpRequest|new\s+WebSocket|\bsave[A-Za-z]*\s*\(|\bopslaan\b|\bopslag\b|https?:\/\//i;
+  const pattern = /localStorage|sessionStorage|indexedDB|navigator\.sendBeacon|\bfetch\s*\(|XMLHttpRequest|new\s+WebSocket|HttpClient|HttpRequest|UdpClient|TcpClient|ClientWebSocket|user:\/\/|File\.Write|\bsave[A-Za-z]*\s*\(|\bopslaan\b|\bopslag\b|https?:\/\//i;
   for (const entry of entries) {
     for (const line of entry.body) {
       if (!line.startsWith('+') || line.startsWith('+++')) continue;
