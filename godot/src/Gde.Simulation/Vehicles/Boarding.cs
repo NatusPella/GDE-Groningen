@@ -131,8 +131,8 @@ public static class Boarding
         WorldPos approach = vehicle.ToWorld(door.Approach), threshold = vehicle.ToWorld(door.Threshold);
         // half in: beside the seat, ducked under the roof or up on the step
         var half = Lerp(threshold, sits, 0.55);
-        // ducked under a roof or up on the step of a cab; a saddle is swung onto from the ground
-        half = half with { Height = door.Kind == BoardKind.Step ? threshold.Height + 0.1 : sits.Height + (door.Kind == BoardKind.Climb ? 0.1 : 0) };
+        // ducked under a roof or up on the step of a cab; a saddle is swung onto from the ground beside it
+        half = door.Kind == BoardKind.Step ? threshold : half with { Height = sits.Height + (door.Kind == BoardKind.Climb ? 0.1 : 0) };
         // facing into the door, and the way the vehicle faces
         var facing = vehicle.Heading - door.Side * Math.PI / 2;
         WorldPos at;
@@ -253,6 +253,9 @@ public sealed class BoardingWatch
 
     private readonly Dictionary<long, Person> _people = [];
 
+    /// <summary>Whether a spot beside a vehicle is taken by a wall or another vehicle; without it every side is free.</summary>
+    public Func<BoardVehicle, WorldPos, bool>? Blocked { get; set; }
+
     public void Forget(long id) => _people.Remove(id);
 
     /// <param name="vehicle">What they sit in, or null on foot.</param>
@@ -270,7 +273,7 @@ public sealed class BoardingWatch
             || !chain.Exit && Math.Abs(p.Vehicle.Speed) > Boarding.GrabSpeed)) p.Chain = null;
     }
 
-    private static void Start(Person p, bool exit, BoardVehicle vehicle, int seat, WorldPos foot, double now)
+    private void Start(Person p, bool exit, BoardVehicle vehicle, int seat, WorldPos foot, double now)
     {
         p.Chain = null;
         if (Boarding.KindOf(vehicle.Spec) == BoardKind.None) return;
@@ -278,6 +281,10 @@ public sealed class BoardingWatch
         // got out on the other side (their own was up against something): by the door on that side
         if (exit && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } own
             && (-(foot.X - vehicle.Position.X) * Math.Sin(vehicle.Heading) + (foot.Y - vehicle.Position.Y) * Math.Cos(vehicle.Heading)) * own.Side < -own.Half)
+            by = seat ^ 1;
+        // their own side is up against something: in by the door across and over to their seat
+        if (!exit && Blocked is { } taken && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } near
+            && taken(vehicle, vehicle.ToWorld(near.Approach)) && !taken(vehicle, vehicle.ToWorld(Boarding.Door(vehicle.Spec, seat ^ 1).Approach)))
             by = seat ^ 1;
         var door = Boarding.Door(vehicle.Spec, by);
         // put somewhere else (hospital, journey, load): no walk

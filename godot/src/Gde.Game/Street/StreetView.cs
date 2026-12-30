@@ -11,7 +11,7 @@ namespace Gde.Game.Street;
 public sealed partial class StreetView(GameSession session) : Node3D
 {
     private const long Leavers = 1L << 43;
-    private const double Protest = 1.6, Gone = 9, Walk = 1.5;
+    private const double Walk = 1.5;
 
     private readonly List<(WorldPos At, double Heading, int Seed, long Since, long Id, BoardChain Out, BoardVehicle Car, int Rider, Color Paint)> _leaving = [];
     private long _next;
@@ -152,15 +152,8 @@ public sealed partial class StreetView(GameSession session) : Node3D
                 continue;
             }
             _doors.Drop(id);
-            age -= chain.Duration;
-            if (age is > Gone or < 0) { _leaving.RemoveAt(i); continue; }
-            var gone = Math.Max(0, age - Protest) * Walk;
-            var x = at.X + Math.Cos(heading) * gone;
-            var y = at.Y + Math.Sin(heading) * gone;
-            var height = at.Height != 0 ? at.Height : session.World.Terrain!.TerrainHeight(x, y);
-            var walking = age > Protest;
-            people.Set(id, new WorldPos(x, y, height), walking ? heading : heading + Math.PI, walking ? Walk : 0, seed,
-                action: walking ? CharacterAction.Move : CharacterAction.Wave);
+            // from here on they are a walker of the world (BailOutSystem)
+            if (age >= chain.Duration) _leaving.RemoveAt(i);
         }
     }
 }

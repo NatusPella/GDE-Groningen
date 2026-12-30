@@ -127,6 +127,7 @@ public static class Models
 
     /// <summary>The radius of the wheels of a model outside the register.</summary>
     public static float ExtraWheel(string key) => Pack3D.Models[key].Wheel;
+    public static float ExtraLength(string key) => Pack3D.Models[key].Length;
 
     /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
     public static ArrayMesh Extra(string key, VehicleLod lod = VehicleLod.Near)
@@ -175,7 +176,8 @@ public static class Models
             normal = normal.Normalized();
             var (r, g, bl, alpha) = triangle.Color;
             // lit windows are opaque: what has a see-through colour goes to the glass shader
-            var window = lit && triangle.Surface == 2;
+            // but for the windscreen of a cab (cover 0.4 in the bake): the driver sits behind it
+            var window = lit && triangle.Surface == 2 && alpha > 110;
             var color = Color.Color8(r, g, bl, window ? byte.MaxValue : alpha);
             var (px, py, pz) = triangle.Pivot;
             // surface 2 is glass, 9 a lit window

@@ -45,6 +45,9 @@ public static class Occupants
         double len = spec.Length, half = len / 2;
         switch (spec.Family)
         {
+            // a motorbike with a buddy seat
+            case VehicleFamily.Motorcycle:
+                return [new(-0.1, 0, 1.02, true), new(-0.45, 0, 1.06, true)];
             case VehicleFamily.Car when spec.Id == "quad":
                 return [new(-0.3, 0, 0.98, true), new(-0.72, 0, 1.02, true)];
             case VehicleFamily.Car when IsVan(spec.Id):

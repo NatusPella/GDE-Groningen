@@ -38,7 +38,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "inzittenden") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "inzittenden" or "muur" or "trein") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -121,6 +121,19 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
             return;
         }
+        if (wanted is ["muur"])
+        {
+            // a wall close along the driver's side: in by the door across and over to the own seat
+            Page("muur", new[] { "escapade", "klusbus" }.SelectMany(id => new[] { 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.6 }
+                .Select(t => ($"{id} in {t:0.0}", catalog[id], "muur", TuningParts.None, -55f))));
+            return;
+        }
+        if (wanted is ["trein"])
+        {
+            Page("trein", new[] { "gtw", "wink", "virm", "stoom" }.SelectMany(type => new[] { 20f, 55f, 90f }
+                .Select(yaw => ($"trein-{type}-car-kop", catalog["streekbus"], "trein", TuningParts.None, yaw))));
+            return;
+        }
         if (wanted is ["zij"])
         {
             // square from the side, where floating and sunken parts show
@@ -142,6 +155,9 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page(group.Key, group.SelectMany(s => new[] { (s.Id + " voor", s, "", TuningParts.None, 35f), (s.Id + " achter", s, "", TuningParts.None, 145f) }));
     }
 
+    private ExtraFleet? _train;
+    private string? _carriage;
+
     private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
     {
         foreach (var child in _stage.GetChildren()) child.Free();
@@ -152,8 +168,9 @@ public partial class VehicleSheet(string output, string only) : Node3D
             _stage.AddChild(node);
             Models.Apply(node, paint);
         }
-        var body = Models.Mesh(cell.Spec);
-        Add(body);
+        _carriage = cell.Look == "trein" ? cell.Label : null;
+        var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
+        if (_carriage is null) Add(body);
         _pose = null;
         (_manned, _sitting) = (cell.Look == "bezet" ? cell.Spec : null, -1);
         if (cell.Look is ['d', 'e', 'u', 'r', var s] || cell.Look is ['u', 'i', 't', _])
@@ -166,6 +183,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
             if (!exit && _pose is null) (_manned, _sitting) = (cell.Spec, seat);
         }
         else if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
+        else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
         if (cell.Look.Contains('=')) Add(Models.Look(cell.Spec, cell.Look));
         if (cell.Kit != TuningParts.None) Add(Models.Kit(cell.Spec, cell.Kit));
@@ -178,6 +196,9 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * (cell.Look is ['d', 'e', 'u', 'r', _] or ['u', 'i', 't', _] ? 1.25f : 0.85f);
         if (cell.Look is [.., '0' or '1'] && far < 9) far = 9;
         var from = new Vector3(Mathf.Sin(turn), 0.34f, Mathf.Cos(turn)).Normalized();
+        // the cab only
+        if (_carriage is not null) (middle, far) = (new Vector3(0, 2.2f, Models.ExtraLength(_carriage) / 2 - 1.5f), 16);
+        if (cell.Look == "muur") far = 11;
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }
@@ -193,9 +214,39 @@ public partial class VehicleSheet(string output, string only) : Node3D
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 
+    private void ByTheWall(VehicleSpec spec, double t, Color paint)
+    {
+        var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0);
+        var door = Boarding.Door(spec, 0);
+        var near = car.ToWorld(door.Approach);
+        var foot = car.ToWorld(Boarding.Door(spec, 1).Approach);
+        var watch = new BoardingWatch { Blocked = (_, spot) => Math.Abs(spot.X - near.X) < 0.1 && Math.Abs(spot.Y - near.Y) < 0.1 };
+        watch.Observe(1, null, 0, foot, 0);
+        watch.Observe(1, car, 0, foot, 0.001);
+        if (watch.TryPose(1, t, out var pose)) _pose = pose;
+        else (_manned, _sitting) = (spec, 0);
+        _doors.Draw(1, _pose, paint, 0, 0);
+        var wall = car.ToWorld((0, door.Side * (spec.Width / 2 + 0.35)));
+        _stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.15f, 2.2f, (float)spec.Length + 1), Material = new StandardMaterial3D { AlbedoColor = new Color(0.6f, 0.32f, 0.25f) } },
+            Position = new Vector3((float)wall.X, 1.1f, (float)wall.Y),
+        });
+    }
+
     public override void _Process(double delta)
     {
         _people.Begin();
+        if (_carriage is not null)
+        {
+            _train ??= new ExtraFleet(_view, 4) { Drivers = _people };
+        }
+        if (_train is not null)
+        {
+            _train.Begin();
+            if (_carriage is not null) _train.Set(1, _carriage, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, Colors.White);
+            _train.Draw(1, 0, 0, 0, 0);
+        }
         if (_manned is { } full)
         {
             var key = 1;
@@ -204,6 +255,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
             _insides.Add(1, full, Transform3D.Identity, 0, 0, true);
             // the nose of a mesh is along +Z, heading 90 degrees
             if (_sitting < 0) _crew.Draw(_people, _insides, 1, full, Transform3D.Identity, Mathf.Pi / 2, 1, 5, true, false, null, false, new RiderWho(key));
+            else if (full.TwoWheeled && _sitting > 0)
+            {
+                var back = Gde.Traffic.Occupants.Places(full)[_sitting];
+                _people.Ride(2, full.Id, new Vector3(0, (float)back.Hip - 0.1f - Characters.RideSeats.HipOf(Characters.RideSeats.Pillion) * Characters.RideSeats.CabScale, (float)back.Along),
+                    Mathf.Pi / 2, 0, new RiderWho(0, 1), Characters.RideSeats.Pillion);
+            }
             else if (full.TwoWheeled) _people.Ride(1, full.Id, Vector3.Zero, Mathf.Pi / 2, 0, new RiderWho(4127));
             else
             {

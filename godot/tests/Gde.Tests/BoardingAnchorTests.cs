@@ -60,6 +60,19 @@ public static class BoardingAnchorTests
     }
 
     [Test]
+    public static void WithAWallAtTheirOwnDoorTheDriverGetsInFromTheOtherSide()
+    {
+        var car = new BoardVehicle(1, Catalog["escapade"], new WorldPos(0, 0, 0), 0, 0);
+        var across = Boarding.Door(car.Spec, 1);
+        var near = car.ToWorld(Boarding.Door(car.Spec, 0).Approach);
+        var watch = new BoardingWatch { Blocked = (_, spot) => Math.Abs(spot.X - near.X) < 0.1 && Math.Abs(spot.Y - near.Y) < 0.1 };
+        var foot = car.ToWorld(across.Approach);
+        watch.Observe(1, null, 0, foot, 0);
+        watch.Observe(1, car, 0, foot, 0.1);
+        Check.That(watch.TryPose(1, 0.3, out var pose) && pose.Door.Side == across.Side, "walks to the free door");
+    }
+
+    [Test]
     public static void GettingOutPutsOneBesideTheDoorOnAFreeSpot()
     {
         foreach (var spec in Road)

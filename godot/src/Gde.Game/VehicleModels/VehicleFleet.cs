@@ -236,7 +236,17 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // two wheelers carry their rider, everything else has its people on chairs (and a quad on its saddle)
             if (!spec.TwoWheeled)
                 _crew.Draw(Riders, _insides, id, spec, pose, (float)heading, distance, now.Speed, now.Crewed, (now.Lights & VehicleLights.Wrecked) != 0, now.Aboard, now.DriverOut, now.Who);
-            else if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
+            else if (people)
+            {
+                Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
+                // a second player on the buddy seat
+                if (now.Aboard is { Length: > 1 } && now.Aboard[1] is { } behind)
+                {
+                    var seat = Gde.Traffic.Occupants.Places(spec)[1];
+                    var hips = pose * new Vector3(0, (float)seat.Hip - 0.1f - Characters.RideSeats.HipOf(Characters.RideSeats.Pillion) * Characters.RideSeats.CabScale, (float)seat.Along);
+                    Riders.Ride(1L << 55 | id, now.Model, hips, (float)heading, 0, new RiderWho(0, behind.Value), Characters.RideSeats.Pillion);
+                }
+            }
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
             {
