@@ -297,4 +297,6 @@ assert.match(pakket, /pakket-mac:[\s\S]*?steps: \*pakketstappen/);
 const auto = buildNotes({ godot: true, auto: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
 assert.ok(auto.notes.includes('<!-- gde-auto-release -->') && auto.notes.includes('AI-code-review'));
 assert.ok(!auto.notes.includes('geen bewijs') && !auto.notes.includes('pc van de ontwikkelaar'));
+assert.ok(workflow('godot').includes("format('{0}/4', matrix.deel)"), 'de tests op de gebakken wereld in vier delen');
+assert.ok(read('godot/tests/Gde.Tests/Harness.cs').includes('"GDE_TEST_SHARD"'), 'de testloper kent de delen');
 console.log('godot_workflow_test: ok');

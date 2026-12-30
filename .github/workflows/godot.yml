@@ -29,10 +29,16 @@ concurrency:
 
 jobs:
   godot:
-    name: Bouwen en testen
+    name: Bouwen en testen${{ inputs.tegels_artifact && format(' {0}/4', matrix.deel) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # with the baked world the suite takes some 35 minutes on one runner: four parts then
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: ${{ fromJSON(inputs.tegels_artifact && '[1,2,3,4]' || '[1]') }}
     env:
+      GDE_TEST_SHARD: ${{ inputs.tegels_artifact && format('{0}/4', matrix.deel) || '' }}
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
     steps:

@@ -30,7 +30,8 @@ Op main mag niet rechtstreeks gepusht worden en Actions mag geen pull requests m
 7. De tagregelset laat alleen de eigenaar tags maken. Daarvoor is het geheim `GDE_RELEASE_TOKEN` in environment `release`
    (fijnmazig token van de eigenaar, alleen deze repo, Contents en Workflows schrijven).
 8. De tegels komen uit de Actions-cache als de wereld en alles wat de baker leest gelijk zijn; het macOS-pakket is een
-   eigen taak, zodat de installer er niet op wacht.
+   eigen taak, zodat de installer er niet op wacht. De Godot-tests op de gebakken wereld draaien in vier delen
+   (`GDE_TEST_SHARD`); op één runner duurden ze 36 minuten.
 9. De route met de hand (tag plus `release/gate-bewijs.json`) blijft bestaan. Kies daar een versie boven de laatste tag:
    `desktop/package.json` op main loopt na automatische releases achter.
 
