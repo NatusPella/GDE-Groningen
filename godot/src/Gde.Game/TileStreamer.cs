@@ -444,6 +444,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             System.Numerics.Vector3[] drive = [];
             foreach (var m in cell.Meshes)
             {
+                Forum.ForumCut.Apply(m, tile.X, tile.Y);
                 if (m.Indices.Count == 0) continue;
                 var close = tile.Level == Level.Near && m.Kind is MeshKind.BuildingNear or MeshKind.Detail or MeshKind.BuildingDetail;
                 if (wanted == Wanted.Detail ? !close : wanted == Wanted.Coarse && close) continue;
