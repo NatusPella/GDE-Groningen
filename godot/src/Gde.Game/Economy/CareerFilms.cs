@@ -14,7 +14,7 @@ namespace Gde.Game.Livelihood;
 /// Multiplayer: per player on their own screen; the world goes on and anyone can skip their own.
 /// </summary>
 public sealed partial class CareerFilms(GameSession session, PlayerId me, Action<ICommand> send, Hud hud, Func<TextKey, string> texts,
-    Func<(double X, double Y)> origin, Func<(double X, double Y, double Heading)> player, Func<bool> free, Camera3D game) : Node3D
+    Func<(double X, double Y)> origin, Func<(double X, double Y, double Heading)> player, Func<bool> free, Camera3D game, Func<Gde.Game.Audio.AudioDirector?> audio) : Node3D
 {
     private const double CardSeconds = 2.5, Ahead = 4;
     private const double Apart = 0.8;
@@ -77,7 +77,11 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         }
         var text = texts(new TextKey($"eco.career.{_script}.{_line}"));
         hud.Subtitle($"{texts(new TextKey(lines[_line]))}: {text}");
-        (_lineAt, _lineFor) = (_time, 1.4 + 0.3 * text.Split(' ').Length);
+        var (who, said) = (new TextKey(lines[_line]), new TextKey($"eco.career.{_script}.{_line}"));
+        var voice = audio();
+        voice?.SpeakLine(who, said, Gde.Game.Audio.SpeechClass.Story);
+        // the next line waits for the recording
+        (_lineAt, _lineFor) = (_time, Math.Max(1.4 + 0.3 * text.Split(' ').Length, (voice?.LineLength(who, said) ?? 0) + 0.3));
         _line++;
     }
 
@@ -120,6 +124,8 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
 
     private void End()
     {
+        // skipped: the line that is being said goes too
+        if (_time < _lineAt + _lineFor) audio()?.StopSpeech();
         _people?.Begin();
         _people?.Draw(1, 0, 0, _camera!, 0);
         send(new SeenMomentCommand(me, _moment!));

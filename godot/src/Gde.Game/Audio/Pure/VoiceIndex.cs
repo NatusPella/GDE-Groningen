@@ -10,7 +10,10 @@ namespace Gde.Game.Audio;
 public sealed class VoiceIndex
 {
     public static readonly string[] Banks = ["lines", "radio", "atc", "jobs", "sms", "hints", "story", "banter", "dayroutine", "loopbaan"];
-    private static readonly Dictionary<string, string> Aliases = new() { ["Tessa"] = "Anita", ["Berend"] = "Berend Bos", ["Jelle"] = "Jelle Terpstra" };
+    private static readonly Dictionary<string, string> Aliases = new() { ["Tessa"] = "Anita", ["Berend"] = "Berend Bos", ["Jelle"] = "Jelle Terpstra",
+        // the narrator of the side stories is recorded as Anita; the days at home use short names
+        ["Verteller"] = "Anita", ["Bert"] = "Duivenmelker Bert", ["Dries"] = "Chauffeur Dries Oltmans", ["Veldkamp"] = "Meneer Veldkamp", ["Rikus (radio)"] = "Rikus",
+    };
 
     public readonly record struct Recording(string Path, double Duration);
 
