@@ -73,7 +73,7 @@ public sealed partial class GameSession
         Street.Use(bays);
         Street.Removed = key => Breakables.Broken.ContainsKey(key);
         // nothing parks on the route of a mission or on the ground of a running event (evenementenlive.js)
-        Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y);
+        Street.Reserved = (x, y) => StoryWorld.KeepClear(x, y) || EventGround(x, y) || TaxiKerb(x, y);
         Street.Indoors = InHall;
         Street.Taken = ParkingTaken;
         Street.Day = () => Clock.Day;
@@ -85,6 +85,16 @@ public sealed partial class GameSession
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
         Street.Dress = meet.Dress;
         Simulation.Add(meet);
+    }
+
+    // the kerb beside the flat where the taxi of the opening pulls in and leaves (opening.mjs): nobody parks there
+    private static bool TaxiKerb(double x, double y)
+    {
+        const double FromX = -1320.6, FromY = -1093.1, ToX = -1290, ToY = -1110.1, Wide = 3.5;
+        double dx = ToX - FromX, dy = ToY - FromY;
+        var along = Math.Clamp(((x - FromX) * dx + (y - FromY) * dy) / (dx * dx + dy * dy), 0, 1);
+        double ox = x - FromX - along * dx, oy = y - FromY - along * dy;
+        return ox * ox + oy * oy < Wide * Wide;
     }
 
     // inside a wall or other solid thing, for the walk of the parking warden

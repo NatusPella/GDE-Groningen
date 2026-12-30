@@ -32,7 +32,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
     }
 
     /// <summary>Heading as the simulation has it: radians, 0 east, towards positive Y.</summary>
-    /// <param name="doors">The doors of a bus stand open, or are on their way.</param>
+    /// <param name="doors">The doors of a bus or a train stand open, or are on their way.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, bool doors = false)
     {
         // eight tenths of a second from shut to open, counted per tick
@@ -111,11 +111,12 @@ public sealed class ExtraFleet(Node parent, int capacity)
         var mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseCustomData = true,
+            UseCustomData = true, UseColors = Instancing.Colours,
             Mesh = Models.Extra(model, lod),
             InstanceCount = capacity,
             VisibleInstanceCount = 0,
         };
+        Instancing.Whiten(mesh);
         parent.AddChild(new MultiMeshInstance3D { Multimesh = mesh, CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000)) });
         _keys.Add((model, lod));
         return _batches[(model, lod)] = (mesh, 0);

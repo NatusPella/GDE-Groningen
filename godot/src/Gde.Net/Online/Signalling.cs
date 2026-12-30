@@ -49,7 +49,7 @@ public sealed class HostSignal
     private readonly BrokerPool _pool;
     private readonly RoomCipher _cipher;
     private readonly string _topic, _offer;
-    private readonly HashSet<string> _answered = [];
+    private readonly List<string> _answered = [];
     private double _wait, _budget = PerSecond;
 
     public HostSignal(BrokerPool pool, string room, IPEndPoint own)
@@ -63,12 +63,16 @@ public sealed class HostSignal
     /// <summary>Feed every message of the pool; returns the address of a new guest to punch towards.</summary>
     public IPEndPoint? Receive(BrokerMessage message)
     {
-        if (message.Topic != _topic + "/a" || _budget < 1 || _answered.Count >= MaxGuests) return null;
+        if (message.Topic != _topic + "/a" || _budget < 1) return null;
         // only who knows the code uses up the budget: junk on a public topic cannot crowd out a guest
         if (Wire4a.Object(_cipher.Decrypt(message.Payload), 200) is not { } o) return null;
         _budget--;
         var nonce = Wire4a.Text(o, "n");
-        return Wire4a.IsHex(nonce, 16) && _answered.Add(nonce!) ? Wire4a.Endpoint(Wire4a.Text(o, "e")) : null;
+        if (!Wire4a.IsHex(nonce, 16) || _answered.Contains(nonce!)) return null;
+        // the oldest goes: a long session keeps letting people in
+        if (_answered.Count >= MaxGuests) _answered.RemoveAt(0);
+        _answered.Add(nonce!);
+        return Wire4a.Endpoint(Wire4a.Text(o, "e"));
     }
 
     public void Poll(double delta)
@@ -91,6 +95,7 @@ public sealed class GuestSignal
     private readonly BrokerPool _pool;
     private readonly RoomCipher _cipher;
     private readonly string _topic, _answer;
+    private readonly HashSet<IPEndPoint> _tried = [];
     private double _wait;
 
     public GuestSignal(BrokerPool pool, string room, IPEndPoint own)
@@ -103,11 +108,22 @@ public sealed class GuestSignal
 
     public IPEndPoint? Host { get; private set; }
 
+    /// <summary>
+    /// The host to connect to now, or null. Waiting for one, that is the offer heard last; during an attempt only a
+    /// host not tried yet: the offer of a vanished host stays on the broker until its successor replaces it.
+    /// </summary>
+    public IPEndPoint? Next(bool waiting)
+    {
+        if (Host is null || !waiting && (_tried.Count == 0 || _tried.Contains(Host))) return null;
+        _tried.Add(Host);
+        return Host;
+    }
+
     public void Receive(BrokerMessage message)
     {
-        // rubbish on a public topic is skipped; the first offer that opens with the code counts
-        if (Host is not null || message.Topic != _topic + "/o") return;
-        if (Wire4a.Object(_cipher.Decrypt(message.Payload), 200) is { } o) Host = Wire4a.Endpoint(Wire4a.Text(o, "e"));
+        // rubbish on a public topic is skipped; the last offer that opens with the code counts
+        if (message.Topic != _topic + "/o") return;
+        if (Wire4a.Object(_cipher.Decrypt(message.Payload), 200) is { } o) Host = Wire4a.Endpoint(Wire4a.Text(o, "e")) ?? Host;
     }
 
     public void Poll(double delta)

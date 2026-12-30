@@ -215,7 +215,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         {
             if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
             var b = VehicleRecord.Read(to);
-            double dx = b.Position.X - x, dy = b.Position.Y - y;
+            var (ex, ey) = Boarding.Entry(vehicles.Catalog[b.Spec], b.Position.X, b.Position.Y, b.Heading);
+            double dx = ex - x, dy = ey - y;
             if (Math.Abs(dx) >= 3.5 || Math.Abs(dy) >= 3.5 || dx * dx + dy * dy >= best) continue;
             best = dx * dx + dy * dy;
             var a = VehicleRecord.Read(from);

@@ -103,8 +103,6 @@ met de vastgelegde plannen.
 | Stap | JavaScript |
 |---|---|
 | `--js-world` | de gebouwde wereld van het JavaScript-spel (`desktop/build.mjs`) |
-| `Program.cs` → `scenery_export.mjs` (met `street_export.mjs`, `sign_faces.mjs`) | straatmeubilair, borden, winkelnamen, jachthavens |
-| `Program.cs` → `detail_export.mjs` | perrons, horeca, parkeren, zee en de overige wereld |
 | `BuildingRules` (`--game`) | gegevens uit de map `game` |
 | `scripts/bake_interiors.sh` → `tools/interior-bake/bake.mjs` | interieurs |
 

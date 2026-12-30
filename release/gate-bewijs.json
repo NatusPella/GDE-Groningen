@@ -1,0 +1,249 @@
+{
+ "schema": 1,
+ "doel": "godot",
+ "commit": "a41cd005d62e95341a6679755c49e3fefc3c8c40",
+ "vanaf": "v0.74.1",
+ "plan": {
+  "stages": {
+   "static": {
+    "nodig": true,
+    "verplicht": true,
+    "redenen": [
+     "Godot-release"
+    ]
+   },
+   "world": {
+    "nodig": true,
+    "verplicht": true,
+    "redenen": [
+     "Godot-release"
+    ]
+   },
+   "perf": {
+    "nodig": true,
+    "verplicht": true,
+    "redenen": [
+     "Godot-release"
+    ]
+   },
+   "visual": {
+    "nodig": true,
+    "verplicht": true,
+    "redenen": [
+     "Godot-release"
+    ]
+   },
+   "review": {
+    "nodig": true,
+    "verplicht": true,
+    "redenen": [
+     "Godot-release"
+    ]
+   }
+  }
+ },
+ "stages": {
+  "static": {
+   "status": "PASS",
+   "code": 0,
+   "detail": "10 controles groen"
+  },
+  "world": {
+   "status": "PASS",
+   "code": 0,
+   "detail": "2 controles groen"
+  },
+  "perf": {
+   "status": "PASS",
+   "code": 0,
+   "detail": "p99 binnen 33.3 ms op NVIDIA GeForce RTX 3060",
+   "inputs": [
+    {
+     "naam": "perf-rijden.json",
+     "sha256": "6f451dd2d8f4465917ed52b0348f16984bf9d65c90a53c05a1afa1a9b8a29cdb"
+    },
+    {
+     "naam": "perf-markt.json",
+     "sha256": "8ecf52f25e73cdf75facbc730d81041c5972d7edc4644c90c4961e9c366d10d8"
+    }
+   ],
+   "metingen": {
+    "rijden": {
+     "loadSeconds": 24.24,
+     "frames": 12636,
+     "loadedTiles": 28,
+     "worstCellUploadMs": 8.17,
+     "p50Ms": 6.602,
+     "p95Ms": 9.683,
+     "p99Ms": 12.072,
+     "p999Ms": 24.227,
+     "maxMs": 81.766,
+     "over50Ms": 5,
+     "over100Ms": 0,
+     "renderCpuMs": 2.75,
+     "renderGpuMs": 5.99,
+     "drawCalls": 1269,
+     "objects": 1372,
+     "primitives": 3491568,
+     "maxVideoMemoryMb": 2756,
+     "maxProcessMemoryMb": 5112,
+     "managedHeapMb": 2486,
+     "gen0Collections": 137,
+     "gpu": "NVIDIA GeForce RTX 3060"
+    },
+    "markt": {
+     "loadSeconds": 21.15,
+     "frames": 3681,
+     "loadedTiles": 16,
+     "worstCellUploadMs": 3.98,
+     "p50Ms": 11.641,
+     "p95Ms": 15.936,
+     "p99Ms": 18.75,
+     "p999Ms": 26.514,
+     "maxMs": 36.285,
+     "over50Ms": 0,
+     "over100Ms": 0,
+     "renderCpuMs": 3.92,
+     "renderGpuMs": 10.38,
+     "drawCalls": 2503,
+     "objects": 2702,
+     "primitives": 8555439,
+     "maxVideoMemoryMb": 1863,
+     "maxProcessMemoryMb": 3939,
+     "managedHeapMb": 1612,
+     "gen0Collections": 21,
+     "gpu": "NVIDIA GeForce RTX 3060"
+    }
+   }
+  },
+  "visual": {
+   "status": "PASS",
+   "code": 0,
+   "detail": "19 beelden; het oordeel staat in de review (vision)",
+   "inputs": [
+    {
+     "naam": "dorp-garnwerd.png",
+     "sha256": "e1d2b7d1bfd5709ab301fd810300a6fe48d0d97b69780d227019861fb0f0d8a2"
+    },
+    {
+     "naam": "dorp-niehove.png",
+     "sha256": "aae503bee119e46475993ac31809cca13cc9715eab6a50058fadf686f60d49d1"
+    },
+    {
+     "naam": "kaart.png",
+     "sha256": "38267b8a3d233c38c71d1d6c291b3bea9f84b5041d4912dcdaab1c8fa5f99c2e"
+    },
+    {
+     "naam": "lopen-grote-markt.png",
+     "sha256": "889ab6d93ca2ea6e8b4894e48f09fc0f855b5ce4d85973fd7dccfc92e4eb3400"
+    },
+    {
+     "naam": "lopen-museum.png",
+     "sha256": "5986099147a0c5bef71d81960f9a5c01a1bdc780f2c2e5a608446dd3e422fcdd"
+    },
+    {
+     "naam": "lucht-opengl.png",
+     "sha256": "4dafcff460ca6ecf10ff26bdbca3da852e322d1a93f2f64858dc4b3a45618ed7"
+    },
+    {
+     "naam": "lucht.png",
+     "sha256": "e0709e2b302271383ef9d936842444af849827cad964afc887f2600ec2fe916b"
+    },
+    {
+     "naam": "menu-bedrijven.png",
+     "sha256": "5ef08731ad07832ea2bde9537bc0fe40064b69bc513d3cb539a6650cbed43909"
+    },
+    {
+     "naam": "menu-kaart.png",
+     "sha256": "32c1128a6f70eccd05b57d906c677767f8fa52e016504c4b89e181b82fa7bca3"
+    },
+    {
+     "naam": "menu-nu.png",
+     "sha256": "cffbf6607115eb6c028d9389e8e0668a5504afde1837941ecf576690c34c0723"
+    },
+    {
+     "naam": "menu-samen.png",
+     "sha256": "3dfc0b671882eee838ae4c75fd32cc260dbfc0219fef67391b5c75da769e3da2"
+    },
+    {
+     "naam": "menu-spelen.png",
+     "sha256": "d1392bf31e40efe47c5809220b0574707bdcd28a88da447916bbc899798263e7"
+    },
+    {
+     "naam": "menu-spullen.png",
+     "sha256": "289d7daff61e2a4febc41d78209900ecab12accc70cf4eebad124397782fef99"
+    },
+    {
+     "naam": "menu-systeem.png",
+     "sha256": "d6b51c527df2889ace3e0efefd1a1e9f34e03c02ea16af00759069142a0a013f"
+    },
+    {
+     "naam": "nacht.png",
+     "sha256": "8870ef87788bab3d86a546eb88bc218c6f0866d7864a58afedabc98371f532ad"
+    },
+    {
+     "naam": "rijden.png",
+     "sha256": "2320744aa5f88c02677a22ad8183d96eeef66ed2a3b9d7e67c176424b4fc12e8"
+    },
+    {
+     "naam": "titel.png",
+     "sha256": "1b73bfc447bc13f9dbc58a4f61780e326eb3793314cd5b8d2986e13690dbdcdf"
+    },
+    {
+     "naam": "veld.png",
+     "sha256": "98bd492df55929c6d1cc076af241a5a76b682ef6fc4c83da0149a4f8eb69fd43"
+    },
+    {
+     "naam": "water.png",
+     "sha256": "f6a6e77bd673e5c29e76cfbe4fedaf68d215a178d2397f4870691c066b3d50b8"
+    }
+   ]
+  },
+  "review": {
+   "status": "PASS",
+   "code": 0,
+   "detail": "0 blokkerend, 1 belangrijk, 7 nit",
+   "inputs": [
+    {
+     "naam": "correctness.json",
+     "sha256": "c4f6deb4e5afef986df1e7ac84e40b3ccf771a3714e3d03d4fb956311e490427"
+    },
+    {
+     "naam": "gameplay.json",
+     "sha256": "9688303b58dc2fec44d7532f689fbe3d3125300d2967d8bab277958809069036"
+    },
+    {
+     "naam": "perf.json",
+     "sha256": "b6575a8624b43194bb56ace7d7063c92aac7ebea235ddb9f6208a2f7fa51b2e0"
+    },
+    {
+     "naam": "rules.json",
+     "sha256": "11bf4ec8bbf6149f32db85b6ff97b20f5d432aa7c4c103c863e491e102219129"
+    },
+    {
+     "naam": "ux.json",
+     "sha256": "dc31315fa4a5dace4a025c69e319d971e653e68bcd875d49f0db0463eae8bcfb"
+    },
+    {
+     "naam": "vision-visual-gate.json",
+     "sha256": "c949666812193eccae4de5664d10dd8edf43384d2471b9ba5d9352e2988a5d04"
+    }
+   ]
+  }
+ },
+ "review": {
+  "status": "groen",
+  "commit": "a41cd005d62e95341a6679755c49e3fefc3c8c40",
+  "blocking": 0,
+  "belangrijk": 1,
+  "nits": 7
+ },
+ "verdict": {
+  "status": "groen",
+  "code": 0,
+  "redenen": [
+   "alle gedraaide fasen zijn groen"
+  ],
+  "gemeten": 5
+ }
+}

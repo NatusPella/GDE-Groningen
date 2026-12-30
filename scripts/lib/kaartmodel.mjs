@@ -11,9 +11,10 @@ import { TIERS, tierIndex, selectElements, inkCoverage, shortLabel, overlap } fr
 import { typeVisible, TYPE_BY_ID } from '../../game/js/activitytypes.js';
 import { poiRules } from '../../game/js/mapdeclutter.js';
 import { ICON_MIN_ZOOM } from '../../game/js/mapstyle.js';
+import { gameFile } from './gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+const J = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
 
 export const SCREEN = { w: 1920, h: 1080 };
 // De kaartzoom: 1 = de stad in beeld. Op een scherm van 1920 breed is dat ongeveer 0,1 px per meter (de stad met zijn rand is

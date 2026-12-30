@@ -60,6 +60,10 @@ public sealed class GreenField(World3D world)
 
     private bool Holed(double x, double y) => Math.Abs(x - _hole.X) < _hole.HalfWidth && Math.Abs(y - _hole.Y) < _hole.HalfDepth;
 
+    // nothing grows on the floors inside the museum
+    private static bool InMuseum(double x, double y) =>
+        Math.Abs(x - 86) < 80 && Math.Abs(y - 802) < 30 && Gde.World.MuseumDeck.Built(x, y, 0);
+
     private static (long, long) CellKey(double x, double y) => ((long)Math.Round(x), (long)Math.Round(y));
 
     /// <summary>The ground of a near cell with its south-west corner at (x, y) in world metres.</summary>
@@ -186,11 +190,12 @@ public sealed class GreenField(World3D world)
         {
             // the deck of the museum is paved, the aerial photo under it says grass
             var plants = group.Where(p => !Holed(done.Patch.X + p.X, done.Patch.Y + p.Z) && !Gde.World.MuseumDeck.Has(done.Patch.X + p.X, done.Patch.Y + p.Z)
+                && !InMuseum(done.Patch.X + p.X, done.Patch.Y + p.Z)
                 && !Gde.World.EeldeRunway.Paved(done.Patch.X + p.X, done.Patch.Y + p.Z)).ToList();
             if (plants.Count == 0) continue;
             var multi = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours,
                 Mesh = group.Key == GreenType.Grass ? Tuft(done.Patch.Near) : MeshOf(group.Key), InstanceCount = plants.Count,
             };
             for (var i = 0; i < plants.Count; i++)
@@ -200,6 +205,7 @@ public sealed class GreenField(World3D world)
                 multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(p.X, p.Y, p.Z)));
                 multi.SetInstanceCustomData(i, PlantMesh.Rgb(p.Colour));
             }
+            Instancing.Whiten(multi);
             var instance = RenderingServer.InstanceCreate2(multi.GetRid(), world.Scenario);
             RenderingServer.InstanceSetTransform(instance, Place(done.Patch));
             RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);

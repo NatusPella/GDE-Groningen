@@ -128,7 +128,8 @@ public sealed class WorldEdge(IReadOnlyList<EdgeLine> coast, IReadOnlyList<EdgeL
         var (ax, ay) = Gde.Aviation.Airfield.Point(strip, 0);
         var (bx, by) = Gde.Aviation.Airfield.Point(strip, strip.Length);
         double dx = bx - ax, dy = by - ay, t = Math.Clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
-        return travel == EdgeTravel.Land && Math.Pow(x - ax - t * dx, 2) + Math.Pow(y - ay - t * dy, 2) < 150 * 150;
+        // the apron of the airliner lies some 200 m beside the runway (#1988): the ground to its stand belongs to the field
+        return travel == EdgeTravel.Land && Math.Pow(x - ax - t * dx, 2) + Math.Pow(y - ay - t * dy, 2) < 260 * 260;
     }
 
     /// <summary>Where a turn-back puts somebody: well inside, stepping further while the rule still bites.</summary>

@@ -12,6 +12,8 @@ uniform int neck_bone;
 uniform int head_bone;
 uniform vec3 neck_bind;
 uniform vec3 abdomen_bind;
+// where a carried bag hangs from the palm, in bind space
+uniform vec3 bag_pivot;
 uniform float head_scale = 1.0;
 // 0 holds everybody's eyes open, for pictures
 uniform float blinking = 1.0;
@@ -138,8 +140,14 @@ void vertex() {
 		vec3 waist = (mixed_bone(abdomen_bone, rows, share, upper_row, upper, carried) * vec4(abdomen_bind, 1.0)).xyz;
 		moved = turned(moved, waist, vec3(1.0, 0.0, 0.0), 0.14 * trunk_share);
 	}
+	mat3 turn = mat3(m);
+	// a bag swings with the hand but does not tilt with the forearm: the palm moves it, the idle pose turns it
+	if (feature == -7) {
+		turn = mat3(bone(int(CUSTOM0.x), 0));
+		moved = (m * vec4(bag_pivot, 1.0)).xyz + turn * (v - bag_pivot);
+	}
 	VERTEX = moved;
-	vec3 rounded = mat3(m) * NORMAL;
+	vec3 rounded = turn * NORMAL;
 	NORMAL = dot(rounded, rounded) > 0.0 ? normalize(rounded) : NORMAL;
 	soft = kind == 1 || kind == 4 ? 0.97 : kind == 2 ? 0.45 : 0.4;
 	part = feature == -5 ? 2 : kind == 2 && feature == 0 ? 1 : 0;

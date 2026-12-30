@@ -24,7 +24,7 @@ public partial class Main : Node3D
     private GameSession _session = null!;
     private Camera3D _camera = null!;
     private FrameStats? _stats;
-    private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
+    private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds, _loadFrom;
     private string? _report;
     private bool _ready, _manual, _benchVsync, _started, _stand;
     // null: by the graphics level
@@ -268,7 +268,7 @@ public partial class Main : Node3D
             }
             else if (!_trailerHeld && !PointsHold) Simulate(delta);
         }
-        _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
+        _choices.Run(_ready && !Online && ((_hud?.MenuOpen ?? false) || (_director?.Filming ?? false)), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? TitleView() ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
@@ -278,11 +278,21 @@ public partial class Main : Node3D
             _camera.Position += shift;
             ShiftCameraBlend(shift);
         }
+        // after a jump nothing looks at the new place before its ground is in: every question would wait for a tile
+        if (!_ready && _land && !_session.TerrainReady(focusX, focusY))
+        {
+            UpdateLoading(focusX, focusY);
+            LoadClock.Frame();
+            return;
+        }
         CullHidden();
         PushGrass();
         WakeWater();
+        _streamer.Ahead = _director?.Coming;
+        _streamer.Home = _director?.Home;
+        _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Update(focusX, focusY, !_ready);
-        _ground!.Update(focusX, focusY);
+        _ground!.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         TitleCamera(delta);
@@ -291,6 +301,7 @@ public partial class Main : Node3D
 
         if (!_ready)
         {
+            if (_loadFrom < 0) _loadFrom = Time.GetTicksMsec() / 1000.0;
             LoadClock.Frame();
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
@@ -304,12 +315,14 @@ public partial class Main : Node3D
             }
             _warm = WarmFrames;
             if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) MouseGrab.Capture();
-            GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
+            // the first load counts from the start of the engine, a later one from when it began
+            GD.Print($"ready after {_loadSeconds - _loadFrom:0.00} s ({_loadSeconds:0.00} s since the start), {_streamer.LoadedTiles} tiles");
+            _loadFrom = -1;
             LoadClock.Step("tiles");
             return;
         }
 
-        if (_warm > 0) return;
+        if (_warm > SettleFrames) return;
         HoldRide(delta);
         DeliverMail(delta);
         ShowHud(delta);
@@ -372,16 +385,14 @@ public partial class Main : Node3D
 
     private bool _leftForGood;
 
-    // a host saves the world as it is before handing it on; a guest first gets the own game back
+    // a host saves the world as it is before handing it on; a guest saves the own game
     private void LeaveAndSave()
     {
         FinishAudit();
         if (_leftForGood) return;
         _leftForGood = true;
         var guest = Guest;
-        if (!guest) SaveNow();
-        _lan?.LeaveAndWait();
-        if (guest) SaveNow();
+        Gde.Ui.SaveMenu.LeaveWithSave(guest, guest && _lan!.OwnWithEarnings() is not null, SaveNow, () => _lan?.LeaveAndWait(), () => _hud?.PlayAs(Me));
     }
 
     private void Quit()

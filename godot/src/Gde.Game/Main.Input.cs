@@ -31,6 +31,8 @@ public partial class Main
             if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
             if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
             else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.PressSkip();
+            // in the taxi: the head turns with the mouse and the radio is one's own
+            else if (filming && _director!.Riding) Ride(happened);
             return;
         }
         // a running game owns the wheel and photo keys too
@@ -118,7 +120,7 @@ public partial class Main
     /// On foot inside: a home, a shop, a hall or the room of a mission step. What stands or drives behind the walls is
     /// then not offered, and there is no car HUD or route on the floor.
     /// </summary>
-    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY));
+    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY) || UnderMuseumRoof);
 
     // waiting for the story, on foot: wait for the night at the start of the step, or tap along with a hold
     private (string Prompt, Action Do)? WaitAction()
@@ -135,6 +137,19 @@ public partial class Main
     private readonly Gde.Cutscenes.SkipHold _rideHold = new();
 
     // the key only starts the hold; the bar fills behind the prompt while it stays down
+    private void Ride(InputEvent happened)
+    {
+        if (happened is InputEventMouseMotion motion)
+        {
+            if (!MouseGrab.Looking) return;
+            var (yaw, pitch) = _input.Look(motion);
+            // as in the game itself: the mouse to the right looks to the right
+            _director!.Look(-(float)yaw, (float)pitch * -1);
+        }
+        else if (_input.Pressed(happened, "vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (_input.Pressed(happened, "vehicle_radio_prev")) _audio?.StepChannel(-1);
+    }
+
     private (string Prompt, Action Do) RideSkip()
     {
         var filled = (int)(_rideHold.Progress * 10);
@@ -225,8 +240,9 @@ public partial class Main
             foreach (var v in _session.Vehicles.Vehicles)
             {
                 // a loose trailer has no seat and would hide the car next to it
-                if (v.Spec.Seats == 0 || Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
-                var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
+                var (x, y) = Gde.Vehicles.Boarding.Entry(v.Spec, v.X, v.Y, v.Heading);
+                if (v.Spec.Seats == 0 || Math.Abs(_walkX - x) >= 3.5 || Math.Abs(_walkY - y) >= 3.5) continue;
+                var d = (x - _walkX) * (x - _walkX) + (y - _walkY) * (y - _walkY);
                 if (d < bestDistance) (best, bestDistance) = (v, d);
             }
             return best;

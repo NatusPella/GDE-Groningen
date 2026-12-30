@@ -73,9 +73,9 @@ internal sealed class GroundColourBake(string aerialDirectory, string bgtDirecto
     }
 
     /// <summary>The tile with its colour, paving and fences, or null when the caches have nothing for it.</summary>
-    public byte[]? Bake(string key, int flags, byte[] raw)
+    public byte[]? Bake(string key, int flags, byte[] raw, bool photo = true)
     {
-        var hasPhoto = (flags & 1) != 0 && File.Exists(PhotoPath(key));
+        var hasPhoto = photo && (flags & 1) != 0 && File.Exists(PhotoPath(key));
         var hasBgt = File.Exists(BgtPath("wegdeel", key));
         var hasFences = File.Exists(BgtPath("scheiding", key));
         if (!hasPhoto && !hasBgt && !hasFences) return null;

@@ -50,9 +50,10 @@ public partial class WildlifeView : Node3D
             var kind = i >= FirstDog ? FaunaKind.Dog : (FaunaKind)Math.Min(i, Kinds);
             _swarms[i] = new MultiMesh
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours,
                 Mesh = FaunaMeshes.Make(kind, material, i >= FirstDog ? i - FirstDog : i - Kinds), InstanceCount = PerKind, VisibleInstanceCount = 0,
             };
+            Instancing.Whiten(_swarms[i]);
             AddChild(new MultiMeshInstance3D
             {
                 Multimesh = _swarms[i], CustomAabb = new Aabb(new Vector3(-300, -20, -300), new Vector3(600, 80, 600)),

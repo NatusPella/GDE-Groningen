@@ -36,6 +36,8 @@ public sealed class ClientSession
     private HandoverPackage? _standby;
     private JsonObject? _state;
     private bool _stateChanged;
+    // the connection being made replaces one over which the host fell silent
+    private bool _lostHost;
 
     public ClientSession(ITransport transport, NetRegistry registry, ClientOptions options)
     {
@@ -129,6 +131,7 @@ public sealed class ClientSession
     {
         _transport.Close();
         _transport = Secured(transport);
+        if (Status != ClientStatus.Connecting) _lostHost = Status == ClientStatus.Lost;
         Status = ClientStatus.Connecting;
         _connectingSince = _now;
         _helloAt = double.NegativeInfinity;
@@ -167,7 +170,10 @@ public sealed class ClientSession
 
         if (Status == ClientStatus.Connecting)
         {
-            if (_now - _connectingSince >= Protocol.HelloTimeout) Reject(RejectReason.Timeout);
+            // the new connection may lead to the host that vanished: a living one welcomes well within LostAfter
+            if (_lostHost && _standby is not null && _now - _lastReceived >= Protocol.TakeoverAfter && _now - _connectingSince >= Protocol.LostAfter)
+                (Offer, TakeOver) = (_standby, true);
+            else if (_now - _connectingSince >= Protocol.HelloTimeout) Reject(RejectReason.Timeout);
             else if (_now - _helloAt >= 1) Hello();
             return;
         }

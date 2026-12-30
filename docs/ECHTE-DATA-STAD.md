@@ -10,7 +10,7 @@ gelijk; er gaat niets over het net en er is geen hostrecht.
 
 | Wat | Bron | Licentie | Opgehaald | Bestand in git |
 |---|---|---|---|---|
-| Bomen, lichtmasten, bushaltes (abri's), afvalcontainers (rest, glas, papier, textiel), speelplekken, laadpalen, fonteinen, bruggen, verkeerslichten | Gemeente Groningen, dataportaal data.groningen.nl, WFS `maps.groningen.nl/geoserver/geo-data/ows` (EPSG:28992) | CC BY 4.0 (naamsvermelding: Gemeente Groningen) | 19-12-2026 | `game/data/stadsmeubilair_groningen.json.gz` (1,0 MB) |
+| Bomen, lichtmasten, bushaltes (abri's), afvalcontainers (rest, glas, papier, textiel), speelplekken, laadpalen, fonteinen, bruggen, verkeerslichten | Gemeente Groningen, dataportaal data.groningen.nl, WFS `maps.groningen.nl/geoserver/geo-data/ows` (EPSG:28992) | CC BY 4.0 (naamsvermelding: Gemeente Groningen) | 19-12-2026 | `godot/data-src/city/stadsmeubilair_groningen.json.gz` (1,0 MB) |
 | Buurtcijfers (inwoners, leeftijd, huishoudens, auto's, stedelijkheid, afstanden, bedrijven) | CBS Wijk- en Buurtkaart 2024 via PDOK (`api.pdok.nl/cbs/wijken-en-buurten-2024`) | CC BY 4.0 (naamsvermelding: CBS, PDOK) | 19-12-2026 | `game/data/buurtprofielen.json` (300 kB, 70 kB gzip) |
 | Openingstijden (`opening_hours`) | OpenStreetMap-bijdragers, het Geofabrik-extract `groningen-latest.osm.pbf` (lokaal bestand) | ODbL | extract van 18-12-2026 | `game/data/openingstijden.json` (107 kB) |
 

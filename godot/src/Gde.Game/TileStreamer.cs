@@ -94,6 +94,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/water.gdshader") };
     private readonly ShaderMaterial _distant = new() { Shader = GD.Load<Shader>("res://horizon.gdshader") };
 
+    /// <summary>A place the camera is going to next: its near tiles are read once the present one has its own.</summary>
+    public (double X, double Y)? Ahead { get; set; }
+
+    /// <summary>Where the opening will end: read early and kept in, so that skipping to it waits for little.</summary>
+    public (double X, double Y)? Home { get; set; }
+
     /// <summary>Told of the street lamps of near cells, so they shine at night.</summary>
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     /// <summary>Told of the traffic lights of near cells, so their lamps change.</summary>
@@ -198,6 +204,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private static double Distance(Tile t, double x, double y) => Distance(t.X, t.Y, t.Size, x, y);
 
+    // from the point, or from the place that is loaded ahead: a tile there is kept near, never swapped for its far version
+    private double Nearest(Tile t, double x, double y) =>
+        Math.Min(Math.Min(Distance(t, x, y), Ahead is var (ax, ay) ? Distance(t, ax, ay) : double.MaxValue),
+            Home is var (hx, hy) ? Distance(t, hx, hy) : double.MaxValue);
+
     /// <summary>The tiles of the world closer than the radius; only the square around the point is looked at.</summary>
     private IEnumerable<(BakedTileEntry Entry, double Distance)> Around(double x, double y, double radius)
     {
@@ -212,9 +223,24 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
     }
 
+    /// <summary>The planned route, when one is followed: what lies along it is read first (#1722).</summary>
+    public (IReadOnlyList<Point>? Points, int Segment) Course { get; set; }
+
+    private readonly LookAhead _lookAhead = new();
+    private Point _ahead;
+    private ulong _looked;
+
     public void Update(double x, double y, bool loading)
     {
+        var now = Time.GetTicksUsec();
+        // behind the loading screen there is nothing ahead to wait for; and what was driven before a jump is forgotten,
+        // as the first frame here may come long after it (the ground of the new place is waited for first)
+        if (loading) _lookAhead.Reset();
+        _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
+        _looked = now;
+        Volatile.Write(ref _meshRoom, loading ? int.MaxValue : MeshVerticesPerFrame);
         Unload(x, y);
+        FreeDropped(loading);
         for (var i = _reading.Count - 1; i >= 0; i--)
         {
             if (!_reading[i].IsCompleted) continue;
@@ -311,7 +337,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         tile.Complete = true;
         var key = tile.Entry.Key;
         if (tile.Level == Level.Near && _far.Remove(key, out var far)) Free(far);
-        else if (tile.Level == Level.Far && _tiles.TryGetValue(key, out var near) && Distance(near, x, y) > UnloadRadius)
+        else if (tile.Level == Level.Far && _tiles.TryGetValue(key, out var near) && Nearest(near, x, y) > UnloadRadius)
         {
             _tiles.Remove(key);
             Free(near);
@@ -322,8 +348,22 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         while (_reading.Count < Readers && _uploads.Count < UploadBacklog)
         {
-            if (Missing(x, y) is null && ReadDetail(x, y)) continue;
-            if (Next(x, y) is not var (level, entry, left, bottom, size, block)) return;
+            var here = Missing(x, y) is null;
+            if (here && ReadDetail(x, y)) continue;
+            // the next place of a film comes before the distance round this one
+            var (px, py) = (x, y);
+            if (here && Ahead is var (ax, ay))
+            {
+                if (Missing(ax, ay) is not null) (px, py) = (ax, ay);
+                else if (ReadDetail(ax, ay)) continue;
+            }
+            // then the place the opening ends at
+            if (here && (px, py) == (x, y) && Home is var (hx, hy))
+            {
+                if (Missing(hx, hy) is not null) (px, py) = (hx, hy);
+                else if (ReadDetail(hx, hy)) continue;
+            }
+            if (Next(px, py) is not var (level, entry, left, bottom, size, block)) return;
             var tile = new Tile { Entry = entry, Level = level, X = left, Y = bottom, Size = size };
             if (level == Level.Horizon) _horizon[block] = tile;
             else (level == Level.Far ? _far : _tiles)[entry.Key] = tile;
@@ -337,7 +377,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             var wanted = Wanted.All;
             if (level == Level.Near)
             {
-                if (Distance(tile, x, y) > DetailRadius) wanted = Wanted.Coarse;
+                if (!CloseBy(tile, px, py)) wanted = Wanted.Coarse;
                 else tile.Detail = ++tile.DetailRounds;
             }
             var detail = tile.Detail;
@@ -351,16 +391,30 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         BakedTileEntry? best = null;
         var bestDistance = double.MaxValue;
         foreach (var (entry, d) in Around(x, y, LoadRadius))
-            if (d < bestDistance && !_tiles.ContainsKey(entry.Key)) (best, bestDistance) = (entry, d);
+        {
+            if (_tiles.ContainsKey(entry.Key)) continue;
+            var order = LookAhead.Order(d, Distance(330 + 1000.0 * entry.I, 75 + 1000.0 * entry.J, 1000, _ahead.X, _ahead.Y), LoadRadius, UnloadRadius);
+            if (order < bestDistance) (best, bestDistance) = (entry, order.Value);
+        }
+        // and what comes into reach on the way ahead
+        foreach (var (entry, d) in Around(_ahead.X, _ahead.Y, LoadRadius))
+        {
+            if (_tiles.ContainsKey(entry.Key)) continue;
+            var here = Distance(330 + 1000.0 * entry.I, 75 + 1000.0 * entry.J, 1000, x, y);
+            if (LookAhead.Order(here, d, LoadRadius, UnloadRadius) is { } order && order < bestDistance) (best, bestDistance) = (entry, order);
+        }
         return best;
     }
+
+    private bool CloseBy(Tile tile, double x, double y) =>
+        LookAhead.Order(Distance(tile, x, y), Distance(tile, _ahead.X, _ahead.Y), DetailRadius, DetailUnloadRadius) is not null;
 
     // before anything further off: the close detail of a near tile somebody came up to
     private bool ReadDetail(double x, double y)
     {
         foreach (var tile in _tiles.Values)
         {
-            if (tile.Detail != 0 || !tile.Complete || Distance(tile, x, y) > DetailRadius) continue;
+            if (tile.Detail != 0 || !tile.Complete || !CloseBy(tile, x, y)) continue;
             var detail = tile.Detail = ++tile.DetailRounds;
             var halls = Hollows;
             var path = Path.Combine(directory, tile.Entry.Key + ".gtl");
@@ -381,7 +435,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
         if (_hasFar)
             foreach (var (entry, d) in Around(x, y, FarRadius * Reach))
-                if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Distance(near, x, y) > UnloadRadius))
+                if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Nearest(near, x, y) > UnloadRadius))
                     (best, bestDistance) = (entry, d);
         if (best is not null) return (Level.Far, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
 
@@ -545,6 +599,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private ArrayMesh? Build(Level level, MeshKind kind, Span<Vector3> positions, Span<Vector3> normals, Span<Color> colours,
         Span<Vector2> uvs, Span<int> indices, Span<Vector2> trims)
     {
+        AwaitRoom(positions.Length);
         using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = Variant.CreateFrom(positions);
@@ -562,6 +617,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         mesh.SurfaceSetMaterial(0, level == Level.Horizon ? _distant : kind == MeshKind.Water ? _water : _surface);
         return mesh;
+    }
+
+    // What a reading thread asks of the engine waits in a queue, and the first call of the main thread that frame does
+    // all of it: a few big meshes at once were 10 to 25 ms of one frame. So the readers make only so much per frame.
+    private const int MeshVerticesPerFrame = 40_000, MeshOverhead = 2_000;
+    private int _meshRoom = int.MaxValue;
+
+    private void AwaitRoom(int vertices)
+    {
+        while (Volatile.Read(ref _meshRoom) <= 0) Thread.Sleep(1);
+        Interlocked.Add(ref _meshRoom, -(vertices + MeshOverhead));
     }
 
     private static Rect2 Footprint(Vector3[] solid)
@@ -716,8 +782,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         var tints = Props.Tints(part.Kind);
         var stretched = Props.Stretched(part.Kind);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0 || IsLamp(part.Kind), Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
-        var stride = multi.UseCustomData ? 16 : 12;
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0 || IsLamp(part.Kind), UseColors = Instancing.Colours && (tints.Length > 0 || IsLamp(part.Kind)), Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
+        var stride = multi.UseCustomData ? Instancing.Stride : 12;
         var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
@@ -728,7 +794,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 : part.Kind == InstanceKind.Column ? new Vector3(1, scale, 1) : Vector3.One * scale;
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
             Write(buffer.AsSpan(i * stride), basis, item);
-            if (tints.Length > 0) Write(buffer.AsSpan(i * stride + 12), tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
+            // a lamp has custom data and no tint: all zero until it goes dark
+            if (multi.UseCustomData) Instancing.Write(buffer.AsSpan(i * stride, stride), tints.Length > 0 ? tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)] : default);
         }
         if (items.Length > 0) multi.Buffer = buffer;
         if (tile.Level == Level.Near && PropTable.Of(part.Kind) is { Soft: false }) Register(cell, part.Kind, items, multi);
@@ -911,16 +978,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var multi = new MultiMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
         };
-        var buffer = new float[items.Length * 16];
+        var stride = Instancing.Stride;
+        var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
             var (scale, tint) = Nature.TreeMeshes.Shape(species, cell.X + item.X, cell.Y + item.Z, item.Scale);
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(scale);
-            Write(buffer.AsSpan(i * 16), basis, item);
-            Write(buffer.AsSpan(i * 16 + 12), tint);
+            Write(buffer.AsSpan(i * stride), basis, item);
+            Instancing.Write(buffer.AsSpan(i * stride, stride), tint);
         }
         if (items.Length > 0) multi.Buffer = buffer;
         Range(Add(cell, multi), from, to);
@@ -948,8 +1016,6 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         (into[4], into[5], into[6], into[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, item.Y);
         (into[8], into[9], into[10], into[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, item.Z);
     }
-
-    private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
 
     /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
     /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>
@@ -1030,6 +1096,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         surface.SetShaderParameter("cut_a", _cutA);
         surface.SetShaderParameter("cut_b", _cutB);
         surface.SetShaderParameter("cut_n", count);
+        var water = (ShaderMaterial)_water;
+        water.SetShaderParameter("cut_a", _cutA);
+        water.SetShaderParameter("cut_b", _cutB);
+        water.SetShaderParameter("cut_n", count);
     }
 
     private Mesh PropMesh(InstanceKind kind)
@@ -1195,27 +1265,54 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         cell.Lettering.Clear();
     }
 
+    // the cells of dropped tiles and the close detail left behind, let go a few per frame: a whole tile at once took
+    // 20 to 100 ms (with what the engine then has to free while drawing)
+    private readonly Queue<Cell> _freeing = new();
+    private readonly Queue<(Rid Instance, Resource Resource)> _loose = new();
+    private const ulong FreeMicroseconds = 1000;
+
+    private void FreeDropped(bool all)
+    {
+        var started = Time.GetTicksUsec();
+        bool Spent() => !all && Time.GetTicksUsec() - started >= FreeMicroseconds;
+        while (_loose.TryDequeue(out var detail))
+        {
+            RenderingServer.FreeRid(detail.Instance);
+            detail.Resource.Dispose();
+            if (Spent()) return;
+        }
+        while (_freeing.TryDequeue(out var cell))
+        {
+            Free(cell);
+            if (Spent()) return;
+        }
+    }
+
     // one tile per frame and level
     private void Unload(double x, double y)
     {
         // a near tile waits for its far version, unless that one is far behind
-        Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
+        Drop(_tiles, x, y, t => Nearest(t, x, y) is var d && d > UnloadRadius &&
             (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
         Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius * Reach);
         Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonRadius + HorizonMargin);
         foreach (var tile in _tiles.Values)
         {
-            if (tile.Detail == 0 || Distance(tile, x, y) <= DetailUnloadRadius) continue;
+            if (tile.Detail == 0 || Nearest(tile, x, y) <= DetailUnloadRadius) continue;
             tile.Detail = 0;
             tile.DetailPending = 0;
             foreach (var cell in tile.Cells)
             {
-                foreach (var (instance, resource) in cell.Detail)
+                if (cell.Detail.Count == 0) continue;
+                var instances = cell.Detail.Select(d => d.Instance).ToHashSet();
+                var resources = cell.Detail.Select(d => d.Resource).ToHashSet();
+                cell.Instances.RemoveAll(instances.Contains);
+                cell.Resources.RemoveAll(resources.Contains);
+                foreach (var detail in cell.Detail)
                 {
-                    RenderingServer.FreeRid(instance);
-                    cell.Instances.Remove(instance);
-                    cell.Resources.Remove(resource);
-                    resource.Dispose();
+                    // out of sight at once, let go later
+                    RenderingServer.InstanceSetVisible(detail.Instance, false);
+                    _loose.Enqueue(detail);
                 }
                 cell.Detail.Clear();
             }
@@ -1227,7 +1324,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var (key, tile) in tiles)
         {
             if (!gone(tile)) continue;
-            Free(tile);
+            tile.Gone = true;
+            foreach (var cell in tile.Cells)
+            {
+                // at once: the tile can be read again before this cell is let go, and the grass is kept by place
+                if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
+                cell.Green = null;
+                _freeing.Enqueue(cell);
+            }
+            tile.Cells.Clear();
             tiles.Remove(key);
             return;
         }
@@ -1270,7 +1375,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _green.Rebase(x, y);
         _bikes.Rebase(x, y);
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
-        foreach (var cell in tile.Cells)
+        foreach (var cell in tile.Cells.Concat(_freeing))
         {
             var place = Place(cell.X, cell.Y);
             foreach (var instance in cell.Instances) RenderingServer.InstanceSetTransform(instance, place);
@@ -1282,6 +1387,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>Waits for the reading threads: they build engine objects, which must not happen while the engine shuts down.</summary>
     public void Halt()
     {
+        // no frame comes to hand out room while this waits for them
+        Volatile.Write(ref _meshRoom, int.MaxValue);
         foreach (var read in _reading) Accept(Discarded(read.GetAwaiter().GetResult()));
         _reading.Clear();
     }
@@ -1291,6 +1398,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Halt();
         while (_uploads.TryDequeue(out var waiting)) waiting.Item2.Mesh?.Dispose();
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
+        FreeDropped(true);
         _bikes.Clear();
         _tiles.Clear();
         _far.Clear();

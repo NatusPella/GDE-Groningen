@@ -9,7 +9,8 @@ public static class OneWorldTests
 {
     private static string Godot => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 
-    // the names of the old split; only the files that read the build of the JavaScript game may use its two indices
+    // the names of the old split; only the files that make or read the two layers of the world build may use its two
+    // indices; what comes after the step "world" of the baker reads one world
     private static readonly Regex Split = new(@"index-provincie|cityTiles|cityOnly|data/(city|provincie|interiors)\b|--(city|province)\b|CITY_DIR|PROVINCE_DIR");
 
     private static readonly Dictionary<string, string> Allowed = new()
@@ -20,6 +21,8 @@ public static class OneWorldTests
         ["tools/Gde.Baker/DetailParts.cs"] = "reads the tile order of the two indices, as WorldExport.cs merges them",
         ["tools/Gde.Baker/DetailFarProps.cs"] = "reads the turbines and pylons of the province index, as WorldExport.cs merges it",
         ["tools/interior-bake/places.mjs"] = "loads the build of the JavaScript game",
+        ["tools/Gde.Baker/street_reference.mjs"] = "makes the reference cases from the build of the JavaScript game",
+        ["tools/Gde.WorldBuilder/"] = "writes and checks the two layers that the step world merges (a folder)",
         ["tools/Gde.WorldBuilder/Verify.cs"] = "compares with a world the JavaScript build made, with its two indices",
         ["src/Gde.World/WorldData.cs"] = "rejects the index that has not been merged",
     };
@@ -36,7 +39,7 @@ public static class OneWorldTests
         var found = new List<string>();
         foreach (var (path, name) in files)
         {
-            if (Allowed.ContainsKey(name)) continue;
+            if (Allowed.Keys.Any(a => name == a || a.EndsWith('/') && name.StartsWith(a, StringComparison.Ordinal))) continue;
             // the photo tool of the JavaScript game calls its pinned tiles the city
             foreach (var line in File.ReadAllLines(path).Where(l => !l.Contains("aerialphoto.mjs")))
                 if (Split.IsMatch(line)) found.Add($"{name}: {line.Trim()}");

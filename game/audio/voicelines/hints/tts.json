@@ -54,6 +54,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
+"Anita|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.": {
+"src": "anita/eh_alles_bij_elkaar_nu_de_leges_bet_48003bf0.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: natuurlijk, in het moment.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-30"
+},
 "Anita|Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.": {
 "src": "anita/alles_bij_elkaar_nu_inschrijven__8d8ac02a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -1506,6 +1517,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-14"
 },
+"Anita|Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.": {
+"src": "anita/eh_instappen_de_automaat_staat_op_d_6d5e45c5.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: natuurlijk, in het moment.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-30"
+},
 "Anita|Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.": {
 "src": "anita/jelle_ligt_in_de_sloot_naar_de_b_8a4c1272.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -2561,6 +2583,17 @@
 "style": "droog, adviserend",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
+},
+"Tammo|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.": {
+"src": "tammo/eh_alles_bij_elkaar_nu_de_leges_bet_046160e3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: natuurlijk, in het moment.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-30"
 },
 "Tammo|Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.": {
 "src": "tammo/alles_bij_elkaar_nu_inschrijven__c1c11d35.mp3",
@@ -4013,6 +4046,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; jonge Nederlandse man, droog en deadpan. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-19"
+},
+"Tammo|Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.": {
+"src": "tammo/eh_instappen_de_automaat_staat_op_d_4a4db1b8.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: natuurlijk, in het moment.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-30"
 },
 "Tammo|Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.": {
 "src": "tammo/jelle_ligt_in_de_sloot_naar_de_b_8613e1d9.mp3",

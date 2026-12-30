@@ -14,6 +14,7 @@ import { REAL_SETS, REAL_SET_KEYS, PLAYED_SETS, isRealSet, sceneSamples, pickRea
 import { ROOMS } from '../game/js/roomspec.js';
 import { VIGNETTEN } from '../game/js/terugkeerscenes.js';
 import { worldDir } from './lib/worldlocator.mjs';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -108,7 +109,7 @@ async function runWorld(opts) {
   const Fac = await import('../game/js/facilities.js');
   const { setShopSpots, spotsFrom } = await import('../game/js/shopspots.js');
   const G = await import('../game/js/gdt.js');
-  const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+  const readJson = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
   const meta = readJson('stad.json').meta;
   const idx = (n) => (fs.existsSync(path.join(opts.world, n)) ? JSON.parse(fs.readFileSync(path.join(opts.world, n), 'utf8')) : null);
   const indexes = [idx('index.json'), idx('index-provincie.json')].filter(Boolean);

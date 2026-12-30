@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldDir } from './lib/worldlocator.mjs';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -33,7 +34,7 @@ const { isStreet } = await import('../game/js/facadefront.js');
 const MAXM = Number(arg('max-marker', EC.MARKER_DOOR_MAX));
 
 const index = JSON.parse(fs.readFileSync(path.join(WORLD, 'index-provincie.json'), 'utf8'));
-const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+const readJson = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
 const meta = readJson('stad.json').meta;
 Fac.setExtraBuiltWorld((x, y) => { const [i, j] = G.tileIndexOf(x, y); const t = index.tiles[G.tileKey(i, j)]; return !!t && !!(t.flags & 4); });
 const map0 = { meta };

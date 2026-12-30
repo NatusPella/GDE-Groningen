@@ -12,14 +12,13 @@ const js = (f) => import(new URL('game/js/' + f, root));
 const json = (f) => JSON.parse(readFileSync(new URL(f, root)));
 const akte1 = await js('cutscenes_akte1.js');
 for (const f of readdirSync(new URL('game/js/', root)).filter((f) => /^cutscenes_.*\.js$/.test(f))) await js(f);
-import { openingFilms, TOWER } from './opening.mjs';
-import { godotFixes } from './godot-fixes.mjs';
+import { godotFixes, godotSpecs } from './godot-fixes.mjs';
 const { flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
 const { calmShots } = await js('cineshots.js');
 const { SPECS, MORE_SPECS } = akte1;
 const { sceneIdsFor } = await js('cutpreview.js');
 const { STEPS } = await js('storyarc_nieuw.js');
-const { FLAT_AT } = await js('flat_location.js');
+
 const { compileScene, fitAnchor } = await js('cutscript.js');
 const { decodeBlob, SECTION } = await js('gdt.js');
 const { wgsToWorld } = await js('rdnew.js');
@@ -30,6 +29,7 @@ const { sceneMusicMode } = await js('sfx/cutmix.js');
 const { SCENE_MUSIC } = await js('sfx/cutmuziek.js');
 const { resolveShotLight } = await js('shotlight.js');
 const sfxKeys = json('godot/data-src/audio/sfx.json');
+godotSpecs(SPECS, sceneSfx('story-M01.intro'));
 
 const ACTS = [1, 2, 3, 4, 5, 6];
 const acts = ACTS.map((n) => ({
@@ -364,45 +364,6 @@ function track(id, def, lines, duration, place) {
   cameras[id] = points;
 }
 
-// the camera of a film of opening.mjs (cut and dolly only) in world coordinates, for the same test
-function trackShots(id, def, duration, place) {
-  const [sin, cos] = [Math.sin(place.facing), Math.cos(place.facing)];
-  const points = [];
-  for (let t = 0; t <= duration; t += 0.5) {
-    const i = def.shots.findLastIndex((s) => s.t <= t),
-      s = def.shots[Math.max(0, i)];
-    if (s.shot === 'black') continue;
-    const end = def.shots[i + 1]?.t ?? duration;
-    const u = Math.min(1, (t - s.t) / Math.max(0.05, end - s.t)),
-      k = u * u * (3 - 2 * u);
-    const [f, side, h] = s.shot === 'cut' ? s.at : s.from.map((v, n) => v + (s.to[n] - v) * k);
-    points.push([round(place.x + f * cos - side * sin), round(place.y + f * sin + side * cos), round(h)]);
-  }
-  cameras[id] = points;
-}
-
-// the nearest spot and direction where no camera and nobody of a film of opening.mjs stands in a building
-function fitDoor(def, duration, place) {
-  const free = (at) => {
-    trackShots('opening-3', def, duration, at);
-    const [sin, cos] = [Math.sin(at.facing), Math.cos(at.facing)];
-    const stood = Object.values(def.actors).map((a) => [
-      at.x + a.at[0] * cos - a.at[1] * sin,
-      at.y + a.at[0] * sin + a.at[1] * cos,
-      0.9,
-    ]);
-    return ![...cameras['opening-3'], ...stood].some(([x, y, z]) => solid(x, y, z));
-  };
-  for (let r = 0; r <= 60; r += 3) {
-    for (let k = 0; k < (r ? 16 : 1) * 12; k++) {
-      const dir = (Math.floor(k / 12) / 16) * Math.PI * 2;
-      const at = { x: place.x + Math.cos(dir) * r, y: place.y + Math.sin(dir) * r, facing: ((k % 12) * Math.PI) / 6 };
-      if (free(at)) return at;
-    }
-  }
-  throw new Error('opening-3: no place without a building in the way');
-}
-
 // one film: the spec's staging, the flat or the standard staging of the JavaScript game
 function film(n, key, ids, { home = null, specKey = key, place = null, near = null } = {}) {
   const spec = home ? null : specFor(specKey);
@@ -537,22 +498,7 @@ const studio = (lines, duration) => ({
   ),
 });
 
-// the opening (opening.mjs): one film per scene C00.1-3. The city film stands at d'Olle Grieze and travels to the
-// streets it shows; moving day stands at the flat.
-{
-  const ids = ['C00.1', 'C00.2', 'C00.3'];
-  const [city, kitchen, moving] = openingFilms(timeline(ids, 0));
-  const add = (i, part, extra = {}) =>
-    films[1].push(compile('opening-' + i, [ids[i - 1]], part.def, part.lines, part.duration, extra));
-  const tower = { ...TOWER, facing: 0 };
-  trackShots('opening-1', city.def, city.duration, tower);
-  add(1, city, { place: tower, travels: true });
-  add(2, kitchen);
-  const flat = worldPlace(FLAT_AT, 0);
-  const door = kept ? kept.get('opening-3') : fitDoor(moving.def, moving.duration, flat);
-  trackShots('opening-3', moving.def, moving.duration, door);
-  add(3, moving, { place: { x: round(door.x), y: round(door.y), facing: round(door.facing) }, travels: true });
-}
+// the opening has films of its own: cutscenes.act0.json, written by opening.mjs
 
 // which scenes the story plays as a film: the scene stages (and the scene a choice picks instead) and the
 // outros; stage cues stay plain dialogue

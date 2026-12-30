@@ -78,6 +78,7 @@ public sealed partial class AudioDirector : Node
     public override void _Ready()
     {
         _clips = new ClipLibrary(AudioRoot ?? GamePaths.Asset("audio"));
+        _clips.ReadAhead("sfx");
         _texts = Texts.Load();
         var data = GamePaths.DataSource("audio");
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),

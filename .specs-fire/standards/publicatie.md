@@ -147,7 +147,7 @@ verhaaltest draaien lokaal.
   secret scanning/push protection en Dependabot-alerts staan aan; de
   workflow-rechten zijn read-only en er zijn 0 self-hosted runners. Posts en
   uploads blijven eigenaarshandelingen.
-- **Versie:** `0.74.1` in `desktop/package.json:4`, met `## [0.74.1] - 2026-12-27`
+- **Versie:** `0.75.0` in `desktop/package.json:4`, met `## [0.75.0] - 2026-12-30`
   als nieuwste changelogsectie; elke versie die met `0.` begint, wordt een
   pre-release (`desktop/release.sh:175`).
 - **Ondertekening:** niets is ondertekend. Windows `signExecutable: false`,
@@ -221,7 +221,7 @@ geen telemetrie. Draaiboek: `docs/PAGES-WORKFLOW-21-11.md`.
 Zichtbaarheid van de repo, GitHub Pages, posts, uploads, een
 geschiedenisherscrijving en een force push gebeuren alleen met akkoord van de
 eigenaar (constitutie 8). Geheimen blijven geheim: nooit `.env` lezen, printen of
-committen; de LiteLLM-sleutel (gateway) is alleen voor de TTS-scripts; oude clips via OpenRouter zijn historische herkomst.
+committen; de OpenRouter-sleutel is alleen voor de TTS-scripts, en OpenRouter is hun enige transport (eigenaar, 30-12, ADR 0019).
 
 ## Eigenaarsbesluiten die open staan
 

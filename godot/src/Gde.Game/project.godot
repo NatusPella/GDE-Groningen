@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="GDE Groningen"
 config/description="GDE Groningen – Zomer vol misdaad"
-config/version="0.74.1"
+config/version="0.75.0"
 config/icon="res://branding/icon.png"
 config/windows_native_icon="res://branding/icon.ico"
 config/macos_native_icon="res://branding/icon.icns"

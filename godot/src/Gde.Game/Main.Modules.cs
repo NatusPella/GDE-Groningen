@@ -274,12 +274,14 @@ public partial class Main
         hud.ReportChosen += () => StartReport(true);
         _fresh ??= new FreshStart(_session.Simulation);
         hud.NewGameChosen += StartFreshGame;
+        hud.CreatorsDue += StartOpeningCreators;
+        hud.GameLoaded += () => Callable.From(ResumeOpening).CallDeferred();
+        hud.NewGameChosen += () => _openingCreators.Forget();
         hud.Online = () => _lan!.Role != LanRole.Offline;
         hud.Unfit = () => !_ready || (_director?.Filming ?? false);
         hud.TitleRequested = ToTitle;
         // the button under the settings opens the download; the title screen offers the same
-        hud.Update = () => _release.Settings().GetChildren().OfType<Button>().FirstOrDefault(b => b is not CheckButton) is { } download
-            ? () => download.EmitSignal(BaseButton.SignalName.Pressed) : null;
+        hud.Update = _release.Download;
     }
 
     private static Control Joined(Control first, Control second)
@@ -366,6 +368,15 @@ public partial class Main
             Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
             Unwalkable = Unwalkable,
         };
+        _director.Loading = (x, y) => !_streamer.Settled(x, y);
+        _director.ReadAhead = spots =>
+        {
+            var terrain = _session.World.Terrain!;
+            terrain.TakeRequested();
+            foreach (var (x, y) in spots) terrain.Ready(x, y);
+        };
+        _director.Choice = film => _openingCreators.Waiting(film);
+        _director.RideHint = () => T("cutscenes.ride.hint");
         _director.RealSet = FilmBuilding;
         _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
@@ -534,6 +545,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         UpdateForum(delta);
+        UpdateMuseum();
         UpdateMarkt();
         _landmarks!.Update(FocusX, FocusY, _originX, _originY);
         DrawHall(delta);

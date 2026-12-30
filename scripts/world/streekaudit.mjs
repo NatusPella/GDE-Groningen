@@ -1,5 +1,5 @@
 // Streekaudit (#61, #66, #67, #68): wat komt er per streek en per stad, en wat ontbreekt.
-// Telt winkels en horeca (game/shopplaces.json), padel- en golfbanen
+// Telt winkels en horeca (godot/data-src/places/shopplaces.json), padel- en golfbanen
 // (game/echteplekken.json), vondsten, geheimen, evenementen, ontmoetingen en steden,
 // en controleert de handwerkdata tegen de OSM-packs van het provincie-extract:
 // bestaan de straten uit de stadsprofielen, en ligt elke vondst op land, buiten een
@@ -28,7 +28,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 
 // ---- tellingen ----
-const sp = readJson('game/shopplaces.json');
+const sp = readJson('godot/data-src/places/shopplaces.json');
 const HORECA = new Set(['kroeg', 'cafe', 'restaurant', 'snackbar']);
 const items = [];
 for (const rows of Object.values(sp.tiles)) {

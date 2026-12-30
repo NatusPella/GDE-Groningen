@@ -159,7 +159,7 @@ public sealed class ParkedBikes(World3D world)
 
     private Batch Create(Mesh mesh, bool shadows)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh };
         var batch = new Batch { Multi = multi, Instance = RenderingServer.InstanceCreate2(multi.GetRid(), world.Scenario) };
         if (!shadows) RenderingServer.InstanceGeometrySetCastShadowsSetting(batch.Instance, RenderingServer.ShadowCastingSetting.Off);
         return batch;
@@ -167,22 +167,22 @@ public sealed class ParkedBikes(World3D world)
 
     private void Put(Batch batch, in Parked bike)
     {
-        const int stride = 16;
+        var stride = Instancing.Stride;
         if ((batch.Count + 1) * stride > batch.Buffer.Length) Array.Resize(ref batch.Buffer, Math.Max(16 * stride, batch.Buffer.Length * 2));
         var into = batch.Buffer.AsSpan(batch.Count++ * stride, stride);
         var (basis, state) = (bike.Basis, bike.State);
         (into[0], into[1], into[2], into[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, (float)(bike.X - _x));
         (into[4], into[5], into[6], into[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, bike.Height);
         (into[8], into[9], into[10], into[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, (float)(bike.Y - _y));
-        (into[12], into[13], into[14], into[15]) = (state.R, state.G, state.B, state.A);
+        Instancing.Write(into, state);
     }
 
     private void Show(Batch batch)
     {
-        var capacity = batch.Buffer.Length / 16;
+        var capacity = batch.Buffer.Length / Instancing.Stride;
         if (batch.Multi.InstanceCount != capacity) batch.Multi.InstanceCount = capacity;
         // what is past the count keeps a transform of nothing, so it does not stretch the bounds
-        batch.Buffer.AsSpan(batch.Count * 16).Clear();
+        batch.Buffer.AsSpan(batch.Count * Instancing.Stride).Clear();
         if (capacity > 0) batch.Multi.Buffer = batch.Buffer;
         batch.Multi.VisibleInstanceCount = batch.Count;
         Place(batch);

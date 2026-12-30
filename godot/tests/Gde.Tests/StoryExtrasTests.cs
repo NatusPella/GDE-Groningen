@@ -78,6 +78,18 @@ public static class StoryExtrasTests
     }
 
     [Test]
+    public static void TheStandOfTheAirlinerAtEeldeCanBeWalkedTo()
+    {
+        // a border along y = 8000 with Drenthe on the far side of it, where Eelde lies
+        var edge = new WorldEdge([], [new EdgeLine([new(-3000, 8000), new(3000, 8000)], "drenthe")]);
+        Check.That(edge.At(650, 11221, EdgeTravel.Land) is null, "the berth of data-src/craft/craft.json");
+        Check.That(edge.At(656.92, 11226.27, EdgeTravel.Land) is null, "its door");
+        Check.That(edge.At(587, 11143, EdgeTravel.Land) is not null, "300 m beside the runway, past the apron");
+        Check.That(edge.At(2500, 11500, EdgeTravel.Land) is not null, "away from the field the border still counts");
+        Check.That(edge.At(2500, 10000, EdgeTravel.Land) is not null, "800 m past the end of the runway");
+    }
+
+    [Test]
     public static void TwoPlayersManTheirOwnPostsAtTheSameTime()
     {
         var content = StoryContent.Load(Path.Combine(Root(), "data-src", "story"));

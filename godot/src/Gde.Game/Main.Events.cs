@@ -11,6 +11,7 @@ using Gde.Police;
 using Gde.Saving;
 using Gde.Story;
 using Gde.Transit;
+using Gde.Ui;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -74,6 +75,25 @@ public partial class Main
         var opening = _session.StoryContent.Steps.FirstOrDefault(s => s.Id == "M00");
         foreach (var scene in opening?.Stages.SelectMany(s => s.Scenes) ?? [])
             Handle(new SceneCued(Me, scene));
+    }
+
+    // who joins a story that is already past its opening gets the creator and the goal, not the four films
+    private bool JoinedLate(string scene) =>
+        Guest && _session.StoryContent.Steps.FirstOrDefault(s => s.Id == "M00")?.Stages.Any(s => s.Scenes.Contains(scene)) == true
+        && OpeningCreators.JoinsLate(_session.Simulation.Players.Where(p => p.Id != Me && p.Connected).Select(p => _session.Story.IsDone(p.Id, "M00")));
+
+    // what a late joiner missed, told once, when no creator, menu or film is in the way for a while
+    private bool _recapDue;
+    private double _recapCalm;
+    private const double RecapAfter = 6;
+
+    private void RecapTick(double seconds)
+    {
+        if (!_recapDue || _hud is null) return;
+        _recapCalm = _hud.MenuOpen || (_director?.Playing ?? false) || _loading is not null ? 0 : _recapCalm + seconds;
+        if (_recapCalm < RecapAfter) return;
+        _recapDue = false;
+        _hud.Say("story.ui.recap");
     }
 
     private void Handle(IEvent happened)
@@ -172,7 +192,8 @@ public partial class Main
             case GameStarted:
                 PlayOpening();
                 break;
-            case SceneCued cued when cued.Player == Me && _noFilms:
+            case SceneCued cued when cued.Player == Me && (_noFilms || JoinedLate(cued.Scene)):
+                if (JoinedLate(cued.Scene)) _recapDue = true;
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
             case SceneCued cued when cued.Player == Me && _director is not null:

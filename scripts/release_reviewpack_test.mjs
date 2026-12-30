@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildReviewPack, parseNameStatus, parseDiff } from './release/review_pack.mjs';
+import { buildReviewPack, determineAspects, parseNameStatus, parseDiff } from './release/review_pack.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(ROOT, 'scripts', 'release', 'review_pack.mjs');
@@ -149,6 +149,17 @@ try {
   ok(slechteMax.status === 2, 'CLI met te kleine --max-lines eindigt met 2', `exit ${slechteMax.status}`);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// The Godot paths ask for the same aspects as their game/ counterparts (ADR 0114).
+{
+  const has = (file, aspect, line = '') => determineAspects({ [file]: 'M' }, line ? [{ body: [line] }] : []).includes(aspect);
+  ok(has('godot/src/Gde.Game/Ui/Hud.cs', 'design') && has('godot/src/Gde.Game/Menu/Pause.cs', 'ux'), 'Godot-UI vraagt design en ux');
+  ok(has('godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs', 'cutscenes'), 'Godot-filmpjes vragen de cutscenereview');
+  ok(has('godot/src/Gde.Net/Protocol.cs', 'multiplayer') && has('godot/src/Gde.Net/Protocol.cs', 'privacy'), 'Gde.Net is multiplayer en privacy');
+  ok(has('godot/src/Gde.Simulation/Saving/Store.cs', 'privacy'), 'opslag vraagt privacy');
+  ok(has('godot/src/Gde.Game/TileStreamer.cs', 'perf'), 'tegels streamen vraagt perf');
+  ok(has('godot/src/Gde.Core/X.cs', 'privacy', '+var c = new HttpClient();'), 'een netwerkaanroep in C# vraagt privacy');
 }
 
 console.log(`release_reviewpack: ${n - fails}/${n} checks passed`);

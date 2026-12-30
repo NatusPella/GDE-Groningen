@@ -1,6 +1,10 @@
 {
+  "landmarks.museum.deck": "Brugdek",
+  "landmarks.museum.tower": "De torenzaal",
+  "landmarks.museum.under": "Onder water",
   "landmarks.sign.cyclepath": "fietspad",
   "landmarks.sign.eierbal": "De Gouden Eierbal",
+  "landmarks.sign.stair": "Trap: beneden onder water, boven de torenzaal",
   "landmarks.sign.trains": "Naar de treinen",
   "landmarks.sign.zone": "ZONE"
 }

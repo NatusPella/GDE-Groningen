@@ -32,12 +32,13 @@ public partial class Main
     private double? _wantedHour;
     private double _demoAfter;
     private double[] _shotAt = [3, 11, 19, 28];
-    private readonly List<(double At, Key Key)> _presses = [];
+    private readonly List<(double At, Key Key, double Hold)> _presses = [];
     private int _shot, _press, _open;
     private FrameStats? _frameCount;
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
+    private double _releaseAt;
     private double[]? _eye, _look;
     private Camera3D? _closeUp;
 
@@ -89,7 +90,10 @@ public partial class Main
         foreach (var press in args.GetValueOrDefault("--press")?.Split(',') ?? [])
         {
             var parts = press.Split('@');
-            _presses.Add((double.Parse(parts[1], CultureInfo.InvariantCulture), Enum.Parse<Key>(parts[0], true)));
+            // Key@seconds+seconds holds the key that long
+            var when = parts[1].Split('+');
+            _presses.Add((double.Parse(when[0], CultureInfo.InvariantCulture), Enum.Parse<Key>(parts[0], true),
+                when.Length > 1 ? double.Parse(when[1], CultureInfo.InvariantCulture) : 0));
         }
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
         static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
@@ -252,7 +256,7 @@ public partial class Main
             else (_route, _travelled) = (new RoutePath([.. points.Select(p => new[] { p.X, p.Y })]), 0);
             _goto = null;
         }
-        if (_releaseKey is { } released)
+        if (_releaseKey is { } released && _elapsed >= _releaseAt)
         {
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = released, Keycode = released, Pressed = false });
             _releaseKey = null;
@@ -260,7 +264,8 @@ public partial class Main
         _demo |= _demoAfter > 0 && _elapsed >= _demoAfter;
         if (_press < _presses.Count && _elapsed >= _presses[_press].At)
         {
-            var key = _presses[_press++].Key;
+            var (at, key, held) = _presses[_press++];
+            _releaseAt = at + held;
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true });
             _releaseKey = key;
         }
@@ -597,6 +602,7 @@ public partial class Main
                 GD.Print($"friend: at {mate.X:0.0},{mate.Y:0.0}");
                 break;
             case "forum": ForumStand(name); break;
+            case "museum": MuseumStand(name); break;
             // frame times from here on, printed with the next picture
             case "frames":
                 RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);

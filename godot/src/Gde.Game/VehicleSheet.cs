@@ -38,7 +38,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim" or "spring") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -136,6 +136,26 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
             return;
         }
+        if (wanted is ["lucht"])
+        {
+            // plane and helicopter from close by: who sits inside, and the door of the cockpit
+            Columns = 4;
+            Page("cockpit", new[] { "kist", "wiekenwubbo" }.SelectMany(id => new[] { 90f, -90f, 35f, 145f }
+                .Select(yaw => ($"{id} {yaw:0}", catalog[id], "bezet", TuningParts.None, yaw))));
+            Page("cockpitdeur", new[] { "kist", "wiekenwubbo" }.SelectMany(id => new[] { 0.62, 0.9, 1.05, 1.5 }
+                .Select(t => ($"{id} in {t:0.00}", catalog[id], "deur0", TuningParts.None, 70f))));
+            return;
+        }
+        if (wanted is ["spring"])
+        {
+            // out of what moves, and on or off the two wheelers and the boat
+            Columns = 6;
+            Page("spring", new[] { "escapade", "brommer", "stormvogel", "roeiboot", "kist" }.SelectMany(id => new[] { 0.05, 0.2, 0.35, 0.5, 0.7, 0.9 }
+                .Select(t => ($"{id} spring {t:0.00}", catalog[id], "jump", TuningParts.None, 25f))));
+            Page("opstappen", new[] { "stadsfiets", "brommer", "stormvogel", "roeiboot" }.SelectMany(id => new[] { ("deur", 0.35), ("deur", 0.7), ("deur", 0.95), ("uit", 0.1), ("uit", 0.3), ("uit", 0.6) }
+                .Select(p => ($"{id} {(p.Item1 == "uit" ? "uit" : "in")} {p.Item2:0.00} s", catalog[id], p.Item1, TuningParts.None, 70f))));
+            return;
+        }
         if (wanted is ["klim"])
         {
             // the tall cabs from close by: up the step, in, and down again
@@ -155,6 +175,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             Page("trein", new[] { "gtw", "wink", "virm", "stoom" }.SelectMany(type => new[] { 20f, 55f, 90f }
                 .Select(yaw => ($"trein-{type}-car-kop", catalog["streekbus"], "trein", TuningParts.None, yaw))));
+            Page("treindeuren", new[] { "gtw", "wink", "virm" }.SelectMany(type => new[] { "trein", "treinopen" }
+                .SelectMany(look => new[] { 90f, 65f }.Select(yaw => ($"trein-{type}-car-kop", catalog["streekbus"], look, TuningParts.None, yaw)))));
             return;
         }
         if (wanted is ["zij"])
@@ -180,6 +202,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
 
     private ExtraFleet? _train;
     private string? _carriage;
+    private bool _open;
 
     private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
     {
@@ -194,7 +217,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
             Models.Apply(node, paint, lights);
         }
-        _carriage = cell.Look == "trein" ? cell.Label : null;
+        _carriage = cell.Look is "trein" or "treinopen" ? cell.Label : null;
+        _open = cell.Look == "treinopen";
         var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
         if (_carriage is null) Add(body);
         _pose = null;
@@ -209,6 +233,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
             if (!exit && _pose is null) (_manned, _sitting) = (cell.Spec, seat);
         }
         else if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
+        else if (cell.Look == "jump") Jump(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
         if (cell.Look.Contains('=')) Add(Models.Look(cell.Spec, cell.Look));
@@ -232,6 +257,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
         // the cab only
         if (_carriage is not null) (middle, far) = (new Vector3(0, 2.2f, Models.ExtraLength(_carriage) / 2 - 1.5f), 16);
+        if (_carriage is not null && _page < _pages.Count && _pages[_page].Page.StartsWith("treindeuren", StringComparison.Ordinal))
+            (middle, far) = (new Vector3(0, 1.7f, 0), 30);
         if (cell.Look == "muur") far = 11;
         if (only == "klim" || only.StartsWith("klim,", StringComparison.Ordinal))
         {
@@ -240,6 +267,9 @@ public partial class VehicleSheet(string output, string only) : Node3D
             // from behind the door that is used, past its open leaf
             from = new Vector3(-door.Side, 0.3f, -0.55f).Normalized();
         }
+        // the cockpit only
+        if (only == "lucht") (middle, far) = (new Vector3(0, 1.7f, 0.3f), 7.5f);
+        if (cell.Look == "jump") (middle, far) = (new Vector3(-1.2f, 1, 0.4f), 9);
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }
@@ -252,6 +282,19 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
         if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf, door.Tall), t, car, seat, from, out var pose)) _pose = pose;
+        _doors.Draw(1, _pose, paint, 0, 0);
+    }
+
+    // out of a vehicle that still rolls, as the watch plays it
+    private void Jump(VehicleSpec spec, double t, Color paint)
+    {
+        var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 6);
+        var door = Boarding.Door(spec, 0);
+        var foot = car.ToWorld(door.Approach);
+        var watch = new BoardingWatch();
+        watch.Observe(1, car, 0, foot, 0);
+        watch.Observe(1, null, 0, foot, 0.001);
+        if (watch.TryPose(1, t + 0.001, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 
@@ -284,8 +327,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
         if (_train is not null)
         {
-            _train.Begin();
-            if (_carriage is not null) _train.Set(1, _carriage, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, Colors.White);
+            // the doors swing per tick: a second of them in every picture
+            for (var tick = 0; tick < 50; tick++)
+            {
+                _train.Begin();
+                if (_carriage is not null) _train.Set(1, _carriage, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, Colors.White, _open);
+            }
             _train.Draw(1, 0, 0, 0, 0);
         }
         if (_manned is { } full)

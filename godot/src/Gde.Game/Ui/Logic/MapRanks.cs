@@ -59,11 +59,12 @@ public static class MapRanks
 }
 
 /// <summary>What happens to a sign that wants a spot.</summary>
-public enum PinFate { Show, Cluster, Fade, Hide }
+public enum PinFate { Show, Cluster, Hide }
 
 /// <summary>
-/// Signs ask for their spot in order of rank. A lower one that collides joins the count of the same kind, becomes a
-/// small faded sign when only its edge touches, or is left out. People, home, missions and the goal are never left out.
+/// Signs ask for their spot in order of rank, and no two below the second rank end up on top of each other: work that
+/// collides joins the count of the sign in the way, a shop or small point joins its own kind or is left out. People,
+/// home, missions and the goal are never left out.
 /// </summary>
 public sealed class MapDeclutter
 {
@@ -137,7 +138,7 @@ public sealed class MapDeclutter
     public PinFate Place(float x, float y, float radius, MapRank rank, string kind, out int winner)
     {
         winner = -1;
-        var worst = 0f;
+        var (worst, over) = (0f, -1);
         for (var i = 0; i < _taken.Count; i++)
         {
             var other = _taken[i];
@@ -150,9 +151,14 @@ public sealed class MapDeclutter
                 winner = i;
                 return PinFate.Cluster;
             }
-            worst = Math.Max(worst, overlap);
+            if (overlap > worst) (worst, over) = (overlap, i);
         }
-        if (worst > 0 && rank > MapRank.People) return rank == MapRank.Work && worst < 0.5f ? PinFate.Fade : PinFate.Hide;
+        if (over >= 0 && rank > MapRank.People)
+        {
+            if (rank != MapRank.Work) return PinFate.Hide;
+            winner = over;
+            return PinFate.Cluster;
+        }
         _taken.Add((x, y, radius, kind));
         return PinFate.Show;
     }

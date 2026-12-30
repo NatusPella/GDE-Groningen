@@ -7,7 +7,7 @@ internal static class TreeClear
 
     private sealed record Item(Row Row, double[][] Pts, double[] B);
 
-    private static SpatialGrid<Item> Grid() => new(64);
+    
 
     private static void Put(SpatialGrid<Item> grid, Row row, double[][] pts)
     {
@@ -47,7 +47,8 @@ internal static class TreeClear
     }
 
     // where a tree at (x, y) ends up: the same spot, a spot beside the road, or null (it goes)
-    private static (double X, double Y)? Beside(SpatialGrid<Item> roads, SpatialGrid<Item> buildings, SpatialGrid<Item> water, double x, double y)
+    private static (double X, double Y)? Beside(SpatialGrid<Item> roads, SpatialGrid<Item> buildings, SpatialGrid<Item> water, double x, double y,
+        Func<double, double, bool>? onBridge)
     {
         if (NearestEdge(roads, x, y) is not { } e || e.M >= Kerb) return (x, y);
         if (e.D < 0.4) return null;
@@ -59,7 +60,8 @@ internal static class TreeClear
         foreach (var b in Near(buildings, nx, ny, 1))
             if (Geo2.InRing(nx, ny, b.Pts)) return stay;
         foreach (var w in Near(water, nx, ny, 0.5))
-            if (nx >= w.B[0] && nx <= w.B[2] && ny >= w.B[1] && ny <= w.B[3] && Geo2.InRing(nx, ny, w.Pts)) return stay;
+            if (nx >= w.B[0] && nx <= w.B[2] && ny >= w.B[1] && ny <= w.B[3] && Geo2.InRing(nx, ny, w.Pts))
+                return onBridge?.Invoke(nx, ny) == true ? (nx, ny) : stay;
         return (nx, ny);
     }
 
@@ -67,9 +69,11 @@ internal static class TreeClear
     /// clearPackTrees. roads, buildings and water are the rows of the pack, trees the points ([x, y], changed in place).
     /// -> per tree whether it stays, and the counts.
     /// </summary>
-    public static (bool[] Kept, int Moved, int Removed) Run(IEnumerable<Row> roads, IEnumerable<Row> buildings, IEnumerable<Row> water, IReadOnlyList<double[]> trees)
+    /// <remarks>The city asks the map's own grids (cell 80) and reads a bridge over water as dry ground (onBridge).</remarks>
+    public static (bool[] Kept, int Moved, int Removed) Run(IEnumerable<Row> roads, IEnumerable<Row> buildings, IEnumerable<Row> water, IReadOnlyList<double[]> trees,
+        double cell = 64, Func<double, double, bool>? onBridge = null)
     {
-        SpatialGrid<Item> rg = Grid(), bg = Grid(), wg = Grid();
+        SpatialGrid<Item> rg = new(cell), bg = new(cell), wg = new(cell);
         foreach (var r in roads)
             if (r.Get("pts") is double[][] { Length: > 1 } p) Put(rg, r, p);
         foreach (var r in buildings)
@@ -81,7 +85,7 @@ internal static class TreeClear
         for (var i = 0; i < trees.Count; i++)
         {
             var t = trees[i];
-            if (Beside(rg, bg, wg, t[0], t[1]) is not { } p) { removed++; continue; }
+            if (Beside(rg, bg, wg, t[0], t[1], onBridge) is not { } p) { removed++; continue; }
             if (p.X != t[0] || p.Y != t[1]) { t[0] = p.X; t[1] = p.Y; moved++; }
             kept[i] = true;
         }

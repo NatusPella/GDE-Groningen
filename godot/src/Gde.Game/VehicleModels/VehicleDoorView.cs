@@ -94,9 +94,25 @@ public sealed partial class VehicleDoorView : Node3D
         node.Root.QueueFree();
     }
 
+    /// <summary>One triangle in each finish of a door, so that its shaders are made before the first door opens.</summary>
+    public IEnumerable<Node3D> Finishes()
+    {
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetNormal(Vector3.Back);
+        tool.SetColor(Colors.White);
+        foreach (var corner in (ReadOnlySpan<Vector3>)[Vector3.Zero, Vector3.Up, Vector3.Right]) tool.AddVertex(corner);
+        var mesh = tool.Commit();
+        foreach (var finish in (StandardMaterial3D[])[Skin(0.4f), Skin(0.1f, true), _lining])
+            yield return new MeshInstance3D { Mesh = mesh, MaterialOverride = finish };
+    }
+
     /// <summary>What the body does in a pose, for the figure renderer.</summary>
     public static (CharacterAction Action, double Speed) ActionOf(in BoardPose pose) => pose.Phase switch
     {
+        // tucked up over the side and through the air, caught in the knees, and a step to stay on the feet
+        BoardPhase.Leap => (pose.Astride ? CharacterAction.Sit : CharacterAction.Crouch, 0),
+        BoardPhase.Land => pose.Progress < 0.55 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, 1.1),
         BoardPhase.Approach => (CharacterAction.Move, Boarding.WalkSpeed),
         BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),

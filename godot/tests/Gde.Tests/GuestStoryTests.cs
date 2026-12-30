@@ -253,4 +253,18 @@ public static class GuestStoryTests
         game.Send(new LeaveMission(game.Guest), 1);
         Check.That(game.Mission is null, "the mission stays on the guest's screen");
     }
+
+    [Test]
+    public static void GuestMaySkipOnlyWhenTheHostSaysSo()
+    {
+        var game = new Game();
+        var step = game.Reach("M07");
+        Check.That(!game.Table.Mine.Story.CanSkip(game.Guest), "nothing failed yet");
+        game.Start(step);
+        game.Send(new SceneFinished(game.Guest, game.Mission!.Playing[^1]), 1);
+        game.Table.Game.Simulation.Publish(new StorySignal(game.Guest, "vehicle:wrecked"));
+        game.Table.Run(1);
+        Check.That(game.Mission is null, "failed");
+        Check.That(game.Table.Mine.Story.CanSkip(game.Guest), "the guest is not told it may skip");
+    }
 }

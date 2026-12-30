@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => fs.readFileSync(path.join(ROOT, 'game', 'js', f), 'utf8');
@@ -41,7 +42,7 @@ ok(horecaRows.length > 0, 'stad.json: de horecalijst is niet leeg (anders test d
 ok(!src('horeca.js').includes('h.name ||'), 'horeca.js: geen terugval op de OSM-naam in de HUD');
 
 // 5. De faciliteitenlijst van de provincie: alleen beschrijvende namen (politie, brandweer, huisarts).
-const facFile = path.join(ROOT, 'game', 'facilities.json');
+const facFile = gameFile('facilities.json');
 if (fs.existsSync(facFile)) {
   const raw = JSON.parse(fs.readFileSync(facFile, 'utf8'));
   const verdacht = (raw.names || []).filter((n) => n && !/^(politie|brandweer|ziekenhuis|huisarts|ambulance|apotheek)/i.test(n));

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { collect, isVoicedOrWaiting as isVoiced, missingKeys, manifest, REPO, WACHT } from './voicelines_collect.mjs';
+import { godotGaps, godotLines } from './godot_voice_lines.mjs';
 import { dutchFor, looksFrisian } from '../game/js/subtitles.js';
 
 const quiet = process.argv.includes('--quiet');
@@ -42,6 +43,14 @@ if (fs.existsSync(scriptFile)) {
   areas.set('Nieuw verhaal (script.json)', a);
   total += a.total; voiced += a.voiced;
   console.log(`${'Nieuw verhaal'.padEnd(w)}  ${String(a.voiced).padStart(4)}/${String(a.total).padEnd(4)} ${a.missing.length ? `${a.missing.length} zonder stem` : 'ok'}, ${a.textOnly} alleen tekst (vrijgesteld)`);
+}
+// The Godot port (scripts/godot_voice_lines.mjs): its own texts, looked up as VoiceIndex.cs does.
+{
+  const a = { total: godotLines().length, missing: godotGaps().map((l) => ({ manifest: 'godot', text: l.text, speakers: [l.speaker], key: `${l.speaker}|${l.text}` })) };
+  a.voiced = a.total - a.missing.length;
+  areas.set('Godot', a);
+  total += a.total; voiced += a.voiced;
+  console.log(`${'Godot'.padEnd(w)}  ${String(a.voiced).padStart(4)}/${String(a.total).padEnd(4)} ${a.missing.length ? `${a.missing.length} zonder stem` : 'ok'}`);
 }
 console.log(`${'Totaal'.padEnd(w)}  ${String(voiced).padStart(4)}/${total}`);
 const missing = [...areas.values()].flatMap((a) => a.missing);

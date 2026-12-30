@@ -201,6 +201,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
         _healthCard.AddToGroup(UiZones.Panels);
+        UiZones.Register(UiZone.Beside, you);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);
         _areaCard = Add(you, _area, 21, 14);

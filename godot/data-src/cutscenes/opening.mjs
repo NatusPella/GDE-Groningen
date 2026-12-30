@@ -1,321 +1,403 @@
-// The opening film of a fresh game, after game/js/openingfilm.js (the sequence, lines, name cards and title) and the
-// camera work of intromontage.js buildShots(w, film). Three films, one per scene: the city (with the facade that the
-// JavaScript film shows before the kitchen scene), the attic kitchen and moving day.
+// The opening of a new story (owner 30-12): Tammo flies home, sees the Wad, the Ommeland and the Martinitoren, lands
+// at Eelde, takes a taxi to the city and finds Tessa at the flat. Writes cutscenes.act0.json from the lines of the
+// story data and the road of taxi-route.json.  node godot/data-src/cutscenes/opening.mjs
+import fs from 'node:fs';
 
-const { SEQUENCE, LINES, NAME_CARDS, TITLE } = await import('../../../game/js/openingfilm.js');
+const here = (p) => new URL(p, import.meta.url);
+const read = (p) => JSON.parse(fs.readFileSync(here(p)));
+const talk = read('../story/dialogue.act1.json').scenes;
+const route = read('taxi-route.json').points;
 
-// the montage's clock: a shot lasts its lead and lines and ends on the next beat of the theme (intromontage.js timeShots)
-const BEAT = 60 / 111,
-  BEAT0 = 0.331,
-  PAD = 0.3;
+const round = (n) => Math.round(n * 100) / 100;
+const ACTOR = { 'speaker.tammo': 'tammo', 'speaker.tessa': 'tessa', 'speaker.evert': 'evert' };
 
-/**
- * The shots of one film on a timeline. `lines` are the dialogue lines of the scene, in the order of LINES.
- * Returns where each shot starts, its lines, and a clock: at(shot, 'L1' | 'L1E' | 'L0+1.4' | seconds).
- */
-function clock(ids, lines) {
-  let T = 0,
-    used = 0;
-  const shots = {};
-  for (const id of ids) {
-    const s = SEQUENCE.find((q) => q.id === id);
-    if (!s) throw new Error(`opening: no shot ${id}`);
-    let t = s.lead ?? 0.5;
-    const own = s.lines.map((key, i) => {
-      t += s.gaps?.[i] || 0;
-      const l = lines[used++];
-      if (l.text !== LINES.find((q) => q.id === key).text)
-        throw new Error(`opening: line ${key} is not the dialogue line "${l.text}"`);
-      Object.assign(l, { at: T + t });
-      t += l.dur + PAD + 0.06;
-      return l;
+// lines one after the other; gaps[i] is the silence kept before line i
+function speak(scene, from, gaps = {}, actors = ACTOR) {
+  let t = from;
+  const lines = talk
+    .find((s) => s.id === scene)
+    .lines.map((l, i) => {
+      t += gaps[i] ?? 0.35;
+      const out = { scene, line: i, at: round(t), dur: l.seconds, actor: actors[l.speaker] ?? null };
+      t += l.seconds;
+      return out;
     });
-    const want = Math.max(s.minDur || 3, t + 0.3);
-    const dur = BEAT0 + Math.ceil((T + want - BEAT0) / BEAT) * BEAT - T;
-    shots[id] = { t: T, dur, lines: own, fov: s.fov };
-    T += dur;
-  }
-  if (used !== lines.length) throw new Error(`opening: ${lines.length - used} lines are not spoken`);
-  const at = (id, spec = 0) => {
-    const shot = shots[id];
-    if (typeof spec === 'number') return shot.t + spec;
-    const m = /^L(\d+)(E)?([+-][\d.]+)?$/.exec(spec);
-    const l = shot.lines[+m[1]];
-    return l.at + (m[2] ? l.dur + PAD : 0) + (+m[3] || 0);
-  };
-  return { shots, at, duration: T };
+  return { lines, end: t };
 }
 
-const cut = (t, at, look, fov) => ({ t, shot: 'cut', at, look, fov });
-const dolly = (t, from, to, look, fov) => ({ t, shot: 'dolly', from, to, look, fov });
-const sounds = (kind, ...times) => times.map((t) => ({ t, fx: 'sfx', kind }));
-const name = (t, who) => ({ t, fx: 'naam', text: `${NAME_CARDS[who].name}. ${NAME_CARDS[who].line}`, dur: 3.2 });
+const cut = (t, at, look, fov) => ({ t: round(t), shot: 'cut', at, look, fov });
+const dolly = (t, from, to, look, fov) => ({ t: round(t), shot: 'dolly', from, to, look, fov });
+const seat = (t, prop, at, look, fov, h) => ({
+  t: round(t),
+  shot: 'seat',
+  target: `prop:${prop}`,
+  at,
+  ...(look ? { look } : {}),
+  ...(h ? { h } : {}),
+  fov,
+});
+const crane = (t, from, to, look, fov) => ({ ...dolly(t, from, to, look, fov), shot: 'crane' });
+const sfx = (t, kind, gain = 1) => ({ t: round(t), fx: 'sfx', kind, gain });
+const card = (t, n, dur = 3.5) => ({ t: round(t), fx: 'name', text: `cutscenes.card.${n}`, dur });
+const creator = (t, hero) => ({ t: round(t), fx: 'creator', kind: hero });
+const actor = (id, at, face, more = {}) => ({
+  id,
+  at,
+  face,
+  anim: 'idle',
+  sit: 0,
+  gaze: null,
+  shirt: '#5a6270',
+  hidden: false,
+  female: false,
+  ...more,
+});
+const prop = (id, kind, at, face = 0, more = {}) => ({
+  id,
+  kind,
+  at,
+  face,
+  hidden: false,
+  foot: null,
+  low: false,
+  ...more,
+});
+const film = (id, scene, more) => ({ id, scenes: [scene], ...more });
 
-// ---- C00.1: the city at sunrise, then Tammo in his street. World coordinates, the anchor is d'Olle Grieze.
-export const TOWER = { x: 213.81, y: 9.9 };
+// ---- in the plane, high over the Ommeland, heading south
+function plane() {
+  // the reflection asks for its owner after the third line
+  const { lines, end } = speak('C00.1', 1, { 0: 0.2, 2: 1.4, 3: 1.2 });
+  const [, sun, who, me] = lines;
+  const duration = round(end + 1.2);
+  const on = 'cabine';
+  return film('opening-1', 'C00.1', {
+    duration,
+    place: { x: -5140, y: -9400, facing: round(Math.PI / 2) },
+    travels: true,
+    terrain: true,
+    music: 'zacht',
+    lines,
+    actors: [
+      actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null }),
+      // a few others on their way home, each in a seat of the cabin
+      ...[
+        [0.1, -0.74, '#b8433a', true],
+        [-1.7, -0.74, '#3f6b4a', false],
+        [-1.7, 0.74, '#c9a23a', true],
+        [-2.6, -0.74, '#6a5a8a', false],
+        [1.9, 0.74, '#e4e0d4', false],
+      ].map(([forward, right, shirt, female], i) =>
+        actor(`passagier${i + 1}`, [forward, right, 0], 0, { on, sit: 0.48, shirt, female }),
+      ),
+    ],
+    props: [prop('cabine', 'vliegtuigcabine', [0, 0, 190])],
+    cues: [
+      {
+        t: 0,
+        prop: 'cabine',
+        path: [
+          [0, 0, 190],
+          [duration * 45, 0, 190],
+        ],
+        dur: duration,
+      },
+      { t: round(who.at - 0.6), actor: 'tammo', face: 75 },
+      { t: round(me.at + me.dur), actor: 'tammo', face: 0 },
+    ],
+    shots: [
+      // out of the window first: the land he comes home to
+      seat(0, 'cabine', [-0.86, 1.04, 1.3], [-0.5, 6, -0.9], 68),
+      seat(sun.at - 2.6, 'cabine', [0.9, -0.35, 1.45], [-0.8, 0.62, 1.0], 46),
+      seat(sun.at - 0.2, 'cabine', [0.3, -0.2, 1.3], [-0.8, 0.62, 1.1], 34),
+      // from where the window is: what he sees in it
+      seat(who.at - 0.5, 'cabine', [-0.4, 1.12, 1.24], [-0.82, 0.55, 1.14], 48),
+    ],
+    fx: [
+      sfx(0.1, 'vliegtuig_wind', 0.3),
+      sfx(0.6, 'bell', 0.4),
+      sfx(sun.at - 0.3, 'vliegtuig_stationair', 0.2),
+      creator(who.at + who.dur + 0.2, 'tammo'),
+      card(me.at, 2, 2.6),
+    ],
+  });
+}
 
-function city(lines) {
-  const ids = [
-    'c1-zwart',
-    'c1-markt',
-    'c1-daken',
-    'c1-plein',
-    'c1-fietsen',
-    'c1-meeuw',
-    'c1-titel',
-    'c1-duiven',
-    'c1-schouder',
-    'c2-gevel',
+// ---- the flight: the Wad, the fields, the Martinitoren with the title, and down at Eelde
+function flight() {
+  const { lines, end } = speak('C00.1b', 0.4, { 0: 0.5, 1: 0.7, 2: 0.7, 3: 1.6 });
+  const [, fields, tower, welcome] = lines;
+  const duration = round(end + 0.8);
+  const starts = [0, round(fields.at - 0.4), round(tower.at - 0.4), round(welcome.at - 1.3), duration];
+  // a plane per shot, each along its own stretch
+  const runway = { x: -78.08, y: 12069.45, dx: Math.cos(-0.68208), dy: Math.sin(-0.68208) };
+  const along = (d, h) => [round(runway.x + runway.dx * d), round(runway.y + runway.dy * d), h];
+  const legs = [
+    [
+      [758, -24100, 80],
+      [758, -23560, 80],
+    ],
+    [
+      [-5300, -8600, 90],
+      [-5080, -8180, 90],
+    ],
+    [
+      [362, 275, 96],
+      [430, 224, 96],
+    ],
+    [along(-200, 24), along(20, 3), along(120, 0.2), along(420, 0.2)],
   ];
-  const c = clock(ids, lines);
-  const w = (x, y, h) => [+(x - TOWER.x).toFixed(2), +(y - TOWER.y).toFixed(2), h];
-  const round = (a, r, h) => w(TOWER.x + Math.cos(a) * r, TOWER.y + Math.sin(a) * r, h);
-  const vismarkt = { x: 16.36, y: 255.74 };
-  const home = { x: 1308.82, y: -805.45 },
-    door = { x: 1309.06, y: -791.36 };
-  const d = Math.hypot(door.x - home.x, door.y - home.y);
-  const hn = { x: (door.x - home.x) / d, y: (door.y - home.y) / d },
-    hf = { x: hn.y, y: -hn.x };
-  // along the street of the attic and off its middle towards the houses
-  const sd = (along, off, h) => w(home.x + hf.x * along + hn.x * off, home.y + hf.y * along + hn.y * off, h);
-  const toHome = Math.atan2(home.y - TOWER.y, home.x - TOWER.x);
-  const car = sd(0, 2.3, 0),
-    attic = sd(0, 9.5, 8.2);
-  const street = (Math.atan2(hf.y, hf.x) * 180) / Math.PI;
+  // the wheels only come out for Eelde
+  const props = legs.map((path, i) => prop(`kist${i}`, i < 3 ? 'lijnvliegtuig_vlucht' : 'lijnvliegtuig', path[0], 0));
+  const cues = legs.map((path, i) => ({ t: starts[i], prop: `kist${i}`, path, dur: round(starts[i + 1] - starts[i]) }));
+  return film('opening-2', 'C00.1b', {
+    duration,
+    place: { x: 0, y: 0, facing: 0 },
+    travels: true,
+    terrain: true,
+    music: 'vol',
+    lines,
+    actors: [],
+    props,
+    cues,
+    shots: [
+      // beside and a little ahead of the plane, so that it stays large with the land behind it
+      dolly(starts[0], [782, -24038, 93], [782, -23498, 91], 'prop:kist0', 50),
+      dolly(starts[1], [-5240, -8616, 104], [-5020, -8196, 102], 'prop:kist1', 50),
+      dolly(starts[2], [430, 300, 105], [414, 300, 108], [213.81, 9.9, 62], 46),
+      cut(
+        starts[3],
+        along(150, 3.5).map((v, i) => round(v + [runway.dy * -52, runway.dx * 52, 0][i])),
+        'prop:kist3',
+        36,
+      ),
+    ],
+    fx: [
+      sfx(0.1, 'vliegtuig_toeren', 0.5),
+      card(starts[2] + 0.5, 1, 4.6),
+      sfx(starts[3] - 0.2, 'vliegtuig_gestel', 0.6),
+      sfx(welcome.at - 0.4, 'vliegtuig_rol_asfalt', 0.6),
+    ],
+  });
+}
 
-  const T = (id, spec) => c.at(id, spec);
-  const actors = {
-    tammo: { look: 'tammo', at: sd(-9, 5.2, 0).slice(0, 2), face: street, hidden: true },
+// ---- the taxi: from the seat beside the driver along the real road, one stretch for every thing he says
+function taxi() {
+  const { lines, end } = speak('C00.2', 1, { 0: 0.3, 3: 0.8, 4: 2.2, 5: 2.4, 6: 2.4, 7: 2.4, 8: 1.2, 9: 2.4 });
+  const duration = round(end + 2);
+  const nearest = ([x, y]) =>
+    route.reduce(
+      (best, p, i) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(route[best][0] - x, route[best][1] - y) ? i : best),
+      0,
+    );
+  const heading = (i) =>
+    Math.atan2(
+      route[Math.min(route.length - 1, i + 3)][1] - route[i][1],
+      route[Math.min(route.length - 1, i + 3)][0] - route[i][0],
+    );
+  const turn = (i, [x, y]) =>
+    Math.atan2(
+      Math.sin(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)),
+      Math.cos(Math.atan2(y - route[i][1], x - route[i][0]) - heading(i)),
+    );
+  // the first stretch of road that drives towards a place from this near; else the point nearest to it
+  const towards = (place, from, to) => {
+    for (let i = 0; i < route.length - 3; i++) {
+      const d = Math.hypot(route[i][0] - place[0], route[i][1] - place[1]);
+      if (d >= from && d <= to && Math.abs(turn(i, place)) < 0.35) return i;
+    }
+    return nearest(place);
   };
-  const props = {
-    fiets1: { kind: 'fiets', at: w(vismarkt.x - 16, vismarkt.y + 0.9, 0), face: 90, hidden: true },
-    fiets2: { kind: 'fiets', at: w(vismarkt.x - 12, vismarkt.y - 0.6, 0), face: 90, hidden: true },
-    meeuw: { kind: 'duif', at: w(vismarkt.x, vismarkt.y, 0.9), face: 0, hidden: true },
-    auto: { kind: 'auto', at: car, face: street, hidden: true },
+  const water = [900, 6370],
+    tower = [213.81, 9.9],
+    market = [37, 230];
+  // [first line of the stretch, where on the road it begins, what to look at]
+  const stretches = [
+    [0, 0],
+    [4, nearest([522, 6585]), water],
+    [5, nearest([900, 3300])],
+    [6, towards(tower, 180, 800), tower, 2.5],
+    [7, towards(market, 40, 220), market],
+    [9, nearest([-1150, -950])],
+  ];
+  const starts = stretches.map(([n]) => (n === 0 ? 0 : round(lines[n].at - 1.3)));
+  const speed = 9;
+  const stretch = (from, metres) => {
+    const path = [route[from]];
+    let left = metres;
+    for (let i = from + 1; i < route.length && left > 0; i++) {
+      const [ax, ay] = route[i - 1];
+      const [bx, by] = route[i];
+      const d = Math.hypot(bx - ax, by - ay);
+      path.push(d <= left ? route[i] : [round(ax + ((bx - ax) * left) / d), round(ay + ((by - ay) * left) / d)]);
+      left -= d;
+    }
+    return path.map(([x, y]) => [x, y, 0]);
   };
   const cues = [];
-  for (const [i, key] of ['fiets1', 'fiets2'].entries()) {
-    const actor = 'fietser' + (i + 1),
-      y = vismarkt.y + (i ? -0.6 : 0.9),
-      from = vismarkt.x - 16 + i * 4;
-    actors[actor] = { at: w(from, y, 0).slice(0, 2), face: 0, anim: 'ride', hidden: true };
-    const start = T('c1-fietsen'),
-      dur = c.shots['c1-fietsen'].dur;
-    cues.push(
-      { t: start, actor, show: true },
-      { t: start, prop: key, show: true },
-      { t: start, actor, walk: [w(from + dur * 4.6, y, 0).slice(0, 2)], speed: 4.6, ride: true },
-      { t: start, prop: key, path: [w(from, y, 0), w(from + dur * 4.6, y, 0)], dur },
-      { t: T('c1-meeuw'), actor, hide: true },
-      { t: T('c1-meeuw'), prop: key, hide: true },
+  const shots = [];
+  stretches.forEach(([, where, target, height = 1.05], i) => {
+    const dur = round((starts[i + 1] ?? duration) - starts[i]);
+    let from = where;
+    // the last stretch ends where the road ends
+    if (i === stretches.length - 1)
+      for (let left = dur * speed; from > 0 && left > 0; from--)
+        left -= Math.hypot(route[from][0] - route[from - 1][0], route[from][1] - route[from - 1][1]);
+    const path = stretch(from, dur * speed);
+    cues.push({ t: starts[i], prop: 'taxi', path, dur });
+    // turned towards the thing he talks about, never further than over one's shoulder
+    const yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.2;
+    // from just behind the front seats, between them and low: the road, little roof, and both of them at the edges
+    const eye = [-0.34, 0.04, 1.17];
+    shots.push(
+      seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), 0.55], 66),
     );
-  }
-  const gullDir = Math.atan2(TOWER.y - vismarkt.y, TOWER.x - vismarkt.x);
-  const away = (k) => w(vismarkt.x + Math.cos(gullDir) * k, vismarkt.y + Math.sin(gullDir) * k, 0.9 + k * 0.4);
-  cues.push(
-    { t: T('c1-meeuw'), prop: 'meeuw', show: true },
-    { t: T('c1-meeuw', 0.4), prop: 'meeuw', path: [away(0), away(8)], dur: c.shots['c1-meeuw'].dur - 0.4, bob: 0.08 },
-    { t: T('c1-titel'), prop: 'meeuw', hide: true },
-  );
-  // Tammo walks down his street, then stands while a pigeon lands on his shoulder
-  cues.push(
-    { t: T('c1-duiven'), actor: 'tammo', show: true },
-    { t: T('c1-duiven'), actor: 'tammo', walk: [sd(0.5, 5.2, 0).slice(0, 2)], speed: 9.5 / c.shots['c1-duiven'].dur },
-  );
-  for (const [i, [back, side]] of [
-    [3.2, 0.4],
-    [4.0, -0.5],
-    [4.8, 0.7],
-    [5.4, -0.2],
-    [6.3, 0.5],
-  ].entries()) {
-    const key = 'duif' + i,
-      dur = c.shots['c1-duiven'].dur;
-    props[key] = { kind: 'duif', at: sd(-9 - back, 5.2 + side, 0), face: street, hidden: true };
-    cues.push(
-      { t: T('c1-duiven'), prop: key, show: true },
-      { t: T('c1-duiven'), prop: key, path: [sd(-9 - back, 5.2 + side, 0), sd(0.5 - back, 5.2 + side, 0)], dur },
-      { t: T('c2-gevel'), prop: key, hide: true },
+  });
+  // he names the tower: up over the roof of the cab, where it stands clear of the houses
+  {
+    const named = lines[6];
+    const cab = cues[3];
+    const metres = (named.at - cab.t) * speed;
+    const i = cab.path.findIndex(
+      (point, n) =>
+        n > 0 &&
+        cab.path
+          .slice(1, n + 1)
+          .reduce((sum, p, k) => sum + Math.hypot(p[0] - cab.path[k][0], p[1] - cab.path[k][1]), 0) >= metres,
     );
+    const [x, y] = cab.path[Math.max(1, i)];
+    const [ux, uy] = [
+      (tower[0] - x) / Math.hypot(tower[0] - x, tower[1] - y),
+      (tower[1] - y) / Math.hypot(tower[0] - x, tower[1] - y),
+    ];
+    const from = (back, h) => [round(x - ux * back), round(y - uy * back), h];
+    shots.push(crane(named.at - 0.2, from(14, 28), from(8, 40), [tower[0], tower[1], 55], 26));
+    shots.push({ ...shots[3], t: round(named.at + named.dur + 0.3) });
+    shots.sort((a, b) => a.t - b.t);
   }
-  props.schouderduif = { kind: 'duif', at: sd(-1.1, 5.8, 2.2), face: street, hidden: true };
-  cues.push(
-    { t: T('c1-schouder'), prop: 'schouderduif', show: true },
-    { t: T('c1-schouder'), prop: 'schouderduif', path: [sd(-1.1, 5.8, 2.2), sd(0.5, 5.38, 1.42)], dur: 0.9 },
-    { t: T('c2-gevel'), prop: 'schouderduif', hide: true },
-    { t: T('c2-gevel'), actor: 'tammo', hide: true },
-    { t: T('c2-gevel'), prop: 'auto', show: true },
+  return film('opening-3', 'C00.2', {
+    duration,
+    place: { x: 0, y: 0, facing: 0 },
+    travels: true,
+    terrain: true,
+    interactive: true,
+    music: 'uit',
+    lines,
+    actors: [
+      actor('evert', [-0.17, -0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
+      actor('tammo', [-0.17, 0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
+    ],
+    props: [prop('taxi', 'taxi', [route[0][0], route[0][1], 0])],
+    cues,
+    shots,
+    fx: [
+      sfx(0.1, 'auto_deur_dicht_1', 0.8),
+      sfx(0.5, 'motor_auto_stationair', 0.5),
+      sfx(duration - 1.2, 'auto_deur_open', 0.8),
+    ],
+  });
+}
+
+// ---- at the flat in Paddepoel, where Tessa waits with the moving boxes
+function arrival() {
+  // the kerb lane of the street beside the flat, in the film's own metres: t runs the way the taxi drives
+  const kerb = (t) => [round(-0.77 - 0.858 * t), round(1.29 - 0.514 * t)];
+  const { lines, end } = speak('C00.3', 5.4, { 0: 0.4, 1: 1.6, 2: 0.8 });
+  const duration = round(end + 4.5);
+  const at = (n) => lines[n].at;
+  // the two stand a step apart on the pavement: a camera beside the other one's shoulder, never behind a head
+  const who = (t, n) =>
+    lines[n].actor === 'tammo' ? cut(t, [3.0, -0.9, 1.65], 'tammo', 34) : cut(t, [5.9, -0.8, 1.65], 'tessa', 34);
+  const talkShots = [];
+  for (let i = 2; i < lines.length; i++) {
+    talkShots.push(i % 5 === 4 ? cut(at(i) - 0.15, [0.6, -3.4, 2], 'mid:tammo,tessa', 46) : who(at(i) - 0.15, i));
+    // a long speech gets a second look: the two of them among the boxes
+    if (lines[i].dur > 5) talkShots.push(cut(at(i) + lines[i].dur * 0.55, [0.6, -3.4, 2], 'mid:tammo,tessa', 44));
+  }
+  return film('opening-4', 'C00.3', {
+    duration,
+    place: { x: -1297.969, y: -1103.961, facing: 2.094 },
+    travels: true,
+    music: 'zacht',
+    lines,
+    actors: [
+      actor('tammo', [9.1, 5.2], 180, { gaze: 'speaker' }),
+      actor('tessa', [3.6, 1.2], 'tammo', { gaze: 'speaker', female: true, anim: 'hips' }),
+    ],
+    props: [
+      prop('taxi', 'taxi', [...kerb(-10.5), 0], 211, { foot: [4.7, 1.95, 1.75] }),
+      prop('matras', 'matras', [2.6, 3.0, 0], 30),
+      prop('doos1', 'doos', [3.4, 2.6, 0], 0, { low: true }),
+      prop('doos2', 'doos', [2.8, 2.2, 0], 25, { low: true }),
+      prop('doos3', 'doos', [3.4, 2.6, 0.42], 10, { low: true }),
+    ],
+    cues: [
+      {
+        t: 0,
+        prop: 'taxi',
+        path: [
+          [...kerb(-25), 0],
+          [...kerb(-10.5), 0],
+        ],
+        dur: 2.4,
+      },
+      { t: 0, actor: 'tammo', hide: true },
+      { t: 2.6, actor: 'tammo', show: true },
+      {
+        t: 5.9,
+        actor: 'tammo',
+        walk: [
+          [7.2, 3.1],
+          [5.2, 0.6],
+        ],
+        speed: 1.7,
+      },
+      { t: round(at(0)), actor: 'tessa', anim: 'wave' },
+      {
+        t: round(at(2) - 1),
+        prop: 'taxi',
+        path: [
+          [...kerb(-10.5), 0],
+          [...kerb(10), 0],
+        ],
+        dur: 5,
+      },
+      { t: round(at(4)), actor: 'tessa', anim: 'hips' },
+      { t: round(at(lines.length - 1)), actor: 'tessa', anim: 'point' },
+    ],
+    shots: [
+      // the taxi pulls up and he gets out on the pavement side
+      dolly(0, [4.2, 1.5, 1.75], [5.0, 1.9, 1.7], 'prop:taxi', 55),
+      cut(at(0) - 0.2, [6.4, 2.4, 1.7], 'tessa', 34),
+      cut(at(1) - 0.2, [5.9, -0.8, 1.65], 'tessa', 34),
+      ...talkShots,
+      dolly(end + 0.3, [10, 6, 3], [13, 8, 7], [-2, 0, 5], 52),
+    ],
+    fx: [
+      card(0.5, 4, 2.6),
+      sfx(2.3, 'auto_deur_dicht_2', 0.9),
+      sfx(3.0, 'stap_klinkers', 0.6),
+      sfx(3.5, 'stap_klinkers', 0.6),
+      sfx(4.0, 'stap_klinkers', 0.6),
+      card(at(0) + 0.2, 3, 2.8),
+      creator(at(1) + lines[1].dur + 0.2, 'anita'),
+      card(end + 0.6, 5, 3.4),
+      sfx(end + 1.2, 'bell', 0.6),
+    ],
+  });
+}
+
+const cutscenes = [plane(), flight(), taxi(), arrival()];
+fs.writeFileSync(
+  here('cutscenes.act0.json'),
+  '{"format":1,"cutscenes":[\n' + cutscenes.map((c) => JSON.stringify(c)).join(',\n') + '\n]}\n',
+);
+for (const c of cutscenes)
+  console.log(
+    c.id,
+    c.duration,
+    c.fx
+      .filter((f) => f.fx === 'creator')
+      .map((f) => `${f.kind}@${f.t}`)
+      .join(' '),
   );
-
-  const shots = [
-    // the voice starts over the city at sunrise: no black at the start of a new game
-    dolly(
-      T('c1-zwart'),
-      round(toHome + (Math.PI * 4) / 3 - Math.PI, 85, 22),
-      round(toHome + (Math.PI * 4) / 3 - Math.PI, 85, 25.6),
-      w(TOWER.x, TOWER.y, 49),
-      50,
-    ),
-    dolly(
-      T('c1-daken'),
-      round(toHome + Math.PI - 1.0, 98, 36),
-      round(toHome + Math.PI - 0.9, 98, 40),
-      w(TOWER.x, TOWER.y, 50),
-      54,
-    ),
-    dolly(T('c1-plein'), w(162, 66, 1.5), w(166, 61.6, 1.8), w(TOWER.x, TOWER.y, 40), 50),
-    cut(T('c1-fietsen'), w(vismarkt.x - 2, vismarkt.y + 4.2, 1.0), w(vismarkt.x - 6, vismarkt.y, 1.0), 46),
-    cut(
-      T('c1-meeuw'),
-      w(vismarkt.x + Math.cos(gullDir - 1.6) * 3.5, vismarkt.y + Math.sin(gullDir - 1.6) * 3.5, 1.3),
-      'prop:meeuw@0.1',
-      36,
-    ),
-    // the title over the city from high up
-    dolly(
-      T('c1-titel'),
-      round(toHome + Math.PI + 0.5, 150, 62),
-      round(toHome + Math.PI + 0.6, 150, 70),
-      w(TOWER.x, TOWER.y, 40),
-      52,
-    ),
-    dolly(T('c1-duiven'), sd(-11.2, 1.8, 1.55), sd(-11.2 + 9.5, 1.8, 1.55), 'tammo', 48),
-    cut(T('c1-schouder'), sd(2.4, 6.4, 1.55), 'tammo', 40),
-    dolly(T('c2-gevel'), sd(-11, 0, 2.2), sd(-7, 0, 3.4), attic, 50),
-  ];
-  const fx = [
-    name(T('c1-duiven', 1.0), 'tammo'),
-    {
-      t: T('c1-titel'),
-      fx: 'naam',
-      text: `${TITLE.kicker}: ${TITLE.title}. ${TITLE.tagline}`,
-      dur: c.shots['c1-titel'].dur,
-    },
-    ...sounds('caw', T('c1-zwart', 0.2), T('c1-daken', 1.5), T('c1-meeuw', 0.2), T('c1-meeuw', 0.9)),
-    ...sounds('bell', T('c1-zwart', 1.2), T('c1-fietsen', 0.5), T('c1-fietsen', 2.0)),
-    ...sounds(
-      'flap',
-      T('c1-meeuw', 0.5),
-      T('c1-duiven', 0.4),
-      T('c1-duiven', 2.6),
-      T('c1-schouder', 0.2),
-      T('c1-schouder', 0.8),
-    ),
-  ];
-  return { def: { actors, props, cues, shots, fx, music: 'vol' }, lines, duration: c.duration };
-}
-
-// ---- C00.2: the attic kitchen; u and v of the JavaScript set are forward and side
-function kitchen(lines) {
-  const ids = ['c1-deur', 'c2-bank', 'c2-wagen', 'c2-thuis', 'c2-huur', 'c2-raam', 'c2-kom'];
-  const c = clock(ids, lines);
-  const T = (id, spec) => c.at(id, spec);
-  const stand = [0.78, 0.72];
-  const actors = {
-    tessa: { look: 'anita', at: [-0.82, 0], face: 0, anim: 'idle', sit: 0.46, speaker: 'Tessa' },
-    tammo: { look: 'tammo', at: [1.3, 2.45], face: -90, anim: 'idle', sit: 0, speaker: 'Tammo' },
-  };
-  const props = {
-    tekening: { kind: 'briefje', at: [-0.28, 0.06, 0.79] },
-    kop1: { kind: 'theekop', at: [-0.3, -0.2, 0.79] },
-    kop2: { kind: 'theekop', at: [0.3, 0.2, 0.79] },
-    telefoon: { kind: 'tablet', at: [-0.46, -0.3, 0.79], face: 40 },
-    radio: { kind: 'radio', at: [-0.55, 0.38, 0.79], face: 180 },
-  };
-  const cues = [
-    { t: T('c2-bank', 0.1), actor: 'tammo', walk: [stand], speed: 1.2 },
-    { t: T('c2-bank', 1.8), actor: 'tammo', face: 'tessa' },
-    { t: T('c2-wagen'), actor: 'tammo', walk: [[0.82, 0]], speed: 3 },
-    { t: T('c2-wagen', 0.3), actor: 'tammo', sit: true, face: 180 },
-    { t: T('c2-kom', 'L0'), actor: 'tessa', sit: false },
-  ];
-  cues[3].sit = 0.46;
-  cues[4].sit = 0;
-  const table = [0, -1.38, 1.24],
-    overDrawing = [0.36, 0.12, 1.24];
-  const onTessa = (t, fov = 30) => cut(t, [1.45, -0.62, 1.36], 'tessa', fov);
-  const onTammo = (t, fov = 30) => cut(t, [-1.45, -0.62, 1.36], 'tammo', fov);
-  const two = (t, fov = 46) => cut(t, table, 'mid:tessa,tammo', fov);
-  const shots = [
-    cut(T('c1-deur'), [1.25, 0.1, 1.66], 'tammo', 34),
-    dolly(T('c2-bank'), [-1.85, -1.3, 1.7], [-1.7, -1.2, 1.65], 'mid:tessa,tammo', 50),
-    cut(T('c2-bank', 'L1'), [0.1, 1.15, 1.6], 'tessa', 36),
-    cut(T('c2-bank', 'L1E'), [-1.35, -0.5, 1.3], 'tammo', 38),
-    dolly(T('c2-wagen'), [-0.15, -1.3, 1.3], [0.1, -1.3, 1.3], 'mid:tessa,tammo', 46),
-    onTessa(T('c2-wagen', 'L0')),
-    onTammo(T('c2-wagen', 'L1')),
-    two(T('c2-wagen', 'L2')),
-    onTammo(T('c2-wagen', 'L3'), 28),
-    two(T('c2-thuis')),
-    onTessa(T('c2-thuis', 'L1'), 32),
-    onTammo(T('c2-thuis', 'L2'), 32),
-    onTessa(T('c2-thuis', 'L3'), 28),
-    onTammo(T('c2-thuis', 'L3E')),
-    onTessa(T('c2-huur')),
-    onTammo(T('c2-huur', 'L1-0.1'), 28),
-    cut(T('c2-huur', 'L2-0.8'), overDrawing, 'prop:tekening@0.02', 32),
-    onTessa(T('c2-huur', 'L2')),
-    onTammo(T('c2-huur', 'L2E')),
-    // Rikus on the radio (the window of the JavaScript film looks out on the street; the set has no street)
-    dolly(T('c2-raam'), [-0.2, -1.2, 1.3], [0, -1.0, 1.2], 'prop:radio@0.12', 32),
-    two(T('c2-raam', 3.4), 44),
-    cut(T('c2-kom'), [0.9, -1.25, 1.5], 'prop:telefoon@0.02', 34),
-    cut(T('c2-kom', 'L0'), [0.95, -1.15, 1.5], 'tessa', 34),
-  ];
-  const fx = [
-    name(T('c2-bank', 1.0), 'tessa'),
-    ...sounds('door_open', T('c1-deur', 0.2)),
-    ...sounds('kopje_klink', T('c2-bank', 0.4), T('c2-wagen', 0.6), T('c2-huur', 0.2)),
-    ...sounds('ui_page_turn', T('c2-huur', 'L2-0.8')),
-  ];
-  return { def: { set: 'keuken', music: 'laag', actors, props, cues, shots, fx }, lines, duration: c.duration };
-}
-
-// ---- C00.3: moving day in Paddepoel; the anchor is the front door, forward is out of it
-function moving(lines) {
-  const ids = ['c3-toren', 'c3-geld', 'c3-zweef'];
-  const c = clock(ids, lines);
-  const T = (id, spec) => c.at(id, spec);
-  const anita = [4.2, 1.6];
-  const actors = {
-    tammo: { look: 'tammo', at: [5, 0], face: 180, anim: 'carry', speaker: 'Tammo' },
-    tessa: { look: 'anita', at: anita, face: 'tammo', anim: 'hips', speaker: 'Tessa' },
-  };
-  const props = {
-    auto: { kind: 'auto', at: [8.5, 0, 0], face: 90 },
-    matras: { kind: 'matras', at: [8.5, 0, 1.55], face: 90 },
-    doos: { kind: 'doos', at: [5, 0, 0.9] },
-    doos1: { kind: 'doos', at: [7, -3, 0] },
-    doos2: { kind: 'doos', at: [7.2, -2.4, 0] },
-    doos3: { kind: 'doos', at: [7, -3, 0.42] },
-  };
-  const cues = [
-    { t: 0, actor: 'tammo', carry: 'doos' },
-    { t: 0, actor: 'tammo', walk: [[1.6, 0]], speed: 1.7 },
-    { t: 2.2, actor: 'tammo', face: 'tessa' },
-  ];
-  const onTammo = (t) => cut(t, [6.6, -1.2, 1.75], 'tammo', 38);
-  const wide = (t, fov = 44) => cut(t, [0.9, -2.4, 2.1], 'mid:tammo,tessa', fov);
-  const shots = [
-    dolly(T('c3-toren'), [16, 7, 2], [16, 7, 3.2], [-6, 0, 8], 58),
-    onTammo(T('c3-toren', 'L0')),
-    cut(T('c3-toren', 'L1'), [4.6, -1.6, 1.6], 'tessa', 32),
-    wide(T('c3-geld')),
-    onTammo(T('c3-geld', 'L1')),
-    wide(T('c3-geld', 'L2'), 46),
-    onTammo(T('c3-geld', 'L3E')),
-    dolly(T('c3-zweef'), [10, 6, 4], [34, 16, 30], [0, 0, 6], 50),
-  ];
-  const fx = [
-    { t: T('c3-toren', 0.6), fx: 'naam', text: 'Paddepoel. House of Groningen. Elf hoog, de huur door twee.', dur: 3 },
-    { t: T('c3-zweef', 0.5), fx: 'naam', text: 'Welkom in Grunn.', dur: 3.5 },
-    ...sounds('door_interior_open', T('c3-toren', 1.8)),
-    ...sounds('caw', T('c3-toren', 0.5), T('c3-zweef', 0.8)),
-    ...sounds('bell', T('c3-zweef', 2.0)),
-  ];
-  return { def: { actors, props, cues, shots, fx, music: 'vol' }, lines, duration: c.duration };
-}
-
-/** `lines` of the three scenes as export.mjs times them (scene, line, speaker, text, dur). */
-export const openingFilms = (lines) =>
-  [city, kitchen, moving].map((build, i) => build(lines.filter((l) => l.scene === 'C00.' + (i + 1))));

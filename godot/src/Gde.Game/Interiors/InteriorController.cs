@@ -71,6 +71,15 @@ public sealed partial class InteriorController : Node3D
     /// <summary>Where the boxes go in which the city is not drawn (TileStreamer.Cut).</summary>
     public Action<Vector4[], Vector4[], int>? Cut { get; set; }
 
+    /// <summary>The floor of the museum the viewer is on: -1 under water, 1 in the tower, else 0.</summary>
+    public int MuseumStorey
+    {
+        set
+        {
+            if (_halls is not null) _halls.Storey = value;
+        }
+    }
+
     /// <summary>The floor of the room or hall somebody stands on, or null outside.</summary>
     public double? FloorAt(double x, double y)
     {

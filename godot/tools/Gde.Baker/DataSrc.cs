@@ -1,0 +1,7 @@
+namespace Gde.Baker;
+
+/// <summary>The build input that lives in godot/data-src, found from the game folder the baker is given (#1919).</summary>
+internal static class DataSrc
+{
+    public static string Place(string game, string name) => Path.Combine(game, "..", "godot", "data-src", "places", name);
+}

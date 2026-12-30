@@ -27,12 +27,13 @@ Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePa
 - Godot 4.8 (.NET-versie). macOS: in `/Applications/Godot_mono.app`. Windows (de scripts draaien in Git Bash) en
   Linux: op het PATH als `godot-mono` of `godot`. Anders: zet `GODOT` op het programmabestand.
 - .NET 10 SDK (`DOTNET_ROOT` als hij niet vanzelf wordt gevonden).
-- Een gebouwde wereld van de JavaScript-game (een map met `index.json`) om uit te bakken: `GDE_WORLD`, anders
-  `desktop/build/game/world`.
+- Een gebouwde wereld (een map met `index.json`) om uit te bakken: `GDE_WORLD`, anders `godot/data/bron`.
 
-Is er geen wereld, dan bouwt `play.sh` hem met `node desktop/build.mjs`. Daarvoor zijn de OSM-gegevens in
-`data/cache/province` nodig (zie `scripts/world/extract_province.py`), of `GDE_PREBUILT_WORLD` met een al
-gebouwde wereld. De eerste keer haalt die bouw ook three.js en lettertypen op.
+Is er geen wereld, dan bouwen `bake.sh` en `play.sh` hem met `godot/scripts/build_world.sh` (C#, zonder Node, een
+half uur of langer). Daarvoor zijn de OSM-gegevens in `data/cache/province` nodig (zie
+`scripts/world/extract_province.py`); met `data/world/ahn` komt het reliëf erin, en met `data/cache/bgt` en
+`data/cache/luchtfoto` het wegdek, de hekken en de grondkleur. Na een wijziging aan de wereldbouw draai je
+`build_world.sh` zelf opnieuw.
 
 ## Starten
 
@@ -64,8 +65,8 @@ Er is één wereld: de provincie, met de stad als plek daarin (ADR 0111). De bak
 tegels en de interieurs. Dat is de enige map die het spel, de server, de tests en het pakket lezen. Ontbreekt er iets,
 dan zegt het spel dat de wereld niet compleet is.
 
-Nodig: Node, `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`; herkenningspunten, borden, winkels en straatmeubilair
-komen uit code van de JavaScript-game) en de luchtfotocache (`data/cache/luchtfoto` van deze repo of die van de
+Nodig: de gebouwde wereld van het JavaScript-spel (de bake zelf gebruikt geen Node en geen code van de game; alleen de
+wereld bouwen doet dat nog) en de luchtfotocache (`data/cache/luchtfoto` van deze repo of die van de
 bronwereld, of `GDE_AERIAL_DIR`), zodat elke tegel dezelfde grondkleur krijgt. Ontbreekt dat, dan stopt de bake.
 
 Voor ontwikkelaars: `bake.sh --proefgebied=234_581,235_581` bakt alleen die tegels met beeld, met dezelfde code in

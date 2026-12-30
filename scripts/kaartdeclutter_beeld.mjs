@@ -9,10 +9,11 @@ import { spawnSync } from 'node:child_process';
 import { createHorecaPlanner, poiRules } from '../game/js/mapdeclutter.js';
 import { mapIconScale } from '../game/js/mapicons.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
+import { gameUrl } from './lib/gamedata.mjs';
 
 const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'gde-declutter'));
 fs.mkdirSync(OUT, { recursive: true });
-const j = JSON.parse(fs.readFileSync(new URL('../game/facilities.json', import.meta.url), 'utf8'));
+const j = JSON.parse(fs.readFileSync(gameUrl('facilities.json'), 'utf8'));
 const kind = j.kinds.indexOf('horeca');
 const spots = j.f.filter((r) => r[0] === kind).map((r, i) => { const [x, y] = wgsToWorld(r[1], r[2]); return { x, y, name: 'plek ' + i }; });
 const [CX, CY] = wgsToWorld(53.2194, 6.5665);

@@ -21,7 +21,8 @@ public static class HudReadout
             var run = story.MissionOf(player) ?? story.ActivityOf(player);
             if (run?.Current.Label is { } label) input.Objective = new TextKey(label);
         }
-        if (vehicles?.VehicleOf(player) is { } vehicle) input.Kmh = (int)Math.Round(Math.Abs(vehicle.Speed) * 3.6);
+        // a boat or aircraft has its own instruments: no dial over them, and no explanation of driving (E is its rudder)
+        if (vehicles?.VehicleOf(player) is { Spec.Flies: false, Spec.Family: not Gde.Vehicles.VehicleFamily.Boat } vehicle) input.Kmh = (int)Math.Round(Math.Abs(vehicle.Speed) * 3.6);
         return input;
     }
 }

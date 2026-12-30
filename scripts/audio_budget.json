@@ -1,9 +1,9 @@
 {
-  "_noot": "Budgetten en aannames voor audio-opslag en laadbudget (#1390). De budgetten zijn plafonds (docs/AUDIO-BUDGET-28-11.md): de controle faalt als de huidige stand erboven zit. De aannames komen uit docs/verhaal/bijbel-28-11/03-wereld-en-bouwplan.md §4.2 en docs/PAGES-BUILD-21-11.md; ze zijn schattingen, geen metingen.",
+  "_noot": "Budgetten en aannames voor audio-opslag en laadbudget (#1390). De budgetten zijn plafonds (docs/AUDIO-BUDGET-28-11.md): de controle faalt als de huidige stand erboven zit. De aannames komen uit docs/verhaal/bijbel-28-11/03-wereld-en-bouwplan.md §4.2 en docs/PAGES-BUILD-21-11.md; ze zijn schattingen, geen metingen. voicelinesMB van 320 naar 375 (30-12): de 1.276 opnamen van de Godot-versie (lines/godot, ca. 36 MB) kwamen erbij; dezelfde 48 kbit/s mono als de rest, geen dubbele clips.",
   "budget": {
     "clipGemiddeldKB": 25,
     "clipMaxKB": 150,
-    "voicelinesMB": 320,
+    "voicelinesMB": 375,
     "audioTotaalMB": 620,
     "dubbeleClipsMax": 0,
     "sceneLadingMB": 1.5,

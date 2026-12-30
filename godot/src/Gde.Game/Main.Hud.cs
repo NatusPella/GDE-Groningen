@@ -51,6 +51,7 @@ public partial class Main
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true } || _ring is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
         if (_hud is not null) _hud.Indoors = UnderRoof;
+        TellHomeEntered(delta);
         if (Guest)
         {
             ShowGuestHud();
@@ -69,6 +70,9 @@ public partial class Main
         // at the door of the shop the goal moves on to the desk inside
         if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
         if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
+        // a step waiting for a calm moment points nowhere: its goal is under the player's feet
+        var pausing = _session.Story.Pausing(Me);
+        if (pausing && job is null) goalAt = null;
         Beacon(goalAt, stage is null && job is null && missing is null);
         TravelOffer(job is not { Working: true } && step is not null ? goalAt : null);
         WaitRing(stage);
@@ -114,6 +118,7 @@ public partial class Main
         if (progress.Length > 0) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+        if (pausing) goal += "\n" + T("story.breather");
         goal += PanelText();
         if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
         // how long the wait still is, so it never looks as if the story is stuck
@@ -124,6 +129,17 @@ public partial class Main
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
+    }
+
+    private double _homeTold;
+
+    // the own flat is a screen of this game alone: tell the story that waits for it, also from a guest
+    private void TellHomeEntered(double delta)
+    {
+        if (!_inRoom || (_homeTold -= delta) > 0 || _session.Story.ActivityOf(Me)?.Current.Signal != StorySystem.HomeEntered
+            || Focus.DistanceTo(new WorldPos(HomeStart.DoorX, HomeStart.DoorY)) > 40) return;
+        _homeTold = 1;
+        Send(new EnterOwnHome(Me));
     }
 
     // the strip while working a field (farmhud.js): the task, how far, the speed against the band, the implements and the diesel
@@ -215,40 +231,56 @@ public partial class Main
 
     private void Shape(WorldPos? at, bool start)
     {
-        if (_markerShape is null)
-        {
-            var yellow = new StandardMaterial3D { AlbedoColor = new Color("f9c80e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-            MeshInstance3D Cone(float top, float bottom) => new() { Mesh = new CylinderMesh { TopRadius = top, BottomRadius = bottom, Height = 0.8f, RadialSegments = 4, Material = yellow } };
-            AddChild(_markerShape = new Node3D());
-            _markerShape.AddChild(_markerTop = Cone(0, 0.5f));
-            _markerShape.AddChild(_markerBottom = Cone(0.5f, 0));
-            _markerTop.Position = Vector3.Up * 0.4f;
-            _markerBottom.Position = Vector3.Down * 0.4f;
-        }
+        if (_markerShape is null) AddChild(_markerShape = MarkerDiamond(out _markerTop, out _markerBottom));
         _markerShape.Visible = at is not null && !(_director?.Filming ?? false) && !_inRoom;
         if (at is not { } target) return;
         _markerTop.Visible = start;
         var seconds = Time.GetTicksMsec() / 1000.0;
-        _markerShape.Position = Scene(target.X, target.Y, (_session.World.Terrain?.TerrainHeight(target.X, target.Y) ?? 0) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
+        _markerShape.Position = Scene(target.X, target.Y, GoalGround(target) + 3.4 + (_options.ReduceMotion ? 0 : 0.2 * Math.Sin(seconds * 2)));
         _markerShape.Rotation = new Vector3(0, (float)(seconds % Math.Tau), 0);
     }
+
+    private const double BeaconGone = 3, BeaconFull = 10;
+
+    // a goal may lie tiles away: its own height once that tile is in, the ground here until then
+    private double GoalGround(WorldPos at)
+    {
+        if (_session.World.Terrain is not { } terrain) return 0;
+        var (i, j) = Gde.Terrain.TerrainWorld.TileOf(at.X, at.Y);
+        var asked = terrain.IsLoaded(i, j) ? at : Focus;
+        return terrain.TerrainHeight(asked.X, asked.Y);
+    }
+
+    private static Node3D MarkerDiamond(out MeshInstance3D top, out MeshInstance3D bottom)
+    {
+        var yellow = new StandardMaterial3D { AlbedoColor = new Color("f9c80e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        MeshInstance3D Cone(float upper, float lower) => new() { Mesh = new CylinderMesh { TopRadius = upper, BottomRadius = lower, Height = 0.8f, RadialSegments = 4, Material = yellow } };
+        var diamond = new Node3D();
+        diamond.AddChild(top = Cone(0, 0.5f));
+        diamond.AddChild(bottom = Cone(0.5f, 0));
+        top.Position = Vector3.Up * 0.4f;
+        bottom.Position = Vector3.Down * 0.4f;
+        return diamond;
+    }
+
+    private static MeshInstance3D BeaconPillar() => new()
+    {
+        Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 12 },
+        MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+    };
 
     private void Beacon(WorldPos? at, bool start = false)
     {
         Shape(at, start);
-        if (_beacon is null)
-        {
-            _beacon = new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 12 },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-            };
-            AddChild(_beacon);
-        }
+        if (_beacon is null) AddChild(_beacon = BeaconPillar());
         // no goal marker in the picture of a film
         _beacon.Visible = at is not null && !(_director?.Filming ?? false);
         if (at is not { } target) return;
         var far = target.DistanceTo(Focus);
+        // close by, the pillar would stand in front of what it marks: it fades away
+        var seen = (float)Math.Clamp((far - BeaconGone) / (BeaconFull - BeaconGone), 0, 1);
+        _beacon.Visible &= seen > 0;
+        ((StandardMaterial3D)_beacon.MaterialOverride).AlbedoColor = new Color(Ui.UiTheme.Yellow, 0.35f * seen);
         var (width, height) = ((float)Gde.Ui.MarkerLook.Width(far), (float)Gde.Ui.MarkerLook.Height(far));
         _beacon.Scale = new Vector3(width, height, width);
         _beacon.Position = Scene(target.X, target.Y, height / 2);
@@ -271,7 +303,7 @@ public partial class Main
         if (_audio is null) return;
         _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
         _audio.SetMuffled(_hud?.MenuOpen ?? false);
-        _audio.InVehicle = _driving;
+        _audio.InVehicle = _driving || (_director?.Riding ?? false);
         var craft = _craft?.Craft;
         // no engine or horn under a film (cutstil.js)
         _audio.SetVehicle((_director?.Filming ?? false) ? null : DrivingSound());

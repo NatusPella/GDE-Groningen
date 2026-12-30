@@ -27,6 +27,11 @@ public sealed record VehicleSpec
     public string? Shop { get; init; }
     public double Offroad { get; init; }
     public bool Electric { get; init; }
+    /// <summary>
+    /// The airliner (#1988): heavy and calm to fly, boarded by the door ahead of the wing, never damaged, and towed
+    /// home after anything that was not a landing.
+    /// </summary>
+    public bool Heavy { get; init; }
     public double TankLitres { get; init; }
     public double LitresPerKm { get; init; }
     public double LitresPerHourIdle { get; init; }

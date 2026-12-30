@@ -23,5 +23,6 @@ public static class SettingsApplier
         var factor = (float)ScreenLayout.ContentFactor(root.Size.X, root.Size.Y, settings.UiScale);
         if (!Mathf.IsEqualApprox(root.ContentScaleFactor, factor)) root.ContentScaleFactor = factor;
         SafeArea.Update(root, settings);
+        UiTheme.UseText(root, (float)ScreenLayout.TextFactor(root.Size.X, root.Size.Y, settings.UiScale, settings.TextFactor));
     }
 }

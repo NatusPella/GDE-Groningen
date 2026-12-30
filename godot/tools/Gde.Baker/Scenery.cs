@@ -17,12 +17,12 @@ internal sealed record PlaceBoard(double X, double Y, float Angle, string Name, 
 internal sealed record Post(double X, double Y, float Angle, float Width, float Height, SignArt Art);
 internal sealed record Marina(string Name, List<double[]> Fingers, List<(double X, double Y, float Angle, string Kind)> Berths);
 internal sealed record Decor(string Kind, double X, double Y, float Angle);
-/// <summary>One piece of street detail or clutter (street_export.mjs): height above the ground, yaw and scale as of an instance.</summary>
+/// <summary>One piece of street detail or clutter (StreetExport.cs): height above the ground, yaw and scale as of an instance.</summary>
 internal readonly record struct StreetPiece(InstanceKind Kind, double X, double Y, float Height, float Yaw, float Scale);
 /// <summary>What stands along a road and is built as geometry: a piece of guard rail or noise screen, a speed table, a gantry or a hectometre post.</summary>
 internal sealed record Work(string Kind, double X, double Y, float Angle, float Length, float Height, string[] Text);
 
-/// <summary>What scenery_export.mjs writes, findable per tile. Shop and marina names are the invented ones of the JavaScript game.</summary>
+/// <summary>What the scenery step writes, findable per tile. Shop and marina names are the invented ones of the JavaScript game.</summary>
 internal sealed class Scenery
 {
     public static readonly Scenery None = new();

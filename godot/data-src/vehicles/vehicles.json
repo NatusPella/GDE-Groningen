@@ -86,6 +86,7 @@
     {"id": "rondvaartboot", "family": "boat", "length": 14, "width": 3.3, "topSpeed": 7.4, "accel": 1.7, "brake": 2.3, "turnRate": 0.75, "price": 3500, "turnRadius": 11.5},
     {"id": "politieboot", "family": "boat", "length": 5.5, "width": 2.0, "topSpeed": 9.8, "accel": 3.2, "brake": 3.8, "turnRate": 1.8, "price": 0, "turnRadius": 5.5},
     {"id": "kist", "family": "plane", "length": 8, "width": 10.6, "bodyWidth": 1.6, "price": 0},
+    {"id": "lijnvliegtuig", "family": "plane", "length": 28.6, "width": 24.7, "bodyWidth": 3.0, "seats": 6, "topSpeed": 72, "accel": 5.0, "brake": 5, "turnRate": 0.45, "price": 0, "shop": null, "heavy": true},
     {"id": "wiekenwubbo", "family": "helicopter", "length": 8.8, "width": 2.1, "price": 5500},
     {"id": "bagagekar", "family": "trailer", "length": 2.4, "width": 1.4, "coupling": "ball", "axle": 1.6, "trailerMass": 0.3, "price": 0},
     {"id": "koeloplegger", "family": "trailer", "length": 12.8, "width": 2.55, "coupling": "fifthwheel", "axle": 9.2, "trailerMass": 1.0, "price": 0},

@@ -21,6 +21,9 @@ public static class UiFoundationTests
         Check.Equal(2.0, ScreenLayout.Scale(3840, 2160, 1));
         Check.Equal(1.2, ScreenLayout.ContentFactor(1920, 1080, 1.2));
         Check.Equal(1.0, ScreenLayout.ContentFactor(0, 0, 1));
+        Check.Equal(2.0, ScreenLayout.TextFactor(1920, 1080, 1, 2));
+        Check.Equal(1.5, ScreenLayout.TextFactor(1280, 720, 1, 2));
+        Check.Equal(1.3, ScreenLayout.TextFactor(1280, 720, 1, 1.3));
     }
 
     [Test]

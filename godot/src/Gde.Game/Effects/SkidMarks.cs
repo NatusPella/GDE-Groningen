@@ -21,9 +21,10 @@ public partial class SkidMarks : Node3D
         _material.SetShaderParameter("spread", spread);
         _mesh = new MultiMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours,
             Mesh = new PlaneMesh { Size = Vector2.One, Material = _material }, InstanceCount = Max,
         };
+        Instancing.Whiten(_mesh);
         AddChild(new MultiMeshInstance3D
         {
             Multimesh = _mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

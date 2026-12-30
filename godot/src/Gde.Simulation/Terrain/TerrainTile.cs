@@ -127,16 +127,17 @@ public sealed class TerrainTile
         return result;
     }
 
-    // one per thread: what a build collects is copied into arrays of the right size, the lists are used again
-    [ThreadStatic] private static List<(int, int, int)>? _entries;
-    [ThreadStatic] private static List<Obstacle>? _walls;
-    [ThreadStatic] private static List<Point[]>? _rings;
-    [ThreadStatic] private static List<(double From, double To)>? _gaps;
-    [ThreadStatic] private static List<RoadSegment>? _segments;
+    // One per thread: what a build collects is copied into arrays of the right size, the lists are used again. Held
+    // weakly: a full collection takes them, or every worker that ever built a tile would keep its largest lists.
+    [ThreadStatic] private static WeakReference<List<(int, int, int)>>? _entries;
+    [ThreadStatic] private static WeakReference<List<Obstacle>>? _walls;
+    [ThreadStatic] private static WeakReference<List<Point[]>>? _rings;
+    [ThreadStatic] private static WeakReference<List<(double From, double To)>>? _gaps;
+    [ThreadStatic] private static WeakReference<List<RoadSegment>>? _segments;
 
-    private static List<T> Empty<T>(ref List<T>? list)
+    private static List<T> Empty<T>(ref WeakReference<List<T>>? kept)
     {
-        list ??= [];
+        if (kept is null || !kept.TryGetTarget(out var list)) kept = new(list = []);
         list.Clear();
         return list;
     }

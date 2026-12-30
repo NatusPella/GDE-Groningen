@@ -72,10 +72,14 @@ public sealed partial class ForumView(Texts texts, Func<double, double, double> 
         _shell.Rotation = new Vector3(0, (float)-ForumPlan.Angle, 0);
     }
 
+    // the height of the square, read once: asked every frame from far away it read the tiles of the city again
+    private double Foot => _foot ??= ground(ForumPlan.CentreX, ForumPlan.CentreY);
+    private double? _foot;
+
     /// <summary>Call every frame with the focus of the view (world metres), the floating origin and the shared clock.</summary>
     public void Update(double delta, double x, double y, double originX, double originY, double clock)
     {
-        var at = new Vector3((float)(ForumPlan.CentreX - originX), (float)ground(ForumPlan.CentreX, ForumPlan.CentreY), (float)(ForumPlan.CentreY - originY));
+        var at = new Vector3((float)(ForumPlan.CentreX - originX), (float)Foot, (float)(ForumPlan.CentreY - originY));
         _shell!.Position = at;
         var distance = Math.Sqrt(Math.Pow(x - ForumPlan.CentreX, 2) + Math.Pow(y - ForumPlan.CentreY, 2));
         if (distance < InteriorFrom && _interior is null)

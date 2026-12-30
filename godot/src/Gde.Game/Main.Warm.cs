@@ -11,6 +11,9 @@ namespace Gde.Game;
 public partial class Main
 {
     private const int WarmFrames = 40, CollectAt = 30;
+    // the last warm frames run a whole frame of play behind the picture: the first HUD, its texts, pipelines and code,
+    // and letting go of the warm-up, would otherwise all land in the first frame the player sees
+    private const int SettleFrames = 8;
     // how long a picture stands before it may go: it has been drawn by then
     private const int PictureFrames = 3;
     // the share of the loading bar that the tiles fill at the start; the warm-up fills the rest
@@ -32,20 +35,17 @@ public partial class Main
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null && !_warmed) StartWarmup();
+        if (_previews is null && !_warmed && _warm > SettleFrames) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
-        // only at the first load: a whole blocking collection after every journey made each of them that much longer
-        if (--_warm == WarmFrames - CollectAt && !_warmed)
+        if (--_warm == WarmFrames - CollectAt) CollectAfterLoad();
+        if (_warm == SettleFrames)
         {
-            // not on a phone: its runtime does not have these GC settings (see Main._Ready)
-            if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+            _previews?.QueueFree();
+            (_previews, _parked, _pictureHost, _toMake) = (null, null, null, null);
+            _made.Clear();
         }
         if (_warm > 0) return true;
-        _previews?.QueueFree();
-        (_previews, _parked, _pictureHost, _toMake) = (null, null, null, null);
-        _made.Clear();
         _warmed = true;
         if (_loading is not null) _loading.Holds = false;
         LoadClock.Done();
@@ -56,6 +56,20 @@ public partial class Main
             FrameProbe.Start();
         }
         return false;
+    }
+
+    // At the first load everything goes, blocking. A later load only asks for a collection beside the game: a whole
+    // blocking one after every journey made each of them that much longer, and none let the heap grow by half.
+    private void CollectAfterLoad()
+    {
+        if (_warmed)
+        {
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false);
+            return;
+        }
+        // not on a phone: its runtime does not have these GC settings (see Main._Ready)
+        if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
     }
 
     // The small 3D pictures of shops, menus and the journal and the insides of the homes are small worlds of their own,
@@ -83,12 +97,39 @@ public partial class Main
     {
         var eye = _camera.GlobalPosition;
         var (ahead, right) = (-_camera.GlobalBasis.Z, _camera.GlobalBasis.X);
-        var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).ToList();
+        var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).Concat(GoalMarks()).Concat(OnTheRoad()).ToList();
         for (var i = 0; i < all.Count; i++)
         {
             _previews!.AddChild(all[i]);
             all[i].GlobalPosition = eye + ahead * 20 + right * (i - all.Count / 2f) * 1.5f;
         }
+    }
+
+    // What a ride brings into sight first: the door that opens, birds in a meadow, a stall beside the road and its sign.
+    private IEnumerable<Node3D> OnTheRoad()
+    {
+        foreach (var finish in Boarders.Finishes()) yield return finish;
+        yield return Folk.BirdView.Shape(Gde.Wildlife.MeadowBird.Lapwing);
+        yield return new MeshInstance3D { Mesh = Services.ServiceMeshes.Get("kist") };
+        yield return new Ui.WorldSign { Text = "0", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 14 };
+    }
+
+    // What shows the way appears only with a goal: the pillar and diamond over it, the arrows on the street and over
+    // the corners, and the ring of a spot to wait at.
+    private IEnumerable<Node3D> GoalMarks()
+    {
+        yield return BeaconPillar();
+        yield return MarkerDiamond(out _, out _);
+        var chevrons = MakeGuide();
+        chevrons.Multimesh.SetInstanceTransform(0, Transform3D.Identity);
+        chevrons.Multimesh.VisibleInstanceCount = 1;
+        yield return chevrons;
+        yield return NewArrow();
+        var ring = new Story.WaitCircle();
+        ring.Ready += () => ring.Show(ring.Position, 3, 0.5);
+        yield return ring;
+        // and the lorries that drive for a production chain once one is hired
+        yield return Lorry();
     }
 
     // true while there is something left to make; the loading bar moves along

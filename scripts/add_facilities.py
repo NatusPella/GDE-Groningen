@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real facilities for the whole province (game/facilities.json), read by
+"""Real facilities for the whole province (godot/data-src/places/facilities.json), read by
 game/js/facilities.js: where you wake up after dying (hospitals, GP posts,
 doctors, ambulance posts), where the police drop you after an arrest, fire
 stations, pharmacies, fuel stations (with their forecourt outline), car
@@ -36,7 +36,7 @@ from osmfetch import overpass  # noqa: E402
 # (south, west, north, east): the province of Groningen with a margin
 BBOX = (52.83, 6.15, 53.57, 7.25)
 CACHE = "data/facilities_raw.json.gz"
-DST = "game/facilities.json"
+DST = "godot/data-src/places/facilities.json"
 R = 5
 
 SHOPS = ("supermarket|convenience|clothes|shoes|fashion|hairdresser|beauty|bicycle|car|car_repair|car_parts|tyres|"

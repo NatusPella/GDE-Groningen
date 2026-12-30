@@ -74,6 +74,8 @@ internal sealed record SoakStats(int Ticks, double P50, double P99, double P999,
 /// <summary>The whole game on the real city, played by scripted players. Same seed, same run.</summary>
 internal sealed class SoakRig : IDisposable
 {
+    private delegate object LoadSpots(ReadOnlySpan<Point> spots);
+
     private const double WalkSpeed = 4, DriveSpeed = 11;
 
     private sealed class Bot
@@ -101,6 +103,8 @@ internal sealed class SoakRig : IDisposable
 
     /// <summary>Waits for a world build under way, see <see cref="Step"/>.</summary>
     private Action _worldBuilt = null!;
+    /// <summary>Puts the networks of one fixed area in use, see <see cref="SettledHeap"/>.</summary>
+    private Action _sameArea = null!;
 
     public GameSession Session { get; private set; } = null!;
     public BridgeSystem Bridges { get; private set; } = null!;
@@ -178,6 +182,15 @@ internal sealed class SoakRig : IDisposable
         }
         var streamer = typeof(GameSession).GetField("_streamer", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
         _worldBuilt = streamer.GetType().GetMethod("Wait")!.CreateDelegate<Action>(streamer);
+        var loadNow = streamer.GetType().GetMethod("LoadNow")!;
+        var use = typeof(GameSession).GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var load = loadNow.CreateDelegate<LoadSpots>(streamer);
+        _sameArea = () =>
+        {
+            // first far out of the world, or tiles the players had loaded near the middle would stay
+            load([new Point(1e7, 1e7)]);
+            use.Invoke(session, [load([new Point(0, 0)])]);
+        };
         LoadSeconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
         return session;
     }
@@ -663,6 +676,12 @@ internal sealed class SoakRig : IDisposable
         var times = new double[ticks];
         var bytes = new long[ticks];
         for (var i = 0; i < warmup; i++) Step();
+        // Reading the world leaves about 50 MB of working buffers cached on the threads that read it. The runtime gives
+        // those back at a full collection once they lay idle for half a minute. Measured at once, the first figure holds
+        // them and the last does not: the growth read -59 MB and could have hidden a leak of that size. So the first
+        // collection only marks them, and the measure is taken after the wait.
+        SettledHeap();
+        Thread.Sleep(IdleSeconds * 1000);
         var heap = SettledHeap();
         // the tiles come back first, outside the measured window: reading them again is not what a tick costs
         for (var i = 0; i < Reload; i++) Step();
@@ -685,14 +704,18 @@ internal sealed class SoakRig : IDisposable
             growth, saveBytes, LoadSeconds);
     }
 
-    private const int Reload = 90;
+    private const int Reload = 90, IdleSeconds = 35;
 
     /// <summary>
-    /// The heap without the terrain cache. That cache fills as far as the players travel (up to what the game keeps), so
-    /// with it in, the growth would say how far the bots drove and not whether something is never let go.
+    /// The heap without what depends on where the players happen to be. The terrain cache fills as far as they travel (up
+    /// to what the game keeps), and the networks of the area around them are tens of megabytes larger in the city than in
+    /// the country, once more while the next area stands built but not yet taken over. With those in, the growth would
+    /// say where the bots were and not whether something is never let go. So both measures see the same area, and none
+    /// waiting. The first ticks after it build the players' own area again.
     /// </summary>
     private long SettledHeap()
     {
+        _sameArea();
         Session.World.Terrain!.Trim([]);
         return GC.GetTotalMemory(forceFullCollection: true);
     }

@@ -1,0 +1,368 @@
+{
+ "herosteden": [
+  {
+   "name": "Hoogmagazijn Hoogezand",
+   "x": 12260.4,
+   "y": 5615.12,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-magazijnhoogezand"
+  },
+  {
+   "name": "Gemeentehuis Hoogezand-Sappemeer",
+   "x": 13000.86,
+   "y": 7107.62,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-gemeentehuishoogezand"
+  },
+  {
+   "name": "Raadhuis Haren",
+   "x": 2636.89,
+   "y": 5019.24,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-raadhuisharen"
+  },
+  {
+   "name": "Klinkerhuis",
+   "x": 31488.59,
+   "y": 7412.67,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-klinkerhuis"
+  },
+  {
+   "name": "Veenschouwburg",
+   "x": 21052.02,
+   "y": 12080.44,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-veenschouwburg"
+  },
+  {
+   "name": "Distributiecentrum Musselkanaal",
+   "x": 32658.05,
+   "y": 32508.05,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-magazijnmusselkanaal"
+  },
+  {
+   "name": "Ziekenhuis Stadskanaal",
+   "x": 25292.5,
+   "y": 23752.37,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-ziekenhuisstadskanaal"
+  },
+  {
+   "name": "Kantoorgebouw Ter Apel 1",
+   "x": 33269.32,
+   "y": 36798.44,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-kantoorterapel1"
+  },
+  {
+   "name": "Bedrijfshal Musselkanaal 1",
+   "x": 32690.27,
+   "y": 32663.46,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriemusselkanaal1"
+  },
+  {
+   "name": "Zorgflat Delfzijl-Oost",
+   "x": 23154.52,
+   "y": -14052.01,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-flathoogwatum"
+  },
+  {
+   "name": "Bedrijfshal Hoogezand 1",
+   "x": 11680.07,
+   "y": 5094.8,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriehoogezand1"
+  },
+  {
+   "name": "Bedrijfshal Delfzijl 1",
+   "x": 24981.59,
+   "y": -12618.76,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriedelfzijl1"
+  },
+  {
+   "name": "Gemeentehuis Zoutkamp",
+   "x": -20389.78,
+   "y": -18286.97,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-gemeentehuiszoutkamp"
+  },
+  {
+   "name": "Bedrijfshal Zoutkamp 1",
+   "x": -17627.97,
+   "y": -13743.56,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriezoutkamp1"
+  },
+  {
+   "name": "Bedrijfshal Veendam 4",
+   "x": 21743.42,
+   "y": 13811.6,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industrieveendam4"
+  },
+  {
+   "name": "Kantoorgebouw Hoogkerk 1",
+   "x": -6409.24,
+   "y": 1898.3,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-kantoorhoogkerk1"
+  },
+  {
+   "name": "Bedrijfshal Stadskanaal 1",
+   "x": 27326.32,
+   "y": 26928.58,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriestadskanaal1"
+  },
+  {
+   "name": "Oude fabriek Hoogezand",
+   "x": 11197.85,
+   "y": 5566.21,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-oudefabriekhoogezand"
+  },
+  {
+   "name": "Havenflat Delfzijl",
+   "x": 22831.56,
+   "y": -14241.72,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-delfzijlflat"
+  },
+  {
+   "name": "Woonflat Delfzijl-Zuid",
+   "x": 22683.29,
+   "y": -14391.87,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-flatdelfzijl2"
+  },
+  {
+   "name": "Bedrijfshal Musselkanaal 3",
+   "x": 32649.34,
+   "y": 32273.9,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriemusselkanaal3"
+  },
+  {
+   "name": "Woonflat Delfzijl-Noord",
+   "x": 23078.35,
+   "y": -13963.79,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-flatdelfzijl1"
+  },
+  {
+   "name": "Bedrijfshal Delfzijl 4",
+   "x": 24835.35,
+   "y": -12812.19,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriedelfzijl4"
+  },
+  {
+   "name": "Winkelcentrum Leek",
+   "x": -13133.74,
+   "y": 4740.31,
+   "kind": "mall",
+   "buildingMatched": true,
+   "hero": "steden-winkelleek"
+  },
+  {
+   "name": "Woonflat Stadskanaal-Noord",
+   "x": 27396.01,
+   "y": 23870.93,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-flatstadskanaal1"
+  },
+  {
+   "name": "Bedrijfshal Delfzijl 3",
+   "x": 24723.64,
+   "y": -12745.53,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriedelfzijl3"
+  },
+  {
+   "name": "De Hoge Poort",
+   "x": 12879.98,
+   "y": 5579.51,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-hoogepoort"
+  },
+  {
+   "name": "Kadijktoren Delfzijl",
+   "x": 23472.28,
+   "y": -13749.15,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-kadijktoren"
+  },
+  {
+   "name": "De Maarshorst",
+   "x": 26412.92,
+   "y": 24886.86,
+   "kind": "tower",
+   "buildingMatched": true,
+   "hero": "steden-maarshorst"
+  },
+  {
+   "name": "Winkelcentrum Musselkanaal",
+   "x": 31631.15,
+   "y": 32205.27,
+   "kind": "mall",
+   "buildingMatched": true,
+   "hero": "steden-winkelmusselkanaal"
+  },
+  {
+   "name": "Bedrijfshal Hoogezand 2",
+   "x": 10949.64,
+   "y": 5688.29,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriehoogezand2"
+  },
+  {
+   "name": "De Burcht",
+   "x": 12815.89,
+   "y": 7418.16,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-burcht"
+  },
+  {
+   "name": "Bedrijfshal Veendam 6",
+   "x": 21422.78,
+   "y": 14798.88,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industrieveendam6"
+  },
+  {
+   "name": "Winkelcentrum Marum",
+   "x": -18225.9,
+   "y": 8498.27,
+   "kind": "mall",
+   "buildingMatched": true,
+   "hero": "steden-winkelmarum"
+  },
+  {
+   "name": "Zorgcentrum Winschoten",
+   "x": 31594.48,
+   "y": 8622.06,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-vondelhuys"
+  },
+  {
+   "name": "Bedrijfshal Veendam 2",
+   "x": 22146.34,
+   "y": 12024.59,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industrieveendam2"
+  },
+  {
+   "name": "Kantoorgebouw Hoogezand 1",
+   "x": 11338.72,
+   "y": 5780.7,
+   "kind": "modern",
+   "buildingMatched": true,
+   "hero": "steden-kantoorhoogezand1"
+  },
+  {
+   "name": "Bedrijfshal Ter Apel 1",
+   "x": 35927.39,
+   "y": 38432.81,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industrieterapel1"
+  },
+  {
+   "name": "Bedrijfshal Leek 1",
+   "x": -12419.28,
+   "y": 6311.54,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industrieleek1"
+  },
+  {
+   "name": "Bedrijfshal Marum 1",
+   "x": -20618.6,
+   "y": 8452.59,
+   "kind": "industry",
+   "buildingMatched": true,
+   "hero": "steden-industriemarum1"
+  }
+ ],
+ "stad3": [
+  {
+   "name": "Gasdienst Noord",
+   "x": -883.46,
+   "y": 2065.87,
+   "kind": "office"
+  },
+  {
+   "name": "Studiedienst",
+   "x": 984.17,
+   "y": 1511.76,
+   "kind": "office"
+  },
+  {
+   "name": "Zorgtoren Noord",
+   "x": 1567.78,
+   "y": 1137.26,
+   "kind": "office"
+  },
+  {
+   "name": "Cascadehuis",
+   "x": -259.07,
+   "y": 874.1,
+   "kind": "office"
+  },
+  {
+   "name": "Telecomhuis Noord",
+   "x": -162.88,
+   "y": 915.28,
+   "kind": "office"
+  },
+  {
+   "name": "De Oosterpoort",
+   "x": 767.21,
+   "y": 616.44,
+   "kind": "office"
+  },
+  {
+   "name": "Pensioenbureau Noord",
+   "x": 1439.5,
+   "y": 884,
+   "kind": "office"
+  }
+ ]
+}

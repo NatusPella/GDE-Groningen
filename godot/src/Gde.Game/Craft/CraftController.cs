@@ -110,6 +110,10 @@ public partial class CraftController : Node3D
             case ExamJudged x when x.Player == _me: _hud.Exam(x); break;
             case LandingLightSwitched l when l.Player == _me: _hud.Say(new TextKey(l.On ? "aviation.light.on" : "aviation.light.off")); break;
             case CraftNotice n when n.Player == _me: _hud.Say(n.Text, n.Value); break;
+            case AirlinerReturned r when r.Player == _me:
+                _input.Reset();
+                _hud.Say(new TextKey(r.Water ? "craft.airliner.water" : "craft.airliner.towed"));
+                break;
             case LessonSaid s when s.Player == _me: _hud.Say(s.Text, s.Value); break;
             case FlightDutySaid s when s.Player == _me: _hud.Say(s.Text); break;
             case FlightDutyLeg leg when leg.Player == _me:
@@ -131,7 +135,7 @@ public partial class CraftController : Node3D
 
     // parked on a field at the stick: E starts the Vluchtdienst
     private bool CanStartDuty => _leg is null && _craft.School.LessonOf(_me) is null
-        && Craft is { Spec.Family: VehicleFamily.Plane, OnGround: true } v && v.Driver == _me && Math.Abs(v.Speed) < 3
+        && Craft is { Spec.Family: VehicleFamily.Plane, Spec.Heavy: false, OnGround: true } v && v.Driver == _me && Math.Abs(v.Speed) < 3
         && _craft.Duty.FieldAt(v.X, v.Y) is not null;
 
     /// <summary>A press; true when it was meant for this module. <paramref name="at"/> is where the player stands.</summary>
@@ -189,9 +193,9 @@ public partial class CraftController : Node3D
         var goal = flown is { OnGround: false } ? Waypoint?.Invoke() : null;
         _air.Sync(_craft, flown, goal, _leg, night, originX, originY);
         _hud.AircraftState(flown, _craft.Aviation, night);
-        _hud.Guide(flown, goal, _leg);
         if (Balloon is { } b) _hud.Balloon(b);
-        else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
+        else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null, Craft?.Driver == _me);
+        _hud.Guide(flown, goal, _leg);
         HeliRefresh(at, originX, originY);
         Offer = AtHeliPad(at) ? new TextKey("heli.prompt")
             : CanStartDuty ? new TextKey("craft.duty.prompt")

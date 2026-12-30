@@ -5,7 +5,7 @@ namespace Gde.Tests;
 public static class ModelPackTests
 {
     // the two vehicles of the register that the JavaScript game does not have are still built in code
-    private static readonly string[] CodeBuilt = ["kipper", "speedboot"];
+    private static readonly string[] CodeBuilt = ["kipper", "speedboot", "lijnvliegtuig"];
 
     private static ModelPack Read()
     {

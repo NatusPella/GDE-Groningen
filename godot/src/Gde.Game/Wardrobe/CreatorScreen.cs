@@ -25,6 +25,13 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private VBoxContainer _nav = null!, _choices = null!;
     private FigurePreview _preview = null!;
 
+    /// <summary>Only the character being made, without the choice who to play.</summary>
+    public bool Single { get; init; }
+    /// <summary>False where there is nothing to go back to: then only "Overslaan" and "Klaar".</summary>
+    public bool CanGoBack { get; init; } = true;
+    /// <summary>Instead of "Klaar": one button per character to say who is played.</summary>
+    public bool ChoosesWho { get; init; }
+
     public event Action? Done;
     public event Action? Skipped;
     public event Action? Cancelled;
@@ -40,7 +47,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         UiTheme.Panel(this, UiTheme.Sheet(UiTheme.Paper, 5));
         var column = UiTheme.Column(8);
         AddChild(column);
-        column.AddChild(UiTheme.Title("t-shirt", T("wardrobeui.creator.title")));
+        column.AddChild(UiTheme.Title("t-shirt", T(Single ? $"wardrobeui.creator.title.{creator.Hero.Id()}" : "wardrobeui.creator.title")));
 
         var body = UiTheme.Row(16);
         body.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -80,17 +87,26 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
 
         var foot = UiTheme.Row(10);
         right.AddChild(foot);
-        foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
+        if (CanGoBack) foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
         foot.AddChild(UiTheme.Button(T("wardrobeui.creator.skip"), () => Skipped?.Invoke()));
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         foot.AddChild(_hints = UiTheme.Row(18));
         Hints();
-        foot.AddChild(UiTheme.Button(T("wardrobeui.creator.done"), () => Done?.Invoke(), true));
+        if (!ChoosesWho) foot.AddChild(UiTheme.Button(T("wardrobeui.creator.done"), () => Done?.Invoke(), true));
+        else foreach (var hero in new[] { Hero.Tammo, Hero.Anita })
+            foot.AddChild(UiTheme.Button(T($"wardrobeui.creator.play.{hero.Id()}"), () => Play(hero), true));
 
         Rebuild();
     }
 
     private HBoxContainer _hints = null!;
+
+    // the drafts are kept per character, so who is played can be said last
+    private void Play(Hero hero)
+    {
+        creator.Hero = hero;
+        Done?.Invoke();
+    }
 
     // with a pad: the buttons that reach everything at once
     private void Hints()
@@ -98,6 +114,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         if (GameInput.Shared?.Glyphs.Device != Controls.InputDevice.Pad) return;
         foreach (var (actions, text) in new[] { (new[] { "menu_prev", "menu_next" }, "wardrobeui.hint.place"), (new[] { "menu_part_prev", "menu_part_next" }, "wardrobeui.hint.turn"), (new[] { "pause" }, "wardrobeui.creator.done") })
         {
+            if (ChoosesWho && actions[0] == "pause") continue;
             var row = UiTheme.Row(6);
             foreach (var action in actions) row.AddChild(UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)])));
             row.AddChild(UiTheme.Label(T(text), UiTheme.HelpSize, true));
@@ -109,7 +126,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     public override void _Input(InputEvent happened)
     {
         if (!IsVisibleInTree() || GameInput.Shared is not { } input) return;
-        if (happened is InputEventJoypadButton { Pressed: true } && input.Pressed(happened, "pause"))
+        if (!ChoosesWho && happened is InputEventJoypadButton { Pressed: true } && input.Pressed(happened, "pause"))
         {
             GetViewport().SetInputAsHandled();
             Done?.Invoke();
@@ -171,7 +188,8 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         Clear(_nav);
         Clear(_choices);
 
-        foreach (var hero in new[] { Hero.Tammo, Hero.Anita })
+        if (Single) _who.AddChild(UiTheme.Label(T(creator.Hero.Name()), UiTheme.ButtonSize, true, UiTheme.Green));
+        else foreach (var hero in creator.Who(false))
         {
             var button = Small(T(hero.Name()), "who:" + hero, creator.Hero == hero, () => { creator.Hero = hero; Rebuild(); });
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;

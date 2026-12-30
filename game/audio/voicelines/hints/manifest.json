@@ -19,6 +19,10 @@
 "src": "anita/alarm_het_kussen_was_een_drukpla_e320454d.mp3",
 "dur": 3.57
 },
+"Anita|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.": {
+"src": "anita/eh_alles_bij_elkaar_nu_de_leges_bet_48003bf0.mp3",
+"dur": 4.99
+},
 "Anita|Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.": {
 "src": "anita/alles_bij_elkaar_nu_inschrijven__8d8ac02a.mp3",
 "dur": 4.48
@@ -547,6 +551,10 @@
 "src": "anita/instappen_de_automaat_ligt_achte_0dda1f21.mp3",
 "dur": 5.14
 },
+"Anita|Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.": {
+"src": "anita/eh_instappen_de_automaat_staat_op_d_6d5e45c5.mp3",
+"dur": 5.48
+},
 "Anita|Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.": {
 "src": "anita/jelle_ligt_in_de_sloot_naar_de_b_8a4c1272.mp3",
 "dur": 3.96
@@ -930,6 +938,10 @@
 "Tammo|Alarm! Het kussen was een drukplaat. Rennen, ik haal de boot!": {
 "src": "tammo/alarm_het_kussen_was_een_drukpla_09dabe32.mp3",
 "dur": 4.0
+},
+"Tammo|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.": {
+"src": "tammo/eh_alles_bij_elkaar_nu_de_leges_bet_046160e3.mp3",
+"dur": 4.39
 },
 "Tammo|Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.": {
 "src": "tammo/alles_bij_elkaar_nu_inschrijven__c1c11d35.mp3",
@@ -1458,6 +1470,10 @@
 "Tammo|Instappen: de automaat ligt achterin, met mijn pas erin. Hij piept een beetje.": {
 "src": "tammo/instappen_de_automaat_ligt_achte_3bae4d1b.mp3",
 "dur": 4.32
+},
+"Tammo|Instappen: de automaat staat op de aanhanger, met mijn pas erin. Hij piept een beetje.": {
+"src": "tammo/eh_instappen_de_automaat_staat_op_d_4a4db1b8.mp3",
+"dur": 4.7
 },
 "Tammo|Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.": {
 "src": "tammo/jelle_ligt_in_de_sloot_naar_de_b_8613e1d9.mp3",

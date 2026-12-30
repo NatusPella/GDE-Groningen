@@ -43,6 +43,9 @@ public static class Occupants
     private static CabSeat[] Layout(VehicleSpec spec)
     {
         double len = spec.Length, half = len / 2;
+        // the airliner: the flight deck in the nose, the others on the first rows behind it
+        if (spec.Heavy)
+            return [new(11.4, -0.45, 2.75), new(11.4, 0.45, 2.75), new(6.4, -0.6, 2.75), new(6.4, 0.6, 2.75), new(5.5, -0.6, 2.75), new(5.5, 0.6, 2.75)];
         switch (spec.Family)
         {
             // a motorbike with a buddy seat
@@ -93,10 +96,12 @@ public static class Occupants
             // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
             case VehicleFamily.Boat:
                 return len < 20 ? [new(-len * 0.22, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
+            // in the cockpit that is open above the belly of the plane, one behind the other
             case VehicleFamily.Plane:
-                return [new(0.15, -0.3, 1.15)];
+                return [new(0.15, 0, 1.76), new(-0.65, 0, 1.76)];
+            // on the two seats in the bubble of the helicopter model
             case VehicleFamily.Helicopter:
-                return [new(len * 0.16, -0.35, 1.05)];
+                return [new(0.55, -0.4, 1.22), new(0.55, 0.4, 1.22)];
             default:
                 return [];
         }

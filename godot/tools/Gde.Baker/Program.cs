@@ -11,6 +11,26 @@ if (args is ["scenery", var oneWorld, var sceneryFile])
     return 0;
 }
 
+// the street furniture, detail and clutter on their own (StreetExport.cs)
+if (args is ["street", var streetWorld, var streetOne, var streetFile])
+{
+    StreetExport.Write(streetFile, streetWorld, streetOne, FindGame() ?? throw new InvalidOperationException("game directory not found"));
+    return 0;
+}
+
+// the traffic signs, place boards and fortress decor on their own (SignExport.cs, to compare with the script of before the port)
+if (args is ["signs", var signWorld, var signOne, var signFile, .. var signOptions])
+{
+    SignExport.Write(signFile, signWorld, signOne, FindGame() ?? throw new InvalidOperationException("game directory not found"),
+        signOptions.Contains("--first-block-junctions"), thin: !signOptions.Contains("--unthinned"));
+    return 0;
+}
+
+if (args is ["compare-signs", var expectedSigns, var madeSigns, .. var knownSigns]) return SignCompare.Run(expectedSigns, madeSigns, knownSigns.FirstOrDefault());
+
+// StreetDetail.cs and StreetFurniture.cs against the game modules on the same rows (street_reference.mjs)
+if (args is ["compare-street-rules", var streetCases]) return StreetCompare.Run(streetCases);
+
 // data-src/roads from an OpenStreetMap extract that is on disk already (OsmRoadFeatures.cs)
 if (args is ["osm-roads", var extract, var features])
 {
@@ -34,6 +54,13 @@ if (args is ["surface-audit", var surfaceWorld, .. var surfaceOptions])
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..].Split(',').ToHashSet(StringComparer.Ordinal),
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--out="))?["--out=".Length..],
         surfaceOptions.FirstOrDefault(a => a.StartsWith("--baked="))?["--baked=".Length..]);
+
+// the last step of the world build: ground colour, paving and fences into the built world (WorldExport.cs)
+if (args is ["ground", var groundWorld])
+{
+    Gde.Baker.WorldExport.Ground(groundWorld);
+    return 0;
+}
 
 // the first step of the bake: the two indices of the built world become the one world (WorldExport.cs)
 if (args is ["world", var built, var merged])
@@ -137,10 +164,10 @@ heroes.AddPlatformSets(perrons);
 // where the canopies stand, for the departure boards the game hangs under them (PlatformBoards.cs, #1740)
 File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
     .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
-var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input);
+var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input, output);
 var details = LoadDetails(game, jsWorld, output);
 // the parking bays along the street, in world metres: the kerb is flush there
-var streetParking = game is null || !File.Exists(Path.Combine(game, "facilities.json")) ? []
+var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
         .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
 var matrixFile = game is null ? null : Path.Combine(game, "data", "msi_groningen.json");
@@ -157,6 +184,7 @@ var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Wa
 long treesInBuildings = 0, treesOverCuttings = 0;
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
 var routeRoads = new List<(string, Point[][])>();
+var outerRoads = new List<(string, Point[][])>();
 var photos = new ConcurrentDictionary<(int, int), byte[]>();
 var shade = new ConcurrentDictionary<(int, int), List<(Point[] Ring, double Height)>>();
 var sync = new Lock();
@@ -192,7 +220,8 @@ Parallel.ForEach(tiles, tile =>
 
     // the drive test stays round the middle, where the route has to start
     var drivable = new List<Point[]>();
-    if (WorldIndex.InCore(tile.I, tile.J) && tables.TryGetValue(Gdt.Roads, out var rd))
+    var core = WorldIndex.InCore(tile.I, tile.J);
+    if ((core || tiles.Count < source.Tiles.Count) && tables.TryGetValue(Gdt.Roads, out var rd))
         for (var r = 0; r < rd.Rows; r++)
         {
             var points = rd.Points("pts", r);
@@ -213,7 +242,7 @@ Parallel.ForEach(tiles, tile =>
         bytes += new FileInfo(path).Length;
         farBytes += new FileInfo(farPath).Length;
         vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
-        routeRoads.Add((tile.Key, drivable.ToArray()));
+        (core ? routeRoads : outerRoads).Add((tile.Key, drivable.ToArray()));
     }
 });
 
@@ -248,10 +277,11 @@ Parallel.ForEach(tiles, tile =>
 var horizonBytes = WriteHorizon(Path.Combine(output, "horizon"), horizon);
 
 // added in a fixed order, so the route does not depend on which thread finished first
+if (routeRoads.All(t => t.Item2.Length == 0)) routeRoads = outerRoads;
 var route = new Route();
 foreach (var (_, list) in routeRoads.OrderBy(t => t.Item1, StringComparer.Ordinal))
     foreach (var points in list) route.Add(points);
-var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.Drive(8000), tiles.Count < source.Tiles.Count);
+var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.DriveOrStand(8000, tiles[0].I, tiles[0].J), tiles.Count < source.Tiles.Count);
 File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(manifest));
 Console.WriteLine(JsonSerializer.Serialize(new
 {
@@ -327,33 +357,27 @@ static Heroes LoadLandmarks(string? file, string? game, string output)
     return Heroes.Load(file);
 }
 
-// signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)
-static Scenery LoadScenery(string? file, string? game, string input, string world)
+// street furniture, signs, shop names and marinas, by the rules that were the JavaScript game's (StreetExport.cs,
+// SignExport.cs, SceneryExport.cs)
+static Scenery LoadScenery(string? file, string? game, string input, string world, string output)
 {
     if (file is not null) return Scenery.Load(file);
-    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "scenery_export.mjs"));
-    if (script is not null && File.Exists(script))
+    if (game is null) throw new InvalidOperationException("no street furniture, signs, shop names or marinas (game directory not found; pass --game= or --scenery=)");
+    // beside the bake and not in the temp directory: there Windows has refused the write of a freshly built exe
+    var export = Path.GetFullPath(Path.Combine(output, $"gde-scenery-{Path.GetRandomFileName()}.json"));
+    Directory.CreateDirectory(output);
+    try
     {
-        var export = Path.GetTempFileName();
-        try
-        {
-            var arguments = new List<string> { "--max-old-space-size=8000", script, input, export };
-            using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
-            node.WaitForExit();
-            if (node.ExitCode == 0)
-            {
-                SceneryExport.Complete(export, world, game!);
-                return Scenery.Load(export);
-            }
-        }
-        catch (System.ComponentModel.Win32Exception) { }
-        finally
-        {
-            File.Delete(export);
-            File.Delete(export + ".street");
-        }
+        StreetExport.Write(export, input, world, game);
+        SignExport.Write(export, input, world, game);
+        SceneryExport.Complete(export, world, game);
+        return Scenery.Load(export);
     }
-    throw new InvalidOperationException("no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
+    finally
+    {
+        File.Delete(export);
+        File.Delete(export + ".street");
+    }
 }
 
 // platforms, horeca, parking, the sea and the rest of what no table of the tiles holds (DetailParts.cs)
@@ -362,7 +386,9 @@ static Details LoadDetails(string? game, string input, string output)
     // the numbers of the bake, for the coverage test; a failed bake must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
     File.Delete(counts);
-    var file = Path.GetTempFileName();
+    // beside the bake: see LoadScenery
+    Directory.CreateDirectory(output);
+    var file = Path.GetFullPath(Path.Combine(output, $"gde-details-{Path.GetRandomFileName()}.tmp"));
     try
     {
         var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), file,
@@ -376,6 +402,6 @@ static Details LoadDetails(string? game, string input, string output)
 static string? FindGame()
 {
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        if (File.Exists(Path.Combine(dir.FullName, "game", "facilities.json"))) return Path.Combine(dir.FullName, "game");
+        if (File.Exists(DataSrc.Place(Path.Combine(dir.FullName, "game"), "facilities.json"))) return Path.Combine(dir.FullName, "game");
     return null;
 }

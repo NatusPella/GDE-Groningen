@@ -43,6 +43,10 @@ Een clip kan meer dan een melding hebben.
 - SoundCraft is bekeken en niet gebruikt: het exporteert alleen wav, aiff en flac, heeft geen spectrale ruisonderdrukker
   en de schade bestaat uit stukken die je moet uitknippen; een gate kan woordeinden afkappen.
 
+## Godot-stemmen (30-12)
+
+265 nieuwe opnamen (vooral `voicelines/lines/godot/`) zijn met `audio_repair.mjs` hersteld: 238 staarten en 51 reeksen stootjes (een clip kan beide hebben), in twee rondes. Niets opnieuw ingesproken, niets als vals alarm aangenomen. Daarna is de basislijn herschreven; alleen nieuwe regels. Niet beluisterd.
+
 ## Grenzen van de meting
 
 - Geijkt op de clips van commit 80011b4fd (voor en na #1434): 108 van 110 slechte clips gemeld voor de reparatie.

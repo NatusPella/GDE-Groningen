@@ -139,6 +139,8 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
 
         Clear(_places);
         _side.Visible = places.Count > 1;
+        // large text makes the words wider; the rail grows with them
+        _side.CustomMinimumSize = new Vector2(PlacesWide * Math.Max(1, UiTheme.TextFactor * 0.85f) + 18, 0);
         foreach (var place in places)
         {
             var row = UiTheme.Row(9);
@@ -164,6 +166,9 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         room.AddChild(grid);
         foreach (var card in rack.Cards) grid.AddChild(Tile(card));
         for (var i = rack.Cards.Count; i < PerRow; i++) grid.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var rows = (rack.Cards.Count + PerRow - 1) / PerRow;
+        var scroll = _scroll;
+        scroll.Resized += () => WholeRows(grid, scroll.Size.Y, rows);
 
         if (rack.Swatches.Count > 0) _rack.AddChild(Colours(rack.Swatches));
         if (rack.Note.Length > 0 || rack.Bons.Count > 0 || rack.Deeds.Count > 0) _rack.AddChild(Bottom(rack));
@@ -176,6 +181,18 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
             if (wanted is not { } || !wanted.IsVisibleInTree()) wanted = _buttons.FirstOrDefault(b => b.Key.StartsWith("card:", StringComparison.Ordinal)).Value;
             wanted?.GrabFocus();
         }).CallDeferred();
+    }
+
+    // the cards are as high as it takes for whole rows to fill the rack: half a card at the bottom reads as cut off
+    private static void WholeRows(GridContainer grid, float room, int rows)
+    {
+        const float gap = 18, least = 150;
+        var seen = Math.Clamp((int)(room / (least * Math.Max(1, UiTheme.TextFactor * 0.85f) + gap)), 1, Math.Max(1, rows));
+        // with everything in sight the cards keep their own height
+        var high = MathF.Floor(room / seen) - gap;
+        if (seen >= rows) high = Math.Min(high, CardHigh * Math.Max(1, UiTheme.TextFactor));
+        foreach (var child in grid.GetChildren())
+            if (child is Button card) card.CustomMinimumSize = new Vector2(0, high);
     }
 
     private Button Tile(Card card)
@@ -193,7 +210,8 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         column.AddChild(picture);
         var name = UiTheme.Label(card.Name, UiTheme.HelpSize, true);
         name.HorizontalAlignment = HorizontalAlignment.Center;
-        name.ClipText = true;
+        name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        name.MaxLinesVisible = 2;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         column.AddChild(name);
         var tile = ShopArt.Tile(column, card.Chosen ? TileState.Current : TileState.Normal, new Vector2(0, CardHigh), () => Later(() =>

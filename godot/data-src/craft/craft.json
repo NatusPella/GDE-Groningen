@@ -10,6 +10,7 @@
   {"id": "veld-4", "x": 6633.62, "y": 11132.26, "heading": 2.749, "length": 420, "width": 80}
  ],
  "berths": [
+  {"id": "apron-eelde-lijntoestel", "vehicle": "lijnvliegtuig", "x": 650, "y": 11221, "heading": 0.889, "onWater": false},
   {"id": "hangar-eelde-plane", "vehicle": "kist", "x": 1809.88, "y": 10052.18, "heading": 0, "onWater": false},
   {"id": "pad-eelde-heli", "vehicle": "wiekenwubbo", "x": 1774.82, "y": 9945.78, "heading": 0, "onWater": false},
   {"id": "home-1", "vehicle": "sloep", "x": -1686, "y": -523.8, "heading": 0.4, "onWater": true},
@@ -47,7 +48,7 @@
  ],
  "balloonSites": [
   {"id": "eelde", "x": 1826.8, "y": 9431.3},
-  {"id": "dollard", "x": 32314.6, "y": -9710.1}
+  {"id": "dollard", "x": 31725.0, "y": -9325.0}
  ],
  "water": [
   {"ax": 8835.4, "ay": 9474.8, "bx": 8730.8, "by": 10670.2, "halfWidth": 400},

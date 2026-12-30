@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PRAYER_TYPES, PLACES, placeOf, isMill } from '../game/js/interiorplaces.js';
+import { gameFile } from './lib/gamedata.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -63,7 +64,7 @@ async function runWorld(world) {
   const G = await import('../game/js/gdt.js');
   const { planInterior } = await import('../game/js/interiorrules.js');
   const { interiorFor } = await import('../game/js/interieurplan.js');
-  const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
+  const readJson = (f) => JSON.parse(fs.readFileSync(gameFile(f), 'utf8'));
   const idx = (f) => JSON.parse(fs.readFileSync(path.join(world, f), 'utf8'));
   const prov = idx('index-provincie.json');
   const meta = readJson('stad.json').meta;

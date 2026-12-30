@@ -62,8 +62,8 @@ vervangt die teksten door eigen teksten.
 
 ## Door AI gemaakte stemmen en muziek
 
-De stemmen zijn gemaakt met Google Gemini TTS (nieuwe clips via de LiteLLM-gateway van de
-eigenaar; oudere clips via OpenRouter), de muziek met
+De stemmen zijn gemaakt met Google Gemini TTS (nieuwe clips via OpenRouter; een deel eerder via de LiteLLM-gateway van de
+eigenaar), de muziek met
 Google Gemini (zie [NOTICE.md](NOTICE.md)). We bieden ze aan onder
 CC BY-NC-SA 4.0 **voor zover er rechten op rusten**. Puur door AI gemaakte
 audio is in de EU mogelijk niet auteursrechtelijk beschermd; dan geeft
@@ -78,8 +78,8 @@ de [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms); voor d
 clips gelden daarnaast de [OpenRouter Terms](https://openrouter.ai/terms). Doe bijvoorbeeld niet
 alsof de audio door mensen is gemaakt.
 
-*The voices (Google Gemini TTS; new clips through the owner's LiteLLM gateway, older clips
-via OpenRouter) and the music (Google
+*The voices (Google Gemini TTS; new clips through OpenRouter, some earlier ones through the owner's
+LiteLLM gateway) and the music (Google
 Gemini) are offered under CC BY-NC-SA 4.0 to the extent any rights subsist
 in them; purely AI-generated audio may not be protected by copyright in the
 EU. Users must also respect the terms of those providers where they apply.*

@@ -35,13 +35,7 @@ public sealed partial class GameSession : IPoliceSurroundings
         }
     }
 
-    private int Look(PlayerId player)
-    {
-        var hash = 17;
-        foreach (var (slot, piece) in Wardrobe.EffectiveWorn(player))
-            hash ^= HashCode.Combine(slot.GetHashCode(StringComparison.Ordinal), piece.GetHashCode(StringComparison.Ordinal));
-        return _looks[player] = hash;
-    }
+    private int Look(PlayerId player) => _looks[player] = Wardrobe.LookHash(player);
 
     // whoever is below the square is out of sight from the street, and the other way round
     bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) =>

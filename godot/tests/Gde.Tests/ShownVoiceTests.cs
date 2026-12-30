@@ -10,7 +10,7 @@ public static class ShownVoiceTests
     {
         var root = Directory.CreateTempSubdirectory("gde-voice").FullName;
         Directory.CreateDirectory(Path.Combine(root, "voicelines", "lines"));
-        string[] keys = ["Tammo|Kon minder.", "Anita|Kon minder.", "Toren|u mag gaan.", "~m|Moi!", "~f|Moi!", "Bernhard|Dat karretje is van mij."];
+        string[] keys = ["Tammo|Kon minder.", "Anita|Kon minder.", "Toren|u mag gaan.", "~m|Moi!", "~f|Moi!", "Bernhard|Dat karretje is van mij.", "~m|t Is mooi weer."];
         File.WriteAllText(Path.Combine(root, "voicelines", "lines", "manifest.json"),
             "{" + string.Join(",", keys.Select((k, i) => $"\"{k}\":{{\"src\":\"{i}.mp3\",\"dur\":1}}")) + "}");
         var index = new VoiceIndex(root);
@@ -42,6 +42,9 @@ public static class ShownVoiceTests
     }
 
     [Test]
+    public static void TheApostropheOfGroningsKeepsItsRecording() => Check.Equal("6.mp3", Found(Index(), "'t Is mooi weer."));
+
+    [Test]
     public static void ABalloonDrawnEveryFrameIsSaidOnce()
     {
         var said = new List<string>();
@@ -53,6 +56,21 @@ public static class ShownVoiceTests
             Check.Equal("Moi!,Mooi weer.", string.Join(',', said));
         }
         finally { ShownText.Sink = null; }
+    }
+
+    [Test]
+    public static void ShortNamesAndTheNarratorFindTheirRecording()
+    {
+        var index = new VoiceIndex(Path.Combine(RulesSource.Repo, "game", "audio"));
+        (string Speaker, string Text)[] lines =
+        [
+            ("Verteller", "De koster staat bij de deur en zoekt in zijn zakken."),
+            ("Bert", "Omdat ze daar zijn, jongen."),
+            ("Dries", "Dan rijden we twee uur."),
+            ("Rikus (radio)", "Neem je fiets mee. Houd je frikandel vast."),
+            ("Koe Grietje", "Veel blauw in de Stad vandaag."),
+        ];
+        Check.Equal("", string.Join(", ", lines.Where(l => !index.TryFind(l.Speaker, l.Text, out _))));
     }
 
     [Test]

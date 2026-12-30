@@ -1060,7 +1060,7 @@ game/grenzen.json	gebiedsgrenzen en plaatsnamen	csharp	godot/src/Gde.Simulation/
 game/horecazaken.json	horecazaken	csharp	godot/tools/Gde.Baker/DetailSpots.cs		
 game/landmarkkits.json	herkenningspunten	csharp	godot/tools/Gde.Baker/kit_export.mjs		
 game/marinas.json	jachthavens	csharp	godot/tools/Gde.Baker/Scenery.cs		
-game/shopplaces.json	winkelplekken	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
+game/shopplaces.json	winkelplekken	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
 game/sluizen.json	sluizen	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs		
 game/stad.json	stadsgegevens voor filmpjes en geluid	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs	gebruik niet volledig nagegaan	
 game/streekplekken.json	streekplekken	csharp	godot/tools/Gde.Baker/DetailKits.cs		
@@ -1077,9 +1077,9 @@ game/data/gevelkleuren_buurten.json	gevelkleuren	csharp	godot/tools/Gde.Baker/Bu
 game/data/gevelkleuren_landmarks.json	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
 game/data/gevelkleuren_straatbeeld.json.gz	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
 game/data/gevelkleuren_overrides.json	handmatige gevelkleuren (verwerkt in de gevelkleurbestanden bij het bouwen)	csharp	godot/tools/Gde.Baker/BuildingRules.cs	bouwinvoer van gevel_bouw.mjs	
-game/data/mapillary_borden.json.gz	verkeersborden	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
-game/data/mapillary_meubilair.json.gz	meubilair uit straatfotos (invoer voor borden)	csharp	godot/tools/Gde.Baker/scenery_export.mjs	niet apart gecontroleerd	
-game/data/stadsmeubilair_groningen.json.gz	straatmeubilair van de gemeente	csharp	godot/tools/Gde.Baker/street_export.mjs	niet gecontroleerd of de gemeentedata in de export zit	
+game/data/mapillary_borden.json.gz	verkeersborden	csharp	godot/tools/Gde.Baker/SceneryExport.cs		
+game/data/mapillary_meubilair.json.gz	meubilair uit straatfotos (invoer voor borden)	csharp	godot/tools/Gde.Baker/SceneryExport.cs	niet apart gecontroleerd	
+game/data/stadsmeubilair_groningen.json.gz	straatmeubilair van de gemeente	csharp	godot/tools/Gde.Baker/StreetExport.cs	niet gecontroleerd of de gemeentedata in de export zit	
 game/data/top5000.json.gz	echte hoogte en vorm van 5000 panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
 game/data/top5000_straatbeeld.json	straatbeeld van die panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
 game/data/parkeren_groningen.json.gz	betaald parkeren (zones)	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		

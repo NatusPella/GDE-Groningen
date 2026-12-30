@@ -16,7 +16,7 @@ internal sealed class Facilities
     /// <param name="built">Whether a spot lies in a tile of the built world.</param>
     public Facilities(string game, double[] bounds, Func<double, double, bool> built)
     {
-        using var file = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(game, "facilities.json")));
+        using var file = JsonDocument.Parse(File.ReadAllBytes(DataSrc.Place(game, "facilities.json")));
         var root = file.RootElement;
         var kinds = root.GetProperty("kinds").EnumerateArray().Select(k => k.GetString()!).ToArray();
         foreach (var r in root.GetProperty("f").EnumerateArray())

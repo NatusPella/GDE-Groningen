@@ -105,6 +105,14 @@ Solo blijft de factor 1, en de eigen loopbaanfactor van elke speler komt er nog 
 - Opening: een groep die samen start wacht (hoogstens 25 s) tot elke speler `geladen` meldt; overslaan blijft per speler.
 - Tests: `scripts/coop/voorlobby_test.mjs`, `scripts/coop/openingsync_test.mjs`.
 
+## De opening van de Godot-versie: vlucht, taxi en aankomst
+
+- Van wie: films, rondkijken in de taxi, radio en creator zijn van de speler zelf; niemand wacht en niets is een hostrecht.
+- Wat ziet een gast: vanuit de wachtkamer dezelfde films op het eigen scherm, na de films de creator (over te slaan).
+- Later aansluiten: is een ander al voorbij de opening, dan worden de openingsscènes ongezien afgerond en krijgt de speler de creator en het huidige doel.
+- Beloning en voortgang: per speler. Wegvallen: de eigen opening staat in het eigen verhaal en gaat daar verder.
+- Tests: `godot/tests/Gde.Tests/OpeningFlowTests.cs` en `OpeningCreatorsTests.cs`.
+
 ## Gezamenlijke keuzes (#452)
 
 Alle spelers zijn gelijkwaardig; ook spelers verwijderen is geen recht van wie het spel opende maar een stemming van de anderen (ADR 0069, zie hieronder). Tijd, reizen, slapen, cheats en pauzeren zijn dus geen hostrechten (`coopgroep.js`, pure logica; test `scripts/coop/groep_test.mjs`). Met één speler blijft alles zoals het was.
@@ -1636,3 +1644,16 @@ De machines op de akkers en buitenwegen zijn van de wereld (`FarmMachineSystem` 
 ## Parkeren onder het Forum (Godot, 29-12)
 
 Parkeergarage en fietsenstalling (`ForumGarage`, `BikeStall`) zijn ook vast en bij iedereen gelijk. Auto's en fietsen die daar staan zijn gewone voertuigen (van de wereld, met hoogte in de snapshot en in de save); een achtergelaten fiets schuift bij het afstappen in een vrij rek. Het rolpad draagt ieder die erop staat, ook de gast in zijn eigen spel. Stallen en ophalen via het bestaande parkeersysteem blijft per speler (eigen lijst, eigen geld).
+
+## Lijntoestel van Eelde (Godot, 30-12, #1988)
+
+Van de wereld: er staat er één naast de grote baan van Eelde. Wie als eerste instapt vliegt, de anderen krijgen een stoel als passagier (tot zes), ook wie later meedoet. Een passagier stuurt niet en stapt alleen aan de grond uit. Na een crash of een plons sleept de wereld het toestel terug met iedereen erin, en ieder aan boord krijgt de melding. Het staat in de gewone voertuigsectie van de momentopname; er is geen hostrecht.
+
+## Godot: de eerste stappen bij Samen spelen (29-12)
+
+- Wie meedoet en nog geen personage heeft gemaakt, krijgt de creator ("Wie ben je?") op zijn eigen scherm: na de films, als er niets anders openstaat en zodra zijn eigen spel op zijn plek staat. "Overslaan" (of Esc of B) mag altijd en verstuurt niets. Niemand wacht, de wereld loopt door en wie het spel opende heeft geen extra rechten.
+- Wie in zijn eigen spel of in de sessie al verder is dan de opening, of al kleding kocht, krijgt de creator nooit: die vervangt wat je aanhebt.
+- Bij "Nieuw spel" (buiten een sessie, vanaf het titelscherm) staan de twee creators in de openingsfilms: Tammo en Tessa elk bij hun eerste beeld, op het eigen scherm. Een nieuw spel uit de wachtkamer houdt de regel hierboven.
+- "Klaar" stuurt de eigen opdrachten van de speler (`CreateCharacterCommand`, en bij een andere hoofdpersoon de wissel). Het uiterlijk en de voortgang zijn per speler.
+- De uitlegkaarten, het uitblijven van "Missie geslaagd" na de opening en het bericht over de wagen (nu na de eerste missie) zijn per speler, op het eigen scherm.
+- Tests: `godot/tests/Gde.Tests/OpeningMenuTests.cs` (de wachtregel van de creator en een gast wiens personage bij de host aankomt).

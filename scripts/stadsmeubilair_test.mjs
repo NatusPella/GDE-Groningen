@@ -1,4 +1,4 @@
-// Test van de gemeentedata voor stadsmeubilair en bomen (scripts/world/gemeente_meubilair.mjs, game/data/stadsmeubilair_groningen.json.gz):
+// Test van de gemeentedata voor stadsmeubilair en bomen (scripts/world/gemeente_meubilair.mjs, godot/data-src/city/stadsmeubilair_groningen.json.gz):
 // soortkeuze, hoogteklassen, de decodering (posities in de stad, aantallen tegen de bron) en de samenvoeging met dubbelen binnen 2 m.
 import { soortVoor, hoogteDm, speelCode, decode, furnitureRows, mergeGemeente, loadData, DEDUP_M } from './world/gemeente_meubilair.mjs';
 import { SPECIES_INDEX } from '../game/js/greenery.js';

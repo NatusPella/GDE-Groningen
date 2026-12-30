@@ -141,6 +141,7 @@ public static class Models
             var rail = key.StartsWith("trein-");
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
+            if (rail && lod == VehicleLod.Near) MarkRailDoors(data);
             LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
@@ -188,6 +189,48 @@ public static class Models
         }
     }
 
+    // the two halves of a sliding door of a carriage (vehicle_train.js, doorLeaf) lie 5 cm inside its side, a plane of
+    // their own: they become the leaves the shader slides apart (part 5, the way in the pivot), with their seam
+    private static void MarkRailDoors(MeshData mesh)
+    {
+        const float Leaf = 1.4f;
+        static bool Flat(Vector3 a, Vector3 b, Vector3 c) =>
+            MathF.Abs(MathF.Abs(a.X) - Leaf) < 0.002f && MathF.Abs(MathF.Abs(b.X) - Leaf) < 0.002f && MathF.Abs(MathF.Abs(c.X) - Leaf) < 0.002f;
+        var leaves = new List<(int At, float From, float To, float Bottom, float Top)>();
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            Vector3 a = mesh.Vertices[i], b = mesh.Vertices[i + 1], c = mesh.Vertices[i + 2];
+            if (Flat(a, b, c)) leaves.Add((i, MathF.Min(a.Z, MathF.Min(b.Z, c.Z)), MathF.Max(a.Z, MathF.Max(b.Z, c.Z)),
+                MathF.Min(a.Y, MathF.Min(b.Y, c.Y)), MathF.Max(a.Y, MathF.Max(b.Y, c.Y))));
+        }
+        // one doorway: everything that touches or nearly touches along the train
+        var doors = new List<(float From, float To, float Bottom, float Top)>();
+        foreach (var l in leaves.OrderBy(l => l.From))
+            if (doors.Count > 0 && l.From <= doors[^1].To + 0.1f)
+                doors[^1] = (doors[^1].From, MathF.Max(doors[^1].To, l.To), MathF.Min(doors[^1].Bottom, l.Bottom), MathF.Max(doors[^1].Top, l.Top));
+            else doors.Add((l.From, l.To, l.Bottom, l.Top));
+        for (var i = 0; i < mesh.Vertices.Count; i += 3)
+        {
+            var centre = (mesh.Vertices[i] + mesh.Vertices[i + 1] + mesh.Vertices[i + 2]) / 3;
+            if (MathF.Abs(centre.X) < Leaf - 0.002f) continue;
+            var flat = Flat(mesh.Vertices[i], mesh.Vertices[i + 1], mesh.Vertices[i + 2]);
+            foreach (var door in doors)
+            {
+                var middle = (door.From + door.To) / 2;
+                // the dark seam in the middle goes along with the halves
+                var seam = centre.Y > door.Bottom && centre.Y < door.Top;
+                for (var v = i; v < i + 3 && seam; v++) seam = MathF.Abs(mesh.Vertices[v].Z - middle) < 0.02f;
+                if (!seam && !(flat && centre.Z > door.From && centre.Z < door.To)) continue;
+                for (var v = i; v < i + 3; v++)
+                {
+                    mesh.Uv[v] += new Vector2(512 * 5, 0);
+                    mesh.Uv2[v] = new Vector2(0, centre.Z < middle ? -1 : 1);
+                }
+                break;
+            }
+        }
+    }
+
     // what hangs below the belly of an aircraft is its landing gear: the shader folds that part up (code part 6)
     private static void MarkGear(MeshData mesh)
     {
@@ -211,7 +254,11 @@ public static class Models
             var far = lod == VehicleLod.Far;
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
             var mesh = Unpack(index, entry.Wheel);
-            if (spec.Family == VehicleFamily.Plane) MarkGear(mesh);
+            if (spec.Family == VehicleFamily.Plane)
+            {
+                MarkGear(mesh);
+                if (!far) mesh.Add(CraftShapes.PlaneCockpit());
+            }
             Lamped(mesh, spec, far);
             return mesh;
         }

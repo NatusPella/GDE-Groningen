@@ -17,6 +17,7 @@ public sealed class SeatStore(string? path = null)
     public const int Kept = 32;
 
     private JsonObject _seats = [];
+    private (string Session, string Token) _kept;
 
     public string Get(string session)
     {
@@ -26,6 +27,7 @@ public sealed class SeatStore(string? path = null)
 
     public void Set(string session, string token)
     {
+        _kept = default;
         if (session.Length == 0 || token.Length == 0 || Get(session) == token) return;
         _seats.Remove(session);
         _seats[session] = token;
@@ -36,6 +38,14 @@ public sealed class SeatStore(string? path = null)
             AtomicFile.Write(path, Encoding.UTF8.GetBytes(new JsonObject { [Root] = _seats.DeepClone() }.ToJsonString()));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>As <see cref="Set"/>, for every frame: the disk is only touched when the pair changes.</summary>
+    public void Keep(string session, string token)
+    {
+        if (_kept == (session, token)) return;
+        Set(session, token);
+        _kept = (session, token);
     }
 
     // read every time: a second copy of the game on this machine writes the same file

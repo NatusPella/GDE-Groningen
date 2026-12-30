@@ -75,6 +75,9 @@ internal static class OsmAdapter
 
     private static bool Closed(double[][] p) => p.Length > 3 && p[0][0] == p[^1][0] && p[0][1] == p[^1][1];
 
+    /// <summary>A reflecting pool or water that stands dry part of the year is no water.</summary>
+    public static bool DryWater(Row tags) => tags.Str("water") == "reflecting_pool" || tags.Str("intermittent") == "yes" || tags.Str("seasonal") == "yes";
+
     private static bool Hidden(Row tags) =>
         Js.Truthy(tags.Get("bridge:support")) || tags.Str("location") == "underground"
         || (Roads.IntTag(tags, "layer") < 0 && tags.Str("location") is not ("surface" or "overground" or "roof" or "rooftop"));
@@ -197,7 +200,7 @@ internal static class OsmAdapter
         }
         if ((tags.Str("natural") == "water" || tags.Str("waterway") == "riverbank") && Closed(line))
         {
-            if (Roads.IntTag(tags, "layer") < 0 || tags.Str("covered") == "yes") return result;
+            if (Roads.IntTag(tags, "layer") < 0 || tags.Str("covered") == "yes" || DryWater(tags)) return result;
             result.Add(Feature.Of("water", new Row { ["pts"] = line, ["name"] = Js.Truthy(tags.Get("name")) ? tags.Str("name") : null }));
             return result;
         }

@@ -88,6 +88,8 @@ internal sealed class PlayerStory(PlayerId id)
     /// <summary>Since when the current step is current, for the offer to skip it.</summary>
     public double Idle { get; set; }
     public string? IdleStep { get; set; }
+    /// <summary>On a guest: the host says this step may be skipped (the guest keeps no idle time of its own).</summary>
+    public bool SkipByHost { get; set; }
     public StoryRun? Activity { get; set; }
     public StoryRun? Mission { get; set; }
     /// <summary>Index of the current step; -1 when it has to be looked up again.</summary>

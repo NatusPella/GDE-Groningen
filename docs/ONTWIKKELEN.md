@@ -524,7 +524,7 @@ The city is built like the rest of the province (#90). There is no city map file
   `scripts/world/stad_wegen.mjs` + `stad_spoor.mjs` make the roads and rails with their height profiles: the same solvers as
   before (`profile.mjs`, `railprofile.mjs`), the ring heights in `ring_elevation.mjs` (a JS port of `add_elevation.py`), lanes,
   junctions and traffic lights from the OSM tags. `stad_na.mjs` applies the city's own rules to those rows (no trees on minigame
-  courses, lanes and paths; courtyards cut out of buildings from `scripts/world/binnenplaatsen.json`); `stad_bomen.json` keeps the old
+  courses, lanes and paths; courtyards cut out of buildings from `godot/data-src/city/binnenplaatsen.json`); `stad_bomen.json` keeps the old
   species of the city's trees. `scripts/world/stad_cache.mjs` caches the result in the temp directory (a cold build takes 4-5
   minutes, then about 10 seconds; `GDE_STAD_CACHE=0` turns it off).
 - **`game/stad.json` (0.2 MB, committed).** The hand layer: `meta` (landmarks, districts, neighbourhood points, garages, horeca, POIs,

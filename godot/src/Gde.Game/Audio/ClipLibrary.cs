@@ -6,6 +6,7 @@ namespace Gde.Game.Audio;
 public sealed class ClipLibrary
 {
     private readonly Dictionary<string, AudioStream?> _cache = [];
+    private Task<(string Path, AudioStream? Stream)[]>? _ahead;
 
     public ClipLibrary(string root)
     {
@@ -17,8 +18,32 @@ public sealed class ClipLibrary
 
     public string Root { get; }
 
+    /// <summary>
+    /// Reads every sound of a folder on a worker. Read at first use, a short sound has held up a frame for 160 ms on a
+    /// busy disk.
+    /// </summary>
+    public void ReadAhead(string folder) => _ahead = Task.Run(() =>
+    {
+        var full = Path.Combine(Root, folder);
+        return Directory.Exists(full)
+            ? Directory.GetFiles(full, "*.ogg").Select(f => folder + "/" + Path.GetFileName(f)).Select(p => (p, Decode(p, false))).ToArray()
+            : [];
+    });
+
+    // what was read ahead joins the cache; a sound that was already asked for keeps the stream it got
+    private void TakeAhead()
+    {
+        if (_ahead is not { IsCompleted: true } read) return;
+        _ahead = null;
+        if (!read.IsCompletedSuccessfully) return;
+        foreach (var (path, stream) in read.Result)
+            if (!_cache.TryAdd(path, stream)) stream?.Dispose();
+    }
+
     public void Clear()
     {
+        _ahead?.Wait();
+        TakeAhead();
         foreach (var stream in _cache.Values) stream?.Dispose();
         _cache.Clear();
     }
@@ -34,6 +59,7 @@ public sealed class ClipLibrary
     public AudioStream? Load(string path, bool loop = false, bool cache = true)
     {
         var key = loop ? "loop:" + path : path;
+        TakeAhead();
         if (cache && _cache.TryGetValue(key, out var known)) return known;
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var stream = Decode(path, loop);

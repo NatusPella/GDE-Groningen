@@ -137,6 +137,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         }
     }
 
+    private AirlinerView? _airliners;
+
     /// <param name="forward">Where the camera looks.</param>
     /// <param name="shadows">How far shadows are drawn: nearer than this a vehicle behind the camera may still cast one into view.</param>
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera, Vector3 forward, float shadows)
@@ -149,6 +151,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         _plates?.Begin();
         _quirks?.Begin();
         _spinNext.Clear();
+        _airliners?.Begin();
         _drawnNext.Clear();
         _ajarNext.Clear();
         _swell = (_swell + delta) % (200 * Math.Tau);
@@ -170,6 +173,16 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
             var spec = catalog[now.Model];
             if (Filming && Cutscenes.FilmClear.InTheWay(now.Position.X, now.Position.Y, now.Heading, spec.Length / 2 * now.Size, spec.Radius * now.Size, Actors)) continue;
+            // the airliner is a model of its own that pitches and banks (#1988)
+            if (spec.Heavy)
+            {
+                // the films bring their own (the opening lands it at Eelde)
+                if (Filming) continue;
+                var yawed = Math.IEEERemainder(now.Heading - was.Heading, Math.Tau);
+                (_airliners ??= new(parent)).Show(id, at, was.Heading + yawed * blend, yawed, now.Position.Height - was.Position.Height,
+                    now.Speed, (now.Lights & VehicleLights.Coupled) == 0, delta);
+                continue;
+            }
             // a two wheeler that moves has somebody on it, unless the caller says it rolls on by itself
             var ridden = now.Rider || spec.TwoWheeled && now.Crewed is not false && Math.Abs(now.Speed) > Gde.Traffic.Occupants.Moving && (now.Lights & VehicleLights.Off) == 0;
             var people = ridden && Riders is not null && distance < RiderDistance * RiderDistance;
@@ -276,6 +289,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             kit.Mesh.SetInstanceCustomData(kit.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
             kit.Count++;
         }
+        _airliners?.End();
         _insides.End();
         _plates?.End();
         (_spin, _spinNext) = (_spinNext, _spin);
@@ -293,6 +307,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         var held = mesh.Buffer;
         mesh.InstanceCount *= 2;
         if (InstanceBuffer.Doubled(held) is { } buffer) mesh.Buffer = buffer;
+        Instancing.Whiten(mesh, mesh.InstanceCount / 2);
     }
 
     private Batch BatchFor(VehicleSpec spec, bool rider, VehicleLod lod)
@@ -315,11 +330,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         var mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseCustomData = true,
+            UseCustomData = true, UseColors = Instancing.Colours,
             Mesh = shape,
             InstanceCount = 8,
             VisibleInstanceCount = 0,
         };
+        Instancing.Whiten(mesh);
         parent.AddChild(new MultiMeshInstance3D
         {
             Multimesh = mesh,

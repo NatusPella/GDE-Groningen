@@ -19,7 +19,8 @@ public partial class MapScreen
     private static readonly float[] Stops = [2.1f, 1.1f, 0.5f, 0.1f];
 
     private PanelContainer _layers = null!, _flyout = null!, _card = null!, _scalePlate = null!, _notePlate = null!;
-    private VBoxContainer _column = null!, _cardBody = null!;
+    private GridContainer _column = null!;
+    private VBoxContainer _cardBody = null!;
     private VBoxContainer _rounds = null!;
     private Label _scaleText = null!, _credit = null!, _note = null!;
     private Control _ruler = null!, _dots = null!;
@@ -28,7 +29,9 @@ public partial class MapScreen
 
     private void BuildChrome()
     {
-        _column = UiTheme.Column(5);
+        _column = new GridContainer();
+        _column.AddThemeConstantOverride("h_separation", 5);
+        _column.AddThemeConstantOverride("v_separation", 5);
         _layers = Plate(_column, 8);
         _flyout = Plate(new HBoxContainer(), 12);
         _flyout.Visible = false;
@@ -133,7 +136,12 @@ public partial class MapScreen
     private void Arrange()
     {
         if (Size.Y <= 0) return;
-        var high = Math.Clamp(MathF.Floor((Size.Y - 2 * Margin - 16 - 7 * 5) / MapGroups.All.Length), 48, 75);
+        // a low map (small window, large text) takes two columns, so no sign loses its word
+        var content = _column.GetChildren().OfType<Button>().Select(b => b.GetChild<Control>(0).GetCombinedMinimumSize().Y).DefaultIfEmpty(0).Max();
+        var room = Size.Y - 2 * Margin - 16;
+        _column.Columns = MapGroups.All.Length * (content + 5) > room ? 2 : 1;
+        var rows = (MapGroups.All.Length + _column.Columns - 1) / _column.Columns;
+        var high = Math.Clamp(MathF.Floor((room - (rows - 1) * 5) / rows), 48, Math.Max(75, content));
         foreach (var button in _column.GetChildren().OfType<Button>()) button.CustomMinimumSize = new Vector2(ColumnWide - 16, high);
         _layers.ResetSize();
         _layers.Position = new Vector2(Margin, Margin);

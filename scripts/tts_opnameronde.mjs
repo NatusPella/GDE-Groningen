@@ -1,10 +1,10 @@
 // #735: één commando voor de eigenaar om de TTS-opnameronde te draaien. Doet de vier stappen uit
 // het runbook in de juiste orde en stopt bij de eerste fout:
 //   1. de wachtrij verversen (scripts/tts_lines.json, tts_waiting.json)
-//   2. de clips opnemen via de LiteLLM-gateway (scripts/tts_lines.py)
+//   2. de clips opnemen via OpenRouter (scripts/tts_lines.py)
 //   3. de verhaaldata bijwerken (build_story_data.mjs)
 //   4. de dekking controleren (voice_coverage.mjs) en de opnamelijst verversen (tts_opnamelijst.mjs)
-// De sleutel leest dit script nooit: de TTS-module leest LITELLM_API_KEY zelf uit de eigenaar-s-
+// De sleutel leest dit script nooit: de TTS-module leest OPENROUTER_API_KEY zelf uit de eigenaar-s-
 // omgeving of .env (gitignored). Dit script kijkt alleen of er ergens een sleutelbron lijkt te zijn
 // en zegt wat de eigenaar moet zetten; het print geen sleutel en leest .env niet.
 //   node scripts/tts_opnameronde.mjs --dry            alleen tonen wat er zou gebeuren
@@ -59,12 +59,12 @@ if (!DRY && (ffmpeg.error || ffmpeg.status !== 0)) {
 }
 
 // Alleen kijken of er een sleutelbron is; nooit de inhoud lezen of printen.
-const keyInEnv = !!process.env.LITELLM_API_KEY;
+const keyInEnv = !!process.env.OPENROUTER_API_KEY;
 const envPad = process.env.GDE_ENV;
 const dotenv = path.join(ROOT, '.env');
-const bron = keyInEnv ? 'LITELLM_API_KEY in de omgeving' : envPad && fs.existsSync(envPad) ? `GDE_ENV (${envPad})` : fs.existsSync(dotenv) ? '.env in de repo (gitignored)' : null;
+const bron = keyInEnv ? 'OPENROUTER_API_KEY in de omgeving' : envPad && fs.existsSync(envPad) ? `GDE_ENV (${envPad})` : fs.existsSync(dotenv) ? '.env in de repo (gitignored)' : null;
 if (!bron) {
-  console.error('Geen sleutelbron gevonden. Zet LITELLM_API_KEY in je eigen .env (gitignored; GDE_ENV wijst naar een andere plek) of in de omgeving.');
+  console.error('Geen sleutelbron gevonden. Zet OPENROUTER_API_KEY in je eigen .env (gitignored; GDE_ENV wijst naar een andere plek) of in de omgeving.');
   console.error('De sleutel hoort nooit in de repo en wordt door dit script niet gelezen of geprint.');
   process.exit(1);
 }
@@ -81,7 +81,7 @@ if (DRY) {
   console.log('Draai zonder --dry om de echte ronde te starten.');
   process.exit(0);
 }
-if (!run('clips opnemen via de LiteLLM-gateway', py, opneem)) process.exit(1);
+if (!run('clips opnemen via OpenRouter', py, opneem)) process.exit(1);
 if (!run('verhaaldata bijwerken', node, ['scripts/build_story_data.mjs'])) process.exit(1);
 if (!run('dekking controleren', node, ['scripts/voice_coverage.mjs', '--quiet'])) process.exit(1);
 if (!run('opnamelijst verversen', node, ['scripts/tts_opnamelijst.mjs'])) process.exit(1);

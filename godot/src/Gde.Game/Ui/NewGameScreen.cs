@@ -72,7 +72,23 @@ public partial class NewGameScreen : TitleSheet
         : base(texts?[new TextKey("ui.e.new.title")] ?? "", cancelled ?? (() => { }), 435) =>
         (_choices, _texts, _settings) = (choices, texts!, settings);
 
-    public override void _Ready() => Tiles();
+    public override void _Ready()
+    {
+        Fit();
+        GetViewport().SizeChanged += Fit;
+        Tiles();
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= Fit;
+
+    // the three tiles need their width: in a small window the sheet takes it from its side margins
+    private void Fit()
+    {
+        var side = Math.Clamp((GetViewportRect().Size.X - TilesWide * UiTheme.TextFactor) / 2, 24, 435);
+        (OffsetLeft, OffsetRight) = (side, -side);
+    }
+
+    private const float TilesWide = 1050;
 
     private string T(string key) => _texts[new(key)];
 
@@ -200,11 +216,6 @@ public partial class NewGameScreen : TitleSheet
         Clear(_lines);
         Line(focus, "combatui.settings.difficulty", $"combatui.difficulty.{_choices.Difficulty.ToString().ToLowerInvariant()}",
             () => _choices.Difficulty = (Difficulty)(((int)_choices.Difficulty + 1) % 3));
-        Line(focus, "ui.new.home", $"ui.home.{_choices.Home}", _choices.NextHome);
-        var about = UiTheme.Label(T($"ui.home.{_choices.Home}.info"), UiTheme.HelpSize);
-        about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        about.CustomMinimumSize = new Vector2(616, 0);
-        _lines.AddChild(about);
     }
 
     // one line per choice; pressing steps to the next option

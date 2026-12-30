@@ -21,7 +21,7 @@ en besloot dat die mag worden gebruikt voor ontwikkel- en releasecontrole.
   TTS-scripts via `GDE_ENV`). Alleen regels met die namen worden gelezen. Scripts melden de NAAM, nooit de
   waarde; foutteksten gaan door een masker; de sleutel zit alleen in de `x-api-key`-header.
 - Het spel zelf en de web- en desktopbouw roepen nooit Claude aan; er komt geen netwerkcode in `game/`.
-- De LiteLLM-sleutel blijft alleen voor TTS; deze scripts laden hem niet.
+- De TTS-sleutel (sinds 30-12 OpenRouter) blijft alleen voor TTS; deze scripts laden hem niet.
 - Een **harde bestedingsgrens** (standaard 120 dollar, `--cap`) over het hele kostenlogboek
   `scripts/ai/ledger.json` (in `.gitignore`, alleen bedragen en tellers). Vóór elke aanroep wordt het
   worst-case bedrag (alle invoer als cache-schrijfprijs, de volledige `max_tokens`) bij de uitgave opgeteld;

@@ -1,6 +1,6 @@
 // #735: de definitieve TTS-opnamelijst en de runbook-wrapper. Controleert dat de lijst uit de
 // bronnen volgt (zelfde aantallen als de wachtrij-generator), dat elke klaargezette clip bron,
-// stem, bestandsnaam en een LiteLLM-commando heeft, dat wachtende regels een reden hebben, en dat
+// stem, bestandsnaam en een OpenRouter-commando heeft, dat wachtende regels een reden hebben, en dat
 // er nergens een sleutel of een .env-lezing in de nieuwe bestanden staat.
 //   node scripts/tts_opnamelijst_test.mjs
 import assert from 'node:assert/strict';
@@ -26,13 +26,13 @@ t('de lijst dekt de wachtrij en de wachtende regels precies', () => {
   assert.equal(wacht.length, wacht.filter((w) => ['stemkeuze', 'spreektekst'].includes(w.reason)).length, 'elke wachtende regel heeft een reden');
 });
 
-t('elke klaargezette clip heeft bron, stem, bestandsnaam en het LiteLLM-commando', () => {
+t('elke klaargezette clip heeft bron, stem, bestandsnaam en het OpenRouter-commando', () => {
   for (const r of rijen.filter((x) => x.status === 'klaar')) {
     assert.ok(r.source && r.speaker && r.voice && r.file, `#${r.n}: bron, stem en bestand`);
     assert.match(r.file, /^[a-z]+\/.*\.mp3$/, `#${r.n}: bestandsnaam in een manifestmap`);
-    assert.match(r.endpoint, /^https:\/\/.+\/v1beta\/interactions$/, `#${r.n}: endpoint`);
-    assert.equal(r.model, 'google/gemini-3.8-flash-lite-tts', `#${r.n}: modelalias`);
-    assert.match(r.curl, /^curl -sS ".+" -H "Authorization: Bearer \$LITELLM_API_KEY"/, `#${r.n}: curl met sleutel uit de omgeving`);
+    assert.match(r.endpoint, /^https:\/\/openrouter\.ai\/api\/v1\/audio\/speech$/, `#${r.n}: endpoint`);
+    assert.equal(r.model, 'google/gemini-3.8-flash-lite-tts', `#${r.n}: model`);
+    assert.match(r.curl, /^curl -sS ".+" -H "Authorization: Bearer \$OPENROUTER_API_KEY"/, `#${r.n}: curl met sleutel uit de omgeving`);
     assert.match(r.curl, /"model":"google\/gemini-3\.8-flash-lite-tts"/, `#${r.n}: model in de body`);
     assert.ok(!/eyJ|sk-[A-Za-z0-9]/.test(r.curl), `#${r.n}: geen sleutel in de lijst`);
   }
@@ -47,7 +47,7 @@ t('wachtende regels hebben alleen een bron, stem en reden (nog geen commando)', 
 });
 
 t('de markdown noemt de route, de aantallen en het batchcommando', () => {
-  assert.match(md, /litellm\.natuspella\.nl\/v1beta\/interactions/);
+  assert.match(md, /openrouter\.ai\/api\/v1\/audio\/speech/);
   assert.match(md, /google\/gemini-3\.8-flash-lite-tts/);
   assert.match(md, /python3 scripts\/tts_lines\.py --budget/);
   assert.match(md, new RegExp(`${jobs.length} clips staan klaar`));
@@ -65,7 +65,7 @@ t('de runbook-wrapper leest geen sleutel of .env en heeft één commando', () =>
   const runbook = lees('docs/verhaal/OPNAMERONDE-735.md');
   assert.match(runbook, /node scripts\/tts_opnameronde\.mjs --budget 2\.5/, 'één commando in het runbook');
   assert.match(runbook, /TTS-OPNAMELIJST-735\.jsonl/, 'het runbook noemt de lijst per clip');
-  assert.match(runbook, /LITELLM_API_KEY/);
+  assert.match(runbook, /OPENROUTER_API_KEY/);
   assert.match(runbook, /\.gitignore/);
 });
 

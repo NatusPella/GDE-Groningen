@@ -195,7 +195,8 @@ internal static class ReliefMask
         return CapAt(d);
     }
 
-    public static OrderedDictionary<string, Raster> Apply(OrderedDictionary<string, Raster> rasters, List<Segment> segments, HashSet<string>? all)
+    /// <param name="lowered">counts the cells that came down, when a caller wants to know whether a raster changed.</param>
+    public static OrderedDictionary<string, Raster> Apply(OrderedDictionary<string, Raster> rasters, List<Segment> segments, HashSet<string>? all, int[]? lowered = null)
     {
         var index = Index(segments);
         var polys = segments.Where(s => s.Poly is not null).ToList();
@@ -218,6 +219,7 @@ internal static class ReliefMask
                     var cap = Math.Min(structure, all is not null ? EdgeCap(key, r, all, cx, cy) : double.PositiveInfinity);
                     var z = v * w;
                     if (cap < z + Soft) z = Math.Max(0, SoftMin(z, cap));
+                    if (z < v && lowered is not null) lowered[0]++;
                     values[at] = z;
                 }
             result[key] = TerrainRasters.Encode(r.X0, r.Y0, r.Cell, r.W, r.H, values);

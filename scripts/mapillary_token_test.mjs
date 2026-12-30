@@ -63,7 +63,7 @@ ok(http, 'binaire downloads alleen via https');
 
 // de repo bevat het token nergens (afgeleide data en docs, voor zover aanwezig)
 const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
-for (const f of ['game/data/mapillary_borden.json.gz', 'game/data/mapillary_meubilair.json.gz', 'game/data/gevelkleuren_straatbeeld.json.gz']) {
+for (const f of ['godot/data-src/scenery/mapillary_borden.json.gz', 'game/data/mapillary_meubilair.json.gz', 'game/data/gevelkleuren_straatbeeld.json.gz']) {
   const p = path.join(root, f);
   if (!fs.existsSync(p)) continue;
   let b = fs.readFileSync(p); if (f.endsWith('.gz')) b = (await import('node:zlib')).gunzipSync(b);

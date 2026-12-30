@@ -52,7 +52,7 @@ internal static class Bag
         }
     }
 
-    private static void JoinRoofs(List<Row> records, string file)
+    internal static void JoinRoofs(List<Row> records, string file)
     {
         if (records.Count == 0) return;
         var byId = new Dictionary<string, Row>(StringComparer.Ordinal);

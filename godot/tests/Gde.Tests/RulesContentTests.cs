@@ -27,6 +27,17 @@ public static class RulesContentTests
         "text/launcher.nl.json launcher.unsigned.linux Linux",
     ];
 
+    // real street and place names from OpenStreetMap (real places are allowed): "Dirk de Ruiterstraat" is no brand
+    private const string Facilities = "data-src/places/facilities.json";
+
+    private static readonly HashSet<string> MapNames = ReadMapNames();
+
+    private static HashSet<string> ReadMapNames()
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Repo, "godot", "data-src", "places", "facilities.json")));
+        return new[] { "streets", "places" }.SelectMany(k => json.RootElement.GetProperty(k).EnumerateArray().Select(v => v.GetString()!)).ToHashSet();
+    }
+
     private static readonly string Audit = File.ReadAllText(Path.Combine(RulesSource.Repo, "scripts", "text_audit.mjs"));
 
     private static readonly List<Regex> Brands = Regex.Matches(Audit, @"\bB\('[^']*',\s*\[(?<words>.*?)\](?:,\s*\{\s*cs:\s*(?<cs>true|false)\s*\})?\)")
@@ -61,7 +72,7 @@ public static class RulesContentTests
         from c in Content()
         from rule in rules
         from Match m in rule.Matches(c.Text)
-        where !Allowed.ContainsKey(m.Value) && !PlatformNotes.Contains($"{c.Where} {m.Value}")
+        where !Allowed.ContainsKey(m.Value) && !PlatformNotes.Contains($"{c.Where} {m.Value}") && !(c.Where == Facilities && MapNames.Contains(c.Text))
         select $"{c.Where}: '{m.Value}' in \"{c.Text}\"";
 
     [Test]

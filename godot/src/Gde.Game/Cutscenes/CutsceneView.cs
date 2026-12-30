@@ -151,7 +151,7 @@ public partial class CutsceneView : Node3D
             var (head, half) = _choreography.Head(i, t);
             if (subjects.Count > 0 && !subjects.Contains(i) && FilmSight.Looms(camera, head, half)) continue;
             var speed = delta > 0 ? Math.Min(6, Math.Sqrt((x - wasX) * (x - wasX) + (y - wasY) * (y - wasY)) / delta) : 0;
-            var height = _base + pose.At.H + (_def.Set is null ? Lift(pose.At) : 0);
+            var height = _base + pose.At.H + (_def.Set is null ? Lift(Ground_(i, t, pose.At)) : 0);
             var action = pose.Anim switch
             {
                 "walk" or "run" => CharacterAction.Move,
@@ -255,7 +255,7 @@ public partial class CutsceneView : Node3D
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
         _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
         if (CharacterRenderer.FigureFor(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
-        _doors.Draw(actor, pose, Gde.Game.VehicleModels.Models.DefaultPaint(car.Spec), originX, originY);
+        _doors.Draw(actor, pose, FilmModels.Paint(car.Spec.Id), originX, originY);
         return true;
     }
 
@@ -276,7 +276,68 @@ public partial class CutsceneView : Node3D
     public bool Black(double t) => _choreography.Black(t);
 
     /// <summary>Where the shot at t looks when it starts: the spot the world has to be loaded around.</summary>
-    public (double X, double Y) Focus(double t) => World(_choreography.Camera(_def.Shots[_choreography.ShotIndex(t)].T).Look);
+    // A ride drives on (and jumps) within a shot, so there the ground follows the camera; its outside shot looks far off
+    // while the car is right under it, so the ground stays under the lens. Elsewhere it stays put per shot.
+    public (double X, double Y) Focus(double t)
+    {
+        if (_choreography.Seat(t) is not null) return World(_choreography.Camera(t).Look);
+        var camera = _choreography.Camera(_def.Shots[_choreography.ShotIndex(t)].T);
+        return World(_def.Interactive ? camera.At : camera.Look);
+    }
+
+    /// <summary>Where the picture jumps to next (a cut or a jump of the road), far from where it is just before, or null.</summary>
+    public (double At, double X, double Y)? Coming(double t)
+    {
+        foreach (var next in _def.Shots.Select(x => x.T).Concat(_def.Cues.Select(c => c.T)).Order())
+        {
+            if (next <= t) continue;
+            var (from, to) = (Focus(next - 0.02), Focus(next + 0.01));
+            if (Math.Abs(to.X - from.X) + Math.Abs(to.Y - from.Y) > Jump) return (next, to.X, to.Y);
+        }
+        return null;
+    }
+
+    private const double Jump = 250;
+
+    /// <summary>Where another film that travels opens, to have its ground in before it starts.</summary>
+    public (double X, double Y) Opens(CutsceneDef next, PlaceDef place)
+    {
+        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray()).Camera(0).Look;
+        var (sin, cos) = Math.SinCos(place.Facing);
+        return (place.X + look.F * cos - look.S * sin, place.Y + look.F * sin + look.S * cos);
+    }
+
+    /// <summary>
+    /// The spots whose ground the film asks for between two moments. Read ahead of the picture: a tile read on the frame
+    /// of a cut was 36 to 120 ms.
+    /// </summary>
+    public IEnumerable<(double X, double Y)> Grounds(double from, double to)
+    {
+        for (var t = from; t <= Math.Min(to, _def.Duration); t += 0.5)
+        {
+            var camera = _choreography.Camera(t);
+            yield return World(camera.At);
+            yield return World(camera.Look);
+            for (var i = 0; i < _props.Length; i++) yield return World(_choreography.Prop(i, t).At);
+        }
+    }
+
+    /// <summary>The same for the start of the film after this one.</summary>
+    public (double X, double Y)[] Grounds(CutsceneDef next, PlaceDef place, double span)
+    {
+        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray());
+        var (sin, cos) = Math.SinCos(place.Facing);
+        (double, double) At(Point p) => (place.X + p.F * cos - p.S * sin, place.Y + p.F * sin + p.S * cos);
+        var spots = new List<(double, double)>();
+        for (var t = 0.0; t <= Math.Min(span, next.Duration); t += 0.5)
+        {
+            var camera = film.Camera(t);
+            spots.Add(At(camera.At));
+            spots.Add(At(camera.Look));
+            for (var i = 0; i < next.Props.Length; i++) spots.Add(At(film.Prop(i, t).At));
+        }
+        return [.. spots];
+    }
 
     /// <summary>Takes the figures off the screen.</summary>
     public void Strike()
@@ -349,7 +410,13 @@ public partial class CutsceneView : Node3D
         var camera = _choreography.Camera(t);
         var at = Place(camera.At, originX, originY);
         var look = Place(camera.Look, originX, originY);
-        if (_def.Set is null && clear is not null && camera.At.H < 6)
+        var seat = _choreography.Seat(t);
+        if (seat is { } ride)
+        {
+            var up = Vector3.Up * Lift(ride.At);
+            (at, look) = (at + up, at + up + Turned(look - at));
+        }
+        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6)
         {
             _targets.Clear();
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
@@ -360,8 +427,9 @@ public partial class CutsceneView : Node3D
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
         if (_def.Set is not null) PlaceRoom(originX, originY);
-        else if (Lift(camera.Look) is var up and > 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
-        (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
+        else if (seat is null && Lift(camera.Look) is var up && up != 0) (at, look) = (at + Vector3.Up * up, look + Vector3.Up * up);
+        // in a ride the player sits in, an outside shot is of what the driver names, not of the driver
+        if (seat is null && !_def.Interactive) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
@@ -388,6 +456,20 @@ public partial class CutsceneView : Node3D
     private readonly Dictionary<(int, int), float> _lifts = [];
     private (double X, double Y) _origin;
 
+    /// <summary>How far the player turned their head in a seat shot: radians to the right and up.</summary>
+    public (float Yaw, float Pitch) Glance { get; set; }
+
+    private Vector3 Turned(Vector3 ahead)
+    {
+        var turned = ahead.Rotated(Vector3.Up, -Glance.Yaw);
+        var right = turned.Cross(Vector3.Up).Normalized();
+        return turned.Rotated(right, Glance.Pitch);
+    }
+
+    // somebody riding on a thing stands on the ground under that thing
+    private Point Ground_(int actor, double t, Point at) =>
+        _def.Actors[actor].On is { } on && Array.FindIndex(_def.Props, p => p.Id == on) is var i and >= 0 ? _choreography.Prop(i, t).At : at;
+
     // the film stands on one height; where the ground beside the spot lies higher, people stand on that and do not wade in it
     private float Lift(Point p)
     {
@@ -395,6 +477,8 @@ public partial class CutsceneView : Node3D
         var (x, y) = World(p);
         var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
         if (_lifts.TryGetValue(cell, out var lift)) return lift;
+        // a film over distances follows the land both ways, and takes the ground as mapped: a roof is not the road
+        if (_def.Terrain) return _lifts[cell] = (float)((_ground?.Invoke(x, y) ?? _base) - _base);
         var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
         // not the film's own things: a train that is lifted onto itself climbs into the air
         var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3, _props).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
@@ -589,6 +673,51 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < 7; i++) Block(0.25, -0.45 + i * 0.15, 0, 0.12, 0.12, 0.18, i % 3 == 0 ? 0xf0d040 : i % 3 == 1 ? 0xd05060 : 0xf4f0e8);
         Block(-7.7, -3.6, 0, 0.08, 0.08, 1.2, 0x4a4e52);
         Block(-7.7, -3.6, 1.2, 0.06, 1.5, 0.5, 0xf4f0e8);
+        // the other graves in their rows, clear of the mourners, the path, the maple and the church
+        void Ball(double f, double s, double h, float r, float high, int rgb) => root.AddChild(new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = r, Height = high, RadialSegments = 7, Rings = 3 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(((uint)rgb << 8) | 0xff), Roughness = 0.95f },
+            Position = At(f, s, h),
+        });
+        var grave = 0;
+        foreach (var f in (ReadOnlySpan<double>)[-4.4, -1.4, 1.9, 4.9, 8, 11])
+            foreach (var s in (ReadOnlySpan<double>)[-13.5, -11, -8.5, -6, 3.9, 6, 13.8, 16])
+            {
+                // near the mourners nothing but grass, and here and there a place still free
+                if (Math.Abs(s) < 7 && Math.Abs(f) < 2 || ++grave % 7 == 3 || f is 1.9 or 4.9 && s is -6 or -3.6) continue;
+                var tall = 0.55 + grave % 4 * 0.14;
+                var stone = (grave % 3) switch { 0 => 0x8d8f8b, 1 => 0x74767a, _ => 0xaaa596 };
+                Block(f, s, 0, 0.16, 0.62, tall, stone);
+                if (grave % 4 == 1) Block(f, s, tall, 0.16, 0.34, 0.16, stone);
+                Block(f - 1.05, s, 0, 1.7, 0.8, 0.06, grave % 2 == 0 ? 0x6b6254 : 0x45702f);
+                if (grave % 5 == 0) for (var i = -1; i <= 1; i++) Ball(f - 0.35, s + i * 0.18, 0.12, 0.09f, 0.16f, i == 0 ? 0xf4f0e8 : 0xd05060);
+            }
+        // a hedge round the other three sides, and old trees behind it
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Block(3.5, side * 19, 0, 21, 0.8, 1.3, 0x2f5a2c);
+            Block(-7, side * 16, 0, 0.35, 6, 1.1, 0x8a5a44);
+        }
+        Block(14, 0, 0, 0.8, 38.8, 1.3, 0x2f5a2c);
+        foreach (var (f, s) in (ReadOnlySpan<(double, double)>)[(16, -16), (17, -8), (15.5, -1), (17.5, 6), (16, 17), (7, -22), (-1, -23), (6, 22), (-3, 21), (-11, -15), (-12, 14), (-13, -24), (-14, 24)])
+        {
+            var rise = Math.Abs(f * 7 + s * 3) % 3 * 0.5;
+            Block(f, s, 0, 0.55, 0.55, 2.6 + rise, 0x5f4128);
+            Ball(f, s, 3.8 + rise, 2.3f, 3.6f, 0x376f36);
+            Ball(f + 0.9, s - 1.1, 3.1 + rise, 1.5f, 2.3f, 0x45803c);
+            Ball(f - 0.7, s + 1.2, 3.3 + rise, 1.6f, 2.4f, 0x2f6431);
+        }
+        // the windows of the church, a bench by the path and tufts in the grass
+        for (var i = 0; i < 3; i++) Block(2.2 + i * 1.8, 7.22, 1.3, 0.7, 0.08, 1.7, 0x3d5566);
+        Block(-5.2, 2.2, 0.42, 0.5, 1.8, 0.08, 0x6e4a2c);
+        Block(-5.45, 2.2, 0.5, 0.06, 1.8, 0.5, 0x6e4a2c);
+        foreach (var leg in (ReadOnlySpan<double>)[1.4, 3]) Block(-5.2, leg, 0, 0.4, 0.1, 0.42, 0x3a3a3e);
+        for (var i = 0; i < 160; i++)
+        {
+            double f = i * 7.31 % 19 - 6, s = i * 11.87 % 34 - 17;
+            if (Math.Abs(s) > 1.2 || f > 0.8) Ball(f, s, 0.03, 0.09f, 0.14f + i % 3 * 0.04f, i % 11 == 0 ? 0xf0d040 : i % 2 == 0 ? 0x5c8f43 : 0x477536);
+        }
         root.AddChild(new WorldSign { Font = global::Gde.Game.Ui.UiTheme.RoadSign, Text = "OUDWOUDE", Modulate = new Color(0.1f, 0.12f, 0.15f), FontSize = 64, PixelSize = 0.004f, DoubleSided = false,
             Position = At(-7.75, -3.6, 1.45), Rotation = new Vector3(0, (float)(-Math.PI / 2 - _spot.Facing), 0) });
         return root;
@@ -603,7 +732,8 @@ public partial class CutsceneView : Node3D
             for (var t = 0.0; t < _def.Duration; t += 0.5)
             {
                 var pose = _choreography.Actor(i, t);
-                if (pose.Sit <= 0) continue;
+                // who rides on a thing sits in it
+                if (pose.Sit <= 0 || _def.Actors[i].On is not null) continue;
                 _room!.AddChild(Shapes.Box(new Vector3(0.5f, (float)pose.Sit, 0.5f), Place(pose.At, originX, originY) - centre + Vector3.Up * (float)(pose.Sit / 2), wood.Darkened(0.2f)));
                 break;
             }

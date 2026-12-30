@@ -17,6 +17,7 @@ public partial class CraftHud : CanvasLayer
     private double _cardTime;
     private Horizon _horizon = null!;
     private double _messageTime;
+    private string _hint = "";
 
     public CraftHud() : this(Texts.Load()) { }
 
@@ -103,12 +104,12 @@ public partial class CraftHud : CanvasLayer
         _messageTime = 4;
     }
 
-    public void Instruments(in Instruments? reading)
+    public void Instruments(in Instruments? reading, bool flying = true)
     {
         _horizon.Visible = reading is { Family: VehicleFamily.Plane or VehicleFamily.Helicopter };
         if (reading is not { } i)
         {
-            _panel.Text = _warning.Text = _help.Text = "";
+            _panel.Text = _warning.Text = _help.Text = _hint = "";
             return;
         }
         var lines = new List<string> { Format("craft.hud.speed", i.Speed), Format("craft.hud.heading", i.Heading) };
@@ -126,12 +127,16 @@ public partial class CraftHud : CanvasLayer
         if (i.Family == VehicleFamily.Helicopter) lines.Add(Format("craft.hud.rotor", HudText.BlockText(i.Rotor / 100.0)));
         _panel.Text = string.Join("\n", lines);
         _warning.Text = i.Warning is { } w ? this[w] : "";
-        _help.Text = this[i.Family switch
+        _hint = i.Hint is { } advice ? this[advice] : "";
+        _help.Text = this[i.Keys ?? i.Family switch
         {
             VehicleFamily.Plane => new TextKey("craft.help.plane"),
             VehicleFamily.Helicopter => new TextKey("craft.help.helicopter"),
             _ => new TextKey("craft.help.boat"),
         }];
+        // whoever rides along has no controls
+        if (i.Keys is not null && !flying) _help.Text = this[new TextKey("craft.help.airliner_seat")];
+        if (!flying) _hint = "";
         (_horizon.Pitch, _horizon.Roll) = ((float)i.Pitch, (float)i.Roll);
         _horizon.QueueRedraw();
     }
@@ -234,7 +239,8 @@ public partial class CraftHud : CanvasLayer
 
     public void Guide(Vehicle? v, WorldPos? goal, FlightDutyLeg? leg)
     {
-        if (v is null || goal is not { } to) { _guide.Text = ""; return; }
+        // without a waypoint the line says what to do next
+        if (v is null || goal is not { } to) { _guide.Text = _hint; return; }
         double? altitude = leg is { Height: > 0 } ? leg.Height : null;
         var g = AirGuide.To(v.X, v.Y, v.Z, v.Heading, v.Speed, to.X, to.Y, altitude);
         var side = this[new TextKey("aviation.guide." + g.Side.ToString().ToLowerInvariant())];

@@ -168,9 +168,10 @@ public static class ModelRegister
     public static MultiMesh Fleet(string id, int count)
     {
         var spec = Catalog[id];
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Models.Mesh(spec), InstanceCount = count };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = Models.Mesh(spec), InstanceCount = count };
         var state = Models.Pack(Models.DefaultPaint(spec), VehicleLights.Off);
         for (var i = 0; i < count; i++) multi.SetInstanceCustomData(i, state);
+        Instancing.Whiten(multi);
         return multi;
     }
 

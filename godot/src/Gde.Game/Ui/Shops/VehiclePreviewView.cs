@@ -57,9 +57,10 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
     // the vehicle shader reads paint and lamps from the instance, so a single mesh is a multimesh of one
     private static MultiMeshInstance3D Instance(Mesh mesh, Color paint)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = 1 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh, InstanceCount = 1 };
         multi.SetInstanceTransform(0, Transform3D.Identity);
         multi.SetInstanceCustomData(0, Models.Pack(paint));
+        Instancing.Whiten(multi);
         return new MultiMeshInstance3D { Multimesh = multi };
     }
 
