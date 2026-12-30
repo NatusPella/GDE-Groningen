@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): op de kaart liggen pictogrammen niet meer over elkaar: werk dat in de weg zit, telt mee bij het pictogram erboven. Samen spelen: iedere speler zijn eigen kaart.
 - Godot-versie (in aanbouw, nog niet uitgegeven): onder OpenGL (oudere computers en Android) zijn bomen, planten en fietsen niet meer geel, oranje of blauw en hebben voertuigen en borden hun eigen kleur. Samen spelen: alleen beeld, iedere speler in zijn eigen spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de luchtballon bij de Dollard staat op een weiland in plaats van in het water. Samen spelen: de standplaats is van de wereld en voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de begraafplaats van Oudwoude heeft grafstenen, hagen, bomen en een bankje. Samen spelen: alleen beeld in het filmpje, voor iedereen gelijk.
