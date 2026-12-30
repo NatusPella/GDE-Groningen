@@ -501,6 +501,13 @@ public sealed partial class ActivitiesView : Node3D
         // an invitation stays on the screen; a start spot has its prompt in the world
         _panel.Show(_invite is null && Gde.Game.Interaction.PromptStyle.InWorld ? "" : Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
+        if (_radar.GetParent() is null)
+        {
+            var layer = new Godot.CanvasLayer { Layer = 2 };
+            AddChild(layer);
+            layer.AddChild(_radar);
+        }
+        _radar.Show(_frame);
     }
 
     private void Head(ActivityDefinition def) => (_card.Title, _card.Icon) = (T(def.Title), SportKeys.IconOf(def.Rules));

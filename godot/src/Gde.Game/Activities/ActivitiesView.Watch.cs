@@ -6,6 +6,7 @@ namespace Gde.Game.Activities;
 /// <summary>Watching the match on television without playing; a local choice of each player.</summary>
 public sealed partial class ActivitiesView
 {
+    private readonly FootballRadar _radar = new();
     private Broadcast? _broadcast;
 
     public bool Watching => _broadcast is not null;
