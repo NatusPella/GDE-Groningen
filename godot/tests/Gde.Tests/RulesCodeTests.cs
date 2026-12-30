@@ -142,6 +142,14 @@ public static class RulesCodeTests
             "muziek of spraak wordt op de speldraad van schijf gelezen; gebruik Later");
     }
 
+    // the runtime collects by itself; asked for after every journey it was some 40 whole collections in ten minutes
+    [Test]
+    public static void TheWholeHeapIsOnlyCollectedAtTheFirstLoad()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        if (!warm.Contains("CollectAt && !_warmed)", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs ruimt weer na elke keer laden alles op");
+    }
+
     [Test]
     public static void EveryJobVehicleIsWarmed()
     {

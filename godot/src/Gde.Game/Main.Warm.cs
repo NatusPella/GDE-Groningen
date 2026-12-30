@@ -5,8 +5,8 @@ namespace Gde.Game;
 
 /// <summary>
 /// The first frames after loading, still behind the loading screen. What is seen for the first time is uploaded and
-/// its pipelines are compiled there (frames of 100 to 400 ms), and the garbage of setting up is collected there
-/// instead of in a blocking collection during play.
+/// its pipelines are compiled there (frames of 100 to 400 ms), and at the first load the garbage of setting up is
+/// collected there instead of in a blocking collection during play.
 /// </summary>
 public partial class Main
 {
@@ -35,7 +35,8 @@ public partial class Main
         if (_previews is null && !_warmed) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
-        if (--_warm == WarmFrames - CollectAt)
+        // only at the first load: a whole blocking collection after every journey made each of them that much longer
+        if (--_warm == WarmFrames - CollectAt && !_warmed)
         {
             // not on a phone: its runtime does not have these GC settings (see Main._Ready)
             if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
