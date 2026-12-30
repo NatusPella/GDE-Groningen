@@ -13,6 +13,7 @@ return args switch
     ["verify-water", var province, var pack, var reference] => VerifyWater.Run(province, pack, reference),
     ["verify-canopy", var chm, var reference] => VerifyTrees.Canopy(chm, reference),
     ["verify-trees", var game, var chm, var pack, var reference] => VerifyTrees.Hook(game, chm, pack, reference),
+    ["verify-city", var reference, var root] => Gde.WorldBuilder.City.VerifyCity.Run(reference, root),
     ["verify-profile", var reference] => Gde.WorldBuilder.Profile.VerifyProfile.Run(reference),
     ["verify-nets", var reference, .. var caches] when caches.Length > 0 => Gde.WorldBuilder.Nets.VerifyNets.Run(reference, caches),
     _ => Usage(),
@@ -20,6 +21,6 @@ return args switch
 
 static int Usage()
 {
-    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-derive <reference dir> | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference> | verify-canopy <ahn_chm> <reference> | verify-trees <game> <ahn_chm> <pack.json.gz> <reference> | verify-profile <reference> | verify-nets <reference> <province cache>...");
+    Console.WriteLine("verify-tiles <built world> | verify-math <reference> | verify-features <province.json.gz> <pack.json.gz> <reference> [--plain | --real <data/world> <brp.json.gz>] | verify-derive <reference dir> | verify-terrain <data/world/ahn> <pack.json.gz> <reference> | verify-water <province.json.gz> <pack.json.gz> <reference> | verify-canopy <ahn_chm> <reference> | verify-trees <game> <ahn_chm> <pack.json.gz> <reference> | verify-profile <reference> | verify-nets <reference> <province cache>... | verify-city <city.txt> <repo>");
     return 2;
 }
