@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Gde.Core;
 
 namespace Gde.Net;
 
@@ -6,7 +7,15 @@ namespace Gde.Net;
 public sealed record ReleaseUpdate(string Version, string? Date, string Link);
 
 /// <summary>What this machine wants: both on by default, each with its own switch (ADR 0058 and 0059).</summary>
-public sealed record ReleaseChoices(bool CheckForUpdate = true, bool CountStart = true, string SeenVersion = "");
+public sealed record ReleaseChoices(bool CheckForUpdate = true, bool CountStart = true, string SeenVersion = "")
+{
+    public void Save(string path)
+    {
+        // whole or not at all: half a file would read as the defaults, with the refused requests on again
+        try { AtomicFile.Write(path, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(this))); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+}
 
 /// <summary>Where the two requests of the downloaded game go. Tests give their own; only an exported build gets the real one.</summary>
 public interface IReleaseSource

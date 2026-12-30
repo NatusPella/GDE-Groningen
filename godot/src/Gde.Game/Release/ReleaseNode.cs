@@ -126,12 +126,6 @@ public partial class ReleaseNode : Node
     private static void Store(ReleaseChoices choices)
     {
         _choices = choices;
-        try
-        {
-            System.IO.File.WriteAllText(File, JsonSerializer.Serialize(choices));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-        }
+        choices.Save(File);
     }
 }
