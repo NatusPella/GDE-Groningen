@@ -144,10 +144,11 @@ public static class RulesCodeTests
 
     // the runtime collects by itself; asked for after every journey it was some 40 whole collections in ten minutes
     [Test]
-    public static void TheWholeHeapIsOnlyCollectedAtTheFirstLoad()
+    public static void ALaterLoadCollectsBesideTheGame()
     {
         var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
-        if (!warm.Contains("CollectAt && !_warmed)", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs ruimt weer na elke keer laden alles op");
+        if (!warm.Contains("GCCollectionMode.Forced, false)", StringComparison.Ordinal) || warm.Split("GCCollectionMode.Aggressive").Length != 2)
+            throw new Exception("Main.Warm.cs ruimt na later laden niet meer naast het spel op");
     }
 
     // the first implement, field or herd somebody bought compiled its pipelines in the middle of play
@@ -156,6 +157,14 @@ public static class RulesCodeTests
     {
         var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
         if (!warm.Contains("Warmup.Bought(", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt niet op wat na een aankoop in de wereld komt");
+    }
+
+    // the first goal somebody set compiled the pipelines of the marks that show the way
+    [Test]
+    public static void TheWayToAGoalIsWarmed()
+    {
+        var warm = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Main.Warm.cs"));
+        if (!warm.Contains("Concat(GoalMarks())", StringComparison.Ordinal)) throw new Exception("Main.Warm.cs warmt de wegwijzers niet op");
     }
 
     [Test]
