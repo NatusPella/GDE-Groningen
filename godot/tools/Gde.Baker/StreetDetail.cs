@@ -43,6 +43,8 @@ internal sealed class StreetDetail
     private readonly Dictionary<(int, int), List<DetailBuilding>> _buildingCells = [];
     private readonly Dictionary<(int, int), List<(double X, double Y)>> _spots = [];
     private readonly List<DetailRoad> _roads = [];
+    // the pedestrian areas, which are no road to these rules
+    private readonly List<Point[]> _squares = [];
     private List<DetailBuilding> _buildings = [];
     private readonly IReadOnlyList<Point[]> _water, _rails;
     private readonly double _x0, _y0, _size;
@@ -89,6 +91,7 @@ internal sealed class StreetDetail
     {
         foreach (var r in roads)
         {
+            if (r.Type == "pedestrian") _squares.Add(r.Points);
             if (r.Points.Length < 2 || r.Tunnel || r.Cat == "foot") continue;
             _roads.Add(r);
             var h = HalfWidth(r) + 2;
@@ -819,7 +822,8 @@ internal sealed class StreetDetail
                     double px = bx - uy * 0.9, py = by + ux * 0.9;
                     if (DetailMap.Inside(px, py, water)) (px, py) = (bx + uy * 0.9, by - ux * 0.9);
                     if (!InTile(px, py) || reeds >= 100) continue;
-                    if (Clear(px, py, 1.4, 0.9) && !Taken(px, py, 2)) { Put("rietpol", px, py, rnd.Next() * Math.PI * 2); Claim(px, py); reeds++; }
+                    // the edge of a basin in a paved square is stone (StoneEdges)
+                    if (Clear(px, py, 1.4, 0.9) && !Taken(px, py, 2) && !_squares.Exists(s => StoneEdges.InSquare(s, px, py))) { Put("rietpol", px, py, rnd.Next() * Math.PI * 2); Claim(px, py); reeds++; }
                 }
                 total += len;
             }

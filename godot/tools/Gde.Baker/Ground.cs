@@ -57,8 +57,10 @@ internal sealed partial class TileBaker
         return fallback;
     }
 
-    private void ReadWater(Table t)
+    private void ReadWater(Table t, Table? roads)
     {
+        var quays = Enumerable.Range(0, t.Rows).Where(r => t.Text("bank", r) == "kade").Select(r => t.Points("pts", r)).Where(p => p.Length > 2).ToList();
+        var squares = Enumerable.Range(0, roads?.Rows ?? 0).Where(r => roads!.Text("type", r) == "pedestrian").Select(r => roads!.Points("pts", r)).ToList();
         for (var row = 0; row < t.Rows; row++)
         {
             var ring = Ring(t.Points("pts", row));
@@ -73,7 +75,7 @@ internal sealed partial class TileBaker
             var ditch = t.Text("kind", row) == "sloot";
             if (ditch) _ditches.Add(ring);
             if (t.Text("kind", row) == "zee") _seas.Add(ring);
-            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", ditch, triangles));
+            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade" || StoneEdges.Has(t.Text("kind", row), t.Points("pts", row), quays, squares), ditch, triangles));
         }
     }
 

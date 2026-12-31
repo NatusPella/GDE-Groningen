@@ -20,7 +20,7 @@ internal sealed partial class TileBaker
     /// <summary>Only what <see cref="Horizon"/> needs from a tile, so it can be baked again without the rest.</summary>
     public void ReadForHorizon(Dictionary<int, Table> tables)
     {
-        if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
+        if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water, tables.GetValueOrDefault(Gdt.Roads));
         ReadSea();
         ReadPatches();
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
