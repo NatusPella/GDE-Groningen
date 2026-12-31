@@ -353,6 +353,25 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
     /// <summary>Block signals (game/js/blokseinen.js): at the stops, and every 900 m on a long stretch.</summary>
     public const double BlockLength = 900, BlockMargin = 30;
 
+    /// <summary>Whether another train is on the track between <paramref name="from"/> and <paramref name="to"/>.</summary>
+    public static bool BlockTaken(Route path, double from, double to, TrainId self, ReadOnlySpan<TrainView> trains)
+    {
+        const double step = 10;
+        for (var along = from; along <= to + step;)
+        {
+            var (at, _) = path.At(Math.Min(along, path.Length));
+            var nearest = double.MaxValue;
+            foreach (var other in trains)
+                if (other.Id != self) nearest = Math.Min(nearest, other.Position.DistanceTo(at));
+            if (nearest <= BlockMargin) return true;
+            // A block can be kilometres long and this is asked every frame. The track is never shorter than the straight
+            // line, so while the nearest train is far off, the samples that cannot be within the margin are left out.
+            if (nearest == double.MaxValue) return false;
+            along += step * Math.Max(1, Math.Floor((nearest - BlockMargin) / step));
+        }
+        return false;
+    }
+
     /// <summary>The first signal ahead of a train at this spot: the next stop, or the next whole step between two stops.</summary>
     public static double NextSignal(IReadOnlyList<PlannedCall> calls, double length, double along)
     {

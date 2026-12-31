@@ -21,17 +21,7 @@ internal sealed class SignalMeshes(Node3D root, TrainSystem trains, Func<double,
         var path = train.Leg.Path;
         var next = TrainSystem.NextSignal(train.Leg.Calls, path.Length, from);
         var after = TrainSystem.NextSignal(train.Leg.Calls, path.Length, next);
-        bool Taken(double a, double b, TrainId self, ReadOnlySpan<TrainView> others)
-        {
-            for (var along = a; along <= b + 10; along += 10)
-            {
-                var (at, _) = path.At(Math.Min(along, path.Length));
-                foreach (var other in others)
-                    if (other.Id != self && other.Position.DistanceTo(at) <= TrainSystem.BlockMargin) return true;
-            }
-            return false;
-        }
-        return Taken(from, next, train.Id, all) ? 0 : Taken(next, after, train.Id, all) ? 1 : 2;
+        return TrainSystem.BlockTaken(path, from, next, train.Id, all) ? 0 : TrainSystem.BlockTaken(path, next, after, train.Id, all) ? 1 : 2;
     }
 
     public void Draw(double x, double y, double originX, double originY)
