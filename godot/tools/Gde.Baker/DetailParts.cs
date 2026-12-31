@@ -50,9 +50,9 @@ internal sealed partial class DetailParts
     private void Count(string name) => Counts[name] = Counts.GetValueOrDefault(name) + 1;
 
     /// <summary>Writes the triangles and records to <paramref name="output"/> and the sand flats to <paramref name="flats"/>.</summary>
-    public static DetailParts Write(string jsWorld, string game, string output, string? flats, string? rotors, string[]? only = null)
+    public static DetailParts Write(string jsWorld, string game, string output, string? flats, string? rotors, string[]? only = null, ForecourtPlanned? forecourts = null)
     {
-        var parts = new DetailParts { _only = only };
+        var parts = new DetailParts { _only = only, _forecourtSites = forecourts?.Paved ?? [], _forecourtDrives = forecourts?.Drives ?? [] };
         parts.Build(jsWorld, game);
         parts.Save(output);
         if (rotors is not null && parts._rotors is not null) File.WriteAllText(rotors, parts._rotors);

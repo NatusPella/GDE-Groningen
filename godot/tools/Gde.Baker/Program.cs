@@ -166,16 +166,18 @@ heroes.AddPlatformSets(perrons);
 File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
     .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
 // the two large exports of the whole map read the world and nothing of each other: side by side
-var detailsTask = Task.Run(() => LoadDetails(game, jsWorld, output));
+// the fuel stations: their canopies get a forecourt with pumps (Forecourts.cs), and one without a canopy gets a forecourt
+// where there is room (ForecourtPlan.cs); the sheds of the garages stay clear of those
+var fuelStations = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
+    : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true).Of("fuel");
+var forecourts = PlanForecourts(source, fuelStations, Path.Combine(output, "forecourts.json"));
+var detailsTask = Task.Run(() => LoadDetails(game, jsWorld, output, forecourts));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input, output);
 var details = detailsTask.GetAwaiter().GetResult();
 // the parking bays along the street, in world metres: the kerb is flush there
 var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
         .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
-// the fuel stations: their canopies get a forecourt with pumps (Forecourts.cs)
-var fuelStations = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
-    : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true).Of("fuel");
 var matrixFile = game is null ? null : DataSrc.Shared(game, "data", "msi_groningen.json");
 var matrixPortals = new List<(double X, double Y)>();
 if (matrixFile is not null && File.Exists(matrixFile))
@@ -215,6 +217,8 @@ Parallel.ForEach(tiles, tile =>
     var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldBorder,
         Fuel = fuelStations.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100)
             .Select(f => new System.Numerics.Vector2((float)(f.X - originX), (float)(f.Y - originY))).ToList(),
+        Sites = forecourts.Made.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100).ToList(),
+        Drives = forecourts.Drives.Where(f => f.X0 > originX - 100 && f.X0 < originX + 1100 && f.Y0 > originY - 100 && f.Y0 < originY + 1100).ToList(),
         StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
             .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);
@@ -395,7 +399,63 @@ static Scenery LoadScenery(string? file, string? game, string input, string worl
 }
 
 // platforms, horeca, parking, the sea and the rest of what no table of the tiles holds (DetailParts.cs)
-static Details LoadDetails(string? game, string input, string output)
+// every fuel station gets a paved forecourt with a way in from the road: under its mapped canopy, or one made up where
+// there is room; what gets none, or no way in, is listed with the reason
+static ForecourtPlanned PlanForecourts(Source source, IReadOnlyList<Facility> stations, string list)
+{
+    var tiles = source.Tiles.ToDictionary(t => (t.I, t.J));
+    var read = new Dictionary<(int, int), Dictionary<int, Table>>();
+    var plan = new ForecourtPlanned([], [], []);
+    var served = new List<(double X, double Y)>();
+    var none = new List<object>();
+    var unconnected = new List<object>();
+    var mapped = 0;
+    foreach (var station in stations.OrderBy(s => s.X).ThenBy(s => s.Y))
+    {
+        int i = (int)Math.Floor((station.X - 330) / 1000), j = (int)Math.Floor((station.Y - 75) / 1000);
+        var ground = new Gde.Baker.ForecourtGround();
+        var canopies = new List<ForecourtSite>();
+        for (var a = i - 1; a <= i + 1; a++)
+            for (var b = j - 1; b <= j + 1; b++)
+            {
+                if (!tiles.TryGetValue((a, b), out var tile)) continue;
+                if (!read.TryGetValue((a, b), out var tables)) read[(a, b)] = tables = source.Read(tile, out _);
+                ground.Add(tables);
+                canopies.AddRange(TileBaker.CanopySites(tables, station.X, station.Y));
+            }
+        if (canopies.Count > 0)
+        {
+            mapped++;
+            served.Add((station.X, station.Y));
+            // a canopy can stand in two tiles, and two stations can share one
+            var fresh = canopies.DistinctBy(c => (Math.Round(c.X), Math.Round(c.Y))).Where(c => !plan.Paved.Any(p => Math.Abs(p.X - c.X) < 1 && Math.Abs(p.Y - c.Y) < 1)).ToList();
+            plan.Paved.AddRange(fresh);
+            // one station, one set of ways in: from the canopy nearest the road
+            var ways = fresh.Select(c => ForecourtPlan.Drives(c, ground)).Where(d => d.Count > 0).MinBy(d => d.Average(w => w.Length));
+            if (ways is not null) plan.Drives.AddRange(ways);
+            else if (fresh.Count > 0 && !fresh.Any(c => ForecourtPlan.Connected(c, ground))) unconnected.Add(new { x = Math.Round(station.X), y = Math.Round(station.Y) });
+            continue;
+        }
+        // two points of one station close together share a forecourt
+        if (served.Any(s => Math.Abs(s.X - station.X) < 30 && Math.Abs(s.Y - station.Y) < 30)) continue;
+        var why = "buiten de gebakken wereld";
+        if (tiles.ContainsKey((i, j)) && ForecourtPlan.Find(station.X, station.Y, ground, station.Outline, out why) is { } site)
+        {
+            plan.Made.Add(site);
+            plan.Paved.Add(site);
+            plan.Drives.AddRange(ForecourtPlan.Drives(site, ground));
+            served.Add((station.X, station.Y));
+        }
+        else none.Add(new { x = Math.Round(station.X), y = Math.Round(station.Y), why });
+    }
+    Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(list))!);
+    var summary = new { stations = stations.Count, mapped, made = plan.Made.Count, without = none.Count, ways = plan.Drives.Count, unconnected = unconnected.Count };
+    File.WriteAllText(list, JsonSerializer.Serialize(new { summary, none, unconnected, made = plan.Made, drives = plan.Drives }, new JsonSerializerOptions { WriteIndented = true }));
+    Console.Error.WriteLine($"forecourts: {JsonSerializer.Serialize(summary)}");
+    return plan;
+}
+
+static Details LoadDetails(string? game, string input, string output, ForecourtPlanned? forecourts = null)
 {
     // the numbers of the bake, for the coverage test; a failed bake must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
@@ -406,7 +466,7 @@ static Details LoadDetails(string? game, string input, string output)
     try
     {
         var parts = DetailParts.Write(input, game ?? throw new InvalidOperationException("game directory not found"), file,
-            Path.GetFullPath(Path.Combine(output, "flats.json")), Path.GetFullPath(Path.Combine(output, "rotors.json")));
+            Path.GetFullPath(Path.Combine(output, "flats.json")), Path.GetFullPath(Path.Combine(output, "rotors.json")), forecourts: forecourts);
         parts.WriteCounts(counts);
         return Details.Load(file);
     }

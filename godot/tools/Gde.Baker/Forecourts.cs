@@ -17,14 +17,121 @@ internal sealed partial class TileBaker
     // the height the built world gives a roof it has no height of: three storeys, far too high for any canopy
     private const double UnknownRoof = 9.3;
     private readonly List<(Vector2 Centre, Vector2 Along, float HalfAlong, float HalfAcross)> _forecourts = [];
+    // what stops a car (the simulation reads the furniture of the tile, not its collision mesh); put in once the rest is cleared
+    private readonly List<(InstanceKind Kind, Vector2 At, float Height, float Scale, float Yaw)> _forecourtSolids = [];
+
+    // an unseen solid line: the picture of it is in the mesh
+    private void SolidLine(Vector2 middle, Vector2 along, float length, float ground) =>
+        _forecourtSolids.Add((InstanceKind.NoiseWall, middle, ground, length, -MathF.Atan2(along.Y, along.X)));
 
     /// <summary>The height of an open roof: the measured one, and for an unknown one by the size of the roof.</summary>
     internal static float CanopyTop(double hm, float area) =>
         Math.Abs(hm - UnknownRoof) > 0.05 || area > 1500 ? (float)hm : area < 60 ? 2.9f : area < 400 ? 4.2f : 5.5f;
 
+    /// <summary>The forecourts made up for stations without a canopy that reach into this tile, in world metres (ForecourtPlan.cs).</summary>
+    public IReadOnlyList<ForecourtSite> Sites { get; init; } = [];
+
+    /// <summary>The ways in from the road near this tile, in world metres: paving with a dropped kerb.</summary>
+    public IReadOnlyList<Driveway> Drives { get; init; } = [];
+
+    // is this spot on a way in? The kerb stays down there
+    private bool OnDrive(Vector2 p)
+    {
+        double x = originX + p.X, y = originY + p.Y;
+        foreach (var d in Drives)
+        {
+            var strip = d.Strip();
+            double dx = x - strip.X, dy = y - strip.Y;
+            if (Math.Abs(dx * strip.Ux + dy * strip.Uy) < strip.HalfAlong + 0.6 && Math.Abs(-dx * strip.Uy + dy * strip.Ux) < strip.HalfAcross + 0.3) return true;
+        }
+        return false;
+    }
+
+    // from the forecourt up to the road, with sloped entrance blocks at the carriageway
+    private void DrawDrives()
+    {
+        foreach (var drive in Drives)
+        {
+            var strip = drive.Strip();
+            var u = new Vector2((float)strip.Ux, (float)strip.Uy);
+            var v = new Vector2(-u.Y, u.X);
+            var middle = Local(new Point(strip.X, strip.Y));
+            _forecourts.Add((middle, u, strip.HalfAlong, drive.Half + 0.6f));
+            if (!Inside(new Point(strip.X, strip.Y))) continue;
+            var start = Local(new Point(drive.X0, drive.Y0));
+            var end = Local(new Point(drive.X1, drive.Y1));
+            var length = Vector2.Distance(start, end);
+            if (length < 0.2f) continue;
+            var atRoad = NearestRoad(end, 1.5f) is { } road ? road.Height + Layer(road.Road) + DroppedKerb + 0.008f : Terrain(end) + 0.09f;
+            var from = Terrain(start) + 0.012f;
+            var mesh = Mesh(Cell(middle), MeshKind.Ground);
+            var pieces = Math.Max(1, (int)MathF.Ceiling(length / 1.5f));
+            Vector3 At(float t, float across)
+            {
+                var p = start + (end - start) * t + v * across;
+                return Geometry.At(p, MathF.Max(from + (atRoad - from) * t, Terrain(p) + 0.012f));
+            }
+            void Band(float t0, float t1, float w0, float w1, uint colour)
+            {
+                Geometry.Triangle(mesh, At(t0, -w0), At(t0, w0), At(t1, w1), Vector3.UnitY, colour);
+                Geometry.Triangle(mesh, At(t0, -w0), At(t1, w1), At(t1, -w1), Vector3.UnitY, colour);
+            }
+            // the last half metre is the dropped kerb, a little wider as a car turns in
+            var blocks = MathF.Max(0, 1 - 0.6f / length);
+            for (var i = 0; i < pieces; i++)
+            {
+                float t0 = blocks * i / pieces, t1 = blocks * (i + 1) / pieces;
+                Band(t0, t1, drive.Half, i == pieces - 1 ? drive.Half + 0.6f : drive.Half, Style.Rgb(0x8b8a86));
+            }
+            Band(blocks, 1, drive.Half + 0.6f, drive.Half + 0.9f, Kerbstone);
+        }
+    }
+
+    // the ones whose middle lies in this tile are built here, the paving of all of them is kept clear
+    private void MadeUpForecourts()
+    {
+        DrawDrives();
+        foreach (var site in Sites)
+        {
+            var centre = Local(new Point(site.X, site.Y));
+            var u = new Vector2((float)site.Ux, (float)site.Uy);
+            var v = new Vector2(-u.Y, u.X);
+            if (!Inside(new Point(site.X, site.Y)))
+            {
+                _forecourts.Add((centre, u, site.HalfAlong + site.MarginAlong, site.HalfAcross + site.MarginAcross));
+                continue;
+            }
+            Vector2 along = u * site.HalfAlong, across = v * site.HalfAcross;
+            Forecourt([centre - along - across, centre + along - across, centre + along + across, centre - along + across],
+                centre, Terrain(centre), site.MarginAlong, site.MarginAcross);
+        }
+    }
+
+    /// <summary>The paved rectangles under the mapped canopies of the station at (x, y), in world metres.</summary>
+    internal static List<ForecourtSite> CanopySites(IReadOnlyDictionary<int, Table> tables, double x, double y)
+    {
+        var sites = new List<ForecourtSite>();
+        // section 7: the canopies
+        if (!tables.TryGetValue(7, out var t)) return sites;
+        for (var row = 0; row < t.Rows; row++)
+        {
+            var points = t.Points("pts", row);
+            if (points.Length < 3) continue;
+            var ring = Ring(Array.ConvertAll(points, p => new Vector2((float)(p.X - x), (float)(p.Y - y))));
+            if (ring.Count < 3) continue;
+            var centre = Centre(ring);
+            if (centre.Length() >= FuelReach || MathF.Abs(Polygons.Area(ring)) >= 1500) continue;
+            var longest = Enumerable.Range(0, ring.Count).Select(i => ring[(i + 1) % ring.Count] - ring[i]).MaxBy(e => e.LengthSquared());
+            var u = Vector2.Normalize(longest);
+            var v = new Vector2(-u.Y, u.X);
+            sites.Add(new(x + centre.X, y + centre.Y, u.X, u.Y, ring.Max(p => MathF.Abs(Vector2.Dot(p - centre, u))), ring.Max(p => MathF.Abs(Vector2.Dot(p - centre, v))), 3, 4));
+        }
+        return sites;
+    }
+
     private bool IsForecourt(Vector2 centre, float area) => area < 1500 && Fuel.Any(f => Vector2.Distance(f, centre) < FuelReach);
 
-    private void Forecourt(List<Vector2> ring, Vector2 centre, float ground)
+    private void Forecourt(List<Vector2> ring, Vector2 centre, float ground, float marginU = 3, float marginV = 4)
     {
         var longest = Enumerable.Range(0, ring.Count).Select(i => ring[(i + 1) % ring.Count] - ring[i]).MaxBy(e => e.LengthSquared());
         var u = Vector2.Normalize(longest);
@@ -66,7 +173,7 @@ internal sealed partial class TileBaker
             foreach (var end in (ReadOnlySpan<float>)[-1, 1])
             {
                 var column = middle + u * (end * (halfIsland - 0.3f));
-                Block(column, 0, Clearance, 0.2f, 0.2f, steel);
+                _forecourtSolids.Add((InstanceKind.Column, column, ground, Clearance / 4, 0));
                 var pump = middle + u * (end * halfIsland * 0.42f);
                 Block(pump, 0.16f, 1.75f, 0.45f, 0.28f, Style.Rgb(0xf1f2ee));
                 Block(pump, 1.75f, 2.0f, 0.5f, 0.32f, green);
@@ -79,15 +186,17 @@ internal sealed partial class TileBaker
                 Geometry.Box(mesh, pump, low - 0.04f, low, 0.7f, 0.15f, yaw, lamp);
             }
             Solid(solid, middle, ground - 0.1f, ground + 1.8f, halfIsland, 0.55f, u, v);
+            SolidLine(middle - v * 0.35f, u, halfIsland * 2 - 0.3f, ground);
+            SolidLine(middle + v * 0.35f, u, halfIsland * 2 - 0.3f, ground);
         }
 
-        _forecourts.Add((centre, u, halfU + 3, halfV + 4));
-        var corners = new[] { centre - u * (halfU + 3) - v * (halfV + 4), centre + u * (halfU + 3) - v * (halfV + 4),
-            centre + u * (halfU + 3) + v * (halfV + 4), centre - u * (halfU + 3) + v * (halfV + 4) };
+        _forecourts.Add((centre, u, halfU + marginU, halfV + marginV));
+        float pavedU = halfU + marginU, pavedV = halfV + marginV;
+        var corners = new[] { centre - u * pavedU - v * pavedV, centre + u * pavedU - v * pavedV, centre + u * pavedU + v * pavedV, centre - u * pavedU + v * pavedV };
         var paving = Style.Rgb(0x8b8a86);
         Draped(corners[0], corners[1], corners[2], -0.003f, paving);
         Draped(corners[0], corners[2], corners[3], -0.003f, paving);
-        PriceMast(mesh, solid, centre, u, v, halfU, halfV, ground, brand);
+        PriceMast(mesh, solid, centre, u, v, pavedU - 1, pavedV - 1.5f, ground, brand);
     }
 
     private static void Solid(BakedMesh mesh, Vector2 at, float bottom, float top, float halfU, float halfV, Vector2 u, Vector2 v)
@@ -101,13 +210,13 @@ internal sealed partial class TileBaker
     }
 
     // at the corner of the forecourt that is furthest from the carriageway while still beside one: seen from the street
-    private void PriceMast(BakedMesh mesh, BakedMesh solid, Vector2 centre, Vector2 u, Vector2 v, float halfU, float halfV, float ground, string brand)
+    private void PriceMast(BakedMesh mesh, BakedMesh solid, Vector2 centre, Vector2 u, Vector2 v, float outU, float outV, float ground, string brand)
     {
         float Road(Vector2 p) => Carriageways.Count == 0 ? float.MaxValue : Carriageways.Min(l => SegmentDistance(p, l.A, l.B) - l.Half);
         var corners = from a in new[] { -1f, 1f }
                       from c in new[] { -1f, 1f }
-                      select centre + u * (a * (halfU + 2)) + v * (c * (halfV + 2.5f));
-        var free = corners.Where(p => Road(p) > 1).ToList();
+                      select centre + u * (a * outU) + v * (c * outV);
+        var free = corners.Where(p => Road(p) > 1 && !OnDrive(p)).ToList();
         if (free.Count == 0) return;
         var at = free.MinBy(Road);
         // the board is read from along the longer side of the forecourt
@@ -127,6 +236,7 @@ internal sealed partial class TileBaker
                 Text(Cell(centre), at + front * 0.16f, ground + 4.6f - i * 0.55f, front, 0.3f, 1.9f, SignWhite, lines[i]);
         }
         Solid(solid, at, ground - 0.1f, ground + 2.6f, 0.15f, 0.72f, normal, across);
+        SolidLine(at, across, 1.2f, ground);
     }
 
     private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
@@ -150,5 +260,6 @@ internal sealed partial class TileBaker
                         return MathF.Abs(Vector2.Dot(d, u)) < halfU && MathF.Abs(Vector2.Dot(d, v)) < halfV;
                     });
         }
+        foreach (var (kind, at, height, scale, yaw) in _forecourtSolids) Instance(kind, at, height, scale, yaw);
     }
 }
