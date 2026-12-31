@@ -20,6 +20,7 @@ public sealed partial class VehicleDoorView : Node3D
     private readonly StandardMaterial3D _lining = new() { AlbedoColor = new Color("3b3f47"), Roughness = 0.9f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
 
     public BoardingWatch Watch { get; } = new();
+    private const float SlideBack = 1.0f;
 
     static VehicleDoorView() => DoorStates.Hook();
 
@@ -31,8 +32,8 @@ public sealed partial class VehicleDoorView : Node3D
     {
         if (posed is { } any) Latest = (any, Engine.GetProcessFrames());
         DoorStates.Set((GetInstanceId(), id), posed);
-        // the doors of road vehicles are drawn by their fleet; here only the glazed door of a cockpit
-        if (posed is not { Swing: > 0, Door.Kind: BoardKind.Cabin } pose)
+        // a model with doors built in has them drawn by its fleet
+        if (posed is not { Swing: > 0, Door.HasLeaf: true } pose || DoorShapes.Hinged(pose.Vehicle.Spec))
         {
             if (_doors.TryGetValue(id, out var shut)) shut.Root.Visible = false;
             return;
@@ -51,8 +52,11 @@ public sealed partial class VehicleDoorView : Node3D
         node.Root.Visible = true;
         node.Look[0].AlbedoColor = paint;
         float width = (float)door.Width, side = door.Side, swing = (float)pose.Swing;
+        var slide = door.Kind == BoardKind.Slide;
         var hinge = new Vector3((float)door.Along + width / 2, 0, side * cut.Out);
-        node.Turn.Transform = new Transform3D(new Basis(Vector3.Up, side * DoorShapes.Ajar * swing), hinge);
+        // a sliding door goes out a little and then back, another turns about its front edge
+        var moved = slide ? new Vector3(-SlideBack * width * swing, 0, side * 0.09f * Math.Min(1, swing * 4)) : Vector3.Zero;
+        node.Turn.Transform = new Transform3D(new Basis(Vector3.Up, slide ? 0 : side * DoorShapes.Ajar * swing), hinge + moved);
         // the cut is in the frame of the model (+Z nose, +X left), a quarter turn from this one
         node.Leaf.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), -hinge);
     }

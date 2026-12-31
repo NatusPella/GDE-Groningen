@@ -258,25 +258,19 @@ public static class Models
     internal static DoorPlan[] Doors(VehicleSpec spec) =>
         Plans.TryGetValue(spec.Id, out var plans) ? plans : Plans.GetOrAdd(spec.Id, DoorShapes.Plan(spec, Raw(spec, VehicleLod.Near, false)));
 
-    /// <summary>The model without the doors that stand open (a bit per door of <see cref="Doors"/>).</summary>
+    /// <summary>The model with the doors that do not stand open shut in it (a bit per door of <see cref="Doors"/>).</summary>
     public static ArrayMesh Opened(VehicleSpec spec, int open) =>
         Cached($"{spec.Id}|open{open}", () => DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open), Lined(spec) ? LinedMaterial : Material);
 
     /// <summary>One door of a model as a mesh of its own, placed by <see cref="DoorShapes.Swung"/>.</summary>
-    public static ArrayMesh Leaf(VehicleSpec spec, int door) => Cached($"{spec.Id}|leaf{door}", () =>
-    {
-        var plans = Doors(spec);
-        var leaf = DoorShapes.Leaf(Raw(spec, VehicleLod.Near, false), plans, door);
-        DoorShapes.Lines(leaf, [plans[door]]);
-        return leaf;
-    }, Material);
+    public static ArrayMesh Leaf(VehicleSpec spec, int door) =>
+        Cached($"{spec.Id}|leaf{door}", () => DoorShapes.Leaf(Raw(spec, VehicleLod.Near, false), Doors(spec), door), Lined(spec) ? LinedMaterial : Material);
 
-    /// <summary>The triangles of a model as it is drawn: the shut lines and handles of its doors included.</summary>
+    /// <summary>The triangles of a model as it is drawn: close by, one with doors is put together from its shell and doors.</summary>
     public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
     {
         var data = Raw(spec, lod, rider);
-        if (lod == VehicleLod.Near && Doors(spec) is { Length: > 0 } plans) DoorShapes.Lines(data, plans);
-        return data;
+        return lod == VehicleLod.Near && !rider && Doors(spec) is { Length: > 0 } plans ? DoorShapes.Opened(data, plans, 0) : data;
     }
 
     /// <summary>

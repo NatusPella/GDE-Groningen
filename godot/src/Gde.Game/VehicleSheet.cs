@@ -131,11 +131,22 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
         if (wanted is ["straat", ..])
         {
-            // the shut lines and the doors as somebody on the pavement sees them
+            // a car with doors as somebody on the pavement sees it: shut, every door half and fully open, getting in
             Columns = 4;
-            var near = catalog.All.Where(s => wanted.Length > 1 ? wanted.Contains(s.Id) : s.Id is "mug" or "statig" or "klusbus").ToList();
-            Page("straat", near.SelectMany(s => new (string, string, float)[] { ("links", "straat", 90), ("rechts", "straat", -90), ("schuin", "straat", 40),
-                ("achterportier open 1,0", $"stand{Math.Min(2, s.Seats - 1)}", -115) }.Select(v => ($"{s.Id} {v.Item1}", s, v.Item2, TuningParts.None, v.Item3))));
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["escapade"])
+            {
+                var s = catalog[id];
+                var cells = new List<(string, VehicleSpec, string, TuningParts, float)>
+                {
+                    ($"{id} dicht links", s, "straat", TuningParts.None, 90), ($"{id} dicht rechts", s, "straat", TuningParts.None, -90),
+                    ($"{id} dicht schuin voor", s, "straat", TuningParts.None, 40), ($"{id} dicht schuin achter", s, "straat", TuningParts.None, -140),
+                };
+                foreach (var (name, seat, yaw) in ((string, int, float)[])[("voor links", 0, 50), ("voor rechts", 1, -50), ("achter rechts", 2, -125), ("achter links", 3, 125)])
+                    cells.AddRange(new[] { (0.5, yaw), (1.0, yaw), (1.0, seat is 0 or 3 ? 90f : -90f) }
+                        .Select(v => ($"{id} {name} {v.Item1:0.0}", s, $"stand{seat}", TuningParts.None, v.Item2)));
+                cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} instappen {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
+                Page("straat-" + id, cells);
+            }
             return;
         }
         if (wanted is ["deurstand", ..])

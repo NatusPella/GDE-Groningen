@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Autodeuren kloppen: de naden volgen de ramen en stijlen en lopen niet meer door een wielkast, de deur scharniert voor en neemt zijn raam mee, en achter een open deur zie je de sponning, de vloer en de stoel. Geldt voor auto's, busjes, vrachtwagens en trekkers. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
+- De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
 - In- en uitstappen is opnieuw gemaakt: je loopt naar de greep, trekt de deur open, zet eerst het ene en dan het andere been naar binnen en trekt de deur dicht; eruit andersom. Op een fiets of motor zwaai je je been over het zadel, in een vrachtwagen of trekker klim je met je handen aan de beugels, in een boot stap je over de rand. Neem je een bezette auto, dan trek je de bestuurder eruit. Gas geven versnelt het instappen en wegloop je gewoon. Samen spelen: iedereen ziet bij elkaar hetzelfde in- en uitstappen; het uit de auto trekken van een bestuurder zie je alleen bij je eigen instappen.
 - Passagiers achterin stapten door de deur aan de verkeerde kant in en uit. Samen spelen: voor iedereen goed.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.

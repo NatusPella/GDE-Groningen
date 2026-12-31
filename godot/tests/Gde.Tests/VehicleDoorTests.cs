@@ -58,39 +58,46 @@ public static class VehicleDoorTests
     }
 
     [Test]
-    public static void AnOpenDoorLeavesAHoleAndTakesItsWindowAlong()
+    public static void ADoorIsSolidAndLeavesARealOpening()
     {
-        var (spec, mesh) = Doored().First(d => d.Spec.Id == "mug");
+        var (spec, mesh) = Doored().Single(d => d.Spec.Id == "escapade");
         var plans = DoorShapes.Plan(spec, mesh);
-        var leaf = DoorShapes.Leaf(mesh, plans, 0);
-        Check.That(leaf.Colors.Any(c => c.A < 0.99f), "a window in the leaf");
-        var opened = DoorShapes.Opened(mesh, plans, 1);
-        var plan = plans[0];
-        var middle = new Vector2((plan.Back + plan.Front) / 2, (plan.Sill + plan.Belt) / 2);
-        var shape = new BodyShape(opened);
-        Check.That(shape.Hit(0, middle.Y, middle.X, plan.Side) is not { } hit || hit.At * plan.Side < plan.Skin - 0.1f, "nothing left in the opening");
+        Check.Equal(4, plans.Length);
+        for (var d = 0; d < plans.Length; d++)
+        {
+            var leaf = DoorShapes.Leaf(mesh, plans, d);
+            var plan = plans[d];
+            var middle = new Vector2((plan.Back + plan.Front) / 2, 0.7f);
+            Check.That(leaf.Colors.Any(c => c.A < 0.99f), $"door {d}: a window");
+            var outward = leaf.Normals.Count(n => n.X * plan.Side > 0.5f);
+            var inward = leaf.Normals.Count(n => n.X * plan.Side < -0.5f);
+            Check.That(outward > 0 && inward > 0, $"door {d}: an outer and an inner side");
+            var shell = new BodyShape(DoorShapes.Shell(mesh, plans));
+            Check.That(shell.Hit(0, middle.Y, middle.X, plan.Side) is not { } hole || hole.At * plan.Side < plan.Skin - 0.1f, $"door {d}: open behind it");
+        }
+        // what is no door stays: the rear wing behind the rear door
+        var body = new BodyShape(DoorShapes.Shell(mesh, plans));
+        Check.That(body.Hit(0, 0.85f, -0.9f, 1) is { } wing && wing.At > 0.6f, "the rear wing");
     }
 
     [Test]
-    public static void EveryShutLineLiesOnTheBody()
+    public static void NothingIsLaidOverTheShutCar()
     {
         var bad = new List<string>();
         foreach (var (spec, mesh) in Doored())
         {
-            var drawn = PackMesh.Unpack(Pack, Pack.Models[spec.Id].Near, Pack.Models[spec.Id].Wheel);
-            var before = drawn.Vertices.Count;
-            DoorShapes.Lines(drawn, DoorShapes.Plan(spec, mesh));
-            for (var i = before; i < drawn.Vertices.Count; i++)
+            var plans = DoorShapes.Plan(spec, mesh);
+            var shut = DoorShapes.Opened(mesh, plans, 0);
+            var widest = mesh.Vertices.Max(v => Math.Abs(v.X));
+            foreach (var v in shut.Vertices.Distinct())
             {
-                // the seams; a handle stands proud of the door
-                if (drawn.Colors[i].R > 0.1f) continue;
-                var v = drawn.Vertices[i];
-                var on = false;
-                for (var t = 0; t + 2 < mesh.Vertices.Count && !on; t += 3) on = From(v, mesh.Vertices[t], mesh.Vertices[t + 1], mesh.Vertices[t + 2]) < 0.01f;
-                if (!on) bad.Add($"{spec.Id}: z {v.Z:0.00} y {v.Y:0.00}");
+                // nothing sticks out, and nothing hangs further from the model than the depth of a door
+                var near = false;
+                for (var t = 0; t + 2 < mesh.Vertices.Count && !near; t += 3) near = From(v, mesh.Vertices[t], mesh.Vertices[t + 1], mesh.Vertices[t + 2]) < 0.13f;
+                if (!near || Math.Abs(v.X) > widest + 0.001f) bad.Add($"{spec.Id}: {v.X:0.00} {v.Y:0.00} {v.Z:0.00}");
             }
         }
-        Check.That(bad.Count == 0, $"{bad.Count}: " + string.Join("; ", bad.Distinct().Take(12)));
+        Check.That(bad.Count == 0, $"{bad.Count}: " + string.Join("; ", bad.Take(12)));
     }
 
     // how far a point is from a triangle
