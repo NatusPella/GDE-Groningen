@@ -428,7 +428,7 @@ internal sealed class SoakRig : IDisposable
                 Send(new BuyCommand(id, vehicle.Shop!, vehicle.Id));
                 break;
             case 3 when owned is not null:
-                Sim.Publish(new VehicleDamaged(id, owned, 40, 2, true, Chance(0.3)));
+                Sim.Publish(new VehicleDamaged(id, owned, 40, 2, Gde.Vehicles.FlatWheel.FrontLeft, Chance(0.3)));
                 Sim.Publish(new VehicleParked(id, owned, here));
                 Send(new RepairVehicleCommand(id, owned));
                 Send(new DeliverVehicleCommand(id, owned));

@@ -30,7 +30,7 @@ public static class Recipes
         // Berend walks round the cargo bike (in the staging already)
         ["M01.outro"] = [Show(2, "bakkie"), Group(4, "berend,tammo,tessa"), Duo(7, "tammo", "tessa")],
         // the tanker on the yard
-        ["M07.intro"] = [Show(1, "tank"), Duo(2, "tessa", "tammo"), Group(6, "tammo,tessa")],
+        ["M07.intro"] = [Show(1, "tank"), Duo(2, "tessa", "tammo"), Group(4, "tammo,tessa")],
         // the limo, the two drivers at its nose and the golden case
         ["M10.intro"] = [Show(0, "limo"), Group(3, "durk,douwe"), Close(4, "jelle"), Duo(7, "tessa", "tammo"), Show(8, "koffer")],
         ["M12.intro"] = [Group(2, "dijkstra,tammo,tessa"), Show(3, "koeltas"), Duo(12, "tessa", "tammo"), Step(12, "tessa", "tammo", 0.25), React(12, "tammo")],

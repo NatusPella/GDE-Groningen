@@ -26,12 +26,15 @@ versie boven de laatste tag (`bump_version.mjs X.Y.Z`).
 
 ## Vanaf 0.75.0: de Godot-game (ADR 0114)
 
-Een tag `vX.Y.Z` start `godot-release.yml`: Windows (installer en zip), macOS, Linux (AppImage en tar.gz), Android, de data-zips en de
+Een tag `vX.Y.Z` start `godot-release.yml`: Windows (zip; de installer is die van de launcher), macOS, Linux (AppImage en tar.gz), Android, de data-zips en de
 launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
 
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
 `godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-X.Y.Z-windows.zip`,
-`-mac.tar.gz` en `-linux.tar.gz`; de taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
+`-mac.tar.gz` en `-linux.tar.gz`. De taak `launcher-installer` maakt van de Windows-versie
+`GDE-Groningen-Launcher-X.Y.Z-windows-setup.exe` (`godot/installer/launcher.iss`,
+[ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
+eroverheen installeren en verwijderen. De taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
 `SHA256SUMS.txt`. Zonder launcher geen release.
 
 **Vaste namen.** De launcher herkent een versie aan `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`,
@@ -70,24 +73,24 @@ weigert een echte release bij de notities, na ongeveer een uur.
 **Wereld.** `gde-world.tgz` van de vorige release (nu 0.74.x), of opnieuw uit `world-build.yml` als de wereldbouw is
 aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8 GB.
 
-**Updatemelding.** `update/latest.json` wijst voor Windows naar de installer. Android, de Windows-zip, macOS en Linux
-gaan naar de releasepagina: de zip heeft geen wereld, en daar staat ook dat je eerst je saves exporteert. De launcher staat
-apart in het veld `launcher` (alleen voor de downloadpagina). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
+**Updatemelding.** `update/latest.json` wijst voor Windows naar de installer van de launcher. Android, de Windows-zip, macOS en Linux
+gaan naar de releasepagina: de zip heeft geen wereld, en daar staat ook dat je eerst je saves exporteert. De andere
+launcherbestanden staan in het veld `launcher` en de APK in `apk` (alleen voor de downloadpagina). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
 
 **Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. Op Android
 moet dat vóór het installeren van de nieuwe APK: 0.74 is met een debugsleutel getekend en de nieuwe met de
 release-sleutel, dus Android zet haar niet over de oude heen en verwijderen wist de voortgang (niet op een toestel geprobeerd). "Alles
 exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer laat de oude installatie en haar saves in
-`%APPDATA%` staan; verwijderen van het nieuwe spel ook.
+`%APPDATA%` staan; verwijderen van de launcher ook.
 
 ### Downloadpagina aanzetten
 
 De root van de Pages-site kan een downloadpagina voor de nieuwste versie tonen; de oude webversie blijft op `play/`
 (zie [PAGES-WORKFLOW-21-11.md](PAGES-WORKFLOW-21-11.md)). Standaard uit. De knoppen komen uit `update/latest.json`:
-`-windows-setup.exe` (hoofdknop); de zip, Android, macOS en Linux wijzen naar de uitgavepagina, omdat
-daar de data-zips en de uitleg over saves bij horen. De launcherknoppen komen uit het veld `launcher` van het manifest.
+eerst de launcher (Windows: de installer, macOS en Linux: het archief) en de APK voor Android; het spel zelf staat bij
+"Losse bestanden". Ontbreekt een bestand, dan wijst de knop naar de uitgavepagina.
 
-1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met installer en zip.
+1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met de installer van de launcher en de zip.
 2. `gh variable set GDE_PAGES_DOWNLOADPAGINA --body true`
 3. `gh workflow run pages-deploy.yml` (vanaf `main`), en keur het environment `github-pages` goed. De webversie onder
    `play/` en haar wereld komen uit de nieuwste `v0.74.x`-tag, ook als er al nieuwere releases zijn; de downloadpagina

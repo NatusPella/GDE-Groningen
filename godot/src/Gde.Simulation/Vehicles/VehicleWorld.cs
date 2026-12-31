@@ -30,6 +30,9 @@ public interface IVehicleWorld
 
     double GroundHeight(double x, double y) => 0;
 
+    /// <summary>Whether a wheel that goes from the first spot to the second leaves the road over a kerb.</summary>
+    bool Kerb(double fromX, double fromY, double x, double y) => false;
+
     /// <summary>The same for who knows its height already: it stays on a viaduct where a street runs underneath.</summary>
     double GroundHeight(double x, double y, double from) => GroundHeight(x, y);
 

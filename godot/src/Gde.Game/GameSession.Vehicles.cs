@@ -179,7 +179,7 @@ public sealed partial class GameSession
                 case VehiclePlaced p when Vehicles.Find(p.Entity) is { } v && Garage.Find(p.Player, v.Spec.Id) is { } record:
                     Replace(p.Player, v);
                     _mine[v.Id.Value] = p.Player;
-                    (v.Health, v.FlatTyre) = (Math.Max(1, record.Health), record.FlatTyre);
+                    (v.Health, v.FlatWheel) = (Math.Max(1, record.Health), record.Flat);
                     if (record.Paint > 0) v.Paint = record.Paint;
                     Upgrade(p.Player, v);
                     break;
@@ -217,7 +217,7 @@ public sealed partial class GameSession
         {
             if (OwnerOf(id) is not { } owner || Vehicles.Find(id) is not { } v || Garage.Find(owner, v.Spec.Id) is null) return;
             var health = (int)Math.Round(v.Health);
-            context.Publish(new VehicleDamaged(owner, v.Spec.Id, health, Math.Clamp((100 - health) / 25, 0, 3), v.FlatTyre, v.Wrecked));
+            context.Publish(new VehicleDamaged(owner, v.Spec.Id, health, Math.Clamp((100 - health) / 25, 0, 3), v.FlatWheel, v.Wrecked));
         }
 
         // separate methods: a lambda in On would make an object for every event that passes

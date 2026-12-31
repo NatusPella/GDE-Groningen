@@ -14,16 +14,16 @@ const manifest = bouwManifest({ tag: 'godot-v1.0.0', datum: '2027-01-01', assets
 const uit = downloadKnoppen(html, JSON.stringify(manifest));
 const link = (dl, s = uit) => s.match(new RegExp(`data-dl="${dl}" href="([^"]*)"`))[1];
 
-assert.match(link('windows-setup'), /-windows-setup\.exe$/);
+assert.match(link('windows'), /-windows-setup\.exe$/);
 assert.match(link('windows-zip'), /-windows\.zip$/);
 assert.match(link('linux'), /-linux\.tar\.gz$/);
 assert.match(link('macos'), /-mac\.tar\.gz$/);
-assert.equal(link('android'), manifest.pagina);
+assert.equal(link('android'), manifest.pagina); // no APK in this release
 assert.equal(link('pagina'), manifest.pagina);
 assert.ok(!/portable/i.test(uit), 'no portable version on the download page');
 // without an installer the main button goes to the release page, not to the zip
 const zonder = bouwManifest({ tag: 'godot-v1.0.0', datum: '2027-01-01', assets: assets.slice(1) });
-assert.equal(link('windows-setup', downloadKnoppen(html, JSON.stringify(zonder))), zonder.pagina);
+assert.equal(link('windows', downloadKnoppen(html, JSON.stringify(zonder))), zonder.pagina);
 assert.equal(downloadKnoppen(html, 'kapot'), html);
 
 assert.match(html, /href="play\/">Speel de oude webversie</);
@@ -38,7 +38,7 @@ for (const [tag, godot] of [
 ])
   assert.equal(noemtGodotRelease(JSON.stringify({ tag })), godot, tag);
 assert.equal(noemtGodotRelease('kapot'), false);
-// the release line itself: installer, zip, data zips and Android as godot-release.yml names them
+// the release line before ADR 0127, which stays downloadable: game installer, zip, data zips and Android as godot-release.yml names them
 const echt = [
   'windows-setup.exe',
   'windows.zip',
@@ -54,14 +54,32 @@ const echt = [
 for (const n of ['windows.zip', 'mac.tar.gz', 'linux.tar.gz']) echt.push(`GDE-Groningen-Launcher-0.75.0-${n}`);
 const rel = bouwManifest({ tag: 'v0.75.0', datum: '2027-01-01', assets: echt });
 const pag = downloadKnoppen(html, JSON.stringify(rel));
-assert.match(link('windows-setup', pag), /v0\.75\.0\/GDE-Groningen-0\.75\.0-windows-setup\.exe$/);
+assert.match(link('windows', pag), /v0\.75\.0\/GDE-Groningen-0\.75\.0-windows-setup\.exe$/);
 // neither is enough on its own with separate data zips: the release page
 assert.equal(link('windows-zip', pag), rel.pagina);
-assert.equal(link('android', pag), rel.pagina);
+assert.match(link('android', pag), /-0\.75\.0-android\.apk$/);
 assert.equal(link('linux', pag), rel.pagina);
-assert.match(link('launcher-windows', pag), /-Launcher-0\.75\.0-windows\.zip$/);
+assert.match(link('launcher-windows-zip', pag), /-Launcher-0\.75\.0-windows\.zip$/);
 assert.match(link('launcher-macos', pag), /-Launcher-0\.75\.0-mac\.tar\.gz$/);
 assert.match(link('launcher-linux', pag), /-Launcher-0\.75\.0-linux\.tar\.gz$/);
+// its committed manifest has the zip of the launcher under launcher.windows: the button keeps to the game installer
+const oud = { ...rel, launcher: { windows: rel.launcher['windows-zip'] } };
+assert.match(link('windows', downloadKnoppen(html, JSON.stringify(oud))), /0\.75\.0-windows-setup\.exe$/);
+assert.equal(link('launcher-windows-zip', downloadKnoppen(html, JSON.stringify(oud))), oud.launcher.windows);
+// since ADR 0127: the installer of the launcher first, the APK for Android, no game installer
+const nieuw = bouwManifest({
+  tag: 'v0.76.0',
+  datum: '2027-01-01',
+  assets: echt
+    .filter((n) => !n.endsWith('-windows-setup.exe'))
+    .concat('GDE-Groningen-Launcher-0.75.0-windows-setup.exe'),
+});
+const nu = downloadKnoppen(html, JSON.stringify(nieuw));
+assert.match(link('windows', nu), /-Launcher-0\.75\.0-windows-setup\.exe$/);
+assert.match(link('android', nu), /-android\.apk$/);
+assert.equal(nieuw.downloads.windows, nieuw.launcher.windows);
+assert.ok(html.indexOf('data-dl="launcher-linux"') < html.indexOf('Losse bestanden'));
+assert.ok(html.indexOf('data-dl="windows-zip"') > html.indexOf('Losse bestanden'));
 // a release without a launcher: the release page
 assert.equal(link('launcher-linux'), manifest.pagina);
 assert.match(
@@ -71,7 +89,7 @@ assert.match(
 // the overlay used by pages-deploy.yml on a site built from an older ref
 const over = downloadPage(html, JSON.stringify(rel));
 assert.ok(over.includes('rel="canonical"') && !over.includes('<!--GDE_SEO-->'));
-assert.match(link('windows-setup', over), /-0\.75\.0-windows-setup\.exe$/);
+assert.match(link('windows', over), /-0\.75\.0-windows-setup\.exe$/);
 assert.throws(() => downloadPage(html, JSON.stringify({ tag: 'v0.74.0' })), /Godot release/);
-assert.ok(downloadPage(html, '{}', { proef: true }).includes('data-dl="windows-setup"'));
+assert.ok(downloadPage(html, '{}', { proef: true }).includes('data-dl="windows"'));
 console.log('pages_downloadpagina_test: ok');

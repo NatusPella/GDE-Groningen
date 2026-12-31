@@ -65,14 +65,25 @@ public sealed class WorldIndex
     /// <summary>Reads tiles on all cores, in the order given.</summary>
     public static TileContent[] Read(IEnumerable<WorldTile> tiles) => [.. tiles.AsParallel().AsOrdered().Select(Read)];
 
-    public static TileContent Read(WorldTile tile)
+    private static byte[] Blob(WorldTile tile)
     {
         var blob = new byte[tile.Length];
-        using (var f = System.IO.File.OpenRead(tile.File))
-        {
-            f.Position = tile.Offset;
-            f.ReadExactly(blob);
-        }
+        using var f = System.IO.File.OpenRead(tile.File);
+        f.Position = tile.Offset;
+        f.ReadExactly(blob);
+        return blob;
+    }
+
+    /// <summary>Only the roads of a tile: for the whole province the rest was most of a gigabyte of garbage.</summary>
+    public static NavRow[] ReadRoads(WorldTile tile)
+    {
+        var tables = Gdt.ReadTile(Blob(tile), out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Roads));
+        return tables.TryGetValue(NavSection, out var nav) ? Rows(nav, tables.GetValueOrDefault(Gdt.Roads)) : [];
+    }
+
+    public static TileContent Read(WorldTile tile)
+    {
+        var blob = Blob(tile);
         var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(Gdt.Water) | Gdt.Section(JunctionSection) | Gdt.Section(Gdt.Roads));
         var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav, tables.GetValueOrDefault(Gdt.Roads)) : [];
         Point[][] buildings = [];
@@ -309,7 +320,7 @@ public sealed class ProvinceRouter : IRoutePlanner
         var seen = new HashSet<(long, long, long, long)>();
         // only the main rows of a tile stay, so the whole province is never in memory
         var perTile = index.Tiles.OrderBy(t => t.Key).AsParallel().AsOrdered()
-            .Select(t => WorldIndex.Read(t.Value).Roads.Where(r => r.Rank >= 2 || r.CyclePath).ToArray());
+            .Select(t => WorldIndex.ReadRoads(t.Value).Where(r => r.Rank >= 2 || r.CyclePath).ToArray());
         foreach (var tile in perTile)
             foreach (var row in tile)
                 if (seen.Add(NavGraph.SegmentKey(row.A, row.B)))

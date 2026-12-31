@@ -169,7 +169,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut, new RoadFit(area.Tiles.SelectMany(t => t.Buildings), area.Tiles.SelectMany(t => t.Water ?? []))), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt, ParkingData),
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut, new RoadFit(area.Tiles.SelectMany(t => t.Buildings), area.Tiles.SelectMany(t => t.Water ?? []))), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt, ParkingData, (x, y) => World.Terrain?.OnForecourt(x, y) == true),
             [.. area.Tiles.Where(t => !WorldIndex.InCore(t.Tile.I, t.Tile.J)).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 

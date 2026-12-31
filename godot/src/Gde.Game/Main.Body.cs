@@ -139,7 +139,12 @@ public partial class Main
     /// <summary>"Vastgelopen?" from the menu: the vehicle or the player goes to the closest road.</summary>
     private void Unstuck()
     {
-        if (Carried) return;
+        if (Carried || ShowStuckOffer()) return;
+        FreeMe();
+    }
+
+    private void FreeMe()
+    {
         if (MyVehicle is not null)
         {
             Send(new FreeVehicle(Me));

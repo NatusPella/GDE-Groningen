@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Vehicles;
 
 namespace Gde.Economy;
 
@@ -50,7 +51,7 @@ public sealed record StatRecorded(PlayerId Player, string Stat, int Count = 1) :
 public sealed record DistanceTravelled(PlayerId Player, string Trade, double Metres) : IEvent;
 public sealed record UnlockEarned(PlayerId Player, string Unlock) : IEvent;
 public sealed record VehicleParked(PlayerId Player, string Vehicle, WorldPos Where) : IEvent;
-public sealed record VehicleDamaged(PlayerId Player, string Vehicle, int Health, int Dents, bool FlatTyre, bool Lost) : IEvent;
+public sealed record VehicleDamaged(PlayerId Player, string Vehicle, int Health, int Dents, FlatWheel Flat, bool Lost) : IEvent;
 public sealed record StolenVehiclePawned(PlayerId Player, string VehicleClass) : IEvent;
 public sealed record AreaProgressed(PlayerId Player, string Area, double Fraction) : IEvent;
 public sealed record AreaConquered(PlayerId Player, string Area) : IEvent;

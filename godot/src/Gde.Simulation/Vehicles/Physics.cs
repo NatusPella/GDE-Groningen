@@ -10,7 +10,7 @@ internal static class Physics
     {
         var spec = v.Spec;
         var top = spec.TopSpeed;
-        if (v.FlatTyre) top *= 0.7;
+        if (v.FlatTyre) top *= spec.TwoWheeled ? Tyres.TwoWheelTopShare : Tyres.TopShare;
         if (spec.TwoWheeled && v.Health < 90) top *= 0.45 + 0.55 * (v.Health / 90);
         if (v.Input.Sprint && spec.Family == VehicleFamily.Bicycle) top *= spec.Electric ? 1.15 : 1.3;
         return top;
@@ -50,7 +50,7 @@ internal static class Physics
         var steerInput = v.Fallen ? 0 : input.Steer;
         var sprint = input.Sprint && spec.Family == VehicleFamily.Bicycle && top > spec.TopSpeed * 0.99;
         var accel = spec.Accel * load * (sprint ? 1.8 : 1);
-        var brakeMax = spec.Brake * load * (0.4 + 0.6 * grip) * (tanker ? TankerBrake / TankerAccel : 1);
+        var brakeMax = spec.Brake * load * (0.4 + 0.6 * grip) * (tanker ? TankerBrake / TankerAccel : 1) * (v.FlatTyre ? Tyres.BrakeShare : 1);
         var brake = input.Brake;
         var abs = Math.Abs(v.Speed);
         var handbrake = !boat && !bus && brake > 0 && abs > 9 && Math.Abs(steerInput) > 0.3;
@@ -82,9 +82,11 @@ internal static class Physics
             var drag = CoastDrag(v, abs) * dt;
             v.Speed = v.Speed > 0 ? Math.Max(0, v.Speed - drag) : Math.Min(0, v.Speed + drag);
         }
-        v.Speed = Math.Clamp(v.Speed, -top * ReverseFactor, top);
+        // a tyre that goes at speed: the car loses its pace on the rim instead of dropping to the new top at once
+        var most = v.FlatTyre ? Math.Max(top, abs - Tyres.EaseDown * dt) : top;
+        v.Speed = Math.Clamp(v.Speed, -most * ReverseFactor, most);
 
-        var pull = v.FlatTyre ? 0.12 * (v.Id.Value % 2 == 0 ? -1 : 1) * Math.Min(1, abs / 10) : 0;
+        var pull = Tyres.Pull(v.FlatWheel, spec.TwoWheeled, v.Speed, Math.Max(brake, against ? 1 : 0), grip, v.X, v.Y);
         var target = Math.Clamp(steerInput + pull, -1, 1);
         var returning = Math.Abs(target) < Math.Abs(v.Steer) || target * v.Steer < 0;
         var bike = spec.Family == VehicleFamily.Bicycle && !spec.Electric;

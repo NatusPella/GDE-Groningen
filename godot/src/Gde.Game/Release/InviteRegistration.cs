@@ -3,8 +3,9 @@ using Godot;
 namespace Gde.Game.Release;
 
 /// <summary>
-/// Linux has no installer: the unpacked game writes its own desktop file, only the real download and only for this
-/// user. Windows is registered by the installer (installer/gde.iss), macOS by the property list of the export.
+/// The game has no installer of its own (the launcher fetches it, or it is unpacked), so it registers gde:// itself:
+/// on Windows a key for this user, on Linux a desktop file; only the real download. macOS has it in the property list
+/// of the export.
 /// </summary>
 public static class InviteRegistration
 {
@@ -12,7 +13,13 @@ public static class InviteRegistration
 
     public static void Install()
     {
-        if (!OS.HasFeature("linux") || OS.HasFeature("android") || !OS.HasFeature("template") || !GamePaths.Packaged || DisplayServer.GetName() == "headless") return;
+        if (OS.HasFeature("android") || !OS.HasFeature("template") || !GamePaths.Packaged || DisplayServer.GetName() == "headless") return;
+        if (OperatingSystem.IsWindows())
+        {
+            InstallWindows(OS.GetExecutablePath().Replace('/', '\\'));
+            return;
+        }
+        if (!OS.HasFeature("linux")) return;
         // an AppImage runs from a mount that is gone afterwards: register the file itself
         var program = System.Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image ? image : OS.GetExecutablePath();
         if (InviteLink.DesktopEntry(program) is not { } entry) return;
@@ -26,6 +33,24 @@ public static class InviteRegistration
             OS.CreateProcess("xdg-mime", ["default", File, "x-scheme-handler/gde"]);
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning("gde:// registration failed: " + e.Message);
+        }
+    }
+
+    /// <summary>The newest start wins, so the link follows the version that is played.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void InstallWindows(string program)
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(InviteLink.WindowsKey);
+            key.SetValue("", "URL:GDE Groningen uitnodiging");
+            key.SetValue("URL Protocol", "");
+            using var command = key.CreateSubKey(@"shell\open\command");
+            command.SetValue("", InviteLink.WindowsCommand(program));
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             GD.PushWarning("gde:// registration failed: " + e.Message);
         }

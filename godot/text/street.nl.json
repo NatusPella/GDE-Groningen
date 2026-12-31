@@ -1,6 +1,4 @@
 {
-  "street.forecourt.name": "BAKKIE PRUT",
-  "street.forecourt.prices": "BAKKIE PRUT\nEuro 95   2,09\nDiesel    1,84\nBakkie    0,95\nEierbal   2,50",
   "street.take": "{action:foot_interact}: auto overnemen",
   "street.take.bike": "{action:foot_interact}: fiets pakken",
   "street.take.car": "{action:foot_interact}: auto openbreken",

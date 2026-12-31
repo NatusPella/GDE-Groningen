@@ -138,6 +138,7 @@ public partial class Main
         Rumble(happened);
         HandleStreet(happened);
         HandleMoves(happened);
+        TyreEvent(happened);
         StoryEvent(happened);
         HandlePolice(happened);
         LifeEvent(happened);

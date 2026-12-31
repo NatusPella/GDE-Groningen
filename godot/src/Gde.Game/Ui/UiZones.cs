@@ -47,6 +47,8 @@ public static partial class UiZones
         content.GetParent()?.RemoveChild(content);
         var plate = content as PanelContainer ?? UiTheme.Card(content);
         plate.MouseFilter = Control.MouseFilterEnum.Ignore;
+        // a plate in a zone is a card like any other: what stands in the world or floats over it keeps clear
+        plate.AddToGroup(Panels);
         plate.SizeFlagsHorizontal = box.SizeFlagsHorizontal;
         box.AddChild(new Follow(plate, shown ?? (() => content.Visible)) { Name = "follow" });
         box.AddChild(plate);

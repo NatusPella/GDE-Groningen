@@ -19,7 +19,7 @@ platformworkflows, audits, beeld- en meetmachines staat, hoort bij het JavaScrip
 | `godot-beelden.yml` | push naar `ci/godot-beeld-*`; met de hand (pas op `main`) | screenshots van de Godot-port onder Xvfb, artifact `godot-beelden` | ca. 60 min (27-12) |
 | `godot-release.yml` | tag `vX.Y.Z` (of `-proef.N`), push naar `ci/godot-release-proef`, met de hand (pas op `main`) | release van de Godot-port, zie "Godot-port" | droogloop eerst op 27-12; publiceren nog nooit gedraaid |
 | `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS, Android) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
-| `godot-rook.yml` | push naar `ci/godot-android-proef`; met de hand (pas op `main`) | rooktest van de pakketten: Windows (zip en installer), Linux, macOS, de launchers en de Android-APK in een emulator; artifacts `rook-*` (3 dagen) | nog niet gedraaid |
+| `godot-rook.yml` | push naar `ci/godot-android-proef`; met de hand (pas op `main`) | rooktest van de pakketten: Windows (zip), Linux, macOS, de launchers en de Android-APK in een emulator; artifacts `rook-*` (3 dagen) | nog niet gedraaid |
 | `pages-deploy.yml`, `pages.yml` | met de hand | publicatie van de webversie en de marketingpagina | zie RELEASEN.md |
 
 ## Limieten en beleid
@@ -121,15 +121,15 @@ staan in de Actions-cache (sleutel: de wereld, de code die de baker compileert v
 **Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`. Poorten:
 versie uit `godot/VERSION` (gelijk in `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
 een Android-preset, `release/gate-bewijs.json` van `scripts/release/godot_gate.mjs` en de eigenaar-review en de
-Godot-tests. Daarna: wereld, pakketten, Windows-installer, APK, Nederlandse notities (`release_notes.mjs --godot`),
+Godot-tests. Daarna: wereld, pakketten, launcher met zijn Windows-installer, APK, Nederlandse notities (`release_notes.mjs --godot`),
 `SHA256SUMS.txt`, pre-release met `gde-world.tgz`, `update/latest.json`, comment op #116. Draaiboek:
 [RELEASEN.md](RELEASEN.md).
 
-- **Bestanden:** `GDE-Groningen-X.Y.Z-windows-setup.exe` en `-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`, `-android.apk`
+- **Bestanden:** `GDE-Groningen-Launcher-X.Y.Z-windows-setup.exe`, `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`, `-android.apk`
   en `-android-audio.zip`, de serverzips en de gegevens in `-data-1.zip` en `-data-2.zip` (voor elk systeem gelijk). Geen
   portable, geen Pages, niet ondertekend (macOS ad hoc), behalve de APK.
-- **Installer:** Inno Setup op de Windows-runner (`godot/installer/gde.iss`; ontbreekt Inno, dan via Chocolatey), met een
-  stille installatie en verwijdering als rookproef.
+- **Installer:** alleen voor de launcher (ADR 0127): Inno Setup op de Windows-runner (`godot/installer/launcher.iss`;
+  ontbreekt Inno, dan via Chocolatey), met stil installeren, eroverheen installeren en verwijderen als rookproef.
 - **Android (ADR 0113):** `package.sh --preset=Android`. De sleutel komt uit environment `release` (dezelfde geheimen als
   de JavaScript-APK); zonder sleutel een debug-APK, en die weigert een echte release.
 - **Grootte:** met de gegevens erin is een pakket ca. 3,1 GB (27-12) en GitHub weigert een bijlage vanaf 2 GiB. Daarom

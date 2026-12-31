@@ -43,11 +43,12 @@ void gde_grass_detail(vec2 p, float pixel, inout vec3 colour) {
     // fluffy clumps of one to three metres
     float clump = gde_ground_noise(p * 0.55) * 0.55 + gde_ground_noise(p * 1.45 + 9.0) * 0.45;
     colour *= 1.0 + (clump - 0.5) * 0.55 * gde_seen(1.2, pixel);
-    // blades: short strokes that lie differently from patch to patch
+    // blades: short strokes that lie differently from patch to patch, 17 to the metre across: gone before a pixel holds
+    // one of them, else the grass sparkles as soon as the camera moves
     float lie = gde_ground_noise(p * 0.3) * 6.0;
     vec2 along = vec2(cos(lie), sin(lie));
     float blade = gde_ground_noise(vec2(dot(p, along) * 4.0, dot(p, vec2(-along.y, along.x)) * 17.0));
-    colour *= 1.0 + (blade - 0.5) * 0.7 * gde_seen(0.12, pixel);
+    colour *= 1.0 + (blade - 0.5) * 0.7 * gde_seen(0.07, pixel);
 }
 
 // the drains and wheel tracks of pasture, running along the parcel (rows.y across)
@@ -127,7 +128,7 @@ void gde_green_ground(vec3 rgb, vec2 p, vec2 rows, float close_up, inout vec3 co
     colour = mix(colour, vec3(0.147, 0.102, 0.058) * (0.85 + 0.3 * n3), worn * 0.8);
     if (k.w > 0.0) {
         float leaves = smoothstep(0.4, 0.75, gde_ground_noise(p * 0.3 + 70.0) * 0.6 + gde_ground_noise(p * 2.1) * 0.4) * k.w;
-        colour = mix(colour, vec3(0.078, 0.06, 0.022) * (0.7 + 0.6 * gde_fract_hash(floor(p * 7.0))), leaves * 0.65);
+        colour = mix(colour, vec3(0.078, 0.06, 0.022) * (0.7 + 0.6 * mix(0.5, gde_fract_hash(floor(p * 7.0)), gde_seen(0.14, pixel))), leaves * 0.65);
     }
     // mowing stripes of 5 m, gone where they would shimmer
     float turn = gde_fract_hash(floor(p / 250.0)) * 3.14;

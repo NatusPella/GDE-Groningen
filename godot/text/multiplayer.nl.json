@@ -27,7 +27,7 @@
   "multiplayer.bad_address": "Dit is geen geldig adres.",
   "multiplayer.bad_code": "Een kamercode heeft zes letters en cijfers.",
   "multiplayer.kicked": "Je bent uit deze sessie verwijderd. Over tien minuten kun je weer meedoen.",
-  "multiplayer.ended": "De sessie is afgelopen.",
+  "multiplayer.ended": "De sessie is afgelopen. Je speelt nu alleen verder.",
   "multiplayer.vote.title": "Stemmen",
   "multiplayer.wait.ask": "{0} is weggevallen. Samen even wachten?",
   "multiplayer.wait.held": "We wachten op {0}, de wereld staat stil. Toch verder spelen?",

@@ -22,7 +22,13 @@ public sealed record Deed(string Label, string Icon, Action Press, bool Primary 
 /// <summary>Something tried on that is not yet paid; pressing it hangs it back.</summary>
 public sealed record Bon(string Name, PersonStyle Look, Crop Crop, long Price, Action Remove);
 
-public sealed record Rack(IReadOnlyList<Card> Cards, IReadOnlyList<Swatch> Swatches, IReadOnlyList<Deed> Deeds, IReadOnlyList<Bon> Bons, string Note = "");
+/// <summary>A tab over the rack that shows part of what hangs there.</summary>
+public sealed record Filter(string Name, bool Chosen, Action Pick);
+
+public sealed record Rack(IReadOnlyList<Card> Cards, IReadOnlyList<Swatch> Swatches, IReadOnlyList<Deed> Deeds, IReadOnlyList<Bon> Bons, string Note = "")
+{
+    public IReadOnlyList<Filter> Filters { get; init; } = [];
+}
 
 /// <summary>
 /// The closet, the clothes shop and the barber: the figure in a mirror, the places on it beside it and what fits
@@ -37,6 +43,14 @@ public abstract class FigurePages(WardrobeSystem wardrobe, Func<TextKey, string>
     protected WardrobeCatalog Catalog => wardrobe.Catalog;
 
     public Action<ICommand>? Send { get; set; }
+
+    /// <summary>The chosen tab (<see cref="ClothingRules.Cuts"/>): only what this screen shows, nothing that is saved.</summary>
+    protected string Cut { get; private set; } = ClothingRules.Cuts[0];
+
+    protected bool InCut(string piece) => Catalog.Parse(piece) is { } p && ClothingRules.InCut(p.Item, Cut);
+
+    protected IReadOnlyList<Filter> Cuts() =>
+        [.. ClothingRules.Cuts.Select(c => new Filter(T("wardrobeui.cut." + c), c == Cut, () => Cut = c))];
 
     /// <summary>The money in the header, or null where nothing is sold.</summary>
     public virtual long? Money => null;

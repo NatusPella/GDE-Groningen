@@ -402,6 +402,7 @@ public partial class Main
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
         var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
+        SeeOverBank(pivot, delta);
         _followShown = _camera.Position;
         // pulled in by a wall the camera looks less far ahead, or the player would drop out of the picture
         var reach = scenic && !(_sitting || garaged) ? rig.ScenicAhead(_driving) * Math.Clamp(_camera.Position.DistanceTo(pivot) / Math.Max(arm, 0.1), 0, 1) : rig.Ahead;
@@ -412,6 +413,31 @@ public partial class Main
         if (Drunk > 0.005)
             _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
+    }
+
+    private float _bankLift;
+
+    // a swimmer lies below the street: from just over the water the bank or the quay stands between, so the camera
+    // goes up until it looks over the edge of it
+    private void SeeOverBank(Vector3 pivot, double delta)
+    {
+        var at = _camera!.Position;
+        var lift = 0f;
+        if (!_driving && _swimLevel is not null)
+        {
+            var terrain = _session.World.Terrain!;
+            var samples = new float?[8];
+            for (var i = 0; i < samples.Length; i++)
+            {
+                var p = pivot.Lerp(at, (i + 1f) / samples.Length);
+                double x = p.X + _originX, y = p.Z + _originY;
+                if (!terrain.IsDeepWater(x, y)) samples[i] = (float)terrain.TerrainHeight(x, y);
+            }
+            var height = Gde.Game.Driving.BankSight.Height(pivot.Y, (float)terrain.TerrainHeight(at.X + _originX, at.Z + _originY), samples, new Vector2(at.X - pivot.X, at.Z - pivot.Z).Length());
+            lift = Math.Max(0, height - at.Y);
+        }
+        _bankLift += (lift - _bankLift) * (float)(1 - Math.Exp(-(lift > _bankLift ? 8 : 3) * delta));
+        if (_bankLift > 0.001f) _camera.Position = Unblocked(pivot, at + Vector3.Up * _bankLift);
     }
 
     private const float CloseArm = 1.6f;

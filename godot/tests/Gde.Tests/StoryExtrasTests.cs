@@ -53,6 +53,15 @@ public static class StoryExtrasTests
     }
 
     [Test]
+    public static void UnderWayFarFromTheGoalIsNotStuck()
+    {
+        var watch = new StallWatch();
+        // riding away from a goal 1.5 km off, to a race say
+        for (var second = 1; second < 600; second++)
+            Check.Equal(StallAction.None, watch.Step(1, "M01:0", second * 4, 0, false, true, 1500 + second * 4, false));
+    }
+
+    [Test]
     public static void HandsOffNeverCountsAsStuck()
     {
         var watch = new StallWatch();

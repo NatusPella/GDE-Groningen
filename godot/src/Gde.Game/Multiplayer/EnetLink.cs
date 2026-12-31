@@ -14,6 +14,8 @@ public sealed class EnetLink : IDisposable
     public const int DefaultPort = 24640;
     private const int PortTries = 4, Channels = 1;
     private const ulong GoodbyeMs = 250;
+    // below ENet's datagram of 1392 bytes with room for its own headers
+    private const int OneDatagram = 1300;
 
     // turns an address into a number that says nothing outside this run
     private static readonly byte[] Salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
@@ -129,9 +131,12 @@ public sealed class EnetLink : IDisposable
 
         public long Source { get; } = BitConverter.ToInt64(HMACSHA256.HashData(Salt, Encoding.ASCII.GetBytes(peer.GetRemoteAddress())));
 
+        // Unsequenced: ENet throws away a sequenced packet that arrives after a later one. With the jitter of a real
+        // line that lost nearly every piece of the shared save, which then never arrived. Gde.Net puts things in order
+        // itself. ENet can only do this for what fits in one datagram; larger packets (snapshots) stay sequenced.
         public bool Send(ReadOnlySpan<byte> data) =>
             !_closed && peer.GetState() == ENetPacketPeer.PeerState.Connected &&
-            peer.Send(0, data.ToArray(), (int)ENetPacketPeer.FlagUnreliableFragment) == Error.Ok;
+            peer.Send(0, data.ToArray(), (int)(data.Length <= OneDatagram ? ENetPacketPeer.FlagUnsequenced : ENetPacketPeer.FlagUnreliableFragment)) == Error.Ok;
 
         public bool TryReceive(out byte[] data) => Inbox.TryDequeue(out data!);
 
