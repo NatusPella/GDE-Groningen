@@ -188,6 +188,8 @@ public partial class Main
                 ["streetDensity"] = o.StreetDensity.ToString(), ["textSize"] = o.TextSize.ToString(),
             },
             ["frameTimes"] = _frameHistory.Summary(),
+            // where the time of this start went (user://laadtijden.log)
+            ["loading"] = new JsonArray([.. LoadClock.Lines.Select(l => (JsonNode)l.Trim())]),
             ["errors"] = ProblemReport.Errors(lines, System.Environment.UserName, scrubber),
         };
     }

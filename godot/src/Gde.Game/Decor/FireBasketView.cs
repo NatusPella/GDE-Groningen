@@ -46,7 +46,7 @@ public sealed partial class FireBasketView(GameSession session, CharacterRendere
     private double _wait, _time;
     private ArrayMesh? _basket, _crate;
 
-    private static bool Low => RenderEffects.Level == QualityName.Laag || OS.HasFeature("mobile");
+    private static bool Low => RenderEffects.Level == QualityName.Laag || Device.Phone || OS.HasFeature("mobile");
 
     /// <summary>The film of this player leaves people out who stand in its picture.</summary>
     public Func<WorldPos, bool> Hidden = _ => false;
