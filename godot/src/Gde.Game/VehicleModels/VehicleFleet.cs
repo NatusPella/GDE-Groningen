@@ -42,8 +42,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private const float FlatRoll = 0.035f, FlatSag = 0.035f;
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, bool Flat, string? Look = null, string? Plate = null, bool? Crewed = null, PlayerId?[]? Aboard = null, bool DriverOut = false);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, string? Look = null, string? Plate = null, bool? Crewed = null, PlayerId?[]? Aboard = null, bool DriverOut = false);
 
     private sealed class Batch
     {
@@ -90,8 +89,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, bool flat = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, flat, look, plate, crewed, aboard, driverOut);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, look, plate, crewed, aboard, driverOut);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -236,12 +235,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 pose.Basis *= new Basis(Vector3.Back, (float)(wake * 0.6 + Wind * 0.05 * small * Math.Sin(phase)));
                 pose.Basis *= new Basis(Vector3.Back, afloat.Roll + 0.012f * MathF.Sin(phase * 0.8f)) * new Basis(Vector3.Right, -afloat.Pitch);
             }
-            // a flat tyre: the body hangs towards one front corner, left or right by the number of the vehicle (flatlook.js)
-            if (now.Flat && !spec.TwoWheeled)
-            {
-                pose.Basis *= new Basis(Vector3.Right, (id & 1) == 0 ? FlatRoll : -FlatRoll);
-                pose.Origin += Vector3.Down * FlatSag;
-            }
+            // a flat tyre: the body hangs to that corner (FlatLook) and the rim thumps once a turn under way
+            if (Models.Flat(now.Lights) is var flat and not FlatWheel.None) pose *= FlatLook.Lean(flat, spec.TwoWheeled, turned, now.Speed);
             multimesh.SetInstanceTransform(batch.Count, pose);
             _insides.Add(id, spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance,
                 !spec.TwoWheeled && Gde.Traffic.Occupants.Passengers(now.Who.Seed != 0 ? now.Who.Seed : id, spec) > 0);

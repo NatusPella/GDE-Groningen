@@ -73,6 +73,10 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return IsGreen(x, y) || !IsBuiltUp(x, y) ? Surface.Grass : Surface.Road;
     }
 
+    /// <summary>From the carriageway onto the pavement of a built up area.</summary>
+    public bool Kerb(double fromX, double fromY, double x, double y) =>
+        !RoadAt(x, y).Road && RoadAt(fromX, fromY).Road && WaterAt(x, y) is null && !IsGreen(x, y) && IsBuiltUp(x, y);
+
     public GroundKind KindAt(double x, double y)
     {
         var road = RoadAt(x, y);

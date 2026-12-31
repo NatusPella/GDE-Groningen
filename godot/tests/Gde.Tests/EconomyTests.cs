@@ -192,7 +192,7 @@ public static class EconomyTests
         Check.That(w.Economy.Garage.Find(One, "politie") is not null, "unlocked vehicle not given");
         w.Do(new UpgradeVehicleCommand(One, "mug", "turbo"));
         Check.Equal(2600L, w.Money(One));
-        w.Happen(new VehicleDamaged(One, "mug", 50, 1, true, false));
+        w.Happen(new VehicleDamaged(One, "mug", 50, 1, Gde.Vehicles.FlatWheel.FrontLeft, false));
         w.Do(new RepairVehicleCommand(One, "mug"));
         Check.Equal(2600L - 85, w.Money(One));            // 50 x 1.2 + 10, plus 15 for the tyre
         w.Happen(new VehicleParked(One, "mug", new WorldPos(5000, 0)));

@@ -124,13 +124,14 @@ public sealed partial class VehicleSystem
             foreach (var v in _vehicles)
             {
                 if (v.FlatTyre || v.Wrecked || v.Driver is null || Math.Abs(v.Speed) < SpikeMinSpeed || v.Spec.Flies
-                    || v.Spec.Family is VehicleFamily.Boat or VehicleFamily.Bus or VehicleFamily.Trailer) continue;
+                    || !Tyres.Has(v.Spec)) continue;
                 double dx = v.X - strip.X, dy = v.Y - strip.Y;
                 if (Math.Abs(dx * cos + dy * sin) > SpikeDepth + v.Spec.Length / 2 || Math.Abs(-dx * sin + dy * cos) > SpikeSpan / 2) continue;
                 // glass is luck, and the wreck it came from does not count; one roll a second of driving over it
                 if (strip.Glass && (context.Tick % 30 != 0 || context.Random.NextDouble() >= GlassBite)) continue;
-                v.FlatTyre = true;
-                context.Publish(new TyrePunctured(v.Id));
+                // the end that rolled into it, on the side the strip reaches furthest
+                var across = (strip.Y - v.Y) * Math.Cos(v.Heading) - (strip.X - v.X) * Math.Sin(v.Heading);
+                Puncture(v, Tyres.At(v.Speed >= 0, !v.Spec.TwoWheeled && across > 0), context);
             }
         }
     }

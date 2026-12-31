@@ -411,7 +411,7 @@ public static class Models
         // every channel a whole number below 2^24, so a float keeps it exactly (vehicle_vertex.gdshaderinc)
         var broken = (int)Broken(lights);
         var (turned, wheel) = (Turned(spin), Wheel(steer));
-        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8),
+        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8) + 2097152 * (int)Flat(lights),
             wheel + 256 * (loose & 255) + 65536 * (broken & 255), ((int)lights & 0xfff) + 1 + 4096 * (arm & 4095));
     }
 
@@ -419,6 +419,13 @@ public static class Models
     public static VehicleLights With(VehicleLights lights, LampParts broken) => lights | (VehicleLights)((int)broken << 16);
 
     public static LampParts Broken(VehicleLights lights) => (LampParts)(((int)lights >> 16) & (int)LampParts.All);
+
+    /// <summary>The flat tyre rides along in the lights too, above the broken lamps.</summary>
+    public static VehicleLights With(VehicleLights lights, FlatWheel flat) => lights | (VehicleLights)((int)flat << FlatShift);
+
+    public static FlatWheel Flat(VehicleLights lights) => (FlatWheel)(((int)lights >> FlatShift) & 7);
+
+    private const int FlatShift = 28;
 
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
     public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);
