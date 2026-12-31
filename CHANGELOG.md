@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuw: een echte lekke band. Na een harde klap (vanaf ongeveer 43 km/u), een stoeprand met volle vaart of glijdend, een spijkermat of glas gaat het wiel op die hoek lek: de auto hangt scheef, de band staat plat, onder het rijden vliegen er vonken en blijft er een kras achter, je hoort het klapperen en schuren, en het stuur trekt onrustig (erger bij remmen en op glad of zacht). De topsnelheid zakt, maar je kunt blijven rijden. Rustig rijden kost nooit een band. Laat hem maken bij de garage (€15 voor een auto, €3 voor fiets of brommer, plus de andere schade). Verkeer en politie krijgen er geen; een auto die je van ze overneemt wel. Samen spelen: de lekke band is van de wereld, iedereen ziet hetzelfde wiel en de vonken, de bestuurder voelt het meteen, en repareren doet en betaalt de eigenaar van het voertuig.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.

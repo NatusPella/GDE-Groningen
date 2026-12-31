@@ -208,11 +208,11 @@ public partial class Main
             var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
-                (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
+                (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.With(Models.Damage(v) | LampsOf(v), v.FlatWheel) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
                 two && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at), flat: v.FlatTyre,
+                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
                 look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"),
                 // somebody drives a passing car and a ridden one; one that rolls on by itself is empty
                 crewed: v.Passing || v.Driver is not null, aboard: v.Occupants);

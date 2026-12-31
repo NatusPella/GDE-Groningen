@@ -95,7 +95,7 @@ public static class StarterCarTests
     {
         var (session, _) = NewGame();
         var car = session.Vehicles.Vehicles.First(v => v.Spec.Id == Car);
-        session.Simulation.Publish(new VehicleDamaged(Me, Car, 0, 3, true, true));
+        session.Simulation.Publish(new VehicleDamaged(Me, Car, 0, 3, Gde.Vehicles.FlatWheel.RearRight, true));
         session.Vehicles.Remove(car.Id);
         Run(session);
         Check.That(session.Economy.Garage.Find(Me, Car)!.Lost, "still written off");

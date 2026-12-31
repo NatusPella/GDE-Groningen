@@ -28,7 +28,10 @@ void vertex() {
 	int packed = int(s.a + 0.5);
 	lights = (packed % 4096) - 1;
 	// the wheel angle over two turns, the wear and the high bits of the broken lamps
-	int turning = int(s.g + 0.5);
+	// no half added here: with a flat tyre the number passes 2^23, where that would round up
+	int turning = int(s.g + 0.25);
+	// the flat tyre, one to four: bit 0 of one less is the right side, bit 1 the rear
+	int flat_wheel = turning / 2097152;
 	wear = (turning / 1024) % 128;
 	float spin = float(turning % 1024) / 1024.0 * 4.0 * PI;
 	float arm = float((packed / 4096) % 64) * 0.012;
@@ -42,7 +45,7 @@ void vertex() {
 	int steering = int(s.b + 0.5);
 	int packed_parts = (steering / 256) % 256;
 	float steer = float(steering % 256 - 128) / 80.0;
-	broken = steering / 65536 + 256 * (turning / 131072);
+	broken = steering / 65536 + 256 * ((turning / 131072) % 16);
 	int loose = packed_parts % 16;
 	// how far the doors of a bus are open, in sixteenths
 	float open = float(packed_parts / 16) / 15.0;
@@ -105,6 +108,10 @@ void vertex() {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;
 		vec3 n = NORMAL;
+		// the wheels of a two wheeler stand in the middle, so there the side says nothing
+		bool two_wheels = abs(VERTEX.x) < 0.2;
+		bool flat_here = flat_wheel > 0 && motion <= 2 && (pivot.z > 0.0) == (flat_wheel <= 2)
+				&& (two_wheels || (VERTEX.x < 0.0) == ((flat_wheel - 1) % 2 == 1));
 		if (motion <= 2) {
 			p.yz = turn(p.yz, spin);
 			n.yz = turn(n.yz, spin);
@@ -121,6 +128,19 @@ void vertex() {
 		}
 		VERTEX = pivot + p;
 		NORMAL = n;
+		if (flat_wheel > 0 && motion <= 2) {
+			// take the lean of the body back out of the wheel, so it stays on the road (FlatLook.cs)
+			float roll = two_wheels ? 0.0 : ((flat_wheel - 1) % 2 == 1 ? 0.075 : -0.075);
+			float pitch = (two_wheels ? 0.04 : 0.034) * (flat_wheel <= 2 ? 1.0 : -1.0);
+			VERTEX.y += (two_wheels ? 0.035 : 0.05) - VERTEX.x * sin(roll) + pivot.z * sin(pitch);
+			if (flat_here) {
+				// the tyre gives way: squashed flat on the road, bulging, the wheel down on its rim
+				float radius = pivot.y;
+				float low = clamp((-p.y / radius - 0.3) / 0.3, 0.0, 1.0);
+				VERTEX.x += two_wheels ? VERTEX.x * 1.2 * low : sign(VERTEX.x) * 0.045 * low;
+				VERTEX.y += max(0.0, -0.58 * radius - p.y) - 0.42 * radius;
+			}
+		}
 	}
 	if (part == 6) {
 		// the landing gear folds up into the belly
