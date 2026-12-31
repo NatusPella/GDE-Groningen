@@ -52,7 +52,7 @@ fi
 if [ "$release" = 1 ] && [ "$DRY_RUN" != 1 ]; then
     build="$out/release"
     rm -rf "$build/bin"
-    mkdir -p "$build/bin" "$build/pack"
+    mkdir -p "$build/bin" "$build/pack" "$GODOT_DIR/data"
     for link in "data-src:$GODOT_DIR/data-src" "text:$GODOT_DIR/text" "game:$REPO_DIR/game" "data:$GODOT_DIR/data"; do
         [ -e "$build/pack/${link%%:*}" ] && continue
         if [ "$GDE_OS" = windows ]; then
