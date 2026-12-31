@@ -217,6 +217,16 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void ReadsAReleaseListOfSeveralMegabytes()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Server.Files["releases"] = [.. rig.Server.Files["releases"], .. Enumerable.Repeat((byte)' ', 3 * 1024 * 1024)];
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal(1, rig.Core.Releases.Count);
+    }
+
+    [Test]
     public static void InstallsVersionsSideBySideAndSharesEqualData()
     {
         using var rig = new Rig();

@@ -17,6 +17,8 @@ public sealed class LauncherException(string reason, Exception? inner = null) : 
 public sealed class Downloads(Origin origin) : IDisposable
 {
     private const int SmallMax = 2 * 1024 * 1024;
+    // the list grows by some 25 kB with every release: at 100 releases it is past 2 MB
+    public const int ListMax = 32 * 1024 * 1024;
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(60);
 
     private readonly HttpClient _client = Client();
@@ -47,7 +49,7 @@ public sealed class Downloads(Origin origin) : IDisposable
     }
 
     /// <summary>A small file: the release list, the checksums, launcher.json.</summary>
-    public async Task<string> Text(Uri url, CancellationToken cancel = default)
+    public async Task<string> Text(Uri url, CancellationToken cancel = default, int max = SmallMax)
     {
         try
         {
@@ -56,7 +58,7 @@ public sealed class Downloads(Origin origin) : IDisposable
             if (answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new LauncherException("limit");
             answer.EnsureSuccessStatusCode();
             var bytes = new MemoryStream();
-            await Copy(answer, bytes, SmallMax, null, cancel).ConfigureAwait(false);
+            await Copy(answer, bytes, max, null, cancel).ConfigureAwait(false);
             return Encoding.UTF8.GetString(bytes.ToArray());
         }
         catch (Exception e) when (Network(e, cancel))
