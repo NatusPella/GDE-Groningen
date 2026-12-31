@@ -198,6 +198,8 @@ public sealed class FigurePack
         into.Shoulders([.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)], "body");
         foreach (var (id, _, _) in worn.Where(w => w.Id.StartsWith("rugzak", StringComparison.Ordinal) || w.Id == "schoudertas"))
             into.Straps(id, [.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)]);
+        // the strings of the apron stood out from the body as sticks: the same
+        if (worn.Any(w => w.Id == "schort")) into.Straps("schort", [.. worn.Where(w => w.Item.Slot is "top" or "outer" && w.Id != "schort").Select(w => w.Id)]);
 
         var frame = _frames[rig].GetValueOrDefault(headId);
         foreach (var (id, item, _) in worn)
@@ -234,6 +236,7 @@ public sealed class FigurePack
             into.AnklesInside(trousers.Id, ["body", .. worn.Where(w => w.Item.Slot == "shoes").Select(w => w.Id)]);
         // last: the steps above read which bone carries a vertex
         into.Drape([.. worn.Where(w => w.Item.Slot is "outer" or "top" or "bottom").Select(w => w.Id)], female);
+        into.Silhouette(female);
         return into.Build();
     }
 
@@ -284,8 +287,10 @@ public sealed class FigurePack
         if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
         // every one of them has trousers or a skirt over the hips: any skin there is skin that comes through
         into.HideHips(who.Female);
+        into.HideUnderwear();
         into.Shoulders(["body"]);
         into.Drape(["body"], who.Female);
+        into.Silhouette(who.Female);
         return into.Build();
     }
 
@@ -606,6 +611,25 @@ public sealed class FigurePack
             }
         }
 
+        /// <summary>
+        /// A baked person in long trousers still has their underwear on under them, which came through the seat as white or
+        /// black patches. It is the cloth round the hips that is neither on the legs below nor on the trunk above.
+        /// </summary>
+        public void HideUnderwear()
+        {
+            if (Chunk("body") is not { } body) return;
+            (float, float, float) Colour_(int v) => (_colors[v * 4], _colors[v * 4 + 1], _colors[v * 4 + 2]);
+            var mine = Enumerable.Range(body.FirstVertex, body.Vertices).Where(v => (int)_colors[v * 4 + 3] == Colour).ToList();
+            var legs = mine.Where(v => Heaviest(v) is ThighL or ThighR && At(v).Y is > 0.45f and < 0.7f).Select(Colour_).ToHashSet();
+            // bare legs: a skirt or shorts, which are what is on the hips
+            if (legs.Count == 0) return;
+            var trunk = mine.Where(v => Heaviest(v) is > Hips and <= Chest).Select(Colour_).ToHashSet();
+            bool Under_(int v) => (int)_colors[v * 4 + 3] == Colour && At(v).Y is > 0.7f and < 0.93f && Heaviest(v) is Hips or ThighL or ThighR
+                && !legs.Contains(Colour_(v)) && !trunk.Contains(Colour_(v));
+            for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
+                if (Under_(_indices[i]) && Under_(_indices[i + 1]) && Under_(_indices[i + 2])) _indices[i + 1] = _indices[i + 2] = _indices[i];
+        }
+
         /// <summary>Keeps ankle and shoe collar inside the hem of a long trouser leg.</summary>
         public void AnklesInside(string trousers, IEnumerable<string> inner)
         {
@@ -673,23 +697,34 @@ public sealed class FigurePack
                         (left, right) = (MathF.Min(left, _positions[v * 3 + 2]), MathF.Max(right, _positions[v * 3 + 2]));
             if (left >= right) return;
             var middle = (left + right) / 2;
-            var end = (right - left) / 2 + Cap;
-            var neck = end * 0.55f;
-            // the bake runs the trunk of a top up round the neck as a high closed collar: it is summer
+            var half = (right - left) / 2;
+            var end = half + Cap;
+            // the bake runs the trunk of a top up round the neck as a high closed collar: it is summer. A round collar at
+            // the base of the neck: the shoulders stay covered and the neck is not a stalk
             foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
                 for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
-                    if (Heaviest(v) is Chest or Chest + 1 && (int)_colors[v * 4 + 3] != Skin && _positions[v * 3 + 1] > Neckline) _positions[v * 3 + 1] = Neckline;
+                {
+                    if (Heaviest(v) is not (Chest or Chest + 1) || (int)_colors[v * 4 + 3] == Skin) continue;
+                    var y = MathF.Min(_positions[v * 3 + 1], Neckline);
+                    _positions[v * 3 + 1] = y > ShoulderHigh ? y + (y - ShoulderHigh) * Raise : y;
+                }
             foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source) || c.Source == under))
                 for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
                 {
                     if (Heaviest(v) is not (ArmL or ArmR)) continue;
                     var at = At(v);
                     // the elbow is further down
-                    if (at.Y < ShoulderHigh - 0.07f) continue;
+                    if (at.Y < ShoulderLow) continue;
                     var side = MathF.Sign(at.Z - middle);
-                    var out_ = MathF.Min(MathF.Abs(at.Z - middle), end);
-                    var roof = out_ <= neck ? NeckHigh : NeckHigh + (out_ - neck) / (end - neck) * (ShoulderHigh - NeckHigh);
-                    _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.003f);
+                    // the skin stays a little inside the sleeve that is over it
+                    var inside = (int)_colors[v * 4 + 3] == Skin || chunk.Source == under && !sources.Contains(under) ? 0.009f : 0;
+                    var out_ = MathF.Min(MathF.Abs(at.Z - middle), end - inside);
+                    // the top of the sleeve runs on from the slope of the shoulder and rounds off: a flat cap on top of
+                    // the arm stuck out as a little wing
+                    var roof = out_ <= half * 0.64f ? NeckHigh
+                        : out_ <= half * 0.95f ? NeckHigh + (ShoulderHigh - NeckHigh) * (out_ - half * 0.64f) / (half * 0.31f)
+                        : ShoulderHigh + (CapLow - ShoulderHigh) * (out_ - half * 0.95f) / (end - half * 0.95f);
+                    _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.004f - inside);
                     _positions[v * 3 + 2] = middle + side * out_;
                 }
         }
@@ -724,15 +759,51 @@ public sealed class FigurePack
             }
 
             var cut = new List<int>();
+            var rug = bag.StartsWith("rugzak", StringComparison.Ordinal);
+            var cloth = -1;
             for (var i = chunk.FirstIndex; i + 2 < end; i += 3)
                 if (straps.Contains(Root(At(_indices[i]))))
                 {
-                    Cut(_indices[i], _indices[i + 1], _indices[i + 2], cut, 0);
+                    cloth = _indices[i];
+                    // the loops of a backpack are baked round a wider chest and came out in shreds: new bands are laid below
+                    if (!rug) Cut(_indices[i], _indices[i + 1], _indices[i + 2], cut, 0);
                     _indices[i + 1] = _indices[i + 2] = _indices[i];
                 }
             foreach (var v in cut.Distinct()) Lay(v, covers);
+            if (rug && cloth >= 0) Bands(cloth, covers, cut);
             _chunks.Add(new FigureChunk(bag + "-straps", 0, 0, _indices.Count, cut.Count));
             _indices.AddRange(cut);
+        }
+
+        // two bands from the top of the pack over the shoulders and down the chest, in the colour of the old ones
+        private void Bands(int cloth, List<FigureChunk> covers, List<int> into)
+        {
+            const float Middle = -0.004f, Apart = 0.118f, Half = 0.019f;
+            (float X, float Y)[] way = [(-0.2f, 1.34f), (-0.12f, 1.43f), (-0.02f, 1.465f), (0.07f, 1.47f), (0.15f, 1.46f), (0.22f, 1.41f), (0.25f, 1.33f), (0.25f, 1.24f), (0.25f, 1.16f)];
+            foreach (var side in (float[])[-1, 1])
+            {
+                var last = -1;
+                for (var i = 0; i < way.Length - 1; i++)
+                    for (var step = i == 0 ? 0 : 1; step <= 4; step++)
+                    {
+                        float t = step / 4f, x = way[i].X + (way[i + 1].X - way[i].X) * t, y = way[i].Y + (way[i + 1].Y - way[i].Y) * t;
+                        var first = _positions.Count / 3;
+                        foreach (var edge in (float[])[-Half, 0, Half])
+                        {
+                            var v = _positions.Count / 3;
+                            _positions.AddRange([x, y, Middle + side * Apart + edge]);
+                            for (var k = 0; k < 4; k++) _colors.Add(_colors[cloth * 4 + k]);
+                            for (var k = 0; k < 4; k++) _bones.Add(_bones[cloth * 4 + k]);
+                            for (var k = 0; k < 4; k++) _weights.Add(_weights[cloth * 4 + k]);
+                            Lay(v, covers);
+                        }
+                        if (last >= 0)
+                            for (var k = 0; k < 2; k++)
+                                into.AddRange([last + k, first + k, last + k + 1, last + k + 1, first + k, first + k + 1,
+                                    last + k, last + k + 1, first + k, last + k + 1, first + k + 1, first + k]);
+                        last = first;
+                    }
+            }
         }
 
         private void Cut(int a, int b, int c, List<int> into, int depth)
@@ -799,8 +870,80 @@ public sealed class FigurePack
         }
 
         // the bones of the two rigs that carry the chest and the upper arms
-        private const int Chest = 5, ArmL = 9, ArmR = 13;
-        private const float Cap = 0.012f, ShoulderHigh = 1.405f, NeckHigh = 1.448f, Neckline = 1.482f;
+        private const int Hips = 2, Chest = 5, ArmL = 9, ArmR = 13, ThighL = 16, ThighR = 18;
+        private const float Cap = 0.01f, ShoulderHigh = 1.4f, ShoulderLow = 1.33f, CapLow = 1.368f, NeckHigh = 1.438f, Neckline = 1.482f, Raise = 0.22f;
+
+        // how much wider the trunk is made at each height (hip to chest): the bake pinches the waist of every figure
+        private static readonly (float Y, float Wide)[] Waist = [(0.95f, 1), (1.0f, 1.05f), (1.05f, 1.11f), (1.12f, 1.18f), (1.16f, 1.12f), (1.2f, 1.07f), (1.28f, 1), (1.33f, 0.95f), (1.4f, 0.97f), (1.45f, 1)];
+        private const float NeckWide = 1.14f, NeckX = 0.081f, NeckZ = -0.004f;
+
+        /// <summary>A straighter trunk and a sturdier neck: the same for the body and everything on it, so that the layers
+        /// stay in order.</summary>
+        public void Silhouette(bool female)
+        {
+            var share = female ? 0.85f : 1f;
+            foreach (var chunk in _chunks)
+            {
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                {
+                    var at = At(v);
+                    var bone = Heaviest(v);
+                    if (bone is >= Hips and <= Chest && at.Y > Waist[0].Y && at.Y < Waist[^1].Y)
+                    {
+                        var i = 1;
+                        while (Waist[i].Y < at.Y) i++;
+                        var t = (at.Y - Waist[i - 1].Y) / (Waist[i].Y - Waist[i - 1].Y);
+                        var wide = 1 + (Waist[i - 1].Wide + (Waist[i].Wide - Waist[i - 1].Wide) * t - 1) * share;
+                        // the hips of the bind pose stand a little to one side
+                        var middle = -0.027f + 0.023f * Math.Clamp((at.Y - 0.97f) / 0.25f, 0, 1);
+                        _positions[v * 3 + 2] = middle + (at.Z - middle) * wide;
+                    }
+                    else if (bone == Chest && at.Y >= 1.46f && (int)_colors[v * 4 + 3] == Skin)
+                    {
+                        _positions[v * 3] = NeckX + (at.X - NeckX) * NeckWide;
+                        _positions[v * 3 + 2] = NeckZ + (at.Z - NeckZ) * NeckWide;
+                    }
+                }
+                Seat(chunk, ThighL, 1, female);
+                Seat(chunk, ThighR, -1, female);
+            }
+        }
+
+        // the pelvis of the trousers ended in a flat edge right round, which read as a flap hanging under the shirt:
+        // its rim follows the leg, low on the outside and up to the crotch on the inside
+        private void Seat(FigureChunk chunk, int leg, float inward, bool female)
+        {
+            var mine = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Where(v => Heaviest(v) == leg && (int)_colors[v * 4 + 3] == Colour).ToList();
+            (float X, float Z, float Round, float Y)? Ring(float low, float high)
+            {
+                var ring = mine.Where(v => _weights[v * 4] > 0.99f && At(v).Y >= low && At(v).Y <= high).ToList();
+                if (ring.Count < 5) return null;
+                var x = (ring.Min(v => At(v).X) + ring.Max(v => At(v).X)) / 2;
+                var z = (ring.Min(v => At(v).Z) + ring.Max(v => At(v).Z)) / 2;
+                return (x, z, ring.Average(v => MathF.Sqrt((At(v).X - x) * (At(v).X - x) + (At(v).Z - z) * (At(v).Z - z))), ring.Average(v => At(v).Y));
+            }
+            if ((female ? Ring(0.925f, 0.975f) : Ring(0.84f, 0.91f)) is not { } above || (female ? Ring(0.785f, 0.84f) : Ring(0.72f, 0.782f)) is not { } below) return;
+            // the two rigs cut the pelvis at their own height, and the female rim hangs on the hips alone
+            var rim = female
+                ? Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Where(v => Heaviest(v) == Hips && (int)_colors[v * 4 + 3] == Colour
+                    && At(v).Y is > 0.895f and < 0.925f && (At(v).Z + 0.027f) * inward < 0)
+                : mine.Where(v => _weights[v * 4] <= 0.99f && At(v).Y is > 0.772f and < 0.806f);
+            foreach (var v in rim.ToList())
+            {
+                var at = At(v);
+                var t = (at.Y - below.Y) / (above.Y - below.Y);
+                float x = below.X + (above.X - below.X) * t, z = below.Z + (above.Z - below.Z) * t;
+                var far = MathF.Sqrt((at.X - x) * (at.X - x) + (at.Z - z) * (at.Z - z));
+                if (far < 1e-4f) continue;
+                var inside = Math.Clamp(1 + (at.Z - z) / far * inward, 0, 1);
+                var y = at.Y + (female ? 0.012f : 0.065f) * inside;
+                t = (y - below.Y) / (above.Y - below.Y);
+                x = below.X + (above.X - below.X) * t;
+                z = below.Z + (above.Z - below.Z) * t;
+                var round = MathF.Min(far, below.Round + (above.Round - below.Round) * t + 0.002f);
+                (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (x + (at.X - x) * round / far, y, z + (at.Z - z) * round / far);
+            }
+        }
 
         private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
 

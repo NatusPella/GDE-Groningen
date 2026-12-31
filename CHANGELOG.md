@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Poppen: een ronde hals op de schouders, geen vleugeltjes meer aan de mouwen, een rechtere taille, nette rugzakbanden en geen ondergoed meer door de broek. Samen spelen: alleen beeld, ieder ziet het op elke speler hetzelfde.
 - Op de klimtoren klimt je eigen personage in plaats van een blokpop, en onder een pet zie je van achteren haar in plaats van een kale achterkant. Samen spelen: per speler, ieder ziet de eigen klim.
 - Poppen: de mouwen zitten weer aan de romp, zonder punten boven de schouder. Samen spelen: iedereen ziet dezelfde figuren, er gaat niets extra over de lijn.
 - Rugzak- en tasbanden liggen over de kleding in plaats van erdoorheen, de rugzak zit tegen de rug en onder een schort zit nu een T-shirt. Samen spelen: idem.
