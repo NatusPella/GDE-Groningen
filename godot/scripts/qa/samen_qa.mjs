@@ -2,6 +2,7 @@
 // timestamped log per process, a video of every window, frames and contact sheets, and a report of what went wrong.
 // Usage: node godot/scripts/qa/samen_qa.mjs --out=dir [--scenario=proef|kort|hostwissel] [--minutes=12] [--port=24655]
 //        [--world=dir] [--min-free=MB] [--report-only] [--linux=dir] [--distro=Ubuntu] [--linux-renderer=opengl3]
+//        [--net=slecht|erg|wisselend (net_relay.mjs)]
 // A client or server with linux: true runs in WSL from an exported Linux package: --linux names its folder there
 // (package.sh --preset=Linux, copied into the distribution). Its window is a WSLg window, filmed from Windows.
 // Needs a built game (dotnet build), imported assets, the baked world, ffmpeg (gfxcapture, ffmpeg 8 or newer) and
@@ -13,6 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { startRelay } from './net_relay.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const godotDir = path.resolve(here, '..', '..');
@@ -49,7 +52,9 @@ const seconds = () => (Date.now() - start) / 1000;
 const stamp = () => `${new Date().toISOString().slice(11, 23)} +${seconds().toFixed(1).padStart(7)}`;
 const clients = new Map();
 const events = [];
-let server;
+let server, relay;
+// the windows join through the relay when a bad network is asked for
+const joinPort = args.net ? port + 100 : port;
 
 // who plays: from and to in seconds after the start; kill: stopped without a goodbye (a crash or a pulled cable)
 const all = minutes * 60;
@@ -97,6 +102,15 @@ const plans = {
     clients: [
       { name: 'verhaal', part: 'qa-story', from: 0, to: all },
       { name: 'mee', part: 'qa-mate', from: 10, to: all },
+    ],
+  },
+  // one window goes without a goodbye and comes back with the same profile; best together with --net=wisselend
+  net: {
+    server: true,
+    clients: [
+      { name: 'verhaal', part: 'qa-story', from: 0, to: all },
+      { name: 'mee', part: 'qa-mate', from: 10, to: all * 0.4, kill: true },
+      { name: 'mee-terug', profile: 'mee', part: 'qa-mate', from: all * 0.5, to: all },
     ],
   },
   // the first player hosts and leaves halfway: somebody else takes over
@@ -176,13 +190,14 @@ function stopClient(client) {
 
 function startClient(plan, place) {
   const dir = path.join(out, plan.name);
+  const home = path.join(out, plan.profile || plan.name);
   fs.mkdirSync(dir, { recursive: true });
   const life = Math.max(60, plan.to - seconds());
   const here_ = plan.linux ? inLinux : (p) => p;
   const data = plan.linux ? `${linuxDir}/gde/data/wereld` : world;
   const game = [`--world=${data}`, `--data=${data}`, '--quality=Laag', `--playbot=${here_(dir)}`, `--playbot-name=${plan.name}`,
     `--playbot-parts=${plan.part}`, `--playbot-seconds=${Math.round(plan.kill ? life + 600 : life)}`, '--playbot-shots',
-    '--playbot-fuzz=30', '--qa-state', `--name=${plan.name}`];
+    '--playbot-fuzz=30', '--qa-state', `--name=${plan.profile || plan.name}`];
   if (plan.follow) game.push(`--qa-follow=${plan.follow}`);
   if (plan.host) game.push('--host', `--playbot-guests=1`, `--playbot-code=${here_(path.join(out, 'code.txt'))}`);
   else {
@@ -190,14 +205,14 @@ function startClient(plan, place) {
     // a Linux side: reached from Windows by the address of the distribution (the game is UDP)
     const host = plans[scenario].server ? plans[scenario].linuxServer : plans[scenario].clients.find((c) => c.host)?.linux;
     const address = host && !plan.linux ? linuxIp : '127.0.0.1';
-    game.push(`--join=${room}`, `--address=${address}:${plans[scenario].server ? port : 24640}`);
+    game.push(`--join=${room}`, `--address=${address}:${plans[scenario].server ? joinPort : 24640}`);
   }
   const window = ['--position', place, '--resolution', `${size.w}x${size.h}`, '--audio-driver', 'Dummy'];
   const before = plan.linux ? railWindows() : [];
   const child = plan.linux
     ? linuxSpawn(dir, ['--display-driver', 'x11', ...(renderer ? ['--rendering-driver', renderer, '--rendering-method', renderer === 'vulkan' ? 'forward_plus' : 'gl_compatibility'] : []),
       ...window, '--log-file', inLinux(path.join(dir, 'godot.log')), '--', ...game])
-    : spawn(windowGodot, ['--path', gameDir, ...window, '--log-file', path.join(dir, 'godot.log'), '--', ...game], { env: userEnv(dir) });
+    : spawn(windowGodot, ['--path', gameDir, ...window, '--log-file', path.join(dir, 'godot.log'), '--', ...game], { env: userEnv(home) });
   logged(child, path.join(out, `${plan.name}.log`));
   const client = { plan, child, before, started: seconds(), dir, videos: [] };
   client.done = new Promise((resolve) => child.on('exit', (c) => {
@@ -274,6 +289,7 @@ async function play() {
     for (let i = 0; i < 120 && !/GDE|poort|UITNODIGING/.test(read(path.join(out, 'server.log'))); i++) await sleep(1000);
     await sleep(5000);
     if (server.exitCode !== null) throw new Error('de server startte niet, zie server.log');
+    if (args.net) relay = startRelay({ listen: joinPort, target: port, net: args.net, log: (text) => note('net', text) });
   }
   const waiting = [...plan.clients];
   let next = 0, lastState = 0, low = 0;
@@ -321,6 +337,8 @@ async function play() {
 }
 
 async function stopAll() {
+  relay?.stop();
+  relay = undefined;
   for (const c of clients.values()) {
     if (c.child.exitCode !== null) continue;
     note(c.plan.name, 'liep nog aan het eind en wordt gestopt');

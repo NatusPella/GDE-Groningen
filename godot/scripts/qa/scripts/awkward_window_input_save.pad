@@ -1,0 +1,139 @@
+# the awkward player: window sizes, pad and keyboard in turns, quick save and load at odd moments
+until ready
+wait 3
+moves
+resize 640 360
+wait 1
+shot hud-640x360
+key Escape
+wait 1
+shot menu-640x360
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-640x360
+key Escape
+wait 0.5
+moves
+resize 1920 1080
+wait 1
+shot hud-1920x1080
+key Escape
+wait 1
+shot menu-1920x1080
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-1920x1080
+key Escape
+wait 0.5
+moves
+resize 720 1280
+wait 1
+shot hud-720x1280
+key Escape
+wait 1
+shot menu-720x1280
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-720x1280
+key Escape
+wait 0.5
+moves
+resize 2560 720
+wait 1
+shot hud-2560x720
+key Escape
+wait 1
+shot menu-2560x720
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-2560x720
+key Escape
+wait 0.5
+moves
+resize 400 300
+wait 1
+shot hud-400x300
+key Escape
+wait 1
+shot menu-400x300
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-400x300
+key Escape
+wait 0.5
+moves
+resize 1280 720
+wait 1
+shot hud-1280x720
+key Escape
+wait 1
+shot menu-1280x720
+key Escape
+wait 0.5
+key M
+wait 1
+shot map-1280x720
+key Escape
+wait 0.5
+moves
+tap start
+wait 0.5
+key Escape
+wait 0.5
+tap start
+tap b
+wait 0.5
+key Escape
+tap start
+wait 0.5
+state
+shot pad-na-toets
+key Escape
+wait 0.5
+moves
+tap view
+wait 0.5
+key M
+wait 0.5
+moves
+stick l 0 -1 1
+key W 3
+tap a
+key Space
+moves
+# save and load
+key F5
+wait 1
+shot quicksave
+keyhold W 2
+key F9
+wait 3
+state
+shot quickload
+moves
+burst F5 F9 F5 F9 F9
+wait 3
+state
+moves
+key Escape
+burst F5 F9
+key Escape
+wait 2
+moves
+key M
+burst F5 F9
+key Escape
+wait 3
+moves
+shot eind
+quit

@@ -1,0 +1,10 @@
+# the sheets with a figure: nothing of the plain window behind them
+until ready
+wait 3
+open sheet:closet
+wait 4
+shot 90-kast
+key Escape
+wait 2
+moves
+quit

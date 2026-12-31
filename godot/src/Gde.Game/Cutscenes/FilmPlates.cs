@@ -15,6 +15,7 @@ public sealed partial class FilmPlates : Control
     private readonly Texts _texts;
     private readonly Label _name = UiTheme.Label("", NameSize, true), _line = UiTheme.Label("", LineSize);
     private readonly HBoxContainer _skip = UiTheme.Row(12);
+    private Control _hint = null!;
     private readonly ProgressBar _held = new() { MaxValue = 1, Step = 0, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6), Modulate = new Color(1, 1, 1, 0) };
     private PanelContainer _sign = null!;
     private ColorRect _wait = null!;
@@ -60,7 +61,11 @@ public sealed partial class FilmPlates : Control
         (plate.OffsetLeft, plate.OffsetTop, plate.OffsetRight, plate.OffsetBottom) = (-24, 8, -24, 8);
         (plate.GrowHorizontal, plate.GrowVertical) = (GrowDirection.Begin, GrowDirection.End);
         AddChild(plate);
+        _hint = plate;
     }
+
+    /// <summary>The skip hint goes while something stands over the film: a menu, the creator, a loading picture.</summary>
+    public void Offer(bool skip) => _hint.Visible = skip;
 
     /// <summary>How much of the waiting picture lies over the film.</summary>
     public void Wait(double alpha)
