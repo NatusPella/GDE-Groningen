@@ -263,6 +263,18 @@ function flight() {
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ground(`paal${i}`, 'paaltje', 508 + i * 2.6, 66.4)),
     ...[0, 1, 2].map((i) => ground(`park${i}`, 'auto', 533 + i * 3, 80, -90, { foot: [4.6, 1.9, 1.7] })),
     ground('vertrek', 'lijnvliegtuig', 250, 0),
+    // green before the terminal and along the rank
+    ...[
+      [500, 66],
+      [503.5, 76],
+      [534.5, 72.5],
+      [541, 66],
+      [541, 74],
+      [556, 66.5],
+      [556, 86],
+      [494, 74],
+      [488, 66],
+    ].map(([d, side], i) => ground(`boompje${i}`, 'boompje', d, side, i * 50)),
   );
   cues.push(
     // the one taxi at the rank: Tammo walks to it, the man in blue is quicker
@@ -318,7 +330,7 @@ function flight() {
     cues,
     shots: [
       // beside and a little ahead of the plane, so that it stays large with the land behind it
-      dolly(starts[0], [782, -24038, WAD + 13], [782, -23498, WAD - 3], 'prop:kist0', 50),
+      dolly(starts[0], [800, -24030, WAD + 52], [800, -23490, WAD + 34], 'prop:kist0', 50),
       // straight down on the flats: sand, gullies, the shine of the last water
       dolly(starts[0] + 4.6, [760, -23700, WAD + 50], [760, -23500, WAD + 36], [740, -24060, 0], 52),
       dolly(starts[1], [-5240, -8616, FIELDS + 14], [-5020, -8196, FIELDS], 'prop:kist1', 50),

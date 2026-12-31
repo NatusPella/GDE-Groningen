@@ -50,40 +50,46 @@ public static class PropShapes
 
     private static Part[] Mudflat()
     {
-        const int Sand = 0x8d7c5e, Bank = 0xb3a07a, Wet = 0x74705f, Sheen = 0xa8bcc4, Gully = 0x55707a;
-        var parts = new List<Part> { B(9000, 0.4f, 8000, -0.2f, Sand) };
+        const int Sand = 0x9a8766, Bank = 0xc2ae84, Wet = 0x736a55, Sheen = 0xc4dbe4, Gully = 0x4f7484, Sea = 0x5d8496;
+        // the flats with the open sea along the north side, so that the horizon is not one more stretch of sand
+        var parts = new List<Part> { B(9000, 0.4f, 8000, -0.2f, Sand), B(9000, 0.1f, 1900, 0.04f, Sea, z: -3000) };
         var seed = 7u;
         float Next(float from, float to)
         {
             seed = seed * 1103515245 + 12345;
             return from + (to - from) * ((seed >> 8 & 0xffff) / 65535f);
         }
+        // round, so that nothing out here has a corner
+        void Disc(float d, float y, int colour, float x, float z) => parts.Add(new(Solid.Ball, d, 0.04f, d, x, y, z, colour));
         // banks, wet hollows and the pools that mirror the sky; thickest where the plane flies
-        for (var i = 0; i < 420; i++)
+        for (var i = 0; i < 520; i++)
         {
-            var near = i < 300;
+            var near = i < 380;
             var colour = i % 3 == 0 ? Bank : i % 3 == 1 ? Wet : Sheen;
-            float x = near ? Next(-700, 700) : Next(-4300, 4300), z = near ? Next(2300, 3900) : Next(-3800, 3900);
-            var size = colour == Sheen ? Next(6, 40) : Next(25, 130);
+            float x = near ? Next(-700, 700) : Next(-4300, 4300), z = near ? Next(2100, 3900) : Next(-2100, 3900);
+            var size = colour == Sheen ? Next(8, 34) : Next(25, 90);
             var y = 0.02f + i % 7 * 0.004f;
-            parts.Add(B(size, 0.02f, size * Next(0.35f, 0.8f), y, colour, x, z));
-            parts.Add(B(size * 0.55f, 0.02f, size * Next(0.7f, 1.3f), y + 0.002f, colour, x + size * 0.3f, z + size * 0.15f));
+            Disc(size, y, colour, x, z);
+            Disc(size * 0.7f, y + 0.002f, colour, x + size * 0.34f, z + size * 0.22f);
+            Disc(size * 0.45f, y + 0.003f, colour, x - size * 0.36f, z - size * 0.3f);
         }
-        // gullies that wind to the sea, with side arms
+        // gullies that wind to the sea, wider on the way, with side arms: a wet rim, the water and its shine
         for (var g = 0; g < 9; g++)
         {
-            float x = g < 5 ? -500 + g * 260 + Next(-60, 60) : Next(-3500, 3500), z = 3950, width = Next(10, 26);
-            for (var k = 0; k < 90 && z > -1500; k++)
+            float x = g < 5 ? -500 + g * 260 + Next(-60, 60) : Next(-3500, 3500), z = 3950, width = Next(9, 20), drift = 0;
+            for (var k = 0; k < 260 && z > -2100; k++)
             {
-                var (dx, dz) = (Next(-22, 22), Next(14, 30));
-                parts.Add(B(width + Next(-2, 2), 0.02f, dz + 8, 0.07f, Gully, x + dx / 2, z - dz / 2));
-                parts.Add(B(width * 1.9f, 0.02f, dz + 10, 0.05f, Wet, x + dx / 2, z - dz / 2));
-                if (k % 5 == 2)
-                    for (var arm = 1; arm < 6; arm++)
-                        parts.Add(B(width * 0.5f, 0.02f, width * 0.6f, 0.072f, Gully, x + (k % 2 == 0 ? 1 : -1) * arm * width * 0.45f, z - arm * width * 0.3f));
-                x += dx;
+                drift = Math.Clamp(drift + Next(-2.6f, 2.6f), -8, 8);
+                var dz = width * 0.4f;
+                Disc(width * 2.1f, 0.05f, Wet, x, z);
+                Disc(width, 0.07f, Gully, x, z);
+                if (k % 3 == 0) Disc(width * 0.35f, 0.09f, Sheen, x + width * 0.2f, z);
+                if (k % 14 == 7)
+                    for (var arm = 1; arm < 12; arm++)
+                        Disc(width * (0.6f - arm * 0.035f), 0.072f, Gully, x + (k % 28 == 7 ? 1 : -1) * arm * width * 0.3f, z - arm * width * 0.22f);
+                x += drift * dz / 9;
                 z -= dz;
-                width *= 1.012f;
+                width = Math.Min(width * 1.007f, 40);
             }
         }
         return [.. parts];
@@ -224,6 +230,8 @@ public static class PropShapes
         "akkers" => Fields(),
         "zeilboot" => [B(1.6f, 0.6f, 5.5f, 0.3f, White), B(1.5f, 0.12f, 5.3f, 0.66f, Oak), B(0.14f, 7f, 0.14f, 4f, Wood, z: 0.5f), .. Enumerable.Range(0, 8).Select(i => B(0.05f, 0.7f, 2.8f - i * 0.33f, 1.5f + i * 0.7f, White, z: -0.9f + i * 0.16f))],
         // head and arms of somebody in the water
+        // a young tree in a bed of flowers, as they stand before every station
+        "boompje" => [P(0.22f, 2.2f, 1.1f, Wood), O(2.0f, 3.0f, 0x3b7f40), O(1.3f, 3.8f, 0x4c9446, 0.35f, 0.2f), B(1.5f, 0.3f, 1.5f, 0.15f, 0x8a857c), B(1.3f, 0.05f, 1.3f, 0.32f, 0x45702f), .. Enumerable.Range(0, 10).Select(i => O(0.16f, 0.4f, i % 2 == 0 ? Yellow : Red, -0.55f + i % 5 * 0.27f, i < 5 ? 0.5f : -0.5f))],
         "wachtbank" => [B(2.0f, 0.07f, 0.45f, 0.44f, Oak), B(2.0f, 0.4f, 0.06f, 0.78f, Oak, z: -0.24f), B(0.08f, 0.44f, 0.4f, 0.22f, Steel, -0.85f), B(0.08f, 0.44f, 0.4f, 0.22f, Steel, 0.85f)],
         "zwemmer" => [O(0.28f, 0.14f, Skin), O(0.3f, 0.22f, 0x4a2f1a, z: -0.03f), B(0.09f, 0.06f, 0.5f, 0.03f, Skin, -0.28f, 0.2f), B(0.09f, 0.06f, 0.5f, 0.03f, Skin, 0.28f, 0.1f), B(1.1f, 0.01f, 1.3f, 0.01f, 0xcfe0e4)],
         // the front of a bank: pillars, a dark door, a gold coin above it and the shutter half down
