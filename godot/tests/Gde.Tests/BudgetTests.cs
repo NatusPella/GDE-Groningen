@@ -36,7 +36,22 @@ public static class BudgetTests
         return times[times.Length * 99 / 100] / times[times.Length / 10];
     }
 
+    /// <summary>
+    /// One rare outlier on a shared runner may not cost a release: when only the far tail (p99.9, max) is over,
+    /// the measurement is done once more and the second one decides. Everything else fails at once.
+    /// </summary>
     private static void Within(int players, double p50, double p99, double p999, double max, double meanBytes, long p99Bytes)
+    {
+        var (over, tailOnly) = Measure(players, p50, p99, p999, max, meanBytes, p99Bytes);
+        if (tailOnly)
+        {
+            Console.WriteLine($"budget {players}p: tail over ({string.Join("; ", over)}), measuring once more");
+            (over, _) = Measure(players, p50, p99, p999, max, meanBytes, p99Bytes);
+        }
+        Check.That(over.Count == 0, $"over budget with {players} players: {string.Join("; ", over)}");
+    }
+
+    private static (List<string> Over, bool TailOnly) Measure(int players, double p50, double p99, double p999, double max, double meanBytes, long p99Bytes)
     {
         using var rig = new SoakRig(players, seed: 3);
         var before = Jitter();
@@ -49,6 +64,7 @@ public static class BudgetTests
         Console.WriteLine($"budget {players}p: {stats}");
         Console.WriteLine(rig.CostTable());
         var over = new List<string>();
+        var tail = 0;
         void Limit(string what, double value, double budget)
         {
             if (value > budget) over.Add($"{what} {value:F3} > {budget:F3}");
@@ -58,14 +74,16 @@ public static class BudgetTests
         if (!busy) Limit("p99 ms", stats.P99, p99 * slack);
         if (!Unoptimised && !busy)
         {
+            var before999 = over.Count;
             Limit("p99.9 ms", stats.P999, p999);
             Limit("max ms", stats.Max, max);
+            tail = over.Count - before999;
         }
         Limit("mean bytes/tick", stats.MeanBytes, meanBytes);
         Limit("p99 bytes/tick", stats.P99Bytes, p99Bytes);
         Limit("heap growth MB", stats.HeapGrowth / 1048576.0, 16);
         if (!busy) Limit("session load s", stats.LoadSeconds, 15 * slack);
-        Check.That(over.Count == 0, $"over budget with {players} players: {string.Join("; ", over)}");
+        return (over, tail > 0 && tail == over.Count);
     }
 
     private sealed record Nothing : IEvent;
