@@ -58,7 +58,7 @@ public sealed class LauncherCore : IDisposable
 
     public async Task Refresh(CancellationToken cancel = default)
     {
-        var json = await _downloads.Text(_origin.ReleaseList, cancel).ConfigureAwait(false);
+        var json = await _downloads.Text(_origin.ReleaseList, cancel, Downloads.ListMax).ConfigureAwait(false);
         try
         {
             Releases = ReleaseList.Read(json, Platform, _origin);
