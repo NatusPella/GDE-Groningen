@@ -190,6 +190,9 @@ public sealed class FigurePack
         var shell = hair[cap is null ? 0 : 1];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
 
+        // before anything is tucked under anything: every layer gets the same shoulder
+        into.Shoulders([.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)], "body");
+
         var frame = _frames[rig].GetValueOrDefault(headId);
         foreach (var (id, item, _) in worn)
         {
@@ -275,6 +278,7 @@ public sealed class FigurePack
         if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
         // every one of them has trousers or a skirt over the hips: any skin there is skin that comes through
         into.HideHips(who.Female);
+        into.Shoulders(["body"]);
         into.Drape(["body"], who.Female);
         return into.Build();
     }
@@ -642,6 +646,53 @@ public sealed class FigurePack
                     (_weights[v * 4], _weights[v * 4 + 1], _weights[v * 4 + 2]) = (1 - share, share * left, share * (1 - left));
                 }
         }
+
+        /// <summary>
+        /// Joins the sleeve to the trunk. The bake ends the upper arm in a tube of its own that stands higher than the
+        /// slope of the trunk beside the neck: its top is brought under one line from that slope to just outside the
+        /// widest ring of the chest, and the tube no further out than that.
+        /// </summary>
+        public void Shoulders(IReadOnlyList<string> sources, string? under = null)
+        {
+            // the widest trunk of all layers is the one that is seen
+            float wide = 0, high = 0, middle = 0, neck = 0, neckHigh = 0;
+            foreach (var source in sources)
+            {
+                if (Chunk(source) is not { } chunk) continue;
+                var chest = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Where(v => Heaviest(v) == Chest).Select(At).ToList();
+                if (chest.Count < 8) continue;
+                var centre = (chest.Min(p => p.Z) + chest.Max(p => p.Z)) / 2;
+                var widest = chest.MaxBy(p => MathF.Abs(p.Z - centre));
+                var half = MathF.Abs(widest.Z - centre);
+                // both sides are as wide: the upper of the two
+                widest = chest.Where(p => MathF.Abs(p.Z - centre) > half - 0.002f).MaxBy(p => p.Y);
+                if (half <= wide) continue;
+                var above = chest.Where(p => p.Y > widest.Y + 0.02f && p.Y < widest.Y + 0.06f).ToList();
+                if (above.Count == 0) continue;
+                var next = above.Min(p => p.Y);
+                (wide, high, middle, neckHigh) = (half, widest.Y, centre, next);
+                neck = above.Where(p => p.Y < next + 0.005f).Max(p => MathF.Abs(p.Z - centre));
+            }
+            var end = wide + Cap;
+            if (wide == 0 || end - neck < 0.02f) return;
+            foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source) || c.Source == under))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                {
+                    if (Heaviest(v) is not (ArmL or ArmR)) continue;
+                    var at = At(v);
+                    // the elbow is further down
+                    if (at.Y < high - 0.07f) continue;
+                    var side = MathF.Sign(at.Z - middle);
+                    var out_ = MathF.Min(MathF.Abs(at.Z - middle), end);
+                    var roof = out_ <= neck ? neckHigh : neckHigh + (out_ - neck) / (end - neck) * (high - neckHigh);
+                    _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.003f);
+                    _positions[v * 3 + 2] = middle + side * out_;
+                }
+        }
+
+        // the bones of the two rigs that carry the chest and the upper arms
+        private const int Chest = 5, ArmL = 9, ArmR = 13;
+        private const float Cap = 0.012f;
 
         private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
 
