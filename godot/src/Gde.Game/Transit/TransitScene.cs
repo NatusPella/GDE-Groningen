@@ -162,6 +162,9 @@ public sealed class TransitScene
     /// <summary>A train by a film's spot: the films bring their own, a timetable train would stand in front of the actors.</summary>
     public Func<double, double, bool>? TrainHidden { get; set; }
 
+    /// <summary>Height of the road or street at a place; without it the bare ground.</summary>
+    public Func<double, double, double>? Surface { get; init; }
+
     /// <summary>Buses that are not drawn for this player: those in the way of a film.</summary>
     public Func<WorldPos, bool>? Hidden { get; init; }
 
@@ -416,7 +419,7 @@ public sealed class TransitScene
         _boats.Draw(blend, x, y, originX, originY);
         _track.Update(x, y, originX, originY);
         _bridgeMeshes.Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
-        if (_trains is not null) (_crossings ??= new CrossingMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
+        if (_trains is not null) (_crossings ??= new CrossingMeshes(_root, _trains, _ground, Surface ?? _ground, _data.Tracks)).Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
         if (Locks is not null) (_lockMeshes ??= new LockMeshes(_root, Locks, _ground)).Draw(x, y, originX, originY);
         if (_trains is not null) (_signals ??= new SignalMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
