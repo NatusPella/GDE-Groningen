@@ -74,6 +74,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private readonly CrewDraw _crew = new();
     private PlateDraw? _plates;
     private BikeQuirks? _quirks;
+    private RotorBlur? _blur;
 
     public VehicleSpec Spec(string model) => catalog[model];
 
@@ -149,6 +150,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
         _quirks?.Begin();
+        _blur?.Begin();
         _spinNext.Clear();
         _airliners?.Begin();
         _drawnNext.Clear();
@@ -240,7 +242,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             multimesh.SetInstanceTransform(batch.Count, pose);
             _insides.Add(id, spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance,
                 !spec.TwoWheeled && Gde.Traffic.Occupants.Passengers(now.Who.Seed != 0 ? now.Who.Seed : id, spec) > 0);
-            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
+            if (spec.Family == VehicleFamily.Helicopter && now.Speed != 0) (_blur ??= new(parent)).Add(spec, pose);
+            // a trailer that rolls is behind something: nobody drives off with the legs down
+            var lights = spec.Family == VehicleFamily.Trailer && Math.Abs(now.Speed) > 0.2 ? now.Lights | VehicleLights.Coupled : now.Lights;
+            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
