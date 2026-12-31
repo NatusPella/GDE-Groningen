@@ -6,8 +6,11 @@ namespace Gde.Game.VehicleModels;
 /// Where the bodywork of a model really is, so the parts of a look (#1893) lie on it instead of at one height for every
 /// vehicle: a ray along one axis through the triangles of the model.
 /// </summary>
-internal sealed class BodyShape(MeshData model)
+internal sealed class BodyShape(Vector3[] all, bool[] glass)
 {
+    // only what a ray needs, so that it can be kept for every car
+    public BodyShape(MeshData model) : this([.. model.Vertices], [.. model.Colors.Where((_, i) => i % 3 == 0).Select(c => c.A < 0.99f)]) { }
+
     /// <summary>The outermost point along <paramref name="axis"/> (0 = x, 1 = y, 2 = z) on the side of <paramref name="sign"/>,
     /// where the other two coordinates are p and q (in x, y, z order); null where there is nothing.</summary>
     public (float At, bool Glass)? Hit(int axis, float p, float q, int sign = 1)
@@ -15,8 +18,7 @@ internal sealed class BodyShape(MeshData model)
         int u = axis == 0 ? 1 : 0, v = axis == 2 ? 1 : 2;
         (float, bool)? best = null;
         var furthest = float.MinValue;
-        var all = model.Vertices;
-        for (var i = 0; i + 2 < all.Count; i += 3)
+        for (var i = 0; i + 2 < all.Length; i += 3)
         {
             Vector3 a = all[i], b = all[i + 1], c = all[i + 2];
             float abu = b[u] - a[u], abv = b[v] - a[v], acu = c[u] - a[u], acv = c[v] - a[v];
@@ -28,7 +30,7 @@ internal sealed class BodyShape(MeshData model)
             var at = a[axis] + s * (b[axis] - a[axis]) + t * (c[axis] - a[axis]);
             if (at * sign <= furthest) continue;
             furthest = at * sign;
-            best = (at, model.Colors[i].A < 0.99f);
+            best = (at, glass[i / 3]);
         }
         return best;
     }

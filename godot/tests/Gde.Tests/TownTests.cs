@@ -144,6 +144,26 @@ public static class TownTests
     }
 
     [Test]
+    public static void ABlockIsTakenWhereSamplingEveryTenMetresFindsATrain()
+    {
+        // a long block with bends; the skipping must not miss a train that every sample would find
+        var path = new Route([(0, 0), (1500, 0), (1500, 900), (400, 900), (400, 200)]);
+        var random = new Random(7);
+        var self = new TrainId(DayType.Weekday, 0, 0);
+        for (var n = 0; n < 500; n++)
+        {
+            TrainView Other(int leg) => new(new TrainId(DayType.Weekday, leg, 0), null!, 0,
+                new WorldPos(random.Next(-200, 1700), random.Next(-200, 1100)), 0, 0, -1, false, false);
+            TrainView[] trains = [new(self, null!, 0, path.At(0).Position, 0, 0, -1, false, false), Other(1), Other(2)];
+            double from = random.Next(0, 3000), to = from + random.Next(0, 2000);
+            var sampled = false;
+            for (var along = from; along <= to + 10; along += 10)
+                sampled |= trains.Skip(1).Any(t => t.Position.DistanceTo(path.At(Math.Min(along, path.Length)).Position) <= TrainSystem.BlockMargin);
+            Check.Equal(sampled, TrainSystem.BlockTaken(path, from, to, self, trains));
+        }
+    }
+
+    [Test]
     public static void ChainTrucksLoadDriveAndComeBack()
     {
         Check.That(ChainTrucks.At(1200, 0, 6, 0, 1) is null, "off duty before seven");
