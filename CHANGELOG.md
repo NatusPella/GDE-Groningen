@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Padel speel je nu op een lege baan op het Suikerfabriekterrein; de oude plek stond dwars door twee banen heen. Samen spelen: per speler, zoals voorheen.
+- Bij een overweg verdwenen de rails onder het asfalt. De plaat en de rails liggen nu op de weg. Samen spelen: voor iedereen hetzelfde.
+- Een boot trekt geen witte plank meer achter zich aan, maar schuim in een V dat uitwaaiert. Samen spelen: voor iedereen hetzelfde.
+- De hittetrilling zie je alleen nog heel zacht, ver weg en vlak boven de grond; dichtbij vervormt er niets meer. Samen spelen: per speler.
+- Bomen in een rij verschillen meer in grootte, losse namen boven dingen zie je alleen nog van dichtbij, een helm gaat niet meer over de pet heen en regen vlak voor de camera is geen dikke witte balk meer. Samen spelen: voor iedereen hetzelfde.
 - De N372 bij Hoogkerk hield op de provinciegrens op in een wei. De strook Drenthe in de wereld loopt nu verder, zodat de weg doorgaat. Zichtbaar na een nieuwe wereldbouw. Samen spelen: de wereld is voor iedereen dezelfde.
 - Een missie bleef openstaan als je boot, helikopter, vliegtuig of bakwagen kapot was (onder meer op het wad, in de lucht en op de vaart). Nu mislukt ze met een melding en begin je opnieuw bij je laatste punt. Samen spelen: de missie mislukt voor iedereen die meedoet.
 - Ging bij een vliegklus uit het verhaal je helikopter stuk, dan kwam er geen nieuwe. Na een paar tellen staat er nu een nieuwe klaar. Samen spelen: per speler, eigen toestel.

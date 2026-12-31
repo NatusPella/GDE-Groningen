@@ -43,7 +43,7 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         AddChild(_grind = new ParticlePool(260, true));
         AddChild(_grooves = new SkidMarks(new Color(0.07f, 0.07f, 0.08f), 40));
         AddChild(_skids = new SkidMarks());
-        AddChild(_foam = new SkidMarks(new Color(0.86f, 0.93f, 0.96f), 2.5f, 0.45f));
+        AddChild(_foam = new SkidMarks(new Color(0.86f, 0.93f, 0.96f), 2.5f, 0.45f, foam: true));
     }
 
     /// <summary>Before the fleet shows its vehicles. originX and originY: world position of the scene origin.</summary>
@@ -219,7 +219,16 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             double sternX = x - fx * length * 0.56, sternY = y - fy * length * 0.56;
             double dx = sternX - t.WakeX, dy = sternY - t.WakeY, d = dx * dx + dy * dy;
             if (t.Wake && d is > 0.8 and < 60)
-                _foam.Segment(t.WakeX, t.WakeY, up + 0.05, sternX, sternY, up + 0.05, (float)spec.Width * 0.55f, (float)Math.Min(0.6, 0.12 + speed / 25));
+            {
+                var strength = (float)Math.Min(0.6, 0.12 + speed / 25);
+                // the churned water of the screw, narrow and faint, and two arms that run apart into a V
+                _foam.Segment(t.WakeX, t.WakeY, up + 0.05, sternX, sternY, up + 0.05, (float)spec.Width * 0.35f, strength * 0.7f);
+                for (var side = -1; side <= 1; side += 2)
+                {
+                    double ox = -fy * spec.Width * 0.45 * side, oy = fx * spec.Width * 0.45 * side;
+                    _foam.Segment(t.WakeX + ox, t.WakeY + oy, up + 0.06, sternX + ox, sternY + oy, up + 0.06, 0.45f, strength, side * (float)Math.Min(1.4, speed * 0.18));
+                }
+            }
             if (!t.Wake || d > 0.8) (t.WakeX, t.WakeY, t.Wake) = (sternX, sternY, true);
         }
         else t.Wake = false;
