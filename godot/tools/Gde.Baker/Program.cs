@@ -218,6 +218,7 @@ Parallel.ForEach(tiles, tile =>
         Fuel = fuelStations.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100)
             .Select(f => new System.Numerics.Vector2((float)(f.X - originX), (float)(f.Y - originY))).ToList(),
         Sites = forecourts.Made.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100).ToList(),
+        Paved = forecourts.Paved.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100).ToList(),
         Drives = forecourts.Drives.Where(f => f.X0 > originX - 100 && f.X0 < originX + 1100 && f.Y0 > originY - 100 && f.Y0 < originY + 1100).ToList(),
         StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
             .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };

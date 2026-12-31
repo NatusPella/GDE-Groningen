@@ -149,35 +149,30 @@ internal static class ForecourtPlan
     public static bool Connected(ForecourtSite site, ForecourtGround ground) =>
         ground.Ways.Any(w => w.Drive && Crosses(site, w.Points, site.HalfAlong + site.MarginAlong, site.HalfAcross + site.MarginAcross));
 
-    // how far a way in may be, and how wide it is
-    private const double DriveReach = 30, DriveWidth = 5;
+    // how far a way in may be; narrow is what a van needs where the whole side cannot be open
+    private const double DriveReach = 30, Narrow = 5, Widest = 20;
 
-    /// <summary>The ways in from the road: from the side of the paving that looks at a public road (else a service road) with
-    /// nothing in between; two on a long side, so that one drives on and off.</summary>
+    /// <summary>The way in from the road: the side of the paving that looks at a public road (else a service road) opens onto it,
+    /// over its whole width, or narrower where something stands beside it.</summary>
     public static List<Driveway> Drives(ForecourtSite site, ForecourtGround ground)
     {
         double halfU = site.HalfAlong + site.MarginAlong, halfV = site.HalfAcross + site.MarginAcross;
         foreach (var open in (ReadOnlySpan<bool>)[true, false])
         {
-            var best = new List<Driveway>();
+            Driveway? best = null;
             var bestScore = double.MaxValue;
             foreach (var (nu, nv) in (ReadOnlySpan<(int, int)>)[(0, 1), (0, -1), (1, 0), (-1, 0)])
             {
-                double nx = site.Ux * nu - site.Uy * nv, ny = site.Uy * nu + site.Ux * nv, tx = -ny, ty = nx;
+                double nx = site.Ux * nu - site.Uy * nv, ny = site.Uy * nu + site.Ux * nv;
                 double out_ = nu != 0 ? halfU : halfV, side = (nu != 0 ? halfV : halfU) * 2;
-                ReadOnlySpan<double> mouths = side >= 13 ? [-(side / 2 - 2.75), side / 2 - 2.75] : [0];
-                var found = new List<Driveway>();
-                foreach (var along in mouths)
+                foreach (var width in (ReadOnlySpan<double>)[Math.Min(Widest, side), Math.Min(Narrow, side)])
                 {
-                    double mx = site.X + nx * out_ + tx * along, my = site.Y + ny * out_ + ty * along;
-                    var half = (float)(Math.Min(DriveWidth, side) / 2);
-                    if (Way(ground, open, mx, my, nx, ny, half) is { } drive) found.Add(drive);
+                    if (Way(ground, open, site.X + nx * out_, site.Y + ny * out_, nx, ny, (float)(width / 2)) is not { } drive) continue;
+                    var score = drive.Length - width;
+                    if (score < bestScore) (best, bestScore) = (drive, score);
                 }
-                if (found.Count == 0) continue;
-                var score = found.Average(d => d.Length) - 6 * found.Count;
-                if (score < bestScore) (best, bestScore) = (found, score);
             }
-            if (best.Count > 0) return best;
+            if (best is not null) return [best];
         }
         return [];
     }

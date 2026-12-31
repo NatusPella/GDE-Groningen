@@ -58,7 +58,8 @@ public static class ForecourtTests
         var ground = new ForecourtGround();
         ground.Ways.Add(new([new(-100, -20), new(100, -20)], 3, true, false, true));
         var drives = ForecourtPlan.Drives(site, ground);
-        Check.Equal(2, drives.Count, "one on and one off");
+        Check.Equal(1, drives.Count, "the side that looks at the road");
+        Check.That(drives[0].Half > 9, "open over its whole width");
         Check.That(drives.All(d => d.Y0 > -9 && d.Y1 is < -16.5 and > -17.5), "from the paving to the edge of the road");
 
         ground.Buildings.Add(Block(-30, -14, 30, -12));

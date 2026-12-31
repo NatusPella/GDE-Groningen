@@ -34,17 +34,26 @@ internal sealed partial class TileBaker
     /// <summary>The ways in from the road near this tile, in world metres: paving with a dropped kerb.</summary>
     public IReadOnlyList<Driveway> Drives { get; init; } = [];
 
-    // is this spot on a way in? The kerb stays down there
+    /// <summary>Every paved forecourt near this tile, in world metres.</summary>
+    public IReadOnlyList<ForecourtSite> Paved { get; init; } = [];
+
+    private bool OnWayIn(Vector2 p)
+    {
+        double x = originX + p.X, y = originY + p.Y;
+        return Drives.Any(d => Within(d.Strip(), x, y, 0.6, 0.3));
+    }
+
+    private static bool Within(ForecourtSite s, double x, double y, double padAlong, double padAcross)
+    {
+        double dx = x - s.X, dy = y - s.Y;
+        return Math.Abs(dx * s.Ux + dy * s.Uy) < s.HalfAlong + s.MarginAlong + padAlong && Math.Abs(-dx * s.Uy + dy * s.Ux) < s.HalfAcross + s.MarginAcross + padAcross;
+    }
+
+    // is this spot on a way in or on a forecourt? The kerb stays down there and no pavement runs over it
     private bool OnDrive(Vector2 p)
     {
         double x = originX + p.X, y = originY + p.Y;
-        foreach (var d in Drives)
-        {
-            var strip = d.Strip();
-            double dx = x - strip.X, dy = y - strip.Y;
-            if (Math.Abs(dx * strip.Ux + dy * strip.Uy) < strip.HalfAlong + 0.6 && Math.Abs(-dx * strip.Uy + dy * strip.Ux) < strip.HalfAcross + 0.3) return true;
-        }
-        return false;
+        return OnWayIn(p) || Paved.Any(s => Within(s, x, y, 0, 0));
     }
 
     // from the forecourt up to the road, with sloped entrance blocks at the carriageway
@@ -62,8 +71,10 @@ internal sealed partial class TileBaker
             var end = Local(new Point(drive.X1, drive.Y1));
             var length = Vector2.Distance(start, end);
             if (length < 0.2f) continue;
-            var atRoad = NearestRoad(end, 1.5f) is { } road ? road.Height + Layer(road.Road) + DroppedKerb + 0.008f : Terrain(end) + 0.09f;
-            var from = Terrain(start) + 0.012f;
+            // over the pavement and the cycle path beside the road (their surfaces lie just above the street's height)
+            var near = NearestRoad(end, 1.5f);
+            var atRoad = near is { } road ? road.Height + Layer(road.Road) + DroppedKerb + 0.008f : Terrain(end) + 0.09f;
+            var from = near is { } beside ? MathF.Max(Terrain(start) + 0.012f, beside.Height + 0.045f) : Terrain(start) + 0.012f;
             var mesh = Mesh(Cell(middle), MeshKind.Ground);
             var pieces = Math.Max(1, (int)MathF.Ceiling(length / 1.5f));
             Vector3 At(float t, float across)
@@ -216,7 +227,7 @@ internal sealed partial class TileBaker
         var corners = from a in new[] { -1f, 1f }
                       from c in new[] { -1f, 1f }
                       select centre + u * (a * outU) + v * (c * outV);
-        var free = corners.Where(p => Road(p) > 1 && !OnDrive(p)).ToList();
+        var free = corners.Where(p => Road(p) > 1 && !OnWayIn(p)).ToList();
         if (free.Count == 0) return;
         var at = free.MinBy(Road);
         // the board is read from along the longer side of the forecourt

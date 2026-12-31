@@ -365,6 +365,7 @@ internal sealed partial class TileBaker
                 Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * side, nb = Vector2.Lerp(sa, sb, u) * side;
                 float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
                 Vector2 middle = (pa + pb) / 2, out_ = (na + nb) / 2;
+                if (OnDrive(middle + out_ * (road.Half + width / 2))) continue;
                 if (Covers(road, middle + out_ * (road.Half + 0.2f), ya) || Covers(road, middle + out_ * (road.Half + width / 2), ya) || Covers(road, middle + out_ * (outer - 0.1f), ya)) continue;
                 Vector2 p = pa + na * inner, q = pb + nb * inner, q1 = pb + nb * outer, p1 = pa + na * outer;
                 float u0 = along + length * t, u1 = along + length * u;
