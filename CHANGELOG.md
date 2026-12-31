@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Oude computers en Android (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
 - Zwemmen: de camera hangt niet meer achter de walkant of de kade, maar kijkt er overheen.
 - Samen spelen: op een lijn met vertraging kwam de stand van het spel soms niet of pas na een storing bij een meespeler aan; dan kon "Wie ben je?" midden in het spel over het beeld vallen. De stand komt nu meteen aan, de kiezer komt alleen bij het begin van een bezoek, en wie hem overslaat krijgt hem niet opnieuw.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.

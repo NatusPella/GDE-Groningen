@@ -375,6 +375,8 @@ public partial class AtmosphereDirector : Node3D
         _light.LightColor = _light.LightColor.Lerp(MoonLight, 0.5f * dark);
         _light.LightEnergy *= 1 + 0.5f * dark;
         _light.ShadowOpacity = 1 - 0.3f * dark;
+        // OpenGL crushes what is dim: without this the night is black there, streets and people and all. Nothing by day
+        if (_openGl) (_environment.TonemapExposure, _environment.AmbientLightEnergy) = (_environment.TonemapExposure * (1 + 0.7f * dark), _environment.AmbientLightEnergy * (1 + dark));
 
         if (Film is { } film) Grade(film, camera, elevation);
 
