@@ -65,14 +65,32 @@ internal sealed class DetailMap
                 }
         }
 
+        // which question saw a shape last: a shape in several cells is taken once (a sorted set here was most of the
+        // sign export). One thread per map.
+        private int[] _seen = [];
+        private int _question;
+        private readonly List<int> _found = [];
+
+        /// <summary>What the cells of the rectangle hold, each once, in the order it was added.</summary>
         public List<Shape> Near(double x0, double y0, double x1, double y1)
         {
-            var found = new SortedSet<int>();
+            if (_seen.Length < _shapes.Count) Array.Resize(ref _seen, _shapes.Count * 2);
+            _question++;
+            _found.Clear();
+            var sorted = true;
             for (var x = (int)Math.Floor(x0 / cell); x <= (int)Math.Floor(x1 / cell); x++)
                 for (var y = (int)Math.Floor(y0 / cell); y <= (int)Math.Floor(y1 / cell); y++)
-                    if (_cells.TryGetValue((x, y), out var list)) found.UnionWith(list);
-            var result = new List<Shape>(found.Count);
-            foreach (var at in found) result.Add(_shapes[at]);
+                    if (_cells.TryGetValue((x, y), out var list))
+                        foreach (var at in list)
+                            if (_seen[at] != _question)
+                            {
+                                _seen[at] = _question;
+                                if (_found.Count > 0 && at < _found[^1]) sorted = false;
+                                _found.Add(at);
+                            }
+            if (!sorted) _found.Sort();
+            var result = new List<Shape>(_found.Count);
+            foreach (var at in _found) result.Add(_shapes[at]);
             return result;
         }
     }
@@ -580,15 +598,20 @@ internal sealed class DetailMap
 
     private bool _ordered;
 
+    // the numbers of the cells and roads of the block: a second run over the same block adds none, and sorting every road
+    // of the block and the city again for each question was most of the bake
+    private void Order()
+    {
+        Load();
+        if (_ordered) return;
+        Roads();
+        _ordered = true;
+    }
+
     /// <summary>As <see cref="RoadsInOrder"/>, but the order is worked out once per block.</summary>
     public List<Shape> RoadsSorted(double x, double y, double r)
     {
-        Load();
-        if (!_ordered)
-        {
-            Roads();
-            _ordered = true;
-        }
+        Order();
         var found = RoadsNear(x, y, r);
         found.Sort((a, b) =>
         {
@@ -608,7 +631,7 @@ internal sealed class DetailMap
     /// <summary>The roads round a point in the order the game's grid answers: cell by cell, per cell as they arrived.</summary>
     public List<Shape> RoadsInOrder(double x, double y, double r)
     {
-        Roads();
+        Order();
         return [.. RoadsNear(x, y, r)
             .OrderBy(s => Math.Max(Math.Floor(s.MinX / 80), Math.Floor((x - r) / 80)))
             .ThenBy(s => Math.Max(Math.Floor(s.MinY / 80), Math.Floor((y - r) / 80)))

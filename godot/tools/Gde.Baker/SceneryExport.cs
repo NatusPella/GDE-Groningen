@@ -14,11 +14,10 @@ internal static class SceneryExport
     /// <param name="world">The one world (index.json, packs, wegwijzers.json.gz).</param>
     public static void Complete(string file, string world, string game)
     {
-        var data = Path.GetFullPath(Path.Combine(game, "..", "godot", "data-src", "scenery"));
         JsonNode Read(string path) => JsonNode.Parse(File.ReadAllBytes(path))!;
         var scenery = File.Exists(file) && new FileInfo(file).Length > 0 ? Read(file).AsObject() : [];
 
-        var kinds = Read(Path.Combine(data, "shop-kinds.json")).AsArray();
+        var kinds = Read(DataSrc.Scenery(game, "shop-kinds.json")).AsArray();
         var (bounds, tiles) = Extent(world);
         // facilities.js inBuiltWorld: the city map, or any tile of the world
         bool Built(double x, double y) => x > bounds[0] && x < bounds[2] && y > bounds[1] && y < bounds[3]
@@ -27,7 +26,7 @@ internal static class SceneryExport
         scenery["kinds"] = kinds;
 
         // only the signs that stand somewhere
-        var signs = Read(Path.Combine(data, "signs.json")).AsObject();
+        var signs = Read(DataSrc.Scenery(game, "signs.json")).AsObject();
         var catalog = new JsonObject();
         foreach (var sign in scenery["signs"]?.AsArray() ?? [])
         {
