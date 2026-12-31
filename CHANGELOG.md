@@ -17,6 +17,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Winkels, huizen en andere panden waarvan de voordeur onder het pand ernaast zat, hebben nu waar het kan een deur die je kunt bereiken.
 - Een tekstballon valt niet meer achter de kaart of het spelbord van het carillon (of een andere kaart op het scherm): hij gaat ernaast of erboven staan. Samen spelen: alleen je eigen scherm.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
+- Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: ieder ziet zijn eigen film.
 
 ## [0.75.0] - 2026-12-30
 
