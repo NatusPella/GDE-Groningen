@@ -41,17 +41,15 @@ const ringTo = [-1689, 69];
 
 export const groups = {
   city: [
-    fly('martini', 7, 6.9, martini, orbit(7, martini, 230, 165, 105, 62, 44, 50, 150, 55)),
+    fly('martini', 7, 7.9, martini, orbit(7, martini, 200, 165, 105, 62, 46, 46, 125, 55)),
     fly('grotemarkt', 5, 17.5, [250, 40], line(5, [120, 70, 30], [230, 25, 10], [175, 55, 14], [255, 30, 9])),
-    fly('forum', 5, 18.2, forum, orbit(5, forum, 130, 140, 100, 24, 24, 55, 105, 36)),
-    fly('vismarkt', 5, 12.5, [40, 230], line(5, [-30, 300, 22], [35, 232, 3], [-5, 262, 7], [60, 225, 3])),
+    fly('forum', 5, 18.2, forum, orbit(5, forum, 125, 135, 100, 36, 22, 55, 105, 40)),
+    fly('vismarkt', 5, 12.5, [40, 230], line(5, [-12, 268, 13], [55, 226, 2], [3, 258, 7], [65, 224, 3])),
     fly('museum', 5, 19.4, [83, 802], line(5, [-20, 885, 12], [83, 802, 9], [65, 915, 24], [83, 802, 8], 52)),
-    fly('plantsoen', 5, 16, [-520, -700], line(5, [-470, -640, 9], [-520, -690, 2], [-545, -700, 6], [-600, -760, 2])),
-    fly('euroborg', 5, 19, [1797, 1457], orbit(5, [1797, 1457], 210, 60, 115, 60, 8)),
-    fly('avond', 10, 20.6, martini, orbit(10, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
+    fly('avond', 10, 19.7, martini, orbit(10, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
   ],
   province: [
-    fly('bourtange', 6, 18.4, [42013, 22576], orbit(6, [42013, 22576], 250, 30, 75, 130, 0, 55, 190, 95)),
+    fly('bourtange', 6, 18.4, [42469, 22888], orbit(6, [42469, 22888], 270, 40, 85, 150, 0, 55, 210, 110)),
     fly(
       'winsum',
       5,
@@ -59,20 +57,15 @@ export const groups = {
       [-3652, -12242],
       line(5, [-3800, -12120, 40], [-3652, -12242, 5], [-3720, -12150, 24], [-3600, -12300, 5]),
     ),
-    fly(
-      'lauwersoog',
-      5,
-      19.2,
-      [-22203, -18582],
-      line(5, [-22050, -18450, 30], [-22250, -18650, 3], [-22200, -18520, 18], [-22400, -18700, 3]),
-    ),
-    fly('appingedam', 5, 10.5, [18783, -11212], orbit(5, [18783, -11212], 130, 200, 245, 40, 3)),
-    fly('zoutkamp', 5, 15, [-18135, -13549], orbit(5, [-18135, -13549], 160, 40, 90, 36, 3)),
+    fly('lauwersoog', 5, 18.5, [-24420, -20620], line(5, [-24250, -20480, 55], [-24420, -20640, 3], [-24320, -20530, 34], [-24470, -20660, 3])),
+    fly('appingedam', 5, 10.5, [19387, -11833], orbit(5, [19387, -11833], 110, 200, 245, 38, 3)),
+    fly('zoutkamp', 5, 15, [-17790, -12815], orbit(5, [-17790, -12815], 140, 40, 90, 40, 3)),
   ],
+  // the arrival at the flat and two lines of opening-4; record these again after the opening films are reworked
   films: [
-    { id: 'bank', seconds: 9, hour: 9, focus: [-1298, -1104], film: { id: 'opening-2', from: 4.3 } },
-    { id: 'nulbanen', seconds: 10, hour: 9, focus: [-1298, -1104], film: { id: 'opening-2', from: 38.8 } },
-    { id: 'elfhoog', seconds: 9, hour: 11, focus: [-1298, -1104], film: { id: 'opening-3', from: 1.9 } },
+    { id: 'aankomst', seconds: 5, hour: 11, focus: [-1150, -980], film: { id: 'opening-4', from: 1.0 } },
+    { id: 'krentenbol', seconds: 6, hour: 11, focus: [-1150, -980], film: { id: 'opening-4', from: 5.4 } },
+    { id: 'nulbanen', seconds: 9, hour: 11, focus: [-1150, -980], film: { id: 'opening-4', from: 31.8 } },
   ],
   road: [
     ride(
@@ -82,13 +75,13 @@ export const groups = {
       ringFrom,
       [
         { model: 'escapade', route: [...ringFrom, ...ringTo], speed: 24, start: 46 },
+        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 24, start: 38, siren: true },
         { model: 'politie', route: [...ringFrom, ...ringTo], speed: 24, start: 30, siren: true },
-        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 24, start: 14, siren: true },
       ],
-      { mover: 0, eye: [10, -3.4, 1.7], eyeTo: [8, 3, 1.3], look: [-8, 0, 0.8], fov: 58 },
+      { mover: 0, eye: [11, -3, 2.8], eyeTo: [8, 3, 2.2], look: [-12, 0, 0.5], fov: 60 },
       { traffic: false },
     ),
-    ride('auto', 5, 8.5, [575, -358], [{ model: 'escapade', route: [575, -358, 229, -31], speed: 13, start: 40 }], {
+    ride('auto', 5, 8.5, [575, -358], [{ model: 'escapade', route: [575, -358, 229, -31], speed: 13, start: 75 }], {
       mover: 0,
       eye: [-9, -2, 3.2],
       eyeTo: [-6, 3, 2],
@@ -97,8 +90,8 @@ export const groups = {
     }),
     ride('bus', 5, 13, [-23, -492], [{ model: 'stadsbus', route: [-23, -492, 230, 407], speed: 9, start: 60 }], {
       mover: 0,
-      eye: [13, -6, 2.4],
-      eyeTo: [4, -8, 2],
+      eye: [13, 4.5, 2.2],
+      eyeTo: [5, 5.5, 2],
       look: [-2, 0, 1.6],
       fov: 50,
     }),
@@ -121,7 +114,7 @@ export const groups = {
       5,
       15.5,
       [469, 451],
-      [{ model: 'brommer', route: [469, 451, -57, 906], speed: 12, start: 30, rider: true }],
+      [{ model: 'snorscooter', route: [469, 451, -57, 906], speed: 12, start: 30, rider: true }],
       { mover: 0, eye: [-5, -1.6, 1.9], eyeTo: [-1, -4, 1.4], look: [4, 0, 1], fov: 60 },
     ),
     ride(
@@ -139,7 +132,7 @@ export const groups = {
       17,
       [224, 404],
       [{ model: 'ambulance', route: [224, 404, 626, 758], speed: 15, start: 30, siren: true }],
-      { mover: 0, eye: [11, -3, 2.2], look: [-4, 0, 1.4], fov: 58 },
+      { mover: 0, eye: [11, -1.5, 2.2], look: [-4, 0, 1.4], fov: 58 },
       { weather: 'Onweer' },
     ),
   ],
@@ -148,13 +141,13 @@ export const groups = {
       'trekker',
       6,
       17.8,
-      [-4520, -1497],
+      [-4700, -1500],
       [
         {
           model: 'trekker',
           path: [
-            [-4560, -1520],
-            [-4440, -1470],
+            [-4780, -1660],
+            [-4640, -1610],
           ],
           speed: 4.5,
           start: 24,
@@ -162,8 +155,8 @@ export const groups = {
         {
           model: 'kipper',
           path: [
-            [-4560, -1520],
-            [-4440, -1470],
+            [-4780, -1660],
+            [-4640, -1610],
           ],
           speed: 4.5,
           start: 17.4,
@@ -175,7 +168,7 @@ export const groups = {
       'oogst',
       5,
       14,
-      [-4700, -1700],
+      [-4700, -1850],
       [
         {
           model: 'maaidorser',
@@ -193,7 +186,7 @@ export const groups = {
       'rondvaart',
       6,
       16.5,
-      [73, 841],
+      [150, 880],
       [
         {
           model: 'rondvaartboot',
@@ -234,7 +227,7 @@ export const groups = {
       [200, 150],
       [
         {
-          model: 'traumaheli',
+          model: 'wiekenwubbo',
           path: [
             [420, 260, 70],
             [230, 120, 62],
@@ -253,54 +246,22 @@ export const groups = {
       18,
       [-1298, -1104],
       ['Tammo', 'Tessa', 'Sjoerd', 'Noor'].map((name, i) => ({
-        model: i % 2 ? 'snorscooter' : 'brommer',
+        model: 'snorscooter',
         route: [-1298, -1104, -470, -435],
         speed: 9,
-        start: 60 - i * 3.4,
+        start: 60 - i * 5,
         rider: true,
         player: i + 1,
         name,
       })),
-      { mover: 1, eye: [9, -3, 2.4], eyeTo: [8, 3.5, 2], look: [-2, 0, 1], fov: 52 },
+      { mover: 1, eye: [7, -7, 3.4], eyeTo: [8, -4, 2.4], look: [-2.5, 0, 1], fov: 50 },
     ),
-    fly('plein', 6, 17.2, [200, 40], line(6, [206, 52, 2.6], [197, 40, 1.2], [199, 55, 3.4], [199, 40, 1.1], 50), {
+    fly('plein', 6, 17.2, [200, 40], line(6, [197, 50.5, 2], [198, 40, 1.2], [199, 47.5, 1.7], [198, 40, 1.2], 48), {
       people: [
-        {
-          look: 'tammo',
-          path: [
-            [192, 36],
-            [197, 43],
-          ],
-          speed: 1.2,
-          name: 'Tammo',
-        },
-        {
-          look: 'tessa',
-          path: [
-            [194, 35],
-            [199, 42],
-          ],
-          speed: 1.2,
-          name: 'Tessa',
-        },
-        {
-          look: '31',
-          path: [
-            [206, 36],
-            [201, 42],
-          ],
-          speed: 1.3,
-          name: 'Sjoerd',
-        },
-        {
-          look: '87',
-          path: [
-            [189, 41],
-            [195, 42],
-          ],
-          speed: 0.9,
-          name: 'Noor',
-        },
+        { look: 'tammo', path: [[195, 38], [195, 45]], speed: 0.8, name: 'Tammo' },
+        { look: 'tessa', path: [[197, 38], [197, 45]], speed: 0.8, name: 'Tessa' },
+        { look: '31', path: [[199, 38], [199, 45]], speed: 0.8, name: 'Sjoerd' },
+        { look: '87', path: [[201, 38], [201, 45]], speed: 0.8, name: 'Noor' },
       ],
     }),
   ],

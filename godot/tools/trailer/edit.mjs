@@ -1,6 +1,6 @@
 // The edit of the trailer, cut with FilmCraft on the beat of Moi Grunn, 90s Trailer Edit (100 BPM: a beat is 0.6 s, a bar 2.4 s).
 // The song is entered where its beat drops (9.58 s), so its chorus lands on the road shots and its return on the end card.
-// Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--no-export]
+// Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--music=<file>] [--no-export]
 // Writes <out>.jsonl (the whole edit, replayable) and <out>.fcproj. A re-recorded shot keeps its name: run this again.
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, existsSync } from 'node:fs';
@@ -31,13 +31,14 @@ const picture = [
   ['museum', 1.5, 1.2, -16],
   ['vismarkt', 1.5, 1.2, -16],
   // the story, with the films' own voices
-  ['bank', 0.0, 8.4, 2],
-  ['elfhoog', 0.0, 8.4, 2],
+  ['aankomst', 0.4, 3.6, 2],
+  ['krentenbol', 0.2, 4.8, 2],
+  ['nulbanen', 0.0, 8.4, 2],
   // the chorus: on the road, on the land, on the water, in the air
   ['auto', 1.0, 2.4, -7],
-  ['bus', 1.0, 1.2, -7],
+  ['bus', 2.0, 1.2, -7],
   ['fietsers', 1.5, 1.2, -10],
-  ['motor', 1.0, 1.2, -8],
+  ['motor', 3.2, 1.2, -8],
   ['trekker', 1.5, 2.4, -10],
   ['oogst', 1.5, 1.2, -10],
   ['rondvaart', 1.5, 2.4, -12],
@@ -48,7 +49,7 @@ const picture = [
   ['onweer', 1.0, 2.4, -7],
   // together
   ['scooters', 1.0, 2.4, -9],
-  ['plein', 1.0, 2.4, -12],
+  ['plein', 3.2, 2.4, -12],
   // the province, into the break of the song
   ['bourtange', 1.0, 2.4, -18],
   ['winsum', 1.0, 1.2, -18],
@@ -62,7 +63,7 @@ const picture = [
 const titles = [
   ['hook', 'chase', 2.4, 2.4, 0, true],
   ['grunn', 'martini', 1.2, 3.6, 0],
-  ['vrienden', 'elfhoog', 0.0, 2.4, -800],
+  ['vrienden', 'nulbanen', 3.6, 3.6, 0],
   ['rijd', 'auto', 0.0, 2.4, 0, true],
   ['boer', 'trekker', 0.0, 2.4, 0, true],
   ['vaar', 'rondvaart', 0.0, 2.4, 0, true],
@@ -112,7 +113,8 @@ const item = (file) => {
   if (!files.includes(file)) files.push(file);
   return 8 + files.indexOf(file); // ids follow the sequence (7) in import order
 };
-const music = audio('trailer/trailer_gameplay.mp3');
+// --music takes the original of the same song (the owner's download), with the same timing
+const music = slash(opt('music', audio('trailer/trailer_gameplay.mp3')));
 const cmd = (id, params) => ({ id, params });
 
 const places = [];
@@ -162,7 +164,7 @@ for (const [file, shot, after] of sounds) {
   if (file.includes('voicelines')) spoken.push([start, start + seconds]);
 }
 // the lines inside the films
-spoken.push([startOf('bank') + 0.4, startOf('bank') + 7.5], [startOf('elfhoog') + 0.3, startOf('elfhoog') + 7.9]);
+spoken.push([startOf('krentenbol') + 0.2, startOf('krentenbol') + 3.7], [startOf('nulbanen') + 0.3, startOf('nulbanen') + 7.8]);
 
 const head = [
   cmd('file.newProject', { name: 'GDE trailer' }),
@@ -208,7 +210,7 @@ sounds.forEach(([, , , db], i) => {
 });
 // a little warmer and richer: the picture of the game is soft
 shots.forEach((s, i) => {
-  if (['bank', 'elfhoog'].includes(s.shot)) return;
+  if (['aankomst', 'krentenbol', 'nulbanen'].includes(s.shot)) return;
   edit.push(cmd('effects.apply', { clips: [videoId[i]], effect: 'lumetri' }));
   for (const [param, value] of [
     ['contrast', 14],

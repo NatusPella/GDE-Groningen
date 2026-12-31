@@ -25,7 +25,7 @@ gedownload.
 |---|---|---|---|
 | 0-4,8 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op 2,4) | Tessa: er komt een politieauto aan |
 | 4,8-14,4 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
-| 14,4-31,2 | Twee stukken uit de openingsfilms | TWEE VRIENDEN. NUL BANEN. | De films zelf |
+| 14,4-31,2 | De aankomst in Paddepoel en twee zinnen van Tessa (`opening-4`) | TWEE VRIENDEN. NUL BANEN. | De film zelf |
 | 31,2-48 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Refrein, spelgeluid |
 | 48-52,8 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder |
 | 52,8-57,6 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
@@ -64,13 +64,18 @@ Na het mergen van meer werk zijn deze shots het eerst aan de beurt:
 | Fietsen | `fietsers` |
 | Modellen (voertuigen, mensen) | `chase`, `auto`, `bus`, `motor`, `scooters`, `plein`, de films |
 
-## Stand op 28-12
+## Stand op 31-12
 
-Nog niets is in beeld opgenomen: de shots, hun coördinaten en de tussenfilmtijden zijn niet gecontroleerd en de
-opname-uitbreiding van het spel is alleen gebouwd (geen waarschuwingen), niet gedraaid. De `TrailerPlanTests` zijn na
-de wijziging nog niet gedraaid. De montage is beproefd als animatic met vlakken per shot
-(`node godot/tools/trailer/placeholders.mjs <map>/clips`).
+Alle shots zijn opgenomen en per shot op beelden bekeken; de trailer (72 s) is gemonteerd en geëxporteerd naar
+`.scr/trailer/GDE-trailer-godot-31-12.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
+(`01-trailer-edit-90s.m4a`, hetzelfde nummer met dezelfde timing als het bestand in de repo), aan `edit.mjs` mee te
+geven met `--music`.
 
-Bij de eerste opname per shot nakijken: camera niet in een gebouw of onder water, voertuigen op weg of water, de
-route van `chase`, `auto`, `bus` en `fietsers`, de naamlabels in `scooters` en `plein`, geen HUD of routepijlen, en
-of de ondertitels van de films niet onder een titelkaart vallen.
+Nog open:
+
+- De filmshots (`aankomst`, `krentenbol`, `nulbanen`, uit `opening-4`) zijn opgenomen van de films zoals ze nu op
+  `main` staan. **Opnieuw opnemen na de nieuwe openingsfilms** (`godot/opening-film`), met nieuwe tijden.
+- Zwakker: in `nulbanen` kijkt de film een paar seconden naar Tessa's rug; `speedboot` heeft een strakke witte
+  hekgolf; de trekker en de maaidorser rijden over gras, niet over een akker; in `heli` is de eerste seconde een
+  leeg stuk grond te zien.
+- `TrailerPlanTests` en de beluistering van de geluidsmix door een mens zijn niet gedaan.

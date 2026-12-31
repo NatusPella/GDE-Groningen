@@ -184,7 +184,7 @@ public partial class Main
                 var label = new WorldSign
                 {
                     Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, OutlineSize = 16,
-                    PixelSize = 0.006f, NoDepthTest = true,
+                    PixelSize = 0.01f, NoDepthTest = true,
                 };
                 AddChild(label);
                 _trailerNames.Add(label);
