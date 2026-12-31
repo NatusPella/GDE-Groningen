@@ -189,6 +189,18 @@ oude app Opgeslagen spellen, kies bij elk spel voor de knop met de puntjes en da
 buiten de app (bijvoorbeeld in Downloads). Weigert Android de nieuwe APK te installeren, verwijder de oude app dan alleen
 als je die bestanden hebt: verwijderen wist de voortgang. Na het installeren lees je ze in bij Opgeslagen spellen.`;
 
+// an automatic release from main (ADR 0124): no local proof, so the notes say what GitHub did and did not check
+export const AUTO_REGELS = [
+  '- Automatische release van main: statische controles, de tests, de tests van de port op de gebakken wereld, de rookproef van de pakketten en een opname van het titelscherm (Linux, zonder grafische kaart) waren groen.',
+  '- **Niet gedaan:** snelheidsmeting (haperingen), beeldreview en AI-code-review.',
+];
+export const AUTO_NIET_GETEST = [
+  'Niemand heeft deze versie gespeeld voor hij uitkwam.',
+  'De snelheid is niet gemeten.',
+  'macOS en Android zijn **niet op een apparaat gestart**, en de launcher voor macOS en Linux ook niet.',
+  'Alle pakketten zijn **niet ondertekend** met een betaald certificaat.',
+];
+
 export const GODOT_NIET_GETEST = [
   'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer (stil installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**, en de launcher voor macOS en Linux ook niet.',
   'De snelheid is gemeten op de pc van de ontwikkelaar, niet op een gemiddelde pc.',
@@ -198,7 +210,7 @@ export const GODOT_NIET_GETEST = [
 /**
  * Bouwt de notities. `assets`: [{ naam, bytes, sha256 }]. Geeft { notes, ingekort, log } terug; `log` is de volledige sectie.
  */
-export function buildNotes({ tag, version, section, assets = [], gate = null, tests = {}, proef = false, repo = '', opmerking = '', godot = false }) {
+export function buildNotes({ tag, version, section, assets = [], gate = null, tests = {}, proef = false, repo = '', opmerking = '', godot = false, auto = false }) {
   const names = assets.map((a) => a.naam);
   const installs = notesFor(version, names);
   const kop = `## GDE Groningen – Zomer vol misdaad ${version}${proef ? ' (PROEF, geen echte release)' : ''}`;
@@ -213,8 +225,8 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     ...(godot ? [godotRegels(version, names), '', ...godotServerRegels(version, names)] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
     godot ? GODOT_SAVES : 'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
-    ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',
-    '**Niet getest of niet bewezen:**', ...(godot ? GODOT_NIET_GETEST : NIET_GETEST).map((x) => `- ${x}`), '',
+    ...(auto ? AUTO_REGELS : gateRegels(gate)), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',
+    '**Niet getest of niet bewezen:**', ...(auto ? AUTO_NIET_GETEST : godot ? GODOT_NIET_GETEST : NIET_GETEST).map((x) => `- ${x}`), '',
     '## Downloads en controlesommen', '',
     ...hash, '',
     `Controleer met \`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c SHA256SUMS.txt\`). Herkomst controleren (alleen voor bestanden die in GitHub Actions zijn gebouwd; een lokaal gebouwd bestand heeft geen herkomstbewijs): \`gh attestation verify <bestand> -R ${repo || 'NatusPella/GDE-Groningen'}\`.`, '',
@@ -228,7 +240,9 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     log.push(`> Deze log is hier ingekort omdat GitHub notities boven 125.000 tekens weigert. De **volledige log** staat als bijlage \`CHANGELOG-${version}.md\` bij deze release${link}.`, '');
   }
   log.push(fit.tekst, '');
-  return { notes: [...voor, ...log].join('\n'), ingekort: fit.ingekort, log: section };
+  // the marker tells a run on the tag of this release that it is published already
+  const merk = auto ? ['<!-- gde-auto-release -->', ''] : [];
+  return { notes: [...voor, ...log, ...merk].join('\n'), ingekort: fit.ingekort, log: section };
 }
 
 function arg(argv, k, d = '') {
@@ -257,7 +271,7 @@ export function main(argv = process.argv.slice(2)) {
   let gate = null;
   const gatePad = arg(argv, 'gate');
   if (gatePad && fs.existsSync(gatePad)) { try { gate = JSON.parse(fs.readFileSync(gatePad, 'utf8')); } catch { /* onleesbaar: telt als geen bewijs */ } }
-  const r = buildNotes({ godot, tag, version, section, assets, gate, proef, repo: arg(argv, 'repo'), opmerking: arg(argv, 'opmerking'), tests: { tekst: arg(argv, 'tests'), rapportMap: arg(argv, 'rapport') } });
+  const r = buildNotes({ godot, auto: argv.includes('--auto'), tag, version, section, assets, gate, proef, repo: arg(argv, 'repo'), opmerking: arg(argv, 'opmerking'), tests: { tekst: arg(argv, 'tests'), rapportMap: arg(argv, 'rapport') } });
   const out = arg(argv, 'out');
   if (!out) { process.stdout.write(r.notes); } else fs.writeFileSync(out, r.notes);
   const sums = arg(argv, 'sums-uit');

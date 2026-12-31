@@ -1,25 +1,29 @@
-# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game, op een tag vX.Y.Z. release.yml (JavaScript) start niet meer op een
-# tag. Een gewone push publiceert niets.
+# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game. release.yml (JavaScript) start niet meer op een tag.
 #
-#   echte release   tag vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json
+#   automatisch     elke push naar main met nieuwe regels onder [Unreleased] in CHANGELOG.md (ADR 0124): de run kiest de
+#                   versie, zet die alleen in zijn eigen checkout en maakt de tag zelf, als alle controles groen zijn.
+#                   Publiceert alleen met de repovariabele GDE_AUTO_RELEASE=true; anders alles behalve publiceren.
+#                   Zonder nieuwe regels draaien alleen de controles en tests.
+#   met de hand     tag vX.Y.Z op de commit met de versiebump, het changelogblok en release/gate-bewijs.json
 #   proef           tag vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
-#   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): alles tot en met de notities
+#   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): het automatische pad, niets publiceren
 #
 # Versie: desktop/package.json (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
 # drie desktopsystemen (ADR 0115); geen Pages.
 # Uitleg: docs/RELEASEN.md.
-# Geheimen: alleen de standaard GITHUB_TOKEN. Geen code signing (macOS alleen ad hoc).
+# Geheimen: de standaard GITHUB_TOKEN, de Android-sleutel en optioneel GDE_RELEASE_TOKEN (environment release): de regelset
+# 'tags: alleen de eigenaar' laat GITHUB_TOKEN geen tag maken. Geen code signing (macOS alleen ad hoc).
 name: Godot-release
 
 on:
   push:
     tags: ['v*.*.*']
-    # droogloop: bouwt en test alles, publiceert niets
-    branches: ['ci/godot-release-proef']
+    # main: automatische release; ci/godot-release-proef: droogloop daarvan
+    branches: [main, 'ci/godot-release-proef']
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Droogloop: niets publiceren (uit = een release maken voor de tag waarop je start)'
+        description: 'Droogloop: niets publiceren (uit = een release maken voor de tag of voor main)'
         required: false
         default: true
         type: boolean
@@ -48,6 +52,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
+      modus: ${{ steps.plan.outputs.modus }}
+      bouwen: ${{ steps.plan.outputs.bouwen }}
+      stempel: ${{ steps.plan.outputs.stempel }}
       volledige_tag: ${{ steps.plan.outputs.volledige_tag }}
       versie: ${{ steps.plan.outputs.versie }}
       soort: ${{ steps.plan.outputs.soort }}
@@ -63,6 +70,8 @@ jobs:
       WERELD_BRON: ${{ inputs.wereld_bron }}
       WERELD_RUN: ${{ inputs.wereld_run }}
       EVENT: ${{ github.event_name }}
+      REF: ${{ github.ref }}
+      AUTO_AAN: ${{ vars.GDE_AUTO_RELEASE }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,14 +86,43 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          PKG="$(node -p "require('./desktop/package.json').version")"
-          if [ "$REF_TYPE" = "tag" ]; then FULL="$REF_NAME"; else FULL="v$PKG-droog"; fi
-          node scripts/release/ci_checks.mjs --tag="$FULL" --godot | tee plan.json
-          SOORT="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).soort")"
-          VERSIE="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).version")"
-          # publiceren: alleen op een tag, en niet bij een droogloop; een dispatch op een tag publiceert alleen met dry_run uit
+          MODUS=auto
+          [ "$REF_TYPE" != "tag" ] || MODUS=tag
+          BOUWEN=true
+          STEMPEL=""
           PUBLICEREN=false
-          if [ "$REF_TYPE" = "tag" ]; then
+          if [ "$MODUS" = "tag" ]; then
+            FULL="$REF_NAME"
+            # a tag that the automatic path made itself (only a token of the owner triggers this run): already released
+            if gh release view "$FULL" --json body -q .body 2>/dev/null | grep -q 'gde-auto-release'; then BOUWEN=false; fi
+          else
+            node scripts/release/auto_release.mjs --changelog-uit="$RUNNER_TEMP/CHANGELOG.md" | tee auto.json
+            VERSIE="$(node -p "JSON.parse(require('fs').readFileSync('auto.json','utf8')).versie")"
+            if [ -z "$VERSIE" ]; then
+              BOUWEN=false
+              VERSIE="$(node -p "JSON.parse(require('fs').readFileSync('auto.json','utf8')).vorige.slice(1)")"
+              FULL="v$VERSIE-droog"
+            else
+              STEMPEL="$VERSIE"
+              cp "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
+              node scripts/release/bump_version.mjs "$VERSIE"
+              # publiceren: alleen vanaf main, met de schakelaar aan; een dispatch alleen met dry_run uit
+              if [ "$REF" = "refs/heads/main" ] && [ "$AUTO_AAN" = "true" ]; then
+                if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then PUBLICEREN=true; fi
+              fi
+              FULL="v$VERSIE-droog"
+              [ "$PUBLICEREN" = "false" ] || FULL="v$VERSIE"
+            fi
+          fi
+          if [ "$MODUS" = "auto" ] && [ "$BOUWEN" = "false" ]; then
+            SOORT=droog
+          else
+            node scripts/release/ci_checks.mjs --tag="$FULL" --godot | tee plan.json
+            SOORT="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).soort")"
+            VERSIE="$(node -p "JSON.parse(require('fs').readFileSync('plan.json','utf8')).version")"
+          fi
+          # een tag publiceert; een dispatch op een tag alleen met dry_run uit
+          if [ "$MODUS" = "tag" ] && [ "$BOUWEN" = "true" ]; then
             if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then PUBLICEREN=true; fi
           fi
           [ "$PUBLICEREN" = "false" ] && SOORT_RUN=droog || SOORT_RUN="$SOORT"
@@ -95,29 +133,33 @@ jobs:
           # de vorige echte release: de nieuwste vX.Y.Z-tag met een lagere versie (wereld en regelscontrole)
           VORIGE=""
           for t in $(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -v -- '-' || true); do
-            [ "$t" = "v$VERSIE" ] && continue
+            [ "$t" = "v$VERSIE" ] && [ "$STEMPEL$MODUS" != "auto" ] && continue
             if [ "$( (echo "$t"; echo "v$VERSIE") | sort -V | head -1)" = "$t" ]; then VORIGE="$t"; break; fi
           done
           VORIGE_SPEL="$VORIGE"
           echo "vorige release: ${VORIGE:-geen}"
           # de wereld: opnieuw bouwen alleen als de wereldbouw is aangeraakt sinds de vorige release (dezelfde paden als world-build.yml)
           BRON="${WERELD_BRON:-auto}"
+          if [ "$BOUWEN" = "false" ]; then BRON=vorige; fi
           if [ "$BRON" = "auto" ]; then
             BRON=vorige
-            if [ "$SOORT" = "echt" ] && [ -n "$VORIGE_SPEL" ]; then
-              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(game/js/(worldbuilder|gdt|derive|mapdata|elevation)\.js|game/stad\.json|game/mapextras\.json|scripts/world/|desktop/build\.mjs|data/world/)' > aangeraakt.txt; then
+            if { [ "$SOORT" = "echt" ] || [ "$MODUS" = "auto" ]; } && [ -n "$VORIGE_SPEL" ]; then
+              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(game/js/(worldbuilder|gdt|derive|mapdata|elevation)\.js|game/stad\.json|game/mapextras\.json|godot/tools/Gde\.WorldBuilder/|godot/data-src/(city|world)/|godot/scripts/build_world\.sh|scripts/world/|desktop/build\.mjs|data/world/)' > aangeraakt.txt; then
                 echo "de wereldbouw is aangeraakt sinds $VORIGE_SPEL:"; head -20 aangeraakt.txt
                 BRON=bouwen
               fi
             fi
           fi
           if [ "$BRON" = "run" ] && [ -z "$WERELD_RUN" ]; then echo "wereld_bron=run vraagt wereld_run"; exit 1; fi
-          if [ "$BRON" = "vorige" ]; then
+          if [ "$BRON" = "vorige" ] && [ "$BOUWEN" = "true" ]; then
             [ -n "$VORIGE_SPEL" ] || { echo "Geen vorige release met gde-world.tgz: kies wereld_bron=bouwen."; exit 1; }
             gh release view "$VORIGE_SPEL" --json assets -q '.assets[].name' | grep -qx 'gde-world.tgz' \
               || { echo "$VORIGE_SPEL heeft geen gde-world.tgz: kies wereld_bron=bouwen of upload hem (docs/ACTIONS.md)."; exit 1; }
           fi
           {
+            echo "modus=$MODUS"
+            echo "bouwen=$BOUWEN"
+            echo "stempel=$STEMPEL"
             echo "volledige_tag=$FULL"
             echo "versie=$VERSIE"
             echo "soort=$SOORT_RUN"
@@ -129,9 +171,20 @@ jobs:
           {
             echo "## Godot-release $FULL"
             echo
-            echo "- soort: **$SOORT_RUN**, versie $VERSIE, publiceren: **$PUBLICEREN**"
-            echo "- vorige release: ${VORIGE:-geen}; wereld uit: **$BRON**"
+            if [ "$BOUWEN" = "false" ]; then echo "- niets nieuws om uit te brengen: alleen controles en tests"
+            else
+              echo "- $MODUS, soort: **$SOORT_RUN**, versie $VERSIE, publiceren: **$PUBLICEREN**"
+              echo "- vorige release: ${VORIGE:-geen}; wereld uit: **$BRON**"
+              if [ "$MODUS" = "auto" ] && [ "$AUTO_AAN" != "true" ]; then echo "- GDE_AUTO_RELEASE is niet 'true': er wordt niets gepubliceerd"; fi
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.plan.outputs.stempel != '' }}
+        with:
+          name: release-stempel
+          path: ${{ runner.temp }}/CHANGELOG.md
+          retention-days: 3
 
   # het bewijs van de Godot-gate (scripts/release/godot_gate.mjs): tests, snelheid, beeld en AI-review lokaal
   bewijs:
@@ -157,11 +210,13 @@ jobs:
       # alleen, zodat de workflow zelf te beproeven is op een commit zonder bewijs.
       - name: Releasegate-bewijs keuren
         id: gate
+        # the automatic path has no local proof: what blocks there are the jobs of this run (ADR 0124)
+        if: ${{ needs.plan.outputs.modus == 'tag' }}
         continue-on-error: ${{ needs.plan.outputs.soort != 'echt' }}
         run: node scripts/release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit --doel=godot
 
       - name: Gate-stand in de samenvatting
-        if: always()
+        if: ${{ always() && needs.plan.outputs.modus == 'tag' }}
         env:
           GATE_UITSLAG: ${{ steps.gate.outcome }}
         run: |
@@ -186,6 +241,10 @@ jobs:
           node scripts/release_docs_test.mjs
           node scripts/release_builds_test.mjs
           node scripts/release_workflow_test.mjs
+          node scripts/auto_release_test.mjs
+          node scripts/workflow_yaml_test.mjs
+          node scripts/workflow_inputs_test.mjs
+          node scripts/workflow_pins_test.mjs
           node scripts/godot_workflow_test.mjs
           node scripts/godot_gate_test.mjs
           node scripts/pages_deploy_test.mjs
@@ -198,14 +257,16 @@ jobs:
     if: github.actor == github.repository_owner
     uses: ./.github/workflows/test.yml
     with:
-      rules_base: ${{ needs.plan.outputs.vorige }}
+      # an automatic run without a release checks the push itself, like test.yml did on main
+      rules_base: ${{ needs.plan.outputs.bouwen == 'true' && needs.plan.outputs.vorige || '' }}
     permissions:
       contents: read
 
   godot-tests:
     name: Godot-tests
     needs: plan
-    if: github.actor == github.repository_owner
+    # with a release the same tests run in the package workflow, on the baked world: not twice
+    if: github.actor == github.repository_owner && needs.plan.outputs.bouwen != 'true'
     uses: ./.github/workflows/godot.yml
     permissions:
       contents: read
@@ -214,7 +275,7 @@ jobs:
   wereld-bouwen:
     name: Wereld bouwen
     needs: plan
-    if: github.actor == github.repository_owner && needs.plan.outputs.wereld_bron != 'vorige'
+    if: github.actor == github.repository_owner && needs.plan.outputs.bouwen == 'true' && needs.plan.outputs.wereld_bron != 'vorige'
     uses: ./.github/workflows/world-build.yml
     with:
       testen: false
@@ -225,7 +286,7 @@ jobs:
   wereld:
     name: Wereld klaarzetten
     needs: [plan, wereld-bouwen]
-    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.wereld-bouwen.result)
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.wereld-bouwen.result)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -277,6 +338,9 @@ jobs:
       bewaardagen: 3
       tag: ${{ needs.plan.outputs.volledige_tag }}
       gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
+      versie: ${{ needs.plan.outputs.stempel }}
+      wereldtests: true
+      beeldproef: true
     secrets: inherit
     permissions:
       contents: read
@@ -285,7 +349,7 @@ jobs:
   launcher:
     name: Launcher ${{ matrix.preset }}
     needs: plan
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && needs.plan.outputs.bouwen == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
@@ -307,6 +371,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - uses: ./.github/actions/release-stempel
+        with:
+          versie: ${{ needs.plan.outputs.stempel }}
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -344,12 +412,13 @@ jobs:
   notities:
     name: Releasenotities en controlesommen
     needs: [plan, bewijs, tests, godot-tests, wereld, pakket, launcher]
-    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.tests.result == 'success' && needs.godot-tests.result == 'success' && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.tests.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.godot-tests.result) && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       TAG: ${{ needs.plan.outputs.volledige_tag }}
       SOORT: ${{ needs.plan.outputs.soort }}
+      MODUS: ${{ needs.plan.outputs.modus }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -358,6 +427,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
+
+      - uses: ./.github/actions/release-stempel
+        with:
+          versie: ${{ needs.plan.outputs.stempel }}
 
       - uses: actions/download-artifact@v8
         with:
@@ -380,12 +453,15 @@ jobs:
           set -euo pipefail
           ls -l bijlagen
           OPM=""
-          if [ "$SOORT" != "echt" ]; then OPM="PROEF of droogloop: de gate-controle van deze run mag rood zijn; dit is geen echte release"; fi
+          if [ "$SOORT" != "echt" ]; then OPM="PROEF of droogloop: dit is geen echte release"; fi
+          # an automatic release has no local proof: the notes say so
+          POORT=(--gate=release/gate-bewijs.json)
+          [ "$MODUS" != "auto" ] || POORT=(--auto)
           mkdir -p uit
           # launcher.json (het protocol van samen spelen) gaat mee in SHA256SUMS.txt en als eigen bijlage
           node godot/scripts/launcher_manifest.mjs bijlagen
           cp bijlagen/launcher.json uit/
-          node scripts/release/release_notes.mjs --godot --tag="$TAG" --dist=bijlagen --gate=release/gate-bewijs.json \
+          node scripts/release/release_notes.mjs --godot --tag="$TAG" --dist=bijlagen "${POORT[@]}" \
             --rapport=rapport --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
             --out=uit/releasenotities.md --sums-uit=uit/SHA256SUMS.txt --log-uit=uit
           (cd bijlagen && sha256sum -c ../uit/SHA256SUMS.txt)
@@ -423,6 +499,7 @@ jobs:
       TAG: ${{ needs.plan.outputs.volledige_tag }}
       VERSIE: ${{ needs.plan.outputs.versie }}
       SOORT: ${{ needs.plan.outputs.soort }}
+      MODUS: ${{ needs.plan.outputs.modus }}
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -455,19 +532,29 @@ jobs:
           subject-path: pakket/gde-world.tgz
 
       - name: Pre-release maken (of bijwerken bij een herhaling)
+        env:
+          # the automatic path makes the tag itself, which the ruleset 'tags: alleen de eigenaar' refuses GITHUB_TOKEN
+          EIGEN_TOKEN: ${{ secrets.GDE_RELEASE_TOKEN }}
         run: |
           set -euo pipefail
+          [ -z "$EIGEN_TOKEN" ] || export GH_TOKEN="$EIGEN_TOKEN"
+          # a tag run keeps to the tag that is there; the automatic path tags this commit
+          if [ "$MODUS" = "tag" ]; then DOEL=(--verify-tag); else DOEL=(--target "$GITHUB_SHA"); fi
           ls -l pakket
           TITEL="GDE Groningen $VERSIE"
           [ "$SOORT" = "echt" ] || TITEL="PROEF $TITEL ($TAG)"
           FILES=$(ls pakket/* | grep -v 'releasenotities.md$')
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release bestaat al (herhaling): notities en bijlagen worden bijgewerkt"
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITEL" --notes-file pakket/releasenotities.md
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber $FILES
+            # --draft=false: a run that broke off while uploading leaves a draft
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITEL" --notes-file pakket/releasenotities.md --draft=false
           else
             # 0.x is altijd een pre-release (SemVer vóór 1.0.0); een proef ook
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$TITEL" --notes-file pakket/releasenotities.md $FILES
+            if ! gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${DOEL[@]}" --prerelease --title "$TITEL" --notes-file pakket/releasenotities.md $FILES; then
+              echo "::error::de release is niet gemaakt. Weigert de regelset de tag, zet dan het geheim GDE_RELEASE_TOKEN in environment release (docs/RELEASEN.md, 'Automatisch vanaf main')."
+              exit 1
+            fi
           fi
           echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
 
@@ -479,6 +566,9 @@ jobs:
           persist-credentials: false
           ref: main
           path: main-kopie
+          sparse-checkout: |
+            scripts
+            update
 
       - uses: actions/setup-node@v7
         if: ${{ needs.plan.outputs.soort == 'echt' && vars.GDE_UPDATE_UIT != 'true' }}

@@ -1,0 +1,26 @@
+# Sets the version of an automatic release (ADR 0124) in this checkout: nothing of it is committed. The changelog with
+# the new lines comes from the plan job (artifact release-stempel); without a version the checkout stays as it is.
+name: release-stempel
+description: Versie en changelog van een automatische release in deze checkout zetten
+inputs:
+  versie:
+    description: 'X.Y.Z; leeg = niets doen'
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      if: inputs.versie != ''
+      with:
+        name: release-stempel
+        path: ${{ runner.temp }}/stempel
+
+    - shell: bash
+      if: inputs.versie != ''
+      env:
+        VERSIE: ${{ inputs.versie }}
+      run: |
+        set -euo pipefail
+        cp "$RUNNER_TEMP/stempel/CHANGELOG.md" CHANGELOG.md
+        node scripts/release/bump_version.mjs "$VERSIE"

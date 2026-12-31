@@ -19,8 +19,8 @@ const code = (s) => s.replace(/^\s*#.*$/gm, '');
 
 const release = workflow('godot-release');
 assert.ok(
-  release.includes("tags: ['v*.*.*']") && release.includes("branches: ['ci/godot-release-proef']"),
-  'release alleen op een versietag of de proefbranch (ADR 0114)',
+  release.includes("tags: ['v*.*.*']") && release.includes("branches: [main, 'ci/godot-release-proef']"),
+  'release op een versietag, vanaf main of als droogloop op de proefbranch (ADR 0114, 0124)',
 );
 assert.ok(!/^ {4}tags:/m.test(code(workflow('release'))), 'het JavaScript-spel start niet op een tag');
 for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {
@@ -284,4 +284,20 @@ assert.equal(
   'droogloop mag zonder Android',
 );
 assert.equal(checkRelease({ ...base, project: 'config/version="1.0.0"\n', presets: 'platform="Android"\n' }).length, 1);
+// automatic releases (ADR 0124): only from main with the switch on, the tag made by the run itself
+assert.ok(release.includes('AUTO_AAN: ${{ vars.GDE_AUTO_RELEASE }}'), 'uit tenzij GDE_AUTO_RELEASE true is');
+assert.match(release, /\[ "\$REF" = "refs\/heads\/main" \] && \[ "\$AUTO_AAN" = "true" \]/);
+assert.ok(release.includes('release/auto_release.mjs'), 'versie en regels uit de changelog');
+assert.ok(release.includes('DOEL=(--verify-tag)') && release.includes('DOEL=(--target "$GITHUB_SHA")'));
+assert.deepEqual([...new Set([...code(release).matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))], ['GDE_RELEASE_TOKEN']);
+assert.ok(release.includes('wereldtests: true') && release.includes('beeldproef: true'), 'wereldtests en rookbeeld');
+for (const n of ['godot', 'test'])
+  assert.doesNotMatch(workflow(n), /  push:\n(    #.*\n)*    branches: \['?main/, `${n}: main loopt via de release`);
+assert.match(pakket, /installer:[\s\S]*?needs: pakket\n/, 'de installer wacht niet op macOS');
+assert.match(pakket, /pakket-mac:[\s\S]*?steps: \*pakketstappen/);
+const auto = buildNotes({ godot: true, auto: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
+assert.ok(auto.notes.includes('<!-- gde-auto-release -->') && auto.notes.includes('AI-code-review'));
+assert.ok(!auto.notes.includes('geen bewijs') && !auto.notes.includes('pc van de ontwikkelaar'));
+assert.ok(workflow('godot').includes("format('{0}/4', matrix.deel)"), 'de tests op de gebakken wereld in vier delen');
+assert.ok(read('godot/tests/Gde.Tests/Harness.cs').includes('"GDE_TEST_SHARD"'), 'de testloper kent de delen');
 console.log('godot_workflow_test: ok');

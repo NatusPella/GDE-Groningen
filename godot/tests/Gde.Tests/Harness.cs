@@ -40,12 +40,15 @@ public static class Program
         var filter = args.Length > 0 ? args[0] : "";
         if (!CanWriteTemp()) return 2;
         int passed = 0, failed = 0, skipped = 0;
-        var tests = Assembly.GetExecutingAssembly().GetTypes()
+        var all = Assembly.GetExecutingAssembly().GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
             .Where(m => m.GetCustomAttribute<TestAttribute>() is not null)
             .Select(m => (Name: $"{m.DeclaringType!.Name}.{m.Name}", Method: m))
             .Where(t => t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
             .OrderBy(t => t.Name, StringComparer.Ordinal);
+        // GDE_TEST_SHARD=i/n: every n-th test, so CI can spread the suite over n runners
+        var shard = Environment.GetEnvironmentVariable("GDE_TEST_SHARD") is { Length: > 0 } set ? set.Split('/').Select(int.Parse).ToArray() : [1, 1];
+        var tests = all.Where((_, index) => index % shard[1] == shard[0] - 1);
         foreach (var (name, method) in tests)
         {
             try
