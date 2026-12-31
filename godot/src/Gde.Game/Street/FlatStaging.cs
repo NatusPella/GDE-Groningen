@@ -76,7 +76,7 @@ public static class FlatStaging
     public static readonly FlatBeat[] Beats =
     [
         // "Een matras, drie dozen en een pot mosterd": she walks in and looks round
-        new([Door], [Door, Inside, new(1.7, 1.9)], new(1.7, 2), new(7.7, 0.6), (4.6, 2.3, 4.6), (1.8, 1.0, 3.4), 62),
+        new([Door], [Door, Inside, new(1.7, 1.9)], new(1.7, 2), new(7.7, 0.6), (6.4, 2.35, 4.9), (3.0, 0.7, 3.5), 62),
         new([Inside, new(1.7, 3.2)], [], new(1.7, 1.9), new(1.7, 3.2), (2.9, 1.65, 1.0), (1.7, 1.35, 3.2), 40),
         // she takes the mustard along to the counter
         new([new(1.8, 2.4)], [new(2.2, 1.55), new(5.6, 1.22), new(7.7, 1.22)], new(7.7, 0.6), new(7.7, 0.6), (6.2, 2.0, 3.2), (7.4, 1.0, 0.9), 55),
