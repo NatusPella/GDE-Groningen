@@ -18,6 +18,10 @@ public sealed record ReadThread(PlayerId Player, TextKey Sender) : ICommand;
 public sealed record Message(PhoneApp App, TextKey Sender, TextKey Body, string[] Args, long Tick)
 {
     public bool Read { get; set; }
+
+    /// <summary>The same message, also as a new object: a guest loads the phone of the host again and again.</summary>
+    public bool SameAs(Message? other) => other is not null && App == other.App && Sender == other.Sender && Body == other.Body
+        && Tick == other.Tick && Args.AsSpan().SequenceEqual(other.Args);
 }
 
 /// <summary>Messages per player, newest last, saved. Money and crimes show up as Knipbank and Kiekdoar messages.</summary>

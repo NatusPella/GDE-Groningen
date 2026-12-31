@@ -18,6 +18,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Een tekstballon valt niet meer achter de kaart of het spelbord van het carillon (of een andere kaart op het scherm): hij gaat ernaast of erboven staan. Samen spelen: alleen je eigen scherm.
 - Geen hapering meer bij het openen van het dagboek en andere lange lijsten, en bij de eerste auto van een model in de buurt; langs het spoor kost elk beeld minder tijd. Samen spelen: alleen je eigen scherm.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
+- Samen spelen: wie niet als eerste binnenkomt, ziet de wereld weer goed; het spel liep bij hen elk beeld vast op een onderdeel van het oude scherm, en een uitlegkaart kon blijven staan.
+- Samen spelen: een melding op je telefoon komt niet steeds opnieuw in beeld.
+- Samen spelen: een trage instapper wordt niet meer opgegeven terwijl het spel nog laadt, en meedoen begint pas als je eigen wereld er staat. Lukt het niet, dan zie je dat en kun je het opnieuw proberen.
+- In een klein venster passen de vraag over wachten en "Wie ben je?" op het scherm, en staan meldingen onderin niet meer over je gezondheid en passieve stand.
 - Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: iedereen ziet de eigen film.
 
 ## [0.75.0] - 2026-12-30

@@ -15,7 +15,9 @@ namespace Gde.Game;
 public partial class Main
 {
     private ForumView? _forum;
-    private readonly Label _forumPrompt = new()
+    private Label _forumPrompt = null!;
+
+    private static Label NewForumPrompt() => new()
     {
         AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1, OffsetTop = -250, OffsetBottom = -220,
         HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "WorldLabel",
@@ -30,7 +32,8 @@ public partial class Main
         _streamer.SetScenery("museum", Landmarks.CanalBikes.All(_session.World.GroundHeight));
         var layer = new CanvasLayer();
         AddChild(layer);
-        layer.AddChild(_forumPrompt);
+        // a new one with every screen: the old one went with the zone it stood in
+        layer.AddChild(_forumPrompt = NewForumPrompt());
         UiZones.Adopt(_forumPrompt, UiZone.Bottom);
     }
 
