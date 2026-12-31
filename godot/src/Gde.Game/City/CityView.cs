@@ -1,10 +1,12 @@
 using Gde.Game.Audio;
 using Gde.Core;
+using Gde.Game.Activities;
 using Gde.Game.Characters;
 using Gde.Game.Ui;
 using Gde.Pedestrians;
 using Gde.Places;
 using Gde.Police;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.City;
@@ -18,6 +20,7 @@ public partial class CityView : Node3D
     private const long ThiefId = 1L << 43;
     private const int MaxBubbles = 12, ThiefLook = 4211;
     private const double BubbleReach = 28, BubbleHeight = 2.15, BarkSeconds = 2.4, WaveSeconds = 1.2;
+    private const float BalloonGap = 12;
 
     private readonly PlayerId _me;
     private readonly PlaceCatalog _places;
@@ -26,6 +29,8 @@ public partial class CityView : Node3D
     private readonly Func<double, double, bool> _canStand;
     private readonly Label3D[] _bubbles = new Label3D[MaxBubbles];
     private readonly ArrestScreen _arrest = new();
+    private readonly List<ScreenPanel> _cards = [];
+    private readonly Dictionary<string, Vector2> _sizes = [];
     private MeshInstance3D _marker = null!;
     private Label3D _bark = null!;
 
@@ -172,10 +177,54 @@ public partial class CityView : Node3D
 
         _marker.Visible = _hasThief && _fleeing;
         _bark.Visible = false;
-        if (!_hasThief) return;
-        var thief = grounded(_thief);
-        _marker.Position = new Vector3((float)(thief.X - originX), (float)thief.Height + 2.6f, (float)(thief.Y - originY));
-        if (_barkLeft > 0) Place(_bark, _bark.Text, thief, originX, originY);
+        if (_hasThief)
+        {
+            var thief = grounded(_thief);
+            _marker.Position = new Vector3((float)(thief.X - originX), (float)thief.Height + 2.6f, (float)(thief.Y - originY));
+            if (_barkLeft > 0) Place(_bark, _bark.Text, thief, originX, originY);
+        }
+        KeepClearOfCards(shown);
+    }
+
+    // a balloon is part of the world, so every card lies over it: it steps beside or above the card (#1994)
+    private void KeepClearOfCards(int shown)
+    {
+        if (shown == 0 && !_bark.Visible) return;
+        var view = GetViewport();
+        // in a headset the cards do not stand in the picture of the camera
+        if (view.UseXR || view.GetCamera3D() is not { } camera) return;
+        _cards.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels)) Card(node);
+        foreach (var node in GetTree().GetNodesInGroup(ActivityBoard.Group)) Card(node);
+        foreach (var node in GetTree().GetNodesInGroup(ExplainCard.Group)) Card(node);
+        var screen = view.GetVisibleRect().Size;
+        for (var i = 0; i < shown; i++) KeepClear(_bubbles[i], camera, screen);
+        if (_bark.Visible) KeepClear(_bark, camera, screen);
+
+        void Card(Node node)
+        {
+            if (node is not Control part || !part.IsVisibleInTree() || part.Modulate.A <= 0) return;
+            var at = part is ActivityBoard board ? board.Sheet : part.GetGlobalRect();
+            if (at.HasArea()) _cards.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+        }
+    }
+
+    private void KeepClear(Label3D label, Camera3D camera, Vector2 screen)
+    {
+        label.Offset = Vector2.Zero;
+        var at = label.GlobalPosition;
+        if (_cards.Count == 0 || camera.IsPositionBehind(at)) return;
+        // pixels on screen per pixel of the letters
+        var scale = camera.UnprojectPosition(at).DistanceTo(camera.UnprojectPosition(at + camera.GlobalBasis.X)) * label.PixelSize;
+        if (scale <= 0) return;
+        if (!_sizes.TryGetValue(label.Text, out var size))
+            _sizes[label.Text] = size = label.Font.GetMultilineStringSize(label.Text, HorizontalAlignment.Center, label.Width, label.FontSize)
+                + Vector2.One * label.OutlineSize;
+        var foot = camera.UnprojectPosition(at);
+        var balloon = new ScreenPanel(foot.X - size.X * scale / 2, foot.Y - size.Y * scale, size.X * scale, size.Y * scale);
+        var (x, y) = Overlap.Aside(balloon, screen.X, screen.Y, BalloonGap, _cards);
+        // the offset of a label counts upwards
+        label.Offset = new Vector2(x, -y) / scale;
     }
 
     private static void Place(Label3D label, string text, WorldPos at, double originX, double originY)

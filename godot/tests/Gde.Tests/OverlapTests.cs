@@ -12,6 +12,30 @@ public static class OverlapTests
         Check.That(Overlap.Free(new ScreenPanel(400, 100, 100, 50), [card]), "a hint beside a card");
         Check.That(Overlap.Free(new ScreenPanel(0, 0, 50, 50), []), "nothing on the screen");
     }
+
+    [Test]
+    public static void ABalloonStepsBesideOrAboveACard()
+    {
+        // the start card of the carillon top right, on 1280x720 and with large letters
+        foreach (var (w, card) in new[] { (1920f, new ScreenPanel(1452, 42, 420, 320)), (1920f, new ScreenPanel(1300, 42, 572, 520)) })
+        {
+            var balloon = new ScreenPanel(card.X - 100, 200, 260, 90);
+            var (x, y) = Overlap.Aside(balloon, w, 1080, 12, [card]);
+            var moved = balloon with { X = balloon.X + x, Y = balloon.Y + y };
+            Check.That(Overlap.Free(moved, [card]) && moved.X >= 0, "clear of the card");
+            Check.That(y == 0 && x < 0, "beside it, the shortest way");
+        }
+        var board = new ScreenPanel(600, 400, 700, 450);
+        Check.That(Overlap.Aside(new(800, 360, 200, 80), 1920, 1080, 12, [board]) == (0, -52), "above a board is nearer than beside it");
+        // the goal bar stands where the balloon would go beside the card: it passes under the bar
+        var (start, goal) = (new ScreenPanel(1012, 40, 228, 320), new ScreenPanel(350, 40, 580, 92));
+        var said = new ScreenPanel(840, 90, 280, 100);
+        var (dx, dy) = Overlap.Aside(said, 1280, 720, 12, [start, goal]);
+        Check.That((said.X + dx, said.Y + dy) == (720f, 144f), "beside the card and under the bar");
+        Check.That(Overlap.Aside(new(800, 360, 200, 80), 1920, 420, 12, [new(0, 0, 1920, 400)]) == (0, 0), "never off the bottom");
+        Check.That(Overlap.Aside(new(100, 100, 200, 80), 1920, 1080, 12, [board]) == (0, 0), "a clear balloon stays");
+        Check.That(Overlap.Aside(new(100, 100, 2000, 80), 1920, 1080, 12, [new(0, 0, 1920, 1080)]) == (0, 0), "no room, no move");
+    }
 }
 
 public static class PopupColumnTests

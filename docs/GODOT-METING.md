@@ -44,3 +44,22 @@ Machine: Intel i7-11700KF (16 threads), 16 GB, NVIDIA GeForce RTX 3060, Windows 
 - Wat beweegt (voorbijgangers, winkelpersoneel, het reuzenrad) verschilt per run. Met het reuzenrad in beeld kwam de Grote Markt boven de grens (2,8 procent); daarom kijken die twee punten er nu langs. Daarna gaf een paar volledige runs geen slechte blokken. `binnen-winkel` haalde eerder 1,4 procent door het lopende personeel: bij een afwijking eerst naar het beeld kijken.
 - De referenties horen bij deze pc, kwaliteit `hoog` en de gebakken wereld van ronde 14. Na een nieuwe wereld of op een andere videokaart moeten ze opnieuw.
 - Draait niet in CI: er is een videokaart en de gebakken wereld voor nodig.
+
+## Koude shadercache (issue #1993)
+
+Stand 31-12-2026, Release-export (`audit.sh`-route province, rooms, story, menus; 10 minuten, 1920x1080, RTX 3060,
+geluid uit, een run per rij). Koud: lege gebruikersmap en lege NVIDIA-cache (`__GL_SHADER_DISK_CACHE_PATH`).
+Beelden tijdens het spelen, niet vlak na een sprong.
+
+| Run | > 50 ms | > 150 ms | > 250 ms | Eerste eigen beeld |
+|---|---|---|---|---|
+| koud, 1 werkdraad (nu) | 24 | 8 | 5 (max 525 ms) | 12,9 s |
+| warm, 1 werkdraad | 3 | 0 | 0 | 2,2 s |
+| koud, alle werkdraden | 7 | 0 | 0 | 3,4 s |
+| koud, 1 werkdraad, cullen en tekenlijsten niet op de pool | 25 | 7 | 5 | 9,5 s |
+
+De haperingen komen dus van de koude cache in combinatie met de ene werkdraad. Meer draden kan niet: van 60 koude
+starts met alle draden (`override.cfg` naast het programma) crashten er 20 (segfault bij het opstarten, voor de
+C#-code draait); met 1 draad 0 van de 15. De renderdrempels (`threaded_cull_minimum_instances`,
+`threaded_render_minimum_instances`) helpen niet. Een veilige oplossing vraagt dat de engine glslang niet tegelijk
+draait (eigen Godot-build of een reparatie bij Godot); daarna kan `max_threads.windows` terug naar -1.

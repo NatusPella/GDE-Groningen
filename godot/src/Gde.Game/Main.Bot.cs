@@ -93,6 +93,8 @@ public partial class Main
 
     private void BotTap(Key key)
     {
+        // in photo mode this key opens the folder of the pictures
+        if (key == Key.O && _photo.Active) return;
         GD.Print($"bot {_elapsed:0.0}: key {key}");
         BotKey(key, true);
         _botHeld.Add(key);
@@ -116,12 +118,22 @@ public partial class Main
         _botNext = _botRelease;
     }
 
-    // a button on screen; never the one that stops the game
+    // What the bot leaves alone: stopping the game, what opens a browser or a folder outside it, "Meld dit" (the game
+    // stands still behind that screen, and the bot with it) and what opens a session to others.
+    private static readonly string[] BotLeaves =
+    [
+        "report.title", "report.open", "ui.k.report", "ui.k.problems", "title.report", "ui.load.report",
+        "release.download", "progressui.photos.view", "multiplayer.host", "multiplayer.join", "multiplayer.join.go",
+        "multiplayer.public", "multiplayer.list.public",
+    ];
+
+    // a button on screen; never one of those
     private void BotClick(Random random)
     {
         var quit = T("ui.quit");
+        var left = BotLeaves.Select(T).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var buttons = Tree(GetTree().Root).OfType<BaseButton>().Where(b => b.IsVisibleInTree() && !b.Disabled
-            && !Tree(b).Any(n => TextOf(n).Contains(quit, StringComparison.OrdinalIgnoreCase))).ToList();
+            && !Tree(b).Any(n => TextOf(n).Contains(quit, StringComparison.OrdinalIgnoreCase) || left.Contains(TextOf(n).Trim()))).ToList();
         if (buttons.Count == 0)
         {
             BotTap(Key.W);
