@@ -31,7 +31,7 @@ public partial class Hud
             var path = PictureOf(slot);
             if (path is not null && File.Exists(path) && Image.LoadFromFile(path) is { } image) picture = ImageTexture.CreateFromImage(image);
         }
-        return new TitleScreen(_texts, new TitleSummary(line, picture, rows.Count), _saves is not null, Version()) { Update = Update };
+        return new TitleScreen(_texts, new TitleSummary(line, picture, rows.Count), _saves is not null, Version()) { Update = Update, Unread = () => _newsDot };
     }
 
     private static string Version()

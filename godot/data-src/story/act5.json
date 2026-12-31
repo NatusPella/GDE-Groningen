@@ -4,7 +4,7 @@
  "steps": [
   {
    "id": "F1",
-   "order": 261,
+   "order": 256,
    "kind": "activity",
    "title": "story.F1.title",
    "lead": "story.F1.lead",
@@ -29,7 +29,7 @@
   },
   {
    "id": "M22",
-   "order": 262,
+   "order": 257,
    "kind": "mission",
    "title": "story.M22.title",
    "lead": "story.M22.lead",
@@ -182,7 +182,7 @@
   },
   {
    "id": "d15x-pand",
-   "order": 263,
+   "order": 258,
    "kind": "activity",
    "title": "story.d15x-pand.title",
    "lead": "story.d15x-pand.lead",
@@ -207,7 +207,7 @@
   },
   {
    "id": "h15-horloge",
-   "order": 264,
+   "order": 259,
    "kind": "activity",
    "title": "story.h15-horloge.title",
    "lead": "story.h15-horloge.lead",
@@ -232,7 +232,7 @@
   },
   {
    "id": "h15y-geld",
-   "order": 265,
+   "order": 260,
    "kind": "activity",
    "title": "story.h15y-geld.title",
    "lead": "story.h15y-geld.lead",
@@ -249,7 +249,7 @@
   },
   {
    "id": "h15-jas",
-   "order": 266,
+   "order": 261,
    "kind": "activity",
    "title": "story.h15-jas.title",
    "lead": "story.h15-jas.lead",
@@ -274,7 +274,7 @@
   },
   {
    "id": "h15y-stoelen",
-   "order": 267,
+   "order": 262,
    "kind": "activity",
    "title": "story.h15y-stoelen.title",
    "lead": "story.h15y-stoelen.lead",
@@ -291,7 +291,7 @@
   },
   {
    "id": "h15-brief",
-   "order": 268,
+   "order": 263,
    "kind": "activity",
    "title": "story.h15-brief.title",
    "lead": "story.h15-brief.lead",
@@ -316,7 +316,7 @@
   },
   {
    "id": "d15x-tamtes",
-   "order": 269,
+   "order": 264,
    "kind": "activity",
    "title": "story.d15x-tamtes.title",
    "lead": "story.d15x-tamtes.lead",
@@ -341,7 +341,7 @@
   },
   {
    "id": "h15y-loket",
-   "order": 270,
+   "order": 265,
    "kind": "activity",
    "title": "story.h15y-loket.title",
    "lead": "story.h15y-loket.lead",
@@ -358,7 +358,7 @@
   },
   {
    "id": "h15y-zitting",
-   "order": 271,
+   "order": 266,
    "kind": "activity",
    "title": "story.h15y-zitting.title",
    "lead": "story.h15y-zitting.lead",
@@ -375,7 +375,7 @@
   },
   {
    "id": "h15y-uitnodigingen",
-   "order": 272,
+   "order": 267,
    "kind": "activity",
    "title": "story.h15y-uitnodigingen.title",
    "lead": "story.h15y-uitnodigingen.lead",
@@ -392,7 +392,7 @@
   },
   {
    "id": "h15y-nachttaxi",
-   "order": 273,
+   "order": 268,
    "kind": "activity",
    "title": "story.h15y-nachttaxi.title",
    "lead": "story.h15y-nachttaxi.lead",
@@ -409,7 +409,7 @@
   },
   {
    "id": "F2",
-   "order": 274,
+   "order": 269,
    "kind": "activity",
    "title": "story.F2.title",
    "lead": "story.F2.lead",
@@ -434,7 +434,7 @@
   },
   {
    "id": "d15x-eerstebak",
-   "order": 275,
+   "order": 270,
    "kind": "activity",
    "title": "story.d15x-eerstebak.title",
    "lead": "story.d15x-eerstebak.lead",
@@ -451,7 +451,7 @@
   },
   {
    "id": "d15x-proefdag",
-   "order": 276,
+   "order": 271,
    "kind": "activity",
    "title": "story.d15x-proefdag.title",
    "lead": "story.d15x-proefdag.lead",
@@ -468,7 +468,7 @@
   },
   {
    "id": "d16x-route",
-   "order": 277,
+   "order": 272,
    "kind": "activity",
    "title": "story.d16x-route.title",
    "lead": "story.d16x-route.lead",
@@ -493,7 +493,7 @@
   },
   {
    "id": "M23",
-   "order": 278,
+   "order": 273,
    "kind": "mission",
    "title": "story.M23.title",
    "lead": "story.M23.lead",
@@ -659,7 +659,7 @@
   },
   {
    "id": "M24",
-   "order": 279,
+   "order": 274,
    "kind": "mission",
    "title": "story.M24.title",
    "lead": "story.M24.lead",
@@ -719,7 +719,7 @@
   },
   {
    "id": "h16y-suiker",
-   "order": 280,
+   "order": 275,
    "kind": "activity",
    "title": "story.h16y-suiker.title",
    "lead": "story.h16y-suiker.lead",
@@ -737,7 +737,7 @@
   },
   {
    "id": "M25",
-   "order": 281,
+   "order": 276,
    "kind": "mission",
    "title": "story.M25.title",
    "lead": "story.M25.lead",
@@ -791,7 +791,7 @@
   },
   {
    "id": "h16y-school",
-   "order": 282,
+   "order": 277,
    "kind": "activity",
    "title": "story.h16y-school.title",
    "lead": "story.h16y-school.lead",
@@ -809,7 +809,7 @@
   },
   {
    "id": "d16x-taxi",
-   "order": 283,
+   "order": 278,
    "kind": "activity",
    "title": "story.d16x-taxi.title",
    "lead": "story.d16x-taxi.lead",
@@ -834,7 +834,7 @@
   },
   {
    "id": "d16x-hindrik",
-   "order": 284,
+   "order": 279,
    "kind": "activity",
    "title": "story.d16x-hindrik.title",
    "lead": "story.d16x-hindrik.lead",
@@ -859,7 +859,7 @@
   },
   {
    "id": "M26",
-   "order": 285,
+   "order": 280,
    "kind": "mission",
    "title": "story.M26.title",
    "lead": "story.M26.lead",
@@ -1080,7 +1080,7 @@
   },
   {
    "id": "F3",
-   "order": 286,
+   "order": 281,
    "kind": "activity",
    "title": "story.F3.title",
    "lead": "story.F3.lead",
@@ -1105,7 +1105,7 @@
   },
   {
    "id": "F4",
-   "order": 287,
+   "order": 282,
    "kind": "activity",
    "title": "story.F4.title",
    "lead": "story.F4.lead",
@@ -1130,7 +1130,7 @@
   },
   {
    "id": "F5",
-   "order": 288,
+   "order": 283,
    "kind": "activity",
    "title": "story.F5.title",
    "lead": "story.F5.lead",
@@ -1155,7 +1155,7 @@
   },
   {
    "id": "h16-vrijdag",
-   "order": 289,
+   "order": 284,
    "kind": "activity",
    "title": "story.h16-vrijdag.title",
    "lead": "story.h16-vrijdag.lead",
@@ -1180,7 +1180,7 @@
   },
   {
    "id": "h16-bankje",
-   "order": 290,
+   "order": 285,
    "kind": "activity",
    "title": "story.h16-bankje.title",
    "lead": "story.h16-bankje.lead",
@@ -1217,7 +1217,7 @@
   },
   {
    "id": "E",
-   "order": 291,
+   "order": 286,
    "kind": "activity",
    "title": "story.E.title",
    "stages": [

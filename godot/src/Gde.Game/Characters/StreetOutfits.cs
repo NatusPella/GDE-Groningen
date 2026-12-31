@@ -24,6 +24,12 @@ public static class StreetOutfits
             "slogan_shirt.creme cargo_wijd.zwart canvas_sneakers.zwart",
             "lange_mouw.grijs wijde_broek.olijf loafers.schoenzwart",
             "singlet.marine sweatshort.grijs slipons.zwart sportpet.zwart",
+            "bandshirt.zwart korte_broek.marine gympen.wit polsbandje.groen",
+            "hoodie_merk.grijs baggy_jeans_gescheurd.lichtjeans retro_sneakers.wit bucket_hat.zwart",
+            "hoodie.bos trainingsbroek_dun.grijs slides.zwart blikje.wit",
+            "tshirt.wit olijf_jasje.olijf wijde_broek.zand canvas_sneakers.wit koffiebeker.wit",
+            "tshirt.zwart bermuda.kaki teenslippers.zwart bandana.rood kralen.turquoise",
+            "lange_mouw.bos jeans.jeans klompjes.geel",
         ],
         [ // ordinary
             "polo.marine chino.zand gympen.donkerbruin",
@@ -38,6 +44,11 @@ public static class StreetOutfits
             "zomerhemd.mosterd chino.marine instappers.cognac",
             "print_shirt.wit cargo_kort.kaki gympen.donkerbruin",
             "tshirt.blauw jeans.zand gympen.ecru rugzak.marine",
+            "tshirt.wit jack.blauw jeans.nachtblauw gympen.ecru stadjerspet.roest",
+            "lange_mouw.grijs zomerjas.zand chino.marine loafers.cognac",
+            "tshirt.grijs trackjacket.marine jeans.antraciet retro_sneakers.creme",
+            "polo.marine chino.zand instappers.cognac koffiebeker.wit",
+            "tshirt.blauw korte_broek.marine teenslippers.turquoise zonnebril.zwart",
         ],
         [ // smart
             "overhemd.wit chino.marine instappers.cognac horloge.cognac",
@@ -45,12 +56,22 @@ public static class StreetOutfits
             "polo.marine pantalon.grijs nette_schoenen.schoenzwart horloge.lichtgrijs",
             "linnen_overhemd.lichtblauw linnen_broek.zand instappers.donkerbruin",
             "overhemd.roze chino.marine loafers.cognac schoudertas.cognac",
+            "tshirt.wit trench.camel pantalon.grijs nette_schoenen.schoenzwart",
+            "overhemd.wit trench.marine pantalon.zwart chelsea_h4.zwart horloge.lichtgrijs",
         ],
         [ // work
             "tshirt.grijs werkbroek.grijs veiligheidsschoen.schoenzwart",
             "polo.marine werkbroek.marine veiligheidsschoen.donkerbruin horloge.zwart",
             "tshirt.zwart werkbroek.olijf veiligheidsschoen.donkerbruin pet.zwart",
             "polo.wit cargo_wijd.grijs wandelschoen.grijs",
+            "tshirt.grijs hivisvest.oranje werkbroek.marine veiligheidsschoen.schoenzwart bouwhelm.geel",
+            "tshirt.zwart hivisvest.geel werkbroek.grijs veiligheidsschoen.donkerbruin",
+            "tshirt.wit overall.blauw werkbroek.marine laarzen.donkerbruin platpet.kaki",
+            "tshirt.grijs werkjack.kaki cargo_wijd.zwart wandelschoen.donkerbruin",
+            "overhemd.lichtblauw uniformjas.marine pantalon.zwart nette_schoenen.schoenzwart operatorpet.marine",
+            "tshirt.wit schipperjas.geel werkbroek.marine laarzen.donkerbruin zuidwester.geel",
+            "overhemd.wit horecaschort.zwart pantalon.zwart nette_schoenen.schoenzwart",
+            "schort.creme chino.olijf gympen.donkerbruin pet.wit",
         ],
         [ // village and outdoors
             "zomerhemd.olijf bermuda.kaki wandelschoen.donkerbruin platte_pet_zomer.kaki",
@@ -58,12 +79,22 @@ public static class StreetOutfits
             "polo.bos cargo_kort.olijf wandelschoen.kaki zonnebril.zwart",
             "zomerhemd.zand jeans.nachtblauw gympen.donkerbruin pet.groen",
             "tshirt.wit cargo_wijd.kaki wandelschoen.olijf rugzak.bos",
+            "zomerhemd.zand korte_broek.kaki sportsandaal.olijf zonnehoed.creme cameratas.zwart",
+            "tshirt.groen regenjas.antraciet jeans.jeans laarzen.donkerbruin",
+            "polo.marine jeans.jeans wandelschoen.donkerbruin nekdoek.rood",
+            "polo.wit cargo_kort.olijf wandelschoen.kaki baret.marine herbruikfles.wit",
+            "lange_mouw.grijs jeans.nachtblauw klompjes.cognac platpet.bruin",
         ],
         [ // sport
             "singlet.felrood hardloopshort.marine hardloopschoen.oranje sportsokken.wit",
             "technisch_shirt.blauw hardloopshort.zwart hardloopschoen.blauw sportsokken.zwart hoofdband.wit",
             "compressieshirt.zwart sportlegging.zwart mesh_veterschoenen.grijs",
             "clubshirt.wit voetbalshort_vrij.blauw hardloopschoen.mint sporttas.zwart",
+            "wielershirt.geel wielerbroek.zwart hardloopschoen.blauw fietshelm.wit fietshandschoen.zwart bidon.wit",
+            "wielershirt.rood wielershort.zwart hardloopschoen.oranje fietshelm.rood sportbril.zwart",
+            "technisch_shirt.zwart bikeshort.antraciet hardloopschoen.oranje sportsokken.wit heupgordel.zwart polsbandje.geel",
+            "voetbalshirt_streep.groen voetbalbroekje.zwart voetbalsokken.groen noppen_semi.zwart scheenbeschermers.wit",
+            "trainingsjack.marine trainingsbroek.marine retro_sneakers.wit sporttas.zwart",
         ],
         [ // evening
             "overhemd.wit jeans.diepzwart loafers.schoenzwart",
@@ -72,6 +103,10 @@ public static class StreetOutfits
             "tshirt.zwart denim_jasje.jeans jeans.antraciet hightops.wit",
             "polo.rood pantalon.zwart chelsea_h0.donkerbruin",
             "tshirt.grijs trackjacket_dun.marine jeans.jeans retro_sneakers.marine",
+            "bandshirt.bordeaux jeans.diepzwart hightops.zwart polsbandje.rood",
+            "tshirt.wit denim_jasje.nachtblauw jeans.nachtblauw chelsea_h4.donkerbruin ketting.lichtgrijs",
+            "hoodie.zwart jeans.antraciet retro_sneakers.creme hanger.lichtgrijs",
+            "tshirt.wit korte_broek.marine gympen.wit feestoren.roze polsbandje.geel",
         ],
         [ // older
             "overhemd.lichtblauw vest_gebreid.marine lichte_broek.zand comfortschoenen.wit platte_pet_zomer.grijs leesbril.zwart",
@@ -80,6 +115,10 @@ public static class StreetOutfits
             "zomerhemd.creme chino.olijf comfortschoenen.grijs zonnehoed.zand",
             "polo.lichtblauw pantalon.marine instappers.cognac leesbril.zwart",
             "overhemd.wit chino.grijs comfortschoenen.schoenzwart horloge.cognac",
+            "overhemd.wit vest_gebreid.marine lichte_broek.zand comfortschoenen.grijs baret.marine wandelstok.donkerbruin",
+            "polo.lichtblauw pantalon.grijs nette_schoenen.donkerbruin platpet.lichtgrijs wandelstok.donkerbruin",
+            "zomerhemd.creme lichte_broek.creme pantoffels.marine leesbril.zwart",
+            "overhemd.lichtblauw zomerjas.zand pantalon.grijs comfortschoenen.schoenzwart rollator.grijs",
         ],
     ];
 
@@ -94,6 +133,12 @@ public static class StreetOutfits
             "print_shirt.mint korte_broek.blauw slipons.wit rugzak_student.zwart",
             "blouse.geel linnen_broek.wit sportsandaal.grijs",
             "tshirt.zwart rokje_ruches.lavendel plateau_sneakers.wit haarclip.goud",
+            "bandshirt.zwart rokje_plooi.zwart hightops.zwart polsbandje.rood",
+            "halter_bloem.lavendel baggy_jeans_gescheurd.lichtjeans jelly_sandalen.roze armband.turquoise",
+            "hoodie_merk.grijs legging_hoog.zwart retro_sneakers.creme herbruikfles.wit",
+            "tshirt.wit gebreid_vest_kort.lavendel baggy_jeans.lichtjeans mary_janes.zwart koffiebeker.wit",
+            "sportbh_racerback.marine bikeshort.zwart slides.zwart yogamat.lavendel",
+            "halter_minijurk.koraal canvas_sneakers.wit krans.roze kralen.knalroze",
         ],
         [ // ordinary
             "blouse.turquoise jeans.nachtblauw ballerinas.zwart",
@@ -108,6 +153,12 @@ public static class StreetOutfits
             "zomerhemd.creme linnen_broek.olijf gladiatorsandaal.cognac",
             "tshirt.rood jeans.zand retro_sneakers.wit rugzak.bordeaux",
             "blouse.geel rokje_plooi_lang.marine ballerinas.creme",
+            "tshirt.wit korte_jas.rood jeans.antraciet laarzen.donkerbruin",
+            "blouse.turquoise zomerjas.lichtblauw jeans.wit instappers.cognac",
+            "tshirt.grijs trackjacket.bordeaux legging_hoog.zwart retro_sneakers.wit",
+            "tshirt.wit olijf_jasje.zand jeans.jeans enkellaars_blok_h4.cognac",
+            "blouse.geel rok.jeans klompjes.wit hanger.mosterd",
+            "zomerjurkje_bloem.lichtblauw teenslippers.turquoise bucket_hat.lavendel koffiebeker.wit",
         ],
         [ // smart
             "blouse.geel pantalon.marine pumps_h2.cognac schoudertas.cognac",
@@ -115,12 +166,21 @@ public static class StreetOutfits
             "blouse_dier.creme rokje_plooi_lang.olijf slingback_h2.cognac",
             "jurk.wit sleehak_h4.cognac schoudertas.creme horloge.cognac",
             "linnen_overhemd.lichtblauw wijde_broek.creme mules.cognac",
+            "blouse.turquoise trench.camel pantalon.marine pumps_h6.cognac parels.wit",
+            "jurk.zeeblauw pumps_h9.creme schoudertas.creme parels.wit",
+            "tshirt.wit trench.olijf wijde_broek.zwart enkellaars_blok_h6.zwart ketting.mosterd",
         ],
         [ // work
             "tshirt.grijs werkbroek.grijs veiligheidsschoen.schoenzwart",
             "polo.marine chino.marine wandelschoen.donkerbruin",
             "tshirt.wit cargo_wijd.zwart wandelschoen.grijs",
             "polo.wit pantalon.zwart comfortschoenen.schoenzwart",
+            "tshirt.grijs hivisvest.oranje werkbroek.marine veiligheidsschoen.schoenzwart bouwhelm.wit",
+            "tshirt.wit overall.olijf werkbroek.marine laarzen.donkerbruin",
+            "tshirt.zwart hivisvest.geel cargo_wijd.zwart veiligheidsschoen.donkerbruin",
+            "overhemd.wit uniformjas.marine pantalon.zwart comfortschoenen.schoenzwart operatorpet.marine",
+            "overhemd.wit horecaschort.marine pantalon.zwart comfortschoenen.schoenzwart",
+            "schort.wit chino.olijf gympen.wit",
         ],
         [ // village and outdoors
             "tshirt.grijs jeans.jeans wandelschoen.kaki",
@@ -128,12 +188,20 @@ public static class StreetOutfits
             "blouse.oranje jeans.wit espadrilles.zand",
             "polo.bos cargo_kort.olijf wandelschoen.donkerbruin rugzak.bos",
             "jurk.felrood gympen.wit boodschappentas.olijf",
+            "tshirt.wit korte_broek.kaki sportsandaal.olijf zonnehoed.geel cameratas.zwart",
+            "tshirt.grijs regenjas.mosterd jeans.jeans laarzen.donkerbruin",
+            "blouse.oranje cargo_kort.olijf klompjes.geel tuinhandschoen.groen",
+            "polo.wit jeans.wit wandelschoen.kaki baret.bordeaux herbruikfles.wit",
         ],
         [ // sport
             "singlet.turquoise legging_78.zwart hardloopschoen.mint haarband.zwart",
             "crop_top_sport.roze hardloopshort.zwart hardloopschoen.oranje sportsokken.wit",
             "technisch_shirt.mint sportlegging.marine mesh_veterschoenen.lavendel",
             "polo.wit tennisrokje.marine tennisschoenen.wit sportpet.wit",
+            "wielershirt.blauw wielerbroek.zwart hardloopschoen.mint fietshelm.geel fietshandschoen.blauw bidon.wit",
+            "sportbh_racerback.zwart sportlegging.zwart hardloopschoen.blauw heupgordel.oranje polsbandje.groen",
+            "voetbalshirt_hoepels.blauw voetbalbroekje.zwart voetbalsokken.blauw noppen_pro.wit scheenbeschermers.zwart",
+            "trainingsjack.felrood legging_hoog.zwart retro_sneakers.wit yogamat.mint",
         ],
         [ // evening
             "crop_cami.zwart rok.zwart pumps_h4.schoenzwart schoudertas.zwart",
@@ -142,6 +210,13 @@ public static class StreetOutfits
             "tshirt.wit leren_jack.cognac jeans.diepzwart chelsea_h2.zwart",
             "blouse.knalroze jeans.nachtblauw slingback_h4.roze",
             "crop_cami.roze denim_jasje.lichtjeans rok.zwart canvas_sneakers.wit",
+            "halter_minijurk.zwart naaldhaksandaal_h9.zwart armband.mosterd",
+            "crop_cami.zwart wijde_broek.zwart plateau_h9.zwart parels.wit",
+            "blouse.knalroze rok.zwart sleehak_h6.creme hanger.lichtgrijs",
+            "halter_bloem.koraal jeans.diepzwart slingback_h6.felrood",
+            "tshirt.wit olijf_jasje.kaki jeans.nachtblauw western_h4.cognac",
+            "zomerjurkje_bloem.roze ballerinas.wit sluier.wit",
+            "tshirt.wit rokje_ruches.roze ballerinas.roze kroontje.mosterd",
         ],
         [ // older
             "blouse_bloem.lichtblauw lichte_broek.creme witte_instappers.wit sjaaltje.creme",
@@ -150,6 +225,9 @@ public static class StreetOutfits
             "blouse.turquoise lichte_broek.lichtblauw witte_instappers.creme zonnehoed.creme",
             "jurk.zeeblauw comfortschoenen.wit schoudertas.marine",
             "polo.wit linnen_broek.zand espadrilles.marine",
+            "blouse_bloem.roze lichte_broek.creme comfortschoenen.creme parels.wit rollator.grijs",
+            "tshirt.wit cardigan.bordeaux pantalon.grijs mary_janes.zwart wandelstok.donkerbruin",
+            "blouse.turquoise rokje_plooi_lang.creme pantoffels.bordeaux sjaaltje.creme",
         ],
     ];
 
@@ -161,7 +239,11 @@ public static class StreetOutfits
     // hair that would come through a hat
     private static readonly string[] Big = ["afro", "bun", "mohawk", "pigtails"];
 
-    private static readonly string[] Hats = ["pet", "sportpet", "platte_pet_zomer", "zonnehoed", "bucket_hat"];
+    private static readonly string[] Hats =
+    [
+        "pet", "sportpet", "platte_pet_zomer", "zonnehoed", "bucket_hat", "stadjerspet", "platpet", "baret", "bandana", "krans",
+        "fietshelm", "bouwhelm", "zuidwester", "operatorpet", "sluier", "kroontje", "feestoren",
+    ];
 
     /// <summary>How likely each <see cref="Kind"/> is for an adult, per dress code of the place and hour.</summary>
     private static readonly (Kind Kind, int Share)[][] Adults =

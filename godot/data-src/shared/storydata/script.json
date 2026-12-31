@@ -5406,44 +5406,6 @@
      },
      "rec": "lines",
      "voice": "Anita"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "En de camera's?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Daar hebben we een moment voor nodig.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Sjoerd zei het na de fietsrace. Om twaalf uur gaan de camera's drie minuten uit.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Dan hebben wij drie minuten.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
     }
    ]
   },
@@ -7328,25 +7290,6 @@
      "speaker": "Tessa",
      "key": "A",
      "text": "Zonder vet bakt niemand een eierbal. Ook Oma niet.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "En de bal?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Die staat onder een doek in het museum. Het vet niet.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -31345,24 +31288,6 @@
      "rec": "lines"
     },
     {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Ik houd de ladder.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Henk",
-     "key": "henk",
-     "text": "Dat weet ik. Jij houdt de ladder, zij leest de plattegrond.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
      "speaker": "Tessa",
      "key": "A",
      "text": "Hier is de hoek. Daar de deur. Drie minuten.",
@@ -31948,86 +31873,6 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "Ik regel.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    }
-   ]
-  },
-  {
-   "id": "d11x-eieren",
-   "title": "De eieren van Geesje",
-   "act": 2,
-   "region": "Hogeland, Warffum, de pastorie",
-   "vehicle": "te voet",
-   "step": "d11x-eieren",
-   "kind": "key",
-   "regie": [
-    "ochtend. Op het erf van de pastorie staan kratten eieren naast een bezorgfiets. Geesje staat in haar schort met een lijst in de hand.",
-    "Ze zet een krat op de bezorgfiets en wijst naar de weg richting de stad."
-   ],
-   "lines": [
-    {
-     "speaker": "Geesje",
-     "key": "geesje",
-     "text": "Daar zijn jullie. Het eerste ding op Oma's lijst.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "De eieren van Geesje.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Geesje",
-     "key": "geesje",
-     "text": "Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Niet breken.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Geesje",
-     "key": "geesje",
-     "text": "De vorige keer kwamen ze heel aan. Dat is een wonder en ik wil er een gewoonte van maken.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "We doen ons best.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Geesje",
-     "key": "geesje",
-     "text": "Geen best. Heel.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -32788,24 +32633,6 @@
      "speaker": "Mevrouw Hoving",
      "key": "bewaarder",
      "text": "Het alarm. En de bewaker. Maar bewaker twee eet graag een koekje.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Waar gaat u heen?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Mevrouw Hoving",
-     "key": "bewaarder",
-     "text": "Op reis, met de trein van meneer Terpstra. Met volpension.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -36899,95 +36726,6 @@
      "speaker": "Geesje",
      "key": "geesje",
      "text": "Het licht zegt het. Een goed ei is een eerlijk ei.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    }
-   ]
-  },
-  {
-   "id": "h11y-plan",
-   "title": "Het ingrediëntenplan",
-   "act": 2,
-   "region": "Stad, Noorderhaven, Oma Trijntje's kade",
-   "vehicle": "te voet",
-   "step": "h11y-plan",
-   "kind": "key",
-   "regie": [
-    "avond. Aan de Noorderhaven staat een tafel met een groot vel papier. Oma Trijntje heeft vijf namen opgeschreven en bij elke naam een ding getekend: een ei, een zak, een zout, een pot en een pan. Een vlag hangt slap in de zon.",
-    "Oma Trijntje tikt met haar pen op de vijf tekeningen, één voor één."
-   ],
-   "lines": [
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Kom erbij zitten. Dit is het plan. Vijf dingen, vijf vrienden, één eierbal.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Het recept van 1953.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Eieren van Geesje. Meel van Roelfien. Zout van Klaas. Mosterd per schip. En vet: dat hebben jullie al gehaald.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Waarom per schip?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Omdat ik het zo wil. De mosterd gaat altijd over water. Anders smaakt hij naar haast.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Jelle koopt alles op wat in een zak zit. Dus wie het recept wil houden, haalt het zelf.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Wij halen het zelf.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "En daarna proeven wij. Eerst bij Beppe, dan bij de jury. Er moet geoefend worden voor het wint.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,

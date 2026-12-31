@@ -8,7 +8,8 @@ public sealed class OwnedVehicle
 {
     public int Health { get; internal set; } = 100;
     public int Dents { get; internal set; }
-    public bool FlatTyre { get; internal set; }
+    public FlatWheel Flat { get; internal set; }
+    public bool FlatTyre => Flat != FlatWheel.None;
     public bool Lost { get; internal set; }
     /// <summary>The colour of the paint shop (a number of TrafficLooks), 0 for the factory colour.</summary>
     public int Paint { get; set; }
@@ -139,7 +140,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         if (!catalog.Vehicles.TryGetValue(id, out var def) || Find(player, id) is not null) return false;
         var vehicle = new OwnedVehicle
         {
-            Health = Math.Clamp(health, 0, 100), Dents = Math.Clamp(dents, 0, 3), FlatTyre = flat, Lost = lost, Parked = lost ? null : parked,
+            Health = Math.Clamp(health, 0, 100), Dents = Math.Clamp(dents, 0, 3), Flat = flat ? FlatWheel.FrontRight : FlatWheel.None, Lost = lost, Parked = lost ? null : parked,
         };
         vehicle.Installed.UnionWith(upgrades.Where(u => catalog.Upgrades.Any(x => x.Class == def.Upgrades && x.Id == u)));
         Get(player).Vehicles[id] = vehicle;
@@ -260,7 +261,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             context.Publish(new Refused(c.Player, Texts.NoMoney));
             return;
         }
-        if (vehicle.Lost) (vehicle.Lost, vehicle.Health, vehicle.Dents, vehicle.FlatTyre) = (false, 100, 0, false);
+        if (vehicle.Lost) (vehicle.Lost, vehicle.Health, vehicle.Dents, vehicle.Flat) = (false, 100, 0, FlatWheel.None);
         vehicle.Parked = context.Find(c.Player)!.Position;
         context.Publish(new VehicleDeliveryPaid(c.Player, c.Vehicle));
     }
@@ -283,7 +284,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         else if (!wallet.TrySpend(c.Player, cost, Texts.Repair, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
         else
         {
-            (vehicle.Health, vehicle.Dents, vehicle.FlatTyre) = (100, 0, false);
+            (vehicle.Health, vehicle.Dents, vehicle.Flat) = (100, 0, FlatWheel.None);
             context.Publish(new VehicleRepaired(c.Player, c.Vehicle));
         }
     }
@@ -304,7 +305,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
                 v.Parked = AtHome?.Invoke(p.Where) == true ? null : p.Where;
                 break;
             case VehicleDamaged d when Find(d.Player, d.Vehicle) is { } v:
-                (v.Health, v.Dents, v.FlatTyre, v.Lost) = (Math.Clamp(d.Health, 0, 100), Math.Clamp(d.Dents, 0, 3), d.FlatTyre, d.Lost);
+                (v.Health, v.Dents, v.Flat, v.Lost) = (Math.Clamp(d.Health, 0, 100), Math.Clamp(d.Dents, 0, 3), d.Flat, d.Lost);
                 break;
             case StolenVehiclePawned s:
                 Pawn(s, context);
@@ -333,6 +334,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         foreach (var (id, v) in g.Vehicles.OrderBy(x => x.Key, StringComparer.Ordinal))
         {
             var o = new JsonObject { ["health"] = v.Health, ["dents"] = v.Dents, ["flat"] = v.FlatTyre, ["lost"] = v.Lost, ["upgrades"] = SaveJson.Strings(v.Installed) };
+            if (v.FlatTyre) o["flatWheel"] = (int)v.Flat;
             if (v.Paint > 0) o["paint"] = v.Paint;
             if (v.Parked is { } p) o["parked"] = new JsonArray(p.X, p.Y, p.Height);
             vehicles[id] = o;
@@ -352,7 +354,8 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             var v = new OwnedVehicle
             {
                 Health = Math.Clamp(SaveJson.Int(node["health"], 100), 0, 100), Dents = Math.Clamp(SaveJson.Int(node["dents"]), 0, 3),
-                FlatTyre = SaveJson.Bool(node["flat"]), Lost = SaveJson.Bool(node["lost"]), Paint = Math.Max(0, SaveJson.Int(node["paint"])),
+                Flat = !SaveJson.Bool(node["flat"]) ? FlatWheel.None : SaveJson.Int(node["flatWheel"]) is >= 1 and <= 4 and var wheel ? (FlatWheel)wheel : FlatWheel.FrontRight,
+                Lost = SaveJson.Bool(node["lost"]), Paint = Math.Max(0, SaveJson.Int(node["paint"])),
                 Parked = node["parked"] is JsonArray { Count: 3 } p ? new WorldPos(SaveJson.Double(p[0]), SaveJson.Double(p[1]), SaveJson.Double(p[2])) : null,
             };
             v.Installed.UnionWith(SaveJson.Strings(node["upgrades"]));

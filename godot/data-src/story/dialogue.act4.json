@@ -2607,6 +2607,414 @@
      "seconds": 2.29
     }
    ]
+  },
+  {
+   "id": "d11x-lijn",
+   "lines": [
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/alles_is_binnen_ga_zitten_039e7bc9.mp3",
+     "seconds": 2.38
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.d11x-lijn.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/vijf_dingen_vijf_vrienden_15ec2b68.mp3",
+     "seconds": 1.93
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/en_e_e_n_lege_pan_weten_jullie_w_4264aa70.mp3",
+     "seconds": 3.94
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.d11x-lijn.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/om_in_te_bakken_4eceabe4.mp3",
+     "seconds": 0.93
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/dat_ook_maar_hij_staat_er_omdat__943b76e8.mp3",
+     "seconds": 4.76
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.d11x-lijn.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/van_wie_dan_88ca37ac.mp3",
+     "seconds": 1.12
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/van_wie_het_bakt_mijn_moeder_gaf_9c7fbedb.mp3",
+     "seconds": 7.27
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/wie_het_recept_krijgt_moet_het_d_2ba21081.mp3",
+     "seconds": 7.13
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.d11x-lijn.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_als_wij_het_verkeerd_bakken_5918fb81.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.9",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/dan_bakken_jullie_het_de_volgend_342622fb.mp3",
+     "seconds": 6.23
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.d11x-lijn.10",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_neem_hem_aan_d011ecf8.mp3",
+     "seconds": 1
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.d11x-lijn.11",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/goed_proeven_doen_we_bij_beppe_e19c4377.mp3",
+     "seconds": 2.13
+    }
+   ]
+  },
+  {
+   "id": "h11y-proef",
+   "lines": [
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h11y-proef.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/jongens_ik_proef_niets_als_ik_we_efd486b9.mp3",
+     "seconds": 5.61
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.h11y-proef.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/en_ik_schrijf_op_nummer_e_e_n_fed60e24.mp3",
+     "seconds": 2.38
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h11y-proef.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/te_zout_dat_is_van_tammo_8ed7f99d.mp3",
+     "seconds": 2.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h11y-proef.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_weet_je_niet_efc2d3f0.mp3",
+     "seconds": 0.99
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h11y-proef.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/hij_kijkt_schuldig_nummer_twee_d65f77d4.mp3",
+     "seconds": 2.4
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h11y-proef.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/nummer_twee_heeft_een_knapperig__bfb33d12.mp3",
+     "seconds": 5.21
+    },
+    {
+     "speaker": "speaker.geesje",
+     "text": "story.scene.h11y-proef.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/geesje/het_ei_is_van_mij_dus_dat_is_goe_719e3141.mp3",
+     "seconds": 2.16
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.h11y-proef.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/dan_weten_we_het_oefenen_tot_je__ab805186.mp3",
+     "seconds": 5.35
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-proef.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_beginnen_we_bij_de_robotkok__7075f910.mp3",
+     "seconds": 4.63
+    }
+   ]
+  },
+  {
+   "id": "h11y-jury",
+   "lines": [
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h11y-jury.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/goidag_mevrouw_hoving_zit_de_jur_3883ef0a.mp3",
+     "seconds": 6.22
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h11y-jury.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/de_lijst_voor_de_noordelijke_sna_a23cd686.mp3",
+     "seconds": 6.15
+    },
+    {
+     "speaker": "speaker.jurylid",
+     "text": "story.scene.h11y-jury.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jurylid/elk_onderdeel_krijgt_een_cijfer__37233819.mp3",
+     "seconds": 4.8
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-jury.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/bediening_telt_dus_ook_mee_4db1ada4.mp3",
+     "seconds": 2.37
+    },
+    {
+     "speaker": "speaker.jurylid",
+     "text": "story.scene.h11y-jury.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jurylid/zeker_een_goede_eierbal_heeft_ee_8b098236.mp3",
+     "seconds": 3.51
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h11y-jury.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_lach_3abf50da.mp3",
+     "seconds": 0.75
+    },
+    {
+     "speaker": "speaker.berend-bos",
+     "text": "story.scene.h11y-jury.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/berend_bos/dat_tel_ik_niet_punten_verdien_j_d0068003.mp3",
+     "seconds": 2.87
+    },
+    {
+     "speaker": "speaker.jurylid",
+     "text": "story.scene.h11y-jury.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/jurylid/oefen_op_echte_gasten_niet_op_fa_0aa10133.mp3",
+     "seconds": 4.81
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-jury.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_oefenen_we_op_de_studenten_afd671d5.mp3",
+     "seconds": 1.82
+    }
+   ]
+  },
+  {
+   "id": "h11y-brief",
+   "lines": [
+    {
+     "speaker": "speaker.hayo-prins",
+     "text": "story.scene.h11y-brief.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hayo_prins/hoort_hoort_brief_van_de_commiss_be5baade.mp3",
+     "seconds": 8.38
+    },
+    {
+     "speaker": "speaker.hayo-prins",
+     "text": "story.scene.h11y-brief.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hayo_prins/voor_het_bakken_in_de_open_lucht_27debac3.mp3",
+     "seconds": 8.34
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-brief.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/drie_stempels_dat_is_opzet_41112d11.mp3",
+     "seconds": 3.73
+    },
+    {
+     "speaker": "speaker.hayo-prins",
+     "text": "story.scene.h11y-brief.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hayo_prins/ik_lees_alleen_voor_wat_ik_voorl_efb2d8e3.mp3",
+     "seconds": 4.39
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-brief.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/en_wie_heeft_het_wel_bedacht_8180c13a.mp3",
+     "seconds": 1.52
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h11y-brief.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/waar_halen_we_stempels_042eb811.mp3",
+     "seconds": 1.85
+    },
+    {
+     "speaker": "speaker.hayo-prins",
+     "text": "story.scene.h11y-brief.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/hayo_prins/bij_het_loket_daar_zit_mevrouw_s_a2507c7b.mp3",
+     "seconds": 7.48
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h11y-brief.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/dan_stempelen_wij_zelf_een_hele__4843ccd2.mp3",
+     "seconds": 2.54
+    }
+   ]
+  },
+  {
+   "id": "h16-oudwoude",
+   "lines": [
+    {
+     "speaker": "speaker.tante-aaltje",
+     "text": "story.scene.h16-oudwoude.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tante_aaltje/dit_is_oudwoude_waar_mijn_moeder_0628de6e.mp3",
+     "seconds": 6.69
+    },
+    {
+     "speaker": "speaker.tante-aaltje",
+     "text": "story.scene.h16-oudwoude.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tante_aaltje/ze_ging_s_nachts_rustig_met_de_s_1f666424.mp3",
+     "seconds": 5.75
+    },
+    {
+     "speaker": "speaker.tante-aaltje",
+     "text": "story.scene.h16-oudwoude.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tante_aaltje/houd_elkaar_vast_b_47d54d95.mp3",
+     "seconds": 1.94
+    },
+    {
+     "speaker": "speaker.oma-trijntje",
+     "text": "story.scene.h16-oudwoude.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/oma_trijntje/ze_belde_mij_e_e_n_keer_of_de_jo_66537a5b.mp3",
+     "seconds": 3.47
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h16-oudwoude.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/zij_kijkt_naar_jou_zoals_jij_naa_4db4a469.mp3",
+     "seconds": 3.96
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h16-oudwoude.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/je_tante_zet_jullie_naast_elkaar_fef026b7.mp3",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.h16-oudwoude.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/beppe/zeg_het_niet_te_laat_jonge_ik_he_df2ff434.mp3",
+     "seconds": 4.83
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h16-oudwoude.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ze_zei_altijd_dat_wij_vrienden_w_0cbe452f.mp3",
+     "seconds": 3.3
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h16-oudwoude.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dag_beppe_e4c60091.mp3",
+     "seconds": 1.29
+    }
+   ]
+  },
+  {
+   "id": "h13-bankje",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h13-bankje.0",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/ik_heb_thee_gezet_uit_haar_pot_94bf1c5c.mp3",
+     "seconds": 2.13
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h13-bankje.1",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ze_zette_hem_altijd_te_sterk_9531c661.mp3",
+     "seconds": 2.18
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h13-bankje.2",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_is_te_sterk_9af3b579.mp3",
+     "seconds": 1.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h13-bankje.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dan_klopt_hij_df6c21bb.mp3",
+     "seconds": 0.93
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h13-bankje.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ze_zei_zeg_het_niet_te_laat_824e4cf6.mp3",
+     "seconds": 1.83
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.h13-bankje.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/wat_8e0c039a.mp3",
+     "seconds": 0.82
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.h13-bankje.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/dat_zei_ze_er_niet_bij_9b76c5d3.mp3",
+     "seconds": 1.78
+    }
+   ]
   }
  ]
 }

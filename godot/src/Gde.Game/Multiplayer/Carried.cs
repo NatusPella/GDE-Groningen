@@ -20,6 +20,12 @@ public static class Carried
     /// <summary>The most a pack may take, packed and unpacked: it comes from another machine.</summary>
     public const int MaxBytes = 32 * 1024, MaxText = 512 * 1024;
 
+    private static readonly (string Section, string List)[] CarriedRows =
+    [
+        .. "records quota paid found catches high tackle".Split(' ').Select(list => ("activities", list)),
+        ("sidejobs", "rounds"), ("sidejobs", "shifts"), ("rewards", "have"), ("rewards", "earned"), ("aviation", "pilots"),
+    ];
+
     /// <summary>The share of <paramref name="self"/> in an own save; empty when it does not fit.</summary>
     public static byte[] Pack(JsonObject own, PlayerId self)
     {
@@ -34,6 +40,8 @@ public static class Carried
         // these keep rows with the player in them: the own rows, in a section of the same shape
         foreach (var list in GuestEarnings.AcquaintanceLists) Rows("acquaintances", list, row => (row as JsonArray)?[0]);
         Rows("craft." + "school", "medals", row => (row as JsonObject)?["player"]);
+        // what was already paid, found or worked for must not count as new over there; ghosts are too big and pay nothing
+        foreach (var (key, list) in CarriedRows) Rows(key, list, row => (row as JsonObject)?["player"]);
         if (StoryOf(systems["story"], self.Value) is { } story)
         {
             var kept = (JsonObject)story.DeepClone();

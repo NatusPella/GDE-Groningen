@@ -11,7 +11,7 @@ public sealed partial class ClosetPages
     public override IReadOnlyList<Place> Places =>
         [.. new[] { "outfits", "hair", "hat", "glasses", "top", "outer", "bottom", "shoes", "back", "extra", "body" }.Select(PlaceFor)];
 
-    public override string Stamp() => base.Stamp() + $"|{_preset}|{_extra}|" + string.Join(',', Wardrobe.Presets(Me).Select(p => p is null ? "-" : string.Join(';', p.Worn.Values)));
+    public override string Stamp() => base.Stamp() + $"|{_preset}|{_extra}|{Cut}|" + string.Join(',', Wardrobe.Presets(Me).Select(p => p is null ? "-" : string.Join(';', p.Worn.Values)));
 
     private void Do(Gde.Core.ICommand command) => Send?.Invoke(command);
 
@@ -34,7 +34,7 @@ public sealed partial class ClosetPages
             var on = worn.GetValueOrDefault(slot);
             if (slots.Count == 1 && Wardrobe.TakeOffBlock(Me, slot) is null)
                 cards.Add(new Card("none:" + slot, T("wardrobeui.none"), null, Crop.Full, on is null, () => Do(new TakeOffCommand(Me, slot))));
-            foreach (var kind in owned.Where(p => Catalog.SlotOf(p) == slot).GroupBy(p => Catalog.Parse(p)!.Value.Item))
+            foreach (var kind in owned.Where(p => Catalog.SlotOf(p) == slot && InCut(p)).GroupBy(p => Catalog.Parse(p)!.Value.Item))
             {
                 var mine = kind.Contains(on);
                 var piece = mine ? on! : kind.First();
@@ -56,7 +56,7 @@ public sealed partial class ClosetPages
                 var colour = Catalog.Parse(p)!.Value.Color;
                 return new Swatch(ColourName(colour), ColourOf(colour), p == now, () => Do(new WearPieceCommand(Me, p)));
             }));
-        return new Rack(cards, swatches, [], [], cards.Count == 0 ? T("wardrobeui.rack.empty") : "");
+        return new Rack(cards, swatches, [], [], cards.Count == 0 ? T("wardrobeui.rack.empty") : "") { Filters = Cuts() };
     }
 
     private Rack HairRack()

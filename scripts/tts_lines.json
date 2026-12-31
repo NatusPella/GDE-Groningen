@@ -4511,19 +4511,6 @@
   "file": "tammo/we_hebben_een_auto_4158cf17.mp3"
  },
  {
-  "key": "Tammo|Waar gaat u heen?",
-  "speaker": "Tammo",
-  "text": "Waar gaat u heen?",
-  "area": "h12-hoving",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Orus",
-  "who": "dry, deadpan man in his thirties",
-  "tag": "verbaasd, vragend",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
-  "file": "tammo/waar_gaat_u_heen_db59b290.mp3"
- },
- {
   "key": "Tammo|Wij bewaken hem.",
   "speaker": "Tammo",
   "text": "Wij bewaken hem.",

@@ -268,3 +268,54 @@ internal static class CarriedShareTests
         Check.Equal(570L, game.Economy.Partnership.Fund(Guest));
     }
 }
+
+internal static class CarriedPaidOnceTests
+{
+    private static readonly PlayerId Self = new(1), Guest = new(2);
+
+    private static GameSession Open() =>
+        new(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+
+    // what was paid, found and worked at home must not count as new in somebody else's game: it would be paid again
+    [Test]
+    public static void Carried_WhatWasPaidAndFoundAtHomeComesAlong()
+    {
+        var own = Open();
+        own.Simulation.Join(Self, "Eigen");
+        var save = own.Simulation.Save();
+        var rows = new (string Section, string List, string Row)[]
+        {
+            ("activities", "records", """{"player":1,"key":"skatepark","best":900,"medal":2,"runs":4}"""),
+            ("activities", "paid", """{"player":1,"key":"skatepark","medal":2}"""),
+            ("activities", "quota", """{"player":1,"key":"skatepark","day":3}"""),
+            ("activities", "found", """{"player":1,"items":["eierballen/a"]}"""),
+            ("activities", "catches", """{"player":1,"items":["snoek"]}"""),
+            ("sidejobs", "rounds", """{"player":1,"job":"taxi","rounds":12}"""),
+            ("sidejobs", "shifts", """{"player":1,"job":"taxi","shifts":3}"""),
+            ("rewards", "have", """{"player":1,"source":"eierballen","items":["a"]}"""),
+            ("rewards", "earned", """{"player":1,"rewards":["een"]}"""),
+            ("aviation", "pilots", """{"player":1,"records":{},"challenges":1,"duties":3,"exam":true}"""),
+        };
+        foreach (var (section, list, row) in rows)
+            ((JsonArray)save["systems"]![section]![list]!).Add(JsonNode.Parse(row));
+
+        var host = Open();
+        host.Simulation.Join(Self, "Een");
+        host.Simulation.Join(Guest, "Twee");
+        host.SideJobs.Import(Self, "taxi", 5, 1);
+        Carried.Unpack(Carried.Pack(save, Self), Guest, host.PersonalSystems);
+        var there = host.Simulation.Save()["systems"]!;
+        foreach (var (section, list, row) in rows)
+        {
+            var expected = JsonNode.Parse(row)!.AsObject();
+            expected["player"] = Guest.Value;
+            Check.That(((JsonArray)there[section]![list]!).Any(r => JsonNode.DeepEquals(r, expected)), $"{section}.{list} stayed at home");
+        }
+        Check.Equal(5, host.SideJobs.Rounds(Self, "taxi"), "somebody else's rounds changed");
+
+        // nothing new was done: nothing new comes home
+        var joined = host.Simulation.Save();
+        var home = GuestEarnings.Merge(save, joined, joined, Guest, Self, 0);
+        Check.That(JsonNode.DeepEquals(home["systems"]!["sidejobs"], save["systems"]!["sidejobs"]), "rounds doubled on the way home");
+    }
+}
