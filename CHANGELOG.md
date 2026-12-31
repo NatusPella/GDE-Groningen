@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De midgetgolfbaan ligt nu echt in het Noorderplantsoen in plaats van in een woonstraat ernaast, en de sjoelbak van Uithuizen staat in het dorp voor een winkel in plaats van in een wei bij een sloot. Samen spelen: voor iedereen op dezelfde plek.
 - Achter de ramen van huizen en winkels staat niet meer overal een boekenkast: winkels zonder eigen vak tonen een affiche, een tafel met spullen of een laag rek, en boeken staan alleen nog in een studeerkamer of bibliotheek. Samen spelen: iedereen ziet dezelfde kamers.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
